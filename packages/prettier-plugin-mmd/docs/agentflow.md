@@ -2690,6 +2690,25 @@ the last `;`. So is such a line that also closes its flow, as
 
 [fixture: kept-lines/member-semicolon-before-split-description-and-end]
 
+A `;` right after empty description blocks that follow a `global` header ends
+that header. Where the printer breaks the line before one of those blocks and
+the `;` stays after it, the printed text holds the `;` as a statement of the
+`global`, which takes the member `;` out of every flow (see
+[Statements one per line](./flowchart.md#statements-one-per-line)). A split or a
+spacing that would add that member to a flow then adds nothing, so a line that
+would stay only for that member is split, as
+`accDescr %%{x}%%{style:#x}accDescr {};end` in a later `flow` is after a
+`global` that holds `accDescr {`, a line break, and `};A[style:#x;]`. A
+directive before the block of the header moves with it. Where the line of the
+header keeps its own `;`, as in `global accDescr {};A[style:#x;]`, or the
+`global` is printed as written with the flow around it, the header stays and the
+`;` is no statement.
+
+[test: such a `;` in a `global` of an agentflow diagram] [fixture:
+semicolons/header-line-block-semicolon-after-directive] [fixture:
+semicolons/header-line-block-semicolon-on-kept-line] [test: such a `;` of a
+`global` in a `flow` printed as written]
+
 [test: agentflow: a split that would ignore a semicolon of a flow keeps the
 line] [test: agentflow: a split that would ignore a semicolon of a global keeps
 the line] [test: agentflow: a split that keeps the semicolon of a flow splits
@@ -2903,6 +2922,11 @@ semicolons/end-moved-after-a-member-semicolon-that-a-redeclaration-gives]
 semicolons/end-kept-after-a-global-semicolon-before-a-flow-line-that-stays]
 [fixture:
 semicolons/end-kept-after-a-global-semicolon-where-a-child-flow-gives-the-member]
+
+It does so too on a line whose statements stay together for a word before a `;`:
+`A[style:#x]-->accTitle;:;;end;` in a `flow` stays on its line.
+
+[fixture: semicolons/end-kept-on-a-line-kept-for-the-word-acctitle]
 
 As there, the lines are compared as formatting prints them, together with the
 `;` that spacing a style list makes mermaid.js read elsewhere.

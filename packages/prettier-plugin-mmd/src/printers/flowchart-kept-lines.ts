@@ -4,6 +4,7 @@ import type {
   FlowchartAccDescrBlockStatement,
   FlowchartStatement,
   FlowchartSubgraphStatement,
+  Range,
   Token,
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
@@ -22,7 +23,15 @@ import {
   lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
-import { findGraphTitleEnd } from "./graph-layout.ts"
+import {
+  findGraphEndKeyword,
+  findGraphHeaderEnd,
+  findGraphTitleEnd,
+  findStyleStatementEnd,
+} from "./graph-layout.ts"
+import { findWrittenStretches } from "./blocks.ts"
+import type { WrittenStretchRules } from "./blocks.ts"
+import { findSeveralWordsHeaderEnd } from "./flowchart-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
@@ -44,6 +53,7 @@ import {
   endsWithWordReadWithLineBreaks,
   findHeaderSemicolonIndex,
   findSemicolonLeftByBlock,
+  holdsStatements,
 } from "./graph-kept-lines.ts"
 
 /** Placement of the blocks is shared by the line and name printers. */
@@ -142,10 +152,154 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     ownIndentation.add(line)
   const result: FlowchartKeptLines = {
     headerBlocks,
-    ...completeGraphKeptLines(source, statements, kept, separators),
+    ...completeGraphKeptLines(
+      source,
+      statements,
+      kept,
+      separators,
+      (completed) => findWrittenRanges(source, completed, headerBlocks),
+    ),
   }
   keptLinesBySource.set(source, result)
   return result
+}
+
+/**
+ * The ranges that the printer prints as written in the diagram and in its
+ * subgraphs, with the lines that `lines` keeps.
+ */
+function findWrittenRanges(
+  source: Source,
+  lines: KeptLines,
+  headerBlocks: FlowchartKeptLines["headerBlocks"],
+): Range[] {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram") return []
+  const rules = flowchartStretchRules(source, headerBlocks)
+  const ranges = findWrittenStretches(source, lines, rules, {
+    statements: body.body,
+    start: findGraphHeaderEnd(source, body),
+    end: source.text.length,
+  })
+  for (const subgraph of findNodes(body, holdsStatements)) {
+    if (subgraph.type !== "FlowchartSubgraphStatement") continue
+    appendItems(
+      ranges,
+      findWrittenStretches(
+        source,
+        lines,
+        {
+          ...rules,
+          keepsOpeningLine: keepsSubgraphOpeningLine(source, subgraph),
+        },
+        {
+          statements: subgraph.body,
+          start: findSubgraphHeaderEnd(source, subgraph),
+          end: findGraphEndKeyword(source, subgraph).range[0],
+        },
+      ),
+    )
+  }
+  return ranges
+}
+
+/**
+ * The rules of a flowchart that decide the stretches of its blocks (see
+ * `WrittenStretchRules`). `headerBlocks` are those of the kept lines.
+ */
+export function flowchartStretchRules(
+  source: Source,
+  headerBlocks: FlowchartKeptLines["headerBlocks"],
+): WrittenStretchRules<FlowchartStatement> {
+  return {
+    printedEnd: (statement) => findPrintedEnd(source, statement),
+    holdsStatements,
+    keptHeaders: {
+      keepsOnlyItsLine: (statement) =>
+        statement.type === "FlowchartSubgraphStatement" &&
+        typeof headerBlocks.get(statement) === "number",
+      // Only a subgraph holds statements. Its name, its title, and the blocks
+      // kept with them can span lines.
+      headerEndOf: (statement) => {
+        if (statement.type !== "FlowchartSubgraphStatement") {
+          return statement.range[0]
+        }
+        const blocksEnd = headerBlocks.get(statement)
+        return typeof blocksEnd === "number"
+          ? blocksEnd
+          : findSubgraphHeaderEnd(source, statement)
+      },
+    },
+  }
+}
+
+/** What a subgraph keeps of its opening line (`BlockRules.keepsOpeningLine`). */
+export function keepsSubgraphOpeningLine(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+): true | "verbatim" {
+  return keptHeaderSpace(source, subgraph) === "after-blocks"
+    ? "verbatim"
+    : true
+}
+
+/**
+ * Where the printed text of a statement ends.
+ *
+ * A statement ends at its last token, except for a list of styles whose
+ * last style is all whitespace, or whose text ends with a `,`: the grammar
+ * needs a style after every `,` it reads, and the whitespace after the last
+ * `,` is that style (diagrams/flowchart.md, Style, class, and link style
+ * statements). `style A fill:red, ` is accepted and `style A fill:red,` is
+ * rejected. A style that is all whitespace is null in the tree, so the
+ * whitespace lies after the range. The `,` may end the last token of the
+ * tree's last style: in `classDef c fill:x\, ` the `,` after the `\` belongs
+ * to the style `fill:x\,`, yet the grammar reads it and needs the whitespace
+ * after it. That whitespace belongs to the statement: it ends where the
+ * whitespace written after it ends (see `findWrittenWhitespaceEnd`). A
+ * subgraph ends at its `end`.
+ */
+export function findPrintedEnd(
+  source: Source,
+  statement: FlowchartStatement,
+): number {
+  switch (statement.type) {
+    case "FlowchartStyleStatement":
+    case "FlowchartClassDefStatement":
+    case "FlowchartLinkStyleStatement":
+    case "FlowchartDefaultLinkStyleStatement": {
+      return findStyleStatementEnd(source, statement)
+    }
+    default:
+      return statement.range[1]
+  }
+}
+
+/**
+ * Where the `subgraph` line ends: after the `]` of its title, or else after
+ * its name, whose tokens and value run over the whitespace after it (ast/
+ * flowchart.md, FlowchartSubgraphStatement). A subgraph without a title
+ * whose name is followed by whitespace does not get its name as its id:
+ * `subgraph S ` has the id `subGraph0`. The empty description blocks after
+ * the name are statements of the subgraph, and the line ends before the
+ * first of them, or before the line feed that the name may reach over: after
+ * a name that ends with `end`, which takes the line feed after it. A `;` that
+ * stands on a later line after such a name is part of the line (see
+ * `findSemicolonOnLaterLine`).
+ */
+export function findSubgraphHeaderEnd(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+): number {
+  if (subgraph.title !== null) return findGraphTitleEnd(source, subgraph.title)
+  const semicolon = findSemicolonOnLaterLine(source, subgraph)
+  if (semicolon !== undefined) return semicolon.range[1]
+  const { range } = subgraph.name
+  return findSeveralWordsHeaderEnd(
+    source,
+    subgraph,
+    Math.min(range[1], lineEndOf(source, range[1] - 1)),
+  )
 }
 
 /**

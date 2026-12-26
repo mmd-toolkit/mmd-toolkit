@@ -470,17 +470,32 @@ function writtenMembersOf(source: Source): WrittenMembers {
  * `;` of all `effects` are lost and gained together (docs/flowchart.md,
  * Semicolons, and docs/agentflow.md, Kept lines). One `;` can hide or show
  * another, as a `;` of a `global` takes the `;` from every flow, so they are
- * compared at once.
+ * compared at once. `unavoidable` are the changes that the printed text makes
+ * whatever is decided: the lists with them alone are then what is compared
+ * with, so that a second formatting, which reads them as written, decides
+ * alike.
  */
 export function changesMemberLists(
   source: Source,
   effects: readonly MemberEffect[],
+  unavoidable: readonly MemberEffect[] = [],
 ): boolean {
   const lost = new Set(effects.flatMap((effect) => effect.lost))
   const gained = new Set(effects.flatMap((effect) => effect.gained))
   if (lost.size === 0 && gained.size === 0) return false
   const { given, lists } = writtenMembersOf(source)
-  return writeMemberLists(source, given, lost, gained) !== lists
+  const baseLost = new Set(unavoidable.flatMap((effect) => effect.lost))
+  const baseGained = new Set(unavoidable.flatMap((effect) => effect.gained))
+  if (baseLost.size === 0 && baseGained.size === 0)
+    return writeMemberLists(source, given, lost, gained) !== lists
+  return (
+    writeMemberLists(
+      source,
+      given,
+      new Set([...baseLost, ...lost]),
+      new Set([...baseGained, ...gained]),
+    ) !== writeMemberLists(source, given, baseLost, baseGained)
+  )
 }
 
 /**

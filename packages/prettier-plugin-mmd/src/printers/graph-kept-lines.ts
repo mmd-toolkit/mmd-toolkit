@@ -592,11 +592,17 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
   statements: readonly Statement[],
   kept: KeptLines,
   separators: readonly WordSeparator[],
+  findWrittenRanges: (lines: KeptLines) => readonly Range[],
 ): GraphKeptLines<Statement> {
   const lines = completeKeptLines(source, kept)
   const splitClosings: number[] = []
   const unwritten: number[] = []
-  for (const container of findNodes(source.root.body, holdsStatements)) {
+  const containers = findNodes(source.root.body, holdsStatements)
+  // Nothing is broken or counted in what is printed as written.
+  const written = findWrittenRanges(lines)
+  for (const container of containers) {
+    const [from, to] = container.range
+    if (written.some(([start, end]) => start <= from && to <= end)) continue
     const start = findGraphEndKeyword(source, container).range[0]
     if (splitsClosing(source, lines, start)) splitClosings.push(start)
     const semicolon = findUnwrittenEmptyStatement(source, container, lines)
@@ -765,6 +771,11 @@ export interface GraphLayouts<Statement extends GraphStatement> {
    * lines.
    */
   readonly memberSpacing: (source: Source) => ReadonlyMap<number, MemberSpacing>
+  /**
+   * What the breaks of the printed text add to the members, whatever else
+   * changes.
+   */
+  readonly addedMembers: (source: Source) => readonly MemberEffect[]
 }
 
 /** The spacing of a joined line and what it does to the members. */
@@ -860,25 +871,19 @@ export function graphStatementLayout<
       closing.add(line)
       if (!lines.has(line)) lines.set(line, [])
     }
-    // Where the added members alone change the lists, the diagram is read
-    // otherwise whatever else changes, and they are left out.
-    const added = changesMemberLists(source, [kept.unwrittenMembers])
-      ? []
-      : [kept.unwrittenMembers]
     const spacing = new Map<number, MemberSpacing>()
     const protectedGaps = new Set<number>()
     const read = new Set<number>()
     const staying = new Set<number>()
     const decisions = decideByMembers([...lines.keys()], (line, others) => {
       const members = lines.get(line)!
-      const effects = [...added, ...others]
       const decision = protectJoinedLine(
         source,
         line,
         members,
         layouts,
         kept,
-        effects,
+        others,
       )
       staying.delete(line)
       if (!decision.movesChangeMembers || !closing.has(line)) return decision
@@ -894,7 +899,7 @@ export function graphStatementLayout<
           members,
           layouts,
           { ...kept, splitClosings },
-          effects,
+          others,
         ),
         blocked: true,
       }
@@ -1001,6 +1006,7 @@ export function graphStatementLayout<
     },
     spacingChangesIgnored,
     memberSpacing: (source) => joinedLines(source).spacing,
+    addedMembers: (source) => [keptLinesOf(source).unwrittenMembers],
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
       const edits = joinedLines(source).edits.get(line) ?? []
@@ -1125,9 +1131,13 @@ function findUnitBefore(
 /**
  * Whether the `;` at `offset`, which the line rule ignores, is an empty
  * statement of a subgraph, a flow, or a `global` once it is read, which gives
- * it the member `;`.
+ * it the member `;`. `moved` are the closings that go to lines of their own.
  */
-function readsAsEmptyStatement(source: Source, offset: number): boolean {
+function readsAsEmptyStatement(
+  source: Source,
+  offset: number,
+  moved: readonly number[],
+): boolean {
   const [container] = nodesAt(source, offset)
   if (
     container?.type !== "FlowchartSubgraphStatement" &&
@@ -1140,6 +1150,13 @@ function readsAsEmptyStatement(source: Source, offset: number): boolean {
   // A separator belongs to the container. After the header, a `;` ends it.
   if (before.node === container)
     return findTokenStartingAt(source, before.end - 1)?.value === ";"
+  // Neither a block nor the `end` of a subgraph or a flow takes a separator.
+  if (
+    before.node?.type === "FlowchartSubgraphStatement" ||
+    before.node?.type === "AgentflowFlowStatement" ||
+    before.node?.type === "AgentflowGlobalStatement"
+  )
+    return !moved.includes(findGraphEndKeyword(source, before.node).range[0])
   return isDescriptionBlockNode(before.node)
 }
 
@@ -1153,7 +1170,7 @@ export function findMemberEffect(
   source: Source,
   line: number,
   edits: readonly TextEdit[],
-  kept: KeptLines | undefined,
+  kept: GraphKeptLines<GraphStatement> | undefined,
 ): MemberEffect {
   const end = lineEndOf(source, line)
   const starts = (kept?.splitClosings ?? []).filter(
@@ -1161,9 +1178,11 @@ export function findMemberEffect(
   )
   // Where only the closings cut the line, the rest of it can be printed one
   // statement to a line. The pieces that `edits` cut are read as joined lines.
-  const onlyClosingsCut =
-    starts.length > 0 &&
-    !edits.some(({ replacement }) => replacement.includes("\n"))
+  const splits = edits.some(({ replacement }) => replacement.includes("\n"))
+  const onlyClosingsCut = starts.length > 0 && !splits
+  // A `;` after an `end` that moves is not printed. Where the split stage
+  // rewrites the text, the `;` stays and is read anew.
+  const moved = splits ? [] : starts
   const written = findSemicolonsIgnoredAfterEdits(source, line, [])
   const printed = new Set(
     findSemicolonsIgnoredAfterEdits(source, line, edits, starts),
@@ -1175,14 +1194,15 @@ export function findMemberEffect(
         !written.includes(offset) &&
         (type === "FlowchartEmptyStatement" ||
           type === "AgentflowEmptyStatement") &&
-        (!onlyClosingsCut || isKeptTogetherAfterBreaks(source, offset, starts))
+        (!onlyClosingsCut ||
+          isKeptTogetherAfterBreaks(source, offset, starts, kept!.joined))
       )
     }),
     gained: written.filter(
       (offset) =>
         !printed.has(offset) &&
         !edits.some(({ range }) => range[0] <= offset && offset < range[1]) &&
-        readsAsEmptyStatement(source, offset),
+        readsAsEmptyStatement(source, offset, moved),
     ),
   }
 }
@@ -1280,20 +1300,22 @@ function protectJoinedLine(
   function changesMembers(edits: readonly TextEdit[]): boolean {
     // A line that is printed as written changes nothing.
     if (kept.verbatim.has(line)) return false
-    const changed = changesMemberLists(source, [
-      ...others,
-      findMemberEffect(source, line, [...edits, ...colons], kept),
-    ])
+    const changed = changesMemberLists(
+      source,
+      [...others, findMemberEffect(source, line, [...edits, ...colons], kept)],
+      [kept.unwrittenMembers],
+    )
     blocked ||= changed
     return changed
   }
 
   /** Would the members change with the blocks in their written form? */
   function changesAsBlock(edits: readonly TextEdit[]): boolean {
-    return changesMemberLists(source, [
-      ...others,
-      findMemberEffect(source, line, edits, kept),
-    ])
+    return changesMemberLists(
+      source,
+      [...others, findMemberEffect(source, line, edits, kept)],
+      [kept.unwrittenMembers],
+    )
   }
 
   /** The decision that keeps the gaps at `protectedGaps` as written. */

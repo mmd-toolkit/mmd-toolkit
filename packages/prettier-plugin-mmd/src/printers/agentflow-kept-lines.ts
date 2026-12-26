@@ -1,11 +1,17 @@
-import type { AgentflowStatement } from "@mmd-toolkit/ast"
-import { appendItems } from "./collections.ts"
+import type {
+  AgentflowFlowStatement,
+  AgentflowGlobalStatement,
+  AgentflowStatement,
+  Range,
+} from "@mmd-toolkit/ast"
+import { appendItems, findNodes } from "./collections.ts"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
 import {
@@ -18,9 +24,25 @@ import {
   findStyleLinesWithLineSeparators,
   hasDirectionTextOnFirstLine,
   findSemicolonLeftByBlock,
+  holdsStatements,
 } from "./graph-kept-lines.ts"
-import { walk } from "./layout.ts"
-import { findTokenEndingBefore, findTriviaBetween, textRead } from "./source.ts"
+import { findHeadingNameEnd } from "./agentflow-layout.ts"
+import { findWrittenStretches } from "./blocks.ts"
+import type { WrittenStretchRules } from "./blocks.ts"
+import {
+  findGraphEndKeyword,
+  findGraphHeaderEnd,
+  findGraphTitleEnd,
+  findStyleStatementEnd,
+} from "./graph-layout.ts"
+import { expectToken, isLineBreak, walk } from "./layout.ts"
+import {
+  findTokenEndingBefore,
+  findTokenStartingAt,
+  findTriviaBetween,
+  isSpaceOrTab,
+  textRead,
+} from "./source.ts"
 import type { Source } from "./source.ts"
 
 const keptLinesBySource = new WeakMap<
@@ -116,9 +138,170 @@ export function findAgentflowKeptLines(
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  const result = completeGraphKeptLines(source, statements, kept, separators)
+  // Cached before the member effects are counted, since that asks for it: where
+  // a statement's printed text ends depends on the kept lines (`isOnKeptLine`).
+  completeKeptLinesBySource.set(source, completeKeptLines(source, kept))
+  const result = completeGraphKeptLines(
+    source,
+    statements,
+    kept,
+    separators,
+    (lines) => findWrittenRanges(source, lines),
+  )
   keptLinesBySource.set(source, result)
   return result
+}
+
+/**
+ * The ranges that the printer prints as written in the diagram and in its
+ * flows and globals, with the lines that `lines` keeps.
+ */
+function findWrittenRanges(source: Source, lines: KeptLines): Range[] {
+  const { body } = source.root
+  if (body.type !== "AgentflowDiagram") return []
+  const rules = agentflowStretchRules(source)
+  const ranges = findWrittenStretches(source, lines, rules, {
+    statements: body.body,
+    start: findGraphHeaderEnd(source, body),
+    end: source.text.length,
+  })
+  for (const container of findNodes(body, holdsStatements)) {
+    if (
+      container.type !== "AgentflowFlowStatement" &&
+      container.type !== "AgentflowGlobalStatement"
+    )
+      continue
+    const headerEnd = findContainerHeaderEnd(source, container)
+    appendItems(
+      ranges,
+      findWrittenStretches(
+        source,
+        lines,
+        {
+          ...rules,
+          keepsOpeningLine: keepsContainerOpeningLine(source, headerEnd),
+        },
+        {
+          statements: container.body,
+          start: headerEnd,
+          end: findGraphEndKeyword(source, container).range[0],
+        },
+      ),
+    )
+  }
+  return ranges
+}
+
+/**
+ * The rules of an agentflow that decide the stretches of its blocks (see
+ * `WrittenStretchRules`).
+ */
+export function agentflowStretchRules(
+  source: Source,
+): WrittenStretchRules<AgentflowStatement> {
+  return {
+    printedEnd: (statement) => findPrintedEnd(source, statement),
+    holdsStatements,
+  }
+}
+
+/**
+ * Whether a flow or a global keeps its opening line: where only whitespace
+ * follows the header on its line, nothing is there to keep, and a kept line of
+ * its own would drop the space that the name of the header needs
+ * (docs/agentflow.md, Names and headings).
+ */
+export function keepsContainerOpeningLine(
+  source: Source,
+  headerEnd: number,
+): boolean {
+  return (
+    source.text.slice(headerEnd, lineEndOf(source, headerEnd)).trim() !== ""
+  )
+}
+
+/**
+ * Reuse flowchart's null-style end rule: required whitespace can lie outside
+ * the AST range (docs/agentflow.md, Trailing whitespace).
+ */
+export function findPrintedEnd(
+  source: Source,
+  statement: AgentflowStatement,
+): number {
+  switch (statement.type) {
+    case "AgentflowConnectorStatement":
+      return statement.title === null && statement.data.length === 0
+        ? findHeadingNameEnd(source, statement.name, false)
+        : statement.range[1]
+    case "AgentflowStyleStatement":
+    case "AgentflowClassDefStatement":
+    case "AgentflowLinkStyleStatement":
+    case "AgentflowDefaultLinkStyleStatement": {
+      return findStyleStatementEnd(source, statement)
+    }
+    case "AgentflowAccDescrBlockStatement":
+      return statement.closed
+        ? statement.range[1]
+        : findOpenDescriptionEnd(source, statement.range)
+    default:
+      return statement.range[1]
+  }
+}
+
+/**
+ * Where the printed text of a description block that no `}` closes ends: its
+ * range runs to the end of the text, but the spaces, the line ends, the
+ * comments, and the directives there are no part of the statement's layout, so the block around
+ * the statement prints them, as after such a block of a flowchart.
+ */
+function findOpenDescriptionEnd(source: Source, range: Range): number {
+  const triviaByEnd = new Map(
+    findTriviaBetween(source, ...range).map((item) => [item.range[1], item]),
+  )
+  let end = range[1]
+  for (;;) {
+    while (
+      isSpaceOrTab(source.text[end - 1]) ||
+      isLineBreak(source.text[end - 1])
+    )
+      end--
+    const item = triviaByEnd.get(end)
+    if (item === undefined) return end
+    end = item.range[0]
+  }
+}
+
+/**
+ * A global or unnamed flow has only its keyword; otherwise the last written
+ * data block, title closer, or complete Name ends the heading. Unlike
+ * flowchart, end/global never take LF (diagrams/agentflow.md, Shared units;
+ * docs/agentflow.md, Containers and Names and headings).
+ */
+export function findContainerHeaderEnd(
+  source: Source,
+  container: AgentflowFlowStatement | AgentflowGlobalStatement,
+): number {
+  if (
+    container.type === "AgentflowGlobalStatement" ||
+    container.name === null
+  ) {
+    return expectToken(
+      findTokenStartingAt(source, container.range[0]),
+      "the container keyword",
+    ).range[1]
+  }
+  const lastData = container.data.at(-1)
+  if (lastData !== undefined) return lastData.range[1]
+  if (container.title !== null)
+    return findGraphTitleEnd(source, container.title)
+  // Agentflow end/global take ASCII spaces and tabs only, never LF. Names
+  // with erased click/empty parts keep their entire span and continuation
+  // columns (diagrams/agentflow.md, Names; docs/agentflow.md, Names and headings).
+  return findHeadingNameEnd(
+    source,
+    container.name,
+    container.type === "AgentflowFlowStatement",
+  )
 }
 
 /**

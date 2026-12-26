@@ -448,6 +448,74 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/read-semicolon-after-split-description]
 [fixture: statements-one-per-line/member-semicolon-before-split-description-and-end]
 
+1 行に説明ブロックが 2 つある場合も同じです。
+サブグラフの中の
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a} accDescr {d};` は、
+最初のブロックの後で分けると mermaid.js が最後の `;` (メンバー) を読むので、
+書かれたままです。
+`A-->click;B["style:#x"];;accDescr %%{x}%%{a};accDescr {d};` も、
+`{a}` の後で行を終えると `;;` の 2 つ目の `;` が失われるので同じです。
+
+[fixture: statements-one-per-line/two-descriptions-before-new-member]
+[fixture: statements-one-per-line/two-adjacent-descriptions-before-new-member]
+[fixture: statements-one-per-line/two-descriptions-with-directive-before-new-member]
+[fixture: statements-one-per-line/two-descriptions-after-double-semicolon-in-subgraph]
+
+説明ブロックもサブグラフの `end` も区切りを取らないので、
+どちらの直後の `;` もメンバーです。
+間にディレクティブや空のブロックがあっても同じです。
+行を分けることや、
+ブロックを `accDescr:` の形に書くことで mermaid.js がそのような `;`
+を読むようになる行は、書かれたままです。
+入れ子のサブグラフの中の `A-->click;accDescr %%{x}%%{style:#x}end;` (この `;`
+は外側のサブグラフのものです) がその例です。
+サブグラフの中の次の 2 つも同じです。
+`A-->click;accDescr %%{x}%%{style:#x}accDescr {}%%{init: {}}%%;` と
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;accDescr {a:};accDescr{# d};`
+(後者は、`accDescr: # d` にすると `{a:}` の後の `;` が読まれます)。
+
+[fixture: statements-one-per-line/description-before-inner-end]
+[fixture: statements-one-per-line/description-before-member-after-directive]
+[fixture: statements-one-per-line/description-gap-before-member]
+[fixture: statements-one-per-line/style-before-empty-description-member]
+
+印字した後で初めて `;` がメンバーになることもあります。
+サブグラフの見出しに続く空の説明ブロックの直後の `;` は、見出しを終えます。
+印字がそのブロックの前で改行し、
+`;` がブロックの後に残る所 (`subgraph "S"accDescr {`、改行、
+`};A-->click;` の形) では、
+印字された文はその `;` をサブグラフの文として持ちます。
+行が取る、または足すメンバーは、これと合わせて判断します。
+そのため、id が `S` の別のサブグラフの `end` は、
+行の規則がそこのメンバーの `;` を無視することになっても移れます。
+`S` にはメンバーの `;` が残るからです。
+ブロックが置いていく `;` は印字されず、メンバーを足しません。
+`subgraph "S"accDescr {`、改行、`};end` では、`;` は落ちます。
+`subgraph "S"accDescr {};A-->click;` が 1
+行のようにブロックの前で改行しない場合や、
+サブグラフが書かれたまま印字される場合も、足しません。
+これらの場合、別のサブグラフの `end` は行に残ります。
+移すと `S` の唯一の `;` が失われるからです。
+
+[fixture: statements-one-per-line/end-moved-before-later-header-semicolon-member]
+[fixture: statements-one-per-line/end-kept-after-header-semicolon-left-behind]
+[fixture: statements-one-per-line/end-kept-after-header-semicolon-on-header-line]
+[fixture: statements-one-per-line/end-kept-beside-block-kept-on-header-line]
+[fixture: statements-one-per-line/end-kept-beside-line-kept-for-a-directive]
+[fixture: statements-one-per-line/end-kept-beside-inner-subgraph-printed-as-written]
+[test: a subgraph whose line with a description block is printed as written]
+[test: a `;` that becomes a member on a line kept for a style]
+[test: such a `;` in a subgraph inside another]
+[test: a subgraph that follows a stretch printed as written on its last line]
+
+このように、`end` を移すとメンバーが失われる所では、
+`;` が行に残る理由 (本文のある説明ブロック、id が `;` のサブグラフ、
+ブロックの前の文) によらず、サブグラフの `end` は行に残ります。
+
+[fixture: statements-one-per-line/end-kept-after-semicolon-after-description-with-text]
+[fixture: statements-one-per-line/end-kept-after-subgraph-with-semicolon-id]
+[fixture: statements-one-per-line/end-kept-before-member]
+
 `subgraph s;A-->click;B[style];C:[ #x];accDescr {d};end;` では、
 `end` を単独の行に移すと、ブロックの後の `;` が行の末尾になるので、
 `#x` の前の空白を残します。
@@ -1366,6 +1434,14 @@ mermaid.js は同じ member を 1 度だけ持つので、
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-line-with-a-value-semicolon-gives]
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-line-printed-as-written-gives]
 [fixture: semicolons/end-kept-after-a-member-semicolon-that-a-redeclaration-gives-later-in-the-list]
+
+`accTitle` や `direction` のように、
+`;` の前の語のために行の文がまとまる行でも同じです。
+subgraph の中の `A[style:#x]-->accTitle;:;;end;` と
+`A[style:#x]-->direction;TB;;end;` は行に残ります。
+
+[fixture: semicolons/end-kept-on-a-line-kept-for-the-word-acctitle]
+[fixture: semicolons/end-kept-on-a-line-kept-for-the-word-direction]
 
 比べる一覧は、空白と改行を入れて整形が印字する行のものです。
 同じ整形がほかの所で mermaid.js に読ませる `;` も、合わせて比べます。

@@ -27,8 +27,6 @@ import {
   wordsReadWithLineBreaks as flowchartWordsReadWithLineBreaks,
 } from "./flowchart-kept-lines.ts"
 import {
-  findLinesAfterEmptyStyle,
-  findLinesWithIgnoredSemicolonsInValues,
   findSeparatorsAfterWords,
   isStyleStatement,
 } from "./graph-kept-lines.ts"
@@ -3681,60 +3679,22 @@ function isLineBreakReadAfter(
 /**
  * Whether the `;` at `offset` stays on a line with other statements once line
  * breaks before `starts` cut its line. On a line of its own a `;` stays a
- * member.
+ * member. The statements stay together where the part of the line that is
+ * read holds a `;` of its own, and on the `joined` lines of the printer (see
+ * `KeptLines`).
  */
 export function isKeptTogetherAfterBreaks(
   source: Source,
   offset: number,
   starts: readonly number[],
-): boolean {
-  const end = lineEndOf(source, offset)
-  return isKeptTogether(source, offset, readingCutAt(source, end, starts))
-}
-
-/**
- * Whether the statements of the line of `offset`, as far as `reading` reads it,
- * stay together: it holds a `;` of its own or an ignored `;` in a value, a word
- * that takes a line break, or a style that is only the whitespace after an
- * empty description block.
- */
-function isKeptTogether(
-  source: Source,
-  offset: number,
-  reading: LineReading,
+  joined: ReadonlySet<number>,
 ): boolean {
   const line = lineStartOf(source, offset)
+  const reading = readingCutAt(source, lineEndOf(source, offset), starts)
   return (
-    holdsOwnSemicolonIn(source, line, reading.endOf(offset), reading) ||
-    linesKeptForGraphStatements(source).has(line)
+    joined.has(line) ||
+    holdsOwnSemicolonIn(source, line, reading.endOf(offset), reading)
   )
-}
-
-/** The lines that a graph keeps for what its statements hold, of each source. */
-const graphStatementLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
-
-/**
- * The lines of a flowchart or an agentflow diagram that its statements keep
- * together.
- */
-function linesKeptForGraphStatements(source: Source): ReadonlySet<number> {
-  let lines = graphStatementLinesBySource.get(source)
-  if (lines === undefined) {
-    const { body } = source.root
-    lines = new Set([
-      ...[...separatorsAfterWordsOf(source)].map((offset) =>
-        lineStartOf(source, offset),
-      ),
-      ...(body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram"
-        ? [
-            ...findLinesAfterEmptyStyle(source, body.body),
-            ...findLinesWithIgnoredSemicolonsInValues(source),
-          ]
-        : []),
-    ])
-    graphStatementLinesBySource.set(source, lines)
-  }
-  return lines
 }
 
 /**

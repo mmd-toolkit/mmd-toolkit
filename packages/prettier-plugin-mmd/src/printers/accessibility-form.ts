@@ -877,7 +877,11 @@ export function prepareDescriptionBlocksAndCynefinLines(
   graph:
     | Pick<
         GraphLayouts<GraphStatement>,
-        "keptLines" | "editsBefore" | "editsOnSplitLine" | "blockKeptLines"
+        | "keptLines"
+        | "editsBefore"
+        | "editsOnSplitLine"
+        | "blockKeptLines"
+        | "addedMembers"
       >
     | undefined,
 ): {
@@ -1021,13 +1025,24 @@ export function prepareDescriptionBlocksAndCynefinLines(
       ? undefined
       : decideByMembers([...lines.keys()], (line, others) => {
           const none = { lost: [], gained: [] }
-          const { rewrites } = lines.get(line)!
+          const { spacing, rewrites, semicolon } = lines.get(line)!
           // A line that no block splits is left to the layouts, which judge its
-          // closings together with its spacing.
-          if (rewrites.length === 0 || changesSemicolonReading(line))
+          // closings together with its spacing, save a colon form before an
+          // ignored `;`, which they cannot take back.
+          const edits =
+            rewrites.length > 0
+              ? rewrites
+              : semicolon === undefined
+                ? []
+                : spacing
+          if (edits.length === 0 || changesSemicolonReading(line))
             return { effect: none, blocked: false }
-          const effect = findMemberEffect(source, line, rewrites, closings)
-          const blocked = changesMemberLists(source, [...others, effect])
+          const effect = findMemberEffect(source, line, edits, closings)
+          const blocked = changesMemberLists(
+            source,
+            [...others, effect],
+            graph.addedMembers(source),
+          )
           return { effect: blocked ? none : effect, blocked }
         })
 

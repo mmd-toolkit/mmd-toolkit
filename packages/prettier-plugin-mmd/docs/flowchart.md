@@ -449,6 +449,72 @@ statements-one-per-line/member-semicolon-before-split-description] [fixture:
 statements-one-per-line/read-semicolon-after-split-description] [fixture:
 statements-one-per-line/member-semicolon-before-split-description-and-end]
 
+The same holds for two description blocks on a line. In a subgraph,
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a} accDescr {d};` stays as
+written, since splitting after the first block would make mermaid.js read the
+last `;`, a member. So does
+`A-->click;B["style:#x"];;accDescr %%{x}%%{a};accDescr {d};`, where ending the
+line after `{a}` would lose the second `;` of `;;`.
+
+[fixture: statements-one-per-line/two-descriptions-before-new-member] [fixture:
+statements-one-per-line/two-adjacent-descriptions-before-new-member] [fixture:
+statements-one-per-line/two-descriptions-with-directive-before-new-member]
+[fixture:
+statements-one-per-line/two-descriptions-after-double-semicolon-in-subgraph]
+
+Neither a description block nor the `end` of a subgraph takes a separator, so a
+`;` right after either is a member, also with a directive or an empty block
+between them. A line stays as written where splitting it, or writing its block
+as `accDescr:`, would make mermaid.js read such a `;`. So does
+`A-->click;accDescr %%{x}%%{style:#x}end;` in a subgraph inside another, whose
+`;` belongs to the outer one, and, in a subgraph,
+`A-->click;accDescr %%{x}%%{style:#x}accDescr {}%%{init: {}}%%;` and
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;accDescr {a:};accDescr{# d};`,
+where the `;` after `{a:}` would be read with `accDescr: # d`.
+
+[fixture: statements-one-per-line/description-before-inner-end] [fixture:
+statements-one-per-line/description-before-member-after-directive] [fixture:
+statements-one-per-line/description-gap-before-member] [fixture:
+statements-one-per-line/style-before-empty-description-member]
+
+A `;` can also become a member only once the text is printed. A `;` right after
+empty description blocks that follow the header of a subgraph ends that header.
+Where the printer breaks the line before one of those blocks and the `;` stays
+after it, as with `subgraph "S"accDescr {`, a line break, and `};A-->click;`,
+the printed text holds the `;` as a statement of the subgraph. The members that
+the lines take or add are judged with it, so the `end` of another subgraph of
+the id `S` can move although the line rule then ignores a `;` there that is a
+member, since `S` still has the member `;`. A `;` that the block leaves behind
+is not printed and adds no member: after `subgraph "S"accDescr {`, a line break,
+and `};end`, the `;` is left out. Nor does one add a member where no line is
+broken before the block, as with `subgraph "S"accDescr {};A-->click;` on one
+line, or in a subgraph that is printed as written. In these cases the `end` of
+the other subgraph stays on its line, since moving it would take the only `;` of
+`S`.
+
+[fixture:
+statements-one-per-line/end-moved-before-later-header-semicolon-member]
+[fixture: statements-one-per-line/end-kept-after-header-semicolon-left-behind]
+[fixture:
+statements-one-per-line/end-kept-after-header-semicolon-on-header-line]
+[fixture: statements-one-per-line/end-kept-beside-block-kept-on-header-line]
+[fixture: statements-one-per-line/end-kept-beside-line-kept-for-a-directive]
+[fixture:
+statements-one-per-line/end-kept-beside-inner-subgraph-printed-as-written]
+[test: a subgraph whose line with a description block is printed as written]
+[test: a `;` that becomes a member on a line kept for a style] [test: such a `;`
+in a subgraph inside another] [test: a subgraph that follows a stretch printed
+as written on its last line]
+
+So the `end` of a subgraph stays on its line where moving it would take a
+member, whatever keeps the `;` on the line: a description block with a text, a
+subgraph with the id `;`, or a statement before the block.
+
+[fixture:
+statements-one-per-line/end-kept-after-semicolon-after-description-with-text]
+[fixture: statements-one-per-line/end-kept-after-subgraph-with-semicolon-id]
+[fixture: statements-one-per-line/end-kept-before-member]
+
 In `subgraph s;A-->click;B[style];C:[ #x];accDescr {d};end;`, moving `end` to
 its own line leaves the `;` after the block at the end of the line, so the space
 before `#x` stays. With `;;end` in place of `;end;`, the line is spaced: the
@@ -1336,6 +1402,13 @@ semicolons/end-moved-after-a-member-semicolon-that-a-line-with-a-value-semicolon
 semicolons/end-moved-after-a-member-semicolon-that-a-line-printed-as-written-gives]
 [fixture:
 semicolons/end-kept-after-a-member-semicolon-that-a-redeclaration-gives-later-in-the-list]
+
+So it does on a line whose statements stay together for a word before a `;`, as
+`accTitle` and `direction`: `A[style:#x]-->accTitle;:;;end;` and
+`A[style:#x]-->direction;TB;;end;` in a subgraph stay on their lines.
+
+[fixture: semicolons/end-kept-on-a-line-kept-for-the-word-acctitle] [fixture:
+semicolons/end-kept-on-a-line-kept-for-the-word-direction]
 
 The lists compared are those of the lines as formatting prints them, with their
 spacing and their line breaks, together with every other `;` that the same
