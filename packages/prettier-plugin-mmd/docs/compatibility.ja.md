@@ -16280,8 +16280,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   説明は `direction RL` です（mermaid.js
   は行を読む前にディレクティブを除きます）。
   コロンの形は、本文をキーワードの行に置きます。
-  ブロックの印字が空白にする U+2028 と U+2029 は、この行終端に数えません
-  （[行区切り](./sequence.ja.md#行区切り)）。
+  ブロックの印字が空白にする U+2028 と U+2029 は、
+  この行終端に数えません（[行区切り](./sequence.ja.md#行区切り)）。
   `accDescr {`、U+2028、`direction}` は `accDescr: direction` に印字します。
   class 図、state 図、C4 図では、この規則が `accDescr` より前にあるため、
   `accDescr: direction RL` は方向を設定し、説明が空になるか、
