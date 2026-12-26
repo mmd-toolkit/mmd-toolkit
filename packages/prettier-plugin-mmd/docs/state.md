@@ -2795,7 +2795,8 @@ the lines of a `classDef`, a `style`, or a `state` statement would make a
 direction statement of the line on which it starts, its line breaks stay, with
 the usual continuation indentation: `classDef c`, a line break, and
 `direction LR` is printed so, since mermaid.js reads `classDef c direction LR`
-as a direction statement, and the class is lost.
+as a direction statement, and the class is lost. The body of a composite state
+differs, as described after the fixtures of this paragraph.
 
 [test: state: keeps the line break of a classDef before a direction line] [test:
 state: keeps the line break of a style before a direction line] [test: state:
@@ -2805,8 +2806,42 @@ break after state before a direction line] [test: state: keeps the line break
 after as before a direction line] [test: state: keeps the line break before as
 where it would end a direction line] [test: state: keeps the line break before a
 lower case direction line] [test: state: keeps the line break before a direction
-whose value stands on the next line] [test: state: keeps the line break before a
-direction line in a composite state]
+whose value stands on the next line]
+
+In the body of a composite state, mermaid.js reads `classDef`, `class`, `style`,
+and `state` before it looks for a direction statement, so the lines of such a
+statement are joined there: `classDef c`, a line break, and `direction LR` is
+printed as `classDef c direction LR`. The line breaks stay where another
+statement stands before it on a line whose statements are printed together, as
+in `A; classDef c`, since mermaid.js reads that line from its start, and in a
+`note`, which it reads after it looks for a direction statement. The `{` of its
+body is no such statement where `state` starts that line, as in
+`state A; { classDef c`.
+
+[test: state: joins a classDef of a composite state on the line that opens its
+body with a `;`] [test: state: joins a classDef of a composite state whose next
+line starts with direction] [test: state: joins a class statement of a composite
+state whose next line starts with direction] [test: state: joins a style of a
+composite state whose next line starts with direction] [test: state: joins a
+state statement of a composite state whose next line starts with as] [test:
+state: joins a classDef of a composite state after a transition on its line]
+[test: state: keeps the line break of a classDef after a statement on a kept
+line] [test: state: keeps the line break of a note before a direction line in a
+composite state]
+
+A line break inside quotes stays in print, so a `direction` after it, in the
+quoted text or after the closing quote, starts no direction statement and keeps
+no line break: `state`, a line break, `"review`, a line break, and
+`direction LR" as N` is printed with `state "review` on its first line. Where
+the first line of the quoted text holds `direction` with its value, or ends with
+`direction` before it, the line break before the quotes stays.
+
+[test: state: joins a state before a quoted text whose second line holds a
+direction] [test: state: keeps the line break before a quoted text whose first
+line holds a direction] [test: state: keeps the line break before a quoted
+direction whose value stands on the next line] [test: state: prints {} after a
+quoted text whose second line holds a direction] [test: state: joins a floating
+note whose second line holds a direction]
 
 `classDef c` followed by a line `fill:red` is printed as `classDef c fill: red`,
 since [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)

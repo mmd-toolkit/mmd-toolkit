@@ -53412,6 +53412,31 @@ describe("a direction line that printing a statement on one line would make", ()
       "erDiagram\nclassDef c x:y, \n:Direction lr\n",
       "erDiagram\n  classDef c x:y, \n:Direction lr\n",
     ],
+    [
+      "ER: keeps an attribute on the line of its `{` where U+2028 after a directive stays",
+      'erDiagram\nA {%%{init: {}}%%\u2028int id "direction LR;"\u2028}\n',
+      'erDiagram\n  A { %%{init: {}}%%\u2028int id "direction LR;"\u2028\n  }\n',
+    ],
+    [
+      "ER: keeps an attribute on the line of its `{` where U+2028 before a directive stays",
+      'erDiagram\nA {\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
+      'erDiagram\n  A {\u2028%%{init: {}}%%int id "direction LR;"\u2028\n  }\n',
+    ],
+    [
+      "ER: keeps two attributes on the line of their `{` where U+2028 before a directive between them stays",
+      'erDiagram\nA {\u2028int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
+      'erDiagram\n  A { int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028\n  }\n',
+    ],
+    [
+      "ER: joins a style where U+2028 after a directive stays before the style with the direction",
+      "erDiagram\nstyle A x:y,%%{init: {}}%%\u2028\n:direction LR\n",
+      "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction LR\n",
+    ],
+    [
+      "ER: joins a style where U+2028 before a directive stays before an earlier style",
+      "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%a:b,\u2028\n:direction LR\n",
+      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%a:b, :direction LR\n",
+    ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
   })
@@ -53465,9 +53490,69 @@ describe("a state statement that joining would turn into a direction line", () =
       "stateDiagram-v2\n  classDef c\n    direction\n  LR\n",
     ],
     [
-      "state: keeps the line break before a direction line in a composite state",
+      "state: joins a classDef of a composite state on the line that opens its body with a `;`",
+      "stateDiagram-v2\nstate Parent {\nstate Child; { classDef c\ndirection LR\n}\n}\n",
+      "stateDiagram-v2\n  state Parent {\n    state Child; { classDef c direction LR\n    }\n  }\n",
+    ],
+    [
+      "state: joins a classDef of a composite state whose next line starts with direction",
       "stateDiagram-v2\nstate B {\nclassDef c\ndirection LR\n}\n",
-      "stateDiagram-v2\n  state B {\n    classDef c\n      direction LR\n  }\n",
+      "stateDiagram-v2\n  state B {\n    classDef c direction LR\n  }\n",
+    ],
+    [
+      "state: joins a class statement of a composite state whose next line starts with direction",
+      "stateDiagram-v2\nstate B {\nclass\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state B {\n    class direction LR\n  }\n",
+    ],
+    [
+      "state: joins a style of a composite state whose next line starts with direction",
+      "stateDiagram-v2\nstate B {\nstyle A\ndirection LR,fill:blue\n}\n",
+      "stateDiagram-v2\n  state B {\n    style A direction LR,fill: blue\n  }\n",
+    ],
+    [
+      "state: joins a state statement of a composite state whose next line starts with as",
+      'stateDiagram-v2\nstate B {\nstate "d"\nas direction LR\n}\n',
+      'stateDiagram-v2\n  state B {\n    state "d" as direction LR\n  }\n',
+    ],
+    [
+      "state: joins a classDef of a composite state after a transition on its line",
+      "stateDiagram-v2\nstate B {\ns1 --> s2 classDef c\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state B {\n    s1 --> s2\n    classDef c direction LR\n  }\n",
+    ],
+    [
+      "state: keeps the line break of a classDef after a statement on a kept line",
+      "stateDiagram-v2\nstate B {\nA; classDef c\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state B {\n    A; classDef c\n      direction LR\n  }\n",
+    ],
+    [
+      "state: keeps the line break of a note before a direction line in a composite state",
+      "stateDiagram-v2\nstate B {\nnote left of\nA : x direction LR\n}\n",
+      "stateDiagram-v2\n  state B {\n    note left of\n      A : x direction LR\n  }\n",
+    ],
+    [
+      "state: joins a state before a quoted text whose second line holds a direction",
+      'stateDiagram-v2\nstate\n"review\ndirection LR" as N\n',
+      'stateDiagram-v2\n  state "review\ndirection LR" as N\n',
+    ],
+    [
+      "state: keeps the line break before a quoted text whose first line holds a direction",
+      'stateDiagram-v2\nstate\n"x direction LR\ny" as N\n',
+      'stateDiagram-v2\n  state\n    "x direction LR\ny" as N\n',
+    ],
+    [
+      "state: keeps the line break before a quoted direction whose value stands on the next line",
+      'stateDiagram-v2\nstate\n"x direction\nLR" as N\n',
+      'stateDiagram-v2\n  state\n    "x direction\nLR" as N\n',
+    ],
+    [
+      "state: prints {} after a quoted text whose second line holds a direction",
+      'stateDiagram-v2\nstate\n"review\ndirection LR" as N {\n}\n',
+      'stateDiagram-v2\n  state "review\ndirection LR" as N {}\n',
+    ],
+    [
+      "state: joins a floating note whose second line holds a direction",
+      'stateDiagram-v2\nnote\n"x\ndirection LR" as N\n',
+      'stateDiagram-v2\n  note "x\ndirection LR" as N\n',
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
@@ -53476,6 +53561,41 @@ describe("a state statement that joining would turn into a direction line", () =
 
 describe("a `;` that keeps a direction and its value apart", () => {
   it.each([
+    [
+      "ER: keeps the `;` of a style whose directive holds U+2028",
+      "erDiagram\nstyle A %%{init: {}\u2028}%%x:direction;\nLR\n",
+      "erDiagram\n  style A %%{init: {}\u2028}%% x:direction;\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where U+2028 and a directive after a `,` stay",
+      "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where U+2029 and a directive after a `,` stay",
+      "erDiagram\nstyle A x:y,\u2029%%{init: {}}%%\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y,\u2029%%{init: {}}%%\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a classDef where U+2028 and a directive after a `,` stay",
+      "erDiagram\nclassDef c x:y,\u2028%%{init: {}}%%\n:direction;\nLR\n",
+      "erDiagram\n  classDef c x:y,\u2028%%{init: {}}%%\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where U+2028 and a directive stay on the line of the `;`",
+      "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%:direction;\nLR\n",
+      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%:direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where U+2028 after a directive stays",
+      "erDiagram\nstyle A x:y,%%{init: {}}%%\u2028\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style where the statement before it holds U+2028",
+      "erDiagram\nA\u2028\nstyle B x:y,:direction;\nLR\n",
+      "erDiagram\n  A\u2028\n  style B x:y,:direction;\n  LR\n",
+    ],
     [
       "ER: keeps the `;` of a style before a lower case direction value",
       "erDiagram\nstyle A x:y,:DIRECTION;\nlr\n",

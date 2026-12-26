@@ -272,13 +272,17 @@ mermaid.js が拒否します。
 ただし、属性を `{` の行に印字するとその行が方向の行になる所では、
 属性をそこに残しません。
 mermaid.js はその行を拒否します。
-`{` と属性の間の U+2028 や U+2029 は印字で落ちますが、
+属性の前の空白にコメントもディレクティブもないとき、
+そこの U+2028 や U+2029 は印字で落ちますが、
 書かれたテキストではその文字が方向の行の届く範囲を切っています。
 そのため `A {`、U+2028、`int id "direction LR;"`、U+2028、`}` は、
 属性を単独の行に置いて印字します。
-属性のコメントの中のように `direction` の前に残る U+2028 や U+2029 があれば、
-属性はその行に残ります。
+属性のコメントの中やディレクティブのそばのように、
+`direction` の前に残る U+2028 や U+2029 があれば、属性はその行に残ります。
 
+[test: ER: keeps an attribute on the line of its `{` where U+2028 after a directive stays]
+[test: ER: keeps an attribute on the line of its `{` where U+2028 before a directive stays]
+[test: ER: keeps two attributes on the line of their `{` where U+2028 before a directive between them stays]
 [test: ER: puts an attribute on a line of its own where the line of its `{` would be a direction line]
 [test: ER: moves two attributes off the line of their `{` where the second would make a direction line]
 [test: ER: keeps an attribute on the line of its `{` where U+2028 in its comment stops the direction line]
@@ -3486,10 +3490,12 @@ semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-uni
 mermaid.js は `style A x:y,:direction;`、改行、
 `LR` を style と次の文として読み、`;` がないと方向の指定として読んで、
 スタイルが失われます。
-その行の `direction` より前の U+2028 や U+2029 は、
+`direction` より前にあって印字に残る U+2028 や U+2029 は、文の前の行にあっても、
 方向の行が届く範囲をそこで切るので、そこでは `;` を削除します。
-ただし、その文字が `,` の後にあるときは、
-スタイルの空白の整形がそこから文字を落とすので除きます。
+`,` の直後の空白にあり、後にコメントもディレクティブも続かないその文字は、
+スタイルの空白の整形が落とすので、数えません。
+ディレクティブやコメントの中の文字も、mermaid.js が行を読む前に取り除くので、
+数えません。
 
 [test: ER: keeps the `;` of a style between a direction and its value]
 [test: ER: keeps the `;` of a style before a lower case direction value]
@@ -3501,6 +3507,13 @@ mermaid.js は `style A x:y,:direction;`、改行、
 [test: ER: keeps the `;` of a style before a comment line and a direction value]
 [test: ER: drops the `;` of a style where U+2028 inside a style stops the direction line]
 [test: ER: drops the `;` of a style where no direction value follows]
+[test: ER: keeps the `;` of a style whose directive holds U+2028]
+[test: ER: drops the `;` of a style where U+2028 and a directive after a `,` stay]
+[test: ER: drops the `;` of a style where U+2029 and a directive after a `,` stay]
+[test: ER: drops the `;` of a classDef where U+2028 and a directive after a `,` stay]
+[test: ER: drops the `;` of a style where U+2028 and a directive stay on the line of the `;`]
+[test: ER: drops the `;` of a style where U+2028 after a directive stays]
+[test: ER: keeps the `;` of a style where the statement before it holds U+2028]
 
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
@@ -3912,6 +3925,8 @@ mermaid.js は `classDef` 文や `style`
 スタイルの中にあって `direction` より前にある U+2028 や U+2029 は、
 方向の行が届く範囲をそこで切るので、その行はつなぎます。
 スタイルの前にある文字は、つなぐときに落ちるので、何も切りません。
+ただし、スタイルの前の空白にコメントやディレクティブがあるときは、
+その文字は印字に残り、同じく届く範囲を切ります。
 
 [test: ER: keeps a classDef over lines as written where one line would be a direction line]
 [test: ER: keeps a style over lines as written where one line would be a direction line]
@@ -3921,6 +3936,8 @@ mermaid.js は `classDef` 文や `style`
 [test: ER: keeps a classDef over lines as written before a lower case direction value]
 [test: ER: joins a classDef where U+2028 inside a style stops the direction line]
 [test: ER: joins a classDef where no direction value follows the direction]
+[test: ER: joins a style where U+2028 after a directive stays before the style with the direction]
+[test: ER: joins a style where U+2028 before a directive stays before an earlier style]
 
 改行が残る文は、2 つのスタイルの間のコンマの後ろにある空白、タブ、
 ノーブレークスペース、U+3000 の連なりと、コンマの前にある空白とタブの連なりを、

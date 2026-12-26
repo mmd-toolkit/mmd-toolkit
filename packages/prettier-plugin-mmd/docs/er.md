@@ -290,17 +290,22 @@ before its `}` (`T {int a}` on such a line is `T { int a }`), except on a line
 that holds a `;`, where its `}` goes to a line of its own. The attributes do not
 stay on the line of the `{`, though, where printing them there would make a
 direction line of that line, which mermaid.js rejects: printing drops a U+2028
-or a U+2029 between the `{` and an attribute, and in the written text that
-character ends what a direction line can reach. So `A {`, U+2028,
-`int id "direction LR;"`, U+2028, and `}` are printed with the attribute on a
-line of its own. A U+2028 or a U+2029 that stays before `direction`, as in the
-comment of an attribute, keeps the attributes there.
+or a U+2029 before an attribute where no comment or directive stands in the
+whitespace before it, and in the written text that character ends what a
+direction line can reach. So `A {`, U+2028, `int id "direction LR;"`, U+2028,
+and `}` are printed with the attribute on a line of its own. A U+2028 or a
+U+2029 that stays before `direction`, as in the comment of an attribute or
+beside a directive, keeps the attributes there.
 
-[test: ER: puts an attribute on a line of its own where the line of its `{`
-would be a direction line] [test: ER: moves two attributes off the line of their
-`{` where the second would make a direction line] [test: ER: keeps an attribute
-on the line of its `{` where U+2028 in its comment stops the direction line]
-[fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
+[test: ER: keeps an attribute on the line of its `{` where U+2028 after a
+directive stays] [test: ER: keeps an attribute on the line of its `{` where
+U+2028 before a directive stays] [test: ER: keeps two attributes on the line of
+their `{` where U+2028 before a directive between them stays] [test: ER: puts an
+attribute on a line of its own where the line of its `{` would be a direction
+line] [test: ER: moves two attributes off the line of their `{` where the second
+would make a direction line] [test: ER: keeps an attribute on the line of its
+`{` where U+2028 in its comment stops the direction line] [fixture:
+attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
 attribute-blocks/directive-after-opening-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
 attribute-blocks/subgraph-header-line-spaces-after-brace] [fixture:
@@ -3479,9 +3484,12 @@ direction line: the line before the `;` ends with `direction`, and `TB`, `BT`,
 `RL`, or `LR` follows on a later line, all in any case. mermaid.js reads
 `style A x:y,:direction;`, a line break, and `LR` as a style and then a
 statement, and without the `;` as a direction, which drops the style. A U+2028
-or a U+2029 before `direction` on that line ends what a direction line can
-reach, so the `;` is dropped there, except where the character stands after a
-`,`, from where the spacing of styles drops it.
+or a U+2029 before `direction` that stays in print ends what a direction line
+can reach, also on an earlier line of the statement, so the `;` is dropped
+there. The spacing of styles drops such a character from the whitespace right
+after a `,` where no comment or directive follows it, and there it does not
+count, and neither does one inside a directive or a comment, which mermaid.js
+removes before it reads the line.
 
 [test: ER: keeps the `;` of a style between a direction and its value] [test:
 ER: keeps the `;` of a style before a lower case direction value] [test: ER:
@@ -3493,7 +3501,14 @@ before it between a direction and its value] [test: ER: keeps the `;` of a style
 before empty lines and a direction value] [test: ER: keeps the `;` of a style
 before a comment line and a direction value] [test: ER: drops the `;` of a style
 where U+2028 inside a style stops the direction line] [test: ER: drops the `;`
-of a style where no direction value follows]
+of a style where no direction value follows] [test: ER: keeps the `;` of a style
+whose directive holds U+2028] [test: ER: drops the `;` of a style where U+2028
+and a directive after a `,` stay] [test: ER: drops the `;` of a style where
+U+2029 and a directive after a `,` stay] [test: ER: drops the `;` of a classDef
+where U+2028 and a directive after a `,` stay] [test: ER: drops the `;` of a
+style where U+2028 and a directive stay on the line of the `;`] [test: ER: drops
+the `;` of a style where U+2028 after a directive stays] [test: ER: keeps the
+`;` of a style where the statement before it holds U+2028]
 
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
@@ -3928,8 +3943,10 @@ line of the first one. mermaid.js reads the styles of the later lines of a
 `RL`, or `LR`, in any case, as a direction once they share the line on which the
 statement starts, which drops the styles. So `classDef c x:y, `, a line break,
 and `:direction LR` stay so. A U+2028 or a U+2029 inside a style before
-`direction` ends what the direction line can reach, so those lines are joined;
-one before a style is dropped with the joining and ends nothing.
+`direction` ends what the direction line can reach, so those lines are joined.
+One before a style is dropped with the joining and ends nothing, unless a
+comment or a directive stands in the whitespace before the style: then it stays
+in print and ends the reach too.
 
 [test: ER: keeps a classDef over lines as written where one line would be a
 direction line] [test: ER: keeps a style over lines as written where one line
@@ -3940,7 +3957,9 @@ line] [test: ER: keeps a classDef over lines as written in a subgraph] [test:
 ER: keeps a classDef over lines as written before a lower case direction value]
 [test: ER: joins a classDef where U+2028 inside a style stops the direction
 line] [test: ER: joins a classDef where no direction value follows the
-direction]
+direction] [test: ER: joins a style where U+2028 after a directive stays before
+the style with the direction] [test: ER: joins a style where U+2028 before a
+directive stays before an earlier style]
 
 A statement that keeps a line break prints a run of spaces, tabs, no-break
 spaces, and U+3000 after a comma between two styles, and a run of spaces and

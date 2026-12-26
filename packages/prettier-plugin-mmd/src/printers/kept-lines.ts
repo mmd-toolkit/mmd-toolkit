@@ -4282,8 +4282,9 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
  * Whether the `;` at `offset` is all that keeps a `direction` before it and a
  * direction value after it from being read as a direction line, which takes
  * the whole line (docs/er.md, Semicolons at the end of a style statement). A
- * U+2028 or a U+2029 before the `direction` ends the reach of that line, except
- * one right after a `,`, which the spacing of styles drops.
+ * U+2028 or a U+2029 before the `direction` that stays in print ends the reach
+ * of that line, also on an earlier line of a `style` or a `classDef` statement;
+ * one inside a directive or a comment is removed before the line is read.
  */
 function separatesDirectionFromValue(source: Source, offset: number): boolean {
   const rule = directionLineRules.get(source.root.body.type)
@@ -4303,14 +4304,76 @@ function separatesDirectionFromValue(source: Source, offset: number): boolean {
   const read = before.slice(0, end)
   if (!(rule.ignoresCase ? toAsciiLowerCase(read) : read).endsWith("direction"))
     return false
-  for (let index = 0; index < read.length; index++) {
+  const from = findStyleLinesStart(source, offset)
+  const directives = findDirectiveRangesBetween(source, from, offset)
+  for (let index = from; index < offset; index++) {
     if (
-      isLineSeparator(read[index]) &&
-      !read.slice(0, index).trimEnd().endsWith(",")
+      !isLineSeparator(source.text[index]) ||
+      findTriviaAt(source, index) !== undefined ||
+      directives.some(([opens, closes]) => opens <= index && index < closes)
+    )
+      continue
+    const after = textRead(source, index, offset)
+    if (
+      (rule.ignoresCase ? toAsciiLowerCase(after) : after).includes(
+        "direction",
+      ) &&
+      !isDroppedByStyleSpacing(source, from, index)
     )
       return false
   }
   return true
+}
+
+/**
+ * Where the lines start that the lexer reads up to the `;` at `offset`: the
+ * start of the `style` or `classDef` statement that the last token before the
+ * `;` stands in, which can go over lines, or else the start of its line.
+ */
+function findStyleLinesStart(source: Source, offset: number): number {
+  const lineStart = lineStartOf(source, offset)
+  const last = findTokensBetween(source, lineStart, offset).at(-1)
+  const statement =
+    last === undefined ? undefined : findHoldingStatement(source, last.range[0])
+  return statement !== undefined &&
+    (statement.type.endsWith("StyleStatement") ||
+      statement.type.endsWith("ClassDefStatement"))
+    ? statement.range[0]
+    : lineStart
+}
+
+/**
+ * Whether the spacing of styles drops the separator at `offset`: it stands in
+ * whitespace right after a `,`, and no comment or directive follows it there.
+ */
+function isDroppedByStyleSpacing(
+  source: Source,
+  from: number,
+  offset: number,
+): boolean {
+  return (
+    source.text.slice(from, offset).trimEnd().endsWith(",") &&
+    !source.text.slice(offset).trimStart().startsWith("%%")
+  )
+}
+
+/**
+ * The first line feed inside a token from `start` to `end`, such as that of a
+ * quoted text, or `end` where there is none. A line feed of a directive inside
+ * a token does not count.
+ */
+function findWrittenBreak(source: Source, start: number, end: number): number {
+  const directives = findDirectiveRangesBetween(source, start, end)
+  for (const { range } of findTokensBetween(source, start, end)) {
+    for (let offset = range[0]; offset < Math.min(range[1], end); offset++) {
+      if (
+        source.text[offset] === "\n" &&
+        !directives.some(([from, to]) => from <= offset && offset < to)
+      )
+        return offset
+    }
+  }
+  return end
 }
 
 /**
@@ -4320,7 +4383,9 @@ function separatesDirectionFromValue(source: Source, offset: number): boolean {
  * direction where they are written, and reads as one from the first character
  * of their line once they are on it (docs/er.md, Attribute blocks and
  * Multi-line statements). A U+2028 or a U+2029 ends the reach of the direction
- * line, but not one right before one of the `items`, which printing drops.
+ * line, but not one right before one of the `items`, which printing drops
+ * where no comment or directive stands in the whitespace before the item. A
+ * line break inside a token stays, as the kept breaks do.
  */
 export function joinsIntoUnreadDirectionLine(
   source: Source,
@@ -4332,14 +4397,16 @@ export function joinsIntoUnreadDirectionLine(
   const rule = directionLineRules.get(source.root.body.type)
   if (rule === undefined) return false
   const itemStarts = new Set(
-    items.map(({ range }) => {
+    items.flatMap(({ range }) => {
       let offset = range[0]
       while (isWhitespace(source.text[offset])) offset++
-      return offset
+      let before = offset
+      while (isWhitespace(source.text[before - 1])) before--
+      return findTriviaAt(source, before - 1) === undefined ? [offset] : []
     }),
   )
   const joinedEnd = Math.min(
-    end,
+    findWrittenBreak(source, start, end),
     minOf([...keptBreaks].filter((at) => at > start)),
   )
   for (const [index, segment] of readSegments(

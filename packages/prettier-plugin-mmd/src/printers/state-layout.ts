@@ -393,6 +393,40 @@ function findAliasCommentGapStretches(
   return end === null || end === start ? [] : [{ start, end }]
 }
 
+const wordsBeforeDirectionRule = ["classdef", "class", "style", "state"]
+
+/**
+ * Whether the composite body context reads a statement of a body before it
+ * tries the direction line: it starts with `classDef`, `class`, `style`, or
+ * `state`, and no text that the lexer reads stands before it on its printed
+ * line, which only a kept line leaves there. The `{` of its body does not
+ * count where `state` starts that line, which is then read with no direction
+ * line up to the `{` (diagrams/state.md, The composite body context).
+ */
+function startsBeforeDirectionRule(
+  source: Source,
+  statement: StateSimpleStatement | StateBodyStatement,
+): boolean {
+  const [start, end] = statement.range
+  if (!startsWithWord(textRead(source, start, end), wordsBeforeDirectionRule))
+    return false
+  const line = lineStartOf(source, start)
+  const before = textRead(source, line, start).trim()
+  return (
+    before === "" ||
+    (before.endsWith("{") && startsWithWord(before, ["state"])) ||
+    !findStateKeptLines(source).joined.has(line)
+  )
+}
+
+/** Whether `text` starts with one of the `words`, in any case, and whitespace. */
+function startsWithWord(text: string, words: readonly string[]): boolean {
+  const read = toAsciiLowerCase(text)
+  return words.some(
+    (word) => read.startsWith(word) && isWhitespace(read[word.length]),
+  )
+}
+
 /**
  * Whether a `{` stands in the text between `start` and `end`, outside its
  * directives and comments: the `{` that mermaid.js reads as the body of the
@@ -528,14 +562,17 @@ export function layoutStateStatement(
   ]
   // Joining the lines of a statement can expose state's case-insensitive
   // direction rule. Keep the continuation layout then (diagrams/state.md, The
-  // direction line; docs/state.md, Multi-line statements).
-  const keepsDirectionValue = joinsIntoUnreadDirectionLine(
-    source,
-    [start, readEnd],
-    [],
-    keptBreaks,
-    lineEndOf(source, start),
-  )
+  // composite body context and The direction line; docs/state.md, Multi-line
+  // statements).
+  const keepsDirectionValue =
+    !(inBody && startsBeforeDirectionRule(source, statement)) &&
+    joinsIntoUnreadDirectionLine(
+      source,
+      [start, readEnd],
+      [],
+      keptBreaks,
+      lineEndOf(source, start),
+    )
   const atoms = collectAtoms(
     source,
     start,
