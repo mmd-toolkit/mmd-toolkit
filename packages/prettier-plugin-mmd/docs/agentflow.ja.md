@@ -2541,6 +2541,16 @@ mermaid.js は、
 そのどちらかが `;` を持つときも、後の `;` は何も増やしません。
 そのときの `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
 スタイルの並びに空白を入れます。
+並びより後の文が flow に足す最初の新しいメンバーが `;` のときも、
+空白を入れます。
+`;` だけの行が後に続く場合がその例です。
+flow がすでに持つメンバーと、自身の名前や、先に閉じた flow、
+`global` ブロックのメンバーのように mermaid.js が flow から外すメンバーは、
+新しいメンバーではありません。
+ただし `__proto__` は mermaid.js が毎回残すので、
+すでに持っていても新しいメンバーです。
+2 つの間に `B` の行があるときのように、ほかの新しいメンバーが先に来るときは、
+並びの中の空白を残します。
 自身の id が `;` の flow は、`;` をメンバーに持ちません。
 その中の並びにも空白を入れ、後の flow の中の並びは書かれたままの空白を残します。
 その `;` の直前のメンバーが `hasOwnProperty` のときも、
@@ -2554,6 +2564,15 @@ mermaid.js は、
 [fixture: kept-lines/ignored-semicolon-before-global-semicolon]
 [fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon]
 [fixture: kept-lines/ignored-semicolon-after-flow-named-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-closed-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-global-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-own-name]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-new-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-generated-id]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-generated-own-id]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-repeated-proto]
+[test: U+2028 after a `;` that follows the styles of a line in a flow]
 
 スタイルを整えると読み方が変わり、
 ほかの隙間を書かれたままにしてもそれを防げないときは、

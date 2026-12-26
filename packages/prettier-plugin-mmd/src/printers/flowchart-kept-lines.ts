@@ -10,8 +10,7 @@ import { traverseNodes } from "@mmd-toolkit/parser"
 import {
   hasSpaceBeforeOneWordName,
   namesSubgraphId,
-  findSubgraphMembers,
-  isMemberLeftOut,
+  holdsSemicolonMember,
 } from "./flowchart-clusters.ts"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
@@ -221,13 +220,8 @@ function findKeptHeaderEnd(
       kept.verbatim.has(line) ||
       holdsKeptSemicolon(source, line, lineEndOf(source, offset))
     ) {
-      // The header's `;` would be the first member, so it changes nothing
-      // where mermaid.js leaves every `;` out, or where the first member that
-      // is left is a `;` already.
-      const first = findSubgraphMembers(source, subgraph.body).find(
-        (member) => !isMemberLeftOut(source, subgraph, member),
-      )
-      return isMemberLeftOut(source, subgraph, ";") || first === ";"
+      // The header's `;` would stand before the statements of the body.
+      return holdsSemicolonMember(source, subgraph, offset)
         ? undefined
         : keptEnd
     }

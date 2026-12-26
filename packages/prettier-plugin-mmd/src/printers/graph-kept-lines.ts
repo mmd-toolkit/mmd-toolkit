@@ -45,12 +45,7 @@ import {
   agentflowValueNodeTypes,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
-import {
-  findFlowMembers,
-  findSubgraphMembers,
-  hasSpaceBeforeOneWordName,
-  isMemberLeftOut,
-} from "./flowchart-clusters.ts"
+import { holdsSemicolonMember } from "./flowchart-clusters.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
 import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
 import { findGraphEndKeyword } from "./graph-layout.ts"
@@ -177,42 +172,6 @@ export function isFlowchartStyleStatement(
 
 const DIRECTION = "direction"
 const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
-
-/**
- * Whether a `;` at `offset` adds no member to a subgraph or a flow: the
- * statements before it give it the member `;`, or mermaid.js leaves every `;`
- * out of it. Not where one of those statements may give `hasOwnProperty`,
- * which no member may follow.
- */
-function holdsSemicolonMember(
-  source: Source,
-  container: FlowchartSubgraphStatement | AgentflowFlowStatement,
-  offset: number,
-): boolean {
-  /** Whether the statement ends before the `;` at `offset`. */
-  function isBefore(statement: GraphStatement): boolean {
-    return statement.range[1] <= offset
-  }
-
-  const members =
-    container.type === "FlowchartSubgraphStatement"
-      ? findSubgraphMembers(source, container.body.filter(isBefore))
-      : findFlowMembers(container.body.filter(isBefore))
-  const statements: readonly GraphStatement[] = container.body
-  return (
-    (members.includes(";") || isMemberLeftOut(source, container, ";")) &&
-    !members.some((member) => member.trim() === "hasOwnProperty") &&
-    // With more whitespace before its name, a nested subgraph has a generated
-    // id in some versions and its name in the pinned one.
-    !statements.some(
-      (statement) =>
-        isBefore(statement) &&
-        statement.type === "FlowchartSubgraphStatement" &&
-        statement.name.value === "hasOwnProperty" &&
-        hasSpaceBeforeOneWordName(source, statement),
-    )
-  )
-}
 
 /** The graph containers whose body is visited by the shared line rules. */
 export function holdsStatements(

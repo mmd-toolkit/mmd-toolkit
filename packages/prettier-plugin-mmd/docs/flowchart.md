@@ -310,9 +310,17 @@ A later `;` adds nothing either where the subgraph already has a `;` as a member
 before it, as from a line of only `;`, or where a subgraph that closes before it
 has one, since mermaid.js leaves out of a subgraph the members that an earlier
 one has. The style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};`
-is then spaced. In a subgraph whose own id is `;`, a list keeps its spacing
-where spacing it would add the `;`, since some of the versions that count then
-reject the diagram (see
+is then spaced. It is spaced too where `;` is the first new member that the
+statements after the list give the subgraph, as where a line of only `;` follows
+it: that member keeps its place with the space or without it. A member that the
+subgraph already has, or that mermaid.js leaves out of it, as its own id or a
+member of a subgraph that closes before it, is not a new one, except
+`__proto__`, which mermaid.js keeps each time. A subgraph name of one word after
+more than one whitespace character is its id here, as 12.x reads it. Where
+another new member comes first, as from a line of `B` between the two, the list
+keeps its spacing, since the `;` that the space adds would come before `B`. In a
+subgraph whose own id is `;`, a list keeps its spacing where spacing it would
+add the `;`, since some of the versions that count then reject the diagram (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 So does a list in a later subgraph, since that id is no member of the earlier
 one, and a list where the last member before the `;` is `hasOwnProperty`, which
@@ -347,6 +355,41 @@ statements-one-per-line/ignored-semicolon-after-nested-has-own-property-before-b
 statements-one-per-line/ignored-semicolon-after-nested-has-own-property-before-semicolon]
 [fixture:
 statements-one-per-line/ignored-semicolon-after-nested-has-own-property-after-block]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-member]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-closed-member]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-nested-member]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-own-id]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-new-member]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-comment]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-directive]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-empty-line]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-before-new-member]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-generated-id]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-repeated-proto]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-spaced-name]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-spaced-name-claimed-id]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-spaced-name-claimed]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-spaced-name-elsewhere]
+[test: U+2028 after a `;` that follows the styles of a line in a subgraph, in a
+flowchart] [test: U+2028 before a `;` that follows the styles of a line in a
+subgraph, in a flowchart] [test: U+2029 after a `;` that follows the styles of a
+line in a subgraph, in a flowchart] [test: U+2029 before a `;` that follows the
+styles of a line in a subgraph, in a flowchart]
 
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
@@ -5717,7 +5760,8 @@ own.
 [fixture: subgraph-header/multiline-block-after-closed-member-semicolon]
 [fixture: subgraph-header/multiline-block-after-earlier-member-semicolon-first]
 [fixture: subgraph-header/multiline-block-own-id-semicolon-first] [fixture:
-subgraph-header/multiline-block-after-own-id-of-earlier-subgraph]
+subgraph-header/multiline-block-after-own-id-of-earlier-subgraph] [fixture:
+subgraph-header/multiline-block-before-generated-nested-member]
 
 The formatter keeps the lines from the one where the first of the blocks starts
 through the one where the last of them ends, also when the name or title spans
