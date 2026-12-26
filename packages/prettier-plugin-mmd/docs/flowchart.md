@@ -5499,6 +5499,18 @@ subgraph-header/name-whitespace-before-directive-kept] [fixture:
 subgraph-header/name-whitespace-after-directive-kept] [fixture:
 subgraph-header/long-markdown-title-runs-kept]
 
+In such a name, a `;` that the line rule ignores and that only spaces and tabs
+follow on the line is left out with them, and with those before it: without them
+the name ends before the `;`, so `subgraph style:#x y ;  ` is printed
+`subgraph style:#x y`. It stays where a directive follows it.
+
+[fixture:
+subgraph-header/name-several-words-ignored-semicolon-and-blanks-dropped]
+[fixture:
+subgraph-header/name-several-words-blanks-around-ignored-semicolon-dropped]
+[fixture:
+subgraph-header/name-several-words-ignored-semicolon-before-directive-kept]
+
 A `;` that the line rule ignores at the end of a one-word name without a title
 (see [Semicolons](#semicolons)) is not read, so the spaces and tabs after it end
 the name too: `subgraph style:#x; ` has a generated id, while

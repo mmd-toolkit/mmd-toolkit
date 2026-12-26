@@ -2838,6 +2838,25 @@ click で終わる名前が読むことになる所では印字しません。
 [fixture: kept-lines/flow-description-after-data-kept]
 [fixture: kept-lines/flow-description-with-directive]
 
+`global` の行では、前の文の空白を整えることや、`end` が行を離れることで、
+行の規則がブロックの後ろの `;` を無視するようになることがあります。
+テキストの前にディレクティブがないブロックは、
+そのときは 1 回でコロン形にします。
+`global;A-->click;B[style];C:[ #x];accDescr{d};end` は
+`global;A --> click;B[style];C:[#x];accDescr: d;` と印字し、
+`end` は次の行に置きます。
+`;` の後ろにディレクティブがあるときや、本体の行でも同じです。
+空のブロックは波括弧のままにし、その `;` の前の空白を除きます。
+`accDescr {} ;end` の行は `accDescr {};` で終わります。
+ブロックのテキストの前にディレクティブがあるときは、
+`;` が読まれるままになるように、`#x` の前の空白を残します。
+
+[fixture: kept-lines/global-header-description-before-end-takes-colon]
+[fixture: kept-lines/global-header-description-directive-after-semicolon-takes-colon]
+[fixture: kept-lines/global-body-description-before-end-takes-colon]
+[fixture: kept-lines/global-header-empty-description-space-before-semicolon-dropped]
+[fixture: kept-lines/global-header-description-directive-before-brace-kept-spacing]
+
 `A-->click;flow f` でフローが始まるときも、本文を字下げし、
 `X-->Y` を `X --> Y` と印字します。
 次の行が `B-->click;style B fill:#f00,stroke:red;accDescr {d};` のときは、

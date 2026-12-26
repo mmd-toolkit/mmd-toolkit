@@ -2631,6 +2631,24 @@ kept-lines/titled-flow-description-kept] [fixture:
 kept-lines/flow-description-after-data-kept] [fixture:
 kept-lines/flow-description-with-directive]
 
+On a line of a `global`, the line rule can come to ignore the `;` after a block
+only by the spacing of the statements before it, or only once `end` has left the
+line. A block with no directive before its text then takes the colon at once:
+`global;A-->click;B[style];C:[ #x];accDescr{d};end` is printed
+`global;A --> click;B[style];C:[#x];accDescr: d;`, with `end` on the next line.
+So it is with a directive after the `;`, and on a line of the body. An empty
+block keeps its braces, and the space before that `;` is left out:
+`accDescr {} ;end` ends its line in `accDescr {};`. With a directive before the
+text of the block, `#x` keeps the space before it, so that the `;` is still
+read.
+
+[fixture: kept-lines/global-header-description-before-end-takes-colon] [fixture:
+kept-lines/global-header-description-directive-after-semicolon-takes-colon]
+[fixture: kept-lines/global-body-description-before-end-takes-colon] [fixture:
+kept-lines/global-header-empty-description-space-before-semicolon-dropped]
+[fixture:
+kept-lines/global-header-description-directive-before-brace-kept-spacing]
+
 When `A-->click;flow f` opens a flow, the formatter indents the body and prints
 `X-->Y` as `X --> Y`. On the next line, `B-->click;` keeps the style and the
 description together in `B-->click;style B fill:#f00,stroke:red;accDescr {d};`.

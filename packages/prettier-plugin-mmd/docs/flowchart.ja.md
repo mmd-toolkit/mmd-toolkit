@@ -5819,6 +5819,17 @@ markdown 文字列や swimlane 図でも同じで、
 [fixture: subgraph-header/name-whitespace-after-directive-kept]
 [fixture: subgraph-header/long-markdown-title-runs-kept]
 
+複数の語からなる名前では、行の規則が無視する `;` で、
+行の後ろに空白とタブしかないものは、その空白とタブ、
+手前の空白とタブと一緒に除きます。
+空白がなければ名前は `;` の手前で終わるためで、
+`subgraph style:#x y ;  ` は `subgraph style:#x y` と印字します。
+ディレクティブが続くときは残します。
+
+[fixture: subgraph-header/name-several-words-ignored-semicolon-and-blanks-dropped]
+[fixture: subgraph-header/name-several-words-blanks-around-ignored-semicolon-dropped]
+[fixture: subgraph-header/name-several-words-ignored-semicolon-before-directive-kept]
+
 行の規則が無視する `;` がタイトルのない 1 語の名前の終わりにある行では、
 その `;` は読まれないので、
 後ろの空白とタブも名前を終わらせます（[セミコロン](#セミコロン)を参照）。

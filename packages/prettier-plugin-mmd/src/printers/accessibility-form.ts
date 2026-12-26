@@ -707,18 +707,21 @@ interface DescriptionForm {
 }
 
 /**
- * On a joined graph line, spacing an earlier statement can make the line
- * rule ignore a final empty statement. Use the gaps left by the layout and
- * print the colon directly. A comment after the `;` would enter the text
- * (docs/flowchart.md, Statements one per line, and docs/agentflow.md,
- * Kept lines).
+ * Whether the line rule ignores, on the printed line `[from, to)`, the `;` of
+ * an empty statement `last` that ends it after the description block
+ * `statement`: spacing an earlier statement, or moving the closing off the
+ * line, can make it do so. `undefined` where it does not. Use the gaps left by
+ * the layout and print the colon directly, as `colonForm`, where the block has
+ * one. A comment after the `;` would enter the text (docs/flowchart.md,
+ * Statements one per line, and docs/agentflow.md, Kept lines).
  */
 export function printDescriptionBeforeSemicolon(
   source: Source,
   statement: Positioned | undefined,
   last: Positioned | undefined,
   editsBefore: GraphLayouts<GraphStatement>["editsBefore"],
-): string | undefined {
+  [from, to]: Range,
+): { readonly colonForm: string | undefined } | undefined {
   if (
     (last?.type !== "FlowchartEmptyStatement" &&
       last?.type !== "AgentflowEmptyStatement") ||
@@ -726,26 +729,23 @@ export function printDescriptionBeforeSemicolon(
   )
     return undefined
   const start = statement.range[0]
-  const end = lineEndOf(source, start)
+  if (last.range[0] >= to || textRead(source, last.range[1], to).trim() !== "")
+    return undefined
+  const read = readDescriptionBlock(source, statement, [])
+  const block =
+    read?.beforeBrace.length === 0 && read.beforeText.length === 0
+      ? read
+      : undefined
   if (
-    last.range[0] >= end ||
-    textRead(source, last.range[1], end).trim() !== ""
+    !isIgnoredByLineRule(source, last.range[0], from, to, [
+      ...editsBefore(source, start),
+      ...(block === undefined ? [] : colonEdits(source, block)),
+    ])
   )
     return undefined
-  const block = readDescriptionBlock(source, statement, [])
-  if (
-    block === undefined ||
-    block.beforeBrace.length > 0 ||
-    block.beforeText.length > 0
-  )
-    return undefined
-  const line = lineStartOf(source, start)
-  return isIgnoredByLineRule(source, last.range[0], line, undefined, [
-    ...editsBefore(source, start),
-    ...colonEdits(source, block),
-  ])
-    ? printColonForm(source, block)
-    : undefined
+  return {
+    colonForm: block === undefined ? undefined : printColonForm(source, block),
+  }
 }
 
 /**
