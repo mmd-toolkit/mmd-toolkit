@@ -323,7 +323,11 @@ flowchart では、
 その `end` が 2 つの subgraph の内側を閉じるとき、
 対象にする版の一部がこのメンバーが加わった図を拒否するので、
 スタイルの並びの中の空白を残します。
+その `end` より後の文が外の subgraph に足す最初の新しいメンバーが `;` のときは、
+並びに空白を入れます。
+`;` だけの行が後に続く場合がその例です。
 
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-end-before-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-block]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-two-blocks]
 [fixture:
@@ -5625,8 +5629,8 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 その subgraph 自身の id への接続と、id からの接続は、
 その subgraph を外につなぎません。
 ラベル、id、コメントにある `subgraph` は subgraph ではありません。
-空白文字 2 つ以上の後に書いた 1 語の subgraph の名前
-([subgraph のヘッダー](#subgraph-のヘッダー)) は、
+タイトルも引用符もない 1 語の subgraph の名前を、
+空白文字 2 つ以上の後に書くと ([subgraph のヘッダー](#subgraph-のヘッダー))、
 この決まりでは生成される id になります。
 2 つのヘッダーを違って描く版が、そう読むからです。
 ほかの対象にする版は、2 つで同じに描きます。
@@ -5653,6 +5657,8 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 [fixture: direction/header-tb-link-to-nested-subgraph-id]
 [fixture: direction/header-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-tb-link-from-inside-to-spaced-name]
+[fixture: direction/header-tb-link-from-inside-to-spaced-titled-name]
+[fixture: direction/header-tb-link-from-inside-to-spaced-quoted-name]
 [fixture: direction/header-graph-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-tb-nested-inner-unlinked-kept]
 [fixture: direction/header-tb-nested-inner-linked]
@@ -5705,8 +5711,8 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 その subgraph を外につなぐものとして数えます。
 `A` を持つ `subgraph I` に対する `A --> I` がその例です。
 その `TD` を受け付ける対象の版はすべて、`TB` と同じに描きます。
-空白文字 2 つ以上の後に書いた 1 語の subgraph の名前
-([subgraph のヘッダー](#subgraph-のヘッダー)) は、
+タイトルも引用符もない 1 語の subgraph の名前を、
+空白文字 2 つ以上の後に書くと ([subgraph のヘッダー](#subgraph-のヘッダー))、
 対象にする版の一部では生成される id で、12.x では名前そのものが id です。
 そのため、どちらかの id で上の条件が成り立てば、`TD` のまま残します。
 `subgraph P` が `subgraph  S` と `direction TD` を持ち、
@@ -5715,6 +5721,8 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 対象にする配置の一部は、`TD` があると `S` を違って並べます。
 ほかの値と、mermaid.js が読まないテキストは、書かれたまま残します。
 
+[fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
+[fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
 [fixture: direction/statement-td-holding-subgraph-linked-to-its-id]
 [fixture: direction/statement-td-holding-spaced-name-generated-id-edge-kept]
 [fixture: direction/statement-td-holding-spaced-name-linked-inside-kept]

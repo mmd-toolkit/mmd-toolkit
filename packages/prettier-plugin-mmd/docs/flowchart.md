@@ -301,8 +301,12 @@ In a flowchart, so is a `;` after the empty description blocks that follow the
 `end` of a nested subgraph: the subgraph around it reads it as a member. In
 `A-->click;style A fill:#f00,stroke:red;end accDescr {};`, where that `end`
 closes the inner of two subgraphs, the style list keeps its spacing, since some
-of the versions that count reject the diagram with that extra member.
+of the versions that count reject the diagram with that extra member. Where `;`
+is the first new member that the statements after that `end` give the outer
+subgraph, as where a line of only `;` follows it, the list is spaced.
 
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-before-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-block]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-two-blocks]
 [fixture:
@@ -5336,8 +5340,8 @@ specification holds too, are no node of the figure: a subgraph that holds only
 them is empty, also where a `click` names the same id as such a value. A link to
 the id of the subgraph itself, or from it, does not join it to the outside, and
 a `subgraph` in a label, an id, or a comment is no subgraph. A subgraph name of
-one word after more than one whitespace character (see
-[Subgraph header](#subgraph-header)) is a generated id in this rule, as the
+one word, without a title or quotes, after more than one whitespace character
+(see [Subgraph header](#subgraph-header)) is a generated id in this rule, as the
 versions that draw the two headers differently read it. Every other version that
 counts draws the figure the same with the two, with the layout that each version
 uses by default and with the other one where it has two (see
@@ -5360,6 +5364,8 @@ direction/header-tb-link-to-subgraph-id-kept] [fixture:
 direction/header-tb-link-to-nested-subgraph-id] [fixture:
 direction/header-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-tb-link-from-inside-to-spaced-name] [fixture:
+direction/header-tb-link-from-inside-to-spaced-titled-name] [fixture:
+direction/header-tb-link-from-inside-to-spaced-quoted-name] [fixture:
 direction/header-graph-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-tb-nested-inner-unlinked-kept] [fixture:
 direction/header-tb-nested-inner-linked] [fixture:
@@ -5408,15 +5414,17 @@ that count lay the inner one out differently with `TD` than with `TB` (see
 In this sentence, a link between the id of a subgraph and a node inside it, as
 `A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
 outside: every version that counts and accepts the `TD` then draws it the same
-as `TB`. A subgraph name of one word after more than one whitespace character
-(see [Subgraph header](#subgraph-header)) is a generated id in some of the
-versions that count and the id itself in 12.x, so the `TD` stays where the above
-holds with either of the two. Where `subgraph P` holds `subgraph  S` and
-`direction TD`, and `subGraph0 --> Z` follows, the link joins `P` to the outside
-only where the id is generated, and some of the layouts that count lay `S` out
-differently with `TD`. The other values, and the text that mermaid.js does not
-read, stay as written.
+as `TB`. A subgraph name of one word, without a title or quotes, after more than
+one whitespace character (see [Subgraph header](#subgraph-header)) is a
+generated id in some of the versions that count and the id itself in 12.x, so
+the `TD` stays where the above holds with either of the two. Where `subgraph P`
+holds `subgraph  S` and `direction TD`, and `subGraph0 --> Z` follows, the link
+joins `P` to the outside only where the id is generated, and some of the layouts
+that count lay `S` out differently with `TD`. The other values, and the text
+that mermaid.js does not read, stay as written.
 
+[fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
+[fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
 [fixture: direction/statement-td-holding-subgraph-linked-to-its-id] [fixture:
 direction/statement-td-holding-spaced-name-generated-id-edge-kept] [fixture:
 direction/statement-td-holding-spaced-name-linked-inside-kept] [fixture:
