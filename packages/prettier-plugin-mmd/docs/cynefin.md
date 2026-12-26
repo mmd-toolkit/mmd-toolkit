@@ -48,11 +48,12 @@ cynefin/header/colon-before-comment-dropped]
 
 A statement on the line of the header stays there where its line is
 [kept as written](./compatibility.md#a-description-block-on-one-line) for a
-description block. Where removing the colon leaves only directives or nothing
-between the header word and a statement that stays on that line, the two are
-printed with a space between them, so that they do not join when mermaid.js
-removes the directives. On a line kept as written that holds no such space, it
-is printed after a directive that stood before the colon:
+description block. Where removing the colon leaves nothing, or only directives
+that stood before it, between the header word and a statement that stays on that
+line, the two are printed with a space between them, so that they do not join
+when mermaid.js removes the directives. The space stands before such a directive
+where the header is printed with one there, as `cynefin-beta %%{x}%%` is, and
+after it elsewhere:
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta%%{wrap}%%:complex "#a;"`
 before the line `"style:""#x;"` is printed with
 `cynefin-beta%%{wrap}%% complex`.
@@ -1375,9 +1376,10 @@ the spacing on the first line, as in `complex   "plain""next"`. If more items
 follow on a later line, the two items share a line with what follows them on
 their line. The items on later lines follow
 [Domains and items](#domains-and-items). For example, `"after"   "next"` splits
-across two lines. Where another line of the same statement holds a `;` too,
+across two lines. Where the last line of the same statement holds a `;` too,
 every later line stays as written, without indentation: `"after"   "next"`
-before the line `"tail;"` is not split, and `"a" "b;"` stays on one line.
+before a last line `"tail;"` is not split, and `"a" "b;"` as the last line stays
+on one line.
 
 [fixture: semicolons/later-lines-before-second-semicolon] [fixture:
 semicolons/later-line-with-second-semicolon] [fixture:

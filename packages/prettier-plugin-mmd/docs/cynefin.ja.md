@@ -56,11 +56,12 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 [書かれたまま残す](./compatibility.ja.md#1-行の説明ブロック)ときは、
 同じ行に残ります。
 文が見出しの行に残り、コロンを除くと見出しの語と文の間に何も残らないか、
-ディレクティブだけが残るときは、
+コロンの前にあったディレクティブだけが残るときは、
 mermaid.js がディレクティブを取り除いてもつながらないように、
 間に空白を置いて印字します。
-書かれたまま残す行にその空白がないときは、
-コロンの前にあったディレクティブの後に置きます。
+見出しを `cynefin-beta %%{x}%%`
+のようにディレクティブの前の空白つきで印字するときはその空白を使い、
+ほかのときはディレクティブの後に置きます。
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta%%{wrap}%%:complex "#a;"`
 の次が `"style:""#x;"` の行なら、`cynefin-beta%%{wrap}%% complex` と印字します。
 
@@ -1465,10 +1466,10 @@ YAML ブロックの開きの行の `-;--` や `---;` も、
 同じ行で後に続くものと一緒の行に印字します。
 後の行の項目には [Domains and items](#domains-and-items) の決まりを適用します。
 たとえば、`"after"   "next"` は 2 行に分けます。
-同じ文の別の行にも `;` があるときは、後の行をすべて字下げせず、
+文の最後の行にも `;` があるときは、後の行をすべて字下げせず、
 書かれたまま残します。
-`"tail;"` の行より前の `"after"   "next"` は分けず、
-`"a" "b;"` も同じ行に残します。
+最後の行が `"tail;"` なら、その前の `"after"   "next"` は分けず、
+最後の行の `"a" "b;"` も同じ行に残します。
 
 [fixture: semicolons/later-lines-before-second-semicolon]
 [fixture: semicolons/later-line-with-second-semicolon]

@@ -212,8 +212,8 @@ export function createFlatHiddenDiagramPrinter<
     // directives. Where the statement is printed as written, the space is
     // decided on the header as printed: it is added unless one is already
     // there. Elsewhere a space takes the place of the `:` unless the gap rule
-    // prints one, and a directive before the `:` already has a space before it
-    // (docs/compatibility.md, The colon after a header).
+    // prints one. Where a directive stands before the `:`, the header or the
+    // gap before the statement holds the space (docs/cynefin.md, Header).
     const header =
       block.continuesOpeningLine &&
       firstItem !== undefined &&
