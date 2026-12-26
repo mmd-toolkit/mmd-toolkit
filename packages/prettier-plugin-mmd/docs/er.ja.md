@@ -1137,6 +1137,7 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-dropped]
 [fixture: statements-one-per-line/semicolon-after-block-closing-beside-a-directive-kept]
+[fixture: statements-one-per-line/semicolon-after-an-end-kept-after-a-block-closing-and-a-directive]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):

@@ -223,6 +223,8 @@ Prettier は、入れ子のブロックの閉じる行をそう印字します�
 [fixture: member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
 [fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-class]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive-with-a-semicolon]
 
 その `;` の後に、空白だけを挟んで外側の namespace の `}` が続き、
 その `}` が自分の行に移るときも、同じに落とします。

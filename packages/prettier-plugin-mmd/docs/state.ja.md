@@ -193,6 +193,7 @@ U+2028 か U+2029 だけの行が間にあっても、`{` の行を名前の行�
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-state]
 [fixture: composite-states/closing-braces-before-a-directive-with-a-semicolon]
 
 入力

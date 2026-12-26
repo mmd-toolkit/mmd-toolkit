@@ -200,6 +200,10 @@ blocks.
 member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
 [fixture: member-bodies/nested-closing-braces-after-ignored-semicolon] [fixture:
 member-bodies/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture:
+member-bodies/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-class]
+[fixture:
+member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive-with-a-semicolon]
 
 The `;` is dropped in the same way where the `}` of the namespace around it
 follows it, with only whitespace between the two, and goes to a line of its own:

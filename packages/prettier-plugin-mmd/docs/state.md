@@ -187,6 +187,8 @@ on another line: in `}; } %%{a;}%%` the first `;` is dropped.
 [fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 [fixture:
 composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture:
+composite-states/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-state]
 [fixture: composite-states/closing-braces-before-a-directive-with-a-semicolon]
 
 Input
