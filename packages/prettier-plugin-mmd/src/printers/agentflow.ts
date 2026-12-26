@@ -11,7 +11,7 @@ import { graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
-import { lineEndOf } from "./kept-lines.ts"
+import { lineEndOf, separatorsDecideLineRule } from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -29,7 +29,7 @@ import {
   layoutContainerHeader,
   statementListsOf,
 } from "./agentflow-layout.ts"
-import { endsWithSpaceOrTab } from "./gap.ts"
+import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
 import { expectToken, isLineBreak } from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
@@ -272,6 +272,13 @@ function agentflowBlockRules(
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     dropsTrailingLineSeparators: true,
+    // Use the same rule as for gaps within a statement (docs/flowchart.md,
+    // Semicolons).
+    keptInlineGapEnd: (start, end) =>
+      includesLineSeparator(source.text.slice(start, end)) &&
+      separatorsDecideLineRule(source, start)
+        ? end
+        : start,
     keepsWhitespaceLineAfterComment: false,
     // A real comment after a separator needs no retained semicolon, unlike
     // flowchart's percent-as-vertex text (docs/agentflow.md, Comments).

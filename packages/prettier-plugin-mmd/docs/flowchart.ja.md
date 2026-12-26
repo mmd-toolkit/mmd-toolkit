@@ -911,7 +911,11 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 その `end` の後の `;` が外側の subgraph の 1 つの文になるときも、
 `;` の後の隙間にはこの行を使います。
 `end` が同じ行に残るときは、`end` の先まで続けて探します。
+そのとき、残す U+2028 か U+2029 のある `end` の前の隙間は、
+書かれたまま印字します。
 
+[test: U+2028 before an `end` that stays on its line, in a flowchart]
+[test: U+2028 and a space before an `end` that stays on its line, in a flowchart]
 [test: the line rule at U+2028 before accDescr with a semicolon after a moved flowchart end]
 [test: the line rule at U+2028 before accDescr with a semicolon after a moved swimlane end]
 [test: the line rule at U+2029 after a semicolon between two moved flowchart ends]
