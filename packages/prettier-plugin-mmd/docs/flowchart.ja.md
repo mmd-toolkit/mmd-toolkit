@@ -2031,6 +2031,10 @@ swimlane 図の `end` も同じです。
 1 つ足します。
 `B["style:#x"];;end;end; subgraph Q` は `B["style:#x"];;end; end; subgraph Q`
 と印字します。
+`%%` で始まるテキストがある行には足しません。
+その行は、
+トークンを書かれたまま保つためです（[1 行に 1 文](#1-行に-1-文)を参照）。
+`A;%%x;end;B` はそのまま残ります。
 
 [fixture: semicolons/no-space-added-to-a-written-space-before-end]
 [fixture: semicolons/written-spaces-before-end-kept]
@@ -2039,6 +2043,16 @@ semicolons/no-space-added-after-a-written-directive-space-before-end]
 [fixture: semicolons/space-added-after-a-written-directive-before-end]
 [fixture: semicolons/no-space-added-after-a-written-empty-description-block]
 [fixture: semicolons/swimlane-no-space-added-to-a-written-space-before-end]
+[fixture: semicolons/no-space-added-on-a-line-with-a-percent-text]
+
+規則が無視する `;` の後では、その `end` の前の空白とタブを空白 1 つにします。
+`end` の前の書かれたままのテキストに、その `end` が閉じる subgraph の `style`、
+`classDef`、`linkStyle` の文がある場合です。
+`subgraph P` と `A;%%outer;subgraph O;style Z fill:red;subgraph I` の後の
+`B["style:#x"];;end;  end subgraph Q` の行は、
+`B["style:#x"];;end; end subgraph Q` と印字します。
+
+[fixture: semicolons/spaces-before-end-after-a-written-style-become-one]
 
 行の末尾にある、規則が無視する `;` は落とします。
 印字した行には規則が読む `;` がないので、その空白はほかと同じに整えます。

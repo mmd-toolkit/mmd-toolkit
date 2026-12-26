@@ -2033,7 +2033,9 @@ whitespace written before that `end` stays and no space is added to it: after
 `B["style:#x"];;end; end; subgraph Q` keeps its one space. Where nothing is
 written there and the line is read the same with a space, one is added:
 `B["style:#x"];;end;end; subgraph Q` is printed
-`B["style:#x"];;end; end; subgraph Q`.
+`B["style:#x"];;end; end; subgraph Q`. None is added on a line that keeps its
+tokens as written because a text starts with `%%` on it (see
+[Statements one per line](#statements-one-per-line)): `A;%%x;end;B` stays.
 
 [fixture: semicolons/no-space-added-to-a-written-space-before-end] [fixture:
 semicolons/written-spaces-before-end-kept] [fixture:
@@ -2041,7 +2043,17 @@ semicolons/space-added-where-a-written-end-has-none] [fixture:
 semicolons/no-space-added-after-a-written-directive-space-before-end] [fixture:
 semicolons/space-added-after-a-written-directive-before-end] [fixture:
 semicolons/no-space-added-after-a-written-empty-description-block] [fixture:
-semicolons/swimlane-no-space-added-to-a-written-space-before-end]
+semicolons/swimlane-no-space-added-to-a-written-space-before-end] [fixture:
+semicolons/no-space-added-on-a-line-with-a-percent-text]
+
+After a `;` that the rule ignores, the spaces and tabs before that `end` become
+one space where the text kept as written before it holds a `style`, `classDef`,
+or `linkStyle` statement of the subgraph that the `end` closes: after
+`subgraph P` and `A;%%outer;subgraph O;style Z fill:red;subgraph I`, the line
+`B["style:#x"];;end;  end subgraph Q` is printed
+`B["style:#x"];;end; end subgraph Q`.
+
+[fixture: semicolons/spaces-before-end-after-a-written-style-become-one]
 
 A `;` that the rule ignores at the end of the line is dropped, and the line that
 is printed has no `;` for the rule to read, so its whitespace is formatted as
