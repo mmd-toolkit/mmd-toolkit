@@ -384,6 +384,7 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 [fixture: names-and-headings/name-heading-click-id-split]
 [fixture: names-and-headings/name-heading-click-id-dropped-separator]
 [fixture: names-and-headings/name-heading-click-id-kept-separator]
+[test: agentflow: no-break space that a printed space stands for after a click id]
 
 click の id にディレクティブが接し、
 残る区切りの手前の U+2028 や改行しない空白が id を終わらせるときは、
@@ -784,6 +785,7 @@ Prettier は、
 
 [test: agentflow: U+2028 and spaces at the end of a flow name]
 [test: agentflow: U+2029 and spaces at the end of a connector name]
+[test: agentflow: spaces after U+2028 at the end of a name before a kept separator]
 [fixture: trailing-whitespace/trailing-name-dropped]
 [fixture: containers/end-name-not-greedy]
 [fixture: names-and-headings/heading-percent-text-trailing-dropped]
@@ -2618,12 +2620,13 @@ U+2028 と U+2029 を残します。
 同じ id の flow のうち `direction` 文を持つものでは、
 `end` が最後に来る flow の文の値が使われます。
 入れ子の 2 つでは、外側の flow です。
+id は、`#x;` のような実体参照を変換せず、書かれたとおりに比べます。
 1 つの flow の中では、後の文の値が使われます。
 値の使われない文と、`flow` の外の文には当たりません。
 `direction` と値の間に、ディレクティブの外の改行か、
 残る U+2028 か U+2029 がある場合も当たりません。
-後の同じ id の flow に `direction` 文がない場合、前の文の区切りは、
-どの設定でも残します。
+同じ id の flow が後にあり、そのどれにも `direction` 文がない場合、
+前の文の区切りは、どの設定でも残します。
 設定 `flowchart.inheritDir` が `true` だと後の flow が図の向きを与えますが、
 既定の設定では前の文が向きを与えます。
 
@@ -2641,6 +2644,10 @@ U+2028 と U+2029 を残します。
 [test: U+2028 in a direction statement outside a flow, in an agentflow diagram]
 [test: U+2028 in a direction statement after a line break before its value, in an agentflow diagram]
 [test: U+2028 in a direction statement after a U+2028 before its value that is printed as a space, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow whose id an entity alone tells from that of a later one, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one of the same id without a `direction` and one with it, in an agentflow diagram]
+[test: U+2028 in a direction statement after a kept U+2028 before its value, in an agentflow diagram]
+[test: U+2028 in a direction statement after a line break in a directive before its value, in an agentflow diagram]
 
 agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
