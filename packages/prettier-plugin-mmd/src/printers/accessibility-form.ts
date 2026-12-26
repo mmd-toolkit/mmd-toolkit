@@ -749,10 +749,42 @@ export function printDescriptionBeforeSemicolon(
 }
 
 /**
+ * The `;` that the line rule ignores after the description block `statement`,
+ * which keeps its braces over several lines, where only spaces and tabs follow
+ * it up to `end`, the closing of the enclosing block, which moves off the line.
+ * It then ends the printed line and is dropped, as where the closing is written
+ * on a later line. It stays where its line holds another `;`, which the line
+ * rule would ignore instead (docs/compatibility.md, A description block on one
+ * line).
+ */
+export function findSemicolonBeforeMovedClosing(
+  source: Source,
+  statement: Positioned,
+  end: number,
+): Range | undefined {
+  if (
+    !isDescriptionBlock(statement) ||
+    !holdsLineBreak(textRead(source, ...statement.range))
+  )
+    return undefined
+  const semicolon = ignoredAfterBlock(source, statement.range[1])
+  if (
+    semicolon === undefined ||
+    source.text.slice(semicolon + 1, end).trim() !== "" ||
+    textRead(source, lineStartOf(source, semicolon), semicolon).includes(";")
+  )
+    return undefined
+  return [semicolon, semicolon + 1]
+}
+
+/**
  * Choose the colon form together with the line break it entails. A directive
  * before the text or a closing that moves needs the colon before layout. An
  * ordinary block takes the colon in layout, only at the end of its stretch
- * (docs/compatibility.md, A description block on one line).
+ * (docs/compatibility.md, A description block on one line). A block over
+ * several lines whose text is on one line needs it too where the line rule
+ * ignores the `;` after it and no directive or comment follows that `;`: the
+ * line of its `}` decides.
  */
 export function descriptionFormOf(
   source: Source,
@@ -764,9 +796,16 @@ export function descriptionFormOf(
   if (block === undefined) return undefined
   const directive = block.beforeBrace.length > 0 || block.beforeText.length > 0
   const semicolon = ignoredAfterBlock(source, statement.range[1])
+  const overLines = holdsLineBreak(
+    readOnOneLine(source, block, statement.range),
+  )
+  const endsBare =
+    semicolon !== undefined &&
+    findTriviaBetween(source, semicolon, lineEndOf(source, semicolon))
+      .length === 0
   if (
     (directive || semicolon !== undefined) &&
-    !holdsLineBreak(readOnOneLine(source, block, statement.range)) &&
+    (!overLines || (!directive && endsBare)) &&
     !staysOnTimelineHeaderLine(source, statement)
   ) {
     // Layout handles a block on its own line. Still check the separator
@@ -776,7 +815,9 @@ export function descriptionFormOf(
       semicolon !== undefined &&
       (kept?.verbatim.has(start) ||
         (!directive &&
-          !(kept?.joined ?? findSemicolonLines(source)).has(start)))
+          !(kept?.joined ?? findSemicolonLines(source)).has(
+            overLines ? lineStartOf(source, statement.range[1] - 1) : start,
+          )))
     )
       return { edits: [], print: "defer", semicolon }
     const following = followingOf(source, statement, kept, semicolon)

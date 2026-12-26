@@ -16554,6 +16554,44 @@ agentflow/kept-lines/style-before-global-description-block] [fixture:
 agentflow/kept-lines/description-before-flow-end] [fixture:
 agentflow/kept-lines/description-before-global-end]
 
+A block over several lines can stand before the `end` of its `subgraph`, `flow`
+or `global` on one line, as in `a style:#x };end`. Where its text is on one line
+and no directive stands before it, it takes the colon in the same formatting
+that moves `end` to the next line. A block that keeps its braces, with a
+directive before its text or with text on two lines, loses the `;`, which then
+ends the line, as where `end` is written on a later line. That `;` stays where a
+directive follows it, and where its line holds another `;`, which the line rule
+would ignore instead.
+
+[fixture:
+flowchart/statements-one-per-line/multiline-description-before-subgraph-end-takes-colon]
+[fixture:
+agentflow/kept-lines/global-header-multiline-description-before-end-takes-colon]
+[fixture:
+agentflow/kept-lines/global-body-multiline-description-before-end-takes-colon]
+[fixture:
+agentflow/kept-lines/flow-header-multiline-description-before-end-takes-colon]
+[fixture:
+flowchart/statements-one-per-line/multiline-directive-description-before-subgraph-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-directive-description-before-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-directive-before-brace-before-end]
+[fixture:
+agentflow/kept-lines/flow-header-multiline-two-line-description-before-end]
+[fixture:
+agentflow/kept-lines/global-body-multiline-directive-description-before-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-directive-description-spaces-before-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-description-semicolon-in-directive-before-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-description-directive-before-semicolon-before-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-description-directive-after-semicolon-kept]
+[fixture:
+agentflow/kept-lines/global-header-multiline-description-second-semicolon-kept]
+
 With two [flowchart](./flowchart.md#statements-one-per-line) description blocks
 on one line, printing the first with a colon ends the line after its text. The
 line rule applies to each resulting line. After `A-->click;B["style:"];`, the

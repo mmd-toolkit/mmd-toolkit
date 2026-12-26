@@ -16564,6 +16564,32 @@ C4 では、コメントの前の U+2028 や U+2029 を改行として印字す�
 [fixture: agentflow/kept-lines/description-before-flow-end]
 [fixture: agentflow/kept-lines/description-before-global-end]
 
+何行にもわたるブロックは、`a style:#x };end` のように、`subgraph`、`flow`、
+`global` の `end` と同じ行に書けます。
+本文が 1 行で、その前にディレクティブがないブロックは、
+`end` を次の行に移すのと同じ整形でコロンの形になります。
+本文の前にディレクティブがあるか、本文が 2 行あって波括弧のままのブロックでは、
+その `;` を印字しません。
+`end` が後の行に書かれている場合と同じく、`;` が行の終わりになるからです。
+その `;` は、後ろにディレクティブが続くときと、
+同じ行にほかの `;` があるときは残します。
+ほかの `;` があると、行の規則が代わりにそちらを無視するからです。
+
+[fixture: flowchart/statements-one-per-line/multiline-description-before-subgraph-end-takes-colon]
+[fixture: agentflow/kept-lines/global-header-multiline-description-before-end-takes-colon]
+[fixture: agentflow/kept-lines/global-body-multiline-description-before-end-takes-colon]
+[fixture: agentflow/kept-lines/flow-header-multiline-description-before-end-takes-colon]
+[fixture: flowchart/statements-one-per-line/multiline-directive-description-before-subgraph-end]
+[fixture: agentflow/kept-lines/global-header-multiline-directive-description-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-directive-before-brace-before-end]
+[fixture: agentflow/kept-lines/flow-header-multiline-two-line-description-before-end]
+[fixture: agentflow/kept-lines/global-body-multiline-directive-description-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-directive-description-spaces-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-description-semicolon-in-directive-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-description-directive-before-semicolon-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-description-directive-after-semicolon-kept]
+[fixture: agentflow/kept-lines/global-header-multiline-description-second-semicolon-kept]
+
 [フローチャート](./flowchart.ja.md#1-行に-1-文)で説明ブロックが 1 行に 2
 つあるときは、前のブロックをコロンの形にすると、前の説明の後で行が分かれます。
 行の規則は分かれた後の行ごとに働きます。

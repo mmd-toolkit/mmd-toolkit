@@ -6,6 +6,7 @@ import type { MermaidAst } from "../parser.ts"
 import type { Gap, ItemLine, ItemRun } from "./gap.ts"
 import {
   printAccessibilityLine,
+  findSemicolonBeforeMovedClosing,
   printDescriptionBeforeSemicolon,
 } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
@@ -1655,7 +1656,15 @@ export function printBlock<Statement extends Positioned>(
    */
   function printedLineOf(stretch: Stretch, last: Statement): Range {
     const opensBlock = !bounds.isTopLevel && stretch.start === bounds.start
-    const closingMoves =
+    return [
+      opensBlock ? stretch.start : lineStartOf(source, last.range[0]),
+      movesClosingOff(stretch) ? stretch.end : lineEndOf(source, last.range[0]),
+    ]
+  }
+
+  /** Whether the closing of the block, where the stretch ends, leaves its line. */
+  function movesClosingOff(stretch: Stretch): boolean {
+    return (
       !bounds.isTopLevel &&
       stretch.end === bounds.end &&
       splitsClosing(
@@ -1665,10 +1674,7 @@ export function printBlock<Statement extends Positioned>(
         rules.keptClosingJoin,
         stretch.end,
       )
-    return [
-      opensBlock ? stretch.start : lineStartOf(source, last.range[0]),
-      closingMoves ? stretch.end : lineEndOf(source, last.range[0]),
-    ]
+    )
   }
 
   /** A gap that `keptGapEnd` keeps: as written, but for `keptGapEdits`. */
@@ -1880,6 +1886,12 @@ export function printBlock<Statement extends Positioned>(
             rules.editsBefore,
             printedLineOf(stretch, last),
           )
+    const leftSemicolon =
+      rules.editsBefore !== undefined &&
+      last !== undefined &&
+      movesClosingOff(stretch)
+        ? findSemicolonBeforeMovedClosing(source, last, stretch.end)
+        : undefined
     for (const [index, statement] of isWrittenBeforeBlock
       ? []
       : covered.entries()) {
@@ -1957,7 +1969,9 @@ export function printBlock<Statement extends Positioned>(
         },
         keptInlineGapEnd,
         undefined,
-        rules.omittedRanges,
+        leftSemicolon === undefined
+          ? rules.omittedRanges
+          : [...(rules.omittedRanges ?? []), leftSemicolon],
         rules.relocatedWhitespace,
       )
     }
