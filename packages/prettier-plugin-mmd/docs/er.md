@@ -1257,6 +1257,43 @@ erDiagram
   12a
 ```
 
+A direction statement whose text before `direction` starts with `%%`, as the
+`%% direction LR` after a description block does, is a comment at the start of a
+line, which mermaid.js removes. Such a statement stays on the line of the
+statement before it, and that line keeps its statements together, in two cases:
+where its printed form takes more than one line, as where a comment line or a
+directive with a line break stands between its words, since the value would stay
+behind the comment line, and where it is the last direction statement of a
+diagram or a subgraph and the direction would change without it. Elsewhere this
+rule keeps nothing, and a statement that no other rule keeps goes to a line of
+its own, which draws the same where no description block that holds a directive
+is printed with the `:` before it. A direction statement on a line that a
+comment or a directive joins to another line stays there, and counts for that
+question, except after a description block that is printed with the `:`.
+mermaid.js removes no comment line that starts with `%%{`, so a text that still
+starts so once its directives are removed, as `%%{ }%%` does, keeps nothing
+together. On a line that stays in this way, an empty `accDescr` block that holds
+a U+2028 or a U+2029 is printed as written where `{}` would join the line with a
+direction line (see [Line separators](./sequence.md#line-separators)).
+
+[test: ER: puts a direction line that starts with %%{ on a line of its own]
+[test: ER: keeps a direction line with TB that a comment line splits on its
+line] [test: ER: puts a direction line on a line of its own where a line that a
+comment joins gives the same direction] [test: ER: keeps U+2028 inside an empty
+description block before a direction line on its line] [test: ER: prints {} for
+an empty description block with U+2028 where the direction line leaves its line]
+[test: ER: keeps a direction line that starts with %% on the line of a
+description block] [test: ER: keeps a direction line that starts with %% after
+an attribute block] [test: ER: keeps a direction line that starts with %% after
+a name with U+2028] [test: ER: keeps a direction line that starts with %% on its
+line in a subgraph] [test: ER: puts a direction line that starts with %% on a
+line of its own where a later direction follows] [test: ER: puts a direction
+line that starts with %% on a line of its own where it gives the direction that
+the diagram has] [test: ER: keeps a direction line with TB that starts with %%
+on its line in a subgraph] [test: ER: keeps a direction line over lines that
+starts with %% before a later direction] [test: ER: keeps the last direction
+line where an earlier one stays at the first column]
+
 ### Blank lines
 
 A run of empty lines becomes one, and empty lines at the start and the end of
@@ -3530,9 +3567,20 @@ So wherever the `;` is dropped, the U+2028 or U+2029 before it is dropped with
 it, also where other whitespace stands between them, and the statement is
 printed as one that has neither: `style A fill:red`, U+2028, `;` is printed
 `style A fill: red` whatever follows, a statement, a comment line, or the end of
-the text.
+the text. This holds also where the statement keeps its styles as written, as on
+a line that a quoted `;` keeps together.
 
-[fixture:
+[test: ER: drops U+2028 with the `;` of a style on a line that a quoted `;`
+keeps together] [test: ER: drops U+2029 with the `;` of a classDef whose style
+holds another U+2028] [test: ER: drops U+2028 with the `;` of a classDef with a
+directive inside its style] [test: ER: drops U+2028 with the `;` before an empty
+line that follows the comment line] [test: ER: drops U+2029 with the `;` on a
+kept line without a comment line] [test: ER: drops U+2029 with the `;` on a kept
+line before a comment line at the end of the text] [test: ER: prints a space for
+U+2028 after classDef on a kept line whose `;` it drops] [test: ER: prints a
+space for U+2028 after classDef on a kept line whose `;` it drops with U+2029]
+[test: ER: keeps U+2029 at the end of a style without `;` on a line that a
+quoted `;` keeps together] [fixture:
 semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: ER direct comments] [test: ER two comment lines] [test: ER empty lines
 before comments] [test: ER directives on comment lines] [test: ER directives

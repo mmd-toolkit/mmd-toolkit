@@ -2447,8 +2447,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。
   [セミコロン](./flowchart.ja.md#セミコロン)を参照）が、これに当たります。
-  C4、class、state の図で、隙間より後ろに、
-  ほかの U+2028 と U+2029 を挟まずに `direction`、空白、
+  C4、class、state の図と、ER 図の `style` 文と `classDef` 文で、
+  隙間より後ろに、ほかの U+2028 と U+2029 を挟まずに `direction`、空白、
   その図種の方向の値が続くときも、記号の前の隙間を書かれたまま残します。
   語の中にある場合と、ディレクティブが `direction` を分ける場合も同じです。
   方向の行は、`direction` より前の最後の U+2028 か U+2029 から行全体を取るので、
@@ -2456,6 +2456,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   C4 の `accTitle`、U+2028、`: direction LR` は拒否されるようになり、`class A`、
   U+2028、`["x direction LR"]` と、`state`、U+2028、
   `"direction LR" as A` は描きが変わります。
+  ER 図は `style` 文と `classDef` 文の記号を方向の行より後に読むので、
+  `style A x:y,`、U+2028、`:direction LR` は、
+  空白に替えると方向の行として読まれます。
   class の namespace の本体と、class 図か C4 図で手前の方向の行が勝つ所も、
   書かれたまま残します。
   state 図の方向の行は、U+2028 や U+2029 で区切られていなければ行の全体を取り、
@@ -2648,6 +2651,16 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before the colon of an accTitle line of an ER diagram with direction and a value]
   [test: U+2028 before the colon of an accTitle line of a requirement diagram with direction and a value]
   [test: U+2028 before the comment of an ER attribute that holds direction and a value]
+  [test: ER: keeps U+2028 before the colon of a style that a direction line follows]
+  [test: ER: keeps U+2028 before the colon of a classDef that a direction line follows]
+  [test: ER: keeps U+2029 before the colon of a first style that a direction line follows]
+  [test: ER: keeps U+2028 before the colon of a style in a subgraph that a direction line follows]
+  [test: ER: keeps U+2028 before the colon of a style that a direction with its value on the next line follows]
+  [test: ER: prints U+2028 before the colon of a style as a space where the direction line follows U+2029]
+  [test: ER: prints U+2028 before the colon of a style as a space where no direction value follows]
+  [test: class: prints {} for an empty description block with U+2028 before a direction line]
+  [test: class: prints {} for an empty description block with U+2029 before a direction line that starts with %%]
+  [test: state: prints {} for an empty description block with U+2028 before a direction line]
   [test: U+2028 between an id and an arrow]
   [test: U+2029 between an arrow and an id]
   [test: U+2028 between an id and `as`]

@@ -1206,6 +1206,44 @@ erDiagram
   12a
 ```
 
+`direction` の前の文字が `%%` で始まる方向の文は、
+説明ブロックの後の `%% direction LR` がその例で、行の先頭ではコメントになり、
+mermaid.js が取り除きます。
+そのような文は、次の 2 つのときに前の文の行に残し、
+その行の文はまとめて残します。
+1 つは印字の形が 2 行以上になるときで、
+語の間にコメント行や改行を持つディレクティブがある場合がその例です。
+このとき値はコメント行の後に取り残されます。
+もう 1 つは図や subgraph の最後の方向の文で、それがないと方向が変わるときです。
+ほかの所では、この決まりは何も残さず、
+ほかの決まりで残らない文は 1 行に分けます。
+その文の前で、ディレクティブを含む説明ブロックを `:` で印字する場合を除き、
+描きは変わりません。
+コメントやディレクティブでほかの行とつながる行の方向の文は、そこに残るので、
+この判断に数えます。
+`:` で印字する説明ブロックの後の方向の文は、この限りではありません。
+mermaid.js は `%%{` で始まるコメント行を取り除きません。
+そのため `%%{ }%%` のように、ディレクティブを除いてもそう始まる文字は、
+何もまとめて残しません。
+このように残る行では、U+2028 や U+2029 を持つ空の `accDescr` ブロックは、
+`{}` にすると行が方向の行とつながる場合、
+書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)）。
+
+[test: ER: puts a direction line that starts with %%{ on a line of its own]
+[test: ER: keeps a direction line with TB that a comment line splits on its line]
+[test: ER: puts a direction line on a line of its own where a line that a comment joins gives the same direction]
+[test: ER: keeps U+2028 inside an empty description block before a direction line on its line]
+[test: ER: prints {} for an empty description block with U+2028 where the direction line leaves its line]
+[test: ER: keeps a direction line that starts with %% on the line of a description block]
+[test: ER: keeps a direction line that starts with %% after an attribute block]
+[test: ER: keeps a direction line that starts with %% after a name with U+2028]
+[test: ER: keeps a direction line that starts with %% on its line in a subgraph]
+[test: ER: puts a direction line that starts with %% on a line of its own where a later direction follows]
+[test: ER: puts a direction line that starts with %% on a line of its own where it gives the direction that the diagram has]
+[test: ER: keeps a direction line with TB that starts with %% on its line in a subgraph]
+[test: ER: keeps a direction line over lines that starts with %% before a later direction]
+[test: ER: keeps the last direction line where an earlier one stays at the first column]
+
 ### 空行
 
 連続する空行は 1 つにし、図、属性ブロック、
@@ -3528,10 +3566,21 @@ mermaid.js はコメント行を、
 間にそのほかの空白があるときも同じで、どちらもない文として印字します。
 `style A fill:red`、U+2028、`;` は、後ろに文、コメント行、
 テキストの終わりのどれが続いても、`style A fill: red` と印字します。
+引用符の中の `;` が行の文をまとめて残すときのように、
+文がスタイルを書かれたまま残す行でも同じです。
 
 `;` とコメント行の間の指令の行は、コメント行とともに取り除かれるので、
 何も変えません。
 
+[test: ER: drops U+2028 with the `;` of a style on a line that a quoted `;` keeps together]
+[test: ER: drops U+2029 with the `;` of a classDef whose style holds another U+2028]
+[test: ER: drops U+2028 with the `;` of a classDef with a directive inside its style]
+[test: ER: drops U+2028 with the `;` before an empty line that follows the comment line]
+[test: ER: drops U+2029 with the `;` on a kept line without a comment line]
+[test: ER: drops U+2029 with the `;` on a kept line before a comment line at the end of the text]
+[test: ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops]
+[test: ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops with U+2029]
+[test: ER: keeps U+2029 at the end of a style without `;` on a line that a quoted `;` keeps together]
 [fixture: semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: ER direct comments] [test: ER two comment lines]
 [test: ER empty lines before comments] [test: ER directives on comment lines]

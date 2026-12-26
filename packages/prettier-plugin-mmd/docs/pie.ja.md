@@ -504,6 +504,49 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 [fixture: accessibility-lines/acc-title-after-directive-is-value]
 [fixture: accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
+空のアクセシビリティの行が複数行のラベルの 1 行目を値として取り、
+ラベルの後続行が、字下げを除いて `accTitle:` または `accDescr:` で始まるときは、
+閉じの引用符の後のコロンと数も含め、区分の末尾まで書かれたまま残します。
+ラベルのテキストはもともとそのままですが、区分も残すことで、
+対象にする版の一部が後のアクセシビリティの値として読むテキストを保ちます。
+詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
+を参照してください。
+ほかのラベルには、上の値の行の規則を適用します。
+
+[fixture: accessibility-lines/label-acc-title-continuation-kept]
+[fixture: accessibility-lines/label-acc-descr-continuation-kept]
+[fixture: accessibility-lines/label-ordinary-continuation-spaced]
+[fixture: accessibility-lines/label-acc-title-continuation-indented-kept]
+
+ディレクティブを 1 回取り除いて残る文章を構文解析できないときは、
+値のない `accTitle:` か `accDescr:` の行ごとに、後の文を、
+行の手前に `%%` がない最初の文まで、
+文の始まりから終わりまで書かれたまま残します。
+同じ行の `%%` の後の文は、2 回目の除去で消えることがあるからです。
+残す文の手前の `%%` と空白だけの行は行末の空白を残し、後に文がなければ、
+テキストの末尾までの同じ行も残します。
+ほかの文と行は、通常どおり印字します。
+2 回目の除去の後、どの後続行が値になるかは推測しません。
+残る文章を構文解析できるときは、通常の値の行の規則を適用します。
+空のアクセシビリティの行がない図は、通常どおり印字します。
+詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
+を参照してください。
+
+[test: pie/accessibility-lines/unparsed-removal-p5-kept]
+[test: pie/accessibility-lines/unparsed-removal-p6-kept]
+[test: pie/accessibility-lines/unparsed-removal-whitespace-kept]
+[test: pie/accessibility-lines/unparsed-removal-nonempty-spaced]
+[fixture: accessibility-lines/parsed-removal-row-kept]
+[test: pie: a row after a nested directive whose remainder does not parse]
+
+[test: pie/accessibility-lines/unparsed-removal-later-rows-spaced]
+[test: pie/accessibility-lines/unparsed-removal-later-title-spaced]
+[test: pie/accessibility-lines/unparsed-removal-removed-row-kept]
+[test: pie/accessibility-lines/unparsed-removal-consecutive-empty-kept]
+[test: pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
+
 `accTitle:` と `accDescr:` の行も同じです。
 U+2028 か U+2029 で値が終わり、コメントの領域が続き、
 その後に `%%` だけの行がある行は、その `%%` まで書かれたまま印字します。
