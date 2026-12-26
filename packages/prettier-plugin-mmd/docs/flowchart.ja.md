@@ -336,19 +336,24 @@ mermaid.js は先の subgraph が持つメンバーを後の subgraph から外�
 空白を入れます。
 `;` だけの行が後に続く場合がその例で、
 その `;` は空白があってもなくても同じ位置になります。
+後に書いた同じ id の `subgraph` の文も、並びより後の文に数えます。
+mermaid.js はそのメンバーを同じ subgraph に足すからです。
 subgraph がすでに持つメンバーと、
 自身の id や先に閉じた subgraph のメンバーのように mermaid.js が subgraph
 から外すメンバーは、新しいメンバーではありません。
-ただし `__proto__` は mermaid.js が毎回残すので、
-すでに持っていても新しいメンバーです。
+例外は、1 つの `subgraph` の文が 2 回以上与える `__proto__` だけで、
+mermaid.js はそのすべてを残します。
+ただし、先に閉じた文が `__proto__` を持つときは、その文の id が同じでも別でも、
+残りません。
 空白 2 つ以上の後の 1 語の subgraph の名前は、12.x の読みに合わせて、
 名前そのものを id として扱います。
 2 つの間に `B` の行があるときのように、ほかの新しいメンバーが先に来るときは、
 並びの中の空白を残します。
 空白を入れると足される `;` が `B` より前になるからです。
 自身の id が `;` の subgraph の中では、
-空白を入れると `;` が増える並びの空白を残します。
-`;` が増えると、対象にする版の一部が図を拒否するからです。
+その id のどの `subgraph` の文もその subgraph に `;` を足さず、
+先に閉じた subgraph も `;` を持たないとき、並びの空白を残します。
+空白を入れると最初の `;` が足され、対象にする版の一部が図を拒否するからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -393,6 +398,19 @@ statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-after-spaced-name-claimed-id]
 [fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-after-spaced-name-claimed]
 [fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-after-spaced-name-elsewhere]
+[fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-in-later-subgraph]
+[fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-in-later-subgraph-after-new-member]
+[fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-in-later-subgraph-after-member]
+[fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-in-later-subgraph-claimed]
+[fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-in-outer-subgraph-of-the-same-id]
+[fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-after-proto-of-closed-subgraph]
+[fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-after-proto-of-earlier-statement]
+[fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-later-subgraph]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-declared-twice]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-after-own-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-before-own-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-declared-twice-claimed]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-after-closed-member-semicolon]
 [test: U+2028 after a `;` that follows the styles of a line in a subgraph, in a flowchart]
 [test: U+2028 before a `;` that follows the styles of a line in a subgraph, in a flowchart]
 [test: U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart]
@@ -1268,14 +1286,14 @@ subgraph を開く行も、同じように `end` を残します。
 [fixture: semicolons/end-kept-after-a-quoted-subgraph-name-before-a-directive]
 [fixture: semicolons/end-kept-after-a-markdown-subgraph-name-before-a-directive]
 
-その `;` がないと、mermaid.js が subgraph に違う member を並べる所でも、
-`end` は行に残ります。
+自分の行に置くと行の規則が member である `;` を無視するようになり、
+その `;` がないと mermaid.js が subgraph に並べる member が、
+順番まで同じにはならない所でも、`end` は行に残ります。
 subgraph の中の `x["style:#x;"];; %%{init: {}}%% end;` は行に残ります。
-mermaid.js は同じ member を 1 度だけ持つので、ほかの何かも `;` を与える所、
-たとえば同じ subgraph の前の行に `;` があるか、
-中に id が `;` の subgraph がある所では、この `;` を失っても何も変わらず、
-`end` は自分の行に移ります。
-いくつかの行の `;` をすべて失うときにだけ member がなくなる所では、
+mermaid.js は同じ member を 1 度だけ持つので、
+そういう `;` がなくても一覧が同じことがあり、
+その `;` は `end` を行に残しません。
+いくつかの行が `;` を失って初めて一覧が変わる所では、
 そのうち最初の行が残ります。
 
 [fixture: semicolons/end-kept-after-the-first-member-semicolon-before-a-directive]
@@ -1290,6 +1308,7 @@ mermaid.js は同じ member を 1 度だけ持つので、ほかの何かも `;`
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-later-line-of-its-own-gives]
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-line-with-a-value-semicolon-gives]
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-line-printed-as-written-gives]
+[fixture: semicolons/end-kept-after-a-member-semicolon-that-a-redeclaration-gives-later-in-the-list]
 
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。
@@ -6236,6 +6255,7 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
 mermaid.js がその subgraph からどの `;` も外すときや、
+後に書いた同じ id の `subgraph` のものも含めて、
 残すメンバーの最初がすでに `;` のときは、
 ブロックを移してもメンバーは増えません。
 mermaid.js が外すのは、subgraph 自身の id と、
@@ -6248,6 +6268,7 @@ mermaid.js が外すのは、subgraph 自身の id と、
 [fixture: subgraph-header/multiline-block-own-id-semicolon-first]
 [fixture: subgraph-header/multiline-block-after-own-id-of-earlier-subgraph]
 [fixture: subgraph-header/multiline-block-before-generated-nested-member]
+[fixture: subgraph-header/multiline-block-before-later-statement-semicolon]
 
 名前やタイトルが複数行にわたっても、最初のブロックが始まる行から、
 最後のブロックが終わる行までを残します。
