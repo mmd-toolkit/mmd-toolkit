@@ -6059,98 +6059,20 @@ eventmodeling のブロックはヘッダーの行にあり、
 
 ## 隠れた形の後の空白とタブ
 
-`%%{!x}%%` のように mermaid.js がディレクティブとして読まないものと、
+`%%{!x}%%` のように mermaid.js がディレクティブとして読まない形と、
 隠れた `---` ブロックは、直後の改行を取り込みます。
-間に空白かタブがあると改行を取り込まず、その改行が行を終えます。
-その空白とタブが、改行を必要とする文を終えるものである所では、残します。
-形の前に文があり、後ろに別の文があり、
-2 つの間に mermaid.js に届く改行がほかにない所です。
-間の隠れた形、コメント、ディレクティブの行は読み飛ばし、
-次の文が行の形やディレクティブの後ろにある場合も同じです。
-形の直後の改行は mermaid.js に届かず、コメント行を取り除くと、
-その改行と前の空行も取り除かれます。
-文を終えられる空白とタブが何か所もあるときは、最初の所を残します。
-除くと mermaid.js がそのテキストを拒否するためです（詳しくは
+間に空白かタブがあると、改行が残って文を終えます。
+形の前の文が改行を必要とし、
+次の文か wardley のパイプラインを閉じる `}` までにほかに mermaid.js
+に届く改行がなければ、その空白とタブを残します。
+そうした場所が複数あれば、最初の 1 つだけに残します。
+次の文が行の途中で隠れた形やディレクティブの後に続く場合も同じです。
+改行がないと mermaid.js がそのテキストを拒否するためです（詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 そのような文は、architecture、gitGraph、info、packet、pie、wardley の図の文、
 radar の図と cynefin の図の題、アクセシビリティの行、
 アクセシビリティのブロック、cynefin の図の遷移です。
-
-印字したテキストで、隠れた形と改行の間に、
-行の規則が無視する `;` とディレクティブしかないときも、
-隠れた形が改行を取り込みます。
-そのため、ヘッダーの行にある文の後では、次の文の前の空行を、
-ほかの所の 2 つの文の間の空行と同じように残します。
-eventmodeling の図の `title` と `accTitle:` の行のように、
-空行がなくても mermaid.js が受理する所でも残します。
-ヘッダー自体の後と、
-radar の図の `axis` のように次の文を同じ行に続けて印字できる文の後では、
-空行を残しません。
-隠れた形と `;` の間に空白があると、改行が文を終えます。
-そうした `;` とそれに続くディレクティブの後の空白とタブも同じで、
-隠れた形に続くディレクティブだけの後の空白とタブも同じです。
-mermaid.js に届く改行で前の文がまだ終わっておらず、次の文があって、
-その前にほかの改行が mermaid.js に届かない場合に残します。
-次の文が同じ行にあっても mermaid.js が受理する文は、eventmodeling の題のように、
-この空白を残しません。
-`pie` で、行 `"a":1%%{! style:#x}%%; ` は、行 `"b":2` の前で空白を残します。
-
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-padded-hidden-line]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-and-comment-line]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-padded-percents]
-[fixture: pie/blank-lines/hidden-lines-then-semicolons-and-space]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-hidden-semicolon-line]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-in-percents-line]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-comment]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-hidden-form]
-[fixture: pie/blank-lines/header-hidden-then-semicolon-and-space-before-end-comment]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-bare-percents]
-[fixture: eventmodeling/blank-lines/title-hidden-then-semicolon-and-space]
-[fixture: pie/blank-lines/hidden-line-after-comment-then-semicolon-and-space]
-[fixture: pie/blank-lines/row-hidden-then-directive-and-space]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-and-comment-lines]
-[fixture: pie/blank-lines/row-and-hidden-line-then-directive-and-space]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-line]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-after-empty-line]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-line]
-[fixture: pie/blank-lines/hidden-own-line-then-semicolon-and-space]
-[fixture: pie/blank-lines/header-hidden-then-semicolon-and-end-space]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-directive-and-space]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-tabs]
-[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-blank]
-[fixture: gitgraph/blank-lines/commit-hidden-then-semicolon-and-space]
-[fixture: pie/blank-lines/header-statement-hidden-then-semicolon]
-[fixture: architecture/blank-lines/header-service-hidden-then-semicolon]
-[fixture: cynefin/blank-lines/header-transition-hidden-then-semicolon]
-[fixture: gitgraph/blank-lines/header-commit-hidden-then-semicolon]
-[fixture: info/blank-lines/header-title-hidden-then-semicolon]
-[fixture: packet/blank-lines/header-field-hidden-then-semicolon]
-[fixture: radar/blank-lines/header-title-hidden-then-semicolon]
-[fixture: wardley/blank-lines/header-component-hidden-then-semicolon]
-[fixture: pie/blank-lines/header-row-hidden-then-two-semicolons]
-[fixture: pie/blank-lines/header-hidden-then-semicolon-and-directive]
-[fixture: pie/blank-lines/header-hidden-then-semicolon-and-space]
-[fixture: pie/blank-lines/row-hidden-then-semicolon]
-[fixture: pie/blank-lines/header-hidden-then-semicolon]
-[fixture: pie/blank-lines/hidden-space-before-semicolon]
-[fixture: pie/blank-lines/hidden-then-semicolon-at-end]
-[fixture: eventmodeling/blank-lines/header-frame-hidden-then-semicolon]
-[fixture: radar/blank-lines/header-axis-hidden-then-semicolon]
-[fixture: eventmodeling/blank-lines/header-title-hidden-then-semicolon]
-[fixture: eventmodeling/blank-lines/header-acc-title-hidden-then-semicolon]
-[fixture: pie/blank-lines/header-hidden-then-semicolon-before-comment-line]
-[fixture: pie/blank-lines/header-hidden-then-semicolon-before-directive-line]
-[fixture: railroad/blank-lines/header-description-hidden-then-semicolon]
-
-文の次の単位が形と同じ行で続く所では、間に続く空白とタブを空白 1 つにし、
-接している単位は接したまま残します。
-`chaotic --> %%{!x}%%   confusion` は `chaotic --> %%{!x}%% confusion`
-と印字します。
-
-[fixture: cynefin/hidden-forms/hidden-gap-run]
-[fixture: gitgraph/hidden-directives/commit-hidden-run]
-[fixture: gitgraph/header/hidden-before-direction]
 
 [fixture: architecture/hidden-boundaries/yaml-space]
 [fixture: gitgraph/hidden-directives/commit-line-feed-kept]
@@ -6173,6 +6095,123 @@ mermaid.js に届く改行で前の文がまだ終わっておらず、次の文
 [fixture: pie/hidden-directives/space-before-directive-and-statement]
 [fixture: pie/hidden-directives/space-twice-first-kept]
 [fixture: gitgraph/hidden-directives/space-before-form-line]
+[fixture: radar/hidden-boundaries/hidden-block-space]
+[fixture: cynefin/blank-lines/accessibility-hidden-then-space]
+
+mermaid.js は、行の規則が無視する `;` とディレクティブを、
+形が改行を取り込む前に除きます。
+そのため、そうした `;` とそれに続くディレクティブの後の空白とタブ、
+ディレクティブだけの後の空白とタブも同じです。
+`;` の前の空白でも、改行は文に残ります。
+
+[fixture: pie/blank-lines/header-hidden-then-semicolon-and-end-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-directive-and-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-tabs]
+[fixture: gitgraph/blank-lines/commit-hidden-then-semicolon-and-space]
+[fixture: pie/blank-lines/hidden-space-before-semicolon]
+[fixture: pie/blank-lines/row-hidden-then-directive-and-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-padded-hidden-line]
+[fixture: pie/blank-lines/hidden-line-after-comment-then-semicolon-and-space]
+[fixture: pie/blank-lines/row-and-hidden-line-then-directive-and-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-line]
+[fixture: pie/blank-lines/hidden-own-line-then-semicolon-and-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-blank]
+[fixture: pie/blank-lines/hidden-lines-then-semicolons-and-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-hidden-semicolon-line]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-comment]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-hidden-form]
+[fixture: pie/blank-lines/header-hidden-then-semicolon-and-space-before-end-comment]
+[fixture: wardley/blank-lines/child-hidden-semicolon-before-closing-brace]
+[fixture: wardley/blank-lines/child-hidden-semicolon-before-comment-and-closing-brace]
+
+mermaid.js は、コメント行を、その改行と前の空行ごと取り除きます。
+ディレクティブを除くと空になる行も、この空行に含みます。
+コメント行かどうかは印字した形で決まります。
+`%%%%{!y}%%` の行はコメント行で、`%%` に改行しない空白が続く行と、
+整形が空白を残す `%%` の行も同じです（[`%%` だけの行](#-だけの行)を参照）。
+
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-line]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-after-empty-line]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-and-comment-lines]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-and-comment-line]
+[fixture: pie/blank-lines/hidden-before-comment-with-hidden-opener]
+[fixture: pie/blank-lines/hidden-semicolon-before-comment-with-hidden-opener]
+[fixture: info/blank-lines/title-hidden-before-percent-line]
+[fixture: info/blank-lines/title-hidden-semicolon-before-percent-line]
+[fixture: info/blank-lines/empty-title-hidden-semicolon-before-percent-line]
+[fixture: gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
+[fixture: pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
+[fixture: pie/blank-lines/hidden-semicolon-before-directive-and-padded-percents]
+[test: pie/blank-lines/hidden-before-percents-and-nbsp]
+[test: pie/blank-lines/hidden-semicolon-before-percents-and-nbsp]
+[test: pie/blank-lines/hidden-semicolon-before-percents-nbsp-and-space]
+
+`%%` だけの行、`%%%{wrap}%%%` の行（除くと `%%` が残ります）、
+閉じていない `%%{!x` の行はコメント行ではないので、
+その改行は mermaid.js に届きます。
+コメント行を字下げする空白は、改行しない空白、U+2028、U+2029 でも、
+文ではありません。
+
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-bare-percents]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-padded-percents]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-in-percents-line]
+[fixture: pie/blank-lines/hidden-semicolon-before-directive-between-percents]
+[fixture: pie/blank-lines/hidden-semicolon-before-unclosed-hidden-opener]
+[test: pie/blank-lines/hidden-semicolon-before-final-nbsp-comment]
+[test: pie/blank-lines/hidden-semicolon-before-final-ideographic-space-comment]
+[test: pie/blank-lines/hidden-semicolon-after-nbsp-comment] [test:
+pie/blank-lines/hidden-semicolon-before-final-line-separator-comment] [test:
+pie/blank-lines/hidden-semicolon-before-final-paragraph-separator-comment]
+[test:
+pie/blank-lines/hidden-semicolon-after-line-separator-comment]
+
+eventmodeling の図では、mermaid.js は `title`、`data`、
+`note` の行に次の文が続いても受け付けます。
+そのため、行の規則が無視する `;` やディレクティブの後の空白とタブは除きます。
+`data` と `note` の形の直後の空白は残ります。
+
+[fixture: eventmodeling/blank-lines/title-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/data-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/note-hidden-then-directive-and-space]
+[fixture: eventmodeling/blank-lines/note-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/data-hidden-then-space]
+
+ヘッダーの行にある文の後では、ほかの文と文の間と同じように空行を残します。
+eventmodeling の図の `title` と `accTitle:` の行の後でも残します。
+ヘッダー自体の後と、
+radar の図の `axis` のように次の文を同じ行に続けて印字できる文の後では、
+空行を残しません。
+
+[fixture: pie/blank-lines/header-statement-hidden-then-semicolon]
+[fixture: architecture/blank-lines/header-service-hidden-then-semicolon]
+[fixture: cynefin/blank-lines/header-transition-hidden-then-semicolon]
+[fixture: gitgraph/blank-lines/header-commit-hidden-then-semicolon]
+[fixture: info/blank-lines/header-title-hidden-then-semicolon]
+[fixture: packet/blank-lines/header-field-hidden-then-semicolon]
+[fixture: radar/blank-lines/header-title-hidden-then-semicolon]
+[fixture: wardley/blank-lines/header-component-hidden-then-semicolon]
+[fixture: pie/blank-lines/header-row-hidden-then-two-semicolons]
+[fixture: pie/blank-lines/header-hidden-then-semicolon-and-directive]
+[fixture: pie/blank-lines/header-hidden-then-semicolon-and-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon]
+[fixture: pie/blank-lines/header-hidden-then-semicolon]
+[fixture: pie/blank-lines/hidden-then-semicolon-at-end]
+[fixture: eventmodeling/blank-lines/header-frame-hidden-then-semicolon]
+[fixture: radar/blank-lines/header-axis-hidden-then-semicolon]
+[fixture: railroad/blank-lines/header-description-hidden-then-semicolon]
+[fixture: eventmodeling/blank-lines/header-title-hidden-then-semicolon]
+[fixture: eventmodeling/blank-lines/header-acc-title-hidden-then-semicolon]
+[fixture: pie/blank-lines/header-hidden-then-semicolon-before-comment-line]
+[fixture: pie/blank-lines/header-hidden-then-semicolon-before-directive-line]
+
+文の次の単位が形と同じ行で続く所では、間に続く空白とタブを空白 1 つにし、
+接している単位は接したまま残します。
+`chaotic --> %%{!x}%%   confusion` は `chaotic --> %%{!x}%% confusion`
+と印字します。
+
+[fixture: cynefin/hidden-forms/hidden-gap-run]
+[fixture: gitgraph/hidden-directives/commit-hidden-run]
+[fixture: gitgraph/header/hidden-before-direction]
 
 railroad の文、radar の図の axis、curve、オプション、cynefin の図の領域と項目、
 eventmodeling の図のフレーム、モデルのエンティティ、`gwt` 文、
@@ -6186,6 +6225,7 @@ mermaid.js は、空白があってもなくても次の行を読むので、そ
 [fixture: radar/hidden-boundaries/no-line-feed-needed-dropped]
 [fixture: cynefin/hidden-boundaries/no-line-feed-needed-dropped]
 [fixture: eventmodeling/hidden-forms/no-line-feed-needed-dropped]
+[fixture: eventmodeling/blank-lines/description-block-hidden-then-space]
 
 形の後ろのそれ以外の空白とタブは、行末の空白として除きます。
 ヘッダーの後、空行やディレクティブの行の改行などがほかに文を終える所、

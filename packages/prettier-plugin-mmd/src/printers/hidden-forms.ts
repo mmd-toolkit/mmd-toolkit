@@ -11,13 +11,19 @@ import {
   withHiddenFormLines,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
-import { readGap, takesSpaceAtLineEnd } from "./gap.ts"
+import {
+  isPrintedCommentLineAtEnd,
+  readGap,
+  takesSpaceAtLineEnd,
+} from "./gap.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
   findTriviaBetween,
   isHiddenForm,
+  isSeparatorGapCharacter,
   isSpaceOrTab,
+  isWhitespace,
   previousRead,
 } from "./source.ts"
 
@@ -100,61 +106,18 @@ function survives(
   // mermaid.js removes directives and the ignored `;` before a form takes the
   // line feed.
   if (forms.has(previousRead(source, lineFeed) + 1)) return false
-  let start = lineStartOf(source, lineFeed)
-  let end = lineFeed
-  let content = findContentAfterDirectives(source, start, end, forms)
   // The removal of a comment line takes the empty lines before it, also those
-  // that the removal of directives left empty.
-  while (content === end && end < source.text.length) {
-    start = end + 1
-    end = lineEndOf(source, start)
-    content = findContentAfterDirectives(source, start, end, forms)
+  // that the removal of directives leaves empty. So what counts is the first
+  // thing from the start of the line that is neither.
+  let offset = lineStartOf(source, lineFeed)
+  while (offset < source.text.length) {
+    const trivia = findTriviaAt(source, offset)
+    if (trivia?.type === "Directive") offset = trivia.range[1]
+    else if (isWhitespace(source.text[offset])) offset++
+    else
+      return trivia === undefined || !isPrintedCommentLineAtEnd(source, trivia)
   }
-  if (!source.text.startsWith("%%", content)) return true
-  return (
-    source.text.startsWith("%%{", content) ||
-    isPrintedBare(source, content, end)
-  )
-}
-
-/**
- * Whether the comment line at `start` is printed as a line that mermaid.js
- * reads as `%%` alone, which it does not remove: nothing but whitespace follows
- * the `%%`, past the directives that touch it.
- */
-function isPrintedBare(source: Source, start: number, end: number): boolean {
-  let offset = start + 2
-  // The directives are inside the range of the comment, so no trivia starts at
-  // them.
-  while (source.text.startsWith("%%{", offset)) {
-    const close = source.text.indexOf("}%%", offset)
-    if (close < 0 || close >= end) break
-    offset = close + 3
-  }
-  return source.text.slice(offset, end).trim() === ""
-}
-
-/**
- * Where a line holds something else than whitespace and the directives that
- * mermaid.js removes, or its end. `forms` are the hidden forms by their ends,
- * which it does not remove with the directives.
- */
-function findContentAfterDirectives(
-  source: Source,
-  start: number,
-  end: number,
-  forms: ReadonlyMap<number, Node>,
-): number {
-  let offset = start
-  while (offset < end) {
-    const after = source.text.startsWith("%%{", offset)
-      ? findTriviaStartingAt(source, offset)
-      : undefined
-    if (after !== undefined && !forms.has(after)) offset = after
-    else if (source.text[offset].trim() === "") offset++
-    else return offset
-  }
-  return end
+  return true
 }
 
 /** Where the comment or directive that ends at `offset` starts. */
@@ -168,15 +131,12 @@ function findTriviaEndingAt(
   return found?.range[1] === offset ? found.range[0] : undefined
 }
 
-/** Where the comment or directive that starts at `offset` ends. */
-function findTriviaStartingAt(
-  source: Source,
-  offset: number,
-): number | undefined {
+/** The comment or directive that starts at `offset`, if any. */
+function findTriviaAt(source: Source, offset: number) {
   const { trivia } = source
   const found =
     trivia[findFirstIndex(trivia, (item) => item.range[0] >= offset)]
-  return found?.range[0] === offset ? found.range[1] : undefined
+  return found?.range[0] === offset ? found : undefined
 }
 
 /**
@@ -215,10 +175,12 @@ function reachesStatement(
   while (offset < source.text.length) {
     const after =
       forms.byStart.get(offset)?.range[1] ??
-      findTriviaStartingAt(source, offset)
+      findTriviaAt(source, offset)?.range[1]
     if (after !== undefined) offset = after
     else if (
-      isSpacesAndTabs(source.text[offset]) ||
+      // Any whitespace that ends no line: the printer replaces it, also a
+      // no-break space, U+2028, and U+2029.
+      isSeparatorGapCharacter(source.text[offset]) ||
       source.ignoredSemicolons.has(offset)
     )
       offset++
@@ -251,7 +213,7 @@ function followsOpenStatement(
       forms.byEnd.get(offset)?.range[0] ?? findTriviaEndingAt(source, offset)
     if (before !== undefined) offset = before
     else if (
-      isSpacesAndTabs(source.text[offset - 1]) ||
+      isSeparatorGapCharacter(source.text[offset - 1]) ||
       source.ignoredSemicolons.has(offset - 1)
     )
       offset--

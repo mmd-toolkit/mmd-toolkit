@@ -627,17 +627,32 @@ function isPrintedAsCommentLine(
   run?: ItemRun,
 ): boolean {
   const { item } = part
-  if (item.type !== "Comment" || !isCommentLine(source.text, source.root, item))
-    return false
+  if (item.type !== "Comment") return false
   // When following a title through removed comment lines, use the actual
-  // end of the printed run. Only spaces and tabs can be trimmed from it.
+  // end of the printed run.
   if (run?.range[1] === item.range[1])
-    return (
-      run.endsWithWhitespace || !trimsToBarePercents(source, item, isSpaceOrTab)
-    )
+    return isPrintedCommentLineAtEnd(source, item, run.endsWithWhitespace)
   return (
-    !trimsToBarePercents(source, item) ||
-    keepsEndWhitespace(source, item, item.range[0], part.startsLine)
+    isCommentLine(source.text, source.root, item) &&
+    (!trimsToBarePercents(source, item) ||
+      keepsEndWhitespace(source, item, item.range[0], part.startsLine))
+  )
+}
+
+/**
+ * Whether a comment that ends its printed line is printed as a comment line
+ * that mermaid.js removes. `endsWithWhitespace` says whether the spaces and
+ * tabs at its end are printed. Only they can be left out, so that a no-break
+ * space after the `%%` still makes a comment line.
+ */
+export function isPrintedCommentLineAtEnd(
+  source: Source,
+  comment: Comment,
+  endsWithWhitespace: boolean = keepsEndWhitespace(source, comment),
+): boolean {
+  return (
+    isCommentLine(source.text, source.root, comment) &&
+    (endsWithWhitespace || !trimsToBarePercents(source, comment, isSpaceOrTab))
   )
 }
 

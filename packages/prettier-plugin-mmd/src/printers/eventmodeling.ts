@@ -29,8 +29,10 @@ export const eventmodelingPrinter: FlatHiddenPrinter =
       item.type === "EventmodelingModelEntityStatement" ||
       item.type === "EventmodelingGwtStatement" ||
       item.type === "EventmodelingAccDescrBlockStatement",
-    acceptsNoLineEnd: (item) =>
-      classifyEventmodelingStatement(item).kind === "common",
+    acceptsNoLineEnd: (item) => {
+      const { kind } = classifyEventmodelingStatement(item)
+      return kind === "common" || kind === "data"
+    },
     retainsClosingBoundary: (item) =>
       classifyEventmodelingStatement(item).kind === "data",
     prefixes: (item) => ("textBefore" in item ? item.textBefore : []),
