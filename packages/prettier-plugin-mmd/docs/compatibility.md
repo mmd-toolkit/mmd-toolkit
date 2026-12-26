@@ -19279,12 +19279,16 @@ venn/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
 Without a `#` in the statement, ER also drops its terminating `;` unit when no
-trivia separates it from the last style, or only directives that touch the style
-and each other.
+directive stands between it and the last style, or only directives that touch
+the style and each other, with no comment.
+[Semicolons at the end of a style statement](./er.md#semicolons-at-the-end-of-a-style-statement)
+says where else it stays.
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture:
 er/semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
+[fixture:
+er/semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon]
 
 A treemap `classDef` statement with a style drops its terminating `;` unit at
 the end of its line, with or without a `#`.

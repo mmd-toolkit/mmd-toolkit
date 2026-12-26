@@ -53719,6 +53719,11 @@ describe("a `;` that keeps a direction and its value apart", () => {
       "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction\n  LR\n",
     ],
     [
+      "ER: drops U+2028 after a directive with the `;` on a later line",
+      "erDiagram\nA\nstyle A fill:red%%{init: {}}%% \u2028\n;\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  B\n",
+    ],
+    [
       "ER: keeps the `;` of a style where the statement before it holds U+2028",
       "erDiagram\nA\u2028\nstyle B x:y,:direction;\nLR\n",
       "erDiagram\n  A\u2028\n  style B x:y,:direction;\n  LR\n",
@@ -53938,6 +53943,16 @@ describe("whitespace before the `;` that ends an ER style", () => {
       "ER: drops a no-break space after a space before the dropped `;`",
       "erDiagram\nstyle A fill:red \u00a0;\nA\n",
       "erDiagram\n  style A fill: red\n  A\n",
+    ],
+    [
+      "ER: keeps a no-break space after a directive and the `;` of a style",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u00a0;\nB\n",
+      "erDiagram\n  A\n  style A fill:red%%{a}%%\u00a0;\n  B\n",
+    ],
+    [
+      "ER: keeps U+2028 after a directive and the `;` of a style on the same line",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u2028;\nB\n",
+      "erDiagram\n  A\n  style A fill:red%%{a}%%\u2028;\n  B\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)

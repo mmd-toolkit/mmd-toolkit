@@ -3475,6 +3475,40 @@ semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
 
+Where whitespace that is no blank and no line break, such as a no-break space or
+U+2028, touches the last of those directives before the `;`, the `;` and the
+styles stay as written.
+
+[test: ER: keeps a no-break space after a directive and the `;` of a style]
+[test: ER: keeps U+2028 after a directive and the `;` of a style on the same
+line]
+
+The blanks and line breaks between the last of those directives and a dropped
+`;` on a later line go with the `;`: left at the end of the line, they make the
+next line a part of the style.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/class-def-directive-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/two-directives-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/multi-line-directive-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-empty-lines-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-holding-a-semicolon-then-empty-line-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-and-comment-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-and-directive-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-at-end-of-text]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-in-subgraph]
+[test: ER: drops U+2028 after a directive with the `;` on a later line]
+
 Where whitespace stands before one of those directives, the gap and the `;` stay
 as written, and the statement keeps its styles as written. Without the `;`,
 mermaid.js reads that whitespace as part of the style and draws another figure
