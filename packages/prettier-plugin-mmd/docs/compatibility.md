@@ -20083,57 +20083,79 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
 
     The blocks are read in one reading from the first such block, without
     restarting at a later block. Where a block leaves a string or a section
-    open, the normal layout and the written text are compared as 10.9.8 reads
-    them: strings, descriptions without the whitespace at their ends and with
-    each run of whitespace as one space, and the number of statements after each
-    section's end. A description is not compared where a later `accDescr` with a
-    text replaces it. If these readings differ, the text stays as written from
-    the first block that leaves something open; otherwise the normal layout is
-    printed. Description blocks in the kept text retain their block form.
+    open, the normal layout is printed only if 10.9.8 draws the same from it as
+    from the written text, for which three parts of the text that it reads are
+    compared. If one of them differs, the text stays as written from the first
+    block that leaves something open, and a description block in that text stays
+    a block.
 
-    [fixture: pie/accessibility-lines/open-yaml-description-later-block-kept]
-    [fixture:
-    pie/accessibility-lines/open-yaml-description-later-directed-block-kept]
-    [fixture:
-    pie/accessibility-lines/open-yaml-description-later-multiline-block-spaced]
-    [fixture:
-    pie/accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
-    [fixture:
-    pie/accessibility-lines/quoted-yaml-after-open-description-block-spaced]
-    [fixture:
-    pie/accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
-    [fixture:
-    pie/accessibility-lines/open-yaml-description-end-space-only-spaced]
-    [fixture:
-    pie/accessibility-lines/open-yaml-description-before-later-description-spaced]
-    [fixture:
-    pie/accessibility-lines/open-yaml-description-before-later-description-block-spaced]
-    [fixture:
-    pie/accessibility-lines/open-yaml-description-before-later-empty-block-kept]
-    [fixture:
-    gitgraph/title-and-common-values/open-yaml-description-before-later-description-spaced]
-    [fixture:
-    gitgraph/title-and-common-values/open-yaml-description-later-block-kept]
-    [fixture:
-    gitgraph/title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
-    [fixture:
-    gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-spaced]
-    [fixture:
-    gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
+    - The title and the description for accessibility that are drawn: the last
+      `accTitle`, and the last `accDescr` with a text. They are compared without
+      the whitespace at their ends and with each run of whitespace as one space.
 
-    [fixture: gitgraph/title-and-common-values/open-yaml-options-later-end-kept]
-    [fixture:
-    gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
-    [fixture:
-    gitgraph/title-and-common-values/open-yaml-options-end-in-string-spaced]
-    [fixture:
-    gitgraph/title-and-common-values/open-yaml-options-end-inside-value-spaced]
-    [fixture:
-    gitgraph/title-and-common-values/open-yaml-options-end-before-present-end-spaced]
-    [fixture:
-    gitgraph/title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
-    [fixture:
-    gitgraph/title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-later-value-in-comment-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-later-multiline-block-spaced]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-end-space-only-spaced]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-before-later-description-spaced]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-before-later-description-block-spaced]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-before-later-empty-block-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-drawn-common-values-formatted]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-description-before-later-description-spaced]
+
+    - What follows the end of each section left open, without the statements for
+      accessibility, the comments, and the whitespace outside strings. A
+      spelling that the formatter changes, as that of a number or of a branch
+      name, is no difference.
+
+      [fixture: pie/accessibility-lines/open-yaml-description-later-block-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-later-directed-block-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
+      [fixture:
+      pie/accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+      [fixture:
+      pie/accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
+      [fixture: pie/accessibility-lines/open-yaml-description-number-respelled]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-description-later-block-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-description-branch-respelled]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-later-end-kept]
+      [fixture:
+      gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-in-string-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-inside-value-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-before-present-end-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-in-description-kept]
+
+    - Each string that opens inside a block and does not close in it.
+
+      [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
+      gitgraph/title-and-common-values/quoted-yaml-kept]
 
     A block whose readings agree, or that is not read this way, keeps nothing
     for this rule.

@@ -5,6 +5,8 @@ import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
 import { shortestNumber } from "./number-form.ts"
 import type { Source } from "./source.ts"
+import { writtenWithRespellings } from "./spelling.ts"
+import { removeQuoteMarks } from "./tag-attributes.ts"
 import {
   createSource,
   findTokensBetween,
@@ -180,17 +182,25 @@ function findTakenMarker(
 }
 
 /**
- * What 10.9.8 reads from a hidden yaml block that leaves a string, an
- * `accDescr {` block or an `options` section open at its end: the strings, the
- * description that is drawn with each run of whitespace as one space, and how
- * many statements follow the end of each section; with the start of the first
- * such block. Or undefined. That version reads the diagram as text, in one reading,
- * from the first block whose `---` it does not read as the marker.
+ * What 10.9.8 reads where a hidden yaml block leaves a string, an `accDescr {`
+ * block or an `options` section open at its end: the title and the description
+ * that are drawn, the strings left open, and what follows the end of each
+ * section; with the start of the first such block. Or undefined. That version
+ * reads the diagram as text, in one reading, from the first block whose `---`
+ * it does not read as the marker.
  */
 function findOpenYaml(
   source: Source,
   from: number,
-): { readonly start: number; readonly reading: string } | undefined {
+):
+  | {
+      readonly start: number
+      readonly title: string | undefined
+      readonly description: string | undefined
+      readonly strings: readonly string[]
+      readonly ends: readonly string[]
+    }
+  | undefined {
   if (from === Infinity) return undefined
   const blocks = yamlBlocksOf(source).filter(([start]) => start >= from)
   if (blocks.length === 0) return undefined
@@ -200,77 +210,104 @@ function findOpenYaml(
     source.root.body.type === "GitgraphDiagram",
     () => text,
   )
-  const { body } = source.root
-  const items = (
-    "body" in body ? (body.body as readonly BodyStatement[]) : []
-  ).filter((item) => !item.type.endsWith("IgnoredText"))
-
-  // Of several descriptions, 10.9.8 draws the last one.
-  const lastDescription = items.findLastIndex(
-    (item) =>
-      (item.type.endsWith("AccDescrStatement") ||
-        item.type.endsWith("AccDescrBlockStatement")) &&
-      "value" in item &&
-      item.value !== null,
-  )
-
-  /** The index of the first statement at or after `position` of `text`. */
-  function indexFrom(position: number): number {
-    let low = 0
-    let high = items.length
-    while (low < high) {
-      const middle = (low + high) >> 1
-      const [start = 0] = items[middle]?.range ?? []
-      if (
-        start >= from &&
-        readByOldestVersion(source, from, start).length >= position
-      )
-        high = middle
-      else low = middle + 1
-    }
-    return low
-  }
+  const isGitgraph = source.root.body.type === "GitgraphDiagram"
 
   let first: number | undefined
-  const found = new Map<number, unknown>()
+  /** What follows each open section, and each open string, by its start. */
+  const ends = new Map<number, string>()
+  const open = new Map<number, string>()
   for (const [start, end] of blocks) {
     const opened = readByOldestVersion(source, from, start).length
     const past = readByOldestVersion(source, from, end).length
     for (const [opening, closing] of sections) {
-      if (opening >= past || closing <= past) continue
+      if (opening >= past || closing <= past || ends.has(opening)) continue
       first ??= start
-      const next = indexFrom(closing)
-      // Of an `options` section, whose JSON is read without its whitespace, and
-      // of a description that a later one replaces, only where it ends counts.
-      const content =
-        text.charAt(opening).toLowerCase() === "o" || lastDescription >= next
-          ? ""
-          : readDescriptionBody(text.slice(opening, closing))
-      found.set(opening, [content, items.length - next])
+      ends.set(opening, readStatements(text.slice(closing), isGitgraph).others)
     }
     for (const [opening, closing] of strings) {
       if (opening < opened || opening >= past) continue
       if (closing !== -1 && closing < past) continue
       first ??= start
-      found.set(
+      open.set(
         opening,
         text.slice(opening, closing === -1 ? text.length : closing + 1),
       )
     }
   }
-  return first === undefined
-    ? undefined
-    : { start: first, reading: JSON.stringify([...found.values()]) }
+  if (first === undefined) return undefined
+  const { title, description } = readStatements(text, isGitgraph)
+  return {
+    start: first,
+    title,
+    description,
+    strings: [...open.values()],
+    ends: [...ends.values()],
+  }
 }
 
 /**
- * The description of an `accDescr {` block as 10.9.8 gives it: without the
- * whitespace at its ends, which it trims.
+ * What 10.9.8 reads from `text`, which starts outside a string: the title and
+ * the description for accessibility, of which the last of each is drawn, and
+ * the rest without the comments and without the whitespace outside strings,
+ * which formatting changes.
  */
-function readDescriptionBody(section: string): string {
-  const body = section.slice(section.indexOf("{") + 1)
+function readStatements(
+  text: string,
+  isGitgraph: boolean,
+): {
+  readonly title: string | undefined
+  readonly description: string | undefined
+  readonly others: string
+} {
+  let title: string | undefined, description: string | undefined
+  let others = ""
+  let index = 0
+  while (index < text.length) {
+    if (isGitgraph && startsOptions(text, index)) {
+      const end = endOfOptions(text, index)
+      // The JSON of the section is read without its whitespace.
+      for (const character of text.slice(index, end))
+        if (!isWhitespace(character)) others += character
+      index = end
+      continue
+    }
+    const past = endOfQuoteless(text, index, isGitgraph)
+    if (past > index) {
+      const statement = text.slice(index, past)
+      const word = statement.slice(0, 8).toLowerCase()
+      if (word === "acctitle") title = readAccValue(statement)
+      // A block with only whitespace sets no description.
+      else if (word === "accdescr")
+        description = readAccValue(statement) || description
+      else if (word.startsWith("title"))
+        others += collapseWhitespace(statement.trim())
+      index = past
+    } else if (text[index] === '"') {
+      const close = text.indexOf('"', index + 1)
+      const end = close === -1 ? text.length : close + 1
+      others += text.slice(index, end)
+      index = end
+    } else {
+      const character = text.charAt(index)
+      if (!isWhitespace(character)) others += character
+      index++
+    }
+  }
+  return { title, description, others }
+}
+
+/**
+ * The value of an accessibility statement as 10.9.8 gives it, written after a
+ * `:` or between braces.
+ */
+function readAccValue(statement: string): string {
+  const rest = statement.slice(8).trim()
+  const value = rest.slice(1)
   return collapseWhitespace(
-    (body.endsWith("}") ? body.slice(0, -1) : body).trim(),
+    (rest.startsWith("{") && value.endsWith("}")
+      ? value.slice(0, -1)
+      : value
+    ).trim(),
   )
 }
 
@@ -290,12 +327,27 @@ function collapseWhitespace(text: string): string {
 
 /**
  * What formatting must leave as it is in a pie chart or a gitGraph whose hidden
- * yaml block leaves something open (see `findOpenYaml`), or undefined.
+ * yaml block leaves something open (see `findOpenYaml`), or undefined. What
+ * follows the end of a section is read with the spellings that the formatter
+ * changes already changed, so that they are no difference.
  */
 export function readOpenYaml(source: Source): string | undefined {
   if (!diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType))
     return undefined
-  return findOpenYaml(source, joinedOf(source).markerTaken)?.reading
+  const written = findOpenYaml(source, joinedOf(source).markerTaken)
+  if (written === undefined) return undefined
+  const marked = writtenWithRespellings(source, 0, source.text.length)
+  const text =
+    source.quoteMarks === undefined
+      ? marked
+      : removeQuoteMarks(marked, source.quoteMarks)
+  let ends: readonly string[] | undefined = written.ends
+  if (text !== source.text) {
+    const respelled = createSource(text, parse(text))
+    ends = findOpenYaml(respelled, joinedOf(respelled).markerTaken)?.ends
+  }
+  const { title, description, strings } = written
+  return JSON.stringify([title, description, strings, ends])
 }
 
 /** The ranges of the hidden yaml blocks of a pie or gitGraph, in order. */

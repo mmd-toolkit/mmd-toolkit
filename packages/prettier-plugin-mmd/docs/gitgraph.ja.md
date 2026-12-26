@@ -896,29 +896,40 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
 
   ブロックは、最初に本文として読むものから一続きに読みます。
   後のブロックの先頭から読み直しません。
-  文字列や区間が開いたままなら、通常の配置と入力の読みを比べます。
-  10.9.8 が読む文字列と説明を比べます。
-  区間の終わりの後にある文の数も比べます。
-  説明は、両端の空白を除き、空白の連続を空白 1 つにして比べます。
-  後にテキストのある `accDescr` があれば、図に出るのはそちらなので、
-  その前の説明は比べません。
-  異なれば、何かが開いたままの最初のブロックから末尾まで残します。
-  同じなら、通常の配置を印字します。
-  残す範囲の説明ブロックは、`accDescr:` に書き換えません。
+  文字列や区間が開いたままなら、
+  10.9.8 が通常の配置からも入力と同じ図を描くときだけ、通常の配置を印字します。
+  同じかどうかは、その版が読む本文の、次の 3 つを比べて決めます。
+  1 つでも異なれば、何かが開いたままの最初のブロックから末尾まで残します。
+  その範囲の説明ブロックは、`accDescr:` に書き換えません。
 
-  [fixture: title-and-common-values/open-yaml-description-later-block-kept]
-  [fixture: title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
-  [fixture: title-and-common-values/quoted-yaml-after-open-description-block-spaced]
-  [fixture: title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
-  [fixture: title-and-common-values/open-yaml-description-before-later-description-spaced]
+  - 図に出るアクセシビリティの題と説明。
+    題は最後の `accTitle`、説明はテキストのある最後の `accDescr` です。
+    両端の空白を除き、空白の連続を空白 1 つにして比べます。
 
-  [fixture: title-and-common-values/open-yaml-options-later-end-kept]
-  [fixture: title-and-common-values/quoted-yaml-after-open-options-spaced]
-  [fixture: title-and-common-values/open-yaml-options-end-in-string-spaced]
-  [fixture: title-and-common-values/open-yaml-options-end-inside-value-spaced]
-  [fixture: title-and-common-values/open-yaml-options-end-before-present-end-spaced]
-  [fixture: title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
-  [fixture: title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+    [fixture: title-and-common-values/open-yaml-drawn-common-values-formatted]
+    [fixture: title-and-common-values/open-yaml-description-before-later-description-spaced]
+
+  - 開いたままの区間ごとの、区間の終わりより後の部分。
+    アクセシビリティの文、コメント、文字列の外の空白は除いて比べます。
+    ブランチ名のように、整形が変える表記は違いに数えません。
+
+    [fixture: title-and-common-values/open-yaml-description-later-block-kept]
+    [fixture: title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
+    [fixture: title-and-common-values/quoted-yaml-after-open-description-block-spaced]
+    [fixture: title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
+    [fixture: title-and-common-values/open-yaml-description-branch-respelled]
+    [fixture: title-and-common-values/open-yaml-options-later-end-kept]
+    [fixture: title-and-common-values/quoted-yaml-after-open-options-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-in-string-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-inside-value-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-before-present-end-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
+    [fixture: title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+    [fixture: title-and-common-values/open-yaml-options-end-in-description-kept]
+
+  - ブロックの中で開き、その中で閉じない文字列。
+
+    [fixture: title-and-common-values/quoted-yaml-kept]
 
 - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
   ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。

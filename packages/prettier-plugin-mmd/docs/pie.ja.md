@@ -568,27 +568,37 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
 
   ブロックは、最初に本文として読むものから一続きに読みます。
   後のブロックの先頭から読み直しません。
-  文字列や区間が開いたままなら、通常の配置と入力の読みを比べます。
-  10.9.8 が読む文字列と説明を比べます。
-  区間の終わりの後にある文の数も比べます。
-  説明は、両端の空白を除き、空白の連続を空白 1 つにして比べます。
-  後にテキストのある `accDescr` があれば、図に出るのはそちらなので、
-  その前の説明は比べません。
-  異なれば、何かが開いたままの最初のブロックから末尾まで残します。
-  同じなら、通常の配置を印字します。
-  残す範囲の説明ブロックは、`accDescr:` に書き換えません。
+  文字列や区間が開いたままなら、
+  10.9.8 が通常の配置からも入力と同じ図を描くときだけ、通常の配置を印字します。
+  同じかどうかは、その版が読む本文の、次の 3 つを比べて決めます。
+  1 つでも異なれば、何かが開いたままの最初のブロックから末尾まで残します。
+  その範囲の説明ブロックは、`accDescr:` に書き換えません。
 
-  [fixture: accessibility-lines/open-yaml-description-later-block-kept]
-  [fixture: accessibility-lines/open-yaml-description-later-directed-block-kept]
-  [fixture: accessibility-lines/open-yaml-description-later-multiline-block-spaced]
-  [fixture: accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
-  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-spaced]
-  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
-  [fixture:
-  accessibility-lines/open-yaml-description-end-space-only-spaced]
-  [fixture: accessibility-lines/open-yaml-description-before-later-description-spaced]
-  [fixture: accessibility-lines/open-yaml-description-before-later-description-block-spaced]
-  [fixture: accessibility-lines/open-yaml-description-before-later-empty-block-kept]
+  - 図に出るアクセシビリティの題と説明。
+    題は最後の `accTitle`、説明はテキストのある最後の `accDescr` です。
+    両端の空白を除き、空白の連続を空白 1 つにして比べます。
+
+    [fixture: accessibility-lines/open-yaml-description-later-value-in-comment-kept]
+    [fixture: accessibility-lines/open-yaml-description-later-multiline-block-spaced]
+    [fixture: accessibility-lines/open-yaml-description-end-space-only-spaced]
+    [fixture: accessibility-lines/open-yaml-description-before-later-description-spaced]
+    [fixture: accessibility-lines/open-yaml-description-before-later-description-block-spaced]
+    [fixture: accessibility-lines/open-yaml-description-before-later-empty-block-kept]
+
+  - 開いたままの区間ごとの、区間の終わりより後の部分。
+    アクセシビリティの文、コメント、文字列の外の空白は除いて比べます。
+    数のように、整形が変える表記は違いに数えません。
+
+    [fixture: accessibility-lines/open-yaml-description-later-block-kept]
+    [fixture: accessibility-lines/open-yaml-description-later-directed-block-kept]
+    [fixture: accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
+    [fixture: accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+    [fixture: accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
+    [fixture: accessibility-lines/open-yaml-description-number-respelled]
+
+  - ブロックの中で開き、その中で閉じない文字列。
+
+    [fixture: accessibility-lines/quoted-yaml-kept]
 
   読みが同じか、本文として読まないブロックは、この規則では何も残しません。
 

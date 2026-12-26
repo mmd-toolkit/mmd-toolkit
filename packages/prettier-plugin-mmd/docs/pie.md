@@ -540,30 +540,45 @@ supplies a value or which statement a removal takes:
 
   The blocks are read in one reading from the first such block, without
   restarting at a later block. Where a block leaves a string or a section open,
-  the normal layout and the written text are compared as 10.9.8 reads them:
-  strings, descriptions without the whitespace at their ends and with each run
-  of whitespace as one space, and the number of statements after each section's
-  end. A description is not compared where a later `accDescr` with a text
-  replaces it. If these readings differ, the text stays as written from the
-  first block that leaves something open; otherwise the normal layout is
-  printed. Description blocks in the kept text retain their block form.
+  the normal layout is printed only if 10.9.8 draws the same from it as from the
+  written text, for which three parts of the text that it reads are compared. If
+  one of them differs, the text stays as written from the first block that
+  leaves something open, and a description block in that text stays a block.
 
-  [fixture: accessibility-lines/open-yaml-description-later-block-kept]
-  [fixture: accessibility-lines/open-yaml-description-later-directed-block-kept]
-  [fixture:
-  accessibility-lines/open-yaml-description-later-multiline-block-spaced]
-  [fixture:
-  accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
-  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-spaced]
-  [fixture:
-  accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
-  [fixture: accessibility-lines/open-yaml-description-end-space-only-spaced]
-  [fixture:
-  accessibility-lines/open-yaml-description-before-later-description-spaced]
-  [fixture:
-  accessibility-lines/open-yaml-description-before-later-description-block-spaced]
-  [fixture:
-  accessibility-lines/open-yaml-description-before-later-empty-block-kept]
+  - The title and the description for accessibility that are drawn: the last
+    `accTitle`, and the last `accDescr` with a text. They are compared without
+    the whitespace at their ends and with each run of whitespace as one space.
+
+    [fixture:
+    accessibility-lines/open-yaml-description-later-value-in-comment-kept]
+    [fixture:
+    accessibility-lines/open-yaml-description-later-multiline-block-spaced]
+    [fixture: accessibility-lines/open-yaml-description-end-space-only-spaced]
+    [fixture:
+    accessibility-lines/open-yaml-description-before-later-description-spaced]
+    [fixture:
+    accessibility-lines/open-yaml-description-before-later-description-block-spaced]
+    [fixture:
+    accessibility-lines/open-yaml-description-before-later-empty-block-kept]
+
+  - What follows the end of each section left open, without the statements for
+    accessibility, the comments, and the whitespace outside strings. A spelling
+    that the formatter changes, as that of a number, is no difference.
+
+    [fixture: accessibility-lines/open-yaml-description-later-block-kept]
+    [fixture:
+    accessibility-lines/open-yaml-description-later-directed-block-kept]
+    [fixture:
+    accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
+    [fixture:
+    accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+    [fixture:
+    accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
+    [fixture: accessibility-lines/open-yaml-description-number-respelled]
+
+  - Each string that opens inside a block and does not close in it.
+
+    [fixture: accessibility-lines/quoted-yaml-kept]
 
   A block whose readings agree, or that is not read this way, keeps nothing for
   this rule.

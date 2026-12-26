@@ -839,33 +839,46 @@ value or which statement a removal takes:
 
   The blocks are read in one reading from the first such block, without
   restarting at a later block. Where a block leaves a string or a section open,
-  the normal layout and the written text are compared as 10.9.8 reads them:
-  strings, descriptions without the whitespace at their ends and with each run
-  of whitespace as one space, and the number of statements after each section's
-  end. A description is not compared where a later `accDescr` with a text
-  replaces it. If these readings differ, the text stays as written from the
-  first block that leaves something open; otherwise the normal layout is
-  printed. Description blocks in the kept text retain their block form.
+  the normal layout is printed only if 10.9.8 draws the same from it as from the
+  written text, for which three parts of the text that it reads are compared. If
+  one of them differs, the text stays as written from the first block that
+  leaves something open, and a description block in that text stays a block.
 
-  [fixture: title-and-common-values/open-yaml-description-later-block-kept]
-  [fixture:
-  title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
-  [fixture:
-  title-and-common-values/quoted-yaml-after-open-description-block-spaced]
-  [fixture:
-  title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
-  [fixture:
-  title-and-common-values/open-yaml-description-before-later-description-spaced]
+  - The title and the description for accessibility that are drawn: the last
+    `accTitle`, and the last `accDescr` with a text. They are compared without
+    the whitespace at their ends and with each run of whitespace as one space.
 
-  [fixture: title-and-common-values/open-yaml-options-later-end-kept] [fixture:
-  title-and-common-values/quoted-yaml-after-open-options-spaced] [fixture:
-  title-and-common-values/open-yaml-options-end-in-string-spaced] [fixture:
-  title-and-common-values/open-yaml-options-end-inside-value-spaced] [fixture:
-  title-and-common-values/open-yaml-options-end-before-present-end-spaced]
-  [fixture:
-  title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
-  [fixture:
-  title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+    [fixture: title-and-common-values/open-yaml-drawn-common-values-formatted]
+    [fixture:
+    title-and-common-values/open-yaml-description-before-later-description-spaced]
+
+  - What follows the end of each section left open, without the statements for
+    accessibility, the comments, and the whitespace outside strings. A spelling
+    that the formatter changes, as that of a branch name, is no difference.
+
+    [fixture: title-and-common-values/open-yaml-description-later-block-kept]
+    [fixture:
+    title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
+    [fixture:
+    title-and-common-values/quoted-yaml-after-open-description-block-spaced]
+    [fixture:
+    title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
+    [fixture: title-and-common-values/open-yaml-description-branch-respelled]
+    [fixture: title-and-common-values/open-yaml-options-later-end-kept]
+    [fixture: title-and-common-values/quoted-yaml-after-open-options-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-in-string-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-inside-value-spaced]
+    [fixture:
+    title-and-common-values/open-yaml-options-end-before-present-end-spaced]
+    [fixture:
+    title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
+    [fixture:
+    title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+    [fixture: title-and-common-values/open-yaml-options-end-in-description-kept]
+
+  - Each string that opens inside a block and does not close in it.
+
+    [fixture: title-and-common-values/quoted-yaml-kept]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement that runs over several lines once the directives are removed, as a
