@@ -1256,15 +1256,17 @@ venn/title/ignored-semicolon-white-space-blanks-kept] [fixture:
 venn/title/ignored-semicolon-white-space-declared-in-directive]
 
 A directive in such a title can keep some of these gaps as written. Where a
-directive stands after the `;` with text after it, nothing after the `;` is
-changed, the spaces and tabs at the end of the line included, as in
+directive stands after the `;` with text after it, nothing after the `;` on its
+line is changed, the spaces and tabs at the end of the line included, as in
 `title ;  %%{x}%%  T  %%{y}%%  `; the paragraphs below on the directives and
 `%%` text of a title do not apply to that part. Where a directive touches
 `title`, the gap between that directive and the `;` is not changed, as in
-`title%%{x}%%  ;T`.
+`title%%{x}%%  ;T`. Where a directive ends right before the `;`, the gap after
+the `;` is not changed, as in `title %%{x}%%;   T`.
 
 [fixture: venn/title/ignored-semicolon-directive-before-text-kept] [fixture:
-venn/title/ignored-semicolon-directive-touching-keyword-kept]
+venn/title/ignored-semicolon-directive-touching-keyword-kept] [fixture:
+venn/title/ignored-semicolon-directive-touching-semicolon-kept]
 
 Unless the frontmatter or directives of the diagram declare `white-space` for
 the title, a title that ends with directives and then spaces and tabs is printed

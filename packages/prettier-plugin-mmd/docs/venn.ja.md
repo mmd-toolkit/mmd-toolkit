@@ -1366,14 +1366,17 @@ mermaid.js が `;` を除いた行を読むためです。
 これらの隙間の一部が書かれたまま残ることがあります。
 `;` の後にディレクティブがあり、その後に本文がある場合は、
 `title ;  %%{x}%%  T  %%{y}%%  ` のように、行の終わりの空白とタブも含めて、
-`;` の後ろを変えません。
+その行の `;` の後ろを変えません。
 以下の、タイトルのディレクティブと `%%` のテキストについての段落は、
 その部分には当てはまりません。
 ディレクティブが `title` に接する場合は、`title%%{x}%%  ;T` のように、
 そのディレクティブと `;` の間の隙間を変えません。
+ディレクティブが `;` のすぐ前で終わる場合は、`title %%{x}%%;   T` のように、
+`;` の後の隙間を変えません。
 
 [fixture: venn/title/ignored-semicolon-directive-before-text-kept]
 [fixture: venn/title/ignored-semicolon-directive-touching-keyword-kept]
+[fixture: venn/title/ignored-semicolon-directive-touching-semicolon-kept]
 
 フロントマターもディレクティブも `white-space`
 をタイトルについて宣言しない図では、
