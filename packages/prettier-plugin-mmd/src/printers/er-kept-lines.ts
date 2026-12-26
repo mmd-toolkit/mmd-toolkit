@@ -7,6 +7,7 @@ import {
   completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  findPercentDirectionLines,
   becomesCommentLineOnItsOwnLine,
   isFirstOnItsLine,
   lineEndOf,
@@ -148,21 +149,54 @@ export function findErKeptLines(source: Source): KeptLines {
   if (cached !== undefined) return cached
   const kept: KeptLines = {
     joined: new Set([
-      ...findErSemicolonLines(source),
-      ...findSubgraphHeaderLines(source, diagramOf(source).body),
-      ...findAccessibilityLines(source, diagramOf(source).body),
+      ...findErJoinedLines(source),
+      ...findErPercentDirectionLines(source),
     ]),
-    verbatim: new Set([
-      ...findLinesEndedBySemicolon(source),
-      ...findLinesReadByTheirPlace(source, diagramOf(source).body),
-      ...findAttributeLinesWithTildes(source, diagramOf(source).body),
-    ]),
+    verbatim: findErVerbatimLines(source),
     ownIndentation: new Set(
       findAccessibilityLines(source, diagramOf(source).body),
     ),
   }
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/** The joined lines, without those of the direction statements. */
+function findErJoinedLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findErSemicolonLines(source),
+    ...findSubgraphHeaderLines(source, diagramOf(source).body),
+    ...findAccessibilityLines(source, diagramOf(source).body),
+  ])
+}
+
+/** The lines of an ER diagram that are printed as written. */
+function findErVerbatimLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesReadByTheirPlace(source, diagramOf(source).body),
+    ...findAttributeLinesWithTildes(source, diagramOf(source).body),
+  ])
+}
+
+/** `findPercentDirectionLines` of an ER diagram. */
+export function findErPercentDirectionLines(
+  source: Source,
+): ReadonlySet<number> {
+  // The lines that stay whatever the direction statements say, with those
+  // that a comment joins to them (see `completeKeptLines`).
+  const { joined, verbatim } = completeKeptLines(source, {
+    joined: findErJoinedLines(source),
+    verbatim: findErVerbatimLines(source),
+    ownIndentation: new Set(),
+  })
+  return new Set(
+    findPercentDirectionLines(
+      source,
+      diagramOf(source).body,
+      new Set([...joined, ...verbatim]),
+    ),
+  )
 }
 
 /** The kept lines of each source as `printBlock` takes them, found once. */

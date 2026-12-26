@@ -10,6 +10,8 @@ import {
   findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  completeKeptLines,
+  findPercentDirectionLines,
   findSemicolonLines,
   holdsJoiningRegion,
   lineEndOf,
@@ -37,19 +39,54 @@ export function findRequirementKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
   const { body } = diagramOf(source)
+  const percentLines = findRequirementPercentDirectionLines(source)
   const kept: KeptLines = {
-    joined: new Set([
-      ...findLinesWithOwnSemicolons(source),
-      ...findAccessibilityLines(source, body),
-    ]),
+    joined: new Set([...findRequirementJoinedLines(source), ...percentLines]),
     verbatim: new Set([
-      ...findLinesEndedBySemicolon(source),
-      ...findLinesOfContinuedStatements(source, body),
+      ...findRequirementVerbatimLines(source),
+      ...findPercentLinesAfterContinuedClass(source, body, percentLines),
     ]),
     ownIndentation: new Set(findAccessibilityLines(source, body)),
   }
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/** The joined lines, without those of the direction statements. */
+function findRequirementJoinedLines(source: Source): ReadonlySet<number> {
+  const { body } = diagramOf(source)
+  return new Set([
+    ...findLinesWithOwnSemicolons(source),
+    ...findAccessibilityLines(source, body),
+  ])
+}
+
+/** The lines printed as written, without those after a continued `class`. */
+function findRequirementVerbatimLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesOfContinuedStatements(source, diagramOf(source).body),
+  ])
+}
+
+/** `findPercentDirectionLines` of a requirement diagram. */
+export function findRequirementPercentDirectionLines(
+  source: Source,
+): ReadonlySet<number> {
+  // The lines that stay whatever the direction statements say, with those
+  // that a comment joins to them (see `completeKeptLines`).
+  const { joined, verbatim } = completeKeptLines(source, {
+    joined: findRequirementJoinedLines(source),
+    verbatim: findRequirementVerbatimLines(source),
+    ownIndentation: new Set(),
+  })
+  return new Set(
+    findPercentDirectionLines(
+      source,
+      diagramOf(source).body,
+      new Set([...joined, ...verbatim]),
+    ),
+  )
 }
 
 /** The body of the requirement diagram of a source. */
@@ -160,6 +197,28 @@ function holdsRegionJoiningText(
       start <= region.comment.range[0] &&
       region.comment.range[0] < end,
   )
+}
+
+/**
+ * The lines of `percentLines` (see `findPercentDirectionLines`) on which a
+ * `class` statement ends that starts on an earlier line: joined into one line,
+ * the statement would be followed by `%%`, which mermaid.js rejects there, so
+ * the lines are printed as written (docs/requirement.md, Statements one per
+ * line).
+ */
+function findPercentLinesAfterContinuedClass(
+  source: Source,
+  statements: readonly RequirementStatement[],
+  percentLines: ReadonlySet<number>,
+): number[] {
+  return statements.flatMap((statement) => {
+    if (statement.type !== "RequirementClassStatement") return []
+    const end = lineStartOf(source, statement.range[1] - 1)
+    return end !== lineStartOf(source, statement.range[0]) &&
+      percentLines.has(end)
+      ? [end]
+      : []
+  })
 }
 
 /** Whether the lexer is in the style context after a statement, on its last line. */

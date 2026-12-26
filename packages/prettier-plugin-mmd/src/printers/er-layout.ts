@@ -3,6 +3,7 @@ import type {
   ErClassDefStatement,
   ErEntityReference,
   ErEntityStatement,
+  ErLiteral,
   ErRelationshipStatement,
   ErStatement,
   ErStyleStatement,
@@ -570,7 +571,16 @@ export function layoutErStatement(
     source,
     start,
     end,
-    collectValueNodes(statement, erValueNodeTypes),
+    // A U+2028 or a U+2029 that is dropped with the `;` is left out of the last
+    // style also where the styles stay as written.
+    collectValueNodes(
+      !("styles" in statement) ||
+        separator < 0 ||
+        findStyleTerminator(source, statement.range[1]) < 0
+        ? statement
+        : { ...statement, styles },
+      erValueNodeTypes,
+    ),
     kept,
   )
   const rules = statementRules(source, statement, printsStyles)
@@ -736,9 +746,9 @@ export function findDroppedSeparator(
  */
 function withoutDroppedSeparator(
   source: Source,
-  styles: readonly Node[],
+  styles: readonly ErLiteral[],
   statementEnd: number,
-): readonly Node[] {
+): readonly ErLiteral[] {
   const last = styles.at(-1)
   if (last === undefined) return styles
   const separator = findDroppedSeparator(source, last, statementEnd)

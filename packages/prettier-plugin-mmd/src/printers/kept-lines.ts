@@ -1,4 +1,13 @@
-import type { Node, Range, Root, Token } from "@mmd-toolkit/ast"
+import type {
+  ErDirectionStatement,
+  ErStatement,
+  Node,
+  Range,
+  RequirementDirectionStatement,
+  RequirementStatement,
+  Root,
+  Token,
+} from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { agentflowStatements } from "./agentflow-layout.ts"
@@ -2372,6 +2381,22 @@ export function editsChangeSemicolons(
 }
 
 /**
+ * The offsets of the `;` that the line rule ignores in the line that starts at
+ * `line` once it is spaced by `edits`.
+ */
+export function findSemicolonsIgnoredAfterEdits(
+  source: Source,
+  line: number,
+  edits: readonly TextEdit[],
+): readonly number[] {
+  return ignoredSemicolonsIn(
+    readSegments(source, line, lineEndOf(source, line), {
+      edits: edits.toSorted(compareEdits),
+    }),
+  )
+}
+
+/**
  * Whether the edits change which `;` the line rule ignores in the text from
  * `start` to the end of its line: one that it ignores as written is read, or
  * one that is read is ignored.
@@ -2455,7 +2480,7 @@ export function gapsInMatchingRuns(
 }
 
 /** Insertions precede a replacement at the same offset, as in `replaceInAtoms`. */
-function compareEdits(a: TextEdit, b: TextEdit): number {
+export function compareEdits(a: TextEdit, b: TextEdit): number {
   return a.range[0] - b.range[0] || a.range[1] - b.range[1]
 }
 
@@ -3951,7 +3976,9 @@ function joinSegments(
  * The segments of the line as printed: without a `;` dropped right before a
  * U+2028 or U+2029, and without the others that the printer drops where it
  * drops each `;` on its own, which a joined line does not where it keeps them
- * all (`keepsLineSemicolons`) (docs/sequence.md, Line separators).
+ * all (`keepsLineSemicolons`). In an ER diagram the `;` that ends a `style` or
+ * a `classDef` statement is part of the statement and is dropped on such a
+ * line too (docs/sequence.md, Line separators).
  */
 function withoutDroppedSemicolons(
   source: Source,
@@ -3967,10 +3994,13 @@ function withoutDroppedSemicolons(
       if (
         source.text[offset] === ";" &&
         (isDroppedBeforeSeparator(source, offset) ||
+          (isDroppedSemicolon(source, offset) &&
+            (dropsEach ||
+              (source.root.body.type === "ErDiagram" &&
+                endsStyleStatement(source, offset)))) ||
           (dropsEach &&
-            (isDroppedSemicolon(source, offset) ||
-              (source.root.body.type === "AgentflowDiagram" &&
-                isDroppedBeforeComment(source, offset)))))
+            source.root.body.type === "AgentflowDiagram" &&
+            isDroppedBeforeComment(source, offset)))
       )
         dropped.add(offset)
     }
@@ -4232,13 +4262,102 @@ interface DirectionLineRule {
 const directionStretchesBySource = new WeakMap<Source, Map<number, Range[]>>()
 
 /**
+ * The lines of the direction statements among `statements`, and in their
+ * subgraphs, that the printer keeps as written because the text before them
+ * starts with `%%`: moved to a line of its own, such a statement is a comment.
+ * A statement over several lines is kept, since only its first line would be
+ * the comment, and so is the last direction statement of a diagram or subgraph
+ * where the direction would change without it (docs/er.md, Statements one per
+ * line, and docs/requirement.md, Statements one per line). Without a direction
+ * statement the direction is `unset`, and `kept` holds the lines that stay
+ * whatever these statements say. A `%%{` starts a directive.
+ */
+export function findPercentDirectionLines(
+  source: Source,
+  statements: readonly (ErStatement | RequirementStatement)[],
+  kept: ReadonlySet<number>,
+  unset: string | null = "TB",
+): number[] {
+  const lines = statements.flatMap((statement) =>
+    statement.type === "ErSubgraphStatement"
+      ? findPercentDirectionLines(source, statement.body, kept, null)
+      : [],
+  )
+  const directions = statements.flatMap((statement) =>
+    statement.type === "ErDirectionStatement" ||
+    statement.type === "RequirementDirectionStatement"
+      ? [statement]
+      : [],
+  )
+
+  /** The line on which the statement starts. */
+  function lineOf(direction: (typeof directions)[number]): number {
+    return lineStartOf(source, direction.range[0])
+  }
+
+  /**
+   * Whether the value would stay behind where the first line of the printed
+   * statement is a comment. A line break between the words is printed as a
+   * space, so the printed statement takes more than one line only where a
+   * comment line or a directive with a line break stands between them.
+   */
+  function isSplitByItsComment(
+    direction: (typeof directions)[number],
+  ): boolean {
+    return (
+      startsWithPercents(source, direction) &&
+      findTriviaBetween(source, ...direction.range).some(
+        (item) =>
+          item.type === "Comment" ||
+          source.text.slice(...item.range).includes("\n"),
+      )
+    )
+  }
+
+  appendItems(lines, directions.filter(isSplitByItsComment).map(lineOf))
+  const last = directions.at(-1)
+  if (last !== undefined && startsWithPercents(source, last)) {
+    const others = directions.findLast(
+      (statement) =>
+        statement !== last &&
+        (!startsWithPercents(source, statement) ||
+          isSplitByItsComment(statement) ||
+          kept.has(lineOf(statement))),
+    )
+    if (last.direction !== (others?.direction ?? unset)) {
+      lines.push(lineOf(last))
+    }
+  }
+  return lines
+}
+
+/** Whether the text before `direction` starts with `%%` and no directive. */
+function startsWithPercents(
+  source: Source,
+  { textBefore }: ErDirectionStatement | RequirementDirectionStatement,
+): boolean {
+  if (textBefore === null) return false
+  const text = textRead(source, ...textBefore.range).trimStart()
+  return text.startsWith("%%") && !text.startsWith("%%{")
+}
+
+/**
  * Whether a `direction` that the direction line of the diagram type reads
  * follows `offset` with no U+2028 or U+2029 between: the keyword, also inside a
  * word, whitespace, and a direction value. The line is read without its
- * directives and comment regions, as the lexer reads it.
+ * directives and comment regions, as the lexer reads it. In a `style` or a
+ * `classDef` statement of an ER diagram, mermaid.js reads the marks after the
+ * direction line, so a gap before a mark counts there too (docs/er.md, Line
+ * separators).
  */
 export function holdsDirectionLine(source: Source, offset: number): boolean {
-  if (!directionLineRules.get(source.root.body.type)?.readBeforeMarks) {
+  if (
+    !directionLineRules.get(source.root.body.type)?.readBeforeMarks &&
+    !nodesAt(source, offset).some(
+      (node) =>
+        node.type === "ErStyleStatement" || node.type === "ErClassDefStatement",
+    )
+  ) {
     return false
   }
   const stretches = directionStretchesOf(source, offset)
@@ -4502,7 +4621,7 @@ function descriptionDirectionRule(
  * marks it reads before a direction line elsewhere. A line terminator before the
  * `{` stays, so a direction line that starts before it does not reach the gap.
  */
-function joinsDescriptionIntoDirectionLine(
+export function joinsDescriptionIntoDirectionLine(
   source: Source,
   from: number,
   to: number,
