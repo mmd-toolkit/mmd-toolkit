@@ -562,7 +562,7 @@ mermaid.js の文書の例 5 件も、`<<...>>` を空白の後に、文字に�
 残る 2 件は、
 [ここ](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L546-L549)
 にあります。
-ディレクティブの隣の空白は、
+ディレクティブの隣の空白は、通常、
 [Usecase native syntax and authored values](./compatibility.ja.md#usecase-native-syntax-and-authored-values)
 の表のとおりに印字し、共通コメント領域は、
 それを持つ値と一緒に残します（[Comments](#comments) を参照）。
@@ -572,35 +572,40 @@ mermaid.js の文書の例 5 件も、`<<...>>` を空白の後に、文字に�
 [test: usecase: a directive beside the text of a stereotype]
 [test: usecase: stereotype-comment-region-padding-removed]
 
-ステレオタイプの両端の余白には、
-それぞれ[行区切りの規則](./sequence.ja.md#行区切り)を適用します。
-U+2028 か U+2029 を含む余白をこの規則が残すときは、
-取り除いても読みが変わらなくても、書かれたまま残します。
-ほかの余白には、以下の規則を適用します。
+ディレクティブとコメント行を除いて数えて、
+文の行（続きの行を含む）に `style` か `classDef` があるときは、
+U+2028 か U+2029 を含む余白を、
+コメント行やディレクティブも含めて書かれたまま残します。
+`<<` の後の余白と `>>` の前の余白は、別々に判断します。
+閉じたディレクティブやコメントの中の区切り文字は数えず、
+閉じていないディレクティブの中のものは数えます。
+ほかの余白には、以下の空白の規則を適用します。
+
+[test: usecase: stereotype keeps U+2028 with classDef on the first line]
+[test: usecase: stereotype keeps U+2029 with style on a later line]
+[test: usecase: stereotype drops U+2029 with style only in a directive]
+[test: usecase: stereotype drops U+2029 with style only in a comment]
+[test: usecase: stereotype drops U+2029 with style in another statement]
+[test: usecase: stereotype drops U+2029 after a literal semicolon]
+[test: usecase: stereotype padding with U+2029 at both ends]
+[test: usecase: stereotype padding with a comment and a directive]
+[test: usecase: stereotype padding with U+2028 inside a closed directive]
+[test: usecase: stereotype padding with U+2029 inside an unclosed directive]
+[test: usecase: stereotype padding with U+2029 inside a comment]
+
+行の規則が `;` を無視するのは、この 2 つの語のどちらかがある行だけです。
+U+2028 と U+2029 はその規則が読む区間を終わらせるので、取ると、
+無視される `;` が変わることがあります。
+整形はどちらの語も足しも消しもしないので、2 回目の整形でも同じ判断になります。
 
 [test: usecase: stereotype padding keeps a trailing U+2029]
-[test: usecase: stereotype padding keeps a leading U+2029]
-[test: usecase: stereotype padding with U+2029 at both ends]
-[test: usecase: stereotype padding with U+2029 in two stereotypes]
-[test: usecase: stereotype padding with two trailing separators in a list]
-[test: usecase: stereotype padding before an attribute]
-[test: usecase: stereotype padding after a final greater-than sign]
-[test: usecase: stereotype padding before a leading directive]
-[test: usecase: stereotype padding after a leading directive]
-[test: usecase: stereotype padding after a final directive]
-[test: usecase: stereotype padding with U+2029 before a directive in a list]
-[test: usecase: stereotype padding keeps a semicolon visible]
+[test: usecase: stereotype keeps U+2029 between style and a later colon]
 [test: usecase: stereotype padding keeps two semicolons ignored]
-[test: usecase: stereotype padding before a repeated actor]
-[test: usecase: stereotype padding with an ignored semicolon in a label]
-[test: usecase: stereotype padding before an arrow and a target label]
-[test: usecase: stereotype padding after a semicolon read as text]
-[test: usecase: stereotype padding with an ignored semicolon on another line]
-[test: usecase: stereotype padding with spaces added around the arrow]
-[test: usecase: stereotype padding with a space added before the opener]
+[test: usecase: stereotype keeps a leading U+2029 when spacing the arrow]
+[test: usecase: stereotype keeps U+2029 when spacing the opener]
 
-`<<` の後の余白を取ると、
-mermaid.js がステレオタイプのどの `"` を `'` と読むかが変わる場合は、
+上の区切り文字の規則で `<<` の後の余白を残す場合を除き、
+余白を取ると mermaid.js がステレオタイプのどの `"` を `'` と読むかが変わるなら、
 そこに空白を 1 つ置きます。
 `<< role key="staff" >>` と `<<  role key="staff"  >>` は、
 どちらも `<< role key="staff">>` になります。
@@ -621,6 +626,7 @@ mermaid.js はディレクティブやコメント行、無視する `;` を取�
 [fixture: stereotypes/attribute-directive]
 [test: usecase: stereotype attribute with no-break space and tab padding]
 [test: usecase: stereotype attribute after a comment line]
+[test: usecase: stereotype padding before an attribute]
 
 値の後にディレクティブや無視される `;`、LS か PS に続くコメント行があっても、
 `>>` の最初の `>` がタグを閉じることがあります。
@@ -671,13 +677,15 @@ mermaid.js は
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-その空白は 1 つにして印字し、`<< role > >>` は `<<role > >>` になります。
+上の区切り文字の規則で余白を残す場合を除き、空白 1 つにします。
+`<< role > >>` は `<<role > >>` になります。
 `<< role <b key="staff"> >>` では、引用符がすでにタグの中にあるので、
 末尾の空白だけを残します。
 `<< role key="staff" > >>` では両端の空白が必要です。
 
 [fixture: stereotypes/final-gt] [fixture: stereotypes/final-gt-spaces]
 [fixture: stereotypes/final-tag] [fixture: stereotypes/attribute-final-gt]
+[test: usecase: stereotype padding after a final greater-than sign]
 
 行の規則が無視する `;` は読まれないので、この隙間には `;` が立つことがあります。
 そのとき空白は、`;` の書かれた側に残します。
@@ -744,7 +752,7 @@ mermaid.js が読む `;` も含めません。
 [fixture: stereotypes/semicolon-at-closer]
 
 先頭にディレクティブがあり、`<<` との間に空白があれば、
-`;` の後の余白は空白 1 つになります。
+`;` の後の空白とタブだけの隙間は空白 1 つになります。
 そのとき、`;` の前の空白は書かれたまま残ります。
 `<< %%{x}%% x style:#a  ;  >>` は `<< %%{x}%% x style:#a  ; >>` になります。
 
@@ -822,7 +830,7 @@ LS、PS、NBSP は内部の内容になれます。
 領域の有無にかかわらず、余白には同じ規則を適用します。
 たとえば `<<  before`、U+2028、`%% c`、改行、`after  >>` は、`<<before`、
 U+2028、` %% c`、改行、`after>>` と印字します。
-U+2028 か U+2029 とコメント行の間の空白は、空白 1 つに印字します（下を参照）。
+値の中では、U+2028 か U+2029 と直後のコメント行の間に空白を 1 つ置きます。
 
 [test: usecase: stereotype-comment-region-padding-removed]
 [test: usecase: stereotype attribute after a comment line]
@@ -945,6 +953,7 @@ mermaid.js はディレクティブを取り除いてからコメント行を探
 [test: usecase: U+2028, a directive, and a comment line at the start of the stereotype of a use case]
 [test: usecase: U+2029 and a directive before a line break and a comment line at the start of the stereotype of an actor]
 
+文に `style` も `classDef` もなく、
 `%% c` と同じ行で `%%{x}%%` の両側に U+2029 があれば、後の U+2029 だけ残ります。
 U+2029 とディレクティブの間に改行があれば、U+2029 の前の余白も残ります。
 U+2029、`%%{x}%%`、改行、U+2028、`%% c` の順なら、両方の文字が残ります。

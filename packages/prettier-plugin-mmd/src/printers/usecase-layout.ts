@@ -15,10 +15,10 @@ import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
 import {
   isInsideStyleRuleStretch,
+  linesHoldStyleRuleWord,
   semicolonSegmentEnd,
-  separatorsDecideLineRule,
 } from "./kept-lines.ts"
-import { includesLineSeparator } from "./gap.ts"
+import { holdsSeparatorOutsideItems } from "./gap.ts"
 import {
   emptyBracesRule,
   collectAtoms,
@@ -193,6 +193,7 @@ export function layoutUsecaseStatement(
   const kept: Atom[] = []
   const stereotypes: StereotypeLayout[] = []
   const titlePads: Range[] = []
+  const holdsStyleWord = linesHoldStyleRuleWord(source, ...statement.range)
 
   /** Adds one node's structural rules, excluding a boundary's body. */
   function visit(node: Node): void {
@@ -200,7 +201,14 @@ export function layoutUsecaseStatement(
     switch (node.type) {
       case "UsecaseActor":
       case "UsecaseEntity":
-        addElementRules(source, node, rules, stereotypes, joinedBefore)
+        addElementRules(
+          source,
+          node,
+          rules,
+          stereotypes,
+          joinedBefore,
+          holdsStyleWord,
+        )
         break
       case "UsecaseStyleDeclaration":
         kept.push({ start: node.range[0], end: node.range[1] })
@@ -860,6 +868,7 @@ function addElementRules(
   rules: Map<number, GapRule>,
   stereotypes: StereotypeLayout[],
   joinedBefore: Set<number>,
+  holdsStyleWord: boolean,
 ): void {
   if (element.id !== null && element.label !== null) {
     const opening = expectToken(
@@ -889,6 +898,18 @@ function addElementRules(
     )
     // One space stands before the `<<` (docs/usecase.md, Stereotypes).
     rules.set(opening.range[0], "space")
+    // On the lines of a statement that hold `style` or `classDef`, a padding
+    // with a U+2028 or U+2029 is printed as written, as a part of the
+    // stereotype: the character ends what the line rule reads
+    // (docs/usecase.md, Stereotypes).
+    const keepsLeading =
+      holdsStyleWord && holdsSeparator(source, opening.range[1], trimmed[0])
+    const keepsTrailing =
+      holdsStyleWord && holdsSeparator(source, trimmed[1], closing.range[0])
+    const printed: Range = [
+      keepsLeading ? opening.range[1] : trimmed[0],
+      keepsTrailing ? closing.range[0] : trimmed[1],
+    ]
     // A directive at an end of the text is part of the text, and the
     // whitespace beside it keeps its written side. A comment line follows
     // the ordinary padding rule (docs/usecase.md, Stereotypes).
@@ -898,7 +919,8 @@ function addElementRules(
         (item.range[0] === trimmed[0] || item.range[1] === trimmed[1]),
     )
     const interior: Range = [stereotype.range[0], closing.range[0]]
-    if (trimmingChangesStereotypeQuotes(source, interior, trimmed[0]))
+    if (keepsLeading) rules.set(printed[0], "none")
+    else if (trimmingChangesStereotypeQuotes(source, interior, trimmed[0]))
       rules.set(trimmed[0], "space")
     else if (!edgeDirective) rules.set(trimmed[0], "none")
     // A text that ends in `>` keeps its whitespace before the closer: without
@@ -907,42 +929,43 @@ function addElementRules(
     // context). The gap's own layout keeps it, also beside one of those.
     const trimsEnd =
       !edgeDirective && source.text[previousRead(source, trimmed[1])] !== ">"
-    if (trimsEnd) rules.set(closing.range[0], "none")
+    if (trimsEnd || keepsTrailing) rules.set(closing.range[0], "none")
     let after = stereotype.range[1]
     for (;;) {
       const directive = findClosedDirectiveRangeStartingAt(source, after)
       if (directive === undefined) break
       after = directive[1]
     }
-    const keepsLeading = keepsPadding(source, opening.range[1], trimmed[0])
-    const keepsTrailing = keepsPadding(source, trimmed[1], closing.range[0])
     stereotypes.push({
       value: stereotype,
-      range: trimmed,
+      range: printed,
       // A `;` already outside the value or a gap that the line rule keeps
       // still separates the trimmed text from the closer.
       touchesCloser:
         trimsEnd &&
-        after === closing.range[0] &&
         !keepsTrailing &&
+        after === closing.range[0] &&
         !isInsideStyleRuleStretch(source, trimmed[1], closing.range[0]),
     })
-    if (!keepsLeading) joinedBefore.add(trimmed[0])
-    if (!keepsTrailing) joinedBefore.add(closing.range[0])
+    joinedBefore.add(printed[0])
+    joinedBefore.add(closing.range[0])
   }
   addClassListRules(source, element.classes, element.range[0], rules)
 }
 
 /**
- * Whether the padding from `from` to `to` of a stereotype stays a gap of its
- * own: one with a U+2028 or U+2029 that the line rule needs, which is printed
- * as any other gap (docs/sequence.md, Line separators). Another padding is
- * joined into the line and removed.
+ * Whether the padding from `start` to `end` of a stereotype holds a U+2028 or
+ * U+2029, counted as for a gap (see `holdsSeparatorOutsideItems`).
  */
-function keepsPadding(source: Source, from: number, to: number): boolean {
-  return (
-    includesLineSeparator(source.text.slice(from, to)) &&
-    separatorsDecideLineRule(source, from)
+function holdsSeparator(source: Source, start: number, end: number): boolean {
+  return holdsSeparatorOutsideItems(
+    source,
+    start,
+    end,
+    findTriviaBetween(source, start, end).map((item) => ({
+      range: item.range,
+      isUnclosed: item.type === "Directive" && !item.closed,
+    })),
   )
 }
 
