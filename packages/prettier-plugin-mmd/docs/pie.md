@@ -357,11 +357,11 @@ assignments and percent comment attachment remain. The pinned grammar never
 joins next-line values, including after blank/comment/directive gaps, because
 its composite line forms stop at physical EOL, but the oldest version that
 counts does: its lexer takes the whitespace after the `:` of an empty
-`accTitle:` or `accDescr:` for the line breaks too, and reads the next
-statement, after the blank lines and the comments and directives that mermaid.js
-removes first, as the value. That statement stays as written (`"A":1` is not
-printed `"A": 1`), as does the whitespace before a `%%` that follows an
-`accTitle` value, which that version reads as part of the title
+`accTitle:` or `accDescr:` for the line breaks too, and reads the next line that
+holds more than whitespace, once mermaid.js has removed the comment lines and
+the directives, as the value. That line of the statement stays as written
+(`"A":1` is not printed `"A": 1`), as does the whitespace before a `%%` that
+follows an `accTitle` value, which that version reads as part of the title
 (`accTitle: Value   %% note`), and before a `%%{` that no word character follows
 after its whitespace, such as `%%{}%%`, which it reads as text too
 (`accTitle: Value   %%{}%%`), and the whitespace on both sides of a `;` that the
@@ -397,6 +397,7 @@ accessibility-lines/acc-value-with-value-then-row-split] [fixture:
 pie/accessibility-lines/a11y-lines] [fixture:
 pie/accessibility-lines/a11y-empty] [fixture:
 pie/accessibility-lines/a11y-next-section] [fixture:
+accessibility-lines/statement-after-unread-acc-title-kept] [fixture:
 pie/accessibility-lines/a11y-next-join-kept] [fixture:
 pie/accessibility-lines/a11y-colon-braces] [fixture:
 pie/accessibility-lines/a11y-percent] [fixture:
@@ -467,6 +468,17 @@ spaces before a comment after the accDescr line of a pie chart] [test: a
 no-break space before a comment after the accDescr line, with no line break at
 the end of a pie chart] [corpus fixture: pie/review-common-quotes-backslashes]
 [corpus fixture: pie/review-block-brace-colon-priority]
+
+In `pie accDescr: %% note`, 10.9.8 reads `%% note` as the description. An
+`accTitle:` on the next line therefore starts a title, and the row after it
+stays `"a":1`. A hidden `%%{}%%` supplies a value in the same way. A directive
+such as `%%{init: {}}%%` alone leaves the description empty, so the next
+`accTitle:` is the description and the row gets its usual spacing.
+
+[fixture: accessibility-lines/acc-title-after-inline-comment-keeps-row]
+[fixture: accessibility-lines/acc-title-after-hidden-form-keeps-row] [fixture:
+accessibility-lines/acc-title-after-directive-is-value] [fixture:
+accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
 The same holds for an `accTitle:` or an `accDescr:` line: a value that ends at a
 U+2028 or U+2029, a comment region after it, and a line of `%%` and nothing else
@@ -566,18 +578,25 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace and directives follow such a `;` up to a `}` on its
-line, the whitespace before the `;` is not printed, except after another `;`
-with only whitespace and directives between them. One space stands before the
-`}` where whitespace stood before it, and none where none did, except where the
-line of the `}` holds a `;` that the line rule ignores after another `;` with
-only whitespace and directives between them: the block then stays as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written where the block keeps its braces and something other
-than whitespace follows it before the `}`. Elsewhere it prints it as it prints
-spaces and tabs there. With a space in place of a no-break space at the end of a
-line that is not the last, some of the versions that count give the figure
-another description of the diagram, so the character stays (see
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace and directives follow such a `;` up to a `}` on
+its line, the whitespace before the `;` is not printed. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
+other than a space or a tab stands between the `;` and a directive after it. The
+block also stays as written where the line of the `}` holds a `;` that the line
+rule ignores after another `;` with only whitespace and directives between them.
+Where the block does not stay as written and no U+2028 or U+2029 stands in the
+whitespace before the `}`, one space stands before the `}` where whitespace
+stood before it, and none where none did. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere it prints it as it prints spaces and tabs there. With a space in
+place of a no-break space at the end of a line that is not the last, some of the
+versions that count give the figure another description of the diagram, so the
+character stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -621,7 +640,11 @@ line of the brace before a comment line] [fixture:
 pie/description-blocks/block-run-before-ignored-semicolon] [fixture:
 pie/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 pie/description-blocks/brace-on-a-later-line] [fixture:
-pie/accessibility-lines/block-with-directive-before-the-text]
+pie/accessibility-lines/block-with-directive-before-the-text] [test:
+accessibility blocks: pie
+U+2029-after-an-ignored-semicolon-before-the-brace-kept] [test: accessibility
+blocks: pie spaces-after-a-U+2028-before-the-brace-kept] [test: accessibility
+blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
 
 [fixture: pie/description-blocks/block-runs] [fixture:
 pie/description-blocks/blank-line-run-collapsed] [fixture:
@@ -1001,7 +1024,15 @@ start of those lines change, as [Directives](./flowchart.md#directives) says.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
-statements.
+statements. This includes a suffix followed by a `;` that the line rule ignores.
+In `pie accTitle: %%{! style:#x}%%;`, the hidden form takes the first line feed,
+so the blank line before `"a":1` stays (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+
+[fixture: blank-lines/header-statement-hidden-then-semicolon] [fixture:
+blank-lines/header-row-hidden-then-two-semicolons] [fixture:
+blank-lines/header-hidden-then-semicolon-and-directive] [fixture:
+blank-lines/header-hidden-then-semicolon-and-space]
 
 [fixture: pie/blank-lines/hidden-following-blanks]
 

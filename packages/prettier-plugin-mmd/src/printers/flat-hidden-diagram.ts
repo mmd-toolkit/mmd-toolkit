@@ -75,6 +75,11 @@ interface FlatHiddenLayouts<Diagram extends Node, Statement extends Node> {
    * after them takes.
    */
   readonly needsNoLineEnd?: (statement: Statement) => boolean
+  /**
+   * Statements that need a line feed only in the form the formatter prints:
+   * mermaid.js also accepts the next statement on their line.
+   */
+  readonly acceptsNoLineEnd?: (statement: Statement) => boolean
   /** Forms at the end of a child header, which precede its body. */
   readonly headerSuffixes?: (statement: Statement) => readonly Node[]
   /** A value closer can consume LF outside its range, like a hidden closer. */
@@ -205,18 +210,23 @@ export function createFlatHiddenDiagramPrinter<
       block,
       false,
     )
-    // Where a hidden form keeps the first statement on the line of the header
-    // and nothing but directives stood between it and a `:` that is left out,
-    // a space takes the place of the `:`, so that the statement does not join
-    // the keyword. A directive before the `:` already has that space before it
-    // (docs/compatibility.md, The colon after a header).
+    // Where the first statement stays on the line of the header and nothing
+    // but directives stood between it and a `:` that is left out, a space
+    // takes the place of the `:` unless the gap rule prints one, so that the
+    // statement does not join the keyword. A line written as it is gets no
+    // space from that rule. A directive before the `:` already has one before
+    // it (docs/compatibility.md, The colon after a header).
+    const headerLine = lineStartOf(source, first.start)
+    const isHeaderLineWritten =
+      kept.verbatim.has(headerLine) ||
+      source.verbatimDescriptionLines?.has(headerLine) === true
     const header =
       block.continuesOpeningLine &&
       firstItem !== undefined &&
       colon !== undefined &&
       !colon.followsDirective &&
       colon.touches &&
-      inlineGapBefore(firstItem) !== "space" &&
+      (isHeaderLineWritten || inlineGapBefore(firstItem) !== "space") &&
       !isHiddenForm(firstItem)
         ? { ...opening, doc: [opening.doc, " "] }
         : opening
@@ -239,12 +249,16 @@ export function createFlatHiddenDiagramPrinter<
         : undefined
     }
 
-    /** The forms whose preceding statement needs no line feed after them. */
-    function findFreeEnds(
+    /**
+     * The ends of the forms whose preceding statement `needsNoLineEnd` holds
+     * for.
+     */
+    function findEndsAfter(
       body: readonly Statement[],
       owner: Statement | undefined,
+      needsNoLineEnd: ((statement: Statement) => boolean) | undefined,
     ): ReadonlySet<number> {
-      const freeEnds = new Set<number>()
+      const ends = new Set<number>()
       let previous = owner
       if (owner !== undefined)
         for (const form of layouts.headerSuffixes?.(owner) ?? [])
@@ -260,15 +274,12 @@ export function createFlatHiddenDiagramPrinter<
         for (const suffix of layouts.suffixes?.(item) ?? item.textAfter ?? [])
           add(item, suffix)
       }
-      return freeEnds
+      return ends
 
-      /** Records a form after a statement that needs no line feed. */
+      /** Records a form after such a statement. */
       function add(statement: Statement | undefined, form: Node): void {
-        if (
-          statement !== undefined &&
-          layouts.needsNoLineEnd?.(statement) === true
-        )
-          freeEnds.add(form.range[1])
+        if (statement !== undefined && needsNoLineEnd?.(statement) === true)
+          ends.add(form.range[1])
       }
     }
 
@@ -310,7 +321,8 @@ export function createFlatHiddenDiagramPrinter<
         body.map((item) => [item, item]),
       )
       const nested = new Map<Node, HiddenBodyLayout<Statement>>()
-      const freeEnds = findFreeEnds(body, owner)
+      const freeEnds = findEndsAfter(body, owner, layouts.needsNoLineEnd)
+      const optionalEnds = findEndsAfter(body, owner, layouts.acceptsNoLineEnd)
       if (owner !== undefined)
         appendItems(hidden, layouts.headerSuffixes?.(owner) ?? [])
       for (const item of body) {
@@ -397,7 +409,7 @@ export function createFlatHiddenDiagramPrinter<
         source,
         hiddenEnds,
         forms,
-        freeEnds,
+        { free: freeEnds, optional: optionalEnds },
         kept,
         (item: Node) => {
           const bodyLayout = nested.get(item)

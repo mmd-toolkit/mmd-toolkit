@@ -423,4 +423,83 @@ export const pieCases: readonly PieCase[] = [
     output: "pie\n  accDescr: D\n  %%{x}%% %% c\n",
     options: {},
   },
+  {
+    name: "pie: a row after a nested directive whose remainder does not parse",
+    input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\naccDescr:\n"a":1\n',
+    output:
+      'pie\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  accDescr:\n  "a":1\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-before-percents-and-nbsp",
+    input: 'pie\n"a":1%%{!x}%% \n%%\u00a0\n"b":2',
+    output: 'pie\n  "a": 1 %%{!x}%% \n  %%\u00a0\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-percents-and-nbsp",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%%\u00a0\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %%\u00a0\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-percents-nbsp-and-space",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%%\u00a0 \n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %%\u00a0\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-final-nbsp-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%% c\n\u00a0%% c',
+    output: 'pie\n  "a": 1%%{! style:#x}%%;\n  %% c\n  %% c\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-final-ideographic-space-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%% c\n\u3000%% c',
+    output: 'pie\n  "a": 1%%{! style:#x}%%;\n  %% c\n  %% c\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-after-nbsp-comment",
+    input: 'pie\n"a":1\n\u00a0%% c\n%%{! style:#x}%%; \n"b":2',
+    output: 'pie\n  "a": 1\n  %% c\n  %%{! style:#x}%%;\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-final-line-separator-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%% c\n\u2028%% c',
+    output: 'pie\n  "a": 1%%{! style:#x}%%;\n  %% c\n  %% c\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-final-paragraph-separator-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%% c\n\u2029%% c',
+    output: 'pie\n  "a": 1%%{! style:#x}%%;\n  %% c\n  %% c\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-after-line-separator-comment",
+    input: 'pie\n"a":1\n\u2028%% c\n%%{! style:#x}%%; \n"b":2',
+    output: 'pie\n  "a": 1\n  %% c\n  %%{! style:#x}%%;\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-and-space-before-nbsp-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n\u00a0%% c\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %% c\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-and-space-before-line-separator-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n\u2028%% c\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %% c\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-and-space-before-paragraph-separator-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n\u2029%% c\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %% c\n  "b": 2\n',
+    options: {},
+  },
 ]

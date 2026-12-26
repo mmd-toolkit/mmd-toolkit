@@ -32,6 +32,7 @@ import {
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
+  isIgnoredOnPrintedLineEndingAt,
 } from "./kept-lines.ts"
 import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
 import type { Line } from "./lines.ts"
@@ -671,6 +672,10 @@ export function printBlock<Statement extends Positioned>(
 ): PrintedBlock {
   const { statements } = bounds
   const kept = keptLinesOfBlock(source, rules)
+  const breaksAfterTitle =
+    source.root.body.type === "SequenceDiagram" ||
+    source.root.body.type === "RequirementDiagram" ||
+    source.root.body.type === "VennDiagram"
 
   /**
    * The end of the gap that is kept as written from `start` within a line: the
@@ -867,13 +872,7 @@ export function printBlock<Statement extends Positioned>(
           !gap.leading.spaceWithin))
     )
       return true
-    if (!startsStretch) return false
-    const semicolon = skipTouchingDirectives(source, start)
-    return (
-      source.text[semicolon] === ";" &&
-      findTriviaAt(source, skipSpacesAndTabs(source, semicolon + 1))?.type !==
-        "Comment"
-    )
+    return startsStretch && startsWithKeptSemicolon(start)
   }
 
   /**
@@ -927,22 +926,6 @@ export function printBlock<Statement extends Positioned>(
       character !== "\r"
       ? character
       : ""
-  }
-
-  /**
-   * Whether the line of the statement before a gap ends with the statement
-   * once mermaid.js removes the directives: nothing stands after it on its
-   * line but directives that touch it and each other, and a `;` that is
-   * dropped and whitespace at the end of the line do not count (see
-   * `BlockRules.rejectsLineRightAfter`).
-   */
-  function endsLineWithStatement(trailing: ItemRun | null): boolean {
-    return (
-      trailing === null ||
-      (trailing.printsOnlyAbsentItems &&
-        !trailing.spaceBefore &&
-        !trailing.spaceWithin)
-    )
   }
 
   /**
@@ -1096,6 +1079,122 @@ export function printBlock<Statement extends Positioned>(
     return rules.indentationAfterTitle + extra
   }
 
+  /** Whether the printed text that ends at `end` ends with a word that starts a title. */
+  function endsAtTitleWordAt(end: number, asWritten = false): boolean {
+    return breaksAfterTitle && endsWithTitleWord(source, end, asWritten)
+  }
+
+  /**
+   * Whether mermaid.js reads nothing of `printed`, which ends a line and stands
+   * for the source from `from` to `to`: it holds nothing but directives and the
+   * `;` that the line rule ignores there.
+   */
+  function printsNothingRead(printed: Doc, from: number, to: number): boolean {
+    let text = ""
+    utils.traverseDoc(printed, (part) => {
+      if (typeof part === "string") text += part
+      else if (!Array.isArray(part) && part.type === "line") text += "\n"
+    })
+    for (const item of findTriviaBetween(source, from, to)) {
+      if (item.type === "Directive")
+        text = text.replace(source.text.slice(...item.range), "")
+    }
+    let ignored = ""
+    for (let at = from; at < to; at++) {
+      if (
+        source.text[at] === ";" &&
+        isIgnoredOnPrintedLineEndingAt(source, at, to)
+      )
+        ignored += ";"
+    }
+    return ignored.startsWith(text)
+  }
+
+  /**
+   * Whether a kept line that starts at `start` starts with a `;` that stays on
+   * it, after directives that touch each other or none. A `;` that only
+   * whitespace and a comment follow does not count, as in `;%% c`: where the
+   * line is not kept, the printer drops it.
+   */
+  function startsWithKeptSemicolon(start: number): boolean {
+    const semicolon = skipTouchingDirectives(source, start)
+    return (
+      source.text[semicolon] === ";" &&
+      findTriviaAt(source, skipSpacesAndTabs(source, semicolon + 1))?.type !==
+        "Comment"
+    )
+  }
+
+  /**
+   * What `findBreaksAfterTitle` asks of a line of items, printed as `run`
+   * (see `Line.itemLine` and `Line.stopsTitle`).
+   */
+  function itemLineFacts(
+    run: ItemRun,
+    printsCommentLine: boolean,
+    directivesOnly: boolean,
+  ): Pick<Line, "itemLine" | "stopsTitle"> {
+    const first = source.text[run.range[0]]
+    return {
+      ...(printsCommentLine
+        ? { itemLine: "comment" }
+        : directivesOnly
+          ? { itemLine: "directives" }
+          : {}),
+      stopsTitle:
+        (directivesOnly && !run.spaceWithin) || first === "#" || first === ";",
+    }
+  }
+
+  /**
+   * mermaid.js reads one whitespace character, a line feed included, and the
+   * characters after it as the title that a word `title` or `title:` starts.
+   * So an empty line follows a printed line that ends with such a word
+   * (docs/sequence.md and docs/requirement.md, An empty line after `title`).
+   * mermaid.js removes a comment line with the empty lines and the lines of
+   * directives before it, so the empty line stands after the last comment line
+   * that follows. A line that mermaid.js does not read as a title at the first
+   * column needs none there. `following` are the lines of the block and the
+   * items before what closes it. `breaks` holds the position of each line that
+   * takes an empty line before it, and `following.length` for one before the
+   * closing; `atFirstColumn` holds the directive lines right after such a word
+   * that stand at the first column instead (see
+   * `Line.firstColumnAfterTitle`).
+   */
+  function findBreaksAfterTitle(following: readonly Line[]): {
+    breaks: Set<number>
+    atFirstColumn: Set<number>
+  } {
+    const breaks = new Set<number>()
+    const atFirstColumn = new Set<number>()
+    for (const [index, line] of following.entries()) {
+      if (line.endsAtTitleWord !== true) continue
+      let at = index + 1
+      for (let item = at; following[item]?.itemLine !== undefined; item++) {
+        if (following[item].itemLine === "comment") at = item + 1
+      }
+      const target = following[at]
+      // Where no empty line stands before the directive lines, mermaid.js reads
+      // them as the line after the word, also after the comment lines that it
+      // removes.
+      const movesToFirstColumn =
+        target?.firstColumnAfterTitle === true && !target.blankBefore
+      const startsAtFirstColumn =
+        movesToFirstColumn ||
+        (target?.writtenIndentation ?? rules.indentationAfterTitle) === ""
+      if (!(target?.stopsTitle === true && startsAtFirstColumn)) breaks.add(at)
+      else if (movesToFirstColumn) {
+        for (
+          let item = at;
+          following[item]?.firstColumnAfterTitle === true;
+          item++
+        )
+          atFirstColumn.add(item)
+      }
+    }
+    return { breaks, atFirstColumn }
+  }
+
   /**
    * Adds the items of a gap: those on the line before it to that line, and
    * those on lines of their own as lines. `nextIndex` is the index of the
@@ -1119,8 +1218,24 @@ export function printBlock<Statement extends Positioned>(
         statement: rules.openingStatement,
         opensBlock: true,
       })
-    else if (previous === undefined) appendTrailing(lines, gap.trailing)
-    else appendTrailing(lines, spacedAfterStatement(gap.trailing, previous))
+    else {
+      const trailing =
+        previous === undefined
+          ? gap.trailing
+          : spacedAfterStatement(gap.trailing, previous)
+      appendTrailing(lines, trailing)
+      // A trailing that mermaid.js reads nothing of leaves the line ending with
+      // the word.
+      const last = lines.at(-1)
+      if (trailing !== null && last?.endsAtTitleWord === true)
+        lines[lines.length - 1] = {
+          ...last,
+          endsAtTitleWord: printsNothingRead(
+            withTrailing("", trailing),
+            ...trailing.range,
+          ),
+        }
+    }
     if (
       rejectsLineRightAfterIt &&
       lines.length > 0 &&
@@ -1156,7 +1271,7 @@ export function printBlock<Statement extends Positioned>(
           : undefined) ??
         keptIndentation(
           unindented ||
-            (readsWhitespace && line.directivesOnly) ||
+            (!breaksAfterTitle && readsWhitespace && line.directivesOnly) ||
             (rejectsLineRightAfterIt &&
               index === 0 &&
               !line.blankBefore &&
@@ -1183,6 +1298,10 @@ export function printBlock<Statement extends Positioned>(
           : { writtenBreakBefore: triviaBreakBefore(line.run.range[0]) }),
         blankBefore: hasBodyLines() && line.blankBefore,
         endsWithWhitespace: line.run.endsWithWhitespace,
+        ...itemLineFacts(line.run, line.printsCommentLine, line.directivesOnly),
+        ...(breaksAfterTitle && readsWhitespace && line.directivesOnly
+          ? { firstColumnAfterTitle: true }
+          : {}),
         spaceLineBefore: keepsWhitespaceLines && line.whitespaceLineBefore,
         ...(indentation === undefined
           ? {}
@@ -1225,17 +1344,13 @@ export function printBlock<Statement extends Positioned>(
   /**
    * The line `accDescr: text` that stands for a unit that is a description
    * block on one line (see `printAccessibilityLine`), with what the printer
-   * puts before the statement, or undefined. `keepsFollowingOnItsLine` is
-   * true where what the source holds after the statement stays on its printed
-   * line, so a following statement cannot go to a line of its own
-   * (docs/compatibility.md, A description block on one line). `printedFrom`
-   * is the stretch start, no earlier than the source line of the block, or
-   * the statement start when it is printed on a line of its own.
+   * puts before the statement, or undefined. A stretch starts no earlier
+   * than the source line of the block (docs/compatibility.md, A description
+   * block on one line).
    */
   function accessibilityLineOf(
     unit: Statement,
-    printedFrom: number,
-    keepsFollowingOnItsLine: boolean,
+    stretch?: { readonly start: number; readonly keepsFollowing: boolean },
   ): Doc | undefined {
     const only: OnlyStatement | undefined =
       rules.onlyStatementOf === undefined
@@ -1245,9 +1360,8 @@ export function printBlock<Statement extends Positioned>(
     const line = printAccessibilityLine(
       source,
       only.statement,
-      printedFrom,
-      keepsFollowingOnItsLine,
       only.omitted,
+      stretch,
     )
     if (line === undefined) return undefined
     return only.head === "" ? line : [only.head, line]
@@ -1655,18 +1769,23 @@ export function printBlock<Statement extends Positioned>(
         doc: replaceEndOfLine(written),
         blankBefore: false,
         endsWithWhitespace: endsWithSpaceOrTab(written),
+        endsAtTitleWord:
+          endsAtTitleWordAt(tailStart, true) &&
+          printsNothingRead(tail, tailStart, stretch.end),
       }
     }
     const parts: Doc[] = []
     let position = stretch.start
-    // Where the statements before the block of the stretch stay as written,
-    // they are one part, which ends where the block starts.
+    // The block prints its own opening line. A description can also need
+    // the statements and gaps before the opening to stay as written
+    // (docs/compatibility.md, A description block on one line).
     const last = covered.at(-1)
     const isWrittenBeforeBlock =
       covered.length > 1 &&
       last !== undefined &&
       rules.holdsStatements(last) &&
-      rules.writtenBeforeBlock?.(position, printedStartOf(last)) === true
+      (source.verbatimDescriptionLines?.has(lineStartOf(source, position)) ||
+        rules.writtenBeforeBlock?.(position, printedStartOf(last)) === true)
     if (isWrittenBeforeBlock) {
       parts.push(
         printAsWritten(source, position, printedStartOf(last)),
@@ -1677,11 +1796,10 @@ export function printBlock<Statement extends Positioned>(
     const descriptionLine =
       last === undefined || isWrittenBeforeBlock
         ? undefined
-        : accessibilityLineOf(
-            last,
-            Math.max(stretch.start, lineStartOf(source, last.range[0])),
-            staysAfterStretch(stretch, last),
-          )
+        : accessibilityLineOf(last, {
+            start: Math.max(stretch.start, lineStartOf(source, last.range[0])),
+            keepsFollowing: staysAfterStretch(stretch, last),
+          })
     for (const [index, statement] of isWrittenBeforeBlock
       ? []
       : covered.entries()) {
@@ -1791,10 +1909,14 @@ export function printBlock<Statement extends Positioned>(
     return {
       doc: [...parts, commentSpace, trailing],
       blankBefore: false,
+      endsAtTitleWord:
+        endsAtTitleWordAt(position) &&
+        printsNothingRead([commentSpace, trailing], position, stretch.end),
       endsWithWhitespace:
         (endsTheLine &&
           last !== undefined &&
-          endsWithSpaceOrTab(source.text.slice(last.range[0], position))) ||
+          (rules.endsWithPrintedSpace?.(last) === true ||
+            endsWithSpaceOrTab(source.text.slice(last.range[0], position)))) ||
         (rules.keepsTrailingWhitespaceInKeptTrivia === true &&
           source.trivia.some(
             (item) =>
@@ -1819,7 +1941,15 @@ export function printBlock<Statement extends Positioned>(
       splitsClosing(source, kept, bounds.end, rules.keptClosingJoin, printedEnd)
     )
       return null
-    return kept.verbatim.has(lineStartOf(source, bounds.end))
+    // The gap before the closing, where it is printed as written, holds the
+    // whitespace that stands there.
+    const last = statements.at(-1)
+    const gapStart = last === undefined ? bounds.start : rules.printedEnd(last)
+    const keepsGap =
+      printedEnd >= bounds.end &&
+      gapStart < bounds.end &&
+      keptInlineGapEnd(gapStart, bounds.end) >= bounds.end
+    return keepsGap || kept.verbatim.has(lineStartOf(source, bounds.end))
       ? ""
       : (rules.keptClosingJoin ?? " ")
   }
@@ -1930,17 +2060,18 @@ export function printBlock<Statement extends Positioned>(
           ...writtenBreak,
           blankBefore,
           endsWithWhitespace: false,
+          ...itemLineFacts(directiveLine, false, true),
         })
       }
       pushLine({
         doc: withLeading(
           directiveLine === null ? gap.leading : null,
-          accessibilityLineOf(statement, statement.range[0], false) ??
-            docs[index],
+          accessibilityLineOf(statement) ?? docs[index],
         ),
         ...(directiveLine === null ? writtenBreak : {}),
         ...(writtenIndentation === undefined ? {} : { writtenIndentation }),
         statement,
+        endsAtTitleWord: endsAtTitleWordAt(end),
         blankBefore: directiveLine === null && blankBefore,
         endsWithWhitespace:
           rules.endsWithPrintedSpace?.(statement) === true ||
@@ -1965,6 +2096,7 @@ export function printBlock<Statement extends Positioned>(
       ...line,
       ...writtenBreak,
       statement,
+      stopsTitle: startsWithKeptSemicolon(start),
       doc: withLeading(gap.leading, line.doc),
       blankBefore:
         rules.blankBeforeStatement?.(statement, gap) ??
@@ -2009,6 +2141,78 @@ export function printBlock<Statement extends Positioned>(
   addItemLines(gap, statements.length, false)
   const closingJoin = findClosingJoin(offset, lines.length > 0)
   const triviaEnd = triviaBreakBefore(bounds.end, bounds.isTopLevel)
+  const endLeadingDirectivesOnly =
+    gap.leading !== null &&
+    gap.leading.printsOnlyAbsentItems &&
+    findTriviaBetween(source, ...gap.leading.range).some(
+      (item) => item.type === "Directive",
+    )
+  const endLeadingIndentation =
+    rules.oneCharacterIndentation !== undefined &&
+    gap.leadingPercentBraceGaps !== null
+      ? percentBraceIndentation(
+          gap.leadingPercentBraceGaps,
+          rules.oneCharacterIndentation,
+        )
+      : rules.indentsOnlyCommentLines === true &&
+          gap.leading !== null &&
+          !gap.leadingStartsWithCommentLine
+        ? ""
+        : keptIndentation(
+            gap.leadingDirectivesOnly &&
+              ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
+                (!breaksAfterTitle &&
+                  readsWhitespaceAfter(printedBefore(statements.length))) ||
+                (startsLineRightAfterRejecting(gap, statements.length) &&
+                  gap.leading?.spaceWithin !== true)),
+            endsAfterTakingComment && gap.leadingDirectivesOnly,
+            gap.leadingIndentation,
+          )
+
+  let endBlank = gap.blankAfter
+  const endLine: Line | null =
+    gap.leading === null
+      ? null
+      : {
+          doc: gap.leading.doc,
+          // Directives that move to a line of their own keep the empty line
+          // before them (see `linesWithEndLeading`).
+          blankBefore: endLeadingDirectivesOnly && lines.length > 0 && endBlank,
+          endsWithWhitespace: gap.leading.endsWithWhitespace,
+          writtenIndentation: endLeadingIndentation,
+          ...itemLineFacts(
+            gap.leading,
+            gap.leadingPrintsCommentLine,
+            endLeadingDirectivesOnly,
+          ),
+          ...(breaksAfterTitle &&
+          gap.leadingDirectivesOnly &&
+          readsWhitespaceAfter(printedBefore(statements.length))
+            ? { firstColumnAfterTitle: true }
+            : {}),
+        }
+  const following = endLine === null ? lines : [...lines, endLine]
+  const { breaks, atFirstColumn: movedToFirstColumn } =
+    findBreaksAfterTitle(following)
+  for (const index of movedToFirstColumn) {
+    if (index < lines.length)
+      lines[index] = { ...lines[index], writtenIndentation: "" }
+  }
+  for (const index of breaks) {
+    if (index < lines.length) {
+      lines[index] = { ...lines[index], blankBefore: true }
+      // A closing that stays on the last line has no line break before it.
+    } else if (closingJoin === null) {
+      // Directives before the closing move to a line of their own, as they do
+      // at the end of the diagram (see `printClosedBlock`).
+      if (
+        index < following.length &&
+        (bounds.isTopLevel || endLeadingDirectivesOnly)
+      )
+        endBlank = true
+      else if (!bounds.isTopLevel) keepsBlankBeforeClosing = true
+    }
+  }
   return {
     headerTrailing,
     ...(keepsEnd
@@ -2037,33 +2241,11 @@ export function printBlock<Statement extends Positioned>(
     continuesOpeningLine,
     lines,
     endLeading: gap.leading,
-    endLeadingDirectivesOnly:
-      gap.leading !== null &&
-      gap.leading.printsOnlyAbsentItems &&
-      findTriviaBetween(source, ...gap.leading.range).some(
-        (item) => item.type === "Directive",
-      ),
-    endLeadingIndentation:
-      rules.oneCharacterIndentation !== undefined &&
-      gap.leadingPercentBraceGaps !== null
-        ? percentBraceIndentation(
-            gap.leadingPercentBraceGaps,
-            rules.oneCharacterIndentation,
-          )
-        : rules.indentsOnlyCommentLines === true &&
-            gap.leading !== null &&
-            !gap.leadingStartsWithCommentLine
-          ? ""
-          : keptIndentation(
-              gap.leadingDirectivesOnly &&
-                ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
-                  readsWhitespaceAfter(printedBefore(statements.length)) ||
-                  (startsLineRightAfterRejecting(gap, statements.length) &&
-                    gap.leading?.spaceWithin !== true)),
-              endsAfterTakingComment && gap.leadingDirectivesOnly,
-              gap.leadingIndentation,
-            ),
-    endBlank: gap.blankAfter,
+    endLeadingDirectivesOnly,
+    endLeadingIndentation: movedToFirstColumn.has(lines.length)
+      ? ""
+      : endLeadingIndentation,
+    endBlank,
     keepsBlankBeforeClosing,
     closingJoin,
     endExtraIndentation: extra,
@@ -2279,6 +2461,45 @@ export function printInlineGap(
       !place.atLineEnd
       ? " "
       : ""
+  const run = readInlineRun(
+    source,
+    start,
+    end,
+    place,
+    ordinaryRule,
+    omittedRanges,
+    relocatedWhitespace,
+  )
+  if (run === undefined) return printAsWritten(source, start, end)
+  if (run === null) {
+    if (ordinaryRule !== undefined && !place.atLineStart && !place.atLineEnd)
+      return ordinaryRule === "space" || ordinaryRule === "single" ? " " : ""
+    const spaced =
+      !place.atLineStart &&
+      !place.atLineEnd &&
+      [...source.text.slice(start, end)].some(isWhitespace)
+    return spaced ? " " : ""
+  }
+  return [run.spaceBefore ? " " : "", run.doc, run.spaceAfter ? " " : ""]
+}
+
+/**
+ * The items of a kept gap and the spaces printed outside them. A layout
+ * that needs the space before a `;` asks here too (docs/agentflow.md, Names
+ * and headings). Null for no items, undefined for a gap kept as written.
+ */
+export function readInlineRun(
+  source: Source,
+  start: number,
+  end: number,
+  place: InlinePlace,
+  ordinaryRule?: GapRule,
+  omittedRanges: readonly Range[] = [],
+  relocatedWhitespace: readonly Range[] = [],
+):
+  | Pick<ItemRun, "printedParts" | "spaceBefore" | "doc" | "spaceAfter">
+  | null
+  | undefined {
   const keepsSeparators = keepsLineSemicolons(
     source,
     start,
@@ -2293,22 +2514,20 @@ export function printInlineGap(
   // (docs/compatibility.md, A comment line after U+2028 or U+2029). `printBlock`
   // keeps the other gaps of a region as written before it gets here (see
   // `findJoiningRegionEndInLine`, which says why the two are not one decision).
-  if (gap.breaksLine) return printAsWritten(source, start, end)
+  if (gap.breaksLine) return undefined
   const run = gap.leading ?? gap.trailing
-  if (run === null) {
-    if (ordinaryRule !== undefined && !place.atLineStart && !place.atLineEnd)
-      return ordinaryRule === "space" || ordinaryRule === "single" ? " " : ""
-    const spaced =
-      !place.atLineStart &&
-      !place.atLineEnd &&
-      [...source.text.slice(start, end)].some(isWhitespace)
-    return spaced ? " " : ""
-  }
+  if (run === null) return null
   // A directive and a `;` that the line rule ignores are removed from the
   // text: the gap follows its ordinary rule as if they were absent (see
   // `printAbsentItems`).
   const absent = printAbsentItems(source, start, end, run, ordinaryRule, place)
-  if (absent !== null) return absent.doc
+  if (absent !== null)
+    return {
+      printedParts: run.printedParts,
+      spaceBefore: false,
+      doc: absent.doc,
+      spaceAfter: false,
+    }
   // The spaces and tabs between the text of a title or accessibility line and
   // a `;` that the line rule ignores are not printed: the `;` stands against
   // the text, as it does where nothing follows it (docs/compatibility.md,
@@ -2316,13 +2535,15 @@ export function printInlineGap(
   // The same holds for a `;` that follows a directive that follows the text.
   const standsAgainstText =
     place.followsTextLine === true && run.startsWithIgnoredSemicolon
-  return [
-    run.spaceBefore && !place.atLineStart && !standsAgainstText ? " " : "",
-    place.followsTextLine === true
-      ? run.docWithSemicolonsAgainstItems
-      : run.doc,
-    run.spaceAfter && !place.atLineEnd ? " " : "",
-  ]
+  return {
+    printedParts: run.printedParts,
+    spaceBefore: run.spaceBefore && !place.atLineStart && !standsAgainstText,
+    doc:
+      place.followsTextLine === true
+        ? run.docWithSemicolonsAgainstItems
+        : run.doc,
+    spaceAfter: run.spaceAfter && !place.atLineEnd,
+  }
 }
 
 /**
@@ -2448,6 +2669,22 @@ export function findContentStart(source: Source, offset: number): number {
   let start = lineStartOf(source, offset)
   while (start < offset && isWhitespace(source.text[start])) start++
   return start
+}
+
+/**
+ * Whether the line of the statement before a gap ends with the statement
+ * once mermaid.js removes the directives: nothing stands after it on its
+ * line but directives that touch it and each other, and a `;` that is
+ * dropped and whitespace at the end of the line do not count (see
+ * `BlockRules.rejectsLineRightAfter`).
+ */
+function endsLineWithStatement(trailing: ItemRun | null): boolean {
+  return (
+    trailing === null ||
+    (trailing.printsOnlyAbsentItems &&
+      !trailing.spaceBefore &&
+      !trailing.spaceWithin)
+  )
 }
 
 /** Adds whitespace that stays as written to the end of the last line. */
