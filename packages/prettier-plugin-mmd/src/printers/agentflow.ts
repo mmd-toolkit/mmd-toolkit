@@ -32,7 +32,6 @@ import {
   classifyAgentflowStatement,
   endsWithBlankName,
   findHeadingNameEnd,
-  findSemicolonsReadFrom,
   isDroppedAtTopLevel,
   layoutStatement,
   layoutContainerHeader,
@@ -293,15 +292,6 @@ function agentflowBlockRules(
       separatorsDecideLineRule(source, start)
         ? end
         : start,
-    // A statement printed as written can start on a line that is split, whose
-    // `;` mermaid.js then reads (docs/agentflow.md, Names and headings).
-    writtenReplacements: (statement, stretchStart) =>
-      findSemicolonsReadFrom(
-        source,
-        stretchStart,
-        Math.max(stretchStart, statement.range[0]),
-        findPrintedEnd(source, statement),
-      ).map((offset) => ({ range: [offset, offset + 1], text: "" })),
     // The statements before a `flow` or a `global` on a verbatim line stay as
     // written, as the rest of such a line does: spacing a style there can make
     // mermaid.js read a `;` that the line rule ignores (docs/agentflow.md,

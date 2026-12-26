@@ -88,6 +88,59 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta\n  flow F%%{s}%%G  ; classDef c fill:red\u00a0\n    B\n  end\n",
   },
   {
+    name: "agentflow: spaces at the end of a line after a directive, after a connector name that ends in end",
+    input:
+      "agentflow-beta\nA[style:#x]; connector I %%{x}%% end  ; %%{y}%%  \nB\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; connector I %%{x}%% end; %%{y}%%\n  B\n",
+  },
+  {
+    name: "agentflow: spaces at the end of a line after a directive, after a flow name that a directive splits",
+    input: "agentflow-beta\nA[style:#x]; flow x%%{x}%%y  ; %%{y}%%  \nB\nend\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; flow x%%{x}%%y; %%{y}%%\n    B\n  end\n",
+  },
+  {
+    name: "agentflow: spaces at the end of a line after two directives that touch, after a name that holds a directive",
+    input:
+      "agentflow-beta\nA[style:#x]; connector I %%{x}%% end  ; %%{y}%%%%{z}%%  \nB\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; connector I %%{x}%% end; %%{y}%%%%{z}%%\n  B\n",
+  },
+  {
+    name: "agentflow: spaces at the end of the text after a directive, after a name that holds a directive",
+    input: "agentflow-beta\nA[style:#x]; connector I %%{x}%% end  ; %%{y}%%  ",
+    output: "agentflow-beta\n  A[style:#x]; connector I %%{x}%% end; %%{y}%%\n",
+  },
+  {
+    name: "agentflow: a directive that touches an ignored semicolon at the end of a line, after a name that holds a directive",
+    input:
+      "agentflow-beta\nA[style:#x]; connector I %%{x}%% end  ;%%{y}%%  \nB\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; connector I %%{x}%% end  ;%%{y}%%\n  B\n",
+  },
+  {
+    name: "agentflow: two directives apart after an ignored semicolon after a name that holds a directive",
+    input:
+      "agentflow-beta\nA[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%  \nB\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%\n  B\n",
+  },
+  {
+    name: "agentflow: a directive and a comment after an ignored semicolon after a name that holds a directive",
+    input:
+      "agentflow-beta\nA[style:#x]; connector I %%{x}%% end  ; %%{y}%% %% c  \nB\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %% c\n  B\n",
+  },
+  {
+    name: "agentflow: an ignored semicolon after a name in a flow statement printed as written",
+    input:
+      "agentflow-beta TB\nA[style:#x]; flow I %%{x}%% end  ;  \nend;C[style:#z];;\n",
+    output:
+      'agentflow-beta TB\n  A["style:#x"]\n  flow I %%{x}%% end  ;  \nend;C[style:#z];;\n',
+  },
+  {
     name: "agentflow: an ignored semicolon and a comment after a name that holds a directive",
     input: "agentflow-beta\nA[style:#x]; flow Front e%%{x}%%nd ; %% c\nend\n",
     output:
@@ -153,26 +206,6 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta\nA[style:#x]; flow Front e%%{x}%%nd %%{y}%% ;%% c\nend\n",
     output:
       "agentflow-beta\n  A[style:#x]; flow Front e%%{x}%%nd %%{y}%%; %% c\n  end\n",
-  },
-  {
-    name: "agentflow: a semicolon that a flow statement printed as written would read",
-    input: "agentflow-beta TB\nA[style:#x]; flow #x;  \nend;C[style:#z];;\n",
-    output:
-      'agentflow-beta TB\n  A["style:#x"]\n  flow #x  \nend;C[style:#z];;\n',
-  },
-  {
-    name: "agentflow: a semicolon after a directive that a flow statement printed as written would read",
-    input:
-      'agentflow-beta TB\nA[style:#x]; flow I "" J %%{y}%%;  \nend;C[style:#z];;\n',
-    output:
-      'agentflow-beta TB\n  A["style:#x"]\n  flow I "" J %%{y}%%  \nend;C[style:#z];;\n',
-  },
-  {
-    name: "agentflow: a semicolon on a later line of a flow statement printed as written",
-    input:
-      "agentflow-beta TB\nflow F\nA[style:#x]; connector #x;  \nend;C[style:#z];;\n",
-    output:
-      'agentflow-beta TB\n  flow F\nA["style:#x"]; connector #x;  \nend;C[style:#z];;\n',
   },
   {
     name: "agentflow: an ignored semicolon after a directive in a name that itself holds a style",
