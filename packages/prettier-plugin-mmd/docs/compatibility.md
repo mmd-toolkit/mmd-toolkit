@@ -6108,18 +6108,27 @@ pie/blank-lines/hidden-semicolon-before-final-ideographic-space-comment] [test:
 pie/blank-lines/hidden-semicolon-after-nbsp-comment] [test:
 pie/blank-lines/hidden-semicolon-before-final-line-separator-comment] [test:
 pie/blank-lines/hidden-semicolon-before-final-paragraph-separator-comment]
-[test: pie/blank-lines/hidden-semicolon-after-line-separator-comment]
+[test: pie/blank-lines/hidden-semicolon-after-line-separator-comment] [test:
+pie/blank-lines/hidden-semicolon-and-space-before-nbsp-comment] [test:
+pie/blank-lines/hidden-semicolon-and-space-before-line-separator-comment] [test:
+pie/blank-lines/hidden-semicolon-and-space-before-paragraph-separator-comment]
 
 In an eventmodeling diagram, mermaid.js accepts the next statement on the line
-of a `title`, `data`, or `note` statement, so the spaces and tabs after an
-ignored `;` or directives are left out there. Those right after the form of a
-`data` or `note` statement stay.
+of a `title`, `accTitle:`, `accDescr:`, `data`, or `note` statement, so the
+spaces and tabs after an ignored `;` or directives are left out there. Those
+right after the form of such a statement stay.
 
 [fixture: eventmodeling/blank-lines/title-hidden-then-semicolon-and-space]
 [fixture: eventmodeling/blank-lines/data-hidden-then-semicolon-and-space]
 [fixture: eventmodeling/blank-lines/note-hidden-then-directive-and-space]
 [fixture: eventmodeling/blank-lines/note-hidden-then-semicolon-and-space]
-[fixture: eventmodeling/blank-lines/data-hidden-then-space]
+[fixture: eventmodeling/blank-lines/acc-title-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/acc-descr-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/title-hidden-then-space] [fixture:
+eventmodeling/blank-lines/acc-title-hidden-then-space] [fixture:
+eventmodeling/blank-lines/acc-descr-hidden-then-space] [fixture:
+eventmodeling/blank-lines/data-hidden-then-space] [fixture:
+eventmodeling/blank-lines/note-hidden-then-space]
 
 A blank line after a statement on the header line stays as it does between
 statements elsewhere, even after `title` and `accTitle:` in an eventmodeling

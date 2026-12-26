@@ -6162,19 +6162,27 @@ mermaid.js は、コメント行を、その改行と前の空行ごと取り除
 [test: pie/blank-lines/hidden-semicolon-after-nbsp-comment] [test:
 pie/blank-lines/hidden-semicolon-before-final-line-separator-comment] [test:
 pie/blank-lines/hidden-semicolon-before-final-paragraph-separator-comment]
-[test:
-pie/blank-lines/hidden-semicolon-after-line-separator-comment]
+[test: pie/blank-lines/hidden-semicolon-after-line-separator-comment]
+[test: pie/blank-lines/hidden-semicolon-and-space-before-nbsp-comment]
+[test: pie/blank-lines/hidden-semicolon-and-space-before-line-separator-comment]
+[test: pie/blank-lines/hidden-semicolon-and-space-before-paragraph-separator-comment]
 
-eventmodeling の図では、mermaid.js は `title`、`data`、
-`note` の行に次の文が続いても受け付けます。
+eventmodeling の図では、mermaid.js は `title`、`accTitle:`、`accDescr:`、
+`data`、`note` の行に次の文が続いても受け付けます。
 そのため、行の規則が無視する `;` やディレクティブの後の空白とタブは除きます。
-`data` と `note` の形の直後の空白は残ります。
+これらの文の形の直後の空白は残ります。
 
 [fixture: eventmodeling/blank-lines/title-hidden-then-semicolon-and-space]
 [fixture: eventmodeling/blank-lines/data-hidden-then-semicolon-and-space]
 [fixture: eventmodeling/blank-lines/note-hidden-then-directive-and-space]
 [fixture: eventmodeling/blank-lines/note-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/acc-title-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/acc-descr-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/title-hidden-then-space]
+[fixture: eventmodeling/blank-lines/acc-title-hidden-then-space]
+[fixture: eventmodeling/blank-lines/acc-descr-hidden-then-space]
 [fixture: eventmodeling/blank-lines/data-hidden-then-space]
+[fixture: eventmodeling/blank-lines/note-hidden-then-space]
 
 ヘッダーの行にある文の後では、ほかの文と文の間と同じように空行を残します。
 eventmodeling の図の `title` と `accTitle:` の行の後でも残します。

@@ -347,7 +347,7 @@ export function hiddenBlockRules<Statement extends Node>(
           !hiddenEnds.has(formEnd) ||
           headerHiddenEnds.has(formEnd) ||
           freeEnds.has(formEnd) ||
-          !hasOrdinaryHiddenBreak(start, end)
+          source.text.slice(start, end).trim() !== ""
         )
           return undefined
         const { blankAfter } = readGap(source, start, end, false)

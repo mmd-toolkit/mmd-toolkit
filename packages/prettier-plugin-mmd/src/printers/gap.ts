@@ -43,7 +43,12 @@ import {
   walk,
 } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
-import type { Source, Trivia, TriviaDirective } from "./source.ts"
+import type {
+  Source,
+  Trivia,
+  TriviaComment,
+  TriviaDirective,
+} from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
@@ -647,7 +652,7 @@ function isPrintedAsCommentLine(
  */
 export function isPrintedCommentLineAtEnd(
   source: Source,
-  comment: Comment,
+  comment: TriviaComment,
   endsWithWhitespace: boolean = keepsEndWhitespace(source, comment),
 ): boolean {
   return (

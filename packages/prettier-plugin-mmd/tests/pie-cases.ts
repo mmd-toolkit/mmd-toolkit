@@ -484,4 +484,22 @@ export const pieCases: readonly PieCase[] = [
     output: 'pie\n  "a": 1\n  %% c\n  %%{! style:#x}%%;\n  "b": 2\n',
     options: {},
   },
+  {
+    name: "pie/blank-lines/hidden-semicolon-and-space-before-nbsp-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n\u00a0%% c\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %% c\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-and-space-before-line-separator-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n\u2028%% c\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %% c\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-and-space-before-paragraph-separator-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n\u2029%% c\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %% c\n  "b": 2\n',
+    options: {},
+  },
 ]
