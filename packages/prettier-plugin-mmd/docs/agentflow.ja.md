@@ -420,6 +420,14 @@ U+2028 や U+2029 も、その後の空白も残ります。
 [test: agentflow: directive before a whitespace-only flow name with U+2028]
 [test: agentflow: whitespace-only flow name with U+2028 before a kept separator]
 [test: agentflow: whitespace-only connector name with U+2028 before a kept separator]
+[test: agentflow: kept whitespace-only connector name ending a kept line]
+[test: agentflow: kept whitespace-only flow name ending a kept line]
+[test: agentflow: spaces after U+2028 in a blank connector name before a line break]
+[test: agentflow: spaces after U+2029 in a blank flow name before a line break]
+[test: agentflow: spaces of a blank connector name at the end of the text]
+[test: agentflow: spaces of a blank connector name before a dropped separator]
+[test: agentflow: U+2028 and spaces of a blank name before a dropped separator]
+[test: agentflow: tab of a blank connector name before a dropped separator]
 [fixture: names-and-headings/name-heading-whitespace-joined]
 
 文を同じ行に残すとき、`connector ""` と `;B` の間のタブは空白 1 つになります。
@@ -477,6 +485,8 @@ mermaid.js がその `;` を文の終わりと読まないように、`;` を落
 [fixture: names-and-headings/name-heading-blank-split-ignored-semicolon]
 [fixture: names-and-headings/name-heading-blank-split-ignored-semicolon-directive]
 [fixture: names-and-headings/name-heading-blank-split-ignored-semicolon-in-flow]
+[test: agentflow: spaces after a dropped semicolon behind a connector name]
+[test: agentflow: spaces after a dropped semicolon behind a flow name]
 [fixture: names-and-headings/name-heading-blank-split-space-before-directive]
 [fixture: names-and-headings/name-heading-click-blank-split-directive]
 [fixture: names-and-headings/name-heading-whitespace-split]

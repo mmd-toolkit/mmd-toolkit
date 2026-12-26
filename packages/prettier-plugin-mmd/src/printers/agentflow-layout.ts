@@ -29,7 +29,11 @@ import {
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
-import { findLineStartBetween, readPrintedRunAfter } from "./data-blocks.ts"
+import {
+  findLineStartBetween,
+  readPrintedRunAfter,
+  statementStretchesOf,
+} from "./data-blocks.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -42,12 +46,13 @@ import {
   replaceInAtoms,
   walk,
 } from "./layout.ts"
-import { readGapElement } from "./gap.ts"
+import { endsWithSpaceOrTab, readGapElement } from "./gap.ts"
 import type { ItemRun } from "./gap.ts"
 import {
   endsEntityName,
   holdsJoiningRegion,
   isDroppedSemicolon,
+  isIgnoredOnLineFrom,
   keepsStyleTerminator,
   lineEndOf,
   lineStartOf,
@@ -235,7 +240,7 @@ export function layoutContainerHeader(
         endingDirectives = split.endingDirectives
       }
     }
-    if (nameEnd === nameStart) {
+    if (isBlankName(source, name)) {
       // A name of whitespace alone keeps all its characters
       // (docs/agentflow.md, Names and headings).
       nameStart = endsHeading ? textEnd : name.range[0]
@@ -479,21 +484,49 @@ export function findHeadingNameEnd(
   name: AgentflowName,
 ): number {
   const end = findTrimmedNameEnd(source, name)
-  if (findNameTextEnd(source, ...name.range) > name.range[0]) return end
+  if (!isBlankName(source, name)) return end
   // A name of whitespace alone is printed with all its characters. Where
   // something is printed after it, the statement ends where the name does,
   // since a space before that would add to the name. Where nothing is, the
   // gap still starts at the trimmed end, so that a `;` after a U+2028 or
-  // U+2029 of the name is dropped with it (see `isAfterKeptLineSeparator`).
+  // U+2029 of the name is dropped with it (see `isAfterKeptLineSeparator`);
+  // the line then ends with the name all the same (see `endsWithBlankName`).
   return readNameGap(source, end) === null ? end : name.range[1]
+}
+
+/** Whether a name has no text but whitespace. */
+function isBlankName(source: Source, name: AgentflowName): boolean {
+  return findNameTextEnd(source, ...name.range) <= name.range[0]
+}
+
+/**
+ * Whether the printed line of a statement ends with the spaces or tabs of a
+ * name of whitespace alone, which stay as written: the name is printed whole,
+ * also where the statement's printed text is taken to end before them (see
+ * `findHeadingNameEnd`; docs/agentflow.md, Names and headings).
+ */
+export function endsWithBlankName(
+  source: Source,
+  statement: AgentflowStatement,
+): boolean {
+  return (
+    (statement.type === "AgentflowConnectorStatement" ||
+      statement.type === "AgentflowFlowStatement") &&
+    statement.name !== null &&
+    statement.title === null &&
+    statement.data.length === 0 &&
+    isBlankName(source, statement.name) &&
+    endsWithSpaceOrTab(source.text.slice(...statement.name.range))
+  )
 }
 
 /** `findHeadingNameEnd` before the rule for a name of whitespace alone. */
 function findTrimmedNameEnd(source: Source, name: AgentflowName): number {
-  const end = findNamePrintedEnd(source, name)
-  if (!keepsNameEndOnItsLine(source, name)) return end
-  const neededEnd = findNeededNameEnd(source, name, end)
+  const printedEnd = findNamePrintedEnd(source, name)
+  if (!keepsNameEndOnItsLine(source, name)) return printedEnd
+  const neededEnd = findNeededNameEnd(source, name, printedEnd)
   if (neededEnd !== undefined) return neededEnd
+  const end = trimReadSemicolons(source, name.range[0], printedEnd)
   const next = skipBlanks(source, end, source.text.length)
   const isBeforeDirective =
     findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive"
@@ -921,6 +954,43 @@ export function isOnKeptLine(source: Source, offset: number): boolean {
   const kept = findAgentflowCompleteKeptLines(source)
   const line = lineStartOf(source, offset)
   return kept.verbatim.has(line) || kept.joined.has(line)
+}
+
+/**
+ * Whether the printed line reads the `;` at `offset`, which the line rule
+ * ignores as written: its line is split into its statements, and the rule
+ * does not ignore it on the line that starts with its statement. Such a `;`
+ * is dropped, and nothing about a heading is decided from it (docs/agentflow.md,
+ * Names and headings).
+ */
+export function isReadOnSplitLine(source: Source, offset: number): boolean {
+  if (!source.ignoredSemicolons.has(offset) || isOnKeptLine(source, offset))
+    return false
+  const { starts } = statementStretchesOf(source, agentflowStatements(source))
+  const after = findFirstIndex(starts, (start) => start > offset)
+  const from = Math.max(lineStartOf(source, offset), starts[after - 1] ?? 0)
+  return !isIgnoredOnLineFrom(source, from, offset)
+}
+
+/**
+ * `end` moved back over the `;` that `isReadOnSplitLine` finds at the end of
+ * the text from `start`, and the spaces and tabs around them; `end` where no
+ * such `;` ends the text.
+ */
+function trimReadSemicolons(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  let position = end
+  for (;;) {
+    const before = trimSpacesAndTabsBefore(source, start, position)
+    if (before === start || !isReadOnSplitLine(source, before - 1)) break
+    position = before - 1
+  }
+  return position === end
+    ? end
+    : trimSpacesAndTabsBefore(source, start, position)
 }
 
 /** The lists of statements that the node holds, the diagram included. */

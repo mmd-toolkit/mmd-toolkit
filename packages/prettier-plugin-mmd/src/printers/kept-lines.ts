@@ -2378,6 +2378,20 @@ export function findSemicolonsReadAfterEdits(
 }
 
 /**
+ * Whether the line rule still ignores the `;` at `offset` where the printed
+ * line starts at `from`, as where the statements before `from` move to lines
+ * of their own.
+ */
+export function isIgnoredOnLineFrom(
+  source: Source,
+  from: number,
+  offset: number,
+): boolean {
+  const end = lineEndOf(source, offset)
+  return ignoredSemicolonsIn(readSegments(source, from, end)).includes(offset)
+}
+
+/**
  * Gaps inside a colon/hash pair whose match the gap rules can change. Read
  * through the gaps that would lose their whitespace, and leave out the spaces
  * that would be added. A blank that neither rule changes still stops a match.

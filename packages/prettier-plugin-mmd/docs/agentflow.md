@@ -389,7 +389,15 @@ with U+2028] [test: agentflow: directive before a whitespace-only connector name
 with spaces] [test: agentflow: directive before a whitespace-only flow name with
 U+2028] [test: agentflow: whitespace-only flow name with U+2028 before a kept
 separator] [test: agentflow: whitespace-only connector name with U+2028 before a
-kept separator] [fixture: names-and-headings/name-heading-whitespace-joined]
+kept separator] [test: agentflow: kept whitespace-only connector name ending a
+kept line] [test: agentflow: kept whitespace-only flow name ending a kept line]
+[test: agentflow: spaces after U+2028 in a blank connector name before a line
+break] [test: agentflow: spaces after U+2029 in a blank flow name before a line
+break] [test: agentflow: spaces of a blank connector name at the end of the
+text] [test: agentflow: spaces of a blank connector name before a dropped
+separator] [test: agentflow: U+2028 and spaces of a blank name before a dropped
+separator] [test: agentflow: tab of a blank connector name before a dropped
+separator] [fixture: names-and-headings/name-heading-whitespace-joined]
 
 On a line whose statements stay together, a tab between `connector ""` and the
 separator in `;B` becomes one space. Where the line rule ignores the last `;`,
@@ -447,8 +455,10 @@ the name.
 [fixture:
 names-and-headings/name-heading-blank-split-ignored-semicolon-directive]
 [fixture: names-and-headings/name-heading-blank-split-ignored-semicolon-in-flow]
-[fixture: names-and-headings/name-heading-blank-split-space-before-directive]
-[fixture: names-and-headings/name-heading-click-blank-split-directive] [fixture:
+[test: agentflow: spaces after a dropped semicolon behind a connector name]
+[test: agentflow: spaces after a dropped semicolon behind a flow name] [fixture:
+names-and-headings/name-heading-blank-split-space-before-directive] [fixture:
+names-and-headings/name-heading-click-blank-split-directive] [fixture:
 names-and-headings/name-heading-whitespace-split]
 
 A `;` after a name that has no text but whitespace, such as `""` and a space,

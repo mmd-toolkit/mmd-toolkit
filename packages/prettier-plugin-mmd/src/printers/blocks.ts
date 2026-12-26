@@ -1794,7 +1794,8 @@ export function printBlock<Statement extends Positioned>(
       endsWithWhitespace:
         (endsTheLine &&
           last !== undefined &&
-          endsWithSpaceOrTab(source.text.slice(last.range[0], position))) ||
+          (rules.endsWithPrintedSpace?.(last) === true ||
+            endsWithSpaceOrTab(source.text.slice(last.range[0], position)))) ||
         (rules.keepsTrailingWhitespaceInKeptTrivia === true &&
           source.trivia.some(
             (item) =>
