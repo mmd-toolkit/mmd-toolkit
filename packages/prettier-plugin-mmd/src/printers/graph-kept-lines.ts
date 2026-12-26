@@ -3,7 +3,6 @@ import {
   isEmptyStatementInBlock,
 } from "./accessibility-form.ts"
 import { appendItems, findNodes } from "./collections.ts"
-import { nameText, subgraphId } from "./flowchart-clusters.ts"
 import type {
   FlowchartStyleStatement,
   AgentflowStyleStatement,
@@ -988,47 +987,6 @@ function protectJoinedLine(
     )
   }
   return protectedGaps
-}
-
-/** The offset that `givesMemberSemicolon` found in each source. */
-const memberSemicolons = new WeakMap<Source, number | undefined>()
-
-/**
- * Whether the `;` at `offset` is the empty statement that the member `;` of the
- * Db comes from. mermaid.js keeps each member once, in the subgraph or the flow
- * that closes first with it and is not `;` itself, which is never its own
- * member (db-from-tree/flowchart.md, Subgraphs), so losing any other empty
- * statement leaves the members as they are. A `;` in a `global` takes the
- * member from every flow (db-from-tree/agentflow.md, Names and flows), so that
- * one counts instead.
- */
-export function givesMemberSemicolon(source: Source, offset: number): boolean {
-  if (!memberSemicolons.has(source)) {
-    let member: Range | undefined, global: Range | undefined
-    let close = Infinity
-    for (const block of findNodes(source.root.body, holdsStatements)) {
-      const empty = block.body.find(
-        (statement) =>
-          statement.type === "FlowchartEmptyStatement" ||
-          statement.type === "AgentflowEmptyStatement",
-      )
-      if (empty === undefined) continue
-      const isItsOwnMember =
-        (block.type === "FlowchartSubgraphStatement" &&
-          subgraphId(source, block, 0) === ";") ||
-        (block.type === "AgentflowFlowStatement" &&
-          block.name !== null &&
-          nameText(block.name) === ";")
-      if (isItsOwnMember) continue
-      if (block.type === "AgentflowGlobalStatement") global ??= empty.range
-      else if (block.range[1] < close) {
-        member = empty.range
-        close = block.range[1]
-      }
-    }
-    memberSemicolons.set(source, member && (global ?? member)[0])
-  }
-  return memberSemicolons.get(source) === offset
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */

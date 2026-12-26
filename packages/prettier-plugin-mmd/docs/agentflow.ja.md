@@ -2775,15 +2775,26 @@ agentflow でも同じです。
 [fixture: semicolons/end-kept-after-a-flow-title-before-a-directive]
 [fixture: semicolons/end-moved-after-a-flow-title-and-data-block]
 
-[セミコロン](./flowchart.ja.md#セミコロン)が述べる member の `;` の文では、
-flow が subgraph に当たります。
+`;` の文がないと mermaid.js が flow に違う member を並べる所でも、
+`end` は行に残ります。
+subgraph については[セミコロン](./flowchart.ja.md#セミコロン)が述べます。
 `global` の中の `;` の文は、すべての flow からその member を除くので、
-`global` に `;` の文があれば、代わりにその最初のものを数えます。
+それがないと flow が `;` を並べる所では、`global` は `end` を行に残します。
+flow が `flow ";"` を持ち、その後に `global` がある所がその例です。
+flow の `;` の文が、それを失いうる行にしかない所では、
+どちらにしても `;` を並べる flow はないので、
+`global` の `end` も flow の `end` も自分の行に移ります。
 
 [fixture: semicolons/end-moved-after-a-second-member-semicolon]
 [fixture: semicolons/end-kept-after-the-member-semicolon-of-a-global]
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-global-takes]
 [fixture: semicolons/end-kept-after-a-member-semicolon-after-a-flow-of-that-id]
+[fixture: semicolons/end-moved-after-a-member-semicolon-that-a-child-flow-gives]
+[fixture: semicolons/end-moved-after-a-member-semicolon-that-a-connector-gives]
+[fixture: semicolons/end-moved-after-a-member-semicolon-that-a-redeclaration-gives]
+[fixture: semicolons/end-kept-after-a-global-semicolon-that-keeps-a-member-out]
+[fixture: semicolons/end-moved-after-member-semicolons-of-a-global-and-a-flow]
+[fixture: semicolons/end-kept-after-a-global-semicolon-before-a-flow-line-that-stays]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]

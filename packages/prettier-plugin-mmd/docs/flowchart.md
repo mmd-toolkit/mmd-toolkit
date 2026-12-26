@@ -1220,13 +1220,13 @@ semicolons/end-kept-after-a-subgraph-name-before-a-directive] [fixture:
 semicolons/end-kept-after-a-quoted-subgraph-name-before-a-directive] [fixture:
 semicolons/end-kept-after-a-markdown-subgraph-name-before-a-directive]
 
-It stays too where that `;` would be the one `;` statement that mermaid.js lists
-among the members of the subgraphs. mermaid.js keeps each member once, so only
-the first `;` statement of the subgraph that closes first with one counts. A
-subgraph is never its own member, so a subgraph whose id is `;` is left out:
-`x["style:#x;"];; %%{init: {}}%% end;` in a subgraph stays on its line, while
-with a `;` statement on an earlier line of that subgraph the `end` goes to a
-line of its own.
+It stays too where mermaid.js would list other members in the subgraphs without
+that `;`: `x["style:#x;"];; %%{init: {}}%% end;` in a subgraph stays on its
+line. mermaid.js keeps each member once, so where something else gives the `;`
+as well, such as a `;` on an earlier line of the subgraph or a subgraph with the
+id `;` inside it, losing this one changes nothing, and the `end` goes to a line
+of its own. Where the member is lost only with the `;` of several lines
+together, the first of those lines stays.
 
 [fixture:
 semicolons/end-kept-after-the-first-member-semicolon-before-a-directive]
@@ -1234,6 +1234,19 @@ semicolons/end-kept-after-the-first-member-semicolon-before-a-directive]
 semicolons/end-moved-after-a-member-semicolon-of-an-earlier-line] [fixture:
 semicolons/end-moved-after-a-member-semicolon-of-an-earlier-subgraph] [fixture:
 semicolons/end-kept-after-a-member-semicolon-after-a-subgraph-of-that-id]
+[fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-child-subgraph-gives]
+[fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-redeclaration-gives]
+[fixture: semicolons/end-kept-after-the-first-of-two-member-semicolon-lines]
+[fixture:
+semicolons/end-kept-after-a-member-semicolon-below-a-line-with-kept-styles]
+[fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-later-line-of-its-own-gives]
+[fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-line-with-a-value-semicolon-gives]
+[fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-line-printed-as-written-gives]
 
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the

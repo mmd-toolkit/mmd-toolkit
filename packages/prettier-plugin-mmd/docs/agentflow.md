@@ -2557,15 +2557,26 @@ semicolons/end-moved-after-a-bare-connector-name] [fixture:
 semicolons/end-kept-after-a-flow-title-before-a-directive] [fixture:
 semicolons/end-moved-after-a-flow-title-and-data-block]
 
-For the `;` statement that is a member, which
-[Semicolons](./flowchart.md#semicolons) describes, the flows stand in the place
-of the subgraphs. A `;` statement in a `global` takes that member from every
-flow, so where a `global` has one, its first one counts instead.
+The `end` also stays on its line where mermaid.js would list other members in
+the flows without the `;`, as [Semicolons](./flowchart.md#semicolons) describes
+for the subgraphs. A `;` statement in a `global` takes that member from every
+flow, so a `global` keeps its `end` where a flow would list the `;` without it,
+as where a flow holds a `flow ";"` and the `global` follows it. Where the only
+`;` statements of the flows stand on lines that could lose them, no flow lists
+the `;` either way, and both the `end` of the `global` and those of the flows go
+to lines of their own.
 
 [fixture: semicolons/end-moved-after-a-second-member-semicolon] [fixture:
 semicolons/end-kept-after-the-member-semicolon-of-a-global] [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-global-takes] [fixture:
-semicolons/end-kept-after-a-member-semicolon-after-a-flow-of-that-id]
+semicolons/end-kept-after-a-member-semicolon-after-a-flow-of-that-id] [fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-child-flow-gives] [fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-connector-gives] [fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-redeclaration-gives]
+[fixture: semicolons/end-kept-after-a-global-semicolon-that-keeps-a-member-out]
+[fixture: semicolons/end-moved-after-member-semicolons-of-a-global-and-a-flow]
+[fixture:
+semicolons/end-kept-after-a-global-semicolon-before-a-flow-line-that-stays]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:

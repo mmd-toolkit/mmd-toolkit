@@ -11,6 +11,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
+import { holdsStatements } from "./graph-kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
@@ -348,7 +349,7 @@ function claimsOf(source: Source): ReadonlyMap<string, number> {
       (node) =>
         node.type === "AgentflowFlowStatement" ||
         node.type === "AgentflowGlobalStatement",
-    ) as (AgentflowFlowStatement | AgentflowGlobalStatement)[]
+    )
     for (const container of containers) {
       const members = findFlowMembers(source, container.body)
       if (container.type === "AgentflowGlobalStatement") claim(members, 0)
@@ -390,6 +391,104 @@ function isMemberLeftOut(
     factsOf(source, body, "name").clusters.some(
       (cluster) => cluster.end === container.range[1] && cluster.id === member,
     )
+  )
+}
+
+/** A statement block that can hold a `;` statement. */
+type Block =
+  FlowchartSubgraphStatement | AgentflowFlowStatement | AgentflowGlobalStatement
+
+/**
+ * The `;` on the lines that stay together, since mermaid.js would list other
+ * members in the subgraphs or the flows without them (docs/flowchart.md,
+ * Semicolons). `lines` holds the `;` that moving the closings of each line
+ * would leave to the line rule. The lines are lost one by one where the members
+ * are still those of the source, so that losing all of them at once leaves
+ * those too. The later come before the earlier, so that the first that gives a
+ * member stays. Those with a `;` of a `global` come last: where the flows lose
+ * theirs, which the `global` takes from them, its own can go too.
+ */
+export function findMemberSemicolons(
+  source: Source,
+  diagram: FlowchartDiagram | AgentflowDiagram,
+  lines: readonly (readonly number[])[],
+): ReadonlySet<number> {
+  const blocks = findNodes(diagram, holdsStatements)
+  const semicolons = new Set<number>()
+  const inGlobal = new Set<number>()
+  for (const block of blocks) {
+    for (const { type, range } of block.body) {
+      if (
+        type !== "FlowchartEmptyStatement" &&
+        type !== "AgentflowEmptyStatement"
+      )
+        continue
+      semicolons.add(range[0])
+      if (block.type === "AgentflowGlobalStatement") inGlobal.add(range[0])
+    }
+  }
+
+  /** Whether the line holds a `;` of a `global`. */
+  function isOfGlobal(line: readonly number[]): boolean {
+    return line.some((offset) => inGlobal.has(offset))
+  }
+
+  const needed = new Set<number>()
+  const lost = new Set<number>()
+  const written = writeMemberLists(source, diagram, blocks, lost)
+  const losing = lines
+    .filter((line) => line.some((offset) => semicolons.has(offset)))
+    .toSorted(
+      (a, b) => Number(isOfGlobal(a)) - Number(isOfGlobal(b)) || b[0] - a[0],
+    )
+  for (const line of losing) {
+    for (const offset of line) lost.add(offset)
+    if (writeMemberLists(source, diagram, blocks, lost) === written) continue
+    for (const offset of line) {
+      lost.delete(offset)
+      needed.add(offset)
+    }
+  }
+  return needed
+}
+
+/**
+ * The members that mermaid.js lists in each subgraph or flow, written out as
+ * one text, as they are without the statements that start at the offsets in
+ * `lost`.
+ */
+function writeMemberLists(
+  source: Source,
+  diagram: FlowchartDiagram | AgentflowDiagram,
+  blocks: readonly Block[],
+  lost: ReadonlySet<number>,
+): string {
+  /** Whether the statement is still there. */
+  function isLeft(statement: FlowchartStatement | AgentflowStatement): boolean {
+    return !lost.has(statement.range[0])
+  }
+
+  /** The members that the statements of a block give it. */
+  function membersOf(block: Block): string[] {
+    return block.type === "FlowchartSubgraphStatement"
+      ? findSubgraphMembers(source, block.body.filter(isLeft))
+      : findFlowMembers(source, block.body.filter(isLeft))
+  }
+
+  const global = new Set(
+    blocks
+      .filter((block) => block.type === "AgentflowGlobalStatement")
+      .flatMap(membersOf),
+  )
+  const blocksByEnd = new Map(blocks.map((block) => [block.range[1], block]))
+  const clusters = factsOf(source, diagram, "name").clusters.map((cluster) => ({
+    ...cluster,
+    members: membersOf(blocksByEnd.get(cluster.end)!).filter(
+      (member) => !global.has(member),
+    ),
+  }))
+  return JSON.stringify(
+    withMembersLeftOut(clusters).map(({ id, members }) => [id, members]),
   )
 }
 
@@ -617,7 +716,7 @@ function collectFlow(
 }
 
 /** The text of the name of a flow or a connector, without the whitespace at its ends. */
-export function nameText(name: AgentflowName): string {
+function nameText(name: AgentflowName): string {
   return name.parts
     .map((part) => (part.type === "AgentflowLabel" ? part.value : ""))
     .join("")
@@ -674,7 +773,7 @@ function collectSubgraph(
  * before a name of one word (see `hasSpaceBeforeOneWordName`) is part of that
  * text where `spacedNameId` is `generated`.
  */
-export function subgraphId(
+function subgraphId(
   source: Source,
   statement: FlowchartSubgraphStatement,
   closed: number,

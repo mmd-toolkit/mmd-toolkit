@@ -81,6 +81,24 @@ export const wordsReadWithLineBreaks: readonly string[] = [
   "end",
 ]
 
+/**
+ * The lines of a flowchart that are printed as written, without those that
+ * `completeKeptLines` adds, and those of them that hold direction text.
+ */
+export function findFlowchartVerbatimLines(
+  source: Source,
+  statements: readonly FlowchartStatement[],
+): { directionText: ReadonlySet<number>; verbatim: ReadonlySet<number> } {
+  const directionText = findDirectionTextLines(source, statements)
+  const verbatim = new Set([
+    ...directionText,
+    ...findStyleLinesWithLineSeparators(source, statements),
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesOfPercentStatements(source, statements),
+  ])
+  return { directionText, verbatim }
+}
+
 /** Finds the kept lines of a flowchart. */
 export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const cached = keptLinesBySource.get(source)
@@ -90,7 +108,10 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     throw new Error("prettier-plugin-mmd: kept lines of a non-flowchart")
   }
   const statements = root.body.body
-  const directionText = findDirectionTextLines(source, statements)
+  const { directionText, verbatim } = findFlowchartVerbatimLines(
+    source,
+    statements,
+  )
   const separators = findSeparatorsAfterWords(
     source,
     statements,
@@ -101,12 +122,6 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     ...findLinesWithIgnoredSemicolonsInValues(source),
     ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
-  ])
-  const verbatim = new Set([
-    ...directionText,
-    ...findStyleLinesWithLineSeparators(source, statements),
-    ...findLinesEndedBySemicolon(source),
-    ...findLinesOfPercentStatements(source, statements),
   ])
   const ownIndentation = new Set(directionText)
   const kept = { joined, verbatim, ownIndentation }

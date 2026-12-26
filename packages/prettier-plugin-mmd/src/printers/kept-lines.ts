@@ -1,6 +1,7 @@
 import type { Node, Range, Root, Token } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import {
+  findAgentflowVerbatimLines,
   agentflowWordsReadWithLineBreaks,
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
@@ -12,7 +13,9 @@ import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
 import { erStatementLines } from "./er-kept-lines.ts"
+import { findMemberSemicolons } from "./flowchart-clusters.ts"
 import {
+  findFlowchartVerbatimLines,
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
   wordsReadWithLineBreaks as flowchartWordsReadWithLineBreaks,
@@ -21,7 +24,6 @@ import {
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findSeparatorsAfterWords,
-  givesMemberSemicolon,
   isStyleStatement,
 } from "./graph-kept-lines.ts"
 import { printsBarePercentsBetween } from "./gap.ts"
@@ -3464,6 +3466,21 @@ function findMovedStartsOfLine(
   const line = lineStartOf(source, offset)
   const cached = lines.get(line)
   if (cached !== undefined) return cached
+  const found = findStartsToMove(source, line, memberSemicolonsOf(source))
+  lines.set(line, found)
+  return found
+}
+
+/**
+ * The starts that go to lines of their own on the line that starts at `line`
+ * (see `findMovedStartsOfLine`), where the `;` in `needed` are needed for the
+ * members.
+ */
+function findStartsToMove(
+  source: Source,
+  line: number,
+  needed: ReadonlySet<number>,
+): readonly number[] {
   let asWritten = linesEndedBySource.get(source)
   if (asWritten === undefined) {
     asWritten = findLinesEndedBySemicolon(source)
@@ -3480,9 +3497,81 @@ function findMovedStartsOfLine(
     starts.push(end)
   }
   starts.reverse()
-  const found = breaksChangeSemicolons(source, line, starts) ? [] : starts
-  lines.set(line, found)
-  return found
+  return breaksChangeSemicolons(source, line, starts, needed) ? [] : starts
+}
+
+/** What `memberSemicolonsOf` found in each source. */
+const memberSemicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The `;` of a flowchart or an agentflow diagram that keep their line since
+ * mermaid.js would list other members without them (see
+ * `findMemberSemicolons`). A `;` can be lost only where the line breaks of its
+ * line leave it to the line rule, so those are found first, with no `;` needed
+ * for the members.
+ */
+function memberSemicolonsOf(source: Source): ReadonlySet<number> {
+  const cached = memberSemicolonsBySource.get(source)
+  if (cached !== undefined) return cached
+  const { body } = source.root
+  const none: ReadonlySet<number> = new Set()
+  let needed = none
+  if (body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram") {
+    // No closing moves on a line that is printed as written (`splitsClosing`).
+    const { verbatim } = completeKeptLines(source, {
+      joined: new Set(),
+      verbatim:
+        body.type === "FlowchartDiagram"
+          ? findFlowchartVerbatimLines(source, body.body).verbatim
+          : findAgentflowVerbatimLines(source, body.body).verbatim,
+    })
+    const lost = [...findLineBreakCandidates(source).keys()]
+      .filter((line) => !verbatim.has(line))
+      .map((line) =>
+        findSemicolonsLostAt(
+          source,
+          line,
+          findStartsToMove(source, line, none),
+        ),
+      )
+    needed = findMemberSemicolons(source, body, lost)
+  }
+  memberSemicolonsBySource.set(source, needed)
+  return needed
+}
+
+/**
+ * The `;` that line breaks before `starts` leave to the line rule, on the
+ * parts of the line that starts at `line` that stay together (see
+ * `isKeptTogether`; on a line of its own a `;` stays a member).
+ */
+function findSemicolonsLostAt(
+  source: Source,
+  line: number,
+  starts: readonly number[],
+): number[] {
+  if (starts.length === 0) return []
+  const end = lineEndOf(source, line)
+  const reading = readingCutAt(source, end, starts)
+  const segments = cutSegments(readSegments(source, line, end), starts)
+  return ignoredSemicolonsIn(segments).filter(
+    (offset) =>
+      !source.ignoredSemicolons.has(offset) &&
+      isKeptTogether(source, offset, reading),
+  )
+}
+
+/** The written line that ends at `end`, cut at `starts`. */
+function readingCutAt(
+  source: Source,
+  end: number,
+  starts: readonly number[],
+): LineReading {
+  return {
+    ignored: source.ignoredSemicolons,
+    endOf: (offset) =>
+      starts[findFirstIndex(starts, (start) => start > offset)] ?? end,
+  }
 }
 
 /**
@@ -3497,15 +3586,12 @@ function breaksChangeSemicolons(
   source: Source,
   line: number,
   starts: readonly number[],
+  needed: ReadonlySet<number>,
 ): boolean {
   const end = lineEndOf(source, line)
   if (starts.length === 0 || !source.text.slice(line, end).includes(";"))
     return false
-  const reading: LineReading = {
-    ignored: source.ignoredSemicolons,
-    endOf: (offset) =>
-      starts[findFirstIndex(starts, (start) => start > offset)] ?? end,
-  }
+  const reading = readingCutAt(source, end, starts)
   const drops: TextEdit[] = []
   const { type: diagram } = source.root.body
   for (
@@ -3530,7 +3616,8 @@ function breaksChangeSemicolons(
       const type = findTokenStartingAt(source, offset)?.type
       return type !== "Punctuator" && type !== "IgnoredSemicolon"
     },
-    (offset) => !isLineBreakReadAfter(source, offset, reading),
+    (offset) =>
+      needed.has(offset) || !isLineBreakReadAfter(source, offset, reading),
     starts,
   )
 }
@@ -3539,10 +3626,7 @@ function breaksChangeSemicolons(
  * Whether mermaid.js still ends a statement at the line break that `reading`
  * puts after `offset` once the `;` there is gone, removed by the line rule or
  * dropped. It does not where a word of a flowchart or an agentflow diagram
- * takes the break or an agentflow name needs the `;`, where losing the `;`
- * would change the member `;` (see `givesMemberSemicolon`) on a line that stays
- * together (see `isKeptTogether`; on a line of its own it stays a member), or
- * where the printed line keeps whitespace before the break after a statement
+ * takes the break or an agentflow name needs the `;`, or where the printed line keeps whitespace before the break after a statement
  * that takes none there (see `takesWhitespaceBeforeLineBreak`). In a flowchart
  * or an agentflow diagram the whitespace after a `}` is read with the line
  * break (diagrams/flowchart.md, Whitespace after `}`), so a statement whose
@@ -3556,9 +3640,7 @@ function isLineBreakReadAfter(
   const lineEnd = reading.endOf(offset)
   if (
     separatorsAfterWordsOf(source).has(offset) ||
-    keepsNameTerminator(source, offset) ||
-    (givesMemberSemicolon(source, offset) &&
-      isKeptTogether(source, offset, reading))
+    keepsNameTerminator(source, offset)
   )
     return false
   // The statement before the `;`. An empty description block after a
