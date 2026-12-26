@@ -6,6 +6,7 @@ import { prepareDescriptionBlocksAndCynefinLines } from "./printers/accessibilit
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
+import { breakRailroadCallLines } from "./printers/railroad-layout.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
@@ -107,19 +108,25 @@ export function parseDocument(
     spaced,
     breakC4DescriptionLines(spaced.source, options),
   )
+  // Read the argument lines of railroad calls before deciding which lines
+  // stay together (docs/railroad.md, Semicolons).
+  const calls = readAgain(
+    broken,
+    breakRailroadCallLines(broken.source, options),
+  )
   // Keep description and cynefin lines even when other blocks are rewritten
   // before layout (docs/compatibility.md, A description block on one line).
-  const { type } = broken.source.root.body
+  const { type } = calls.source.root.body
   const { text: rewritten, verbatim } = prepareDescriptionBlocksAndCynefinLines(
-    broken.source,
+    calls.source,
     type === "FlowchartDiagram"
       ? flowchartLayouts
       : type === "AgentflowDiagram"
         ? agentflowLayouts
         : undefined,
   )
-  const result = readAgain(broken, rewritten)
-  const lines = result === broken ? verbatim.keys() : verbatim.values()
+  const result = readAgain(calls, rewritten)
+  const lines = result === calls ? verbatim.keys() : verbatim.values()
   const final = keepDescriptionLines(result, new Set(lines))
   const { source } = final
   if (

@@ -1096,13 +1096,20 @@ Prettier が、複数行に書かれた `x = f("a");` を 1 行に印字する�
 ディレクティブ、隠れた形の境界、保護されたセミコロンの改行は、
 書かれたまま保ちます。
 
-改行をつなぐと行規則が無視する `;` が変わるかは、EBNF の並びの要素の間と、
+改行をつなぐと行規則が無視する `;` が変わるかは、
+EBNF・ABNF・PEG の並びの要素間と選択の区切りの両側、EBNF の除外の区切りの両側、
 IR の呼出しのコンマの後に印字する空白を含めて決めます。
 EBNF の要素間に共有ディレクティブがあっても、要素を区切る空白はなくなりません。
 
 [fixture: railroad/component-newlines/ebnf-style-sequence-closing-line]
 [fixture: railroad/component-newlines/ir-style-call-closing-line]
 [fixture: railroad/component-newlines/ebnf-style-directive-closing-line]
+[fixture: railroad/component-newlines/ebnf-style-choice-closing-line]
+[fixture: railroad/component-newlines/ebnf-style-exception-closing-line]
+[fixture: railroad/component-newlines/abnf-style-sequence-closing-line]
+[fixture: railroad/component-newlines/abnf-style-choice-closing-line]
+[fixture: railroad/component-newlines/peg-style-sequence-closing-line]
+[fixture: railroad/component-newlines/peg-style-choice-closing-line]
 
 [fixture: railroad/component-newlines/abnf-components]
 
@@ -1760,6 +1767,18 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 コメント行の末尾の空白とタブは落とします。
 ただし、後に何もない `%%` の後の空白は、
 [`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
+
+IR の `(` の後ろにある行内の引数コメントは、前に空白が書かれておらず、
+後ろに空白を印字する場合は、`(` に接したままにします。
+行をつないで呼出しが行の規則の区間に入る場合も同じです。
+行の規則のために呼出しの配置を保つ場合は、コメントの前に書かれた空白を保ちます。
+
+[fixture: railroad/comments/ir-comment-gap-joined-rules] [fixture:
+railroad/comments/ir-comment-gap-joined-assignment] [fixture:
+railroad/comments/ir-comment-gap-without-style] [fixture:
+railroad/comments/ir-comment-gap-written-space]
+[fixture: railroad/comments/ir-comment-gap-unclosed-directive]
+[fixture: railroad/comments/ir-comment-gap-comment-before-assignment]
 
 通常の IR 呼出しの中では、引数前のブロックコメントを引数の行へ一緒に移します。
 コンマや閉じ括弧の前のコメントは引数の後ろに残します。
@@ -2481,6 +2500,18 @@ railroad-peg-beta
 2行目以降は書かれた列を保ち、字下げを足しません。
 
 [fixture: railroad/long-lines/ir-semicolon-kept]
+
+コメントや見出しを規則と同じ行に保つかは、
+IR の呼出しを引数の行へ配置した後の行で決めます。
+1 行に残る葉呼出しは、その行の保護を保ちます。
+引数の行に分けると読みが変わる規則は、この判断では分けず、ほかの規則は分けます。
+文字列の引用符は、ほかの呼出しと同じように決めます。
+
+[fixture: railroad/semicolons/ir-expanded-call-single-quote]
+[fixture: railroad/semicolons/ir-expanded-call-kept-neighbor]
+[fixture: railroad/semicolons/ir-expanded-call-comment-line] [fixture:
+railroad/semicolons/ir-expanded-call-header-line] [fixture:
+railroad/semicolons/ir-leaf-call-comment-line]
 
 `;` を含む行は、
 [`;` を含む行](./compatibility.ja.md#-を含む行)のとおりに印字します。

@@ -1038,13 +1038,21 @@ Comments keep their original breaks because mermaid.js rejects the changed form
 when they are joined; directives, hidden boundaries and semicolon protection
 keep their original breaks.
 
-The ordinary spaces between EBNF sequence members and after IR call commas count
-when deciding whether joining changes which `;` the line rule ignores. A global
-directive between those EBNF members does not remove their separating space.
+The ordinary spaces between sequence members in EBNF, ABNF and PEG, around their
+choice separators, around the EBNF exception separator, and after IR call commas
+count when deciding whether joining changes which `;` the line rule ignores. A
+global directive between EBNF sequence members does not remove their separating
+space.
 
 [fixture: railroad/component-newlines/ebnf-style-sequence-closing-line]
 [fixture: railroad/component-newlines/ir-style-call-closing-line] [fixture:
-railroad/component-newlines/ebnf-style-directive-closing-line]
+railroad/component-newlines/ebnf-style-directive-closing-line] [fixture:
+railroad/component-newlines/ebnf-style-choice-closing-line] [fixture:
+railroad/component-newlines/ebnf-style-exception-closing-line] [fixture:
+railroad/component-newlines/abnf-style-sequence-closing-line] [fixture:
+railroad/component-newlines/abnf-style-choice-closing-line] [fixture:
+railroad/component-newlines/peg-style-sequence-closing-line] [fixture:
+railroad/component-newlines/peg-style-choice-closing-line]
 
 [fixture: railroad/component-newlines/abnf-components]
 
@@ -1666,6 +1674,19 @@ with nothing else after it where
 first column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
+
+An inline IR argument comment after `(` touches it where no whitespace was
+written before the comment and a space is printed after it, including when
+joining lines brings a style-rule stretch onto the call. Whitespace already
+written before the comment stays where the call keeps its layout for the line
+rule.
+
+[fixture: railroad/comments/ir-comment-gap-joined-rules] [fixture:
+railroad/comments/ir-comment-gap-joined-assignment] [fixture:
+railroad/comments/ir-comment-gap-without-style] [fixture:
+railroad/comments/ir-comment-gap-written-space] [fixture:
+railroad/comments/ir-comment-gap-unclosed-directive] [fixture:
+railroad/comments/ir-comment-gap-comment-before-assignment]
 
 Inside an ordinary IR call, a block comment before an argument moves with that
 argument onto its line. Comments before a comma or the closing parenthesis
@@ -2367,6 +2388,18 @@ inside a block; its later lines retain their written columns with no added
 indentation. Columns have no grammatical meaning on the first line.
 
 [fixture: railroad/long-lines/ir-semicolon-kept]
+
+Whether a comment or the header stays with a rule is decided from the lines
+after the IR calls take their argument layout. A leaf call that stays on one
+line retains the protection of that line. A rule whose argument lines would read
+otherwise is not laid out so for this decision; the other rules are. The quotes
+of a string are decided as for any other call.
+
+[fixture: railroad/semicolons/ir-expanded-call-single-quote] [fixture:
+railroad/semicolons/ir-expanded-call-kept-neighbor] [fixture:
+railroad/semicolons/ir-expanded-call-comment-line] [fixture:
+railroad/semicolons/ir-expanded-call-header-line] [fixture:
+railroad/semicolons/ir-leaf-call-comment-line]
 
 A line that holds a `;` is printed as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. mermaid.js
