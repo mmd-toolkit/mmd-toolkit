@@ -280,13 +280,14 @@ export function movesOffHeaderLine(
     return false
   const gap = textRead(source, headerEnd, treemapStatementRange(section)[0])
   if (gap.includes("\n")) return false
-  // A section with a line printed as written keeps the whitespace before it; a
-  // line that is laid out has one space there, or none where the two touch.
+  // Where one of the lines printed with that of the header is printed as
+  // written, they all are, with the whitespace before the section; a line that
+  // is laid out has one space there, or none where the two touch.
   const sectionColumns = holdsVerbatimLine(
     source,
     kept,
     headerEnd,
-    treemapStatementRange(section)[1],
+    findKeptStretchEnd(source, lines, kept),
   )
     ? gap.length
     : Math.min(gap.length, 1)
@@ -304,6 +305,29 @@ export function movesOffHeaderLine(
     if (!isChild) return false
   }
   return false
+}
+
+/**
+ * Where the lines end that are printed together with the first one: while the
+ * source line that the last of them ends on is kept, a line that starts there
+ * belongs to them, as in the stretch that `printBlock` prints.
+ */
+function findKeptStretchEnd(
+  source: Source,
+  lines: readonly TreemapLine[],
+  kept: KeptLines,
+): number {
+  let end = lines[0].range[1]
+  for (const { range } of lines.slice(1)) {
+    const last = lineStartOf(source, end - 1)
+    if (
+      !(kept.joined.has(last) || kept.verbatim.has(last)) ||
+      range[0] >= lineEndOf(source, end)
+    )
+      break
+    end = range[1]
+  }
+  return end
 }
 
 /**

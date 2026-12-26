@@ -48,16 +48,17 @@ treemap
 A `;` can keep the line of the header one line (see [Semicolons](#semicolons)).
 The section on that line is indented by the whitespace printed before it there,
 counted without the directives: every space and tab that was written where a
-line of its name is kept as written, and otherwise one space, or nothing where
-the section touches the header. mermaid.js reads a row indented more than that
-as its child and any other row as beside it, and a row that touches the class
-definition before it has no indentation. Where a row after the section would
-then not be read as the tree has it, the section moves to a line of its own, at
-its own indentation and without the whitespace written before it. Thus
-`treemap-beta "A;"`, a line break, and `"B": 1` is printed `treemap`, then
-`"A;"` and `"B": 1` one step in. Directives before a moved section start its
-line, and the whitespace after them is shortened where it is wider than that
-indentation (see [Directives](#directives)).
+line of its name, or of a statement that starts on the last line of the name, is
+kept as written, and otherwise one space, or nothing where the section touches
+the header. mermaid.js reads a row indented more than that as its child and any
+other row as beside it, and a row that touches the class definition before it
+has no indentation. Where a row after the section would then not be read as the
+tree has it, the section moves to a line of its own, at its own indentation and
+without the whitespace written before it. Thus `treemap-beta "A;"`, a line
+break, and `"B": 1` is printed `treemap`, then `"A;"` and `"B": 1` one step in.
+Directives before a moved section start its line, and the whitespace after them
+is shortened where it is wider than that indentation (see
+[Directives](#directives)).
 
 [fixture: treemap/header/section-moved-before-a-root] [fixture:
 treemap/header/touching-section-moved] [fixture:
@@ -72,6 +73,8 @@ treemap/header/section-kept-with-its-children] [fixture:
 treemap/header/section-kept-with-a-one-column-step] [fixture:
 treemap/header/section-kept-with-written-spaces] [fixture:
 treemap/header/two-line-section-kept-with-written-spaces] [fixture:
+treemap/header/section-kept-before-a-kept-description] [fixture:
+treemap/header/two-line-section-kept-before-a-kept-description] [fixture:
 treemap/header/directive-before-a-kept-verbatim-section] [fixture:
 treemap/header/section-kept-before-a-touching-class] [fixture:
 treemap/header/leaf-kept]
