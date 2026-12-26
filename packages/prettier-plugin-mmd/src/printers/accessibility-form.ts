@@ -764,7 +764,7 @@ export function findSemicolonBeforeMovedClosing(
 ): Range | undefined {
   if (
     !isDescriptionBlock(statement) ||
-    !holdsLineBreak(textRead(source, ...statement.range))
+    !holdsLineBreak(textRead(source, statement.range[0], statement.range[1]))
   )
     return undefined
   const semicolon = ignoredAfterBlock(source, statement.range[1])
