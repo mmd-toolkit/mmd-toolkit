@@ -2109,9 +2109,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 | `%%{x}%%  %%{y}%%T  `      | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%% %%{y}%%T`         | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
 | `%%{x}%%%%{y}%%T`          | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%  `                | 書かれたまま        | 書かれたまま          | 書かれたまま        |
-| `%%{x}%%\t`                | 書かれたまま        | 書かれたまま          | 書かれたまま        |
-| `%%{x}%%  %%{y}%%  `       | 書かれたまま        | 書かれたまま          | 書かれたまま        |
+| `%%{x}%%  `                | `%%{x}%%`           | `%%{x}%%`             | `%%{x}%%`           |
+| `%%{x}%%\t`                | `%%{x}%%`           | `%%{x}%%`             | `%%{x}%%`           |
+| `%%{x}%%  %%{y}%%  `       | `%%{x}%%  %%{y}%%`  | `%%{x}%%  %%{y}%%`    | `%%{x}%%  %%{y}%%`  |
 
 テキストの後では、最後のディレクティブの後のタブは空白と同じように除き、U+00A0、
 U+3000、U+2003、U+0085、U+2028、U+2029、`;`、
@@ -2139,7 +2139,9 @@ title は末尾の空白を除き（`title %%{x}%%%%{y}%%  T  ` は
 詳しくは
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 を参照してください。
-ディレクティブと空白かタブだけの title は、書かれたまま残ります。
+ディレクティブだけの title は、最後のディレクティブの後の空白とタブを除きます。
+2 つのディレクティブの間に空白かタブがあるときは、
+最後のディレクティブの前の空白とタブを書かれたまま残します。
 
 [fixture: title/title-directives-end-blanks-dropped]
 [test: treeview/title/directive-end-two-spaces]
@@ -2155,8 +2157,8 @@ title は末尾の空白を除き（`title %%{x}%%%%{y}%%  T  ` は
 [test: treeview/title/directive-end-semicolon]
 [test: treeview/title/directive-end-text-touching]
 [test: treeview/title/directive-end-text-after-space]
-[test: treeview/title/directive-only-two-spaces-kept]
-[test: treeview/title/directive-only-tab-kept]
+[test: treeview/title/directive-only-two-spaces-dropped]
+[test: treeview/title/directive-only-tab-dropped]
 [test: treeview/title/directives-u3000-between-kept]
 [test: treeview/title/directive-u3000-trailing-spaces-kept]
 [test: treeview/title/directive-then-text-gap-kept]
@@ -2461,12 +2463,12 @@ title と同じに印字しますが、`accTitle:` の値がディレクティ�
 [test: treeview/accessibility-lines/acctitle-directive-end-comment]
 [test: treeview/accessibility-lines/acctitle-directive-end-u00a0]
 [test: treeview/accessibility-lines/acctitle-directive-end-text-after-space]
-[test: treeview/accessibility-lines/acctitle-directive-only-two-spaces-kept]
+[test: treeview/accessibility-lines/acctitle-directive-only-two-spaces-dropped]
 [test: treeview/accessibility-lines/accdescr-directive-end-two-spaces]
 [test: treeview/accessibility-lines/accdescr-directive-end-comment]
 [test: treeview/accessibility-lines/accdescr-directive-end-u00a0]
 [test: treeview/accessibility-lines/accdescr-directive-end-text-after-space]
-[test: treeview/accessibility-lines/accdescr-directive-only-two-spaces-kept]
+[test: treeview/accessibility-lines/accdescr-directive-only-two-spaces-dropped]
 [test: treeview/accessibility-lines/acctitle-directive-u3000-kept]
 [test: treeview/accessibility-lines/accdescr-directive-then-text-kept]
 [test: treeview/accessibility-lines/acctitle-directive-end-tab]

@@ -1168,18 +1168,19 @@ multi-line-values/brace-after-a-directive]
 
 ### Keyword case
 
-The keywords `title`, `x-axis`, `y-axis`, `accTitle`, `accDescr`, and
-`quadrant-1` to `quadrant-4` are printed in the case that the examples in the
-documentation of mermaid.js use (see
+The keywords `title`, `x-axis`, `y-axis`, `accTitle`, `accDescr`, `classDef`,
+and `quadrant-1` to `quadrant-4` are printed in the case that the examples in
+the documentation of mermaid.js use (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 mermaid.js reads them in any case (`Title` and `X-Axis` start statements), and
-the Db is the same. `classDef` is printed in the case written (see
+the Db is the same (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)). The name of a
 class keeps its case.
 
 [fixture: keyword-case/statement-keywords-one-form] [fixture:
 keyword-case/quadrant-3-4-one-form] [fixture:
-keyword-case/accessibility-keywords-one-form]
+keyword-case/accessibility-keywords-one-form] [fixture:
+styles/class-definition-keyword-case-one-form]
 
 Input
 ([keyword-case/statement-keywords-one-form-input.mmd](../tests/fixtures/quadrant/keyword-case/statement-keywords-one-form-input.mmd)):
@@ -1400,8 +1401,8 @@ U+2028 and U+2029 are characters of a word in this diagram type, and so is
 U+00A0: they stand inside a text, a name, a title, an accessibility text, and
 the name of a class. A text and a name keep them at their ends too; one inside a
 text stays since
-[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written. A title and an accessibility text drop them at their ends
+[a whitespace character inside a text](./printed-form.md#3-a-spelling) is
+printed as written. A title and an accessibility text drop them at their ends
 (for the text of a description block, see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
 one at the start of a title or of an accessibility text that text follows stands

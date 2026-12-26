@@ -187,6 +187,7 @@ ELK の配置のパッケージのどのリリースも、
 ## 対象にする版の mermaid.js のために残す形
 
 [印字する形の決め方](./printed-form.ja.md)の決まりが与える形を、
+書かれた形を受け付ける
 [対象にする版](#対象にする-mermaidjs-の版)のどれかが拒否するか、
 違って描く所では、その形を印字しません。
 この表は、そうした形を 1 つずつ挙げます。
@@ -6660,7 +6661,7 @@ mermaid.js はそれらを Db に残しますが、同じ図を描きます。
 を参照）。
 CSS が空白として読まない文字は残し、
 `;` で終わらない行ではその隣の改ページも残します。
-[テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)は、
+[テキストの中の空白文字](./printed-form.ja.md#3-綴り)は、
 書かれたまま印字するからです。
 [スタイルの末尾の空白](#スタイルの末尾の空白)を参照してください。
 
@@ -8685,10 +8686,17 @@ quadrant 図では、mermaid.js は `%%` とその後ろを、
 `T\u2028`、`T  \u2028`、`T\u2029`、`T\u2028  `）は、その行のすぐ後に文が続くか、
 そこでテキストが終わるときについてのもので、最初の表の同じ行と同じです。
 ディレクティブだけの行は表にありません。
-Langium の型は書かれたまま印字します。
+Langium の型は、ディレクティブだけのタイトルと同じく、
+最後のディレクティブの後ろの空白とタブを除き、
+最初のディレクティブの前には空白 1 つを置きます。
+ただし、2 つのディレクティブの間に空白かタブがあるときは、
+最後のディレクティブより前の空白とタブを書かれたまま残します。
+gitGraph、railroad、treemap、treeView は、
+最初のディレクティブがコロンに接するとき、その前に空白を置きません。
+その形は `accTitle:%%{x}%%` です。
 Gantt、user journey、timeline、quadrant、sequence、C4 では、
-テキストのある次の行がその値になります。
-そのような行が後ろにないとき、mermaid.js は sequence だけで受け入れ、
+テキストのある次の行が、ディレクティブだけの行の値になります。
+テキストのある行が後ろにないとき、mermaid.js は sequence だけで受け入れ、
 ほかの 5 つでは拒否します。
 整形器はその次の行を、ディレクティブの後で、キーワードの行に置きます。
 詳しくは [ディレクティブの後の改行](#ディレクティブの後の改行)
@@ -8734,6 +8742,12 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 の pie と gitGraph の行を参照してください。
 [Accessibility lines](./pie.ja.md#accessibility-lines)も参照してください。
 
+[fixture: pie/accessibility-lines/directives-only-blanks-dropped]
+[fixture: pie/accessibility-lines/directives-only-blanks-between-kept]
+[fixture: gitgraph/title-and-common-values/accessibility-directive-touching-colon-kept]
+[fixture: railroad/accessibility-lines/accessibility-directive-touching-colon-kept]
+[fixture: treemap/accessibility-lines/accessibility-directive-touching-colon-kept]
+[fixture: treeview/accessibility-lines/accessibility-directive-touching-colon-kept]
 [fixture: gantt/accessibility-statements/accessibility-directives-only-value-on-next-line]
 [fixture: journey/accessibility-statements/accessibility-directives-only-value-on-next-line]
 [fixture: timeline/accessibility-statements/accessibility-directives-only-value-on-next-line]
@@ -13373,8 +13387,7 @@ mermaid.js が空白しか読まない部分（下の行の決まりが `;`
 [対象にする版で描いた記録](#対象にする版で描いた記録)を参照）。
 引数の中の U+2028 も残します。
 空白、タブ、改行のどれでもない空白文字は、
-[テキストの中](./printed-form.ja.md#木が丸ごと持つテキスト)では、
-書かれたまま印字するからです。
+[テキストの中](./printed-form.ja.md#3-綴り)では、書かれたまま印字するからです。
 
 [fixture: flowchart/whitespace-between-tokens/callback-arguments-spaced]
 [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-spaced]
@@ -14767,7 +14780,8 @@ mermaid.js は、トークンの異なる綴りの一部を同じトークンと
 綴りは、固定している mermaid.js の文書の例が、
 ほかのどの形よりも 2 倍以上多く使う形にします。
 そのような形がないとき、または例がその綴りを使わないときは、
-書かれたまま残します。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)がなければ、
+その綴りを書かれたまま印字します。
 書かれたまま印字する行も、これらの綴りは 1 つの形にします。
 `NOTE OVER A:%%{init: {}}%%  ;ACTOR B` は `Note over A:%%{init: {}}%%  ;actor B`
 と印字し、空白と `;` とディレクティブはそのままです。
@@ -14991,7 +15005,7 @@ ER 図の `direction` とその値、`subgraph`、`end` も書かれたまま残
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 と [対象にする版で描いた記録](#対象にする版で描いた記録) を参照してください。
-Venn 図の `style`、状態遷移図と象限チャートの `classDef`、
+Venn 図の `style`、状態遷移図の `classDef`、
 要件図の `style` と `classDef` も書かれたまま残します。
 本文に `#` がある ER 図の `style` と `classDef` も同じです。
 `:::` もスタイルの `:` もない本文の、ER 図の `class`、`classDef`、
@@ -15020,8 +15034,8 @@ Venn 図の `STYLE A fill:#f00;` と `STYLE A fill:#f00 ;` は、
 複数行にまたがるディレクティブは両側を 1 行につなぎ、キーワードの行だけでは、
 別の大文字小文字で行が同じに読まれるかは分かりません。
 象限チャートは、2 つの大文字小文字で読みが異なるテキストの一部を拒否し、
-ほかは同じに読みますが、
-これも書かれたまま残します（詳しくは
+ほかは同じに読むので、
+`classDef` を 1 つの大文字小文字で印字します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 [fixture: er/styles-and-classes/keyword-case-one-form]
@@ -23361,7 +23375,7 @@ title の最初の区切りです。
 CR と CRLF は共通の改行処理を使います。
 値の Unicode 文字は保ち、不正な通常の隙間は拒否のままです。
 Venn の裸のラベルの中の U+00A0 は、
-[テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)と同じく、
+[テキストの中の空白文字](./printed-form.ja.md#3-綴り)と同じく、
 書かれたまま残します。
 
 失敗、Markdown、フロントマター、最後の改行は共通の経路に従います。
@@ -23397,7 +23411,7 @@ Prettier は `if (a) {\nx();\n}` を `if (a) {\n  x();\n}\n` と印字します�
 インラインのパーセントのテキストは値として保ちます。
 結合した物理行の継続列は保ちます。
 値の中の、空白とタブ以外の空白文字（改行しない空白など）は、
-[テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)として、
+[テキストの中の空白文字](./printed-form.ja.md#3-綴り)として、
 書かれたまま印字します。
 値の末尾にあるものは、末尾の空白とタブと同じく落とします。
 詳しくは [Trailing whitespace](./ishikawa.ja.md#trailing-whitespace)

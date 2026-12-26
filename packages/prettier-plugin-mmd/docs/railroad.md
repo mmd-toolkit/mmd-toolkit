@@ -3421,8 +3421,8 @@ configured LF, CRLF or CR, even inside values, hidden text and frontmatter.
 Leading BOM follows the host removal/restoration limit. LS/PS/NBSP/BOM are not
 ordinary native gap whitespace; retain them where strings, special sequences or
 native line comments own them. One inside such a text stays since
-[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written. In strings, replacing NBSP with an ordinary space changes
+[a whitespace character inside a text](./printed-form.md#3-a-spelling) is
+printed as written. In strings, replacing NBSP with an ordinary space changes
 the SVG, and replacing BOM changes the drawing. A U+2028 inside a string of a
 rule of a railroad diagram stays as written: leaving it out changes the drawing,
 and replacing it with a space changes the name of the text in the accessibility

@@ -165,13 +165,14 @@ a reading of the source, not a drawing.
 
 A form that the rules of [How the printed form is decided](./printed-form.md)
 would give is not printed where one of the
-[versions that count](#versions-of-mermaidjs-that-count) rejects it or draws it
-differently. This table lists each such form: the form that stays as written,
-the form that the rules would print, the rule that would give it, the versions
-that need the kept form, and a fixture. The diagram column links to the rules of
-the diagram type, which give the reason of the kept form; for a form that every
-diagram type keeps, it says every diagram type and links to the shared rule. A
-row that lists diagram types lists those for which the same versions count.
+[versions that count](#versions-of-mermaidjs-that-count) that accepts the
+written form rejects it or draws it differently. This table lists each such
+form: the form that stays as written, the form that the rules would print, the
+rule that would give it, the versions that need the kept form, and a fixture.
+The diagram column links to the rules of the diagram type, which give the reason
+of the kept form; for a form that every diagram type keeps, it says every
+diagram type and links to the shared rule. A row that lists diagram types lists
+those for which the same versions count.
 
 The rows of every diagram type were drawn in these diagram types: flowchart,
 sequence, class, state, ER, gantt, pie, gitGraph, user journey, mindmap,
@@ -6583,8 +6584,8 @@ same figure: the pixels were the same with the class put on a node (see
 A character that CSS does not read as whitespace stays, and so do the form feeds
 beside it where no `;` ends the line (see
 [Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)), as
-[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written.
+[a whitespace character inside a text](./printed-form.md#3-a-spelling) is
+printed as written.
 
 [fixture: treemap/styles/trailing] [fixture:
 treemap/styles/trailing-before-semicolon] [fixture:
@@ -8517,11 +8518,16 @@ The seven rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`,
 `T\u2028`, `T  \u2028`, `T\u2029`, and `T\u2028  ` of that table are for a line
 that a statement follows directly or after which the text ends, as the same rows
 of the first table are. A line of directives only is not in the table: the
-Langium types print it as written. In a Gantt chart, a user journey, a timeline,
-a quadrant chart, a sequence diagram, and a C4 diagram, the next line that holds
-text is its value, and where no such line follows, mermaid.js rejects it in all
-of them but a sequence diagram. The formatter puts that next line on the line of
-the keyword, after the directives (see
+Langium types leave out the spaces and tabs after the last directive, as in a
+title of directives only, and print one space before the first one, but where a
+space or a tab stands between two directives, they keep the whitespace before
+the last directive as written. Where the first directive touches the colon, a
+gitGraph, a railroad diagram, a treemap, and a treeView diagram print no space
+there (`accTitle:%%{x}%%`). In a Gantt chart, a user journey, a timeline, a
+quadrant chart, a sequence diagram, and a C4 diagram, the next line that holds
+text is the value of a line of directives only, and where no such line follows,
+mermaid.js rejects it in all of them but a sequence diagram. The formatter puts
+that next line on the line of the keyword, after the directives (see
 [Line breaks after a directive](#line-breaks-after-a-directive)), and where an
 empty line, a comment line, or a line of directives stands between the two, it
 keeps the lines apart and prints the value one level deeper. In a C4 diagram,
@@ -8562,6 +8568,15 @@ the column (see the pie and gitGraph row of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and [Accessibility lines](./pie.md#accessibility-lines)).
 
+[fixture: pie/accessibility-lines/directives-only-blanks-dropped] [fixture:
+pie/accessibility-lines/directives-only-blanks-between-kept] [fixture:
+gitgraph/title-and-common-values/accessibility-directive-touching-colon-kept]
+[fixture:
+railroad/accessibility-lines/accessibility-directive-touching-colon-kept]
+[fixture:
+treemap/accessibility-lines/accessibility-directive-touching-colon-kept]
+[fixture:
+treeview/accessibility-lines/accessibility-directive-touching-colon-kept]
 [fixture:
 gantt/accessibility-statements/accessibility-directives-only-value-on-next-line]
 [fixture:
@@ -13411,7 +13426,7 @@ with two spaces in it, and `click A call f("Alpha Beta")` and
 `click A call f(a b)` give it one (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A U+2028 among the arguments stays too, as
-[a whitespace character inside a text that is no space, tab, or line feed](./printed-form.md#a-text-that-the-tree-holds-whole)
+[a whitespace character inside a text that is no space, tab, or line feed](./printed-form.md#3-a-spelling)
 is printed as written.
 
 [fixture: flowchart/whitespace-between-tokens/callback-arguments-spaced]
@@ -14705,8 +14720,10 @@ form. For the whitespace between tokens, the form is the one that
 [How the printed form is decided](./printed-form.md) gives. For a spelling, the
 form is the one that the examples in the documentation of the pinned mermaid.js
 use at least twice as often as any other form. Where no form is used that often,
-or the examples use none, the spelling is kept as written. A line that the
-printer prints as written has these spellings in one form too:
+or the examples use none, the spelling is printed as written, unless a form for
+it is decided under rule 4 (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
+line that the printer prints as written has these spellings in one form too:
 `NOTE OVER A:%%{init: {}}%%  ;ACTOR B` is printed
 `Note over A:%%{init: {}}%%  ;actor B`, the whitespace, the `;`, and the
 directive staying as they are, except that the quotes of a text stay as written
@@ -14913,24 +14930,24 @@ count, those without subgraphs, and the same by the others (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-The `style` of a Venn diagram, the `classDef` of a state diagram and a quadrant
-chart, and the `style` and the `classDef` of a requirement diagram stay as
-written too, and so do those of an ER diagram where the text holds a `#`. So do
-the `class`, `classDef`, and `style` of an ER diagram in a text with no `:::`
-and no `:` in a style: some of the versions that count read their words as
-entities, whose names keep their case. Before it reads a text, mermaid.js
-removes the last `;` of a line that has a `style` or a `classDef` in exactly
-this case, then a `:`, then a `#` after non-blank characters only, then a `;`.
-It reads a line with the keyword in another case with that `;`, so changing the
-case changes the drawing in every version that counts for
-`CLASSDEF c fill:#f00;` in a state diagram and for `STYLE A color:"#f00;"` in a
-Venn diagram, and in some of the versions that count for `STYLE A fill:#f00;` in
-an ER diagram and for `STYLE A fill:#f00 ;` and `CLASSDEF c fill:#f00 ;` in a
-requirement diagram. In the requirement diagram those versions draw the same
-pixels, but the `style` of the node in the SVG has `fill:#f00; !important` where
-the lower case has `fill:#f00 !important`, and the other versions that count
-reject the text in both cases. Every version that counts rejects
-`STYLE A fill:#f00;` and `STYLE A fill:#f00 ;` in a Venn diagram (see
+The `style` of a Venn diagram, the `classDef` of a state diagram, and the
+`style` and the `classDef` of a requirement diagram stay as written too, and so
+do those of an ER diagram where the text holds a `#`. So do the `class`,
+`classDef`, and `style` of an ER diagram in a text with no `:::` and no `:` in a
+style: some of the versions that count read their words as entities, whose names
+keep their case. Before it reads a text, mermaid.js removes the last `;` of a
+line that has a `style` or a `classDef` in exactly this case, then a `:`, then a
+`#` after non-blank characters only, then a `;`. It reads a line with the
+keyword in another case with that `;`, so changing the case changes the drawing
+in every version that counts for `CLASSDEF c fill:#f00;` in a state diagram and
+for `STYLE A color:"#f00;"` in a Venn diagram, and in some of the versions that
+count for `STYLE A fill:#f00;` in an ER diagram and for `STYLE A fill:#f00 ;`
+and `CLASSDEF c fill:#f00 ;` in a requirement diagram. In the requirement
+diagram those versions draw the same pixels, but the `style` of the node in the
+SVG has `fill:#f00; !important` where the lower case has `fill:#f00 !important`,
+and the other versions that count reject the text in both cases. Every version
+that counts rejects `STYLE A fill:#f00;` and `STYLE A fill:#f00 ;` in a Venn
+diagram (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
@@ -14938,7 +14955,8 @@ The rule reads the line after the directives and the comments are removed, so a
 directive that spans lines joins its two sides into one line, and whether
 another case reads a line the same cannot be told from the line of the keyword
 alone. The quadrant chart rejects some texts that the two cases would read
-differently and reads the others the same, and stays as written too (see
+differently and reads the others the same, so its `classDef` is printed in one
+case (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: er/styles-and-classes/keyword-case-one-form] [fixture:
@@ -23264,11 +23282,10 @@ configured implicit indentation and the title's consumed first separator.
 CR/CRLF use shared EOL handling; Unicode value characters remain, and invalid
 ordinary gaps remain rejected. A U+00A0 inside a bare Venn label stays as
 written, as
-[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-does. The shared failure, Markdown, frontmatter and final newline paths apply.
-Specified token-boundary divergences still fail, while C4-detection and
-opaque-YAML divergences use the specified reading; raw rejection provides no raw
-Db.
+[a whitespace character inside a text](./printed-form.md#3-a-spelling) does. The
+shared failure, Markdown, frontmatter and final newline paths apply. Specified
+token-boundary divergences still fail, while C4-detection and opaque-YAML
+divergences use the specified reading; raw rejection provides no raw Db.
 
 [corpus fixture: venn/db-grid-nbsp-label-bare]
 
@@ -23295,11 +23312,11 @@ Quotes, empty-looking forms, apparent accessibility/style/data statements and
 inline percent text remain literals. Joined physical-line continuation columns
 stay written. A whitespace character other than a space or a tab inside a value,
 such as a no-break space, is printed as written, as
-[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is; one at the end of a literal is left out, as the spaces and tabs there are
-(see [Trailing whitespace](./ishikawa.md#trailing-whitespace)). A run of spaces
-and tabs inside a literal is printed as one space, beside a directive too,
-except where a literal that holds a directive stays as written (see
+[a whitespace character inside a text](./printed-form.md#3-a-spelling) is; one
+at the end of a literal is left out, as the spaces and tabs there are (see
+[Trailing whitespace](./ishikawa.md#trailing-whitespace)). A run of spaces and
+tabs inside a literal is printed as one space, beside a directive too, except
+where a literal that holds a directive stays as written (see
 [Inline directives](./ishikawa.md#inline-directives)); every other character of
 the value is what was written. Every semicolon stays, with whole crossing
 literals and trivia protected by the shared kept-stretch path. A directive whose

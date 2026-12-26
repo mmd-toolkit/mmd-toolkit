@@ -20,8 +20,12 @@ person to the next: the same kind of mark would be printed in one way in one
 diagram type and in another way in the next. A rule is there to make a text read
 well. So where a rule gives a form that reads worse than another form that draws
 the same, the rule is what is wrong: the form is decided again, and the rule is
-corrected. Whoever is working on the formatter does not decide that alone;
-AGENTS.md (item 4) says how it is decided.
+corrected. AGENTS.md (item 4) says how it is decided.
+
+The forms compared are those that keep every comment and directive of the text.
+A form that drops one is never the form printed, even where it draws the same:
+Prettier, beside whose output a diagram stands, keeps every comment and every
+directive of the code it formats, also two directives that say the same.
 
 1. The whitespace beside a mark is the whitespace that Prettier prints beside
    the same kind of mark, and the whitespace of a place that is no mark (between
@@ -564,7 +568,7 @@ to keep in them. Where a text is a table, Prettier lines its columns up: it pads
 the cells of a table of Markdown to the width of their column.
 
 So whether lines are lined up is decided for each kind of line, in the document
-of its diagram type.
+of its diagram type, by the rules of this document.
 
 - The tasks of a section of a Gantt chart are rows of a name and its data. The
   printer puts the colons of a section in one column where its names were
@@ -698,11 +702,10 @@ This rule decides the whitespace beside the marks that the syntax tree of the
 parser holds as tokens, and the whitespace between two words of a text that is
 drawn the same with a run of spaces and tabs between them as with one space,
 also where the tree holds the text whole: `title Sales   report` is printed
-`title Sales report`. It decides nothing else inside a text that the tree holds
-whole, which is the text of a label and of a string, and the body of a data
-block (`@{ … }`) that mermaid.js reads as YAML: `A@{ shape : circle }` in a
-flowchart keeps the space before its colon. What the formatter changes in such a
-text is defined in the document of its diagram type.
+`title Sales report`. A text that the tree holds whole is the text of a label
+and of a string, and the body of a data block (`@{ … }`) that mermaid.js reads
+as YAML. What the formatter changes inside such a text, and what it keeps, is
+defined in the document of its diagram type by the rules of this document.
 
 ## 2. A gap of a kind that Prettier does not have
 
@@ -723,8 +726,9 @@ number, the direction of a header) takes the form that the examples in the
 documentation of the pinned mermaid.js use at least twice as often as any other:
 `"CUSTOMER" ||--o{ "ORDER" : places` in an ER diagram is printed
 `CUSTOMER ||--o{ ORDER : places`. Where no form is used that often, or the
-examples use none, rule 3 gives no form, and the spelling is kept as written
-(see [rule 4](#4-where-none-of-these-rules-gives-a-form)).
+examples use none, rule 3 gives no form: the spelling is printed as written,
+unless a form for it is decided under
+[rule 4](#4-where-none-of-these-rules-gives-a-form).
 
 The characters of a text and of a name are no spelling in this sense. The case
 of the letters, the HTML tags in a text, a character that draws a line (`└─`),
@@ -879,9 +883,11 @@ side, picks it on the point that the reason names, and that point agrees with
 how mermaid.js reads the text. Such a reason is written in the document of the
 diagram type, or here where it holds for every diagram type: it does not depend
 on who judges, which is why these rules are written down, and it changes no
-output. Where readers differ, or pick the other form, the output is not changed
-on the judgment of whoever is working on the formatter: the form is decided as
-AGENTS.md (item 4) says, added to these rules, and printed after that.
+output. Where readers pick the other form, or differ, the form is decided as
+AGENTS.md (item 4) says, added to these rules, and printed after that. Where
+they differ, the reasons of each side are first assessed by another reader who
+is not told the conclusion, and no form is decided on the answer of one reader
+alone.
 
 One such reason holds for every diagram type, for a whitespace character that is
 no space or tab (a no-break space, U+2028, U+2029, a form feed, U+3000, and the
@@ -894,8 +900,8 @@ start or the end of a line, and on a line of its own, the text reads better
 printed as the same text is with that space or that line break in place of the
 character: `title`, a no-break space, a space, and `T` in a Venn diagram are
 printed `title T`, and a U+2028 after the `end` of a subgraph of a flowchart is
-left out. Where a version that counts draws another figure with either of them,
-the character stays (see
+left out. Where, for each of the two, a version that counts rejects it or draws
+another figure with it, the character stays (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The formatter does not print this form at every such place yet; the document of
 the diagram type says where it still keeps the character.

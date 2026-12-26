@@ -14,7 +14,7 @@ Contents:
 2. What a sentence states (section 3)
 3. How a sentence is backed (section 4)
 4. Reviewing a change of these documents (section 5)
-5. The list of forms printed without a reason (section 6)
+5. The list of forms to fix by the rule (section 6)
 
 ## 1. What makes a reason
 
@@ -208,7 +208,7 @@ Contents:
   `Still --> Moving:::movement` as a label colon (state).
 - A precedent of rule 2 that said "the whitespace before it" and "one level
   deeper", which is not so for architecture, eventmodeling, and the `accDescr`
-  of gantt; a precedent that is itself a form without a reason
+  of gantt; a precedent that was itself a form without a reason
   (`state f1 <<fork>>` for the space before a class annotation).
 - `rgb( 1 ,2,3 )` compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`; a
   comment line joined onto the line before it as the other form. The other form
@@ -1982,7 +1982,7 @@ Contents:
 - A review of a list of texts that a sentence gives one reason for that did not
   compare each member of the list with its records.
 
-## 5. The list of forms printed without a reason
+## 5. The list of forms to fix by the rule
 
 - Japanese quotes flagged as wrong against the head of a pull request, where the
   list holds the row as it is.
@@ -2000,15 +2000,12 @@ Contents:
   cell.
 - A Japanese file that held the treeView `"R"%% c` row twice and lacked the row
   without a sentence.
-- A row added to one question that another question already held with the same
-  quote and input; class rows taken for rows of a question, where they stood in
-  To fix by the rule.
-- Rows counted as covered because their input stood in another section under
-  another sentence.
+- A second row with the quote and the input of a row that the list already held.
+- Rows counted as covered because their input stood under another sentence.
 - Forms reported missing that the list already held, and added again.
 - Rows taken out whose rule 2 precedents had no reasons of their own.
 - Rows with a comment or a `;` removed, written as reasons.
-- Rows moved to To fix by the rule before both forms were drawn.
+- Rows added before both forms were drawn.
 - `requirement.ja.md#directives` in a Japanese row; the Japanese heading is
   `ディレクティブ`, and the document check rejects the link.
 - One sentence per observed form of a title or an `accDescr:` line with a
@@ -2016,6 +2013,3 @@ Contents:
 - A row with `(no sentence)` where a sentence that states the printed form stays
   in the document. `(no sentence)` is for a row whose form no sentence of the
   documents states.
-- A row for which rule 1 or rule 3 gives another form, moved to the section of
-  the forms still to be decided. A form that a rule gives and the formatter does
-  not print is held by To fix by the rule.

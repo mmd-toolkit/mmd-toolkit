@@ -1285,8 +1285,8 @@ inside the literal (a run of spaces and tabs inside a literal is printed as one
 space, as [Trailing whitespace](#trailing-whitespace) says). NEL, zero-width
 space, NUL and supplementary text remain literal text. A character inside a
 literal stays since
-[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written.
+[a whitespace character inside a text](./printed-form.md#3-a-spelling) is
+printed as written.
 
 [test: ishikawa: unicode-value-kept] [test: ishikawa: nel-zero-width-text]
 

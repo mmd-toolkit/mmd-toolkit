@@ -1873,8 +1873,7 @@ stay. Tildes remain content. Shape spellings, entities and HTML remain authored.
 A shape written with brackets is not written as a data block, since
 `A@{ shape: circle, label: "x" }` draws another figure than `A(("x"))` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-For example, `&amp;` is not printed `&` (see
-[A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
+For example, `&amp;` is not printed `&`.
 
 [fixture: labels/labels-closers] [fixture: labels/labels-leading-sensitive]
 [fixture: labels/labels-leading-at-sign] [fixture: labels/labels-padding]

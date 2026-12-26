@@ -6,8 +6,8 @@ description: >-
   README. It covers the form of each document, what makes a reason for a printed
   form, what a sentence of those documents states, how a sentence is backed by
   runs and fixtures, what a review of such a change checks, and the list of
-  forms printed without a reason. Use when a document of the formatter is
-  written, changed, or reviewed, together with the prettier-plugin skill.
+  forms to fix by the rule. Use when a document of the formatter is written,
+  changed, or reviewed, together with the prettier-plugin skill.
 ---
 
 # Writing the documents of the formatter (prettier-plugin-docs)
@@ -94,15 +94,14 @@ The wrong forms of this section are listed in
   says, and only there. That no rule gives the form is stated only after the
   rules document of the same diagram type was searched for the same mechanism,
   then the other diagram types. Check it with two or three readers on different
-  models who are not told which form is printed, and have the reasons of a
-  reader who picks the other form assessed before calling the question one where
-  readers differ. Where readers differ, or pick the other form, no reason is
-  written, and a form that seems to read better is proposed to the user as item
-  4 of AGENTS.md says. The point agrees with how mermaid.js reads the text: a
-  point that the other form looks like something that mermaid.js does not read
-  it as can stand, and a point that states a reading that mermaid.js does not
-  have fails. Wrong: "`class A, c` is read as a list of two nodes and no class",
-  given as what mermaid.js reads (it gives `A` the class `c` in both forms).
+  models who are not told which form is printed. Where readers differ, or pick
+  the other form, no reason is written for the printed form, and the form is
+  decided as that section says. The point agrees with how mermaid.js reads the
+  text: a point that the other form looks like something that mermaid.js does
+  not read it as can stand, and a point that states a reading that mermaid.js
+  does not have fails. Wrong: "`class A, c` is read as a list of two nodes and
+  no class", given as what mermaid.js reads (it gives `A` the class `c` in both
+  forms).
 - The Db is the check, not a reason. A form is kept as written because of what
   mermaid.js draws (the SVG, link targets, the functions a click calls and their
   arguments, tooltips, accessibility texts) or because a version that counts
@@ -181,8 +180,7 @@ The wrong forms of this section are listed in
   [section 2 of the printed-form document](../../../packages/prettier-plugin-mmd/docs/printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
   counts. Each precedent is opened and run, and the sentence cites it only for
   what its section prints. Wrong: a precedent that is itself a row of the list
-  of forms printed without a reason (`state f1 <<fork>>` for the space before a
-  class annotation).
+  of section 6.
 - Where the formatter would print another form, the form that a reason compares
   with is exactly that form, as the rules and the sections of the compatibility
   document print it from the kept form, and a run shows that a version that
@@ -195,10 +193,10 @@ The wrong forms of this section are listed in
   that they print where the character is read as a space and, for U+2028 and
   U+2029, also the one that they print where it is read as a line break. Each
   character is compared alone, at one place. The character stays for a reason
-  only where a version that counts rejects each of these forms or draws it
-  differently: it is then a part of what is drawn, and the document says how the
-  drawing changes. Where every version that counts draws one of them the same,
-  the document states the printed form alone, and the list holds the form.
+  only where, for each of these forms, a version that counts rejects it or draws
+  it differently: it is then a part of what is drawn, and the document says how
+  the drawing changes. Where every version that counts draws one of them the
+  same, the document states the printed form alone, and the list holds the form.
   Wrong: `state a b`, U+2028, and `{` kept because mermaid.js rejects a space
   there, where a line break is drawn the same.
 - "A text that the tree holds whole", "as written", "the written text", and "the
@@ -225,10 +223,12 @@ The wrong forms of this section are listed in
   skill `conventions`). What prints is the formatter, not a released version of
   it: a sentence about a release is false once the next one prints otherwise.
   Wrong: "the released version keeps it as written".
-- A rules document states the printed form and its reason, and says nothing of a
-  form that has no reason: no sentence that no rule gives the form, no sentence
-  that a rule gives another form that the formatter does not print, and no word
-  of how long a form is printed so.
+- A rules document states the printed form and its reason, and does not say of a
+  form that has no reason that it has none: no sentence that no rule gives the
+  form, no sentence that a rule gives another form that the formatter does not
+  print, and no word of how long a form is printed so. The one exception is
+  `docs/printed-form.md`, which says beside a form that it decides that the
+  formatter does not print it yet (the skill `conventions`).
   - A form that no rule gives, and that no reason of readability backs as
     section 4 of the printed-form document says, is written as the form that is
     printed. How such a form is decided is said once, in that section 4. Wrong:
@@ -236,13 +236,12 @@ The wrong forms of this section are listed in
     until it is decided".
   - A form that a rule gives and the formatter does not print is written as the
     form that is printed, with no reason. The form that the rule gives is held
-    by a row of the section To fix by the rule of the list (section 6). A change
-    that takes a sentence stating it out of a rules document checks that the row
-    is there, and adds the row in the same change where it is not. A change that
-    makes the formatter print it writes it, with the rule as its reason, into
-    the rules document, and takes its row out of the list. Wrong: "is printed as
-    written, though rule 1 gives the form without the spaces at the end of the
-    line".
+    by a row of the list (section 6). A change that takes a sentence stating it
+    out of a rules document checks that the row is there, and adds the row in
+    the same change where it is not. A change that makes the formatter print it
+    writes it, with the rule as its reason, into the rules document, and takes
+    its row out of the list. Wrong: "is printed as written, though rule 1 gives
+    the form without the spaces at the end of the line".
 - A sentence names no arrangement of the work: no list outside the repository,
   no row or section names of that list, no pull request numbers, no "propose to
   the user". Wrong: "the list of undecided forms (D35)".
@@ -539,23 +538,28 @@ wrong forms of this section are listed in
   is compared with its records and its fixtures; a member whose record says
   otherwise, or that has no record or no fixture, is a finding.
 
-## 6. The list of forms printed without a reason
+## 6. The list of forms to fix by the rule
 
 The list `packages/prettier-plugin-mmd/claude-abandoned-format-decisions.md` and
-its Japanese pair hold the printed forms that have no reason, and its opening
-paragraphs say what a row holds. A change that writes a reason for a form takes
-its rows out of the list in the same change; a change that finds that a rule
-gives a form takes its rows out of the section that they stand in and puts the
-form in the section To fix by the rule; a change that rewrites a sentence that a
-row of the list quotes changes the quote of that row in the same change. The
-wrong forms of this section are listed in
-[references/wrong-forms.md, section 5](references/wrong-forms.md#5-the-list-of-forms-printed-without-a-reason).
+its Japanese pair hold the printed forms that have no reason and for which a
+rule gives another form, and its opening paragraphs say what a row holds. A
+change that makes the formatter print the form that the rule gives, or that
+writes a reason for the printed form, takes the rows of the form out of the list
+in the same change; a change that finds such a form and does not make the
+formatter print what the rule gives adds a row; a change that rewrites a
+sentence that a row of the list quotes changes the quote of that row in the same
+change. A form that has no reason and that no rule gives is not put in the list:
+it is decided as
+[section 4 of the printed-form document](../../../packages/prettier-plugin-mmd/docs/printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. The wrong forms of this section are listed in
+[references/wrong-forms.md, section 5](references/wrong-forms.md#5-the-list-of-forms-to-fix-by-the-rule).
 
 - A row is taken out as it stands in the list, quote and input alike. A row is
-  taken out whole only where every input that it holds has a reason or is moved;
-  otherwise it stays, and the inputs that have a reason are taken out of it.
-  Wrong: a removal that left out five of the twelve inputs of a row, so that the
-  row no longer matched and stayed in the list.
+  taken out whole only where every input that it holds has a reason or is
+  printed as the rule gives it; otherwise it stays, and the inputs that have a
+  reason or are printed as the rule gives them are taken out of it. Wrong: a
+  removal that left out five of the twelve inputs of a row, so that the row no
+  longer matched and stayed in the list.
 - The input cell of a row is never trimmed: its whitespace at either end, and
   its final line break, are part of the form. Wrong: `A->>B:`, a tab, a space,
   and a line feed written as `A->>B:`.
@@ -571,11 +575,13 @@ wrong forms of this section are listed in
   `requirement.ja.md#directives`, which the document check rejects since the
   Japanese heading is `ディレクティブ`.
 - The English and the Japanese rows are compared pair by pair: the same diagram
-  cell, the same input, the same kind of quote, in the same section.
+  cell, the same input, the same kind of quote.
+- A row is added only after the forms were drawn, and one of the other forms
+  that the rules give is accepted and drawn the same by every version that
+  accepts the written form.
 - Before a row is added, the whole list is searched for its input and for rows
-  that quote the same sentence, in every section, To fix by the rule and Reasons
-  still to be written included. Wrong: a row added to one question that another
-  question already held with the same quote and input.
+  that quote the same sentence. Wrong: a second row with the quote and the input
+  of another.
 - A row counts as covered by another row only where that row holds the same form
   (the same quoted sentence, or a sentence that states the same choice), not
   where it holds the same input.
@@ -583,8 +589,6 @@ wrong forms of this section are listed in
   added, and the place where it already stands is named.
 - A row whose reason rests on rule 2 is taken out only where section 2 of the
   printed-form document counts every precedent of that reason.
-- A row whose two forms draw the same in every version that counts moves to To
-  fix by the rule; it is moved only after both forms were drawn.
-- A region of forms that no rule gives is entered as rows that name its
-  boundaries, with the observed forms as inputs, and not as one sentence of a
-  rules document per observed form.
+- A region of forms is entered as rows that name its boundaries, with the
+  observed forms as inputs, and not as one sentence of a rules document per
+  observed form.

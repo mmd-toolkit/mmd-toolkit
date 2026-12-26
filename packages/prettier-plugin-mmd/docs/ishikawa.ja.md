@@ -1316,10 +1316,10 @@ Mermaid は字下げの文字を 1 文字ずつ数えるので、
 [corpus fixture: ishikawa/lex-vt-positions]
 [test: ishikawa: unicode-indentation]
 
-テキストの中の、空白でもタブでもない文字は、中でも末尾でも、
+テキストの中の、空白でもタブでもない文字は、リテラルの途中では、
 書かれた値として保ちます。
 リテラルの途中のものを保つのは、
-[テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)は、
+[テキストの中の空白文字](./printed-form.ja.md#3-綴り)は、
 書かれたまま印字するからです。
 テキストの中の空白とタブの連なりは、
 空白 1 つで印字します（[Trailing whitespace](#trailing-whitespace)を参照）。
