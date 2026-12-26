@@ -2249,9 +2249,55 @@ characters as escapes too (see
   [test: a separator after the keyword of a title or an accessibility line with
   a `;` that the line rule ignores]
 
-  A `;` that the formatter drops at the end of a line that starts with a title,
-  an `accTitle:`, or an `accDescr:` and holds no other `;` is not read: in a
-  quadrant chart, `title`, U+2029, and `style:#x;` is printed `title style:#x`.
+  The line that is looked at is the written line without a `;` that the
+  formatter drops at its end; an ER diagram still counts that `;` where one
+  inside a quoted text keeps the statements of the line together. In agentflow,
+  sequence, quadrant, and xychart diagrams, where no `;` keeps the statements of
+  the line together and the formatter prints them on lines of their own, it is
+  only the statement that holds the gap, with what is printed after that
+  statement on its line. So in a quadrant chart, `title`, U+2029, and
+  `style:#x;` is printed `title style:#x`, and in a sequence diagram, `A->>B`,
+  U+2028, and `: foo; C->>D: style x:#f00;` is printed `A ->> B: foo` and
+  `C ->> D: style x:#f00;` on two lines.
+
+  [test: quadrant drops U+2029 before the colon of a point] [test: quadrant
+  drops U+2029 in a title split from the header] [test: xychart prints a space
+  for U+2029 before the categories of the x-axis] [test: xychart drops U+2029
+  before the title of the y-axis] [test: xychart drops U+2028 before the title
+  of a plot] [test: sequence drops U+2028 before a colon when the next message
+  moves with its comment] [test: sequence drops U+2029 in an accTitle split from
+  a message] [test: sequence keeps U+2028 when a semicolon in the accTitle keeps
+  the statements together] [test: sequence prints a space for U+2028 before an
+  alias when the accTitle moves to another line] [test: sequence prints a space
+  for U+2028 after the comma of a note when the accDescr moves to another line]
+  [test: sequence prints a space for U+2028 in a loop header split from its
+  body] [test: sequence prints a space for U+2029 in a section header split from
+  its body] [test: sequence keeps U+2029 in a box header with a semicolon after
+  a comment] [test: agentflow prints a space for U+2029 after the arrow of a
+  link] [test: agentflow drops U+2028 before the title of a flow] [test:
+  agentflow prints a space for U+2029 after connector] [test: agentflow prints a
+  space for U+2028 before the tooltip of a callback] [test: agentflow prints a
+  space for U+2029 before the tooltip of a URL] [test: agentflow prints a space
+  for U+2028 before the direction value] [test: class prints a space for U+2028
+  after style] [test: class prints a space for U+2029 between class names]
+  [test: er drops U+2029 before the first style] [test: er prints a space for
+  U+2028 after classDef] [test: block prints a space for U+2029 after style]
+  [test: block prints a space for U+2028 before the first style of a classDef]
+  [test: state keeps U+2028 on a style line printed as written] [test: xychart
+  keeps U+2029 when a semicolon and directive stay with the title] [test:
+  quadrant keeps U+2029 when a semicolon and directive stay with the first
+  point] [test: xychart keeps U+2028 before a plot title that continues after a
+  semicolon and a line break] [test: sequence prints a space for U+2028 when a
+  directive stays with the loop header] [test: sequence keeps U+2028 before the
+  colon of a message with a semicolon after its comment] [test: agentflow prints
+  a space for U+2028 in the diagram header split from a vertex] [test: agentflow
+  drops U+2028 before the title of a flow split from its body] [test: agentflow
+  prints a space for U+2029 when a connector name ends with a semicolon and
+  spaces] [test: class prints a space for U+2029 when a directive holds a
+  semicolon and the style loses its own] [test: class prints a space for U+2029
+  when only a directive holds a semicolon] [test: state keeps U+2029 before the
+  colon of a description whose semicolon stays] [test: class keeps U+2029 when
+  an empty description block keeps the line and a directive holds a semicolon]
 
   The `classDef` statement of a state diagram stays as written, and so does a
   gap inside the styles of a `classDef` or `style` statement of a class or a

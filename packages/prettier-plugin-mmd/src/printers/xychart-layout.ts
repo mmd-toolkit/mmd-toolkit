@@ -4,6 +4,7 @@ import type {
   XychartAccDescrStatement,
   XychartAccTitleStatement,
   XychartBand,
+  XychartDiagram,
   XychartHeader,
   XychartPlotStatement,
   XychartRange,
@@ -61,6 +62,16 @@ const descriptionBlockTextTypes: ReadonlySet<Node["type"]> = new Set([
 
 /** A statement of the block of an XY chart: a statement or a later header. */
 export type XychartBlockStatement = XychartHeader | XychartStatement
+
+/**
+ * The statements of the block: the headers after the first stand on lines of
+ * their own, like the statements.
+ */
+export function xychartBlockStatements(
+  diagram: XychartDiagram,
+): readonly XychartBlockStatement[] {
+  return [...diagram.headers.slice(1), ...diagram.body]
+}
 
 /**
  * The nodes of a statement that are printed as written. The text of an
