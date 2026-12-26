@@ -1042,6 +1042,10 @@ drawing shows that no version that counts needs the form.
 | [timeline, user journey, gantt, sequence, class, state, requirement, xychart, quadrant](./compatibility.md#a-line-of--alone) | `%%` followed by a space, on a line of its own inside the header or a statement                                                                                                                                                                                                                                              | `%%` alone                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | some of the versions that count: 10.9.8, 11.7.0, 11.17.2, 12.0.0, or 12.3.0, as the statement has it, rejects the other form or draws it differently                       | [fixture: timeline/comments/percent-line-spaces-kept-in-statement] [fixture: journey/comments/percent-line-spaces-kept-in-statement] [fixture: gantt/comments/percent-line-spaces-kept-in-statement] [fixture: sequence/comments/percent-line-spaces-kept-in-statement] [fixture: class/comments/percent-line-spaces-kept-in-statement] [fixture: state/comments/percent-line-spaces-kept-in-statement] [fixture: requirement/comments/percent-line-spaces-kept-in-statement] [fixture: xychart/comments/percent-line-spaces-kept-in-statement] [fixture: quadrant/comments/percent-line-spaces-kept-in-statement] [fixture: class/comments/percent-line-spaces-kept-before-end-in-value] [fixture: sequence/comments/percent-line-spaces-kept-before-semicolon-value]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [sequence, state, xychart](./compatibility.md#a-line-of--alone)                                                              | `%%` followed by a space, on a line of its own after an `accTitle:` or `accDescr:` without a value                                                                                                                                                                                                                           | `%%` alone                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                     | [fixture: sequence/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: state/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: xychart/comments/percent-line-spaces-kept-after-empty-accessibility-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [timeline](./compatibility.md#a-line-of--alone)                                                                              | `%%` followed by a space, on a line of its own after a line that is the word `title` or `section`                                                                                                                                                                                                                            | `%%` alone                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                     | [fixture: timeline/comments/percent-line-spaces-kept-after-section-word] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-comment-line] [fixture: timeline/comments/percent-line-spaces-kept-after-title-word-at-end]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| [sequence](./compatibility.md#a-line-of--alone)                                                                              | `%%` followed by a space, on a line of its own after the `title:` of an empty message, note, `links`, `link`, `properties`, or `details`                                                                                                                                                                                     | `%%` alone                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 reject the other form                                                                                                                  | [fixture: sequence/comments/percent-line-spaces-kept-after-title-target] [fixture: sequence/comments/percent-line-spaces-kept-after-title-note] [fixture: sequence/comments/percent-line-spaces-kept-after-title-links] [fixture: sequence/comments/percent-line-spaces-kept-after-title-link] [fixture: sequence/comments/percent-line-spaces-kept-after-title-properties] [fixture: sequence/comments/percent-line-spaces-kept-after-title-details]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| [requirement](./compatibility.md#a-line-of--alone)                                                                           | `%%` followed by a space, on a line of its own after `a - satisfies -> title`, `id: title`, `text: title`, `type: title`, `docRef: title`, `r:::title`, or the last class `title` of a `class` statement that keeps a line break outside quotes                                                                              | `%%` alone                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 reject the other form. So does 10.9.8 after a relationship or a field value                                                            | [fixture: requirement/comments/percent-line-spaces-kept-after-title-name] [fixture: requirement/comments/percent-line-spaces-kept-after-title-id] [fixture: requirement/comments/percent-line-spaces-kept-after-title-field] [fixture: requirement/comments/percent-line-spaces-kept-after-title-type] [fixture: requirement/comments/percent-line-spaces-kept-after-title-docref] [fixture: requirement/comments/percent-line-spaces-kept-after-title-shorthand] [fixture: requirement/comments/percent-line-spaces-kept-after-title-class]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| [Venn](./compatibility.md#a-line-of--alone)                                                                                  | `%%` followed by a space, on a line of its own after `set title`, `union A, title`, `text A title`, `text title` under `set A`, or `style A stroke-width:1title`                                                                                                                                                             | `%%` alone                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.13.0, 11.17.2, 12.0.0, and 12.3.0 reject the other form, or draw it differently after a `style` statement                                    | [fixture: venn/comments/percent-line-spaces-kept-after-title-set] [fixture: venn/comments/percent-line-spaces-kept-after-title-union] [fixture: venn/comments/percent-line-spaces-kept-after-title-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-implicit-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-style]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| [state](./compatibility.md#a-line-of--alone)                                                                                 | `%%` followed by a space, on a line of its own after `state "Review" as` without an id at the end of the text                                                                                                                                                                                                                | `%%` alone                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0 draws the other form differently. So does 10.9.8 with `A --> B` before `state "Review" as`                                                                          | [fixture: state/comments/percent-line-spaces-kept-after-alias-without-id] [fixture: state/comments/percent-line-spaces-kept-after-transition-and-alias-without-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [architecture, packet](./compatibility.md#a-line-of--alone)                                                                  | `%%` followed by a space, on a line of its own between `accDescr` and `{`                                                                                                                                                                                                                                                    | `%%` alone                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.7.0, 11.17.2, 12.0.0, and 12.3.0 reject the other form                                                                                       | [fixture: architecture/comments/percent-line-spaces-kept-before-description-brace] [fixture: packet/comments/percent-line-spaces-kept-before-description-brace]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [use case](./compatibility.md#a-line-of--alone)                                                                              | `%%` followed by a space, on a line of its own inside `@{ }`                                                                                                                                                                                                                                                                 | `%%` alone                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 reject the other form                                                                                                         | [fixture: usecase/comments/percent-line-spaces-kept-in-metadata] [fixture: usecase/comments/percent-line-spaces-kept-before-metadata-closer]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [pie, gitGraph](./compatibility.md#a-line-of--alone)                                                                         | `%%` followed by a space, on a line of its own after an `accTitle:` or `accDescr:` without a value                                                                                                                                                                                                                           | `%%` alone                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 draws the other form differently                                                                                                                                    | [fixture: pie/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: gitgraph/comments/percent-line-spaces-kept-after-empty-accessibility-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -5753,25 +5757,43 @@ than the last stay as written.
 
 [test: a form feed at the end of a line of a description block]
 
-With a no-break space or a U+3000 in the place of the spaces, the accessible
-text differs in the versions that the table gives (see
+With a no-break space or a U+3000 in the place of the spaces after `x`, the
+accessible text differs in the versions that the table gives (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
-so they stay as written. With a no-break space at the end of the last line of
-text, alone or after a space, the figure and the Db are the same in the recorded
-pie pair and in the recorded gitGraph pair (see
-[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
-and the formatter drops it there. It drops a U+3000 and a form feed at the end
-of the last line of text too, since mermaid.js removes the whitespace at the
-ends of the whole text from the description; at the end of another line of text
-a form feed stays as written. The lines of a description in a `subgraph`, a
-`flow`, or the `global` body, which mermaid.js reads as the name of a node or as
-the text that decides the members of a later flow, with the columns of its later
-lines, stay as written, with the spaces and tabs at their ends except at the end
-of the last line of text (see
+so they stay as written. The formatter keeps a no-break space, a U+3000, and a
+form feed at the end of a line of text as written where the block keeps its
+braces and something other than whitespace follows before the `}`. Elsewhere it
+prints them as it prints spaces and tabs there, and so it does in agentflow,
+class, ER, flowchart, Gantt, journey, quadrant, requirement, sequence, state,
+swimlane, timeline, and xychart diagrams where the only line of text stands on
+the line of the `{`: mermaid.js removes the whitespace at the ends of the whole
+text from the description, and with a no-break space at the end of the last line
+of text, alone or after a space, the figure and the Db are the same in the
+recorded pie pair and in the recorded gitGraph pair (see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+The lines of a description in a `subgraph`, a `flow`, or the `global` body,
+which mermaid.js reads as the name of a node or as the text that decides the
+members of a later flow, with the columns of its later lines, stay as written,
+with the spaces and tabs at their ends except at the end of the last line of
+text (see
 [Lines inside a block](./printed-form.md#1-the-whitespace-beside-a-mark)).
 
-[test: accessibility blocks: pie U+3000-at-the-end-of-the-last-line] [test:
-accessibility blocks: pie form-feed-at-the-end-of-the-last-line] [fixture:
+[test: accessibility blocks: agentflow no-break space on the line of the brace
+before a directive line] [test: accessibility blocks: class no-break space on
+the line of the brace before a directive line] [test: accessibility blocks: pie
+no-break space on the line of the brace before a directive line] [test:
+accessibility blocks: class no-break space before a comment line stays] [test:
+accessibility blocks: class no-break space before a directive line after text
+stays] [test: accessibility blocks: class no-break space in a block printed with
+the colon is left out] [test: accessibility blocks: class no-break space on the
+line of the brace before a comment line] [test: accessibility blocks: pie
+no-break space before a comment line stays] [test: accessibility blocks: pie
+no-break space before a directive line after text stays] [test: accessibility
+blocks: pie no-break space in a block printed with the colon is left out] [test:
+accessibility blocks: pie no-break space on the line of the brace before a
+comment line] [test: accessibility blocks: pie
+U+3000-at-the-end-of-the-last-line] [test: accessibility blocks: pie
+form-feed-at-the-end-of-the-last-line] [fixture:
 flowchart/multi-line-values/accdescr-block-subgraph-line-end-blanks-kept]
 [fixture:
 flowchart/multi-line-values/swimlane-accdescr-block-subgraph-line-end-blanks-kept]
@@ -5817,11 +5839,52 @@ as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line: mermaid.js removes the directive,
 so the run is whitespace at the end of a line of the description, and the figure
 and the accessible text are the same with one space. A directive that touches
-the text stays touching it. Those before a `;` that the line rule ignores, or
-before a U+2028 or a U+2029, are not at the end of a line and stay as written. A
-line that holds a U+2028 or a U+2029 stays as written, as its blanks at the end
-do. The lines of a description that keeps its columns, in a `subgraph`, a
-`flow`, or the `global` body, stay as written before a directive too.
+the text stays touching it; a block that is printed with the colon follows the
+rules of that line instead. The spaces and tabs before a `;` that the line rule
+ignores are printed as the other runs of the text are, except at the end of the
+text, where the rules documents of the diagram types say what is printed. A
+U+2028 or a U+2029 between parts of the text stays as written, with the spaces
+and tabs between it and the text before it on its line. One between the `{` and
+the text on the line of the `{` stands between two parts of the statement, and
+is printed as spaces and tabs are where
+[Line separators](./sequence.md#line-separators) prints it so, before a mark or
+a word: `accDescr {`, a U+2028, two spaces, `x`, a line break, and `y}` are
+printed `accDescr { x`, a line break, and an indented `y}`. It also stays where
+that line holds a `;` that the line rule ignores, so `accDescr {`, a U+2028, two
+spaces, and `a style:#x  ; c}` keeps it. A C4 block that holds a `;` can stay as
+written as a whole, as [Description blocks](./c4.md#description-blocks) says, so
+`accDescr {`, a U+2028, two spaces, `a ;`, a line break, and `c}` keeps it. A
+state diagram keeps it in further places, such as where `a {b` or `a %%{x}%%`
+follows it (see [Line separators](./state.md#line-separators)). Where the block
+is printed with the colon, one before or after the text is dropped, since
+mermaid.js removes the whitespace at both ends of the text: `accDescr {x y`, two
+spaces, a U+2028, and `}` are printed `accDescr: x y`. Only one between a
+directive and the text after it stays as written: `accDescr {%%{x}%%`, a U+2028,
+and `a}` are printed `accDescr: %%{x}%%`, the U+2028, and `a`. The lines of a
+description that keeps its columns, in a `subgraph`, a `flow`, or the `global`
+body, stay as written before a directive too.
+
+[test: accessibility blocks: class runs before an ignored semicolon that text
+follows] [test: accessibility blocks: class runs before an ignored semicolon in
+a text of two lines] [test: accessibility blocks: class runs before an ignored
+semicolon that only a directive follows] [test: accessibility blocks: pie runs
+before an ignored semicolon that text follows] [test: accessibility blocks: pie
+runs before an ignored semicolon in a text of two lines] [test: accessibility
+blocks: pie runs before an ignored semicolon that only a directive follows]
+[fixture: pie/description-blocks/block-run-before-ignored-semicolon] [test:
+accessibility blocks: pie
+line-separator-kept-on-a-line-with-an-ignored-semicolon] [test: accessibility
+blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon] [test:
+accessibility blocks: state line-separator-before-a-brace-in-the-text-kept]
+[test: accessibility blocks: state
+line-separator-before-a-directive-after-the-text-kept] [test: accessibility
+blocks: state line-separators-before-and-inside-the-text-kept] [test:
+accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: pie line-separator-after-the-opening-brace] [test:
+accessibility blocks: pie
+directive-touching-the-end-of-a-text-printed-with-the-colon] [test:
+accessibility blocks: pie directive-touching-a-line-of-a-block-kept] [test:
+accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept]
 
 At the end of the text there are exceptions. Where only whitespace follows up to
 a `}` on a line of its own, a U+2028 or a U+2029 is dropped with the whitespace
@@ -5847,14 +5910,14 @@ accessibility blocks: c4 whitespace-at-the-end-of-the-text] [test: accessibility
 blocks: treeview whitespace-at-the-end-of-the-text] [test: accessibility blocks:
 usecase whitespace-at-the-end-of-the-text]
 
-| Place                                                             | Written                                                     | Printed                |
-| ----------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------- |
-| Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       | `x %%{init: {}}%%`     |
-| After a directive that closes on the line, at the end of the line | `x`, a space, `%%{init: {}}%%`, and two spaces              | without the two spaces |
-| After a `;` that the line rule ignores, at the end of the line    | `style:#x;` and two spaces, and `style:#x;;` and two spaces | without the two spaces |
-| Before a `;` that the line rule ignores, with text after it       | `style:#x`, two spaces, and `;`                             | as written             |
-| At the end of the text on the line of the `{`                     | `accDescr {x` and two spaces                                | `accDescr {x`          |
-| Before a U+2028 or a U+2029                                       | `a`, two spaces, a U+2028, and `b`                          | as written             |
+| Place                                                                   | Written                                                     | Printed                       |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------- |
+| Before a directive that closes on the line, after the text              | `x`, two spaces, and `%%{init: {}}%%`                       | `x %%{init: {}}%%`            |
+| After a directive that closes on the line, at the end of the line       | `x`, a space, `%%{init: {}}%%`, and two spaces              | without the two spaces        |
+| After a `;` that the line rule ignores, at the end of the line          | `style:#x;` and two spaces, and `style:#x;;` and two spaces | without the two spaces        |
+| Before a `;` that the line rule ignores, with text after it on its line | `style:#x`, two spaces, and `; z`                           | as the other runs of the text |
+| At the end of the text on the line of the `{`                           | `accDescr {x` and two spaces                                | `accDescr {x`                 |
+| Before a U+2028 or a U+2029                                             | `a`, two spaces, a U+2028, and `b`                          | as written                    |
 
 [fixture: er/accessibility-statements/block-opening-text-run-before-directive]
 [test: accessibility blocks: er run-before-directive-on-a-separator-line-kept]
@@ -7472,6 +7535,33 @@ that a title loses according to the tables below, at its end or before a
 directive, is lost where a statement follows the title directly or the text ends
 after it (see the nine rows named before the first table).
 
+In a Gantt chart, a user journey, and a timeline, a directive that touches
+`title`, as in `title%%{init: {}}%% T`, gets one space before it:
+`title %%{init: {}}%% T`; so does one that touches `dateFormat` or `axisFormat`
+in a Gantt chart. mermaid.js removes the directive, so where one space or tab
+follows the directive, the text in the Db gains a space at its start (` T` for
+`T`), a difference of the Db that the drawing does not show where the diagram
+declares no `white-space`. Where a declared `white-space` reaches a title or an
+axis format, the one space stands before the directive instead of after it, so
+that no blank is added to what is drawn: `title%%{init: {}}%% T` is printed
+`title %%{init: {}}%%T`. In a sequence, Venn, or C4 diagram, the directive stays
+touching `title`, and in a C4 diagram `accDescription` too.
+
+[fixture: gantt/directives/touching-one-side] [fixture:
+journey/titles-and-sections/title-directive-touching-keyword-space-added]
+[fixture:
+timeline/titles-and-sections/title-directive-touching-keyword-space-added]
+[fixture: gantt/settings/date-format-directive-touching-keyword-space-added]
+[fixture: gantt/settings/directive-between-keyword-and-value] [fixture:
+gantt/directives/title-white-space-touching-keyword-space-moved] [fixture:
+gantt/directives/axis-format-white-space-touching-keyword-space-moved] [fixture:
+journey/titles-and-sections/title-white-space-touching-keyword-space-moved]
+[fixture:
+timeline/titles-and-sections/title-white-space-touching-keyword-space-moved]
+[fixture: sequence/title/directive-after-keyword-kept] [fixture:
+venn/title/title-directive-touching-keyword-kept] [fixture:
+c4/title-and-accdescription/keyword-directive-touching-kept]
+
 A diagram whose frontmatter or directives declare
 [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) draws the
 spaces and tabs at the ends of some of these texts, and they stay as written
@@ -7797,7 +7887,7 @@ that a statement follows directly or after which the text ends.
 | `  %% c  `                     | `%% c` (c)                       | `%% c`                 | `%% c`                             | `%% c`                 | `%% c`                 |
 | `\u00a0%% c`                   | `%% c`                           | `%% c`                 | as written                         | as written             | as written             |
 | ` %%{x}%%%% c`                 | `%%{x}%% %% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`          | `%%{x}%%%% c`          |
-| a space and `%%{x}%%  %% c  `  | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
+| a space and `%%{x}%%  %% c  `  | a space and `%%{x}%%  %% c` (c)  | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
 | `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`                | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`       | `T %% c %%{x}%%`       |
 | `T\u3000%% c`                  | `T %% c` but a pie chart         | as written             | as written                         | as written             | as written             |
@@ -9724,7 +9814,7 @@ These stay as written:
 - The labels of packet fields written with a range whose two ends differ or with
   a count, or with a range whose two ends are the same and that has something
   other than whitespace and the `-` between them, the labels of the arrows of an
-  architecture diagram, the labels of the `text` statements of a Venn diagram,
+  architecture diagram, the texts of the `text` statements of a Venn diagram,
   and the annotation lines after the `:` of a class name that mermaid.js draws
   without their text (`A : <<inter   face>>` is drawn as `<>`).
 
@@ -9740,6 +9830,8 @@ These stay as written:
   venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]
   [fixture: venn/labels/implicit-text-label-runs-kept] [fixture:
   venn/labels/implicit-text-label-tabs-kept] [fixture:
+  venn/labels/text-bracket-label-runs-kept] [fixture:
+  venn/labels/implicit-text-bracket-label-tabs-kept] [fixture:
   class/member-lines/colon-annotation-runs-kept] [fixture:
   class/member-lines/colon-annotation-tabs-kept]
 
@@ -14029,11 +14121,11 @@ each comma: `rect rgb(191,223,255)` is printed `rect rgb(191, 223, 255)`,
 `style A fill:rgb(1,2,3)` of a Venn diagram is printed
 `style A fill: rgb(1, 2, 3)`. The places are the text of a `rect` and the part
 of the text of a `box` that mermaid.js asks the browser about (the
-`color-candidate` of the specification), in a sequence diagram, and the value of
-a property of a `style` of a Venn diagram. Spaces and tabs before a comma, just
-after the opening `(`, and just before the closing `)` of a function that gets
-these spaces are dropped, in a `rect`, in a `box`, and in a Venn `style`:
-`rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
+`color-candidate` of the specification), in a sequence diagram, and an unquoted
+value of a property of a `style` of a Venn diagram. Spaces and tabs before a
+comma, just after the opening `(`, and just before the closing `)` of a function
+that gets these spaces are dropped, in a `rect`, in a `box`, and in a Venn
+`style`: `rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
 as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
 units, and after a comma it stands between two spaces (see
@@ -15471,8 +15563,9 @@ directive stands between the `;` and the character, or after it, and where
 spaces stand beside it: `accDescr { a   b style:#x  ;`, U+2028, ` %%{x}%% }`,
 `accDescr { a   b style:#x  ;  %%{x}%%`, U+2028, and `}`, and
 `accDescr {   a   b style:#x  ;`, U+2028, and `  }`. A block with a no-break
-space between the `;` and a directive stays as written too:
-`accDescr { a   b style:#x  ;`, a no-break space, and `%%{x}%% }`.
+space between the `;` and a directive keeps the runs of the text and the
+whitespace before the `;` too: `accDescr { a   b style:#x  ;`, a no-break space,
+and `%%{x}%% }`.
 
 [fixture:
 pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
@@ -16030,12 +16123,23 @@ reads the statement, so it does not prevent the colon form that
 [rule 3](./printed-form.md#3-a-spelling) gives as the spelling used at least
 twice as often as any other in the examples counted above. A `;` that the line
 rule ignores after the brace does not count as a following statement either; its
-written source is retained after the description.
+written source is retained after the description. In C4, where U+2028 or U+2029
+before the comment prints as a line break, the next statement is on a separate
+line for this decision, even with a directive before the text or a line break
+after the opening brace (see [Comments](./c4.md#comments)). When the block alone
+becomes an `accDescr:` line, the
+[spacing of the ignored `;`](#lines-that-hold-a-) is the same as on a line
+written with the colon, even with a directive before or after the `;`.
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon] [test:
-c4: ls-comment-after-description-semicolon]
+c4: ls-comment-after-description-semicolon] [test: c4:
+ls-comment-after-description-with-leading-directive] [test: c4:
+ls-comment-after-description-text-on-next-line] [test: c4:
+ls-directive-before-spaced-description-semicolon] [test: c4:
+ls-directive-after-spaced-description-semicolon] [test: c4:
+lf-spaced-semicolon-after-colon-description]
 
 A comment that starts with a `%%` after the `}` stays after the text in the
 diagram types that end the text of the form with the colon before a `%%`, as the
@@ -16069,9 +16173,10 @@ accessible text in a quadrant diagram (`accDescr {style:#x}; %% #a;`) and in an
 agentflow diagram (`accDescr {style:#x} ; %% #a;`), and in some of the versions
 that count in an XY chart (`accDescr {D}; %% c`), so the block stays (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-A `;` that a statement after the block holds is none of these: that statement is
-printed on a line of its own with its `;`, and the block is printed in the form
-with the colon (`accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` and
+A `;` that a statement after the block holds is none of these where the line
+lets that statement move: the statement is printed on a line of its own with its
+`;`, and the block is printed in the form with the colon
+(`accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` and
 `accDescr {x} activate A; %% c` in a sequence diagram,
 `accDescr {x} r = "a"; %% c` in a railroad diagram). In a treeView diagram drawn
 with branch characters (a box), the characters of the drawing before the keyword
@@ -16162,8 +16267,9 @@ usecase/direction-and-accessibility/block-text-on-its-own-line-runs-collapsed]
 usecase/direction-and-accessibility/block-directive-line-after-the-text] [test:
 accessibility blocks: pie brace-after-ls-direction-converted]
 
-The block stays as written where the form with the colon would not hold what the
-block holds, or would not be read as the block is:
+The block keeps its braces, and is not printed with the colon, where the form
+with the colon would not hold what the block holds, or would not be read as the
+block is:
 
 - The diagram text is over several lines: the form with the colon is one line.
 
@@ -16223,9 +16329,11 @@ block holds, or would not be read as the block is:
   flowchart/accessibility-lines/block-with-directive-before-the-text-over-lines]
   [fixture:
   flowchart/accessibility-lines/block-with-directive-before-the-text-on-a-kept-line]
+  [test: c4: ls-comment-after-directive-block-without-semicolon] [test: c4:
+  ps-comment-after-description-with-directive-before-brace]
 
-- A comment follows the `}` on its line, in an agentflow, C4, Gantt, user
-  journey, quadrant, requirement, sequence, state, timeline, or XY chart
+- A comment follows the `}` on its printed line, in an agentflow, C4, Gantt,
+  user journey, quadrant, requirement, sequence, state, timeline, or XY chart
   diagram, in a class diagram where the block is the last statement, or, for the
   oldest version that counts, in a pie chart or a gitGraph (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -16457,8 +16565,9 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   flowchart/accessibility-lines/block-text-with-percent] [test:
   pie/line-terminators-and-unicode/unicode-values]
 
-- The diagram is a state diagram and a U+2028 or U+2029 stands in the block: the
-  state diagram prints a line that holds one as it is written (see
+- The diagram is a state diagram and a U+2028 or U+2029 stands inside the text,
+  or between the text and the `}` on its line: the state diagram prints a line
+  that holds one as it is written (see
   [State lines that hold a line separator](#state-lines-that-hold-a-line-separator)).
 
 [test: accessibility blocks: state text-with-ls-kept]
@@ -18521,12 +18630,12 @@ the end of the text keeps the terminator after whitespace that is no space or
 tab]
 
 In class, state, ER, requirement, block, Venn and usecase diagrams, a
-line-ending `;` that terminates a `classDef` or `style` statement is dropped.
-[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
-diagrams drop this statement-ending `;` too;
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this form. This includes the ignored terminator and its preceding whitespace,
-with a closed directive before it retained.
+line-ending `;` of a `classDef` or `style` statement that the line rule ignores
+is dropped. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. This includes the ignored terminator and its preceding
+whitespace, with a closed directive before it retained.
 
 [fixture:
 class/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -18567,9 +18676,9 @@ treemap/semicolons/class-terminator-directive-kept] [fixture:
 treemap/semicolons/class-terminator-touching-directive-kept] [fixture:
 treemap/semicolons/class-terminator-entity-kept]
 
-State style statements and block `classDef` statements drop a final `;` from the
-last style only when it is that style's sole semicolon and follows
-non-whitespace text. [Flowchart](./flowchart.md#semicolons) and
+Without a `#` in the statement, state and block `classDef` statements drop a
+final `;` from the last style only when it is that style's sole semicolon and
+follows non-whitespace text. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
 too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 gives this form. Other style semicolons remain where deleting them changes the
@@ -18829,11 +18938,14 @@ written only where an item below says so. That is the case on a line that holds
   U+2028] [test: style semicolons: agentflow before U+2028 and a directive]
   [test: style semicolons: block before U+2028 and a directive]
 
-A `;` after a directive that is closed, with no other `;`, changes nothing when
-it is dropped, so it is dropped: `A-->B %%{init: {}}%% ;` is printed as
-`A --> B %%{init: {}}%%`. [Flowchart](./flowchart.md#semicolons) and
-[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;` as
-a form decided under
+A `;` after a directive that is closed, with no other `;`, is dropped where the
+`;` that ends the same statement without the directive is dropped, since
+dropping it there changes nothing: `A-->B %%{init: {}}%% ;` is printed as
+`A --> B %%{init: {}}%%`. Elsewhere it stays, as the `;` of
+`A --> B %%{init: {}}%%;` in a state diagram and of
+`classDef c fill:red%%{init: {}}%%;` in a requirement diagram do.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement-ending `;` as a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). For the
 other diagram types covered here,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -18841,6 +18953,10 @@ this form, with a flowchart and a swimlane diagram as its precedent.
 
 [fixture: flowchart/semicolons/closed-directive-formatted] [fixture:
 sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]
+[fixture:
+state/statements-one-per-line/transition-semicolon-after-directive-kept]
+[fixture:
+requirement/semicolons-at-the-end-of-a-style-statement/class-def-semicolon-after-directive-kept]
 
 A treemap, and an ER diagram where whitespace stands between the style and the
 directive, keep such a `;` where it is a unit of the statement.
@@ -19519,6 +19635,16 @@ requirement/comments/percent-line-spaces-dropped-before-empty-body-closer]
 treemap/comments/percent-line-spaces-dropped-after-ended-class-definition]
 [fixture: usecase/comments/percent-line-spaces-dropped-after-acc-title]
 [fixture: usecase/comments/percent-line-spaces-dropped-after-acc-title-at-end]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-participant-title]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-in-message]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-and-blank]
+[fixture:
+sequence/comments/percent-line-spaces-dropped-after-title-blank-and-two-lines]
+[fixture: requirement/comments/percent-line-spaces-dropped-after-title-class]
+[fixture: requirement/comments/percent-line-spaces-dropped-after-joined-class]
+[fixture: requirement/comments/percent-line-spaces-dropped-after-title-style]
+[fixture: requirement/comments/percent-line-spaces-dropped-after-title-value]
+[fixture: venn/comments/percent-line-spaces-dropped-after-title-in-title]
 
 The same rule applies where the formatter breaks the line at U+2028 or U+2029
 before the `%%`. In a mindmap, `a  [x]`, U+2028, and `%% ` with a space are
@@ -19544,6 +19670,44 @@ initial U+2028 before a blank comment] [test: sequence: initial U+2029 before a
 blank comment] [test: mindmap: initial U+2028 and U+2029 before a blank comment]
 [test: kanban: spaces between initial separators before a blank comment] [test:
 sequence: a no-break space at the start of a blank comment line]
+
+A comment that is `%%` alone once its directives are removed, such as
+`%%%%{x}%%`, is treated as a `%%` alone: mermaid.js removes the directives
+first, so the spaces and tabs after it are dropped or stay where those after a
+`%%` do.
+
+[fixture: agentflow/comments/percent-line-directive-spaces-dropped] [fixture:
+architecture/comments/percent-line-directive-spaces-kept] [fixture:
+block/comments/percent-line-directive-spaces-kept] [fixture:
+c4/comments/percent-line-directive-spaces-kept] [fixture:
+class/comments/percent-line-directive-spaces-kept] [fixture:
+cynefin/comments/percent-line-directive-spaces-kept] [fixture:
+er/comments/percent-line-directive-spaces-kept] [fixture:
+flowchart/comments/percent-line-directive-spaces-kept] [fixture:
+gantt/comments/percent-line-directive-spaces-kept] [fixture:
+gitgraph/comments/percent-line-directive-spaces-kept] [fixture:
+info/comments/percent-line-directive-spaces-kept] [fixture:
+ishikawa/comments/percent-line-directive-spaces-kept-before-empty-line]
+[fixture: journey/comments/percent-line-directive-spaces-kept] [fixture:
+kanban/comments/percent-line-directive-spaces-kept-before-empty-line] [fixture:
+mindmap/comments/percent-line-directive-before-empty-line] [fixture:
+mindmap/comments/percent-line-directive-spaces-kept-before-empty-line] [fixture:
+packet/comments/percent-line-directive-spaces-kept] [fixture:
+pie/comments/percent-line-directive-spaces-kept] [fixture:
+quadrant/comments/percent-line-directive-spaces-kept] [fixture:
+radar/comments/percent-line-directive-spaces-kept] [fixture:
+railroad/comments/percent-line-directive-spaces-kept] [fixture:
+requirement/comments/percent-line-directive-spaces-kept] [fixture:
+sankey/comments/percent-line-directive-spaces-kept] [fixture:
+sequence/comments/percent-line-directive-spaces-kept] [fixture:
+state/comments/percent-line-directive-spaces-kept] [fixture:
+timeline/comments/percent-line-directive-spaces-kept] [fixture:
+treemap/comments/percent-line-directive-spaces-kept] [fixture:
+treeview/comments/percent-line-directive-spaces-kept] [fixture:
+usecase/comments/percent-line-directive-spaces-kept] [fixture:
+venn/comments/percent-line-directive-spaces-kept] [fixture:
+wardley/comments/percent-line-directive-spaces-kept] [fixture:
+xychart/comments/percent-line-directive-spaces-kept]
 
 In a treemap and a treeView diagram the printed line of `%%` alone stands at
 column one, since every version that counts rejects it indented.
@@ -19574,12 +19738,68 @@ blank comment] [test: state: a semicolon keeps U+2028 before a blank comment]
 | In an ishikawa, a kanban, or a mindmap diagram, after a node, where an empty line, at once or after more lines of `%%` alone, and then more text follow once mermaid.js has removed the directives and the comment lines                                                                                                                                                                                      | Every version that counts that draws the diagram type rejects an odd number of lines of `%%` alone before the empty line                                                                                                                                                         | [fixture: ishikawa/comments/percent-line-spaces-kept-before-empty-line] [fixture: ishikawa/comments/percent-line-spaces-kept-before-comment-and-empty-line] [fixture: ishikawa/comments/percent-line-spaces-kept-before-directive-and-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-comment-and-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-directive-and-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-comment-and-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-directive-and-empty-line] [fixture: ishikawa/comments/percent-line-spaces-kept-before-percent-lines-and-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-percent-lines-and-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-percent-lines-and-empty-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | In a timeline, user journey, gantt, sequence, class, state, requirement, quadrant, or use case diagram or an XY chart, from the start of the header on: inside a statement that holds no statements or events, and where text follows the line and, a `;` that starts no statement passed over, it starts no statement, header, field, further section of a block, or event of a timeline and closes no block | Where the diagram reads the `%%` as a part of the statement, as in a value of `accTitle:` on a later line, inside `@{ }` of a use case diagram, after `classDef` in a state diagram, or after `click` in a gantt chart, a version that counts rejects it or draws something else | [fixture: timeline/comments/percent-line-spaces-kept-in-statement] [fixture: journey/comments/percent-line-spaces-kept-in-statement] [fixture: gantt/comments/percent-line-spaces-kept-in-statement] [fixture: sequence/comments/percent-line-spaces-kept-in-statement] [fixture: class/comments/percent-line-spaces-kept-in-statement] [fixture: state/comments/percent-line-spaces-kept-in-statement] [fixture: requirement/comments/percent-line-spaces-kept-in-statement] [fixture: xychart/comments/percent-line-spaces-kept-in-statement] [fixture: quadrant/comments/percent-line-spaces-kept-in-statement] [fixture: class/comments/percent-line-spaces-kept-before-end-in-value] [fixture: sequence/comments/percent-line-spaces-kept-before-semicolon-value] [fixture: usecase/comments/percent-line-spaces-kept-in-metadata] [fixture: usecase/comments/percent-line-spaces-kept-before-metadata-closer]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | In a sequence or state diagram or an XY chart, after an `accTitle:` or `accDescr:` without a value, also at the end of the text                                                                                                                                                                                                                                                                               | Every version that counts reads the `%%` as the value                                                                                                                                                                                                                            | [fixture: sequence/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: state/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: xychart/comments/percent-line-spaces-kept-after-empty-accessibility-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| In a timeline, after a line that is the word `title` or `section`, also with empty lines, comment lines, and directive lines between                                                                                                                                                                                                                                                                          | Every version that counts reads a `%%` right after that line as the text of a title or a section; after an empty line or a directive line the drawing is the same, and the next formatting would indent an event line after the `%%`                                             | [fixture: timeline/comments/percent-line-spaces-kept-after-section-word] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-comment-line] [fixture: timeline/comments/percent-line-spaces-kept-after-title-word-at-end] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-empty-line] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-directive-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| In a timeline, after a line that is the word `title` or `section`, also with empty lines, comment lines, and directive lines between                                                                                                                                                                                                                                                                          | Every version that counts reads a `%%` right after that line as the text of a title or a section; after an empty line or a directive line the drawing is the same, and the next formatting would indent an event line after the `%%`                                             | [fixture: timeline/comments/percent-line-spaces-kept-after-section-word] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-comment-line] [fixture: timeline/comments/percent-line-spaces-kept-after-title-word-at-end] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-empty-line] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-directive-line] [fixture: timeline/comments/percent-line-directive-spaces-kept-after-title-word]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | In a pie or gitGraph diagram, after an `accTitle:` or `accDescr:` that has no value, spaces and tabs after the colon being none, and is not itself the value of the line before it                                                                                                                                                                                                                            | 10.9.8 reads the value from a later line: without the spaces, it takes the `%%` as the value and draws another figure                                                                                                                                                            | [fixture: pie/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: gitgraph/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: pie/comments/percent-line-spaces-kept-after-blank-value] [fixture: pie/comments/percent-line-spaces-kept-after-tab-value] [fixture: gitgraph/comments/percent-line-spaces-kept-after-blank-value] [fixture: pie/comments/percent-line-spaces-kept-after-line-read-as-value]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | In a state diagram, after `classDef` or `style` without styles, or after `note "x" as` without an id                                                                                                                                                                                                                                                                                                          | Without the spaces, the `%%` is read as the style or the id, and the next formatting would move it onto the line of the statement; after `style`, 11.7.0 and later also draw another figure                                                                                      | [fixture: state/comments/percent-line-spaces-kept-after-class-def-without-styles] [fixture: state/comments/percent-line-spaces-kept-after-style-without-styles] [fixture: state/comments/percent-line-spaces-kept-after-note-without-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | In a treemap, inside a `classDef` statement, or after a `classDef` without a style that no `;` ends                                                                                                                                                                                                                                                                                                           | Some of the versions that count reject the line inside the statement; after a `classDef` without a style, the `%%` without the spaces is read as the style, and the next formatting would move it onto the line of `classDef`                                                    | [fixture: treemap/comments/percent-line-spaces-kept-in-class-def] [fixture: treemap/comments/percent-line-spaces-kept-after-class-def-without-style]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | In a railroad diagram, after a `?` that closes no special sequence and before a `?`                                                                                                                                                                                                                                                                                                                           | In EBNF, without the spaces the two marks and the line are a special sequence, and every version that counts draws another figure                                                                                                                                                | [fixture: railroad/comments/percent-line-spaces-kept-between-question-marks]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | In a Venn diagram, inside a `title` that goes on over lines                                                                                                                                                                                                                                                                                                                                                   | The title is printed as written; every version that counts rejects it without the spaces                                                                                                                                                                                         | [fixture: venn/comments/percent-line-spaces-kept-in-title-over-lines]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| In a sequence diagram, after a printed line that ends with the `title:` of an empty message, note, `links`, `link`, `properties`, or `details`, where `title` is the id before the colon, and no empty line remains right after it once mermaid.js removes the directives and comment lines                                                                                                                   | mermaid.js reads the line break as the whitespace before a title and what follows on the next line as its text; some of the versions that count reject it                                                                                                                        | [fixture: sequence/comments/percent-line-spaces-kept-after-title-target] [fixture: sequence/comments/percent-line-spaces-kept-after-title-note] [fixture: sequence/comments/percent-line-spaces-kept-after-title-links] [fixture: sequence/comments/percent-line-spaces-kept-after-title-link] [fixture: sequence/comments/percent-line-spaces-kept-after-title-properties] [fixture: sequence/comments/percent-line-spaces-kept-after-title-details] [fixture: sequence/comments/percent-line-spaces-kept-after-title-and-comment] [fixture: sequence/comments/percent-line-spaces-kept-after-title-and-directive] [fixture: sequence/comments/percent-line-spaces-kept-after-title-blank-and-comment] [fixture: sequence/comments/percent-line-spaces-kept-after-title-and-semicolon] [fixture: sequence/comments/percent-line-spaces-kept-after-title-and-directive-comment]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| In a requirement diagram, after a printed line that ends with an unquoted `title` as the right name of a relationship, a field value, or the last class after `:::` or the last class of a `class` statement that keeps a line break outside quotes, where no empty line is left after that line                                                                                                              | mermaid.js reads the line break as the whitespace before a title and what follows on the next line as its text; some of the versions that count reject it                                                                                                                        | [fixture: requirement/comments/percent-line-spaces-kept-after-title-name] [fixture: requirement/comments/percent-line-spaces-kept-after-title-shorthand] [fixture: requirement/comments/percent-line-spaces-kept-after-title-class] [fixture: requirement/comments/percent-line-spaces-kept-after-title-field] [fixture: requirement/comments/percent-line-spaces-kept-after-title-type]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| In a Venn diagram, after a printed line that ends with `title` as a set name, the last name of a union, the id of a `text`, or the last identifier of a value of `style`, as in `1title`, where no empty line is left after that line                                                                                                                                                                         | mermaid.js reads the line break as the whitespace before a title and what follows on the next line as its text; some of the versions that count reject it or read another figure                                                                                                 | [fixture: venn/comments/percent-line-spaces-kept-after-title-set] [fixture: venn/comments/percent-line-spaces-kept-after-title-union] [fixture: venn/comments/percent-line-spaces-kept-after-title-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-implicit-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-style]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| In a state diagram, after `state "Review" as` without an id, at the end of the text                                                                                                                                                                                                                                                                                                                           | Without the spaces, some of the versions that count draw another figure                                                                                                                                                                                                          | [fixture: state/comments/percent-line-spaces-kept-after-alias-without-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+The three rows for `title:` and `title` in sequence, requirement, and Venn
+diagrams look at the printed text once mermaid.js has removed its directives:
+the `%%` keeps its space only where the line break then follows the word, or its
+colon, directly. It does so in `set title%%{init: {}}%%`. Where a space or a `;`
+is printed between them, the space of the `%%` is dropped:
+`set title %%{init: {}}%%` and `text: title %%{init: {}}%%` keep the space
+before the directive. After `A->>title:` a written space stays, also one that
+follows a directive touching the colon; without a written space, one is printed
+before such a directive. In `A->>title:;%%{init: {}}%%` the `;` stays.
+
+[fixture:
+venn/comments/percent-line-spaces-kept-after-title-and-touching-directive]
+[fixture:
+venn/comments/percent-line-spaces-dropped-after-title-and-spaced-directive]
+[fixture:
+requirement/comments/percent-line-spaces-dropped-after-title-and-spaced-directive]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-and-space]
+[fixture:
+sequence/comments/percent-line-spaces-dropped-after-title-directive-spaced]
+[fixture:
+sequence/comments/percent-line-spaces-dropped-after-title-semicolon-and-directive]
+
+The `;` at the end of `A->>title:;` and a line of only `;` are not printed, so
+they do not come between the word and the `%%`. An empty line between them
+stays, and so does a line of only U+00A0, which is printed empty. A directive on
+a line of its own leaves an empty line, once mermaid.js removes it, where it is
+printed at the first column, and a line of whitespace where it is indented.
+Where an empty line follows the word, the `%%` is not read as a title, unless
+mermaid.js removes that empty line with a comment line after it. A line of
+whitespace after the word is itself read as the title; the space after the `%%`
+lets mermaid.js remove that line together with the comment line.
+
+[fixture: sequence/comments/percent-line-spaces-kept-after-title-and-semicolon]
+[fixture:
+sequence/comments/percent-line-spaces-kept-after-title-and-semicolon-line]
+[fixture:
+sequence/comments/percent-line-spaces-dropped-after-title-blank-between-semicolons]
+[test: sequence whitespace-only line of U+00A0 before a line of `%%`] [fixture:
+venn/comments/percent-line-spaces-dropped-after-title-and-unindented-directive]
+[fixture:
+venn/comments/percent-line-spaces-kept-after-title-and-indented-directive]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-and-blank]
+[fixture:
+sequence/comments/percent-line-spaces-kept-after-title-blank-and-comment]
+
+Spaces and tabs are all that the printer trims at the end of such a line. In a
+`%%` followed by U+00A0 and a space, the U+00A0 stays, so mermaid.js removes the
+line as a comment line also without the space, which is dropped even after
+`A->>title:`.
+
+[test: sequence U+00A0 and a space after `%%` on the line after `title:`]
 
 [test: flowchart: U+2028 before a blank comment] [test: swimlane: U+2028 before
 a blank comment] [test: block: U+2028 before a blank comment] [test: sankey:
@@ -19781,8 +20001,9 @@ directive are therefore outside both the directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
 spaces and tabs at the end of a line. A directive after the `{` is kept on the
 line of the `{`. Text on the line of the `{` is spaced as any other token. This
-holds in every diagram type that has the block. In a flowchart, an opening line
-that holds a U+2028 or a U+2029 stays as written.
+holds in every diagram type that has the block. In a flowchart, the opening line
+of a block over several lines stays as written where a directive and a U+2028 or
+a U+2029 stand on it before the text.
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]
@@ -21145,8 +21366,29 @@ exceptions that follow. A mindmap root on the line of the header moves to a line
 of its own where keeping it there would change the steps of the nodes below it:
 the text would then be one that formatting again indents differently or that
 mermaid.js rejects (see
-[Root on header line](./mindmap.md#root-on-header-line)). Where an agentflow
-diagram is printed in its ordinary layout (see
+[Root on header line](./mindmap.md#root-on-header-line)). In C4, a U+2028 or
+U+2029 printed as a line break [after a description](./c4.md#comments) ends the
+line for both the description and the statement after the comment, including its
+directives. A line break printed
+[inside an empty description before a boundary body](./c4.md#empty-description-blocks)
+also separates the continuation of the call from the line of `} {` when deciding
+their indentation.
+
+[test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
+ps-comment-in-second-empty-block-before-inline-child] [test: c4:
+ls-comment-after-description-with-leading-directive] [test: c4:
+ls-comment-after-description-text-on-next-line] [test: c4:
+ls-comment-after-two-description-semicolons] [test: c4:
+ls-directive-line-then-prefixed-call] [test: c4:
+ls-description-before-call-with-end-directive] [test: c4:
+ls-empty-block-after-split-named-argument] [test: c4:
+ls-empty-block-after-comment-line] [test: c4:
+ls-empty-block-after-directive-line] [test: c4:
+ls-empty-block-after-call-end-directive] [test: c4:
+ls-empty-block-after-call-end-comment] [test: c4:
+ls-empty-block-before-body-opener-comment]
+
+Where an agentflow diagram is printed in its ordinary layout (see
 [Default size branches](./agentflow.md#default-size-branches)), it is below the
 default size, mermaid.js keeps its comments (see
 [Agentflow values, comments, and the default size boundary](#agentflow-values-comments-and-the-default-size-boundary)),
@@ -22304,16 +22546,18 @@ that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 which prints the line empty, as Prettier prints a whitespace-only line, and
 leaves it out at the start of a block. The `comment-takes-line-break` divergence
-is not repaired by moving comments. C4 keeps every semicolon and Unicode segment
-boundary. A segment that holds a kept `;` is formatted as anywhere else, except
-where formatting could change which `;` the line rule ignores and in a
-description block (see [Description blocks](./c4.md#description-blocks)). The
-rule reads a segment from the first `:` after `style` or `classDef` to the last
-`#` before its last kept `;`, with no whitespace between the `:` and the `#`
-(see [Semicolons](./flowchart.md#semicolons)), so the gaps and the padding
-inside that stretch keep whether they hold whitespace, a run becoming one space,
-and the rest of the segment follows the ordinary rules of this diagram.
-Indentation and exterior trailing whitespace remain printer whitespace.
+is not repaired by moving comments. C4 keeps every semicolon and every Unicode
+segment boundary, except a boundary before a comment that prints as a line
+break, also after two ignored semicolons (see [Comments](./c4.md#comments)). A
+segment that holds a kept `;` is formatted as anywhere else, except where
+formatting could change which `;` the line rule ignores and in a description
+block (see [Description blocks](./c4.md#description-blocks)). The rule reads a
+segment from the first `:` after `style` or `classDef` to the last `#` before
+its last kept `;`, with no whitespace between the `:` and the `#` (see
+[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
+that stretch keep whether they hold whitespace, a run becoming one space, and
+the rest of the segment follows the ordinary rules of this diagram. Indentation
+and exterior trailing whitespace remain printer whitespace.
 
 [fixture: c4/indentation/zero-width-directive-after-header-comment] [fixture:
 c4/indentation/zero-width-directive-after-call-comment] [fixture:
@@ -22323,7 +22567,9 @@ c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery] [fixture:
 c4/blank-lines/comment-blank-after] [fixture: c4/final-newline/comment-eof-gap]
 [fixture: c4/line-rule-and-semicolons/semicolon-inline-comment] [fixture:
 c4/line-rule-and-semicolons/semicolon-suffix-spacing] [fixture:
-c4/trailing-whitespace/semicolon-line] [test: c4: ls-line-rule-segments]
+c4/trailing-whitespace/semicolon-line] [test: c4: ls-line-rule-segments] [test:
+c4: ls-comment-after-two-description-semicolons] [test: c4:
+ps-comment-after-description-semicolons-around-directive]
 
 ## Venn implicit text and textual line rules
 
