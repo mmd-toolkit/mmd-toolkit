@@ -2611,13 +2611,11 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
         return readsAsWritten(source, text + source.text.slice(from))
       }
 
-      if (!reads(new Set())) {
-        const changedLines = written.filter(({ offsets }) =>
-          offsets.some((at) => changed.has(at)),
-        )
-        for (const { offsets } of neededKeeps(changedLines, reads)) {
-          for (const at of offsets) omitted.delete(at)
-        }
+      const changedLines = written.filter(({ offsets }) =>
+        offsets.some((at) => changed.has(at)),
+      )
+      for (const { offsets } of neededKeeps(changedLines, reads)) {
+        for (const at of offsets) omitted.delete(at)
       }
     }
   }
@@ -2626,17 +2624,26 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
 }
 
 /**
- * The units of `kept` that have to stay as written: each, in order, is given up
- * where the text then still reads as written (docs/railroad.md, Semicolons).
+ * The units of `kept` that have to stay as written: in order, those are given
+ * up that the text still reads as written without (docs/railroad.md,
+ * Semicolons). `reads` prints the whole diagram, so units are given up
+ * together, and in halves only where one of them has to stay.
  */
 export function neededKeeps<T>(
   kept: readonly T[],
   reads: (kept: ReadonlySet<T>) => boolean,
 ): Set<T> {
-  const needed = new Set(kept)
-  for (const unit of kept) {
-    needed.delete(unit)
-    if (!reads(needed)) needed.add(unit)
+  let needed = new Set(kept)
+  const groups = [kept]
+  for (let group = groups.pop(); group !== undefined; group = groups.pop()) {
+    const rest = new Set(needed)
+    for (const unit of group) rest.delete(unit)
+    if (reads(rest)) {
+      needed = rest
+    } else if (group.length > 1) {
+      const middle = Math.ceil(group.length / 2)
+      groups.push(group.slice(middle), group.slice(0, middle))
+    }
   }
   return needed
 }
