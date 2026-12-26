@@ -934,7 +934,14 @@ mermaid.js が名前の一部として読むときは、その `;` は名前の�
 1 回で `A[style:#x]; connector I %%{x}%% end; %%{y}%%` と印字します。
 `A[style:#x]; connector x  ; %%{y}%%` の後に空白が 2 つ続くときは、
 `A[style:#x]; connector x; %%{y}%%` と印字します。
+そのようなディレクティブが `;` に接し、
+名前のテキストがディレクティブもコメントも持たないときも同じです。
+`A[style:#x]; connector x  ;%%{y}%%` の後に空白が 2 つ続くときは、
+`A[style:#x]; connector x;%%{y}%%` と印字します。
 
+[test: agentflow: spaces before an ignored semicolon that a directive closing the line touches]
+[test: agentflow: spaces before an ignored semicolon that two touching directives closing the line touch]
+[test: agentflow: spaces before an ignored semicolon that a directive closing the line touches, after a flow name]
 [test: agentflow: spaces before an ignored semicolon that a directive ending the line follows]
 [test: agentflow: spaces before an ignored semicolon after a directive and end that a directive ending the line follows]
 [test: agentflow: spaces at the end of a line after a directive, after a

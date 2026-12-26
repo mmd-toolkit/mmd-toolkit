@@ -5819,6 +5819,38 @@ markdown 文字列や swimlane 図でも同じで、
 [fixture: subgraph-header/name-whitespace-after-directive-kept]
 [fixture: subgraph-header/long-markdown-title-runs-kept]
 
+行の規則が無視する `;` がタイトルのない 1 語の名前の終わりにある行では、
+その `;` は読まれないので、
+後ろの空白とタブも名前を終わらせます（[セミコロン](#セミコロン)を参照）。
+`subgraph style:#x; ` の id は生成され、
+`subgraph style:#x;` の id は `style:#x` です。
+行のその後ろにほかに何もないときは、その空白に空白を 1 つ残し、
+`;` は文の終わりの `;` と同じように落とします。
+文をまとめて保つ行（[1 行に 1 文](#1-行に-1-文)を参照）では、
+`;` は空白の前に残します。
+`;` の後ろにディレクティブが続く行でも `;` を残します。
+`;` と最後のディレクティブの間に空白かタブがあるときは、
+それを空白 1 つにして印字すれば名前が終わるので、
+最後のディレクティブの後ろの空白とタブは落とします。
+`subgraph style:#x;  %%{init: {}}%% ` は `subgraph style:#x; %%{init: {}}%%`
+と印字します。
+間に空白もタブもないときは、
+最後のディレクティブの後ろの空白とタブを空白 1 つにします。
+
+[fixture: subgraph-header/name-whitespace-after-ignored-semicolon-kept]
+[fixture: subgraph-header/name-tab-after-ignored-semicolon-kept]
+[fixture: subgraph-header/name-blank-before-ignored-semicolon-kept]
+[fixture: subgraph-header/name-ignored-semicolon-before-comment-line-kept]
+[fixture: subgraph-header/name-ignored-semicolon-before-directive-line-kept]
+[fixture: subgraph-header/name-ignored-semicolon-before-empty-line-kept]
+[fixture: subgraph-header/name-ignored-semicolon-before-empty-description-block-kept]
+[fixture: subgraph-header/name-directive-after-ignored-semicolon-kept]
+[fixture: subgraph-header/name-blank-between-ignored-semicolon-and-directive-kept]
+[fixture: subgraph-header/name-blank-between-directives-after-ignored-semicolon-kept]
+[fixture: subgraph-header/name-ignored-semicolon-swimlane-kept]
+[fixture: subgraph-header/name-ignored-semicolon-on-joined-line-kept]
+[fixture: subgraph-header/name-ignored-semicolon-on-accessibility-line-kept]
+
 ヘッダーと同じ行に書かれた空の説明ブロックの周りの空白も同じです。
 ブロックの前、ブロックの間、最後のブロックと `;` の間の空白がそうで、
 `subgraph "S"accDescr {} accDescr {}` と、

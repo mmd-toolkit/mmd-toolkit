@@ -5499,6 +5499,35 @@ subgraph-header/name-whitespace-before-directive-kept] [fixture:
 subgraph-header/name-whitespace-after-directive-kept] [fixture:
 subgraph-header/long-markdown-title-runs-kept]
 
+A `;` that the line rule ignores at the end of a one-word name without a title
+(see [Semicolons](#semicolons)) is not read, so the spaces and tabs after it end
+the name too: `subgraph style:#x; ` has a generated id, while
+`subgraph style:#x;` has the id `style:#x`. Where nothing else follows them on
+the line, one space stays for them, and the `;` is dropped, as a `;` at the end
+of a statement is. On a line that keeps its statements together (see
+[Statements one per line](#statements-one-per-line)) the `;` stays before the
+space. It stays also where directives follow it on the line. Spaces or tabs
+between the `;` and the last directive are printed as one space, which ends the
+name, and those after the last directive are left out:
+`subgraph style:#x;  %%{init: {}}%% ` is printed
+`subgraph style:#x; %%{init: {}}%%`. Where none stand there, those after the
+last directive become one space.
+
+[fixture: subgraph-header/name-whitespace-after-ignored-semicolon-kept]
+[fixture: subgraph-header/name-tab-after-ignored-semicolon-kept] [fixture:
+subgraph-header/name-blank-before-ignored-semicolon-kept] [fixture:
+subgraph-header/name-ignored-semicolon-before-comment-line-kept] [fixture:
+subgraph-header/name-ignored-semicolon-before-directive-line-kept] [fixture:
+subgraph-header/name-ignored-semicolon-before-empty-line-kept] [fixture:
+subgraph-header/name-ignored-semicolon-before-empty-description-block-kept]
+[fixture: subgraph-header/name-directive-after-ignored-semicolon-kept] [fixture:
+subgraph-header/name-blank-between-ignored-semicolon-and-directive-kept]
+[fixture:
+subgraph-header/name-blank-between-directives-after-ignored-semicolon-kept]
+[fixture: subgraph-header/name-ignored-semicolon-swimlane-kept] [fixture:
+subgraph-header/name-ignored-semicolon-on-joined-line-kept] [fixture:
+subgraph-header/name-ignored-semicolon-on-accessibility-line-kept]
+
 So does the whitespace around the empty description blocks written on the line
 of the header: before a block, between two blocks, and between the last block
 and a `;`, as in `subgraph "S"accDescr {} accDescr {}` and

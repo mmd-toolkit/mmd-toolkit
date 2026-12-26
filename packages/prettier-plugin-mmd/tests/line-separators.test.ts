@@ -2073,6 +2073,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "treeView-beta\n  title t\u2028%% c\n\n  ;\n",
   ],
   [
+    "U+2028 after spaces after an ignored semicolon that ends a flowchart subgraph name",
+    "flowchart LR\nsubgraph style:#x;  \u2028\nend\n",
+    "flowchart LR\n  subgraph style:#x;  \u2028\n  end\n",
+  ],
+  [
+    "U+2029 after spaces after an ignored semicolon that ends a flowchart subgraph name",
+    "flowchart LR\nsubgraph style:#x;  \u2029\nend\n",
+    "flowchart LR\n  subgraph style:#x;  \u2029\n  end\n",
+  ],
+  [
     "U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart",
     "flowchart TD\nsubgraph S;\u2028%% c\nA\nend\n",
     "flowchart TD\n  subgraph S;\u2028%% c\nA\n  end\n",
