@@ -2447,6 +2447,13 @@ globalの所属を平坦化しません。
 [fixture: semicolons/semicolons-drop-member-unsafe]
 [fixture: semicolons/semicolons-flow] [fixture: semicolons/semicolons-global]
 
+`accTitle`、`accDescr`、`direction` の後の `;` で、
+その後の `end` が自分の行に移って初めて行の規則が無視するものは、
+`;` と `end` の間が空白だけなら、
+[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じく、行を残しません。
+
+[fixture: semicolons/direction-semicolon-before-three-moved-ends]
+
 `global` か、題かデータブロックのある `flow` の、
 見出しの行にある空の説明ブロックの後の `;` は、行の続きがディレクティブ、
 コメント、`end` だけなら印字しません。
@@ -2967,6 +2974,28 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 [test: agentflow: U+2029 after `end ;` of a flow on a kept line, then a second `;`]
 [test: agentflow: U+2029 after `end ;` of a flow on a kept line, then the end of the text]
 [test: agentflow: U+2029 between `end` and `;` of a flow on a kept line, then a comment]
+
+行の規則は、独立した行に移る `end` とその前の文字列を 2 つの行として読みます。
+規則が無視する `;` が `end` と一緒にもう一方の行へ移るときは、
+残る行では `end` の前の `;` が無視されるものになることがあります。
+無視されるものと扱うのは、値の中の `;` や `click` のような語があるときなど、
+その行の文がまとまって残るときと、`;` が行を終えていて、
+前の文から読んで規則が当たるときです。
+そのとき、`x["style:#x"]-->direction; end; end` のように行末になるなら取り除き、
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`
+のようにそうでなければ、
+その周りの空白をほかの無視される `;` の周りと同じように印字します。
+`x["style:#y"]; w; %%{init: {}}%% end;` では文がそれぞれの行に移るので、
+`w` の後ろの `;` は文を区切るだけです。
+`accDescr {};accDescr {};end` のように、
+無視される `;` が `end` の前に残るときは、
+代わりにほかの `;` を無視されるものとは扱いません。
+
+[fixture:
+semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
+semicolons/header-line-block-semicolon-dropped]
+[fixture: semicolons/moved-end-separator-before-directive]
 
 `flow` の `end` の後ろに、同じ行で、外側の `flow` の `end` だけが続くときは、
 内側の `end` も自分の行に移ります。

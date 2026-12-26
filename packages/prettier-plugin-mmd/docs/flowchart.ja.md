@@ -217,6 +217,23 @@ direction 行はそれより前へは届きません。
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
 
+文やサブグラフの名前の終わりの `accTitle`、`accDescr`、
+`direction` の後の `;` で、
+その後の `end` が自分の行に移って初めて規則が無視するものも、
+`;` と `end` の間が空白だけなら同じです。
+サブグラフの中の `x["style:#y"]; w-->direction; end;` では、
+1 回目の整形で行を分けます。
+間にディレクティブか空の説明ブロックがある所では、行はまとめたままにします。
+
+[fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-before-three-moved-ends]
+[fixture: statements-one-per-line/direction-semicolon-of-a-subgraph-name-before-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-kept-before-a-directive-and-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-a-moved-end]
+[test: flowchart: a `;` after `direction` before moved ends goes with the U+2028 line]
+
 文はそれぞれ 1 行に置きます。
 この形は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
@@ -1316,6 +1333,36 @@ subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の
 `;` なしで印字します。
 
 [fixture: semicolons/closing-semicolon-between-subgraph-ends-dropped]
+
+行の規則は、独立した行に移る `end` とその前の文字列を 2 つの行として読みます。
+規則が無視する `;` が `end` と一緒にもう一方の行へ移るときは、
+残る行では `end` の前の `;` が無視されるものになることがあります。
+無視されるものと扱うのは、値の中の `;` や `click` のような語があるときなど、
+その行の文がまとまって残るときと、`;` が行を終えていて、
+前の文から読んで規則が当たるときです。
+そのとき、`x["style:#x"]-->direction; end; end` のように行末になるなら取り除き、
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`
+のようにそうでなければ、
+その周りの空白をほかの無視される `;` の周りと同じように印字します。
+`x["style:#y"]; w; %%{init: {}}%% end;` では文がそれぞれの行に移るので、
+`w` の後ろの `;` は文を区切るだけです。
+`accDescr {};accDescr {};end` のように、
+無視される `;` が `end` の前に残るときは、
+代わりにほかの `;` を無視されるものとは扱いません。
+
+[fixture:
+semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
+semicolons/moved-end-ignored-semicolon-stays-before-end] [fixture:
+semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped]
+[fixture: semicolons/moved-end-separator-before-directive]
+[fixture: semicolons/moved-end-separator-before-empty-block]
+[fixture: semicolons/moved-end-separator-before-directive-without-space]
+[fixture: semicolons/moved-end-separator-after-style-statement-before-directive]
+[fixture: semicolons/moved-end-separator-swimlane-before-directive]
+[fixture: semicolons/moved-end-separator-style-statement-last]
+[fixture: semicolons/moved-end-separator-style-statement-first]
+[fixture: semicolons/moved-end-ignored-semicolon-on-line-kept-by-value]
 
 subgraph の `end` の後ろに、同じ行で、
 外側の subgraph の `end` だけが続くときは、内側の `end` も自分の行に移ります。

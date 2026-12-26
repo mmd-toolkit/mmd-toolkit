@@ -7,6 +7,7 @@ import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   lineStartOf,
+  findSemicolonsIgnoredBeforeMovedClosings,
 } from "./kept-lines.ts"
 import {
   findDirectionTextLines,
@@ -110,11 +111,12 @@ export function findAgentflowKeptLines(
     source,
     statements,
   )
+  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
   const separators = findSeparatorsAfterWords(
     source,
     statements,
     agentflowWordsReadWithLineBreaks,
-  )
+  ).filter(({ range }) => !ignored.has(range[0]))
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
