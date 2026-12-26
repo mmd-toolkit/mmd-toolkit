@@ -502,14 +502,10 @@ export function printAccessibilityLine(
   ) {
     return undefined
   }
-  // A U+2028 or U+2029 ends a part of the line for the line rule, and one that
-  // the form with the `:` drops, as between the `{` and the text, would let the
-  // rule read the text with what stands before it.
-  const written = source.text.slice(...statement.range)
   if (
-    (written.includes("\u2028") || written.includes("\u2029")) &&
-    editsChangeIgnoredSemicolons(
+    dropsSeparatorThatTheLineRuleReads(
       source,
+      statement.range,
       stretch?.start ?? statement.range[0],
       printedColonEdits(source, block),
     )
@@ -666,6 +662,25 @@ function commentsAfterAllowed(source: Source, end: number): boolean {
   )
 }
 
+/**
+ * A U+2028 or U+2029 ends a part of the line for the line rule, and one that
+ * the form with the `:` drops, as between the `{` and the text, would let the
+ * rule read the text with what stands before it. Whether the `edits` of the
+ * block at `range`, on the printed line from `start`, do that.
+ */
+function dropsSeparatorThatTheLineRuleReads(
+  source: Source,
+  range: Range,
+  start: number,
+  edits: readonly TextEdit[],
+): boolean {
+  const written = source.text.slice(...range)
+  return (
+    (written.includes("\u2028") || written.includes("\u2029")) &&
+    editsChangeIgnoredSemicolons(source, start, edits)
+  )
+}
+
 /** The colon spelling on a joined line or in the text read before layout. */
 interface DescriptionForm {
   readonly edits: TextEdit[]
@@ -750,6 +765,10 @@ export function descriptionFormOf(
     const following = followingOf(source, statement, kept, semicolon)
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
+    if (
+      dropsSeparatorThatTheLineRuleReads(source, statement.range, start, edits)
+    )
+      return undefined
     if (following === "trivia")
       return { edits, print: directive ? "rewrite" : "joined", semicolon }
     edits.push({ range: [following, following], replacement: "\n" })
@@ -829,7 +848,11 @@ function inCynefinHiddenBody(source: Source, offset: number): boolean {
 export function prepareDescriptionBlocksAndCynefinLines(
   source: Source,
   graph:
-    Pick<GraphLayouts<GraphStatement>, "keptLines" | "editsBefore"> | undefined,
+    | Pick<
+        GraphLayouts<GraphStatement>,
+        "keptLines" | "editsBefore" | "editsAtSplit"
+      >
+    | undefined,
 ): {
   text: string | undefined
   verbatim: ReadonlyMap<number, number>
@@ -881,7 +904,18 @@ export function prepareDescriptionBlocksAndCynefinLines(
         appendItems(changes.spacing, graph.editsBefore(source, node.range[0]))
     } else if (form.print !== "rewrite") return
     appendItems(changes.spacing, form.edits)
+    const split =
+      form.split === undefined
+        ? undefined
+        : graph?.editsAtSplit?.(
+            source,
+            changes.start,
+            node.range[0],
+            form.split,
+          )
+    appendItems(changes.rewrites, split?.before ?? [])
     if (form.print === "rewrite") appendItems(changes.rewrites, form.edits)
+    appendItems(changes.rewrites, split?.after ?? [])
     if (form.split !== undefined) changes.start = form.split
   })
 

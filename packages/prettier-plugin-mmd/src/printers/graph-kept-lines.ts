@@ -1,5 +1,6 @@
 import {
   descriptionFormOf,
+  forEachNode,
   isEmptyStatementInBlock,
 } from "./accessibility-form.ts"
 import { appendItems, findNodes } from "./collections.ts"
@@ -54,6 +55,7 @@ import {
   findFirstIndex,
   isInlineWhitespace,
   isWhitespace,
+  previousRead,
   readDiagramText,
   textRead,
 } from "./source.ts"
@@ -469,6 +471,21 @@ export interface GraphLayouts<Statement extends GraphStatement> {
   ) => AtomLayout
   readonly keptLines: (source: Source) => KeptLines
   /**
+   * What else changes where a description block takes the `:` before layout and
+   * the line from `start` is split at `split`: the `;` before `block` that the
+   * line would then ignore, and what the printer leaves out of the line that
+   * starts at `split`.
+   */
+  readonly editsAtSplit?: (
+    source: Source,
+    start: number,
+    block: number,
+    split: number,
+  ) => {
+    readonly before: readonly TextEdit[]
+    readonly after: readonly TextEdit[]
+  }
+  /**
    * Whether the spacing that the layouts give the statements from `from` to
    * `to`, which stand on one line, changes which `;` the line rule ignores.
    */
@@ -723,6 +740,30 @@ function protect(
 }
 
 /**
+ * Whether the `;` at `offset`, which the line rule ignores as written, changes
+ * the members of a flow once it is read: after a description block it is an
+ * empty statement, which a flow counts as a member, and which in a `global`
+ * takes that member from a flow (diagrams/agentflow.md).
+ */
+function changesMembers(source: Source, offset: number): boolean {
+  if (!source.ignoredSemicolons.has(offset)) return false
+  let at = previousRead(source, offset)
+  while (isWhitespace(source.text[at])) at = previousRead(source, at)
+  if (nodesAt(source, at)[0]?.type !== "AgentflowAccDescrBlockStatement")
+    return false
+  const [holder] = nodesAt(source, offset)
+  if (holder?.type === "AgentflowFlowStatement") return true
+  if (holder?.type !== "AgentflowGlobalStatement") return false
+  let listed = false
+  forEachNode(source.root.body, (node) => {
+    listed ||=
+      node.type === "AgentflowFlowStatement" &&
+      node.body.some((item) => item.type === "AgentflowEmptyStatement")
+  })
+  return listed
+}
+
+/**
  * Compare all the changes together first. One gap can let a different colon
  * reach a hash when another gap would break the only written match. Where the
  * styles alone are safe, print them and keep the gaps needed for that reading.
@@ -764,7 +805,8 @@ function protectJoinedLine(
       (block !== undefined &&
         block.range[0] < offset &&
         source.ignoredSemicolons.has(offset)) ||
-      findValueHolder(source, offset) !== undefined
+      findValueHolder(source, offset) !== undefined ||
+      changesMembers(source, offset)
     )
   }
 

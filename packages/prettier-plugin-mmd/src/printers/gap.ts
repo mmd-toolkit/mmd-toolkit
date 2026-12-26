@@ -70,6 +70,7 @@ import {
   findTokenStartingAt,
   findTokenEndingBefore,
   findTriviaBetween,
+  isInlineWhitespace,
   isSpaceOrTab,
   isWhitespace,
   previousRead,
@@ -977,7 +978,10 @@ export function isDroppedBeforeComment(
   if (source.text[offset] !== ";" || source.ignoredSemicolons.has(offset))
     return false
   let position = offset + 1
-  while (isSpaceOrTab(source.text[position]) || source.text[position] === ";")
+  while (
+    isInlineWhitespace(source.text[position]) ||
+    source.text[position] === ";"
+  )
     position++
   if (
     findTriviaBetween(source, position, position + 1).at(0)?.type !== "Comment"

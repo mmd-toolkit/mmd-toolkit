@@ -32,6 +32,8 @@ import {
   classifyAgentflowStatement,
   endsWithBlankName,
   findHeadingNameEnd,
+  findSemicolonsIgnoredUpTo,
+  findSemicolonsReadFrom,
   findNeededEndAfterSemicolon,
   isDroppedAtTopLevel,
   isEmptyDescriptionBlock,
@@ -62,8 +64,20 @@ import {
 } from "./source.ts"
 
 /** A flow or global contributes its header to the layout of a joined line. */
-export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
-  graphStatementLayout<AgentflowStatement>(
+export const agentflowLayouts: GraphLayouts<AgentflowStatement> = {
+  // The text with the `:` must parse as the printed lines do. A `;` that the
+  // line rule would ignore once the line ends after the block separates its
+  // statements by a line break, and one that it ignored as written and reads
+  // on the split line is left out (docs/agentflow.md, Names and headings).
+  editsAtSplit: (source, start, block, split) => ({
+    before: findSemicolonsIgnoredUpTo(source, start, block, split).map(
+      (offset) => ({ range: [offset, offset + 1], replacement: "\n" }),
+    ),
+    after: findSemicolonsReadFrom(source, split, split, source.text.length).map(
+      (offset) => ({ range: [offset, offset + 1], replacement: "" }),
+    ),
+  }),
+  ...graphStatementLayout<AgentflowStatement>(
     findAgentflowKeptLines,
     (source, statement, nested, read) => {
       const classified = classifyAgentflowStatement(statement)
@@ -84,7 +98,8 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
         read,
       )
     },
-  )
+  ),
+}
 
 /**
  * Prints the body of an agentflow and the nodes below it, to the end of the
@@ -304,6 +319,15 @@ function agentflowBlockRules(
       ) && agentflowLayouts.spacingChangesIgnored(source, from, to),
     neededEndAfterSemicolon: (statement) =>
       findNeededEndAfterSemicolon(source, statement),
+    // A statement printed as written can start on a line that is split, whose
+    // `;` mermaid.js then reads (docs/agentflow.md, Names and headings).
+    writtenReplacements: (statement, stretchStart) =>
+      findSemicolonsReadFrom(
+        source,
+        stretchStart,
+        Math.max(stretchStart, statement.range[0]),
+        findPrintedEnd(source, statement),
+      ).map((offset) => ({ range: [offset, offset + 1], text: "" })),
     keepsWhitespaceLineAfterComment: false,
     // A real comment after a separator needs no retained semicolon, unlike
     // flowchart's percent-as-vertex text (docs/agentflow.md, Comments).

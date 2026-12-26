@@ -16107,14 +16107,15 @@ U+2029 でも同じです。
 [corpus fixture: usecase/gram-a11y-next-line-marker]
 [test: accessibility blocks: usecase spaces-and-tabs-before-the-brace]
 
-本文の前にディレクティブがないブロックは、
-`:` を使う形が U+2028 か U+2029 を落とし、
+ブロックは、`:` を使う形が U+2028 か U+2029 を落とし、
 そのために行の規則が無視する `;` が変わるときも、ブロックのまま残します。
 行の規則はその文字を越えて読まないので、落とすと規則が本文を、
 同じ行の前にあるものと合わせて読むことになります。
 flowchart では、`A["style;"];accDescr {`、U+2028、` :#x;}` の説明は `:#x;` で、
 その行に `accDescr: :#x;` と書くと `:#x` になります。
 `accDescr` と `{` の間の U+2028 でも、同じようにブロックを残します。
+本文の前のディレクティブの横にある U+2028 でも同じで、`accDescr %%{wrap}%% {`、
+U+2028、` :#x;}` はブロックのまま残します。
 本文の中のものはどちらの形にも残るので、判断に使うのは落とすものだけです。
 同じ行の `{`、U+2028、`style`、U+2029、`:#x;}` は、`accDescr: style`、U+2029、
 `:#x;` と印字します。
@@ -16122,6 +16123,9 @@ swimlane 図、agentflow と、`participant style;` の後の sequence 図でも
 同じようにブロックを残します。
 
 [test: U+2028 before the text of a flowchart description block after a style word]
+[test: U+2028 before the text of a flowchart description block with a directive before the brace after a style word]
+[test: U+2029 before the text of a flowchart description block with a directive before the brace after a style word]
+[test: U+2028 before a directive in a flowchart description block after a style word]
 [test: U+2028 between the keyword and the brace of a flowchart description block after a style word]
 [test: U+2028 before a flowchart description text that holds U+2029 after a style word]
 [test: U+2029 before the text of a flowchart description block after a style word]

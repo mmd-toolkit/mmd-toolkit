@@ -62,6 +62,7 @@ import {
   keepsStyleTerminator,
   lineEndOf,
   lineStartOf,
+  nodesAt,
 } from "./kept-lines.ts"
 import {
   findClosedDirectiveRangeStartingAt,
@@ -69,6 +70,7 @@ import {
   findFirstIndex,
   findSeparatorGapAround,
   findTokensBetween,
+  findTriviaAt,
   isSeparatorGapBeforeMark,
 } from "./source.ts"
 import type { Source } from "./source.ts"
@@ -425,8 +427,7 @@ function readNameAroundIgnoredSemicolons(
  * only spaces and tabs follow them up to the end of the line, and a space or
  * tab stands before them. The range takes them and that whitespace in only
  * because of the whitespace at the end of the line, so the name is read as
- * without them (docs/agentflow.md, Names and headings). None for a name that
- * holds no directive after its first character.
+ * without them (docs/agentflow.md, Names and headings).
  */
 function findDirectivesClosingLine(
   source: Source,
@@ -446,9 +447,7 @@ function findDirectivesClosingLine(
     first--
   const closing = directives.slice(first)
   const position = closing.at(0)?.start
-  return position !== undefined &&
-    isSpaceOrTab(source.text[position - 1]) &&
-    findTriviaBetween(source, start, position).length > 0
+  return position !== undefined && isSpaceOrTab(source.text[position - 1])
     ? closing
     : []
 }
@@ -744,6 +743,15 @@ function findNeededNameEnd(
   if (!needsText && !endsInClick) return undefined
   const tailEnd = findNameTailEnd(source, textEnd)
   if (source.text[tailEnd] !== ";" && !holdsRemoved(source, textEnd, tailEnd))
+    return undefined
+  // As after the last `;` of a line (`findNeededEndAfterSemicolon`): the line
+  // break ends the click context, and the indentation of an emptied line is
+  // then the text that the name needs.
+  if (
+    endsInClick &&
+    source.text[skipDirectivesAt(source, textEnd)] === ";" &&
+    readLineAfterName(source, tailEnd, isFlow) === "indented"
+  )
     return undefined
   const run = readNameGap(source, textEnd)
   if (run === undefined) return printedEnd
@@ -1293,6 +1301,81 @@ export function isReadOnSplitLine(source: Source, offset: number): boolean {
   const after = findFirstIndex(starts, (start) => start > offset)
   const from = Math.max(lineStartOf(source, offset), starts[after - 1] ?? 0)
   return !isIgnoredByLineRule(source, offset, from)
+}
+
+/**
+ * The `;` from `start` to `end` that the line rule ignores as written and reads
+ * where the printed line starts at `from`, as where a statement moves to a line
+ * of its own, and that then change what the text before them is: one that ends
+ * an entity (common.md, Entities), or that a name ending in a click reads as
+ * its own text (diagrams/agentflow.md, Names, strings, and click text). A `;`
+ * of a comment is not among them, since a comment holds it either way. Only the
+ * line of `from` starts elsewhere than as written, so none of a later line is
+ * among them.
+ */
+export function findSemicolonsReadFrom(
+  source: Source,
+  from: number,
+  start: number,
+  end: number,
+): number[] {
+  const lineEnd = Math.min(end, lineEndOf(source, from))
+  return [...source.ignoredSemicolons].filter(
+    (offset) =>
+      start <= offset &&
+      offset < lineEnd &&
+      (endsEntityName(source, offset) || joinsClickName(source, offset)) &&
+      findTriviaAt(source, offset)?.type !== "Comment" &&
+      !isIgnoredByLineRule(source, offset, from),
+  )
+}
+
+/**
+ * Whether the `;` at `offset` touches the text of a name that ends in a click,
+ * which then reads it as part of itself.
+ */
+function joinsClickName(source: Source, offset: number): boolean {
+  const name = nodesAt(source, offset).find(
+    (node) => node.type === "AgentflowName",
+  )
+  if (name === undefined) return false
+  const textEnd = findNameTextEnd(source, ...name.range)
+  return (
+    skipDirectivesAt(source, textEnd) === offset &&
+    readNameNeeds(source, name, textEnd).endsInClick
+  )
+}
+
+/**
+ * The `;` from `start` to `block` that separate statements and that the line
+ * rule ignores once the line ends at `end`. A `;` of a statement or of a
+ * comment separates none.
+ */
+export function findSemicolonsIgnoredUpTo(
+  source: Source,
+  start: number,
+  block: number,
+  end: number,
+): number[] {
+  const found: number[] = []
+  for (let offset = start; offset < block; offset++) {
+    if (
+      source.text[offset] !== ";" ||
+      source.ignoredSemicolons.has(offset) ||
+      findTriviaAt(source, offset) !== undefined
+    )
+      continue
+    const holder = nodesAt(source, offset).at(0)?.type
+    if (
+      (holder === undefined ||
+        holder === "AgentflowDiagram" ||
+        holder === "AgentflowFlowStatement" ||
+        holder === "AgentflowGlobalStatement") &&
+      isIgnoredByLineRule(source, offset, lineStartOf(source, offset), end)
+    )
+      found.push(offset)
+  }
+  return found
 }
 
 /**
