@@ -4360,8 +4360,8 @@ click-statements/erased-click-then-semicolon-line-then-semicolon-and-unclosed-di
 click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-directive-and-semicolon-and-unclosed-directive-line]
 [test: agentflow: a U+2028 after a semicolon that is left out after a click]
 
-A directive that is not closed joins `;%%{wrap x` with the next line, and on
-such a line the `;` stays elsewhere: where a statement or another `;` follows
+A directive that is not closed joins `;%%{wrap x` with the next line. On such a
+line, the `;` stays in the other cases: where a statement or another `;` follows
 it, after another `;`, after whitespace that follows a directive, after a
 comment line or an empty line, and where a directive follows whitespace on the
 statement's line. Where a comment that ends with a `;` is the first thing after
