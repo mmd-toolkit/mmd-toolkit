@@ -565,11 +565,14 @@ mermaid.js が名前を読む前にディレクティブを取り除き、名前
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
-隙間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+隙間の U+2028 と U+2029 には、空白とタブと同じ規則を適用します。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+そこで、`flow style:` と `[#x;]` の間の U+2028 は、
+タイトルのエンティティの `;` を残すために空白 1 つにします。
 
 [test: agentflow: U+2028 between a flow name and its title]
 [test: agentflow: U+2029 between a connector name and its title]
+[test: agentflow: U+2028 before a flow title with an entity]
 
 データブロックの `@{` は、タイトルがない通常の 1 つの部分からなる名前に、
 タイトルの `[` と同じく接します。
@@ -2300,14 +2303,40 @@ flow の題や名前やデータの文字になります。
 [fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-split]
 [fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
 
-[フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、文をまとめた行では、
-`style`、`classDef`、`linkStyle` のスタイルを整形する前と後で、
+[フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、
+文をまとめた行全体の空白を整える前と後で、
 行の規則がどの `;` を無視するかを比べます。
-新たに無視される `;` があれば、それらのスタイルの並びの中の空白は、
-書かれたままにします（色の 16 進の数字は、このときも小文字にします）。
-mermaid.js が新たに読む `;` がエンティティ（`#word;`）を閉じたり、
-値の一部になったりするときも同じです。
-書かれた `accTitle:` や `accDescr:` の後の題や説明もそのような値です。
+空白を足すか取ると読み方が変わる隙間は、
+空白があるかないかを書かれたままにします。
+`A-->click;style A fill:red;B["a:b"]-->C#35;` では、
+2 つ目の矢印のどちら側に空白を入れても、
+mermaid.js は `#35;` をエンティティとして読み、行を拒否します。
+そこで `A --> click;style A fill: red;B["a:b"]-->C#35;` と印字します。
+`A-->click;style A fill:red;` の後の `B:[   #z];D` では、
+`;` が引き続き `D` の前で文を区切るよう、空白 3 つを 1 つにします。
+
+[fixture: kept-lines/edge-before-entity]
+[fixture: kept-lines/spaces-before-separator]
+
+行末の `;` の後のディレクティブやコメントには、区切りは要りません。
+ただし `connector "" ;` のように、名前 `""` に要る空白をコメントが取る所では、
+`;` を残します（[Names and headings](#names-and-headings)）。
+`%% #35;` の `;` もコメントの一部なので、
+行の規則が無視するかどうかで読み方は変わりません。
+余分な `;` は、subgraph と同じく `flow` ではメンバーに数えますが、
+`global` では数えません。
+
+[fixture: kept-lines/heading-before-directive]
+[fixture: kept-lines/label-before-comment]
+[fixture: kept-lines/empty-name-before-comment]
+[fixture: kept-lines/entity-in-comment]
+[fixture: kept-lines/empty-statement-in-flow]
+[fixture: kept-lines/empty-statement-in-global]
+
+スタイルを整えると読み方が変わり、
+ほかの隙間を書かれたままにしてもそれを防げないときは、
+スタイルの並びの中の空白を書かれたままにします（色の 16 進の数字は、
+このときも小文字にします）。
 `A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;`
 と印字します。
 新たに読まれる `;` が文を区切るだけのときは、
@@ -3224,10 +3253,14 @@ agentflow-beta TB
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 `flow` や `global` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
@@ -3237,11 +3270,22 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-整形器はそれを落とします。
-ほかの行の行末では、no-break space と U+3000 は、
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
+最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[test: accessibility blocks: agentflow runs before an ignored semicolon that text follows]
+[test: accessibility blocks: agentflow runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: agentflow runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: agentflow no-break space on the line of the brace before a directive line]
+[test: accessibility blocks: agentflow no-break space before a comment line stays]
+[test: accessibility blocks: agentflow no-break space before a directive line after text stays]
+[test: accessibility blocks: agentflow no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: agentflow no-break space on the line of the brace before a comment line]
+[fixture: accessibility/block-run-before-ignored-semicolon]
 [fixture: accessibility/block-trailing-whitespace]
 [fixture: accessibility/block-trailing-tab]
 [fixture: accessibility/block-trailing-before-comment-looking-line]
@@ -3250,6 +3294,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: accessibility/block-trailing-semicolon]
 [fixture: accessibility/block-trailing-text-on-brace-line]
 [test: accessibility blocks: agentflow no-break-space-at-line-ends]
+[test: accessibility blocks: agentflow line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: agentflow line-separator-after-the-opening-brace]
 [test: accessibility blocks: agentflow whitespace-before-line-separators-kept]
 [test: accessibility blocks: agentflow whitespace-at-the-end-of-the-text]
 

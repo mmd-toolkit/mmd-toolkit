@@ -535,11 +535,14 @@ and
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
-A U+2028 or U+2029 in the gap is left out as spaces and tabs are, except where
-[Line separators](./sequence.md#line-separators) keeps it.
+A U+2028 or U+2029 in the gap follows the same rule as spaces and tabs, except
+where [Line separators](./sequence.md#line-separators) keeps it. Between
+`flow style:` and `[#x;]`, a U+2028 therefore becomes one space to keep the `;`
+of the entity in the title.
 
 [test: agentflow: U+2028 between a flow name and its title] [test: agentflow:
-U+2029 between a connector name and its title]
+U+2029 between a connector name and its title] [test: agentflow: U+2028 before a
+flow title with an entity]
 
 The `@{` of a data block touches an ordinary single-part name that has no title,
 as the `[` of a title does: `connector github @{ protocol: "mcp" }` is printed
@@ -2126,16 +2129,37 @@ kept-lines/ignored-semicolon-in-string-with-own-trigger-split] [fixture:
 kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), the formatter
-compares which `;` the line rule ignores on a kept line before and after
-formatting the styles of `style`, `classDef`, and `linkStyle`. The whitespace in
-those style lists stays as written (color digits still take lower case) if the
-rule would start ignoring a `;`, or if mermaid.js would start reading one as the
-end of an entity (`#word;`) or as part of a value, including the title or
-description after a written `accTitle:` or `accDescr:`.
-`A-->click;style A fill:#f00;` is printed `A --> click;style A fill:#f00;`. A
-newly read `;` that only separates statements does not keep them.
-`A-->click;style A fill:#f00,stroke-width:2px;` is printed
-`A --> click;style A fill: #f00, stroke-width: 2px;`.
+compares which `;` the line rule ignores before and after spacing a whole kept
+line. In each gap where adding or removing whitespace would change the reading,
+the formatter keeps whether whitespace was written there. In
+`A-->click;style A fill:red;B["a:b"]-->C#35;`, a space on either side of the
+second arrow would make mermaid.js read `#35;` as an entity and reject the line,
+so it is printed `A --> click;style A fill: red;B["a:b"]-->C#35;`. In
+`B:[   #z];D` after `A-->click;style A fill:red;`, the three spaces become one
+so that the `;` still separates `D`.
+
+[fixture: kept-lines/edge-before-entity] [fixture:
+kept-lines/spaces-before-separator]
+
+A directive or comment after a final `;` needs no separator, except where the
+comment would take the space that the name `""` needs, as in `connector "" ;`
+(see [Names and headings](#names-and-headings)). Whether the line rule ignores
+the `;` in `%% #35;` makes no difference either, since it belongs to the
+comment. An extra `;` counts as a member of a `flow`, as in a subgraph, but a
+`global` has no such members.
+
+[fixture: kept-lines/heading-before-directive] [fixture:
+kept-lines/label-before-comment] [fixture: kept-lines/empty-name-before-comment]
+[fixture: kept-lines/entity-in-comment] [fixture:
+kept-lines/empty-statement-in-flow] [fixture:
+kept-lines/empty-statement-in-global]
+
+The whitespace in the style lists stays as written (color digits still take
+lower case) where spacing them would change the reading and keeping the other
+gaps does not prevent that. `A-->click;style A fill:#f00;` is printed
+`A --> click;style A fill:#f00;`. A newly read `;` that only separates
+statements does not keep them. `A-->click;style A fill:#f00,stroke-width:2px;`
+is printed `A --> click;style A fill: #f00, stroke-width: 2px;`.
 
 [fixture: kept-lines/style-before-ignored-semicolon-on-kept-line-kept] [test:
 U+2029 after the ignored `;` of an agentflow style on a kept line] [fixture:
@@ -3000,23 +3024,40 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. So do the lines of a description
-that keeps its columns, in a `flow` or the `global` body. At the end of the text
-there are exceptions. Where only whitespace follows up to a `}` on a line of its
-own, a U+2028 or a U+2029 is dropped with the whitespace beside it, and the
-whitespace before a `;` that the line rule ignores is printed as one space.
-Where only whitespace follows such a `;` up to a `}` on its line, the whitespace
-before the `;` is not printed, and one space stands before the `}` where
-whitespace stood on either side of the `;`; after another `;` with only
-whitespace and directives between them, it stays as written. The formatter drops
-the other whitespace at the end of the last line of text, such as a no-break
-space; at the end of another line of text, a no-break space and a U+3000 change
-the accessible text, so they stay as written.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. The lines of a
+description that keeps its columns, in a `flow` or the `global` body, stay as
+written too. At the end of the text there are exceptions. Where only whitespace
+follows up to a `}` on a line of its own, a U+2028 or a U+2029 is dropped with
+the whitespace beside it, and the whitespace before a `;` that the line rule
+ignores is printed as one space. Where only whitespace follows such a `;` up to
+a `}` on its line, the whitespace before the `;` is not printed, and one space
+stands before the `}` where whitespace stood on either side of the `;`; after
+another `;` with only whitespace and directives between them, it stays as
+written. The formatter keeps other whitespace at the end of a line of text, such
+as a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
-[fixture: accessibility/block-trailing-whitespace] [fixture:
+[test: accessibility blocks: agentflow runs before an ignored semicolon that
+text follows] [test: accessibility blocks: agentflow runs before an ignored
+semicolon in a text of two lines] [test: accessibility blocks: agentflow runs
+before an ignored semicolon that only a directive follows] [test: accessibility
+blocks: agentflow no-break space on the line of the brace before a directive
+line] [test: accessibility blocks: agentflow no-break space before a comment
+line stays] [test: accessibility blocks: agentflow no-break space before a
+directive line after text stays] [test: accessibility blocks: agentflow no-break
+space in a block printed with the colon is left out] [test: accessibility
+blocks: agentflow no-break space on the line of the brace before a comment line]
+[fixture: accessibility/block-run-before-ignored-semicolon] [fixture:
+accessibility/block-trailing-whitespace] [fixture:
 accessibility/block-trailing-tab] [fixture:
 accessibility/block-trailing-before-comment-looking-line] [fixture:
 accessibility/block-trailing-before-directive-line] [fixture:
@@ -3024,8 +3065,10 @@ accessibility/block-trailing-before-closed-directive] [fixture:
 accessibility/block-trailing-semicolon] [fixture:
 accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
 agentflow no-break-space-at-line-ends] [test: accessibility blocks: agentflow
-whitespace-before-line-separators-kept] [test: accessibility blocks: agentflow
-whitespace-at-the-end-of-the-text]
+line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
+agentflow line-separator-after-the-opening-brace] [test: accessibility blocks:
+agentflow whitespace-before-line-separators-kept] [test: accessibility blocks:
+agentflow whitespace-at-the-end-of-the-text]
 
 ### Multiline statements and values
 

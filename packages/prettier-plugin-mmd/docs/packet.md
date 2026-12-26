@@ -535,29 +535,33 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace and directives follow such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, except after another `;` with only
-whitespace and directives between them. One space stands before the `}` where
-whitespace stood before it, and none where none did, except where the line of
-the `}` holds a `;` that the line rule ignores after another `;` with only
-whitespace and directives between them: the block then stays as written. The
-formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-Rule 1 keeps the line breaks between the lines of text.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where only whitespace and directives follow such a `;` up to a `}` on its
+line, the whitespace before the `;` is not printed, except after another `;`
+with only whitespace and directives between them. One space stands before the
+`}` where whitespace stood before it, and none where none did, except where the
+line of the `}` holds a `;` that the line rule ignores after another `;` with
+only whitespace and directives between them: the block then stays as written.
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written where the block keeps its braces and something other
+than whitespace follows it before the `}`. Elsewhere it prints it as it prints
+spaces and tabs there. Rule 1 keeps the line breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. The whitespace at the end of
-the last line of text is dropped where the closer stands on a line of its own,
-and is printed as one space where the closer follows it on that line. A separate
-`}` aligns with the line that holds the `{`.
+Prettier prints the statements of a function body. The spaces and tabs at the
+end of the last line of text are dropped where the closer stands on a line of
+its own and printed as one space where the closer follows on that same line. A
+separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -571,7 +575,17 @@ closing brace. A directive whose lines after the first start with `*` is the
 exception: the spaces at the start of those lines change, as
 [Directives](./flowchart.md#directives) says.
 
-[fixture: packet/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
+[test: accessibility blocks: packet runs before an ignored semicolon that text
+follows] [test: accessibility blocks: packet runs before an ignored semicolon in
+a text of two lines] [test: accessibility blocks: packet runs before an ignored
+semicolon that only a directive follows] [test: accessibility blocks: packet
+no-break space before a comment line stays] [test: accessibility blocks: packet
+no-break space before a directive line after text stays] [test: accessibility
+blocks: packet no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: packet no-break space on the line of the brace
+before a comment line] [fixture:
+packet/description-blocks/block-run-before-ignored-semicolon] [fixture:
+packet/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 packet/description-blocks/brace-on-a-later-line]
 
 [corpus fixture: packet/common-block-bare]
@@ -588,8 +602,11 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: packet no-break-space-at-line-ends] [test: accessibility blocks: packet
-whitespace-before-line-separators-kept] [test: accessibility blocks: packet
-whitespace-at-the-end-of-the-text]
+line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
+packet line-separator-after-the-opening-brace] [test: accessibility blocks:
+packet no-break-space-before-brace-one-space] [test: accessibility blocks:
+packet whitespace-before-line-separators-kept] [test: accessibility blocks:
+packet whitespace-at-the-end-of-the-text]
 
 [fixture: packet/description-blocks/description-columns]
 

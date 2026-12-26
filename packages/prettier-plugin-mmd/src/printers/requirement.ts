@@ -138,7 +138,7 @@ function printDiagram(
       end: source.text.length,
       isTopLevel: true,
     },
-    statementBlockRules(source),
+    statementBlockRules(source, options),
   )
   const header = openingLine(
     printLine(source, options, layoutKeywordHeader(source, keyword), 0),
@@ -171,7 +171,7 @@ function printBody(
       end: closing.range[0],
       isTopLevel: false,
     },
-    bodyBlockRules(source),
+    bodyBlockRules(source, options),
   )
   const header = openingLine(
     printLine(
@@ -193,8 +193,12 @@ function printBody(
  * no line break, so no line of only whitespace is kept after one
  * (docs/requirement.md, Comments).
  */
-function statementBlockRules(source: Source): BlockRules<RequirementStatement> {
+function statementBlockRules(
+  source: Source,
+  options: ParserOptions<MermaidAst>,
+): BlockRules<RequirementStatement> {
   return {
+    indentationAfterTitle: indentationOf(options, statementDepth),
     kept: findRequirementKeptLines(source),
     printedEnd: (statement) => statement.range[1],
     holdsStatements: (statement) =>
@@ -212,8 +216,12 @@ function statementBlockRules(source: Source): BlockRules<RequirementStatement> {
 }
 
 /** The block rules of the items of a body: each ends at its last token, and none holds others or is dropped. */
-function bodyBlockRules(source: Source): BlockRules<RequirementBodyItem> {
+function bodyBlockRules(
+  source: Source,
+  options: ParserOptions<MermaidAst>,
+): BlockRules<RequirementBodyItem> {
   return {
+    indentationAfterTitle: indentationOf(options, itemDepth),
     kept: findRequirementKeptLines(source),
     printedEnd: (item) => item.range[1],
     holdsStatements: () => false,

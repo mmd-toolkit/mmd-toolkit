@@ -293,14 +293,98 @@ Markdown 文字列、辺のテキスト、subgraph の題や名前でも同じ�
 文をまとめたまま残す行は、行末の `;` も残します。
 `A-->click;` のように改行を読む語がある行や、
 説明ブロックのある subgraph の見出しの行も同じです。
-その行の `style`、`classDef`、`linkStyle` の文のスタイルを整形する前と後で、
-行の規則がどの `;` を無視するかを比べます。
-新たに無視される `;` があれば、それらのスタイルの並びの中の空白は、
-書かれたままにします。
+行全体の空白を整える前と後で、行の規則がどの `;` を無視するかを比べます。
+読み方が変わるのは、文の後に要る `;` を mermaid.js が新たに無視するときと、
+新たに読む `;` がエンティティ（`#word;`）を閉じたり、
+値の一部になったりするときです。
+書かれた `accTitle:` や `accDescr:` が行末まで読む題や説明もそのような値です。
+新たに読まれる `;` が文を区切るだけのときと、
+新たに無視される `;` が行末にあってどの文にも要らないときは、何も変わりません。
+
+読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
+空白があるかないかを書かれたままにします。
+`A-->click;style A fill:red;B["a:b"]-->C#35;` では、
+ラベルの `:` が矢印を越えて `#` に届きます。
+その矢印のどちら側に空白を入れても、
+mermaid.js は `#35;` をエンティティとして読み、行を拒否します。
+そこで、スイムレーンでも同じく、
+`A --> click;style A fill: red;B["a:b"]-->C#35;` と印字します。
+規則はディレクティブを除いた行を読むので、
+矢印の横にディレクティブがあっても同じです。
+次の場合も同じです。
+矢印の先が `C["#x;` と続きの `y"]` で、空白を入れるとラベルが変わる場合。
+`;C#35;` の前の呼び出し `f(style:x,#y)` で、コンマの後の隙間の場合。
+`style` や `classDef` がラベルの続きの行にある場合。
+
+[fixture: statements-one-per-line/edge-before-entity]
+[fixture: statements-one-per-line/swimlane-edge-before-entity]
+[fixture: statements-one-per-line/directive-before-edge]
+[fixture: statements-one-per-line/edge-before-value]
+[fixture: statements-one-per-line/argument-gap]
+[fixture: statements-one-per-line/continued-label]
+
+空白を取ると `:` が `#` に届くようになる所でも、同じ理由で空白を残します。
+`A-->click;style A fill:red;` の後の `B:[ #z];D` や `subgraph a: [#x];D` では、
+取ると規則が `D` の前の `;` を無視します。
+`B:[ #z]-->click;` では `click` の後に要る `;` を、
+`B:[ #z];;` では subgraph のメンバーに数える `;` を無視します。
+subgraph の外では、ほかの `;` の後の `;` と、
+説明ブロックの `}` の後の `;` は何も区切らないので、
+`B:[ #z];;D` は `B:[#z];;D` と印字します。
+subgraph の `end` の後の `;` は次の語を離しているので、
+`B:[ #z];end;D` の空白は残します。
+`B:[ #z];` で終わる行は、改行が文を終えるので `B:[#z];` と印字します。
+その `;` の後にディレクティブがあっても同じです。
+`N:[ #z]-->direction;` の頂点 `direction` の後も、
+下の行で次に来るテキストが
+[方向の値](../../spec/docs/diagrams/flowchart.ja.md#文の文脈) でなければ、
+改行で文が終わります。
+それが `TB` なら、`;` を失うと 2 行が 1 つの方向の文になります。
+値の前に空行、コメント行、印字で落とす `;` があっても同じです。
+`;` は、その行に単独で書いた形でも、`;TB` の形でもかまいません。
+印字に残る `;` があれば、値と `direction` はつながりません。
+subgraph の中の `;` と、
+`;TB-->click;` のように文をまとめたまま残す行の先頭の `;` がそうです。
+
+[fixture: statements-one-per-line/label-gap-before-separator]
+[fixture: statements-one-per-line/label-gap-before-second-separator]
+[fixture: statements-one-per-line/label-gap-before-block-separator]
+[fixture: statements-one-per-line/label-gap-before-separator-after-end]
+[fixture: statements-one-per-line/heading-gap]
+[fixture: statements-one-per-line/required-terminator]
+[fixture: statements-one-per-line/empty-statement]
+[fixture: statements-one-per-line/label-gap-before-end]
+[fixture: statements-one-per-line/label-before-directive]
+[fixture: statements-one-per-line/call-before-directive]
+[fixture: statements-one-per-line/direction-at-end]
+[fixture: statements-one-per-line/direction-before-value]
+[fixture: statements-one-per-line/direction-before-value-after-empty-line]
+[fixture: statements-one-per-line/direction-before-value-after-semicolon]
+[fixture: statements-one-per-line/direction-before-semicolon-in-subgraph]
+[fixture: statements-one-per-line/direction-before-semicolon-of-joined-line]
+[fixture: statements-one-per-line/direction-before-semicolon-of-verbatim-line]
+
+`A-->click;style A fill:red;` の後の `B:[%%{init: {}}%% %%#z];D` では、
+ラベルの先頭の `%%` をディレクティブに付けて印字します。
+`:` が `#` に届かず、`;` が引き続き `D` の前で文を区切るよう、
+空白はディレクティブの前に置きます。
+
+[fixture: statements-one-per-line/directive-before-percent-label]
+
+次の場合は、隙間を通常どおり整えます。
+`B["a:b"]-->C#35;` の前に `X["q:#"]` があるときのように、
+規則が同じ `;` を無視し続ける場合。
+`B["a: b" ]-->C[#z];D` のように、ほかの空白が `:` を `#` に届かせない場合。
+`B["a:b"]-->C[#z];` のように、新たに読まれる `;` が行を終えるだけの場合。
+
+[fixture: statements-one-per-line/edge-after-another-match]
+[fixture: statements-one-per-line/blank-in-label]
+[fixture: statements-one-per-line/edge-before-separator]
+
+その行の `style`、`classDef`、`linkStyle` の文のスタイルは、
+整えると読み方が変わり、ほかの隙間を書かれたままにしてもそれを防げないときに、
+並びの中の空白を書かれたままにします。
 色の 16 進の数字は、このときも小文字にします。
-mermaid.js が新たに読む `;` がエンティティ（`#word;`）を閉じたり、
-値の一部になったりするときも同じです。
-書かれた `accTitle:` や `accDescr:` が行末まで読む題や説明も、そのような値です。
 例えば、`#f00;` がエンティティになると mermaid.js が行を拒否するので、
 `A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;` と印字し、
 `A-->click;style A fill:#F00;` も同じに印字します。
@@ -352,6 +436,19 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 その行のスタイルは書かれたままにします。
 
 [fixture: statements-one-per-line/link-style-comma-would-hide-semicolon]
+
+スタイルとほかの隙間は、まとめて判断します。
+`B["a:b"]-->C#35;` の前の `A-->click;style A fill:#f00,stroke:red;`
+のスタイルは、通常どおり整えます。
+矢印に空白がなければ、ラベルの `:` で規則が `;` を無視し続けるからです。
+`B["a: b"]` のときは、`#` に届く `:` が `fill:#f00` のものだけなので、
+スタイルを書かれたままにして矢印に空白を入れます。
+`B:[ #z];C#35;` の前では両方を整えます。
+`B:[#z]` で規則が同じ `;` を無視するからです。
+
+[fixture: statements-one-per-line/style-and-edge]
+[fixture: statements-one-per-line/style-with-blank-in-label]
+[fixture: statements-one-per-line/style-and-label-gap]
 
 入力
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
@@ -2331,6 +2428,47 @@ Prettier は `x = a+b` を `x = a + b;` と印字します。
 [fixture: arrow-spacing/text-between-other-link-kinds]
 [fixture: arrow-spacing/directive-in-text-between-arrows]
 
+太線の矢印の末尾の `=` に接して書かれた `"` は、
+mermaid.js がこの 2 文字を引用符で囲んだ
+[HTML 属性値](../../spec/docs/common.ja.md#html-属性の引用符)
+の始まりと読むところでは、接したままにします。
+辺のテキストの前でも、辺の後ろのノードの前でも同じです。
+mermaid.js はタグの中の `="…"` を `='…'` と読みます。
+`A["<a"]` の後ろで、後の `>` がタグを閉じるとき、
+`B =="y"==> C` の辺のテキストは両側の一重引用符を含む `'y'` で、
+`B ==="C"` の辺の後ろのノードは `'C'` です。
+空白を置くと `"` は文字列の始まりになります。
+辺のテキストは `y` に変わり、対象にするどの版も違う図を描きます。
+`B === "C"` は、対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+タグの外や、`==` と `"` の間に空白、ディレクティブ、
+コメント行を書いたところでは、
+`==` の最後の `=` からは引用符で囲んだ HTML 属性値が始まりません。
+mermaid.js はディレクティブやコメント行を取り除く前に、
+タグの中の `="` を探します。
+このとき、辺のテキストが文字列なら、ほかと同じように印字します（`B == y ==> C`、
+[Quotes](#quotes) を参照）。
+
+[fixture: arrow-spacing/thick-link-tag]
+[fixture: arrow-spacing/thick-link-tag-arrow]
+[fixture: arrow-spacing/thick-link-tag-circle]
+[fixture: arrow-spacing/thick-link-tag-cross]
+[fixture: arrow-spacing/thick-link-tag-space]
+[fixture: arrow-spacing/thick-link-no-tag]
+[fixture: arrow-spacing/thick-link-tag-id]
+[fixture: arrow-spacing/thick-link-tag-directive]
+[fixture: arrow-spacing/thick-link-tag-comment]
+[fixture: arrow-spacing/thick-link-tag-long]
+[fixture: arrow-spacing/thick-link-tag-both]
+[fixture: arrow-spacing/thick-link-tag-markdown]
+[fixture: arrow-spacing/thick-link-tag-edge-id]
+[fixture: arrow-spacing/thick-link-tag-swimlane]
+[fixture: arrow-spacing/thick-link-tag-swimlane-id]
+[fixture: arrow-spacing/thick-link-tag-comment-opens]
+[fixture: arrow-spacing/thick-link-tag-closing-quote]
+
 `|` で囲んだラベルは矢印とその `|` に接し、辺の id はその `@` と矢印に接します。
 矢印から離すと、ラベルや id は別のものに読めますが、
 mermaid.js はどちらもその矢印の一部として読むので、
@@ -2458,6 +2596,26 @@ flowchart LR
 ```
 
 入力
+([arrow-spacing/thick-link-tag-input.mmd](../tests/fixtures/flowchart/arrow-spacing/thick-link-tag-input.mmd)):
+
+```mmd
+flowchart LR
+A["<a"]
+B =="y"==> C
+D["c>"]
+```
+
+出力
+([arrow-spacing/thick-link-tag-output.mmd](../tests/fixtures/flowchart/arrow-spacing/thick-link-tag-output.mmd)):
+
+```mmd
+flowchart LR
+  A["<a"]
+  B =="y" ==> C
+  D["c>"]
+```
+
+入力
 ([arrow-spacing/pipe-label-input.mmd](../tests/fixtures/flowchart/arrow-spacing/pipe-label-input.mmd)):
 
 ```mmd
@@ -2564,9 +2722,10 @@ mermaid.js は空白とタブがいくつあっても同じ空のテキストと
 
 [fixture: label-inner-whitespace/all-whitespace-every-shape]
 
-引用符で囲んだラベルは書かれたまま残しますが、
+引用符が残るラベル（[Quotes](#quotes) を参照）は書かれたまま残しますが、
 閉じの引用符と閉じ括弧の間の空白は落とします。
-`A["x" ]` は `A["x"]` に、`B{"x" }`、`C(("x" ))`、`D[/"t" /]` も同じです。
+`A["x (y)" ]` は `A["x (y)"]` と印字し、`B{"x (y)" }`、`C(("x (y)" ))`、
+`D[/"x (y)" /]` も同じです。
 閉じ引用符の後の空白はラベルの区切りの内側の余白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 空白とタブについては落とします。
@@ -2574,6 +2733,7 @@ Prettier は `f( "x" )` を `f("x");` と印字します。
 
 [fixture: label-inner-whitespace/quotes-kept]
 [fixture: label-inner-whitespace/string-closing-touches]
+[fixture: label-inner-whitespace/quoted-string-closing-touches]
 
 落とすのは、閉じの引用符と同じ行にある空白だけで、引用符と括弧の間の改行、
 コメント行、ディレクティブは残り、
@@ -2596,7 +2756,7 @@ mermaid.js は `%%` を行の先頭でだけコメントとして読み、
 [test: U+2029 at the start of the continuation line that closes a flowchart label]
 
 接続のラベルを閉じる `|` も同じく閉じ引用符に接します。
-`A-->|"x" |B` は `A -->|"x"| B` と印字し、
+`A-->|"x (y)" |B` は `A -->|"x (y)"| B` と印字し、
 引用符と `|` の間のディレクティブは残し、
 U+2028 と U+2029 は空白とタブと同じに落とします。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
@@ -2916,6 +3076,18 @@ mermaid.js の行の規則が空白を読みうる位置（[セミコロン](#�
 [fixture: link-label-form/swimlane-unclosed-directive-on-line-as-written-to-pipes]
 [test: swimlane link with one space before an ignored semicolon on a kept line]
 [test: swimlane link with spaces around an ignored semicolon on a kept line]
+
+swimlane 図で、
+閉じる矢印の末尾の `=` と直後の `"` から引用符で囲んだ HTML
+属性値が始まるときは、ラベルを 2 つの矢印の間に残します。
+`B == wide ==="C"` の `wide` を移すと `=` と `"` が離れ、
+mermaid.js はノードの id の位置にある `"C"` を文字列と読みます。
+対象にするどの版も `B ===|wide| "C"` を拒否します（詳しくは
+[表](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形) を参照）。
+
+[fixture: link-label-form/swimlane-thick-link-tag-id]
+[fixture: link-label-form/swimlane-thick-link-tag-id-quoted]
+[fixture: link-label-form/swimlane-thick-link-tag-id-markdown]
 
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
@@ -3257,10 +3429,14 @@ flowchart LR
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 `subgraph` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
@@ -3270,11 +3446,21 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-整形器はそれを落とします。
-ほかの行の行末では、no-break space と U+3000 は、
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
+最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[test: accessibility blocks: flowchart runs before an ignored semicolon that text follows]
+[test: accessibility blocks: flowchart runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: flowchart runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: flowchart no-break space before a comment line stays]
+[test: accessibility blocks: flowchart no-break space before a directive line after text stays]
+[test: accessibility blocks: flowchart no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: flowchart no-break space on the line of the brace before a comment line]
+[fixture: accessibility-lines/block-run-before-ignored-semicolon]
 [fixture: accessibility-lines/block-trailing-whitespace]
 [fixture: accessibility-lines/block-trailing-tab]
 [fixture: accessibility-lines/block-trailing-before-comment-line]
@@ -3290,6 +3476,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: accessibility-lines/swimlane-block-trailing-semicolon]
 [fixture: accessibility-lines/swimlane-block-trailing-text-on-brace-line]
 [test: accessibility blocks: flowchart no-break-space-at-line-ends]
+[test: accessibility blocks: flowchart line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: flowchart line-separator-after-the-opening-brace]
 [test: accessibility blocks: flowchart whitespace-before-line-separators-kept]
 [test: accessibility blocks: swimlane no-break-space-at-line-ends]
 [test: accessibility blocks: swimlane whitespace-before-line-separators-kept]
@@ -5302,9 +5490,9 @@ markdown 文字列や swimlane 図でも同じで、
 subgraph の id は `subGraph0` になり、空白がなければ `S` になります。
 id が見えるのは、文がそれを挙げるときです。
 `click S href "u"` が後にあるとき、最初のブロックの前、ブロックの間、
-最後のブロックと `;` の間に空白がない形は、クラスタがリンクの対象になり、
-クラスに `clickable` が付きます。
-空白がある形は、そうなりません。
+最後のブロックと `;` の間に空白がない形は、
+クラスタに `clickable` の class が付きます。
+空白がある形には付きません。
 これは対象にするどの版でも、各版が既定で使うレイアウトで起こり、
 既定が ELK の版では `dagre` でも起こります。
 詳しくは
@@ -5328,9 +5516,58 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 [test: U+2029 before the `;` and a directive after an empty description block that touches a subgraph name holding `style:#`, in a swimlane diagram]
 [test: U+2028 between two empty description blocks that touch a subgraph name holding `style:#`, in a flowchart]
 
-最後のブロックの後の空白に改行が続くときは、改行として読まれ、数えません。
+最後のブロックの後の空白に改行が続くときは、改行として読まれ、
+次の場合を除いて数えません。
 
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
+
+10.9.8 は、その空白を名前の末尾として読みます。
+名前と改行の間に、ブロックのほかに何もないときは、
+タイトルのない 1 語の名前が生成された id になります。
+生成される id は、`subGraph` に、
+その subgraph より前に終わる subgraph の数を続けたものです。
+`subgraph "S"accDescr {}` の後に空白があると `subGraph0`、
+空白がなければ `S` です。
+10.9.8 にない `swimlane-beta` は対象外です。
+ディレクティブと、行の規則が無視する `;` は、そこにあるものとして数えません。
+
+整形すると id が変わりうる行は、この行と、
+名前の前に空白文字が 2 つ以上ある行 (後述) です。
+これらの行は、図全体で 1 度、まとめて決めます。
+ほかの文が、いずれかの行の名前か、`subGraph` に数字だけが続く id を挙げるか、
+いずれかの行の名前自体がその形のときは、すべて書かれたまま残します。
+id を挙げるのは、頂点、辺の id、`style`、`class`、`click`、`:::`、`@{ }`、
+ほかの subgraph の名前で、書かれた位置は問いません。
+そのような id を何も挙げなければ、すべて整形します。
+この決まりは、図がどの id を挙げるかを読み、
+mermaid.js が文を取る順は読みません。
+そのため、subgraph より前の `click` だけが id を挙げる行のように、
+整形しても同じに描ける行の一部も残します。
+行ごとに決めないのは、1 行だけを整形すると、
+2 つの subgraph が同じ id になりうるからです。
+
+[fixture: subgraph-header/blanks-after-block-click-kept]
+[fixture: subgraph-header/blanks-after-block-class-kept]
+[fixture: subgraph-header/blanks-after-block-vertex-kept]
+[fixture: subgraph-header/blanks-after-block-style-kept]
+[fixture: subgraph-header/blanks-after-block-same-name-kept]
+[fixture: subgraph-header/blanks-after-block-generated-id-kept]
+[fixture: subgraph-header/blanks-after-block-two-blocks-kept]
+[fixture: subgraph-header/blanks-after-block-graph-kept]
+[fixture: subgraph-header/blanks-after-block-elk-vertex-kept]
+[fixture: subgraph-header/blanks-after-block-directive-kept]
+[fixture: subgraph-header/blanks-after-block-ignored-semicolon-kept]
+[fixture: subgraph-header/blanks-after-block-click-before-kept]
+[fixture: subgraph-header/blanks-after-block-two-headers-kept]
+[fixture: subgraph-header/blanks-after-block-generated-name-kept]
+[fixture: subgraph-header/blanks-after-block-and-before-name-kept]
+[fixture: subgraph-header/name-leading-space-generated-id-edge-kept]
+[fixture: subgraph-header/name-leading-space-generated-id-inline-class-kept]
+[fixture: subgraph-header/name-leading-space-generated-id-vertex-data-kept]
+[fixture: subgraph-header/blanks-after-block-and-before-name-dropped]
+[fixture: subgraph-header/blanks-after-block-swimlane-dropped]
+[fixture: subgraph-header/blanks-after-block-two-words-dropped]
+[test: blanks after the blocks of a subgraph line that a click names]
 
 ヘッダーの行が、名前の末尾から最初の `;` までに、
 ブロックを除いて空白を持たないときは、名前だけが読まれるので、
@@ -5338,7 +5575,7 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 ブロックをそれぞれ独立した行に印字します。
 `subgraph "S"accDescr {}` は、`subgraph S` と、
 次の行の `accDescr {}` になります。
-ここでも、改行だけが後に続く空白は数えません。
+ここでも、改行だけが後に続く空白は、同じ場合を除いて数えません。
 
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own]
 [fixture: subgraph-header/blocks-touching-name-swimlane]
@@ -5367,12 +5604,12 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 [test: U+2028 after the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
 
 そのような空白が名前やブロックの後に続くとき、つまり最初のブロックの前、
-ブロックの間、`;` の前、ディレクティブの前にあるときは、
+ブロックの間、`;` の前にあるときは、間にディレクティブがあっても、
 subgraph の id は生成されたものになり、ブロックは、
 その後の `;` とディレクティブとともに、ヘッダーの行に書かれたまま残します。
 ブロックを、その後のディレクティブとともに、`;` なしで独立した行に置くと、
-その id はタイトルが挙げる id になり、
-後ろの `click U` がそれにリンクを付けます。
+その id はタイトルが挙げる id になり、後ろの `click U` が、
+そのクラスタに `clickable` の class を付けます。
 そのため、対象にするどの版でも SVG が変わります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -5381,29 +5618,53 @@ subgraph の id は生成されたものになり、ブロックは、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 にあります。
 
-タイトルのない 1 語の名前の前の空白は、`subgraph` と名前の間に、
-ディレクティブを除いて空白文字が 2 つ以上あり、
-別の文がその名前を id として挙げているときは、書かれたまま残します。
-挙げる文は、頂点、`style`、`class`、`click`、同じ名前の subgraph です。
+そのような行で `subgraph` の前に文があるとき (`end;subgraph "S" accDescr {}`
+など) は、行を 1 つのまま残します。
+この行は、そこで終わる subgraph と、そこで始まる subgraph をつなぎます。
+そのような行がいくつもあれば、いくつもの subgraph がつながります。
+ブロックのない `end;subgraph T` のような行は、2 行に分けて印字するので、
+何もつなぎません。
+`subgraph` の前に文があってもなくても、
+その subgraph とそれにつながる subgraph の `subgraph` か `end`
+がある行のどれも、ほかの理由で書かれたまま残らなければ、
+それらの本文は整形します。
+このとき、本文に書かれたまま残る行があっても、ほかの行は残しません。
+
+[fixture: subgraph-header/whitespace-before-block-following-end-kept]
+[fixture: subgraph-header/blanks-after-block-following-end-kept]
+[fixture: subgraph-header/kept-line-in-body-before-following-end]
+[fixture: subgraph-header/kept-line-in-body-after-following-end]
+[fixture: subgraph-header/kept-line-after-following-end]
+[fixture: subgraph-header/kept-line-in-body-with-statement-after-end]
+[fixture: subgraph-header/kept-line-in-body-between-joined-subgraphs]
+[fixture: subgraph-header/kept-line-after-joined-subgraphs]
+[fixture: subgraph-header/kept-line-in-body-after-split-end]
+
+タイトルのない 1 語の名前の前の空白も、`subgraph` と名前の間に、
+ディレクティブを除いて空白文字が 2 つ以上あるときは、id が変わることがあります。
 対象にする版の一部は、その最初の文字をキーワードの後の区切りとして読み、
 残りを名前のテキストの始まりとして読むので、
 その版では subgraph の id が生成され、空白 1 つの形では名前が id になります。
 `subgraph  S` の後の `S --> Z` は、その版では 2 つの頂点の間の辺で、
 `subgraph S` では subgraph からの辺です。
-後ろの `click S href "u"` は、空白 1 つの形では subgraph にリンクを付け、
-もう一方では何にも付きません。
+後ろの `click S href "u"` は、
+空白 1 つの形ではクラスタに `clickable` の class を付け、
+もう一方では何にも付けません。
+後ろの `click subGraph0 href "u"` は、その逆です。
 swimlane 図を描く、対象にする版の一部も、そう読みます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-id を挙げる文がなければ、id は見えないので、空白は 1 つにします。
+このような行は、まとめて決める行 (上述) の 1 つです。
+それらを整形するときは、空白を 1 つにします。
 タイトルのある名前、複数の語の名前、タブ 1 つの場合も同じです。
 `subgraph` の後の名前の前は、空白 1 つです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 Prettier が `return  x` を `return x;` と印字するのと同じく、
-タイトルのある名前、複数の語の名前、id を挙げる文のない 1 語の名前の前や、
+タイトルのある名前、複数の語の名前、id が変わりようのない 1 語の名前の前や、
 タブ 1 つの場合に、この空白 1 つの形を与えます。
 
+[fixture: subgraph-header/name-leading-space-generated-id-swimlane-kept]
 [fixture: subgraph-header/name-leading-space-run-named-kept]
 [fixture: subgraph-header/name-leading-space-run-style-kept]
 [fixture: subgraph-header/name-leading-space-run-class-kept]
@@ -6209,11 +6470,6 @@ flowchart LR
 
 次のものは、変えると図が変わるか、入力が拒否されるので、
 いつも書かれたまま残します。
-
-- ラベルが引用符で囲まれているかどうか。
-  `A[text]` と `A["text"]` はラベルの種類が違います。
-
-  [fixture: label-inner-whitespace/quotes-kept]
 
 - `&` の前後に空白があるかどうか。
   `A&B` は頂点 1 つ、`A & B` は 2 つで、`A &B` は拒否されます。
