@@ -2791,7 +2791,8 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 印字でメンバーから外れる `;` と、メンバーに増える `;` は、
 図全体でまとめて判断します。
 どの行の空白を整えても、説明ブロックで行を分けても、
-行の規則が無視するようになる `;` と、読むようになる `;` がこれに当たります。
+単独の行に `end` を移しても、行の規則が無視するようになる `;` と、
+読むようになる `;` がこれに当たります。
 そのため、ほかの行の変更でメンバーが保たれる行は、空白を入れます。
 `A-->click;style A fill:#f00,stroke:red;accDescr {};` を `global` に書き、
 その下の `flow` にもう一度書くと、どちらの行にも空白を入れます。
@@ -2805,6 +2806,23 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 [test: agentflow: a flow keeps its spacing beside a global line that loses its semicolon]
 [test: agentflow: a global is spaced where another global gives the semicolon]
 [test: agentflow: spacing kept where a later flow of the same id gives another member and then a semicolon]
+
+`flow f;A-->click;B[style];C:[ #x];accDescr {d};end;` では、
+`end` を単独の行に移すと、ブロックの後の `;` が行の末尾になるので、
+`#x` の前の空白を残します。
+`;end;` が `;;end` なら空白を整えます。
+行の規則が無視するのは 2 つ目の `;` だけで、
+先の `;` がメンバーのまま残るためです。
+`#x` の前に空白を書いていない場合は、
+空白の入れ方によらず `end` を移すとメンバーが失われるので、
+行を書かれたままにします。
+説明ブロックのない行も同じで、
+`flow f;A-->click;B[style];C:[#x];;end;` は書かれたままになります。
+
+[fixture: kept-lines/end-after-member-semicolon-kept]
+[fixture: kept-lines/double-semicolon-before-end-spaced]
+[fixture: kept-lines/end-after-member-semicolon-without-space-kept]
+[fixture: kept-lines/end-after-member-semicolon-without-description-kept]
 
 書かれたまま印字する文は、原文では行頭でなかった所が、
 印字では行頭になることがあります。

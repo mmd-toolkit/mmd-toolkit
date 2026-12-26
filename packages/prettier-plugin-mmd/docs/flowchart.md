@@ -424,17 +424,30 @@ line in a subgraph, in a flowchart] [test: U+2029 before a `;` that follows the
 styles of a line in a subgraph, in a flowchart]
 
 The `;` that printing takes from the members or adds to them are judged
-together, for the whole diagram: those that spacing any line, or splitting it at
-a description block, would let the line rule ignore or read. A line whose
-splitting would change the members that mermaid.js lists in a subgraph is
-printed as written. In a subgraph, `A[style:#x];; accDescr {%%{b}%%d} B;` is
-kept, since splitting after the block would make the rule ignore the second `;`,
-a member, and so is
+together, for the whole diagram: those that spacing any line, splitting it at a
+description block, or moving an `end` to a line of its own would let the line
+rule ignore or read. A line whose splitting would change the members that
+mermaid.js lists in a subgraph is printed as written. In a subgraph,
+`A[style:#x];; accDescr {%%{b}%%d} B;` is kept, since splitting after the block
+would make the rule ignore the second `;`, a member, and so is
 `style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};`, where the
 split would let the rule read the last `;`.
 
 [fixture: statements-one-per-line/member-semicolon-before-split-description]
 [fixture: statements-one-per-line/read-semicolon-after-split-description]
+
+In `subgraph s;A-->click;B[style];C:[ #x];accDescr {d};end;`, moving `end` to
+its own line leaves the `;` after the block at the end of the line, so the space
+before `#x` stays. With `;;end` in place of `;end;`, the line is spaced: the
+rule ignores only the second `;`, and the first stays the member. Where `#x` is
+written without the space, moving `end` would lose the member whatever the
+spacing, so the line stays as written. So does a line without a description
+block, as `subgraph s;A-->click;B[style];C:[#x];;end;`.
+
+[fixture: statements-one-per-line/end-after-member-semicolon-kept] [fixture:
+statements-one-per-line/double-semicolon-before-end-spaced] [fixture:
+statements-one-per-line/end-after-member-semicolon-without-space-kept] [fixture:
+statements-one-per-line/end-after-member-semicolon-without-description-kept]
 
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
@@ -629,9 +642,10 @@ ignore the last `;` and the `;` that counts as a member. With `B:[ #z]` kept,
 spacing the styles would leave neither rule matching. The formatter keeps both
 style lists and prints `B:[ #z];;accDescr: d;`, so the member stays and the
 description is `d`. The same holds with
-`style A fill:#f00,stroke:red;classDef k fill:red;` instead. With another
-description before the member, the line ends in
-`B:[ #z];accDescr { a };;accDescr: d;`.
+`style A fill:#f00,stroke:red;classDef k fill:red;` instead. In
+`B:[ #z];accDescr {a};;accDescr {d};`, both `;` after the first description give
+the same member, and the rules ignore only the second of them and the final `;`,
+so the line is spaced and ends in `B:[#z];accDescr { a };;accDescr: d;`.
 
 [fixture: statements-one-per-line/classdef-before-style-and-description]
 [fixture: statements-one-per-line/style-before-classdef-and-description]

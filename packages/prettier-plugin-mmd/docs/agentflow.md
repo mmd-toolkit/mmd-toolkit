@@ -2588,12 +2588,12 @@ global drops the empty statement before a line that is printed as written]
 its own spacing]
 
 The `;` that printing takes from the members or adds to them are judged
-together, for the whole diagram: those that spacing any line, or splitting it at
-a description block, would let the line rule ignore or read. So a line is spaced
-where the changes of another line keep the members. In
-`A-->click;style A fill:#f00,stroke:red;accDescr {};`, written in a `global` and
-again in a `flow` below it, both lines are spaced, since the `;` that the
-`global` gets takes the one of the `flow`. With
+together, for the whole diagram: those that spacing any line, splitting it at a
+description block, or moving an `end` to a line of its own would let the line
+rule ignore or read. So a line is spaced where the changes of another line keep
+the members. In `A-->click;style A fill:#f00,stroke:red;accDescr {};`, written
+in a `global` and again in a `flow` below it, both lines are spaced, since the
+`;` that the `global` gets takes the one of the `flow`. With
 `A-->click;style A fill:red;B:[ #z];;accDescr {d}` in a `global` below such a
 `flow` instead, spacing that line loses its `;`, so the line of the `flow` keeps
 its style list.
@@ -2603,6 +2603,19 @@ its style list.
 semicolon] [test: agentflow: a global is spaced where another global gives the
 semicolon] [test: agentflow: spacing kept where a later flow of the same id
 gives another member and then a semicolon]
+
+In `flow f;A-->click;B[style];C:[ #x];accDescr {d};end;`, moving `end` to its
+own line leaves the `;` after the block at the end of the line, so the space
+before `#x` stays. With `;;end` in place of `;end;`, the line is spaced: the
+rule ignores only the second `;`, and the first stays the member. Where `#x` is
+written without the space, moving `end` would lose the member whatever the
+spacing, so the line stays as written. So does a line without a description
+block, as `flow f;A-->click;B[style];C:[#x];;end;`.
+
+[fixture: kept-lines/end-after-member-semicolon-kept] [fixture:
+kept-lines/double-semicolon-before-end-spaced] [fixture:
+kept-lines/end-after-member-semicolon-without-space-kept] [fixture:
+kept-lines/end-after-member-semicolon-without-description-kept]
 
 A statement that is printed as written can start a printed line where it started
 no written one: a `flow` whose `end` stands on a line that stays as written

@@ -419,7 +419,8 @@ statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 印字でメンバーから外れる `;` と、メンバーに増える `;` は、
 図全体でまとめて判断します。
 どの行の空白を整えても、説明ブロックで行を分けても、
-行の規則が無視するようになる `;` と、読むようになる `;` がこれに当たります。
+単独の行に `end` を移しても、行の規則が無視するようになる `;` と、
+読むようになる `;` がこれに当たります。
 行を分けると mermaid.js が subgraph に載せるメンバーが変わる行は、
 書かれたままにします。
 subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
@@ -431,6 +432,23 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 
 [fixture: statements-one-per-line/member-semicolon-before-split-description]
 [fixture: statements-one-per-line/read-semicolon-after-split-description]
+
+`subgraph s;A-->click;B[style];C:[ #x];accDescr {d};end;` では、
+`end` を単独の行に移すと、ブロックの後の `;` が行の末尾になるので、
+`#x` の前の空白を残します。
+`;end;` が `;;end` なら空白を整えます。
+行の規則が無視するのは 2 つ目の `;` だけで、
+先の `;` がメンバーのまま残るためです。
+`#x` の前に空白を書いていない場合は、
+空白の入れ方によらず `end` を移すとメンバーが失われるので、
+行を書かれたままにします。
+説明ブロックのない行も同じで、
+`subgraph s;A-->click;B[style];C:[#x];;end;` は書かれたままになります。
+
+[fixture: statements-one-per-line/end-after-member-semicolon-kept]
+[fixture: statements-one-per-line/double-semicolon-before-end-spaced]
+[fixture: statements-one-per-line/end-after-member-semicolon-without-space-kept]
+[fixture: statements-one-per-line/end-after-member-semicolon-without-description-kept]
 
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。
@@ -651,8 +669,10 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 そこで両方のスタイルの並びを保ち、`B:[ #z];;accDescr: d;` と印字します。
 要素の `;` は残り、説明は `d` のままです。
 前の 2 文が `style A fill:#f00,stroke:red;classDef k fill:red;` でも同じです。
-要素の `;` の前にもう一つ説明があるときは、
-行末は `B:[ #z];accDescr { a };;accDescr: d;` になります。
+`B:[ #z];accDescr {a};;accDescr {d};` では、
+1 つ目の説明の後の 2 つの `;` は同じメンバーを与え、
+規則が無視するのはその 2 つ目と末尾の `;` だけです。
+そのため空白を整え、行末は `B:[#z];accDescr { a };;accDescr: d;` になります。
 
 [fixture: statements-one-per-line/classdef-before-style-and-description]
 [fixture: statements-one-per-line/style-before-classdef-and-description]

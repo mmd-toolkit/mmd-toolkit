@@ -896,7 +896,8 @@ function inCynefinHiddenBody(source: Source, offset: number): boolean {
 
 /**
  * Decide which description blocks to rewrite and which lines to keep as
- * written, including cynefin lines without a block. The forms are decided
+ * written, including cynefin lines without a block and the lines of a graph
+ * that its layouts cannot print (`heldLines`). The forms are decided
  * before rewriting any blocks, and the line rule is checked on each
  * resulting line. A break can both expose a trailing `;` to the description
  * and hide the separator of a preceding style (docs/flowchart.md, Statements
@@ -913,7 +914,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
   graph:
     | Pick<
         GraphLayouts<GraphStatement>,
-        "keptLines" | "editsBefore" | "editsOnSplitLine"
+        "keptLines" | "editsBefore" | "editsOnSplitLine" | "heldLines"
       >
     | undefined,
 ): {
@@ -1038,6 +1039,9 @@ export function prepareDescriptionBlocksAndCynefinLines(
     )
   }
 
+  // A line can also have to stay where no block changes it.
+  const held = new Set(graph?.heldLines(source))
+
   // Splitting a line after a block can also leave an empty statement to the
   // line rule, or let it read one, where mermaid.js would then list other
   // members. Such a line stays as written.
@@ -1046,11 +1050,14 @@ export function prepareDescriptionBlocksAndCynefinLines(
       ? undefined
       : decideByMembers([...lines.keys()], (line, others) => {
           const none = { lost: [], gained: [] }
-          if (changesSemicolonReading(line))
+          if (held.has(line) || changesSemicolonReading(line))
             return { effect: none, blocked: false }
-          const effect = findMemberEffect(source, line, [
-            ...lines.get(line)!.rewrites,
-          ])
+          const effect = findMemberEffect(
+            source,
+            line,
+            lines.get(line)!.rewrites,
+            kept,
+          )
           const blocked = changesMemberLists(source, [...others, effect])
           return { effect: blocked ? none : effect, blocked }
         })
@@ -1058,12 +1065,19 @@ export function prepareDescriptionBlocksAndCynefinLines(
   const verbatim = new Map<number, number>()
   let text = ""
   let from = 0
-  for (const [line, { rewrites }] of lines) {
-    if (members?.get(line)!.blocked === true || changesSemicolonReading(line)) {
+  for (const line of [...new Set([...lines.keys(), ...held])].sort(
+    (a, b) => a - b,
+  )) {
+    const changes = lines.get(line)
+    if (
+      held.has(line) ||
+      members?.get(line)!.blocked === true ||
+      changesSemicolonReading(line)
+    ) {
       verbatim.set(line, text.length + (line - from))
       continue
     }
-    for (const { range, replacement } of rewrites) {
+    for (const { range, replacement } of changes!.rewrites) {
       text += source.text.slice(from, range[0]) + replacement
       from = range[1]
     }
