@@ -4422,6 +4422,23 @@ const separatorLineRulesBySource = new WeakMap<
   Source,
   { rules: SeparatorLineRules; decisions: Map<string, boolean> }
 >()
+/** The ranges of the description blocks of each flowchart, in source order. */
+const descriptionBlocksBySource = new WeakMap<Source, readonly Range[]>()
+
+/** Whether `offset` stands inside a description block of a flowchart. */
+function isInsideDescriptionBlock(source: Source, offset: number): boolean {
+  let blocks = descriptionBlocksBySource.get(source)
+  if (blocks === undefined) {
+    blocks = findNodes(
+      source.root,
+      (node) => node.type === "FlowchartAccDescrBlockStatement",
+    ).map((node) => node.range)
+    descriptionBlocksBySource.set(source, blocks)
+  }
+  // Description blocks do not nest.
+  const next = findFirstIndex(blocks, ([start]) => start >= offset)
+  return next > 0 && offset < blocks[next - 1][1]
+}
 
 /**
  * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
@@ -4430,8 +4447,9 @@ const separatorLineRulesBySource = new WeakMap<
  * of the rule in order, since printing spaces around an arrow can change
  * whether the colon reaches the hash (docs/flowchart.md, Semicolons).
  * Read only as far as the next split closing (see `printedLineOf`).
- * Other diagrams keep the gap if the rule ignores a `;` with or without
- * the separators (docs/sequence.md, Line separators).
+ * Other diagrams, and a gap inside a description block of a flowchart, whose
+ * text is not split at a `;`, keep the gap if the rule ignores a `;` with or
+ * without the separators (docs/sequence.md, Line separators).
  */
 export function separatorsDecideLineRule(
   source: Source,
@@ -4442,27 +4460,23 @@ export function separatorsDecideLineRule(
     found = { rules: separatorLineRulesOf(source), decisions: new Map() }
     separatorLineRulesBySource.set(source, found)
   }
+  const { kept, statements } = found.rules
   const line = printedLineOf(source, offset, found.rules)
-  const key = `${line.first}:${line.end}`
+  const isGraph = statements === undefined && kept?.splitClosings !== undefined
+  const readsLineWhole = !isGraph || isInsideDescriptionBlock(source, offset)
+  const key = `${line.first}:${line.end}:${readsLineWhole}`
   let decides = found.decisions.get(key)
   if (decides === undefined) {
     const segments = withoutDroppedSemicolons(source, line)
-    const { kept } = found.rules
-    if (
-      found.rules.statements === undefined &&
-      kept?.splitClosings !== undefined
-    ) {
-      const text = segments.map((segment) => segment.text).join(" ")
-      decides =
-        segments.length > 1 &&
+    const text = segments.map((segment) => segment.text).join(" ")
+    decides =
+      segments.length > 1 &&
+      ((isGraph &&
         (kept.joined.has(line.first) || kept.verbatim.has(line.first)) &&
-        styleRuleStretch(text, text.lastIndexOf(";")) !== undefined
-    } else {
-      decides =
-        segments.length > 1 &&
-        (ignoredSemicolonsIn(segments).length > 0 ||
-          ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)
-    }
+        styleRuleStretch(text, text.lastIndexOf(";")) !== undefined) ||
+        (readsLineWhole &&
+          (ignoredSemicolonsIn(segments).length > 0 ||
+            ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)))
     found.decisions.set(key, decides)
   }
   return decides
