@@ -2030,10 +2030,10 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/text-both-sides-inner-whitespace-kept]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
-向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
+値が使われる向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
 後ろの文字列が、次の U+2028、U+2029、改行までに `direction` を持ち、
 その後の値を mermaid.js が行の値より先に試す場合です。
-`direction` と値の間の空白が U+2028 や U+2029 を含んでいても同じです。
+`direction` と値の間の空白が改行、U+2028、U+2029 を含んでいても同じです。
 ディレクティブは除いて読みます。
 mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の順に試し、
 行にあるもののうち最初の値が向きになります。
@@ -2054,6 +2054,34 @@ mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の�
 [test: U+2028 in a direction line before a value past the next U+2029, in an ER diagram]
 [test: U+2028 in a direction line before a value past the next line break, in an ER diagram]
 [test: U+2028 in a direction line of a subgraph before a value that is tried first, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after a line break, in an ER diagram]
+
+向きの指定の行の値が使われるのは、図の、またはその行がある subgraph の文の中で、
+後に別の向きの指定の行がない場合です。
+入れ子の subgraph の行は数えません。
+ほかの行には当たりません。
+
+[test: U+2028 in a direction line that another follows, in an ER diagram]
+[test: U+2028 in a direction line that follows another, in an ER diagram]
+[test: two direction lines with a U+2028 that a third follows, in an ER diagram]
+[test: U+2028 in a direction line that another with a U+2028 follows, in an ER diagram]
+[test: U+2028 in a direction line that another follows in its subgraph, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph that one outside it follows, in an ER diagram]
+[test: U+2028 in a direction line that only one in a subgraph follows, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph that only one in a nested subgraph follows, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph before one with the same id, in an ER diagram]
+
+`direction` と値の間に、残る U+2028 か U+2029、
+またはコメント行がある場合も当たりません。
+最初の `direction` から読む行は、
+それを越えて後の `direction` に届かないためです。
+コメント行のない改行は、横の U+2028、U+2029 とともに空白で印字するので、
+行を止めません。
+
+[test: U+2028 in a direction line after a kept U+2028 before its value, in an ER diagram]
+[test: U+2028 in a direction line after a comment line before its value, in an ER diagram]
+[test: U+2028 in a direction line after a U+2028 and a line break before its value, in an ER diagram]
+[test: U+2028 in a direction line after a line break before its value, in an ER diagram]
 
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
 規則 1 から 3 はその改行に形を与えず、

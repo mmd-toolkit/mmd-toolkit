@@ -1,0 +1,10 @@
+flowchart TD
+  a --> b
+  subgraph A
+    x["style:#x;"];class x c; %%{init: {}}%% end;
+  subgraph B
+    x["style:#x;"];click x call f(); %%{init: {}}%% end;
+  subgraph C
+    x["style:#x;"];click x href "u"; %%{init: {}}%% end;
+  subgraph D
+    x["style:#x;"];linkStyle 0 interpolate basis; %%{init: {}}%% end;

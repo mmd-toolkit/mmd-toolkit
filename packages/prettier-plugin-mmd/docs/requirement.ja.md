@@ -1145,10 +1145,10 @@ requirementDiagram
 [fixture: direction/text-both-sides-inner-whitespace-kept]
 [fixture: direction/case-one-form]
 
-向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
+値が使われる向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
 後ろの文字列が、次の U+2028、U+2029、改行までに `direction` を持ち、
 その後の値を mermaid.js が行の値より先に試す場合です。
-`direction` と値の間の空白が U+2028 や U+2029 を含んでいても同じです。
+`direction` と値の間の空白が改行、U+2028、U+2029 を含んでいても同じです。
 ディレクティブは除いて読みます。
 mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の順に試し、
 行にあるもののうち最初の値が向きになります。
@@ -1168,6 +1168,27 @@ mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の�
 [test: requirement: U+2028 in a direction line before a `direction` whose value stands after a U+2029, in a requirement diagram]
 [test: requirement: U+2028 in a direction line before a value past the next U+2029, in a requirement diagram]
 [test: requirement: U+2028 in a direction line before a value past the next line break, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a `direction` whose value stands after a line break, in a requirement diagram]
+
+向きの指定の行の値が使われるのは、図の中で後に別の向きの指定の行がない場合です。
+ほかの行には当たりません。
+
+[test: requirement: U+2028 in a direction line that another follows, in a requirement diagram]
+[test: requirement: U+2028 in a direction line that follows another, in a requirement diagram]
+[test: requirement: two direction lines with a U+2028 that a third follows, in a requirement diagram]
+[test: requirement: U+2028 in a direction line that another with a U+2028 follows, in a requirement diagram]
+
+`direction` と値の間に、残る U+2028 か U+2029、
+またはコメント行がある場合も当たりません。
+最初の `direction` から読む行は、
+それを越えて後の `direction` に届かないためです。
+コメント行のない改行は、横の U+2028、U+2029 とともに空白で印字するので、
+行を止めません。
+
+[test: requirement: U+2028 in a direction line after a kept U+2028 before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a comment line before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a U+2028 and a line break before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a line break before its value, in a requirement diagram]
 
 次の行に書かれた値は、`direction` の後ろに寄せて 1 行にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

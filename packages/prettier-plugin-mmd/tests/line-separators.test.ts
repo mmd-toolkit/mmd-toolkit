@@ -2737,6 +2737,91 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "agentflow-beta TB\nflow S\nglobal\ndirection LR\u2028[direction TB]\nG\nend\nend\n",
     "agentflow-beta TB\n  flow S\n    global\n      direction LR [direction TB]\n      G\n    end\n  end\n",
   ],
+  [
+    "U+2028 in a direction statement that another follows in its subgraph, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction TB]\ndirection BT\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR [direction TB]\n    direction BT\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that follows another in its subgraph, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection BT\ndirection LR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction BT\n    direction LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "two direction statements with a U+2028 that a third follows in a subgraph, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction TB]\ndirection RL\u2028[direction BT]\ndirection BT\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR [direction TB]\n    direction RL [direction BT]\n    direction BT\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that another with a U+2028 follows, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction TB]\ndirection RL\u2028[direction BT]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR [direction TB]\n    direction RL\u2028[direction BT]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a line break before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection\nLR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction\n      LR [direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a line break in a directive before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection %%{x\n}%%LR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction %%{x\n    }%% LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a kept U+2028 before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection\u2028LR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction\u2028LR [direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph after one with the same id that has a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection BT\nA\nend\nsubgraph S\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "flowchart TD\n  subgraph S\n    direction BT\n    A\n  end\n  subgraph S\n    direction LR [direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before one with the same id that has a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction TB]\nA\nend\nsubgraph S\ndirection BT\nB\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2028[direction TB]\n    A\n  end\n  subgraph S\n    direction BT\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph S\nA\nend\nsubgraph S\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "flowchart TD\n  subgraph S\n    A\n  end\n  subgraph S\n    direction LR\u2028[direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that another follows in its flow, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection LR\u2028[direction TB]\ndirection BT\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR [direction TB]\n    direction BT\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow before one with the same id that has a `direction`, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection LR\u2028[direction TB]\nA\nend\nflow S\ndirection BT\nB\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR [direction TB]\n    A\n  end\n  flow S\n    direction BT\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow before one with the same id without a `direction`, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection LR\u2028[direction TB]\nA\nend\nflow S\nB\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR\u2028[direction TB]\n    A\n  end\n  flow S\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow after one with the same id that has a `direction`, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection BT\nA\nend\nflow S\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction BT\n    A\n  end\n  flow S\n    direction LR\u2028[direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a line break before its value, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection\nLR\u2028[direction TB]\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction\n      LR [direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a U+2028 before its value that is printed as a space, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection\u2028LR\u2028[direction TB]\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph whose id is the generated one that some versions give an earlier subgraph, in a flowchart",
+    "flowchart TB\nsubgraph   S\ndirection BT\nend\nsubgraph subGraph0\ndirection LR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph   S\n    direction BT\n  end\n  subgraph subGraph0\n    direction LR\u2028[direction TB]\n  end\n",
+  ],
 ]
 
 /**
@@ -5897,6 +5982,76 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\ndirection LR\u2028[x\ndirection TB]\nA ||--o{ B : x\n",
     "erDiagram\n  direction LR [x\n  direction TB]\n  A ||--o{ B : x\n",
   ],
+  [
+    "U+2028 in a direction line that another follows, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[direction TB]\ndirection BT\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR [direction TB]\n  direction BT\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line that follows another, in an ER diagram",
+    "erDiagram\ndirection BT\ndirection LR\u2028[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction BT\n  direction LR\u2028[direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "two direction lines with a U+2028 that a third follows, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[direction TB]\ndirection RL\u2028[direction BT]\ndirection BT\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR [direction TB]\n  direction RL [direction BT]\n  direction BT\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line that another with a U+2028 follows, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[direction TB]\ndirection RL\u2028[direction BT]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR [direction TB]\n  direction RL\u2028[direction BT]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line after a kept U+2028 before its value, in an ER diagram",
+    "erDiagram\ndirection\u2028LR\u2028[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction\u2028LR [direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line after a U+2028 and a line break before its value, in an ER diagram",
+    "erDiagram\ndirection\u2028\nLR\u2028[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line after a line break before its value, in an ER diagram",
+    "erDiagram\ndirection\nLR\u2028[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line after a comment line before its value, in an ER diagram",
+    "erDiagram\ndirection\n%% c\nLR\u2028[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction\n    %% c\n    LR [direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before a `direction` whose value stands after a line break, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[x direction\nTB\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[x direction\n  TB\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line that another follows in its subgraph, in an ER diagram",
+    "erDiagram\nsubgraph S\ndirection LR\u2028[direction TB]\ndirection BT\nend\nA ||--o{ B : x\n",
+    "erDiagram\n  subgraph S\n    direction LR [direction TB]\n    direction BT\n  end\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line of a subgraph that one outside it follows, in an ER diagram",
+    "erDiagram\nsubgraph S\ndirection LR\u2028[direction TB]\nend\ndirection BT\nA ||--o{ B : x\n",
+    "erDiagram\n  subgraph S\n    direction LR\u2028[direction TB]\n  end\n  direction BT\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line that only one in a subgraph follows, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[direction TB]\nsubgraph S\ndirection BT\nend\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[direction TB]\n  subgraph S\n    direction BT\n  end\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line of a subgraph that only one in a nested subgraph follows, in an ER diagram",
+    "erDiagram\nsubgraph S\ndirection LR\u2028[direction TB]\nsubgraph T\ndirection BT\nX\nend\nend\nA ||--o{ B : x\n",
+    "erDiagram\n  subgraph S\n    direction LR\u2028[direction TB]\n    subgraph T\n      direction BT\n      X\n    end\n  end\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line of a subgraph before one with the same id, in an ER diagram",
+    "erDiagram\nsubgraph S\ndirection LR\u2028[direction TB]\nC\nend\nsubgraph S\ndirection BT\nD\nend\nA ||--o{ B : x\n",
+    "erDiagram\n  subgraph S\n    direction LR\u2028[direction TB]\n    C\n  end\n  subgraph S\n    direction BT\n    D\n  end\n  A ||--o{ B : x\n",
+  ],
 ]
 
 /**
@@ -6793,6 +6948,51 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirement: U+2028 in a direction line before a value past the next line break, in a requirement diagram",
     "requirementDiagram\ndirection LR\u2028[x\ndirection TB]\nelement a {\n}\n",
     "requirementDiagram\n  direction LR [x\n  direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line that another follows, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[direction TB]\ndirection BT\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR [direction TB]\n  direction BT\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line that follows another, in a requirement diagram",
+    "requirementDiagram\ndirection BT\ndirection LR\u2028[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction BT\n  direction LR\u2028[direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: two direction lines with a U+2028 that a third follows, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[direction TB]\ndirection RL\u2028[direction BT]\ndirection BT\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR [direction TB]\n  direction RL [direction BT]\n  direction BT\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line that another with a U+2028 follows, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[direction TB]\ndirection RL\u2028[direction BT]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR [direction TB]\n  direction RL\u2028[direction BT]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line after a kept U+2028 before its value, in a requirement diagram",
+    "requirementDiagram\ndirection\u2028LR\u2028[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction\u2028LR [direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line after a U+2028 and a line break before its value, in a requirement diagram",
+    "requirementDiagram\ndirection\u2028\nLR\u2028[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028[direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line after a line break before its value, in a requirement diagram",
+    "requirementDiagram\ndirection\nLR\u2028[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028[direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line after a comment line before its value, in a requirement diagram",
+    "requirementDiagram\ndirection\n%% c\nLR\u2028[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction\n    %% c\n    LR [direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a `direction` whose value stands after a line break, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[x direction\nTB - satisfies -> a\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028[x direction\n  TB - satisfies -> a\n  element a {\n  }\n",
   ],
 ]
 
@@ -53610,6 +53810,38 @@ describe("a line separator after the `{` of a flowchart description block", () =
       "flowchart: reads the line of the `{` only up to an `end` that moves",
       "flowchart TD\nsubgraph S\nA[x;];\u2028 accDescr {\u2029 style:#x} accDescr {b} end;\n",
       "flowchart TD\n  subgraph S\n    A[x;]; accDescr { style:#x} accDescr: b\n  end\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("lines that lose a `;` or a line when they are printed", () => {
+  it.each([
+    [
+      "er name: a `;` in a quoted name",
+      'erDiagram\n"A;style:#x" classDef\u2028c fill:red;\n',
+      'erDiagram\n  "A;style:#x" classDef c fill:red\n',
+    ],
+    [
+      "er alias: a `;` in an alias",
+      'erDiagram\nA["a;style:#x"] classDef\u2028c fill:red;\n',
+      'erDiagram\n  A["a;style:#x"] classDef c fill:red\n',
+    ],
+    [
+      "namespaces on one line",
+      'classDiagram\nnamespace N { namespace M { class\u2028A["style:#x"] }; }\n',
+      'classDiagram\n  namespace N {\n    namespace M {\n      class A["style:#x"]\n    }\n  }\n',
+    ],
+    [
+      "namespaces over lines",
+      'classDiagram\nnamespace N {\nnamespace M {\nclass\u2028A["style:#x"] }; }\n',
+      'classDiagram\n  namespace N {\n    namespace M {\n      class A["style:#x"]\n    }\n  }\n',
+    ],
+    [
+      "loop end before a divider",
+      "sequenceDiagram\nalt a\nloop x\nA->>B\u2029: #35;; end; else # style:#x;\nend\n",
+      "sequenceDiagram\n  alt a\n    loop x\n      A ->> B: #35;;\n    end\n  else # style:#x;\n  end\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
