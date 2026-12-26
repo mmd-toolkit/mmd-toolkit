@@ -3,7 +3,7 @@ import {
   agentflowWordsReadWithLineBreaks,
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
-import { agentflowStatements } from "./agentflow-layout.ts"
+import { agentflowStatements, keepsNameTerminator } from "./agentflow-layout.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
@@ -18,8 +18,9 @@ import {
 } from "./flowchart-kept-lines.ts"
 import {
   findLinesAfterEmptyStyle,
+  findLinesWithIgnoredSemicolonsInValues,
   findSeparatorsAfterWords,
-  needsGraphTerminator,
+  isMemberSemicolon,
 } from "./graph-kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
@@ -2467,17 +2468,24 @@ export function editsChangeSemicolons(
     )
   }
 
-  /** Whether a printed line break follows the `;` before any other token. */
+  /**
+   * Whether a printed line break follows the `;` before any other token than
+   * those of empty description blocks, which `needsTerminator` answers for.
+   */
   function isLastBeforeLineBreak(offset: number): boolean {
     const next = lineBreaks.find((at) => at > offset)
     return (
       next !== undefined &&
-      findTokensBetween(source, offset + 1, next).every(
-        (token) =>
+      findTokensBetween(source, offset + 1, next).every((token) => {
+        if (
           token.type === "Directive" ||
           token.type === "IgnoredSemicolon" ||
-          token.value.trim() === "",
-      )
+          token.value.trim() === ""
+        )
+          return true
+        const statement = findHoldingStatement(source, token.range[0])
+        return statement !== undefined && isEmptyDescriptionBlock(statement)
+      })
     )
   }
 
@@ -3222,68 +3230,187 @@ function breaksChangeSemicolons(
       const type = findTokenStartingAt(source, offset)?.type
       return type !== "Punctuator" && type !== "IgnoredSemicolon"
     },
-    (offset) => !isLineBreakReadAfter(source, offset, reading.endOf(offset)),
+    (offset) => !isLineBreakReadAfter(source, offset, reading),
     starts,
   )
 }
 
 /**
- * Whether mermaid.js still ends a statement at the line break at `lineEnd` once
- * the line rule removes the `;` at `offset` before it. It does not where a word
- * of a flowchart or an agentflow diagram takes the break (see
- * `needsGraphTerminator`), or where the printed line keeps whitespace after a
- * `}` or an `autonumber` statement, which takes a line break that follows it
- * (diagrams/sequence.md, The statement context; diagrams/flowchart.md,
- * Whitespace after `}`). The printer removes whitespace before a `;`, but
- * keeps it beside a directive or a comment, and where it is the style of a
- * flowchart statement (see `findLinesAfterEmptyStyle`).
+ * Whether mermaid.js still ends a statement at the line break that `reading`
+ * puts after `offset` once the `;` there is gone, removed by the line rule or
+ * dropped. It does not where a word of a flowchart or an agentflow diagram
+ * takes the break or an agentflow name needs the `;`, where the `;` is a member
+ * of a line that stays together (see `isKeptTogether`; on a line of its own it
+ * stays a member), or where the printed line keeps whitespace before the break
+ * after a statement that takes none there (see
+ * `takesWhitespaceBeforeLineBreak`). In a flowchart or an agentflow diagram the
+ * whitespace after a `}` is read with the line break (diagrams/flowchart.md,
+ * Whitespace after `}`), so a statement whose last style is that whitespace
+ * loses it.
  */
 function isLineBreakReadAfter(
   source: Source,
   offset: number,
-  lineEnd: number,
+  reading: LineReading,
 ): boolean {
-  if (needsGraphTerminator(source, offset, separatorsAfterWordsOf(source)))
+  const lineEnd = reading.endOf(offset)
+  if (
+    separatorsAfterWordsOf(source).has(offset) ||
+    keepsNameTerminator(source, offset) ||
+    (isMemberSemicolon(source, offset) &&
+      isKeptTogether(source, offset, reading))
+  )
     return false
-  let end = offset
+  // The statement before the `;`. An empty description block after a
+  // statement, with no `;` between them, leaves the line break to it.
+  const last = findUnitEnd(source, lineEnd, offset)
+  let statement = findHoldingStatement(source, last - 1)
+  while (statement !== undefined && isEmptyDescriptionBlock(statement)) {
+    const before = findUnitEnd(source, statement.range[0], offset)
+    if (
+      before <= lineStartOf(source, statement.range[0]) ||
+      source.text[before - 1] === ";"
+    )
+      break
+    statement = findHoldingStatement(source, before - 1)
+  }
+  if (statement === undefined) return true
+  const trivia = findTriviaBetween(source, last, lineEnd)
+  const stop = Math.max(offset, trivia.at(-1)?.range[1] ?? offset)
+  let keepsWhitespace = false
+  for (let position = last; position < stop; position++) {
+    keepsWhitespace ||=
+      isWhitespace(source.text[position]) &&
+      trivia.every(({ range }) => position < range[0] || range[1] <= position)
+  }
+  const { type } = source.root.body
+  if (
+    (type === "FlowchartDiagram" || type === "AgentflowDiagram") &&
+    source.text[last - 1] === "}"
+  )
+    return !(
+      keepsWhitespace &&
+      "styles" in statement &&
+      statement.styles.at(-1) === null
+    )
+  // The printer removes the whitespace before a `;`, but not beside a directive
+  // or a comment.
+  return (
+    trivia.length === 0 ||
+    !keepsWhitespace ||
+    takesWhitespaceBeforeLineBreak(source, statement)
+  )
+}
+
+/**
+ * Whether the statements of the line of `offset`, as far as `reading` reads it,
+ * stay together: it holds a `;` of its own or an ignored `;` in a value, a word
+ * that takes a line break, or a style that is only the whitespace after an
+ * empty description block.
+ */
+function isKeptTogether(
+  source: Source,
+  offset: number,
+  reading: LineReading,
+): boolean {
+  const line = lineStartOf(source, offset)
+  return (
+    holdsOwnSemicolonIn(source, line, reading.endOf(offset), reading) ||
+    linesKeptForGraphStatements(source).has(line)
+  )
+}
+
+/** The lines that a graph keeps for what its statements hold, of each source. */
+const graphStatementLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The lines of a flowchart or an agentflow diagram that its statements keep
+ * together.
+ */
+function linesKeptForGraphStatements(source: Source): ReadonlySet<number> {
+  let lines = graphStatementLinesBySource.get(source)
+  if (lines === undefined) {
+    const { body } = source.root
+    lines = new Set([
+      ...[...separatorsAfterWordsOf(source)].map((offset) =>
+        lineStartOf(source, offset),
+      ),
+      ...(body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram"
+        ? [
+            ...findLinesAfterEmptyStyle(source, body.body),
+            ...findLinesWithIgnoredSemicolonsInValues(source),
+          ]
+        : []),
+    ])
+    graphStatementLinesBySource.set(source, lines)
+  }
+  return lines
+}
+
+/**
+ * Where the last unit that ends before `from` ends, without comments,
+ * directives, whitespace, the `;` that the line rule ignores, and the `;` at
+ * `semicolon`.
+ */
+function findUnitEnd(source: Source, from: number, semicolon: number): number {
+  let end = from
   while (end > 0) {
     const trivia =
       findDirectiveEndingAt(source, end) ?? findCommentEndingAt(source, end)
     if (trivia !== undefined) end = trivia.range[0]
     else if (
+      end - 1 === semicolon ||
       source.ignoredSemicolons.has(end - 1) ||
       isWhitespace(source.text[end - 1])
     )
       end--
     else break
   }
-  const last = findTokenEndingBefore(source, end)
-  const closesBrace = last?.type === "Punctuator" && last.value === "}"
-  if (
-    !closesBrace &&
-    nodesAt(source, end - 1).every(
-      (node) => node.type !== "SequenceAutonumberStatement",
-    )
+  return end
+}
+
+/** Whether the statement is `accDescr {}`, which mermaid.js reads nothing of. */
+function isEmptyDescriptionBlock(statement: Node): boolean {
+  return (
+    statement.type.endsWith("AccDescrBlockStatement") &&
+    "value" in statement &&
+    statement.value === null
   )
-    return true
-  const trivia = findTriviaBetween(source, end, lineEnd)
-  const { body } = source.root
-  const isStyle =
-    closesBrace &&
-    body.type === "FlowchartDiagram" &&
-    findLinesAfterEmptyStyle(source, body.body).includes(
-      lineStartOf(source, offset),
-    )
-  if (trivia.length === 0 && !isStyle) return true
-  const stop = Math.max(offset, trivia.at(-1)?.range[1] ?? offset)
-  for (let position = end; position < stop; position++) {
-    if (
-      isWhitespace(source.text[position]) &&
-      trivia.every(({ range }) => position < range[0] || range[1] <= position)
-    )
+}
+
+/**
+ * Whether the statement still ends at a line break that whitespace stands
+ * before. A class, a click, and a connector statement, and a link style that
+ * ends with the name of its interpolation, need more after whitespace
+ * (diagrams/flowchart.md and diagrams/agentflow.md, the statements). In a
+ * sequence diagram the whitespace hides the line break after `autonumber` and
+ * after the data block of a participant (diagrams/sequence.md, The statement
+ * context).
+ */
+function takesWhitespaceBeforeLineBreak(
+  source: Source,
+  statement: Node,
+): boolean {
+  switch (statement.type) {
+    case "FlowchartClassStatement":
+    case "AgentflowClassStatement":
+    case "FlowchartClickCallbackStatement":
+    case "AgentflowClickCallbackStatement":
+    case "FlowchartClickUrlStatement":
+    case "AgentflowClickUrlStatement":
+    case "AgentflowConnectorStatement":
+    case "SequenceAutonumberStatement":
       return false
+    case "FlowchartLinkStyleStatement":
+    case "AgentflowLinkStyleStatement":
+    case "FlowchartDefaultLinkStyleStatement":
+    case "AgentflowDefaultLinkStyleStatement":
+      return statement.styles.length > 0
+    case "SequenceParticipantStatement":
+      return source.text[statement.range[1] - 1] !== "}"
+    default:
+      return true
   }
-  return true
 }
 
 /** The words of `words` that take a line break before a closing. */

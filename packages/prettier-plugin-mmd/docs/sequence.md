@@ -1953,12 +1953,16 @@ An `end` or a divider goes to a line of its own only where the printed lines
 read every `;` as the written line does: each `;` of a value is read, and the
 statement before each separator still ends. A line break takes the place of a
 separator that the line rule ignores only where mermaid.js reads that line
-break, which it does not where the printed line keeps whitespace after an
-`autonumber` statement or a `}`, as beside a directive. So
+break, which it does not where the printed line keeps whitespace, as beside a
+directive, after an `autonumber` statement or the data block of a participant or
+an actor, or after the empty description blocks that follow one of them. So
 `accDescr {style:#35%%{a}%%;} end # c; x`, where the value would lose its `;`,
 and `A->>B: style:#x;;autonumber %%{b}%%; end %% c;`, where the line break after
-`autonumber` would be lost, keep their `end`. The whitespace before a `;` is not
-printed, so `A->>B: style:#x;;autonumber ; end %% c;` does not keep it.
+`autonumber` would be lost, keep their `end`. After other statements the line
+break is read, so `A->>B: style:#x;;accDescr {} %%{b}%%; end %% c;` does not
+keep it. Where no directive stands beside a `;`, the whitespace before it is not
+printed, so `A->>B: style:#x;;autonumber ; end %% c;` does not keep its `end`
+either.
 
 [fixture:
 statements-one-per-line/end-kept-where-a-value-would-lose-its-semicolon]
@@ -1972,6 +1976,10 @@ statements-one-per-line/end-kept-where-autonumber-would-not-read-the-line-break]
 statements-one-per-line/end-kept-where-a-directive-after-the-semicolon-leaves-whitespace]
 [fixture:
 statements-one-per-line/end-moved-where-the-printed-autonumber-has-no-whitespace]
+[fixture:
+statements-one-per-line/end-kept-where-a-directive-leaves-whitespace-after-a-data-block-or-autonumber]
+[fixture:
+statements-one-per-line/end-moved-after-a-description-block-that-a-semicolon-parts]
 
 A divider on the next line (`else`, `and`, `option`) is a statement of its own,
 as any statement is: it holds no value of the line before it, so the `;` that

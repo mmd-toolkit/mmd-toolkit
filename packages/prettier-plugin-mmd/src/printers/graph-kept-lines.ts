@@ -244,36 +244,40 @@ export function endsWithWordReadWithLineBreaks(
 }
 
 /**
- * The characters beside letters and digits that only an id run holds, and no
- * unit starts with (diagrams/flowchart.md, rules 17 and 21).
+ * The characters beside letters and digits that an id run holds; a `-` is one
+ * too where no `>`, `-`, or `.` follows it (diagrams/flowchart.md, The
+ * statement context, rule 21).
  */
-const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"$%'+.`?\\_/")
+const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"#$%&'*+.`?\\_/")
 
 /**
- * Whether a word can start a unit at `start` of `text`: after no letter or
- * digit, and after a number, which is a unit of its own unless an id run holds
- * its digits (`-->1click` is the number `1` and `click`, `a1click` an id).
+ * The characters of an id run that are a unit of their own where a unit starts:
+ * the digits of a number, `#`, `&`, and `*` (rules 16 and 17).
+ */
+const UNITS_BEFORE_ID_RUN: ReadonlySet<string> = new Set("0123456789#&*")
+
+/**
+ * Whether a word can start a unit at `start` of `text`, which begins where a
+ * unit starts: no id run holds it. `-->1click` is the number `1` and `click`,
+ * `a1click` and `a-click` are ids.
  */
 function startsUnit(text: string, start: number): boolean {
-  let digits = start
-  while (digits > 0 && isDigit(text[digits - 1])) digits--
-  const before = digits === 0 ? undefined : text[digits - 1]
-  if (before === undefined) return true
-  if (digits < start && ID_RUN_MARKS.has(before)) return false
-  return !isLetter(before)
+  let run = start
+  while (run > 0 && isIdRunCharacter(text, run - 1)) run--
+  while (run < start && UNITS_BEFORE_ID_RUN.has(text[run])) run++
+  return run === start
 }
 
-/** Whether a character is an ASCII letter. */
-function isLetter(character: string): boolean {
+/** Whether an id run holds the character at `index`. */
+function isIdRunCharacter(text: string, index: number): boolean {
+  const character = text[index]
+  if (character === "-") return !">-.".includes(text[index + 1])
   return (
     (character >= "a" && character <= "z") ||
-    (character >= "A" && character <= "Z")
+    (character >= "A" && character <= "Z") ||
+    (character >= "0" && character <= "9") ||
+    ID_RUN_MARKS.has(character)
   )
-}
-
-/** Whether a character is an ASCII digit. */
-function isDigit(character: string): boolean {
-  return character >= "0" && character <= "9"
 }
 
 /**
@@ -295,9 +299,17 @@ export function findWordEnd(source: Source, range: Range): number {
   return end
 }
 
-/** The text of a range up to the end of its last word (see `findWordEnd`). */
-export function textUpToLastWord(source: Source, range: Range): string {
-  return textRead(source, range[0], findWordEnd(source, range))
+/**
+ * The text of the node that holds the last word of a range, the innermost one,
+ * up to the end of that word (see `findWordEnd`), as mermaid.js reads it. A
+ * unit starts where the node does: in `--x1click` the arrow `--x` ends before
+ * the id `1click`. A node also holds a word that a directive cuts in two.
+ */
+export function textOfLastNode(source: Source, range: Range): string {
+  const end = findWordEnd(source, range)
+  const node = nodesAt(source, end - 1).at(0)
+  const start = Math.max(node?.range[0] ?? range[0], range[0])
+  return textRead(source, start, end)
 }
 
 /** The `;` after a word that keeps its line together. */
@@ -324,7 +336,7 @@ export function findSeparatorsAfterWords(
   const { tokens }: Root = source.root
   const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
-    const text = textUpToLastWord(source, range)
+    const text = textOfLastNode(source, range)
     if (!endsWithWordReadWithLineBreaks(text, words)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
@@ -693,16 +705,27 @@ function protectJoinedLine(
 /**
  * Whether the `;` at `offset` of a graph must stay a terminator: a word can
  * take the line break, and a comment the whitespace that an agentflow name
- * needs. Only subgraphs and flows count empty statements as members
- * (diagrams/flowchart.md and diagrams/agentflow.md, Rejections outside the
- * grammar). `afterWords` holds the separators after the words.
+ * needs, and an empty statement can be a member (see `isMemberSemicolon`).
+ * `afterWords` holds the separators after the words.
  */
-export function needsGraphTerminator(
+function needsGraphTerminator(
   source: Source,
   offset: number,
   afterWords: ReadonlySet<number>,
 ): boolean {
-  if (afterWords.has(offset) || keepsNameTerminator(source, offset)) return true
+  return (
+    afterWords.has(offset) ||
+    keepsNameTerminator(source, offset) ||
+    isMemberSemicolon(source, offset)
+  )
+}
+
+/**
+ * Whether the `;` at `offset` is an empty statement that counts as a member.
+ * Only subgraphs and flows count them (diagrams/flowchart.md and
+ * diagrams/agentflow.md, Rejections outside the grammar).
+ */
+export function isMemberSemicolon(source: Source, offset: number): boolean {
   const [node, parent] = nodesAt(source, offset)
   return (
     (node?.type === "FlowchartEmptyStatement" ||

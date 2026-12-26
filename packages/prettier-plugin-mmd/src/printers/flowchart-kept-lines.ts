@@ -35,7 +35,7 @@ import {
   findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
   findLinesBeforeDirectionStatement,
-  textUpToLastWord,
+  textOfLastNode,
   findWordEnd,
   endsWithWordReadWithLineBreaks,
   findSemicolonLeftByBlock,
@@ -131,7 +131,7 @@ export function findSemicolonOnLaterLine(
 ): Token | undefined {
   if (subgraph.title !== null) return undefined
   const { range } = subgraph.name
-  const text = textUpToLastWord(source, range)
+  const text = textOfLastNode(source, range)
   if (!endsWithWordReadWithLineBreaks(text, wordsReadWithLineBreaks))
     return undefined
   const { tokens } = source.root

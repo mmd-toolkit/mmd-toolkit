@@ -1982,13 +1982,16 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 値の `;` はどれも読まれ、どの区切りの前の文も終わります。
 行の規則が無視する区切りの代わりを改行がするのは、
 mermaid.js がその改行を読むときだけです。
-`autonumber` 文や `}` の後で、ディレクティブの脇などに空白が残ると、
+`autonumber` 文、participant や actor のデータブロック、
+そのどちらかに続く空の説明ブロックの後で、ディレクティブの脇などに空白が残ると、
 改行は読まれません。
 そのため、値の `;` が失われる `accDescr {style:#35%%{a}%%;} end # c; x` も、
 `autonumber` の後の改行が失われる
 `A->>B: style:#x;;autonumber %%{b}%%; end %% c;` も、`end` を行に残します。
-`;` の前の空白は印字しないので、
-`A->>B: style:#x;;autonumber ; end %% c;` は `end` を残しません。
+ほかの文の後の改行は読まれるので、
+`A->>B: style:#x;;accDescr {} %%{b}%%; end %% c;` は `end` を残しません。
+ディレクティブが脇にない `;` の前の空白は印字しないので、
+`A->>B: style:#x;;autonumber ; end %% c;` も `end` を残しません。
 
 [fixture: statements-one-per-line/end-kept-where-a-value-would-lose-its-semicolon]
 [fixture: statements-one-per-line/end-kept-where-a-dropped-semicolon-would-lose-a-value]
@@ -1996,6 +1999,8 @@ mermaid.js がその改行を読むときだけです。
 [fixture: statements-one-per-line/end-kept-where-autonumber-would-not-read-the-line-break]
 [fixture: statements-one-per-line/end-kept-where-a-directive-after-the-semicolon-leaves-whitespace]
 [fixture: statements-one-per-line/end-moved-where-the-printed-autonumber-has-no-whitespace]
+[fixture: statements-one-per-line/end-kept-where-a-directive-leaves-whitespace-after-a-data-block-or-autonumber]
+[fixture: statements-one-per-line/end-moved-after-a-description-block-that-a-semicolon-parts]
 
 次の行の分かれ目（`else`、`and`、`option`）は、どの文とも同じく、
 それ自身の文です。

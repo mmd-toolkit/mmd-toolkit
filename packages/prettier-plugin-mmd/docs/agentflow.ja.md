@@ -2446,6 +2446,15 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 に接するとき（`flow F[style:#x;]; A --> B; end ;;`）は、
 行を書かれたまま残します（[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
 
+flowchart で `end` を行に残す所は、
+[セミコロン](./flowchart.ja.md#セミコロン) が挙げています。
+agentflow でも同じです。
+connector 文の後でディレクティブが空白を残す所も同じです。
+`x["style:#x;"];connector c[t]; %%{init: {}}%% end;` がその例です。
+
+[fixture: kept-lines/end-kept-after-whitespace-after-an-empty-description-block]
+[fixture: semicolons/end-kept-after-whitespace-before-a-directive]
+
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-body-label-kept-line-dropped]
@@ -2550,7 +2559,8 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 
 文か名前がaccTitle/accDescr/direction/click/call/hrefで終わる場合と、
 IDがdirectionで終わる場合は、その後の区切りセミコロンを保ちます。
-`A --> 1click` のように、語の前に数の数字だけがある場合も同じです。
+`A --> 1click` のように、語の前に数の数字だけがある場合も同じですが、
+`A --> a-click` のように語がより長い id の一部である場合は違います。
 対象にするどの版でも、区切りセミコロンを改行に置き換えると、
 `A --> direction; TB` と `accTitle ; :` は図が変わり、
 `call` と `B` を別々の行に置いた形は拒否されるためです。

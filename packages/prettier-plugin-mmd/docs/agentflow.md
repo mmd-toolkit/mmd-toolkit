@@ -2246,6 +2246,14 @@ the `end` on the line, and the `;` with it. A `;` that the line rule ignores
 next to another `;`, as in `flow F[style:#x;]; A --> B; end ;;`, keeps the line
 as written (see [Semicolons](./flowchart.md#semicolons)).
 
+The `end` also stays on its line in the places that
+[Semicolons](./flowchart.md#semicolons) names for a flowchart, and where a
+directive keeps whitespace after a connector statement, as in
+`x["style:#x;"];connector c[t]; %%{init: {}}%% end;`.
+
+[fixture: kept-lines/end-kept-after-whitespace-after-an-empty-description-block]
+[fixture: semicolons/end-kept-after-whitespace-before-a-directive]
+
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-body-label-kept-line-dropped] [fixture:
@@ -2365,7 +2373,8 @@ after the inner `end` of nested flows, before a statement and the last `end`]
 Keep a separating semicolon after a statement or name ending in `accTitle`,
 `accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
 `direction`, also where only the digits of a number stand before the word, as in
-`A --> 1click`: in every version that counts, a line break in place of the
+`A --> 1click`, but not where the word is part of a longer id, as in
+`A --> a-click`: in every version that counts, a line break in place of the
 separating semicolon changes the drawing of `A --> direction; TB` and of
 `accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
