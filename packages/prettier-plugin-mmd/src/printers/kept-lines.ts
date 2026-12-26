@@ -3797,6 +3797,9 @@ function isLineBreakReadAfter(
     statement = findHoldingStatement(source, before - 1)
   }
   if (statement === undefined) return true
+  const { type } = source.root.body
+  const isGraph = type === "FlowchartDiagram" || type === "AgentflowDiagram"
+  if (isGraph && !endsBeforeEmptyBlock(source, offset, lineEnd)) return false
   const trivia = findTriviaBetween(source, last, lineEnd)
   const stop = Math.max(offset, trivia.at(-1)?.range[1] ?? offset)
   let keepsWhitespace = false
@@ -3805,11 +3808,7 @@ function isLineBreakReadAfter(
       isWhitespace(source.text[position]) &&
       trivia.every(({ range }) => position < range[0] || range[1] <= position)
   }
-  const { type } = source.root.body
-  if (
-    (type === "FlowchartDiagram" || type === "AgentflowDiagram") &&
-    source.text[last - 1] === "}"
-  )
+  if (isGraph && source.text[last - 1] === "}")
     return !(
       keepsWhitespace &&
       isStyleStatement(statement) &&
@@ -3825,6 +3824,52 @@ function isLineBreakReadAfter(
     (unit?.type === "Punctuator" && unit.value === ";") ||
     takesWhitespaceBeforeLineBreak(statement, last)
   )
+}
+
+/**
+ * Whether the statement before the `;` at `offset` still ends where an empty
+ * description block follows the `;` before `lineEnd`. mermaid.js reads nothing
+ * of the block, so without the `;` the statement meets its keyword or, with
+ * whitespace between them, takes that whitespace (diagrams/flowchart.md,
+ * Accessibility). A keyword joins the word before it, but not a bracket or a
+ * quote. Where a space after each `:` of the style statements before it, as
+ * they are printed, leaves the `;` read, it is not lost.
+ */
+function endsBeforeEmptyBlock(
+  source: Source,
+  offset: number,
+  lineEnd: number,
+): boolean {
+  const next = findTokensBetween(source, offset + 1, lineEnd).find(
+    (token) => token.type !== "Directive" && token.type !== "IgnoredSemicolon",
+  )
+  if (next === undefined) return true
+  const block = findHoldingStatement(source, next.range[0])
+  if (block === undefined || !isEmptyDescriptionBlock(block)) return true
+  const line = lineStartOf(source, offset)
+  const spaces: TextEdit[] = []
+  for (let position = line; position < offset; position++) {
+    if (
+      source.text[position] !== ":" ||
+      isWhitespace(source.text[position + 1])
+    )
+      continue
+    const holder = findHoldingStatement(source, position)
+    if (holder !== undefined && isStyleStatement(holder))
+      spaces.push({ range: [position + 1, position + 1], replacement: " " })
+  }
+  if (!isIgnoredByLineRule(source, offset, line, lineEnd, spaces)) return true
+  const head = findUnitEnd(source, offset, offset)
+  const statement = findHoldingStatement(source, head - 1)
+  if (statement === undefined) return true
+  for (let position = head; position < next.range[0]; position++) {
+    if (
+      isWhitespace(source.text[position]) &&
+      findTriviaAt(source, position) === undefined
+    )
+      return takesWhitespaceBeforeLineBreak(statement, head)
+  }
+  return ')]}"'.includes(source.text[head - 1])
 }
 
 /**

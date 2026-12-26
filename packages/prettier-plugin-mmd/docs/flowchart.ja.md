@@ -343,6 +343,26 @@ mermaid.js は最後の `;` を本文の空文として読みます。
 [fixture: statements-one-per-line/ignored-semicolon-after-end-without-block]
 [fixture: statements-one-per-line/ignored-semicolon-already-a-member]
 
+`end` が行を離れると、
+行の規則が空の説明ブロックの前の `;` を無視するようになり、読みが変わるときは、
+`end` を行に残します。
+mermaid.js はそのブロックを何も読まないため、`;` がないと、
+`B["style:#x"]-->click;A;accDescr {} end;` のように、
+ブロックのキーワードが前の語につながるか、
+`subgraph a; accDescr {} end; end;` の名前や class 文のように、
+文がブロックの前の空白を取り込みます。
+`A[t]` の後ろのように、キーワードが括弧や引用符に接するだけのときと、
+頂点のように文がその空白を受け付けるときは、`end` を移します。
+
+[fixture: statements-one-per-line/empty-block-after-separator-before-end-kept]
+[fixture: statements-one-per-line/empty-block-after-subgraph-name-before-end-kept]
+[fixture: statements-one-per-line/empty-block-after-spaced-subgraph-name-before-end-kept]
+[fixture: statements-one-per-line/empty-block-after-class-statement-before-end-kept]
+[fixture: statements-one-per-line/empty-block-after-directive-before-end-kept]
+[fixture: statements-one-per-line/empty-block-after-shape-before-end-split]
+[fixture: statements-one-per-line/empty-block-after-quote-before-end-split]
+[fixture: statements-one-per-line/empty-block-after-spaced-node-before-end-split]
+
 `;` だけの行などで、subgraph がすでに `;` をメンバーに持つときも、
 その後の `;` は何も増やしません。
 mermaid.js は先の subgraph が持つメンバーを後の subgraph から外すので、

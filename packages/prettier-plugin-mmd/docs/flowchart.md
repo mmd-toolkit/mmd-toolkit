@@ -326,6 +326,28 @@ as usual.
 statements-one-per-line/ignored-semicolon-after-end-without-block] [fixture:
 statements-one-per-line/ignored-semicolon-already-a-member]
 
+`end` stays on the line where leaving it would make the line rule ignore a `;`
+before an empty description block and change the reading. mermaid.js reads
+nothing of the block, so without the `;` its keyword joins the word before it,
+as in `B["style:#x"]-->click;A;accDescr {} end;`, or the statement takes the
+whitespace before the block, as the name in `subgraph a; accDescr {} end; end;`
+or a class statement does. `end` moves where the keyword only touches a bracket
+or a quote, as after `A[t]`, and where the statement takes that whitespace, as a
+vertex does.
+
+[fixture: statements-one-per-line/empty-block-after-separator-before-end-kept]
+[fixture:
+statements-one-per-line/empty-block-after-subgraph-name-before-end-kept]
+[fixture:
+statements-one-per-line/empty-block-after-spaced-subgraph-name-before-end-kept]
+[fixture:
+statements-one-per-line/empty-block-after-class-statement-before-end-kept]
+[fixture: statements-one-per-line/empty-block-after-directive-before-end-kept]
+[fixture: statements-one-per-line/empty-block-after-shape-before-end-split]
+[fixture: statements-one-per-line/empty-block-after-quote-before-end-split]
+[fixture:
+statements-one-per-line/empty-block-after-spaced-node-before-end-split]
+
 A later `;` adds nothing either where the subgraph already has a `;` as a member
 before it, as from a line of only `;`, or where a subgraph that closes before it
 has one, since mermaid.js leaves out of a subgraph the members that an earlier

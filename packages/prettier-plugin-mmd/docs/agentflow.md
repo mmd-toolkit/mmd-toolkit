@@ -2452,6 +2452,14 @@ style list is spaced as usual.
 
 [fixture: kept-lines/ignored-semicolon-after-end]
 
+As in [a flowchart](./flowchart.md#statements-one-per-line), `end` stays on the
+line where the `;` before an empty description block would be ignored without it
+and the reading would change, as in `B["style:#x"]-->click;A;accDescr {} end;`
+or `B["style:#x"]-->click;flow a;accDescr {} end; end;`.
+
+[fixture: kept-lines/empty-block-after-separator-before-end-kept] [fixture:
+kept-lines/empty-block-after-flow-name-before-end-kept]
+
 A later `;` adds nothing either where the flow already has a `;` as a member
 before it, as from a line of only `;`, or where a flow that closes before it or
 a `global` block holds one, since mermaid.js leaves that member out of the flow.
