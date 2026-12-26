@@ -719,11 +719,11 @@ interface DescriptionLine {
 
 /**
  * Decide which description blocks to rewrite and which lines to keep as
- * written, including cynefin lines without a block. An ignored `;`
- * The forms are decided before rewriting any blocks and the line rule is
- * checked on each resulting line. A break can both expose a trailing `;`
- * to the description and hide the separator of a preceding style
- * (docs/flowchart.md, Statements one per line).
+ * written, including cynefin lines without a block. The forms are decided
+ * before rewriting any blocks, and the line rule is checked on each
+ * resulting line. A break can both expose a trailing `;` to the description
+ * and hide the separator of a preceding style (docs/flowchart.md, Statements
+ * one per line).
  *
  * `graph` gives the kept lines of a graph and the spacing of its layouts,
  * which the caller takes from the printer of the diagram type.

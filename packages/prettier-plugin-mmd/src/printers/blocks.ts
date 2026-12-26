@@ -12,6 +12,7 @@ import { findStatementAfter } from "./accessibility-lines.ts"
 import type { GapRule } from "./atoms.ts"
 import {
   endsWithSpaceOrTab,
+  endsWithTitleWord,
   includesLineSeparator,
   takesSpaceAtLineEnd,
   type LineEndPlace,
@@ -403,6 +404,13 @@ export interface BlockRules<Statement extends Positioned> {
    * statement stands at the level of the block.
    */
   readonly extraIndentationOf?: (statement: Statement) => string
+  /**
+   * The block indentation in diagrams where a line ending in `title` or
+   * `title:` can take the next line as title text. With any extra indentation
+   * of the unit, it decides what a line of directives leaves behind
+   * (docs/compatibility.md, A line of `%%` alone).
+   */
+  readonly indentationAfterTitle?: string
   /**
    * The indentation of a line of only a comment that starts with `%%{`
    * without being a directive, and of a line of a comment with the mark `%`
@@ -1065,6 +1073,34 @@ export function printBlock<Statement extends Positioned>(
     return { ...run, spaceBefore: true }
   }
 
+  /** The items printed after a statement, including any space before them. */
+  function spacedAfterStatement(
+    run: ItemRun | null,
+    statement: Statement,
+  ): ItemRun | null {
+    return spaced(run, rules.printedEnd(statement), {
+      statement: rules.lineEndStatementOf?.(statement),
+      opensBlock: false,
+    })
+  }
+
+  /**
+   * The indentation of a directive line if the preceding statement ends in
+   * a title word. A space or a `;` left after it prevents the line break
+   * from becoming the separator of a title.
+   */
+  function indentationAfterTitle(trailing: ItemRun | null): string | undefined {
+    const previous = statements[next - 1]
+    if (
+      rules.indentationAfterTitle === undefined ||
+      previous === undefined ||
+      !endsWithTitleWord(source, offset) ||
+      !endsLineWithStatement(spacedAfterStatement(trailing, previous))
+    )
+      return undefined
+    return rules.indentationAfterTitle + extra
+  }
+
   /**
    * Adds the items of a gap: those on the line before it to that line, and
    * those on lines of their own as lines. `nextIndex` is the index of the
@@ -1089,14 +1125,7 @@ export function printBlock<Statement extends Positioned>(
         opensBlock: true,
       })
     else if (previous === undefined) appendTrailing(lines, gap.trailing)
-    else
-      appendTrailing(
-        lines,
-        spaced(gap.trailing, rules.printedEnd(previous), {
-          statement: rules.lineEndStatementOf?.(previous),
-          opensBlock: false,
-        }),
-      )
+    else appendTrailing(lines, spacedAfterStatement(gap.trailing, previous))
     if (
       rejectsLineRightAfterIt &&
       lines.length > 0 &&
@@ -1230,21 +1259,9 @@ export function printBlock<Statement extends Positioned>(
     return kept.joined.has(line) || kept.verbatim.has(line)
   }
 
-  /**
-   * Whether a statement starts a stretch where it stands on its own: it ends
-   * on a kept line, or it holds no statements and starts on one. A statement
-   * that holds statements and starts on a kept line without ending on one
-   * prints that line as the opening line of its block. This is the one
-   * decision of which statements a kept line holds together: the stretch of a
-   * statement that is attached to the line before it by its gap, the stretch
-   * of one that starts a line, and where a stretch ends before a statement
-   * (`endsStretchBefore`) all ask it.
-   */
+  /** `startsKeptStretch` of a statement of this block. */
   function startsStretchAt(statement: Statement): boolean {
-    return (
-      isKept(rules.printedEnd(statement) - 1) ||
-      (!rules.holdsStatements(statement) && isKept(printedStartOf(statement)))
-    )
+    return startsKeptStretch(source, kept, rules, statement)
   }
 
   /**
@@ -1659,6 +1676,13 @@ export function printBlock<Statement extends Positioned>(
       )
       position = rules.printedEnd(last)
     }
+    const descriptionLine =
+      last === undefined || isWrittenBeforeBlock
+        ? undefined
+        : accessibilityLineOf(last, {
+            start: Math.max(stretch.start, lineStartOf(source, last.range[0])),
+            keepsFollowing: staysAfterStretch(stretch, last),
+          })
     // Leave a container's opening line to the ordinary block layout. Its
     // spacing can change when the closing `end` moves to its own line.
     // An ignored final `;` stands against the text or its last directive.
@@ -1700,13 +1724,7 @@ export function printBlock<Statement extends Positioned>(
                 rules.omittedRanges,
               )),
         (index === covered.length - 1
-          ? accessibilityLineOf(statement, {
-              start: Math.max(
-                stretch.start,
-                lineStartOf(source, statement.range[0]),
-              ),
-              keepsFollowing: staysAfterStretch(stretch, statement),
-            })
+          ? descriptionLine
           : index === covered.length - 2
             ? beforeSemicolon
             : undefined) ?? docs[stretch.first + index],
@@ -1748,9 +1766,13 @@ export function printBlock<Statement extends Positioned>(
           atLineStart: false,
           atLineEnd,
           printedLineStart: splitStart,
+          // A C4 block printed as `accDescr: text` already ends in a text
+          // line for its ignored `;` (docs/c4.md, Line rule and semicolons).
           followsTextLine:
-            last !== undefined &&
-            isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last),
+            (source.root.body.type === "C4Diagram" &&
+              descriptionLine !== undefined) ||
+            (last !== undefined &&
+              isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last)),
         },
         keptInlineGapEnd,
         undefined,
@@ -1896,6 +1918,7 @@ export function printBlock<Statement extends Positioned>(
         : { writtenBreakBefore: printKeptGap(offset, keptEnd) }
     const gap = directivesAsLineAfterRejecting(
       readGap(source, keptEnd === undefined ? offset : start, start, false, {
+        indentationAfterTitle,
         keepsInlineDirectivesWithPrevious:
           rules.keepsInlineDirectivesWithPrevious,
         dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
@@ -1989,6 +2012,7 @@ export function printBlock<Statement extends Positioned>(
   const gap = directivesAsLineAfterRejecting(
     readGap(source, keepsEnd ? bounds.end : offset, bounds.end, false, {
       endsText: bounds.isTopLevel,
+      indentationAfterTitle,
       dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
       relocatedWhitespace: rules.relocatedWhitespace,
       omitted: rules.omittedRanges,
@@ -2409,8 +2433,40 @@ function isCloserLine(source: Source, line: number): boolean {
   return text === "}" || toAsciiLowerCase(text) === "end"
 }
 
+/**
+ * Whether a statement starts a stretch where it stands on its own: it ends
+ * on a kept line, or it holds no statements and starts on one. A statement
+ * that holds statements and starts on a kept line without ending on one
+ * prints that line as the opening line of its block. This is the one
+ * decision of which statements a kept line holds together: the stretch of a
+ * statement that is attached to the line before it by its gap, the stretch
+ * of one that starts a line, and where a stretch ends before a statement
+ * (`endsStretchBefore`) all ask it.
+ */
+export function startsKeptStretch<Statement extends Positioned>(
+  source: Source,
+  kept: KeptLines,
+  rules: Pick<
+    BlockRules<Statement>,
+    "printedEnd" | "printedStart" | "holdsStatements"
+  >,
+  statement: Statement,
+): boolean {
+  /** Whether the line of `position` is kept. */
+  function isKeptAt(position: number): boolean {
+    const line = lineStartOf(source, position)
+    return kept.joined.has(line) || kept.verbatim.has(line)
+  }
+
+  return (
+    isKeptAt(rules.printedEnd(statement) - 1) ||
+    (!rules.holdsStatements(statement) &&
+      isKeptAt(rules.printedStart?.(statement) ?? statement.range[0]))
+  )
+}
+
 /** The offset of the first character that is not whitespace on the line of `offset`. */
-function findContentStart(source: Source, offset: number): number {
+export function findContentStart(source: Source, offset: number): number {
   let start = lineStartOf(source, offset)
   while (start < offset && isWhitespace(source.text[start])) start++
   return start
