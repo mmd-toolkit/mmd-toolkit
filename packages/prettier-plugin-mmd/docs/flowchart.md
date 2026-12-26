@@ -459,12 +459,18 @@ the first one makes mermaid.js read the `;` after its block, which keeps the
 member that splitting the second one takes. The other line can have a block that
 is split too: with `accDescr {%%{b}%%d2} C;` before the statements of that first
 line, it is split after that block, the statements after it are spaced, and then
-the second line is split. Where no other line keeps the members,
-`A[style:#x];; accDescr {%%{b}%%d} B;` in a subgraph is kept, since splitting
-after the block would make the rule ignore the second `;`, a member, and so is
+the second line is split. The header of a subgraph is such a line too where its
+description block moves to a line of its own and the `;` after the block becomes
+a member: below `subgraph S[T]accDescr {`, a line break, and `};B;%%x`, a line
+of a later `subgraph S` is split though that takes its `;`. Where no other line
+keeps the members, `A[style:#x];; accDescr {%%{b}%%d} B;` in a subgraph is kept,
+since splitting after the block would make the rule ignore the second `;`, a
+member, and so is
 `style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};`, where the
 split would let the rule read the last `;`.
 
+[fixture: statements-one-per-line/split-after-block-balanced-by-header]
+[fixture: statements-one-per-line/split-after-block-balanced-by-quoted-header]
 [fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
 [fixture: statements-one-per-line/split-after-block-balanced-by-split-line]
 [fixture: statements-one-per-line/swimlane-split-after-block-kept] [fixture:
