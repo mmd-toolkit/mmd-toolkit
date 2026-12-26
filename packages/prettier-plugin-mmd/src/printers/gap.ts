@@ -19,6 +19,7 @@ import {
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
+  canStandInUnreadAccValue,
   hasNoValue,
   isReadAsAccValueByOlderVersions,
   leavesOnlyWhitespace,
@@ -2468,6 +2469,9 @@ function keepsWhitespaceAfterPercent(
   if (!startsLine && before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
+  // A failed second reading leaves no value line to identify after an empty
+  // accessibility line (docs/pie.md, Accessibility lines).
+  if (canStandInUnreadAccValue(source, offset)) return true
   switch (body.type) {
     case "BlockDiagram":
     case "C4Diagram":
