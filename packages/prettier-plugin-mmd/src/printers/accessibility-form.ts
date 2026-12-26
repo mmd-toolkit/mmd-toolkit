@@ -400,9 +400,9 @@ function followingOf(
   if (!findSemicolonLines(source).has(line)) return end
   // An ignored `;` before a closing that moves is last on the printed line.
   // It no longer keeps the statements before the closing together.
-  const [start, limit] = printedLineOf(source, end - 1, kept?.splitClosings)
-  return limit < lineEndOf(source, end) &&
-    !holdsOwnSemicolonIn(source, start, limit)
+  const printed = printedLineOf(source, end - 1, { kept })
+  return printed.end < lineEndOf(source, end) &&
+    !holdsOwnSemicolonIn(source, printed.first, printed.end)
     ? end
     : undefined
 }

@@ -2813,15 +2813,17 @@ label of a link between `|`.
 
 [fixture: label-inner-whitespace/all-whitespace-every-shape]
 
-A label in quotes is kept as written, except for the whitespace between its
-closing quote and the closing bracket, which is dropped: `A["x" ]` is printed
-`A["x"]`, and so is `B{"x" }`, `C(("x" ))`, and `D[/"t" /]`. The whitespace
-after the closing quote is padding inside the label’s delimiters, so
+A label that stays in quotes (see [Quotes](#quotes)) is kept as written, except
+for the whitespace between its closing quote and the closing bracket, which is
+dropped: `A["x (y)" ]` is printed `A["x (y)"]`, and the same holds for
+`B{"x (y)" }`, `C(("x (y)" ))`, and `D[/"x (y)" /]`. The whitespace after the
+closing quote is padding inside the label’s delimiters, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops it for spaces
 and tabs, as Prettier prints `f( "x" )` as `f("x");`.
 
 [fixture: label-inner-whitespace/quotes-kept] [fixture:
-label-inner-whitespace/string-closing-touches]
+label-inner-whitespace/string-closing-touches] [fixture:
+label-inner-whitespace/quoted-string-closing-touches]
 
 Only whitespace on the line of the closing quote is dropped: a line break, a
 comment line, or a directive on that line between the quote and the bracket
@@ -2844,9 +2846,10 @@ U+2028 at the start of the continuation line that closes a flowchart label]
 label]
 
 The closing `|` of the label of a link touches the closing quote in the same
-way: `A-->|"x" |B` is printed `A -->|"x"| B`, and a directive between the quote
-and the `|` stays, while a U+2028 or U+2029 there is dropped with the spaces and
-tabs, except where [Line separators](./sequence.md#line-separators) keeps it.
+way: `A-->|"x (y)" |B` is printed `A -->|"x (y)"| B`, and a directive between
+the quote and the `|` stays, while a U+2028 or U+2029 there is dropped with the
+spaces and tabs, except where [Line separators](./sequence.md#line-separators)
+keeps it.
 
 [fixture: label-inner-whitespace/pipe-string-closing-touches] [test: U+2028
 between the closing quote and the `|` of a flowchart edge label]
@@ -3149,6 +3152,16 @@ version that counts rejects `B ===|wide| "C"` (see
 [fixture: link-label-form/swimlane-thick-link-tag-id] [fixture:
 link-label-form/swimlane-thick-link-tag-id-quoted] [fixture:
 link-label-form/swimlane-thick-link-tag-id-markdown]
+
+In a swimlane diagram, link labels containing `"` stay in place if the usual
+form of the diagram would change which `"` mermaid.js reads as `'` in an HTML
+tag. After `%% <a`, both ``A -- "`x="v"`" --> B`` and the next link
+`C -- "go" --> D` keep their labels in place (see
+[Strings between `"`](./compatibility.md#strings-between-)).
+
+[fixture: link-label-form/swimlane-tag-quote-pair-other-link] [fixture:
+link-label-form/swimlane-tag-quote-pair-plain-label] [fixture:
+link-label-form/swimlane-tag-quote-pair-arrow-without-head]
 
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
@@ -3476,23 +3489,39 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. So do the lines of a description
-that keeps its columns, in a `subgraph`. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace follows such a `;` up to a `}` on its line, the whitespace before the
-`;` is not printed, and one space stands before the `}` where whitespace stood
-on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. The formatter drops the other whitespace at
-the end of the last line of text, such as a no-break space. At the end of
-another line of text, a no-break space and a U+3000 change the accessible text,
-so they stay as written.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. The lines of a
+description that keeps its columns, in a `subgraph`, stay as written too. At the
+end of the text there are exceptions. Where only whitespace follows up to a `}`
+on a line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside
+it, and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where only whitespace follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, and one space stands before the `}`
+where whitespace stood on either side of the `;`; after another `;` with only
+whitespace and directives between them, it stays as written. The formatter keeps
+other whitespace at the end of a line of text, such as a no-break space, as
+written where the block keeps its braces and something other than whitespace
+follows it before the `}`. Elsewhere, and where the only line of text stands on
+the line of the `{`, it prints it as it prints spaces and tabs there. At the end
+of a line of text other than the last, a no-break space and a U+3000 change the
+accessible text, so they stay as written.
 
-[fixture: accessibility-lines/block-trailing-whitespace] [fixture:
+[test: accessibility blocks: flowchart runs before an ignored semicolon that
+text follows] [test: accessibility blocks: flowchart runs before an ignored
+semicolon in a text of two lines] [test: accessibility blocks: flowchart runs
+before an ignored semicolon that only a directive follows] [test: accessibility
+blocks: flowchart no-break space before a comment line stays] [test:
+accessibility blocks: flowchart no-break space before a directive line after
+text stays] [test: accessibility blocks: flowchart no-break space in a block
+printed with the colon is left out] [test: accessibility blocks: flowchart
+no-break space on the line of the brace before a comment line] [fixture:
+accessibility-lines/block-run-before-ignored-semicolon] [fixture:
+accessibility-lines/block-trailing-whitespace] [fixture:
 accessibility-lines/block-trailing-tab] [fixture:
 accessibility-lines/block-trailing-before-comment-line] [fixture:
 accessibility-lines/block-trailing-before-directive-line] [fixture:
@@ -3507,11 +3536,14 @@ accessibility-lines/swimlane-block-trailing-before-closed-directive] [fixture:
 accessibility-lines/swimlane-block-trailing-semicolon] [fixture:
 accessibility-lines/swimlane-block-trailing-text-on-brace-line] [test:
 accessibility blocks: flowchart no-break-space-at-line-ends] [test:
-accessibility blocks: flowchart whitespace-before-line-separators-kept] [test:
-accessibility blocks: swimlane no-break-space-at-line-ends] [test: accessibility
-blocks: swimlane whitespace-before-line-separators-kept] [test: accessibility
-blocks: flowchart whitespace-at-the-end-of-the-text] [test: accessibility
-blocks: swimlane whitespace-at-the-end-of-the-text]
+accessibility blocks: flowchart
+line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
+flowchart line-separator-after-the-opening-brace] [test: accessibility blocks:
+flowchart whitespace-before-line-separators-kept] [test: accessibility blocks:
+swimlane no-break-space-at-line-ends] [test: accessibility blocks: swimlane
+whitespace-before-line-separators-kept] [test: accessibility blocks: flowchart
+whitespace-at-the-end-of-the-text] [test: accessibility blocks: swimlane
+whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -6312,11 +6344,6 @@ flowchart LR
 
 Some text is always kept as written, because changing it would change the
 diagram or the input would be rejected:
-
-- whether a label is in quotes: `A[text]` and `A["text"]` have different label
-  types;
-
-  [fixture: label-inner-whitespace/quotes-kept]
 
 - whether there is whitespace around `&`: `A&B` is one vertex, `A & B` two, and
   `A &B` is rejected (a run of whitespace becomes one space, as between tokens);

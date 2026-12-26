@@ -2239,25 +2239,80 @@ characters as escapes too (see
   written on a line where the line rule ignores a `;`, as the line is written or
   with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
   `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
-  `: style x:#f00;` stays as well. A `;` that the formatter drops at the end of
-  a line that starts with a title, an `accTitle:`, or an `accDescr:` and holds
-  no other `;` is not read: in a quadrant chart, `title`, U+2029, and
-  `style:#x;` is printed `title style:#x`. The `classDef` statement of a state
-  diagram stays as written, like the `classDef` and `style` statements of a
-  class diagram and the `style` statement of a block diagram: a space in place
-  of the character draws another figure in every version that counts that
-  accepts both forms, and for the block diagram in 10.9.8 and 11.7.0 (see
+  `: style x:#f00;` stays as well. The keyword of `title`, `accTitle:`, or
+  `accDescr:` in a pie chart, a radar chart, a treemap, a gitGraph, or an info,
+  packet, architecture, Cynefin, Wardley, railroad, or treeView diagram, and of
+  `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
+  exception: the gap after it is printed as any other, so `title`, a space,
+  U+2029, and `style:#x;` is printed `title style:#x;`.
+
+  [test: a separator after the keyword of a title or an accessibility line with
+  a `;` that the line rule ignores]
+
+  The line that is looked at is the written line without a `;` that the
+  formatter drops at its end; an ER diagram still counts that `;` where one
+  inside a quoted text keeps the statements of the line together. In agentflow,
+  sequence, quadrant, and xychart diagrams, where no `;` keeps the statements of
+  the line together and the formatter prints them on lines of their own, it is
+  only the statement that holds the gap, with what is printed after that
+  statement on its line. So in a quadrant chart, `title`, U+2029, and
+  `style:#x;` is printed `title style:#x`, and in a sequence diagram, `A->>B`,
+  U+2028, and `: foo; C->>D: style x:#f00;` is printed `A ->> B: foo` and
+  `C ->> D: style x:#f00;` on two lines.
+
+  [test: quadrant drops U+2029 before the colon of a point] [test: quadrant
+  drops U+2029 in a title split from the header] [test: xychart prints a space
+  for U+2029 before the categories of the x-axis] [test: xychart drops U+2029
+  before the title of the y-axis] [test: xychart drops U+2028 before the title
+  of a plot] [test: sequence drops U+2028 before a colon when the next message
+  moves with its comment] [test: sequence drops U+2029 in an accTitle split from
+  a message] [test: sequence keeps U+2028 when a semicolon in the accTitle keeps
+  the statements together] [test: sequence prints a space for U+2028 before an
+  alias when the accTitle moves to another line] [test: sequence prints a space
+  for U+2028 after the comma of a note when the accDescr moves to another line]
+  [test: sequence prints a space for U+2028 in a loop header split from its
+  body] [test: sequence prints a space for U+2029 in a section header split from
+  its body] [test: sequence keeps U+2029 in a box header with a semicolon after
+  a comment] [test: agentflow prints a space for U+2029 after the arrow of a
+  link] [test: agentflow drops U+2028 before the title of a flow] [test:
+  agentflow prints a space for U+2029 after connector] [test: agentflow prints a
+  space for U+2028 before the tooltip of a callback] [test: agentflow prints a
+  space for U+2029 before the tooltip of a URL] [test: agentflow prints a space
+  for U+2028 before the direction value] [test: class prints a space for U+2028
+  after style] [test: class prints a space for U+2029 between class names]
+  [test: er drops U+2029 before the first style] [test: er prints a space for
+  U+2028 after classDef] [test: block prints a space for U+2029 after style]
+  [test: block prints a space for U+2028 before the first style of a classDef]
+  [test: state keeps U+2028 on a style line printed as written] [test: xychart
+  keeps U+2029 when a semicolon and directive stay with the title] [test:
+  quadrant keeps U+2029 when a semicolon and directive stay with the first
+  point] [test: xychart keeps U+2028 before a plot title that continues after a
+  semicolon and a line break] [test: sequence prints a space for U+2028 when a
+  directive stays with the loop header] [test: sequence keeps U+2028 before the
+  colon of a message with a semicolon after its comment] [test: agentflow prints
+  a space for U+2028 in the diagram header split from a vertex] [test: agentflow
+  drops U+2028 before the title of a flow split from its body] [test: agentflow
+  prints a space for U+2029 when a connector name ends with a semicolon and
+  spaces] [test: class prints a space for U+2029 when a directive holds a
+  semicolon and the style loses its own] [test: class prints a space for U+2029
+  when only a directive holds a semicolon] [test: state keeps U+2029 before the
+  colon of a description whose semicolon stays] [test: class keeps U+2029 when
+  an empty description block keeps the line and a directive holds a semicolon]
+
+  The `classDef` statement of a state diagram stays as written, and so does a
+  gap inside the styles of a `classDef` or `style` statement of a class or a
+  block diagram: inside a style, a space in place of the character draws another
+  figure in some of the versions that count (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-  The `classDef` statement of a block diagram stays as written too. So do the
-  gaps of a statement, a member, a padding, or a line that the section of its
-  form keeps as written, as before the `(` of a central connection of a sequence
-  diagram (see [Arrow spacing](#arrow-spacing)), before the `)` of the
-  directions of a block arrow (see [Shapes](./block.md#shapes)), and before a
-  `:` that follows a `,` in a `style`, `classDef`, or `linkStyle` statement of a
-  flowchart, swimlane, or agentflow diagram. A `style` statement of a state
-  diagram keeps the character where it stands inside a style, before the first
-  style, and before a style that starts with a word (see
-  [Line separators](./state.md#line-separators)).
+  The other gaps of those statements of class and block diagrams are printed as
+  any other. The gaps of a statement, a member, a padding, or a line that the
+  section of its form keeps as written stay too, as before the `(` of a central
+  connection of a sequence diagram (see [Arrow spacing](#arrow-spacing)), before
+  the `)` of the directions of a block arrow (see [Shapes](./block.md#shapes)),
+  and before a `:` that follows a `,` in a `style`, `classDef`, or `linkStyle`
+  statement of a flowchart, swimlane, or agentflow diagram. A `style` statement
+  of a state diagram is printed as [Line separators](./state.md#line-separators)
+  says.
 
   The gaps between the words of a text stay as written: each diagram type says
   which texts it has and why their gaps stay (for example
@@ -2912,22 +2967,38 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace follows such a `;` up to a `}` on its line, the whitespace before the
-`;` is not printed, and one space stands before the `}` where whitespace stood
-on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. The formatter drops other whitespace at the
-end of the last line of text, such as a no-break space; at the end of another
-line of text, a no-break space and a U+3000 change the accessible text, so they
-stay as written.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where only whitespace follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, and one space stands before the `}`
+where whitespace stood on either side of the `;`; after another `;` with only
+whitespace and directives between them, it stays as written. The formatter keeps
+other whitespace at the end of a line of text, such as a no-break space, as
+written where the block keeps its braces and something other than whitespace
+follows it before the `}`. Elsewhere, and where the only line of text stands on
+the line of the `{`, it prints it as it prints spaces and tabs there. At the end
+of a line of text other than the last, a no-break space and a U+3000 change the
+accessible text, so they stay as written.
 
-[fixture: multi-line-values/block-trailing-whitespace] [fixture:
+[test: accessibility blocks: sequence runs before an ignored semicolon that text
+follows] [test: accessibility blocks: sequence runs before an ignored semicolon
+in a text of two lines] [test: accessibility blocks: sequence runs before an
+ignored semicolon that only a directive follows] [test: accessibility blocks:
+sequence no-break space before a comment line stays] [test: accessibility
+blocks: sequence no-break space before a directive line after text stays] [test:
+accessibility blocks: sequence no-break space in a block printed with the colon
+is left out] [test: accessibility blocks: sequence no-break space on the line of
+the brace before a comment line] [fixture:
+multi-line-values/block-run-before-ignored-semicolon] [fixture:
+multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
 multi-line-values/block-trailing-before-comment-line] [fixture:
 multi-line-values/block-trailing-before-directive-line] [fixture:
@@ -2935,8 +3006,11 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: sequence no-break-space-at-line-ends] [test: accessibility blocks:
-sequence whitespace-before-line-separators-kept] [test: accessibility blocks:
-sequence whitespace-at-the-end-of-the-text]
+sequence no-break-space-before-brace-one-space] [test: accessibility blocks:
+sequence line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: sequence line-separator-after-the-opening-brace] [test: accessibility
+blocks: sequence whitespace-before-line-separators-kept] [test: accessibility
+blocks: sequence whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
