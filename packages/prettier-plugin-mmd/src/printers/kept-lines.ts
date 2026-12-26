@@ -4216,28 +4216,29 @@ interface DirectionLineRule {
 const directionStretchesBySource = new WeakMap<Source, Map<number, Range[]>>()
 
 /**
- * The lines of the direction statements among `statements`, and in the bodies
- * that have a direction of their own (see `findDirectionBodies`), that the
- * printer keeps as written because the text before them starts with `%%`:
- * moved to a line of its own, such a statement is a comment. A statement over
- * several lines is kept, since only its first line would be the comment, and
- * so is the last direction statement of a diagram or a body where the
- * direction would change without it (docs/er.md, Statements one per line,
- * docs/requirement.md, Statements one per line, and docs/state.md, Statements
- * one per line). Without a direction statement the direction is `unset`, and
+ * The lines of the direction statements among `statements`, and in their ER
+ * subgraphs, that the printer keeps as written because the text before them
+ * starts with `%%`: moved to a line of its own, such a statement is a comment.
+ * A statement over several lines is kept, since only its first line would be
+ * the comment, and so is the last direction statement of a diagram or subgraph
+ * where the direction would change without it (docs/er.md, Statements one per
+ * line, docs/requirement.md, Statements one per line, and docs/state.md,
+ * Statements one per line). The body of a composite state holds no such
+ * statement, since mermaid.js reads a `%%` there as a comment before the
+ * direction line. Without a direction statement the direction is `unset`, and
  * `kept` holds the lines that stay whatever these statements say. A `%%{`
  * starts a directive.
  */
 export function findPercentDirectionLines(
   source: Source,
-  statements: readonly DirectionHolder[],
+  statements: readonly (ErStatement | RequirementStatement | StateStatement)[],
   kept: ReadonlySet<number>,
   unset: string | null = "TB",
 ): number[] {
   const lines = statements.flatMap((statement) =>
-    findDirectionBodies(statement).flatMap((body) =>
-      findPercentDirectionLines(source, body.statements, kept, body.unset),
-    ),
+    statement.type === "ErSubgraphStatement"
+      ? findPercentDirectionLines(source, statement.body, kept, null)
+      : [],
   )
   const directions = statements.flatMap((statement) =>
     statement.type === "ErDirectionStatement" ||
@@ -4284,34 +4285,6 @@ export function findPercentDirectionLines(
     }
   }
   return lines
-}
-
-/** A statement of a diagram type whose direction lines can start with `%%`. */
-type DirectionHolder = ErStatement | RequirementStatement | StateStatement
-
-/**
- * The bodies in `statement` that have a direction of their own, each with the
- * direction that it has without a direction statement: the body of an ER
- * subgraph, which has none, and the body of a state, or each of its concurrent
- * regions, which have `TB` (docs/db-from-tree/state.md in the tests package).
- */
-function findDirectionBodies(
-  statement: DirectionHolder,
-): { statements: readonly DirectionHolder[]; unset: string | null }[] {
-  if (statement.type === "ErSubgraphStatement")
-    return [{ statements: statement.body, unset: null }]
-  if (
-    statement.type !== "StateCompositeStatement" &&
-    statement.type !== "StateAliasDefinitionStatement"
-  )
-    return []
-  let region: StateStatement[] = []
-  const regions = [region]
-  for (const inner of statement.body ?? []) {
-    if (inner.type === "StateDividerStatement") regions.push((region = []))
-    else region.push(inner)
-  }
-  return regions.map((statements) => ({ statements, unset: "TB" }))
 }
 
 /** Whether the text before `direction` starts with `%%` and no directive. */

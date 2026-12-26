@@ -624,9 +624,9 @@ does, is a comment at the start of a line, which mermaid.js removes. Such a
 statement stays on the line of the statement before it, and that line keeps its
 statements together, in two cases: where a comment line stands between its
 words, since the value would stay behind that line, and where it is the last
-direction statement of the diagram, of a composite state, of an alias definition
-with a body, or of one of the regions that `--` divides a body into, and the
-direction would change without it. Elsewhere this rule keeps nothing, and a
+direction statement of the diagram and the direction would change without it.
+The body of a composite state holds no such statement, since mermaid.js reads
+`%%` there as the start of a comment. Elsewhere this rule keeps nothing, and a
 statement that no other rule keeps goes to a line of its own, which draws the
 same. A directive between its words, with or without a line break, changes none
 of this, since mermaid.js removes directives before comment lines. mermaid.js
@@ -637,9 +637,6 @@ once its directives are removed, as `%%{ }%%` does, keeps nothing together.
 [fixture: statements-one-per-line/percent-direction-after-block-text-kept]
 [fixture: statements-one-per-line/percent-direction-after-note-kept] [fixture:
 statements-one-per-line/percent-direction-over-lines-kept] [fixture:
-statements-one-per-line/percent-direction-in-composite-kept] [fixture:
-statements-one-per-line/percent-direction-in-alias-body-kept] [fixture:
-statements-one-per-line/percent-direction-in-region-kept] [fixture:
 statements-one-per-line/percent-direction-last-of-two-kept] [fixture:
 statements-one-per-line/percent-direction-already-given-split] [fixture:
 statements-one-per-line/percent-direction-default-split] [fixture:

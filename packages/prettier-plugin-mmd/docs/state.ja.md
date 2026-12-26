@@ -661,9 +661,9 @@ stateDiagram-v2
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
 1 つは語の間にコメント行があるときで、値がその行の後に取り残されるからです。
-もう 1 つは、図、複合状態、本体を持つ別名の定義、
-`--` が本体を分けた領域のどれかで最後の方向の文であり、
-それがないと方向が変わるときです。
+もう 1 つは、図で最後の方向の文であり、それがないと方向が変わるときです。
+複合状態の本体にそのような文はありません。
+mermaid.js は、そこの `%%` をコメントの始まりと読むからです。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 描きは変わりません。
@@ -677,9 +677,6 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [fixture: statements-one-per-line/percent-direction-after-block-text-kept]
 [fixture: statements-one-per-line/percent-direction-after-note-kept]
 [fixture: statements-one-per-line/percent-direction-over-lines-kept]
-[fixture: statements-one-per-line/percent-direction-in-composite-kept]
-[fixture: statements-one-per-line/percent-direction-in-alias-body-kept]
-[fixture: statements-one-per-line/percent-direction-in-region-kept]
 [fixture: statements-one-per-line/percent-direction-last-of-two-kept]
 [fixture: statements-one-per-line/percent-direction-already-given-split]
 [fixture: statements-one-per-line/percent-direction-default-split]
