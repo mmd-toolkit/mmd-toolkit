@@ -736,7 +736,8 @@ reads on the spaced line. With `connector x%%{d}%%;` the `;` goes too: it would
 only separate statements there. In
 `style A fill:#abc,stroke:red; A[style:#x] --> click; connector x#f00%%{d}%% ;`
 followed by two spaces, the label of `A` still makes the rule ignore the `;`,
-which stays.
+which stays. So does the `;` of `connector style:#x "" %%{d}%%;` followed by two
+spaces, with the spaces: `style` and `:#` stand in the name itself.
 
 [fixture: kept-lines/ignored-semicolon-after-connector-name-kept-for-click]
 [fixture: kept-lines/ignored-semicolon-apart-from-entity-name-dropped] [fixture:
@@ -755,7 +756,9 @@ semicolon] [test: agentflow: a name that starts with a string and holds a
 directive before an ignored semicolon on a spaced line] [test: agentflow: a
 directive before a name and an ignored semicolon on a spaced line] [test:
 agentflow: an ignored semicolon and a comment after a name that holds a
-directive] [fixture:
+directive] [test: agentflow: an ignored semicolon after a directive in a name
+that itself holds a style] [test: agentflow: an ignored semicolon after a
+directive in a name of several parts that itself holds a style] [fixture:
 names-and-headings/heading-end-keyword-after-kept-semicolon-comment] [fixture:
 names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
 [fixture:

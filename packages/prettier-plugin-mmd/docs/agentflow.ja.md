@@ -790,6 +790,9 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 `style A fill:#abc,stroke:red; A[style:#x] --> click; connector x#f00%%{d}%% ;`
 の後に空白が 2 つ続くときは、
 `A` のラベルがあるので行の規則はその `;` を無視し続け、`;` は残ります。
+`connector style:#x "" %%{d}%%;` の後に空白が 2 つ続くときの `;` も、
+後ろの空白と一緒に残ります。
+`style` と `:#` が名前そのものにあるためです。
 
 [fixture: kept-lines/ignored-semicolon-after-connector-name-kept-for-click]
 [fixture: kept-lines/ignored-semicolon-apart-from-entity-name-dropped]
@@ -819,6 +822,9 @@ splits, before a comment] [test: agentflow: an ignored semicolon apart from a
 connector name that a directive splits, before a comment] [test: agentflow: an
 ignored semicolon after a directive that follows a split keyword name, before a
 comment]
+[test: agentflow: an ignored semicolon after a directive in a name that itself
+holds a style] [test: agentflow: an ignored semicolon after a directive in a
+name of several parts that itself holds a style]
 
 ブロックを開く `global` と閉じる `end` は名前ではないので、
 `global%% c` は `global %% c` と印字します。

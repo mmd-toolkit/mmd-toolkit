@@ -295,8 +295,8 @@ export function layoutContainerHeader(
   if (node.title !== null) addHeadingTitleRules(source, node.title, rules)
   const nameAtom = { start: nameStart, end: nameEnd }
   const headingAtoms = [nameAtom, ...endingDirectives, ...keptSemicolons]
-  // If the name takes whitespace beyond the ignored `;`, the name atom
-  // must omit the same item as the gap (docs/agentflow.md, Names and headings).
+  // If the name takes whitespace beyond the ignored `;`, the name atom omits
+  // the `;` that the gap omits (docs/agentflow.md, Names and headings).
   const ignored =
     endsHeading && nameEnd > textEnd
       ? findTokensBetween(source, textEnd, nameEnd).find(
@@ -305,9 +305,16 @@ export function layoutContainerHeader(
       : undefined
   if (ignored !== undefined) {
     const run = readNameGap(source, textEnd)
+    // One that the printed line still ignores stays where whitespace of the
+    // name follows it, so that the next formatting reads it in the name too.
     if (
       run !== undefined &&
-      !run?.printedParts.some(({ item }) => item.range[0] === ignored.range[0])
+      !run?.printedParts.some(
+        ({ item }) => item.range[0] === ignored.range[0],
+      ) &&
+      (isBlankName(source, name) ||
+        nameEnd <= ignored.range[1] ||
+        isReadOnSplitLine(source, ignored.range[0]))
     )
       replaceInAtoms(source, headingAtoms, [
         { range: ignored.range, replacement: "" },

@@ -144,6 +144,17 @@ export const agentflowCases: readonly AgentflowCase[] = [
       'agentflow-beta TB\n  flow F\nA["style:#x"]; connector #x;  \nend;C[style:#z];;\n',
   },
   {
+    name: "agentflow: an ignored semicolon after a directive in a name that itself holds a style",
+    input: 'agentflow-beta TB\nconnector style:#x "" %%{x}%%;  \nB\n',
+    output: 'agentflow-beta TB\n  connector style:#x "" %%{x}%%;  \n  B\n',
+  },
+  {
+    name: "agentflow: an ignored semicolon after a directive in a name of several parts that itself holds a style",
+    input: 'agentflow-beta TB\nA; connector style:#x I "" J %%{y}%%;  \nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  connector style:#x I "" J %%{y}%%;  \n  B\n',
+  },
+  {
     name: "agentflow: a directive and a semicolon that the split line reads after a connector name",
     input: 'agentflow-beta TB\nA[style:#x]; connector I "" J %%{y}%%;  \nB\n',
     output:
