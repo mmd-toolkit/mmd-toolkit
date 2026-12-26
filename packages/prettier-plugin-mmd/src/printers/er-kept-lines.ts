@@ -188,6 +188,7 @@ export function findErPercentDirectionLines(
   const { joined, verbatim } = completeKeptLines(source, {
     joined: findErJoinedLines(source),
     verbatim: findErVerbatimLines(source),
+    ownIndentation: new Set(),
   })
   return new Set(
     findPercentDirectionLines(

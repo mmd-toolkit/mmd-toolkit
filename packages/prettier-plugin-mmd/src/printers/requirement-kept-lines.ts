@@ -78,6 +78,7 @@ export function findRequirementPercentDirectionLines(
   const { joined, verbatim } = completeKeptLines(source, {
     joined: findRequirementJoinedLines(source),
     verbatim: findRequirementVerbatimLines(source),
+    ownIndentation: new Set(),
   })
   return new Set(
     findPercentDirectionLines(
