@@ -17179,6 +17179,31 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   [corpus fixture: ishikawa/db-accdescr-block-is-nodes] [corpus fixture:
   ishikawa/db-accdescr-is-node] [fixture: ishikawa/node-text/values-opaque]
 
+- The diagram type reads a U+2028 or a U+2029 as a part of a name, as an ER
+  diagram and a treeView do, such a character is what follows the `}`, after any
+  spaces, tabs, and directives, and nothing but whitespace, U+2028 and U+2029
+  included, and directives stands between it and a comment line. The form with
+  the colon would leave the character at the start of a line, where mermaid.js
+  removes it with the comment line, and the name loses it. So
+  `accDescr {%%{init: {}}%%a}`, U+2028, `%% c`, a line break, and `B` stays as
+  written in an ER diagram.
+
+  [test: ER: keeps the braces of a description block before a name that starts
+  with U+2028 and a comment line] [test: ER: keeps the braces of a description
+  block before a U+2029 and a comment line] [test: ER: keeps the braces of a
+  description block before spaces, U+2028, and a comment line] [test: ER: keeps
+  the braces of a description block before a directive, U+2028, and a comment
+  line] [test: ER: keeps the braces of a description block before U+2028 and a
+  comment line on the next line] [test: ER: keeps the braces of a description
+  block before U+2028, an empty line, and a comment line] [test: ER: keeps a
+  description before a direction line where a name starts with U+2028] [test:
+  ER: writes a description block with the `:` before U+2028 and a name] [test:
+  treeView: keeps the braces of a description block before a node name that
+  starts with U+2028 and a comment line] [test: Gantt: writes a description
+  block with the `:` before U+2028 and a comment line that is no name] [test:
+  ER: writes a description block with the `:` before a name between two U+2028
+  and a comment line]
+
 - In a treeView diagram drawn with branch characters (a box), the text holds a
   character of the drawing, such as `x─`, which the diagram reads as the box, or
   the box keeps the characters between the keyword and the `{`.

@@ -8,6 +8,7 @@ import {
   isIgnoredByLineRule,
   isNextToSemicolon,
   nodesAt,
+  holdsJoiningRegion,
   lineEndOf,
   lineStartOf,
   printedLineOf,
@@ -21,6 +22,7 @@ import {
 import { findErPercentDirectionLines } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
+import { findStatePercentDirectionLines } from "./state-kept-lines.ts"
 import { appendItems, readOnce } from "./collections.ts"
 import {
   type GraphLayouts,
@@ -32,6 +34,7 @@ import type { Source } from "./source.ts"
 import {
   findTokensBetween,
   findTriviaBetween,
+  isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
   textRead,
@@ -175,8 +178,10 @@ interface DescriptionBlockParts {
  * not closed or has no text, and where the oldest version that counts reads
  * the block as the value of the empty `accTitle:` or `accDescr:` before it
  * (docs/compatibility.md, Accessibility lines that the oldest version reads to
- * the end). The characters in the `omitted` ranges are not
- * printed (the drawing of a box in a treeView), and count as whitespace.
+ * the end), and where what follows the block starts with a U+2028 or a U+2029
+ * that a comment line follows (see `precedesSeparatorOfCommentLine`). The
+ * characters in the `omitted` ranges are not printed (the drawing of a box in a
+ * treeView), and count as whitespace.
  */
 function readDescriptionBlock(
   source: Source,
@@ -193,11 +198,35 @@ function readDescriptionBlock(
     source.verbatimDescriptionLines?.has(
       lineStartOf(source, statement.range[0]),
     ) ||
-    isReadAsAccValueByOlderVersions(source, statement)
+    isReadAsAccValueByOlderVersions(source, statement) ||
+    precedesSeparatorOfCommentLine(source, statement.range[1])
   ) {
     return undefined
   }
   return readBlockText(source, statement, omitted)
+}
+
+/**
+ * Whether what mermaid.js reads after a block that ends at `end` starts with a
+ * U+2028 or a U+2029, as a name of an ER diagram can, and a comment line cuts
+ * in right after that character, with nothing but whitespace and directives
+ * between: on a line of its own, without the block before it, the character
+ * would be removed with the comment line.
+ */
+function precedesSeparatorOfCommentLine(source: Source, end: number): boolean {
+  const next = findTokensBetween(source, end, lineEndOf(source, end)).find(
+    (token) => token.type !== "Directive",
+  )
+  return (
+    next !== undefined &&
+    isLineSeparator(source.text[next.range[0]]) &&
+    holdsJoiningRegion(
+      source,
+      next.range[0],
+      lineEndOf(source, end),
+      (region) => region.start <= next.range[0] + 1,
+    )
+  )
 }
 
 /** The ignored `;` immediately after the block, past any directives. */
@@ -442,7 +471,8 @@ function followingOf(
   )
     return undefined
   // A direction statement that stays on its line would be a comment on the
-  // next one (docs/er.md and docs/requirement.md, Statements one per line).
+  // next one (docs/er.md, docs/requirement.md, and docs/state.md, Statements
+  // one per line).
   if ((percentLines ?? findPercentLines(source)).has(line)) return undefined
   if (!findSemicolonLines(source).has(line)) return end
   // Propose a break if the part before the closing can split on its own.
@@ -462,6 +492,11 @@ function findPercentLines(source: Source): ReadonlySet<number> {
       )
     case "RequirementDiagram":
       return findRequirementPercentDirectionLines(
+        source,
+        findLinesSplitAfterBlocks(source),
+      )
+    case "StateDiagram":
+      return findStatePercentDirectionLines(
         source,
         findLinesSplitAfterBlocks(source),
       )

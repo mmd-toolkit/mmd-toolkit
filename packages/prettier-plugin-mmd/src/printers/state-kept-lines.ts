@@ -8,6 +8,8 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  completeKeptLines,
+  findPercentDirectionLines,
   findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
@@ -92,18 +94,52 @@ export function findStateKeptLines(source: Source): KeptLines {
   if (cached !== undefined) return cached
   const kept: KeptLines = {
     joined: new Set([
-      ...findStateSemicolonLines(source),
-      ...findStateContextLines(source, diagramOf(source).body),
+      ...findStateJoinedLines(source),
+      ...findStatePercentDirectionLines(source),
     ]),
-    verbatim: new Set([
-      ...findLineSeparatorLines(source),
-      ...findLinesEndedBySemicolon(source),
-      ...findLinesReadAsCommentsByOlderVersions(source, diagramOf(source).body),
-    ]),
+    verbatim: findStateVerbatimLines(source),
     ownIndentation: findLinesStartingWithSeparator(source),
   }
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/** The joined lines, without those of the direction statements. */
+function findStateJoinedLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findStateSemicolonLines(source),
+    ...findStateContextLines(source, diagramOf(source).body),
+  ])
+}
+
+/** The lines of a state diagram that are printed as written. */
+function findStateVerbatimLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findLineSeparatorLines(source),
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesReadAsCommentsByOlderVersions(source, diagramOf(source).body),
+  ])
+}
+
+/** `findPercentDirectionLines` of a state diagram. */
+export function findStatePercentDirectionLines(
+  source: Source,
+  split: ReadonlySet<number> = new Set(),
+): ReadonlySet<number> {
+  // The lines that stay whatever the direction statements say, with those
+  // that a comment joins to them (see `completeKeptLines`).
+  const { joined, verbatim } = completeKeptLines(source, {
+    joined: findStateJoinedLines(source),
+    verbatim: findStateVerbatimLines(source),
+    ownIndentation: new Set(),
+  })
+  return new Set(
+    findPercentDirectionLines(
+      source,
+      diagramOf(source).body,
+      new Set([...joined, ...verbatim].filter((line) => !split.has(line))),
+    ),
+  )
 }
 
 /**

@@ -17169,6 +17169,27 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [corpus fixture: ishikawa/db-accdescr-is-node]
   [fixture: ishikawa/node-text/values-opaque]
 
+- ER 図と treeView のように U+2028 や U+2029 を名前の一部として読む図で、空白、
+  タブ、ディレクティブを除いて `}` の後に最初に来るのがその文字で、
+  その文字とコメント行の間にあるのが、
+  U+2028 と U+2029 を含む空白とディレクティブだけの場合。
+  `:` の形では、その文字が行の先頭に残り、
+  mermaid.js がコメント行と一緒に取り除くので、名前からその文字が失われます。
+  そのため ER 図では、`accDescr {%%{init: {}}%%a}`、U+2028、`%% c`、改行、
+  `B` は書かれたまま残ります。
+
+  [test: ER: keeps the braces of a description block before a name that starts with U+2028 and a comment line]
+  [test: ER: keeps the braces of a description block before a U+2029 and a comment line]
+  [test: ER: keeps the braces of a description block before spaces, U+2028, and a comment line]
+  [test: ER: keeps the braces of a description block before a directive, U+2028, and a comment line]
+  [test: ER: keeps the braces of a description block before U+2028 and a comment line on the next line]
+  [test: ER: keeps the braces of a description block before U+2028, an empty line, and a comment line]
+  [test: ER: keeps a description before a direction line where a name starts with U+2028]
+  [test: ER: writes a description block with the `:` before U+2028 and a name]
+  [test: treeView: keeps the braces of a description block before a node name that starts with U+2028 and a comment line]
+  [test: Gantt: writes a description block with the `:` before U+2028 and a comment line that is no name]
+  [test: ER: writes a description block with the `:` before a name between two U+2028 and a comment line]
+
 - 枝の文字で描く treeView 図（箱）で、本文に `x─` のような描画の文字があり、
   図がそれを箱として読むか、箱がキーワードと `{` の間の文字を保つ場合です。
 
