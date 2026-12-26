@@ -3,6 +3,7 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
+import type { KeptLines } from "./kept-lines.ts"
 import {
   expectToken,
   layoutKeywordHeader,
@@ -115,7 +116,7 @@ export function printVenn(
       end: source.text.length,
       isTopLevel: true,
     },
-    blockRules(source, options),
+    blockRules(source, options, kept),
   )
   return printDiagramBlock(
     source,
@@ -137,6 +138,7 @@ export function printVenn(
 function blockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  kept: KeptLines,
 ): BlockRules<VennUnit> {
   /**
    * The indentation of a unit: one configured step for an ordinary statement,
@@ -167,7 +169,7 @@ function blockRules(
   }
 
   return {
-    kept: findVennKeptLines(source),
+    kept,
     printedEnd: (unit) => unit.range[1],
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,

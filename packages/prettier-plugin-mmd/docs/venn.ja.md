@@ -1348,17 +1348,32 @@ title に `white-space` が宣言されているときは、
 
 そのような `;` が `title` と本文の間にある場合、その中の各隙間は、
 空白とタブがあるかどうかを保ち、連続は空白 1 つにします。
-mermaid.js は `;` を除いた行を読むので、
-横に足した空白はタイトルの一部になります。
-`title ;x` の `;` の後や、`title; x` の `;` の前に足す空白がそれです。
+`title ;x` の `;` の後や、`title; x` の `;` の前に空白を足すと、
+その空白はタイトルの始めになります。
+mermaid.js が `;` を除いた行を読むためです。
 フロントマターかディレクティブが、
-タイトルに `white-space` を宣言している図では、
-本文の始めの空白とタブは書かれたままにします。
+タイトルに `white-space` を宣言している図では、その空白が描かれ、
+整形のたびに 1 つ増えるので、足しません。
+その図では、本文の始めの空白とタブは書かれたままにします。
 
 [fixture: venn/title/ignored-semicolon-touching-text-kept]
 [fixture: venn/title/ignored-semicolon-touching-keyword-kept]
 [fixture: venn/title/ignored-semicolon-text-blanks-one-space]
 [fixture: venn/title/ignored-semicolon-white-space-blanks-kept]
+[fixture: venn/title/ignored-semicolon-white-space-declared-in-directive]
+
+そのようなタイトルにディレクティブがあると、
+これらの隙間の一部が書かれたまま残ることがあります。
+`;` の後にディレクティブがあり、その後に本文がある場合は、
+`title ;  %%{x}%%  T  %%{y}%%  ` のように、行の終わりの空白とタブも含めて、
+`;` の後ろを変えません。
+以下の、タイトルのディレクティブと `%%` のテキストについての段落は、
+その部分には当てはまりません。
+ディレクティブが `title` に接する場合は、`title%%{x}%%  ;T` のように、
+そのディレクティブと `;` の間の隙間を変えません。
+
+[fixture: venn/title/ignored-semicolon-directive-before-text-kept]
+[fixture: venn/title/ignored-semicolon-directive-touching-keyword-kept]
 
 フロントマターもディレクティブも `white-space`
 をタイトルについて宣言しない図では、
@@ -1413,6 +1428,8 @@ Venn 図のディレクティブか `%%` のテキストのあるタイトルは
 先頭のディレクティブの後の空白は、空白 1 つで印字します。
 `title %%{x}%%  T  ` は `title %%{x}%% T` と印字します。
 最初の表の Venn の列のとおりです。
+上で述べた、行の規則が無視する `;` の横で書かれたまま残る隙間は例外で、
+`title ;%%{x}%%   T` と `title%%{x}%%  ;T` は変えません。
 タイトルを始める閉じていないディレクティブは、
 改行と次の行の最初の語を引数に取ることがあるので（詳しくは
 [ディレクティブ](../../spec/docs/common.ja.md#ディレクティブ)を参照）、

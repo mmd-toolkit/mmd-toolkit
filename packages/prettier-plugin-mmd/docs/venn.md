@@ -1242,16 +1242,29 @@ venn/title/ignored-semicolon-blank-title-with-tab-kept] [fixture:
 venn/title/ignored-semicolon-blank-title-with-directive-kept]
 
 Where such a `;` stands between `title` and its text, each gap there keeps
-whether it holds spaces or tabs, a run becoming one space. mermaid.js reads the
-line without the `;`, so a space added beside it, as after the `;` of `title ;x`
-or before the `;` of `title; x`, would become part of the title. Where the
+whether it holds spaces or tabs, a run becoming one space. A space added beside
+the `;`, as after the `;` of `title ;x` or before the `;` of `title; x`, would
+start the title, since mermaid.js reads the line without the `;`. Where the
 frontmatter or directives of the diagram declare `white-space` for the title,
-the spaces and tabs that start the text stay as written.
+that space is drawn, and each formatting would add another, so none is added.
+The spaces and tabs that start the text stay as written there.
 
 [fixture: venn/title/ignored-semicolon-touching-text-kept] [fixture:
 venn/title/ignored-semicolon-touching-keyword-kept] [fixture:
 venn/title/ignored-semicolon-text-blanks-one-space] [fixture:
-venn/title/ignored-semicolon-white-space-blanks-kept]
+venn/title/ignored-semicolon-white-space-blanks-kept] [fixture:
+venn/title/ignored-semicolon-white-space-declared-in-directive]
+
+A directive in such a title can keep some of these gaps as written. Where a
+directive stands after the `;` with text after it, nothing after the `;` is
+changed, the spaces and tabs at the end of the line included, as in
+`title ;  %%{x}%%  T  %%{y}%%  `; the paragraphs below on the directives and
+`%%` text of a title do not apply to that part. Where a directive touches
+`title`, the gap between that directive and the `;` is not changed, as in
+`title%%{x}%%  ;T`.
+
+[fixture: venn/title/ignored-semicolon-directive-before-text-kept] [fixture:
+venn/title/ignored-semicolon-directive-touching-keyword-kept]
 
 Unless the frontmatter or directives of the diagram declare `white-space` for
 the title, a title that ends with directives and then spaces and tabs is printed
@@ -1294,8 +1307,10 @@ U+2003, U+2028, U+2029, or text after the last directive, and a title of
 directives only stay as written (`title T %%{x}%% U` and two spaces is not
 changed). The spaces after a directive that starts the title are printed as one
 space (`title %%{x}%%  T  ` is printed `title %%{x}%% T`), as the Venn column of
-the first table gives. A directive that starts the title and is not closed can
-take line breaks and the first word of the next line as its argument (see
+the first table gives, except in the gaps that stay as written beside a `;` that
+the line rule ignores, as above: `title ;%%{x}%%   T` and `title%%{x}%%  ;T` are
+not changed. A directive that starts the title and is not closed can take line
+breaks and the first word of the next line as its argument (see
 [Directives](../../spec/docs/common.md#directives)), so no space is added after
 it, and a line that the title continues on keeps its column: in `title %%{x`
 followed by a line `set A`, the directive takes `set` and the title is `A`, and
