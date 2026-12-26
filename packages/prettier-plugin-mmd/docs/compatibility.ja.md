@@ -19409,6 +19409,11 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   行は 2 回目の除去で残る文章の行です。
   `%%{%%{x}%%y z %% c}%% accDescr:` の `accDescr:` のように、
   2 回目の除去でキーワードが消える文は、読まれません。
+  1 回の除去で残る文章が構文解析できないときは、2 回目の除去をせず、
+  その文章から決めます。
+  `%%{%%{x}%%y: !`、U+2028、`Z}%%` では、残るディレクティブが U+2028 で終わり、
+  その後の `Z}%%` が構文解析できないので、その下の `accDescr:` の後の行は、
+  書かれたまま残します。
   値の後ろの同じ行の文は、そうした文ではありません。
   mermaid.js がディレクティブを取り除いた後で同じ行に残る `%%` は、
   それ自体が値の先頭になることがあります。
@@ -19454,6 +19459,7 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [fixture: pie/comments/percent-line-spaces-dropped-after-header-hidden-block]
   [fixture: pie/accessibility-lines/row-after-nested-directive-and-semicolon-kept]
   [fixture: pie/accessibility-lines/label-end-after-removed-line-break-kept]
+  [test: pie: a row after a nested directive whose remainder does not parse]
   [fixture: gitgraph/title-and-common-values/option-gap-after-removed-line-break-kept]
   [fixture: pie/comments/percent-line-spaces-dropped-after-value-left-by-nested-directive]
   [fixture: pie/accessibility-lines/row-after-nested-directive-semicolon-and-space-kept]

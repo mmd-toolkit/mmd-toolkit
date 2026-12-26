@@ -19354,19 +19354,23 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   the `style:#` in it that makes a `;` of the line ignored, so that the `;` is
   read. Lines are those of what the second removal leaves, and a statement whose
   keyword that removal takes, as the `accDescr:` of
-  `%%{%%{x}%%y z %% c}%% accDescr:`, is not read. A statement after a value on
-  the same line is no such statement. A `%%` left on the line after mermaid.js
-  removes directives can itself start the value. In `accDescr: %% note`, the
-  description is `%% note`, so an `accTitle:` below it reads the next line as
-  its title. A line taken as a value starts no statement. A line is the value
-  whether the tree has a statement on it or not: a line of `%%` alone, of
-  `%%{}%% %% c`, of `%%%%{x}%%`, or of an unclosed `%%{! x` is taken so. A `%%`
-  that is still before an `accTitle:` or `accDescr:` on its line once the
-  directives are removed, as of `pie %%{}%% accDescr:`, makes that version read
-  the rest of the line as a comment, so that statement takes no value from a
-  later line. The formatter also keeps, to their end, an `accDescr` block and
-  the statements paired in the same way with empty values in the pinned grammar,
-  which ends the value before the `%%`.
+  `%%{%%{x}%%y z %% c}%% accDescr:`, is not read. Where what one removal leaves
+  does not parse, the formatter decides from that text, without the second
+  removal: of `%%{%%{x}%%y: !`, U+2028, and `Z}%%`, one removal leaves a
+  directive that ends at the U+2028, and the `Z}%%` after it does not parse, so
+  the row after an `accDescr:` below it stays as written. A statement after a
+  value on the same line is no such statement. A `%%` left on the line after
+  mermaid.js removes directives can itself start the value. In
+  `accDescr: %% note`, the description is `%% note`, so an `accTitle:` below it
+  reads the next line as its title. A line taken as a value starts no statement.
+  A line is the value whether the tree has a statement on it or not: a line of
+  `%%` alone, of `%%{}%% %% c`, of `%%%%{x}%%`, or of an unclosed `%%{! x` is
+  taken so. A `%%` that is still before an `accTitle:` or `accDescr:` on its
+  line once the directives are removed, as of `pie %%{}%% accDescr:`, makes that
+  version read the rest of the line as a comment, so that statement takes no
+  value from a later line. The formatter also keeps, to their end, an `accDescr`
+  block and the statements paired in the same way with empty values in the
+  pinned grammar, which ends the value before the `%%`.
 
   [fixture: pie/accessibility-lines/acc-title-after-inline-comment-keeps-row]
   [fixture: pie/accessibility-lines/acc-title-after-hidden-form-keeps-row]
@@ -19398,6 +19402,7 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   pie/comments/percent-line-spaces-dropped-after-header-hidden-block] [fixture:
   pie/accessibility-lines/row-after-nested-directive-and-semicolon-kept]
   [fixture: pie/accessibility-lines/label-end-after-removed-line-break-kept]
+  [test: pie: a row after a nested directive whose remainder does not parse]
   [fixture:
   gitgraph/title-and-common-values/option-gap-after-removed-line-break-kept]
   [fixture:
