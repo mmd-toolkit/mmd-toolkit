@@ -192,18 +192,30 @@ export function layoutContainerHeader(
       // but a `;` that the printer drops is no text of the name, nor are the
       // spaces and tabs around it (see `readNameBeforeDroppedSemicolon`), and
       // neither are the directives at its end. An ignored `;` that stays is
-      // no text of it either, and stands against it, as after any name.
+      // no text of it either, and stands against it, as after any name. It
+      // stays only where the name reads there as written: a `;` that newly
+      // completes an entity is read once the line rule no longer applies, as
+      // when a style of the line is spaced (docs/agentflow.md, Names and
+      // headings).
       const ignored = readNameBeforeIgnoredSemicolons(
         source,
         nameStart,
         name.range[1],
       )
-      const before =
-        ignored.kept.length > 0
-          ? undefined
-          : readNameBeforeDroppedSemicolon(source, name, nameStart)
-      if (ignored.kept.length > 0) {
-        nameEnd = ignored.end
+      const ending = findEndingDirectives(source, nameStart, ignored.end)
+      const textEnd = findTextEndBefore(source, nameStart, ignored.end, ending)
+      const keeps =
+        ignored.kept.length > 0 &&
+        endsEntityName(source, ignored.kept[0].start) ===
+          endsEntityName(source, textEnd)
+      const before = keeps
+        ? undefined
+        : readNameBeforeDroppedSemicolon(source, name, nameStart)
+      if (keeps) {
+        // The directives at the end of the name stand as they do before a `;`
+        // that is dropped, so that a second formatting finds them the same.
+        endingDirectives = endsOnItsLine ? ending : []
+        nameEnd = endsOnItsLine ? textEnd : ignored.end
         appendItems(keptSemicolons, ignored.kept)
       } else if (before !== undefined) {
         nameEnd = before.end
@@ -272,7 +284,7 @@ export function layoutContainerHeader(
   for (const semicolon of keptSemicolons) rules.set(semicolon.start, "none")
   if (node.title !== null) addHeadingTitleRules(source, node.title, rules)
   const nameAtom = { start: nameStart, end: nameEnd }
-  const headingAtoms = [nameAtom, ...keptSemicolons, ...endingDirectives]
+  const headingAtoms = [nameAtom, ...endingDirectives, ...keptSemicolons]
   const values: Node[] = [
     ...node.data,
     ...(node.title === null ? [] : [node.title]),

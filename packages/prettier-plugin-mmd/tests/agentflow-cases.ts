@@ -50,6 +50,13 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta\n  connector click ""\n\u00a0%%{x}%% %% c\n  B\n',
   },
   {
+    name: "agentflow: a flow name on a line that ends in U+00A0 after a style",
+    input:
+      "agentflow-beta\nflow F%%{s}%%G  ; classDef c fill:red\u00a0\nB\nend\n",
+    output:
+      "agentflow-beta\n  flow F%%{s}%%G  ; classDef c fill:red\u00a0\n    B\n  end\n",
+  },
+  {
     name: "agentflow: a quoted name, a directive, a semicolon and a comment",
     input: 'agentflow-beta\nconnector "x" %%{x}%%  ;%% c\nB\n',
     output: "agentflow-beta\n  connector x %%{x}%% %% c\n  B\n",

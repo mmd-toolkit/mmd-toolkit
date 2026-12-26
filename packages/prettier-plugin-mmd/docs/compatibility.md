@@ -6138,7 +6138,8 @@ diagram] [test: leaves out a form feed at the end of a style that CSS reads as
 whitespace] [test: leaves out whitespace at the end of a style that the figure
 does not need] [test: rejects whitespace other than a space and a tab at the end
 of a style where mermaid.js rejects it] [test: leaves out a vertical tab at the
-end of the classDef of a quadrant chart]
+end of the classDef of a quadrant chart] [test:
+agentflow: a flow name on a line that ends in U+00A0 after a style]
 
 The line rule of mermaid.js removes the last `;` of a `style` or `classDef` line
 (see [Lines that hold a `;`](#lines-that-hold-a-)), and mermaid.js removes a
@@ -19130,8 +19131,11 @@ out before a line break and at the end of the text, as below.
 [fixture: sequence/statements-one-per-line/compat-unclosed-directive-joins-line]
 [fixture:
 state/statements-one-per-line/compat-unclosed-directive-joins-next-line]
-[fixture: class/directives/compat-unclosed-directive-joins-next-line] [corpus
-fixture: common/directive-word-argument-unclosed-next-line]
+[fixture: class/directives/compat-unclosed-directive-joins-next-line] [fixture:
+agentflow/kept-lines/flow-name-on-line-joined-by-directive-kept-as-written]
+[fixture:
+agentflow/kept-lines/flow-name-before-comment-on-line-joined-by-directive-kept-as-written]
+[corpus fixture: common/directive-word-argument-unclosed-next-line]
 
 `participant A@{ "style": "x:#y" };participant C%%{init: {}`, a line break,
 U+2029, and `;participant D` is one line for the line rule, and moving
