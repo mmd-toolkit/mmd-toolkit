@@ -818,16 +818,17 @@ were on the same line (see [Directives](#directives)).
 
 An `end` that closes a subgraph, followed by a `;` that the line rule ignores
 and that is the only `;` of its line, loses the `;` and goes to a line of its
-own where only spaces and tabs follow the `;` on the line, also in upper case:
-`"style:#x" end;` is printed `"style:#x"` and, on the next line, `end`. Every
-version that counts draws both texts the same. On a line that stays as written,
-the `;` and the `end` stay. An ignored `;` between `class` or `subgraph` and its
-first name keeps the complete gap as written: `class;-A a`, `subgraph;-x`, and
-`subgraph;é` keep their contacts after the `;` is removed by the line rule. This
-also applies when U+2028 or U+2029 precedes the subgraph name. mermaid.js
-removes the `;` before it reads the text, so the keyword and the name touch
-there, and the text with a space between them is rejected or drawn differently
-by some versions that count (see
+own where only whitespace other than U+2028 and U+2029 follows the `;` on the
+line, also in upper case: `"style:#x" end;` is printed `"style:#x"` and, on the
+next line, `end`. Every version that counts draws both texts the same. On a line
+that stays as written, the `;` and the `end` stay. Whitespace that is no space
+or tab, such as a no-break space, stays after the `end`. An ignored `;` between
+`class` or `subgraph` and its first name keeps the complete gap as written:
+`class;-A a`, `subgraph;-x`, and `subgraph;é` keep their contacts after the `;`
+is removed by the line rule. This also applies when U+2028 or U+2029 precedes
+the subgraph name. mermaid.js removes the `;` before it reads the text, so the
+keyword and the name touch there, and the text with a space between them is
+rejected or drawn differently by some versions that count (see
 [Whitespace between tokens](#whitespace-between-tokens) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -846,8 +847,16 @@ statements-one-per-line/closing-end-ignored-semicolon-before-a-directive-kept]
 statements-one-per-line/closing-end-ignored-semicolon-before-a-statement-kept]
 [fixture:
 statements-one-per-line/closing-end-ignored-semicolon-before-blanks-dropped]
-[test: a kept semicolon after the end of an ER subgraph that U+2028 follows]
-[test: a kept semicolon after the end of an ER subgraph that U+2029 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+00A0 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+3000 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+FEFF follows]
+[test: a dropped semicolon after the end of an ER subgraph that a form feed
+follows] [test: a dropped semicolon after the end of an ER subgraph with U+00A0
+on both sides] [test: a dropped semicolon after the end of an ER subgraph that
+U+00A0 follows, after a closing brace that moves] [test: a kept semicolon after
+the end of an ER subgraph that U+00A0 and U+2028 follow] [test: a kept semicolon
+after the end of an ER subgraph that U+2028 follows] [test: a kept semicolon
+after the end of an ER subgraph that U+2029 follows]
 
 Some cases keep their statements on one line. The entity `1` stays as it is
 where an ASCII letter or digit, `_`, or a quote follows it right after, or the
@@ -1225,10 +1234,12 @@ attribute block that U+2029 follows] [test: a kept semicolon after the closing
 brace of an ER attribute block and U+00A0]
 
 The `end` of a subgraph on such a line stays on the line with what precedes it,
-as the statements do, also where nothing follows it, except where the `}` of an
-attribute block that holds attributes moves to a line of its own before it. It
-goes to a line of its own where a `;` after it is dropped, as said above for
-`end;`.
+as the statements do, also where nothing follows it. It goes to a line of its
+own where a `;` after it is dropped, as said above for `end;`, and where a
+closing before it on the line, the `}` of an attribute block or the `end` of
+another subgraph, moves to a line of its own. The line that the closing starts
+holds no `;`, so the `end` goes to a line of its own too, as on any line without
+a `;`, and so does a directive between the two.
 
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-kept] [fixture:
 statements-one-per-line/semicolon-line-subgraph-end-last-kept] [fixture:
@@ -1240,6 +1251,30 @@ statements-one-per-line/semicolon-line-subgraph-end-after-empty-block-kept]
 statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
 [fixture:
 statements-one-per-line/semicolon-line-subgraph-end-after-directive-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-end-after-block-closing]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-directive-between]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-directive-after]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-at-end-of-text]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-ignored-semicolon-dropped]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-before-statement-kept]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-kept]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-closing-brace-that-starts-its-line-kept]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-end-that-starts-its-line-kept]
+[test: the end of an ER subgraph after a closing brace that moves to its own
+line, that U+2028 follows] [test: the end of an ER subgraph after a closing
+brace that moves to its own line, that U+2029 follows]
 
 Input
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):

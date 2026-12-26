@@ -767,11 +767,12 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 
 subgraph を閉じる `end` の後の、
 行の規則が無視する `;` がその行で唯一の `;` であれば、大文字でも、
-行の上で `;` の後ろに空白とタブしかなければ、その `;` を消し、
+行の上で `;` の後ろに U+2028 と U+2029 以外の空白しかなければ、その `;` を消し、
 `end` は単独の行に置きます。
 `"style:#x" end;` は、`"style:#x"` と、次の行の `end` として印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
 書かれたまま残る行では、`;` も `end` もそのままです。
+no-break space のような、空白でもタブでもない空白は、`end` の後ろに残ります。
 `class` や `subgraph` と最初の名前の間に無視される `;` があるときは、
 隙間全体を書かれたまま残します。
 `class;-A a`、`subgraph;-x`、`subgraph;é` は、
@@ -796,6 +797,13 @@ mermaid.js は、テキストを読む前にその `;` を取り除くので、
 [fixture: statements-one-per-line/closing-end-ignored-semicolon-before-a-directive-kept]
 [fixture: statements-one-per-line/closing-end-ignored-semicolon-before-a-statement-kept]
 [fixture: statements-one-per-line/closing-end-ignored-semicolon-before-blanks-dropped]
+[test: a dropped semicolon after the end of an ER subgraph that U+00A0 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+3000 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+FEFF follows]
+[test: a dropped semicolon after the end of an ER subgraph that a form feed follows]
+[test: a dropped semicolon after the end of an ER subgraph with U+00A0 on both sides]
+[test: a dropped semicolon after the end of an ER subgraph that U+00A0 follows, after a closing brace that moves]
+[test: a kept semicolon after the end of an ER subgraph that U+00A0 and U+2028 follow]
 [test: a kept semicolon after the end of an ER subgraph that U+2028 follows]
 [test: a kept semicolon after the end of an ER subgraph that U+2029 follows]
 
@@ -1165,8 +1173,12 @@ U+2028、U+2029 のどれもなければ、消します（`"Alpha" { int x "styl
 
 そのような行の subgraph の `end` は、後ろに何もないときも、文と同じように、
 前にあるものと同じ行に残ります。
-ただし、前にある、属性を持つブロックの `}` が単独の行に移るときは除きます。
 後ろの `;` を消すときは、上の `end;` のとおり、単独の行に移ります。
+行で前にある閉じ（属性ブロックの `}` や別の subgraph の `end`）が、
+単独の行に移るときも、単独の行に移ります。
+移った閉じが始める行には `;` がないので、
+`;` のない行と同じく `end` も単独の行に移り、
+間のディレクティブも単独の行に移ります。
 
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-last-kept]
@@ -1176,6 +1188,19 @@ U+2028、U+2029 のどれもなければ、消します（`"Alpha" { int x "styl
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-end-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-directive-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing]
+[fixture: statements-one-per-line/semicolon-line-end-after-end-after-block-closing]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-directive-between]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-directive-after]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-at-end-of-text]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-before-statement-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-closing-brace-that-starts-its-line-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-end-that-starts-its-line-kept]
+[test: the end of an ER subgraph after a closing brace that moves to its own line, that U+2028 follows]
+[test: the end of an ER subgraph after a closing brace that moves to its own line, that U+2029 follows]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):

@@ -1,4 +1,4 @@
-import { appendItems } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
 import type { ErStatement, Node } from "@mmd-toolkit/ast"
 import type { BlockRules } from "./blocks.ts"
 import { classifyErStatement, hasAttributeBlock } from "./er-layout.ts"
@@ -11,6 +11,7 @@ import {
   isFirstOnItsLine,
   lineEndOf,
   lineStartOf,
+  splitsClosing,
 } from "./kept-lines.ts"
 import {
   holdsDirection,
@@ -21,6 +22,7 @@ import {
 import type { Source } from "./source.ts"
 import {
   findStructuralTokenEndingBefore,
+  findTokenEndingBefore,
   isWhitespace,
   isWordCharacter,
   skipRemoved,
@@ -44,15 +46,18 @@ export function erStatementLines(
     // trigger (diagrams/er.md, The statement context; docs/er.md,
     // Statements one per line).
     keptClosingJoin: " ",
-    holdsStatements: (node) => {
-      const classified = classifyErStatement(node)
-      return (
-        classified?.kind === "subgraph" ||
-        (classified?.kind === "entity" &&
-          hasAttributeBlock(source, classified.statement))
-      )
-    },
+    holdsStatements: (node) => holdsErStatements(source, node),
   }
+}
+
+/** Whether a node is a subgraph or an entity with an attribute block. */
+function holdsErStatements(source: Source, node: Node): boolean {
+  const classified = classifyErStatement(node)
+  return (
+    classified?.kind === "subgraph" ||
+    (classified?.kind === "entity" &&
+      hasAttributeBlock(source, classified.statement))
+  )
 }
 
 /** The starts of names that keep their gap after an older `class` keyword. */
@@ -146,7 +151,7 @@ export function findErSemicolonLines(source: Source): ReadonlySet<number> {
 export function findErKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
-  const kept: KeptLines = {
+  const lines: KeptLines = {
     joined: new Set([
       ...findErSemicolonLines(source),
       ...findSubgraphHeaderLines(source, diagramOf(source).body),
@@ -161,8 +166,54 @@ export function findErKeptLines(source: Source): KeptLines {
       findAccessibilityLines(source, diagramOf(source).body),
     ),
   }
+  const kept: KeptLines = {
+    ...lines,
+    closingsAfterMoved: findClosingsAfterMoved(
+      source,
+      completeKeptLines(source, lines),
+    ),
+  }
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/**
+ * The closings that go on lines of their own because the closing right before
+ * them moves to one: the line that the moved closing starts holds no `;`, so
+ * the closing after it goes to a line of its own as on any such line, and a
+ * second formatting changes nothing (docs/er.md, Statements one per line). A
+ * closing that the source already puts at the start of its line does not move.
+ */
+function findClosingsAfterMoved(
+  source: Source,
+  kept: KeptLines,
+): ReadonlySet<number> {
+  // By the start of each closing of a block, whether a `}` or an `end` closes it.
+  const blocks = new Map(
+    findNodes(source.root, (node) => holdsErStatements(source, node)).flatMap(
+      (node) => {
+        const closing = findTokenEndingBefore(source, node.range[1])
+        return closing === undefined
+          ? []
+          : [[closing.range[0], node.type === "ErSubgraphStatement"] as const]
+      },
+    ),
+  )
+  const moved = new Set<number>()
+  const found = { ...kept, closingsAfterMoved: moved }
+  for (const start of [...blocks.keys()].sort((a, b) => a - b)) {
+    const before = findStructuralTokenEndingBefore(source, start)
+    if (before === undefined) continue
+    const previous = before.range[0]
+    const endsBlock = blocks.get(previous)
+    if (endsBlock === undefined) continue
+    if (
+      !isFirstOnItsLine(source, previous) &&
+      splitsClosing(source, found, previous, endsBlock ? " " : undefined)
+    )
+      moved.add(start)
+  }
+  return moved
 }
 
 /** The kept lines of each source as `printBlock` takes them, found once. */
