@@ -2033,6 +2033,90 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta\n  flow F\n    ;\n  end\n  global\n    ;\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n  end\n",
   },
   {
+    name: "agentflow: a global keeps the first of two empty statements that the line rule can ignore",
+    input:
+      "agentflow-beta\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nend\n",
+    output:
+      "agentflow-beta\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr: d;\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n  end\n",
+  },
+  {
+    name: "agentflow: a global keeps the first of two empty statements that spacing lets the line rule ignore",
+    input:
+      "agentflow-beta\nflow F\n;\nend\nglobal\nA-->click;style A fill:red;B:[ #z];;accDescr {d}\nA-->click;style A fill:red;B:[ #z];;accDescr {d}\nend\n",
+    output:
+      "agentflow-beta\n  flow F\n    ;\n  end\n  global\n    A --> click;style A fill: red;B:[ #z];;accDescr: d\n    A --> click;style A fill: red;B:[#z];;accDescr: d\n  end\n",
+  },
+  {
+    name: "agentflow: a global drops the empty statement before one on a line of its own",
+    input:
+      "agentflow-beta\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\n;\nend\n",
+    output:
+      "agentflow-beta\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    ;\n  end\n",
+  },
+  {
+    name: "agentflow: a global drops the empty statement before one on a line that is split",
+    input:
+      'agentflow-beta\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nstyle B fill: red;B["#1"];;\nend\n',
+    output:
+      'agentflow-beta\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    style B fill: red\n    B["#1"]\n    ;\n  end\n',
+  },
+  {
+    name: "agentflow: a global drops the empty statement before a line where one of two stays",
+    input:
+      "agentflow-beta\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d};\nend\n",
+    output:
+      "agentflow-beta\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;;accDescr: d;\n  end\n",
+  },
+  {
+    name: "agentflow: a global drops the empty statement before a line that is printed as written",
+    input:
+      "agentflow-beta\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d}\nend\n",
+    output:
+      "agentflow-beta\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d}\n  end\n",
+  },
+  {
+    name: "agentflow: a global drops the empty statement before a line that keeps its own spacing",
+    input:
+      "agentflow-beta\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};%%{wrap: ;}%%\nend\n",
+    output:
+      "agentflow-beta\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A --> click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr: d;%%{wrap: ;}%%\n  end\n",
+  },
+  {
+    name: "agentflow: spacing where a later flow of the same id holds the semicolon",
+    input:
+      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\n;\nend\n",
+    output:
+      "agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow s\n    ;\n  end\n",
+  },
+  {
+    name: "agentflow: spacing where a later flow of the same id lists a held member and then a semicolon",
+    input:
+      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\nA\n;\nend\n",
+    output:
+      "agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow s\n    A\n    ;\n  end\n",
+  },
+  {
+    name: "agentflow: spacing where a later nested flow of the same id holds the semicolon",
+    input:
+      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow u\nflow s\n;\nend\nend\n",
+    output:
+      "agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow u\n    flow s\n      ;\n    end\n  end\n",
+  },
+  {
+    name: "agentflow: spacing kept where a later flow of the same id gives another member first",
+    input:
+      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\nX\nend\n",
+    output:
+      "agentflow-beta TB\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow s\n    X\n  end\n",
+  },
+  {
+    name: "agentflow: spacing kept where a flow between two of the same id holds the semicolon",
+    input:
+      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow t\n;\nend\nflow s\n;\nend\n",
+    output:
+      "agentflow-beta TB\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow t\n    ;\n  end\n  flow s\n    ;\n  end\n",
+  },
+  {
     name: "agentflow: spacing where a flow already lists the vertex that stands before its semicolon",
     input:
       "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nA\n;\nend\n",

@@ -2380,6 +2380,22 @@ export function editsChangeSemicolons(
 }
 
 /**
+ * The offsets of the `;` that the line rule ignores in the line that starts at
+ * `line` once it is spaced by `edits`.
+ */
+export function findSemicolonsIgnoredAfterEdits(
+  source: Source,
+  line: number,
+  edits: readonly TextEdit[],
+): readonly number[] {
+  return ignoredSemicolonsIn(
+    readSegments(source, line, lineEndOf(source, line), {
+      edits: edits.toSorted(compareEdits),
+    }),
+  )
+}
+
+/**
  * Whether the edits change which `;` the line rule ignores in the text from
  * `start` to the end of its line: one that it ignores as written is read, or
  * one that is read is ignored.

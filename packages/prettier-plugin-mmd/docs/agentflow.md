@@ -2441,8 +2441,11 @@ comment would take the space that the name `""` needs, as in `connector "" ;`
 the `;` in `%% #35;` makes no difference either, since it belongs to the
 comment. An extra `;` counts as a member of a `flow`, as in a subgraph. A
 `global` lists no members and its `;` only takes `;` out of the flows, so there
-it counts where a flow lists a `;` and no other statement of a `global` gives
-one.
+it counts where a flow lists a `;` and no other statement of a `global` is sure
+to give one. A later empty statement gives one only where its `;` is still read
+once its line is spaced as it is printed. So where only two such statements give
+one, each on a line where spacing would let the line rule ignore its `;`, the
+first line keeps its spacing, and the second is spaced.
 
 [fixture: kept-lines/heading-before-directive] [fixture:
 kept-lines/label-before-comment] [fixture: kept-lines/empty-name-before-comment]
@@ -2459,8 +2462,9 @@ the spacing of the line stays as written:
 
 - in a `flow`, unless it gets no `;` (a `global` or a flow that closes before it
   has one, or `;` is its id), a statement before the `;` gives it one, or the
-  next member that it gets is a `;`. After a member `hasOwnProperty` the line
-  stays in every case, since mermaid.js rejects a member after it.
+  next member that it gets is a `;`, from that statement or from a later one of
+  its id. After a member `hasOwnProperty` the line stays in every case, since
+  mermaid.js rejects a member after it.
 - in a `global`, where a flow lists a `;` and no statement of a `global` gives
   one.
 
@@ -2490,10 +2494,25 @@ spacing kept where a nested flow name gives a flow a semicolon] [test:
 agentflow: a global keeps the empty statement that takes a semicolon from a
 flow] [test: agentflow: a global drops the empty statement where no flow lists a
 semicolon] [test: agentflow: a global drops the empty statement beside another
-that gives a semicolon] [test: agentflow: spacing where a flow already lists the
-vertex that stands before its semicolon] [test: agentflow: spacing where an
-earlier flow holds the vertex that stands before a semicolon] [test: agentflow:
-spacing where a blank connector name stands before the semicolon of a flow]
+that gives a semicolon] [test: agentflow: a global keeps the first of two empty
+statements that the line rule can ignore] [test: agentflow: a global keeps the
+first of two empty statements that spacing lets the line rule ignore] [test:
+agentflow: a global drops the empty statement before one on a line of its own]
+[test: agentflow: a global drops the empty statement before one on a line that
+is split] [test: agentflow: a global drops the empty statement before a line
+where one of two stays] [test: agentflow: a global drops the empty statement
+before a line that is printed as written] [test: agentflow: spacing where a
+later flow of the same id holds the semicolon] [test: agentflow: spacing where a
+later flow of the same id lists a held member and then a semicolon] [test:
+agentflow: spacing where a later nested flow of the same id holds the semicolon]
+[test: agentflow: spacing kept where a later flow of the same id gives another
+member first] [test: agentflow: spacing kept where a flow between two of the
+same id holds the semicolon] [test: agentflow: spacing where a flow already
+lists the vertex that stands before its semicolon] [test: agentflow: spacing
+where an earlier flow holds the vertex that stands before a semicolon] [test:
+agentflow: spacing where a blank connector name stands before the semicolon of a
+flow] [test: agentflow: a global drops the empty statement before a line that
+keeps its own spacing]
 
 A statement that is printed as written can start a printed line where it started
 no written one: a `flow` whose `end` stands on a line that stays as written

@@ -2639,7 +2639,12 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 余分な `;` は、subgraph と同じく `flow` ではメンバーに数えます。
 `global` はメンバーを持たず、その `;` は flow から `;` を外すだけなので、
 ある flow が `;` を持ち、
-`global` のほかの文が `;` を与えていない場合に数えます。
+`global` のほかの文が `;` を与え続けると言えない場合に数えます。
+後ろにある空の文が `;` を与え続けるのは、その行を印字する形に整えた後も、
+その `;` が読まれる場合だけです。
+そのため、`;` を与える文が 2 つの空の文だけで、どちらの行も、
+空白を整えると行の規則がその `;` を無視する形なら、1 行目は空白を残し、
+2 行目は整えます。
 
 [fixture: kept-lines/heading-before-directive]
 [fixture: kept-lines/label-before-comment]
@@ -2661,6 +2666,7 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
   先に閉じる flow が持っているか、`;` がその id である）、
   `;` より前の文が `;` を与えている、
   または次に受け取るメンバーが `;` である場合を除きます。
+  次に受け取るメンバーは、その文か、同じ id の後の文が与えるものです。
   メンバー `hasOwnProperty` の後では、
   mermaid.js がその後のメンバーを拒否するので、どの場合も残します。
 - `global` の中では、ある flow が `;` を持ち、
@@ -2693,9 +2699,21 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [test: agentflow: a global keeps the empty statement that takes a semicolon from a flow]
 [test: agentflow: a global drops the empty statement where no flow lists a semicolon]
 [test: agentflow: a global drops the empty statement beside another that gives a semicolon]
+[test: agentflow: a global keeps the first of two empty statements that the line rule can ignore]
+[test: agentflow: a global keeps the first of two empty statements that spacing lets the line rule ignore]
+[test: agentflow: a global drops the empty statement before one on a line of its own]
+[test: agentflow: a global drops the empty statement before one on a line that is split]
+[test: agentflow: a global drops the empty statement before a line where one of two stays]
+[test: agentflow: a global drops the empty statement before a line that is printed as written]
+[test: agentflow: spacing where a later flow of the same id holds the semicolon]
+[test: agentflow: spacing where a later flow of the same id lists a held member and then a semicolon]
+[test: agentflow: spacing where a later nested flow of the same id holds the semicolon]
+[test: agentflow: spacing kept where a later flow of the same id gives another member first]
+[test: agentflow: spacing kept where a flow between two of the same id holds the semicolon]
 [test: agentflow: spacing where a flow already lists the vertex that stands before its semicolon]
 [test: agentflow: spacing where an earlier flow holds the vertex that stands before a semicolon]
 [test: agentflow: spacing where a blank connector name stands before the semicolon of a flow]
+[test: agentflow: a global drops the empty statement before a line that keeps its own spacing]
 
 書かれたまま印字する文は、原文では行頭でなかった所が、
 印字では行頭になることがあります。

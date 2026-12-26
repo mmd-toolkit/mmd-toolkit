@@ -35,6 +35,7 @@ import {
   isIgnoredByLineRule,
   joinsNextLine,
   lineEndOf,
+  findSemicolonsIgnoredAfterEdits,
   lineStartOf,
   splitsClosing,
 } from "./kept-lines.ts"
@@ -570,13 +571,16 @@ export function graphStatementLayout<
     const result = { layouts, edits }
     const protectedGaps = new Set<number>()
     const read = new Set<number>()
-    for (const [line, members] of lines) {
+    const ignored = new Set<number>()
+    // From the last line, so that a line knows which `;` the later ones lose.
+    for (const [line, members] of [...lines].toSorted(([a], [b]) => b - a)) {
       for (const gap of protectJoinedLine(
         source,
         line,
         members,
         result,
         kept,
+        ignored,
       )) {
         protectedGaps.add(gap)
       }
@@ -800,11 +804,13 @@ function holdsSemicolon(flow: AgentflowFlowStatement): boolean {
 /**
  * Whether the members of the flows are others without the empty statement `;`
  * at `offset` of a `global`, or with it where the `;` is not read yet: a
- * `global` takes its members out of every flow (diagrams/agentflow.md).
+ * `global` takes its members out of every flow (diagrams/agentflow.md). Of the
+ * other statements that give `;`, only those that `counts` accepts are sure to.
  */
 function globalSemicolonChangesMembers(
   source: Source,
   offset: number,
+  counts: (item: AgentflowStatement) => boolean,
 ): boolean {
   const containers = agentflowContainers(source)
   return (
@@ -812,7 +818,8 @@ function globalSemicolonChangesMembers(
       (container) =>
         container.type === "AgentflowGlobalStatement" &&
         container.body.some(
-          (item) => item.range[0] !== offset && givesSemicolon(item),
+          (item) =>
+            item.range[0] !== offset && givesSemicolon(item) && counts(item),
         ),
     ) &&
     containers.some(
@@ -824,11 +831,31 @@ function globalSemicolonChangesMembers(
 }
 
 /**
+ * The members that the globals and the flows that close before `end` hold, which
+ * a statement that closes there does not give its flow again.
+ */
+function takenMembers(
+  containers: ReturnType<typeof agentflowContainers>,
+  end: number,
+): ReadonlySet<string | null> {
+  return new Set(
+    containers.flatMap((container) => {
+      if (container.type === "AgentflowGlobalStatement")
+        return container.body.flatMap(memberNames)
+      if (container.range[1] >= end) return []
+      const own = container.name === null ? null : nameText(container.name)
+      return container.body.flatMap(memberNames).filter((name) => name !== own)
+    }),
+  )
+}
+
+/**
  * Whether the empty statement that a `;` at `offset` of `flow` becomes changes
  * the members of a flow. It does not where the flow gets no `;` (a `global` or
  * a flow that closes before it has it, or it is its id), where a statement
  * before the `;` gives it already, or where the next member that the flow gets
- * is a `;`. No member may follow `hasOwnProperty`.
+ * is a `;`, from this statement or from a later one of its id. No member may
+ * follow `hasOwnProperty`.
  */
 function flowSemicolonChangesMembers(
   source: Source,
@@ -841,27 +868,37 @@ function flowSemicolonChangesMembers(
   if (own.has("hasOwnProperty")) return true
   const id = flow.name === null ? null : nameText(flow.name)
   if (id === ";" || own.has(";")) return false
-  const taken = new Set(
-    agentflowContainers(source).flatMap((container) => {
-      if (container.type === "AgentflowGlobalStatement")
-        return container.body.flatMap(memberNames)
-      if (container.range[1] >= flow.range[1]) return []
-      const other = container.name === null ? null : nameText(container.name)
-      return container.body
-        .flatMap(memberNames)
-        .filter((name) => name !== other)
-    }),
-  )
-  if (taken.has(";")) return false
-  const next = flow.body
-    .filter((item) => item.range[0] > offset)
-    .flatMap(memberNames)
-    .find(
-      (name) =>
-        name === null ||
-        (name !== "" && name !== id && !own.has(name) && !taken.has(name)),
+  const containers = agentflowContainers(source)
+  if (takenMembers(containers, flow.range[1]).has(";")) return false
+
+  // mermaid.js gives one flow the members of all the statements of its id, in
+  // the order in which they close.
+  const later = containers
+    .filter(
+      (container): container is AgentflowFlowStatement =>
+        container.type === "AgentflowFlowStatement" &&
+        container.range[1] > flow.range[1] &&
+        id !== null &&
+        container.name !== null &&
+        nameText(container.name) === id,
     )
-  return next !== ";"
+    .toSorted((a, b) => a.range[1] - b.range[1])
+  const rest = flow.body.filter((item) => item.range[0] > offset)
+  for (const { end, items } of [
+    { end: flow.range[1], items: rest },
+    ...later.map((item) => ({ end: item.range[1], items: item.body })),
+  ]) {
+    const taken = takenMembers(containers, end)
+    const next = items
+      .flatMap(memberNames)
+      .find(
+        (name) =>
+          name === null ||
+          (name !== "" && name !== id && !own.has(name) && !taken.has(name)),
+      )
+    if (next !== undefined) return next !== ";"
+  }
+  return true
 }
 
 /**
@@ -881,7 +918,7 @@ function changesMembers(source: Source, offset: number): boolean {
     return flowSemicolonChangesMembers(source, holder, offset)
   return (
     holder?.type === "AgentflowGlobalStatement" &&
-    globalSemicolonChangesMembers(source, offset)
+    globalSemicolonChangesMembers(source, offset, () => true)
   )
 }
 
@@ -898,6 +935,7 @@ function protectJoinedLine(
   statements: readonly GraphStatement[],
   { layouts, edits: lineEdits }: JoinedGraphLines,
   kept: GraphKeptLines<GraphStatement>,
+  ignoredLater: Set<number>,
 ): ReadonlySet<number> {
   const { styles, gaps, colons, block } = findEditsOnLine(
     source,
@@ -914,7 +952,33 @@ function protectJoinedLine(
     item.type.endsWith("AccDescrBlockStatement"),
   )
   if (holdsBlock) lineEdits.set(line, spacing)
-  if (spacing.length === 0) return new Set()
+
+  /**
+   * The `;` that the line rule ignores in this line and the later ones once
+   * this line is spaced.
+   */
+  const ignoredSpaced = new Set([
+    ...ignoredLater,
+    ...findSemicolonsIgnoredAfterEdits(source, line, [...spacing, ...colons]),
+  ])
+
+  /**
+   * Adds to `ignoredLater` the `;` that the line loses with the gaps at
+   * `protectedGaps` as written. A line that is printed as written loses none.
+   */
+  function decide(protectedGaps: ReadonlySet<number>): ReadonlySet<number> {
+    if (!kept.verbatim.has(line)) {
+      for (const offset of findSemicolonsIgnoredAfterEdits(source, line, [
+        ...spacing.filter((edit) => !protectedGaps.has(edit.range[1])),
+        ...colons,
+      ])) {
+        ignoredLater.add(offset)
+      }
+    }
+    return protectedGaps
+  }
+
+  if (spacing.length === 0) return decide(new Set())
 
   /**
    * Accessibility text reads to the end of the line, past its written range.
@@ -951,7 +1015,16 @@ function protectJoinedLine(
       parent?.type === "FlowchartSubgraphStatement" ||
       parent?.type === "AgentflowFlowStatement" ||
       (parent?.type === "AgentflowGlobalStatement" &&
-        globalSemicolonChangesMembers(source, node.range[0]))
+        // A later empty statement whose `;` is lost gives no member. An
+        // earlier one does, since it is judged after this one.
+        globalSemicolonChangesMembers(
+          source,
+          node.range[0],
+          (item) =>
+            item.type !== "AgentflowEmptyStatement" ||
+            item.range[0] < node.range[0] ||
+            !ignoredSpaced.has(item.range[0]),
+        ))
     )
   }
 
@@ -966,7 +1039,7 @@ function protectJoinedLine(
     )
   }
 
-  if (!changes(spacing)) return new Set()
+  if (!changes(spacing)) return decide(new Set())
   const keepStyles = styles.length > 0 && (gaps.length === 0 || changes(styles))
   const protectedGaps =
     keepStyles && (gaps.length === 0 || !changes(gaps))
@@ -987,7 +1060,7 @@ function protectJoinedLine(
       spacing.filter((edit) => !protectedGaps.has(edit.range[1])),
     )
   }
-  return protectedGaps
+  return decide(protectedGaps)
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */
