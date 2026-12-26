@@ -872,9 +872,20 @@ function breakBeforeClosingAfterDirectives(
   const followsDirectivesOnly =
     source.text[position - 1] === "\n" &&
     directives.some(([start, end]) => start >= position && end <= closing)
-  return followsDirectivesOnly
-    ? { ...layout, breaksBefore: new Set([closing]) }
-    : layout
+  if (!followsDirectivesOnly) return layout
+  // The line of the directives ends before the `}` now, so it is printed up to
+  // the end of the last one: the whitespace after it, which a directive that
+  // is not closed takes, would end the line.
+  const [, written] = directives.at(-1)!
+  return {
+    ...layout,
+    atoms: layout.atoms.map((atom) =>
+      atom.end === closing && written < closing
+        ? { ...atom, end: written }
+        : atom,
+    ),
+    breaksBefore: new Set([closing]),
+  }
 }
 
 /**
