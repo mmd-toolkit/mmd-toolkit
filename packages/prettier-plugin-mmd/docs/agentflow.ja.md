@@ -190,7 +190,8 @@ mermaid.js は `config` の設定を `agentflow` の下へ移します。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図も、すべてのタイトルの語の間の連なりを書かれたまま残します。
-`white-space` か `white-space-collapse` を名指す `classDef` か `style` が、
+`white-space` か `white-space-collapse` を名指す `classDef` か、
+`white-space` を小文字で名指す `style` が、
 クラスか id で届く flow のタイトルも同じです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 と
@@ -384,6 +385,7 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 [fixture: names-and-headings/name-heading-click-id-split]
 [fixture: names-and-headings/name-heading-click-id-dropped-separator]
 [fixture: names-and-headings/name-heading-click-id-kept-separator]
+[test: agentflow: no-break space that a printed space stands for after a click id]
 
 click の id にディレクティブが接し、
 残る区切りの手前の U+2028 や改行しない空白が id を終わらせるときは、
@@ -784,6 +786,7 @@ Prettier は、
 
 [test: agentflow: U+2028 and spaces at the end of a flow name]
 [test: agentflow: U+2029 and spaces at the end of a connector name]
+[test: agentflow: spaces after U+2028 at the end of a name before a kept separator]
 [fixture: trailing-whitespace/trailing-name-dropped]
 [fixture: containers/end-name-not-greedy]
 [fixture: names-and-headings/heading-percent-text-trailing-dropped]
@@ -1041,6 +1044,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/heading-word-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-id-run-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
+[fixture: names-and-headings/heading-end-keyword-after-quoted-click-id-semicolon-comment]
 [test: agentflow: end and a directive in a name of several parts]
 [fixture: names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
@@ -2631,12 +2635,13 @@ U+2028 と U+2029 を残します。
 同じ id の flow のうち `direction` 文を持つものでは、
 `end` が最後に来る flow の文の値が使われます。
 入れ子の 2 つでは、外側の flow です。
+id は、`#x;` のような実体参照を変換せず、書かれたとおりに比べます。
 1 つの flow の中では、後の文の値が使われます。
 値の使われない文と、`flow` の外の文には当たりません。
 `direction` と値の間に、ディレクティブの外の改行か、
 残る U+2028 か U+2029 がある場合も当たりません。
-後の同じ id の flow に `direction` 文がない場合、前の文の区切りは、
-どの設定でも残します。
+同じ id の flow が後にあり、そのどれにも `direction` 文がない場合、
+前の文の区切りは、どの設定でも残します。
 設定 `flowchart.inheritDir` が `true` だと後の flow が図の向きを与えますが、
 既定の設定では前の文が向きを与えます。
 
@@ -2654,6 +2659,10 @@ U+2028 と U+2029 を残します。
 [test: U+2028 in a direction statement outside a flow, in an agentflow diagram]
 [test: U+2028 in a direction statement after a line break before its value, in an agentflow diagram]
 [test: U+2028 in a direction statement after a U+2028 before its value that is printed as a space, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow whose id an entity alone tells from that of a later one, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one of the same id without a `direction` and one with it, in an agentflow diagram]
+[test: U+2028 in a direction statement after a kept U+2028 before its value, in an agentflow diagram]
+[test: U+2028 in a direction statement after a line break in a directive before its value, in an agentflow diagram]
 
 agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
@@ -3150,6 +3159,19 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [fixture: kept-lines/comment-after-description-semicolon]
 [fixture: kept-lines/comment-after-directive-block-semicolon]
 
+`global` の見出しの行では、
+ブロックは `;` が無視されるようになってからコロンの形になります。
+そのため、
+`end` の行の前の `global;A-->click;B[style];C:[ #x];accDescr{d};` では、
+`#x` の前の空白を残し、ブロックを波括弧のまま印字します。
+ブロックと `;` の間にディレクティブがあるときも同じです。
+そこが `;%% c` のときは、コメントがコロンの形の本文に入るため、
+どちらの回もブロックは波括弧のままで、`#x` の前の空白は取ります。
+
+[fixture: kept-lines/global-header-before-description-block-kept]
+[fixture: kept-lines/global-header-before-description-block-with-directive-kept]
+[fixture: kept-lines/global-header-before-description-block-and-comment-removed]
+
 `flow` の中では、そのような行の最後の `;` はフローの要素です。
 ラベルの前にあるのが `style` でも `classDef` でも、`#z` の前の空白を残し、
 ブロックの波括弧も残します。
@@ -3256,6 +3278,50 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 [fixture: kept-lines/two-descriptions-before-flow-end]
 [fixture: kept-lines/two-descriptions-after-style-in-flow]
 
+`flow` で、同じスタイルの後の `accDescr %%{x}%%{a};B;` のように、
+前のブロックの後に文が続くときは、行を分けます。
+前の説明はコロンの形になります。
+その後の `;` は、`flow` の要素のまま、それだけの行になります。
+
+[fixture: kept-lines/description-before-statement-after-style]
+
+`flow` の `end` は、その前で行を終えると、2 つの文を区切るのに要る `;` か、
+値の中の `;` を行の規則が無視する場合、まとめた行に残します。
+[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じです。
+`A["style:#x"];accDescr {x;y}end;` がその例です。
+
+[fixture: kept-lines/end-kept-before-semicolon-in-value]
+
+その節のほかの場合は `flow` にも当てはまります。
+行の空白で行の規則の一致がなくなるときは、`end` を移します。
+語で終わるだけの ID の後でも、`end` を移します。
+空の説明ブロックの前に `;` が要らないときも、`end` を移します。
+`B["style:#x"]-->click;C-->D; accDescr {} end;` と、スタイル、クラス定義、
+リンクスタイルの文の値の後の `style A fill:red; accDescr {}` がその例です。
+`click`、`call`、`href` は、数字の後と、キーワードと `*` の後でも、
+改行を読み取ります。
+`23click` と、`flow` 名の `flow*click` がそうです。
+agentflow の `graph*click` は、ただの ID です。
+文とブロックの間に空白があるときは、スタイルのないリンクスタイルの後のほか、
+データブロックの後と、`flow` やコネクタの題の後でも、`;` が要ります。
+
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-word]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-style]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-class-definition]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-link-style]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-default-link-style]
+[fixture: kept-lines/end-kept-before-spaced-empty-description-after-interpolate]
+[fixture: kept-lines/end-kept-after-digits-and-word]
+[fixture: kept-lines/end-kept-after-container-word-in-name]
+[fixture: kept-lines/end-moves-after-flowchart-header-word]
+[fixture: kept-lines/end-moves-where-spacing-ends-style-match]
+[fixture: kept-lines/end-moves-after-id-ending-with-word]
+[fixture: kept-lines/end-moves-where-spacing-ends-style-match-for-flow]
+[fixture: kept-lines/end-kept-before-empty-description-after-data]
+[fixture: kept-lines/end-kept-before-empty-description-after-connector-title]
+[fixture: kept-lines/end-kept-before-empty-description-after-flow-title]
+[fixture: kept-lines/end-kept-before-empty-description-after-id]
+
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
 `fill:red:x,#f00;` では、コンマの後に空白を入れると、
@@ -3338,6 +3404,7 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 
 [fixture: semicolons/end-moved-beside-a-style-that-gives-the-member-semicolon]
 [fixture: semicolons/end-moved-where-spacing-ends-style-match]
+[fixture: semicolons/end-moved-where-spacing-ends-style-match-after-click]
 
 空の説明ブロックの前の改行で空の文になる `;` も同じです。
 `A accDescr {` のブロックを、
@@ -3345,6 +3412,11 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
+
+そこと同じく、整形が印字しない `;` は、member を与えません。
+`B["style:#x"]; end accDescr {x} ;` の `end` は、自分の行に移ります。
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]
@@ -3459,13 +3531,20 @@ IDがdirectionで終わる場合は、その後の区切りセミコロンを保
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-数の後の `accTitle` と `accDescr` は、次の文が `:` で始まるときだけ数えるので、
-`A --> 1accDescr; B;` は行に分けます。
-flow か `global` の中の `;` の文は印字されるので、それがその次の文で、
-そこでは `A --> 1accDescr;;:` も行に分けます。
-`flow` の外の `A --> 1accDescr;%%{x}%%;:` も行を分けます。
-2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
-ディレクティブが 1 つ目の `;` より後の行にあるときは、その `;` は残ります。
+数の後の `accTitle` と `accDescr` では、次の文が `:` で始まるときだけ保ちます。
+`A --> 1accDescr;:` は 1 行のままにし、`A --> 1accDescr; B` は行を分けます。
+`accTitle:` と `accDescr:` の値の中では数えません。
+mermaid.js は値を行末まで読むからです。
+`flow` と `global` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、
+印字に残る空の文なので、そこで行を分けます。
+どちらの外でも、`A --> 1accDescr;%%{x}%%;:` は行を分けます。
+2 つの `;` の間のディレクティブは語の行に残り、その前の `;` も残るからです。
+後の行にあるディレクティブは語の行に残らないので、
+語の後で mermaid.js が読む最初の `;` は残ります。
+ディレクティブの行で、その前に何があっても同じです。
+`click` を含む名前は、その後の id を、空白か `,` まで、
+数字も含めて丸ごと読みます。
+`flow click 1click ;A` は行を分け、`flow click click ;A` は保ちます。
 最後のstyleが空で、その行に空の説明ブロックが続く場合も同じ行に保ちます。
 `linkStyle 0 interpolate basis accDescr {} ;` のような、番号でリンクを指し、
 `interpolate` のほかにスタイルを持たない `linkStyle` 文は、
@@ -3476,12 +3555,24 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 `themeCSS` がリンクに与える塗りがそのリンクに付きます。
 
 [fixture: kept-lines/word-separator-kept]
-[fixture: kept-lines/word-after-a-number-separator-kept] [fixture:
-kept-lines/word-after-a-string-separator-kept]
+[fixture: kept-lines/word-after-a-number-separator-kept]
 [fixture: kept-lines/word-after-a-v-separator-kept]
+[fixture: kept-lines/word-after-a-string-separator-kept]
+[fixture: kept-lines/accessibility-word-after-a-number-separator-kept]
+[fixture: kept-lines/accessibility-word-after-a-number-separator-split]
+[fixture: kept-lines/separator-before-empty-statement-and-colon-split]
+[fixture: kept-lines/separator-before-empty-statement-and-colon-in-a-global-split]
+[fixture: kept-lines/separator-before-directive-on-a-later-line-in-a-global-split]
+[fixture: kept-lines/ignored-separator-before-directive-on-a-later-line-split]
+[fixture: kept-lines/separator-before-directive-between-semicolons-and-colon-split]
+[fixture: kept-lines/separator-before-directive-on-the-next-line-kept]
+[fixture: kept-lines/separator-before-directive-on-a-later-line-between-separators-kept]
+[fixture: kept-lines/separator-after-accessibility-value-ending-in-a-word-split]
+[fixture: kept-lines/separator-after-click-context-id-split]
+[fixture: kept-lines/separator-after-click-context-word-kept]
+[fixture: kept-lines/name-ending-in-a-word-split]
 [fixture: kept-lines/acc-descr-after-a-number-separator-split]
 [fixture: kept-lines/acc-descr-after-a-number-before-a-member-colon-split]
-[fixture: kept-lines/separator-before-directive-between-semicolons-and-colon-split]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。
@@ -5039,7 +5130,55 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/click-then-empty-description-block-kept]
 [fixture: click-statements/empty-forms-then-empty-description-block-kept]
 
-1 列目に置くのは、その行だけです。
+コンテナの `end` の行で、`end` の前にあるのが、
+閉じていて互いに接する指令だけなら、その指令は独立した行に移ります。
+詳しくは [ディレクティブ](#directives) を参照してください。
+この文がその行の最後に来て、`end` の行がその次の行なら、
+指令は文の直後の行の 1 列目に置き、文の後の空白は印字しません。
+文と `end` の行の間に `;` 1 つだけの行があり、
+文の行の終わりに空白がないときも同じで、`click A href click "/go"`、
+`;` だけの行、`%%{wrap}%% end` は、`;` を除いて印字します。
+文と `end` の行の間に空行があるときは、指令を文と同じ字下げにし、
+文の後の空白はやはり印字しません。
+そのような指令が文の行の `;` の後にあるときは、
+次の行にあるときと同じように印字します。
+`click A href click "/go" ;%%{wrap}%% end` は、
+`;` とその前の空白を除いて印字します。
+指令の間に空白があると、指令を取り除いた行が空白だけの行になるので、
+直前の `;` の行や、文の行の `;` の前の空白は残します。
+最後の指令が閉じていないときは、後ろの改行も取り除くので、
+その行は空の行を残しません。
+このとき、直前の `;` の行や文の行の空白は残し、
+その指令が取り除く空白は印字しません。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
+`%%{wrap x %%{wrap}%% end` のように最後の指令が閉じていれば、
+前に閉じていない指令があっても、印字は変わりません。
+
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-touching-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-global-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directive-and-semicolon-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-closed-and-unclosed-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-and-tab-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-and-closed-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-and-closed-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-empty-line-then-unclosed-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-comment-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-directive-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-global-then-semicolon-and-directive-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-spaced-directives-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-unclosed-directive-and-end-on-one-line]
+
+指令だけ、または空の説明ブロックだけの行のうち、
+1 列目に置くのは文の直後の行だけです。
 空行、コメント行、指令だけの行、空の説明ブロックだけの行の後では、
 指令や空の説明ブロックが残す空白を mermaid.js が受け付けるので、
 そこのそれらの行は、ブロックの中のほかの行と同じく、文の字下げに置きます。
@@ -5047,6 +5186,16 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 文の後にそれらの行が 2 行続くときは、指令と空の説明ブロックのどちらの行でも、
 1 行目を 1 列目に、2 行目を字下げに置きます。
 1 行目が取り除かれると、空の行になるからです。
+1 行目が閉じていない指令で終わるときは、その指令が改行も取り除くので、
+2 行は 1 つの行になります。
+その行は、始まりを除いて書かれたままに印字します。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
+その行に指令と空の説明ブロックしかないときは、1 列目から始めます。
+ほかのものもあるときは、文と同じ字下げにします。
+2 行目が `%%{wrap}%%;` のときの、そこに残る `;` や、
+2 行目も閉じていない指令で終わるときの、その下の文がそうです。
 行の初めか終わりで落とされる `;` は数えないので、
 `%%{init: {}}%%;` も `;%%{init: {}}%%` も指令だけの行です。
 コメント行と、後ろにコメントが続く指令の行は、文の字下げのままでも読まれるので、
@@ -5061,6 +5210,12 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-lines]
 [fixture: click-statements/erased-click-then-directive-line-then-indented-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-indented-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-empty-description-block]
+[fixture: click-statements/erased-click-then-block-and-unclosed-directive-line-then-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-directive-and-semicolon-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-lines-then-statement]
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-comment-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-line-then-comment-line-then-directive-line]
@@ -5284,11 +5439,12 @@ mermaid.js は、その行を `;` で始まる行として読み、
 `;` の後ろにコメントだけが続く行は、そのような行ではありません。
 `;%% c;` は、書かれたままに残るとき、文の字下げに置きます。
 `;` だけの行の次が空行、コメント行、互いに接する指令だけの行、
-指令の間に `;` がある行、空の説明ブロックで始まる行、
-`;` で始まって 1 列目に置く行、テキストの終わりのときは、
-その `;` だけの行を落とします。
+空の説明ブロックで始まる行、`;` で始まって 1 列目に置く行、
+テキストの終わりのときは、その `;` だけの行を落とします。
 `;%% c` のように、`;` と同じ行にコメントがあるときも、`;` を落とします。
-指令の間に `;` がある行とは、`%%{init: {}}%%;%%{init: {}}%%` のように、
+次が、指令の間に `;` がある行のときは、最上位でだけ落とし、
+flow や `global` の中では残します。
+ここで言うのは、`%%{init: {}}%%;%%{init: {}}%%` のように、
 `;` の前の指令が互いに接する行です。
 `%%{init: {}}%% %%{init: {}}%%;%%{init: {}}%%` のように、
 その指令の間に空白があるときは、`;` を落とした行が、
@@ -5323,6 +5479,9 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 [fixture: click-statements/erased-click-in-flow-then-directive-semicolon-and-end-on-one-line]
 [fixture: click-statements/erased-click-then-directive-and-empty-description-block]
 [fixture: click-statements/erased-click-then-semicolon-line-then-empty-description-block]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directives-around-semicolon-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-global-then-semicolon-line-then-directives-around-semicolon-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directives-around-semicolon-then-end]
 [fixture: click-statements/erased-click-then-semicolon-and-comment-line-then-statement]
 [fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-statement]
 [fixture: click-statements/erased-click-in-global-then-semicolon-line-then-end]
