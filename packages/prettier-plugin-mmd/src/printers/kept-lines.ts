@@ -3153,20 +3153,29 @@ function findStretchesOfLines(
   return stretches
 }
 
+/** The diagrams in whose printed lines a closing ends the line before it. */
+const cutLineDiagrams: ReadonlySet<string> = new Set([
+  "AgentflowDiagram",
+  "FlowchartDiagram",
+  "SequenceDiagram",
+])
+
 /**
- * The offsets of the closings and dividers of a sequence diagram that the
- * printer puts on a line of its own: those that nothing keeps on the line
- * before them (see `findMovedStartsOfLine`). The `#` of a comment after such a
- * closing leaves the line that it ended a stretch of, so the line that the
- * printer prints holds the stretches of the text before the closing only, and
- * the whitespace that lay in the longer stretch is printed as anywhere else
- * (docs/sequence.md, Semicolons).
+ * The offsets of the closings and dividers that the printer puts on a line of
+ * its own: those that nothing keeps on the line before them (see
+ * `findMovedStartsOfLine`), of a sequence, flowchart, or agentflow diagram.
+ * The `#` of a comment after such a closing leaves the line that it ended a
+ * stretch of, so the line that the printer prints holds the stretches of the
+ * text before the closing only, and the whitespace that lay in the longer
+ * stretch is printed as anywhere else (docs/sequence.md, Semicolons). The last
+ * `;` before the closing can be the one that the line rule ignores there
+ * (docs/flowchart.md, Semicolons).
  */
 function findMovedClosingStarts(source: Source): readonly number[] {
   const cached = closingStartsBySource.get(source)
   if (cached !== undefined) return cached
   const starts: number[] = []
-  if (source.root.body.type === "SequenceDiagram") {
+  if (cutLineDiagrams.has(source.root.body.type)) {
     for (const line of findLineBreakCandidates(source).keys())
       appendItems(starts, findMovedStartsOfLine(source, line))
     starts.sort((a, b) => a - b)
@@ -3216,7 +3225,7 @@ const printedIgnoredSemicolonsBySource = new WeakMap<
  * ignores in the source, which mermaid.js removes from the text, and the `;`
  * that it ignores in the text before the closing without them, whose last `;`
  * is then the one that the rule ignores in the line that the printer prints
- * (docs/sequence.md, Semicolons).
+ * (docs/sequence.md and docs/flowchart.md, Semicolons).
  */
 export function printedIgnoredSemicolonsOf(
   source: Source,
@@ -3233,7 +3242,9 @@ export function printedIgnoredSemicolonsOf(
         source,
         first,
         lineEndOf(source, first),
-      ).map((segment) => withoutOffsets(segment, source.ignoredSemicolons))
+      ).map((segment) =>
+        withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
+      )
       for (const offset of ignoredSemicolonsIn(cutSegments(segments, cuts))) {
         if (offset >= 0) set.add(offset)
       }
@@ -3242,6 +3253,28 @@ export function printedIgnoredSemicolonsOf(
   }
   printedIgnoredSemicolonsBySource.set(source, printed)
   return printed
+}
+
+/**
+ * The `;` that the line rule ignores on the line that starts at `first` and
+ * that the printed lines before it are read without. A sequence diagram drops
+ * each of them. A flowchart or an agentflow diagram reads without those that
+ * go to another line with a closing: one that stays before the closing is
+ * still the one that the rule ignores there (docs/flowchart.md, Semicolons).
+ */
+function findSemicolonsLeavingLine(
+  source: Source,
+  first: number,
+  cuts: readonly number[],
+): ReadonlySet<number> {
+  if (source.root.body.type === "SequenceDiagram")
+    return source.ignoredSemicolons
+  const cut = cuts.find((start) => start > first)
+  return new Set(
+    [...source.ignoredSemicolons].filter(
+      (offset) => cut !== undefined && offset > cut,
+    ),
+  )
 }
 
 /**

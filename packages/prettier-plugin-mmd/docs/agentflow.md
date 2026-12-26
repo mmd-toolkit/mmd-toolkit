@@ -2574,6 +2574,20 @@ semicolons/closing-semicolons-after-ignored-semicolon-at-end-of-text-kept-as-wri
 [test: agentflow: U+2028 after `end ;;` of a flow with an ignored `;`] [test:
 agentflow: U+2029 after `end ;;` of a flow with an ignored `;`]
 
+The line rule reads an `end` that goes to a line of its own and the text before
+it as two lines. Where the `;` that the rule ignores goes to the other line with
+the `end`, the last `;` before the `end` can be the one that it ignores on the
+line that is left. It is dropped where it ends that line, as in
+`x["style:#x"]-->direction; end; end`, and otherwise the whitespace beside it is
+printed as around any ignored `;`, as in
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`. Where the
+ignored `;` stays before the `end`, no other `;` is taken for ignored in its
+place, as in `accDescr {};accDescr {};end`.
+
+[fixture: semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
+semicolons/header-line-block-semicolon-dropped]
+
 Where only the `end` of the `flow` around it follows the `end` of a `flow` on
 its line, the inner `end` goes to a line of its own, as the outer `end` does
 where nothing follows it: `flow F; flow G; A[x;] --> B; end end` is printed with

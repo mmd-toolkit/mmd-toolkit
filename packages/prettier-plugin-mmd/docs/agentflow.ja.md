@@ -2775,6 +2775,22 @@ flow が subgraph に当たります。
 [test: agentflow: U+2029 after `end ;` of a flow on a kept line, then the end of the text]
 [test: agentflow: U+2029 between `end` and `;` of a flow on a kept line, then a comment]
 
+行の規則は、独立した行に移る `end` とその前の文字列を 2 つの行として読みます。
+規則が無視する `;` が `end` と一緒にもう一方の行へ移るときは、
+残る行では `end` の前の最後の `;` が無視されるものになることがあります。
+`x["style:#x"]-->direction; end; end` のように行末になるときは取り除き、
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`
+のようにそうでないときは、
+その周りの空白をほかの無視される `;` の周りと同じように印字します。
+`accDescr {};accDescr {};end` のように、
+無視される `;` が `end` の前に残るときは、
+代わりにほかの `;` を無視されるものとは扱いません。
+
+[fixture:
+semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
+semicolons/header-line-block-semicolon-dropped]
+
 `flow` の `end` の後ろに、同じ行で、外側の `flow` の `end` だけが続くときは、
 内側の `end` も自分の行に移ります。
 外側の `end` が、後ろに何も続かないときに移るのと同じです。

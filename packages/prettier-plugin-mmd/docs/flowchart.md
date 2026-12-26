@@ -1136,6 +1136,21 @@ with each `end` on a line of its own and without a `;`.
 
 [fixture: semicolons/closing-semicolon-between-subgraph-ends-dropped]
 
+The line rule reads an `end` that goes to a line of its own and the text before
+it as two lines. Where the `;` that the rule ignores goes to the other line with
+the `end`, the last `;` before the `end` can be the one that it ignores on the
+line that is left. It is dropped where it ends that line, as in
+`x["style:#x"]-->direction; end; end`, and otherwise the whitespace beside it is
+printed as around any ignored `;`, as in
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`. Where the
+ignored `;` stays before the `end`, no other `;` is taken for ignored in its
+place, as in `accDescr {};accDescr {};end`.
+
+[fixture: semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
+semicolons/moved-end-ignored-semicolon-stays-before-end] [fixture:
+semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped]
+
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does
 where nothing follows it: `subgraph F; subgraph G; A[x;] --> B; end end` is
