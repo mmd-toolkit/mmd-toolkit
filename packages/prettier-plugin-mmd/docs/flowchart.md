@@ -559,23 +559,41 @@ on the header line after `subgraph s["x:"];`.
 statements-one-per-line/two-descriptions-in-body] [fixture:
 statements-one-per-line/two-descriptions-on-header]
 
-In the body of a subgraph, the same line ending in `accDescr {d};end` also
-splits. Moving `end` to its own line leaves the ignored `;` last on the line, so
-it no longer holds the two blocks together. The formatter prints `accDescr: d`
-between the two lines of `;` and puts `end` on the next line.
+In a subgraph of a flowchart or swimlane, the whole line
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end` stays as
+written. Splitting after `a` would put the second block on a line without
+`style`. The line rule would then read the `;` before `end`, adding a member to
+the subgraph.
 
-[fixture: statements-one-per-line/two-descriptions-after-label-before-end]
+[fixture: statements-one-per-line/adjacent-descriptions-before-end] [fixture:
+statements-one-per-line/swimlane-adjacent-descriptions-before-end]
+
+The formatter also keeps the whole line with a space, a directive, `;` or `;;`
+between the blocks. In each case the split would make mermaid.js read the `;`
+before `end`, even where the subgraph already has a `;` member.
+
+[fixture: statements-one-per-line/spaced-descriptions-before-end] [fixture:
+statements-one-per-line/directive-between-descriptions-before-end] [fixture:
+statements-one-per-line/two-descriptions-after-label-before-end] [fixture:
+statements-one-per-line/two-semicolons-between-descriptions-before-end]
 
 In `A-->click;B["style:#x"];accDescr %%{x}%%{a};accDescr {d};`, the label itself
 makes the line rule match. Ending the line after `a` would make it ignore the
 `;` that separates the vertex from the first description. The formatter keeps
 the first block on the line with its braces and prints
 `A --> click;B["style:#x"];accDescr %%{x}%% { a };accDescr: d;`. The last `;` is
-still ignored. The same holds after `click A "style:#x";`, where the match is in
-a tooltip.
+still ignored. The same holds after `click A "/u" "style:#x";`, where the match
+is in the tooltip.
 
 [fixture: statements-one-per-line/two-descriptions-after-label-with-hash]
 [fixture: statements-one-per-line/two-descriptions-after-tooltip-with-hash]
+
+With `;;` after `B["style:#x"]`, ending the line after `a` leaves the first `;`
+as the separator. At the top level the formatter prints
+`A-->click;B["style:#x"];;accDescr %%{x}%%: a` and `accDescr: d` on separate
+lines.
+
+[fixture: statements-one-per-line/two-descriptions-after-double-semicolon]
 
 After `A-->click;style A fill:#f00,stroke:red;`, the formatter prints
 `accDescr {a};accDescr {d};` as `accDescr { a };accDescr: d;`. With a directive
@@ -591,10 +609,10 @@ before the opening brace would put the first description in the colon form and
 end the line after `a`. The last `;` on that line would then be the one after
 `stroke:red`. Ignoring it would make the description part of the style, so the
 line stays as written. With `accDescr %%{x}%%{d};` second, the split would also
-give the second description the text `d;`. In a subgraph with
-`accDescr {%%{init: {}}%%a};accDescr {d};end` after the style, moving `end`
-would allow the same split on the next formatting. The line stays as written
-with `end` on it.
+give the second description the text `d;`. Splitting after `a` would also lose
+the `;` after `stroke:red` in a subgraph with
+`accDescr {%%{init: {}}%%a};accDescr {d};end` after the style. The line stays as
+written with `end` on it.
 
 [fixture: statements-one-per-line/two-descriptions-before-brace] [fixture:
 statements-one-per-line/two-descriptions-with-directives] [fixture:

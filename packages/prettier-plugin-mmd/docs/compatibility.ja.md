@@ -15428,6 +15428,19 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照してください。
 コロンのない `cynefin-beta %%{x}%%` は変えません。
+説明ブロックのためにヘッダーの行を書かれたまま残す場合は、
+次の 2 つのときもコロンを残します。
+1 つ目は、コロンを除くと、
+行の規則が無視していた `;` を読むようになるときです。
+`%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};`
+は変えません。
+2 つ目は、コロンが、閉じていないディレクティブと、
+コロンに接する閉じたディレクティブの間にあるときです。
+`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` は変えません。
+
+[fixture: cynefin/header/colon-kept-for-ignored-semicolon]
+[fixture: cynefin/header/colon-before-directive-after-unclosed-kept] [fixture:
+radar/header/colon-kept-for-ignored-semicolon]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: cynefin/header/colon-after-unclosed-directive-kept]
@@ -16298,19 +16311,24 @@ C4 では、コメントの前の U+2028 や U+2029 を改行として印字す�
 [fixture: flowchart/statements-one-per-line/two-descriptions-after-label]
 [fixture: flowchart/statements-one-per-line/two-descriptions-with-directives]
 
-サブグラフや [`global`](./agentflow.ja.md#kept-lines) で、
-後のブロックに同じ行で `end` が続くときも、
-`A-->click;B["style:"];` の後の説明を同じように分けます。
-`end` を移した後に残る行に行の規則が働きます。
-[`flow`](./agentflow.ja.md#kept-lines) で、
-`A-->click;style A fill:#f00,stroke:red;` に
-`accDescr {%%{init: {}}%%a};accDescr {d};end` が続く場合は、
-`end` だけを移すと次の整形で `a` の後で行が分かれ、
-`stroke:red` の後の `;` が無視されます。
-そこで、行全体を書かれたままにします。
+[フローチャートやスイムレーン](./flowchart.ja.md#1-行に-1-文)のサブグラフと
+[agentflow](./agentflow.ja.md#kept-lines) の `flow` や `global` では、
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end`
+の行全体を書かれたままにします。
+`a` の後で行を分けると、後のブロックが `style` のない行に移ります。
+すると、mermaid.js は `end` の前で無視していた `;` を読みます。
+サブグラフや `flow` では `;` がメンバーに加わります。
 
-[fixture: flowchart/statements-one-per-line/two-descriptions-after-label-before-end]
-[fixture: agentflow/kept-lines/two-descriptions-before-global-end]
+[fixture: flowchart/statements-one-per-line/adjacent-descriptions-before-end]
+[fixture: flowchart/statements-one-per-line/swimlane-adjacent-descriptions-before-end]
+[fixture: agentflow/kept-lines/adjacent-descriptions-before-flow-end]
+[fixture: agentflow/kept-lines/adjacent-descriptions-before-global-end]
+
+`flow` で `A-->click;style A fill:#f00,stroke:red;` に
+`accDescr {%%{init: {}}%%a};accDescr {d};end` が続く場合は、
+`a` の後で行を分けると、行の規則が `stroke:red` の後の `;` を無視します。
+すると、前の説明がスタイルに入ります。
+
 [fixture: agentflow/kept-lines/two-descriptions-before-flow-end]
 
 ER 図の `A["style:"]accDescr{# d};` では、
@@ -16343,11 +16361,13 @@ treemap でこの行の `%% c` の前に空白が 2 つあるときは、その�
 このときも、
 前の行の `accDescr {%%{init: {}}%%first}` は `accDescr: %%{init: {}}%% first`
 と印字します。
+`"a": 1` の後の `accDescr {style:#x};` は波かっこを残します。
 
 [fixture: treemap/description-blocks/block-opening-gap-before-comment]
 [fixture: treeview/description-blocks/block-opening-gap-before-comment]
 [fixture: treemap/description-blocks/block-opening-gap-before-spaced-comment]
 [fixture: treemap/description-blocks/directive-before-text-in-kept-body]
+[fixture: treemap/description-blocks/block-after-row-in-kept-body]
 
 コメントの中の `;` は説明に入りません。
 radar 図の `axis a["style:"]accDescr{# d} %% note;` の行末は

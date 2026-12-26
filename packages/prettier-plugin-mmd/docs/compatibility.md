@@ -15280,7 +15280,17 @@ with whitespace before the directive, before the colon, or on both sides
 (`cynefin-beta %%{x}%%:`, `cynefin-beta%%{x}%% :`, and `cynefin-beta :`) is
 rejected by every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
-and `cynefin-beta %%{x}%%` with no colon is not changed.
+and `cynefin-beta %%{x}%%` with no colon is not changed. The colon stays too in
+two cases where the header line is kept as written for a description block. In
+the first, without the colon the line rule would read a `;` that it ignores:
+`%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};` is not
+changed. In the second, the colon stands between a directive that is not closed
+and a closed one that touches it:
+`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed.
+
+[fixture: cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
+cynefin/header/colon-before-directive-after-unclosed-kept] [fixture:
+radar/header/colon-kept-for-ignored-semicolon]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 cynefin/header/colon-after-unclosed-directive-kept] [fixture:
@@ -16276,19 +16286,25 @@ description. The line stays as written.
 [fixture: flowchart/statements-one-per-line/two-descriptions-after-label]
 [fixture: flowchart/statements-one-per-line/two-descriptions-with-directives]
 
-The split after `A-->click;B["style:"];` also works when `end` follows the two
-blocks on that line in a subgraph or a [`global`](./agentflow.md#kept-lines).
-The line rule applies to the line left after moving `end`. In a
-[`flow`](./agentflow.md#kept-lines) with
-`A-->click;style A fill:#f00,stroke:red;` followed by
-`accDescr {%%{init: {}}%%a};accDescr {d};end`, moving only `end` would let the
-next formatting split the line after `a` and lose the `;` after `stroke:red`.
-The whole line stays as written.
+In a [flowchart or swimlane subgraph](./flowchart.md#statements-one-per-line) or
+an [agentflow `flow` or `global`](./agentflow.md#kept-lines), the whole line
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end` stays as
+written. Splitting after `a` would make mermaid.js read the `;` before `end` on
+a line without `style`. It would then count as a member of the subgraph or
+`flow`.
 
+[fixture: flowchart/statements-one-per-line/adjacent-descriptions-before-end]
 [fixture:
-flowchart/statements-one-per-line/two-descriptions-after-label-before-end]
-[fixture: agentflow/kept-lines/two-descriptions-before-global-end] [fixture:
-agentflow/kept-lines/two-descriptions-before-flow-end]
+flowchart/statements-one-per-line/swimlane-adjacent-descriptions-before-end]
+[fixture: agentflow/kept-lines/adjacent-descriptions-before-flow-end] [fixture:
+agentflow/kept-lines/adjacent-descriptions-before-global-end]
+
+In a `flow` with `A-->click;style A fill:#f00,stroke:red;` followed by
+`accDescr {%%{init: {}}%%a};accDescr {d};end`, splitting after `a` would make
+the line rule ignore the `;` after `stroke:red`. The style would take in the
+first description.
+
+[fixture: agentflow/kept-lines/two-descriptions-before-flow-end]
 
 In the ER diagram `A["style:"]accDescr{# d};`, the `:` of `style:` reaches the
 `#` without crossing whitespace. Printing `A["style:"]accDescr: # d;` would
@@ -16314,12 +16330,14 @@ this line stay there too. They supply the
 [body keeps its indentation](./treemap.md#semicolons) and `"a": 1` starts at the
 first column. Indenting that row again would give it two runs of indentation,
 which mermaid.js rejects. A preceding `accDescr {%%{init: {}}%%first}` still
-prints as `accDescr: %%{init: {}}%% first`.
+prints as `accDescr: %%{init: {}}%% first`. A block `accDescr {style:#x};` after
+the row keeps its braces.
 
 [fixture: treemap/description-blocks/block-opening-gap-before-comment] [fixture:
 treeview/description-blocks/block-opening-gap-before-comment] [fixture:
 treemap/description-blocks/block-opening-gap-before-spaced-comment] [fixture:
-treemap/description-blocks/directive-before-text-in-kept-body]
+treemap/description-blocks/directive-before-text-in-kept-body] [fixture:
+treemap/description-blocks/block-after-row-in-kept-body]
 
 A `;` in the comment itself does not enter the description. In a radar diagram,
 `axis a["style:"]accDescr{# d} %% note;` ends in `accDescr: # d %% note;`.

@@ -606,12 +606,23 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/two-descriptions-in-body]
 [fixture: statements-one-per-line/two-descriptions-on-header]
 
-サブグラフの本文で同じ行が `accDescr {d};end` で終わるときも、行を分けます。
-`end` を独立した行に移すと、無視される `;` が行末に来るので、
-2 つのブロックを同じ行に置く必要がなくなります。
-`;` だけの行の間に `accDescr: d` を置き、その次の行に `end` を印字します。
+フローチャートやスイムレーンのサブグラフでは、
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end`
+の行全体を書かれたままにします。
+`a` の後で行を分けると、後のブロックが `style` のない行に移ります。
+すると、行の規則が `end` の前の `;` を読み、サブグラフにメンバーが増えます。
 
+[fixture: statements-one-per-line/adjacent-descriptions-before-end]
+[fixture: statements-one-per-line/swimlane-adjacent-descriptions-before-end]
+
+ブロックの間に空白、ディレクティブ、`;`、`;;` があるときも行全体を残します。
+サブグラフにすでに `;` というメンバーがある場合も含め、
+どの場合も行を分けると mermaid.js が `end` の前の `;` を読むからです。
+
+[fixture: statements-one-per-line/spaced-descriptions-before-end]
+[fixture: statements-one-per-line/directive-between-descriptions-before-end]
 [fixture: statements-one-per-line/two-descriptions-after-label-before-end]
+[fixture: statements-one-per-line/two-semicolons-between-descriptions-before-end]
 
 `A-->click;B["style:#x"];accDescr %%{x}%%{a};accDescr {d};` では、
 ラベルの中だけで行の規則の `:` が `#` に届きます。
@@ -619,10 +630,18 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 そこで、前のブロックの波かっこを残して同じ行に置き、
 `A --> click;B["style:#x"];accDescr %%{x}%% { a };accDescr: d;` と印字します。
 最後の `;` は無視されたままです。
-ツールチップの中で一致する `click A "style:#x";` の後でも同じです。
+ツールチップの中で一致する `click A "/u" "style:#x";` の後でも同じです。
 
 [fixture: statements-one-per-line/two-descriptions-after-label-with-hash]
 [fixture: statements-one-per-line/two-descriptions-after-tooltip-with-hash]
+
+`B["style:#x"]` の後が `;;` なら、
+`a` の後で行を分けても最初の `;` が区切りとして残ります。
+最上位では、
+`A-->click;B["style:#x"];;accDescr %%{x}%%: a` と `accDescr: d`
+を別々の行に印字します。
+
+[fixture: statements-one-per-line/two-descriptions-after-double-semicolon]
 
 `A-->click;style A fill:#f00,stroke:red;` に続く `accDescr {a};accDescr {d};`
 は、`accDescr { a };accDescr: d;` と印字します。
@@ -642,7 +661,7 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 後のブロックが `accDescr %%{x}%%{d};` のときは、
 行を分けると後の説明も `d;` に変わります。
 サブグラフの中でスタイルに `accDescr {%%{init: {}}%%a};accDescr {d};end`
-が続くときは、`end` を別の行に移すと、次の整形で同じように行が分かれます。
+が続くときも、`a` の後で行を分けると `stroke:red` の後の `;` が無視されます。
 そこで、`end` も含めて行を書かれたままにします。
 
 [fixture: statements-one-per-line/two-descriptions-before-brace]
