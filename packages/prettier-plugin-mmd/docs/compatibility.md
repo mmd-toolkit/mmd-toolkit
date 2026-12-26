@@ -19737,17 +19737,18 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   pinned grammar, which ends the value before the `%%`. In a pie chart where the
   first line of a label over several lines is such a value, a later label line
   also keeps the section to its end if, as the oldest version reads it after
-  removing directives and ignoring indentation, it starts with `accTitle` or
-  `accDescr` followed by optional whitespace and `:`, or with `title` followed
-  by whitespace. These keywords are read without regard to case. The kept
-  section includes the colon and number after the closing quote. Some of the
-  versions that count read the later line as another accessibility value or a
-  diagram title, so changing that colon's spacing changes the text. A gitGraph
-  statement with a string over several lines also stays to its end where an
-  empty accessibility line takes its first line as a value and a later string
-  line starts another accessibility statement in that reading. Changing the
-  spacing of options after the closing quote then changes the accessible text
-  (see
+  removing directives and ignoring indentation, it starts `accTitle` followed by
+  `:`, `accDescr` followed by `:` or `{`, or `title` followed by no word
+  character, where the whitespace before the mark can take line breaks. These
+  keywords are read without regard to case. The kept section includes the colon
+  and number after the closing quote. Some of the versions that count read the
+  later line as another accessibility value or a diagram title, so changing that
+  colon's spacing can change the text. A gitGraph statement with a string over
+  several lines also stays to its end where an empty accessibility line takes
+  its first line as a value and a later string line starts another accessibility
+  statement in that reading. Changing the spacing of options after the closing
+  quote can then change the accessible text. Whether a later line replaces that
+  value, or 10.9.8 stops reading before the later line, is not checked (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
   Other labels and strings follow the value-line rules above.
 
@@ -19767,8 +19768,17 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   [fixture: pie/accessibility-lines/label-acc-title-continuation-lowercase-kept]
   [fixture: pie/accessibility-lines/label-title-continuation-kept] [fixture:
   pie/accessibility-lines/label-acc-title-continuation-directive-kept] [fixture:
-  gitgraph/title-and-common-values/string-acc-title-continuation-kept] [test:
-  pie/accessibility-lines/unparsed-removal-later-rows-spaced] [test:
+  gitgraph/title-and-common-values/string-acc-title-continuation-kept] [fixture:
+  pie/accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: pie/accessibility-lines/label-acc-descr-block-continuation-kept]
+  [fixture: pie/accessibility-lines/label-title-colon-continuation-kept]
+  [fixture: pie/accessibility-lines/label-title-quote-continuation-kept]
+  [fixture:
+  gitgraph/title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: gitgraph/title-and-common-values/string-acc-descr-continuation-kept]
+  [fixture:
+  gitgraph/title-and-common-values/string-acc-descr-block-continuation-kept]
+  [test: pie/accessibility-lines/unparsed-removal-later-rows-spaced] [test:
   pie/accessibility-lines/unparsed-removal-later-title-spaced] [test: gitgraph:
   later statements after an unparsed removal] [test:
   pie/accessibility-lines/unparsed-removal-removed-row-kept] [test:

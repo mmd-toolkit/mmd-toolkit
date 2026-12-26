@@ -8,6 +8,7 @@ import {
   createSource,
   findTokensBetween,
   isLineSeparator,
+  isWordCharacter,
   skipRemoved,
   textRead,
   textReadBeforeLineRule,
@@ -96,24 +97,49 @@ export function isKeptToItsEnd(
     values.some(
       (value) =>
         value.type === "StringLiteral" &&
-        readByOldestVersion(source, ...value.range)
-          .split("\n")
-          .slice(1)
-          .some((line) => {
-            const text = line.trimStart().toLowerCase()
-            return (
-              ["acctitle", "accdescr"].some(
-                (keyword) =>
-                  text.startsWith(keyword) &&
-                  text.slice(keyword.length).trimStart().startsWith(":"),
-              ) ||
-              (source.root.diagramType === "pie" &&
-                text.startsWith("title") &&
-                text[5]?.trim() === "")
-            )
-          }),
+        startsLaterStatement(
+          source.root.diagramType,
+          readByOldestVersion(source, ...value.range),
+        ),
     )
   )
+}
+
+/**
+ * Whether 10.9.8 can start an accessibility statement, or in a pie chart a
+ * title, at a later line of `read`. Its lexer takes whitespace, line breaks
+ * included, between `accTitle` or `accDescr` and the `:` or the `{`, and ends
+ * `title` before any character that is no word character.
+ */
+function startsLaterStatement(diagramType: string, read: string): boolean {
+  const text = read.toLowerCase()
+  for (
+    let end = text.indexOf("\n");
+    end !== -1;
+    end = text.indexOf("\n", end + 1)
+  ) {
+    const rest = text.slice(end + 1).trimStart()
+    if (
+      startsAccStatement(rest, "acctitle", [":"]) ||
+      startsAccStatement(rest, "accdescr", [":", "{"]) ||
+      (diagramType === "pie" &&
+        rest.startsWith("title") &&
+        !isWordCharacter(rest[5]))
+    )
+      return true
+  }
+  return false
+}
+
+/** Whether `text` starts with `keyword` and one of `marks` after whitespace. */
+function startsAccStatement(
+  text: string,
+  keyword: string,
+  marks: readonly string[],
+): boolean {
+  if (!text.startsWith(keyword)) return false
+  const rest = text.slice(keyword.length).trimStart()
+  return marks.some((mark) => rest.startsWith(mark))
 }
 
 /** The statements of `joinedBySource`, found once for each source. */

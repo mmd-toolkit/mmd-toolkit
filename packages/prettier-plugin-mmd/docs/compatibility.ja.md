@@ -19788,17 +19788,21 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   pie で複数行のラベルの 1 行目がそうした値であるとき、
   後続行を最も古い版が読む形で判断します。
   ディレクティブと字下げを除いた後で、`accTitle` または `accDescr` と、
-  省略できる空白、`:` で始まるか、`title` と空白で始まるときも、
+  `accTitle` と `:`、`accDescr` と `:` か `{`、
+  または単語の字が続かない `title` で始まるときも、
   閉じの引用符の後のコロンと数を含め、区分の末尾まで残します。
+  記号の前の空白は改行を含むことができ、
   これらのキーワードは大文字小文字を区別せずに読みます。
   対象にする版の一部は、後続行を別のアクセシビリティの値や図の題として読むので、
-  そのコロンの空白を変えると、テキストが変わります。
+  そのコロンの空白を変えると、テキストが変わることがあります。
   gitGraph でも、
   空のアクセシビリティの行が複数行の文字列を持つ文の 1 行目を値として取り、
   その読みで文字列の後続行が別のアクセシビリティの文を始めるときは、
   文の末尾まで書かれたまま残します。
   閉じの引用符の後のオプションの空白を変えると、
-  アクセシビリティのテキストが変わります。
+  アクセシビリティのテキストが変わることがあります。
+  後の行がその値を上書きするか、
+  10.9.8 が後の行の前で読むのをやめるかは調べません。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
@@ -19821,6 +19825,13 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [fixture: pie/accessibility-lines/label-title-continuation-kept]
   [fixture: pie/accessibility-lines/label-acc-title-continuation-directive-kept]
   [fixture: gitgraph/title-and-common-values/string-acc-title-continuation-kept]
+  [fixture: pie/accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: pie/accessibility-lines/label-acc-descr-block-continuation-kept]
+  [fixture: pie/accessibility-lines/label-title-colon-continuation-kept]
+  [fixture: pie/accessibility-lines/label-title-quote-continuation-kept]
+  [fixture: gitgraph/title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: gitgraph/title-and-common-values/string-acc-descr-continuation-kept]
+  [fixture: gitgraph/title-and-common-values/string-acc-descr-block-continuation-kept]
   [test: pie/accessibility-lines/unparsed-removal-later-rows-spaced]
   [test: pie/accessibility-lines/unparsed-removal-later-title-spaced]
   [test: gitgraph: later statements after an unparsed removal]

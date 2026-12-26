@@ -799,13 +799,19 @@ whole line is the description.
 
 Where an empty accessibility line takes the first line of a statement with a
 string over several lines as its value, the statement stays to its end if a
-later string line starts another accessibility statement in that reading. This
-keeps the options after the closing quote as written: changing `tag:"v"` to
-`tag: "v"` changes the accessibility title in some of the versions that count
-(see
+later string line starts another accessibility statement in that reading:
+`accTitle` followed by `:`, or `accDescr` followed by `:` or `{`, where the
+whitespace before the mark can take line breaks. This keeps the options after
+the closing quote as written: changing `tag:"v"` to `tag: "v"` can change the
+accessibility title or description in some of the versions that count. Whether a
+later line replaces that value, or 10.9.8 stops reading before the later line,
+is not checked (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
-[fixture: title-and-common-values/string-acc-title-continuation-kept]
+[fixture: title-and-common-values/string-acc-title-continuation-kept] [fixture:
+title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+[fixture: title-and-common-values/string-acc-descr-continuation-kept] [fixture:
+title-and-common-values/string-acc-descr-block-continuation-kept]
 
 An `accTitle:` or an `accDescr:` line whose value ends at a U+2028 or U+2029,
 with a comment region after it and a line of `%%` and nothing else after the
