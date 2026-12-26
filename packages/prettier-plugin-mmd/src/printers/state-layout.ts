@@ -415,14 +415,13 @@ function startsBeforeDirectionRule(
     return false
   const line = lineStartOf(source, start)
   const before = textRead(source, line, start).trim()
+  const first = findStructuralToken(source, line)
   return (
     before === "" ||
     (before.endsWith("{") &&
       startsWithWord(before, ["state"]) &&
-      standsInBody(
-        source,
-        findTokensBetween(source, line, start)[0].range[0],
-      )) ||
+      first !== undefined &&
+      standsInBody(source, first.range[0])) ||
     !findStateKeptLines(source).joined.has(line)
   )
 }
