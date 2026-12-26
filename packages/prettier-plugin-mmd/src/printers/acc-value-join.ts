@@ -128,14 +128,23 @@ function findLeftDirectiveLine(source: Source): number {
 }
 
 /**
- * Where the first hidden yaml block that holds a `"` starts, or Infinity.
- * 10.9.8 reads the block as text of the diagram, where the `"` opens a string.
+ * Where the first hidden yaml block that holds a `"` below a title or an
+ * accessibility statement starts, or Infinity. 10.9.8 can take the `---` that
+ * opens such a block into such a statement and reads what follows as text of
+ * the diagram, where the `"` opens a string. Without one it rejects the block.
  */
 function findQuotedYaml(source: Source): number {
   let found = Infinity
+  let belowStatement = false
   traverseNodes(source.root.body, {
     enterNode(node) {
       if (
+        node.type.endsWith("TitleStatement") ||
+        node.type.endsWith("AccDescrStatement")
+      )
+        belowStatement = true
+      else if (
+        belowStatement &&
         (node.type === "PieIgnoredText" ||
           node.type === "GitgraphIgnoredText") &&
         node.kind === "yaml-block" &&

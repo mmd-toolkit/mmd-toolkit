@@ -863,15 +863,16 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   [test: gitgraph: a statement the second removal takes]
   [test: gitgraph: a statement the second removal takes over a line feed]
 
-- 隠れた YAML のブロックに `"` がある場合。
+- title か `accTitle:` か `accDescr:` の文より後に、
+  隠れた YAML のブロックに `"` がある場合。
   そのブロックから残します。
-  10.9.8 はブロックを図の本文として読むので、その引用符が文字列を開きます。
+  10.9.8 はそうした文がブロックの開きの `---` を取り込むと、
+  ブロックを図の本文として読むので、その引用符が文字列を開きます。
 
   [fixture: title-and-common-values/quoted-yaml-kept]
 
-- 空の `accTitle:` か `accDescr:` の行が、
-  複数行にわたって書かれた文（改行を含むラベルや文字列など）の 1
-  行目を値に取る場合。
+- 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
+  ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。
   その行の後から残します。
   10.9.8 はその後を別の区切りで読むので、閉じの引用符が文字列を開いたり、
   行の途中で `accTitle:` が始まったりします。
@@ -881,6 +882,7 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   [fixture: title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
   [fixture: title-and-common-values/string-acc-descr-continuation-kept]
   [fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
+  [fixture: title-and-common-values/string-acc-descr-line-continuation-kept]
   [fixture: title-and-common-values/string-acc-title-in-mid-line-kept]
   [fixture: title-and-common-values/switch-in-kept-rest-as-written]
 

@@ -19901,6 +19901,7 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: pie/accessibility-lines/left-directive-without-accessibility-line-kept]
     [fixture: pie/accessibility-lines/left-directive-before-header-kept]
     [fixture: pie/accessibility-lines/left-directive-after-comment-lines-kept]
+    [fixture: pie/accessibility-lines/left-directive-after-directive-line-kept]
     [test: pie/accessibility-lines/left-directive-joins-a-label]
     [test: pie/accessibility-lines/left-directive-before-a-later-title]
     [test: pie/accessibility-lines/unparsed-removal-p5-kept]
@@ -19924,16 +19925,25 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
     [fixture: pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
 
-  - 隠れた YAML のブロックに `"` がある場合。
+  - title か `accTitle:` か `accDescr:` の文より後に、
+    隠れた YAML のブロックに `"` がある場合。
     そのブロックから残します。
-    10.9.8 はブロックを図の本文として読むので、その引用符が文字列を開きます。
+    10.9.8 はそうした文がブロックの開きの `---` を取り込むと、
+    ブロックを図の本文として読むので、その引用符が文字列を開きます。
 
     [fixture: pie/accessibility-lines/quoted-yaml-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-title-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-after-hidden-block-kept]
     [fixture: gitgraph/title-and-common-values/quoted-yaml-kept]
 
-  - 空の `accTitle:` か `accDescr:` の行が、
-    複数行にわたって書かれた文（改行を含むラベルや文字列など）の 1
-    行目を値に取る場合。
+    そうした文が上になければ、10.9.8 はブロックの `---` を受け付けないので、
+    ブロックは何も残しません。
+
+    [fixture: pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
+
+  - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
+    ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。
     その行の後から残します。
     10.9.8 はその後を別の区切りで読むので、閉じの引用符が文字列を開いたり、
     行の途中で `accTitle:` が始まったりします。
@@ -19958,6 +19968,7 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
     [fixture: gitgraph/title-and-common-values/string-acc-descr-continuation-kept]
     [fixture: gitgraph/title-and-common-values/string-acc-descr-block-continuation-kept]
+    [fixture: gitgraph/title-and-common-values/string-acc-descr-line-continuation-kept]
     [fixture: gitgraph/title-and-common-values/string-acc-title-in-mid-line-kept]
     [fixture: gitgraph/title-and-common-values/switch-in-kept-rest-as-written]
 

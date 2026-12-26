@@ -19859,6 +19859,7 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     pie/accessibility-lines/left-directive-without-accessibility-line-kept]
     [fixture: pie/accessibility-lines/left-directive-before-header-kept]
     [fixture: pie/accessibility-lines/left-directive-after-comment-lines-kept]
+    [fixture: pie/accessibility-lines/left-directive-after-directive-line-kept]
     [test: pie/accessibility-lines/left-directive-joins-a-label] [test:
     pie/accessibility-lines/left-directive-before-a-later-title] [test:
     pie/accessibility-lines/unparsed-removal-p5-kept] [test:
@@ -19883,17 +19884,29 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     [fixture:
     pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
 
-  - A hidden yaml block holds a `"`: the text stays from the block, which 10.9.8
-    reads as text of the diagram, where the quote opens a string.
+  - A hidden yaml block that holds a `"` stands below a title, an `accTitle:`,
+    or an `accDescr:` statement: the text stays from the block. Where 10.9.8
+    takes the `---` that opens the block into such a statement, it reads the
+    block as text of the diagram, where the quote opens a string.
 
     [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-title-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-after-hidden-block-kept] [fixture:
     gitgraph/title-and-common-values/quoted-yaml-kept]
 
+    Without such a statement above it that version does not accept the `---` of
+    the block, so the block keeps nothing.
+
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
+
   - An empty `accTitle:` or `accDescr:` line takes as its value the first line
-    of a statement written over several lines, as a label or a string that holds
-    a line break: the text stays from the end of that line. 10.9.8 reads what
-    follows in other units, where a closing quote can open a string and an
-    `accTitle:` can start in the middle of a line.
+    of a statement that runs over several lines once the directives are removed,
+    as a label or a string that holds a line break: the text stays from the end
+    of that line. 10.9.8 reads what follows in other units, where a closing
+    quote can open a string and an `accTitle:` can start in the middle of a
+    line.
 
     [fixture: pie/accessibility-lines/label-acc-title-continuation-kept]
     [fixture: pie/accessibility-lines/label-acc-descr-continuation-kept]
@@ -19924,6 +19937,8 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     gitgraph/title-and-common-values/string-acc-descr-continuation-kept]
     [fixture:
     gitgraph/title-and-common-values/string-acc-descr-block-continuation-kept]
+    [fixture:
+    gitgraph/title-and-common-values/string-acc-descr-line-continuation-kept]
     [fixture:
     gitgraph/title-and-common-values/string-acc-title-in-mid-line-kept]
     [fixture: gitgraph/title-and-common-values/switch-in-kept-rest-as-written]

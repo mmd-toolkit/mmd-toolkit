@@ -811,16 +811,18 @@ value or which statement a removal takes:
   statement the second removal takes] [test: gitgraph: a statement the second
   removal takes over a line feed]
 
-- A hidden yaml block holds a `"`: the text stays from the block, which 10.9.8
-  reads as text of the diagram, where the quote opens a string.
+- A hidden yaml block that holds a `"` stands below a title, an `accTitle:`, or
+  an `accDescr:` statement: the text stays from the block. Where 10.9.8 takes
+  the `---` that opens the block into such a statement, it reads the block as
+  text of the diagram, where the quote opens a string.
 
   [fixture: title-and-common-values/quoted-yaml-kept]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
-  a statement written over several lines, as a label or a string that holds a
-  line break: the text stays from the end of that line. 10.9.8 reads what
-  follows in other units, where a closing quote can open a string and an
-  `accTitle:` can start in the middle of a line.
+  a statement that runs over several lines once the directives are removed, as a
+  label or a string that holds a line break: the text stays from the end of that
+  line. 10.9.8 reads what follows in other units, where a closing quote can open
+  a string and an `accTitle:` can start in the middle of a line.
 
   [fixture: title-and-common-values/string-acc-title-continuation-kept]
   [fixture:
@@ -829,6 +831,7 @@ value or which statement a removal takes:
   title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
   [fixture: title-and-common-values/string-acc-descr-continuation-kept]
   [fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
+  [fixture: title-and-common-values/string-acc-descr-line-continuation-kept]
   [fixture: title-and-common-values/string-acc-title-in-mid-line-kept] [fixture:
   title-and-common-values/switch-in-kept-rest-as-written]
 
