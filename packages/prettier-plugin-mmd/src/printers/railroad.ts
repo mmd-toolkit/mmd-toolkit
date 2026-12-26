@@ -5,13 +5,21 @@ import type {
   RailroadRule,
 } from "@mmd-toolkit/ast"
 import { doc } from "prettier"
+import { appendItems } from "./collections.ts"
 import type { FlatHiddenPrinter } from "./flat-hidden-diagram.ts"
 import { createFlatHiddenDiagramPrinter } from "./flat-hidden-diagram.ts"
-import { neededKeeps, printedBodyReadsAsWritten } from "./kept-lines.ts"
+import {
+  canIgnoreSemicolon,
+  lineEndOf,
+  lineStartOf,
+  neededKeeps,
+  printedBodyReadsAsWritten,
+} from "./kept-lines.ts"
 import {
   layoutRailroadHeader,
   layoutRailroadStatement,
 } from "./railroad-layout.ts"
+import type { Source } from "./source.ts"
 import { removeQuoteMarks } from "./tag-attributes.ts"
 
 const { printDocToString } = doc.printer
@@ -36,6 +44,33 @@ function printerWith(
 const ordinary = printerWith(new Set())
 
 /**
+ * The rules and description opening gaps whose print can change which `;` the
+ * line rule ignores. The units that share a written line are judged together,
+ * with the whole of their lines.
+ */
+function findKeptCandidates(source: Source, body: RailroadDiagram): KeptUnit[] {
+  if (!canIgnoreSemicolon(source, body.range[0], source.text.length)) return []
+  const units = body.body.filter(
+    (item): item is KeptUnit =>
+      item.type === "RailroadRule" ||
+      item.type === "RailroadAccDescrBlockStatement",
+  )
+  const candidates: KeptUnit[] = []
+  for (let index = 0; index < units.length;) {
+    const first = index
+    const start = lineStartOf(source, units[first].range[0])
+    let end: number
+    do {
+      end = lineEndOf(source, units[index].range[1])
+      index++
+    } while (index < units.length && units[index].range[0] < end)
+    if (canIgnoreSemicolon(source, start, end))
+      appendItems(candidates, units.slice(first, index))
+  }
+  return candidates
+}
+
+/**
  * Print the diagram where it reads as written. Otherwise keep its rules and
  * description opening gaps, and use their tree order to give up each keep
  * that the same reading allows (docs/railroad.md, Semicolons and Description
@@ -46,17 +81,8 @@ export const railroadPrinter: FlatHiddenPrinter = {
   print(path, options, print, source) {
     const candidate = ordinary.print(path, options, print, source)
     const { body } = source.root
-    if (
-      body.type !== "RailroadDiagram" ||
-      !source.text.includes(":") ||
-      !source.text.includes("#")
-    )
-      return candidate
-    const units = body.body.filter(
-      (item): item is KeptUnit =>
-        item.type === "RailroadRule" ||
-        item.type === "RailroadAccDescrBlockStatement",
-    )
+    if (body.type !== "RailroadDiagram") return candidate
+    const units = findKeptCandidates(source, body)
     if (units.length === 0) return candidate
 
     /**

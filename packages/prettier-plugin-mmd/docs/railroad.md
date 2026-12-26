@@ -2452,16 +2452,18 @@ comments, the content of [native hidden directives](#hidden-forms), the kind of
 a quote, and `::=` against `=` are not compared. Compare text with its ordinary
 spacing, and the block and colon forms of a description by their accessible
 text. If the printed text does not parse or reads differently, keep the rules
-and the [description blocks' opening gaps](#description-blocks) as written. Then
-take these rules and gaps in tree order, a half of them at a time, and print
-each half where the text still reads as written with it printed. Halve the
-others again, down to a single rule or gap, which stays as written. For example,
-`style=sequence(terminal("v"),terminal("w"));/*:#*/;` is printed
-`style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with `);` on a
-line of its own mermaid.js would read the last `;` and reject the diagram. A
-`::=` is [shortened](#assignment) by the same comparison: where the text without
-the colons reads differently, keep the `::=` of the lines with such a `;`, then
-shorten these lines by halves in the same way.
+and the [description blocks' opening gaps](#description-blocks) as written that
+stand on lines that hold `style` or `classDef`, later a `:`, later a `#`, and
+later a `;`: only there can the line rule ignore a `;`. Then take these rules
+and gaps in tree order and print each one where the text still reads as written
+with it printed. After one that is printed, try the next two together, then
+four, and so on, and go back to a single one where the text would read
+differently. For example, `style=sequence(terminal("v"),terminal("w"));/*:#*/;`
+is printed `style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with
+`);` on a line of its own mermaid.js would read the last `;` and reject the
+diagram. A `::=` is [shortened](#assignment) by the same comparison: where the
+text without the colons reads differently, keep the `::=` of the lines with such
+a `;`, then shorten these lines in the same order.
 
 [fixture: railroad/semicolons/ir-call-after-shortened-description] [fixture:
 railroad/semicolons/ir-kept-rule-before-printed-rules] [fixture:
