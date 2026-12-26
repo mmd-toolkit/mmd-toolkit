@@ -15,10 +15,13 @@ import {
   trimLineEndsAfterDirectives,
   trimLineEndsAfterWordArguments,
 } from "./printers/source.ts"
+import { respellingsOf } from "./printers/spelling.ts"
+import { chooseQuoteMarks } from "./printers/tag-attributes.ts"
 
 /**
  * A document whose diagram type has a printer. Prettier walks from this node
- * into `root`, the tree the parser returned.
+ * into `root`, the tree the parser returned, and into `keptQuotes` when
+ * there are two layouts to compare.
  *
  * This departs from Prettier's usual shape, where the parser's tree is the
  * top node, for two reasons:
@@ -38,6 +41,8 @@ export interface FormattedDocument {
   readonly type: "FormattedDocument"
   readonly range: Range
   readonly root: Root
+  /** The same text printed without moving or removing double quotes. */
+  readonly keptQuotes?: FormattedDocument
   /** The printer of the diagram type, chosen once while parsing. */
   readonly printDiagram: DiagramPrinter
   /** The source text with the tree, for the printers. */
@@ -64,7 +69,7 @@ export class NotFormattedError extends Error {
 }
 
 /**
- * Parses Mermaid text and chooses, once, the printer of its diagram type.
+ * Parses Mermaid text and prepares the layouts for its diagram type.
  *
  * A `ParseError` is rethrown with its position in the shape Prettier uses
  * for its code frame. Any other error, such as a bug in the parser, is
@@ -114,11 +119,34 @@ export function parseDocument(
         : undefined,
   )
   const result = readAgain(broken, rewritten)
-  if (verbatim.size === 0) return result
   const lines = result === broken ? verbatim.keys() : verbatim.values()
+  const final = keepDescriptionLines(result, new Set(lines))
+  const { source } = final
+  if (
+    source.quoteMarks === undefined ||
+    !respellingsOf(source).movesOrRemovesQuotes
+  )
+    return final
+  // Prettier caches the Doc of each node, so the two layouts need separate
+  // trees of the same text (docs/compatibility.md, Strings between `"`).
   return {
-    ...result,
-    source: { ...result.source, verbatimDescriptionLines: new Set(lines) },
+    ...final,
+    keptQuotes: keepDescriptionLines(
+      parseText(source.text, true),
+      source.verbatimDescriptionLines,
+    ),
+  }
+}
+
+/** The document with the starts of the description lines printed as written. */
+function keepDescriptionLines(
+  document: FormattedDocument,
+  lines: ReadonlySet<number> | undefined,
+): FormattedDocument {
+  if (lines === undefined || lines.size === 0) return document
+  return {
+    ...document,
+    source: { ...document.source, verbatimDescriptionLines: lines },
   }
 }
 
@@ -139,7 +167,10 @@ function readAgain(
 }
 
 /** Parses the text and chooses the printer of its diagram type. */
-function parseText(text: string): FormattedDocument {
+function parseText(
+  text: string,
+  keepsWrittenQuotes = false,
+): FormattedDocument {
   const range: Range = [0, text.length]
   let root: Root
   try {
@@ -155,7 +186,13 @@ function parseText(text: string): FormattedDocument {
     range,
     root,
     printDiagram,
-    source: createSource(text, root, textRules?.keepsCommentLines),
+    source: createSource(
+      text,
+      root,
+      textRules?.keepsCommentLines,
+      keepsWrittenQuotes,
+      chooseQuoteMarks(text),
+    ),
     textRules,
   }
 }

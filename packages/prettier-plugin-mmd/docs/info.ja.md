@@ -305,10 +305,14 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -322,9 +326,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ただし、`}` の行に、行の規則が無視する `;` があり、
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
-整形器は、
-テキストの行末のほかの空白（たとえば no-break space）を書かれたまま残し、
-最後の行の行末では落とします。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 規則 1 は、テキストの行の間の改行を残します。
 ブロックの中の各行を自分の行に置くからです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -332,7 +336,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
+最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 引用符とバックスラッシュは最初の閉じ波括弧を保護しません。
@@ -340,6 +344,14 @@ Prettier が関数本体の文を印字する形です。
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
+[test: accessibility blocks: info runs before an ignored semicolon that text follows]
+[test: accessibility blocks: info runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: info runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: info no-break space before a comment line stays]
+[test: accessibility blocks: info no-break space before a directive line after text stays]
+[test: accessibility blocks: info no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: info no-break space on the line of the brace before a comment line]
+[fixture: info/description-blocks/block-run-before-ignored-semicolon]
 [fixture: info/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: info/blank-lines/blank-line-run-after-opener-text-collapsed]
 [fixture: info/description-blocks/brace-on-a-later-line]
@@ -353,6 +365,9 @@ Prettier が関数本体の文を印字する形です。
 [fixture: description-blocks/block-trailing-semicolon]
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: info no-break-space-at-line-ends]
+[test: accessibility blocks: info line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: info line-separator-after-the-opening-brace]
+[test: accessibility blocks: info no-break-space-before-brace-one-space]
 [test: accessibility blocks: info whitespace-before-line-separators-kept]
 [test: accessibility blocks: info whitespace-at-the-end-of-the-text]
 

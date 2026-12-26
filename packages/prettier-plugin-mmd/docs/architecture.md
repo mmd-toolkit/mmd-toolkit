@@ -445,6 +445,18 @@ form, as Prettier prints no whitespace inside brackets (`f( a )` is printed
 
 [fixture: label-content/title-edge-whitespace-dropped]
 
+The whitespace after the `[` stays where the text starts with a `"` or `'` that
+has no partner inside the brackets: without it, the quote would open a label in
+quotes, which can run on to a later `"]` or `']`, so `service s[ "open ]` is
+printed `service s[ "open]`. A `"` that mermaid.js reads as `'`
+([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes))
+counts as `'`: in a diagram of `title <g`, `service s[ "x=" ]`,
+`service db["Data"]`, and `%% >`, the `"` after `x=` and the one before `Data`
+are such a pair, so `service s[ "x=" ]` is printed `service s[ "x="]`.
+
+[fixture: label-content/open-quote-padding] [fixture:
+quotes/tag-quote-pair-both-removed]
+
 This holds on a line with a kept `;` too, apart from the stretch read by the
 line rule (see [Semicolons](#semicolons)): dropping the padding outside that
 stretch moves no `;`, adds none and removes none, so the line rule selects the
@@ -3984,27 +3996,31 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace and directives follow such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, except after another `;` with only
-whitespace and directives between them. One space stands before the `}` where
-whitespace stood before it, and none where none did, except where the line of
-the `}` holds a `;` that the line rule ignores after another `;` with only
-whitespace and directives between them: the block then stays as written. The
-formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-The whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Rule 1 gives the level of the description text and
-comment lines: the Db holds no indentation of them, so they are lines inside a
-block and stand one level inside the line that holds the `{`. Rule 1 keeps the
-line breaks between the lines of text.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where only whitespace and directives follow such a `;` up to a `}` on its
+line, the whitespace before the `;` is not printed, except after another `;`
+with only whitespace and directives between them. One space stands before the
+`}` where whitespace stood before it, and none where none did, except where the
+line of the `}` holds a `;` that the line rule ignores after another `;` with
+only whitespace and directives between them: the block then stays as written.
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written where the block keeps its braces and something other
+than whitespace follows it before the `}`. Elsewhere it prints it as it prints
+spaces and tabs there. The spaces and tabs at the end of the last line of text
+are dropped where the closer stands on a line of its own and printed as one
+space where the closer follows on that same line. Rule 1 gives the level of the
+description text and comment lines: the Db holds no indentation of them, so they
+are lines inside a block and stand one level inside the line that holds the `{`.
+Rule 1 keeps the line breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -4026,8 +4042,18 @@ give that level). A block on one line that holds only directives has no space
 inside its braces (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
-[fixture: architecture/description-blocks/empty-block-directive-braces]
-[fixture: architecture/description-blocks/blank-line-run-collapsed] [fixture:
+[test: accessibility blocks: architecture runs before an ignored semicolon that
+text follows] [test: accessibility blocks: architecture runs before an ignored
+semicolon in a text of two lines] [test: accessibility blocks: architecture runs
+before an ignored semicolon that only a directive follows] [test: accessibility
+blocks: architecture no-break space before a comment line stays] [test:
+accessibility blocks: architecture no-break space before a directive line after
+text stays] [test: accessibility blocks: architecture no-break space in a block
+printed with the colon is left out] [test: accessibility blocks: architecture
+no-break space on the line of the brace before a comment line] [fixture:
+architecture/description-blocks/block-run-before-ignored-semicolon] [fixture:
+architecture/description-blocks/empty-block-directive-braces] [fixture:
+architecture/description-blocks/blank-line-run-collapsed] [fixture:
 architecture/description-blocks/brace-on-a-later-line] [fixture:
 description-blocks/blank-lines-at-the-start-dropped] [fixture:
 description-blocks/blank-lines-at-the-end-dropped] [fixture:
@@ -4044,8 +4070,12 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: architecture no-break-space-at-line-ends] [test: accessibility blocks:
-architecture whitespace-before-line-separators-kept] [test: accessibility
-blocks: architecture whitespace-at-the-end-of-the-text]
+architecture line-separator-at-the-end-of-a-block-on-one-line] [test:
+accessibility blocks: architecture line-separator-after-the-opening-brace]
+[test: accessibility blocks: architecture no-break-space-before-brace-one-space]
+[test: accessibility blocks: architecture
+whitespace-before-line-separators-kept] [test: accessibility blocks:
+architecture whitespace-at-the-end-of-the-text]
 
 [fixture: architecture/description-blocks/block-empty-fixed]
 
