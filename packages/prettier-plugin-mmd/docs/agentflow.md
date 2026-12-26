@@ -599,11 +599,11 @@ directives, it puts the ignored `;` against the name and spaces what follows it
 as after any `;`. `A[style:#x]; flow Front end ; %% c` is printed
 `A[style:#x]; flow Front end; %% c`, and `A[style:#x]; flow Front x; %%{y}%%` is
 printed as written. After such a name that holds a directive after its first
-character, however, a `;` that only spaces and tabs follow stays only where the
-line rule still ignores it on the line as printed. Whether the style lists of
-the line keep their whitespace is decided first, from the `;` as written (see
-[Kept lines](#kept-lines)), and the printer then drops each of these `;` that
-the printed line reads. In
+character, however, a `;` that one or more spaces or tabs follow, and nothing
+else, stays only where the line rule still ignores it on the line as printed.
+Whether the style lists of the line keep their whitespace is decided first, from
+the `;` as written (see [Kept lines](#kept-lines)), and the printer then drops
+each of these `;` that the printed line reads. In
 `style A fill:#abc,stroke:red; A --> click; connector x%%{d}%%#f00 ;` followed
 by two spaces, `fill:#abc` stays as written, since a read `;` would complete the
 entity `#f00;`, and the `;` stays, against the name. With

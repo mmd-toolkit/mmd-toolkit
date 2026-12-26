@@ -648,7 +648,7 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 `A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`
 と印字し、`A[style:#x]; flow Front x; %%{y}%%` は書かれたまま印字します。
 ただし、そのような名前が最初の文字より後にディレクティブを持つときは、
-後ろに空白とタブだけが続く `;` は、
+後ろに 1 つ以上の空白かタブだけが続く `;` は、
 印字した行でも行の規則が無視するときだけ残ります。
 行のスタイルの並びの空白を書かれたままにするかは、
 書かれた `;` をもとに先に決め（[行を保つ](#kept-lines)を参照）、そのうえで、
