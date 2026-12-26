@@ -2258,16 +2258,28 @@ export function isInsideStyleRuleStretch(
 
 /**
  * Whether a stretch of the line rule (see `isInsideStyleRuleStretch`) lies in
- * part between `start` and `end`.
+ * part between `start` and `end`. `lineFrom` is where the printed line of
+ * `start` starts, where a step before layout ends a line that the source does
+ * not end.
  */
 export function touchesStyleRuleStretch(
   source: Source,
   start: number,
   end: number,
+  lineFrom = 0,
 ): boolean {
-  return findStyleRuleStretches(source).some(
-    ([first, last]) => first < end && start < last,
-  )
+  const stretches =
+    lineFrom > lineStartOf(source, start)
+      ? findPotentialStyleRuleStretches(
+          source,
+          start,
+          end,
+          [...findPrintedLineCuts(source), lineFrom].sort((a, b) => a - b),
+          printedIgnoredSemicolonsOf(source),
+          omittedEbnfColonsOf(source),
+        )
+      : findStyleRuleStretches(source)
+  return stretches.some(([first, last]) => first < end && start < last)
 }
 
 /**
