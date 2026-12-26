@@ -22,7 +22,8 @@ the directive then ends the line, one space after the word:
 a `;`, the `---` of a hidden YAML block, or a directive that is not closed
 touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
 `cynefin-beta:;complex 'Kept colon'` keeps its colon. The colon stays too where
-the line rule would read a `;` that it ignores without it, as in
+the line rule would read a `;` that it ignores without it, except for a `;`
+inside a comment, as in
 `%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`. The
 colon stays before an unclosed directive too: `cynefin-beta:%%{x y`, a line
 break, and `complex "A"` stay as written. The colon after a directive that is
@@ -32,7 +33,8 @@ would take the line break, and where the whitespace before it holds a character
 other than a space or a tab (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header)).
 
-[fixture: cynefin/header/colon-after-unclosed-directive-kept] [fixture:
+[fixture: cynefin/header/colon-before-semicolon-in-comment-removed] [fixture:
+cynefin/header/colon-after-unclosed-directive-kept] [fixture:
 cynefin/header/colon-removed] [fixture:
 cynefin/header/colon-after-directive-removed] [fixture:
 cynefin/header/colon-semicolon-kept] [fixture:
@@ -54,12 +56,11 @@ A statement on the line of the header stays there where its line is
 [kept as written](./compatibility.md#a-description-block-on-one-line) for a
 description block. Where removing the colon leaves only directives or nothing
 between the header word and a statement that stays on that line, the two are
-printed with a space between them, so that they do not join when mermaid.js
-removes the directives. Where a directive stood before the colon, a space that
-the header or the statement is already printed with serves, as the one of
-`cynefin-beta %%{x}%%` does. Elsewhere, as on a line that keeps its whitespace
-as written, the space is printed after the directives that stood before the
-colon:
+printed with a space in place of the colon. Where a directive stood before the
+colon, a space or tab that the header or the statement is already printed with
+serves, as the one of `cynefin-beta %%{x}%%` does. Elsewhere, as on a line that
+keeps its whitespace as written, the space is printed after the directives that
+stood before the colon:
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta%%{wrap}%%:complex "#a;"`
 before the line `"style:""#x;"` is printed with
 `cynefin-beta%%{wrap}%% complex`. A directive that stood between the header word

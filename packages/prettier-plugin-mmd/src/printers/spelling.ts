@@ -21,10 +21,8 @@ import {
   editsChangeSemicolons,
   isAfterUnclosedDirective,
   joinsNextLine,
-  lineEndOf,
   lineStartOf,
   omittedEbnfColonsOf,
-  styleRuleStretch,
 } from "./kept-lines.ts"
 import {
   erClassKeywordSpellings,
@@ -796,13 +794,11 @@ function findRightOfRespellings(
  * ignores (common.md, The `style` and `classDef` lines), which neither diagram
  * type accepts, or a statement could join the header where a directive that is
  * not closed stands before the colon, with at most whitespace and other
- * directives between them, on a line kept as written, and where a closed
- * directive follows the colon on a line with what the line rule looks for
+ * directives between them, on a line kept as written
  * (docs/compatibility.md, The colon after a header).
  */
 function keepsColonOnKeptLine(source: Source, offset: number): boolean {
   const line = lineStartOf(source, offset)
-  const next = findTriviaAt(source, offset + 1)
   let previous = previousRead(source, offset)
   while (isWhitespace(source.text[previous]))
     previous = previousRead(source, previous)
@@ -812,10 +808,6 @@ function keepsColonOnKeptLine(source: Source, offset: number): boolean {
         ({ range, closed }) =>
           !closed && range[0] > previous && range[1] <= offset,
       )) ||
-    (holdsStyleRule(source, line) &&
-      isAfterUnclosedDirective(source, offset) &&
-      next?.type === "Directive" &&
-      next.closed) ||
     editsChangeSemicolons(
       source,
       line,
@@ -824,12 +816,6 @@ function keepsColonOnKeptLine(source: Source, offset: number): boolean {
       () => false,
     )
   )
-}
-
-/** Whether the line from `start` holds what the line rule looks for. */
-function holdsStyleRule(source: Source, start: number): boolean {
-  const text = source.text.slice(start, lineEndOf(source, start))
-  return styleRuleStretch(text, text.lastIndexOf(";")) !== undefined
 }
 
 /**

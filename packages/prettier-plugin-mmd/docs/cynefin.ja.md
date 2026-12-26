@@ -27,6 +27,7 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 `cynefin-beta:;complex 'Kept colon'` のコロンを保ちます。
 コロンを除くと行の規則が無視していた `;` を読むようになる場合も、
 コロンを保ちます。
+ただし、コメント内の `;` はこの判断の対象にしません。
 `%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`
 がその形です。
 閉じていないディレクティブの前でも、コロンを保ちます。
@@ -39,6 +40,7 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 空白とタブ以外の文字がある場合も保ちます（詳しくは
 [ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン) を参照）。
 
+[fixture: cynefin/header/colon-before-semicolon-in-comment-removed]
 [fixture: cynefin/header/colon-after-unclosed-directive-kept]
 [fixture: cynefin/header/colon-removed]
 [fixture: cynefin/header/colon-after-directive-removed]
@@ -61,10 +63,9 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 [書かれたまま残す](./compatibility.ja.md#1-行の説明ブロック)ときは、
 同じ行に残ります。
 文が見出しの行に残り、コロンを除くと見出しの語と文の間に何も残らないか、
-コロンの前にあったディレクティブだけが残るときは、
-mermaid.js がディレクティブを取り除いてもつながらないように、
-間に空白を置いて印字します。
-コロンの前にディレクティブがあり、ヘッダーか文にすでに空白が印字されるときは、
+ディレクティブだけが残るときは、コロンの代わりに空白を置いて印字します。
+コロンの前にディレクティブがあり、
+ヘッダーか文にすでに空白やタブが印字されるときは、
 `cynefin-beta %%{x}%%` の空白のように、その空白を使います。
 ほかのときは、空白を書かれたまま残す行のように、
 コロンの前にあったディレクティブの後に置きます。

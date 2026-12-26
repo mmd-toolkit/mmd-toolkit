@@ -15476,30 +15476,42 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 コロンのない `cynefin-beta %%{x}%%` は変えません。
 次の 2 つのときもコロンを残します。
 1 つ目は、コロンを除くと、行の規則が無視していた `;` を読むようになるときです。
+ただし、コメント内の `;` はこの判断の対象にしません。
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};`
 は変えません。
 `%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`
 も変えません。
 2 つ目は、閉じていないディレクティブがコロンの前にあるときです。
-ヘッダーの行を書かれたまま残すときは、
-その間に空白とほかのディレクティブしかないとき（行を残すのは、
-説明ブロックのためか、
-ヘッダーの行からの文章を後の行のために書かれたまま印字するときです。後の行は、
-説明ブロックのため、
-または空白を入れると行の規則がその `;` を読むために残す行です）、
-`style` か `classDef`、`:`、`#`、`;` がこの順に並ぶ行では、
-閉じたディレクティブがコロンの反対側に接するときです。
-mermaid.js はディレクティブをすべて取り除き、
-閉じていないものは後ろの空白も一緒に取り除きます。
-そのため、コロンを除くと、後の文が見出しにつながることがあります。
+間に空白とほかのディレクティブしかない場合、
+ヘッダーの行を説明ブロックのために書かれたまま残すときは、コロンを残します。
+ヘッダーから始まる文章を後の行のために書かれたまま印字する場合も同じです。
+後の行は、説明ブロックのためか、
+空白を入れると無視した `;` が読まれるために残す行です。
+閉じていないディレクティブとコロンの間に空白しかなく、
+コロンの反対側に閉じたディレクティブが接するときは、
+コロンを除いて印字する行から、
+mermaid.js と同じようにディレクティブを取り除いて判断します。
+ヘッダーの語と次の文の間に空白、タブ、改行が残らない場合は、コロンを残します。
+ディレクティブ内の文字は、間の空白として数えません。
+mermaid.js は、閉じていないディレクティブの後ろの空白も取り除きます。
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` は変えません。
 行 `"style:""#x;"` の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` と、
-`%%{%%{wrap}%%style:#k}%% cynefin-beta%%{wrap:x:%%{wrap}%%complex "#x;"`
-も変えません。
+`radar-beta%%{x y:%%{wrap}%%axis a["b;"]` も変えません。
+閉じていないディレクティブの前に空白やタブが残れば、語は離れます。
+そのため、
+`radar-beta %%{x y:%%{wrap}%%axis a["classDef:#x;;"]` のコロンは除きます。
+次の行に移るディレクティブは、語の間に改行を残します。
+`cynefin-beta%%{x y:%%{init: {"label":"style:#x;"}}%%complex "A"`
+のコロンも除きます。
 コロンを除く場合、行の規則が読むかもしれない空白は、コロンのない行で判断します。
 `%%{%%{wrap}%%style}%%` の後の `cynefin-beta:%%{wrap}%%complex "#x;"` は
 `cynefin-beta %%{wrap}%% complex "#x;"` と印字します。
 
+[fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
+[fixture: radar/header/colon-with-separating-space-before-unclosed-directive-removed]
+[fixture: cynefin/header/colon-after-closed-directive-before-closed-directive-removed]
+[fixture: cynefin/header/colon-before-semicolon-in-comment-removed]
+[test: radar header colon after a tab before an unclosed directive]
 [fixture: cynefin/header/colon-kept-before-statements-sharing-lines]
 [fixture: cynefin/header/colon-removed-before-statements-split-before-kept-line]
 [fixture: radar/header/colon-removed-before-statements-split-before-kept-line]
@@ -15517,13 +15529,13 @@ mermaid.js はディレクティブをすべて取り除き、
 [fixture: radar/header/colon-kept-for-ignored-semicolon]
 [fixture: radar/header/colon-before-space-and-directive-after-unclosed-kept]
 [fixture: radar/header/colon-after-unclosed-and-closed-directives-kept]
-[fixture: radar/header/colon-between-directives-on-style-line-kept]
+[fixture: radar/header/colon-between-directives-without-gap-kept]
 [fixture: radar/header/colon-after-directive-with-space-removed]
 [fixture: radar/header/colon-before-word-without-semicolon-removed]
 [fixture: radar/header/spaced-colon-on-style-line-removed]
 
-ヘッダーの行に残る文の前でコロンを除くときは、2 つを離して印字します。
-cynefin のヘッダーは [ヘッダー](./cynefin.md#header) のとおりで、
+ヘッダーの行に残る文の前で除いたコロンの代わりに印字する空白は、
+cynefin のヘッダーの [Header](./cynefin.ja.md#header) に従います。
 radar のヘッダーも同じです。
 
 [fixture: radar/header/colon-after-directive-touching-keyword-removed]

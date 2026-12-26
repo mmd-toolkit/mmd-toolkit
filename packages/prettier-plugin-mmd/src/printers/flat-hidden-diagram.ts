@@ -19,14 +19,16 @@ import {
   needsSpaceBefore,
 } from "./hidden-forms.ts"
 import type { DiagramPrinter } from "./index.ts"
-import { lineStartOf } from "./kept-lines.ts"
+import { isAfterUnclosedDirective, lineStartOf } from "./kept-lines.ts"
 import { findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findDirectiveEndingAt,
   findFirstIndex,
   isHiddenForm,
+  isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
@@ -190,7 +192,11 @@ export function createFlatHiddenDiagramPrinter<
     // (docs/compatibility.md, The colon after a header).
     const headerSource =
       colon !== undefined &&
-      holdsVerbatimLine(source, colon.offset, block.openingStretchAsWrittenEnd)
+      holdsVerbatimDescriptionLine(
+        source,
+        colon.offset,
+        block.openingStretchAsWrittenEnd,
+      )
         ? withVerbatimLine(source, lineStartOf(source, colon.offset))
         : source
     const printedColon =
@@ -223,6 +229,24 @@ export function createFlatHiddenDiagramPrinter<
       { statement: "", continuation: "" },
     )
     const opening = openingLine(printedHeader.doc, block, false)
+    // Judge the line without its colon after directives are removed, rather
+    // than looking for a style rule in text that mermaid.js may discard.
+    // Keeping the line lets the ordinary spelling and body paths retain the
+    // colon together (docs/compatibility.md, The colon after a header).
+    if (
+      block.continuesOpeningLine &&
+      printedColon !== undefined &&
+      isAfterUnclosedDirective(source, printedColon.offset) &&
+      findClosedDirectiveRangeStartingAt(source, printedColon.offset + 1) !==
+        undefined &&
+      !staysApart(opening.doc, block.lines[0].doc)
+    )
+      return print(
+        path,
+        options,
+        _print,
+        withVerbatimLine(source, lineStartOf(source, printedColon.offset)),
+      )
     // Where the first statement stays on the line of the header and nothing
     // but directives stands between it and a `:` that is left out, the header
     // word and the statement must stay apart once mermaid.js removes the
@@ -535,7 +559,7 @@ function findLeftOutColonBefore(
  * Whether a line that is kept as written starts after `start` and before `end`,
  * where there is an `end`.
  */
-function holdsVerbatimLine(
+function holdsVerbatimDescriptionLine(
   source: Source,
   start: number,
   end: number | undefined,
@@ -590,14 +614,13 @@ function hasExactAtom(atoms: readonly Atom[], range: Range): boolean {
 
 /**
  * Whether the printed header and the printed line of the statement after it
- * have a space between their words once their directives are gone, which
- * mermaid.js removes before it reads the line.
+ * have a space, tab, or line break between their words once their directives
+ * are gone, which mermaid.js removes before it reads the line.
  */
 function staysApart(header: Doc, line: Doc): boolean {
-  return (
-    textBesideDirectives(header).includes(" ") ||
-    textBesideDirectives(line).startsWith(" ")
-  )
+  const word = textBesideDirectives(header).trimEnd()
+  const next = textBesideDirectives([header, line]).charAt(word.length)
+  return isSpaceOrTab(next) || next === "\n" || next === "\r"
 }
 
 /** The printed text without its directives. */
