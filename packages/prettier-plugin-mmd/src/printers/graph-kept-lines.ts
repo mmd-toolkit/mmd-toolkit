@@ -37,7 +37,6 @@ import type { AtomLayout } from "./atoms.ts"
 import { gapEditsOnLine } from "./atoms.ts"
 import {
   agentflowValueNodeTypes,
-  keepsIgnoredSemicolon,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
@@ -382,10 +381,10 @@ function collectLineRanges(statements: readonly GraphStatement[]): Range[] {
 /**
  * The statement whose printed value holds the `;` at `offset`. The values are
  * the leaves that the layouts print as written, so a data block counts on a
- * flow heading too, and a `;` of a block body is in no value. A `;` at the end
- * of an agentflow name is in the range of the name also where the printer
- * drops it, and then is none of its text (docs/agentflow.md, Names and
- * headings).
+ * flow heading too, and a `;` of a block body is in no value. Spaces after an
+ * ignored `;` at the end of an agentflow name can put it in the name's range.
+ * It is no part of the name's text, so it does not keep the statements
+ * together (docs/agentflow.md, Kept lines).
  */
 function findValueHolder(source: Source, offset: number): Node | undefined {
   const nodes = nodesAt(source, offset)
@@ -400,8 +399,7 @@ function findValueHolder(source: Source, offset: number): Node | undefined {
     return undefined
   if (
     parent?.type === "AgentflowName" &&
-    findSemicolonTail(source, value.range)?.semicolon === offset &&
-    !keepsIgnoredSemicolon(source, offset)
+    findSemicolonTail(source, value.range)?.semicolon === offset
   )
     return undefined
   return nodes.find((node) => node.type.endsWith("Statement"))

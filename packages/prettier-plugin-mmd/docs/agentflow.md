@@ -590,13 +590,15 @@ first where whitespace was written before it, and touching where none was, and
 the whitespace after the last is dropped, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops spaces and tabs
 at the end of a line, so `flow F   %%{init: {}}%%` followed by two spaces is
-printed `flow F %%{init: {}}%%`. A `;` that the line rule ignores at the end of
-such a name goes with the whitespace around it, as it does from a name without a
-directive: `accDescr {style:#x} flow F #%%{init: {}}%%;` followed by two spaces
-is printed `accDescr: style:#x` and `flow F #%%{init: {}}%%`, as it is without
-the whitespace after the `;`, and `flow F%% style:#x %%{init: {}}%%;` followed
-by two spaces is printed `flow F%% style:#x %%{init: {}}%%`, and so is the same
-text with a tab, or a space before the `;`, after the `;`.
+printed `flow F %%{init: {}}%%`. Unless the line is [kept](#kept-lines), a `;`
+that the line rule ignores at the end of a name of one part that holds more than
+whitespace and directives goes with the spaces and tabs around it, with or
+without a directive in the name. `accDescr {style:#x} flow F #%%{init: {}}%%;`
+followed by two spaces is printed `accDescr: style:#x` and
+`flow F #%%{init: {}}%%`, as it is without the whitespace after the `;`, and
+`flow F%% style:#x %%{init: {}}%%;` followed by two spaces is printed
+`flow F%% style:#x %%{init: {}}%%`, and so is the same text with a tab, or a
+space before the `;`, after the `;`.
 
 [test: agentflow: whitespace-only connector name before a dropped separator]
 [test: agentflow: U+2028 and spaces at the end of a flow name] [test: agentflow:
@@ -665,16 +667,22 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 [test: agentflow: U+00A0 after click, a directive, a semicolon and a comment]
 
-The `;` that the line rule ignores after a name stays, whatever the name ends
-with, where mermaid.js reads before it on its line a `;` that the printer keeps:
-without it the line rule would ignore that one, and mermaid.js would reject the
-text. Every such `;` after the name stays, and a `;` of a directive is none that
-mermaid.js reads. It touches the name unless the name needs whitespace there or
-a directive keeps the gap as described above. So
-`A[style:#x]; flow Front end ; %% c` is printed
+On a [kept line](#kept-lines), the printer keeps an ignored `;` after a name,
+whatever the name ends with, if an earlier `;` that mermaid.js reads stays on
+the line. Dropping the ignored `;` could make the line rule ignore the earlier
+one instead, leaving the statements without a separator. Every such `;` after
+the name stays. A `;` inside a directive does not count. Where the printer
+formats the line, that `;` touches the name, and what follows it is spaced as
+after any `;`, unless the name needs whitespace there or a directive keeps the
+gap as described above. `A[style:#x]; flow Front end ; %% c` is printed
 `A[style:#x]; flow Front end; %% c`, and `A[style:#x]; flow Front x; %%{y}%%` is
 printed as written.
 
+[fixture: kept-lines/ignored-semicolon-after-connector-name-kept-for-click]
+[fixture:
+kept-lines/ignored-semicolon-after-connector-name-ending-in-directive-kept-for-click]
+[fixture:
+kept-lines/ignored-semicolon-after-flow-name-on-line-joined-by-directive]
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
 [fixture:
 names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
@@ -881,6 +889,7 @@ prints `x = a/*c*/+b;` as `x = a /*c*/ + b;`):
 `accDescr {style:#x} flow F %%{init: {}}%% %%{a}%%;;`.
 
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons]
+[fixture: names-and-headings/heading-entity-gap-on-line-joined-by-directive]
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
 [fixture:
 names-and-headings/heading-entity-gap-before-directive-and-kept-semicolons]
@@ -2127,6 +2136,20 @@ kept-lines/ignored-semicolon-in-flow-data] [fixture:
 kept-lines/ignored-semicolon-in-flow-data-after-click] [fixture:
 kept-lines/ignored-semicolon-in-string-with-own-trigger-split] [fixture:
 kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
+
+An ignored `;` that ends a line after a `flow` or `connector` name does not by
+itself keep the statements together. Even when spaces after it put it in the
+range of the name, it adds no character to the name. In
+`A[style:#x]; connector x%%{y}%%;` followed by two spaces, the line break
+replaces the first `;`, so the last `;` can go too. The two lines are
+`A["style:#x"]` and `connector x%%{y}%%`.
+
+[fixture: kept-lines/ignored-semicolon-after-connector-name-ending-in-directive]
+[fixture: kept-lines/ignored-semicolon-after-connector-name] [fixture:
+kept-lines/ignored-semicolon-after-connector-with-inner-directive] [fixture:
+kept-lines/ignored-semicolon-after-connector-name-at-end-of-text] [fixture:
+kept-lines/ignored-semicolon-after-flow-name-ending-in-directive] [fixture:
+kept-lines/ignored-semicolon-after-empty-connector-name]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), the formatter
 compares which `;` the line rule ignores before and after spacing a whole kept

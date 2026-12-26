@@ -633,8 +633,10 @@ Prettier は、
 行末の空白とタブを除くからです。
 `flow F   %%{init: {}}%%` の後に空白が 2 つ続くときは、
 `flow F %%{init: {}}%%` に印字します。
-そのような名前の末尾にある、行の規則が無視する `;` は、
-ディレクティブのない名前と同じく、その前後の空白とともに落とします。
+[行を保つ](#kept-lines)場合を除き、空白とディレクティブ以外の文字を持つ、
+1 つの部分からなる名前の末尾にある、行の規則が無視する `;` は、
+前後の空白とタブとともに落とします。
+名前にディレクティブがあってもなくても同じです。
 `accDescr {style:#x} flow F #%%{init: {}}%%;` の後に空白が 2 つ続くときは、
 `accDescr: style:#x` と `flow F #%%{init: {}}%%` に印字します。
 `;` の後に空白がないときと同じです。
@@ -710,17 +712,23 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 [test: agentflow: U+00A0 after click, a directive, a semicolon and a comment]
 
-行の規則が無視する、名前の後の `;` は、名前の終わり方によらず、
-mermaid.js が行の中でその手前に読む `;` をプリンタが残すときは残します。
-落とすと行の規則が手前の `;` を無視するようになり、
-mermaid.js がテキストを拒否するためです。
+[行を保つ](#kept-lines)場合に、名前の後で行の規則が無視する `;` は、
+名前の終わり方によらず、同じ行にそれより前の `;` が残るなら一緒に残します。
+手前の `;` は mermaid.js が読むものに限り、
+ディレクティブの中の `;` は数えません。
+無視される `;` を落とすと、行の規則が代わりに手前の `;` を無視し、
+文の区切りがなくなることがあるためです。
 名前の後のそのような `;` はすべて残します。
-ディレクティブの中の `;` は mermaid.js が読むものではありません。
-名前に空白が要るときと、上に述べたディレクティブの空白が残るときを除き、
-`;` は名前に付けて印字します。
+行を整形するときは、`;` を名前に付けて印字し、
+その後の空白はほかの `;` の後と同じにします。
+ただし、名前に空白が要るときと、
+上に述べたディレクティブの空白が残るときは除きます。
 `A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`
 と印字し、`A[style:#x]; flow Front x; %%{y}%%` は書かれたまま印字します。
 
+[fixture: kept-lines/ignored-semicolon-after-connector-name-kept-for-click]
+[fixture: kept-lines/ignored-semicolon-after-connector-name-ending-in-directive-kept-for-click]
+[fixture: kept-lines/ignored-semicolon-after-flow-name-on-line-joined-by-directive]
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
@@ -932,6 +940,7 @@ connector の見出しのときも同じです。
 `accDescr {style:#x} flow F %%{init: {}}%% %%{a}%%;;` も同じです。
 
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons]
+[fixture: names-and-headings/heading-entity-gap-on-line-joined-by-directive]
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
 [fixture: names-and-headings/heading-entity-gap-before-directive-and-kept-semicolons]
 [fixture: names-and-headings/heading-entity-gap-before-directive-and-kept-semicolons-trailing]
@@ -2302,6 +2311,20 @@ flow の題や名前やデータの文字になります。
 [fixture: kept-lines/ignored-semicolon-in-flow-data-after-click]
 [fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-split]
 [fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
+
+`flow` や `connector` の名前の後で行の規則が無視する行末の `;` だけでは、
+文を同じ行にまとめません。
+後ろの空白で `;` が名前の範囲に入っても、名前の文字にはならないためです。
+`A[style:#x]; connector x%%{y}%%;` の後に空白が 2 つ続くときは、
+最初の `;` が改行に変わるので、最後の `;` も落とせます。
+`A["style:#x"]` と `connector x%%{y}%%` の 2 行に印字します。
+
+[fixture: kept-lines/ignored-semicolon-after-connector-name-ending-in-directive]
+[fixture: kept-lines/ignored-semicolon-after-connector-name]
+[fixture: kept-lines/ignored-semicolon-after-connector-with-inner-directive]
+[fixture: kept-lines/ignored-semicolon-after-connector-name-at-end-of-text]
+[fixture: kept-lines/ignored-semicolon-after-flow-name-ending-in-directive]
+[fixture: kept-lines/ignored-semicolon-after-empty-connector-name]
 
 [フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、
 文をまとめた行全体の空白を整える前と後で、
