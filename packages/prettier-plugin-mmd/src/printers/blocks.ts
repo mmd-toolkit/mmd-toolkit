@@ -2237,14 +2237,14 @@ export function printBlock<Statement extends Positioned>(
     )
   }
 
-  // A directive that is not closed takes the line feed after it, so its line
-  // leaves no empty line behind.
+  // Where the last directive is not closed, it takes the line feed after it, so
+  // the line leaves no empty line behind.
   addItemLines(
     gap,
     statements.length,
     false,
     movesEndLeading(findClosingJoin(offset, lines.length > 0)) &&
-      endDirectives.every((directive) => directive.closed),
+      endDirectives.at(-1)?.closed !== false,
   )
   const closingJoin = findClosingJoin(offset, lines.length > 0)
   const endLeadingIndentation =

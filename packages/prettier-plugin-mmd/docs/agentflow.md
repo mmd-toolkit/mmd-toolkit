@@ -4188,19 +4188,21 @@ click-statements/empty-forms-then-empty-description-block-kept]
 
 Where closed directives that touch each other are all that stands before the
 `end` of a container on its line, they move to a line of their own (see
-[Directives](#directives)). Where the line of the `end` is the next line after
-such a statement, they are printed right after it, at the first column, and the
-whitespace after the statement is not printed. So it is where a line of one `;`
-stands between the statement and that line, and the statement's line has no
+[Directives](#directives)). Where such a statement ends its line and the line of
+the `end` is the next line after it, they are printed right after it, at the
+first column, and the whitespace after the statement is not printed. So it is
+where a line of one `;` stands between the two, and the statement's line has no
 whitespace at its end: `click A href click "/go"`, a line of only a `;`, and
 `%%{wrap}%% end` are printed without the `;`. Where an empty line stands there,
 the directives are indented as the statements are, and the whitespace after the
 statement is not printed either. With whitespace between the directives, their
 line is one of whitespace once mermaid.js removes them, so a `;` line right
-before it stays. A directive that is not closed takes the line feed after it, so
-its line leaves no empty line. Where one stands among the directives, a `;` line
-or the whitespace at the end of the statement's line right before them stays,
-and the spaces and tabs after that directive are not printed.
+before it stays. Where the last of the directives is not closed, it takes the
+line feed after it, and their line leaves no empty line: a `;` line or the
+whitespace at the end of the statement's line right before them stays, and the
+spaces and tabs after that directive are not printed. Where the last one is
+closed, as in `%%{wrap x %%{wrap}%% end`, an earlier one that is not closed
+changes nothing.
 
 [fixture:
 click-statements/erased-click-in-flow-then-semicolon-line-then-directive-on-the-line-of-end]
@@ -4226,6 +4228,14 @@ click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-dir
 click-statements/erased-click-in-flow-then-semicolon-line-then-closed-and-unclosed-directives-on-the-line-of-end]
 [fixture:
 click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-and-tab-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-and-closed-directives-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-and-closed-directives-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-empty-line-then-unclosed-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-comment-then-semicolon-line-then-directive-on-the-line-of-end]
 
 Of the lines of only a directive or of only an empty description block, only the
 one right after the statement stands at the first column. After an empty line, a
