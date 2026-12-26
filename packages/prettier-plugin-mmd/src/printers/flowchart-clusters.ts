@@ -9,6 +9,7 @@ import type {
   FlowchartVertexGroup,
 } from "@mmd-toolkit/ast"
 import { appendItems } from "./collections.ts"
+import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
@@ -483,7 +484,8 @@ function subgraphId(
   const text = statement.name.value
   return statement.title === null &&
     ([...text].some(isWhitespace) ||
-      hasSpaceBeforeOneWordName(source, statement))
+      hasSpaceBeforeOneWordName(source, statement) ||
+      hasSpaceAroundBlocks(source, statement))
     ? `subGraph${closed}`
     : text.trim()
 }

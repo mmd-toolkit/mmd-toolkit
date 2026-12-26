@@ -332,12 +332,19 @@ mermaid.js は最後の `;` を本文の空文として読みます。
 スタイルの並びに空白を入れます。
 その `;` の直前のメンバーが `hasOwnProperty` のときは、
 後にどのメンバーも置けないので、並びの中の空白を残します。
+`hasOwnProperty` という名前の入れ子の subgraph でも、名前とブロックや `;` の間、
+または 2 つのブロックの間に空白があるときは、そのメンバーになりません。
+`subgraph "hasOwnProperty"accDescr {} accDescr {}` がその例で、
+id は自動で作られ、並びに空白を入れます。
 
 [fixture: statements-one-per-line/ignored-semicolon-after-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-has-own-property]
 [fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-has-own-property]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-has-own-property-blank]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-has-own-property-blocks]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-has-own-property-block-semicolon]
 
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。
@@ -5956,8 +5963,8 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
-名前やタイトルが複数行にわたっても、
-ブロックが始まる行から終わる行までを残します。
+名前やタイトルが複数行にわたっても、最初のブロックが始まる行から、
+最後のブロックが終わる行までを残します。
 そのような名前やタイトルの、より前の行で `subgraph` の前にある文は、
 ほかの所と同じように行を分けます。
 `X;Y;subgraph S["a` の次の行が `b"]accDescr {};%%x` のときは、
@@ -5975,13 +5982,19 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 
 本文のほかの行と `end` は、通常どおり整形します。
 
+[fixture: subgraph-header/multiline-block-alone-before-kept-body]
+
+引用符の名前、タイトル、ブロックのどれかが行にまたがると、
+ヘッダーは複数行になります。
+そのようなヘッダーの 1 行目に `subgraph` の前の文が残り、
+ヘッダーの 2 行目以降が書かれたまま残るときは、本文も書かれたまま残します。
+`A-->click;subgraph S["a` の次の行が `b"]accDescr {};%%x` のときと、
+`A-->B;subgraph "S"accDescr {` の次の行が `};B;%%x` のときがこれに当たります。
+
 [fixture: subgraph-header/multiline-block-before-kept-body]
-
-そのような名前やタイトルの 1 行目が `A-->click;subgraph S["a`
-のように別の理由で書かれたまま残り、
-ヘッダーの 2 行目以降も `b"]accDescr {};%%x` のように書かれたまま残るときは、
-本文も書かれたまま残します。
-
+[fixture: subgraph-header/multiline-blocks-before-kept-body]
+[fixture: subgraph-header/multiline-name-before-kept-block]
+[fixture: subgraph-header/multiline-title-before-kept-block]
 [fixture: subgraph-header/multiline-title-after-kept-statement-kept]
 [fixture: subgraph-header/multiline-title-after-kept-statement-formatted]
 [fixture: subgraph-header/multiline-name-description-kept]

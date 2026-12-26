@@ -310,7 +310,11 @@ A later `;` adds nothing either where the subgraph already has a `;` as a member
 before it, as from a line of only `;`: the style list of
 `A-->click;style A fill:#f00,stroke:red;accDescr {};` after such a line is
 spaced. It keeps its spacing where the last member before that `;` is
-`hasOwnProperty`, which no member may follow.
+`hasOwnProperty`, which no member may follow. A nested subgraph named
+`hasOwnProperty` gives no such member where whitespace follows the name before a
+block or a `;`, or stands between two blocks, as in
+`subgraph "hasOwnProperty"accDescr {} accDescr {}`: it has a generated id, and
+the list is spaced.
 
 [fixture: statements-one-per-line/ignored-semicolon-after-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-has-own-property]
@@ -319,6 +323,12 @@ spaced. It keeps its spacing where the last member before that `;` is
 statements-one-per-line/ignored-semicolon-after-nested-member-semicolon]
 [fixture:
 statements-one-per-line/ignored-semicolon-after-nested-has-own-property]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-has-own-property-blank]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-has-own-property-blocks]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-has-own-property-block-semicolon]
 
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
@@ -5617,13 +5627,13 @@ of the subgraph. Some of the versions that count reject that form (see
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
-The formatter keeps the lines from the one where the block starts through the
-one where it ends, also when the name or title spans lines. What stands before
-`subgraph` on an earlier line of such a name or title is split as elsewhere: in
-`X;Y;subgraph S["a` followed by `b"]accDescr {};%%x`, `X` and `Y` are printed on
-lines of their own. Where the name or title stands on one line and the block of
-the enclosing subgraph ends before `subgraph` on it, as in
-`};subgraph S["x"]accDescr {`, that block stays with its header too.
+The formatter keeps the lines from the one where the first of the blocks starts
+through the one where the last of them ends, also when the name or title spans
+lines. What stands before `subgraph` on an earlier line of such a name or title
+is split as elsewhere: in `X;Y;subgraph S["a` followed by `b"]accDescr {};%%x`,
+`X` and `Y` are printed on lines of their own. Where the name or title stands on
+one line and the block of the enclosing subgraph ends before `subgraph` on it,
+as in `};subgraph S["x"]accDescr {`, that block stays with its header too.
 
 [fixture: subgraph-header/multiline-title-before-kept-block] [fixture:
 subgraph-header/nested-multiline-title-before-kept-block] [fixture:
@@ -5634,13 +5644,19 @@ subgraph-header/nested-title-before-kept-block]
 
 The other lines of the body and the `end` are formatted as usual.
 
-[fixture: subgraph-header/multiline-block-before-kept-body]
+[fixture: subgraph-header/multiline-block-alone-before-kept-body]
 
-Where the first line of such a name or title is kept for another reason, as
-`A-->click;subgraph S["a` is, and a later line of the header is kept as written,
-as `b"]accDescr {};%%x` is, the body is kept as written too.
+A header spans lines where its quoted name, its title, or a block does. Where a
+statement before `subgraph` stays on the first line of such a header and a later
+line of the header is kept as written, the body is kept as written too: in
+`A-->click;subgraph S["a` followed by `b"]accDescr {};%%x`, and in
+`A-->B;subgraph "S"accDescr {` followed by `};B;%%x`.
 
-[fixture: subgraph-header/multiline-title-after-kept-statement-kept] [fixture:
+[fixture: subgraph-header/multiline-block-before-kept-body] [fixture:
+subgraph-header/multiline-blocks-before-kept-body] [fixture:
+subgraph-header/multiline-name-before-kept-block] [fixture:
+subgraph-header/multiline-title-before-kept-block] [fixture:
+subgraph-header/multiline-title-after-kept-statement-kept] [fixture:
 subgraph-header/multiline-title-after-kept-statement-formatted] [fixture:
 subgraph-header/multiline-name-description-kept] [fixture:
 subgraph-header/multiline-title-description-kept] [fixture:

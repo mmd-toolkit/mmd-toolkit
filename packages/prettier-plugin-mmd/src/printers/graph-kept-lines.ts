@@ -45,7 +45,11 @@ import {
   keepsIgnoredSemicolon,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
-import { findFlowMembers, findSubgraphMembers } from "./flowchart-clusters.ts"
+import {
+  findFlowMembers,
+  findSubgraphMembers,
+  hasSpaceBeforeOneWordName,
+} from "./flowchart-clusters.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
 import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
 import { findGraphEndKeyword } from "./graph-layout.ts"
@@ -202,7 +206,8 @@ function holdsSemicolonMember(
       (statement) =>
         isBefore(statement) &&
         statement.type === "FlowchartSubgraphStatement" &&
-        statement.name.value.trim() === "hasOwnProperty",
+        statement.name.value === "hasOwnProperty" &&
+        hasSpaceBeforeOneWordName(source, statement),
     )
   )
 }

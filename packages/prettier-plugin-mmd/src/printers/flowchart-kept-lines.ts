@@ -48,9 +48,10 @@ import {
 
 /** Placement of the blocks is shared by the line and name printers. */
 interface FlowchartKeptLines extends GraphKeptLines<FlowchartStatement> {
+  /** Where the last block ends, for the blocks kept with their header. */
   readonly headerBlocks: ReadonlyMap<
     FlowchartSubgraphStatement,
-    "keep" | "move"
+    number | "move"
   >
 }
 
@@ -111,7 +112,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const kept = { joined, verbatim, ownIndentation }
   const lines = completeKeptLines(source, kept)
   // A nested header can keep the line of its parent's separator.
-  const headerBlocks = new Map<FlowchartSubgraphStatement, "keep" | "move">()
+  const headerBlocks = new Map<FlowchartSubgraphStatement, number | "move">()
   const subgraphs = findNodes(
     root.body,
     (node) => node.type === "FlowchartSubgraphStatement",
@@ -121,7 +122,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     const blocks = findBlockRun(source, subgraph)
     if (blocks.length === 0) continue
     const end = findKeptHeaderEnd(source, subgraph, blocks, lines)
-    headerBlocks.set(subgraph, end === undefined ? "move" : "keep")
+    headerBlocks.set(subgraph, end ?? "move")
     if (end === undefined) continue
     // The block can start on the last line of a multiline name or title. The
     // lines before it are not joined, so that the statements before the
@@ -203,8 +204,8 @@ function findKeptHeaderEnd(
   blocks: readonly FlowchartAccDescrBlockStatement[],
   kept: KeptLines,
 ): number | undefined {
-  if (!canMoveHeaderBlocks(source, subgraph, blocks))
-    return blocks.at(-1)?.range[1]
+  const keptEnd = blocks.at(-1)?.range[1]
+  if (!canMoveHeaderBlocks(source, subgraph, blocks)) return keptEnd
 
   for (const block of blocks) {
     const line = lineStartOf(source, block.range[1] - 1)
@@ -223,7 +224,7 @@ function findKeptHeaderEnd(
       // where the first member is a `;` already.
       return findSubgraphMembers(source, subgraph.body)[0] === ";"
         ? undefined
-        : block.range[1]
+        : keptEnd
     }
   }
   return undefined
@@ -336,6 +337,23 @@ function hasBlanksAfterBlocks(
   if (blocks.length === 0) return false
   const { between, after } = readHeaderAroundBlocks(source, subgraph, blocks)
   return between === "" && after !== "" && after.trimEnd() === ""
+}
+
+/**
+ * Whether the text that mermaid.js reads as a name holds whitespace around the
+ * empty description blocks after it: from the name to the last block, and on
+ * to a `;` that follows, without the blocks and up to the first `;`
+ * (diagrams/flowchart.md, Subgraphs).
+ */
+export function hasSpaceAroundBlocks(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+): boolean {
+  const blocks = findBlockRun(source, subgraph)
+  if (blocks.length === 0) return false
+  const { between, after } = readHeaderAroundBlocks(source, subgraph, blocks)
+  const header = between + after.trimEnd()
+  return header !== "" && isWhitespace(header[0])
 }
 
 /** The `;` that moved blocks leave behind in each source, found once. */

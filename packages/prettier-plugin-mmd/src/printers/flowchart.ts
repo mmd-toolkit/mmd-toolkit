@@ -270,12 +270,18 @@ function flowchartBlockRules(
     keptHeaders: {
       keepsOnlyItsLine: (statement) =>
         statement.type === "FlowchartSubgraphStatement" &&
-        kept.headerBlocks.get(statement) === "keep",
-      // Only a subgraph holds statements. Its name and title can span lines.
-      headerEndOf: (statement) =>
-        statement.type === "FlowchartSubgraphStatement"
-          ? findSubgraphHeaderEnd(source, statement)
-          : statement.range[0],
+        typeof kept.headerBlocks.get(statement) === "number",
+      // Only a subgraph holds statements. Its name, its title, and the blocks
+      // kept with them can span lines.
+      headerEndOf: (statement) => {
+        if (statement.type !== "FlowchartSubgraphStatement") {
+          return statement.range[0]
+        }
+        const blocksEnd = kept.headerBlocks.get(statement)
+        return typeof blocksEnd === "number"
+          ? blocksEnd
+          : findSubgraphHeaderEnd(source, statement)
+      },
     },
     dropsTrailingLineSeparators: true,
     // Use the same rule as for gaps within a statement (docs/flowchart.md,
