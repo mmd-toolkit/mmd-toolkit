@@ -2072,6 +2072,13 @@ kept-lines/label-before-comment] [fixture: kept-lines/empty-name-before-comment]
 kept-lines/empty-statement-in-flow] [fixture:
 kept-lines/empty-statement-in-global]
 
+An empty description block gives mermaid.js no token. In
+`A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};`, the `;` after `f`
+already ends the header. A space after `fill:` would make the last `;` a member
+of the flow, so the style list keeps its spacing.
+
+[fixture: kept-lines/ignored-semicolon-after-body-block]
+
 The whitespace in the style lists stays as written (color digits still take
 lower case) where spacing them would change the reading and keeping the other
 gaps does not prevent that. `A-->click;style A fill:#f00;` is printed
@@ -4143,6 +4150,16 @@ click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-t
 [test: agentflow: a CRLF empty line after an erased click statement, before the
 end of a flow] [test: agentflow: a no-break space at the end of an erased click
 statement, then an empty line, before the end of a flow]
+
+Where the directives before `end` move to a line of their own, the empty line
+stays before them. After `click A href click "/go"`, a line of only a `;`, and
+an empty line, `%%{wrap}%% end` is printed with the empty line before
+`%%{wrap}%%` and `end` on the very next line. The directive line already
+separates the click statement from `end`, so the block ends without a blank line
+(see [Blank lines](#blank-lines)).
+
+[fixture:
+click-statements/erased-click-in-flow-then-blank-before-directive-and-end]
 
 The erased empty description block, empty string, empty markdown string, and
 empty call do not make the line after them read this way: a line of only a

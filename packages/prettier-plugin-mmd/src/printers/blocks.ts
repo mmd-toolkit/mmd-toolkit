@@ -566,11 +566,10 @@ export interface PrintedBlock {
   /** Whether the source has an empty line before `endLeading`. */
   readonly endBlank: boolean
   /**
-   * Whether an empty line stays before what closes the block, where the block
-   * drops one (see `printClosedBlock`): the statement before it needs the line
-   * right after it not to be the closing (see
-   * `BlockRules.rejectsLineRightAfter`), which an empty line gives, and the
-   * source has nothing there but empty lines and lines of only a `;`.
+   * Whether the last statement needs the empty line before the closing line
+   * (see `BlockRules.rejectsLineRightAfter`). Where the directives on that
+   * line move to a line of their own, the empty line stands before them
+   * instead (docs/agentflow.md, Click statements).
    */
   readonly keepsBlankBeforeClosing: boolean
   /**
@@ -2194,7 +2193,7 @@ export function printClosedBlock(
     body,
     block.writtenEnd === undefined
       ? (block.closingJoin ??
-        (block.keepsBlankBeforeClosing
+        (block.keepsBlankBeforeClosing && !movesEndLeading
           ? lineBreakBetween(
               last,
               { blankBefore: true },

@@ -301,6 +301,20 @@ Markdown 文字列、辺のテキスト、subgraph の題や名前でも同じ�
 新たに読まれる `;` が文を区切るだけのときと、
 新たに無視される `;` が行末にあってどの文にも要らないときは、何も変わりません。
 
+`;` が subgraph のメンバーに加わるときも、読み方が変わります。
+mermaid.js は空の説明ブロックからトークンを読みません。
+`A-->click;style A fill:#f00,stroke:red;subgraph s;accDescr {};` では、
+`s` の後の `;` がヘッダーを終えています。
+`fill:` の後に空白を入れると、
+mermaid.js は最後の `;` を本文の空文として読みます。
+対象にする版の一部が、このメンバーが加わった図を拒否するので、
+スタイルの並びの中の空白を残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: statements-one-per-line/ignored-semicolon-after-body-block]
+
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。
 `A-->click;style A fill:red;B["a:b"]-->C#35;` では、
@@ -5538,6 +5552,14 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 いずれかの行の名前自体がその形のときは、すべて書かれたまま残します。
 id を挙げるのは、頂点、辺の id、`style`、`class`、`click`、`:::`、`@{ }`、
 ほかの subgraph の名前で、書かれた位置は問いません。
+subgraph の中のアクセシビリティ文の値も、その subgraph のメンバーになるので、
+id を挙げます。
+`subgraph T` の中に `accDescr: subGraph0` があるとき、
+先にある `subgraph  S` を `subgraph S` にすると、
+対象にする版の一部が図を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 そのような id を何も挙げなければ、すべて整形します。
 この決まりは、図がどの id を挙げるかを読み、
 mermaid.js が文を取る順は読みません。
@@ -5564,13 +5586,15 @@ mermaid.js が文を取る順は読みません。
 [fixture: subgraph-header/name-leading-space-generated-id-edge-kept]
 [fixture: subgraph-header/name-leading-space-generated-id-inline-class-kept]
 [fixture: subgraph-header/name-leading-space-generated-id-vertex-data-kept]
+[fixture: subgraph-header/name-leading-space-generated-id-description-kept]
 [fixture: subgraph-header/blanks-after-block-and-before-name-dropped]
 [fixture: subgraph-header/blanks-after-block-swimlane-dropped]
 [fixture: subgraph-header/blanks-after-block-two-words-dropped]
 [test: blanks after the blocks of a subgraph line that a click names]
 
 ヘッダーの行が、名前の末尾から最初の `;` までに、
-ブロックを除いて空白を持たないときは、名前だけが読まれるので、
+ブロックを除いて空白を持たないときは、名前だけが読まれます。
+その `;` を行に残す場合（後述）を除き、
 [1 行に 1 文](#1-行に-1-文)が文を印字するのと同じく、
 ブロックをそれぞれ独立した行に印字します。
 `subgraph "S"accDescr {}` は、`subgraph S` と、
@@ -5602,6 +5626,19 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 [fixture: subgraph-header/blocks-touching-name-swimlane]
 [test: U+2028 between the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
 [test: U+2028 after the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
+
+ヘッダーを終える `;` を空の説明ブロックが終わる行に残すときは、
+ブロックが複数行にわたっても、ヘッダーとブロックを分けません。
+`subgraph "S"accDescr {` の次の行に `};B;%%x` があるとき、`%%x` は頂点なので、
+2 行目の文をまとめて残します。
+`accDescr` の前で改行すると、そこでヘッダーが終わり、
+`}` の後の `;` が subgraph のメンバーになります。
+対象にする版の一部は、この形を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: subgraph-header/multiline-block-before-kept-statement]
 
 そのような空白が名前やブロックの後に続くとき、つまり最初のブロックの前、
 ブロックの間、`;` の前にあるときは、間にディレクティブがあっても、

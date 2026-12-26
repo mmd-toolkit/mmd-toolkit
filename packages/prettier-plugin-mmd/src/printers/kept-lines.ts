@@ -2233,14 +2233,15 @@ export function touchesStyleRuleStretch(
 /**
  * Whether the edits change which `;` the line rule ignores (common.md,
  * The `style` and `classDef` lines). A newly read separator is harmless unless
- * it completes an entity or becomes part of a value. A gap can lose a U+2028
- * or U+2029 and join two segments, so compare the source offsets of the `;`.
+ * it completes an entity, enters a value or becomes a member. A gap can lose a
+ * U+2028 or U+2029 and join two segments, so compare the source offsets of the
+ * `;`.
  */
 export function editsChangeSemicolons(
   source: Source,
   start: number,
   edits: readonly TextEdit[],
-  readsAsValue: (offset: number) => boolean,
+  readsAsContent: (offset: number) => boolean,
   needsTerminator: (offset: number) => boolean,
 ): boolean {
   const end = lineEndOf(source, start)
@@ -2269,7 +2270,7 @@ export function editsChangeSemicolons(
   function changesIfLost(offset: number): boolean {
     if (inComment(offset)) return false
     if (
-      readsAsValue(offset) ||
+      readsAsContent(offset) ||
       endsEntityName(source, offset) ||
       needsTerminator(offset)
     )
@@ -2300,7 +2301,7 @@ export function editsChangeSemicolons(
     for (const [index, offset] of segment.offsets.entries()) {
       if (!before.has(offset) || after.includes(offset) || inComment(offset))
         continue
-      if (readsAsValue(offset)) return true
+      if (readsAsContent(offset)) return true
       // Whitespace alone before a kept `;` can disappear, leaving `#word;`
       // (common.md, Entities). Whitespace beside a directive there stays.
       const text = segment.text.slice(0, index)

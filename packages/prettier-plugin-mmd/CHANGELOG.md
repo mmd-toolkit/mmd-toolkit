@@ -293,8 +293,9 @@
 
   > **NOTE:**\
   > Overturned in the next release: such a line stays as written where another
-  > statement names such a subgraph, or the diagram writes a name such as
-  > `subGraph0`.
+  > statement names such a subgraph or the diagram writes a name such as
+  > `subGraph0`, and a block stays with the name where the `;` that ends the
+  > header stays after the block.
 
 - [#660](https://github.com/mmd-toolkit/mmd-toolkit/pull/660) [`b260604`](https://github.com/mmd-toolkit/mmd-toolkit/commit/b260604e6c417edebe4f18ff8cc1c60ebadb2b58) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the labels of swimlane links that hold `%%` or markdown between `|`:
   `A -- a%%b --> B` becomes `A -->|a%%b| B`. Version 0.6.0 began to print swimlane

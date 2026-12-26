@@ -2254,6 +2254,14 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/empty-statement-in-flow]
 [fixture: kept-lines/empty-statement-in-global]
 
+mermaid.js は空の説明ブロックからトークンを読みません。
+`A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};` では、
+`f` の後の `;` がヘッダーを終えています。
+`fill:` の後に空白を入れると最後の `;` が flow のメンバーになるので、
+スタイルの並びの中の空白を残します。
+
+[fixture: kept-lines/ignored-semicolon-after-body-block]
+
 スタイルを整えると読み方が変わり、
 ほかの隙間を書かれたままにしてもそれを防げないときは、
 スタイルの並びの中の空白を書かれたままにします（色の 16 進の数字は、
@@ -4295,6 +4303,14 @@ mermaid.js は、click 文の直後の `end` を拒否し、
 [fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-then-end]
 [test: agentflow: a CRLF empty line after an erased click statement, before the end of a flow]
 [test: agentflow: a no-break space at the end of an erased click statement, then an empty line, before the end of a flow]
+
+`end` の前のディレクティブが独立した行に移るときは、その前に空行を残します。
+`click A href click "/go"`、`;` だけの行、空行の後の `%%{wrap}%% end` は、
+`%%{wrap}%%` の前に空行を残し、そのすぐ次の行に `end` を印字します。
+ディレクティブの行が click 文と `end` を隔てるので、
+[Blank lines](#blank-lines) のとおり、ブロックの終わりに空行を残しません。
+
+[fixture: click-statements/erased-click-in-flow-then-blank-before-directive-and-end]
 
 消された空の説明ブロック、空の文字列、空の markdown 文字列、空の呼び出しは、
 次の行をこのようには読ませません。

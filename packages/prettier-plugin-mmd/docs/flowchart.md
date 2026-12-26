@@ -286,6 +286,17 @@ written `accTitle:` or `accDescr:` reads to the end of the line. A `;` that is
 newly read and only separates statements changes nothing, and neither does a
 newly ignored `;` that ends the line and that no statement needs.
 
+The reading also changes where a `;` becomes a member of a subgraph. An empty
+description block gives mermaid.js no token. In
+`A-->click;style A fill:#f00,stroke:red;subgraph s;accDescr {};`, the first `;`
+after `s` ends the header. A space after `fill:` would make mermaid.js read the
+last `;` as an empty statement of the body. The style list keeps its spacing,
+since some of the versions that count reject the diagram with that extra member
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: statements-one-per-line/ignored-semicolon-after-body-block]
+
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
 `A-->click;style A fill:red;B["a:b"]-->C#35;`, the `:` in the label reaches the
@@ -5245,12 +5256,17 @@ once for the whole diagram. All of them are kept as written where another
 statement names the name of one of them, or `subGraph` followed by digits alone,
 or where one of them has such a name itself. A vertex, the id of a link, a
 `style`, a `class`, a `click`, a `:::`, a `@{ }` and the name of another
-subgraph name an id, wherever they stand. Where nothing names such an id, all of
-the lines are formatted. The rule reads which ids the diagram names, not the
-order in which mermaid.js takes the statements, so it also keeps some lines that
-would draw the same formatted, such as one whose id only a `click` before the
-subgraph names. The lines are not decided one by one, since formatting one of
-them alone can give two subgraphs one id.
+subgraph name an id, wherever they stand. The value of an accessibility
+statement inside a subgraph also names an id, since it is a member of that
+subgraph. With `accDescr: subGraph0` in `subgraph T`, some of the versions that
+count reject the diagram if the earlier `subgraph  S` becomes `subgraph S` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where nothing names such an id, all of the lines are formatted. The rule reads
+which ids the diagram names, not the order in which mermaid.js takes the
+statements, so it also keeps some lines that would draw the same formatted, such
+as one whose id only a `click` before the subgraph names. The lines are not
+decided one by one, since formatting one of them alone can give two subgraphs
+one id.
 
 [fixture: subgraph-header/blanks-after-block-click-kept] [fixture:
 subgraph-header/blanks-after-block-class-kept] [fixture:
@@ -5270,17 +5286,19 @@ subgraph-header/blanks-after-block-and-before-name-kept] [fixture:
 subgraph-header/name-leading-space-generated-id-edge-kept] [fixture:
 subgraph-header/name-leading-space-generated-id-inline-class-kept] [fixture:
 subgraph-header/name-leading-space-generated-id-vertex-data-kept] [fixture:
+subgraph-header/name-leading-space-generated-id-description-kept] [fixture:
 subgraph-header/blanks-after-block-and-before-name-dropped] [fixture:
 subgraph-header/blanks-after-block-swimlane-dropped] [fixture:
 subgraph-header/blanks-after-block-two-words-dropped] [test: blanks after the
 blocks of a subgraph line that a click names]
 
 Where the line of the header holds no whitespace outside the blocks from the end
-of the name to its first `;`, the name is read alone, and each block is printed
-on a line of its own, as [Statements one per line](#statements-one-per-line)
-prints the statements: `subgraph "S"accDescr {}` is printed `subgraph S` with
-`accDescr {}` on the next line. Whitespace that only the line break follows does
-not count here either, apart from the same case.
+of the name to its first `;`, the name is read alone. Unless that `;` stays on
+the line (below), each block is printed on a line of its own, as
+[Statements one per line](#statements-one-per-line) prints the statements:
+`subgraph "S"accDescr {}` is printed `subgraph S` with `accDescr {}` on the next
+line. Whitespace that only the line break follows does not count here either,
+apart from the same case.
 
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own] [fixture:
 subgraph-header/blocks-touching-name-swimlane]
@@ -5304,6 +5322,16 @@ subgraph-header/blocks-touching-name-swimlane] [test: U+2028 between the `;` and
 a directive after an empty description block that touches a subgraph name, in a
 flowchart] [test: U+2028 after the `;` and a directive after an empty
 description block that touches a subgraph name, in a flowchart]
+
+Where the `;` that ends the header stays on the line where an empty description
+block ends, the block stays with the header, even when it spans lines. In
+`subgraph "S"accDescr {` followed by `};B;%%x`, the second line stays together
+because `%%x` is a vertex. A line break before `accDescr` would end the header
+and make the `;` after `}` a member of the subgraph. Some of the versions that
+count reject that form (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: subgraph-header/multiline-block-before-kept-statement]
 
 Where such whitespace follows the name or a block (before the first block,
 between two blocks, or before a `;`, also with directives in between), the

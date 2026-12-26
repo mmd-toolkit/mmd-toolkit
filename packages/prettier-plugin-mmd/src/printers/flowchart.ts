@@ -24,7 +24,6 @@ import {
 } from "./blocks.ts"
 import {
   findFlowchartKeptLines,
-  findHeaderBlocks,
   findSemicolonOnLaterLine,
   keptHeaderSpace,
 } from "./flowchart-kept-lines.ts"
@@ -255,8 +254,9 @@ function flowchartBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
 ): BlockRules<FlowchartStatement> {
+  const kept = findFlowchartKeptLines(source)
   return {
-    kept: findFlowchartKeptLines(source),
+    kept,
     lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => findPrintedEnd(source, statement),
     holdsStatements,
@@ -268,7 +268,7 @@ function flowchartBlockRules(
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     keepsOnlyItsLine: (statement) =>
       statement.type === "FlowchartSubgraphStatement" &&
-      findHeaderBlocks(source, statement).length > 0,
+      kept.headerBlocks.get(statement) === "keep",
     dropsTrailingLineSeparators: true,
     // Use the same rule as for gaps within a statement (docs/flowchart.md,
     // Semicolons).

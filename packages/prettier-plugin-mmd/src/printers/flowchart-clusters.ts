@@ -4,7 +4,6 @@ import type {
   AgentflowName,
   AgentflowStatement,
   FlowchartDiagram,
-  FlowchartStatement,
   FlowchartSubgraphStatement,
   FlowchartVertexGroup,
 } from "@mmd-toolkit/ast"
@@ -28,7 +27,7 @@ interface Facts {
   readonly links: [string, string][]
   /** The ids counted as vertices by `figureClusters`, including those named by `class`. */
   readonly vertices: Set<string>
-  /** Click targets, explicit edge ids and the ids an inline class names separately. */
+  /** Other ids named by statements, including accessibility values in subgraphs. */
   readonly otherIds: Set<string>
   /** How many subgraphs have each name text, by the text without the whitespace at its ends. */
   readonly names: Map<string, number>
@@ -153,7 +152,7 @@ function factsOf(
     names: new Map(),
   }
   if (diagram.type === "FlowchartDiagram") {
-    collectMembers(source, diagram.body, facts)
+    collectMembers(source, diagram, facts)
   } else {
     const global = new Set<string>()
     collectFlowMembers(diagram.body, facts, global)
@@ -239,11 +238,11 @@ export function hasSpaceBeforeOneWordName(
  */
 function collectMembers(
   source: Source,
-  statements: readonly FlowchartStatement[],
+  container: FlowchartDiagram | FlowchartSubgraphStatement,
   facts: Facts,
 ): string[] {
   const members: string[] = []
-  for (const statement of statements) {
+  for (const statement of container.body) {
     switch (statement.type) {
       case "FlowchartVertexStatement": {
         for (const link of statement.links) {
@@ -283,7 +282,14 @@ function collectMembers(
       case "FlowchartAccTitleStatement":
       case "FlowchartAccDescrStatement":
       case "FlowchartAccDescrBlockStatement":
-        if (statement.value !== null) members.push(statement.value.value)
+        if (statement.value !== null) {
+          const value = statement.value.value
+          members.push(value)
+          // Only a subgraph takes the value as a member. It can name a
+          // subgraph without naming a vertex (docs/flowchart.md, Subgraph header).
+          if (container.type === "FlowchartSubgraphStatement")
+            facts.otherIds.add(value)
+        }
         break
       case "FlowchartEmptyStatement":
         members.push(";")
@@ -405,7 +411,7 @@ function collectSubgraph(
   statement: FlowchartSubgraphStatement,
   facts: Facts,
 ): string {
-  const members = collectMembers(source, statement.body, facts)
+  const members = collectMembers(source, statement, facts)
   const id = subgraphId(source, statement, facts.clusters.length)
   const name = statement.name.value.trim()
   facts.names.set(name, (facts.names.get(name) ?? 0) + 1)
