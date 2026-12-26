@@ -3612,14 +3612,17 @@ export function linesHoldKeptSemicolon(
  * `spaceSeparatorsBeforeJoins`). Undefined too where mermaid.js would not read
  * the joined line the same (see `joinsIntoDirectionLine` and
  * `joinsTimelineComment`). `isBlank` says which characters may stand beside the
- * line feed and the directives.
+ * line feed and the directives; `isAfterLineFeed` is true for those after the
+ * line feed.
  */
 export function findLineFeedAfterDirective(
   source: Source,
   from: number,
   to: number,
-  isBlank: (character: string) => boolean = (character) =>
-    isSpaceOrTab(character) || character === "\r",
+  isBlank: (character: string, isAfterLineFeed: boolean) => boolean = (
+    character,
+    isAfterLineFeed,
+  ) => isBlankBesideJoin(source, from, to, character, isAfterLineFeed),
   dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): number | undefined {
   let lineFeed: number | undefined
@@ -3642,7 +3645,7 @@ export function findLineFeedAfterDirective(
         if (index === 0 || (lineFeed !== undefined && !droppedEmptyLine))
           return undefined
         lineFeed ??= offset
-      } else if (!isBlank(character)) {
+      } else if (!isBlank(character, lineFeed !== undefined)) {
         return undefined
       }
     }
@@ -3655,6 +3658,55 @@ export function findLineFeedAfterDirective(
     joinsTimelineComment(source, lineFeed)
     ? undefined
     : lineFeed
+}
+
+/**
+ * Whether `character` beside a line feed that is joined after a directive, in
+ * the gap from `from` to `to`, leaves the line joined. Whitespace other than a
+ * space or a tab does so after the line feed, where it is indentation that is
+ * not printed, and before it where the printed form has a space for it: before
+ * a brace, in an eventmodeling, and on an accessibility line of a flowchart or
+ * an agentflow. Elsewhere the line before the line feed is printed as written,
+ * with that character, and stays a line of its own (docs/compatibility.md, Line
+ * breaks after a directive).
+ */
+export function isBlankBesideJoin(
+  source: Source,
+  from: number,
+  to: number,
+  character: string,
+  isAfterLineFeed: boolean,
+): boolean {
+  if (isSpaceOrTab(character) || character === "\r") return true
+  if (!isInlineWhitespace(character)) return false
+  const next = source.text[to]
+  return (
+    isAfterLineFeed ||
+    next === "{" ||
+    next === "}" ||
+    source.root.body.type === "EventmodelingDiagram" ||
+    isInGraphAccessibilityLine(source, from)
+  )
+}
+
+/**
+ * Whether the gap at `from` follows the keyword of an accessibility line of a
+ * flowchart or an agentflow, or the `:` after that keyword.
+ */
+function isInGraphAccessibilityLine(source: Source, from: number): boolean {
+  const { type } = source.root.body
+  if (type !== "FlowchartDiagram" && type !== "AgentflowDiagram") return false
+  const { tokens } = source.root
+  let index = findFirstIndex(tokens, (token) => token.range[1] > from)
+  // The keyword and its `:` can stand on two lines, with directives between
+  // them.
+  let text: string | undefined
+  do {
+    const token = tokens[--index]
+    if (token === undefined) return false
+    if (token.type !== "Directive") text = source.text.slice(...token.range)
+  } while (text === undefined || text === ":")
+  return text === "accTitle" || text === "accDescr"
 }
 
 /**

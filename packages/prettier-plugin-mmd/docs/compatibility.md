@@ -18350,6 +18350,32 @@ the separator before the brace] [test: a state description, the separator before
 the colon] [test: the brace after a state name keeps the separator and the line
 break]
 
+Other whitespace, such as a no-break space, does not keep the line break where
+it is not printed as written. At the start of the next line it is indentation,
+which is not printed, unless it is a character of the text there, as at the
+start of the text of a C4 `title`. Before the line break, the formatter prints
+it as a space and joins the line before a `{` or between braces that hold only
+directives, in an `accTitle` or `accDescr` line of flowchart and of agentflow,
+and in an eventmodeling diagram. Elsewhere it is printed as written and the line
+break stays, as in `accDescr:` of a gantt diagram or before the `-->` of a state
+transition.
+
+[test: a flowchart accDescr line, the no-break space before the directive]
+[test: a flowchart accDescr line with its `:` on the next line, the no-break
+space] [test: an agentflow accTitle line, the no-break space after the
+directive] [test: a flowchart accTitle line, the no-break space before a
+separator] [test: the brace of a composite state, the no-break space before the
+directive] [test: the brace of a composite state, the no-break space after the
+directive] [test: the brace of a C4 boundary, the no-break space before the
+directive] [test: the brace of a C4 boundary, the no-break space after the
+directive] [test: the brace of an accDescr block, the no-break space before the
+directive] [test: an empty class body, the no-break space before the directive]
+[test: an eventmodeling frame, the no-break space before the directive] [test:
+the start of the next line, a no-break space] [test: a gantt accDescr line keeps
+the no-break space and the line break] [test: a state transition keeps the
+no-break space before the directive] [test: a state transition keeps the
+no-break space after the directive]
+
 The line that results is printed as a statement written on one line: the blanks
 at its end are dropped, so that `title%%{init: {}}%%` with `T` and spaces on the
 next line is printed `title%%{init: {}}%% T`, and the runs of whitespace in the

@@ -53108,6 +53108,88 @@ describe("a directive and a no-break space before a line break", () => {
   })
 })
 
+describe("a no-break space beside a line break after a directive", () => {
+  it.each([
+    [
+      "a flowchart accDescr line, the no-break space before the directive",
+      "flowchart TD\naccDescr:\u00a0%%{x}%%\nD\n",
+      "flowchart TD\n  accDescr: %%{x}%% D\n",
+    ],
+    [
+      "a flowchart accDescr line with its `:` on the next line, the no-break space",
+      "flowchart TD\naccDescr\n:\u00a0%%{x}%%\nD\n",
+      "flowchart TD\n  accDescr\n    : %%{x}%% D\n",
+    ],
+    [
+      "an agentflow accTitle line, the no-break space after the directive",
+      "agentflow-beta\naccTitle: %%{x}%%\u00a0\nD\n",
+      "agentflow-beta\n  accTitle: %%{x}%% D\n",
+    ],
+    [
+      "a flowchart accTitle line, the no-break space before a separator",
+      "flowchart TD\naccTitle:\u00a0\u2028%%{x}%%\nD\n",
+      "flowchart TD\n  accTitle: %%{x}%% D\n",
+    ],
+    [
+      "the brace of a composite state, the no-break space before the directive",
+      "stateDiagram-v2\nstate D\u00a0%%{x}%%\n{ a }\n",
+      "stateDiagram-v2\n  state D %%{x}%% {\n    a\n  }\n",
+    ],
+    [
+      "the brace of a composite state, the no-break space after the directive",
+      "stateDiagram-v2\nstate D %%{x}%%\u00a0\n{ a }\n",
+      "stateDiagram-v2\n  state D %%{x}%% {\n    a\n  }\n",
+    ],
+    [
+      "the brace of a C4 boundary, the no-break space before the directive",
+      'C4Context\nBoundary(a, "b")\u00a0%%{x}%%\n{\nPerson(p, "P")\n}\n',
+      'C4Context\n  Boundary(a, "b") %%{x}%% {\n    Person(p, "P")\n  }\n',
+    ],
+    [
+      "the brace of a C4 boundary, the no-break space after the directive",
+      'C4Context\nBoundary(a, "b") %%{x}%%\u00a0\n{\nPerson(p, "P")\n}\n',
+      'C4Context\n  Boundary(a, "b") %%{x}%% {\n    Person(p, "P")\n  }\n',
+    ],
+    [
+      "the brace of an accDescr block, the no-break space before the directive",
+      "architecture-beta\naccDescr\u00a0%%{x}%%\n{ d }\n",
+      "architecture-beta\n  accDescr%%{x}%%: d\n",
+    ],
+    [
+      "an empty class body, the no-break space before the directive",
+      "classDiagram\nclass A {\u00a0%%{x}%%\n}\n",
+      "classDiagram\n  class A { %%{x}%%}\n",
+    ],
+    [
+      "an eventmodeling frame, the no-break space before the directive",
+      "eventmodeling\ntf\u00a0%%{x}%%\n01 evt A\n",
+      "eventmodeling\ntf %%{x}%% 01 evt A\n",
+    ],
+    [
+      "the start of the next line, a no-break space",
+      "stateDiagram-v2\nA %%{x}%%\n\u00a0--> B\n",
+      "stateDiagram-v2\n  A %%{x}%% --> B\n",
+    ],
+    [
+      "a gantt accDescr line keeps the no-break space and the line break",
+      "gantt\naccDescr:\u00a0%%{x}%%\nT\n",
+      "gantt\n  accDescr:\u00a0%%{x}%%\n    T\n",
+    ],
+    [
+      "a state transition keeps the no-break space before the directive",
+      "stateDiagram-v2\nA\u00a0%%{x}%%\n--> B\n",
+      "stateDiagram-v2\n  A\u00a0%%{x}%%\n    --> B\n",
+    ],
+    [
+      "a state transition keeps the no-break space after the directive",
+      "stateDiagram-v2\nA %%{x}%%\u00a0\n--> B\n",
+      "stateDiagram-v2\n  A %%{x}%%\u00a0\n    --> B\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("ishikawa whitespace after the directives of a line with a `;`", () => {
   it.each([
     [

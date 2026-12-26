@@ -18494,6 +18494,33 @@ state 図では、次の所です。
 [test: a state description, the separator before the colon]
 [test: the brace after a state name keeps the separator and the line break]
 
+U+00A0 (ノーブレークスペース) などのほかの空白は、書かれたまま印字しない所では、
+改行を残しません。
+次の行の先頭にあるときは字下げなので印字せず、改行もつなぎます。
+ただし、そこのテキストの文字である所は別で、
+C4 の `title` のテキストの先頭がその例です。
+改行の前にあるときは、次の所で、空白として印字して行をつなぎます。
+`{` の前、ディレクティブだけを持つ波括弧の間、
+flowchart と agentflow の `accTitle` と `accDescr` の行、eventmodeling 図です。
+ほかの所では書かれたまま印字し、改行も残します。
+gantt 図の `accDescr:` や、state の遷移の `-->` の前がその例です。
+
+[test: a flowchart accDescr line, the no-break space before the directive]
+[test: a flowchart accDescr line with its `:` on the next line, the no-break space]
+[test: an agentflow accTitle line, the no-break space after the directive]
+[test: a flowchart accTitle line, the no-break space before a separator]
+[test: the brace of a composite state, the no-break space before the directive]
+[test: the brace of a composite state, the no-break space after the directive]
+[test: the brace of a C4 boundary, the no-break space before the directive]
+[test: the brace of a C4 boundary, the no-break space after the directive]
+[test: the brace of an accDescr block, the no-break space before the directive]
+[test: an empty class body, the no-break space before the directive]
+[test: an eventmodeling frame, the no-break space before the directive]
+[test: the start of the next line, a no-break space]
+[test: a gantt accDescr line keeps the no-break space and the line break]
+[test: a state transition keeps the no-break space before the directive]
+[test: a state transition keeps the no-break space after the directive]
+
 つないでできた行は、1 行に書いた文と同じに印字します。
 行末の空白は落とすので、
 次の行に `T` と空白がある `title%%{init: {}}%%` は `title%%{init: {}}%% T`

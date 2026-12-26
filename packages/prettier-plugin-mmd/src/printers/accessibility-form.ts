@@ -29,6 +29,7 @@ import type { Source } from "./source.ts"
 import {
   findTokensBetween,
   findTriviaBetween,
+  isInlineWhitespace,
   isSpaceOrTab,
   isWhitespace,
   textRead,
@@ -764,7 +765,21 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
   while (isWhitespace(source.text[textStart])) textStart++
   let textEnd = block.close.range[0]
   while (isWhitespace(source.text[textEnd - 1])) textEnd--
+  // A Langium grammar reads only spaces and tabs between the keyword and the
+  // `:`, so other whitespace before a directive there is written as a space.
+  const edits: TextEdit[] = []
+  let from = block.keyword.range[1]
+  for (const directive of block.beforeBrace) {
+    const gap = [...source.text.slice(from, directive.range[0])]
+    if (
+      gap.every(isInlineWhitespace) &&
+      !gap.every((character) => isSpaceOrTab(character))
+    )
+      edits.push({ range: [from, directive.range[0]], replacement: " " })
+    from = directive.range[1]
+  }
   return [
+    ...edits,
     { range: [gapStart, textStart], replacement: ": " },
     { range: [textEnd, block.close.range[1]], replacement: "" },
   ]
