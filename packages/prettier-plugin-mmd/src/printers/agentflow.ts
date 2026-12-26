@@ -59,7 +59,7 @@ import {
 export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
   graphStatementLayout<AgentflowStatement>(
     findAgentflowKeptLines,
-    (source, statement, nested) => {
+    (source, statement, nested, read) => {
       const classified = classifyAgentflowStatement(statement)
       if (classified.kind === "container") {
         const container = classified.statement
@@ -67,6 +67,7 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
           source,
           container,
           findContainerHeaderEnd(source, container),
+          read,
         )
       }
       const end = findPrintedEnd(source, statement)
@@ -79,7 +80,7 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
       ) {
         return keptAsWritten(statement.range[0], end)
       }
-      return layoutStatement(source, classified.statement, end, nested)
+      return layoutStatement(source, classified.statement, end, nested, read)
     },
   )
 

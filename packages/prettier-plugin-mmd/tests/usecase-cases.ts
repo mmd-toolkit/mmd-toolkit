@@ -725,6 +725,13 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: stereotype with U+2029 between a semicolon and a directive",
+    id: "usecase/stereotypes/semicolon-u2029-before-directive",
+    input: "usecase-beta\nactor A <<x style:#a  ;\u2029%%{x}%%>>\n",
+    output: "usecase-beta\n  actor A <<x style:#a  ;\u2029%%{x}%%>>\n",
+    options: {},
+  },
+  {
     name: "usecase: U+2029 after an ignored semicolon before a repeated actor",
     id: "usecase/stereotypes/semicolon-u2029-repeated-actor",
     input:
