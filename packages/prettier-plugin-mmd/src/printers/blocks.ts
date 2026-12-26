@@ -929,7 +929,7 @@ export function printBlock<Statement extends Positioned>(
     if (
       movesClosedDirectivesOff &&
       (gap.blankAfter ||
-        (gap.leadingDirectivesOnly && gap.leading?.spaceWithin !== true))
+        (leavesDirectivesAsLine(gap) && gap.leading?.spaceWithin !== true))
     )
       return true
     return (
@@ -941,6 +941,19 @@ export function printBlock<Statement extends Positioned>(
               directivesOnly: gap.leadingDirectivesOnly,
               run: gap.leading,
             }))) || atFirstColumn
+    )
+  }
+
+  /**
+   * Whether `gap.leading` is nothing but directives as a line of its own: a
+   * line of the source that holds nothing else, or the run on the line of the
+   * statement before the gap, after a `;` that is dropped, once it moves off
+   * the closing.
+   */
+  function leavesDirectivesAsLine(gap: Gap): boolean {
+    return (
+      gap.leadingDirectivesOnly ||
+      (!gap.breaksLine && gap.leading?.printsOnlyAbsentItems === true)
     )
   }
 
@@ -2259,15 +2272,28 @@ export function printBlock<Statement extends Positioned>(
           !gap.leadingStartsWithCommentLine
         ? ""
         : keptIndentation(
-            gap.leadingDirectivesOnly &&
+            (gap.leadingDirectivesOnly &&
               ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
                 (!breaksAfterTitle &&
-                  readsWhitespaceAfter(printedBefore(statements.length))) ||
-                (startsLineRightAfterRejecting(gap, statements.length) &&
-                  gap.leading?.spaceWithin !== true)),
+                  readsWhitespaceAfter(printedBefore(statements.length))))) ||
+              (startsLineRightAfterRejecting(gap, statements.length) &&
+                gap.leading?.spaceWithin !== true &&
+                (gap.leadingDirectivesOnly ||
+                  (movesEndLeading(closingJoin) &&
+                    leavesDirectivesAsLine(gap)))),
             endsAfterTakingComment && gap.leadingDirectivesOnly,
             gap.leadingIndentation,
           )
+
+  /**
+   * `run` as it is printed where a line break follows it (see
+   * `ItemRun.docBeforeLineBreak`).
+   */
+  function beforeLineBreak(run: ItemRun): ItemRun {
+    return run.docBeforeLineBreak === run.doc
+      ? run
+      : { ...run, doc: run.docBeforeLineBreak, endsWithWhitespace: false }
+  }
 
   let endBlank = gap.blankAfter
   const endLine: Line | null =
@@ -2313,13 +2339,6 @@ export function printBlock<Statement extends Positioned>(
       else if (!bounds.isTopLevel) keepsBlankBeforeClosing = true
     }
   }
-  // A directive that is not closed holds the spaces and tabs after it, which
-  // would end its line once the closing has left it, and a second formatting
-  // would leave them out (docs/agentflow.md, Click statements).
-  const trimsEndLeading =
-    movesEndLeading(closingJoin) &&
-    endDirectives.at(-1)?.closed === false &&
-    endsRejectingStatement(gap, statements.length)
   return {
     headerTrailing,
     ...(keepsEnd
@@ -2349,12 +2368,8 @@ export function printBlock<Statement extends Positioned>(
     openingStretchAsWrittenEnd,
     lines,
     endLeading:
-      trimsEndLeading && gap.leading !== null
-        ? {
-            ...gap.leading,
-            doc: [gap.leading.doc, builders.trim],
-            endsWithWhitespace: false,
-          }
+      movesEndLeading(closingJoin) && gap.leading !== null
+        ? beforeLineBreak(gap.leading)
         : gap.leading,
     movesEndLeading: movesEndLeading(closingJoin),
     endLeadingIndentation: movedToFirstColumn.has(lines.length)
