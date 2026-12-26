@@ -819,8 +819,7 @@ value or which statement a removal takes:
   as the marker: the `---` stands on the first line that it reads after the `:`
   of an `accTitle:` or `accDescr:` with no value, which can be the line of the
   `:` itself, as `accTitle:%%{}%% ---`. It also reads the `---` as a comment
-  where a `%%` stays before it on its line, as `%%{}%% ---`, and such a block
-  counts only where it leaves a string open itself.
+  where a `%%` stays before it on its line, as `%%{}%% ---`.
 
   [fixture: title-and-common-values/quoted-yaml-kept] [fixture:
   title-and-common-values/quoted-yaml-on-a-directive-line-kept] [fixture:
@@ -830,11 +829,11 @@ value or which statement a removal takes:
   title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
   [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-  Whether a string stays open is asked of each block by itself, read from its
-  own start: where 10.9.8 is still in an `accDescr {` block or an `options`
-  section that an earlier block opened, more is kept than needed.
+  The diagram is read in one reading from the first such block, so an
+  `accDescr {` block or an `options` section that an earlier block opens goes on
+  in a later one.
 
-  [fixture: title-and-common-values/quoted-yaml-after-open-options-kept]
+  [fixture: title-and-common-values/quoted-yaml-after-open-options-spaced]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement that runs over several lines once the directives are removed, as a
@@ -916,20 +915,30 @@ gitGraph
 10.9.8 reads no escape in a string: it closes a string at the first `"`, also at
 one that a backslash escapes in the other versions, and reads what follows in
 other units, where whitespace that formatting adds or removes changes what it
-draws. So where the first escaped quote of the diagram is followed by the end of
-its line, a comment, or the name of an option (`id:`, `msg:`, `tag:`, `type:`,
-`parent:`, or `order:`, in either case of letters), the text stays as written
-from the statement of that string. The quote is looked for in the text that
-10.9.8 reads, without the directives and comment lines. Only what comes right
-after the quote decides: 10.9.8 can still reject what stands further on, and
-then more is kept than needed.
+draws. Of the strings that 10.9.8 opens, take the first that it closes at an
+escaped quote. Where that quote is followed by the end of its line, a comment,
+or the name of an option (`id:`, `msg:`, `tag:`, `type:`, `parent:`, or
+`order:`, in either case of letters), the text stays as written from the
+statement in which 10.9.8 opens that string. The quote is looked for in the text
+that 10.9.8 reads, without the directives and comment lines.
 
 [fixture: gitgraph/escaped-quotes/line-end-kept] [fixture:
 gitgraph/escaped-quotes/comment-after-kept] [fixture:
+gitgraph/escaped-quotes/comment-then-escaped-quote-kept] [fixture:
 gitgraph/escaped-quotes/option-after-kept] [fixture:
 gitgraph/escaped-quotes/option-in-capitals-kept] [fixture:
 gitgraph/escaped-quotes/quote-joined-by-a-removal-kept] [fixture:
-gitgraph/escaped-quotes/name-with-options-kept]
+gitgraph/escaped-quotes/name-with-options-kept] [fixture:
+gitgraph/escaped-quotes/quote-opened-in-an-earlier-statement-kept]
+
+A string is passed over where 10.9.8 reads only a comment after its quote and
+the string of the tree closes at the one `"` left on that line, one that no
+backslash escapes, with at most a comment after it: the two readings meet again
+at the next line.
+
+[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced]
+
+Where 10.9.8 rejects what stands further on, more is kept than needed.
 
 Where anything else follows that quote on its line, 10.9.8 rejects the diagram
 before and after formatting, so no string keeps anything.

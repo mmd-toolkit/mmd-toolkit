@@ -519,8 +519,7 @@ supplies a value or which statement a removal takes:
   which can be the line of the `:` itself, as `accTitle:%%{}%% ---`, or on the
   line of a pie `title` that no `%%` precedes there, as `title---`. It also
   reads the `---` as a comment where a `%%` stays before it on its line, as
-  `%%{}%% ---`, and such a block counts only where it leaves a string open
-  itself.
+  `%%{}%% ---`.
 
   [fixture: accessibility-lines/quoted-yaml-kept] [fixture:
   accessibility-lines/quoted-yaml-after-comment-and-directive-kept] [fixture:
@@ -539,11 +538,10 @@ supplies a value or which statement a removal takes:
   accessibility-lines/quoted-yaml-below-commented-title-kept] [fixture:
   accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
-  Whether a string stays open is asked of each block by itself, read from its
-  own start: where 10.9.8 is still in an `accDescr {` block that an earlier
-  block opened, more is kept than needed.
+  The diagram is read in one reading from the first such block, so an
+  `accDescr {` block that an earlier block opens goes on in a later one.
 
-  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-kept]
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-spaced]
 
   Any other hidden yaml block keeps nothing.
 
@@ -639,15 +637,15 @@ pie
 10.9.8 reads no escape in a string: it closes a string at the first `"`, also at
 one that a backslash escapes in the other versions, and reads what follows in
 other units, where whitespace that formatting adds or removes changes what it
-draws. So where the value follows the first escaped quote of the diagram, the
-text stays as written from the statement of that string: a `:` and a number,
-digits with an optional fraction, with no line break right after the quote and
-nothing but a comment after the number on its line, which 10.9.8 starts at a
-`%%` or at the one character before it, also past whitespace. Only what follows
-that quote decides: 10.9.8 can still reject what stands further on, and then
-more is kept than needed. A string on a line that 10.9.8 reads as the value of
-an empty `accTitle:` or `accDescr:` line is not counted as the first, since that
-version reads no string there.
+draws. Of the strings that 10.9.8 opens, take the first that it closes at an
+escaped quote. Where the value follows that quote, the text stays as written
+from the statement in which 10.9.8 opens that string. The value is a `:` and a
+number, digits with an optional fraction, with no line break right after the
+quote and nothing but a comment after the number on its line, which 10.9.8
+starts at a `%%` or at the one character before it, also past whitespace. A
+string on a line that 10.9.8 reads as the value of an empty `accTitle:` or
+`accDescr:` line is not counted as the first, since that version reads no string
+there.
 
 [fixture: pie/escaped-quotes/value-after-kept] [fixture:
 pie/escaped-quotes/value-after-directive-kept] [fixture:
@@ -660,13 +658,24 @@ pie/escaped-quotes/quote-in-a-value-line-kept]
 The quote is looked for by going through the text without the directives and
 comment lines as 10.9.8 reads it, where a `"` in a comment or in the value of a
 title or an accessibility statement opens no string: a quote inside a directive
-is none, and a removal can put a backslash right before a quote.
+is none, and a removal can put a backslash right before a quote. The opening
+quote can be one that closes a string node of the tree.
 
 [fixture: pie/escaped-quotes/quote-after-a-removed-quote-kept] [fixture:
 pie/escaped-quotes/quote-joined-by-a-removal-kept] [fixture:
 pie/escaped-quotes/quote-only-in-a-directive-spaced] [fixture:
 pie/escaped-quotes/quote-in-a-comment-line-spaced] [fixture:
-pie/escaped-quotes/quote-after-a-comment-line-kept]
+pie/escaped-quotes/quote-after-a-comment-line-kept] [fixture:
+pie/escaped-quotes/quote-opened-at-a-closing-quote-kept]
+
+A string is passed over where 10.9.8 reads only the value and a comment after
+its quote and the string of the tree closes at the one `"` left on that line,
+one that no backslash escapes, with at most a value or a comment after it: the
+two readings meet again at the next line.
+
+[fixture: pie/escaped-quotes/comment-after-value-spaced]
+
+Where 10.9.8 rejects what stands further on, more is kept than needed.
 
 Where anything else follows that quote, 10.9.8 rejects the diagram before and
 after formatting, so no string keeps anything.

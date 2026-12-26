@@ -19896,8 +19896,7 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     value, which can be the line of the `:` itself, as `accTitle:%%{}%% ---`, or
     on the line of a pie `title` that no `%%` precedes there, as `title---`. It
     also reads the `---` as a comment where a `%%` stays before it on its line,
-    as `%%{}%% ---`, and such a block counts only where it leaves a string open
-    itself.
+    as `%%{}%% ---`.
 
     [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
     pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
@@ -19929,15 +19928,14 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     [fixture:
     gitgraph/title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-    Whether a string stays open is asked of each block by itself, read from its
-    own start: where 10.9.8 is still in an `accDescr {` block, or in a gitGraph
-    an `options` section, that an earlier block opened, more is kept than
-    needed.
+    The diagram is read in one reading from the first such block, so an
+    `accDescr {` block or an `options` section that an earlier block opens goes
+    on in a later one.
 
     [fixture:
-    pie/accessibility-lines/quoted-yaml-after-open-description-block-kept]
+    pie/accessibility-lines/quoted-yaml-after-open-description-block-spaced]
     [fixture:
-    gitgraph/title-and-common-values/quoted-yaml-after-open-options-kept]
+    gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
 
     Any other hidden yaml block keeps nothing.
 

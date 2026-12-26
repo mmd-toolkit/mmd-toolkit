@@ -548,7 +548,6 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   `title---` のように、`%%` が前にない pie の `title` の行にある場合も同じです。
   `%%{}%% ---` のように行の `---` の前に `%%` が残る場合も、
   その版はコメントとして読みます。
-  このブロックは、それ自身が文字列を開いたままにする場合だけ数えます。
 
   [fixture: accessibility-lines/quoted-yaml-kept]
   [fixture: accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
@@ -567,12 +566,11 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   [fixture: accessibility-lines/quoted-yaml-below-commented-title-kept]
   [fixture: accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
-  文字列が開いたままになるかは、ブロックごとに、その先頭から読んで決めます。
-  そのため、10.9.8 が、
-  前のブロックで開いた `accDescr {` のブロックに入ったままの場合は、
-  要るより多く残します。
+  そのようなブロックの最初のものから、図を続けて 1 回で読みます。
+  そのため、前のブロックが開いた`accDescr {` のブロックは、
+  後のブロックにも続きます。
 
-  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-kept]
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-spaced]
 
   ほかの隠れた YAML のブロックは、何も残しません。
 
@@ -663,20 +661,16 @@ pie
 ### Escaped quotes
 
 10.9.8 は文字列の中の逃がしを読みません。
-ほかの版がバックスラッシュで逃がす `"` でも、最初の `"` で文字列を閉じ、
-後ろを別の区切りで読むので、
-整形が空白を足したり消したりすると描くものが変わります。
-そのため、図の最初の逃がした引用符の後に値が続く場合は、
-その文字列の文から後ろを書かれたまま残します。
-値は `:` と数 (数字の並びと、省ける小数部) で、引用符の直後に改行がなく、
-数の後の同じ行にコメントのほかは何もないものです。
-10.9.8 は、空白を読み飛ばした後でも、`%%` か、
-その 1 文字前からコメントにします。
-決めるのはその引用符の後に何が来るかだけです。
-その先を 10.9.8 が拒否することもあり、その場合は必要より多く残します。
-10.9.8 が空の `accTitle:` か `accDescr:` の行の値として読む行の文字列は、
-最初の文字列に数えません。
-その版はそこで文字列を読まないためです。
+10.9.8 は、逃がした `"` も含めて最初の `"` で文字列を閉じます。
+後ろは別の区切りで読みます。
+そこで空白を変えると、描くものが変わることがあります。
+10.9.8 が開き、逃がした引用符で閉じる最初の文字列を探します。
+値が続けば、10.9.8 がその文字列を開く文から書かれたまま残します。
+値は `:` と数で、数は数字の並びと、省ける小数部からなります。
+引用符の直後には改行がなく、数の後の同じ行にはコメントしか続きません。
+10.9.8 は、空白の後でも `%%` かその 1 文字前からコメントにします。
+空の `accTitle:` か `accDescr:` の値として読む行の文字列は数えません。
+10.9.8 はそこで文字列を読まないためです。
 
 [fixture: pie/escaped-quotes/value-after-kept]
 [fixture: pie/escaped-quotes/value-after-directive-kept]
@@ -686,20 +680,31 @@ pie
 [fixture: pie/escaped-quotes/value-then-comment-past-space-kept]
 [fixture: pie/escaped-quotes/quote-in-a-value-line-kept]
 
-引用符は、ディレクティブとコメント行を除いた文字列を、
-10.9.8 が読むとおりに先頭からたどって探します。
+引用符は、ディレクティブとコメント行を除いて先頭から探します。
+10.9.8 が読むとおりにたどります。
 コメントと、題やアクセシビリティの値の中の `"` は、文字列を開きません。
-ディレクティブの中の引用符は数えず、
+ディレクティブの中の引用符は数えません。
 除くことでバックスラッシュと引用符が隣り合うこともあります。
+木の文字列ノードを閉じる引用符で、10.9.8 が文字列を開くこともあります。
 
 [fixture: pie/escaped-quotes/quote-after-a-removed-quote-kept]
 [fixture: pie/escaped-quotes/quote-joined-by-a-removal-kept]
 [fixture: pie/escaped-quotes/quote-only-in-a-directive-spaced]
 [fixture: pie/escaped-quotes/quote-in-a-comment-line-spaced]
 [fixture: pie/escaped-quotes/quote-after-a-comment-line-kept]
+[fixture: pie/escaped-quotes/quote-opened-at-a-closing-quote-kept]
 
-その引用符の後にほかのものが続く場合は、
-10.9.8 は整形の前も後も図を拒否するので、どの文字列も何も残しません。
+引用符の後で 10.9.8 が値とコメントだけを読む場合があります。
+木の文字列が同じ行の、逃がしのない 1 つの `"` で閉じ、
+その後に値かコメントしかなければ、この文字列は飛ばします。
+次の行で 2 つの読みが一致するためです。
+
+[fixture: pie/escaped-quotes/comment-after-value-spaced]
+
+10.9.8 がその先を拒否する場合は、必要より多く残します。
+
+ほかのものが続けば、10.9.8 は整形の前も後も図を拒否します。
+その場合、どの文字列も何も残しません。
 
 [fixture: pie/escaped-quotes/word-after-spaced]
 [fixture: pie/escaped-quotes/later-quote-spaced]

@@ -19942,7 +19942,6 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     `%%` が前にない pie の `title` の行にある場合も同じです。
     `%%{}%% ---` のように行の `---` の前に `%%` が残る場合も、
     その版はコメントとして読みます。
-    このブロックは、それ自身が文字列を開いたままにする場合だけ数えます。
 
     [fixture: pie/accessibility-lines/quoted-yaml-kept]
     [fixture: pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
@@ -19968,12 +19967,12 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
     [fixture: gitgraph/title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-    文字列が開いたままになるかは、ブロックごとに、その先頭から読んで決めます。
-    そのため、10.9.8 が、前のブロックで開いた `accDescr {` のブロックか、
-    gitGraph の `options` の区間に入ったままの場合は、要るより多く残します。
+    そのようなブロックの最初のものから、図を続けて 1 回で読みます。
+    そのため、前のブロックが開いた`accDescr {` のブロックや `options` の区間は、
+    後のブロックにも続きます。
 
-    [fixture: pie/accessibility-lines/quoted-yaml-after-open-description-block-kept]
-    [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-options-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+    [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
 
     ほかの隠れた YAML のブロックは、何も残しません。
 

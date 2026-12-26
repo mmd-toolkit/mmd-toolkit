@@ -876,7 +876,6 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   `accTitle:%%{}%% ---` のように `:` と同じ行も含みます。
   `%%{}%% ---` のように行の `---` の前に `%%` が残る場合も、
   その版はコメントとして読みます。
-  このブロックは、それ自身が文字列を開いたままにする場合だけ数えます。
 
   [fixture: title-and-common-values/quoted-yaml-kept]
   [fixture: title-and-common-values/quoted-yaml-on-a-directive-line-kept]
@@ -886,11 +885,11 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   [fixture: title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
   [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-  文字列が開いたままになるかは、ブロックごとに、その先頭から読んで決めます。
-  そのため、10.9.8 が、前のブロックで開いた `accDescr {` のブロックか、
-  `options` の区間に入ったままの場合は、要るより多く残します。
+  そのようなブロックの最初のものから、図を続けて 1 回で読みます。
+  そのため、前のブロックが開いた`accDescr {` のブロックや `options` の区間は、
+  後のブロックにも続きます。
 
-  [fixture: title-and-common-values/quoted-yaml-after-open-options-kept]
+  [fixture: title-and-common-values/quoted-yaml-after-open-options-spaced]
 
 - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
   ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。
@@ -959,26 +958,38 @@ gitGraph
 ### Escaped quotes
 
 10.9.8 は文字列の中の逃がしを読みません。
-ほかの版がバックスラッシュで逃がす `"` でも、最初の `"` で文字列を閉じ、
-後ろを別の区切りで読むので、
-整形が空白を足したり消したりすると描くものが変わります。
-そのため、図の最初の逃がした引用符の後が、行の終わり、コメント、
-または項目の名前 (`id:`、`msg:`、`tag:`、`type:`、`parent:`、`order:`、
-大文字小文字は問いません) の場合は、
-その文字列の文から後ろを書かれたまま残します。
-引用符は、ディレクティブとコメント行を除いた、10.9.8 が読む文字列で探します。
-決めるのは引用符の直後に何が来るかだけです。
-その先の形を 10.9.8 が拒否することもあり、その場合は必要より多く残します。
+10.9.8 は、逃がした `"` も含めて最初の `"` で文字列を閉じます。
+後ろは別の区切りで読みます。
+そこで空白を変えると、描くものが変わることがあります。
+10.9.8 が開き、逃がした引用符で閉じる最初の文字列を探します。
+その後が行の終わり、コメント、項目の名前なら、後ろを書かれたまま残します。
+残す範囲は、10.9.8 がその文字列を開く文からです。
+項目名は `id:`、`msg:`、`tag:`、`type:`、`parent:`、`order:` です。
+大文字小文字は問いません。
+引用符は、ディレクティブとコメント行を除いて探します。
+10.9.8 が読むとおりにたどります。
 
 [fixture: gitgraph/escaped-quotes/line-end-kept]
 [fixture: gitgraph/escaped-quotes/comment-after-kept]
+[fixture: gitgraph/escaped-quotes/comment-then-escaped-quote-kept]
 [fixture: gitgraph/escaped-quotes/option-after-kept]
 [fixture: gitgraph/escaped-quotes/option-in-capitals-kept]
 [fixture: gitgraph/escaped-quotes/quote-joined-by-a-removal-kept]
 [fixture: gitgraph/escaped-quotes/name-with-options-kept]
+[fixture: gitgraph/escaped-quotes/quote-opened-in-an-earlier-statement-kept]
 
-その引用符の後の同じ行にほかのものが続く場合は、
-10.9.8 は整形の前も後も図を拒否するので、どの文字列も何も残しません。
+引用符の後で 10.9.8 がコメントだけを読む場合があります。
+木の文字列が同じ行の、逃がしのない 1 つの `"` で閉じ、
+その後にコメントしかなければ、この文字列は飛ばします。
+次の行で 2 つの読みが一致するためです。
+
+[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced]
+
+10.9.8 がその先を拒否する場合は、必要より多く残します。
+
+その引用符の後の同じ行にほかのものが続く場合もあります。
+その場合、10.9.8 は整形の前も後も図を拒否します。
+どの文字列も何も残しません。
 
 [fixture: gitgraph/escaped-quotes/word-after-spaced]
 

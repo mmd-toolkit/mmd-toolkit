@@ -157,7 +157,7 @@ function findTitleMarker(source: Source, item: BodyStatement): number {
  * not read as the marker, or Infinity. That version takes the line as the value
  * where it is the first one after the `:` of an empty accessibility line, which
  * ends at `from`. It reads the line as a comment where a `%%` stays before the
- * `---`; such a block is counted only where it leaves a string open.
+ * `---`.
  */
 function findTakenMarker(
   source: Source,
@@ -171,8 +171,7 @@ function findTakenMarker(
         !readByOldestVersion(source, from, range[0])
           .trimStart()
           .includes("\n")) ||
-        (leavesStringOpen(source, range) &&
-          readLineUpTo(source, range[0]).includes("%%"))),
+        readLineUpTo(source, range[0]).includes("%%")),
   )
   return block?.range[0] ?? Infinity
 }
@@ -180,42 +179,36 @@ function findTakenMarker(
 /**
  * Where the first hidden yaml block at or after `from` starts that leaves a
  * string open, or Infinity. `from` is the first block whose `---` 10.9.8 does
- * not read as the marker: that version reads such a block as text of the
- * diagram, and what follows an open string in other units.
+ * not read as the marker: that version reads the diagram from there as text,
+ * in one reading, so an `accDescr {` block or an `options` section that an
+ * earlier block opens goes on in a later one.
  */
 function findQuotedYaml(source: Source, from: number): number {
-  let found = Infinity
-  traverseNodes(source.root.body, {
-    enterNode(node) {
-      if (
-        (node.type === "PieIgnoredText" ||
-          node.type === "GitgraphIgnoredText") &&
-        node.kind === "yaml-block" &&
-        node.range[0] >= from &&
-        node.range[0] < found &&
-        leavesStringOpen(source, node.range)
-      )
-        found = node.range[0]
-    },
-    leaveNode() {
-      // The starts of the blocks are all that is read.
-    },
+  if (!source.text.slice(from).includes('"')) return Infinity
+  const blocks = yamlBlocksOf(source).filter(([start]) => start >= from)
+  if (blocks.length === 0) return Infinity
+  const text = readByOldestVersion(source, from, source.text.length)
+  const strings = findStringsOfOldestVersion(
+    text,
+    source.root.body.type === "GitgraphDiagram",
+    () => text,
+  )
+  const open = blocks.find(([start, end]) => {
+    const first = readByOldestVersion(source, from, start).length
+    const past = readByOldestVersion(source, from, end).length
+    return strings.some(
+      ([opening, closing]) =>
+        opening >= first &&
+        opening < past &&
+        (closing === -1 || closing >= past),
+    )
   })
-  return found
+  return open?.[0] ?? Infinity
 }
 
-/**
- * Where the first string with an escaped quote starts, or Infinity. 10.9.8
- * reads no escape, so it closes the string at that quote and reads what follows
- * in other units. What comes right after the quote decides whether the string
- * keeps anything; 10.9.8 can still reject what stands further on, and then more
- * is kept than needed.
- */
-function findEscapedQuote(source: Source): number {
-  const { body } = source.root
-  const isGitgraph = body.type === "GitgraphDiagram"
+/** The ranges of the hidden yaml blocks of a pie or gitGraph, in order. */
+function yamlBlocksOf(source: Source): (readonly [number, number])[] {
   const blocks: (readonly [number, number])[] = []
-  const strings: (readonly [number, number])[] = []
   traverseNodes(source.root.body, {
     enterNode(node) {
       if (
@@ -224,31 +217,49 @@ function findEscapedQuote(source: Source): number {
         node.kind === "yaml-block"
       )
         blocks.push(node.range)
-      if (
-        node.type === "StringLiteral" &&
-        source.text.slice(...node.range).includes("\\")
-      )
-        strings.push(node.range)
     },
     leaveNode() {
-      // The strings and the blocks are all that is read.
+      // The blocks are all that is read.
     },
   })
-  if (strings.length === 0) return Infinity
-  blocks.sort(([a], [b]) => a - b)
+  return blocks.sort(([a], [b]) => a - b)
+}
+
+/**
+ * Where the statement starts in which 10.9.8 opens the first string that closes
+ * at an escaped quote, or Infinity: that version reads no escape, so it closes
+ * the string there and reads what follows in other units. Its string need not
+ * start where a string of the tree starts. What comes right after the quote
+ * decides whether anything is kept, so more can be kept than needed: also where
+ * 10.9.8 accepts what follows and draws it the same after formatting.
+ */
+function findEscapedQuote(source: Source): number {
+  const { body } = source.root
+  if (!source.text.includes("\\")) return Infinity
+  const isGitgraph = body.type === "GitgraphDiagram"
+  const blocks = yamlBlocksOf(source)
   const text = readOutsideYaml(source, blocks, source.text.length)
   const escaped = findStringsOfOldestVersion(text, isGitgraph, () => text).find(
-    ([open, close]) => indexOfEscapedQuote(text.slice(open, close + 1)) !== -1,
+    ([first, last]) =>
+      indexOfEscapedQuote(text.slice(first, last + 1)) !== -1 &&
+      !meetsAtNextLine(isGitgraph, text.slice(last + 1)),
   )
   if (escaped === undefined) return Infinity
   const [open, close] = escaped
   if (!isReadAfterString(isGitgraph, text.slice(close + 1))) return Infinity
-  strings.sort(([a], [b]) => a - b)
-  return (
-    strings.find(
-      ([start]) => readOutsideYaml(source, blocks, start).length === open,
-    )?.[0] ?? Infinity
-  )
+  const items = "body" in body ? (body.body as readonly BodyStatement[]) : []
+  // What is read before a statement only grows from one to the next, so the
+  // last one that starts at or before the quote is found by halving.
+  let low = 0
+  let high = items.length
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    const { range } = items[middle]
+    if (readOutsideYaml(source, blocks, range[0]).length <= open)
+      low = middle + 1
+    else high = middle
+  }
+  return items[low - 1]?.range[0] ?? body.range[0]
 }
 
 /**
@@ -316,6 +327,35 @@ function indexOfEscapedQuote(text: string): number {
 }
 
 /**
+ * Whether the two readings meet again at the next line, where `text` follows
+ * the quote that closes a string for 10.9.8: that version reads a comment to
+ * the end of the line, and the string of the tree, which ends at the one `"`
+ * left on that line, one that no backslash escapes, has only a value or a
+ * comment after it.
+ */
+function meetsAtNextLine(isGitgraph: boolean, text: string): boolean {
+  const line = text.split("\n", 1)[0]
+  const start = line.trimStart()
+  const afterValue = isGitgraph ? undefined : readAfterValue(start)
+  const comment = isGitgraph
+    ? isComment(start, 0, true)
+    : afterValue !== undefined && afterValue.trim() !== ""
+  if (!comment || (!isGitgraph && !isValueToLineEnd(start))) return false
+  const quote = line.indexOf('"')
+  if (quote === -1 || quote !== line.lastIndexOf('"')) return false
+  // A `"` that a backslash escapes closes no string of the tree.
+  let backslashes = 0
+  while (line[quote - 1 - backslashes] === "\\") backslashes++
+  if (backslashes % 2 === 1) return false
+  const rest = line.slice(quote + 1).trim()
+  return (
+    rest === "" ||
+    isComment(rest, 0, false) ||
+    (!isGitgraph && isValueToLineEnd(rest))
+  )
+}
+
+/**
  * Whether what comes right after a string can be read by 10.9.8: in a pie chart
  * the value, with nothing after it on its line but a comment; in a gitGraph the
  * end of the line or of the text, a comment, or the name of an option, in
@@ -336,20 +376,28 @@ function isReadAfterString(isGitgraph: boolean, text: string): boolean {
 
 /**
  * Whether the text is the `:` and the number of a pie value as 10.9.8 reads
- * them, digits with an optional fraction, with nothing after them on the line
- * but a comment.
+ * them with nothing after them on the line but a comment.
  */
 function isValueToLineEnd(text: string): boolean {
-  if (!text.startsWith(":")) return false
-  const number = text.slice(1).trimStart()
-  let end = skipDigits(number, 0)
-  if (end === 0) return false
-  if (number[end] === "." && skipDigits(number, end + 1) > end + 1)
-    end = skipDigits(number, end + 1)
-  const after = number.slice(end).split("\n", 1)[0]
+  const after = readAfterValue(text)
+  if (after === undefined) return false
   const next = after.trimStart()
   // A comment can start at the number's next character or past whitespace.
   return next === "" || isComment(after, 0, false) || isComment(next, 0, false)
+}
+
+/**
+ * The rest of the line after the `:` and the number at the start of `text`,
+ * digits with an optional fraction, or undefined where none stands there.
+ */
+function readAfterValue(text: string): string | undefined {
+  if (!text.startsWith(":")) return undefined
+  const number = text.slice(1).trimStart()
+  let end = skipDigits(number, 0)
+  if (end === 0) return undefined
+  if (number[end] === "." && skipDigits(number, end + 1) > end + 1)
+    end = skipDigits(number, end + 1)
+  return number.slice(end).split("\n", 1)[0]
 }
 
 /** The index of the first character from `index` that is no ASCII digit. */
@@ -357,26 +405,6 @@ function skipDigits(text: string, index: number): number {
   let end = index
   while (end < text.length && text[end] >= "0" && text[end] <= "9") end++
   return end
-}
-
-/**
- * Whether a string is open when 10.9.8 has read the range as text of the
- * diagram (see `findStringsOfOldestVersion`). The range is read from its own
- * start: where 10.9.8 is still in an `accDescr {` block or an `options` section
- * that an earlier block opened, this answers yes for more than it needs to.
- */
-function leavesStringOpen(
-  source: Source,
-  [start, end]: readonly [number, number],
-): boolean {
-  if (!source.text.slice(start, end).includes('"')) return false
-  const strings = findStringsOfOldestVersion(
-    readByOldestVersion(source, start, end),
-    source.root.body.type === "GitgraphDiagram",
-    // The text of `options` can reach past the block, so the rest is read.
-    () => readByOldestVersion(source, start, source.text.length),
-  )
-  return strings.at(-1)?.[1] === -1
 }
 
 /**
