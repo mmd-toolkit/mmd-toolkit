@@ -374,6 +374,16 @@ const cases = [
     output: "usecase-beta\n  accDescr { x\n    y}\n  A\n",
   },
   {
+    name: "accessibility blocks: usecase spaces-and-tabs-before-the-brace",
+    input: "usecase-beta\naccDescr \t{a}\nA\n",
+    output: "usecase-beta\n  accDescr: a\n  A\n",
+  },
+  {
+    name: "accessibility blocks: usecase text-between-lines-direction-kept",
+    input: "usecase-beta\naccDescr {\ndirection RL\n}\nA\n",
+    output: "usecase-beta\n  accDescr {\n    direction RL\n  }\n  A\n",
+  },
+  {
     name: "accessibility blocks: wardley line-separator-at-the-end-of-a-block-on-one-line",
     input: "wardley-beta\naccDescr {x y  \u2028}\ncomponent A [0.5, 0.5]\n",
     output: "wardley-beta\n  accDescr: x y\n  component A [0.5, 0.5]\n",

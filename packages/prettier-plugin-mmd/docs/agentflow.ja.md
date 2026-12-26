@@ -1144,10 +1144,9 @@ agentflow-beta TB
 これは [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
 flowchart は同じ隙間に空白を 1 つ印字します。
 数える版はすべて、どちらの文字でも同じ図、同じリンク、
-同じツールチップを描きます。
-詳しくは
+同じツールチップを描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
+を参照）。
 
 [fixture: single-space-gaps/classdef-first-tab]
 [fixture: single-space-gaps/tab-gaps-spaced]
@@ -1162,10 +1161,9 @@ flowchart は同じ隙間に空白を 1 つ印字します。
 どの `linkStyle` でも最初のスタイルを始める `stroke:` の前では、残します。
 数える版はすべて、`linkStyle 0  fill:red` を空白 1 つの形と違う図に描き、
 `linkStyle 0  stroke:red` は、
-見た目が `handDrawn` のときに違う図に描くからです。
-詳しくは
+見た目が `handDrawn` のときに違う図に描くからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+を参照）。
 
 [fixture: single-space-gaps/style-first-spaces]
 [fixture: single-space-gaps/linkstyle-first-spaces]
@@ -1237,9 +1235,10 @@ Prettier は、
 単一引用符で始まる閉じていない文字列を持つ `linkStyle` と、
 キーの `:` の直後にある単一引用符で始まる閉じていない文字列を持つ `classDef`
 は、文字列の `:` をキーのコロンとして印字した形（`linkStyle 0 'a: b`、
-`classDef k font-family:'a: b`）と、対象にするどの版でも違って描かれます。
-詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
-を参照してください。
+`classDef k font-family:'a: b`）と、
+対象にするどの版でも違って描かれます（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
 
 [fixture: single-space-gaps/class-def-colon-escaped-kept]
 [fixture: single-space-gaps/class-def-colon-in-comment-kept]
@@ -1372,10 +1371,9 @@ mermaid.js は先頭だけを読むので、`fill-opacity` も含みます。
 番号か `default` を指定した `linkStyle` では、`stroke:` で始まるスタイルも、
 前に空白があるかないかを保ちます。
 look が `handDrawn` のとき、その前に空白を足すと、
-対象にするどの版でも SVG が変わるからです。
-詳しくは
+対象にするどの版でも SVG が変わるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+を参照）。
 
 [fixture: single-space-gaps/link-style-stroke-after-comma-kept]
 
@@ -1475,9 +1473,9 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 空白だけのスタイルがある文、スタイルに改行か U+2028・U+2029 があるか、
 行に保つ `;` がある文は、スタイルを書かれたままにします。
 最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
-文は普通に整形します。
-詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
-を参照してください。
+文は普通に整形します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
 
 [fixture: single-space-gaps/classdef-first-tab]
 [fixture: single-space-gaps/style-comment-and-directive-after-last-style-formatted]
@@ -1545,9 +1543,9 @@ linkStyleの後とinterpolate名の前のタブは、それぞれ文法が要求
 `classDef` の名前の間の `,` の後ろに空白を置くと、
 その後ろの名前がスタイルに移ります。
 たとえば `classDef a, b fill:red` は、`a` にスタイル `b fill:red` を付けます。
-そのため、この名前も書かれたまま残します。
-詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)
-を参照してください。
+そのため、
+この名前も書かれたまま残します（詳しくは
+[コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧) を参照）。
 
 [fixture: single-space-gaps/comma-lists-without-space-kept]
 
