@@ -3040,7 +3040,7 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 `global accDescr {};A[style:#x;]` のように見出しの行が自分の `;` を残すときや、
 `global` が周りの flow とともに書かれたまま印字されるときは、見出しは残り、
 `;` は文になりません。
-ブロックが `global` の文の後に続き、後の行を分ける所も同じです。
+`global` の文の後に続くブロックが移る所でも、後の行は同じように分けます。
 `G accDescr {`、改行、`};H-->click;` を持つ `global` の後で、
 `flow` に `accDescr%%{init:{}}%%{style:#abc}accDescr{};end` があるときは、
 ブロックは移り、行は分けます。
@@ -3051,9 +3051,10 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [fixture: semicolons/header-line-block-semicolon-on-kept-line]
 [test: such a `;` of a `global` in a `flow` printed as written]
 
-`flow` の空の説明ブロックの後の `;` も、
-その `;` の行が文をまとめて保つ所では同じです。
-後に `end` とコメントしかなくても、`;` は印字されます。
+`flow` の空の説明ブロックの後の `;` がそのメンバーをすでに足す所でも、
+そのメンバーのためだけに残るはずの後の行は分けます。
+その `;` の行は文をまとめて保つので、
+後に `end` とコメントしかなくても `;` は印字されます。
 `flow F[T]accDescr {`、改行、`};end %% keep; x` では、
 `;` が `F` にメンバーの `;` を与えます。
 そのため後の `flow F` の `end` は、

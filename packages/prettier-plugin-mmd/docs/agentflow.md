@@ -2825,8 +2825,8 @@ would stay only for that member is split, as
 directive before the block of the header moves with it. Where the line of the
 header keeps its own `;`, as in `global accDescr {};A[style:#x;]`, or the
 `global` is printed as written with the flow around it, the header stays and the
-`;` is no statement. So it is where the block follows a statement of the
-`global` and a later line is split, as with `G accDescr {`, a line break, and
+`;` is no statement. A later line is split in the same way where the block
+follows a statement of the `global`, as with `G accDescr {`, a line break, and
 `};H-->click;` before `accDescr%%{init:{}}%%{style:#abc}accDescr{};end` in a
 `flow`: the block moves and the line is split.
 
@@ -2836,8 +2836,9 @@ semicolons/header-line-block-semicolon-after-directive] [fixture:
 semicolons/header-line-block-semicolon-on-kept-line] [test: such a `;` of a
 `global` in a `flow` printed as written]
 
-So does the `;` after an empty description block of a `flow` where the line of
-that `;` keeps its statements together, so that it is printed although only
+A later line that would stay only for a member is also split where a `;` after
+an empty description block of a `flow` already adds that member: the line of
+that `;` keeps its statements together, so the `;` is printed although only
 `end` and a comment follow it. In `flow F[T]accDescr {`, a line break, and
 `};end %% keep; x`, it gives `F` the member `;`, and the `end` of a later
 `flow F` moves although the line rule then ignores a `;` there.
