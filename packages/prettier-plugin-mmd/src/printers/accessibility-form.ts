@@ -670,7 +670,7 @@ function commentsAfterAllowed(source: Source, end: number): boolean {
  */
 function dropsSeparatorThatTheLineRuleReads(
   source: Source,
-  range: Range,
+  range: readonly [number, number],
   start: number,
   edits: readonly TextEdit[],
 ): boolean {
