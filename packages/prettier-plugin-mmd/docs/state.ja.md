@@ -3132,14 +3132,18 @@ mermaid.js はその `state` を、方向の文を探した後に読むからで
 [fixture: multi-line-statements/next-line-direction-body-opening-in-body-joined]
 [fixture: multi-line-statements/next-line-direction-body-opening-after-kept-line]
 [fixture: multi-line-statements/next-line-direction-body-opening-after-brace-joined]
+[test: state: joins a classDef after a directive and a state inside a composite state]
 
 引用符の中の改行は、そこにあるディレクティブの中のものを除き、印字でも残ります。
 そのため、その後の `direction` は、引用符の中でも閉じ引用符の後でも、
 方向の文を作らず、改行を残す理由になりません。
 `state`、改行、`"review`、改行、`direction LR" as N` は、
 最初の行に `state "review` を置いて印字します。
+どの本体の中にもない文では、
 引用符の中の 1 行目に `direction` とその値があるとき、
 または値の前の `direction` でその行が終わるときは、引用符の前の改行を残します。
+複合状態の本体の中では、`state`、改行、`"x direction LR" as N` は、
+上と同じく結合します。
 引用符の中のディレクティブの改行は、
 mermaid.js が行を読む前にディレクティブを取り除くので、数えません。
 `state`、改行、`"review%%{init: {`、改行、`}}%% direction LR" as N` は、
@@ -3152,6 +3156,7 @@ mermaid.js が行を読む前にディレクティブを取り除くので、数
 [test: state: joins a floating note whose second line holds a direction]
 [test: state: keeps the line break before a quoted text whose directive holds its line break]
 [fixture: multi-line-statements/next-line-direction-quoted-body-opening]
+[test: state: joins a state before a quoted direction inside a composite state]
 
 `classDef c` の次の行の `fill:red` は、最初のスタイルの前に、
 [flowchart](./flowchart.ja.md#トークンの間の空白) と
