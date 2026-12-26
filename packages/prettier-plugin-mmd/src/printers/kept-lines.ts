@@ -20,6 +20,7 @@ import {
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
 } from "./flowchart-kept-lines.ts"
+import { printsBarePercentsBetween } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -113,8 +114,8 @@ export interface KeptLines {
    */
   readonly unjoined?: ReadonlySet<number>
   /**
-   * The starts of subgraph closings printed on lines of their own, in
-   * source order. Gaps inside statements need these before the block prints.
+   * The starts of graph closings printed on lines of their own, in source
+   * order. Gaps and descriptions need these before the block prints.
    */
   readonly splitClosings?: readonly number[]
 }
@@ -376,17 +377,15 @@ export function ignoredSemicolonAtCommentEnd(
  * Whether the line rule ignores the `;` at `offset` on its line as written
  * (common.md, The `style` and `classDef` lines), whether or not the tree has it
  * as a token: a `;` inside a comment that the line rule ignores is read through,
- * as one after it is. With `start`, whether it is still ignored on a line that
- * starts there.
+ * as one after it is. With `start` or `end`, read just that part of the line.
  */
 export function isIgnoredByLineRule(
   source: Source,
   offset: number,
   start: number = lineStartOf(source, offset),
+  end: number = lineEndOf(source, offset),
 ): boolean {
-  return ignoredSemicolonsIn(
-    readSegments(source, start, lineEndOf(source, offset)),
-  ).includes(offset)
+  return ignoredSemicolonsIn(readSegments(source, start, end)).includes(offset)
 }
 
 /**
@@ -2231,10 +2230,14 @@ export function completeKeptLines(
   joinsByRegions = true,
   printedByLayout?: (region: JoiningRegion) => boolean,
 ): KeptLines {
-  return withUnusualStyleEnds(
+  const lines = withUnusualStyleEnds(
     source,
     withJoinedLines(source, kept, joinsByRegions, printedByLayout),
   )
+  const descriptions = source.verbatimDescriptionLines
+  return descriptions === undefined
+    ? lines
+    : { ...lines, verbatim: new Set([...lines.verbatim, ...descriptions]) }
 }
 
 /**
@@ -2773,6 +2776,24 @@ export function printedIgnoredSemicolonsOf(
   }
   printedIgnoredSemicolonsBySource.set(source, printed)
   return printed
+}
+
+/**
+ * Whether the line rule ignores the `;` at `offset` on a printed line that ends
+ * at `end`: as `printedIgnoredSemicolonsOf`, also where the printer starts a new
+ * line at `end` for another reason than a closing, as before a section keyword.
+ * The rule reads the line with every `;` that it holds, once.
+ */
+export function isIgnoredOnPrintedLineEndingAt(
+  source: Source,
+  offset: number,
+  end: number,
+): boolean {
+  if (printedIgnoredSemicolonsOf(source).has(offset)) return true
+  const first = lineStartOf(source, offset)
+  const segments = readSegments(source, first, lineEndOf(source, first))
+  const cuts = [...findMovedClosingStarts(source), end].sort((a, b) => a - b)
+  return ignoredSemicolonsIn(cutSegments(segments, cuts)).includes(offset)
 }
 
 /**
@@ -3657,7 +3678,8 @@ interface ReadableSegment {
  * stays in the text, which the rule reads, and so does a comment of a diagram
  * that reads its comment lines. For a line as printed, the spacing `edits` in
  * source order apply, and the characters at the offsets in `omitted` are
- * skipped. An edit can include the colon between two gaps, which keeps its
+ * skipped. A line break inserted after a description starts a new segment.
+ * An edit can include the colon between two gaps, which keeps its
  * offset for the gaps it can reach. The replacement whitespace has no source
  * offset and is marked with -1.
  */
@@ -3683,12 +3705,25 @@ function readSegments(
   let nextRemoved = 0
   let nextTrivia = 0
   let nextEdit = 0
+
+  /** A line break or a line separator ends the reach of both rules. */
+  function endSegment(): void {
+    segments.push({ text, offsets })
+    text = ""
+    offsets = []
+  }
+
   for (let offset = start; offset < end; offset++) {
     const edit = edits[nextEdit]
     if (edit !== undefined && edit.range[0] === offset) {
-      text += edit.replacement
-      for (const character of edit.replacement)
-        offsets.push(character === ":" ? source.text.indexOf(":", offset) : -1)
+      if (edit.replacement === "\n") endSegment()
+      else {
+        text += edit.replacement
+        for (const character of edit.replacement)
+          offsets.push(
+            character === ":" ? source.text.indexOf(":", offset) : -1,
+          )
+      }
       nextEdit++
       offset = edit.range[1] - 1
       continue
@@ -3714,9 +3749,7 @@ function readSegments(
       (character === "\u2028" || character === "\u2029") &&
       (item === undefined || item.range[0] > offset)
     ) {
-      segments.push({ text, offsets })
-      text = ""
-      offsets = []
+      endSegment()
       continue
     }
     text += character
@@ -3906,13 +3939,22 @@ export function findPercentDirectionLines(
     return lineStartOf(source, direction.range[0])
   }
 
-  /** Whether the value would stay behind where the first line is a comment. */
+  /**
+   * Whether the value would stay behind where the first line of the printed
+   * statement is a comment. A line break between the words is printed as a
+   * space, so the printed statement takes more than one line only where a
+   * comment line or a directive with a line break stands between them.
+   */
   function isSplitByItsComment(
     direction: (typeof directions)[number],
   ): boolean {
     return (
       startsWithPercents(source, direction) &&
-      lineStartOf(source, direction.range[1]) !== lineOf(direction)
+      findTriviaBetween(source, ...direction.range).some(
+        (item) =>
+          item.type === "Comment" ||
+          source.text.slice(...item.range).includes("\n"),
+      )
     )
   }
 
@@ -4223,7 +4265,7 @@ function descriptionDirectionRule(
  * marks it reads before a direction line elsewhere. A line terminator before the
  * `{` stays, so a direction line that starts before it does not reach the gap.
  */
-function joinsDescriptionIntoDirectionLine(
+export function joinsDescriptionIntoDirectionLine(
   source: Source,
   from: number,
   to: number,
@@ -4312,9 +4354,10 @@ function findStayingLines(source: Source): KeptLines | null {
  * what follows the block starts with a direction value, which the direction line
  * reads across the line break that ends the text. A U+2028 or U+2029 in the text
  * stops the direction line before the `direction`. Between the block and the
- * value, a `;` is dropped or keeps the block as written, unless `staysPrinted`
- * says that it is printed, and a comment of `%%` and whitespace is printed `%%`,
- * which mermaid.js does not remove.
+ * value, a `;` is dropped or keeps the block as written, unless it is a
+ * character of an id, its line is a kept line, or `staysPrinted` says that it
+ * is printed, and a comment that is printed as `%%` alone stops the direction
+ * line.
  */
 export function joinsTextWithDirectionValue(
   source: Source,
@@ -4331,18 +4374,55 @@ export function joinsTextWithDirectionValue(
     read.includes("\u2029")
   )
     return false
+  const kept = findStayingLines(source)
   let position = skipRemoved(source, end)
-  while (
-    position < source.text.length &&
-    (isWhitespace(source.text[position]) ||
-      (source.text[position] === ";" && !staysPrinted(position)))
-  )
+  while (position < source.text.length) {
+    if (source.text[position] === ";") {
+      const line = lineStartOf(source, position)
+      if (
+        findTokenStartingAt(source, position)?.type === "Identifier" ||
+        kept?.joined.has(line) === true ||
+        kept?.verbatim.has(line) === true ||
+        staysPrinted(position)
+      )
+        break
+    } else if (!isWhitespace(source.text[position])) break
     position = skipRemoved(source, position + 1)
+  }
   return (
     findDirectionValueAt(source, position, rule) !== undefined &&
-    !findTriviaBetween(source, end, position).some(
-      (item) => source.text.slice(...item.range).trim() === "%%",
-    )
+    !printsBarePercentsBetween(source, end, position)
+  )
+}
+
+/**
+ * The diagram types whose printers keep a line that reads as a direction line
+ * at the first column, where the lexer reads `accDescr:` before it.
+ */
+const diagramTypesKeepingFirstColumn: ReadonlySet<string> = new Set([
+  "AgentflowDiagram",
+  "ErDiagram",
+  "FlowchartDiagram",
+  "RequirementDiagram",
+])
+
+/**
+ * Whether the line of the description block at `start` is printed at the first
+ * column, where the lexer tries the rules of `accDescr` before a direction
+ * line: it is written there, and it is a kept line with an indentation of its
+ * own, or the block is written with the `:` before the text is read
+ * (`isRewritten`, see `rewriteDirectiveBlocks`), which makes its line one.
+ */
+export function printsBlockAtFirstColumn(
+  source: Source,
+  start: number,
+  isRewritten: boolean,
+): boolean {
+  if (!diagramTypesKeepingFirstColumn.has(source.root.body.type)) return false
+  const line = lineStartOf(source, start)
+  return (
+    textRead(source, line, start) === "" &&
+    (isRewritten || findStayingLines(source)?.ownIndentation.has(line) === true)
   )
 }
 
@@ -4626,12 +4706,14 @@ function joinedLineClosings(
 }
 
 /**
- * The line of `offset` for the separator rule. A closing that the block
- * printer moves ends the preceding line and starts the next. Flowcharts
- * also read the `;` that is a statement of the enclosing subgraph
- * (docs/flowchart.md, Semicolons).
+ * The line of `offset` for descriptions and the separator rule. A closing
+ * that the block printer moves ends the preceding line and starts the next.
+ * Without the statements of the diagram, a graph also reads the `;` that is a
+ * statement of the enclosing block (docs/flowchart.md, Semicolons, and
+ * docs/agentflow.md, Kept lines). With them, as for the separators of an
+ * agentflow diagram, a line that is not joined is read by its statements.
  */
-function printedLineOf(
+export function printedLineOf(
   source: Source,
   offset: number,
   rules: SeparatorLineRules,
@@ -4639,21 +4721,23 @@ function printedLineOf(
   const { kept, statements } = rules
   const first = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
-  if (kept?.splitClosings === undefined) {
+  let splitClosings = statements === undefined ? kept?.splitClosings : undefined
+  let semicolons: PrintedLine["semicolons"] = "written"
+  if (splitClosings === undefined) {
     if (source.root.body.type === "StateDiagram" || kept?.verbatim.has(first))
       return { first, end, semicolons: "written" }
     if (!kept?.joined.has(first))
       return statements === undefined
         ? { first, end, semicolons: "separate" }
         : statementLineOf(source, offset, first, end, statements)
+    splitClosings = joinedLineClosings(source, kept, rules)
+    semicolons = "joined"
   }
-  const splitClosings =
-    kept.splitClosings ?? joinedLineClosings(source, kept, rules)
   const next = findFirstIndex(splitClosings, (start) => start > offset)
   return {
     first: Math.max(first, splitClosings[next - 1] ?? first),
     end: Math.min(end, splitClosings[next] ?? end),
-    semicolons: kept.splitClosings === undefined ? "joined" : "written",
+    semicolons,
   }
 }
 
@@ -4682,14 +4766,16 @@ function isInsideDescriptionBlock(source: Source, offset: number): boolean {
 
 /**
  * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
- * `style` and `classDef` lines). In flowcharts and swimlane diagrams, only
- * lines kept together can keep a `;` across statements. Look for the parts
- * of the rule in order, since printing spaces around an arrow can change
- * whether the colon reaches the hash (docs/flowchart.md, Semicolons).
- * Read only as far as the next split closing (see `printedLineOf`).
- * Other diagrams, and a gap inside a description block of a flowchart, whose
- * text is not split at a `;`, keep the gap if the rule ignores a `;` with or
- * without the separators (docs/sequence.md, Line separators).
+ * `style` and `classDef` lines). In flowchart, swimlane, and agentflow
+ * diagrams, on lines kept together, look for the parts of the rule in order,
+ * since printing spaces around an arrow can change whether the colon reaches
+ * the hash (docs/flowchart.md, Semicolons). Read only as far as the next split
+ * closing (see `printedLineOf`).
+ * Flowchart and swimlane diagrams do no more outside a description block,
+ * since only lines kept together can keep a `;` across statements. Agentflow
+ * and the other diagrams, and a gap inside a description block of a flowchart,
+ * whose text is not split at a `;`, also keep the gap if the rule ignores a
+ * `;` with or without the separators (docs/sequence.md, Line separators).
  */
 export function separatorsDecideLineRule(
   source: Source,
@@ -4700,9 +4786,9 @@ export function separatorsDecideLineRule(
     found = { rules: separatorLineRulesOf(source), decisions: new Map() }
     separatorLineRulesBySource.set(source, found)
   }
-  const { kept } = found.rules
+  const { kept, statements } = found.rules
   const line = printedLineOf(source, offset, found.rules)
-  const isGraph = kept?.splitClosings !== undefined
+  const isGraph = statements === undefined && kept?.splitClosings !== undefined
   const readsLineWhole = !isGraph || isInsideDescriptionBlock(source, offset)
   const key = `${line.first}:${line.end}:${readsLineWhole}`
   let decides = found.decisions.get(key)
@@ -4711,8 +4797,8 @@ export function separatorsDecideLineRule(
     const text = segments.map((segment) => segment.text).join(" ")
     decides =
       segments.length > 1 &&
-      ((isGraph &&
-        (kept.joined.has(line.first) || kept.verbatim.has(line.first)) &&
+      (((isGraph || source.root.body.type === "AgentflowDiagram") &&
+        (kept?.joined.has(line.first) || kept?.verbatim.has(line.first)) &&
         styleRuleStretch(text, text.lastIndexOf(";")) !== undefined) ||
         (readsLineWhole &&
           (ignoredSemicolonsIn(segments).length > 0 ||

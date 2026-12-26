@@ -1427,6 +1427,31 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A->>B:\u00a0\n",
   ],
   [
+    "U+00A0 before end after a message to title, a comment and a semicolon",
+    "sequenceDiagram\nloop x\nA->>title:\n%% c\n;\n\u00a0end",
+    "sequenceDiagram\n  loop x\n    A ->> title:\n    %% c\n\n  end\n",
+  ],
+  [
+    "U+2028 between a participant with style data and a message to title",
+    'sequenceDiagram\nparticipant P@{ "style":"x:#y" };\u2028;A->>title:;\nP->>A:ok\n',
+    'sequenceDiagram\n  participant P@{ "style":"x:#y" };\u2028;A->>title:;\n  P ->> A: ok\n',
+  ],
+  [
+    "U+2029 taken by an unclosed directive before a message to title",
+    "sequenceDiagram\nA->>B:style:#35;%%{init: {}\u2029;A->>title:;\n# h\nB->>A:y",
+    "sequenceDiagram\n  A->>B:style:#35;%%{init: {}\u2029;A->>title:;\n\n  # h\n  B ->> A: y\n",
+  ],
+  [
+    "U+2028 before a comment line after a message to title",
+    "sequenceDiagram\nA->>title:\u2028%% c\n# h\nB->>A:y\n",
+    "sequenceDiagram\n  A->>title:\u2028%% c\n# h\n  B ->> A: y\n",
+  ],
+  [
+    "U+00A0 after a message to title before a directive",
+    "sequenceDiagram\nA->>title:\u00a0\n%%{y}%%",
+    "sequenceDiagram\n  A->>title:\u00a0\n  %%{y}%%\n",
+  ],
+  [
     "U+3000 as the entire text of a note",
     "sequenceDiagram\nNote left of A:\u3000\n",
     "sequenceDiagram\n  Note left of A:\u3000\n",
@@ -1531,6 +1556,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "agentflow direction after a U+2029 and a comment line",
     "agentflow-beta TB\naccDescr {D;}\u2029%% c\ndirection TB;\n",
     "agentflow-beta TB\n  accDescr {D;} %% c\n  direction TB;\n",
+  ],
+  [
+    "U+00A0 after a flowchart style before a description block",
+    "flowchart TB\nA-->click;style A fill:#f00,stroke:red\u00a0;accDescr {d};\n",
+    "flowchart TD\n  A-->click;style A fill:#f00,stroke:red\u00a0;accDescr {d};\n",
+  ],
+  [
+    "U+00A0 after a style before a subgraph header with a description block",
+    "flowchart TD\nA-->click;style A fill:#f00,stroke:red\u00a0;subgraph s;accDescr {d};\nend\n",
+    "flowchart TD\n  A-->click;style A fill:#f00,stroke:red\u00a0;subgraph s;accDescr {d};\n  end\n",
   ],
   [
     "U+2029 after the ignored `;` of an agentflow style on a kept line",
@@ -2071,6 +2106,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "the line rule at U+2028 before classDef with end and a directive on one swimlane line",
     'swimlane-beta LR\nsubgraph S;A["style;"];\u2028B["classDef:#x"];end;%%{x}%%\n',
     'swimlane-beta LR\n  subgraph S;A["style;"];\u2028B["classDef:#x"]; end;%%{x}%%\n',
+  ],
+  [
+    "U+2028 before an `end` that stays on its line, in a flowchart",
+    'flowchart TD\nsubgraph S\nA["style: #z;"];\u2028end;B\n',
+    'flowchart TD\n  subgraph S\n    A["style: #z;"];\u2028end;B\n',
+  ],
+  [
+    "U+2028 and a space before an `end` that stays on its line, in a flowchart",
+    'flowchart TD\nsubgraph S\nA["style: #z;"];\u2028 end;B\n',
+    'flowchart TD\n  subgraph S\n    A["style: #z;"];\u2028 end;B\n',
   ],
   [
     "the line rule at U+2028 before accDescr with a semicolon after a moved flowchart end",
@@ -5572,6 +5617,16 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  includes\u2028%% c\n   \n  title T\n",
   ],
   [
+    "a gantt statement after a list on a joined line",
+    "gantt\nincludes\u2028%% c\n #a : 2024-01-01, 1d\n",
+    "gantt\n  includes\u2028%% c\n #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "a gantt directive line in a joined line",
+    "gantt\nincludes\u2028\n%% c\n   %%{x}%%\ntitle T\n",
+    "gantt\n  includes\u2028\n%% c\n   %%{x}%%\n  title T\n",
+  ],
+  [
     "a blank Gantt list starting with U+2029 before the comment",
     "gantt\nexcludes \u2029%% c\n ",
     "gantt\n  excludes \u2029%% c\n",
@@ -5707,6 +5762,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
  */
 const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
   [
+    [
+      "U+00A0 before a list of whitespace only",
+      "gantt\nincludes\u00a0%%{x}%% \n",
+      "gantt\n  includes\u00a0%%{x}%% \n",
+    ],
     [
       "U+00A0 after a title keyword",
       "gantt\ntitle\u00a0T\n",
@@ -6065,6 +6125,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirementDiagram\n  requirement a\u2028b {\n  }\n",
   ],
   [
+    "U+2028 and a comment in a quoted name before the class title and a hash comment",
+    'requirementDiagram\nclass "a\u2028%% note\nb"\ntitle\n# hash',
+    'requirementDiagram\n  class "a\u2028%% note\nb"\ntitle\n\n  # hash\n',
+  ],
+  [
     "U+2028 inside a class",
     "requirementDiagram\nrequirement r:::a\u2028b {\n}\n",
     "requirementDiagram\n  requirement r:::a\u2028b {\n  }\n",
@@ -6318,9 +6383,9 @@ const requirementLineSeparatorExamples: readonly (readonly [
 
 /**
  * Each example is a requirement diagram with a whitespace character other
- * than a space and a tab, which no file of this package may hold: U+00A0 and
- * U+FEFF. Where the lexer reads whitespace between units, a space stands for
- * it; in a name or a value they are characters of the text, and stay
+ * than a space and a tab (U+000C, U+00A0, or U+FEFF). Where the lexer reads
+ * whitespace between units, a space stands for it. In a name or a value these
+ * characters are part of the text and stay
  * (docs/requirement.md, Whitespace characters).
  */
 const requirementWhitespaceExamples: readonly (readonly [
@@ -6339,6 +6404,11 @@ const requirementWhitespaceExamples: readonly (readonly [
     "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
   ],
   [
+    "U+00A0 after the field value title before the closing brace",
+    "requirementDiagram\nelement e {\ntype: title\u00a0\n}\n",
+    "requirementDiagram\n  element e {\n    type: title\n\n  }\n",
+  ],
+  [
     "U+00A0 around the colon of a field",
     "requirementDiagram\nrequirement r {\nid\u00a0:\u00a01\n}\n",
     "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
@@ -6347,6 +6417,21 @@ const requirementWhitespaceExamples: readonly (readonly [
     "U+00A0 around the units of a relationship",
     "requirementDiagram\na\u00a0-\u00a0satisfies\u00a0->\u00a0b\n",
     "requirementDiagram\n  a - satisfies -> b\n",
+  ],
+  [
+    "U+00A0 after the target title before another relationship",
+    'requirementDiagram\n"a;b" - copies -> title\u00a0\nb - copies -> c',
+    'requirementDiagram\n  "a;b" - copies -> title\n\n  b - copies -> c\n',
+  ],
+  [
+    "U+00A0 between the target title and a semicolon",
+    'requirementDiagram\n"a;b" - copies -> title\u00a0;\nb - copies -> c',
+    'requirementDiagram\n  "a;b" - copies -> title\u00a0;\n  b - copies -> c\n',
+  ],
+  [
+    "a form feed after the semicolon following the target title",
+    'requirementDiagram\n"a;b" - copies -> title;\f\nb - copies -> c',
+    'requirementDiagram\n  "a;b" - copies -> title;\n  b - copies -> c\n',
   ],
   [
     "U+00A0 around the comma of a list of classes",
@@ -9759,6 +9844,168 @@ describe("a sequence diagram with U+00A0 after `title:`", () => {
       "sequenceDiagram\n  A ->> title:\n  %%\u00a0\n",
     ],
   ])("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
+ * Line whitespace and a dropped semicolon leave the comment on a line of
+ * its own. The space after the mark is then dropped where the diagram reads
+ * the bare mark the same way (docs/compatibility.md, A line of `%%` alone).
+ */
+describe("an indented line of %% alone", () => {
+  it.each([
+    [
+      "pie with U+00A0 before %% alone below accDescr: after an unread line",
+      'pie %%{! style:#x}%% accTitle:;\naccDescr:\n\u00a0%% \n"a": 1\n',
+      'pie %%{! style:#x}%% accTitle:;\n  accDescr:\n  %% \n  "a": 1\n',
+    ],
+    [
+      "sequence with U+00A0 before %% alone",
+      "sequenceDiagram\nautonumber\n\u00a0%% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "sequence with U+2028 before %% alone",
+      "sequenceDiagram\nautonumber\n\u2028%% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "sequence with U+2029 before %% alone",
+      "sequenceDiagram\nautonumber\n\u2029%% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "sequence with U+00A0 before a dropped semicolon and %% alone",
+      "sequenceDiagram\nautonumber\n\u00a0; %% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "agentflow with U+00A0 before %% alone",
+      "agentflow-beta TB\nA\n\u00a0%% \nA --> B\n",
+      "agentflow-beta TB\n  A\n  %%\n  A --> B\n",
+    ],
+    [
+      "architecture with U+00A0 before %% alone",
+      "architecture-beta\n\u00a0%% \nservice a\n",
+      "architecture-beta\n  %%\n  service a\n",
+    ],
+    [
+      "class with U+00A0 before %% alone",
+      "classDiagram\nclass A\n\u00a0%% \nA --> B\n",
+      "classDiagram\n  class A\n  %%\n  A --> B\n",
+    ],
+    [
+      "cynefin with U+00A0 before %% alone",
+      'cynefin-beta\ncomplex\n\u00a0%% \n  "a"\n',
+      'cynefin-beta\n  complex\n    %%\n    "a"\n',
+    ],
+    [
+      "eventmodeling with U+00A0 before %% alone",
+      "eventmodeling\ntf 01 ui A\n\u00a0%% \ntf 02 cmd B\n",
+      "eventmodeling\ntf 01 ui A\n%%\ntf 02 cmd B\n",
+    ],
+    [
+      "gantt with U+00A0 before %% alone",
+      "gantt\n\u00a0%% \ntitle T\n",
+      "gantt\n  %%\n  title T\n",
+    ],
+    [
+      "gitgraph with U+00A0 before %% alone",
+      "gitGraph\n\u00a0%% \ncommit\n",
+      "gitGraph\n  %%\n  commit\n",
+    ],
+    [
+      "ishikawa with U+00A0 before %% alone",
+      "ishikawa\nR\n\u00a0%% \n",
+      "ishikawa\n  R\n  %%\n",
+    ],
+    [
+      "journey with U+00A0 before %% alone",
+      "journey\ntitle T\n\u00a0%% \na: 3: Me\n",
+      "journey\n  title T\n  %%\n  a: 3: Me\n",
+    ],
+    [
+      "kanban with U+00A0 before %% alone",
+      "kanban\na[A]\n\u00a0%% \n  b[B]\n",
+      "kanban\n  a[A]\n    %%\n    b[B]\n",
+    ],
+    [
+      "mindmap with U+00A0 before %% alone",
+      "mindmap\nroot\n\u00a0%% \n  a\n",
+      "mindmap\n  root\n    %%\n    a\n",
+    ],
+    [
+      "packet with U+00A0 before %% alone",
+      'packet-beta\n\u00a0%% \n0-7: "a"\n',
+      'packet-beta\n  %%\n  0-7: "a"\n',
+    ],
+    [
+      "pie with U+00A0 before %% alone",
+      'pie\n\u00a0%% \n"a": 1\n',
+      'pie\n  %%\n  "a": 1\n',
+    ],
+    [
+      "quadrant with U+00A0 before %% alone",
+      "quadrantChart\nx-axis a\n\u00a0%% \nP: [0.3, 0.4]\n",
+      "quadrantChart\n  x-axis a\n  %%\n  P: [0.3, 0.4]\n",
+    ],
+    [
+      "radar with U+00A0 before %% alone",
+      "radar-beta\naxis a, b, c\n\u00a0%% \ncurve x{1,2,3}\n",
+      "radar-beta\n  axis a, b, c\n  %%\n  curve x{1, 2, 3}\n",
+    ],
+    [
+      "railroad with U+00A0 before %% alone",
+      'railroad-peg-beta\n\u00a0%% \nr <- "x" ;\n',
+      'railroad-peg-beta\n  %%\n  r <- "x";\n',
+    ],
+    [
+      "requirement with U+00A0 before %% alone",
+      "requirementDiagram\n\u00a0%% \nelement a {\n}\n",
+      "requirementDiagram\n  %%\n  element a {\n  }\n",
+    ],
+    [
+      "state with U+00A0 before %% alone",
+      "stateDiagram-v2\n\u00a0%% \na --> b\n",
+      "stateDiagram-v2\n  %%\n  a --> b\n",
+    ],
+    [
+      "timeline with U+00A0 before %% alone",
+      "timeline\n\u00a0%% \na : b\n",
+      "timeline\n  %%\n  a : b\n",
+    ],
+    [
+      "treemap with U+00A0 before %% alone",
+      'treemap-beta\n"a"\n\u00a0%% \n  "b": 1\n',
+      'treemap\n  "a"\n%%\n    "b": 1\n',
+    ],
+    [
+      "treeview with U+00A0 before %% alone",
+      'treeView-beta\n"a"\n\u00a0%% \n    "b"\n',
+      'treeView-beta\n  "a"\n%%\n    "b"\n',
+    ],
+    [
+      "usecase with U+00A0 before %% alone",
+      "usecase-beta\nactor A\n\u00a0%% \nactor B\n",
+      "usecase-beta\n  actor A\n  %%\n  actor B\n",
+    ],
+    [
+      "venn with U+00A0 before %% alone",
+      "venn-beta\nset A\n\u00a0%% \nset B\n",
+      "venn-beta\n  set A\n  %%\n  set B\n",
+    ],
+    [
+      "wardley with U+00A0 before %% alone",
+      "wardley-beta\n\u00a0%% \ncomponent a [0.5, 0.5]\n",
+      "wardley-beta\n  %%\n  component a [0.5, 0.5]\n",
+    ],
+    [
+      "xychart with U+00A0 before %% alone",
+      "xychart-beta\nx-axis [a, b]\n\u00a0%% \nbar [1, 2]\n",
+      "xychart-beta\n  x-axis [a, b]\n  %%\n  bar [1, 2]\n",
+    ],
+  ])("drops the trailing space in %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })
@@ -53193,6 +53440,200 @@ describe("an agentflow comment after a line separator that holds a direction", (
       "agentflow: formats a label with a comment whose direction follows another U+2029",
       'agentflow-beta TB\nA["x"\u2028%% c\u2029direction LR\n]\n',
       'agentflow-beta TB\n  A["x" %% c\u2029direction LR\n    ]\n',
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a direction line that the printed line must keep reading", () => {
+  it.each([
+    [
+      "ER: keeps a direction line with TB that a comment line splits on its line",
+      "erDiagram\naccDescr {\u2028a} %% direction\n%% c\nTB\n",
+      "erDiagram\n  accDescr {\u2028a} %% direction\n    %% c\n    TB\n",
+    ],
+    [
+      "requirement: keeps a direction line that a directive with a line break splits on its line",
+      "requirementDiagram\naccDescr {a} %% direction %%{init:\n{}}%% TB\n",
+      "requirementDiagram\naccDescr { a } %% direction %%{init:\n{}}%% TB\n",
+    ],
+    [
+      "requirement: puts a direction line over lines that starts with %% on a line of its own where it gives the direction that the diagram has",
+      "requirementDiagram\naccDescr {\u2028x} %% direction\nTB\n",
+      "requirementDiagram\n  accDescr: x\n  %% direction TB\n",
+    ],
+    [
+      "ER: puts a direction line on a line of its own where a line that a comment joins gives the same direction",
+      "erDiagram\naccDescr {a\u2028%% c\nb} %% direction LR\naccDescr {\u2028y} %% direction LR\n",
+      "erDiagram\n  accDescr {a\u2028%% c\nb} %% direction LR\n  accDescr: y\n  %% direction LR\n",
+    ],
+    [
+      "requirement: keeps a direction line where a line that a comment joins gives another direction",
+      "requirementDiagram\naccDescr {a\u2028%% c\nb} %% direction LR\naccDescr {\u2028y} %% direction TB\n",
+      "requirementDiagram\n  accDescr {a\u2028%% c\nb} %% direction LR\n  accDescr {\u2028y} %% direction TB\n",
+    ],
+    [
+      "ER: keeps U+2028 inside an empty description block before a direction line on its line",
+      "erDiagram\nA accDescr {\u2028} %% direction LR\n",
+      "erDiagram\n  A accDescr {\u2028} %% direction LR\n",
+    ],
+    [
+      "requirement: keeps U+2029 inside an empty description block after a closing brace before a direction line",
+      "requirementDiagram\nrequirement r {\n} accDescr {\u2029} %% direction LR\n",
+      "requirementDiagram\n  requirement r {\n  } accDescr {\u2029} %% direction LR\n",
+    ],
+    [
+      "ER: prints {} for an empty description block with U+2028 where the direction line leaves its line",
+      "erDiagram\nA accDescr {\u2028} %% direction\nTB\n",
+      "erDiagram\n  A\n  accDescr {}\n  %% direction TB\n",
+    ],
+    [
+      "requirement: keeps the quotes of a name on the line of a direction line that stays",
+      'requirementDiagram\nr - contains -> "x" accDescr {\u2028} %% direction LR\n',
+      'requirementDiagram\n  r - contains -> "x" accDescr {\u2028} %% direction LR\n',
+    ],
+    [
+      "agentflow: formats a label whose comment after U+2028 holds direction without a value",
+      'agentflow-beta\nA["x"\u2028%% direction?\u2029direction LR\n]\n',
+      'agentflow-beta\n  A["x" %% direction?\u2029direction LR\n    ]\n',
+    ],
+    [
+      "agentflow: formats a heading whose comment holds direction without a value",
+      'agentflow-beta\nflow f["x\u2028direction LR"\u2029%% direction none\n]\nA\nend\n',
+      'agentflow-beta\n  flow f["x\u2028direction LR" %% direction none\n    ]\n    A\n  end\n',
+    ],
+    [
+      "agentflow: formats a label whose comment follows a U+2028 of a quoted label",
+      'agentflow-beta\nA["x\u2028y"\u2029%% direction LR\n]\n',
+      'agentflow-beta\n  A["x\u2028y" %% direction LR\n    ]\n',
+    ],
+    [
+      "agentflow: formats a heading whose comment follows a U+2028 of a quoted title",
+      'agentflow-beta\nflow f["x\u2028y"\u2029%% direction LR\n]\nA\nend\n',
+      'agentflow-beta\n  flow f["x\u2028y" %% direction LR\n    ]\n    A\n  end\n',
+    ],
+    [
+      "agentflow: formats a label whose comment stands after a line break in the brackets",
+      "agentflow-beta\nA[\nx\u2028%% direction LR\n]\n",
+      "agentflow-beta\n  A[\n    x %% direction LR\n    ]\n",
+    ],
+    [
+      "agentflow: formats a link label whose comment stands after a line break after the |",
+      "agentflow-beta\nA -->|\nx\u2029%% direction RL\n| B\n",
+      "agentflow-beta\n  A -->|\n    x %% direction RL\n    | B\n",
+    ],
+    [
+      "agentflow: formats a label whose comment with a directive follows a line break in a quoted label",
+      'agentflow-beta\nA["start\nlast"\u2028%%{init: {}}%%%% direction LR\n]\n',
+      'agentflow-beta\n  A["start\nlast" %%{init: {}}%% %% direction LR\n    ]\n',
+    ],
+    [
+      "agentflow: keeps a link label where the brackets of an earlier label close before the comment",
+      'agentflow-beta\nA["x\ny"]-->|z\u2028%% direction TD\n|B\n',
+      'agentflow-beta\n  A["x\ny"]-->|z\u2028%% direction TD\n|B\n',
+    ],
+    [
+      "agentflow: quotes a bare label before a link label that stays as written",
+      "agentflow-beta\nA[x\ny]-->|z\u2028%% direction TD\n|B\n",
+      'agentflow-beta\n  A["x\ny"]-->|z\u2028%% direction TD\n|B\n',
+    ],
+    [
+      "ER: puts a direction line that starts with %%{ on a line of its own",
+      "erDiagram\naccDescr {\u2028a} %%{ }%% direction LR\n",
+      "erDiagram\n  accDescr: a\n  %%{ }%% direction LR\n",
+    ],
+    [
+      "agentflow: keeps a label as written where only the later direction in the comment has a value",
+      "agentflow-beta\nA[x\u2028%% direction? direction LR\n]\n",
+      "agentflow-beta\nA[x\u2028%% direction? direction LR\n]\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a line separator on an agentflow line with semicolons", () => {
+  it.each([
+    [
+      "agentflow: keeps U+2028 after the `{` when a space before `#` goes",
+      'agentflow-beta TB\nA["x;style"];accDescr {\u2028 a};B:[ #z];D\n',
+      'agentflow-beta TB\n  A["x;style"];accDescr {\u2028 a};B:[#z];D\n',
+    ],
+    [
+      "agentflow: keeps U+2028 after the `{` when an arrow gains spaces",
+      'agentflow-beta TB\naccDescr {\u2028 a};B["b;style:"]-->C[#z];\n',
+      'agentflow-beta TB\n  accDescr {\u2028 a};B["b;style:"] --> C[#z];\n',
+    ],
+    [
+      "agentflow: keeps U+2029 after the `{` on a line with `classDef`",
+      'agentflow-beta TB\nA["x;classDef"];accDescr {\u2029 a};B:[ #z];D\n',
+      'agentflow-beta TB\n  A["x;classDef"];accDescr {\u2029 a};B:[#z];D\n',
+    ],
+    [
+      "agentflow: keeps U+2028 after an arrow when a label holds `: #`",
+      'agentflow-beta TB\nA["x;style"];B-->\u2028C["a: #z;"]\n',
+      'agentflow-beta TB\n  A["x;style"];B -->\u2028C["a: #z;"]\n',
+    ],
+    [
+      "agentflow: keeps U+2028 before the `;` of a style",
+      "agentflow-beta TB\nA\nstyle A fill:#f00\u2028;\n",
+      "agentflow-beta TB\n  A\n  style A fill:#f00\u2028;\n",
+    ],
+    [
+      "agentflow: prints a space for U+2028 without `style` or `classDef`",
+      'agentflow-beta TB\naccDescr {\u2028 a};B["b;x:"]-->C[#z];\n',
+      'agentflow-beta TB\n  accDescr { a};B["b;x:"] --> C[#z];\n',
+    ],
+    [
+      "agentflow: prints a space for U+2028 when `:` precedes `style`",
+      'agentflow-beta TB\naccDescr {\u2028 a};B["b;:style"]-->C[#z];\n',
+      'agentflow-beta TB\n  accDescr { a};B["b;:style"] --> C[#z];\n',
+    ],
+    [
+      "agentflow: drops U+2028 when the statements move to separate lines",
+      'agentflow-beta TB\nA["style"];accDescr {\u2028 a};B:[ #z];D\n',
+      'agentflow-beta TB\n  A["style"]\n  accDescr: a\n  B:["#z"]\n  D\n',
+    ],
+    [
+      "agentflow: reads only up to an `end` that moves with the `#`",
+      'agentflow-beta TB\nflow F\nA-->\u2028B["x;style:"]; end %% #x;\n',
+      'agentflow-beta TB\n  flow F\n    A --> B["x;style:"];\n  end %% #x;\n',
+    ],
+    [
+      "agentflow: keeps U+2028 when the written line has an ignored `;`",
+      "agentflow-beta TB\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "agentflow-beta TB\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "agentflow: keeps U+2028 when only a space would hide a `;`",
+      'agentflow-beta TB\nA["style"]-->\u2028B[":#x"]; %%{init: {}}%%\n',
+      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"]; %%{init: {}}%%\n',
+    ],
+    [
+      "agentflow: keeps U+2028 between statements to keep a label's `;`",
+      'agentflow-beta TB\nB["style"];\u2028C[":#x;"]\n',
+      'agentflow-beta TB\n  B["style"];\u2028C[":#x;"]\n',
+    ],
+    [
+      "agentflow: keeps U+2028 before an `end` of a flow that stays on its line",
+      'agentflow-beta TB\nflow F\nA["style: #z;"];\u2028end;B\n',
+      'agentflow-beta TB\n  flow F\n    A["style: #z;"];\u2028end;B\n',
+    ],
+    [
+      "agentflow: keeps U+2028 before an `end` of `global` that stays on its line",
+      'agentflow-beta TB\nglobal\nA["style: #z;"];\u2028end;B\n',
+      'agentflow-beta TB\n  global\n    A["style: #z;"];\u2028end;B\n',
+    ],
+    [
+      "agentflow: drops U+2029 at the start of a description that loses its braces",
+      'agentflow-beta TB\nA["classDef;"];accDescr {\u2029 t: #q;}\n',
+      'agentflow-beta TB\n  A["classDef;"];accDescr: t: #q;\n',
+    ],
+    [
+      "agentflow: drops U+2028 at the end of a description that loses its braces",
+      'agentflow-beta TB\nA["classDef;"];accDescr {t: #q; \u2028 }\n',
+      'agentflow-beta TB\n  A["classDef;"];accDescr: t: #q;\n',
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)

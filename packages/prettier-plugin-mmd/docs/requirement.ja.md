@@ -139,10 +139,21 @@ Prettier は、CSS の `a{\ncolor:red;\n}` を、
 
 [fixture: multi-line-statements/header-directive-continuation]
 
-`{` の前の空白 1 つは、引用符のない名前でもどのみち要るので、
-文の形は 1 つになります。
+`{` の前の空白 1 つは、引用符のない名前の後にも置きます。
+ただし、`title` は除きます。
 
 [fixture: bodies/opening-brace-after-one-space]
+
+引用符のない `title`（大文字小文字は問いません）には `{` を接して置きます。
+`element title{` や `requirement title{` のように名前が `title` の場合も、
+`element e:::abc, TITLE{` のように最後のクラスが `title` の場合も同じです。
+空白を置くと、mermaid.js は `title` と空白と `{` を題として読み、
+文法がこれを拒否するためです
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: bodies/title-as-element-name]
+[fixture: bodies/title-as-requirement-name]
+[fixture: bodies/title-as-last-class]
 
 requirement の種類のキーワードは 6 つあり、
 mermaid.js の文書の例が使う大文字小文字で印字します。
@@ -169,7 +180,9 @@ Prettier は、ブロックの先頭と末尾の空行を落とします。
 
 [fixture: bodies/empty-body-on-two-lines]
 
-本体の先頭と末尾の空行も落とします（[空行](#空行)を参照）。
+本体の先頭と末尾の空行も落とします。
+ただし、`title` で終わる行の後に、
+次の行が題と読まれないように置く空行は落としません ([空行](#空行)を参照)。
 Prettier は、ブロックの先頭と末尾の空行を落とします。
 本体の開始と終了の波括弧のすぐ内側に空行を置かない形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -447,8 +460,8 @@ keeps its quotes]
 を見てください。
 空白とタブについて、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 requirement と element のヘッダーのキーワードと名前の間に空白 1 つを与えます。
-Prettier は `return  x` を `return x;` と印字し、
-開始波括弧の前の空白とタブにも、同じ規則が空白 1 つを与えます。
+Prettier は `return  x` を `return x;` と印字します。
+開始波括弧の前の空白については、[本体](#本体)を参照してください。
 
 [fixture: names/inner-whitespace-kept] [fixture: names/outer-whitespace-dropped]
 
@@ -509,7 +522,7 @@ requirementDiagram
 ### 関係文の空白
 
 関係文は、左の名前、`-` または `<-`、関係、`->` または `-`、右の名前の間を、
-書かれ方によらず空白 1 つにします。
+引用符のない `title` の後を除いて、空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 2 つのものの間に置く、ほかの記号の両側の空白とタブを、空白 1 つずつにします。
@@ -519,6 +532,16 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 [fixture: relationship-spacing/spaces-and-touching]
 [fixture: relationship-spacing/one-space-between-units]
 [fixture: relationship-spacing/string-names]
+
+左の名前が引用符のない `title` なら、
+`title- satisfies -> b` や `title<- copies - a` のように、
+最初の記号を名前に接して置きます。
+空白を置くと、mermaid.js は関係文を題として読み、
+拒否するためです
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: relationship-spacing/title-as-left-name]
+[fixture: relationship-spacing/title-as-left-name-reverse]
 
 矢印の向きは書かれたまま残します。
 `b <- copies - a` は `a - copies -> b` と印字しません。
@@ -1405,12 +1428,27 @@ requirementDiagram
 mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
-1 つは複数の行にわたるときで、値がコメント行の後に取り残されるためです。
+1 つは印字の形が 2 行以上になるときで、
+語の間にコメント行や改行を持つディレクティブがある場合がその例です。
+このとき値はコメント行の後に取り残されます。
 もう 1 つは図の最後の方向の文で、それがないと方向が変わるときです。
 ほかの所では、この決まりは何も残さず、ほかの決まりで残らない文は 1 行に分け、
 描きは変わりません。
-`%%{` で始まる文字はディレクティブで、何もまとめて残しません。
+コメントやディレクティブでほかの行とつながる行の方向の文は、そこに残るので、
+この判断に数えます。
+mermaid.js は `%%{` で始まるコメント行を取り除きません。
+そのため `%%{ }%%` のように、ディレクティブを除いてもそう始まる文字は、
+何もまとめて残しません。
+このように残る行では、U+2028 や U+2029 を持つ空の `accDescr` ブロックは、
+`{}` にすると行が方向の行とつながる場合、
+書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)）。
+名前の引用符も、残すほかの行と同じく残します。
 
+[test: requirement: keeps a direction line that a directive with a line break splits on its line]
+[test: requirement: puts a direction line over lines that starts with %% on a line of its own where it gives the direction that the diagram has]
+[test: requirement: keeps a direction line where a line that a comment joins gives another direction]
+[test: requirement: keeps U+2029 inside an empty description block after a closing brace before a direction line]
+[test: requirement: keeps the quotes of a name on the line of a direction line that stays]
 [test: requirement: keeps a direction line that starts with %% on the line of a description block]
 [test: requirement: keeps a direction line that starts with %% after a description block over lines]
 [test: requirement: keeps a direction line that starts with %% after a relationship]
@@ -1434,6 +1472,7 @@ mermaid.js が取り除きます。
 ### 空行
 
 連続する空行は 1 つにし、図の先頭と末尾、本体の先頭と末尾の空行は落とします。
+ただし、次の段落で述べる空行は除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は空行の連なりを 1 つにし、
 ファイルやブロックの初めと終わりの空行を落とします。
@@ -1458,6 +1497,57 @@ Prettier は、空白とタブだけの行を空行として印字するので�
 [test: requirement whitespace-only line of U+3000]
 [test: requirement whitespace-only line of U+2028]
 [test: requirement whitespace-only line of U+2029]
+
+mermaid.js が引用符のない
+`title`（大文字小文字は問いません）で終わると読む行の後は、
+そのままでは次の行が題と読まれ、図が拒否される所で、空行を 1 つ印字します。
+この語は、関係文の右の名前、`:::` の後の最後のクラス、
+残る改行より後にある `class` 文の最後のクラス、`id`、`text`、`type`、
+`docRef` の値のどれかです。
+mermaid.js は、`title`、空白文字 1 つ（改行も含みます）、`#`、`;`、
+改行のどれでもない文字（1 文字以上）を、
+題として読みます
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)の規則 1)。
+空行があると、最初の改行の次の文字は改行になります。
+次の行は、文、フィールド、`#` コメント、ディレクティブの行、
+本体の `}` のどれでもかまいません。
+
+[fixture: comments/title-as-target-before-hash]
+[fixture: accessibility-statements/title-after-class-and-space]
+[fixture: directives/class-kept-on-lines-title-before-hash]
+[fixture: blank-lines/title-as-id-value]
+[fixture: blank-lines/title-as-text-value]
+[fixture: blank-lines/title-as-final-value]
+[fixture: blank-lines/title-as-docref-value]
+[fixture: blank-lines/title-in-mixed-case]
+[fixture: directives/title-before-ignored-semicolon-and-space]
+[fixture: blank-lines/title-before-directive-line]
+
+mermaid.js は `%% c` のようなコメント行を、
+直前の空行やディレクティブだけの行と一緒に取り除きます。
+こうしたコメント行が続くときは、必要な空行を最後のコメント行の後に置きます。
+`%%` だけの行は mermaid.js が取り除かないので、その前に空行を置きます。
+
+[fixture: blank-lines/title-as-final-value-before-comment]
+[fixture: directives/directive-after-title-before-comment]
+[fixture: directives/spaced-directives-after-title-and-comment]
+[fixture: blank-lines/title-before-bare-percents]
+
+空行がなくても mermaid.js が題と読まない所には、空行を足しません。
+`title` の後の同じ行に空白が残る所、次の行が 1 桁目から `#` コメントで始まる所、
+次の行が 1 桁目から始まる、空白を挟まないディレクティブだけの行である所、
+そして図の末尾です。
+引用符で囲んだ名前と値、`class`、`classDef`、
+`style` のキーワードと同じ行の名前は、別の文脈で読まれます。
+
+[fixture: directives/after-spaced-directive-after-title]
+[fixture: blank-lines/title-before-hash-at-first-column-zero-width]
+[fixture: directives/comment-line-after-relationship-to-title]
+[fixture: blank-lines/title-at-end-of-diagram]
+[fixture: directives/after-quoted-title]
+[fixture: comments/title-in-class-before-hash]
+[fixture: directives/after-class-definition-value-title]
+[fixture: directives/after-style-value-title]
 
 コメント行とディレクティブの行の前後の空行も、同じに扱います。
 
@@ -1717,10 +1807,17 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
-その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
-`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-書かれたまま残します。
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
@@ -2442,7 +2539,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/after-statement-at-end-of-line]
 
-ディレクティブだけの行の前の行が、
+空白を挟まないディレクティブだけの行の前の行が、
 引用符のない名前か値の `title` (大文字小文字は問いません) と、
 それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
 そのディレクティブの行を 1 桁目に置きます。
@@ -2468,6 +2565,13 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
 字下げは `title` と一緒には読まれないので、
 ほかのディレクティブの行と同じく字下げします。
+mermaid.js が取り除くコメント行 (`%% c` など) の前では、
+ディレクティブの行もコメントと一緒に取り除かれるので字下げします。
+`title` の後の同じ行に空白が残らず、mermaid.js が次に読む行で、
+ディレクティブの間に空白がある場合は、
+その行の前に空行を置き ([空行](#空行)を参照)、字下げします。
+1 桁目に置いたディレクティブの行の下では、ディレクティブだけの行は、
+間に空白があっても 1 桁目に置き、段をそろえます。
 引用符で囲んだ `title` の後と、`class`、`classDef`、
 `style` のキーワードの行にある `title` の後も字下げします。
 どちらの場合も、mermaid.js は次の行を続けて読みません。
@@ -2475,6 +2579,17 @@ mermaid.js が次に読む行が空の場合 (テキストの末尾のコメン�
 [fixture: directives/after-spaced-directive-after-title]
 [fixture: directives/empty-line-after-relationship-to-title]
 [fixture: directives/after-relationship-to-title-before-end-comment]
+[fixture: directives/spaced-directives-after-title-before-brace]
+[fixture: directives/spaced-directives-after-title-before-relationship]
+[fixture: directives/directive-after-title-before-comment]
+[fixture: directives/directives-after-title-around-comment]
+[fixture: directives/directive-after-title-before-hash-comment]
+[fixture: directives/spaced-directives-below-first-column]
+[fixture: directives/spaced-directives-after-title-and-comment]
+[fixture: directives/title-blank-and-directive-before-brace]
+[fixture: directives/title-blank-and-directive-at-end]
+[fixture: directives/title-comment-blank-and-directive-before-brace]
+[fixture: directives/title-directive-comment-blank-and-directive-at-end]
 [fixture: directives/after-quoted-title]
 [fixture: directives/after-class-statement-with-title]
 [fixture: directives/after-class-definition-value-title]

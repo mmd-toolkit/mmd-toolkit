@@ -1258,12 +1258,25 @@ A direction statement whose text before `direction` starts with `%%`, as the
 `%% direction LR` after a description block does, is a comment at the start of a
 line, which mermaid.js removes. Such a statement stays on the line of the
 statement before it, and that line keeps its statements together, in two cases:
-where it runs over several lines, since the value would stay behind the comment
-line, and where it is the last direction statement of a diagram or a subgraph
-and the direction would change without it. Elsewhere this rule keeps nothing,
-and a statement that no other rule keeps goes to a line of its own, which draws
-the same. Text that starts with `%%{` is a directive and keeps nothing together.
+where its printed form takes more than one line, as where a comment line or a
+directive with a line break stands between its words, since the value would stay
+behind the comment line, and where it is the last direction statement of a
+diagram or a subgraph and the direction would change without it. Elsewhere this
+rule keeps nothing, and a statement that no other rule keeps goes to a line of
+its own, which draws the same. A direction statement on a line that a comment or
+a directive joins to another line stays there, and counts for that question.
+mermaid.js removes no comment line that starts with `%%{`, so a text that still
+starts so once its directives are removed, as `%%{ }%%` does, keeps nothing
+together. On a line that stays in this way, an empty `accDescr` block that holds
+a U+2028 or a U+2029 is printed as written where `{}` would join the line with a
+direction line (see [Line separators](./sequence.md#line-separators)).
 
+[test: ER: puts a direction line that starts with %%{ on a line of its own]
+[test: ER: keeps a direction line with TB that a comment line splits on its
+line] [test: ER: puts a direction line on a line of its own where a line that a
+comment joins gives the same direction] [test: ER: keeps U+2028 inside an empty
+description block before a direction line on its line] [test: ER: prints {} for
+an empty description block with U+2028 where the direction line leaves its line]
 [test: ER: keeps a direction line that starts with %% on the line of a
 description block] [test: ER: keeps a direction line that starts with %% after
 an attribute block] [test: ER: keeps a direction line that starts with %% after
@@ -2259,15 +2272,15 @@ erDiagram
 
 ### Accessibility statements
 
-A `;` that the line rule ignores after a description block does not prevent the
-one-line colon form; its written source remains after the description: a line
-that holds a `;` other than one that separates statements keeps it where it is
-(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), and the
-block is printed in the one-line form with the colon that the examples write
-(see
-[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+The [line rule](./compatibility.md#lines-that-hold-a-) ignores the `;` in
+`accDescr {style:#x};` both as written and in the
+[one-line colon form](./compatibility.md#a-description-block-on-one-line)
+`accDescr: style:#x;`. In `A["style:"]accDescr{# d};`, the space after
+`accDescr:` would separate the `:` of `style:` from the `#` and add the `;` to
+the description. The whole line stays as written.
 
-[fixture: accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: accessibility-statements/block-trailing-ignored-semicolon] [fixture:
+accessibility-statements/block-opening-gap]
 
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it, as the colon of a key does (see
@@ -2646,9 +2659,10 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+before a comment after something on its line. In a description block in a
+`subgraph` that keeps its braces, the run stays as written. A U+2028 or a U+2029
+does not end a line of the text, so one between parts of the text stays as
+written, with the spaces and tabs between it and the text before it on its line.
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -2656,16 +2670,22 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace follows such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, and one space stands before the `}`
-where whitespace stood on either side of the `;`; after another `;` with only
-whitespace and directives between them, it stays as written. The formatter keeps
-other whitespace at the end of a line of text, such as a no-break space, as
-written where the block keeps its braces and something other than whitespace
-follows it before the `}`. Elsewhere, and where the only line of text stands on
-the line of the `{`, it prints it as it prints spaces and tabs there. At the end
-of a line of text other than the last, a no-break space and a U+3000 change the
-accessible text, so they stay as written.
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. At the end of a line of text
+other than the last, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [test: accessibility blocks: er runs before an ignored semicolon that text
 follows] [test: accessibility blocks: er runs before an ignored semicolon in a
@@ -2688,7 +2708,8 @@ blocks: er no-break-space-at-line-ends] [test: accessibility blocks: er
 line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
 er line-separator-after-the-opening-brace] [test: accessibility blocks: er
 whitespace-before-line-separators-kept] [test: accessibility blocks: er
-whitespace-at-the-end-of-the-text]
+whitespace-at-the-end-of-the-text] [test: accessibility blocks: er
+run-before-a-directive-in-a-subgraph-kept]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the

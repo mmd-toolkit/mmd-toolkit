@@ -10,6 +10,7 @@ import {
   findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  completeKeptLines,
   findPercentDirectionLines,
   findSemicolonLines,
   holdsJoiningRegion,
@@ -72,14 +73,17 @@ function findRequirementVerbatimLines(source: Source): ReadonlySet<number> {
 export function findRequirementPercentDirectionLines(
   source: Source,
 ): ReadonlySet<number> {
+  // The lines that stay whatever the direction statements say, with those
+  // that a comment joins to them (see `completeKeptLines`).
+  const { joined, verbatim } = completeKeptLines(source, {
+    joined: findRequirementJoinedLines(source),
+    verbatim: findRequirementVerbatimLines(source),
+  })
   return new Set(
     findPercentDirectionLines(
       source,
       diagramOf(source).body,
-      new Set([
-        ...findRequirementJoinedLines(source),
-        ...findRequirementVerbatimLines(source),
-      ]),
+      new Set([...joined, ...verbatim]),
     ),
   )
 }

@@ -2,8 +2,10 @@ import type { Parser, ParserOptions } from "prettier"
 import type { Node, Position, Range, Root } from "@mmd-toolkit/ast"
 import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
-import { rewriteDirectiveBlocks } from "./printers/accessibility-form.ts"
+import { rewriteDescriptionBlocks } from "./printers/accessibility-form.ts"
+import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
+import { flowchartLayouts } from "./printers/flowchart.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
@@ -101,14 +103,24 @@ export function parseDocument(
   )
   // Read the line ends that C4 prints before deciding which descriptions
   // end their line, including those rewritten before layout.
-  const lines = readAgain(
+  const broken = readAgain(
     spaced,
     breakC4DescriptionLines(spaced.source, options),
   )
-  // A description block with a directive beside its braces is printed as the
-  // text written with the `:` is, so the document is read again with the block
-  // written so (docs/compatibility.md, A description block on one line).
-  const final = readAgain(lines, rewriteDirectiveBlocks(lines.source))
+  // Keep the same description lines even when other blocks are rewritten
+  // before layout (docs/compatibility.md, A description block on one line).
+  const { type } = broken.source.root.body
+  const { text: rewritten, verbatim } = rewriteDescriptionBlocks(
+    broken.source,
+    type === "FlowchartDiagram"
+      ? flowchartLayouts
+      : type === "AgentflowDiagram"
+        ? agentflowLayouts
+        : undefined,
+  )
+  const result = readAgain(broken, rewritten)
+  const lines = result === broken ? verbatim.keys() : verbatim.values()
+  const final = keepDescriptionLines(result, new Set(lines))
   const { source } = final
   if (
     source.quoteMarks === undefined ||
@@ -117,7 +129,25 @@ export function parseDocument(
     return final
   // Prettier caches the Doc of each node, so the two layouts need separate
   // trees of the same text (docs/compatibility.md, Strings between `"`).
-  return { ...final, keptQuotes: parseText(source.text, true) }
+  return {
+    ...final,
+    keptQuotes: keepDescriptionLines(
+      parseText(source.text, true),
+      source.verbatimDescriptionLines,
+    ),
+  }
+}
+
+/** The document with the starts of the description lines printed as written. */
+function keepDescriptionLines(
+  document: FormattedDocument,
+  lines: ReadonlySet<number> | undefined,
+): FormattedDocument {
+  if (lines === undefined || lines.size === 0) return document
+  return {
+    ...document,
+    source: { ...document.source, verbatimDescriptionLines: lines },
+  }
 }
 
 /**

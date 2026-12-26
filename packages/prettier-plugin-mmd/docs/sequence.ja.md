@@ -37,12 +37,22 @@ Prettier が `} else {` を `if` と同じ段に印字する形です。
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-入力に書かれた字下げは保ちません。
-文の行頭の空白は、Mermaid による図の解釈に影響しないためです。
-字下げは構造だけで決められるので、段ごとに 1 つの規則で、
-入力の字下げによらず同じテキストになります。
+通常、文の行頭の空白は mermaid.js の読みに影響しません。
+そのため、字下げは図の構造から決めます。
+同じ段にある同じ文は、入力の字下げによらず同じ字下げになります。
+書かれたまま印字するデータブロックは例外です。
 
 [fixture: indentation/sections]
+
+行が参加者の id の `title`（大文字小文字は問いません）とコロンで終わると、
+mermaid.js は次の行の字下げを題の始まりとして読むことがあります。
+その場合は空行を印字するので（[空行](#空行)を参照）、
+次の行もほかと同じに字下げできます。
+`A ->> B: title:` の `title:` はメッセージの本文なので、空行を足しません。
+
+[fixture: statements-one-per-line/title-id-semicolon-before-message]
+[fixture: statements-one-per-line/title-id-mixed-case]
+[fixture: indentation/title-colon-in-message-text]
 
 入力
 ([indentation/blocks-input.mmd](../tests/fixtures/sequence/indentation/blocks-input.mmd)):
@@ -291,6 +301,7 @@ sequenceDiagram
 
 flowchart と同じです。
 空行の連続は 1 つにし、ブロックの先頭と末尾の空行は取り除きます。
+ただし、次の段落で述べる空行は除きます。
 Prettier は空白だけの行も、空行として扱います。
 空白とタブだけの行を空にし、文の間の空行を 1 つまでにする形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -298,6 +309,60 @@ Prettier は空白だけの行も、空行として扱います。
 [fixture: blank-lines/collapsed]
 [fixture: blank-lines/around-comments-and-directives]
 [fixture: blank-lines/block-edges-dropped]
+
+mermaid.js が `title:` で終わると読む行の後は、そのままでは次の行が題と読まれ、
+図が拒否される所で、空行を 1 つ印字します。
+そうした行は、参加者の id の `title`（大文字小文字は問いません）と、
+テキストのないメッセージ、ノート、`link`、`links`、`properties`、
+`details` の文のコロンで終わります。
+mermaid.js は、`title:`、空白文字 1 つ（改行も含みます）、`#`、`;`、
+改行のどれでもない文字（1 文字以上）を、
+題として読みます
+([文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈)の規則 14)。
+空行があると、最初の改行の次の文字は改行になります。
+次の行は、文、`#` コメント、ディレクティブの行、ブロックの `end`、`else`、
+`and`、`option` のどれでもかまいません。
+
+[fixture: statements-one-per-line/title-id-semicolon-before-message]
+[fixture: statements-one-per-line/title-id-mixed-case]
+[fixture: statements-one-per-line/title-id-separators-note]
+[fixture: directives/title-id-link] [fixture: directives/title-links-directive]
+[fixture: directives/title-properties-directive]
+[fixture: directives/title-details-directive]
+[fixture: directives/title-as-message-destination]
+[fixture: comments/title-as-message-destination-before-hash]
+[fixture: blank-lines/title-as-message-destination-before-end]
+[fixture: statements-one-per-line/title-id-semicolon-before-else]
+[fixture: blank-lines/title-id-before-and]
+[fixture: statements-one-per-line/title-id-semicolon-before-option]
+
+mermaid.js は `%% c` のようなコメント行を、
+直前の空行やディレクティブだけの行と一緒に取り除きます。
+こうしたコメント行が続くときは、必要な空行を最後のコメント行の後に置きます。
+`%%` だけの行は mermaid.js が取り除かないので、その前に空行を置きます。
+
+[fixture: blank-lines/title-as-message-destination-before-comment-and-end]
+[fixture: statements-one-per-line/title-id-semicolon-directive-before-comment]
+[fixture: blank-lines/title-id-blank-before-semicolon-and-comment]
+[fixture: blank-lines/title-id-before-style-comment-and-message]
+[fixture: blank-lines/title-id-before-style-comment-and-end]
+[fixture: blank-lines/title-id-before-style-comment-and-blank]
+[fixture: blank-lines/title-id-before-bare-percents]
+
+空行がなくても mermaid.js が題と読まない所には、空行を足しません。
+`title:` の後の同じ行に、空白か mermaid.js が読む `;` が残る所、
+次の行が 1 桁目から `#` コメントか `;` で始まる所、次の行が 1 桁目から始まる、
+空白を挟まないディレクティブだけの行である所、そして図の末尾です。
+
+[fixture: statements-one-per-line/title-id-space-before-semicolon]
+[fixture: blank-lines/title-before-kept-semicolon]
+[fixture: blank-lines/title-id-with-two-kept-semicolons]
+[fixture: blank-lines/title-before-hash-at-first-column-zero-width]
+[fixture: blank-lines/title-before-semicolon-at-first-column-zero-width]
+[fixture: directives/title-id-directive-before-end-zero-width]
+[fixture: directives/title-id-directive-moved-from-end-zero-width]
+[fixture: blank-lines/title-at-end-of-diagram]
+[fixture: blank-lines/title-id-before-final-style-comment]
 
 入力
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/sequence/blank-lines/collapsed-input.mmd)):
@@ -1293,7 +1358,7 @@ sequenceDiagram
 
 メッセージ、ノート、`links`・`link`・`properties`・`details` の文の、
 テキストの前の `:` と、`accTitle` と `accDescr` の後の `:` は、前のものに接し、
-後に空白を 1 つ置きます。
+通常は後に空白を 1 つ置きます。
 mermaid.js の文書の sequence 図の書き方と同じです。
 例では、コロンの後に空白があるメッセージ 107 件、ノート 8 件、`links` 2 件が、
 コロンの前に空白を置かず、前に空白を置くものはありません。
@@ -1305,6 +1370,37 @@ mermaid.js の文書の sequence 図の書き方と同じです。
 
 [fixture: colons/spaced] [fixture: colons/other-statements-spaced]
 [fixture: colons/directive-around-colon]
+
+参加者の id `title` (大文字小文字は問いません) の後では、メッセージ、ノート、
+`link`・`links`・`properties`・`details` の文の、
+コロンと本文の間に空白を足しません。
+`A ->> title:hello`、`Note over title:hello`、
+`link title:a @ https://x.example` のような形です。
+空白を足すと、id が必要な所で mermaid.js が `title:` と本文を題として読み、
+文を拒否するからです
+([文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈)の規則 14 を参照)。
+
+[fixture: colons/title-id-message] [fixture: colons/title-id-note]
+[fixture: colons/title-id-link] [fixture: colons/title-id-links]
+[fixture: colons/title-id-properties] [fixture: colons/title-id-details]
+[fixture:
+colons/title-id-mixed-case-note]
+
+本文が `#35;` のような
+[文字参照](../../spec/docs/common.ja.md#エンティティ)で始まるときも、
+空白を足しません。
+mermaid.js は題かどうかを判定する前に、文字参照をプレースホルダに置き換えます。
+`A ->> title:%%{x}%%#35;x` のように、
+コロンと文字参照の間にディレクティブが残ることがあります。
+コメントを始める `#` の手前でテキストは終わるので、
+`A->>title:# c` は `A ->> title: # c`
+と印字します（[コメント](#コメント)を参照）。
+
+[fixture: colons/title-id-hash-message-entity]
+[fixture: colons/title-id-hash-note-entity]
+[fixture: colons/title-id-hash-link-entity]
+[fixture: colons/title-id-directive-before-entity]
+[fixture: colons/title-id-hash-comment]
 
 mermaid.js はテキストを両端の空白を除いて読みます。
 テキストが空のときは、`:` の後に何も置きません。
@@ -2289,7 +2385,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   requirement はアクセシビリティの行を、方向の行より先に読むので、
   そこの記号の前の隙間はほかと同じに印字します。
   `accDescr` ブロックの中の隙間は、これに当たりません。
-  ブロックは字下げした行にあり、そこでは方向の行が先に読まれます。
+  ブロックは、行が 1 桁目を保つ場合を除いて字下げした行に印字され、
+  そこでは方向の行が先に読まれます。
   そのため flowchart、swimlane 図、agentflow 図、ER 図、requirement 図では、
   ブロックの中の隙間は、記号の前も語の前も、印字する行で、
   ほかの U+2028 か U+2029 を挟まずに方向の行が続くときに残します。
@@ -2311,9 +2408,11 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ` direction TB]` は、空白に替えると、対象の版すべてで描きが変わります。
   C4 の `title`、U+2028、` direction LR` は、空白に替えると、
   対象のどの版も拒否します。
-  `accDescr` ブロックの中の隙間では、印字する行だけを数えます。
-  そのため `accDescr {`、U+2028、`direction} direction LR` は、
-  `accDescr: direction` と、次の行の `direction LR` に印字します。
+  class、ER、flowchart、requirement の図の `accDescr` ブロックの中の隙間では、
+  印字する行だけを数えます。
+  そのため ER、flowchart、requirement の図では、`accDescr {`、U+2028、
+  `direction} direction LR` は、`accDescr: direction` と、
+  次の行の `direction LR` に印字します。
   flowchart と swimlane で記号や語の前にある隙間は、
   [セミコロンの規則](./flowchart.ja.md#セミコロン)に従います。
   ほかの図では、行の規則が `;` を無視する行でも、
@@ -2615,9 +2714,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: quadrant drops U+2029 after the colon of accDescr]
   [test: sequence drops U+2029 after the colon of accTitle]
   [test: xychart drops U+2029 after the colon of accDescr]
+  [test: quadrant keeps U+2029 with two semicolons]
   [test: xychart drops U+2029 at the start of a title before a plot]
   [test: quadrant drops U+2029 at the start of a title after a form feed]
-  [test: quadrant keeps U+2029 with two semicolons]
   [test: quadrant keeps U+2029 with a semicolon in the title]
   [test: quadrant keeps U+2029 with a statement after the semicolon]
   [test: quadrant keeps U+2029 with a comment after the semicolon]
@@ -2634,10 +2733,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   文字の後の改行に続く次の行の `;` も、書かれたまま残します。
   `participant Z@{ "style": "x:#y" };`、U+2028、改行、`;`、続く文は、
   対象にする版の一部が受理し、その版は、
-  続く文があって 2 つ目の `;` がない同じテキストを拒否します。
-  詳しくは
+  続く文があって 2 つ目の `;` がない同じテキストを拒否します（詳しくは
   [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-  を参照してください。
+  を参照）。
 
   [test: a `;` after an ignored `;` and U+2029, which the line rule reads as the end of its line]
   [test: a `;` on the next line after an ignored `;` and U+2028, which the line rule reads as the end of its line]
@@ -3161,10 +3259,17 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
-その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
-`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-書かれたまま残します。
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、

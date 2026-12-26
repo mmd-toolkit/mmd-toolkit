@@ -36,12 +36,23 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept. Whitespace at the start of a
-line is nothing to mermaid.js, so the printer chooses the indentation from the
-structure alone, and one rule per level prints the same text whatever the input
-was indented with.
+Whitespace at the start of a statement normally has no effect on how mermaid.js
+reads it. The printer therefore chooses the indentation from the structure of
+the diagram, so the same statement at the same level gets the same indentation
+however it was indented in the input, except in a data block that is printed as
+written.
 
 [fixture: indentation/sections]
+
+When a line ends with the participant id `title` (in any letter case) followed
+by a colon, mermaid.js can read the indentation of the next line as the start of
+a title. The empty line printed in that case (see [Blank lines](#blank-lines))
+lets the next line take its usual indentation. In `A ->> B: title:`, `title:` is
+the message text, so the printer adds no empty line.
+
+[fixture: statements-one-per-line/title-id-semicolon-before-message] [fixture:
+statements-one-per-line/title-id-mixed-case] [fixture:
+indentation/title-colon-in-message-text]
 
 Input
 ([indentation/blocks-input.mmd](../tests/fixtures/sequence/indentation/blocks-input.mmd)):
@@ -288,14 +299,69 @@ sequenceDiagram
 ### Blank lines
 
 As in a flowchart: a run of empty lines becomes one, and empty lines at the
-start and the end of a block are dropped. Prettier treats a line of whitespace
-only as a blank line; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-therefore prints a line of spaces and tabs empty and keeps at most one blank
-line between statements.
+start and the end of a block are dropped, except as the next paragraphs say.
+Prettier treats a line of whitespace only as a blank line;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore prints a
+line of spaces and tabs empty and keeps at most one blank line between
+statements.
 
 [fixture: blank-lines/collapsed] [fixture:
 blank-lines/around-comments-and-directives] [fixture:
 blank-lines/block-edges-dropped]
+
+An empty line is printed after a line that mermaid.js reads as ending with
+`title:`, where it would otherwise read the next line as a title and reject the
+diagram. Such a line ends with the participant id `title`, in any letter case,
+and the colon of a message, note, or `link`, `links`, `properties`, or `details`
+statement with no text. mermaid.js reads `title:`, one whitespace character, a
+line feed included, and a character other than `#`, `;`, or a line feed as a
+title (see
+[The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
+rule 14); with the empty line, the character after the first line feed is a line
+feed. The line that follows may be a statement, a `#` comment, a line of
+directives, or the `end`, `else`, `and`, or `option` of a block.
+
+[fixture: statements-one-per-line/title-id-semicolon-before-message] [fixture:
+statements-one-per-line/title-id-mixed-case] [fixture:
+statements-one-per-line/title-id-separators-note] [fixture:
+directives/title-id-link] [fixture: directives/title-links-directive] [fixture:
+directives/title-properties-directive] [fixture:
+directives/title-details-directive] [fixture:
+directives/title-as-message-destination] [fixture:
+comments/title-as-message-destination-before-hash] [fixture:
+blank-lines/title-as-message-destination-before-end] [fixture:
+statements-one-per-line/title-id-semicolon-before-else] [fixture:
+blank-lines/title-id-before-and] [fixture:
+statements-one-per-line/title-id-semicolon-before-option]
+
+mermaid.js removes a comment line such as `%% c` together with any empty lines
+and lines of directives immediately before it. When an empty line is needed, the
+printer puts it after the last such comment line. A line containing only `%%`
+stays in the text that mermaid.js reads, so the empty line goes before it.
+
+[fixture: blank-lines/title-as-message-destination-before-comment-and-end]
+[fixture: statements-one-per-line/title-id-semicolon-directive-before-comment]
+[fixture: blank-lines/title-id-blank-before-semicolon-and-comment] [fixture:
+blank-lines/title-id-before-style-comment-and-message] [fixture:
+blank-lines/title-id-before-style-comment-and-end] [fixture:
+blank-lines/title-id-before-style-comment-and-blank] [fixture:
+blank-lines/title-id-before-bare-percents]
+
+No empty line is added where mermaid.js reads no title without one: where
+whitespace or a `;` that mermaid.js reads stays after `title:` on its line,
+where the line that would follow starts at the first column with a `#` comment
+or a `;`, where that line starts at the first column and holds only directives
+with no whitespace between them, and at the end of the diagram.
+
+[fixture: statements-one-per-line/title-id-space-before-semicolon] [fixture:
+blank-lines/title-before-kept-semicolon] [fixture:
+blank-lines/title-id-with-two-kept-semicolons] [fixture:
+blank-lines/title-before-hash-at-first-column-zero-width] [fixture:
+blank-lines/title-before-semicolon-at-first-column-zero-width] [fixture:
+directives/title-id-directive-before-end-zero-width] [fixture:
+directives/title-id-directive-moved-from-end-zero-width] [fixture:
+blank-lines/title-at-end-of-diagram] [fixture:
+blank-lines/title-id-before-final-style-comment]
 
 Input
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/sequence/blank-lines/collapsed-input.mmd)):
@@ -1238,15 +1304,40 @@ sequenceDiagram
 
 The `:` before the text of a message, a note, and a `links`, `link`,
 `properties`, or `details` statement, and the `:` after `accTitle` and
-`accDescr`, touch what comes before them and have one space after them, as the
-documentation of mermaid.js writes a sequence diagram (of its messages with a
-space after the colon, 107 have no space before it and none has one, and so do
-the 8 notes and the 2 `links`; counted as under
+`accDescr`, touch what comes before them and normally have one space after them,
+as the documentation of mermaid.js writes a sequence diagram (of its messages
+with a space after the colon, 107 have no space before it and none has one, and
+so do the 8 notes and the 2 `links`; counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)),
 also next to a directive, which is placed as under [Directives](#directives).
 
 [fixture: colons/spaced] [fixture: colons/other-statements-spaced] [fixture:
 colons/directive-around-colon]
+
+After the participant id `title` (in any letter case), no space is added between
+the colon and the text of a message, a note, or a `link`, `links`, `properties`
+or `details` statement, as in `A ->> title:hello`, `Note over title:hello` or
+`link title:a @ https://x.example`. With a space, mermaid.js would read `title:`
+and the text as a title where it needs an id and reject the statement (see
+[The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
+rule 14).
+
+[fixture: colons/title-id-message] [fixture: colons/title-id-note] [fixture:
+colons/title-id-link] [fixture: colons/title-id-links] [fixture:
+colons/title-id-properties] [fixture: colons/title-id-details] [fixture:
+colons/title-id-mixed-case-note]
+
+No space is added either before a text that starts with an
+[entity](../../spec/docs/common.md#entities) such as `#35;`: mermaid.js replaces
+the entity with a placeholder before it looks for a title. A directive can still
+stand between the colon and the entity, as in `A ->> title:%%{x}%%#35;x`. A `#`
+that starts a comment ends the text, so `A->>title:# c` is printed
+`A ->> title: # c` (see [Comments](#comments)).
+
+[fixture: colons/title-id-hash-message-entity] [fixture:
+colons/title-id-hash-note-entity] [fixture: colons/title-id-hash-link-entity]
+[fixture: colons/title-id-directive-before-entity] [fixture:
+colons/title-id-hash-comment]
 
 mermaid.js reads the text without the whitespace at its ends. When the text is
 empty, nothing follows the `:`, except that one whitespace character stays, the
@@ -2229,17 +2320,18 @@ characters as escapes too (see
   diagrams read their accessibility lines and attribute comments, and
   requirement diagrams their accessibility lines, before the direction line, so
   the gaps before a mark there are printed as any other. The gaps in an
-  `accDescr` block are not among them: the block stands on an indented line,
-  where the direction line comes first. So in a flowchart, a swimlane diagram,
-  an agentflow diagram, an ER diagram, and a requirement diagram, a gap in the
-  block, before a mark or a word, stays where a direction line follows it on the
-  printed line with no other U+2028 or U+2029 between. A statement that follows
-  the block moves to a line of its own, unless its line keeps its statements
-  together, and its direction line then does not count. Nor does the gap stay
-  for this where a line break, a U+2028, or a U+2029 stands before the `{`, past
-  which the direction line does not reach. With a space, `accDescr {`, U+2028,
-  and `"direction LR"}` is drawn differently by some of the versions that count
-  in an ER and a requirement diagram, and `accDescr {`, U+2028, and
+  `accDescr` block are not among them: a block is printed on an indented line
+  unless its line keeps the first column, and there the direction line comes
+  first. So in a flowchart, a swimlane diagram, an agentflow diagram, an ER
+  diagram, and a requirement diagram, a gap in the block, before a mark or a
+  word, stays where a direction line follows it on the printed line with no
+  other U+2028 or U+2029 between. A statement that follows the block moves to a
+  line of its own, unless its line keeps its statements together, and its
+  direction line then does not count. Nor does the gap stay for this where a
+  line break, a U+2028, or a U+2029 stands before the `{`, past which the
+  direction line does not reach. With a space, `accDescr {`, U+2028, and
+  `"direction LR"}` is drawn differently by some of the versions that count in
+  an ER and a requirement diagram, and `accDescr {`, U+2028, and
   `"D;"} direction LR` by every version that counts in a flowchart, as is `D;}`
   in place of `"D;"}` in an agentflow diagram. A flowchart keeps as a whole a
   line that holds such a text and is not a direction statement (see
@@ -2251,20 +2343,21 @@ characters as escapes too (see
   ` direction TB]` in a flowchart, are drawn differently with a space in every
   version that counts, and `title`, U+2028, and ` direction LR` in a C4 diagram
   is rejected with a space by every version that counts. For a gap in an
-  `accDescr` block only the line as printed counts, so `accDescr {`, U+2028, and
-  `direction} direction LR` is printed `accDescr: direction`, with
-  `direction LR` on the next line. In flowcharts and swimlane diagrams, the
-  [rule for semicolons](./flowchart.md#semicolons) also applies to gaps before
-  marks and words. In other diagrams, such a gap stays as written on a line
-  where the line rule ignores a `;`, as the line is written or with a space in
-  place of each U+2028 and U+2029: `class style`, U+2028, and `["a:#f;b"]` loses
-  the `;` of its label with a space, and `A->>B`, U+2028, and `: style x:#f00;`
-  stays as well. The keyword of `title`, `accTitle:`, or `accDescr:` in a pie
-  chart, a radar chart, a treemap, a gitGraph, or an info, packet, architecture,
-  Cynefin, Wardley, railroad, or treeView diagram, and of `accTitle:` or
-  `accDescr:` in a use case or an agentflow diagram, is an exception: the gap
-  after it is printed as any other, so `title`, a space, U+2029, and `style:#x;`
-  is printed `title style:#x;`.
+  `accDescr` block of a class, ER, flowchart, or requirement diagram only the
+  line as printed counts, so in an ER, a flowchart, or a requirement diagram
+  `accDescr {`, U+2028, and `direction} direction LR` is printed
+  `accDescr: direction`, with `direction LR` on the next line. In flowcharts and
+  swimlane diagrams, the [rule for semicolons](./flowchart.md#semicolons) also
+  applies to gaps before marks and words. In other diagrams, such a gap stays as
+  written on a line where the line rule ignores a `;`, as the line is written or
+  with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
+  `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
+  `: style x:#f00;` stays as well. The keyword of `title`, `accTitle:`, or
+  `accDescr:` in a pie chart, a radar chart, a treemap, a gitGraph, or an info,
+  packet, architecture, Cynefin, Wardley, railroad, or treeView diagram, and of
+  `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
+  exception: the gap after it is printed as any other, so `title`, a space,
+  U+2029, and `style:#x;` is printed `title style:#x;`.
 
   [test: a separator after the keyword of a title or an accessibility line with
   a `;` that the line rule ignores]
@@ -3042,16 +3135,22 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace follows such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, and one space stands before the `}`
-where whitespace stood on either side of the `;`; after another `;` with only
-whitespace and directives between them, it stays as written. The formatter keeps
-other whitespace at the end of a line of text, such as a no-break space, as
-written where the block keeps its braces and something other than whitespace
-follows it before the `}`. Elsewhere, and where the only line of text stands on
-the line of the `{`, it prints it as it prints spaces and tabs there. At the end
-of a line of text other than the last, a no-break space and a U+3000 change the
-accessible text, so they stay as written.
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. At the end of a line of text
+other than the last, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [test: accessibility blocks: sequence runs before an ignored semicolon that text
 follows] [test: accessibility blocks: sequence runs before an ignored semicolon

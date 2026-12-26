@@ -183,11 +183,17 @@ function findErVerbatimLines(source: Source): ReadonlySet<number> {
 export function findErPercentDirectionLines(
   source: Source,
 ): ReadonlySet<number> {
+  // The lines that stay whatever the direction statements say, with those
+  // that a comment joins to them (see `completeKeptLines`).
+  const { joined, verbatim } = completeKeptLines(source, {
+    joined: findErJoinedLines(source),
+    verbatim: findErVerbatimLines(source),
+  })
   return new Set(
     findPercentDirectionLines(
       source,
       diagramOf(source).body,
-      new Set([...findErJoinedLines(source), ...findErVerbatimLines(source)]),
+      new Set([...joined, ...verbatim]),
     ),
   )
 }
