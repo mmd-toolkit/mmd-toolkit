@@ -50,6 +50,7 @@ import {
 import { expectToken, layoutKeywordHeader, toAsciiLowerCase } from "./layout.ts"
 import {
   findCommentAfter,
+  isDroppedSemicolon,
   isFirstOnItsLine,
   joinsIntoUnreadDirectionLine,
   lineEndOf,
@@ -62,6 +63,7 @@ import {
   findTokenEndingBefore,
   findTokenStartingAt,
   findTriviaAt,
+  findTriviaBetween,
   isSpaceOrTab,
   isLineSeparator,
   isWhitespace,
@@ -265,7 +267,10 @@ function printSubgraph(
  * (docs/er.md, Line separators). A `classDef` or `style` statement ends right
  * before the comment or the directive that follows it on its line, where the
  * gap between them holds a U+2028 or a U+2029 (see
- * `endBeforeTriviaAfterSeparators`).
+ * `endBeforeTriviaAfterSeparators`), and at the end of its last style where a
+ * comment line stands between that and a `;` that is dropped: the block then
+ * prints the comment lines as between two statements (docs/er.md, Semicolons
+ * at the end of a style statement).
  */
 function printedErEnd(source: Source, statement: ErStatement): number {
   const from = statement.range[1]
@@ -283,9 +288,19 @@ function printedErEnd(source: Source, statement: ErStatement): number {
       last === undefined || kept.joined.has(line) || kept.verbatim.has(line)
         ? -1
         : findDroppedSeparator(source, last, from)
-    return separator >= 0 && findCommentAfter(source, separator) !== undefined
-      ? separator
-      : endBeforeTriviaAfterSeparators(source, statement)
+    if (separator >= 0 && findCommentAfter(source, separator) !== undefined)
+      return separator
+    const semicolon = findTokenEndingBefore(source, from)
+    if (
+      last !== undefined &&
+      semicolon?.value === ";" &&
+      isDroppedSemicolon(source, semicolon.range[0]) &&
+      findTriviaBetween(source, last.range[1], semicolon.range[0]).some(
+        (item) => item.type === "Comment",
+      )
+    )
+      return last.range[1]
+    return endBeforeTriviaAfterSeparators(source, statement)
   }
   if (statement.type !== "ErSubgraphStatement") return from
   const lineEnd = lineEndOf(source, from)

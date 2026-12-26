@@ -1703,6 +1703,23 @@ const styleStatementTypes: ReadonlySet<string> = new Set([
 
 const styleSemicolonsBySource = new WeakMap<Source, StyleSemicolons>()
 
+/**
+ * Whether both a comment and a directive stand between the style `style` and
+ * the end of `statement`.
+ */
+function holdsCommentAndDirective(
+  source: Source,
+  style: Node | undefined,
+  statement: Node,
+): boolean {
+  if (style === undefined) return false
+  const trivia = findTriviaBetween(source, style.range[1], statement.range[1])
+  return (
+    trivia.some((item) => item.type === "Comment") &&
+    trivia.some((item) => item.type === "Directive")
+  )
+}
+
 /** The `;` of the style statements of a source. */
 function styleSemicolonsOf(source: Source): StyleSemicolons {
   const cached = styleSemicolonsBySource.get(source)
@@ -1760,7 +1777,11 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
       node.type === "ErClassDefStatement" ||
       node.type === "ErStyleStatement"
     ) {
-      addUnitTerminator(node, node.styles.at(-1), true)
+      // Where a comment line and a directive stand between the last style and
+      // the `;`, the gap stays as written with the `;`
+      // (docs/er.md, Semicolons at the end of a style statement).
+      if (!holdsCommentAndDirective(source, node.styles.at(-1), node))
+        addUnitTerminator(node, node.styles.at(-1), true)
     } else if (
       // The `;` that ends a `style` of a state diagram stays: 10.9.8 reads it
       // as a state of its own (docs/compatibility.md, Forms kept for versions
