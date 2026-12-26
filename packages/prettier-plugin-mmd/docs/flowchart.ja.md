@@ -1796,6 +1796,25 @@ Prettier は `x = a   +   b;` を `x = a + b;` と印字します。
 [fixture: semicolons/style-line-space-between-colon-and-hash-kept]
 [fixture: semicolons/style-line-spaces-between-colon-and-hash-become-one]
 
+行に残る `end` の前には、空白を足すと mermaid.js が行を違う形で読む所では、
+空白を書きません。
+`B["style:"];end;C[#x;]` は書かれたままです。
+空白を足すと行の規則が `#x` の後の `;` を無視しなくなり、
+`#x;` がエンティティとして読まれるためです。
+`;%%{x}%%end` や `;accDescr{}end` のように、
+ディレクティブや空の説明ブロックの後の `end`、`;end;end;` の 2 つの `end`、
+swimlane 図の `end` も同じです。
+行の規則が読まない行では空白を書き、
+`B["a:"];end;C[#x;]` は `B["a:"]; end;C[#x;]` と印字します。
+
+[fixture: semicolons/end-before-an-entity-kept-against-text]
+[fixture: semicolons/two-ends-before-an-entity-kept-against-text]
+[fixture: semicolons/end-after-a-directive-kept-against-it]
+[fixture: semicolons/end-after-an-empty-description-block-kept-against-it]
+[fixture: semicolons/end-before-a-directive-kept-against-text]
+[fixture: semicolons/swimlane-end-before-an-entity-kept-against-text]
+[fixture: semicolons/end-spaced-on-a-line-the-rule-does-not-read]
+
 行の末尾にある、規則が無視する `;` は落とします。
 印字した行には規則が読む `;` がないので、その空白はほかと同じに整えます。
 無視される末尾の `;` を落とした後も、リンクは 2 つのものの間の記号です。

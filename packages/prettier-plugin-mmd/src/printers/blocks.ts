@@ -2019,7 +2019,9 @@ export function printBlock<Statement extends Positioned>(
       printedEnd >= bounds.end &&
       gapStart < bounds.end &&
       keptInlineGapEnd(gapStart, bounds.end) >= bounds.end
-    return keepsGap || kept.verbatim.has(lineStartOf(source, bounds.end))
+    return keepsGap ||
+      kept.protectedGaps?.has(bounds.end) === true ||
+      kept.verbatim.has(lineStartOf(source, bounds.end))
       ? ""
       : (rules.keptClosingJoin ?? " ")
   }

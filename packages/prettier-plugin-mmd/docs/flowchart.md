@@ -1787,6 +1787,23 @@ the one-space width of
 [fixture: semicolons/style-line-space-between-colon-and-hash-kept] [fixture:
 semicolons/style-line-spaces-between-colon-and-hash-become-one]
 
+No space is written before an `end` that stays on its line where mermaid.js
+would read the line otherwise with one: `B["style:"];end;C[#x;]` stays as
+written, since with the space the line rule would not ignore the `;` after `#x`,
+and `#x;` would be read as an entity. So does an `end` after a directive or an
+empty description block, as in `;%%{x}%%end` and `;accDescr{}end`, each of the
+two in `;end;end;`, and the `end` of a swimlane diagram. Where the rule does not
+read the line, the space is written: `B["a:"];end;C[#x;]` is printed
+`B["a:"]; end;C[#x;]`.
+
+[fixture: semicolons/end-before-an-entity-kept-against-text] [fixture:
+semicolons/two-ends-before-an-entity-kept-against-text] [fixture:
+semicolons/end-after-a-directive-kept-against-it] [fixture:
+semicolons/end-after-an-empty-description-block-kept-against-it] [fixture:
+semicolons/end-before-a-directive-kept-against-text] [fixture:
+semicolons/swimlane-end-before-an-entity-kept-against-text] [fixture:
+semicolons/end-spaced-on-a-line-the-rule-does-not-read]
+
 A `;` that the rule ignores at the end of the line is dropped, and the line that
 is printed has no `;` for the rule to read, so its whitespace is formatted as
 anywhere else. A link still stands between two things after the ignored final

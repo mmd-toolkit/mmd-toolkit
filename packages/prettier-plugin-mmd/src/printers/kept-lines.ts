@@ -131,6 +131,12 @@ export interface KeptLines {
    * order. Gaps and descriptions need these before the block prints.
    */
   readonly splitClosings?: readonly number[]
+  /**
+   * Where the gaps of graph lines that are printed as written end, so that
+   * the line is read the same. A closing at one of them gets no space before
+   * it.
+   */
+  readonly protectedGaps?: ReadonlySet<number>
 }
 
 /** Grammatical punctuation and whether statement semicolons are optional. */
