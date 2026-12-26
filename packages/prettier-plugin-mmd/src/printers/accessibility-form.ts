@@ -6,6 +6,7 @@ import {
   findSemicolonLines,
   holdsOwnSemicolonIn,
   isIgnoredByLineRule,
+  isNextToSemicolon,
   nodesAt,
   lineEndOf,
   lineStartOf,
@@ -359,9 +360,10 @@ export function isHeldByColonForm(
 /**
  * Whether ending the line at `end` makes the line rule ignore a `;` before the
  * block that ends a statement without styles, as after `B["style:#x"]` or
- * `click A "style:#x"`, and that it does not ignore on the whole line. The line
- * does not end there. After a `style` statement the split is left to the check
- * of the rewritten line, which keeps the line as written (common.md, Style and
+ * `click A "/u" "style:#x"`, and that it does not ignore on the whole line.
+ * The line rule ignores `;` from the end of a run, so the separator is lost
+ * only if it ignores the first. After a `style` statement the check of the
+ * rewritten line keeps the line as written instead (common.md, Style and
  * classDef lines, and docs/flowchart.md, Statements one per line).
  */
 function losesSeparatorBefore(
@@ -375,6 +377,7 @@ function losesSeparatorBefore(
       token.type === "Punctuator" &&
       token.value === ";" &&
       index > 0 &&
+      !isNextToSemicolon(source, token.range[0]) &&
       !nodesAt(source, tokens[index - 1].range[0]).some(isStyleStatement) &&
       isIgnoredByLineRule(source, token.range[0], start, end) &&
       !isIgnoredByLineRule(source, token.range[0], start, limit),
@@ -416,8 +419,8 @@ function followingOf(
   )
     return undefined
   if (!findSemicolonLines(source).has(line)) return end
-  // An ignored `;` before a closing that moves is last on the printed line.
-  // It no longer keeps the statements before the closing together.
+  // Propose a break if the part before the closing can split on its own.
+  // rewriteDescriptionBlocks checks the line rule on the resulting lines.
   return closingMoves && !holdsOwnSemicolonIn(source, start, limit)
     ? end
     : undefined
@@ -752,8 +755,8 @@ interface DescriptionLine {
   readonly rewrites: TextEdit[]
   /** Start of the current printed line, advanced at each planned break. */
   start: number
-  /** A block printed alone leaves its separator to ordinary layout. */
-  semicolon?: { offset: number; followsColon: boolean }
+  /** The ignored `;` after a block and whether it must stay ignored. */
+  semicolon?: { offset: number; mustStayIgnored: boolean }
 }
 
 /**
@@ -827,9 +830,14 @@ export function prepareDescriptionBlocksAndCynefinLines(
     const form = descriptionFormOf(source, node, changes.start, kept)
     if (form === undefined) return
     if (form.semicolon !== undefined) {
+      // A block printed alone normally leaves its separator to layout. When
+      // splitting a line kept by a `;`, check that the line rule still ignores
+      // it after the split: it could become a member of the enclosing block.
       changes.semicolon = {
         offset: form.semicolon,
-        followsColon: form.print !== "defer",
+        mustStayIgnored:
+          form.print !== "defer" ||
+          (changes.start !== line && findSemicolonLines(source).has(line)),
       }
       if (form.print === "defer" || kept?.verbatim.has(line)) return
       // After a break, the earlier spacing belongs to another line.
@@ -857,7 +865,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
         edits,
         (offset) =>
           (checkCynefinGaps && !inCynefinHiddenBody(source, offset)) ||
-          (semicolon?.followsColon === true && offset === semicolon.offset),
+          (semicolon?.mustStayIgnored === true && offset === semicolon.offset),
         () => false,
       )
     }

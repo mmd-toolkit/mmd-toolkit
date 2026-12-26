@@ -2369,13 +2369,16 @@ mermaid.js は行の規則を適用する前にディレクティブを取り除
 [fixture: kept-lines/global-description-with-directive-kept]
 [fixture: kept-lines/global-description-keeps-style-on-line]
 
-`end` の前に説明ブロックが 2 つあるときは、
-`end` を別の行に移した後に残る行を調べます。
-`global` の本文が
-`A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end` のときは、
-無視される `;` が行末に来るので、ブロックを別々の行に移せます。
-後の説明は `style` のない行に置き、その前後の `;` も独立した行に印字します。
+`flow` や `global` の本文では、
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end`
+の行を書かれたままにします。
+`a` の後で行を分けると、後のブロックが `style` のない行に移り、
+mermaid.js が `end` の前で無視していた `;` を読みます。
+`flow` ではメンバーが増えます。
+`global` でブロックの間に `;` があるときも、行全体を書かれたままにします。
 
+[fixture: kept-lines/adjacent-descriptions-before-flow-end]
+[fixture: kept-lines/adjacent-descriptions-before-global-end]
 [fixture: kept-lines/two-descriptions-before-global-end]
 
 出力
@@ -2384,21 +2387,23 @@ mermaid.js は行の規則を適用する前にディレクティブを取り除
 ```mmd
 agentflow-beta TB
   global
-    A --> click;B["style:"];accDescr: %%{init: {}}%% # a
-    ;
-    accDescr: d
-    ;
-  end
+A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 ```
+
+この `global` の末尾が `end ;  %% c` のときは、
+行の規則はコメントの前の `;` を無視します。
+`end` を移すと、この `;` が `style` と別の行になります。
+矢印の前後に空白を置き、`end ; %% c` は 2 つの説明と同じ行に残します。
+
+[fixture: kept-lines/two-descriptions-before-global-end-with-comment]
 
 `flow` の本文で `A-->click;style A fill:#f00,stroke:red;` に
 `accDescr {%%{init: {}}%%a};accDescr {d};end` が続くときに、
 `a` の後で行を分けると、行の規則が `stroke:red` の後の `;` を無視します。
 すると、前の説明がスタイルに入ります。
-`end` だけを移すと次の整形で同じように行が分かれるので、
-`end` を含めて行全体を書かれたままにします。
 
 [fixture: kept-lines/two-descriptions-before-flow-end]
+[fixture: kept-lines/two-descriptions-after-style-in-flow]
 
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
@@ -2420,10 +2425,8 @@ agentflow-beta TB
 
 [fixture: semicolons/touching-directive-dropped]
 
-`flow` の `end` と `global` の `end` が、そのような行にあり、
-後ろに `;` と空白とコメントとディレクティブしか続かないときは、
-行全体を書かれたままにする場合を除き、`end` を自分の行に移します。
-その後ろの、最上位でそれだけで置かれた `;` は、
+`flow` や `global` の `end` を独立した行に移すときは、その後ろの、
+最上位でそれだけで置かれた `;` は、
 [セミコロン](./flowchart.ja.md#セミコロン)と同じく落とします。
 `flow F[x;]; A --> B; end ;  %% c` は、
 `flow F[x;]; A --> B;` と `end %% c` に印字します。
