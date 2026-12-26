@@ -640,28 +640,35 @@ function staysApart(header: Doc, line: Doc): boolean {
 
 /**
  * Whether a `;` follows the header word, which starts at `range`, in the
- * printed text once the directives after it are gone. They are found by their
- * text in the source, since no mark ends one that is not closed, which also
- * takes the whitespace after it.
+ * printed text once mermaid.js has removed the directives. It removes them
+ * twice: first those of the tree, each found by its text, since no mark ends
+ * one that is not closed, which also takes the whitespace after it; then what
+ * that brings together, as around a nested directive.
  */
 function meetsSemicolon(source: Source, printed: Doc, range: Range): boolean {
   const word = source.text.slice(...range)
   const text = printDoc(printed)
   if (!text.startsWith(word)) return false
-  let position = word.length
+  let rest = text.slice(word.length)
+  let from = 0
   for (const directive of source.root.directives) {
+    // One before the header is not in the printed text, and its text may be
+    // that of a later one.
     if (directive.range[0] < range[1]) continue
     const written = source.text.slice(...directive.range)
-    if (!text.startsWith(written, position)) continue
-    position += written.length
+    const found = rest.indexOf(written, from)
+    if (found < 0) continue
+    let end = found + written.length
     while (
       !directive.closed &&
-      position < text.length &&
-      isWhitespace(text.charAt(position))
+      end < rest.length &&
+      isWhitespace(rest.charAt(end))
     )
-      position++
+      end++
+    rest = rest.slice(0, found) + rest.slice(end)
+    from = found
   }
-  return text.charAt(position) === ";"
+  return textBesideDirectives(rest).startsWith(";")
 }
 
 /** The printed text on lines of any width. */

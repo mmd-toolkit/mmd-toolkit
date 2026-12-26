@@ -69,7 +69,7 @@ export interface Source {
    * comment.
    */
   readonly ignoredSemicolons: ReadonlySet<number>
-  /** Whether a `;` that follows the header colon keeps it. */
+  /** Whether the header colon stays, as the printed line decides. */
   readonly keepsHeaderColon?: boolean
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>

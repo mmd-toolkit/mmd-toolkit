@@ -754,6 +754,7 @@ function findTokenRespellings(
 function isTouchedAfter(source: Source, offset: number): boolean {
   const position = skipRemovedBeforeLineRule(source, offset)
   return (
+    source.keepsHeaderColon === true ||
     (source.text[position] === ";" &&
       !isDecidedAfterPrinting(source, offset)) ||
     source.text[position] === "-" ||
@@ -773,7 +774,6 @@ function isTouchedAfter(source: Source, offset: number): boolean {
 function isDecidedAfterPrinting(source: Source, offset: number): boolean {
   return (
     source.root.body.type === "CynefinDiagram" &&
-    source.keepsHeaderColon !== true &&
     source.text.startsWith("%%{", offset)
   )
 }

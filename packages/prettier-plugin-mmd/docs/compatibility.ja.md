@@ -15586,9 +15586,9 @@ mermaid.js は、閉じていないディレクティブの後ろの空白も取
 `%%{%%{wrap}%%style}%%` の後の `cynefin-beta:%%{wrap}%%complex "#x;"` は
 `cynefin-beta %%{wrap}%% complex "#x;"` と印字します。
 
-cynefin の図では、ディレクティブの後ろの見出しの行に文が続くとき、
-ディレクティブの前に空白を置きます。
-空白を置いたときは、そのディレクティブの後の `;` があっても、コロンを除きます。
+cynefin の図では、
+ヘッダーのコロンと `;` の間のディレクティブの前に空白を置くときは、
+その `;` があっても、コロンを除きます。
 `%%{%%{wrap}%%style:#k}%%` の後の `cynefin-beta:%%{wrap}%%;complex` は
 `cynefin-beta %%{wrap}%%; complex` と印字します。
 コロンを除いて印字した行で、
@@ -15620,6 +15620,14 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 [fixture: cynefin/header/colon-before-directive-and-semicolon-on-kept-line-kept]
 [fixture: cynefin/header/colon-before-directive-semicolon-and-hidden-form-kept]
 [fixture: cynefin/header/colon-before-spaced-semicolon-at-line-end-removed]
+[fixture: cynefin/header/colon-before-nested-directive-and-semicolon-at-line-end-kept]
+[fixture: cynefin/header/colon-before-nested-directive-semicolon-and-comment-kept]
+[fixture: cynefin/header/colon-before-nested-directive-semicolon-and-next-line-statement-kept]
+[fixture: cynefin/header/colon-before-closed-and-nested-directives-and-semicolon-kept]
+[fixture: cynefin/header/colon-before-unclosed-and-nested-directives-and-semicolon-kept]
+[fixture:
+cynefin/header/colon-before-unclosed-directive-and-semicolon-kept] [fixture:
+cynefin/header/colon-before-unclosed-and-closed-directives-and-semicolon-kept]
 [fixture: cynefin/header/colon-before-directive-semicolon-and-comment-kept]
 
 [fixture: radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
