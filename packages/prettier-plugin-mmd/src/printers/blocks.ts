@@ -1925,8 +1925,9 @@ export function printBlock<Statement extends Positioned>(
     }
 
     // A `;` that only the closing of the block follows ends its printed line
-    // where the closing is split off, and stands there with no space before it,
-    // as on a line of its own.
+    // where the closing is split off. Where the line rule ignores it on that
+    // line, it stands with no space before it, as an ignored `;` at the end of
+    // a written line does; any other keeps what a `;` there needs before it.
     const semicolon = skipSpacesAndTabs(source, position)
     const endsSplitLine =
       // Only the kept lines of a flowchart or an agentflow diagram.
@@ -1935,6 +1936,7 @@ export function printBlock<Statement extends Positioned>(
       stretch.end === bounds.end &&
       source.text[semicolon] === ";" &&
       skipSpacesAndTabs(source, semicolon + 1) === stretch.end &&
+      isIgnoredOnPrintedLineEndingAt(source, semicolon, bounds.end) &&
       splitsClosing(
         source,
         kept,

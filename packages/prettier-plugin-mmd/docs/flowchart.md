@@ -1120,12 +1120,21 @@ semicolons/closing-semicolons-after-ignored-semicolon-at-end-of-text-kept-as-wri
 [test: U+2028 after `end ;;` of a subgraph with an ignored `;`, in a flowchart]
 [test: U+2029 after `end ;;` of a subgraph with an ignored `;`, in a flowchart]
 
-A `;` that only such an `end` follows on its line ends the printed line, and
-stands there with no space before it, as a `;` at the end of a line does:
+A `;` ends the printed line where only spaces, tabs, and such an `end` follow it
+on its line, and only spaces, tabs, and directives stand between the statement
+and it. Where the line rule ignores it on that line and no directive stands
+before it, it stands with no space before it, as at the end of a written line:
 `x["style:#x;"]-->b@{ shape: rect } ; end;` ends its line with
-`b@{ shape: rect };`.
+`b@{ shape: rect };`. Otherwise it is printed as at the end of a written line:
+`B#35 ;` keeps its space, without which mermaid.js reads an entity, so does
+`x["style: #x;"]-->b@{ shape: rect } ;`, on whose line the rule ignores no `;`,
+and so does a `;` after a directive, as in `b@{ shape: rect } %%{x}%% ;`.
 
-[fixture: semicolons/before-split-closing-without-space]
+[fixture: semicolons/before-split-closing-without-space] [fixture:
+semicolons/before-split-closing-entity-name-space-kept] [fixture:
+semicolons/before-split-closing-spaced-label-space-kept] [fixture:
+semicolons/before-split-closing-after-directive-space-kept] [fixture:
+semicolons/before-split-closing-swimlane-without-space]
 
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does
@@ -5004,7 +5013,8 @@ A `;` that the line rule ignores after such a directive is dropped, and the
 directive has the space all the same: after the `end` that goes to a line of its
 own, `end%%{x}%%;` is printed `end %%{x}%%`.
 
-[fixture: directives/line-end-before-ignored-semicolon-spaced]
+[fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
+directives/line-end-before-ignored-semicolon-swimlane-spaced]
 
 A directive at the start of a printed line keeps whether its gap with the unit
 after it holds whitespace, a run becoming one space: no unit stands before it,

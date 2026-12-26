@@ -2,6 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Fix `flowchart` and `agentflow` output that changed when it was formatted again
-after the `end` of a subgraph moved to a line of its own: `end%%{x}%%;` is now
-printed `end %%{x}%%` at once.
+Format a line that an `end` leaves for a line of its own in one pass in two
+forms: `end%%{x}%%;` (flowchart, swimlane, and sequence diagrams) is printed
+`end %%{x}%%`, and `x["style:#x;"]-->b@{ shape: rect } ; end;` (flowchart,
+swimlane, and agentflow) ends its line with `};`.
