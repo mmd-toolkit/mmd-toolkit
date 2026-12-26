@@ -612,6 +612,8 @@ mermaid.js はテキストを読む前に、`%%` の後に文字があるコメ�
 そのため、区切りの `:` か指令のある行と、その間のコメント行は、
 1 列目に置きます。
 その行が空行なら、ほかの区切りと同じく字下げします。
+語の後の、行の規則が無視する `;` は、mermaid.js が読むテキストにないため、
+そこに `;` があっても同じです。
 
 [fixture: periods-and-events/section-word-then-event-lines]
 [fixture: periods-and-events/title-word-then-directive-line-then-event-line]
@@ -629,6 +631,11 @@ periods-and-events/section-word-then-comment-lines-around-whitespace-line]
 periods-and-events/section-word-then-comment-line-then-empty-line-then-event-line]
 [fixture:
 periods-and-events/section-word-then-empty-line-then-percent-line-then-event-line]
+[fixture: periods-and-events/section-word-and-kept-semicolon-then-event-line]
+[fixture:
+periods-and-events/section-word-kept-semicolon-and-directive-then-event-line]
+[fixture:
+periods-and-events/section-word-directive-and-kept-semicolon-then-event-line]
 
 入力
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
@@ -953,6 +960,38 @@ Prettier は、`return  x` を `return x;` と印字します。
 キーワードと値の間の指令は、その場所に残します（[指令](#指令)を参照）。
 
 [fixture: titles-and-sections/directive-between-keyword-and-value]
+
+行の規則が `title` や `section` に接する `;` を無視するときは、
+キーワードの後ろの隙間は `;` の後ろから始まります。
+そのため、そこのディレクティブの空白は、1 行で書いたときと同じになります。
+`accDescr {style:#x} title;%%{init: {}}%%` の次の行が `: e` なら、
+ディレクティブの両側に空白を置き、改行は後ろの空白になります。
+このとき題は空白で始まりますが、
+同じに描かれます（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照）。
+section の名前の前と、`white-space` が効く題の前では、
+空白 1 つをディレクティブの前に置きます。
+
+[fixture: titles-and-sections/title-semicolon-directive-before-line-break]
+[fixture: titles-and-sections/title-semicolon-directive-before-colon]
+[fixture: titles-and-sections/title-semicolon-directive-before-comment]
+[fixture: titles-and-sections/title-semicolon-two-directives-before-text]
+[fixture: titles-and-sections/title-semicolon-touching-directives]
+[fixture: titles-and-sections/title-semicolon-directive-before-two-spaces]
+[fixture: titles-and-sections/title-semicolon-space-before-directive]
+[fixture: titles-and-sections/title-white-space-semicolon-before-directive]
+[fixture: titles-and-sections/section-semicolon-directive-before-line-break]
+[fixture: titles-and-sections/section-semicolon-directive-before-space]
+
+ディレクティブがなく、行の規則が `;` を無視するときは、
+`title;` と次の行の `T` を `title; T` とつなぎます。
+`;` がないときは、ディレクティブの両側に空白を置きます。
+無視される `;` がディレクティブの後ろで行を終えるときは、改行を残します。
+
+[fixture: titles-and-sections/title-semicolon-before-line-break]
+[fixture: titles-and-sections/title-directive-before-line-break]
+[fixture: titles-and-sections/title-directive-semicolon-before-line-break]
 
 入力
 ([titles-and-sections/special-characters-in-values-input.mmd](../tests/fixtures/timeline/titles-and-sections/special-characters-in-values-input.mmd)):
@@ -1469,9 +1508,9 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 ブロックコメントの内部を書かれたまま印字します。
 そのときは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
+ディレクティブの後の改行をつなぐ所を除いて、
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
-ただし、行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
+つなぐ所は、
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 その空白は、
@@ -1491,6 +1530,10 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 
 title と section、event テキストの続きでは、
 複数行の注釈を含む配置を元のまま保ちます。
+ただし、ディレクティブの後で行をつなぐ場合を除きます。
+詳しくは [title と section](#title-と-section) と
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
@@ -1655,10 +1698,17 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
-その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
-`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-書かれたまま残します。
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
@@ -1984,6 +2034,7 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
+例外は [title と section](#title-と-section) を参照してください。
 
 [fixture: directives/kept] [fixture: directives/levels-around-sections]
 [fixture: directives/before-header]

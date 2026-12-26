@@ -498,6 +498,15 @@ function findTrimmedNameEnd(source: Source, name: AgentflowName): number {
   const isBeforeDirective =
     findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive"
   const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
+  // An ignored `;` that stays is printed against the name, and the whitespace
+  // after it stands before the comment that follows, not in the name.
+  if (
+    findTriviaBetween(source, next, next + 1).at(0)?.type === "Comment" &&
+    source.ignoredSemicolons.has(textEnd - 1) &&
+    isOnKeptLine(source, textEnd - 1) &&
+    keepsIgnoredSemicolon(source, textEnd - 1)
+  )
+    return textEnd
   const semicolon = skipDirectivesAt(source, next)
   const isBesideDirective =
     isBeforeDirective ||

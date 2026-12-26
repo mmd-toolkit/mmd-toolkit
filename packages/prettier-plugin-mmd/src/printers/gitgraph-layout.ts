@@ -9,7 +9,9 @@ import type {
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   findPercentLineReadByOlderVersions,
+  isKeptToItsEnd,
   isReadAsAccValueByOlderVersions,
+  keepValueLine,
 } from "./acc-value-join.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
@@ -117,7 +119,8 @@ export function layoutGitgraphStatement(
   statement: GitgraphBodyItem,
 ): AtomLayout {
   const [start, end] = statement.range
-  if (isReadAsAccValueByOlderVersions(source, statement)) {
+  const isValue = isReadAsAccValueByOlderVersions(source, statement)
+  if (isValue && isKeptToItsEnd(source, statement)) {
     return keptAsWritten(start, end)
   }
   const percentLineEnd = findPercentLineReadByOlderVersions(source, statement)
@@ -168,7 +171,7 @@ export function layoutGitgraphStatement(
         `prettier-plugin-mmd: unknown gitgraph item ${JSON.stringify(statement satisfies never)}`,
       )
   }
-  return protectHiddenGaps(
+  const printed = protectHiddenGaps(
     source,
     {
       ...layout,
@@ -176,6 +179,7 @@ export function layoutGitgraphStatement(
     },
     hidden,
   )
+  return isValue ? keepValueLine(source, statement.range, printed) : printed
 }
 
 /**

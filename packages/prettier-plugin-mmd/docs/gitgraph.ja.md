@@ -711,15 +711,22 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
 その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
 `;` の前の空白を印字しません。
-ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-この限りではありません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときと、
+その `;` の後に U+2028 か U+2029 があるときと、
+`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
+ブロックを書かれたまま残します。
+また、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときも、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-ただし、`}` の行に、行の規則が無視する `;` があり、
-その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
-ブロックを書かれたまま残します。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
@@ -784,11 +791,11 @@ Prettier は、何も入っていない波括弧を、
 フロントマターの代替の扱いを含む反復・空値・出現位置を保持します。
 固定した文法では、空行・コメント・ディレクティブを挟んでも、
 行形式は次の物理行を取り込みません。
-対象にする版のうち最も古い版は、
-空の `accTitle:` または `accDescr:` の後の文を値として読みます。
-そのため、その文と、`accTitle` の値の後の `%%` か `%%{}%%` の前の空白、
-そうした `%%` が続くときの、値の終わりの、
-行の規則が無視する `;` の両側の空白は、書かれたまま残します。
+対象にする版のうち最も古い版は、空の `accTitle:` または `accDescr:` の後の、
+空行・コメント行・ディレクティブを除いた次の行を値として読みます。
+そのため、文のその行の部分と、
+`accTitle` の値の後の `%%` か `%%{}%%` の前の空白、そうした `%%` が続くときの、
+値の終わりの、行の規則が無視する `;` の両側の空白は、書かれたまま残します。
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 と
@@ -799,6 +806,7 @@ Prettier は、何も入っていない波括弧を、
 
 [fixture: gitgraph/title-and-common-values/title-trim]
 [fixture: gitgraph/title-and-common-values/acc-value-on-next-line-kept]
+[fixture: gitgraph/option-colons/statement-after-unread-acc-descr-and-space-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-percent-gap-kept]
 [fixture: gitgraph/title-and-common-values/block-then-comment-kept]
 [corpus fixture: gitgraph/title-next-line]
@@ -832,6 +840,14 @@ Prettier は、何も入っていない波括弧を、
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-directive-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
+
+10.9.8 は `accTitle:%% note` の `%% note` を題として読みます。
+そのため次の行の `accDescr:` は説明を始めます。
+その次の `commit  id:"c"` は行全体が説明になるので、`id` の前の空白 2 つを残し、
+引用符をコロンに接したままにします。
+
+[fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
+[fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
 `accTitle:` か `accDescr:` の行で、値が U+2028 か U+2029 で終わり、
 コメントの領域が続き、その後に `%%` だけの行があるものは、

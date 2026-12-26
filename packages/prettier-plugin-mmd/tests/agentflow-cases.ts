@@ -57,6 +57,12 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta\n  flow F%%{s}%%G  ; classDef c fill:red\u00a0\n    B\n  end\n",
   },
   {
+    name: "agentflow: an ignored semicolon and a comment after a name that holds a directive",
+    input: "agentflow-beta\nA[style:#x]; flow Front e%%{x}%%nd ; %% c\nend\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; flow Front e%%{x}%%nd; %% c\n  end\n",
+  },
+  {
     name: "agentflow: a flow name whose directive splits an entity before an ignored semicolon",
     input:
       "agentflow-beta\nstyle A fill:#abc,stroke:red; A-->click; flow x%%{d}%%#f00 ;  \nB\nend\n",
