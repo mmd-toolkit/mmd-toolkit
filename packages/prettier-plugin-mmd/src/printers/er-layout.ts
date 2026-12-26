@@ -3,6 +3,7 @@ import type {
   ErClassDefStatement,
   ErEntityReference,
   ErEntityStatement,
+  ErLiteral,
   ErRelationshipStatement,
   ErStatement,
   ErStyleStatement,
@@ -23,6 +24,7 @@ import {
   holdsJoiningRegion,
   isDroppedSemicolon,
   isFirstOnItsLine,
+  joinsIntoUnreadDirectionLine,
   lineEndOf,
   lineStartOf,
   spansKeptBreaks,
@@ -530,6 +532,20 @@ export function layoutErStatement(
   if (keepsLineBreaks && holdsJoiningRegion(source, start, readEnd)) {
     return keptAsWritten(start, end)
   }
+  if (
+    (statement.type === "ErStyleStatement" ||
+      statement.type === "ErClassDefStatement") &&
+    joinsIntoUnreadDirectionLine(
+      source,
+      [start, readEnd],
+      styles,
+      keptBreaks,
+      // The styles of the lines after the first are read as styles there.
+      lineEndOf(source, start),
+    )
+  ) {
+    return keptAsWritten(start, end)
+  }
   // The text of a statement that is brought to its `:` makes a direction line
   // when it is read after an indentation (see `isDirectionBroughtToTheColon`).
   // A statement that follows another on its line stays as written where it
@@ -570,7 +586,16 @@ export function layoutErStatement(
     source,
     start,
     end,
-    collectValueNodes(statement, erValueNodeTypes),
+    // A U+2028 or a U+2029 that is dropped with the `;` is left out of the last
+    // style also where the styles stay as written.
+    collectValueNodes(
+      !("styles" in statement) ||
+        separator < 0 ||
+        findStyleTerminator(source, statement.range[1]) < 0
+        ? statement
+        : { ...statement, styles },
+      erValueNodeTypes,
+    ),
     kept,
   )
   const rules = statementRules(source, statement, printsStyles)
@@ -736,9 +761,9 @@ export function findDroppedSeparator(
  */
 function withoutDroppedSeparator(
   source: Source,
-  styles: readonly Node[],
+  styles: readonly ErLiteral[],
   statementEnd: number,
-): readonly Node[] {
+): readonly ErLiteral[] {
   const last = styles.at(-1)
   if (last === undefined) return styles
   const separator = findDroppedSeparator(source, last, statementEnd)

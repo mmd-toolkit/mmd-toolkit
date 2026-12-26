@@ -69,6 +69,8 @@ export interface Source {
    * comment.
    */
   readonly ignoredSemicolons: ReadonlySet<number>
+  /** Whether the header colon stays, as the printed line decides. */
+  readonly keepsHeaderColon?: boolean
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**
@@ -310,6 +312,11 @@ export function isWordCharacter(character: string | undefined): boolean {
       (character >= "0" && character <= "9") ||
       character === "_")
   )
+}
+
+/** Whether a character is one of the ASCII digits; false past the end. */
+export function isDigit(character: string | undefined): boolean {
+  return character !== undefined && character >= "0" && character <= "9"
 }
 
 /**

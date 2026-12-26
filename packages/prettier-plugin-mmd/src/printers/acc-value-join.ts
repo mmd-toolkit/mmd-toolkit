@@ -1,3 +1,4 @@
+import type { Node } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import type { AtomLayout } from "./atoms.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
@@ -7,6 +8,7 @@ import {
   createSource,
   findTokensBetween,
   isLineSeparator,
+  isWordCharacter,
   skipRemoved,
   textRead,
   textReadBeforeLineRule,
@@ -32,11 +34,17 @@ interface BodyItem {
 
 /**
  * The statements kept as written, those read as values by 10.9.8, and those
- * paired with an empty value in the tree.
+ * kept to their end for an empty value in the tree or a failed second reading.
  */
 const joinedBySource = new WeakMap<
   Source,
-  Record<"kept" | "values" | "paired", ReadonlySet<BodyItem>>
+  Record<"kept" | "values" | "paired", ReadonlySet<BodyItem>> & {
+    /**
+     * Where a value that the second reading cannot tell can stand: from the
+     * end of each empty accessibility line to the next statement.
+     */
+    readonly openGaps: readonly (readonly [number, number])[]
+  }
 >()
 
 /**
@@ -53,7 +61,9 @@ const joinedBySource = new WeakMap<
  * are read so by a version that counts: the other diagram types whose grammar
  * ends the value at the end of its line have no such version.
  *
- * Statements paired with an empty value in the tree stay as written too.
+ * Statements paired with an empty value in the tree stay as written too, as do
+ * the statements that can be the value after each empty line where the second
+ * reading fails.
  * Only the actual reading decides whether a later line of `%%` can be a
  * value (`onlyReadLines`).
  */
@@ -70,14 +80,66 @@ export function isReadAsAccValueByOlderVersions(
 
 /**
  * Whether a statement that is kept for an accessibility value is kept to its
- * end: one paired with an empty value in the tree, and a description block.
+ * end: one paired with an empty value in the tree or kept after a failed second
+ * reading, a description block, and a string whose later line starts another
+ * accessibility value or a pie title in 10.9.8 (docs/pie.md, Accessibility
+ * lines; docs/gitgraph.md, Title and common values).
  * Of any other, only the first line stays as written (see `keepValueLine`).
  */
-export function isKeptToItsEnd(source: Source, statement: BodyItem): boolean {
+export function isKeptToItsEnd(
+  source: Source,
+  statement: BodyItem,
+  values: readonly Node[],
+): boolean {
   return (
     statement.type.endsWith("AccDescrBlockStatement") ||
-    joinedOf(source).paired.has(statement)
+    joinedOf(source).paired.has(statement) ||
+    values.some(
+      (value) =>
+        value.type === "StringLiteral" &&
+        startsLaterStatement(
+          source.root.diagramType,
+          readByOldestVersion(source, ...value.range),
+        ),
+    )
   )
+}
+
+/**
+ * Whether 10.9.8 can start an accessibility statement, or in a pie chart a
+ * title, at a later line of `read`. Its lexer takes whitespace, line breaks
+ * included, between `accTitle` or `accDescr` and the `:` or the `{`, and ends
+ * `title` before any character that is no word character.
+ */
+function startsLaterStatement(diagramType: string, read: string): boolean {
+  const text = read.toLowerCase()
+  for (
+    let end = text.indexOf("\n");
+    end !== -1;
+    end = text.indexOf("\n", end + 1)
+  ) {
+    const rest = text.slice(end + 1).trimStart()
+    if (
+      startsAccStatement(rest, "acctitle", [":"]) ||
+      startsAccStatement(rest, "accdescr", [":", "{"]) ||
+      (diagramType === "pie" &&
+        rest.startsWith("title") &&
+        !isWordCharacter(rest[5]))
+    )
+      return true
+  }
+  return false
+}
+
+/** Whether `text` starts with `keyword` and one of `marks` after whitespace. */
+function startsAccStatement(
+  text: string,
+  keyword: string,
+  marks: readonly string[],
+): boolean {
+  if (!text.startsWith(keyword)) return false
+  const rest = text.slice(keyword.length).trimStart()
+  return marks.some((mark) => rest.startsWith(mark))
 }
 
 /** The statements of `joinedBySource`, found once for each source. */
@@ -89,11 +151,34 @@ function joinedOf(source: Source) {
     const paired = new Set<BodyItem>()
     const { body } = source.root
     const items = "body" in body ? (body.body as readonly BodyItem[]) : []
+    const failed =
+      diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
+      readOnceMore(source).failed
+    const openGaps: [number, number][] = []
     let afterEmptyAcc = false
     /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
-    let valueFrom: number | undefined
+    let valueFrom: number | undefined,
+      /** The end of an empty accessibility line, where the reading failed. */
+      openFrom: number | undefined
     for (const item of items) {
       if (item.type.endsWith("IgnoredText")) continue
+      // A failed second reading gives no value line to identify. An empty line
+      // takes one line as its value, so keep the statements after each up to
+      // one that the second removal cannot take: one with no `%%` before it on
+      // its line (docs/pie.md, Accessibility lines).
+      if (failed) {
+        if (openFrom !== undefined) {
+          kept.add(item)
+          paired.add(item)
+          openGaps.push([openFrom, item.range[0]])
+        }
+        const [start, end] = item.range
+        const canBeRemoved =
+          openFrom !== undefined &&
+          source.text.slice(lineStartOf(source, start), start).includes("%%")
+        openFrom = canBeRemoved || isEmptyAccLine(item) ? end : undefined
+        continue
+      }
       // A statement that the second removal takes is none in the reading of
       // 10.9.8, while the pinned grammar still pairs it.
       const isRemoved = leavesOnlyWhitespace(
@@ -115,10 +200,7 @@ function joinedOf(source: Source) {
       if (afterEmptyAcc) paired.add(item)
       if (isValue) values.add(item)
       // A line taken as a value starts no statement in that reading.
-      const empty =
-        (item.type.endsWith("AccTitleStatement") ||
-          item.type.endsWith("AccDescrStatement")) &&
-        hasNoValue(item)
+      const empty = isEmptyAccLine(item)
       afterEmptyAcc = !afterEmptyAcc && empty
       // A value that stands on the line of the `:` ends before any later
       // line, so `isValue` needs no test of its own for it.
@@ -128,10 +210,38 @@ function joinedOf(source: Source) {
           ? findColonEnd(source, item)
           : undefined
     }
-    joined = { kept, values, paired }
+    if (openFrom !== undefined) openGaps.push([openFrom, source.text.length])
+    joined = { kept, values, paired, openGaps }
     joinedBySource.set(source, joined)
   }
   return joined
+}
+
+/** Whether the statement is an `accTitle:` or `accDescr:` line with no value. */
+function isEmptyAccLine(item: BodyItem): boolean {
+  return (
+    (item.type.endsWith("AccTitleStatement") ||
+      item.type.endsWith("AccDescrStatement")) &&
+    hasNoValue(item)
+  )
+}
+
+/**
+ * Whether `offset` stands where a value that the failed second reading cannot
+ * tell can stand (docs/compatibility.md, Accessibility lines that the oldest
+ * version reads to the end).
+ */
+export function canStandInUnreadAccValue(
+  source: Source,
+  offset: number,
+): boolean {
+  return (
+    diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
+    readOnceMore(source).failed &&
+    joinedOf(source).openGaps.some(
+      ([from, to]) => offset >= from && offset < to,
+    )
+  )
 }
 
 /**
@@ -173,7 +283,7 @@ function isUnreadStatement(source: Source, statement: BodyItem): boolean {
  * that stands before `offset`.
  */
 function readLineUpTo(source: Source, offset: number): string {
-  const joinsLines = readOnceMore(source) !== undefined
+  const joinsLines = readOnceMore(source).source !== undefined
   const from = joinsLines ? 0 : lineStartOf(source, offset)
   const read = readByOldestVersion(source, from, offset)
   return read.slice(read.lastIndexOf("\n") + 1)
@@ -184,7 +294,7 @@ function readLineUpTo(source: Source, offset: number): string {
  * statement that holds `offset` ends at `end` (see `readLineUpTo`).
  */
 function readRestOfLine(source: Source, offset: number, end: number): string {
-  const joinsLines = readOnceMore(source) !== undefined
+  const joinsLines = readOnceMore(source).source !== undefined
   const to = joinsLines ? source.text.length : lineEndOf(source, end)
   return readByOldestVersion(source, offset, to).split("\n", 1)[0]
 }
@@ -203,11 +313,12 @@ function findColonEnd(source: Source, statement: BodyItem): number {
  * and the comment lines twice, so where a `%%{` is left after one removal, as
  * `%%{y}%%` of `%%{%%{x}%%y}%%`, the text that is left is read once more: the
  * second removal can take a `%%`, a line break, or the `style:#` that makes a
- * `;` of a line ignored. Where the text that is left does not parse, the text
- * is given as one removal leaves it.
+ * `;` of a line ignored. Where the second reading fails, the statements that
+ * can be a value are kept instead of identified from the text that one removal
+ * leaves.
  */
 function readByOldestVersion(source: Source, from: number, to: number): string {
-  const again = readOnceMore(source)
+  const { source: again } = readOnceMore(source)
   if (again === undefined) return textRead(source, from, to)
   return textRead(
     again,
@@ -227,30 +338,40 @@ export function leavesOnlyWhitespace(
   to: number,
 ): boolean {
   return (
-    readOnceMore(source) !== undefined &&
+    readOnceMore(source).source !== undefined &&
     readByOldestVersion(source, from, to).trim() === ""
   )
 }
 
-const readOnceMoreBySource = new WeakMap<Source, Source | undefined>()
+/** The second reading of a document, or why it has none. */
+interface SecondReading {
+  readonly source: Source | undefined
+  /** Whether what one removal leaves does not parse. */
+  readonly failed: boolean
+}
+
+const readOnceMoreBySource = new WeakMap<Source, SecondReading>()
 
 /**
  * The text that one removal leaves of the document, read as a document, found
- * once for each source; `undefined` where it holds no `%%{` or does not parse.
+ * once for each source; no `source` where it holds no `%%{` or does not parse.
  */
-function readOnceMore(source: Source): Source | undefined {
-  if (readOnceMoreBySource.has(source)) return readOnceMoreBySource.get(source)
+function readOnceMore(source: Source): SecondReading {
+  const cached = readOnceMoreBySource.get(source)
+  if (cached !== undefined) return cached
   const once = textReadBeforeLineRule(source, 0, source.text.length)
   let again: Source | undefined
+  let failed = false
   if (once.includes("%%{")) {
     try {
       again = createSource(once, parse(once))
     } catch {
-      // The text is read as one removal leaves it.
+      failed = true
     }
   }
-  readOnceMoreBySource.set(source, again)
-  return again
+  const read = { source: again, failed }
+  readOnceMoreBySource.set(source, read)
+  return read
 }
 
 /**

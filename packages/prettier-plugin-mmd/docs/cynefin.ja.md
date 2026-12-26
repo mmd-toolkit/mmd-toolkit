@@ -25,6 +25,12 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 コロンを保ちます。
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%` の後では、
 `cynefin-beta:;complex 'Kept colon'` のコロンを保ちます。
+コロンと `;`
+の間のディレクティブの前に空白を置くとき（見出しの行に文が続くときなど）は、
+コロンを除きます。
+コロンを除くと、
+mermaid.js がディレクティブを取り除いた後に `;` がヘッダーの語に続くときは、
+コロンを残します。
 コロンを除くと行の規則が無視していた `;` を読むようになる場合も、
 コロンを保ちます。
 ただし、コメント内の `;` はこの判断の対象にしません。
@@ -57,6 +63,13 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 
 [fixture: cynefin/header/colon-between-touching-directives-dropped]
 [fixture: cynefin/header/colon-before-comment-dropped]
+
+`%%{` で始まるコメントも同じで、
+コロンのない行ではディレクティブの前に空白が入ります。
+`cynefin-beta%%{x}%%:%%{%%{y}%%z` は `cynefin-beta %%{x}%% %%{%%{y}%%z`
+と印字します。
+
+[fixture: cynefin/header/colon-before-percent-brace-comment-dropped]
 
 見出しの行の文は、
 説明ブロックのためにその行を
