@@ -627,17 +627,6 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/block-opening-gap-with-style]
 [fixture: statements-one-per-line/block-opening-gap-with-label]
 
-サブグラフでは、空白のために読まれ始める `;` がメンバーを増やすこともあります。
-`classDef k fill:#f00,stroke:red;style A fill:red;` の後の
-`accDescr {a:};accDescr{# d};` は、書かれたままにします。
-`accDescr: # d` にすると、`{a:}` の後の `;` が読まれるからです。
-空のブロックの前のスタイルも、同じ理由で書かれたままにします。
-サブグラフの中の `A-->click;style A fill:#f00,stroke:red;accDescr {};`
-がその例です。
-
-[fixture: statements-one-per-line/description-gap-before-member]
-[fixture: statements-one-per-line/style-before-empty-description-member]
-
 この行の `B:[ #z]` に `C["q:"];accDescr%%{wrap}%%{# d};` が続くときは、
 ディレクティブがあるためラベルの空白を整える前にコロンに書き換えます。
 その時点で `;` が説明に入ってしまうので、行を書かれたままにします。
@@ -711,71 +700,6 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/two-descriptions-after-label-before-end]
 [fixture: statements-one-per-line/two-semicolons-between-descriptions-before-end]
 
-`end` が後の行にあり、後のブロックの行が `;` で終わって、
-ブロックの間が空白かディレクティブだけのときも同じです。
-`B["style:"];` の後の `accDescr{%%{init: {}}%%# a} accDescr {d};` では、
-行を分けると mermaid.js が最後の `;` を読み、サブグラフのメンバーが増えます。
-ブロックの間に `;` があるときと、サブグラフがそのメンバーをすでに持つときは、
-行を分けます。
-
-[fixture: statements-one-per-line/two-descriptions-before-new-member]
-[fixture: statements-one-per-line/two-adjacent-descriptions-before-new-member]
-[fixture: statements-one-per-line/two-descriptions-with-directive-before-new-member]
-[fixture: statements-one-per-line/two-descriptions-after-semicolon-before-later-end]
-[fixture: statements-one-per-line/two-descriptions-after-member-before-later-end]
-
-`;` がメンバーを増やすのは、mermaid.js がその前に読むものが、`;` か、
-本文のある説明ブロックの `}` か、内側のサブグラフの `end` のときです。
-間のディレクティブや空のブロックは数えません。
-そのため、入れ子のサブグラフの `accDescr %%{x}%%{style:#x}end;` と、
-`accDescr {}%%{init: {}}%%` の後の `;` がある行は、書かれたままにします。
-`B accDescr {};` のように `;` が頂点を終えるときは、行を分けます。
-
-[fixture: statements-one-per-line/description-before-inner-end]
-[fixture: statements-one-per-line/description-before-member-after-directive]
-[fixture: statements-one-per-line/description-before-empty-block-separator]
-
-メンバーが何も増やさないときも分けます。
-同じサブグラフがすでに持つ場合は、`A-->click;;` の後のような先の `;` か、
-`accTitle: ;` や `accDescr {;}` のような本文が `;` の文か、
-id が `;` の内側のサブグラフからです。
-このサブグラフより先に閉じる内側か前のサブグラフが持つ場合も同じです。
-mermaid.js はメンバーを、最初に受け取ったサブグラフにだけ並べるからです。
-id が `;` のサブグラフは、このメンバーを並べません。
-mermaid.js がサブグラフ自身の id をメンバーから除くからです。
-その中の `;` があっても、後のサブグラフはこのメンバーを並べます。
-出力する文が、サブグラフにこのメンバーを加えることもあります。
-見出しか、間に `;` のない文に続く、空の説明ブロックの直後の `;` は、
-書かれた文ではその見出しか文を終えるもので、空の文ではありません。
-`A-->click;` の前のように、
-印字がそのブロックのどれかの前で改行して `;` がブロックの後ろに残るときは、
-出力する文では、その `;` がサブグラフの文になります。
-`end` の前のようにブロックが置いていく `;` や、ブロックが始まる行に残る `;` は、
-メンバーではありません。
-本文のある説明ブロックの後の `;` も同じです。
-
-[fixture: statements-one-per-line/description-before-repeated-member]
-[fixture: statements-one-per-line/end-moves-after-title-member]
-[fixture: statements-one-per-line/end-moves-after-description-line-member]
-[fixture: statements-one-per-line/end-moves-after-block-member]
-[fixture: statements-one-per-line/description-before-inner-member]
-[fixture: statements-one-per-line/description-before-earlier-subgraph-member]
-[fixture: statements-one-per-line/end-moves-after-inner-subgraph-id-member]
-[fixture: statements-one-per-line/end-moves-in-subgraph-with-semicolon-id]
-[fixture: statements-one-per-line/end-kept-after-subgraph-with-semicolon-id]
-[fixture: statements-one-per-line/description-split-after-title-member]
-[fixture: statements-one-per-line/description-split-after-description-line-member]
-[fixture: statements-one-per-line/description-split-after-block-member]
-[fixture: statements-one-per-line/end-moves-after-header-semicolon-member]
-[fixture: statements-one-per-line/end-moves-after-header-semicolon-member-after-directive]
-[fixture: statements-one-per-line/end-moves-after-member-semicolon-after-statement-block]
-[fixture: statements-one-per-line/end-moves-after-member-semicolon-on-multiline-header]
-[fixture: statements-one-per-line/end-moves-after-member-semicolon-after-adjacent-blocks]
-[fixture: statements-one-per-line/end-kept-after-semicolon-after-description-with-text]
-[fixture: statements-one-per-line/end-kept-before-later-header-semicolon-member]
-[fixture: statements-one-per-line/end-kept-after-header-semicolon-left-behind]
-[fixture: statements-one-per-line/end-kept-after-header-semicolon-on-header-line]
-
 分けると、
 規則が無視していた `;` が `accTitle:` や `accDescr:` の行に取り込まれる場合も、
 行を書かれたままにします。
@@ -805,11 +729,6 @@ mermaid.js がサブグラフ自身の id をメンバーから除くからで�
 を別々の行に印字します。
 
 [fixture: statements-one-per-line/two-descriptions-after-double-semicolon]
-
-サブグラフでは 2 つ目の `;` がメンバーです。
-`a` の後で行を分けるとそれが失われるので、行を書かれたままにします。
-
-[fixture: statements-one-per-line/two-descriptions-after-double-semicolon-in-subgraph]
 
 `A-->click;style A fill:#f00,stroke:red;` に続く `accDescr {a};accDescr {d};`
 は、`accDescr { a };accDescr: d;` と印字します。
@@ -841,29 +760,24 @@ mermaid.js がサブグラフ自身の id をメンバーから除くからで�
 
 [fixture: statements-one-per-line/description-before-statement-after-style]
 
-サブグラフの `end` は、その前で行を終えると `;` の読みが変わる場合、
-まとめた行に残します。
-行を終えると、規則が 2 つの文を区切る `;` を無視することがあります。
+サブグラフの `end` は、その前で行を終えると、2 つの文を区切るのに要る `;` か、
+値の中の `;` を行の規則が無視する場合、まとめた行に残します。
 `B["style:#x"]-->click;style A fill:#f00,stroke:red;accDescr {} end;` では、
 `accDescr` の前の `;` がないと mermaid.js がテキストを拒否します。
-`accDescr {x;y}end;` のような値の中の `;` や、
-サブグラフのメンバーである `;` を無視することもあります。
+`accDescr {x;y}end;` の `x` の後の `;` は、値の中の `;` です。
 
 [fixture: statements-one-per-line/end-kept-before-separator-after-style]
 [fixture: statements-one-per-line/end-kept-before-separator-after-label]
 [fixture: statements-one-per-line/end-kept-before-semicolon-in-value]
 [fixture: statements-one-per-line/swimlane-end-kept-before-semicolon-in-value]
-[fixture: statements-one-per-line/end-kept-before-member]
 
 分けることで無視される `;` が行の終わりのものだけで、
 どの文もそれを必要としないときは、`end` を次の行に移します。
 `B["style:#x"];C;end;` がその例です。
-その `;` が、上で述べた何も増やさないメンバーであるときも移します。
 
 [fixture: statements-one-per-line/end-moves-after-ignored-semicolon-at-line-end]
 [fixture: statements-one-per-line/end-moves-on-line-kept-for-click]
 [fixture: statements-one-per-line/end-moves-after-vertex-shape]
-[fixture: statements-one-per-line/end-moves-after-repeated-member]
 
 行に入る空白で行の規則の一致がなくなり、`;` が無視されなくなるときも移します。
 `A-->click;style A fill:#f00,stroke:red;accDescr {x};end;` ではスタイルの値に、

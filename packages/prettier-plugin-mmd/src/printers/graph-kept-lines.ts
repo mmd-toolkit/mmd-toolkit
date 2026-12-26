@@ -4,7 +4,6 @@ import {
   readDescriptionBlock,
 } from "./accessibility-form.ts"
 import { appendItems, findNodes } from "./collections.ts"
-import { nameText, subgraphId } from "./flowchart-clusters.ts"
 import type {
   FlowchartStyleStatement,
   AgentflowStyleStatement,
@@ -474,7 +473,8 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
 
 /**
  * The closings that start a new line. A closing on a joined line stays on it
- * where breaking the line would change how a `;` is read. Each line is judged
+ * where breaking the line would change how a `;` that separates statements, or
+ * a `;` of a value, is read. Each line is judged
  * once, as it is printed: `printed` holds the edits of its statements, and
  * every break of the line goes with them (docs/flowchart.md, Statements one
  * per line).
@@ -508,17 +508,14 @@ function judgeClosings(
 
 /**
  * Whether the edits of a line, line breaks included, change which `;` the line
- * rule ignores so that the graph is read differently: a `;` that separates
- * statements or is a member of a subgraph or flow, or a `;` of a value.
- * `rereads` says that the edited text is read anew, so that a `;` after an
- * `end` can become a member too: the printer otherwise drops it.
+ * rule ignores so that a `;` that separates statements, or a `;` of a value, is
+ * read differently.
  */
 function changesGraphSemicolons(
   source: Source,
   line: number,
   edits: readonly TextEdit[],
   kept: GraphKeptLines<GraphStatement>,
-  rereads = false,
 ): boolean {
   const breaks = edits.flatMap(({ range, replacement }) =>
     replacement === "\n" ? [range[0]] : [],
@@ -558,8 +555,7 @@ function changesGraphSemicolons(
     (offset) =>
       findValueHolder(source, offset) !== undefined ||
       (source.ignoredSemicolons.has(offset) &&
-        (followsAccessibilityLine(offset) ||
-          becomesMember(source, offset, rereads, kept))),
+        followsAccessibilityLine(offset)),
     (offset) =>
       readsWordBefore(source, offset, kept) ||
       // The printer keeps a `;` after a text that ends like a word. Where the
@@ -570,9 +566,7 @@ function changesGraphSemicolons(
       (kept.afterWords.has(offset) &&
         !followsStayingSemicolon(offset) &&
         !precedesEmptyBlock(source, offset)) ||
-      keepsNameTerminator(source, offset) ||
-      (isMemberSemicolon(source, offset) &&
-        !repeatsMember(source, offset, kept)),
+      keepsNameTerminator(source, offset),
     (offset, block) => endsBeforeEmptyBlock(source, offset, block),
   )
 }
@@ -722,23 +716,6 @@ function precedesEmptyBlock(source: Source, offset: number): boolean {
   return next !== undefined && isInEmptyDescriptionBlock(source, next)
 }
 
-/**
- * The last token before `offset` that mermaid.js reads: it removes a directive
- * before it reads, and reads nothing of an empty description block.
- */
-function findReadTokenBefore(
-  source: Source,
-  offset: number,
-): Token | undefined {
-  let token = findTokenEndingBefore(source, offset)
-  while (
-    token !== undefined &&
-    (token.type === "Directive" || isInEmptyDescriptionBlock(source, token))
-  )
-    token = findTokenEndingBefore(source, token.range[0])
-  return token
-}
-
 /** The description block whose `}` is `token`. */
 function findDescriptionBlockClosedBy(
   source: Source,
@@ -747,211 +724,6 @@ function findDescriptionBlockClosedBy(
   if (token.value !== "}") return undefined
   return nodesAt(source, token.range[0]).find((node) =>
     node.type.endsWith("AccDescrBlockStatement"),
-  )
-}
-
-/**
- * The subgraph or flow whose members the `;` at `offset` counts among, as a
- * statement of its own. A `global` adds no members to its flow.
- */
-function findMemberBlock(
-  source: Source,
-  offset: number,
-): FlowchartSubgraphStatement | AgentflowFlowStatement | undefined {
-  const block = nodesAt(source, offset).find(
-    (node) =>
-      node.type === "FlowchartSubgraphStatement" ||
-      node.type === "AgentflowFlowStatement" ||
-      node.type === "AgentflowGlobalStatement",
-  )
-  return block?.type === "AgentflowGlobalStatement" ? undefined : block
-}
-
-/** Where the members `;` of the subgraphs and flows of a diagram stand. */
-interface MemberSemicolons {
-  /** The first of the statements of a block itself that is such a member. */
-  readonly first: ReadonlyMap<Node, number>
-  /** Where the first block that holds one closes; 0 where a `global` does. */
-  readonly firstClosing: number
-}
-
-/** The members `;` of each source, by its kept lines. */
-const memberSemicolonsByKept = new WeakMap<KeptLines, MemberSemicolons>()
-
-/**
- * Whether the id of a statement is `;`: a subgraph, a flow, or a connector can
- * be written so.
- */
-function hasSemicolonId(source: Source, node: Node): boolean {
-  switch (node.type) {
-    case "FlowchartSubgraphStatement":
-      return subgraphId(source, node, 0) === ";"
-    case "AgentflowFlowStatement":
-    case "AgentflowConnectorStatement": {
-      const { name } = node
-      return name !== null && nameText(name) === ";"
-    }
-    default:
-      return false
-  }
-}
-
-/**
- * Find the statements of the printed text that add the member `;`: an empty
- * statement, written or made by the printed text (see
- * `findUnwrittenEmptyStatement`),
- * an accessibility statement whose text is `;`, and a subgraph, flow, or
- * connector whose id is `;`. mermaid.js leaves the id of a subgraph or flow out
- * of its own members, and the members of a `global` out of every flow
- * (diagrams/flowchart.md, Subgraph members).
- */
-function findMemberSemicolons(
-  source: Source,
-  kept: KeptLines,
-): MemberSemicolons {
-  let found = memberSemicolonsByKept.get(kept)
-  if (found !== undefined) return found
-  const first = new Map<Node, number>()
-  let firstClosing = Infinity
-  const blocks = findNodes(
-    source.root.body,
-    (node) =>
-      node.type === "FlowchartSubgraphStatement" ||
-      node.type === "AgentflowFlowStatement" ||
-      node.type === "AgentflowGlobalStatement",
-  ) as (
-    | FlowchartSubgraphStatement
-    | AgentflowFlowStatement
-    | AgentflowGlobalStatement
-  )[]
-  for (const block of blocks) {
-    if (hasSemicolonId(source, block)) continue
-    const written = block.body.find(
-      (statement) =>
-        hasSemicolonId(source, statement) ||
-        statement.type === "FlowchartEmptyStatement" ||
-        statement.type === "AgentflowEmptyStatement" ||
-        (isAccessibilityStatement(statement) &&
-          statement.value !== null &&
-          textRead(source, ...statement.value.range).trim() === ";"),
-    )
-    const member = Math.min(
-      written?.range[0] ?? Infinity,
-      findUnwrittenEmptyStatement(source, block, kept) ?? Infinity,
-    )
-    if (member === Infinity) continue
-    first.set(block, member)
-    firstClosing = Math.min(
-      firstClosing,
-      block.type === "AgentflowGlobalStatement" ? 0 : block.range[1],
-    )
-  }
-  found = { first, firstClosing }
-  memberSemicolonsByKept.set(kept, found)
-  return found
-}
-
-/**
- * The first `;` that is an empty statement of a block in the printed text and
- * none as written: it follows a run of empty description blocks, where it ends
- * the header or the statement before the run, and the printer breaks the line
- * before one of them and keeps the line of the `;`, as it does where a
- * statement follows the `;` there. A `;` that the block leaves behind is not
- * printed (see `findSemicolonLeftByBlock`).
- */
-function findUnwrittenEmptyStatement(
-  source: Source,
-  container:
-    | FlowchartSubgraphStatement
-    | AgentflowFlowStatement
-    | AgentflowGlobalStatement,
-  kept: KeptLines,
-): number | undefined {
-  /** Whether the line of the offset is printed as it was written together. */
-  function isKept(offset: number): boolean {
-    const line = lineStartOf(source, offset)
-    return kept.joined.has(line) || kept.verbatim.has(line)
-  }
-
-  const { tokens } = source.root
-  /** Whether the printer breaks the line before a block of the run. */
-  let breaks = false
-  for (const [index, block] of container.body.entries()) {
-    if (
-      (block.type !== "FlowchartAccDescrBlockStatement" &&
-        block.type !== "AgentflowAccDescrBlockStatement") ||
-      block.value !== null
-    ) {
-      breaks = false
-      continue
-    }
-    breaks ||= !isKept(block.range[0])
-    let at = findFirstIndex(tokens, (token) => token.range[0] >= block.range[1])
-    while (tokens[at]?.type === "Directive") at++
-    const semicolon = tokens[at]
-    if (semicolon?.value !== ";") continue
-    const offset = semicolon.range[0]
-    if (
-      breaks &&
-      container.body[index + 1]?.range[0] !== offset &&
-      isKept(offset) &&
-      findSemicolonLeftByBlock(source, block, container.body) === undefined
-    )
-      return offset
-    breaks = false
-  }
-  return undefined
-}
-
-/**
- * Whether reading the `;` at `offset` as a member would change nothing: the
- * member stands earlier in its subgraph or flow, in a subgraph or flow that
- * closes before it, or in a `global`, and mermaid.js then leaves it out of this
- * one, as it does where `;` is the id of this one.
- */
-function repeatsMember(
-  source: Source,
-  offset: number,
-  kept: KeptLines,
-): boolean {
-  const block = findMemberBlock(source, offset)
-  if (block === undefined) return false
-  if (hasSemicolonId(source, block)) return true
-  const { first, firstClosing } = findMemberSemicolons(source, kept)
-  return firstClosing < block.range[1] || (first.get(block) ?? offset) < offset
-}
-
-/**
- * Whether the `;` at `offset`, ignored as written, would add a member to a
- * subgraph or flow if it were read: it follows a `;`, the `}` of a description
- * block, or, where the text is read anew, an `end`, so it ends no statement,
- * and `;` is no member already (a member stands once).
- */
-function becomesMember(
-  source: Source,
-  offset: number,
-  rereads: boolean,
-  kept: KeptLines,
-): boolean {
-  const previous = findReadTokenBefore(source, offset)
-  if (previous === undefined) return false
-  return (
-    (previous.value === ";" ||
-      (rereads && previous.value === "end") ||
-      findDescriptionBlockClosedBy(source, previous) !== undefined) &&
-    findMemberBlock(source, offset) !== undefined &&
-    !repeatsMember(source, offset, kept)
-  )
-}
-
-/** Whether the `;` at `offset` is an empty statement of a subgraph or flow. */
-function isMemberSemicolon(source: Source, offset: number): boolean {
-  const [node, parent] = nodesAt(source, offset)
-  return (
-    (node?.type === "FlowchartEmptyStatement" ||
-      node?.type === "AgentflowEmptyStatement") &&
-    (parent?.type === "FlowchartSubgraphStatement" ||
-      parent?.type === "AgentflowFlowStatement")
   )
 }
 
@@ -1112,7 +884,6 @@ export interface GraphLayouts<Statement extends GraphStatement> {
     source: Source,
     line: number,
     edits: readonly TextEdit[],
-    rereads?: boolean,
   ) => boolean
   /**
    * Whether the spacing that the layouts give the statements from `from` to
@@ -1300,8 +1071,8 @@ export function graphStatementLayout<
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
     blockKeptLines,
-    changesSemicolons: (source, line, edits, rereads) =>
-      changesGraphSemicolons(source, line, edits, keptLinesOf(source), rereads),
+    changesSemicolons: (source, line, edits) =>
+      changesGraphSemicolons(source, line, edits, keptLinesOf(source)),
     spacingChangesIgnored,
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
@@ -1429,7 +1200,6 @@ function protectJoinedLine(
    */
   function readsAsValue(offset: number): boolean {
     return (
-      becomesMember(source, offset, false, kept) ||
       (accessibility !== undefined && accessibility.range[0] < offset) ||
       (block !== undefined &&
         block.range[0] < offset &&
@@ -1445,11 +1215,18 @@ function protectJoinedLine(
    * outside the grammar).
    */
   function needsTerminator(offset: number): boolean {
-    return (
+    if (
       kept.afterWords.has(offset) ||
       keepsNameTerminator(source, offset) ||
-      isMemberSemicolon(source, offset) ||
       decidesOpeningBlockForm(source, offset)
+    )
+      return true
+    const [node, parent] = nodesAt(source, offset)
+    return (
+      (node?.type === "FlowchartEmptyStatement" ||
+        node?.type === "AgentflowEmptyStatement") &&
+      (parent?.type === "FlowchartSubgraphStatement" ||
+        parent?.type === "AgentflowFlowStatement")
     )
   }
 
@@ -1486,28 +1263,6 @@ function protectJoinedLine(
     )
   }
   return protectedGaps
-}
-
-/** Whether a statement holds an accessibility text, on a line or in a block. */
-function isAccessibilityStatement(
-  statement: GraphStatement,
-): statement is Extract<
-  GraphStatement,
-  {
-    type:
-      | "FlowchartAccTitleStatement"
-      | "FlowchartAccDescrStatement"
-      | "FlowchartAccDescrBlockStatement"
-      | "AgentflowAccTitleStatement"
-      | "AgentflowAccDescrStatement"
-      | "AgentflowAccDescrBlockStatement"
-  }
-> {
-  return (
-    isAccessibilityLineStatement(statement) ||
-    statement.type === "FlowchartAccDescrBlockStatement" ||
-    statement.type === "AgentflowAccDescrBlockStatement"
-  )
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */

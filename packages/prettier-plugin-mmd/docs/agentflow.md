@@ -2594,7 +2594,8 @@ The line also stays as written where a statement follows the first block, as
 
 As in [Statements one per line](./flowchart.md#statements-one-per-line), the
 `end` of a `flow` stays on a kept line where ending the line before it would
-change how a `;` is read, as in `A["style:#x"];accDescr {x;y}end;`.
+make the line rule ignore a `;` that two statements need between them or that is
+part of a value, as in `A["style:#x"];accDescr {x;y}end;`.
 
 [fixture: kept-lines/end-kept-before-semicolon-in-value]
 
@@ -2617,25 +2618,6 @@ kept-lines/end-moves-where-spacing-ends-style-match-for-flow] [fixture:
 kept-lines/end-kept-before-empty-description-after-data] [fixture:
 kept-lines/end-kept-before-empty-description-after-connector-title] [fixture:
 kept-lines/end-kept-before-empty-description-after-flow-title]
-
-A `;` in a `global` adds no member to its `flow`, so the line splits after the
-first block of `accDescr %%{x}%%{style:#x}accDescr {};` there.
-
-[fixture: kept-lines/description-before-global-semicolon]
-
-mermaid.js takes the members of a `global` out of every `flow`, so where a
-`global` holds the member `;`, before or after the `flow`, the split adds
-nothing. Nor does it where an inner `flow` or a connector with the id `;` makes
-it a member already. So does a `;` after an empty description block that only
-the printed text holds as a statement of a `flow`, as in a flowchart (see
-[Statements one per line](./flowchart.md#statements-one-per-line)).
-
-[fixture: kept-lines/description-before-global-member] [fixture:
-kept-lines/end-moves-after-global-member] [fixture:
-kept-lines/end-moves-after-inner-flow-id-member] [fixture:
-kept-lines/end-moves-after-connector-id-member] [fixture:
-kept-lines/end-moves-after-header-semicolon-member] [fixture:
-kept-lines/end-moves-after-member-semicolon-after-statement-block]
 
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
