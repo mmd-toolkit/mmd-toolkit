@@ -399,7 +399,7 @@ export function layoutUsecaseStatement(
     if (index === -1) return []
     return [{ ...stereotype, index, line: lineStartOf(source, range[0]) }]
   })
-  const paddings = new Map<number, (readonly [number, number])[]>()
+  const paddings = new Map<number, Range[]>()
   for (const { value, range, line } of trimmable) {
     const ranges = paddings.get(line) ?? []
     ranges.push([value.range[0], range[0]], [range[1], value.range[1]])
