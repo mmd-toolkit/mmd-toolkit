@@ -52862,6 +52862,21 @@ describe("a line separator after the `{` of a flowchart description block", () =
       "flowchart LR\naccDescr {\u2028  a  ;\nc}\n",
       "flowchart LR\n  accDescr { a  ;\n    c}\n",
     ],
+    [
+      "flowchart: keeps U+2028 after the `{` on a line that is not split",
+      'flowchart TD\nA["x;style"];accDescr {\u2028 a};B:[ #z];D\n',
+      'flowchart TD\n  A["x;style"];accDescr {\u2028 a};B:[#z];D\n',
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` before spaces around an arrow",
+      'flowchart TD\naccDescr {\u2028 a};B["b;style:"]-->C[#z];\n',
+      'flowchart TD\n  accDescr {\u2028 a};B["b;style:"] --> C[#z];\n',
+    ],
+    [
+      "flowchart: reads the line of the `{` only up to an `end` that moves",
+      "flowchart TD\nsubgraph S\nA[x;];\u2028 accDescr {\u2029 style:#x} accDescr {b} end;\n",
+      "flowchart TD\n  subgraph S\n    A[x;]; accDescr { style:#x} accDescr: b\n  end\n",
+    ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
   })

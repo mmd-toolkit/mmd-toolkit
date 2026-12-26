@@ -4374,14 +4374,13 @@ function isInsideDescriptionBlock(source: Source, offset: number): boolean {
 /**
  * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
  * `style` and `classDef` lines). In flowcharts and swimlane diagrams, only
- * lines kept together can keep a `;` across statements; a gap inside a
- * description block, which is not split into statements, is read as in the
- * other diagrams (docs/flowchart.md, Semicolons). Look for the parts of the
- * rule in order, since printing spaces around an arrow can change whether the
- * colon reaches the hash (docs/flowchart.md, Semicolons).
+ * lines kept together can keep a `;` across statements. Look for the parts
+ * of the rule in order, since printing spaces around an arrow can change
+ * whether the colon reaches the hash (docs/flowchart.md, Semicolons).
  * Read only as far as the next split closing (see `printedLineOf`).
- * Other diagrams keep the gap if the rule ignores a `;` with or without
- * the separators (docs/sequence.md, Line separators).
+ * Other diagrams, and a gap inside a description block of a flowchart, whose
+ * text is not split at a `;`, keep the gap if the rule ignores a `;` with or
+ * without the separators (docs/sequence.md, Line separators).
  */
 export function separatorsDecideLineRule(
   source: Source,
@@ -4392,31 +4391,23 @@ export function separatorsDecideLineRule(
     found = { rules: separatorLineRulesOf(source), decisions: new Map() }
     separatorLineRulesBySource.set(source, found)
   }
-  const insideBlock = isInsideDescriptionBlock(source, offset)
-  const kept = insideBlock ? undefined : found.rules.kept
-  const line: PrintedLine = insideBlock
-    ? {
-        first: lineStartOf(source, offset),
-        end: lineEndOf(source, offset),
-        semicolons: "written",
-      }
-    : printedLineOf(source, offset, found.rules)
-  const key = `${line.first}:${line.end}:${insideBlock}`
+  const { kept } = found.rules
+  const line = printedLineOf(source, offset, found.rules)
+  const isGraph = kept?.splitClosings !== undefined
+  const readsLineWhole = !isGraph || isInsideDescriptionBlock(source, offset)
+  const key = `${line.first}:${line.end}:${readsLineWhole}`
   let decides = found.decisions.get(key)
   if (decides === undefined) {
     const segments = withoutDroppedSemicolons(source, line)
-    if (kept?.splitClosings !== undefined) {
-      const text = segments.map((segment) => segment.text).join(" ")
-      decides =
-        segments.length > 1 &&
+    const text = segments.map((segment) => segment.text).join(" ")
+    decides =
+      segments.length > 1 &&
+      ((isGraph &&
         (kept.joined.has(line.first) || kept.verbatim.has(line.first)) &&
-        styleRuleStretch(text, text.lastIndexOf(";")) !== undefined
-    } else {
-      decides =
-        segments.length > 1 &&
-        (ignoredSemicolonsIn(segments).length > 0 ||
-          ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)
-    }
+        styleRuleStretch(text, text.lastIndexOf(";")) !== undefined) ||
+        (readsLineWhole &&
+          (ignoredSemicolonsIn(segments).length > 0 ||
+            ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)))
     found.decisions.set(key, decides)
   }
   return decides
