@@ -2601,13 +2601,13 @@ change how a `;` is read, as in `A["style:#x"];accDescr {x;y}end;`.
 The other cases of that section hold in a `flow` too: `end` moves where the
 spacing of the line ends the match of the line rule, after an id that only ends
 with a word, and where an empty description block needs no `;` before it, as in
-`B["style:#x"]-->click;C-->D; accDescr {} end;` and, after a style, class
-definition, or link style statement, in `style A fill:red; accDescr {}`. A
+`B["style:#x"]-->click;C-->D; accDescr {} end;` and, after the value of a style,
+class definition, or link style statement, in `style A fill:red; accDescr {}`. A
 `click`, `call`, or `href` reads the line break also after digits and after a
 keyword and a `*`, as in `23click` and the `flow` name `flow*click`, while
 `graph*click` is a plain id in agentflow. Where whitespace stands between the
 statement and the block, the `;` is needed after a data block and after the
-title of a `flow` or connector too.
+title of a `flow` or connector too, as it is after a link style without a style.
 
 [fixture: kept-lines/end-moves-before-spaced-empty-description-after-word]
 [fixture: kept-lines/end-moves-before-spaced-empty-description-after-style]
@@ -2616,6 +2616,7 @@ kept-lines/end-moves-before-spaced-empty-description-after-class-definition]
 [fixture: kept-lines/end-moves-before-spaced-empty-description-after-link-style]
 [fixture:
 kept-lines/end-moves-before-spaced-empty-description-after-default-link-style]
+[fixture: kept-lines/end-kept-before-spaced-empty-description-after-interpolate]
 [fixture: kept-lines/end-kept-after-digits-and-word] [fixture:
 kept-lines/end-kept-after-container-word-in-name] [fixture:
 kept-lines/end-moves-after-flowchart-header-word] [fixture:

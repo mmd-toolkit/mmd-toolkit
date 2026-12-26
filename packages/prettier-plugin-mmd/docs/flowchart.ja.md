@@ -866,9 +866,11 @@ mermaid.js がサブグラフ自身の id をメンバーから除くからで�
 値がブロックにつながって読まれるからです。
 `style A fill:red; accDescr {}` の `;` の後や、
 `style B fill:red %%{init: {}}%%;accDescr {}` のディレクティブの前のように、
-そこに空白があるときは要りません。
+値の後に空白があるときは要りません。
 文とブロックの間に空白があるときは、間にディレクティブがあっても、
-`class` 文や `click` 文と、サブグラフの見出しの後でも `;` が要ります。
+`class` 文や `click` 文、
+`linkStyle 0 interpolate basis` のようにスタイルのないリンクスタイル、
+サブグラフの見出しの後で `;` が要ります。
 これらは空白の先まで読み進めます。
 `B["style:#x"]-->click;click B href "u"; accDescr {} end;` では、
 `"u"` の後の `;` がないと mermaid.js がテキストを拒否します。
@@ -902,6 +904,7 @@ mermaid.js がサブグラフ自身の id をメンバーから除くからで�
 [fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-style]
 [fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-class-definition]
 [fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-link-style]
+[fixture: statements-one-per-line/end-kept-before-spaced-empty-description-after-interpolate]
 [fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-style-and-directive]
 [fixture: statements-one-per-line/end-kept-before-empty-description-after-id-and-directive]
 [fixture: statements-one-per-line/end-kept-before-empty-description-after-subgraph-id]

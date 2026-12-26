@@ -808,26 +808,27 @@ whitespace after the `;`, in `B["style:#x"]-->click;C-->D; accDescr {} end;`.
 The `;` is still needed after a `click`, `call`, or `href` that reads the line
 break. After a style, class definition, or link style statement, it is needed
 where no whitespace stands between the value and the block, since the value
-would run into the block. It is not needed where whitespace stands there, as
-after the `;` in `style A fill:red; accDescr {}` or before the directive in
-`style B fill:red %%{init: {}}%%;accDescr {}`. Where whitespace stands between
-the statement and the block, also beside a directive, it is needed after a
-`class` or `click` statement and after a subgraph header, which read on past the
-whitespace: in `B["style:#x"]-->click;click B href "u"; accDescr {} end;`,
-mermaid.js rejects the text without the `;` after `"u"`. Where the `;` touches
-the block, it is needed if the text before it and `accDescr` would be read as
-one id or name without it, as after `C-->D`, `end`, `class R review-`, or
-`C-->D.`, and `end` moves where a unit still starts at `accDescr`, as after
-`C-->1`, `C-->D:`, `C-->default*`, or `click B href "u"`. `end` moves after
-`a-click; accDescr {}`, where the block takes a line of its own, and after
-`accDescr; accDescr {}`, also with no `;` of a value before it, since a second
-formatting keeps the `;` before an empty block. The `;` is also kept, and `end`
-stays on its line, where a second formatting would space the line another way.
-Once `end` moves, the `;` is ignored, and formatting prints an ignored `;`
-against the statement, or against a directive before it, with the directives
-beside it touching. So `end` stays in `C-->D ; accDescr {} end;` and
-`C-->D;%%{init: {}}%% accDescr {} end;` after `B["style:#x"]-->click;`, and
-moves in `C-->D; %%{init: {}}%%accDescr {} end;`.
+would run into the block. After a value, it is not needed where whitespace
+stands there, as after the `;` in `style A fill:red; accDescr {}` or before the
+directive in `style B fill:red %%{init: {}}%%;accDescr {}`. Where whitespace
+stands between the statement and the block, also beside a directive, it is
+needed after a `class` or `click` statement, after a link style without a style,
+as `linkStyle 0 interpolate basis`, and after a subgraph header, which read on
+past the whitespace: in
+`B["style:#x"]-->click;click B href "u"; accDescr {} end;`, mermaid.js rejects
+the text without the `;` after `"u"`. Where the `;` touches the block, it is
+needed if the text before it and `accDescr` would be read as one id or name
+without it, as after `C-->D`, `end`, `class R review-`, or `C-->D.`, and `end`
+moves where a unit still starts at `accDescr`, as after `C-->1`, `C-->D:`,
+`C-->default*`, or `click B href "u"`. `end` moves after `a-click; accDescr {}`,
+where the block takes a line of its own, and after `accDescr; accDescr {}`, also
+with no `;` of a value before it, since a second formatting keeps the `;` before
+an empty block. The `;` is also kept, and `end` stays on its line, where a
+second formatting would space the line another way. Once `end` moves, the `;` is
+ignored, and formatting prints an ignored `;` against the statement, or against
+a directive before it, with the directives beside it touching. So `end` stays in
+`C-->D ; accDescr {} end;` and `C-->D;%%{init: {}}%% accDescr {} end;` after
+`B["style:#x"]-->click;`, and moves in `C-->D; %%{init: {}}%%accDescr {} end;`.
 
 [fixture:
 statements-one-per-line/end-kept-before-empty-description-after-spaced-semicolon]
@@ -849,6 +850,8 @@ statements-one-per-line/end-moves-before-spaced-empty-description-after-style]
 statements-one-per-line/end-moves-before-spaced-empty-description-after-class-definition]
 [fixture:
 statements-one-per-line/end-moves-before-spaced-empty-description-after-link-style]
+[fixture:
+statements-one-per-line/end-kept-before-spaced-empty-description-after-interpolate]
 [fixture:
 statements-one-per-line/end-moves-before-spaced-empty-description-after-style-and-directive]
 [fixture:

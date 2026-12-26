@@ -649,9 +649,10 @@ function joinDirectives(source: Source, from: number, to: number): string {
 /**
  * Whether the statement that ends at `offset` takes whitespace after it as part
  * of itself, so that no other statement can follow it without a `;` or a line
- * break: a `class` or `click` statement, the header of a subgraph, the title of
- * a flow or connector, and in agentflow a data block (diagrams/flowchart.md,
- * Diagram and statements).
+ * break: a `class` or `click` statement, a link style with an `interpolate`
+ * name and no style, the header of a subgraph, the title of a flow or
+ * connector, and in agentflow a data block (diagrams/flowchart.md, Diagram and
+ * statements).
  */
 function readsOnPastSpace(source: Source, offset: number): boolean {
   const [node, parent] = nodesAt(source, offset)
@@ -668,13 +669,14 @@ function readsOnPastSpace(source: Source, offset: number): boolean {
     default:
   }
   return nodesAt(source, offset).some(
-    ({ type }) =>
-      type === "FlowchartClassStatement" ||
-      type === "FlowchartClickCallbackStatement" ||
-      type === "FlowchartClickUrlStatement" ||
-      type === "AgentflowClassStatement" ||
-      type === "AgentflowClickCallbackStatement" ||
-      type === "AgentflowClickUrlStatement",
+    (holder) =>
+      holder.type === "FlowchartClassStatement" ||
+      holder.type === "FlowchartClickCallbackStatement" ||
+      holder.type === "FlowchartClickUrlStatement" ||
+      holder.type === "AgentflowClassStatement" ||
+      holder.type === "AgentflowClickCallbackStatement" ||
+      holder.type === "AgentflowClickUrlStatement" ||
+      (isStyleStatement(holder) && holder.styles.length === 0),
   )
 }
 
