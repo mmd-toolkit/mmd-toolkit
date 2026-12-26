@@ -54,6 +54,7 @@ import {
   findFirstIndex,
   findStructuralTokenEndingBefore,
   findTriviaAt,
+  commentWithoutDirectives,
   isCommentLine,
   isDiagramKeywordEnd,
   isLineSeparator,
@@ -63,7 +64,6 @@ import {
   isSpaceOrTab,
   isWhitespace,
   previousRead,
-  skipBlanks,
   skipRemoved,
   standsAgainst,
   textRead,
@@ -417,8 +417,8 @@ export function readGap(
       firstAfterComments?.directivesOnly === false ||
       item?.type !== "Comment" ||
       item.mark !== "%%" ||
-      item.range[1] === item.range[0] + 2 ||
-      !hasOnlyBlanksAfterMark(source, item.range)
+      !endsWithSpaceOrTab(source.text.slice(...item.range)) ||
+      !hasOnlyBlanksAfterMark(source, item)
     )
       return false
     const indentation = options.indentationAfterTitle?.(trailing)
@@ -639,10 +639,9 @@ function isPrintedAsCommentLine(
   // When following a title through removed comment lines, use the actual
   // end of the printed run. Only spaces and tabs can be trimmed from it.
   if (run?.range[1] === item.range[1])
-    return run.endsWithWhitespace || !hasOnlyBlanksAfterMark(source, item.range)
-  const written = source.text.slice(...item.range)
+    return run.endsWithWhitespace || !hasOnlyBlanksAfterMark(source, item)
   return (
-    written.trimEnd() !== "%%" ||
+    !trimsToBarePercents(source, item) ||
     keepsEndWhitespace(source, item, part.startsLine)
   )
 }
@@ -2265,18 +2264,42 @@ export function keepsEndWhitespace(
 ): boolean {
   const written = source.text.slice(item.range[0], item.range[1])
   if (!endsWithSpaceOrTab(written)) return false
-  const text = written.trimEnd()
   return (
     item.type !== "Comment" ||
-    text === ";" ||
-    (text === "%%" &&
+    written.trimEnd() === ";" ||
+    (trimsToBarePercents(source, item) &&
       keepsWhitespaceAfterPercent(source, item.range[0], startsLine))
   )
 }
 
-/** Whether trimming spaces and tabs would leave just the `%%` mark. */
-function hasOnlyBlanksAfterMark(source: Source, [start, end]: Range): boolean {
-  return skipBlanks(source, start + 2, end) === end
+/**
+ * Whether trimming spaces and tabs would leave just the `%%` mark, read
+ * without directives as in `trimsToBarePercents`.
+ */
+function hasOnlyBlanksAfterMark(
+  source: Source,
+  comment: { readonly range: Range },
+): boolean {
+  const text = commentWithoutDirectives(source.text, source.root, comment)
+  return [...text.slice(2)].every(isSpaceOrTab)
+}
+
+/**
+ * Whether the comment without the whitespace at its end is `%%` alone once
+ * directives are removed, as mermaid.js removes them before it reads comment
+ * lines (common.md, Comment lines): `%%%%{x}%%` is such a comment.
+ */
+function trimsToBarePercents(
+  source: Source,
+  comment: { readonly range: Range },
+): boolean {
+  const [start, end] = comment.range
+  const length = source.text.slice(start, end).trimEnd().length
+  return (
+    commentWithoutDirectives(source.text, source.root, {
+      range: [start, start + length],
+    }) === "%%"
+  )
 }
 
 /**
@@ -2424,17 +2447,21 @@ function statementContinuesAcrossLine(source: Source, offset: number): boolean {
 }
 
 /**
- * The diagram types whose accessibility lines can stand without a value and
- * whose lexer then reads past the line break. For gitGraph and pie this is the
- * lexer of 10.9.8. Where the value is required, it stands on the later line and
- * the statement reaches it (see `statementContinuesAcrossLine`). C4, ER and
+ * The lexers that read past the line break after an empty accessibility
+ * value. For gitGraph and pie this is the lexer of 10.9.8. C4, ER and
  * flowchart keep the whitespace everywhere (see `keepsWhitespaceAfterPercent`).
  */
 const bodiesReadingLaterAccValues: ReadonlySet<Node["type"]> = new Set([
+  "ClassDiagram",
+  "GanttDiagram",
   "GitgraphDiagram",
+  "JourneyDiagram",
   "PieDiagram",
+  "QuadrantDiagram",
+  "RequirementDiagram",
   "SequenceDiagram",
   "StateDiagram",
+  "TimelineDiagram",
   "XychartDiagram",
 ])
 
@@ -2623,7 +2650,9 @@ function isInsideStatement(source: Source, offset: number): boolean {
 function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
   const { text } = source
   let lineFeeds = 0
-  for (let at = offset + "%%".length; at < text.length; at++) {
+  // The comment at the offset can hold directives after its `%%`.
+  const first = findTriviaAt(source, offset)?.range[1] ?? offset + "%%".length
+  for (let at = first; at < text.length; at++) {
     if (text[at] === "\n") {
       lineFeeds++
       continue
@@ -2636,7 +2665,9 @@ function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
       trivia?.type === "Comment" &&
       trivia.range[0] === at &&
       (isCommentLine(text, source.root, trivia) ||
-        (lineFeeds === 1 && text[at + "%%".length] === "\n"))
+        (lineFeeds === 1 &&
+          text[trivia.range[1]] === "\n" &&
+          commentWithoutDirectives(text, source.root, trivia) === "%%"))
     ) {
       at = trivia.range[1]
       lineFeeds = 1
