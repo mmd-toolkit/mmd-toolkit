@@ -538,11 +538,16 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
 - 10.9.8 が開きの `---` を文に取り込むブロックか、
   それより後の隠れた YAML のブロックに `"` がある場合。
   `"` があるブロックから残します。
-  取り込むのは、値のない `accTitle:` か `accDescr:` の行の後で、
-  その版が最初に読む行にあるブロックです。
-  `title---` のように、pie の `title` の行で始まるブロックも同じです。
-  その版は `"` があるブロックを図の本文として読むので、
-  その引用符が文字列を開きます。
+  取り込むのは、値のない `accTitle:` か `accDescr:` の `:` の後で、
+  その版が最初に読む行に `---` があるブロックです。
+  `accTitle:%%{}%% ---` のように、`:` と同じ行も含みます。
+  `title---` のように、
+  `%%` が前にない pie の `title` の行にある `---` も同じです。
+  `%%{}%% ---` のように、行の `---` の前に `%%` が残る場合も、
+  その版はコメントとして読みます。
+  そのときは、`"` が奇数個のブロックを数えます。
+  その版は `"` があるブロックを図の本文として読むことがあり、
+  そこでは引用符が文字列を開きます。
 
   [fixture: accessibility-lines/quoted-yaml-kept]
   [fixture: accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
@@ -550,6 +555,11 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   [fixture: accessibility-lines/quoted-yaml-below-header-title-kept]
   [fixture: accessibility-lines/quoted-yaml-below-split-title-marker-kept]
   [fixture: accessibility-lines/quoted-yaml-after-hidden-block-kept]
+  [fixture: accessibility-lines/quoted-yaml-on-the-acc-line-kept]
+  [fixture: accessibility-lines/quoted-yaml-on-the-acc-descr-line-kept]
+  [fixture: accessibility-lines/quoted-yaml-on-a-directive-line-kept]
+  [fixture: accessibility-lines/quoted-yaml-below-commented-title-kept]
+  [fixture: accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
   ほかの隠れた YAML のブロックは、何も残しません。
 
@@ -558,6 +568,7 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   [fixture: accessibility-lines/quoted-yaml-below-title-line-alone-spaced]
   [fixture: accessibility-lines/quoted-yaml-below-acc-line-with-value-spaced]
   [fixture: accessibility-lines/quoted-yaml-past-the-value-line-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-commented-title-spaced]
 
 - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
   ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。

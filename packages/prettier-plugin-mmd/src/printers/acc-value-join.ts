@@ -138,7 +138,12 @@ function findLeftDirectiveLine(source: Source): number {
  * title. A gitGraph has no title in that version.
  */
 function findTitleMarker(source: Source, item: BodyStatement): number {
-  if (item.type !== "PieTitleStatement") return Infinity
+  if (
+    item.type !== "PieTitleStatement" ||
+    // 10.9.8 reads a line with a `%%` before the keyword as a comment.
+    readLineUpTo(source, item.range[0]).includes("%%")
+  )
+    return Infinity
   const block = item.textAfter?.find(
     ({ kind, range }) =>
       kind === "yaml-block" &&
@@ -148,10 +153,36 @@ function findTitleMarker(source: Source, item: BodyStatement): number {
 }
 
 /**
+ * Where the first hidden yaml block of `blocks` starts whose `---` 10.9.8 does
+ * not read as the marker, or Infinity. That version takes the line as the value
+ * where it is the first one after the `:` of an empty accessibility line, which
+ * ends at `from`. It reads the line as a comment where a `%%` stays before the
+ * `---`; only an odd number of `"` in such a block is counted, since an even
+ * number leaves no string open after it.
+ */
+function findTakenMarker(
+  source: Source,
+  blocks: BodyStatement["textAfter"],
+  from: number | undefined,
+): number {
+  const block = blocks?.find(
+    ({ kind, range }) =>
+      kind === "yaml-block" &&
+      ((from !== undefined &&
+        !readByOldestVersion(source, from, range[0])
+          .trimStart()
+          .includes("\n")) ||
+        (source.text.slice(...range).split('"').length % 2 === 0 &&
+          readLineUpTo(source, range[0]).includes("%%"))),
+  )
+  return block?.range[0] ?? Infinity
+}
+
+/**
  * Where the first hidden yaml block that holds a `"` at or after `from` starts,
  * or Infinity. `from` is the first block whose `---` 10.9.8 takes into a
- * statement: that version then reads what follows as text of the diagram, where
- * the `"` opens a string.
+ * statement: that version can then read what follows as text of the diagram,
+ * where the `"` opens a string.
  */
 function findQuotedYaml(source: Source, from: number): number {
   let found = Infinity
@@ -302,12 +333,19 @@ function joinedOf(source: Source) {
           .trimStart()
           .includes("\n")
       if (item.type.endsWith("IgnoredText")) {
-        if (isValue && item.kind === "yaml-block")
-          markerTaken = Math.min(markerTaken, item.range[0])
+        markerTaken = Math.min(
+          markerTaken,
+          findTakenMarker(source, [item], valueFrom),
+        )
         continue
       }
       const itemEnd = itemEndOf(item)
       markerTaken = Math.min(markerTaken, findTitleMarker(source, item))
+      // A form after the statement can stand on the line of an earlier `:`.
+      markerTaken = Math.min(
+        markerTaken,
+        findTakenMarker(source, item.textAfter, valueFrom),
+      )
       if (afterEmptyAcc || isValue) kept.add(item)
       if (afterEmptyAcc) paired.add(item)
       if (isValue) values.add(item)
@@ -323,6 +361,11 @@ function joinedOf(source: Source) {
           ? findColonEnd(source, item)
           : undefined
       if (valueFrom !== undefined) lineEnd = itemEnd
+      // Or on the line of the `:` of the statement itself.
+      markerTaken = Math.min(
+        markerTaken,
+        findTakenMarker(source, item.textAfter, valueFrom),
+      )
     }
     const from = minOf([
       tailStart ?? Infinity,
