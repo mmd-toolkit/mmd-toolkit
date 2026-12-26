@@ -600,8 +600,9 @@ export function printAtoms(
           current = [withLeading(gap.leading, "")]
       } else {
         const inline = inlineAtomGap(source, layout, previous, atom, gap)
-        if (inline !== null) current.push(inline.doc)
-        else {
+        if (inline !== null) {
+          current.push(inline.doc)
+        } else {
           current = [withTrailing(current, gap.trailing)]
           if (gap.leading !== null) {
             const spaced =

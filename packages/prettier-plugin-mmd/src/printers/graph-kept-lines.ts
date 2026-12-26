@@ -590,7 +590,8 @@ export interface GraphLayouts<Statement extends GraphStatement> {
     nested: boolean,
   ) => AtomLayout
   readonly keptLines: (source: Source) => KeptLines
-  readonly editsOnLine: (source: Source, line: number) => readonly TextEdit[]
+  /** Printing a block with a colon replaces its own layout. */
+  readonly editsBefore: (source: Source, offset: number) => readonly TextEdit[]
 }
 
 /** The layouts and the spacing left after protecting each joined line. */
@@ -707,7 +708,11 @@ export function graphStatementLayout<
       joinedLines(source).layouts.get(statement) ??
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
-    editsOnLine: (source, line) => joinedLines(source).edits.get(line) ?? [],
+    editsBefore: (source, offset) => {
+      const line = lineStartOf(source, offset)
+      const edits = joinedLines(source).edits.get(line) ?? []
+      return edits.filter((edit) => edit.range[0] < offset)
+    },
   }
 }
 

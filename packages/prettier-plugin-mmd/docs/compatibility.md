@@ -15415,23 +15415,80 @@ with whitespace before the directive, before the colon, or on both sides
 rejected by every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 and `cynefin-beta %%{x}%%` with no colon is not changed. The colon stays too in
-two cases where the header line is kept as written for a description block. In
-the first, without the colon the line rule would read a `;` that it ignores:
+two cases. In the first, without the colon the line rule would read a `;` that
+it ignores, except for a `;` inside a comment:
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};` is not
-changed. In the second, a directive that is not closed stands before the colon,
-with at most whitespace and other directives between them. mermaid.js removes
-every directive, and with one that is not closed the whitespace after it, so
-without the colon a statement could join the header:
-`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed.
+changed, and neither is
+`%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`. In the
+second, a directive that is not closed stands before the colon. With at most
+whitespace and other directives between them, the colon stays where the header
+line is kept as written for a description block, or where the text from it is
+printed as written for a later line kept for a description block or because
+spacing would expose its ignored `;`. Where only whitespace separates the
+unclosed directive from the colon, the colon stays if, on the line printed
+without it, no space, tab, or line break remains between the header word and the
+following statement after mermaid.js removes the directives. Text inside a
+directive does not count as a gap. mermaid.js also removes the whitespace after
+an unclosed directive.
+`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed,
+and neither are `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
+`"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. A space or tab
+before the unclosed directive keeps the words apart, so
+`radar-beta %%{x y:%%{wrap}%%axis a["classDef:#x;;"]` loses its colon. A
+directive printed on the next line also leaves a line break between the words:
+`cynefin-beta%%{x y:%%{init: {"label":"style:#x;"}}%%complex "A"` loses its
+colon. Where the colon is left out, the whitespace that the line rule may read
+is judged on the line without it: after `%%{%%{wrap}%%style}%%`,
+`cynefin-beta:%%{wrap}%%complex "#x;"` is printed
+`cynefin-beta %%{wrap}%% complex "#x;"`.
 
-[fixture: cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
+[fixture:
+radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-kept]
+[fixture:
+cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
+[fixture:
+radar/header/colon-with-separating-space-before-unclosed-directive-removed]
+[fixture:
+cynefin/header/colon-after-closed-directive-before-closed-directive-removed]
+[fixture: cynefin/header/colon-before-semicolon-in-comment-removed] [test: radar
+header colon after a tab before an unclosed directive] [fixture:
+cynefin/header/colon-kept-before-statements-sharing-lines] [fixture:
+cynefin/header/colon-removed-before-statements-split-before-kept-line] [fixture:
+radar/header/colon-removed-before-statements-split-before-kept-line] [fixture:
+radar/header/one-space-kept-where-whitespace-follows-directive] [fixture:
+cynefin/header/colon-kept-before-statement-kept-for-later-line] [fixture:
+radar/header/colon-kept-before-statement-kept-for-later-line] [fixture:
+cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
 cynefin/header/colon-before-directive-after-unclosed-kept] [fixture:
 cynefin/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
 cynefin/header/colon-between-unclosed-directives-kept] [fixture:
 cynefin/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
+cynefin/header/colon-before-directives-for-ignored-semicolon-kept] [fixture:
+cynefin/header/colon-between-directives-on-style-line-kept] [fixture:
+cynefin/header/colon-read-by-line-rule-removed] [fixture:
 radar/header/colon-kept-for-ignored-semicolon] [fixture:
 radar/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
-radar/header/colon-after-unclosed-and-closed-directives-kept]
+radar/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
+radar/header/colon-between-directives-without-gap-kept] [fixture:
+radar/header/colon-after-directive-with-space-removed] [fixture:
+radar/header/colon-before-word-without-semicolon-removed] [fixture:
+radar/header/spaced-colon-on-style-line-removed]
+
+The space printed in place of a colon left out before a statement that stays on
+the header line follows [Header](./cynefin.md#header) for a cynefin header. A
+radar header is printed the same way.
+
+[fixture: radar/header/colon-after-directive-touching-keyword-removed] [fixture:
+radar/header/colon-after-directive-with-space-removed] [fixture:
+radar/header/colon-before-word-without-semicolon-removed] [fixture:
+radar/header/spaced-colon-on-style-line-removed]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 cynefin/header/colon-after-unclosed-directive-kept] [fixture:
@@ -16465,11 +16522,14 @@ removes the directive before applying the line rule.
 In a cynefin diagram, even a space before `accDescr` in
 `complex "style:"accDescr{# d};` or between the quoted items in
 `complex "style:""x"accDescr{# d};` would make mermaid.js read the `;` and
-reject the line. In `complex "style:"%%{init: {}}%%"#x"accDescr{d};`, the
-directive stays against both items. The `:` still reaches the `#` when
-mermaid.js removes the directive, so the line ends in `"#x" accDescr: d;`.
+reject the line. The same holds when `%%` keeps the braces in
+`complex "style:"accDescr{# x %% y};` (see [Cynefin](./cynefin.md#semicolons)).
+In `complex "style:"%%{init: {}}%%"#x"accDescr{d};`, the directive stays against
+both items. The `:` still reaches the `#` when mermaid.js removes the directive,
+so the line ends in `"#x" accDescr: d;`.
 
-[fixture: cynefin/description-blocks/block-opening-gap] [fixture:
+[fixture: cynefin/description-blocks/percent-before-ignored-semicolon] [fixture:
+cynefin/description-blocks/block-opening-gap] [fixture:
 cynefin/description-blocks/block-opening-gap-after-items] [fixture:
 cynefin/description-blocks/directive-between-items]
 
