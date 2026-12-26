@@ -2587,6 +2587,9 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/description-blocks/block-trailing-semicolon]
 [fixture: railroad/semicolons/block-ignored-semicolon-line-kept]
 [fixture: railroad/semicolons/word-line-text-runs-collapsed]
+[fixture: railroad/semicolons/text-runs-collapsed-on-a-line-with-hash]
+[fixture: railroad/semicolons/rules-with-respelled-quotes-spaced]
+[fixture: railroad/semicolons/description-gap-with-respelled-quotes]
 
 [fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break]
 [fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
