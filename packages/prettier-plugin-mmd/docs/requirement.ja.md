@@ -1189,8 +1189,7 @@ mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の�
 それを越えて後の `direction` に届かないためです。
 ディレクティブの中の改行は数えません。
 mermaid.js は行を読む前にディレクティブを取り除くためです。
-そのほかの改行は、横の U+2028、U+2029 とともに空白で印字するので、
-行を止めません。
+横の U+2028、U+2029 とともに空白で印字する改行は、行を止めません。
 
 [test: requirement: U+2028 in a direction line after a kept U+2028 before its value, in a requirement diagram]
 [test: requirement: U+2028 in a direction line after a comment line before its value, in a requirement diagram]
@@ -1200,6 +1199,7 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 [test: requirement: U+2028 in a direction line after a U+2029, a directive, and a line break before its value, in a requirement diagram]
 [test: requirement: U+2028 in a direction line after a directive before its value, in a requirement diagram]
 [test: requirement: U+2028 in a direction line after a directive that holds a line break before its value, in a requirement diagram]
+[test: requirement: U+2029 in a direction line after a line break that a semicolon keeps before its value, in a requirement diagram]
 
 次の行に書かれた値は、`direction` の後ろに寄せて 1 行にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

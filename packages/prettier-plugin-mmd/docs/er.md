@@ -2075,8 +2075,8 @@ printed on one line, as where a comment line stands there, or a directive with a
 line break beside it, or where a U+2028 or U+2029 stays there: what starts at
 the first `direction` cannot reach the later one across it. A line break inside
 a directive does not count, since mermaid.js removes the directive before it
-reads the line. Any other line break there is printed as a space, with the
-U+2028 and U+2029 beside it, so it does not stop the line.
+reads the line. A line break there that is printed as a space, with the U+2028
+and U+2029 beside it, does not stop the line.
 
 [test: U+2028 in a direction line after a kept U+2028 before its value, in an ER
 diagram] [test: U+2028 in a direction line after a comment line before its
@@ -2088,7 +2088,8 @@ diagram] [test: U+2028 in a direction line after a U+2029, a directive, and a
 line break before its value, in an ER diagram] [test: U+2028 in a direction line
 after a directive before its value, in an ER diagram] [test: U+2028 in a
 direction line after a directive that holds a line break before its value, in an
-ER diagram]
+ER diagram] [test: U+2029 in a direction line after a line break that a
+semicolon keeps before its value, in an ER diagram]
 
 A value written on a later line is printed after `direction` on one line. Rules
 1 to 3 give that line break no form, and
