@@ -1438,6 +1438,10 @@ railroad/description-blocks/ir-inline-opening-multiline-style]
 
 [fixture: railroad/description-blocks/ir-opening-gap-comment-semicolon]
 [fixture: railroad/description-blocks/ir-opening-gap-hidden-directive-semicolon]
+[fixture:
+railroad/description-blocks/ir-opening-gap-before-shortened-description]
+[fixture:
+railroad/description-blocks/ir-opening-gap-comment-after-shortened-description]
 
 Decide whether a U+2028 or U+2029 before the text becomes a space from the
 block's printed line, excluding a preceding description block that moves to
@@ -2442,18 +2446,15 @@ railroad/semicolons/ir-relayout-reaches-third-rule-through-directive] [fixture:
 railroad/semicolons/ir-relayout-keeps-string-semicolon] [fixture:
 railroad/semicolons/ir-value-call-with-comment-in-stretch]
 
-After spacing and line breaks are set, compare each `;` on its written and
-printed lines. If the line rule ignores it on only one of them, parse the
-printed text and compare its tokens with those of the written text. The `;` that
-the line rule ignores, comments, the content of
-[native hidden directives](#hidden-forms), the kind of a quote, and `::=`
-against `=` are not compared. If the printed text does not parse or its tokens
-differ, keep the rules and the
-[description blocks' opening gaps](#description-blocks) on both lines as
-written; otherwise print them. Keeping a rule or gap can change what a
-neighboring line reads, so repeat until no more are kept. Then take the kept
-rules and gaps in order, and print each where the text still reads as written
-with it printed. For example,
+After spacing and line breaks are set, parse the printed text and compare its
+reading with that of the written text. The `;` that the line rule ignores,
+comments, the content of [native hidden directives](#hidden-forms), the kind of
+a quote, and `::=` against `=` are not compared. Compare text with its ordinary
+spacing, and the block and colon forms of a description by their accessible
+text. If the printed text does not parse or reads differently, keep the rules
+and the [description blocks' opening gaps](#description-blocks) as written. Then
+take these rules and gaps in tree order, and print each where the text still
+reads as written with it printed. For example,
 `style=sequence(terminal("v"),terminal("w"));/*:#*/;` is printed
 `style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with `);` on a
 line of its own mermaid.js would read the last `;` and reject the diagram. A
@@ -2461,6 +2462,11 @@ line of its own mermaid.js would read the last `;` and reject the diagram. A
 the colons reads differently, keep the `::=` of the lines with such a `;`, then
 take these lines in order and shorten each where the text still reads as
 written.
+
+[fixture: railroad/semicolons/ir-call-after-shortened-description] [fixture:
+railroad/description-blocks/block-trailing-semicolon] [fixture:
+railroad/semicolons/block-ignored-semicolon-line-kept] [fixture:
+railroad/semicolons/word-line-text-runs-collapsed]
 
 [fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break] [fixture:
 railroad/semicolons/ir-call-on-one-line-for-trailing-comment] [fixture:

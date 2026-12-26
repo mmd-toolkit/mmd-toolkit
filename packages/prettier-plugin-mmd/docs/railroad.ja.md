@@ -1510,6 +1510,8 @@ railroad-peg-beta
 
 [fixture: railroad/description-blocks/ir-opening-gap-comment-semicolon]
 [fixture: railroad/description-blocks/ir-opening-gap-hidden-directive-semicolon]
+[fixture: railroad/description-blocks/ir-opening-gap-before-shortened-description]
+[fixture: railroad/description-blocks/ir-opening-gap-comment-after-shortened-description]
 
 本文の前の U+2028 と U+2029 を空白にするかは、
 ブロックの印字される行で判断します。
@@ -2562,19 +2564,16 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ir-relayout-keeps-string-semicolon]
 [fixture: railroad/semicolons/ir-value-call-with-comment-in-stretch]
 
-空白と改行を決めた後、`;` ごとに、書かれた行と印字した行を比べます。
-片方でだけ行の規則がその `;` を無視する場合は、印字したテキストを読み直し、
-書かれたテキストとトークンを比べます。
+空白と改行を決めた後、印字したテキストを読み直し、
+書かれたテキストの読みと比べます。
 行の規則が無視する `;`、コメント、
 [図固有の隠れたディレクティブ](#hidden-form-の保持)の中身、引用符の種類、
 `::=` と `=` の違いは比べません。
-印字したテキストが読めないか、トークンが違えば、
-両方の行にかかる規則と[説明ブロックの開始前の隙間](#説明ブロック)を、
-書かれたままにします。
-同じなら、そのまま印字します。
-規則や隙間を残すと隣の行の読みが変わることがあるので、
-書かれたままにするものが増えなくなるまで繰り返します。
-その後、残した規則と隙間を前から順に取り、
+テキストは通常の空白の形で、説明のブロックの形とコロンの形は、
+アクセシビリティのテキストで比べます。
+印字したテキストが読めないか、読みが違えば、
+規則と[説明ブロックの開始前の隙間](#説明ブロック)を、書かれたままにします。
+その後、これらの規則と隙間を木の順番で取り、
 それを印字してもテキストが書かれたとおりに読める場合は、印字します。
 たとえば `style=sequence(terminal("v"),terminal("w"));/*:#*/;` は、
 `style=sequence(terminal("v"),terminal("w")); /*:#*/;` と印字します。
@@ -2583,6 +2582,11 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 コロンを除いたテキストの読みが違う場合は、
 そのような `;` がある行の `::=` を残し、その後、それらの行を前から順に取り、
 書かれたとおりに読める行は `=` にします。
+
+[fixture: railroad/semicolons/ir-call-after-shortened-description]
+[fixture: railroad/description-blocks/block-trailing-semicolon]
+[fixture: railroad/semicolons/block-ignored-semicolon-line-kept]
+[fixture: railroad/semicolons/word-line-text-runs-collapsed]
 
 [fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break]
 [fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
