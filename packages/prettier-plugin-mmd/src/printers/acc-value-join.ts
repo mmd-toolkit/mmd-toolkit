@@ -1,3 +1,4 @@
+import type { Node } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import type { AtomLayout } from "./atoms.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
@@ -28,7 +29,6 @@ interface BodyItem {
   readonly type: string
   readonly range: readonly [number, number]
   readonly value?: unknown
-  readonly label?: { readonly range: readonly [number, number] } | null
 }
 
 /**
@@ -79,25 +79,39 @@ export function isReadAsAccValueByOlderVersions(
 /**
  * Whether a statement that is kept for an accessibility value is kept to its
  * end: one paired with an empty value in the tree or kept after a failed second
- * reading, a description block, and a pie label whose later line starts another
- * accessibility value in 10.9.8 (docs/pie.md, Accessibility lines).
+ * reading, a description block, and a string whose later line starts another
+ * accessibility value or a pie title in 10.9.8 (docs/pie.md, Accessibility
+ * lines; docs/gitgraph.md, Title and common values).
  * Of any other, only the first line stays as written (see `keepValueLine`).
  */
-export function isKeptToItsEnd(source: Source, statement: BodyItem): boolean {
+export function isKeptToItsEnd(
+  source: Source,
+  statement: BodyItem,
+  values: readonly Node[],
+): boolean {
   return (
     statement.type.endsWith("AccDescrBlockStatement") ||
     joinedOf(source).paired.has(statement) ||
-    (statement.type === "PieSectionStatement" &&
-      statement.label !== undefined &&
-      statement.label !== null &&
-      source.text
-        .slice(...statement.label.range)
-        .split("\n")
-        .slice(1)
-        .some((line) => {
-          const text = line.trimStart()
-          return text.startsWith("accTitle:") || text.startsWith("accDescr:")
-        }))
+    values.some(
+      (value) =>
+        value.type === "StringLiteral" &&
+        readByOldestVersion(source, ...value.range)
+          .split("\n")
+          .slice(1)
+          .some((line) => {
+            const text = line.trimStart().toLowerCase()
+            return (
+              ["acctitle", "accdescr"].some(
+                (keyword) =>
+                  text.startsWith(keyword) &&
+                  text.slice(keyword.length).trimStart().startsWith(":"),
+              ) ||
+              (source.root.diagramType === "pie" &&
+                text.startsWith("title") &&
+                text[5]?.trim() === "")
+            )
+          }),
+    )
   )
 }
 

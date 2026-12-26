@@ -849,6 +849,18 @@ Prettier は、何も入っていない波括弧を、
 [fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
 [fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
+空のアクセシビリティの行が複数行の文字列を持つ文の 1 行目を値として取り、
+その読みで文字列の後続行が別のアクセシビリティの文を始めるときは、
+文の末尾まで書かれたまま残します。
+これにより閉じの引用符の後のオプションも残します。
+`tag:"v"` を `tag: "v"` に変えると、
+対象にする版の一部でアクセシビリティの題が変わります。
+詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
+を参照してください。
+
+[fixture: title-and-common-values/string-acc-title-continuation-kept]
+
 `accTitle:` か `accDescr:` の行で、値が U+2028 か U+2029 で終わり、
 コメントの領域が続き、その後に `%%` だけの行があるものは、
 その `%%` まで書かれたまま印字します。

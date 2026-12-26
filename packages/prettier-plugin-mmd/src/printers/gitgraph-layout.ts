@@ -120,12 +120,12 @@ export function layoutGitgraphStatement(
 ): AtomLayout {
   const [start, end] = statement.range
   const isValue = isReadAsAccValueByOlderVersions(source, statement)
-  if (isValue && isKeptToItsEnd(source, statement)) {
+  const values = collectValueNodes(statement, gitgraphValueNodeTypes)
+  if (isValue && isKeptToItsEnd(source, statement, values)) {
     return keptAsWritten(start, end)
   }
   const percentLineEnd = findPercentLineReadByOlderVersions(source, statement)
   if (percentLineEnd !== undefined) return keptAsWritten(start, percentLineEnd)
-  const values = collectValueNodes(statement, gitgraphValueNodeTypes)
   const hidden = values.filter(
     (value): value is GitgraphIgnoredText =>
       value.type === "GitgraphIgnoredText",

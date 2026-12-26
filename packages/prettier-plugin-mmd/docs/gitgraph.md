@@ -797,6 +797,16 @@ whole line is the description.
 [fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
 [fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
+Where an empty accessibility line takes the first line of a statement with a
+string over several lines as its value, the statement stays to its end if a
+later string line starts another accessibility statement in that reading. This
+keeps the options after the closing quote as written: changing `tag:"v"` to
+`tag: "v"` changes the accessibility title in some of the versions that count
+(see
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
+
+[fixture: title-and-common-values/string-acc-title-continuation-kept]
+
 An `accTitle:` or an `accDescr:` line whose value ends at a U+2028 or U+2029,
 with a comment region after it and a line of `%%` and nothing else after the
 region, is printed as written, up to that `%%`: mermaid.js removes the comment
