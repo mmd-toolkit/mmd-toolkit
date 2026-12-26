@@ -2802,8 +2802,8 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 
 [fixture: kept-lines/description-before-statement-after-style]
 
-`flow` の `end` は、その前で行を終えると `;` の読みが変わる場合、
-まとめた行に残します。
+`flow` の `end` は、その前で行を終えると、2 つの文を区切るのに要る `;` か、
+値の中の `;` を行の規則が無視する場合、まとめた行に残します。
 [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じです。
 `A["style:#x"];accDescr {x;y}end;` がその例です。
 
@@ -2838,29 +2838,6 @@ agentflow の `graph*click` は、ただの ID です。
 [fixture: kept-lines/end-kept-before-empty-description-after-connector-title]
 [fixture: kept-lines/end-kept-before-empty-description-after-flow-title]
 [fixture: kept-lines/end-kept-before-empty-description-after-id]
-
-`global` の中の `;` は `flow` のメンバーを増やしません。
-そのため、そこの `accDescr %%{x}%%{style:#x}accDescr {};` は、
-前のブロックの後で行を分けます。
-
-[fixture: kept-lines/description-before-global-semicolon]
-
-mermaid.js は `global` のメンバーを、すべての `flow` から除きます。
-そのため、`flow` の前か後の `global` がメンバー `;` を持つときは、
-行を分けても何も増えません。
-id が `;` の内側の `flow` かコネクタが、
-すでにそのメンバーを加えているときも同じです。
-空の説明ブロックの後の `;` を、出力する文だけが `flow` の文として持つときも、
-フローチャートと同じく、
-そのメンバーを加えたことになります
-([1 行に 1 文](./flowchart.ja.md#1-行に-1-文)を参照)。
-
-[fixture: kept-lines/description-before-global-member]
-[fixture: kept-lines/end-moves-after-global-member]
-[fixture: kept-lines/end-moves-after-inner-flow-id-member]
-[fixture: kept-lines/end-moves-after-connector-id-member]
-[fixture: kept-lines/end-moves-after-header-semicolon-member]
-[fixture: kept-lines/end-moves-after-member-semicolon-after-statement-block]
 
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
