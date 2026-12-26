@@ -1,6 +1,7 @@
 import {
   descriptionFormOf,
   isEmptyStatementInBlock,
+  readDescriptionBlock,
 } from "./accessibility-form.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import type {
@@ -22,6 +23,7 @@ import type {
   Node,
   Range,
   Root,
+  Token,
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -43,6 +45,7 @@ import {
   isStartReadAfter,
   lineStartOf,
   splitsClosing,
+  isInEmptyDescriptionBlock,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import type { TextEdit } from "./layout.ts"
@@ -51,6 +54,7 @@ import type { AtomLayout } from "./atoms.ts"
 import { gapEditsOnLine } from "./atoms.ts"
 import {
   agentflowValueNodeTypes,
+  endsWithClickFragment,
   keepsNameTerminator,
   agentflowStatements,
 } from "./agentflow-layout.ts"
@@ -63,6 +67,11 @@ import {
   valueNodeTypes as flowchartValueNodeTypes,
 } from "./flowchart-layout.ts"
 import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
+import {
+  AGENTFLOW_KEYWORDS,
+  endsWithUnit,
+  FLOWCHART_KEYWORDS,
+} from "./graph-units.ts"
 import { findGraphEndKeyword } from "./graph-layout.ts"
 import { findSemicolonTail } from "./text-runs.ts"
 import {
@@ -72,21 +81,34 @@ import {
   findTokenStartingAt,
   isInlineWhitespace,
   isWhitespace,
-  isWordCharacter,
   readDiagramText,
   findStructuralToken,
   findTokensBetween,
   findTriviaBetween,
   textRead,
+  findTokenEndingBefore,
+  isDigit,
 } from "./source.ts"
 
 export type GraphStatement = FlowchartStatement | AgentflowStatement
+
+/**
+ * The words that read a line break only where a `:` or `{` follows it, which no
+ * break of the printer puts after them (diagrams/flowchart.md, The statement
+ * context, rules 1 to 3).
+ */
+const ACCESSIBILITY_WORDS: ReadonlySet<string> = new Set([
+  "accTitle",
+  "accDescr",
+])
 
 /** The statements of a graph and the separators needed before a line break. */
 export interface GraphKeptLines<
   Statement extends GraphStatement,
 > extends KeptLines {
   readonly statements: readonly Statement[]
+  /** The words that read a line break after them. */
+  readonly words: readonly string[]
   readonly afterWords: ReadonlySet<number>
   /**
    * The closings that can start a new line. Where one would change the
@@ -512,47 +534,6 @@ function holdsOtherSemicolon(
 }
 
 /**
- * The keywords of both graph diagrams that are a unit where no word character
- * follows them (diagrams/flowchart.md, The statement context, rules 7, 12, and
- * 13).
- */
-const SHARED_KEYWORDS: readonly string[] = [
-  "style",
-  "default",
-  "linkStyle",
-  "interpolate",
-  "classDef",
-  "class",
-  "end",
-  "_self",
-  "_blank",
-  "_parent",
-  "_top",
-]
-
-/** The shared keywords and those of rules 10 and 11, in their order. */
-const FLOWCHART_KEYWORDS: readonly string[] = [
-  ...SHARED_KEYWORDS,
-  "flowchart-elk",
-  "swimlane-beta",
-  "graph",
-  "flowchart",
-  "subgraph",
-]
-
-/**
- * The shared keywords and those that take the place of rules 10 and 11
- * (diagrams/agentflow.md, Shared units and ordered contexts).
- */
-const AGENTFLOW_KEYWORDS: readonly string[] = [
-  ...SHARED_KEYWORDS,
-  "agentflow-beta",
-  "flow",
-  "connector",
-  "global",
-]
-
-/**
  * Whether a text, which begins where a unit starts, ends with one of `words`
  * as a unit of its own, or with `direction`: the direction line takes
  * `direction` after any run of characters (diagrams/flowchart.md, The
@@ -562,123 +543,76 @@ const AGENTFLOW_KEYWORDS: readonly string[] = [
  * `_click` do not. After a number, as in `1accDescr`, `accTitle` and
  * `accDescr` take the line break only where a `:` follows the text, which ends
  * at `end`: with the lines `1accDescr` and `B` the line break ends a statement
- * as the `;` did.
+ * as the `;` did. Nor do they take it inside an `accTitle:` or `accDescr:`
+ * value, which mermaid.js reads to the end of its line.
  */
 export function endsWithWordReadWithLineBreaks(
   source: Source,
-  text: string,
+  last: LastText,
   words: readonly string[],
   end: number,
 ): boolean {
-  if (text.endsWith(DIRECTION)) return true
+  if (last.text.endsWith(DIRECTION)) return true
   return words.some((word) => {
-    if (!endsWithUnit(source, text, word)) return false
+    if (!endsWithLastUnit(source, last, word)) return false
     return (
       (word !== "accTitle" && word !== "accDescr") ||
-      !isDigit(text[text.length - word.length - 1]) ||
-      isFollowedByColon(source, end)
+      !isDigit(last.text[last.text.length - word.length - 1]) ||
+      (!nodesAt(source, end - 1).some(isAccessibilityLineStatement) &&
+        isFollowedByColon(source, end))
     )
   })
 }
 
-/** Whether a text, which begins where a unit starts, ends with a `word` unit. */
-function endsWithUnit(source: Source, text: string, word: string): boolean {
+/**
+ * The text that the last node of a range ends with (see `textOfLastNode`), and
+ * whether it is a click id, which the click context reads as one unit
+ * (diagrams/flowchart.md, Click and callbacks).
+ */
+export interface LastText {
+  readonly text: string
+  readonly isClickId: boolean
+}
+
+/** Whether the last text of a range ends with a `word` unit. */
+function endsWithLastUnit(
+  source: Source,
+  { text, isClickId }: LastText,
+  word: string,
+): boolean {
+  if (isClickId) return text === word
   const keywords =
     source.root.body.type === "AgentflowDiagram"
       ? AGENTFLOW_KEYWORDS
       : FLOWCHART_KEYWORDS
-  return (
-    text.endsWith(word) && startsUnit(text, text.length - word.length, keywords)
-  )
+  return endsWithUnit(text, word, keywords)
 }
 
 /**
- * Whether the first token from `offset` that is no `;` and no directive begins
- * with a `:`. A `;` that is an empty statement of a block stays printed, so it
- * is that first token. Nor does a `:` follow where a directive on the line of a
- * `;` comes before another `;`: it stays on the printed line with the first.
+ * Whether the first token from `offset`, the end of a word, that is no `;` and
+ * no directive begins with a `:`. A `;` that is an empty statement of a block
+ * stays printed, so it is that first token. Nor does a `:` follow where a
+ * directive on the line of the word stands between two `;`: it stays on the
+ * printed line with the first. A directive on a later line does not stay on the
+ * line of the word, so the `;` there change nothing.
  */
 function isFollowedByColon(source: Source, offset: number): boolean {
   const { tokens }: Root = source.root
-  let semicolon: number | undefined
-  let followsSemicolonOnItsLine = false
+  let followsSemicolon = false
+  let directiveStaysOnLine = false
   let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
   for (; index < tokens.length; index++) {
     const { type, value, range } = tokens[index]
     if (type === "Directive") {
-      followsSemicolonOnItsLine ||=
-        semicolon !== undefined &&
-        lineStartOf(source, semicolon) === lineStartOf(source, range[0])
+      directiveStaysOnLine ||=
+        followsSemicolon &&
+        lineStartOf(source, offset) === lineStartOf(source, range[0])
     } else if (value === ";" && !isEmptyStatementInBlock(source, range)) {
-      if (followsSemicolonOnItsLine) return false
-      semicolon = range[0]
+      if (directiveStaysOnLine) return false
+      followsSemicolon = true
     } else return source.text[range[0]] === ":"
   }
   return false
-}
-
-/** The characters that are a unit of their own (rule 17). */
-const PUNCTUATION_UNITS: ReadonlySet<string> = new Set("#:&;,*")
-
-/**
- * The characters beside letters and digits that an id run holds; a `-` is one
- * too where no `>`, `-`, or `.` follows it (rule 21).
- */
-const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"#$%&'*+.`?\\_/")
-
-/**
- * Whether a unit starts at `offset` of `text`, which begins where a unit
- * starts: the lexer reads each unit by the first rule that matches
- * (diagrams/flowchart.md, The statement context). `-->1click` is the number `1`
- * and `click`, `a1click` and `a-click` are ids.
- */
-function startsUnit(
-  text: string,
-  offset: number,
-  keywords: readonly string[],
-): boolean {
-  let at = 0
-  while (at < offset) at = findLexicalUnitEnd(text, at, keywords)
-  return at === offset
-}
-
-/**
- * Where the unit that starts at `start` ends, by the rules that can read the
- * characters of a name or a value; any other character is a unit of its own.
- */
-function findLexicalUnitEnd(
-  text: string,
-  start: number,
-  keywords: readonly string[],
-): number {
-  const keyword = keywords.find(
-    (candidate) =>
-      text.startsWith(candidate, start) &&
-      !isWordCharacter(text[start + candidate.length]),
-  )
-  if (keyword !== undefined) return start + keyword.length
-  let end = start
-  // Rule 16: a number.
-  while (isDigit(text[end])) end++
-  if (end > start) return end
-  if (PUNCTUATION_UNITS.has(text[start])) return start + 1
-  // Rule 20: `v` that no word character follows.
-  if (text[start] === "v" && !isWordCharacter(text[start + 1])) return start + 1
-  // Rule 21: an id run, as many characters as possible.
-  while (end < text.length && isIdRunCharacter(text, end)) end++
-  return Math.max(end, start + 1)
-}
-
-/** Whether a character is an ASCII digit. */
-function isDigit(character: string | undefined): boolean {
-  return character !== undefined && character >= "0" && character <= "9"
-}
-
-/** Whether an id run holds the character at `index`. */
-function isIdRunCharacter(text: string, index: number): boolean {
-  const character = text[index]
-  if (character === "-") return !">-.".includes(text[index + 1])
-  return isWordCharacter(character) || ID_RUN_MARKS.has(character)
 }
 
 /**
@@ -706,13 +640,37 @@ export function findWordEnd(source: Source, range: Range): number {
  * without the strings at its start: it begins where a unit starts. A node
  * does, so in `--x1click` the arrow `--x` ends before the id `1click`, and so
  * does what follows a string, which is one unit: `end` in the name `"a"end`.
- * A node also holds a word that a directive cuts in two.
+ * A node also holds a word that a directive cuts in two. Where a name of
+ * agentflow ends in the click context, the text is its last click id, which
+ * begins after a `,` of that context (see `endsInClickContext`).
  */
-export function textOfLastNode(source: Source, range: Range): string {
+export function textOfLastNode(source: Source, range: Range): LastText {
   const end = findWordEnd(source, range)
-  const node = nodesAt(source, end - 1).at(0)
+  const nodes = nodesAt(source, end - 1)
+  const node = nodes.at(0)
   const start = Math.max(node?.range[0] ?? range[0], range[0])
-  return textRead(source, findStringsEnd(source, start, end), end)
+  const text = textRead(source, findStringsEnd(source, start, end), end)
+  const isClickId = endsInClickContext(source, nodes, end)
+  return {
+    text: isClickId ? text.slice(text.lastIndexOf(",") + 1) : text,
+    isClickId,
+  }
+}
+
+/**
+ * Whether the part of an agentflow name that ends at `end` is read by the
+ * click context, `nodes` being those that hold its last character.
+ */
+function endsInClickContext(
+  source: Source,
+  nodes: readonly Node[],
+  end: number,
+): boolean {
+  const name = nodes.find((node) => node.type === "AgentflowName")
+  if (name === undefined) return false
+  const { parts } = name
+  const last = parts.findIndex((part) => part.range[1] >= end)
+  return endsWithClickFragment(source, parts.slice(0, last + 1))
 }
 
 /** Where the last string between `start` and `end` ends; `start` without one. */
@@ -750,9 +708,9 @@ export function findSeparatorsAfterWords(
   const { tokens }: Root = source.root
   const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
-    const text = textOfLastNode(source, range)
+    const lastText = textOfLastNode(source, range)
     const end = findWordEnd(source, range)
-    if (!endsWithWordReadWithLineBreaks(source, text, words, end)) continue
+    if (!endsWithWordReadWithLineBreaks(source, lastText, words, end)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
     while (
@@ -766,7 +724,7 @@ export function findSeparatorsAfterWords(
     if (separator?.value === ";")
       separators.push({
         range: separator.range,
-        followsDirection: text.endsWith(DIRECTION),
+        followsDirection: lastText.text.endsWith(DIRECTION),
       })
   }
   return separators
@@ -774,15 +732,17 @@ export function findSeparatorsAfterWords(
 
 /**
  * A gap or a description can be printed before the block that ends its line.
- * Decide where each `end` starts a line with the block printer's kept lines,
+ * List where an `end` can start a line with the block printer's kept lines,
  * for subgraphs, flows and globals alike (docs/flowchart.md, Statements one
- * per line, and docs/agentflow.md, Kept lines).
+ * per line, and docs/agentflow.md, Kept lines). `graphStatementLayout` decides
+ * which of them do.
  */
 export function completeGraphKeptLines<Statement extends GraphStatement>(
   source: Source,
   statements: readonly Statement[],
   kept: KeptLines,
   separators: readonly WordSeparator[],
+  words: readonly string[],
   movedRuns: readonly MovedRun[],
   findWrittenRanges: (lines: KeptLines) => readonly Range[],
 ): GraphKeptLines<Statement> {
@@ -806,6 +766,7 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
   return {
     ...kept,
     statements,
+    words,
     afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
     splitClosings: splitClosings.sort((a, b) => a - b),
     unwrittenMembers: {
@@ -814,6 +775,301 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
     },
     unwrittenBreaks: unwritten.map((run) => run.break),
   }
+}
+
+/**
+ * Whether line breaks before the closings of the line that starts at `line`
+ * change how a `;` is read, with the line printed as its statements are laid
+ * out and with `protectedGaps` as written. A line that is not joined is split
+ * whatever its `;` are.
+ */
+function breaksChangeGraphSemicolons(
+  source: Source,
+  line: number,
+  statements: readonly GraphStatement[],
+  layouts: ReadonlyMap<GraphStatement, AtomLayout>,
+  protectedGaps: ReadonlySet<number>,
+  kept: GraphKeptLines<GraphStatement>,
+): boolean {
+  if (!kept.joined.has(line)) return false
+  const printed = new Map(
+    statements.map((statement) => [
+      statement,
+      protect(source, layouts.get(statement)!, protectedGaps),
+    ]),
+  )
+  const { styles, gaps, colons } = findEditsOnLine(
+    source,
+    line,
+    statements,
+    printed,
+    kept,
+  )
+  const breaks = kept.splitClosings
+    .filter((start) => lineStartOf(source, start) === line)
+    .map((at): TextEdit => ({ range: [at, at], replacement: "\n" }))
+  return changesGraphSemicolons(
+    source,
+    line,
+    [...styles, ...gaps, ...colons, ...breaks],
+    kept,
+  )
+}
+
+/**
+ * Whether the edits of a line, line breaks included, change which `;` the line
+ * rule ignores so that a `;` that separates statements, or a `;` of a value, is
+ * read differently.
+ */
+function changesGraphSemicolons(
+  source: Source,
+  line: number,
+  edits: readonly TextEdit[],
+  kept: GraphKeptLines<GraphStatement>,
+): boolean {
+  const breaks = edits
+    .flatMap(({ range, replacement }) =>
+      replacement === "\n" ? [range[0]] : [],
+    )
+    .sort((a, b) => a - b)
+
+  /** Whether an `accTitle:` or `accDescr:` before it takes the `;` as text. */
+  function followsAccessibilityLine(offset: number): boolean {
+    let from = line
+    for (const at of breaks) if (at <= offset && at > from) from = at
+    return findTokensBetween(source, from, offset).some((token) =>
+      nodesAt(source, token.range[0]).some(isAccessibilityLineStatement),
+    )
+  }
+
+  /**
+   * Whether an earlier `;` of the printed line of `offset` cannot be dropped:
+   * one in a value, or one after a word that reads the line break.
+   */
+  function followsStayingSemicolon(offset: number): boolean {
+    let from = line
+    for (const at of breaks) if (at <= offset && at > from) from = at
+    for (let at = from; at < offset; at++) {
+      if (
+        source.text[at] === ";" &&
+        (findValueHolder(source, at) !== undefined ||
+          readsWordBefore(source, at, kept))
+      )
+        return true
+    }
+    return false
+  }
+
+  return editsChangeSemicolons(
+    source,
+    line,
+    edits,
+    (offset) =>
+      findValueHolder(source, offset) !== undefined ||
+      (source.ignoredSemicolons.has(offset) &&
+        followsAccessibilityLine(offset)),
+    (offset) =>
+      readsWordBefore(source, offset, kept) ||
+      // The printer keeps a `;` after a text that ends like a word. Where the
+      // lexer reads no word there, a second formatting would drop it, unless
+      // the printed line has an earlier `;` that stays, for which the line
+      // rule would then take this one. Before an empty description block it
+      // stays.
+      (kept.afterWords.has(offset) &&
+        !followsStayingSemicolon(offset) &&
+        !precedesEmptyBlock(source, offset)) ||
+      keepsNameTerminator(source, offset) ||
+      // Whitespace or a directive before a break can leave the statement
+      // before the `;` without an end.
+      (breaks.some((at) => at > offset) &&
+        !isStartReadAfter(source, offset, breaks)),
+    [],
+    (offset, block) => endsBeforeEmptyBlock(source, offset, block),
+  )
+}
+
+/**
+ * The range of the last token before `offset` that is no directive or ignored
+ * `;`, up to the end of its last word (see `findWordEnd`).
+ */
+function findLastWordBefore(source: Source, offset: number): Range {
+  let token = findTokenEndingBefore(source, offset)!
+  while (token.type === "Directive" || token.type === "IgnoredSemicolon")
+    token = findTokenEndingBefore(source, token.range[0])!
+  return [token.range[0], findWordEnd(source, token.range)]
+}
+
+/**
+ * Whether the statement before the `;` at `offset` ends without it before an
+ * empty description block that starts at `block`, of which mermaid.js reads
+ * nothing. With whitespace left between, a statement that reads on past it needs
+ * the `;`. Touching, a style reads on into the block, and a text that would run
+ * into the keyword of the block needs it too (`review-accDescr`).
+ * A `;` also counts as needed where the line that `end` leaves would not be
+ * printed the same again (see `isSpacedAsIgnored`).
+ */
+function endsBeforeEmptyBlock(
+  source: Source,
+  offset: number,
+  block: number,
+): boolean {
+  const word = findLastWordBefore(source, offset)
+  const [, to] = word
+  if (!isSpacedAsIgnored(source, offset, block)) return false
+  if ([...textRead(source, to, block)].some(isWhitespace))
+    return !readsOnPastSpace(source, to - 1)
+  if (nodesAt(source, to - 1).some(isStyleStatement)) return false
+  // Touching, the keyword of the block has to stay a unit of its own.
+  const last = textOfLastNode(source, word)
+  return endsWithLastUnit(
+    source,
+    { ...last, text: `${last.text}accDescr` },
+    "accDescr",
+  )
+}
+
+/**
+ * Whether the `;` at `offset` and what follows it up to the block at `block`
+ * are spaced as formatting prints an ignored `;`, which this one becomes when
+ * `end` moves. Directives beside it touch each other and the `;`, with
+ * whitespace only before the first; without one before the `;`, the `;` touches
+ * the statement, and whitespace can follow it.
+ */
+function isSpacedAsIgnored(
+  source: Source,
+  offset: number,
+  block: number,
+): boolean {
+  let previous = findTokenEndingBefore(source, offset)!
+  while (previous.type === "Directive")
+    previous = findTokenEndingBefore(source, previous.range[0])!
+  const before = source.text.slice(previous.range[1], offset)
+  const after = source.text.slice(offset + 1, block)
+  const leading = joinDirectives(source, previous.range[1], offset)
+  return (
+    !isWhitespace(source.text[offset - 1]) &&
+    before.trimStart() === leading &&
+    (leading === "" ? after.trimStart() : after) ===
+      joinDirectives(source, offset + 1, block)
+  )
+}
+
+/** The directives from `from` to `to`, without what stands between them. */
+function joinDirectives(source: Source, from: number, to: number): string {
+  return findTokensBetween(source, from, to)
+    .filter((token) => token.type === "Directive")
+    .map((token) => source.text.slice(...token.range))
+    .join("")
+}
+
+/**
+ * Whether the statement that ends at `offset` takes whitespace after it as part
+ * of itself, so that no other statement can follow it without a `;` or a line
+ * break: a `class` or `click` statement, a link style with an `interpolate`
+ * name and no style, the header of a subgraph, the title of a flow or
+ * connector, and in agentflow a data block (diagrams/flowchart.md, Diagram and
+ * statements).
+ */
+function readsOnPastSpace(source: Source, offset: number): boolean {
+  const [node, parent] = nodesAt(source, offset)
+  switch (node?.type) {
+    case "AgentflowDataBlock":
+    case "FlowchartSubgraphStatement":
+      return true
+    case "AgentflowFlowStatement":
+    case "AgentflowConnectorStatement":
+      return source.text[offset] === "]"
+    case "FlowchartLabel":
+      if (parent?.type === "FlowchartSubgraphStatement") return true
+      break
+    default:
+  }
+  return nodesAt(source, offset).some(
+    (holder) =>
+      holder.type === "FlowchartClassStatement" ||
+      holder.type === "FlowchartClickCallbackStatement" ||
+      holder.type === "FlowchartClickUrlStatement" ||
+      holder.type === "AgentflowClassStatement" ||
+      holder.type === "AgentflowClickCallbackStatement" ||
+      holder.type === "AgentflowClickUrlStatement" ||
+      (isStyleStatement(holder) && holder.styles.length === 0),
+  )
+}
+
+/**
+ * Whether the `;` at `offset` follows a word that takes a line break in its
+ * place, as the last token before it says. `accTitle` and `accDescr` take no
+ * break of the printer (see `ACCESSIBILITY_WORDS`).
+ * `direction` is read after any characters, and takes the break only where a
+ * direction value follows (see `findSeparatorsBeforeLineBreaks`).
+ */
+function readsWordBefore(
+  source: Source,
+  offset: number,
+  { words, afterWords }: GraphKeptLines<GraphStatement>,
+): boolean {
+  const last = textOfLastNode(source, findLastWordBefore(source, offset))
+  if (last.text.endsWith(DIRECTION)) return afterWords.has(offset)
+  return endsWithWordReadWithLineBreaks(
+    source,
+    last,
+    words.filter((word) => !ACCESSIBILITY_WORDS.has(word)),
+    offset,
+  )
+}
+
+/** Whether an empty description block follows the `;` at `offset` on its line. */
+function precedesEmptyBlock(source: Source, offset: number): boolean {
+  const next = findTokensBetween(
+    source,
+    offset + 1,
+    lineEndOf(source, offset),
+  ).find(
+    (token) => token.type !== "Directive" && token.type !== "IgnoredSemicolon",
+  )
+  return next !== undefined && isInEmptyDescriptionBlock(source, next)
+}
+
+/** The description block whose `}` is `token`. */
+function findDescriptionBlockClosedBy(
+  source: Source,
+  token: Token,
+): Node | undefined {
+  if (token.value !== "}") return undefined
+  return nodesAt(source, token.range[0]).find((node) =>
+    node.type.endsWith("AccDescrBlockStatement"),
+  )
+}
+
+/**
+ * Whether the `;` ends the line of a `global` header after a description block
+ * on one line. On other lines the form with the `:` is printed in the same pass
+ * (`printDescriptionBeforeSemicolon`), but not on the opening line of a
+ * container, where the block takes it only once the `;` is ignored, so a second
+ * formatting would write the block differently. In a `subgraph` or `flow` the
+ * `;` is a member and stays read. A comment after the `;` would enter the text
+ * of that form, so the block keeps its braces there.
+ */
+function decidesOpeningBlockForm(source: Source, offset: number): boolean {
+  const [, parent] = nodesAt(source, offset)
+  if (
+    parent?.type !== "AgentflowGlobalStatement" ||
+    lineStartOf(source, parent.range[0]) !== lineStartOf(source, offset) ||
+    findTokensBetween(source, offset + 1, lineEndOf(source, offset)).length > 0
+  )
+    return false
+  const rest = findTriviaBetween(source, offset, lineEndOf(source, offset))
+  if (rest.some((item) => item.type === "Comment")) return false
+  let previous = findTokenEndingBefore(source, offset)
+  while (previous?.type === "Directive")
+    previous = findTokenEndingBefore(source, previous.range[0])
+  if (previous === undefined) return false
+  const description = findDescriptionBlockClosedBy(source, previous)
+  return (
+    description !== undefined &&
+    readDescriptionBlock(source, description, []) !== undefined &&
+    !source.text.slice(...description.range).includes("\n")
+  )
 }
 
 /**
@@ -935,6 +1191,12 @@ export interface GraphLayouts<Statement extends GraphStatement> {
     nested: boolean,
   ) => AtomLayout
   readonly keptLines: (source: Source) => KeptLines
+  /** `changesGraphSemicolons` on a line. */
+  readonly changesSemicolons: (
+    source: Source,
+    line: number,
+    edits: readonly TextEdit[],
+  ) => boolean
   /**
    * What else changes from `from` to `to` on a line that starts at `lineStart`
    * and ends at `lineEnd` once a description block that takes the `:` before
@@ -1087,7 +1349,19 @@ export function graphStatementLayout<
         others,
       )
       staying.delete(line)
-      if (!decision.movesChangeMembers || !closing.has(line)) return decision
+      if (
+        !closing.has(line) ||
+        (!decision.movesChangeMembers &&
+          !breaksChangeGraphSemicolons(
+            source,
+            line,
+            members,
+            layouts,
+            decision.protectedGaps,
+            kept,
+          ))
+      )
+        return decision
       // The closings of the line stay on it, and the rest is decided again.
       staying.add(line)
       const splitClosings = kept.splitClosings.filter(
@@ -1102,7 +1376,7 @@ export function graphStatementLayout<
           { ...kept, splitClosings },
           others,
         ),
-        blocked: true,
+        blocked: decision.movesChangeMembers,
       }
     })
     const splitClosings = kept.splitClosings.filter(
@@ -1158,6 +1432,12 @@ export function graphStatementLayout<
     return result
   }
 
+  /** The kept lines of the block printer. */
+  function blockKeptLines(source: Source): GraphKeptLines<Statement> {
+    const { splitClosings } = joinedLines(source)
+    return { ...keptLinesOf(source), splitClosings }
+  }
+
   /**
    * The statements of the range are the ones at any depth, each in its own
    * layout, with the edits of its line (docs/agentflow.md, Kept lines).
@@ -1201,10 +1481,9 @@ export function graphStatementLayout<
       joinedLines(source).layouts.get(statement) ??
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
-    blockKeptLines: (source) => {
-      const { splitClosings } = joinedLines(source)
-      return { ...keptLinesOf(source), splitClosings }
-    },
+    blockKeptLines,
+    changesSemicolons: (source, line, edits) =>
+      changesGraphSemicolons(source, line, edits, keptLinesOf(source)),
     spacingChangesIgnored,
     memberSpacing: (source) => joinedLines(source).spacing,
     addedMembers: (source) => keptLinesOf(source).unwrittenMembers,
@@ -1359,7 +1638,13 @@ function readsAsEmptyStatement(
     before.node?.type === "AgentflowGlobalStatement"
   )
     return !moved.includes(findGraphEndKeyword(source, before.node).range[0])
-  return isDescriptionBlockNode(before.node)
+  // A block with a value on a line that a closing starts is printed without the
+  // `;`.
+  const { node } = before
+  return (
+    isDescriptionBlockNode(node) &&
+    !moved.some((closing) => closing < node.range[0])
+  )
 }
 
 /**
@@ -1587,6 +1872,7 @@ function protectJoinedLine(
     return (
       kept.afterWords.has(offset) ||
       keepsNameTerminator(source, offset) ||
+      decidesOpeningBlockForm(source, offset) ||
       (starts.some((start) => start > offset) &&
         !isStartReadAfter(source, offset, starts))
     )
@@ -1619,7 +1905,7 @@ function protectJoinedLine(
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */
-function isAccessibilityLineStatement(statement: GraphStatement): boolean {
+function isAccessibilityLineStatement(statement: Node): boolean {
   return (
     statement.type === "FlowchartAccTitleStatement" ||
     statement.type === "FlowchartAccDescrStatement" ||

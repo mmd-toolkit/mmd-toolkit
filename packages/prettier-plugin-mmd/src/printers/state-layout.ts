@@ -17,7 +17,6 @@ import type { MermaidAst } from "../parser.ts"
 import { Marked, type Token as MarkdownToken } from "marked"
 import type { Doc } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { holdsDirection } from "./accessibility-lines.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
 import {
   findKeptBreaks,
@@ -26,11 +25,13 @@ import {
   isDroppedSemicolon,
   lineEndOf,
   lineStartOf,
+  nodesAt,
   printedEndOf,
   linesHoldKeptSemicolon,
   spansKeptBreaks,
   isInsideStyleRuleStretch,
   keepsBreakBetweenBraces,
+  joinsIntoUnreadDirectionLine,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -241,6 +242,7 @@ export function layoutBodyOpening(
   statement: StateBodyStatement,
   opening: Token,
   followsStateName: boolean,
+  inBody: boolean,
 ): AtomLayout {
   const start = statement.range[0]
   const end = opening.range[1]
@@ -261,14 +263,24 @@ export function layoutBodyOpening(
     findAliasCommentGapStretches(source, statement),
   )
   const { verbatim } = findStateKeptLines(source)
+  const statementEndingGapsBefore = findOpeningGaps(source, statement)
+  // Joining the lines up to the `{` can expose the direction rule, as in a
+  // statement without a body (see `layoutStateStatement`).
+  const keepsDirectionValue = exposesDirectionLine(
+    source,
+    statement,
+    end,
+    findKeptBreaks(source, start, end, false, statementEndingGapsBefore),
+    inBody,
+  )
   return alignBlockOpeningLine(
     source,
     {
       atoms,
       rules,
       outdented: new Set([opening.range[0]]),
-      lineBreaks: "joined",
-      statementEndingGapsBefore: findOpeningGaps(source, statement),
+      lineBreaks: keepsDirectionValue ? "kept" : "joined",
+      statementEndingGapsBefore,
       keptSeparatorGaps: new Set(
         atoms
           .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))
@@ -391,6 +403,93 @@ function findAliasCommentGapStretches(
   const start = statement.id.range[1]
   const end = findCommentAfterAliasId(source, statement)
   return end === null || end === start ? [] : [{ start, end }]
+}
+
+const wordsBeforeDirectionRule = ["classdef", "class", "style", "state"]
+
+/**
+ * Whether the composite body context reads a statement of a body before it
+ * tries the direction line: it starts with `classDef`, `class`, `style`, or
+ * `state`, and no text that the lexer reads stands before it on its printed
+ * line, which only a kept line leaves there. The `{` of its body does not
+ * count where a `state` that stands in a body starts that line: the composite
+ * body context then reads the line up to the `{` with no direction line
+ * (diagrams/state.md, The composite body context). A `state` outside every
+ * body is read after the direction line is tried.
+ */
+function startsBeforeDirectionRule(
+  source: Source,
+  statement: StateSimpleStatement | StateBodyStatement,
+): boolean {
+  const [start, end] = statement.range
+  if (!startsWithWord(textRead(source, start, end), wordsBeforeDirectionRule))
+    return false
+  const line = lineStartOf(source, start)
+  const before = textRead(source, line, start).trim()
+  const first = findStructuralToken(source, line)
+  return (
+    before === "" ||
+    (before.endsWith("{") &&
+      startsWithWord(before, ["state"]) &&
+      first !== undefined &&
+      standsInBody(source, first.range[0])) ||
+    !findStateKeptLines(source).joined.has(line)
+  )
+}
+
+/**
+ * Whether the text at `offset` stands in the body of a state: from the first
+ * statement of one on, so not in its header, which can go over lines.
+ */
+function standsInBody(source: Source, offset: number): boolean {
+  return nodesAt(source, offset).some((node) => {
+    if (
+      node.type !== "StateCompositeStatement" &&
+      node.type !== "StateAliasDefinitionStatement"
+    )
+      return false
+    const first = node.body?.[0]
+    return first !== undefined && first.range[0] <= offset
+  })
+}
+
+/**
+ * Whether `text`, the text of a statement or its start, starts with one of the
+ * `words`, in any case, and whitespace or its end.
+ */
+function startsWithWord(text: string, words: readonly string[]): boolean {
+  const read = toAsciiLowerCase(text)
+  return words.some(
+    (word) =>
+      read.startsWith(word) &&
+      (read.length === word.length || isWhitespace(read[word.length])),
+  )
+}
+
+/**
+ * Whether joining the lines of a statement, up to `end`, exposes state's
+ * case-insensitive direction rule, so that its continuation layout is kept
+ * (diagrams/state.md, The composite body context and The direction line;
+ * docs/state.md, Multi-line statements).
+ */
+function exposesDirectionLine(
+  source: Source,
+  statement: StateSimpleStatement | StateBodyStatement,
+  end: number,
+  keptBreaks: ReadonlySet<number>,
+  inBody: boolean,
+): boolean {
+  const start = statement.range[0]
+  return (
+    !(inBody && startsBeforeDirectionRule(source, statement)) &&
+    joinsIntoUnreadDirectionLine(
+      source,
+      [start, end],
+      [],
+      keptBreaks,
+      lineEndOf(source, start),
+    )
+  )
 }
 
 /**
@@ -526,19 +625,13 @@ export function layoutStateStatement(
       ? []
       : [printDroppedSemicolonTail(source, dropped)]),
   ]
-  // Joining a next-line value exposes state's case-insensitive direction
-  // rule. Keep the previous continuation layout instead (diagrams/state.md,
-  // The direction line; docs/state.md, Multi-line statements).
-  const keepsDirectionValue =
-    (statement.type === "StateAccTitleStatement" ||
-      statement.type === "StateAccDescrStatement") &&
-    statement.value !== null &&
-    source.text.slice(start, statement.value.range[0]).includes("\n") &&
-    holdsDirection(source, {
-      range: statement.range,
-      text: statement.value.value,
-      valueStart: statement.value.range[0],
-    })
+  const keepsDirectionValue = exposesDirectionLine(
+    source,
+    statement,
+    readEnd,
+    keptBreaks,
+    inBody,
+  )
   const atoms = collectAtoms(
     source,
     start,

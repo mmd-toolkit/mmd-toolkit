@@ -166,7 +166,13 @@ function printBodyBlock(
     printLine(
       source,
       options,
-      layoutBodyOpening(source, statement, opening, followsStateName),
+      layoutBodyOpening(
+        source,
+        statement,
+        opening,
+        followsStateName,
+        depth > 1,
+      ),
       depth,
     ),
     block,

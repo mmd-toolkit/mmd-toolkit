@@ -1096,6 +1096,21 @@ Prettier が、複数行に書かれた `x = f("a");` を 1 行に印字する�
 ディレクティブ、隠れた形の境界、保護されたセミコロンの改行は、
 書かれたまま保ちます。
 
+改行をつなぐと行規則が無視する `;` が変わるかは、
+EBNF・ABNF・PEG の並びの要素間と選択の区切りの両側、EBNF の除外の区切りの両側、
+IR の呼出しのコンマの後に印字する空白を含めて決めます。
+EBNF の要素間に共有ディレクティブがあっても、要素を区切る空白はなくなりません。
+
+[fixture: railroad/component-newlines/ebnf-style-sequence-closing-line]
+[fixture: railroad/component-newlines/ir-style-call-closing-line]
+[fixture: railroad/component-newlines/ebnf-style-directive-closing-line]
+[fixture: railroad/component-newlines/ebnf-style-choice-closing-line]
+[fixture: railroad/component-newlines/ebnf-style-exception-closing-line]
+[fixture: railroad/component-newlines/abnf-style-sequence-closing-line]
+[fixture: railroad/component-newlines/abnf-style-choice-closing-line]
+[fixture: railroad/component-newlines/peg-style-sequence-closing-line]
+[fixture: railroad/component-newlines/peg-style-choice-closing-line]
+
 [fixture: railroad/component-newlines/abnf-components]
 
 [fixture: railroad/component-newlines/ebnf-components]
@@ -1477,6 +1492,10 @@ railroad-peg-beta
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 波括弧を保つブロックでは、`accDescr` と `{` の間に空白 1 つを置きます。
 キーワードと開始括弧の間が空白だけなら、同じ行にまとめます。
+ただし、まとめた印字を読めないか、書かれたテキストと違う読みになる場合は、
+隙間を書かれたままにし、両側の規則とコメントを読み取れる形に保ちます。
+無視される `;` の変化がコメントや隠れたディレクティブの中だけなら、
+隙間をまとめます。
 空白だけの内部は、囲む内容がないため `{}` にします。
 規則 1 も、空白とタブの内部については、
 何も入れない波括弧を `{}` と印字します（`x = { }` は `x = {};` です）。
@@ -1489,6 +1508,25 @@ railroad-peg-beta
 [fixture: railroad/description-blocks/ebnf-edges]
 [fixture: railroad/description-blocks/ir-edges]
 [fixture: railroad/description-blocks/peg-edges]
+
+[fixture: railroad/description-blocks/ir-opening-gap-before-comment]
+[fixture: railroad/description-blocks/ir-opening-gap-before-rule]
+[test: railroad/description-blocks/abnf-opening-gap-ls]
+[test: railroad/description-blocks/ebnf-opening-gap-ls]
+[fixture: railroad/description-blocks/ir-inline-opening-multiline-style]
+
+[fixture: railroad/description-blocks/ir-opening-gap-comment-semicolon]
+[fixture: railroad/description-blocks/ir-opening-gap-hidden-directive-semicolon]
+[fixture: railroad/description-blocks/ir-opening-gap-before-shortened-description]
+[fixture: railroad/description-blocks/ir-opening-gap-comment-after-shortened-description]
+
+本文の前の U+2028 と U+2029 を空白にするかは、
+ブロックの印字される行で判断します。
+先行する説明ブロックが別の行へ移る場合、その `style` は、
+次のブロックの行規則には含めません。
+
+[test: railroad/description-blocks/ir-separated-style-description]
+[test: railroad/description-blocks/ir-separated-style-description-ps]
 
 本文が複数行のブロックでは、
 通常の説明本文と独立したコメント行を`{` のある行より 1 段深くします。
@@ -1517,6 +1555,12 @@ Db で LF 後の字下げが取り除かれるためです。
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -1575,6 +1619,8 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: railroad/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: railroad/description-blocks/blank-line-run-collapsed]
 [fixture: railroad/description-blocks/brace-on-a-later-line]
+[test: accessibility blocks: railroad line joined by a comment line keeps its spaces]
+[test: accessibility blocks: railroad line joined by a comment line before the brace]
 
 [fixture: railroad/description-blocks/abnf-lines]
 [fixture: railroad/description-blocks/ebnf-lines]
@@ -1729,6 +1775,18 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 コメント行の末尾の空白とタブは落とします。
 ただし、後に何もない `%%` の後の空白は、
 [`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
+
+IR の `(` の後ろにある行内の引数コメントは、前に空白が書かれておらず、
+後ろに空白を印字する場合は、`(` に接したままにします。
+行をつないで呼出しが行の規則の区間に入る場合も同じです。
+行の規則のために呼出しの配置を保つ場合は、コメントの前に書かれた空白を保ちます。
+
+[fixture: railroad/comments/ir-comment-gap-joined-rules] [fixture:
+railroad/comments/ir-comment-gap-joined-assignment] [fixture:
+railroad/comments/ir-comment-gap-without-style] [fixture:
+railroad/comments/ir-comment-gap-written-space]
+[fixture: railroad/comments/ir-comment-gap-unclosed-directive]
+[fixture: railroad/comments/ir-comment-gap-comment-before-assignment]
 
 通常の IR 呼出しの中では、引数前のブロックコメントを引数の行へ一緒に移します。
 コンマや閉じ括弧の前のコメントは引数の後ろに残します。
@@ -2451,6 +2509,18 @@ railroad-peg-beta
 
 [fixture: railroad/long-lines/ir-semicolon-kept]
 
+コメントや見出しを規則と同じ行に保つかは、
+IR の呼出しを引数の行へ配置した後の行で決めます。
+1 行に残る葉呼出しは、その行の保護を保ちます。
+引数の行に分けると読みが変わる規則は、この判断では分けず、ほかの規則は分けます。
+文字列の引用符は、ほかの呼出しと同じように決めます。
+
+[fixture: railroad/semicolons/ir-expanded-call-single-quote]
+[fixture: railroad/semicolons/ir-expanded-call-kept-neighbor]
+[fixture: railroad/semicolons/ir-expanded-call-comment-line] [fixture:
+railroad/semicolons/ir-expanded-call-header-line] [fixture:
+railroad/semicolons/ir-leaf-call-comment-line]
+
 `;` を含む行は、
 [`;` を含む行](./compatibility.ja.md#-を含む行)のとおりに印字します。
 mermaid.js は、`style` か `classDef` を含む行で、
@@ -2533,26 +2603,36 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ir-relayout-keeps-string-semicolon]
 [fixture: railroad/semicolons/ir-value-call-with-comment-in-stretch]
 
-空白と改行を決めた後、`;` ごとに、書かれた行と印字した行を比べます。
-片方でだけ行の規則がその `;` を無視する場合は、印字したテキストを読み直し、
-書かれたテキストとトークンを比べます。
+空白と改行を決めた後、印字したテキストを読み直し、
+書かれたテキストの読みと比べます。
 行の規則が無視する `;`、コメント、
 [図固有の隠れたディレクティブ](#hidden-form-の保持)の中身、引用符の種類、
 `::=` と `=` の違いは比べません。
-印字したテキストが読めないか、トークンが違えば、
-両方の行にかかる規則を書かれたままにします。
-同じなら、そのまま印字します。
-規則を残すと隣の行の読みが変わることがあるので、
-書かれたままにする規則が増えなくなるまで繰り返します。
-その後、残した規則を前から順に取り、
-その規則を印字してもテキストが書かれたとおりに読める場合は、印字します。
+テキストは通常の空白の形で、説明のブロックの形とコロンの形は、
+アクセシビリティのテキストで比べます。
+印字したテキストが読めないか、読みが違えば、`style` か `classDef`、
+その後に `:`、その後に `#`、その後に `;` がある行の、
+規則と[説明ブロックの開始前の隙間](#説明ブロック)を、書かれたままにします。
+行の規則が `;` を無視しうるのは、そのような行だけだからです。
+その後、これらの規則と隙間を木の順番で 1 つずつ取り、
+それを印字してもテキストが書かれたとおりに読める場合は、印字します。
+1 つを印字した後は、次の 2 つ、その次の 4 つと、まとめて試し、
+読みが違う場合は 1 つずつに戻します。
 たとえば `style=sequence(terminal("v"),terminal("w"));/*:#*/;` は、
 `style=sequence(terminal("v"),terminal("w")); /*:#*/;` と印字します。
 `);` を独立した行に置くと、mermaid.js が最後の `;` を読み、図を拒否します。
 `::=` を[短くする](#代入)かどうかも同じ比べ方で決めます。
 コロンを除いたテキストの読みが違う場合は、
-そのような `;` がある行の `::=` を残し、その後、それらの行を前から順に取り、
-書かれたとおりに読める行は `=` にします。
+そのような `;` がある行の `::=` を残し、その後、同じ順番で `=` にします。
+
+[fixture: railroad/semicolons/ir-call-after-shortened-description]
+[fixture: railroad/semicolons/ir-kept-rule-before-printed-rules]
+[fixture: railroad/description-blocks/block-trailing-semicolon]
+[fixture: railroad/semicolons/block-ignored-semicolon-line-kept]
+[fixture: railroad/semicolons/word-line-text-runs-collapsed]
+[fixture: railroad/semicolons/text-runs-collapsed-on-a-line-with-hash]
+[fixture: railroad/semicolons/rules-with-respelled-quotes-spaced]
+[fixture: railroad/semicolons/description-gap-with-respelled-quotes]
 
 [fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break]
 [fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
