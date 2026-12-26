@@ -242,6 +242,7 @@ export function layoutBodyOpening(
   statement: StateBodyStatement,
   opening: Token,
   followsStateName: boolean,
+  inBody: boolean,
 ): AtomLayout {
   const start = statement.range[0]
   const end = opening.range[1]
@@ -262,14 +263,24 @@ export function layoutBodyOpening(
     findAliasCommentGapStretches(source, statement),
   )
   const { verbatim } = findStateKeptLines(source)
+  const statementEndingGapsBefore = findOpeningGaps(source, statement)
+  // Joining the lines up to the `{` can expose the direction rule, as in a
+  // statement without a body (see `layoutStateStatement`).
+  const keepsDirectionValue = exposesDirectionLine(
+    source,
+    statement,
+    end,
+    findKeptBreaks(source, start, end, false, statementEndingGapsBefore),
+    inBody,
+  )
   return alignBlockOpeningLine(
     source,
     {
       atoms,
       rules,
       outdented: new Set([opening.range[0]]),
-      lineBreaks: "joined",
-      statementEndingGapsBefore: findOpeningGaps(source, statement),
+      lineBreaks: keepsDirectionValue ? "kept" : "joined",
+      statementEndingGapsBefore,
       keptSeparatorGaps: new Set(
         atoms
           .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))
@@ -456,6 +467,32 @@ function startsWithWord(text: string, words: readonly string[]): boolean {
 }
 
 /**
+ * Whether joining the lines of a statement, up to `end`, exposes state's
+ * case-insensitive direction rule, so that its continuation layout is kept
+ * (diagrams/state.md, The composite body context and The direction line;
+ * docs/state.md, Multi-line statements).
+ */
+function exposesDirectionLine(
+  source: Source,
+  statement: StateSimpleStatement | StateBodyStatement,
+  end: number,
+  keptBreaks: ReadonlySet<number>,
+  inBody: boolean,
+): boolean {
+  const start = statement.range[0]
+  return (
+    !(inBody && startsBeforeDirectionRule(source, statement)) &&
+    joinsIntoUnreadDirectionLine(
+      source,
+      [start, end],
+      [],
+      keptBreaks,
+      lineEndOf(source, start),
+    )
+  )
+}
+
+/**
  * Whether a `{` stands in the text between `start` and `end`, outside its
  * directives and comments: the `{` that mermaid.js reads as the body of the
  * statement before it, after a `state` that it reads no token for. It may be
@@ -588,19 +625,13 @@ export function layoutStateStatement(
       ? []
       : [printDroppedSemicolonTail(source, dropped)]),
   ]
-  // Joining the lines of a statement can expose state's case-insensitive
-  // direction rule. Keep the continuation layout then (diagrams/state.md, The
-  // composite body context and The direction line; docs/state.md, Multi-line
-  // statements).
-  const keepsDirectionValue =
-    !(inBody && startsBeforeDirectionRule(source, statement)) &&
-    joinsIntoUnreadDirectionLine(
-      source,
-      [start, readEnd],
-      [],
-      keptBreaks,
-      lineEndOf(source, start),
-    )
+  const keepsDirectionValue = exposesDirectionLine(
+    source,
+    statement,
+    readEnd,
+    keptBreaks,
+    inBody,
+  )
   const atoms = collectAtoms(
     source,
     start,
