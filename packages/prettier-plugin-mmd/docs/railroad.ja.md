@@ -316,7 +316,8 @@ mermaid.js の文書の例は `=` を 35 回使い、`::=` は使わないため
 その行の `::=` をすべて保ちます。
 印字した行を読み直すときと同じく、
 コメントや図固有の隠れたディレクティブの中の `;` を数えるのは、
-そのコメントやディレクティブの始まりか終わりが変わる場合だけです。
+そのコメントやディレクティブの始まりか終わりが変わる場合と、
+コメントがディレクティブになる場合だけです。
 `style::='z#';;` では、`:` は `::=` の 2 つだけです。
 これを取り除くと、mermaid.js は 2 つ目の `;` を読み、図を拒否します。
 `style::=':z#';;` では、文字列の中の `:` によって、
@@ -2586,7 +2587,8 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 
 行を結合するかどうかの判定では、コメントの中の `;` も数えます。
 印字した行を読み直すときに、コメントの中の `;` が関係するのは、
-コメントの始まりか終わりが別の所になる場合だけです。
+コメントの始まりか終わりが別の所になる場合と、
+コメントがディレクティブになる場合だけです。
 `/*style:#*;/ a=`、改行、`terminal("x");/*;*/` では、`a=` の後の改行を保ちます。
 結合すると mermaid.js は `/*;*/` の `;` を無視して `*;/` の `;` を読み、
 規則が最初のコメントに取り込まれるためです。
@@ -2640,7 +2642,22 @@ mermaid.js は結合した行の `%%;{!x` の `;` を無視し、
 
 [fixture: railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon]
 
-最初の規則より前の行は書かれたまま読みます。
+コメント行で切れたコメントは、前に別のコメントがあっても、
+そのコメント自身の印と終わりで判定します。
+`a="x";%% note`、`/* start`、`%% c`、`*/ style::="#\;"y"`、`;` では、
+文字列の中の `;` はコメントより後にあるので、`::=` を保ちます。
+`a=terminal("x");%% note`、`/* start`、`%% c`、
+`style:#*;/ bad */ b=optional(terminal("y"));/*;*/` では、
+`*;/` がコメントを早く閉じるので、2 つ目の規則を書かれたままにします。
+`%%{!x`、`/* start`、`%% c`、`*/`、
+`/*style:#}%;% */ b=optional(terminal("y"));/*;*/` の行が続く場合も、
+`}%;%` が `%%{!x` の始めるディレクティブを閉じるので、同じです。
+
+[fixture: railroad/semicolons/ebnf-colons-kept-before-semicolon-after-cut-comment]
+[fixture: railroad/semicolons/ir-cut-comment-closed-by-ignored-semicolon]
+[fixture: railroad/semicolons/ir-directive-opened-before-cut-comment]
+
+最初の規則より前の行は読み直さず、そこの `;` は書かれた読みのまま数えます。
 そこで無視される `;` が、規則に届く隠れたディレクティブを作ることがあります。
 そのため `railroad-beta /*style:#*/%%;{!p`、改行、
 `style:#; }%% a=optional(terminal("x"));%%{!;}%%` は、
@@ -2655,6 +2672,13 @@ mermaid.js は結合した行の `%%;{!x` の `;` を無視し、
 `=terminal(":") ;%%{!#;}%%` は結合します。
 
 [fixture: railroad/semicolons/ir-hidden-directive-closed-on-header-line]
+
+そのような行のコメントは、規則を印字するとディレクティブになることがあります。
+`railroad-beta /*style:#*/%%;{!x` の後の
+`/*style:#}%;% */ b=optional(terminal("y"));/*;*/` の規則は、
+呼び出しを分けるとそのディレクティブが閉じるので、書かれたままにします。
+
+[fixture: railroad/semicolons/ir-header-comment-opens-directive-once-printed]
 
 [図固有の隠れたディレクティブ](#hidden-form-の保持)も、
 この判定では始まりと終わりだけを見ます。

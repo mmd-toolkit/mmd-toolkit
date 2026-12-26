@@ -1,4 +1,4 @@
-import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import type { Comment, Node, Range, Token } from "@mmd-toolkit/ast"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import {
   findFlowchartKeptLines,
@@ -2594,6 +2594,31 @@ function findHiddenDirectiveEnd(
   return undefined
 }
 
+const lexedCommentsBySource = new WeakMap<Source, readonly Comment[]>()
+
+/**
+ * The comments of a diagram as the line rule and the lexer read them: without
+ * the comment lines of mermaid.js, and with a comment that such lines cut
+ * joined to the text that goes on after them (ast.md, Comment).
+ * `Source.trivia` also joins comments before it, which loses where they end and
+ * which mark starts them.
+ */
+function findLexedComments(source: Source): readonly Comment[] {
+  const found = lexedCommentsBySource.get(source)
+  if (found !== undefined) return found
+  const comments: Comment[] = []
+  for (const comment of source.root.comments) {
+    const [start, end] = comment.range
+    if (skipRemovedBeforeLineRule(source, start) !== start) continue
+    const cut = comment.mark === null ? comments.pop() : undefined
+    comments.push(
+      cut === undefined ? comment : { ...cut, range: [cut.range[0], end] },
+    )
+  }
+  lexedCommentsBySource.set(source, comments)
+  return comments
+}
+
 /**
  * Whether every `%%` comment and native hidden directive that starts at or
  * before `offset` is read as written with the `;` at the offsets in `printed`
@@ -2606,17 +2631,19 @@ function percentFormsReadAsWritten(
   offset: number,
   printed: ReadonlySet<number>,
 ): boolean {
-  const comments = source.trivia.filter(
-    (item) => item.type === "Comment" && item.mark === "%%",
+  /** Whether the form at `start` is the directive that ends at `end`, or none. */
+  function readsAs(start: number, end: number | undefined): boolean {
+    return (
+      start > offset || findHiddenDirectiveEnd(source, start, printed) === end
+    )
+  }
+
+  return (
+    findHiddenForms(source).every(({ range }) => readsAs(range[0], range[1])) &&
+    findLexedComments(source).every(
+      ({ mark, range }) => mark !== "%%" || readsAs(range[0], undefined),
+    )
   )
-  return [...findHiddenForms(source), ...comments].every((form) => {
-    const [start, end] = form.range
-    // The line rule reads no comment line of mermaid.js.
-    if (start > offset || skipRemovedBeforeLineRule(source, start) !== start)
-      return true
-    const directiveEnd = isHiddenForm(form) ? end : undefined
-    return findHiddenDirectiveEnd(source, start, printed) === directiveEnd
-  })
 }
 
 /**
@@ -2636,17 +2663,14 @@ function readsAsWritten(
   printed: ReadonlySet<number>,
 ): boolean {
   if (printed.has(offset) === written.has(offset)) return true
-  // The trivia hold a comment that comment lines part as one comment.
-  const { trivia } = source
-  let index = findFirstIndex(trivia, ({ range }) => range[0] > offset) - 1
-  while (index >= 0 && trivia[index].type === "Directive") index--
+  const comments = findLexedComments(source)
   const [node] = nodesAt(source, offset)
   const item =
     node?.type === "RailroadIgnoredText" && isHiddenForm(node)
       ? node
-      : trivia[index]
-  if (item === undefined || item.type === "Directive") return false
-  const mark = item.type === "Comment" ? item.mark : "%%{"
+      : comments[findFirstIndex(comments, ({ range }) => range[0] > offset) - 1]
+  if (item === undefined) return false
+  const mark = "mark" in item ? item.mark : "%%{"
   if (mark === null) return false
   const [start, end] = item.range
   const closing = railroadClosingMarks.get(mark)
@@ -2758,8 +2782,8 @@ export function findRereadRanges(
     asLineRule: true,
   }).filter((segment) => segment.offsets.length > 0)
   const writtenIgnored = new Set(ignoredSemicolonsIn(written))
-  // The lines before `start` are not read again: the line rule ignores there
-  // what it ignores as written, and such a `;` can decide where a comment or a
+  // The lines before `start` are not read again, so their `;` count as read as
+  // written. One that is ignored there can decide where a comment or a
   // directive that reaches a later line begins or ends.
   for (const offset of writtenIgnored) {
     if (offset < start) ignored.add(offset)

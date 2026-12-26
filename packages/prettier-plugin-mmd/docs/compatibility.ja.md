@@ -24412,7 +24412,8 @@ railroad では規則の必須終端や ABNF のコメントの印がその対�
 行を変えると規則が拒否されたり、コメントがコードとして読まれたりします。
 印字した行を読み直します（[セミコロン](./railroad.ja.md#セミコロン)を参照）。
 この判定でコメントや図固有の隠れたディレクティブの中の `;` が関係するのは、
-そのコメントやディレクティブの始まりか終わりが変わる場合だけです。
+そのコメントやディレクティブの始まりか終わりが変わる場合と、
+コメントがディレクティブになる場合だけです。
 
 [fixture: railroad/semicolons/ir-hidden-directive-semicolon-allows-join]
 [fixture: railroad/semicolons/ir-hidden-directive-closed-by-ignored-semicolon]
