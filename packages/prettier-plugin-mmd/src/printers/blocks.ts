@@ -762,60 +762,69 @@ export function printBlock<Statement extends Positioned>(
       : undefined
   }
 
+  const unreadSemicolons = findUnreadSemicolons()
+
   /**
-   * Whether the statement at `index` is a `;` of its own that is dropped: at
-   * the top level, and where it does not start a stretch or the printed text
-   * reads no statement of it (see `BlockRules.isDroppedAtTopLevel`).
+   * Whether a statement of a `;` of its own is dropped: at the top level, and
+   * where it does not start a stretch or the printed text reads no statement of
+   * it (see `BlockRules.isDroppedAtTopLevel`).
    */
-  function isDropped(index: number): boolean {
-    const statement = statements[index]
+  function isDropped(statement: Statement): boolean {
     return (
       bounds.isTopLevel &&
       rules.isDroppedAtTopLevel(statement) &&
-      (!startsStretchAt(statement) || isUnreadWhenPrinted(index))
+      (!startsStretchAt(statement) || unreadSemicolons.has(statement))
     )
   }
 
   /**
-   * Whether the printed text reads no statement of the `;` at `index`: it
-   * would start the line right after a statement that rejects what follows it,
-   * at the first column, so the whitespace at the end of that statement's line
-   * goes, and without it mermaid.js reads nothing of a `;` there. It comes to
-   * that line where only line breaks, whitespace, and other `;`, which are
-   * dropped too, stand between the two, with no empty line (docs/agentflow.md,
-   * Click statements).
+   * The `;` of which the printed text reads no statement: each would start the
+   * line right after a statement that rejects what follows it, at the first
+   * column, so the whitespace at the end of that statement's line goes, and
+   * without it mermaid.js reads nothing of a `;` there. A `;` comes to that line
+   * where only line breaks, whitespace, and other `;`, which are dropped too,
+   * stand between the two, with no empty line (docs/agentflow.md, Click
+   * statements).
    */
-  function isUnreadWhenPrinted(index: number): boolean {
-    let first = index
-    while (first > 0 && rules.isDroppedAtTopLevel(statements[first - 1]))
-      first--
-    const previous = statements[first - 1]
-    const start = statements[index].range[0]
-    const line = findContentStart(source, start)
-    // Only a `;` that would stand at the first column takes the whitespace with
-    // it (see `startsAtFirstColumnRightAfter`), after directives that touch it
-    // or none, and one after another on its line stays with that one.
-    if (
-      !rejectsLineRightAfter(previous) ||
-      skipTouchingDirectives(source, line) !== start ||
-      !startsWithKeptSemicolon(start)
-    )
-      return false
-    // Directives that touch the statement stay on its line.
-    let position = skipTouchingDirectives(source, rules.printedEnd(previous))
-    let lineBreaks = 0
-    let lineIsEmpty = false
-    while (position < line) {
-      const character = source.text[position]
-      if (character === "\n") {
-        if (lineIsEmpty) return false
-        lineIsEmpty = true
-        lineBreaks++
-      } else if (character === ";") lineIsEmpty = false
-      else if (!isWhitespace(character)) return false
-      position++
+  function findUnreadSemicolons(): Set<Statement> {
+    const unread = new Set<Statement>()
+    if (!bounds.isTopLevel) return unread
+    for (const [index, statement] of statements.entries()) {
+      if (!rejectsLineRightAfter(statement)) continue
+      // Directives that touch the statement stay on its line.
+      let position = skipTouchingDirectives(source, rules.printedEnd(statement))
+      let lineBreaks = 0
+      let lineIsEmpty = false
+      for (
+        let later = index + 1;
+        later < statements.length &&
+        rules.isDroppedAtTopLevel(statements[later]);
+        later++
+      ) {
+        const start = statements[later].range[0]
+        const line = findContentStart(source, start)
+        for (; position < line; position++) {
+          const character = source.text[position]
+          if (character === "\n") {
+            if (lineIsEmpty) break
+            lineIsEmpty = true
+            lineBreaks++
+          } else if (character === ";") lineIsEmpty = false
+          else if (!isWhitespace(character)) break
+        }
+        if (position < line) break
+        // Only a `;` that would stand at the first column takes the whitespace
+        // with it (see `startsAtFirstColumnRightAfter`), after directives that
+        // touch it or none, and one after another on its line stays with it.
+        if (
+          lineBreaks > 0 &&
+          skipTouchingDirectives(source, line) === start &&
+          startsWithKeptSemicolon(start)
+        )
+          unread.add(statements[later])
+      }
     }
-    return lineBreaks > 0
+    return unread
   }
 
   /**
@@ -825,7 +834,7 @@ export function printBlock<Statement extends Positioned>(
    */
   function printedBefore(index: number): Statement | undefined {
     let before = index - 1
-    while (before >= 0 && isDropped(before)) before--
+    while (before >= 0 && isDropped(statements[before])) before--
     return statements[before]
   }
 
@@ -2160,7 +2169,7 @@ export function printBlock<Statement extends Positioned>(
       }
       continue
     }
-    if (isDropped(next)) {
+    if (isDropped(statement)) {
       next++
       continue
     }

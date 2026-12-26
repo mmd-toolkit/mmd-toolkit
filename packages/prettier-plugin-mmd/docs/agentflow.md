@@ -4360,8 +4360,9 @@ click-statements/erased-click-then-semicolon-line-then-semicolon-and-unclosed-di
 click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-directive-and-semicolon-and-unclosed-directive-line]
 [test: agentflow: a U+2028 after a semicolon that is left out after a click]
 
-The `;` stays where a statement or another `;` follows it on its line, after
-another `;` on its line, after whitespace that follows a directive, after a
+A directive that is not closed joins `;%%{wrap x` with the next line, and on
+such a line the `;` stays elsewhere: where a statement or another `;` follows
+it, after another `;`, after whitespace that follows a directive, after a
 comment line or an empty line, and where a directive follows whitespace on the
 statement's line. Where a comment that ends with a `;` is the first thing after
 the `;`, as in `;%% c;`, it is printed after the indentation, so it stays, and
@@ -4406,8 +4407,9 @@ click-statements/erased-click-in-global-then-directive-and-semicolon-and-unclose
 click-statements/erased-click-then-directive-and-semicolon-and-directive-and-comment]
 
 In a flow or in `global`, a `;` after that whitespace is an element, so it
-stays, and the whitespace with it. Without the whitespace it is no element and
-is not printed.
+stays, and the whitespace with it. Without the whitespace it is no element, and
+`;%%{wrap x` is printed without it. A line of only a `;` stays there (see
+[Semicolons](#semicolons)).
 
 [fixture:
 click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-end]

@@ -4623,9 +4623,11 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-directive-and-semicolon-and-unclosed-directive-line]
 [test: agentflow: a U+2028 after a semicolon that is left out after a click]
 
-同じ行の後ろに文か別の `;` があるとき、同じ行の前に別の `;` があるとき、
-指令の後に空白を挟むとき、前にコメント行か空行があるとき、
-文の行で空白の後に指令があるときは、`;` を残します。
+閉じていない指令は `;%%{wrap x` を次の行とつなぎます。
+このような行では、同じ行の後ろに文か別の `;` があるとき、
+同じ行の前に別の `;` があるとき、指令の後に空白を挟むとき、
+前にコメント行か空行があるとき、文の行で空白の後に指令があるときは、
+`;` を残します。
 `;%% c;` のように、`;` の直後が `;` で終わるコメントのときは、
 字下げの後に印字するので、`;` も空白も残します。
 
@@ -4654,7 +4656,9 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 
 flow と `global` の中では、その空白の後の `;` は要素なので、
 `;` も空白も残します。
-その空白がなければ要素ではないので、印字しません。
+その空白がなければ要素ではないので、`;%%{wrap x` の `;` は印字しません。
+`;` だけの行は残します。
+詳しくは [Semicolons](#semicolons) を参照してください。
 
 [fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-end]
 [fixture: click-statements/erased-click-in-global-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-end]
