@@ -2321,8 +2321,9 @@ for U+2028 when `:` precedes `style`] [test: agentflow: drops U+2028 when the
 statements move to separate lines] [test: agentflow: reads only up to an `end`
 that moves with the `#`]
 
-A U+2028 or U+2029 between two statements of such a line also stays before a
-direction line, as in [a flowchart](./flowchart.md#statements-one-per-line).
+A U+2028 or U+2029 between two statements of such a line, or before an `end`
+that stays on it, also stays before a direction line, as in
+[a flowchart](./flowchart.md#statements-one-per-line).
 
 [test: U+2028 after a `;` before a direction line, in an agentflow diagram]
 [test: U+2029 after a `;` before a description block and a direction line, in an

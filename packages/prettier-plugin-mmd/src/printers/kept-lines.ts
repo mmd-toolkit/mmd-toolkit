@@ -4608,7 +4608,7 @@ export function startsDirectionSegment(
   const rule = graphDirectionRule(source)
   if (rule === undefined) return false
   const [segment] = readSegments(source, to, end)
-  return segment !== undefined && segmentHoldsDirection(source, segment, rule)
+  return segmentHoldsDirection(source, segment, rule)
 }
 
 /**

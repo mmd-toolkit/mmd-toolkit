@@ -1188,7 +1188,7 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 [test: U+2029 after end on its own line and U+2028 on the preceding line]
 [test: U+2029 before a label containing classDef in flowchart-elk]
 
-このような行で 2 つの文の間にある U+2028 か U+2029 は、
+このような行で、2 つの文の間か、行に残る `end` の前にある U+2028 か U+2029 は、
 後ろの文字列に `direction` があり、その後に空白と向きの値が続く場合も残ります。
 `direction` を探すのは、次の U+2028、U+2029、改行のどれかまでで、
 ラベルの中も含みます。
@@ -1213,6 +1213,8 @@ mermaid.js の向きの指定の行は、この文字をさかのぼって読み
 [test: U+2028 after a `;` before a statement with a direction in a directive, in a flowchart]
 [test: U+2028 after a `;` before `direction` with its value on the next line, in a flowchart]
 [test: U+2028 after a `;` before `direction` with its value after another U+2028, in a flowchart]
+[test: U+2028 after a `;` before `direction` with its value after a U+2029, in a flowchart]
+[test: U+2028 after a `;` before `direction` with a directive before its value, in a flowchart]
 [test: U+2028 after a `;` before `direction` with a comment line before its value, in a flowchart]
 [test: U+2028 after a `;` before `direction` with an empty line before its value, in a flowchart]
 [test: U+2028 after a `;` before a comment line and a direction line, in a flowchart]
