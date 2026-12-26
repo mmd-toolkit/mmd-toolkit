@@ -3057,10 +3057,10 @@ since a `%%` in a label starts no comment (`A -- a%%b --> B` is printed
 `A -->|a%%b| B`). A swimlane Markdown label is printed between `|` too:
 ``A -- "`text`" --> B`` is printed ``A -->|"`text`"| B``. A swimlane label whose
 quotes can be removed, and that is then plain text, is printed between `|` by
-the same rule 3 (`A -- "a-b" --> B` becomes `A -- a-b --> B`, since a `-` is not
-among the characters above): `A -- "text" --> B` becomes `A -->|text| B`. In a
-swimlane diagram, `I -- left|right --> J` stays, since every version of
-mermaid.js that counts rejects `I -->|left|right| J` (see
+the same rule 3. A `-` is not among the characters above, so `A -- "a-b" --> B`
+becomes `A -- a-b --> B`. Where the label is plain text, `A -- "text" --> B`
+becomes `A -->|text| B`. In a swimlane diagram, `I -- left|right --> J` stays,
+since every version of mermaid.js that counts rejects `I -->|left|right| J` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: link-label-form/swimlane-unquoted-label-with-hyphen-kept] [fixture:

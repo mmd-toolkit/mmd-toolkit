@@ -1641,6 +1641,9 @@ that a comment line after U+2028 or U+2029 joins to the line before it keeps the
 spaces and tabs at its end, except where only whitespace follows up to a `}` on
 a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+Where such a comment line joins lines of a block on the header line of a
+timeline that has a direction, the whole block stays as written, so it keeps
+them before such a `}` too (see [Header and direction](#header-and-direction)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -1672,15 +1675,20 @@ its own and printed as one space where the closer follows on that same line.
 Text on the opening line stays there, and empty lines inside the text stay
 empty.
 
-[test: accessibility blocks: timeline runs before an ignored semicolon that text
-follows] [test: accessibility blocks: timeline runs before an ignored semicolon
-in a text of two lines] [test: accessibility blocks: timeline runs before an
-ignored semicolon that only a directive follows] [test: accessibility blocks:
-timeline no-break space before a comment line stays] [test: accessibility
-blocks: timeline no-break space before a directive line after text stays] [test:
-accessibility blocks: timeline no-break space in a block printed with the colon
-is left out] [test: accessibility blocks: timeline no-break space on the line of
-the brace before a comment line] [fixture:
+[test: accessibility blocks: a timeline block on the header line that a comment
+line joins before the brace] [test: accessibility blocks: a timeline block on a
+header line without a direction that a comment line joins before the brace]
+[test: accessibility blocks: a timeline block on its own line after a direction
+that a comment line joins before the brace] [test: accessibility blocks:
+timeline runs before an ignored semicolon that text follows] [test:
+accessibility blocks: timeline runs before an ignored semicolon in a text of two
+lines] [test: accessibility blocks: timeline runs before an ignored semicolon
+that only a directive follows] [test: accessibility blocks: timeline no-break
+space before a comment line stays] [test: accessibility blocks: timeline
+no-break space before a directive line after text stays] [test: accessibility
+blocks: timeline no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: timeline no-break space on the line of the brace
+before a comment line] [fixture:
 timeline/multi-line-values/block-run-before-ignored-semicolon] [fixture:
 timeline/multi-line-values/blank-lines-at-the-ends-dropped] [fixture:
 timeline/multi-line-values/blank-line-run-collapsed] [fixture:

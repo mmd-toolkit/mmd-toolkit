@@ -268,8 +268,12 @@ mermaid.js が拒否します。
 1 行に書かれたブロックは 1 行のままで、
 `}` の前に空白が 1 つ入ります（そのような行の `T {int a}` は `T { int a }`
 です）。
-`;` を含む行では `}` が単独の行に移ります。
+`;` を含む行では、行の上で `}` の後ろに文があるか、
+ディレクティブの外の `;` が後ろに残る場合を除いて、
+`}` が単独の行に移ります（[1 行に 1 文](#1-行に-1-文)を参照）。
 
+[fixture: statements-one-per-line/semicolon-line-block-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace]
 [fixture: attribute-blocks/directive-after-opening-brace]
 [fixture: attribute-blocks/block-on-one-line-space-before-the-closing-brace]
@@ -763,6 +767,7 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 
 subgraph を閉じる `end` の後の、
 行の規則が無視する `;` がその行で唯一の `;` であれば、大文字でも、
+行の上で `;` の後ろに、文、ディレクティブ、U+2028、U+2029 のどれもなければ、
 その `;` を消し、`end` は単独の行に置きます。
 `"style:#x" end;` は、`"style:#x"` と、次の行の `end` として印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
@@ -786,6 +791,11 @@ mermaid.js は、テキストを読む前にその `;` を取り除くので、
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept]
 [test: er/statements-one-per-line/R44-er-subgraph-LS-c-before]
 [test: er/statements-one-per-line/R44-er-subgraph-PS-c-before]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-before-a-directive-kept]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-before-a-statement-kept]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-before-blanks-dropped]
+[test: a kept semicolon after the end of an ER subgraph that U+2028 follows]
+[test: a kept semicolon after the end of an ER subgraph that U+2029 follows]
 
 いくつかの場合は、文を 1 行に残します。
 実体 `1` の直後に、空白なしで、またはディレクティブだけを挟んで、
@@ -1125,17 +1135,39 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
-そのような行にある属性ブロックの `}` や subgraph の `end` が、
-行の上で後ろに文を従えているときは、`}` や `end` が単独の行に移り、
-文は `;` のない行に残ってしまうので、行に残し、
+そのような行にある、属性を持つ属性ブロックの `}` の後ろに文があるときは、
+`}` が単独の行に移ると、文は `;` のない行に残ってしまうので、行に残し、
 行はトークンの間の空白を通常どおりにして印字します。
-後ろに文がなければ、ほかのブロックと同じく単独の行に置き、その直後の、
-行の規則が無視する `;` がその行で唯一の `;` であれば、
-その `;` は消します（`"Alpha" { int x "style:#x" };`）。
+`"Alpha" { int x "style:#x" }; %%{a}%%` のように、
+ディレクティブの外の `;` が後ろに残るときも、
+`;` が `}` と一緒に別の行へ移らないように、行に残します。
+そのほかは、ほかのブロックと同じく単独の行に移ります。
+`}` の後の、行の規則が無視する `;` は、それがその行で唯一の `;` で、
+`}` との間にあるのが空白とタブだけで、行の上でその後ろに、文、ディレクティブ、
+U+2028、U+2029 のどれもなければ、消します（`"Alpha" { int x "style:#x" };`）。
 
 [fixture: statements-one-per-line/semicolon-line-block-kept]
-[fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
+[fixture: statements-one-per-line/semicolon-line-directive-after-closing-brace]
+[fixture: statements-one-per-line/semicolon-line-directive-with-semicolon-after-closing-brace]
+[fixture: statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-second-on-line-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-dropped]
+[fixture: statements-one-per-line/semicolon-after-block-closing-and-blanks-dropped]
+[fixture: statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]
+[fixture: statements-one-per-line/semicolon-after-block-closing-on-the-last-attribute-line-kept]
+[test: a kept semicolon after the closing brace of an ER attribute block that U+2028 follows]
+[test: a kept semicolon after the closing brace of an ER attribute block that U+2029 follows]
+[test: a kept semicolon after the closing brace of an ER attribute block and U+00A0]
+
+そのような行で、関係か実体の名前のすぐ後ろに書かれた subgraph の `end` は、
+後ろに何もないときも、文と同じように行に残ります。
+後ろの `;` を消すときは、上の `end;` のとおり、単独の行に移ります。
+
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-last-kept]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-dropped]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):

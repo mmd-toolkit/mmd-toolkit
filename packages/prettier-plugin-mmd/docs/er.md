@@ -287,8 +287,12 @@ there, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 inside of braces on one line. The spaces and tabs after a `{` that ends its line
 are dropped. A block written on one line stays on one line, with one space
 before its `}` (`T {int a}` on such a line is `T { int a }`), except on a line
-that holds a `;`, where its `}` goes to a line of its own.
+that holds a `;`, where its `}` goes to a line of its own unless a statement
+follows it on the line or a `;` outside a directive stays after it (see
+[Statements one per line](#statements-one-per-line)).
 
+[fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
+statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
 attribute-blocks/directive-after-opening-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
@@ -813,7 +817,8 @@ were on the same line (see [Directives](#directives)).
 
 An `end` that closes a subgraph, followed by a `;` that the line rule ignores
 and that is the only `;` of its line, loses the `;` and goes to a line of its
-own, also in upper case: `"style:#x" end;` is printed `"style:#x"` and, on the
+own where no statement, directive, U+2028, or U+2029 follows the `;` on the
+line, also in upper case: `"style:#x" end;` is printed `"style:#x"` and, on the
 next line, `end`. Every version that counts draws both texts the same. An
 ignored `;` between `class` or `subgraph` and its first name keeps the complete
 gap as written: `class;-A a`, `subgraph;-x`, and `subgraph;é` keep their
@@ -832,7 +837,14 @@ statements-one-per-line/closing-uppercase-end-ignored-semicolon-dropped]
 [fixture:
 statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept] [test:
 er/statements-one-per-line/R44-er-subgraph-LS-c-before] [test:
-er/statements-one-per-line/R44-er-subgraph-PS-c-before]
+er/statements-one-per-line/R44-er-subgraph-PS-c-before] [fixture:
+statements-one-per-line/closing-end-ignored-semicolon-before-a-directive-kept]
+[fixture:
+statements-one-per-line/closing-end-ignored-semicolon-before-a-statement-kept]
+[fixture:
+statements-one-per-line/closing-end-ignored-semicolon-before-blanks-dropped]
+[test: a kept semicolon after the end of an ER subgraph that U+2028 follows]
+[test: a kept semicolon after the end of an ER subgraph that U+2029 follows]
 
 Some cases keep their statements on one line. The entity `1` stays as it is
 where an ASCII letter or digit, `_`, or a quote follows it right after, or the
@@ -1175,17 +1187,48 @@ which line matches the rule and which `;` it ignores (see
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/ignored-semicolon-line-kept]
 
-The `}` of an attribute block or the `end` of a subgraph on such a line, with a
-statement after it on the line, would go to a line of its own and leave the
-statement on a line without the `;`, so it stays on the line, which is printed
-with the whitespace between its tokens as usual. Where no statement follows it,
-it stands on a line of its own, as in any block, and a `;` that the line rule
-ignores right after it, where it is the only `;` of its line, is dropped
-(`"Alpha" { int x "style:#x" };`).
+The `}` of an attribute block that holds attributes, on such a line with a
+statement after it, would go to a line of its own and leave the statement on a
+line without the `;`, so it stays on the line, which is printed with the
+whitespace between its tokens as usual. It also stays where a `;` outside a
+directive stays after it, as in `"Alpha" { int x "style:#x" }; %%{a}%%`, so that
+the `;` does not move to another line with it. Otherwise it goes to a line of
+its own, as in any block. A `;` after the `}` that the line rule ignores is
+dropped where it is the only `;` of its line, only spaces and tabs stand between
+the `}` and it, and no statement, directive, U+2028, or U+2029 follows it on the
+line (`"Alpha" { int x "style:#x" };`).
 
 [fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
-statements-one-per-line/semicolon-line-subgraph-end-kept] [fixture:
-statements-one-per-line/semicolon-after-block-closing-dropped]
+statements-one-per-line/semicolon-line-directive-after-closing-brace] [fixture:
+statements-one-per-line/semicolon-line-directive-with-semicolon-after-closing-brace]
+[fixture:
+statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture:
+statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture:
+statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
+[fixture:
+statements-one-per-line/semicolon-after-block-closing-second-on-line-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-dropped]
+[fixture:
+statements-one-per-line/semicolon-after-block-closing-and-blanks-dropped]
+[fixture:
+statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]
+[fixture:
+statements-one-per-line/semicolon-after-block-closing-on-the-last-attribute-line-kept]
+[test: a kept semicolon after the closing brace of an ER attribute block that
+U+2028 follows] [test: a kept semicolon after the closing brace of an ER
+attribute block that U+2029 follows] [test: a kept semicolon after the closing
+brace of an ER attribute block and U+00A0]
+
+The `end` of a subgraph written right after a relationship or an entity name on
+such a line stays on the line, as the statements do, also where nothing follows
+it. It goes to a line of its own where a `;` after it is dropped, as said above
+for `end;`.
+
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-kept] [fixture:
+statements-one-per-line/semicolon-line-subgraph-end-last-kept] [fixture:
+statements-one-per-line/closing-end-ignored-semicolon-dropped]
 
 Input
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):

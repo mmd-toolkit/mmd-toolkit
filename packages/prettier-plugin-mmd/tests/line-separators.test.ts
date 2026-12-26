@@ -4018,6 +4018,31 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  subgraph G\n    T { int a List~int~ b } B {\u2028\n    } subgraph S accDescr {}\n    end\n  end\n",
   ],
   [
+    "a kept semicolon after the closing brace of an ER attribute block that U+2028 follows",
+    'erDiagram\n"Alpha" { int x "style:#x" };\u2028\n',
+    'erDiagram\n  "Alpha" { int x "style:#x" };\u2028\n',
+  ],
+  [
+    "a kept semicolon after the closing brace of an ER attribute block that U+2029 follows",
+    'erDiagram\n"Alpha" { int x "style:#x" };\u2029\n',
+    'erDiagram\n  "Alpha" { int x "style:#x" };\u2029\n',
+  ],
+  [
+    "a kept semicolon after the closing brace of an ER attribute block and U+00A0",
+    'erDiagram\n"Alpha" { int x "style:#x" }\u00a0;\n',
+    'erDiagram\n  "Alpha" { int x "style:#x" }\u00a0;\n',
+  ],
+  [
+    "a kept semicolon after the end of an ER subgraph that U+2028 follows",
+    'erDiagram\nsubgraph S\n"style:#y" end;\u2028\n',
+    'erDiagram\n  subgraph S\n"style:#y" end;\u2028\n',
+  ],
+  [
+    "a kept semicolon after the end of an ER subgraph that U+2029 follows",
+    'erDiagram\nsubgraph S\n"style:#y" end;\u2029\n',
+    'erDiagram\n  subgraph S\n"style:#y" end;\u2029\n',
+  ],
+  [
     "an empty attribute block over several lines after a name in quotes and U+2028",
     'erDiagram\n"Z"\u2028 {\n}\n',
     'erDiagram\n  "Z"\u2028 {}\n',
@@ -5791,6 +5816,11 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
       "U+FEFF in a directive inside a list",
       'gantt\nincludes   a   %%{init: {"x":"\ufeff"}}%%   b\n',
       'gantt\n  includes   a   %%{init: {"x":"\ufeff"}}%%   b\n',
+    ],
+    [
+      "U+FEFF in a directive before the first item of a list",
+      'gantt\nincludes   %%{init: {"x":"\ufeff"}}%%   a   b\n',
+      'gantt\n  includes %%{init: {"x":"\ufeff"}}%% a b\n',
     ],
     [
       "U+FEFF before the first item of a list",

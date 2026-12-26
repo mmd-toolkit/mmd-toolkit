@@ -1154,7 +1154,7 @@ Prettier は `return  x` を `return x;` と印字します。
 
 [fixture: direction/value-on-next-line-joined]
 
-コメントかディレクティブを含む方向の行は改行を残し、
+コメントか、行の始めに立つディレクティブを含む方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
 行の終わりのディレクティブの後の改行も残します。
 詳しくは
@@ -1170,6 +1170,8 @@ U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたま�
 
 [fixture: direction/directive-and-comment-line-kept]
 [fixture: direction/directive-at-line-end-kept]
+[fixture: direction/value-on-next-line-before-directive-joined]
+[fixture: direction/directive-at-the-start-of-the-value-line-kept]
 [test: U+2028 and a comment line between direction and its value]
 [test: U+2029 and a comment line between direction and its value]
 

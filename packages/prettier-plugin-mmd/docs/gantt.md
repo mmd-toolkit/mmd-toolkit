@@ -1203,7 +1203,8 @@ before a list with U+FEFF between its items] [test: a comma list with U+FEFF
 between its items] [test: U+FEFF before a comma that ends a list] [test: U+FEFF
 in a directive inside a list] [test: U+FEFF at the end of a list's line] [test:
 U+FEFF before the first item of a list] [test: U+FEFF before a directive that
-follows a list] [test: U+FEFF in a directive that follows a list]
+follows a list] [test: U+FEFF in a directive that follows a list] [test: U+FEFF
+in a directive before the first item of a list]
 
 Input
 ([lists/separators-as-written-input.mmd](../tests/fixtures/gantt/lists/separators-as-written-input.mmd)):

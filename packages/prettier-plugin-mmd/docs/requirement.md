@@ -1078,9 +1078,9 @@ spaces and tabs between `direction` and its value, as Prettier prints
 
 [fixture: direction/value-on-next-line-joined]
 
-A direction line with a comment or a directive keeps its line breaks and indents
-structural continuations one level deeper; a line break after a directive that
-ends a line stays too (see
+A direction line with a comment, or a directive that starts a line, keeps its
+line breaks and indents structural continuations one level deeper; a line break
+after a directive that ends a line stays too (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
 Lines that a comment line after U+2028 or U+2029 joins stay as written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
@@ -1088,9 +1088,11 @@ A directive between two units has a space on each side where the ordinary gap
 has a space, as under [flowchart](./flowchart.md#directives).
 
 [fixture: direction/directive-and-comment-line-kept] [fixture:
-direction/directive-at-line-end-kept] [test: U+2028 and a comment line between
-direction and its value] [test: U+2029 and a comment line between direction and
-its value]
+direction/directive-at-line-end-kept] [fixture:
+direction/value-on-next-line-before-directive-joined] [fixture:
+direction/directive-at-the-start-of-the-value-line-kept] [test: U+2028 and a
+comment line between direction and its value] [test: U+2029 and a comment line
+between direction and its value]
 
 The rule of the lexer for a direction line takes the whole line, so a
 relationship that ends with `direction LR` is a direction line with the text

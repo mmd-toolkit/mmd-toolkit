@@ -1257,6 +1257,7 @@ mermaid.js はリストのテキスト全体の大文字小文字を、分ける
 [test: U+FEFF before the first item of a list]
 [test: U+FEFF before a directive that follows a list]
 [test: U+FEFF in a directive that follows a list]
+[test: U+FEFF in a directive before the first item of a list]
 
 入力
 ([lists/separators-as-written-input.mmd](../tests/fixtures/gantt/lists/separators-as-written-input.mmd)):

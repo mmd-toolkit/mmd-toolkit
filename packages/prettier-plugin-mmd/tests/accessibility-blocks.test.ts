@@ -697,6 +697,21 @@ const cases = [
       "stateDiagram-v2\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A\n",
   },
   {
+    name: "accessibility blocks: a timeline block on the header line that a comment line joins before the brace",
+    input: "timeline TD accDescr {\n A\u2028%% c\n   B  \n}\n",
+    output: "timeline TD accDescr {\n A\u2028%% c\n   B  \n}\n",
+  },
+  {
+    name: "accessibility blocks: a timeline block on a header line without a direction that a comment line joins before the brace",
+    input: "timeline accDescr {\n A\u2028%% c\n   B  \n}\n",
+    output: "timeline\n  accDescr {\n    A\u2028%% c\n   B\n  }\n",
+  },
+  {
+    name: "accessibility blocks: a timeline block on its own line after a direction that a comment line joins before the brace",
+    input: "timeline TD\naccDescr {\n A\u2028%% c\n   B  \n}\n",
+    output: "timeline TD\n  accDescr {\n    A\u2028%% c\n   B\n  }\n",
+  },
+  {
     name: "accessibility blocks: flowchart line joined by a comment line keeps its spaces",
     input:
       "flowchart TB\naccDescr {\n A\u2028%% c\n   B  \n C\u2029%% d\n   D  \n E\n}\nA-->B\n",

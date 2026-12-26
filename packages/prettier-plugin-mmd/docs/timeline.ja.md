@@ -1694,6 +1694,10 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
+方向を持つ timeline の見出しの行にあるブロックでは、
+そうしたコメント行が行をつなげると、ブロック全体が書かれたまま残るので、
+そうした `}` の前のものも残ります。
+詳しくは [ヘッダーと方向](#ヘッダーと方向) を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -1729,6 +1733,9 @@ Prettier が関数本体の文を印字する形です。
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 開始行のテキストはその行に残し、テキスト内の空行も空行のまま残します。
 
+[test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
+[test: accessibility blocks: a timeline block on a header line without a direction that a comment line joins before the brace]
+[test: accessibility blocks: a timeline block on its own line after a direction that a comment line joins before the brace]
 [test: accessibility blocks: timeline runs before an ignored semicolon that text follows]
 [test: accessibility blocks: timeline runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: timeline runs before an ignored semicolon that only a directive follows]
