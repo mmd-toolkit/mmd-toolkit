@@ -587,7 +587,8 @@ word is not empty, that line holds the `:` of an event or a directive, and
 whitespace before it would be read the same way, so the lines of the period that
 hold a `:` or a directive, and the comment lines between them, stand at the
 first column. Where that line is empty, they are indented as those of any other
-period.
+period. A `;` after the word that the line rule ignores is not in the text that
+mermaid.js reads, so the same holds where one stands there.
 
 [fixture: periods-and-events/section-word-then-event-lines] [fixture:
 periods-and-events/title-word-then-directive-line-then-event-line] [fixture:
@@ -605,6 +606,11 @@ periods-and-events/section-word-then-comment-lines-around-whitespace-line]
 periods-and-events/section-word-then-comment-line-then-empty-line-then-event-line]
 [fixture:
 periods-and-events/section-word-then-empty-line-then-percent-line-then-event-line]
+[fixture: periods-and-events/section-word-and-kept-semicolon-then-event-line]
+[fixture:
+periods-and-events/section-word-kept-semicolon-and-directive-then-event-line]
+[fixture:
+periods-and-events/section-word-directive-and-kept-semicolon-then-event-line]
 
 Input
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
