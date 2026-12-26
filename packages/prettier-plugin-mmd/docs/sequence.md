@@ -2627,7 +2627,11 @@ characters as escapes too (see
   colon of a style that a direction with its value on the next line follows]
   [test: ER: prints U+2028 before the colon of a style as a space where the
   direction line follows U+2029] [test: ER: prints U+2028 before the colon of a
-  style as a space where no direction value follows]
+  style as a space where no direction value follows] [test: class: prints {} for
+  an empty description block with U+2028 before a direction line] [test: class:
+  prints {} for an empty description block with U+2029 before a direction line
+  that starts with %%] [test: state: prints {} for an empty description block
+  with U+2028 before a direction line]
 
   [test: quadrant drops U+2028 at the start of a title before a point] [test:
   quadrant drops U+2029 at the start of a title before a point] [test: quadrant

@@ -368,11 +368,13 @@ export function layoutCompactEmptyDescriptionBlock(
   )
   expectValue(closing, "}")
   const layout = layoutEmptyDescriptionBlock(source, start, end, false, opening)
-  // A separator of the gap between the braces stays where a space, or nothing,
-  // in its place would make a direction line of the printed line
-  // (docs/sequence.md, Line separators).
+  // In an ER and a requirement diagram, a separator of the gap between the
+  // braces stays where a space, or nothing, in its place would make a direction
+  // line of the printed line (docs/sequence.md, Line separators).
   const [openingBrace, closingBrace] = layout.atoms.slice(-2)
+  const type = source.root.body.type
   if (
+    (type === "ErDiagram" || type === "RequirementDiagram") &&
     includesLineSeparator(
       source.text.slice(openingBrace.end, closingBrace.start),
     ) &&
