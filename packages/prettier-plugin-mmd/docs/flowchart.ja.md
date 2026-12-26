@@ -1715,11 +1715,12 @@ subgraph の向きが `TB` になります。
 
 subgraph の外の `direction` 文の値は何も変えないので、これは当たりません。
 subgraph の文の値は、同じ subgraph で後に別の `direction` 文がある場合と、
+数えるどの版の mermaid.js でも、
 同じ id を持つ前の subgraph に `direction` 文がある場合は、使われません。
+1 つの subgraph の id は版によって違うことがあるので、その前の subgraph は、
+版ごとに別のものでもかまいません。
 2 つの subgraph のうち前にあるのは `end` が先に来る方で、
 入れ子では内側の subgraph が外側より前です。
-ここで 2 つの subgraph が同じ id なのは、
-数えるどの版の mermaid.js でも同じ id になる場合だけです。
 名前は、`#x;` のような実体参照を変換せず、書かれたとおりに比べます。
 固定した版の mermaid.js は subgraph の向きをその id の最初の subgraph から取り、
 10.9.8 は `direction` 文を持つ最初の subgraph の向きで描きます。
@@ -1740,6 +1741,10 @@ subgraph の文の値は、同じ subgraph で後に別の `direction` 文があ
 [test: U+2028 in a direction statement of a subgraph whose id an entity alone tells from that of an earlier one, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a swimlane diagram]
 [test: U+2028 in a direction statement of a subgraph before one with the same id without a `direction`, in a swimlane diagram]
+[test: U+2028 in a direction statement of a subgraph after others that have its id in one version each, in a flowchart]
+[test: U+2028 in a direction statement that another follows, after a subgraph with the same id without a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph around one with the same id without a `direction`, in a swimlane diagram]
+[test: U+2028 in a direction statement of a subgraph after one without a `direction` that has its id in some versions, in a swimlane diagram]
 
 `direction` と値の間に、ディレクティブの外の改行か、
 残る U+2028 か U+2029 がある場合も当たりません。
