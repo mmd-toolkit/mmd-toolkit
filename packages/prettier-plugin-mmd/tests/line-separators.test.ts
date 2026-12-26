@@ -53666,6 +53666,61 @@ describe("a `;` that keeps a direction and its value apart", () => {
       "erDiagram\nstyle A x:y,:direction;\nB\n",
       "erDiagram\n  style A x: y, : direction\n  B\n",
     ],
+    [
+      "state: keeps the line break of a classDef after a state outside every body",
+      "stateDiagram-v2\nstate A; { classDef c\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state A; { classDef c\n      direction LR\n  }\n",
+    ],
+    [
+      "state: keeps the line break of a style after a state outside every body",
+      "stateDiagram-v2\nstate A; { style s1\ndirection LR,fill:blue\n}\n",
+      "stateDiagram-v2\n  state A; { style s1\n      direction LR,fill:blue\n  }\n",
+    ],
+    [
+      "state: keeps the line break of a state statement after a state outside every body",
+      'stateDiagram-v2\nstate A; { state "d"\nas direction LR\n}\n',
+      'stateDiagram-v2\n  state A; { state "d"\n      as direction LR\n  }\n',
+    ],
+    [
+      "state: keeps the line break of a classDef after a state in the header of a composite state",
+      'stateDiagram-v2\nstate A ""\nstate { state B; { classDef c\ndirection LR\n}\n}\n',
+      'stateDiagram-v2\n  state A ""\nstate { state B; { classDef c\n        direction LR\n    }\n  }\n',
+    ],
+    [
+      "state: joins a classDef after a state in a header inside a composite state",
+      'stateDiagram-v2\nstate P {\nstate A ""\nstate { state B; { classDef c\ndirection LR\n}\n}\n}\n',
+      'stateDiagram-v2\n  state P {\n    state A ""\nstate { state B; { classDef c direction LR\n      }\n    }\n  }\n',
+    ],
+    [
+      "state: keeps the line break before a quoted text whose directive holds its line break",
+      'stateDiagram-v2\nstate\n"review%%{init: {\n}}%% direction LR" as N\n',
+      'stateDiagram-v2\n  state\n    "review%%{init: {\n}}%% direction LR" as N\n',
+    ],
+    [
+      "ER: drops the `;` of a style where a comment line keeps the line break before the direction",
+      "erDiagram\nstyle A x:y, \n%% c\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y, \n    %% c\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where a comment line that ends with U+2028 keeps the line break",
+      "erDiagram\nstyle A x:y, \n%% c\u2028\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y, \n    %% c\u2028\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a classDef where a comment line keeps the line break before the direction",
+      "erDiagram\nclassDef c x:y, \n%% c\n:direction;\nLR\n",
+      "erDiagram\n  classDef c x:y, \n    %% c\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where a directive line keeps the line break before the direction",
+      "erDiagram\nstyle A x:y, \n%%{x}%%\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y, \n    %%{x}%%\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style after U+2028 on a line printed as written",
+      "erDiagram\n2A style B x:y,\u2028:direction;\nLR\n",
+      "erDiagram\n  2A style B x:y,\u2028:direction;\n  LR\n",
+    ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
   })

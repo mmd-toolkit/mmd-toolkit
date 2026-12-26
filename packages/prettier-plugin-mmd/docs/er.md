@@ -3486,10 +3486,14 @@ direction line: the line before the `;` ends with `direction`, and `TB`, `BT`,
 statement, and without the `;` as a direction, which drops the style. A U+2028
 or a U+2029 before `direction` that stays in print ends what a direction line
 can reach, also on an earlier line of the statement, so the `;` is dropped
-there. The spacing of styles drops such a character from the whitespace right
-after a `,` where no comment or directive follows it, and there it does not
-count, and neither does one inside a directive or a comment, which mermaid.js
-removes before it reads the line.
+there, except on a line that is printed as written. The spacing of styles drops
+such a character from the whitespace right after a `,` where no comment or
+directive follows it, and there it does not count, and neither does one inside a
+directive or a comment, which mermaid.js removes before it reads the line. A
+line break of the statement that stays in print beside a comment or a directive
+ends that reach too, since the line after it goes on in the style context, where
+mermaid.js reads no direction line: `style A x:y,`, a space, a line break, a
+comment line, `:direction;`, a line break, and `LR` are printed without the `;`.
 
 [test: ER: keeps the `;` of a style between a direction and its value] [test:
 ER: keeps the `;` of a style before a lower case direction value] [test: ER:
@@ -3508,7 +3512,13 @@ U+2029 and a directive after a `,` stay] [test: ER: drops the `;` of a classDef
 where U+2028 and a directive after a `,` stay] [test: ER: drops the `;` of a
 style where U+2028 and a directive stay on the line of the `;`] [test: ER: drops
 the `;` of a style where U+2028 after a directive stays] [test: ER: keeps the
-`;` of a style where the statement before it holds U+2028]
+`;` of a style where the statement before it holds U+2028] [test: ER: drops the
+`;` of a style where a comment line keeps the line break before the direction]
+[test: ER: drops the `;` of a style where a comment line that ends with U+2028
+keeps the line break] [test: ER: drops the `;` of a classDef where a comment
+line keeps the line break before the direction] [test: ER: drops the `;` of a
+style where a directive line keeps the line break before the direction] [test:
+ER: keeps the `;` of a style after U+2028 on a line printed as written]
 
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the

@@ -25,6 +25,7 @@ import {
   isDroppedSemicolon,
   lineEndOf,
   lineStartOf,
+  nodesAt,
   printedEndOf,
   linesHoldKeptSemicolon,
   spansKeptBreaks,
@@ -400,8 +401,10 @@ const wordsBeforeDirectionRule = ["classdef", "class", "style", "state"]
  * tries the direction line: it starts with `classDef`, `class`, `style`, or
  * `state`, and no text that the lexer reads stands before it on its printed
  * line, which only a kept line leaves there. The `{` of its body does not
- * count where `state` starts that line, which is then read with no direction
- * line up to the `{` (diagrams/state.md, The composite body context).
+ * count where a `state` that stands in a body starts that line: the composite
+ * body context then reads the line up to the `{` with no direction line
+ * (diagrams/state.md, The composite body context). A `state` outside every
+ * body is read after the direction line is tried.
  */
 function startsBeforeDirectionRule(
   source: Source,
@@ -414,9 +417,30 @@ function startsBeforeDirectionRule(
   const before = textRead(source, line, start).trim()
   return (
     before === "" ||
-    (before.endsWith("{") && startsWithWord(before, ["state"])) ||
+    (before.endsWith("{") &&
+      startsWithWord(before, ["state"]) &&
+      standsInBody(
+        source,
+        findTokensBetween(source, line, start)[0].range[0],
+      )) ||
     !findStateKeptLines(source).joined.has(line)
   )
+}
+
+/**
+ * Whether the text at `offset` stands in the body of a state: from the first
+ * statement of one on, so not in its header, which can go over lines.
+ */
+function standsInBody(source: Source, offset: number): boolean {
+  return nodesAt(source, offset).some((node) => {
+    if (
+      node.type !== "StateCompositeStatement" &&
+      node.type !== "StateAliasDefinitionStatement"
+    )
+      return false
+    const first = node.body?.[0]
+    return first !== undefined && first.range[0] <= offset
+  })
 }
 
 /** Whether `text` starts with one of the `words`, in any case, and whitespace. */

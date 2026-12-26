@@ -3066,8 +3066,14 @@ mermaid.js が `classDef c direction LR` を方向の文として読み、
 `A; classDef c` のように、文をまとめて印字する行で前に別の文があるときは、
 mermaid.js がその行を先頭から読むので改行を残します。
 `note` は方向の文を探した後に読まれるので、同じく改行を残します。
-`state A; { classDef c` のように `state` で始まる行では、
-本体の `{` は別の文に数えません。
+本体の中にある `state` で始まる行では、その行の本体の `{` は別の文に数えません。
+`state Parent {` の中の `state Child; { classDef c` の行と `direction LR`
+の行は結合します。
+どの本体の中にもない `state A; { classDef c` では、改行を残します。
+mermaid.js はその `state` を、方向の文を探した後に読むからです。
+複合状態の `{` までのヘッダーは、その本体の中ではありません。
+どの本体の中にもない `state A ""` に続く、
+`state { state B; { classDef c` の行と `direction LR` の行は、改行を残します。
 
 [test: state: joins a classDef of a composite state on the line that opens its body with a `;`]
 [test: state: joins a classDef of a composite state whose next line starts with direction]
@@ -3077,19 +3083,30 @@ mermaid.js がその行を先頭から読むので改行を残します。
 [test: state: joins a classDef of a composite state after a transition on its line]
 [test: state: keeps the line break of a classDef after a statement on a kept line]
 [test: state: keeps the line break of a note before a direction line in a composite state]
+[test: state: keeps the line break of a classDef after a state outside every body]
+[test: state: keeps the line break of a style after a state outside every body]
+[test: state: keeps the line break of a state statement after a state outside every body]
+[test: state: keeps the line break of a classDef after a state in the header of a composite state]
+[test: state: joins a classDef after a state in a header inside a composite state]
 
-引用符の中の改行は印字でも残るので、その後の `direction` は、
-引用符の中でも閉じ引用符の後でも、方向の文を作らず、改行を残す理由になりません。
+引用符の中の改行は、そこにあるディレクティブの中のものを除き、印字でも残ります。
+そのため、その後の `direction` は、引用符の中でも閉じ引用符の後でも、
+方向の文を作らず、改行を残す理由になりません。
 `state`、改行、`"review`、改行、`direction LR" as N` は、
 最初の行に `state "review` を置いて印字します。
 引用符の中の 1 行目に `direction` とその値があるとき、
 または値の前の `direction` でその行が終わるときは、引用符の前の改行を残します。
+引用符の中のディレクティブの改行は、
+mermaid.js が行を読む前にディレクティブを取り除くので、数えません。
+`state`、改行、`"review%%{init: {`、改行、`}}%% direction LR" as N` は、
+`state` の後の改行を残します。
 
 [test: state: joins a state before a quoted text whose second line holds a direction]
 [test: state: keeps the line break before a quoted text whose first line holds a direction]
 [test: state: keeps the line break before a quoted direction whose value stands on the next line]
 [test: state: prints {} after a quoted text whose second line holds a direction]
 [test: state: joins a floating note whose second line holds a direction]
+[test: state: keeps the line break before a quoted text whose directive holds its line break]
 
 `classDef c` の次の行の `fill:red` は、最初のスタイルの前に、
 [flowchart](./flowchart.ja.md#トークンの間の空白) と

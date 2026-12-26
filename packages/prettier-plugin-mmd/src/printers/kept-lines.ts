@@ -3454,6 +3454,39 @@ export function joiningChangesIgnoredSemicolon(
 }
 
 /**
+ * The line feeds of the statement from `start` to `end` that stay next to a
+ * comment or a directive (see `findKeptBreaks`). They are read from the source
+ * alone, not from the line rule, so that `separatesDirectionFromValue` can ask
+ * them while the `;` of the statement are being decided.
+ */
+function findBreaksBesideTrivia(
+  source: Source,
+  start: number,
+  end: number,
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
+): Set<number> {
+  const found = new Set<number>()
+  for (
+    let at = indexOutsideDirectives(source, "\n", start);
+    at < end;
+    at = indexOutsideDirectives(source, "\n", at + 1)
+  ) {
+    if (
+      isNextToTrivia(source, at, start, end) &&
+      !isInGapJoinedAfterDirective(
+        source,
+        at,
+        start,
+        end,
+        dropsEmptyLinesBefore,
+      )
+    )
+      found.add(at)
+  }
+  return found
+}
+
+/**
  * The line feeds of the statement from `start` to `end` that a printer cannot
  * turn into whitespace, each decided on its own, from the first to the last
  * (docs/flowchart.md, Semicolons; the line breaks of a gap that holds a
@@ -3482,25 +3515,8 @@ export function findKeptBreaks(
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): ReadonlySet<number> {
-  const kept = new Set<number>()
-  if (!spansLines(source, start, end)) return kept
-  for (
-    let at = indexOutsideDirectives(source, "\n", start);
-    at < end;
-    at = indexOutsideDirectives(source, "\n", at + 1)
-  ) {
-    if (
-      isNextToTrivia(source, at, start, end) &&
-      !isInGapJoinedAfterDirective(
-        source,
-        at,
-        start,
-        end,
-        dropsEmptyLinesBefore,
-      )
-    )
-      kept.add(at)
-  }
+  if (!spansLines(source, start, end)) return new Set()
+  const kept = findBreaksBesideTrivia(source, start, end, dropsEmptyLinesBefore)
   const lines = readStatementLines(source, start, end)
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
@@ -4307,7 +4323,9 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
  * the whole line (docs/er.md, Semicolons at the end of a style statement). A
  * U+2028 or a U+2029 before the `direction` that stays in print ends the reach
  * of that line, also on an earlier line of a `style` or a `classDef` statement;
- * one inside a directive or a comment is removed before the line is read.
+ * one inside a directive or a comment is removed before the line is read. In an
+ * ER diagram so does a line break of the statement that stays in print beside a
+ * comment or a directive.
  */
 function separatesDirectionFromValue(source: Source, offset: number): boolean {
   const rule = directionLineRules.get(source.root.body.type)
@@ -4328,6 +4346,14 @@ function separatesDirectionFromValue(source: Source, offset: number): boolean {
   if (!(rule.ignoresCase ? toAsciiLowerCase(read) : read).endsWith("direction"))
     return false
   const from = findStyleLinesStart(source, offset)
+  // In an ER diagram a line break of the statement that stays in print ends
+  // that reach too: the line after the break goes on in the style context,
+  // where no direction line is read (diagrams/er.md, The style context).
+  if (
+    source.root.body.type === "ErDiagram" &&
+    findBreaksBesideTrivia(source, from, offset).size > 0
+  )
+    return false
   const directives = findDirectiveRangesBetween(source, from, offset)
   for (let index = from; index < offset; index++) {
     if (

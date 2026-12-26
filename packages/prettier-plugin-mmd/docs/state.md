@@ -2815,8 +2815,13 @@ printed as `classDef c direction LR`. The line breaks stay where another
 statement stands before it on a line whose statements are printed together, as
 in `A; classDef c`, since mermaid.js reads that line from its start, and in a
 `note`, which it reads after it looks for a direction statement. The `{` of its
-body is no such statement where `state` starts that line, as in
-`state A; { classDef c`.
+body is no such statement where a `state` that itself stands in a body starts
+that line: in `state Parent {`, a line `state Child; { classDef c` and a line
+`direction LR` are joined. Outside every body the line break stays after
+`state A; { classDef c`, since mermaid.js reads that `state` after it looks for
+a direction statement. The header of a composite state, up to its `{`, is not in
+its body: after `state A ""` outside every body, a line
+`state { state B; { classDef c` and a line `direction LR` keep their line break.
 
 [test: state: joins a classDef of a composite state on the line that opens its
 body with a `;`] [test: state: joins a classDef of a composite state whose next
@@ -2827,21 +2832,31 @@ state statement of a composite state whose next line starts with as] [test:
 state: joins a classDef of a composite state after a transition on its line]
 [test: state: keeps the line break of a classDef after a statement on a kept
 line] [test: state: keeps the line break of a note before a direction line in a
-composite state]
+composite state] [test: state: keeps the line break of a classDef after a state
+outside every body] [test: state: keeps the line break of a style after a state
+outside every body] [test: state: keeps the line break of a state statement
+after a state outside every body] [test: state: keeps the line break of a
+classDef after a state in the header of a composite state] [test: state: joins a
+classDef after a state in a header inside a composite state]
 
-A line break inside quotes stays in print, so a `direction` after it, in the
-quoted text or after the closing quote, starts no direction statement and keeps
-no line break: `state`, a line break, `"review`, a line break, and
-`direction LR" as N` is printed with `state "review` on its first line. Where
-the first line of the quoted text holds `direction` with its value, or ends with
-`direction` before it, the line break before the quotes stays.
+A line break inside quotes, other than one of a directive there, stays in print,
+so a `direction` after it, in the quoted text or after the closing quote, starts
+no direction statement and keeps no line break: `state`, a line break,
+`"review`, a line break, and `direction LR" as N` is printed with
+`state "review` on its first line. Where the first line of the quoted text holds
+`direction` with its value, or ends with `direction` before it, the line break
+before the quotes stays. A line break of a directive inside the quotes does not
+count, since mermaid.js removes the directive before it reads the line: `state`,
+a line break, `"review%%{init: {`, a line break, and `}}%% direction LR" as N`
+keep the line break after `state`.
 
 [test: state: joins a state before a quoted text whose second line holds a
 direction] [test: state: keeps the line break before a quoted text whose first
 line holds a direction] [test: state: keeps the line break before a quoted
 direction whose value stands on the next line] [test: state: prints {} after a
 quoted text whose second line holds a direction] [test: state: joins a floating
-note whose second line holds a direction]
+note whose second line holds a direction] [test: state: keeps the line break
+before a quoted text whose directive holds its line break]
 
 `classDef c` followed by a line `fill:red` is printed as `classDef c fill: red`,
 since [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
