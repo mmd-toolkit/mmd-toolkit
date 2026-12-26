@@ -4551,10 +4551,14 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 1 行目が取り除かれると、空の行になるからです。
 1 行目が閉じていない指令で終わるときは、その指令が改行も取り除くので、
 2 行は 1 つの行になります。
-その行は 1 列目から始め、ほかは書かれたままに印字します。
+その行は、始まりを除いて書かれたままに印字します。
 詳しくは
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
+その行に指令と空の説明ブロックしかないときは、1 列目から始めます。
+ほかのものもあるときは、文と同じ字下げにします。
+2 行目が `%%{wrap}%%;` のときの、そこに残る `;` や、
+2 行目も閉じていない指令で終わるときの、その下の文がそうです。
 行の初めか終わりで落とされる `;` は数えないので、
 `%%{init: {}}%%;` も `;%%{init: {}}%%` も指令だけの行です。
 コメント行と、後ろにコメントが続く指令の行は、文の字下げのままでも読まれるので、
@@ -4573,6 +4577,8 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-then-unclosed-directive-line-then-indented-directive-line]
 [fixture: click-statements/erased-click-then-unclosed-directive-line-then-empty-description-block]
 [fixture: click-statements/erased-click-then-block-and-unclosed-directive-line-then-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-directive-and-semicolon-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-lines-then-statement]
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-comment-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-line-then-comment-line-then-directive-line]

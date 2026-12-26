@@ -4259,18 +4259,23 @@ a block (see [Directives](#directives)). Of two such lines after the statement,
 the first stands at the first column and the second is indented, whichever of a
 directive and an empty description block each is, since the first leaves an
 empty line. Where the first ends with a directive that is not closed, that
-directive takes the line feed, so the two are one line, which starts at the
-first column and is otherwise printed as written (see
+directive takes the line feed, so the two are one line, which is printed as
+written after its start (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
-A `;` that is dropped at the start or at the end of the line does not count, so
-`%%{init: {}}%%;` and `;%%{init: {}}%%` are lines of only a directive. A comment
-line, and a directive with a comment after it on its line, are read at the
-indentation of the statements and stay there. A block stands at the first column
-with the directives that touch it, as `%%{init: {}}%%accDescr {}` does, on one
-line, and a comment after it on its line stays on that line, also a comment that
-ends with a `;`, as in `accDescr {}%% c;`. A block that stands on the line of
-the statement, after whitespace, is a statement of its own and is printed on the
-next line, at the first column, with the whitespace before it dropped.
+That line starts at the first column where it holds only directives and empty
+description blocks. Where it holds something else too, it is indented as the
+statements are: a `;`, which stays there, as where the second line is
+`%%{wrap}%%;`, or the statement below, where the second line ends with such a
+directive too. A `;` that is dropped at the start or at the end of the line does
+not count, so `%%{init: {}}%%;` and `;%%{init: {}}%%` are lines of only a
+directive. A comment line, and a directive with a comment after it on its line,
+are read at the indentation of the statements and stay there. A block stands at
+the first column with the directives that touch it, as
+`%%{init: {}}%%accDescr {}` does, on one line, and a comment after it on its
+line stays on that line, also a comment that ends with a `;`, as in
+`accDescr {}%% c;`. A block that stands on the line of the statement, after
+whitespace, is a statement of its own and is printed on the next line, at the
+first column, with the whitespace before it dropped.
 
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line]
 [fixture: click-statements/erased-click-then-empty-line-then-directive-line]
@@ -4284,6 +4289,10 @@ click-statements/erased-click-then-unclosed-directive-line-then-indented-directi
 click-statements/erased-click-then-unclosed-directive-line-then-empty-description-block]
 [fixture:
 click-statements/erased-click-then-block-and-unclosed-directive-line-then-directive-line]
+[fixture:
+click-statements/erased-click-then-unclosed-directive-line-then-directive-and-semicolon-line]
+[fixture:
+click-statements/erased-click-then-unclosed-directive-lines-then-statement]
 [fixture:
 click-statements/erased-click-then-directive-line-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-comment-line-then-directive-line]
