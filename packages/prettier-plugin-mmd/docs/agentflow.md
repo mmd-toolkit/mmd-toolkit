@@ -2468,11 +2468,16 @@ as written (see [Semicolons](./flowchart.md#semicolons)).
 
 The `end` also stays on its line in the places that
 [Semicolons](./flowchart.md#semicolons) names for a flowchart, and where a
-directive keeps whitespace after a connector statement, as in
-`x["style:#x;"];connector c[t]; %%{init: {}}%% end;`.
+directive keeps whitespace after a connector statement that ends with its
+bracket title, as in `x["style:#x;"];connector c[t]; %%{init: {}}%% end;`, or
+after the line that opens a `flow` with a bracket title, as in
+`x["style:#x;"];flow F[T]; %%{init: {}}%% end; end`. A bare name holds that
+whitespace, so the `end` after `connector C; %%{init: {}}%% end;` moves.
 
 [fixture: kept-lines/end-kept-after-whitespace-after-an-empty-description-block]
-[fixture: semicolons/end-kept-after-whitespace-before-a-directive]
+[fixture: semicolons/end-kept-after-whitespace-before-a-directive] [fixture:
+semicolons/end-moved-after-a-bare-connector-name] [fixture:
+semicolons/end-kept-after-a-flow-title-before-a-directive]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:
@@ -2592,8 +2597,9 @@ after the inner `end` of nested flows, before a statement and the last `end`]
 
 Keep a separating semicolon after a statement or name ending in `accTitle`,
 `accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
-`direction`, also where only the digits of a number stand before the word, as in
-`A --> 1click`, but not where the word is part of a longer id, as in
+`direction`, also where only the digits of a number, a `v` and a `*`, or a
+string stand before the word, as in `A --> 1click`, `A --> v*click`, and
+`flow "a"click`, but not where the word is part of a longer id, as in
 `A --> a-click`: in every version that counts, a line break in place of the
 separating semicolon changes the drawing of `A --> direction; TB` and of
 `accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
@@ -2607,7 +2613,8 @@ and adds `fill:none` to the link, and with the block on a line of its own the
 link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [fixture:
-kept-lines/word-after-a-number-separator-kept] [corpus fixture:
+kept-lines/word-after-a-number-separator-kept] [fixture:
+kept-lines/word-after-a-string-separator-kept] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]
 
 A semicolon that terminates an unclosed directive stays where written. Keep

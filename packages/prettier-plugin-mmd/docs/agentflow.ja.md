@@ -2677,11 +2677,18 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 flowchart で `end` を行に残す所は、
 [セミコロン](./flowchart.ja.md#セミコロン) が挙げています。
 agentflow でも同じです。
-connector 文の後でディレクティブが空白を残す所も同じです。
+角括弧のタイトルで終わる connector
+文の後でディレクティブが空白を残す所も同じです。
 `x["style:#x;"];connector c[t]; %%{init: {}}%% end;` がその例です。
+角括弧のタイトルを持つ `flow` を開く行の後も同じで、
+`x["style:#x;"];flow F[T]; %%{init: {}}%% end; end` がその例です。
+裸の名前はその空白を名前の一部として読めるので、
+`connector C; %%{init: {}}%% end;` の `end` は移します。
 
 [fixture: kept-lines/end-kept-after-whitespace-after-an-empty-description-block]
 [fixture: semicolons/end-kept-after-whitespace-before-a-directive]
+[fixture: semicolons/end-moved-after-a-bare-connector-name]
+[fixture: semicolons/end-kept-after-a-flow-title-before-a-directive]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]
@@ -2787,7 +2794,8 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 
 文か名前がaccTitle/accDescr/direction/click/call/hrefで終わる場合と、
 IDがdirectionで終わる場合は、その後の区切りセミコロンを保ちます。
-`A --> 1click` のように、語の前に数の数字だけがある場合も同じですが、
+`A --> 1click`、`A --> v*click`、`flow "a"click` のように、語の前に数の数字、
+`v` と `*`、文字列だけがある場合も同じですが、
 `A --> a-click` のように語がより長い id の一部である場合は違います。
 対象にするどの版でも、区切りセミコロンを改行に置き換えると、
 `A --> direction; TB` と `accTitle ; :` は図が変わり、
@@ -2805,7 +2813,8 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 `themeCSS` がリンクに与える塗りがそのリンクに付きます。
 
 [fixture: kept-lines/word-separator-kept]
-[fixture: kept-lines/word-after-a-number-separator-kept]
+[fixture: kept-lines/word-after-a-number-separator-kept] [fixture:
+kept-lines/word-after-a-string-separator-kept]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。

@@ -22,6 +22,7 @@ import {
   findLinesWithIgnoredSemicolonsInValues,
   findSeparatorsAfterWords,
   isMemberSemicolon,
+  isStyleStatement,
 } from "./graph-kept-lines.ts"
 import { printsBarePercentsBetween } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
@@ -3565,7 +3566,7 @@ function isLineBreakReadAfter(
   )
     return !(
       keepsWhitespace &&
-      "styles" in statement &&
+      isStyleStatement(statement) &&
       statement.styles.at(-1) === null
     )
   // The printer removes the whitespace before a `;`, but not beside a directive
@@ -3573,7 +3574,7 @@ function isLineBreakReadAfter(
   return (
     trivia.length === 0 ||
     !keepsWhitespace ||
-    takesWhitespaceBeforeLineBreak(source, statement)
+    takesWhitespaceBeforeLineBreak(statement, last)
   )
 }
 
@@ -3655,16 +3656,17 @@ function isEmptyDescriptionBlock(statement: Node): boolean {
 
 /**
  * Whether the statement still ends at a line break that whitespace stands
- * before. A class, a click, and a connector statement, and a link style that
- * ends with the name of its interpolation, need more after whitespace
+ * before; the statement ends at `last`. A class and a click statement, a title
+ * of a connector, a subgraph, or a flow, and a link style that ends with the
+ * name of its interpolation, need more after whitespace
  * (diagrams/flowchart.md and diagrams/agentflow.md, the statements). In a
  * sequence diagram the whitespace hides the line break after `autonumber` and
  * after the data block of a participant (diagrams/sequence.md, The statement
  * context).
  */
 function takesWhitespaceBeforeLineBreak(
-  source: Source,
   statement: Node,
+  last: number,
 ): boolean {
   switch (statement.type) {
     case "FlowchartClassStatement":
@@ -3673,16 +3675,24 @@ function takesWhitespaceBeforeLineBreak(
     case "AgentflowClickCallbackStatement":
     case "FlowchartClickUrlStatement":
     case "AgentflowClickUrlStatement":
-    case "AgentflowConnectorStatement":
     case "SequenceAutonumberStatement":
       return false
+    case "AgentflowConnectorStatement":
+      // A bare name holds the whitespace after it; a title does not.
+      return statement.title === null
+    case "FlowchartSubgraphStatement":
+    case "AgentflowFlowStatement":
+      // The `end` of a block takes the whitespace; the title of its heading
+      // does not.
+      return statement.title === null || statement.range[1] === last
     case "FlowchartLinkStyleStatement":
     case "AgentflowLinkStyleStatement":
     case "FlowchartDefaultLinkStyleStatement":
     case "AgentflowDefaultLinkStyleStatement":
       return statement.styles.length > 0
     case "SequenceParticipantStatement":
-      return source.text[statement.range[1] - 1] !== "}"
+      // The data block ends the statement where no description follows it.
+      return statement.data === null || statement.alias !== null
     default:
       return true
   }
