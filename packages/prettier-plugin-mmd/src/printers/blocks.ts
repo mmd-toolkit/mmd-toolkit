@@ -35,6 +35,7 @@ import {
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
+  isIgnoredAfterPrintedText,
   isIgnoredOnPrintedLineEndingAt,
 } from "./kept-lines.ts"
 import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
@@ -216,6 +217,11 @@ export interface BlockRules<Statement extends Positioned> {
    * one ends in other whitespace, so that the space is kept.
    */
   readonly endsWithPrintedSpace?: (statement: Statement) => boolean
+  /**
+   * Whether mermaid.js needs the space between a statement and a `;` that the
+   * line rule ignores at the end of its line.
+   */
+  readonly needsSpaceBeforeSemicolon?: (statement: Statement) => boolean
   /** Overrides ordinary blank placement before a statement, when supplied. */
   readonly blankBeforeStatement?: (statement: Statement, gap: Gap) => boolean
   /**
@@ -1112,11 +1118,14 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
-   * Whether mermaid.js reads nothing of `printed`, which ends a line and stands
-   * for the source from `from` to `to`: it holds nothing but directives and the
-   * `;` that the line rule ignores there.
+   * The text of `printed`, which stands for the source from `from` to `to`,
+   * without the directives there.
    */
-  function printsNothingRead(printed: Doc, from: number, to: number): boolean {
+  function textWithoutDirectives(
+    printed: Doc,
+    from: number,
+    to: number,
+  ): string {
     let text = ""
     utils.traverseDoc(printed, (part) => {
       if (typeof part === "string") text += part
@@ -1126,6 +1135,16 @@ export function printBlock<Statement extends Positioned>(
       if (item.type === "Directive")
         text = text.replace(source.text.slice(...item.range), "")
     }
+    return text
+  }
+
+  /**
+   * Whether mermaid.js reads nothing of `printed`, which ends a line and stands
+   * for the source from `from` to `to`: it holds nothing but directives and the
+   * `;` that the line rule ignores there.
+   */
+  function printsNothingRead(printed: Doc, from: number, to: number): boolean {
+    const text = textWithoutDirectives(printed, from, to)
     let ignored = ""
     for (let at = from; at < to; at++) {
       if (
@@ -1712,6 +1731,9 @@ export function printBlock<Statement extends Positioned>(
     let rest = directive?.[1] ?? position
     for (;;) {
       rest = skipSpacesAndTabs(source, rest)
+      // A `;` that the line rule ignores after the directives is dropped.
+      while (rest < to && source.ignoredSemicolons.has(rest))
+        rest = skipSpacesAndTabs(source, rest + 1)
       const following = findClosedDirectiveRangeStartingAt(source, rest)
       if (rest >= to || following === undefined) break
       rest = following[1]
@@ -1945,6 +1967,42 @@ export function printBlock<Statement extends Positioned>(
       )
     }
 
+    // A `;` that only the closing of the block follows ends its printed line
+    // where the closing is split off. It stands with no space before it, as at
+    // the end of a written line, where the line rule ignores it after the
+    // printed text and mermaid.js needs no space before it.
+    const semicolon = skipSpacesAndTabs(source, position)
+    const endsSplitLine =
+      // Only the kept lines of a flowchart or an agentflow diagram.
+      kept.splitClosings !== undefined &&
+      !bounds.isTopLevel &&
+      stretch.end === bounds.end &&
+      source.text[semicolon] === ";" &&
+      skipSpacesAndTabs(source, semicolon + 1) === stretch.end &&
+      last !== undefined &&
+      rules.needsSpaceBeforeSemicolon?.(last) !== true &&
+      isIgnoredAfterPrintedText(
+        // The opening of the block is on the line that the rule reads, and it
+        // reads that line without its directives.
+        (followsOpening
+          ? textWithoutDirectives(
+              source.text.slice(
+                lineStartOf(source, stretch.start),
+                stretch.start,
+              ),
+              lineStartOf(source, stretch.start),
+              stretch.start,
+            )
+          : "") + textWithoutDirectives(parts, stretch.start, position),
+      ) &&
+      splitsClosing(
+        source,
+        kept,
+        bounds.end,
+        rules.keptClosingJoin,
+        stretch.end,
+      )
+    if (endsSplitLine) position = semicolon
     const trailing =
       textTrailing ??
       (rules.dropsTrailingLineSeparators !== true &&

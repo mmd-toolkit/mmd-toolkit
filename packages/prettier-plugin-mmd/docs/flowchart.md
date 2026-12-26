@@ -1199,6 +1199,40 @@ semicolons/closing-semicolons-after-ignored-semicolon-at-end-of-text-kept-as-wri
 [test: U+2028 after `end ;;` of a subgraph with an ignored `;`, in a flowchart]
 [test: U+2029 after `end ;;` of a subgraph with an ignored `;`, in a flowchart]
 
+A `;` ends the printed line where only spaces, tabs, and such an `end` follow it
+on its line, and only spaces, tabs, and directives stand between the statement
+and it. The line rule is then read on the last line of the printed text, without
+its directives, with the opening of the block where it shares the line, since a
+style written as `fill:#f00` is printed `fill: #f00`. Where the rule ignores the
+`;` there, and mermaid.js needs no space before it, it stands with no space
+before it, as at the end of a written line:
+`x["style:#x;"]-->b@{ shape: rect } ; end;` ends its line with
+`b@{ shape: rect };`. Otherwise a space written before it stays. The space stays
+in `A-->click;style A fill:#f00 ; end;`, where the rule ignores no `;` of the
+printed line and `#f00;` would read as an entity. So it does in `B#35 ;`, after
+an earlier line that holds the only `style:#x` or `classDef:#x`, as of a string
+that runs over lines or of a nested subgraph, in
+`x["style: #x;"]-->b@{ shape: rect } ;`, and after a directive, as in
+`b@{ shape: rect } %%{x}%% ;`. A space that a statement ends with, as in
+`style B fill:red, ;`, is part of the statement. In an agentflow diagram,
+`connector ""`, `flow ""`, and `connector click F` keep the space that
+mermaid.js needs after the name or the click id.
+
+[fixture: semicolons/before-split-closing-without-space] [fixture:
+semicolons/before-split-closing-entity-name-space-kept] [fixture:
+semicolons/before-split-closing-spaced-label-space-kept] [fixture:
+semicolons/before-split-closing-after-directive-space-kept] [fixture:
+semicolons/before-split-closing-swimlane-without-space] [fixture:
+semicolons/before-split-closing-style-color-space-kept] [fixture:
+semicolons/before-split-closing-swimlane-classdef-color-space-kept] [fixture:
+semicolons/before-split-closing-empty-style-value-space-kept] [fixture:
+semicolons/before-split-closing-after-header-without-space] [fixture:
+semicolons/before-split-closing-after-header-directive-space-kept] [fixture:
+semicolons/before-split-closing-link-style-number-color-space-kept] [fixture:
+semicolons/before-split-closing-string-over-lines-space-kept] [fixture:
+semicolons/before-split-closing-string-last-line-without-space] [fixture:
+semicolons/before-split-closing-after-nested-block-space-kept]
+
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does
 where nothing follows it: `subgraph F; subgraph G; A[x;] --> B; end end` is
@@ -5085,6 +5119,13 @@ a subgraph without a title (see
 directives/line-end-swimlane-touching-spaced] [fixture:
 directives/line-end-semicolon-touching-kept] [fixture:
 directives/line-end-subgraph-touching-kept]
+
+A `;` that the line rule ignores after such a directive is dropped, and the
+directive has the space all the same: after the `end` that goes to a line of its
+own, `end%%{x}%%;` is printed `end %%{x}%%`.
+
+[fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
+directives/line-end-before-ignored-semicolon-swimlane-spaced]
 
 A directive at the start of a printed line keeps whether its gap with the unit
 after it holds whitespace, a run becoming one space: no unit stands before it,

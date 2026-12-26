@@ -3091,6 +3091,29 @@ export function isIgnoredOnPrintedLineEndingAt(
 }
 
 /**
+ * Whether the line rule ignores a `;` that stands after `printed`, the printed
+ * text of a line without its directives. For a line that the printer ends where
+ * the written line goes on, since the written text does not say how the printer
+ * spaces it: `fill:#f00` printed as `fill: #f00` keeps the `;`.
+ */
+export function isIgnoredAfterPrintedText(printed: string): boolean {
+  const text = `${printed};`
+  const offsets = Array.from({ length: text.length }, (_, index) => index)
+  // The rule reads one line, and the printed text can hold earlier lines, of a
+  // string or of a nested block.
+  const start =
+    Math.max(
+      text.lastIndexOf("\n"),
+      text.lastIndexOf("\r"),
+      text.lastIndexOf("\u2028"),
+      text.lastIndexOf("\u2029"),
+    ) + 1
+  return ignoredSemicolonsIn([
+    { text: text.slice(start), offsets: offsets.slice(start) },
+  ]).includes(printed.length)
+}
+
+/**
  * Whether taking the `;` at `offset`, one that the line rule ignores, out of
  * its line changes which `;` the rule ignores there (common.md, The `style` and
  * `classDef` lines): the rule takes the last `;` of a segment, so without this

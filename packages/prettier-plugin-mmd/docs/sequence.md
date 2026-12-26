@@ -2720,6 +2720,13 @@ space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 
 [fixture: directives/line-end-touching-spaced]
 
+A `;` that the line rule ignores after such a directive is dropped, unless the
+line is printed as written, and the directive has the space all the same: after
+an `end` that goes to a line of its own, `end%%{x}%%;` is printed `end %%{x}%%`.
+
+[fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
+statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
+
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
 break its left contact.

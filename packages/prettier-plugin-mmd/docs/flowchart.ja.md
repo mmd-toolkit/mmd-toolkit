@@ -1228,6 +1228,42 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 [test: U+2029 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart]
 [test: U+2029 after `end ;` of a subgraph on a kept line, then the end of the text, in a flowchart]
 
+`;` の後ろに、行で空白、タブ、そのような `end` だけが続き、文と `;` の間に空白、
+タブ、ディレクティブしかないとき、`;` は印字した行を終えます。
+行の規則は、印字した文字の最後の行から、ディレクティブを除いたものに当てます。
+`fill:#f00` と書いたスタイルは `fill: #f00` と印字するからです。
+ブロックを開く部分が同じ行にあるときは、それも含めます。
+規則がそこで `;` を無視し、mermaid.js がその前の空白を必要としないときは、
+書かれた行の終わりと同じく、前に空白を置きません。
+`x["style:#x;"]-->b@{ shape: rect } ; end;` の行は `b@{ shape: rect };`
+で終わります。
+そうでなければ、前に書かれた空白は残ります。
+`A-->click;style A fill:#f00 ; end;` の空白は残ります。
+印字した行では規則がどの `;` も無視せず、
+`#f00;` は文字参照として読まれるからです。
+`B#35 ;`、行をまたぐ文字列や入れ子の subgraph のように、
+前の行にだけ `style:#x` か `classDef:#x` がある所の後や、
+`x["style: #x;"]-->b@{ shape: rect } ;`、
+`b@{ shape: rect } %%{x}%% ;` のようなディレクティブの後でも、空白を残します。
+`style B fill:red, ;` のように文の末尾にある空白は、文の一部です。
+agentflow では、`connector ""`、`flow ""`、`connector click F` の後ろに、
+mermaid.js が名前や click の id のために必要とする空白を残します。
+
+[fixture: semicolons/before-split-closing-without-space] [fixture:
+semicolons/before-split-closing-entity-name-space-kept] [fixture:
+semicolons/before-split-closing-spaced-label-space-kept] [fixture:
+semicolons/before-split-closing-after-directive-space-kept] [fixture:
+semicolons/before-split-closing-swimlane-without-space]
+[fixture: semicolons/before-split-closing-style-color-space-kept]
+[fixture: semicolons/before-split-closing-swimlane-classdef-color-space-kept]
+[fixture: semicolons/before-split-closing-empty-style-value-space-kept]
+[fixture: semicolons/before-split-closing-after-header-without-space]
+[fixture: semicolons/before-split-closing-after-header-directive-space-kept]
+[fixture: semicolons/before-split-closing-link-style-number-color-space-kept]
+[fixture: semicolons/before-split-closing-string-over-lines-space-kept]
+[fixture: semicolons/before-split-closing-string-last-line-without-space]
+[fixture: semicolons/before-split-closing-after-nested-block-space-kept]
+
 subgraph の `end` の後ろに、同じ行で、
 外側の subgraph の `end` だけが続くときは、内側の `end` も自分の行に移ります。
 外側の `end` が、後ろに何も続かないときに移るのと同じです。
@@ -5348,6 +5384,13 @@ mermaid.js が空白を拒否する所と、空白を読み込んで違う絵を
 [fixture: directives/line-end-swimlane-touching-spaced]
 [fixture: directives/line-end-semicolon-touching-kept]
 [fixture: directives/line-end-subgraph-touching-kept]
+
+そのようなディレクティブの後ろで行の規則が無視する `;` は落とし、
+その場合もディレクティブの前に空白を置きます。
+自分の行に移った `end` の後ろでは、`end%%{x}%%;` を `end %%{x}%%` と印字します。
+
+[fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
+directives/line-end-before-ignored-semicolon-swimlane-spaced]
 
 印字する行の初めのディレクティブは、
 後ろの単位との隙間に空白があるかないかを保ち、空白の連続は空白 1 つにします。

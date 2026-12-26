@@ -2443,6 +2443,20 @@ globalの所属を平坦化しません。
 [fixture: semicolons/semicolons-drop-member-unsafe]
 [fixture: semicolons/semicolons-flow] [fixture: semicolons/semicolons-global]
 
+行を離れる `end` の前で行を終える `;` の前の空白は、
+flowchart の [セミコロン](./flowchart.md#semicolons) のとおりに決めます。
+`linkStyle default style:#f00` は `style: #f00` と印字するので、空白を残します。
+`connector "" ;`、`flow "" ;`、`connector click F ;` のように、
+mermaid.js が名前や click の id の後ろに空白を必要とする所でも残します。
+`connector c ;` と `connector "  " ;` では残しません。
+
+[fixture: semicolons/before-split-closing-link-style-color-space-kept]
+[fixture: semicolons/before-split-closing-empty-connector-name-ignored-semicolon-space-kept]
+[fixture: semicolons/before-split-closing-empty-flow-name-ignored-semicolon-space-kept]
+[fixture: semicolons/before-split-closing-click-id-space-kept]
+[fixture: semicolons/before-split-closing-connector-name-without-space]
+[fixture: semicolons/before-split-closing-blank-connector-name-without-space]
+
 `global` か、題かデータブロックのある `flow` の、
 見出しの行にある空の説明ブロックの後の `;` は、行の続きがディレクティブ、
 コメント、`end` だけなら印字しません。

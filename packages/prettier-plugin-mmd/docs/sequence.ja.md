@@ -2812,6 +2812,14 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 
 [fixture: directives/line-end-touching-spaced]
 
+そのようなディレクティブの後にある、行の規則が無視する `;` は、
+行を書いたまま印字するときを除いて取り除き、
+ディレクティブの前には同じように空白を置きます。
+独立した行に移る `end` の後では、`end%%{x}%%;` を `end %%{x}%%` と印字します。
+
+[fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
+statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
+
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
