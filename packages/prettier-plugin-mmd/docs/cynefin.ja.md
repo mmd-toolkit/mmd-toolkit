@@ -51,7 +51,8 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 [fixture: cynefin/header/colon-between-touching-directives-dropped]
 [fixture: cynefin/header/colon-before-comment-dropped]
 
-見出しの行の文は、説明ブロックのためにその行を
+見出しの行の文は、
+説明ブロックのためにその行を
 [書かれたまま残す](./compatibility.ja.md#1-行の説明ブロック)ときは、
 同じ行に残ります。
 コロンとその文の間にディレクティブしかないときは、

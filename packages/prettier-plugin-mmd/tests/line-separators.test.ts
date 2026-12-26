@@ -11721,6 +11721,21 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "sequenceDiagram\n  A ->> B: foo\n  C ->> D: style x:#f00;\n",
     ],
     [
+      "sequence drops U+2028 before a colon when end moves with its comment",
+      "sequenceDiagram\nloop x\nA->>B\u2028: #35;; end # style:#x;\n",
+      "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end # style:#x;\n",
+    ],
+    [
+      "sequence drops U+2029 before a colon when else moves with its comment",
+      "sequenceDiagram\nalt x\nA->>B\u2029: #35;; else # style:#x;\nend\n",
+      "sequenceDiagram\n  alt x\n    A ->> B: #35;;\n  else # style:#x;\n  end\n",
+    ],
+    [
+      "sequence keeps U+2028 before a colon when the comment keeps end on the message line",
+      "sequenceDiagram\nloop x\nA->>B\u2028: style:#x;; end #a;\n",
+      "sequenceDiagram\n  loop x\n    A ->> B\u2028: style:#x;; end #a;\n",
+    ],
+    [
       "sequence drops U+2029 in an accTitle split from a message",
       "sequenceDiagram\nA->>B: x; accTitle: \u2029style:#x;\n",
       "sequenceDiagram\n  A ->> B: x\n  accTitle: style:#x\n",
@@ -11774,6 +11789,16 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "agentflow prints a space for U+2029 after the arrow of a link",
       'agentflow-beta\nA-->\u2029B["style:#x"];\n',
       'agentflow-beta\n  A --> B["style:#x"]\n',
+    ],
+    [
+      "agentflow prints a space for U+2028 after the arrow when end moves with its comment",
+      'agentflow-beta\nflow F\nA-->\u2028B["x;y"]; end %% style:#x;\n',
+      'agentflow-beta\n  flow F\n    A --> B["x;y"];\n  end %% style:#x;\n',
+    ],
+    [
+      "agentflow drops U+2028 before the title of an empty flow when end moves",
+      'agentflow-beta\nflow F\u2028["x;y"]; end %% style:#x;\n',
+      'agentflow-beta\n  flow F["x;y"];\n  end %% style:#x;\n',
     ],
     [
       "agentflow drops U+2028 before the title of a flow",
