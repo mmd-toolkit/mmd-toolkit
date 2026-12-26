@@ -16,6 +16,7 @@ import {
   joinsTextWithDirectionValue,
   printsBlockAtFirstColumn,
   holdsLineTerminator,
+  editsChangeIgnoredSemicolons,
 } from "./kept-lines.ts"
 import { findErPercentDirectionLines } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
@@ -521,6 +522,20 @@ export function printAccessibilityLine(
       {
         ignoresTrivia: true,
       },
+    )
+  ) {
+    return undefined
+  }
+  // A U+2028 or U+2029 ends a part of the line for the line rule, and one that
+  // the form with the `:` drops, as between the `{` and the text, would let the
+  // rule read the text with what stands before it.
+  const written = source.text.slice(...statement.range)
+  if (
+    (written.includes("\u2028") || written.includes("\u2029")) &&
+    editsChangeIgnoredSemicolons(
+      source,
+      stretch?.start ?? statement.range[0],
+      printedColonEdits(source, block),
     )
   ) {
     return undefined
