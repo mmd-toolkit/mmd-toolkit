@@ -793,6 +793,14 @@ id が `A-->call;` のようにリンクの末尾にあるときも同じです�
 それだけで 1 つの単位になるので、改行の前の `click` はキーワードです。
 `A-->a&1click`、`A-->a-click`、`A-->_click`、
 `A-->xv*click` の語は 1 つの id の一部なので、行を分けます。
+`A-->1accDescr` のように数の後にある `accTitle` と `accDescr` は、
+次の文が `:` で始まるときだけ数えます。
+`A-->1accDescr; B;` は行に分けます。
+`A-->1accTitle;:` は 1 行のままにします。
+2 行にすると mermaid.js が拒否するからです。
+subgraph の中の `;` の文は印字されるので、そこではそれが次の文です。
+`A-->1accDescr;;:` は subgraph の中では行に分け、
+その `;` が落ちる外側では 1 行のままにします。
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept]
@@ -801,6 +809,13 @@ id が `A-->call;` のようにリンクの末尾にあるときも同じです�
 [fixture: statements-one-per-line/semicolon-after-word-after-a-number-kept]
 [fixture: statements-one-per-line/semicolon-after-word-after-a-v-kept]
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
+[fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-after-a-v-split]
+[fixture: statements-one-per-line/semicolon-after-acc-descr-after-a-number-split]
+[fixture: statements-one-per-line/semicolon-after-acc-title-after-a-number-before-a-colon-kept]
+[fixture: statements-one-per-line/semicolon-after-acc-descr-before-a-colon-on-a-later-line-kept]
+[fixture: statements-one-per-line/semicolon-after-acc-title-before-a-directive-and-a-colon-kept]
+[fixture: statements-one-per-line/semicolon-after-acc-descr-after-a-number-before-a-member-colon-split]
+[fixture: statements-one-per-line/semicolon-after-acc-descr-before-a-dropped-semicolon-and-a-colon-kept]
 [fixture: semicolons/end-kept-after-a-word-after-a-number]
 [fixture: semicolons/end-kept-after-a-word-after-a-number-against-an-arrow]
 
@@ -1128,9 +1143,12 @@ mermaid.js が代わりの改行を読まないときも、`end` は行に残り
 ディレクティブがその空白を残す所もそうです。
 `x["style:#x;"];class x c; %%{init: {}}%% end;` がその例です。
 そうした文は、class 文、click 文、
-`interpolate` の後の名前で終わるリンクスタイル、
-角括弧のタイトルを持つ subgraph を開く行です。
-`x["style:#x;"];subgraph S[T]; %%{init: {}}%% end; end` がその例です。
+`interpolate` の後の名前で終わるリンクスタイルです。
+subgraph を開く行も、同じように `end` を残します。
+`x["style:#x;"];subgraph S[T]; %%{init: {}}%% end; end`
+のような角括弧のタイトルの後では、その改行は読まれません。
+`x["style:#x;"];subgraph S; %%{init: {}}%% end; end`
+のようなタイトルのない名前は、その空白を名前に取り込んでしまいます。
 ほかの文の後では、`}` の後でも改行が読まれるので、
 `x["style:#x;"]-->b{b} %%{init: {}}%%; end;` の `end` は自分の行に移ります。
 `accTitle` と `accDescr` が改行を読み込むのは、`:` か `{` の前だけなので、
@@ -1141,7 +1159,24 @@ mermaid.js が代わりの改行を読まないときも、`end` は行に残り
 [fixture: semicolons/end-kept-after-whitespace-before-a-directive]
 [fixture: semicolons/end-moved-before-a-directive-after-a-statement-that-takes-whitespace]
 [fixture: semicolons/end-moved-after-an-acc-title-node-id]
+[fixture: semicolons/end-moved-after-an-acc-descr-after-a-number]
 [fixture: semicolons/end-kept-after-a-subgraph-title-before-a-directive]
+[fixture: semicolons/end-kept-after-a-subgraph-name-before-a-directive]
+[fixture: semicolons/end-kept-after-a-quoted-subgraph-name-before-a-directive]
+[fixture: semicolons/end-kept-after-a-markdown-subgraph-name-before-a-directive]
+
+その `;` が、
+mermaid.js が subgraph の member に数えるただ 1 つの `;` の文になる所でも、
+`end` は行に残ります。
+mermaid.js は同じ member を 1 度だけ持つので、数えるのは、
+`;` の文を持つ subgraph のうち最初に閉じるものの、最初の `;` の文だけです。
+subgraph の中の `x["style:#x;"];; %%{init: {}}%% end;` は行に残ります。
+同じ subgraph の前の行に `;` の文があれば、`end` は自分の行に移ります。
+
+[fixture: semicolons/end-kept-after-the-first-member-semicolon-before-a-directive]
+[fixture: semicolons/end-moved-after-a-second-member-semicolon]
+[fixture: semicolons/end-moved-after-a-member-semicolon-of-an-earlier-line]
+[fixture: semicolons/end-moved-after-a-member-semicolon-of-an-earlier-subgraph]
 
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。

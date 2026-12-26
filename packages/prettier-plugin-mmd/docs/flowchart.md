@@ -739,7 +739,12 @@ it from the next statement, also where the id is the end of a link, as in
 `A-->1click`, `A--x1click`, and `A-->v*click` the digits, the `v`, and the `*`
 are units of their own, so `click` before a line break is the keyword. In
 `A-->a&1click`, `A-->a-click`, `A-->_click`, and `A-->xv*click` the word is part
-of one id, and the line is split.
+of one id, and the line is split. After a number, as in `A-->1accDescr`,
+`accTitle` and `accDescr` count only where the next statement begins with a `:`:
+`A-->1accDescr; B;` is split into lines, while `A-->1accTitle;:` stays on one,
+since mermaid.js rejects it on two. A `;` statement in a subgraph is printed, so
+it is the next statement there: `A-->1accDescr;;:` is split in a subgraph, and
+stays on one line outside, where that `;` is dropped.
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept] [fixture:
@@ -748,7 +753,20 @@ statements-one-per-line/semicolon-after-word-before-a-moved-end-kept] [fixture:
 statements-one-per-line/semicolon-after-word-after-a-number-kept] [fixture:
 statements-one-per-line/semicolon-after-word-after-a-v-kept] [fixture:
 statements-one-per-line/semicolon-after-id-ending-in-a-word-split] [fixture:
-semicolons/end-kept-after-a-word-after-a-number] [fixture:
+statements-one-per-line/semicolon-after-id-ending-in-a-word-after-a-v-split]
+[fixture:
+statements-one-per-line/semicolon-after-acc-descr-after-a-number-split]
+[fixture:
+statements-one-per-line/semicolon-after-acc-title-after-a-number-before-a-colon-kept]
+[fixture:
+statements-one-per-line/semicolon-after-acc-descr-before-a-colon-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/semicolon-after-acc-title-before-a-directive-and-a-colon-kept]
+[fixture:
+statements-one-per-line/semicolon-after-acc-descr-after-a-number-before-a-member-colon-split]
+[fixture:
+statements-one-per-line/semicolon-after-acc-descr-before-a-dropped-semicolon-and-a-colon-kept]
+[fixture: semicolons/end-kept-after-a-word-after-a-number] [fixture:
 semicolons/end-kept-after-a-word-after-a-number-against-an-arrow]
 
 mermaid.js reads the whitespace after these words, line breaks included, with
@@ -1074,10 +1092,13 @@ break in its place: after a word that takes a line break, as in
 style of a statement, as in `classDef c accDescr {} ; end; end`; and where a
 directive keeps whitespace before the line break after a statement that takes
 none there, as in `x["style:#x;"];class x c; %%{init: {}}%% end;`. Such a
-statement is a class statement, a click statement, a link style that ends with
-the name after `interpolate`, or the line that opens a subgraph with a bracket
-title, as in `x["style:#x;"];subgraph S[T]; %%{init: {}}%% end; end`. After
-other statements the line break is read, also after a `}`, so
+statement is a class statement, a click statement, or a link style that ends
+with the name after `interpolate`. The line that opens a subgraph keeps the
+`end` in the same way: after a bracket title, as in
+`x["style:#x;"];subgraph S[T]; %%{init: {}}%% end; end`, that line break is not
+read, and a name without a title would take the whitespace into itself, as in
+`x["style:#x;"];subgraph S; %%{init: {}}%% end; end`. After other statements the
+line break is read, also after a `}`, so
 `x["style:#x;"]-->b{b} %%{init: {}}%%; end;` has its `end` on a line of its own.
 `accTitle` and `accDescr` take a line break only before their `:` or `{`, so the
 `end` after `x["style:#x;"]-->accTitle;` goes to a line of its own.
@@ -1087,7 +1108,24 @@ semicolons/end-kept-after-whitespace-after-an-empty-description-block] [fixture:
 semicolons/end-kept-after-whitespace-before-a-directive] [fixture:
 semicolons/end-moved-before-a-directive-after-a-statement-that-takes-whitespace]
 [fixture: semicolons/end-moved-after-an-acc-title-node-id] [fixture:
-semicolons/end-kept-after-a-subgraph-title-before-a-directive]
+semicolons/end-moved-after-an-acc-descr-after-a-number] [fixture:
+semicolons/end-kept-after-a-subgraph-title-before-a-directive] [fixture:
+semicolons/end-kept-after-a-subgraph-name-before-a-directive] [fixture:
+semicolons/end-kept-after-a-quoted-subgraph-name-before-a-directive] [fixture:
+semicolons/end-kept-after-a-markdown-subgraph-name-before-a-directive]
+
+It stays too where that `;` would be the one `;` statement that mermaid.js lists
+among the members of the subgraphs. mermaid.js keeps each member once, so only
+the first `;` statement of the subgraph that closes first with one counts:
+`x["style:#x;"];; %%{init: {}}%% end;` in a subgraph stays on its line, while
+with a `;` statement on an earlier line of that subgraph the `end` goes to a
+line of its own.
+
+[fixture:
+semicolons/end-kept-after-the-first-member-semicolon-before-a-directive]
+[fixture: semicolons/end-moved-after-a-second-member-semicolon] [fixture:
+semicolons/end-moved-after-a-member-semicolon-of-an-earlier-line] [fixture:
+semicolons/end-moved-after-a-member-semicolon-of-an-earlier-subgraph]
 
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the
