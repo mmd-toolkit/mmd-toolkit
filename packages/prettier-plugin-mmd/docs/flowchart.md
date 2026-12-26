@@ -739,12 +739,15 @@ An empty description block reads nothing, so it needs no `;` before it in most
 places, and `end` moves in `A-->click;B["style:#x"];accDescr {} end;` and, with
 whitespace after the `;`, in `B["style:#x"]-->click;C-->D; accDescr {} end;`.
 The `;` is still needed after a `click`, `call`, or `href` that reads the line
-break, and after a style, class definition, or link style statement, which would
-read on into the block, unless whitespace stands right after its value, as
-before the directive in `style B fill:red %%{init: {}}%%;accDescr {}`. Where
-whitespace stands between the statement and the block, also beside a directive,
-it is needed after a `class` or `click` statement and after a subgraph header,
-which read on past the whitespace: in
+break. After a style, class definition, or link style statement, it is needed
+where no whitespace stands between the value and the block, since the value
+would run into the block. After a value, it is not needed where whitespace
+stands there, as after the `;` in `style A fill:red; accDescr {}` or before the
+directive in `style B fill:red %%{init: {}}%%;accDescr {}`. Where whitespace
+stands between the statement and the block, also beside a directive, it is
+needed after a `class` or `click` statement, after a link style without a style,
+as `linkStyle 0 interpolate basis`, and after a subgraph header, which read on
+past the whitespace: in
 `B["style:#x"]-->click;click B href "u"; accDescr {} end;`, mermaid.js rejects
 the text without the `;` after `"u"`. Where the `;` touches the block, it is
 needed if the text before it and `accDescr` would be read as one id or name
@@ -774,6 +777,20 @@ statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-t
 statements-one-per-line/end-moves-before-empty-description-after-touching-directive]
 [fixture:
 statements-one-per-line/end-moves-before-empty-description-after-style-and-directive]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-style]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-class-definition]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-link-style]
+[fixture:
+statements-one-per-line/end-kept-before-spaced-empty-description-after-interpolate]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-style-and-directive]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-id-and-directive]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-subgraph-id]
 [fixture: statements-one-per-line/end-moves-before-empty-description] [fixture:
 statements-one-per-line/end-kept-before-empty-description-after-word] [fixture:
 statements-one-per-line/end-kept-before-separator-after-style] [fixture:

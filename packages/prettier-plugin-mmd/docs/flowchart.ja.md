@@ -792,14 +792,17 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 `A-->click;B["style:#x"];accDescr {} end;` の `end` は移します。
 `;` の後に空白がある `B["style:#x"]-->click;C-->D; accDescr {} end;`
 も同じです。
-改行を読み取る `click`、`call`、`href` の後と、スタイル、クラス定義、
-リンクスタイルの文の後では、`;` が要ります。
-これらの文は、そのままブロックまで読み進めるからです。
-ただし、
+改行を読み取る `click`、`call`、`href` の後では、`;` が要ります。
+スタイル、クラス定義、リンクスタイルの文の後では、
+値とブロックの間に空白がないときに `;` が要ります。
+値がブロックにつながって読まれるからです。
+`style A fill:red; accDescr {}` の `;` の後や、
 `style B fill:red %%{init: {}}%%;accDescr {}` のディレクティブの前のように、
-値のすぐ後に空白があるときは別です。
+値の後に空白があるときは要りません。
 文とブロックの間に空白があるときは、間にディレクティブがあっても、
-`class` 文や `click` 文と、サブグラフの見出しの後でも `;` が要ります。
+`class` 文や `click` 文、
+`linkStyle 0 interpolate basis` のようにスタイルのないリンクスタイル、
+サブグラフの見出しの後で `;` が要ります。
 これらは空白の先まで読み進めます。
 `B["style:#x"]-->click;click B href "u"; accDescr {} end;` では、
 `"u"` の後の `;` がないと mermaid.js がテキストを拒否します。
@@ -830,6 +833,13 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-touching-directive]
 [fixture: statements-one-per-line/end-moves-before-empty-description-after-touching-directive]
 [fixture: statements-one-per-line/end-moves-before-empty-description-after-style-and-directive]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-style]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-class-definition]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-link-style]
+[fixture: statements-one-per-line/end-kept-before-spaced-empty-description-after-interpolate]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-style-and-directive]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-id-and-directive]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-subgraph-id]
 [fixture: statements-one-per-line/end-moves-before-empty-description]
 [fixture: statements-one-per-line/end-kept-before-empty-description-after-word]
 [fixture: statements-one-per-line/end-kept-before-separator-after-style]

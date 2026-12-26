@@ -581,10 +581,9 @@ function findLastWordBefore(source: Source, offset: number): Range {
 /**
  * Whether the statement before the `;` at `offset` ends without it before an
  * empty description block that starts at `block`, of which mermaid.js reads
- * nothing. A style reads on to the next separator, unless whitespace stands
- * right after its value. With whitespace left
- * between, a statement that reads on past it needs the `;`. Touching, a text
- * that would run into the keyword of the block needs it (`review-accDescr`).
+ * nothing. With whitespace left between, a statement that reads on past it needs
+ * the `;`. Touching, a style reads on into the block, and a text that would run
+ * into the keyword of the block needs it too (`review-accDescr`).
  * A `;` also counts as needed where the line that `end` leaves would not be
  * printed the same again (see `isSpacedAsIgnored`).
  */
@@ -595,14 +594,10 @@ function endsBeforeEmptyBlock(
 ): boolean {
   const word = findLastWordBefore(source, offset)
   const [, to] = word
-  if (
-    nodesAt(source, to - 1).some(isStyleStatement) &&
-    !isWhitespace(source.text[to])
-  )
-    return false
   if (!isSpacedAsIgnored(source, offset, block)) return false
   if ([...textRead(source, to, block)].some(isWhitespace))
     return !readsOnPastSpace(source, to - 1)
+  if (nodesAt(source, to - 1).some(isStyleStatement)) return false
   // Touching, the keyword of the block has to stay a unit of its own.
   const last = textOfLastNode(source, word)
   return endsWithLastUnit(
@@ -649,9 +644,10 @@ function joinDirectives(source: Source, from: number, to: number): string {
 /**
  * Whether the statement that ends at `offset` takes whitespace after it as part
  * of itself, so that no other statement can follow it without a `;` or a line
- * break: a `class` or `click` statement, the header of a subgraph, the title of
- * a flow or connector, and in agentflow a data block (diagrams/flowchart.md,
- * Diagram and statements).
+ * break: a `class` or `click` statement, a link style with an `interpolate`
+ * name and no style, the header of a subgraph, the title of a flow or
+ * connector, and in agentflow a data block (diagrams/flowchart.md, Diagram and
+ * statements).
  */
 function readsOnPastSpace(source: Source, offset: number): boolean {
   const [node, parent] = nodesAt(source, offset)
@@ -668,13 +664,14 @@ function readsOnPastSpace(source: Source, offset: number): boolean {
     default:
   }
   return nodesAt(source, offset).some(
-    ({ type }) =>
-      type === "FlowchartClassStatement" ||
-      type === "FlowchartClickCallbackStatement" ||
-      type === "FlowchartClickUrlStatement" ||
-      type === "AgentflowClassStatement" ||
-      type === "AgentflowClickCallbackStatement" ||
-      type === "AgentflowClickUrlStatement",
+    (holder) =>
+      holder.type === "FlowchartClassStatement" ||
+      holder.type === "FlowchartClickCallbackStatement" ||
+      holder.type === "FlowchartClickUrlStatement" ||
+      holder.type === "AgentflowClassStatement" ||
+      holder.type === "AgentflowClickCallbackStatement" ||
+      holder.type === "AgentflowClickUrlStatement" ||
+      (isStyleStatement(holder) && holder.styles.length === 0),
   )
 }
 
