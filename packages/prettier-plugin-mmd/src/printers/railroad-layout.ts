@@ -93,6 +93,7 @@ export function layoutRailroadHeader(
 export function layoutRailroadStatement(
   source: Source,
   statement: RailroadBodyItem,
+  asWritten: boolean,
 ): AtomLayout {
   const [start, end] = statement.range
   const values = collectValueNodes(statement, railroadValueNodeTypes)
@@ -130,6 +131,10 @@ export function layoutRailroadStatement(
       )
       break
     case "RailroadRule": {
+      if (asWritten) {
+        layout = keptAsWritten(start, end)
+        break
+      }
       const lines = railroadRuleLines(source, statement)
       wrapsCalls = lines.wrapsCalls
       layout = layoutRule(source, statement, values, hidden, lines)
