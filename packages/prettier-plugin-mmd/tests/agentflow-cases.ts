@@ -1237,4 +1237,42 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input: "agentflow-beta\nconnector click F %%{init: {}}%% \u00a0 ;",
     output: "agentflow-beta\n  connector click F %%{init: {}}%%\n",
   },
+  {
+    name: "agentflow: U+2028 before a kept separator with style:#x in the name",
+    input:
+      "agentflow-beta TB\nA-->click;connector style:#x click F%%{x}%%\u2028;B\n",
+    output:
+      "agentflow-beta TB\n  A --> click;connector style:#x click F%%{x}%%\u2028;B\n",
+  },
+  {
+    name: "agentflow: U+2028 before a kept separator after a click id and a directive",
+    input: "agentflow-beta TB\nA-->click;connector click F%%{x}%%\u2028;B\n",
+    output:
+      "agentflow-beta TB\n  A --> click;connector click F%%{x}%%\u2028;B\n",
+  },
+  {
+    name: "agentflow: no-break space before a kept separator after a click id and a directive",
+    input: "agentflow-beta TB\nA-->click;connector click F%%{x}%%\u00a0;B\n",
+    output:
+      "agentflow-beta TB\n  A --> click;connector click F%%{x}%%\u00a0;B\n",
+  },
+  {
+    name: "agentflow: tab after a click id before an ignored semicolon and a comment",
+    input:
+      "agentflow-beta TB\nA-->click;style A fill: red;B:[#z];connector click F\t;%% c\nB\n",
+    output:
+      "agentflow-beta TB\n  A --> click;style A fill: red;B:[#z];connector click F ; %% c\n  B\n",
+  },
+  {
+    name: "agentflow: whitespace-only connector name before a dropped separator",
+    input: "agentflow-beta TB\nconnector    ;B\n",
+    output: "agentflow-beta TB\n  connector  \n  B\n",
+  },
+  {
+    name: "agentflow: tab that ends a click id after a directive in an empty name",
+    input:
+      'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];connector click ""%%{x}%%\t; \nB\n',
+    output:
+      'agentflow-beta TB\n  A --> click;style A fill: red;B:[#z];connector click ""%%{x}%%\t; \n  B\n',
+  },
 ]

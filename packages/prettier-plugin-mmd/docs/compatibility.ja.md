@@ -22543,8 +22543,11 @@ Prettier は JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
 flow や connector の名前にほかの本文がなければ、
 キーワードの後の空白や click の id を終わらせる空白とは別に、
 名前に空白文字が 1 つ要ります。
-行の規則が無視する `;` の前後で、印字する行に残る空白を数えます。
-たとえば `A[style:#x];connector ;` と空白 2 つを 2 行に分けると、
+行の規則が名前の本文の後の `;` を 1 つだけ無視するときは、
+その前後に残る空白を数えます。
+文を同じ行に残すとき、行末の `connector click ""%%{x}%%  ;` では、
+`;` の前に空白が 2 つとも残ります。
+`A[style:#x];connector ;` と空白 2 つを 2 行に分けると、
 `connector` の行は空白 2 つで終わります（詳しくは
 [Names and headings](./agentflow.ja.md#names-and-headings) を参照）。
 
@@ -22556,6 +22559,7 @@ flow や connector の名前にほかの本文がなければ、
 [fixture: agentflow/names-and-headings/name-heading-blank-joined-ignored-semicolon]
 [fixture: agentflow/names-and-headings/name-heading-blank-joined-space-after-semicolon]
 [fixture: agentflow/names-and-headings/name-heading-click-blank-joined]
+[fixture: agentflow/names-and-headings/name-heading-click-blank-joined-directive-spaces]
 [fixture: agentflow/names-and-headings/name-heading-whitespace-split]
 [fixture: agentflow/names-and-headings/name-heading-click-id-joined-end-of-text]
 [fixture: agentflow/names-and-headings/name-heading-click-id-split]

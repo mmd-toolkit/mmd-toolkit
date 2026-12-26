@@ -22430,10 +22430,11 @@ unless the input ends there. When a line break replaces a separator,
 and tabs that are now outside the name, as Prettier prints JavaScript
 `a = 1; \t\n` as `a = 1;\n`. A flow or connector name with no other text needs
 one whitespace character of its own, in addition to the one after the keyword
-and any that ends a click id. The printer counts the spaces left on the printed
-line on either side of a `;` that the line rule ignores. For example, when
-`A[style:#x];connector ;` and two spaces are split over two lines, `connector`
-ends its line with two spaces (see
+and any that ends a click id. When the line rule ignores a single `;` after the
+name text, the spaces that remain on either side of it count. At the end of a
+line that stays together, `connector click ""%%{x}%%  ;` keeps both spaces
+before the `;`. When `A[style:#x];connector ;` and two spaces are split over two
+lines, `connector` ends its line with two spaces (see
 [Names and headings](./agentflow.md#names-and-headings)).
 
 [fixture: agentflow/single-space-gaps/style-first-spaces] [fixture:
@@ -22446,6 +22447,8 @@ agentflow/names-and-headings/name-heading-blank-joined-ignored-semicolon]
 [fixture:
 agentflow/names-and-headings/name-heading-blank-joined-space-after-semicolon]
 [fixture: agentflow/names-and-headings/name-heading-click-blank-joined]
+[fixture:
+agentflow/names-and-headings/name-heading-click-blank-joined-directive-spaces]
 [fixture: agentflow/names-and-headings/name-heading-whitespace-split] [fixture:
 agentflow/names-and-headings/name-heading-click-id-joined-end-of-text] [fixture:
 agentflow/names-and-headings/name-heading-click-id-split]

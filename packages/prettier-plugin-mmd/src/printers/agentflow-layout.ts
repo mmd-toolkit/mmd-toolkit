@@ -207,7 +207,7 @@ export function layoutContainerHeader(
         if (!endsOnItsLine && first !== undefined)
           rules.set(first.start, "none")
       } else if (endsOnItsLine) {
-        const split = splitHeadingName(source, name, nameStart, end)
+        const split = splitHeadingName(source, nameStart, end)
         nameEnd = split.end
         endingDirectives = split.endingDirectives
       }
@@ -242,7 +242,7 @@ export function layoutContainerHeader(
     } else if (endsHeading) {
       // The directives that end a name of several parts stand as they do
       // after a name of one part (docs/agentflow.md, Names and headings).
-      const split = splitHeadingName(source, name, nameStart, end)
+      const split = splitHeadingName(source, nameStart, end)
       nameEnd = split.end
       endingDirectives = split.endingDirectives
     } else {
@@ -400,28 +400,17 @@ function keepsNameEndOnItsLine(source: Source, name: AgentflowName): boolean {
 }
 
 /**
- * Where the text of the name of a heading that ends with it ends, and the
- * directives after that text. What the name needs stays with it, also where it
- * stands between two of the directives or after the last one (see
- * `findRequiredNameEnd`); the space that is printed before the first of the
- * directives stands for its last character.
+ * Splits the trailing directives from a name that ends a heading. A directive
+ * followed by whitespace that `findHeadingNameEnd` kept is inside the name.
  */
 function splitHeadingName(
   source: Source,
-  name: AgentflowName,
   nameStart: number,
   headingEnd: number,
 ): { readonly end: number; readonly endingDirectives: readonly Atom[] } {
-  const ending = findEndingDirectives(source, nameStart, headingEnd)
-  const spaces = ending
-    .filter((item) => isSpaceOrTab(source.text[item.start - 1]))
-    .map((item) => item.start)
-  const requiredEnd = findRequiredNameEnd(source, name, headingEnd, spaces)
-  const endingDirectives = ending.filter(
-    (directive) => directive.start >= requiredEnd,
-  )
+  const endingDirectives = findEndingDirectives(source, nameStart, headingEnd)
   const end = findTextEndBefore(source, nameStart, headingEnd, endingDirectives)
-  return { end: Math.max(end, requiredEnd), endingDirectives }
+  return { end, endingDirectives }
 }
 
 /**
@@ -481,9 +470,7 @@ function findNeededNameEnd(
   const run = readNameGap(source, textEnd)
   if (run === undefined) return printedEnd
   const parts = run?.printedParts ?? []
-  const following = parts.find(
-    ({ item }) => item.type !== "Directive" && item.type !== "IgnoredSemicolon",
-  )
+  const following = parts.find(({ item }) => item.type !== "Directive")
   if (
     parts.some(({ item }) => source.text[item.range[0]] === ";") &&
     endsEntityName(source, textEnd)
@@ -502,8 +489,8 @@ function findNeededNameEnd(
     return previous + 1
   }
 
-  // The comment takes the spaces and tabs before it. A directive that
-  // whitespace keeps apart from the text stands apart.
+  // The comment takes the spaces and tabs before it unless a printed `;`
+  // stands between them, even one that the line rule ignores.
   if (following?.item.type === "Comment") {
     const writtenEnd = findWrittenEnd(tailEnd)
     if (writtenEnd > textEnd) return writtenEnd
@@ -511,27 +498,15 @@ function findNeededNameEnd(
       ? textEnd
       : printedEnd
   }
-  // Count a space only where the gap prints it, up to the unit that ends
-  // the name. An ignored `;` is no such unit (diagrams/agentflow.md, Names,
-  // strings, and click text).
-  const spaces = parts
-    .filter(
-      ({ item, spaceBefore }, index) =>
-        item.range[0] <= tailEnd &&
-        (index === 0 ? run?.spaceBefore : spaceBefore),
-    )
-    .map(({ item }) => item.range[0])
-  // At the end of the line only spaces and tabs go. Before a separator,
-  // the gap starts at the first directive (docs/agentflow.md, Directives).
+  // At the end of the line or before a kept separator only spaces and tabs
+  // go. Before a dropped separator the gap starts at the first directive
+  // (docs/agentflow.md, Names and headings).
   const writtenEnd = findWrittenEnd(
-    tailEnd === lineEndOf(source, textEnd)
+    tailEnd === lineEndOf(source, textEnd) || keepsSeparatorAt(source, tailEnd)
       ? tailEnd
       : (parts.at(0)?.item.range[0] ?? textEnd),
   )
-  return Math.max(
-    writtenEnd,
-    findRequiredNameEnd(source, name, tailEnd, spaces),
-  )
+  return Math.max(writtenEnd, findRequiredNameEnd(source, name, tailEnd, run))
 }
 
 /**
@@ -579,34 +554,42 @@ function keepsSeparatorAt(source: Source, offset: number): boolean {
  * The shortest end of the name, in the text before `end`, with which the
  * printed line is still read: after its last character that is no whitespace,
  * then as many of the whitespace characters after it as `readNameNeeds` asks
- * for, less the spaces printed by the gap after it. Each offset in `spaces`
- * stands just after the whitespace that is printed as one space. A
- * text fragment comes after the character that leaves a click context; without
- * one, the end of the input ends the click id, and no character stands for it.
+ * for, less the spaces printed by the gap after it. A text fragment comes
+ * after the character that leaves a click context. Without a text fragment,
+ * the end of the input ends the click id by itself.
  */
 function findRequiredNameEnd(
   source: Source,
   name: AgentflowName,
   end: number,
-  spaces: readonly number[] = [],
+  run?: Pick<ItemRun, "printedParts" | "spaceBefore"> | null,
 ): number {
-  let position = findNameTextEnd(source, name.range[0], end)
-  const { needsText, endsInClick } = readNameNeeds(source, name, position)
+  const textEnd = findNameTextEnd(source, name.range[0], end)
+  const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
   let needed = Number(needsText)
   if (
     endsInClick &&
     (needsText ||
-      !endsTheInput(source, position) ||
-      keepsSeparatorAt(source, findNameTailEnd(source, position)))
+      !endsTheInput(source, textEnd) ||
+      keepsSeparatorAt(source, findNameTailEnd(source, textEnd)))
   )
     needed++
+  let position = textEnd
   while (needed > 0) {
     const next = skipRemoved(source, position)
-    if (
-      next >= end ||
-      spaces.filter((offset) => offset > next).length >= needed
+    if (next >= end) break
+    // Taking a character can take a directive with it. The remaining gap
+    // then prints its own first space, if any (docs/agentflow.md, Names
+    // and headings). The space before a comment belongs to the comment.
+    const gap = run && position > textEnd ? readNameGap(source, position) : run
+    const spaces = gap?.printedParts.filter(
+      ({ item, spaceBefore }, index) =>
+        item.range[0] > next &&
+        item.range[0] <= end &&
+        item.type !== "Comment" &&
+        (index === 0 ? gap.spaceBefore : spaceBefore),
     )
-      break
+    if (spaces !== undefined && spaces.length >= needed) break
     position = next + 1
     needed--
   }
@@ -989,12 +972,9 @@ function findEndingDirectives(
   const items = findTriviaBetween(source, start, end)
   for (let index = items.length - 1; index >= 0; index--) {
     const item = items[index]
-    if (item.type !== "Directive") break
-    let itemEnd = item.range[1]
-    while (itemEnd < position && isSpaceOrTab(source.text[itemEnd])) itemEnd++
-    if (itemEnd !== position) break
+    if (item.type !== "Directive" || item.range[1] !== position) break
     directives.unshift({ start: item.range[0], end: item.range[1] })
-    position = item.range[0]
+    position = trimSpacesAndTabsBefore(source, start, item.range[0])
   }
   return directives
 }

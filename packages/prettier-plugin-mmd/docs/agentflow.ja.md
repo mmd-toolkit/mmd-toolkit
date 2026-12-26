@@ -339,8 +339,10 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 2 文字が要る `connector click "" %%{init: {}}%% ;` は、
 `connector click "" %%{init: {}}%%` に空白を 1 つ続けた形になります。
 この空白がないと、mermaid.js はテキストを拒否します。
-入力の終わりはそれだけで click の id を終わらせるので、
-そこでは `connector click F ;` は `connector click F` になります。
+入力の末尾で `connector click F ;` の `;` を落とすときは、
+入力の終わりが id を終わらせるので、`connector click F` と印字します。
+`;` が区切りとして残るときは、`A --> click;connector click F ;` のように、
+手前の空白も残ります。
 行の規則が無視する末尾の `;` が行に残るときは `connector click F;` になります。
 後ろに文が続くときは、id を終わらせる空白を 1 つ残します。
 最初のディレクティブより前の改行しない空白は、名前の文字として残します。
@@ -376,6 +378,18 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 [fixture: names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
 [fixture: names-and-headings/name-heading-click-id-joined-end-of-text]
 [fixture: names-and-headings/name-heading-click-id-split]
+[fixture: names-and-headings/name-heading-click-id-dropped-separator]
+[fixture: names-and-headings/name-heading-click-id-kept-separator]
+
+click の id とディレクティブに続く区切りを残すときは、
+その手前の U+2028 や改行しない空白も書かれたまま残します。
+`connector style:#x click F%%{x}%%` に U+2028 と `;B` が続くとき、
+U+2028 を半角空白に変えると、行の規則が `;` を無視します。
+すると mermaid.js は `B` を connector の名前の一部として読みます。
+
+[test: agentflow: U+2028 before a kept separator with style:#x in the name]
+[test: agentflow: U+2028 before a kept separator after a click id and a directive]
+[test: agentflow: no-break space before a kept separator after a click id and a directive]
 
 文を同じ行に残すとき、`connector ""` と `;B` の間のタブは空白 1 つになります。
 `connector  ;B` の最初の空白はキーワードと名前を区切り、次の空白が名前です。
@@ -391,13 +405,26 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 [fixture: names-and-headings/name-heading-blank-joined-space-after-semicolon]
 [fixture: names-and-headings/name-heading-click-blank-joined]
 
-その `;` の隣のディレクティブの空白は、[ディレクティブ](#directives)に従います。
-ディレクティブと `;` の間のタブは空白 1 つになります。
-ディレクティブが `;` に続くとき、
+その `;` が click の id とコメントの間に残るときは、
+前のタブや空白 2 つを空白 1 つにして、`connector click F ; %% c` と印字します。
+その空白が id を終わらせます。
+`;` の後ろの空白はコメントが取ります。
+
+[fixture: names-and-headings/name-heading-click-id-joined-ignored-semicolon-comment]
+[test: agentflow: tab after a click id before an ignored semicolon and a comment]
+
+`connector ""%%{x}%%` の後では、その `;` の前のタブは空白 1 つになります。
+`connector click ""%%{x}%%` の後では、名前に 2 文字が要ります。
+`;` の前にタブ、後ろに空白が 1 つあれば、両方残ります。
+`;` の前に空白が 2 つあり、後ろになければ、2 つとも前に残ります。
+最初の文字が click の id を終わらせ、次の文字が名前の本文になります。
+`;` の後のディレクティブの空白は、[ディレクティブ](#directives)に従います。
 `;` の前だけに空白があれば `connector "" ;%%{x}%%` になります。
 後ろだけにあれば `connector ""; %%{x}%%` になります。
 
 [fixture: names-and-headings/name-heading-blank-joined-directive-tab]
+[fixture: names-and-headings/name-heading-click-blank-joined-directive-spaces]
+[test: agentflow: tab that ends a click id after a directive in an empty name]
 [fixture: names-and-headings/name-heading-blank-joined-ignored-semicolon-directive]
 [fixture: names-and-headings/name-heading-blank-joined-space-before-directive]
 
@@ -580,8 +607,10 @@ Prettier は、
 末尾の空白も同じように落とします。
 `flow F` の後ろに空白が 2 つあれば `flow F` と印字し、
 `flow F ;` の後ろに行が続いて `;` が改行になる場合も同じです。
-ディレクティブを含む名前、複数の部分からなる名前、空白だけの名前は、
-上に書いたとおり書かれたまま残します。
+ディレクティブを含む名前、複数の部分からなる名前、空白だけの名前には、
+上の規則が当てはまります。
+`connector` と `;B` の間に空白が 4 つあり、`;` が改行になるときは、
+キーワードの後の空白と名前の空白が 1 つずつ残ります。
 名前に接する `%%` は名前の一部でコメントではないので、
 その名前は通常の名前と同じです（`flow F%% c` の後ろに空白が 2 つあれば
 `flow F%% c` と印字します）。
@@ -610,6 +639,7 @@ Prettier は、
 `flow F%% style:#x %%{init: {}}%%` に印字します。
 `;` の後がタブのときと、`;` の前に空白があるときも同じです。
 
+[test: agentflow: whitespace-only connector name before a dropped separator]
 [test: agentflow: U+2028 and spaces at the end of a flow name]
 [test: agentflow: U+2029 and spaces at the end of a connector name]
 [fixture: trailing-whitespace/trailing-name-dropped]
@@ -909,6 +939,7 @@ connector の見出しのときも同じです。
 [fixture: names-and-headings/heading-entity-gap-connector-before-directive-and-kept-semicolons]
 [fixture: names-and-headings/heading-entity-gap-before-two-directives-and-kept-semicolons]
 [fixture: names-and-headings/heading-entity-gap-before-directive-and-space-and-kept-semicolons]
+[fixture: names-and-headings/heading-entity-gap-after-directive-before-kept-semicolon]
 [fixture: names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
 空白を除いてもエンティティにならない場合は、通常どおり末尾の空白を除きます。
