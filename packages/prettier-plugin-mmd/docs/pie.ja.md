@@ -538,9 +538,12 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 
 ディレクティブを 1 回取り除いて残る文章を構文解析できないときは、
 値のない `accTitle:` か `accDescr:` の行ごとに、後の文を、
-行の手前に `%%` がない最初の文まで、
+行の手前に `%%` がなく、2 回目の除去で丸ごと消えることもない最初の文まで、
 文の始まりから終わりまで書かれたまま残します。
-同じ行の `%%` の後の文は、2 回目の除去で消えることがあるからです。
+2 回目の除去では、同じ行の `%%` の後の文が消えることがあります。
+後の行の文が消えることもあります。
+1 回の除去で残る、閉じておらず引数が単語でないディレクティブは、改行を越えて、
+U+2028 か U+2029 とその後の空白まで続くからです。
 残す文の手前の `%%` と空白だけの行は行末の空白を残し、後に文がなければ、
 テキストの末尾までの同じ行も残します。
 ほかの文と行は、通常どおり印字します。
@@ -563,6 +566,8 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 [test: pie/accessibility-lines/unparsed-removal-removed-row-kept]
 [test: pie/accessibility-lines/unparsed-removal-consecutive-empty-kept]
 [test: pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
+[test: pie/accessibility-lines/unparsed-removal-next-line-row-kept]
+[test: pie/accessibility-lines/unparsed-removal-partly-taken-row]
 
 `accTitle:` と `accDescr:` の行も同じです。
 U+2028 か U+2029 で値が終わり、コメントの領域が続き、

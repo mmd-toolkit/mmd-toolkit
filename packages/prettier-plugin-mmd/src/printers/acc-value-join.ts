@@ -8,6 +8,7 @@ import {
   createSource,
   findTokensBetween,
   isLineSeparator,
+  isWhitespace,
   isWordCharacter,
   skipRemoved,
   textRead,
@@ -156,6 +157,12 @@ function joinedOf(source: Source) {
       readOnceMore(source).failed
     const openGaps: [number, number][] = []
     let afterEmptyAcc = false
+    // Where the reading failed, what one removal leaves and the directives
+    // that the second removal takes from it.
+    const once = failed
+      ? textReadBeforeLineRule(source, 0, source.text.length)
+      : ""
+    const takenAgain = findDirectiveRanges(once)
     /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
     let valueFrom: number | undefined,
       /** The end of an empty accessibility line, where the reading failed. */
@@ -164,8 +171,8 @@ function joinedOf(source: Source) {
       if (item.type.endsWith("IgnoredText")) continue
       // A failed second reading gives no value line to identify. An empty line
       // takes one line as its value, so keep the statements after each up to
-      // one that the second removal cannot take: one with no `%%` before it on
-      // its line (docs/pie.md, Accessibility lines).
+      // one with no `%%` before it on its line that no directive of what one
+      // removal leaves takes whole (docs/pie.md, Accessibility lines).
       if (failed) {
         if (openFrom !== undefined) {
           kept.add(item)
@@ -175,7 +182,14 @@ function joinedOf(source: Source) {
         const [start, end] = item.range
         const canBeRemoved =
           openFrom !== undefined &&
-          source.text.slice(lineStartOf(source, start), start).includes("%%")
+          (source.text
+            .slice(lineStartOf(source, start), start)
+            .includes("%%") ||
+            isTaken(
+              takenAgain,
+              textReadBeforeLineRule(source, 0, start).length,
+              textReadBeforeLineRule(source, 0, end).length,
+            ))
         openFrom = canBeRemoved || isEmptyAccLine(item) ? end : undefined
         continue
       }
@@ -215,6 +229,62 @@ function joinedOf(source: Source) {
     joinedBySource.set(source, joined)
   }
   return joined
+}
+
+/** Whether one of `ranges` starts before `from` and reaches `to`. */
+function isTaken(
+  ranges: readonly (readonly [number, number])[],
+  from: number,
+  to: number,
+): boolean {
+  return ranges.some(([start, end]) => start < from && to <= end)
+}
+
+/**
+ * The directives of `text` as the removal of mermaid.js reads them, from left
+ * to right (common.md, Where a directive is). One that is not closed and whose
+ * argument is no word runs over line feeds, up to a U+2028, a U+2029, or the
+ * end of the text, and takes the whitespace there.
+ */
+function findDirectiveRanges(text: string): [number, number][] {
+  const ranges: [number, number][] = []
+
+  /** The offset of the first character from `from` on that fails `holds`. */
+  function skip(from: number, holds: (character: string) => boolean): number {
+    let at = from
+    while (at < text.length && holds(text[at])) at++
+    return at
+  }
+
+  for (
+    let start = text.indexOf("%%{");
+    start !== -1;
+    start = text.indexOf("%%{", start)
+  ) {
+    const name = skip(start + 3, isWhitespace)
+    let at = skip(name, isWordCharacter)
+    if (at === name) {
+      start++
+      continue
+    }
+    const colon = skip(at, isWhitespace)
+    if (text[colon] === ":") at = colon + 1
+    at = skip(at, isWhitespace)
+    if (isWordCharacter(text[at])) at = skip(at, isWordCharacter)
+    else {
+      while (
+        at < text.length &&
+        !isLineSeparator(text[at]) &&
+        !text.startsWith("}%%", at)
+      )
+        at++
+    }
+    at = skip(at, isWhitespace)
+    if (text.startsWith("}%%", at)) at += 3
+    ranges.push([start, at])
+    start = at
+  }
+  return ranges
 }
 
 /** Whether the statement is an `accTitle:` or `accDescr:` line with no value. */

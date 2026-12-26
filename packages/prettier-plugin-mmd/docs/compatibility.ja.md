@@ -19879,9 +19879,12 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   そこにある空白を伴う `%%` の行は、空白を残します。
   1 回の除去で残る文章を構文解析できない pie と gitGraph では、
   値のない `accTitle:` か `accDescr:` の行ごとに、後の文を、
-  行の手前に `%%` がない最初の文まで、
+  行の手前に `%%` がなく、2 回目の除去で丸ごと消えることもない最初の文まで、
   文の始まりから終わりまで書かれたまま残します。
-  同じ行の `%%` の後の文は、2 回目の除去で消えることがあるからです。
+  2 回目の除去では、同じ行の `%%` の後の文が消えることがあります。
+  後の行の文が消えることもあります。
+  1 回の除去で残る、閉じておらず引数が単語でないディレクティブは、改行を越えて、
+  U+2028 か U+2029 とその後の空白まで続くからです。
   残す文の手前の `%%` と空白だけの行は行末の空白を残し、後に文がなければ、
   テキストの末尾までの同じ行も残します。
   ほかの文と行は通常どおり印字します。
@@ -19960,7 +19963,10 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [test: pie/accessibility-lines/unparsed-removal-removed-row-kept]
   [test: pie/accessibility-lines/unparsed-removal-consecutive-empty-kept]
   [test: pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
+  [test: pie/accessibility-lines/unparsed-removal-next-line-row-kept]
+  [test: pie/accessibility-lines/unparsed-removal-partly-taken-row]
   [test: gitgraph: a statement the second removal takes]
+  [test: gitgraph: a statement the second removal takes over a line feed]
 
   [fixture: pie/accessibility-lines/acc-title-after-inline-comment-keeps-row]
   [fixture: pie/accessibility-lines/acc-title-after-hidden-form-keeps-row]

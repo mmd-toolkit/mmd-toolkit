@@ -53339,4 +53339,11 @@ describe("accessibility lines after an unparsed removal", () => {
       'gitGraph\n  accTitle:\n  %%{%%{x}%%y z %% c}%% commit id: "a"\n  commit   id: "b"\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n',
     )
   })
+
+  it("gitgraph: a statement the second removal takes over a line feed", async () => {
+    await expectKept(
+      'gitGraph\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\ncommit id: "a" %% \u2028\ncommit   id: "b"\ncommit   id: "c"\n',
+      'gitGraph\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n  accTitle:\n  %%{%%{x}%%y: !\n  commit id: "a" %% \u2028\n  commit   id: "b"\n  commit id: "c"\n',
+    )
+  })
 })

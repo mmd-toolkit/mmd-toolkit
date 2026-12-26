@@ -511,15 +511,18 @@ accessibility-lines/label-title-colon-continuation-kept] [fixture:
 accessibility-lines/label-title-quote-continuation-kept]
 
 Where the text left after one directive removal cannot be parsed, after each
-empty `accTitle:` or `accDescr:` line the statements up to the first one with no
-`%%` before it on its line stay as written from their start to their end, since
-the second removal can take a statement after a `%%` on its line. A line before
-them that holds only `%%` and whitespace keeps its trailing whitespace, as do
-such lines up to the end of the text where no statement follows. The other
-statements and lines use their usual formatting. The formatter does not infer
-which later line becomes the value after the second removal. Where that text can
-be parsed, the usual value-line rules apply; a diagram without an empty
-accessibility line gets its usual formatting (see
+empty `accTitle:` or `accDescr:` line the statements up to the first one that
+has no `%%` before it on its line and that the second removal does not take
+whole stay as written from their start to their end. That removal can take a
+statement after a `%%` on its line. It can also take the statements on later
+lines: a directive that one removal leaves, that is not closed, and whose
+argument is not a word runs over line feeds, up to a U+2028 or a U+2029 and the
+whitespace after it. A line before them that holds only `%%` and whitespace
+keeps its trailing whitespace, as do such lines up to the end of the text where
+no statement follows. The other statements and lines use their usual formatting.
+The formatter does not infer which later line becomes the value after the second
+removal. Where that text can be parsed, the usual value-line rules apply; a
+diagram without an empty accessibility line gets its usual formatting (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
 [test: pie/accessibility-lines/unparsed-removal-p5-kept] [test:
@@ -533,7 +536,9 @@ directive whose remainder does not parse]
 pie/accessibility-lines/unparsed-removal-later-title-spaced] [test:
 pie/accessibility-lines/unparsed-removal-removed-row-kept] [test:
 pie/accessibility-lines/unparsed-removal-consecutive-empty-kept] [test:
-pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
+pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept] [test:
+pie/accessibility-lines/unparsed-removal-next-line-row-kept] [test:
+pie/accessibility-lines/unparsed-removal-partly-taken-row]
 
 The same holds for an `accTitle:` or an `accDescr:` line: a value that ends at a
 U+2028 or U+2029, a comment region after it, and a line of `%%` and nothing else
