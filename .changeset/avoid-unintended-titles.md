@@ -2,8 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Print an empty line after a line that ends with `title` or `title:` in
-`sequenceDiagram`, `requirementDiagram`, and `venn-beta` where mermaid.js would
-otherwise read the next line as a diagram title, and reject the diagram or show
-the title. `A->>title:;` followed by `B->>A: x` is printed as `A ->> title:`, an
-empty line, and `B ->> A: x`.
+Keep formatting from making mermaid.js read a name or value `title` as a diagram
+title in `sequenceDiagram`, `requirementDiagram`, and `venn-beta`:
+`A->>title:hello` is printed as `A ->> title:hello`, and an empty line follows a
+line that ends with the word, as in `A->>title:;`.
