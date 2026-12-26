@@ -645,6 +645,29 @@ connector name that a directive splits, before a comment] [test: agentflow: an
 ignored semicolon after a directive that follows a split keyword name, before a
 comment]
 
+Where mermaid.js reads the whitespace after a directive that follows an ignored
+`;` as part of the name, that `;` stands inside the text of the name, which is
+printed as written: `A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%` is
+not changed, and neither is the line that ends `; %%{y}%% %% c`. Spaces and tabs
+that end the line are not counted so. Where only directives that touch one
+another follow the `;`, after a name that holds a directive after its first
+character, the line is printed as it is without that whitespace:
+`A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` followed by two spaces is
+printed `A[style:#x]; connector I %%{x}%% end; %%{y}%%` at once.
+
+[test: agentflow: spaces at the end of a line after a directive, after a
+connector name that ends in end] [test: agentflow: spaces at the end of a line
+after a directive, after a flow name that a directive splits] [test: agentflow:
+spaces at the end of a line after two directives that touch, after a name that
+holds a directive] [test: agentflow: spaces at the end of the text after a
+directive, after a name that holds a directive] [fixture:
+names-and-headings/spaces-after-directive-over-line-break-after-ignored-semicolon]
+[test: agentflow: a directive that touches an ignored semicolon at the end of a
+line, after a name that holds a directive] [test: agentflow: two directives
+apart after an ignored semicolon after a name that holds a directive] [test:
+agentflow: a directive and a comment after an ignored semicolon after a name
+that holds a directive]
+
 The `global` that opens a block and the `end` that closes one are no names, so
 `global%% c` is printed `global %% c`. So is an `end` that closes a block after
 other statements of its source line, as the last one of
@@ -796,17 +819,21 @@ separates statements as written is dropped after such a name, the spaces and
 tabs before it stay, and one space for it stands before a comment that follows:
 `connector I %%{x}%% end  ;%% c` is printed `connector I %%{x}%% end   %% c`,
 and `connector I %%{x}%% end  ;` at the end of a line keeps its two spaces. An
-ignored `;` that the printed line reads goes with the spaces and tabs before it:
-`A[style:#x]; connector I %%{x}%% end  ;` followed by two spaces and, on the
-next line, `B` is printed `connector I %%{x}%% end`. Where the directive touches
-the keyword, a comment after a dropped `;`, or one that touches the keyword, has
-one space before it: `connector I %%{x}%%end ;  %% c` and
-`connector I %%{x}%%end%% c` are printed `connector I %%{x}%%end %% c`. At the
-end of a line, the spaces before that `;` go with it.
+ignored `;` that the printed line reads, with spaces or tabs after it, goes with
+the spaces and tabs before it: `A[style:#x]; connector I %%{x}%% end  ;`
+followed by two spaces and, on the next line, `B` is printed
+`connector I %%{x}%% end`. A statement that is printed as written keeps such a
+`;`, as `flow I %%{x}%% end  ;  ` does where the next line is
+`end;C[style:#z];;`. Where the directive touches the keyword, a comment after a
+dropped `;`, or one that touches the keyword, has one space before it:
+`connector I %%{x}%%end ;  %% c` and `connector I %%{x}%%end%% c` are printed
+`connector I %%{x}%%end %% c`. At the end of a line, the spaces before that `;`
+go with it.
 
-[test: agentflow: a directive between I and end, a semicolon and a comment]
-[test: agentflow: a directive between I and global in a flow name] [test:
-agentflow: an empty string and a directive before end in a name] [test:
+[test: agentflow: an ignored semicolon after a name in a flow statement printed
+as written] [test: agentflow: a directive between I and end, a semicolon and a
+comment] [test: agentflow: a directive between I and global in a flow name]
+[test: agentflow: an empty string and a directive before end in a name] [test:
 agentflow: a directive before end after click and U+00A0] [test: agentflow: a
 semicolon at line end after a directive and end] [test: agentflow: spaces after
 a directive and end without a semicolon] [test: agentflow: a directive before
@@ -2134,19 +2161,6 @@ range of the name, it adds no character to the name. In
 `A[style:#x]; connector x%%{y}%%;` followed by two spaces, the line break
 replaces the first `;`, so the last `;` can go too. The two lines are
 `A["style:#x"]` and `connector x%%{y}%%`.
-
-A statement that is printed as written can start on a line whose statements move
-apart, as a `flow` whose `end` stands on a line that stays as written. A `;` on
-that first line that the printed line reads is left out, and nothing else of the
-statement changes: its later lines start where they are written, so their `;`
-stay. After `A[style:#x]; flow #x;` and two spaces, with `end;C[style:#z];;` on
-the next line, the header is printed `flow #x` with its two spaces, and
-mermaid.js reads it as it read the input.
-
-[test: agentflow: a semicolon that a flow statement printed as written would
-read] [test: agentflow: a semicolon after a directive that a flow statement
-printed as written would read] [test: agentflow: a semicolon on a later line of
-a flow statement printed as written]
 
 [fixture: kept-lines/ignored-semicolon-after-connector-name-ending-in-directive]
 [fixture: kept-lines/ignored-semicolon-after-connector-name] [fixture:

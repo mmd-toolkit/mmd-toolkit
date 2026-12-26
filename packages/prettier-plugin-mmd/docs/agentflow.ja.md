@@ -694,6 +694,31 @@ connector name that a directive splits, before a comment] [test: agentflow: an
 ignored semicolon after a directive that follows a split keyword name, before a
 comment]
 
+無視される `;` に続くディレクティブの後の空白を、
+mermaid.js が名前の一部として読むときは、その `;` は名前のテキストの中にあり、
+名前は書かれたまま印字します。
+`A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%` は変えず、
+`; %%{y}%% %% c` で終わる行も変えません。
+行末のスペースとタブは、そのように数えません。
+最初の文字より後にディレクティブを持つ名前で、
+`;` の後に互いに接するディレクティブだけが続くときは、
+行末の空白がないときと同じに印字します。
+`A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` の後に空白が 2 つ続くときは、
+1 回で `A[style:#x]; connector I %%{x}%% end; %%{y}%%` と印字します。
+
+[test: agentflow: spaces at the end of a line after a directive, after a
+connector name that ends in end] [test: agentflow: spaces at the end of a line
+after a directive, after a flow name that a directive splits] [test: agentflow:
+spaces at the end of a line after two directives that touch, after a name that
+holds a directive] [test: agentflow: spaces at the end of the text after a
+directive, after a name that holds a directive]
+[fixture: names-and-headings/spaces-after-directive-over-line-break-after-ignored-semicolon]
+[test: agentflow: a directive that touches an ignored semicolon at
+the end of a line, after a name that holds a directive] [test: agentflow: two
+directives apart after an ignored semicolon after a name that holds a directive]
+[test: agentflow: a directive and a comment after an ignored semicolon after a
+name that holds a directive]
+
 ブロックを開く `global` と閉じる `end` は名前ではないので、
 `global%% c` は `global %% c` と印字します。
 ソースの同じ行で、ほかの文の後でブロックを閉じる `end` も同じです。
@@ -847,15 +872,18 @@ id の連なりの中（`Front-end`、`Front9end`、
 `connector I %%{x}%% end  ;%% c` は `connector I %%{x}%% end   %% c` と印字し、
 行末の `connector I %%{x}%% end  ;` は 2 つのスペースを残します。
 印字する行で読まれる、行の規則が無視していた `;` は、
-前のスペースとタブと一緒に落とします。
+後ろにスペースかタブがあれば、前のスペースとタブと一緒に落とします。
 `A[style:#x]; connector I %%{x}%% end  ;` の後に空白が 2 つ続き、
 次の行が `B` なら、`connector I %%{x}%% end` と印字します。
+書かれたまま印字する文は、その `;` を残します。
+次の行が `end;C[style:#z];;` のときの `flow I %%{x}%% end  ;  ` がその例です。
 ディレクティブがキーワードに接する名前では、落とす `;` の後のコメントと、
 キーワードに接するコメントの前に、スペースを 1 つ置きます。
 `connector I %%{x}%%end ;  %% c` と `connector I %%{x}%%end%% c` は
 `connector I %%{x}%%end %% c` と印字します。
 行末では、その `;` の前のスペースも `;` と一緒に落とします。
 
+[test: agentflow: an ignored semicolon after a name in a flow statement printed as written]
 [test: agentflow: a directive between I and end, a semicolon and a comment]
 [test: agentflow: a directive between I and global in a flow name]
 [test: agentflow: an empty string and a directive before end in a name]
@@ -2321,21 +2349,6 @@ flow の題や名前やデータの文字になります。
 `A[style:#x]; connector x%%{y}%%;` の後に空白が 2 つ続くときは、
 最初の `;` が改行に変わるので、最後の `;` も落とせます。
 `A["style:#x"]` と `connector x%%{y}%%` の 2 行に印字します。
-
-書かれたまま印字する文が、文ごとに分かれる行から始まることがあります。
-`end` が書かれたまま印字する行にある `flow` がその例です。
-その最初の行に、印字する行で読まれる `;` があれば抜き、
-文のほかの部分は変えません。
-後の行は書かれた位置から始まるので、その `;` は残します。
-`A[style:#x]; flow #x;` の後に空白が 2 つ続き、
-次の行が `end;C[style:#z];;` のとき、
-見出しは 2 つの空白を付けた `flow #x` と印字します。
-mermaid.js の読みは入力と同じです。
-
-[test: agentflow: a semicolon that a flow statement printed as written would
-read] [test: agentflow: a semicolon after a directive that a flow statement
-printed as written would read] [test: agentflow: a semicolon on a later line of
-a flow statement printed as written]
 
 [fixture: kept-lines/ignored-semicolon-after-connector-name-ending-in-directive]
 [fixture: kept-lines/ignored-semicolon-after-connector-name]

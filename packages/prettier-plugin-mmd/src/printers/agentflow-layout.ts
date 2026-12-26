@@ -129,6 +129,8 @@ export function layoutContainerHeader(
   let endingDirectives: readonly Atom[] = []
   // The `;` that the line rule ignores after the name and that stay.
   const keptSemicolons: Atom[] = []
+  // The directives of the name that stand after those `;`.
+  let trailingDirectives: readonly Atom[] = []
   // Where this is false, the heading is printed without the rules for the
   // whitespace after its name (see `keepsNameEndOnItsLine`).
   const endsOnItsLine = keepsNameEndOnItsLine(source, name)
@@ -197,13 +199,14 @@ export function layoutContainerHeader(
       // no text of it either, and stands against it, as after any name. Here
       // one that the printed line reads (see `graphStatementLayout`) goes,
       // since directives beside it can leave an entity against it.
-      const ignored = readNameBeforeIgnoredSemicolons(
+      const ignored = readNameAroundIgnoredSemicolons(
         source,
+        name,
         nameStart,
-        // The `;` of `keepsSemicolonAgainstKeyword` lies after the range.
-        Math.max(name.range[1], end),
+        end,
         read,
       )
+      trailingDirectives = ignored.trailingDirectives
       const ending = findEndingDirectives(source, nameStart, ignored.end)
       const textEnd = findTextEndBefore(source, nameStart, ignored.end, ending)
       const keeps = ignored.kept.length > 0
@@ -283,7 +286,12 @@ export function layoutContainerHeader(
   for (const semicolon of keptSemicolons) rules.set(semicolon.start, "none")
   if (node.title !== null) addHeadingTitleRules(source, node.title, rules)
   const nameAtom = { start: nameStart, end: nameEnd }
-  const headingAtoms = [nameAtom, ...endingDirectives, ...keptSemicolons]
+  const headingAtoms = [
+    nameAtom,
+    ...endingDirectives,
+    ...keptSemicolons,
+    ...trailingDirectives,
+  ]
   const values: Node[] = [
     ...node.data,
     ...(node.title === null ? [] : [node.title]),
@@ -305,6 +313,73 @@ export function layoutContainerHeader(
         atom.start >= name.range[1],
     ),
   }
+}
+
+/**
+ * `readNameBeforeIgnoredSemicolons` for a name that holds a directive or a
+ * comment, with the directives of the name that the heading prints after the
+ * `;` that stay.
+ */
+function readNameAroundIgnoredSemicolons(
+  source: Source,
+  name: AgentflowName,
+  start: number,
+  end: number,
+  read: ReadonlySet<number>,
+): {
+  readonly end: number
+  readonly kept: readonly Atom[]
+  readonly trailingDirectives: readonly Atom[]
+} {
+  const closing = findDirectivesClosingLine(source, name, start)
+  const position = closing.at(0)?.start
+  if (position !== undefined) {
+    const before = readNameBeforeIgnoredSemicolons(
+      source,
+      start,
+      position,
+      read,
+    )
+    if (before.kept.length > 0)
+      return { ...before, trailingDirectives: closing }
+  }
+  // The `;` of `keepsSemicolonAgainstKeyword` lies after the range.
+  const whole = readNameBeforeIgnoredSemicolons(
+    source,
+    start,
+    Math.max(name.range[1], end),
+    read,
+  )
+  return { ...whole, trailingDirectives: [] }
+}
+
+/**
+ * The directives, touching one another, that end the range of `name` where
+ * only spaces and tabs follow them up to the end of the line, and a space or
+ * tab stands before them. The range takes them and that whitespace in only
+ * because of the whitespace at the end of the line, so the name is read as
+ * without them (docs/agentflow.md, Names and headings). None for a name that
+ * holds no directive after its first character.
+ */
+function findDirectivesClosingLine(
+  source: Source,
+  name: AgentflowName,
+  start: number,
+): readonly Atom[] {
+  const end = name.range[1]
+  if (lineEndOf(source, end) !== end || !isSpaceOrTab(source.text[end - 1]))
+    return []
+  const directives = findEndingDirectives(source, start, end)
+  let first = directives.length - 1
+  while (first > 0 && directives[first - 1].end === directives[first].start)
+    first--
+  const closing = directives.slice(first)
+  const position = closing.at(0)?.start
+  return position !== undefined &&
+    isSpaceOrTab(source.text[position - 1]) &&
+    findTriviaBetween(source, start, position).length > 0
+    ? closing
+    : []
 }
 
 /**
@@ -939,26 +1014,6 @@ export function isReadOnSplitLine(source: Source, offset: number): boolean {
   const after = findFirstIndex(starts, (start) => start > offset)
   const from = Math.max(lineStartOf(source, offset), starts[after - 1] ?? 0)
   return !isIgnoredByLineRule(source, offset, from)
-}
-
-/**
- * The `;` from `start` to `end` that the line rule ignores as written and reads
- * where the printed line starts at `from`. Only the line of `from` starts
- * elsewhere than as written, so none of a later line is among them.
- */
-export function findSemicolonsReadFrom(
-  source: Source,
-  from: number,
-  start: number,
-  end: number,
-): number[] {
-  const lineEnd = Math.min(end, lineEndOf(source, from))
-  return [...source.ignoredSemicolons].filter(
-    (offset) =>
-      start <= offset &&
-      offset < lineEnd &&
-      !isIgnoredByLineRule(source, offset, from),
-  )
 }
 
 /**
