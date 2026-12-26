@@ -257,7 +257,7 @@ function flowchartBlockRules(
   options: ParserOptions<MermaidAst>,
 ): BlockRules<FlowchartStatement> {
   return {
-    kept: findFlowchartKeptLines(source),
+    kept: flowchartLayouts.blockKeptLines(source),
     editsBefore: flowchartLayouts.editsBefore,
     lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => findPrintedEnd(source, statement),

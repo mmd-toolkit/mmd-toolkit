@@ -2291,6 +2291,10 @@ export function touchesStyleRuleStretch(
  * can lose a U+2028 or U+2029 and join two segments. Compare the remaining text
  * with the same proposed spacing before checking the source offsets: ignoring
  * another `;` changes nothing when both omissions leave the same text.
+ * `endsBeforeEmptyBlock` is given for a graph, where a line break of the edits
+ * ends a statement, so that no `;` is needed before it. It says whether the
+ * statement before the `;` at `offset` also ends without it before an empty
+ * description block that starts at `block`.
  */
 export function editsChangeSemicolons(
   source: Source,
@@ -2298,12 +2302,12 @@ export function editsChangeSemicolons(
   edits: readonly TextEdit[],
   readsAsValue: (offset: number) => boolean,
   needsTerminator: (offset: number) => boolean,
+  endsBeforeEmptyBlock?: (offset: number, block: number) => boolean,
 ): boolean {
   const end = lineEndOf(source, start)
   const before = new Set(ignoredSemicolonsIn(readSegments(source, start, end)))
-  const printed = readSegments(source, start, end, {
-    edits: edits.toSorted(compareEdits),
-  })
+  const sorted = edits.toSorted(compareEdits)
+  const printed = readSegments(source, start, end, { edits: sorted })
 
   /**
    * The line rule sees an inline comment, but its `;` contributes nothing to
@@ -2324,6 +2328,12 @@ export function editsChangeSemicolons(
    */
   function changesIfLost(offset: number): boolean {
     if (inComment(offset)) return false
+    const next = endsBeforeEmptyBlock
+      ? sorted.find(
+          ({ range, replacement }) => replacement === "\n" && range[0] > offset,
+        )
+      : undefined
+    const limit = next?.range[0] ?? end
     if (
       readsAsValue(offset) ||
       endsEntityName(source, offset) ||
@@ -2337,12 +2347,20 @@ export function editsChangeSemicolons(
       !isWordCharacter(source.text[previousRead(source, offset)])
     )
       return false
+    const following = findTokensBetween(source, offset + 1, limit)
+    const nextRead = following.find(
+      (token) =>
+        token.type !== "Directive" && token.type !== "IgnoredSemicolon",
+    )
+    const endsWithoutIt =
+      endsBeforeEmptyBlock?.(offset, nextRead?.range[0] ?? limit) === true
     return (
-      findTokensBetween(source, offset + 1, end).some(
+      following.some(
         (token) =>
           token.type !== "Directive" &&
           token.type !== "IgnoredSemicolon" &&
-          token.value.trim() !== "",
+          token.value.trim() !== "" &&
+          !(endsWithoutIt && isInEmptyDescriptionBlock(source, token)),
       ) || statementContinuesAfter(source, offset)
     )
   }
@@ -2377,6 +2395,22 @@ export function editsChangeSemicolons(
     }
   }
   return false
+}
+
+/**
+ * Whether a token is in an empty description block, of which mermaid.js reads
+ * nothing.
+ */
+export function isInEmptyDescriptionBlock(
+  source: Source,
+  token: Token,
+): boolean {
+  return nodesAt(source, token.range[0]).some(
+    (node) =>
+      (node.type === "FlowchartAccDescrBlockStatement" ||
+        node.type === "AgentflowAccDescrBlockStatement") &&
+      node.value === null,
+  )
 }
 
 /**

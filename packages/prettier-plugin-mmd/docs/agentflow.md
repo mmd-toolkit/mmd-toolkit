@@ -956,8 +956,10 @@ names-and-headings/heading-multi-part-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-comment-touches] [fixture:
 names-and-headings/heading-word-semicolon-comment-one-space] [fixture:
 names-and-headings/heading-id-run-end-semicolon-comment-one-space] [fixture:
-names-and-headings/heading-end-keyword-directive-semicolon-comment-kept] [test:
-agentflow: end and a directive in a name of several parts] [fixture:
+names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
+[fixture:
+names-and-headings/heading-end-keyword-after-quoted-click-id-semicolon-comment]
+[test: agentflow: end and a directive in a name of several parts] [fixture:
 names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture:
@@ -2471,6 +2473,17 @@ kept-lines/directive-before-description-semicolon] [fixture:
 kept-lines/comment-after-description-semicolon] [fixture:
 kept-lines/comment-after-directive-block-semicolon]
 
+On the line of a `global` header, the block takes the colon only once the `;` is
+ignored. The formatter therefore keeps the space before `#x` in
+`global;A-->click;B[style];C:[ #x];accDescr{d};` above a line with `end`, and
+prints the block with its braces, also with a directive between the block and
+the `;`. With `;%% c` there, the comment would enter the text of that form, so
+the block keeps its braces in both passes and the space before `#x` is removed.
+
+[fixture: kept-lines/global-header-before-description-block-kept] [fixture:
+kept-lines/global-header-before-description-block-with-directive-kept] [fixture:
+kept-lines/global-header-before-description-block-and-comment-removed]
+
 In a `flow`, the last `;` of such a line is a member of the flow. With either
 `style` or `classDef` before the label, the space before `#z` stays and the
 block keeps its braces.
@@ -2573,6 +2586,52 @@ first description.
 
 [fixture: kept-lines/two-descriptions-before-flow-end] [fixture:
 kept-lines/two-descriptions-after-style-in-flow]
+
+The line also stays as written where a statement follows the first block, as
+`B;` does in `accDescr %%{x}%%{a};B;` after the same style.
+
+[fixture: kept-lines/description-before-statement-after-style]
+
+As in [Statements one per line](./flowchart.md#statements-one-per-line), the
+`end` of a `flow` stays on a kept line where ending the line before it would
+change how a `;` is read, as in `A["style:#x"];accDescr {x;y}end;`.
+
+[fixture: kept-lines/end-kept-before-semicolon-in-value]
+
+The other cases of that section hold in a `flow` too: `end` moves where the
+spacing of the line ends the match of the line rule, after an id that only ends
+with a word, and where an empty description block needs no `;` before it, as in
+`B["style:#x"]-->click;C-->D; accDescr {} end;`. A `click`, `call`, or `href`
+reads the line break also after digits and after a keyword and a `*`, as in
+`23click` and the `flow` name `flow*click`, while `graph*click` is a plain id in
+agentflow. Where whitespace stands between the statement and the block, the `;`
+is needed after a data block and after the title of a `flow` or connector too.
+
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-word]
+[fixture: kept-lines/end-kept-after-digits-and-word] [fixture:
+kept-lines/end-kept-after-container-word-in-name] [fixture:
+kept-lines/end-moves-after-flowchart-header-word] [fixture:
+kept-lines/end-moves-where-spacing-ends-style-match] [fixture:
+kept-lines/end-moves-after-id-ending-with-word] [fixture:
+kept-lines/end-moves-where-spacing-ends-style-match-for-flow] [fixture:
+kept-lines/end-kept-before-empty-description-after-data] [fixture:
+kept-lines/end-kept-before-empty-description-after-connector-title] [fixture:
+kept-lines/end-kept-before-empty-description-after-flow-title]
+
+A `;` in a `global` adds no member to its `flow`, so the line splits after the
+first block of `accDescr %%{x}%%{style:#x}accDescr {};` there.
+
+[fixture: kept-lines/description-before-global-semicolon]
+
+mermaid.js takes the members of a `global` out of every `flow`, so where a
+`global` holds the member `;`, before or after the `flow`, the split adds
+nothing. Nor does it where an inner `flow` or a connector with the id `;` makes
+it a member already.
+
+[fixture: kept-lines/description-before-global-member] [fixture:
+kept-lines/end-moves-after-global-member] [fixture:
+kept-lines/end-moves-after-inner-flow-id-member] [fixture:
+kept-lines/end-moves-after-connector-id-member]
 
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
@@ -2719,19 +2778,42 @@ after the inner `end` of nested flows, before a statement and the last `end`]
 
 Keep a separating semicolon after a statement or name ending in `accTitle`,
 `accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
-`direction`: in every version that counts, a line break in place of the
+`direction`, also where only the digits of a number, a `v` and a `*`, or a
+string stand before the word, as in `A --> 1click`, `A --> v*click`, and
+`flow "a"click`, but not where the word is part of a longer id, as in
+`A --> a-click`: in every version that counts, a line break in place of the
 separating semicolon changes the drawing of `A --> direction; TB` and of
 `accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep a style statement whose final style is empty together with following empty
-description blocks that start on its line. A `linkStyle` statement that names
-links by number and holds `interpolate` and no other style, as in
-`linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
-drawn: mermaid.js reads the space after the block as a style of whitespace only
-and adds `fill:none` to the link, and with the block on a line of its own the
-link takes the fill that `themeCSS` gives the links.
+After the digits of a number, `accTitle` and `accDescr` keep it only where the
+next statement starts with `:`: `A --> 1accDescr;:` stays on one line, and
+`A --> 1accDescr; B` is split. In a `flow`, the second `;` of
+`A --> 1accDescr;;:` is an empty statement, which stays printed, so the line is
+split there. Outside a `flow`, `A --> 1accDescr;%%{x}%%;:` is split too: the
+directive between the two `;` stays on the line, and so does the `;` before it.
+With the directive on a later line than the first `;`, that `;` stays. A name
+that holds `click` reads the id after it whole, up to a space or a `,`, digits
+included: the line of `flow click 1click ;A` is split, and that of
+`flow click click ;A` is kept. Keep a style statement whose final style is empty
+together with following empty description blocks that start on its line. A
+`linkStyle` statement that names links by number and holds `interpolate` and no
+other style, as in `linkStyle 0 interpolate basis accDescr {} ;`, stays on one
+line for what is drawn: mermaid.js reads the space after the block as a style of
+whitespace only and adds `fill:none` to the link, and with the block on a line
+of its own the link takes the fill that `themeCSS` gives the links.
 
-[fixture: kept-lines/word-separator-kept] [corpus fixture:
+[fixture: kept-lines/word-separator-kept] [fixture:
+kept-lines/word-after-a-number-separator-kept] [fixture:
+kept-lines/word-after-a-v-separator-kept] [fixture:
+kept-lines/word-after-a-string-separator-kept] [fixture:
+kept-lines/accessibility-word-after-a-number-separator-kept] [fixture:
+kept-lines/accessibility-word-after-a-number-separator-split] [fixture:
+kept-lines/separator-before-empty-statement-and-colon-split] [fixture:
+kept-lines/separator-before-directive-between-semicolons-and-colon-split]
+[fixture: kept-lines/separator-before-directive-on-the-next-line-kept] [fixture:
+kept-lines/separator-after-click-context-id-split] [fixture:
+kept-lines/separator-after-click-context-word-kept] [fixture:
+kept-lines/name-ending-in-a-word-split] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]
 
 A semicolon that terminates an unclosed directive stays where written. Keep

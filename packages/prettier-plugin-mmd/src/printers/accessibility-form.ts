@@ -178,7 +178,7 @@ interface DescriptionBlockParts {
  * the end). The characters in the `omitted` ranges are not
  * printed (the drawing of a box in a treeView), and count as whitespace.
  */
-function readDescriptionBlock(
+export function readDescriptionBlock(
   source: Source,
   statement:
     | {
@@ -761,7 +761,8 @@ export function descriptionFormOf(
       semicolon !== undefined &&
       (kept?.verbatim.has(start) ||
         (!directive &&
-          !(kept?.joined ?? findSemicolonLines(source)).has(start)))
+          !(kept?.joined ?? findSemicolonLines(source)).has(start) &&
+          !keepsSemicolonAfterBreak(source, kept, start, semicolon)))
     )
       return { edits: [], print: "defer", semicolon }
     const following = followingOf(source, statement, kept, semicolon)
@@ -781,6 +782,25 @@ export function descriptionFormOf(
   )
     return undefined
   return { edits: colonEdits(source, block), print: "joined" }
+}
+
+/**
+ * Whether `start`, where an earlier block ends the line early, is inside a kept
+ * line of a graph and the line rule still ignores `semicolon` on the part from
+ * there, so that the block is rewritten as on a kept line of its own.
+ */
+function keepsSemicolonAfterBreak(
+  source: Source,
+  kept: KeptLines | undefined,
+  start: number,
+  semicolon: number,
+): boolean {
+  const line = lineStartOf(source, start)
+  return (
+    start !== line &&
+    kept?.joined.has(line) === true &&
+    isIgnoredByLineRule(source, semicolon, start)
+  )
 }
 
 /**
@@ -846,7 +866,11 @@ function inCynefinHiddenBody(source: Source, offset: number): boolean {
 export function prepareDescriptionBlocksAndCynefinLines(
   source: Source,
   graph:
-    Pick<GraphLayouts<GraphStatement>, "keptLines" | "editsBefore"> | undefined,
+    | Pick<
+        GraphLayouts<GraphStatement>,
+        "keptLines" | "editsBefore" | "changesSemicolons"
+      >
+    | undefined,
 ): {
   text: string | undefined
   verbatim: ReadonlyMap<number, number>
@@ -932,6 +956,16 @@ export function prepareDescriptionBlocksAndCynefinLines(
         (graph !== undefined &&
           rewrites.length > 0 &&
           changesReading(rewrites)))
+    ) {
+      verbatim.set(line, text.length + (line - from))
+      continue
+    }
+    // A rewritten text that has a new break is read anew, so it must keep the
+    // reading of the `;` of a graph, also of a statement before the block.
+    const breaks = rewrites.some(({ replacement }) => replacement === "\n")
+    if (
+      (semicolon !== undefined || breaks) &&
+      graph?.changesSemicolons(source, line, spacing, breaks)
     ) {
       verbatim.set(line, text.length + (line - from))
       continue

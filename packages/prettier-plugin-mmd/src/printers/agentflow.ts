@@ -284,7 +284,7 @@ function agentflowBlockRules(
   options: ParserOptions<MermaidAst>,
 ): BlockRules<AgentflowStatement> {
   return {
-    kept: findAgentflowKeptLines(source),
+    kept: agentflowLayouts.blockKeptLines(source),
     editsBefore: agentflowLayouts.editsBefore,
     printedEnd: (statement) => findPrintedEnd(source, statement),
     endsWithPrintedSpace: (statement) => endsWithBlankName(source, statement),

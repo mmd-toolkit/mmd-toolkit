@@ -28,6 +28,20 @@ const keptLinesBySource = new WeakMap<
   GraphKeptLines<AgentflowStatement>
 >()
 
+/**
+ * The words that take a line break after them. `end` and `global` never take
+ * one, and `%%` after a separator is a real comment (diagrams/agentflow.md,
+ * Shared units and Preserved comments; docs/agentflow.md, Kept lines and
+ * Comments).
+ */
+export const agentflowWordsReadWithLineBreaks: readonly string[] = [
+  "accTitle",
+  "accDescr",
+  "click",
+  "call",
+  "href",
+]
+
 /** The kept lines of each source as `printBlock` takes them, found once. */
 const completeKeptLinesBySource = new WeakMap<Source, KeptLines>()
 
@@ -76,16 +90,11 @@ export function findAgentflowKeptLines(
     if (hasDirectionTextOnFirstLine(text))
       directionText.add(lineStartOf(source, statement.range[0]))
   })
-  // end/global never take LF, and %% after a separator is a real comment
-  // (diagrams/agentflow.md, Shared units and Preserved comments;
-  // docs/agentflow.md, Kept lines and Comments).
-  const separators = findSeparatorsAfterWords(source, statements, [
-    "accTitle",
-    "accDescr",
-    "click",
-    "call",
-    "href",
-  ])
+  const separators = findSeparatorsAfterWords(
+    source,
+    statements,
+    agentflowWordsReadWithLineBreaks,
+  )
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
@@ -107,7 +116,13 @@ export function findAgentflowKeptLines(
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  const result = completeGraphKeptLines(source, statements, kept, separators)
+  const result = completeGraphKeptLines(
+    source,
+    statements,
+    kept,
+    separators,
+    agentflowWordsReadWithLineBreaks,
+  )
   keptLinesBySource.set(source, result)
   return result
 }
