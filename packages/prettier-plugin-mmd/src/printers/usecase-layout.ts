@@ -33,6 +33,8 @@ import {
 } from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findDirectiveEndingAt,
   findStructuralToken,
   findStructuralTokenEndingBefore,
@@ -83,7 +85,10 @@ export const usecaseValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 interface StereotypeLayout {
   readonly value: UsecaseLiteral
   readonly range: Range
-  /** Whether removing the padding puts the end of `range` against `>>`. */
+  /**
+   * Whether removing the padding puts the end of `range` against `>>`, or
+   * against directives that then touch `>>`.
+   */
   readonly touchesCloser: boolean
 }
 
@@ -388,14 +393,23 @@ export function layoutUsecaseStatement(
     if (index === -1) continue
     const [from, to] = range
     atoms[index] = { start: from, end: to }
-    // When the padding goes, the consecutive ignored `;` against `>>` fall
-    // outside the value. Print the gap before them as one space now. A
-    // space between two `;` keeps the first inside (docs/usecase.md,
-    // Stereotypes).
+    // Trimming puts the final ignored `;` and adjoining closed directives
+    // outside the value on the next parse. Print the gap before the whole
+    // group as one space now (docs/usecase.md, Stereotypes).
     if (!touchesCloser) continue
     let first = to
-    while (first > from && source.ignoredSemicolons.has(first - 1)) first--
-    if (first === to) continue
+    let holdsSemicolon = false
+    for (;;) {
+      if (first > from && source.ignoredSemicolons.has(first - 1)) {
+        first--
+        holdsSemicolon = true
+        continue
+      }
+      const directive = findClosedDirectiveRangeEndingAt(source, first)
+      if (directive === undefined || directive[0] < from) break
+      first = directive[0]
+    }
+    if (!holdsSemicolon) continue
     let before = first
     while (before > from && isWhitespace(source.text[before - 1])) before--
     if (before < first) edits.push({ range: [before, first], replacement: " " })
@@ -888,6 +902,19 @@ function addElementRules(
     const trimsEnd =
       !edgeDirective && source.text[previousRead(source, trimmed[1])] !== ">"
     if (trimsEnd) rules.set(closing.range[0], "none")
+    // Only inline whitespace disappears before a trailing directive
+    // (printAbsentItems). Follow directives only if they will touch the text.
+    let after = stereotype.range[1]
+    if (
+      after < closing.range[0] &&
+      skipBlanks(source, trimmed[1], after, isInlineWhitespace) === after
+    ) {
+      while (after < closing.range[0]) {
+        const directive = findClosedDirectiveRangeStartingAt(source, after)
+        if (directive === undefined) break
+        after = directive[1]
+      }
+    }
     stereotypes.push({
       value: stereotype,
       range: trimmed,
@@ -895,7 +922,7 @@ function addElementRules(
       // still separates the trimmed text from the closer.
       touchesCloser:
         trimsEnd &&
-        stereotype.range[1] === closing.range[0] &&
+        after === closing.range[0] &&
         !isInsideStyleRuleStretch(source, trimmed[1], closing.range[0]),
     })
     joinedBefore.add(trimmed[0])
