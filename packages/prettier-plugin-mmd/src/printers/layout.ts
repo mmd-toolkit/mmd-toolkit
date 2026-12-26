@@ -22,6 +22,7 @@ import {
   findLineFeedAfterDirective,
   findKeptBreaks,
   gapKeepsLineBreak,
+  findLinesWithOwnSemicolons,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
@@ -43,6 +44,7 @@ import {
   isStructural,
   isWhitespace,
   skipRemoved,
+  textRead,
 } from "./source.ts"
 
 /**
@@ -370,11 +372,15 @@ export function layoutCompactEmptyDescriptionBlock(
   const layout = layoutEmptyDescriptionBlock(source, start, end, false, opening)
   // In an ER and a requirement diagram, a separator of the gap between the
   // braces stays where a space, or nothing, in its place would make a direction
-  // line of the printed line (docs/sequence.md, Line separators).
+  // line of the printed line (docs/sequence.md, Line separators). In a state
+  // diagram it stays so where the block follows text on a line that a `;`
+  // keeps together: the direction line would take that text.
   const [openingBrace, closingBrace] = layout.atoms.slice(-2)
   const type = source.root.body.type
   if (
-    (type === "ErDiagram" || type === "RequirementDiagram") &&
+    (type === "ErDiagram" ||
+      type === "RequirementDiagram" ||
+      (type === "StateDiagram" && followsTextOnSemicolonLine(source, start))) &&
     includesLineSeparator(
       source.text.slice(openingBrace.end, closingBrace.start),
     ) &&
@@ -390,6 +396,15 @@ export function layoutCompactEmptyDescriptionBlock(
     rules: new Map([...layout.rules, [closing.range[0], "none"]]),
     joinedBefore: new Set([closing.range[0]]),
   }
+}
+
+/** Whether text stands before `offset` on a line that holds a `;`. */
+function followsTextOnSemicolonLine(source: Source, offset: number): boolean {
+  const line = lineStartOf(source, offset)
+  return (
+    textRead(source, line, offset).trim() !== "" &&
+    findLinesWithOwnSemicolons(source).has(line)
+  )
 }
 
 /**
