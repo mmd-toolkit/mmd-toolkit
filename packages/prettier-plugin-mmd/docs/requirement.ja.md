@@ -1400,6 +1400,37 @@ requirementDiagram
   a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g
 ```
 
+`direction` の前の文字が `%%` で始まる方向の文は、
+説明ブロックの後の `%% direction LR` がその例で、行の先頭ではコメントになり、
+mermaid.js が取り除きます。
+そのような文は、次の 2 つのときに前の文の行に残し、
+その行の文はまとめて残します。
+1 つは複数の行にわたるときで、値がコメント行の後に取り残されるためです。
+もう 1 つは図の最後の方向の文で、それがないと方向が変わるときです。
+ほかの所では、この決まりは何も残さず、ほかの決まりで残らない文は 1 行に分け、
+描きは変わりません。
+`%%{` で始まる文字はディレクティブで、何もまとめて残しません。
+
+[test: requirement: keeps a direction line that starts with %% on the line of a description block]
+[test: requirement: keeps a direction line that starts with %% after a description block over lines]
+[test: requirement: keeps a direction line that starts with %% after a relationship]
+[test: requirement: keeps a direction line with a directive before %% on its line]
+[test: requirement: keeps a direction line that starts with %% after a description block with a directive]
+[test: requirement: puts a direction line that starts with %%{ on a line of its own]
+[test: requirement: puts a direction line with a word before it on a line of its own]
+[test: requirement: puts a direction line that starts with %% on a line of its own where a later direction follows]
+[test: requirement: puts a direction line that starts with %% on a line of its own where it gives the direction that the diagram has]
+[test: requirement: keeps only the last of two direction lines that start with %% on its line]
+[test: requirement: keeps a direction line over lines that starts with %%]
+[test: requirement: keeps the last direction line where an earlier one stays by a `;`]
+[test: requirement: puts a direction line on a line of its own where an earlier one that stays gives the same direction]
+
+前の行で始まる `class` 文がそのような行で終わるときは、
+行を書かれたまま印字します。
+1 行につなぐと、mermaid.js はそのテキストを拒否するからです。
+
+[test: requirement: keeps as written a class statement over lines that a direction line starting with %% follows]
+
 ### 空行
 
 連続する空行は 1 つにし、図の先頭と末尾、本体の先頭と末尾の空行は落とします。

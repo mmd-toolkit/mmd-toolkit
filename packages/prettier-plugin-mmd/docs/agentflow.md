@@ -2632,6 +2632,34 @@ agentflow-beta TB
   end
 ```
 
+Where a comment that is no part of a label follows a U+2028 or a U+2029, as in
+`A[x`, U+2028, `%% direction LR`, a line break, and `]`, the character before it
+would be printed as a space, and the comment would follow the text on its line.
+Where the comment holds `direction`, whitespace, and a direction value, with no
+U+2028 or U+2029 before `direction` in the comment, that line would then be a
+direction line, and mermaid.js would reject the text or read a direction from
+it. Such a line is therefore printed as written where it is the first line of
+its statement, and so is the heading of a `flow` or a `connector` with such a
+comment; a `flow` heading takes the indentation of its level. Where the comment
+stands on a later line, the statement is printed as written, unless the label
+before the comment began on an earlier line: the line is then part of that
+label, and it is formatted.
+
+[test: agentflow: keeps a label as written where a comment after U+2028 holds a
+direction] [test: agentflow: keeps a quoted label as written where a comment
+after U+2028 holds a direction] [test: agentflow: keeps a label as written where
+the direction after U+2029 has its value on the next line] [test: agentflow:
+keeps a label as written where a directive stands before the comment with a
+direction] [test: agentflow: keeps a link label as written where a comment after
+U+2028 holds a direction] [test: agentflow: keeps a flow heading as written
+where a comment after U+2028 holds a direction] [test: agentflow: keeps a
+connector as written where a comment after U+2029 holds a direction] [test:
+agentflow: formats a label with a comment after U+2028 that holds no direction]
+[test: agentflow: keeps as written a statement whose second line holds a comment
+with a direction] [test: agentflow: keeps as written a link label on a later
+line with a comment with a direction] [test: agentflow: formats a label with a
+comment whose direction follows another U+2029]
+
 ### Accessibility
 
 Reuse [Accessibility lines](./flowchart.md#accessibility-lines) with the same

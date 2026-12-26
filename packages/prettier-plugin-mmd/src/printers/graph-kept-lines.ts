@@ -44,10 +44,12 @@ import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts
 import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
+  findDirectiveEndingAt,
   findFirstIndex,
   isInlineWhitespace,
   isWhitespace,
   readDiagramText,
+  findTriviaBetween,
   textRead,
 } from "./source.ts"
 
@@ -749,7 +751,9 @@ export function findDirectionTextLines(
   const { text, offsetOf } = readDiagramText(source)
   const excluded: Range[] = [
     ...collectDirectionStatementRanges(statements),
-    ...source.trivia.map((item) => item.range),
+    ...source.trivia
+      .filter((item) => !isCommentAfterSeparatorGap(source, item))
+      .map((item) => item.range),
   ].sort((a, b) => a[0] - b[0])
   const lines = new Set<number>()
   let nextExcluded = 0
@@ -774,6 +778,71 @@ export function findDirectionTextLines(
     index = text.indexOf(DIRECTION, index + 1)
   }
   return lines
+}
+
+/**
+ * Whether the trivia is a comment that holds a `direction`, with no U+2028 or
+ * U+2029 before it in the comment, in a gap after a U+2028 or a U+2029: the
+ * printer prints the gap as a space, so the comment follows the text on its
+ * line, and the `direction` is read as a direction line. A comment inside a
+ * label is part of the label, which is printed as written (docs/agentflow.md,
+ * Direction).
+ */
+export function isCommentAfterSeparatorGap(
+  source: Source,
+  item: Source["trivia"][number],
+): boolean {
+  if (
+    item.type !== "Comment" ||
+    !textRead(source, ...item.range)
+      .split("\u2028")[0]
+      .split("\u2029")[0]
+      .includes(DIRECTION) ||
+    nodesAt(source, item.range[0]).some(
+      (node) => node.type === "AgentflowLabel",
+    )
+  ) {
+    return false
+  }
+  for (let position = item.range[0]; position > 0; position--) {
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive !== undefined) {
+      position = directive.range[0] + 1
+      continue
+    }
+    const character = source.text[position - 1]
+    if (character === "\u2028" || character === "\u2029") return true
+    if (character === "\n" || !isWhitespace(character)) return false
+  }
+  return false
+}
+
+/**
+ * Whether a comment of `isCommentAfterSeparatorGap` in the statement would make
+ * a direction line on a later line of the statement than its first one, one
+ * that no label opened on an earlier line holds: the lexer reads that line as a
+ * statement, so the statement stays as written (docs/agentflow.md, Direction).
+ */
+export function holdsCommentDirectionOnLaterLine(
+  source: Source,
+  [start, end]: Range,
+  directionLines: ReadonlySet<number>,
+): boolean {
+  return findTriviaBetween(source, start, end).some((item) => {
+    const line = lineStartOf(source, item.range[0])
+    if (
+      line === lineStartOf(source, start) ||
+      !directionLines.has(line) ||
+      !isCommentAfterSeparatorGap(source, item)
+    )
+      return false
+    let before = item.range[0]
+    while (isWhitespace(source.text.charAt(before - 1))) before--
+    const label = nodesAt(source, before - 1).find(
+      (node) => node.type === "AgentflowLabel",
+    )
+    return label === undefined || lineStartOf(source, label.range[0]) === line
+  })
 }
 
 /**

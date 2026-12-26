@@ -10,6 +10,8 @@ import {
   joinsTextWithDirectionValue,
   holdsLineTerminator,
 } from "./kept-lines.ts"
+import { findErPercentDirectionLines } from "./er-kept-lines.ts"
+import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findTriviaBetween, isWhitespace, textRead } from "./source.ts"
 import {
@@ -357,9 +359,22 @@ function followingOf(
   const line = lineStartOf(source, end - 1)
   return source.root.diagramType !== "c4" &&
     !findLinesWithOwnSemicolons(source).has(line) &&
-    !findLinesEndedBySemicolon(source).has(line)
+    !findLinesEndedBySemicolon(source).has(line) &&
+    !findPercentLines(source).has(line)
     ? "statements"
     : undefined
+}
+
+/** The lines of the direction statements of the diagram that stay as written. */
+function findPercentLines(source: Source): ReadonlySet<number> {
+  switch (source.root.body.type) {
+    case "ErDiagram":
+      return findErPercentDirectionLines(source)
+    case "RequirementDiagram":
+      return findRequirementPercentDirectionLines(source)
+    default:
+      return new Set()
+  }
 }
 
 /**

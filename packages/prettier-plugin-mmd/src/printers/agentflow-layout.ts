@@ -24,6 +24,7 @@ import {
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { isCommentAfterSeparatorGap } from "./graph-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { readPrintedRunAfter } from "./data-blocks.ts"
 import {
@@ -114,6 +115,18 @@ export function layoutContainerHeader(
 ): AtomLayout {
   if (node.type === "AgentflowGlobalStatement" || node.name === null) {
     return layoutRange(source, node.range[0], end, [], [], new Map())
+  }
+  // A heading whose title would make a direction line stays as written (see
+  // `isCommentAfterSeparatorGap`).
+  if (
+    findAgentflowKeptLines(source).verbatim.has(
+      lineStartOf(source, node.range[0]),
+    ) &&
+    findTriviaBetween(source, node.range[0], end).some((item) =>
+      isCommentAfterSeparatorGap(source, item),
+    )
+  ) {
+    return keptAsWritten(node.range[0], end)
   }
   const name = node.name
   let nameStart = name.range[0]

@@ -570,7 +570,14 @@ export function layoutErStatement(
     source,
     start,
     end,
-    collectValueNodes(statement, erValueNodeTypes),
+    // A U+2028 or a U+2029 that is dropped with the `;` is left out of the last
+    // style also where the styles stay as written.
+    collectValueNodes(
+      separator < 0 || findStyleTerminator(source, statement.range[1]) < 0
+        ? statement
+        : { ...statement, styles },
+      erValueNodeTypes,
+    ),
     kept,
   )
   const rules = statementRules(source, statement, printsStyles)

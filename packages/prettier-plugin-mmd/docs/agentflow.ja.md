@@ -2844,6 +2844,33 @@ agentflow-beta TB
   end
 ```
 
+`A[x`、U+2028、`%% direction LR`、改行、`]` のように、
+ラベルに含まれないコメントが U+2028 や U+2029 に続くとき、
+その前の文字を空白として印字すると、コメントは同じ行で文字の後に続きます。
+コメントに `direction`、空白、方向の値があり、
+コメントの中の `direction` より前に U+2028 も U+2029 もないと、
+その行は方向の行になり、mermaid.js はテキストを拒否するか、
+そこから方向を読みます。
+そのため、そのコメントが文の最初の行にあるときは、
+その行を書かれたまま印字します。
+そのようなコメントを持つ `flow` や `connector` の見出しも同じで、
+`flow` の見出しには、その段の字下げを付けます。
+コメントが後の行にあるときは、文を書かれたまま印字します。
+ただし、コメントの前のラベルが前の行から始まるときは、
+その行はラベルの一部なので、整形します。
+
+[test: agentflow: keeps a label as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a quoted label as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a label as written where the direction after U+2029 has its value on the next line]
+[test: agentflow: keeps a label as written where a directive stands before the comment with a direction]
+[test: agentflow: keeps a link label as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a flow heading as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a connector as written where a comment after U+2029 holds a direction]
+[test: agentflow: formats a label with a comment after U+2028 that holds no direction]
+[test: agentflow: keeps as written a statement whose second line holds a comment with a direction]
+[test: agentflow: keeps as written a link label on a later line with a comment with a direction]
+[test: agentflow: formats a label with a comment whose direction follows another U+2029]
+
 ### Accessibility
 
 [アクセシビリティの行](./flowchart.ja.md#アクセシビリティの行)
