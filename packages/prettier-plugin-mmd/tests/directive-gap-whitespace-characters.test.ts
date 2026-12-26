@@ -722,6 +722,12 @@ describe("a directive that is not closed before a closing on its line", () => {
 })
 
 describe("a directive that is not closed where the formatter ends the line", () => {
+  it("agentflow: a U+2028 after a semicolon that is left out after a click", () =>
+    expectKept(
+      'agentflow-beta TB\nA\nclick A href click "/u" \n;\u2028%%{wrap x\n%%{wrap}%%\n',
+      'agentflow-beta TB\n  A\n  click A href click "/u"\n%%{wrap x\n%%{wrap}%%\n',
+    ))
+
   it("a no-break space before a semicolon that is left out on a kept line", () =>
     expectKept(
       "sequenceDiagram\n%%{wrap x\u00a0;\nparticipant A\n",

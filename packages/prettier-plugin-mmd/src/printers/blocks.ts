@@ -38,7 +38,12 @@ import {
   findLinesWithEndDecidedBySemicolon,
   isIgnoredOnPrintedLineEndingAt,
 } from "./kept-lines.ts"
-import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
+import {
+  isLineBreak,
+  printWithEdits,
+  type TextEdit,
+  toAsciiLowerCase,
+} from "./layout.ts"
 import type { Line } from "./lines.ts"
 import {
   breakAfter,
@@ -758,15 +763,59 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
-   * Whether a statement of a `;` of its own is dropped: at the top level, and
-   * where it does not start a stretch (see `BlockRules.isDroppedAtTopLevel`).
+   * Whether the statement at `index` is a `;` of its own that is dropped: at
+   * the top level, and where it does not start a stretch or the printed text
+   * reads no statement of it (see `BlockRules.isDroppedAtTopLevel`).
    */
-  function isDropped(statement: Statement): boolean {
+  function isDropped(index: number): boolean {
+    const statement = statements[index]
     return (
       bounds.isTopLevel &&
-      !startsStretchAt(statement) &&
-      rules.isDroppedAtTopLevel(statement)
+      rules.isDroppedAtTopLevel(statement) &&
+      (!startsStretchAt(statement) || isUnreadWhenPrinted(index))
     )
+  }
+
+  /**
+   * Whether the printed text reads no statement of the `;` at `index`: it
+   * would start the line right after a statement that rejects what follows it,
+   * at the first column, so the whitespace at the end of that statement's line
+   * goes, and without it mermaid.js reads nothing of a `;` there. It comes to
+   * that line where only line breaks, whitespace, and other `;`, which are
+   * dropped too, stand between the two, with no empty line (docs/agentflow.md,
+   * Click statements).
+   */
+  function isUnreadWhenPrinted(index: number): boolean {
+    let first = index
+    while (first > 0 && rules.isDroppedAtTopLevel(statements[first - 1]))
+      first--
+    const previous = statements[first - 1]
+    const start = statements[index].range[0]
+    const line = findContentStart(source, start)
+    // Only a `;` that would stand at the first column takes the whitespace with
+    // it (see `startsAtFirstColumnRightAfter`), after directives that touch it
+    // or none, and one after another on its line stays with that one.
+    if (
+      !rejectsLineRightAfter(previous) ||
+      skipTouchingDirectives(source, line) !== start ||
+      !startsWithKeptSemicolon(start)
+    )
+      return false
+    // Directives that touch the statement stay on its line.
+    let position = skipTouchingDirectives(source, rules.printedEnd(previous))
+    let lineBreaks = 0
+    let lineIsEmpty = false
+    while (position < line) {
+      const character = source.text[position]
+      if (character === "\n") {
+        if (lineIsEmpty) return false
+        lineIsEmpty = true
+        lineBreaks++
+      } else if (character === ";") lineIsEmpty = false
+      else if (!isWhitespace(character)) return false
+      position++
+    }
+    return lineBreaks > 0
   }
 
   /**
@@ -776,7 +825,7 @@ export function printBlock<Statement extends Positioned>(
    */
   function printedBefore(index: number): Statement | undefined {
     let before = index - 1
-    while (before >= 0 && isDropped(statements[before])) before--
+    while (before >= 0 && isDropped(before)) before--
     return statements[before]
   }
 
@@ -895,7 +944,17 @@ export function printBlock<Statement extends Positioned>(
           !gap.leading.spaceWithin))
     )
       return true
-    return startsStretch && startsWithKeptSemicolon(start)
+    if (!startsStretch || !startsWithKeptSemicolon(start)) return false
+    // A `;` statement of a container is an element of it where whitespace ends
+    // the line of the statement before it. That whitespace goes at the first
+    // column, and the element with it.
+    let before = lineStartOf(source, start) - 1
+    while (isLineBreak(source.text[before])) before--
+    return (
+      bounds.isTopLevel ||
+      !rules.isDroppedAtTopLevel(statement) ||
+      !isWhitespace(source.text[before])
+    )
   }
 
   /**
@@ -1318,6 +1377,9 @@ export function printBlock<Statement extends Positioned>(
         rules.keepsDirectiveLinesUnindented &&
         afterBareMarker &&
         line.directivesOnly
+      // Right after a statement that rejects what follows it, a line of
+      // touching directives, and a line kept as written that starts with a `;`
+      // once they are removed, stand at the first column.
       const indentation =
         percentCommentIndentation(gap, index) ??
         (rules.indentsOnlyCommentLines === true && !line.startsWithCommentLine
@@ -1329,7 +1391,9 @@ export function printBlock<Statement extends Positioned>(
             (rejectsLineRightAfterIt &&
               index === 0 &&
               !line.blankBefore &&
-              holdsTouchingDirectivesOnly(line)),
+              (holdsTouchingDirectivesOnly(line) ||
+                (kept.verbatim.has(lineStartOf(source, line.run.range[0])) &&
+                  startsWithKeptSemicolon(line.run.range[0])))),
           keepsWhitespaceLines && line.directivesOnly,
           line.indentation,
         )
@@ -2096,7 +2160,7 @@ export function printBlock<Statement extends Positioned>(
       }
       continue
     }
-    if (isDropped(statement)) {
+    if (isDropped(next)) {
       next++
       continue
     }
