@@ -2306,6 +2306,113 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [test: U+2029 after the ignored `;` of an agentflow style on a kept line]
 [fixture: kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
 
+[フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、
+コロンで印字する `accDescr` ブロックは行末まで読みます。
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};` は
+`A --> click;style A fill:#f00,stroke:red;accDescr: d;` と印字します。
+スタイルの空白を整えると説明が `d` から `d;` に変わるためです。
+`A-->click;style A fill:red;accDescr{# d};` では、スタイルを保っても、
+`accDescr:` の後の空白で説明が `# d` から `# d;` に変わります。
+この行は書かれたままにします。
+開き波括弧の前にディレクティブがあっても同じです。
+
+[fixture: kept-lines/style-before-description-block]
+[fixture: kept-lines/block-opening-gap]
+[fixture: kept-lines/block-opening-gap-before-brace-directive]
+
+`flow` の中で `A-->click;classDef k fill:#f00,stroke:red;style A fill:red;`
+で始まる行の `B:[ #z];;accDescr {d};` は `B:[ #z];;accDescr: d;` と印字します。
+`#z` の前の空白を落とすと、`style` と `classDef` の両方の規則が当たり、
+フローの要素になる `;` が消えます。
+この空白を残し、`fill:#f00` によって最後の `;` が説明に入らないように、
+スタイルの並びの空白も保ちます。
+
+[fixture: kept-lines/classdef-before-style-and-description]
+
+`A-->click;style A fill:#f00,stroke:red;` と同じ行に `flow f;accDescr {d};end`
+または `global;accDescr {d};end` が続くときは、`end` を自分の行に移します。
+`flow` や `global` の本文の行が
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};end` のときも同じです。
+どちらの行でもスタイルに空白を入れないので、最後の `;` は無視されたまま、
+行末は `accDescr: d;` になります。
+
+[fixture: kept-lines/style-before-flow-description-block]
+[fixture: kept-lines/style-before-global-description-block]
+[fixture: kept-lines/description-before-flow-end]
+[fixture: kept-lines/description-before-global-end]
+
+最初から `end` が後の行にあるときも、
+どちらの例の見出しの行も `A --> click;` で始まり、`accDescr: d;` で終わります。
+フローにタイトルやデータがあるときも同じです。
+`flow f;accDescr %%{init: {}}%%{d};`
+のように開き波括弧の前にディレクティブがあるときは、
+ディレクティブをコロンの前に置き、`fill:#f00` に空白を入れません。
+そのため `accDescr %%{init: {}}%%: d;` の説明は `d` のままです。
+
+[fixture: kept-lines/style-before-flow-description-kept]
+[fixture: kept-lines/style-before-global-description-kept]
+[fixture: kept-lines/titled-flow-description-kept]
+[fixture: kept-lines/flow-description-after-data-kept]
+[fixture: kept-lines/flow-description-with-directive]
+
+`A-->click;flow f` でフローが始まるときも、本文を字下げし、
+`X-->Y` を `X --> Y` と印字します。
+次の行が `B-->click;style B fill:#f00,stroke:red;accDescr {d};` のときは、
+`B-->click;` があるので、スタイルと説明が同じ行に残ります。
+`B --> click;style B fill:#f00,stroke:red;accDescr: d;` と印字します。
+`B-->click;` がないときは、
+`style B fill: #f00, stroke: red` と `accDescr: d` を別々の行に印字します。
+
+[fixture: kept-lines/joined-header-and-body-description]
+[fixture: kept-lines/joined-header-and-split-body-description]
+
+`A-->click;style A fill:red;flow;accDescr{# d};` では、
+`accDescr: # d` のコロンの後の空白だけで `:` が `#` に届かなくなります。
+この行は書かれたままにします。
+`style A fill:red;global;accDescr{%%{init: {}}%%# d};` も、
+前に `A-->click;` があってもなくても同じです。
+mermaid.js は行の規則を適用する前にディレクティブを取り除きます。
+
+[fixture: kept-lines/unnamed-flow-description-kept]
+[fixture: kept-lines/global-description-with-directive-kept]
+[fixture: kept-lines/global-description-keeps-style-on-line]
+
+`flow` や `global` の本文では、
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end`
+の行を書かれたままにします。
+`a` の後で行を分けると、後のブロックが `style` のない行に移り、
+mermaid.js が `end` の前で無視していた `;` を読みます。
+`flow` ではメンバーが増えます。
+`global` でブロックの間に `;` があるときも、行全体を書かれたままにします。
+
+[fixture: kept-lines/adjacent-descriptions-before-flow-end]
+[fixture: kept-lines/adjacent-descriptions-before-global-end]
+[fixture: kept-lines/two-descriptions-before-global-end]
+
+出力
+([kept-lines/two-descriptions-before-global-end-output.mmd](../tests/fixtures/agentflow/kept-lines/two-descriptions-before-global-end-output.mmd)):
+
+```mmd
+agentflow-beta TB
+  global
+A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
+```
+
+この `global` の末尾が `end ;  %% c` のときは、
+行の規則はコメントの前の `;` を無視します。
+`end` を移すと、この `;` が `style` と別の行になります。
+矢印の前後に空白を置き、`end ; %% c` は 2 つの説明と同じ行に残します。
+
+[fixture: kept-lines/two-descriptions-before-global-end-with-comment]
+
+`flow` の本文で `A-->click;style A fill:#f00,stroke:red;` に
+`accDescr {%%{init: {}}%%a};accDescr {d};end` が続くときに、
+`a` の後で行を分けると、行の規則が `stroke:red` の後の `;` を無視します。
+すると、前の説明がスタイルに入ります。
+
+[fixture: kept-lines/two-descriptions-before-flow-end]
+[fixture: kept-lines/two-descriptions-after-style-in-flow]
+
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
 `fill:red:x,#f00;` では、コンマの後に空白を入れると、
@@ -2326,10 +2433,8 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 
 [fixture: semicolons/touching-directive-dropped]
 
-`flow` の `end` と `global` の `end` が、そのような行にあり、
-後ろに `;` と空白とコメントとディレクティブしか続かないときは、
-`end` を自分の行に移します。
-その後ろの、最上位でそれだけで置かれた `;` は、
+`flow` や `global` の `end` を独立した行に移すときは、その後ろの、
+最上位でそれだけで置かれた `;` は、
 [セミコロン](./flowchart.ja.md#セミコロン)と同じく落とします。
 `flow F[x;]; A --> B; end ;  %% c` は、
 `flow F[x;]; A --> B;` と `end %% c` に印字します。

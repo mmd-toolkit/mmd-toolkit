@@ -1225,17 +1225,13 @@ export function printBlock<Statement extends Positioned>(
   /**
    * The line `accDescr: text` that stands for a unit that is a description
    * block on one line (see `printAccessibilityLine`), with what the printer
-   * puts before the statement, or undefined. `keepsFollowingOnItsLine` is
-   * true where what the source holds after the statement stays on its printed
-   * line, so a following statement cannot go to a line of its own
-   * (docs/compatibility.md, A description block on one line). `printedFrom`
-   * is the stretch start, no earlier than the source line of the block, or
-   * the statement start when it is printed on a line of its own.
+   * puts before the statement, or undefined. A stretch starts no earlier
+   * than the source line of the block (docs/compatibility.md, A description
+   * block on one line).
    */
   function accessibilityLineOf(
     unit: Statement,
-    printedFrom: number,
-    keepsFollowingOnItsLine: boolean,
+    stretch?: { readonly start: number; readonly keepsFollowing: boolean },
   ): Doc | undefined {
     const only: OnlyStatement | undefined =
       rules.onlyStatementOf === undefined
@@ -1245,9 +1241,8 @@ export function printBlock<Statement extends Positioned>(
     const line = printAccessibilityLine(
       source,
       only.statement,
-      printedFrom,
-      keepsFollowingOnItsLine,
       only.omitted,
+      stretch,
     )
     if (line === undefined) return undefined
     return only.head === "" ? line : [only.head, line]
@@ -1659,14 +1654,16 @@ export function printBlock<Statement extends Positioned>(
     }
     const parts: Doc[] = []
     let position = stretch.start
-    // Where the statements before the block of the stretch stay as written,
-    // they are one part, which ends where the block starts.
+    // The block prints its own opening line. A description can also need
+    // the statements and gaps before the opening to stay as written
+    // (docs/compatibility.md, A description block on one line).
     const last = covered.at(-1)
     const isWrittenBeforeBlock =
       covered.length > 1 &&
       last !== undefined &&
       rules.holdsStatements(last) &&
-      rules.writtenBeforeBlock?.(position, printedStartOf(last)) === true
+      (source.verbatimDescriptionLines?.has(lineStartOf(source, position)) ||
+        rules.writtenBeforeBlock?.(position, printedStartOf(last)) === true)
     if (isWrittenBeforeBlock) {
       parts.push(
         printAsWritten(source, position, printedStartOf(last)),
@@ -1677,11 +1674,10 @@ export function printBlock<Statement extends Positioned>(
     const descriptionLine =
       last === undefined || isWrittenBeforeBlock
         ? undefined
-        : accessibilityLineOf(
-            last,
-            Math.max(stretch.start, lineStartOf(source, last.range[0])),
-            staysAfterStretch(stretch, last),
-          )
+        : accessibilityLineOf(last, {
+            start: Math.max(stretch.start, lineStartOf(source, last.range[0])),
+            keepsFollowing: staysAfterStretch(stretch, last),
+          })
     for (const [index, statement] of isWrittenBeforeBlock
       ? []
       : covered.entries()) {
@@ -1943,8 +1939,7 @@ export function printBlock<Statement extends Positioned>(
       pushLine({
         doc: withLeading(
           directiveLine === null ? gap.leading : null,
-          accessibilityLineOf(statement, statement.range[0], false) ??
-            docs[index],
+          accessibilityLineOf(statement) ?? docs[index],
         ),
         ...(directiveLine === null ? writtenBreak : {}),
         ...(writtenIndentation === undefined ? {} : { writtenIndentation }),
