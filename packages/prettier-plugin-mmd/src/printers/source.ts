@@ -1825,6 +1825,25 @@ export function findReadStart(source: Source, offset: number): number {
   return start
 }
 
+/**
+ * Where the text before `offset` ends: skips whitespace, comments, directives,
+ * and the characters that `isSkipped` tells backward from `offset`.
+ */
+export function findTextEndBefore(
+  source: Source,
+  offset: number,
+  isSkipped: (offset: number) => boolean,
+): number {
+  let end = offset
+  while (end > 0) {
+    const trivia = findTriviaAt(source, end - 1)
+    if (trivia !== undefined) end = trivia.range[0]
+    else if (isWhitespace(source.text[end - 1]) || isSkipped(end - 1)) end--
+    else break
+  }
+  return end
+}
+
 /** The first item of the requested kind ending at `offset`. */
 function findTriviaEndingAt(
   source: Source,

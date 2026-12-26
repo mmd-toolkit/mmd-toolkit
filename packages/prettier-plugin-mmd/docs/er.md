@@ -3482,8 +3482,9 @@ An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
 A `;` also stays where only it keeps a `direction` and its value from being one
-direction line: the line before the `;` ends with `direction`, and `TB`, `BT`,
-`RL`, or `LR` follows on a later line, all in any case. mermaid.js reads
+direction line: the text before the `;` ends with `direction`, also where empty
+lines, comment lines, and directives stand between them, and `TB`, `BT`, `RL`,
+or `LR` follows on a later line, all in any case. mermaid.js reads
 `style A x:y,:direction;`, a line break, and `LR` as a style and then a
 statement, and without the `;` as a direction, which drops the style. A U+2028
 or a U+2029 before `direction` that stays in print ends what a direction line
@@ -3499,6 +3500,18 @@ context, where mermaid.js reads no direction line: `style A x:y,`, a space, a
 line break, a comment line, `:direction;`, a line break, and `LR` are printed
 without the `;`.
 
+[fixture:
+semicolons-at-the-end-of-a-style-statement/semicolon-on-a-later-line-between-direction-and-value-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/class-def-semicolon-on-a-later-line-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/semicolon-after-empty-lines-between-direction-and-value-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/semicolon-after-a-comment-line-between-direction-and-value-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/semicolon-after-a-directive-line-between-direction-and-value-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/semicolon-on-a-later-line-without-a-direction-value-dropped]
 [test: ER: keeps the `;` of a style between a direction and its value] [test:
 ER: keeps the `;` of a style before a lower case direction value] [test: ER:
 keeps the `;` of a style that ends with direction after U+2028 after a `,`]
