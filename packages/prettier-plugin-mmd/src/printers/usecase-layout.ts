@@ -13,12 +13,7 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
-import {
-  isInsideStyleRuleStretch,
-  linesHoldStyleRuleWord,
-  semicolonSegmentEnd,
-} from "./kept-lines.ts"
-import { holdsSeparatorOutsideItems } from "./gap.ts"
+import { isInsideStyleRuleStretch, semicolonSegmentEnd } from "./kept-lines.ts"
 import {
   emptyBracesRule,
   collectAtoms,
@@ -193,7 +188,6 @@ export function layoutUsecaseStatement(
   const kept: Atom[] = []
   const stereotypes: StereotypeLayout[] = []
   const titlePads: Range[] = []
-  const holdsStyleWord = linesHoldStyleRuleWord(source, ...statement.range)
 
   /** Adds one node's structural rules, excluding a boundary's body. */
   function visit(node: Node): void {
@@ -201,14 +195,7 @@ export function layoutUsecaseStatement(
     switch (node.type) {
       case "UsecaseActor":
       case "UsecaseEntity":
-        addElementRules(
-          source,
-          node,
-          rules,
-          stereotypes,
-          joinedBefore,
-          holdsStyleWord,
-        )
+        addElementRules(source, node, rules, stereotypes, joinedBefore)
         break
       case "UsecaseStyleDeclaration":
         kept.push({ start: node.range[0], end: node.range[1] })
@@ -406,10 +393,9 @@ export function layoutUsecaseStatement(
     if (index === -1) continue
     const [from, to] = range
     atoms[index] = { start: from, end: to }
-    // When the padding goes, the ignored `;` at the end of the text, with the
-    // directives that touch them, fall outside the value. Print the gap before
-    // them as one space now. A space between two of them keeps the earlier one
-    // inside (docs/usecase.md, Stereotypes).
+    // Trimming puts the final ignored `;` and adjoining closed directives
+    // outside the value on the next parse. Print the gap before the whole
+    // group as one space now (docs/usecase.md, Stereotypes).
     if (!touchesCloser) continue
     let first = to
     let holdsSemicolon = false
@@ -868,7 +854,6 @@ function addElementRules(
   rules: Map<number, GapRule>,
   stereotypes: StereotypeLayout[],
   joinedBefore: Set<number>,
-  holdsStyleWord: boolean,
 ): void {
   if (element.id !== null && element.label !== null) {
     const opening = expectToken(
@@ -898,18 +883,6 @@ function addElementRules(
     )
     // One space stands before the `<<` (docs/usecase.md, Stereotypes).
     rules.set(opening.range[0], "space")
-    // On the lines of a statement that hold `style` or `classDef`, a padding
-    // with a U+2028 or U+2029 is printed as written, as a part of the
-    // stereotype: the character ends what the line rule reads
-    // (docs/usecase.md, Stereotypes).
-    const keepsLeading =
-      holdsStyleWord && holdsSeparator(source, opening.range[1], trimmed[0])
-    const keepsTrailing =
-      holdsStyleWord && holdsSeparator(source, trimmed[1], closing.range[0])
-    const printed: Range = [
-      keepsLeading ? opening.range[1] : trimmed[0],
-      keepsTrailing ? closing.range[0] : trimmed[1],
-    ]
     // A directive at an end of the text is part of the text, and the
     // whitespace beside it keeps its written side. A comment line follows
     // the ordinary padding rule (docs/usecase.md, Stereotypes).
@@ -919,8 +892,7 @@ function addElementRules(
         (item.range[0] === trimmed[0] || item.range[1] === trimmed[1]),
     )
     const interior: Range = [stereotype.range[0], closing.range[0]]
-    if (keepsLeading) rules.set(printed[0], "none")
-    else if (trimmingChangesStereotypeQuotes(source, interior, trimmed[0]))
+    if (trimmingChangesStereotypeQuotes(source, interior, trimmed[0]))
       rules.set(trimmed[0], "space")
     else if (!edgeDirective) rules.set(trimmed[0], "none")
     // A text that ends in `>` keeps its whitespace before the closer: without
@@ -929,44 +901,34 @@ function addElementRules(
     // context). The gap's own layout keeps it, also beside one of those.
     const trimsEnd =
       !edgeDirective && source.text[previousRead(source, trimmed[1])] !== ">"
-    if (trimsEnd || keepsTrailing) rules.set(closing.range[0], "none")
+    if (trimsEnd) rules.set(closing.range[0], "none")
+    // Only inline whitespace disappears before a trailing directive
+    // (printAbsentItems). Follow directives only if they will touch the text.
     let after = stereotype.range[1]
-    for (;;) {
-      const directive = findClosedDirectiveRangeStartingAt(source, after)
-      if (directive === undefined) break
-      after = directive[1]
+    if (
+      after < closing.range[0] &&
+      skipBlanks(source, trimmed[1], after, isInlineWhitespace) === after
+    ) {
+      while (after < closing.range[0]) {
+        const directive = findClosedDirectiveRangeStartingAt(source, after)
+        if (directive === undefined) break
+        after = directive[1]
+      }
     }
     stereotypes.push({
       value: stereotype,
-      range: printed,
+      range: trimmed,
       // A `;` already outside the value or a gap that the line rule keeps
       // still separates the trimmed text from the closer.
       touchesCloser:
         trimsEnd &&
-        !keepsTrailing &&
         after === closing.range[0] &&
         !isInsideStyleRuleStretch(source, trimmed[1], closing.range[0]),
     })
-    joinedBefore.add(printed[0])
+    joinedBefore.add(trimmed[0])
     joinedBefore.add(closing.range[0])
   }
   addClassListRules(source, element.classes, element.range[0], rules)
-}
-
-/**
- * Whether the padding from `start` to `end` of a stereotype holds a U+2028 or
- * U+2029, counted as for a gap (see `holdsSeparatorOutsideItems`).
- */
-function holdsSeparator(source: Source, start: number, end: number): boolean {
-  return holdsSeparatorOutsideItems(
-    source,
-    start,
-    end,
-    findTriviaBetween(source, start, end).map((item) => ({
-      range: item.range,
-      isUnclosed: item.type === "Directive" && !item.closed,
-    })),
-  )
 }
 
 /**

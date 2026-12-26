@@ -2943,23 +2943,6 @@ function keepsClosingOnItsLine(source: Source, closing: Token): boolean {
   )
 }
 
-/**
- * Whether the lines from the one of `start` to the one of `end`, as the line
- * rule reads them, hold `style` or `classDef`: the rule ignores a `;` only
- * where one of the words stands (common.md, The `style` and `classDef` lines).
- */
-export function linesHoldStyleRuleWord(
-  source: Source,
-  start: number,
-  end: number,
-): boolean {
-  return readSegments(
-    source,
-    lineStartOf(source, start),
-    lineEndOf(source, end),
-  ).some(({ text }) => findStyleWord(text) !== -1)
-}
-
 /** The first of the two literal words used by the common line rule. */
 function findStyleWord(text: string): number {
   const style = text.indexOf("style")

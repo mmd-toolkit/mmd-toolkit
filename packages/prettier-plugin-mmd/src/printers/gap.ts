@@ -2118,12 +2118,22 @@ export function printAbsentItems(
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
     return { doc: printBracedDirectives(source, start, end, items) }
   const written = source.text.slice(start, end)
-  const holdsLineSeparator = holdsSeparatorOutsideItems(
-    source,
-    start,
-    end,
-    items,
-  )
+  // mermaid.js removes a closed directive before it reads the text, so only a
+  // separator outside those counts.
+  const holdsLineSeparator =
+    [...items, { range: [end, end] as const }].some((item, index) =>
+      includesLineSeparator(
+        source.text.slice(
+          index === 0 ? start : items[index - 1].range[1],
+          item.range[0],
+        ),
+      ),
+    ) ||
+    items.some(
+      (item) =>
+        item.isUnclosed &&
+        includesLineSeparator(source.text.slice(...item.range)),
+    )
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
   } else if (holdsLineSeparator) return { doc: replaceEndOfLine(written) }
@@ -2701,35 +2711,6 @@ function printBracedDirectives(
   const after = source.text.slice(previousEnd, end)
   if (includesLineSeparator(after)) doc.push(after)
   return doc
-}
-
-/**
- * Whether a U+2028 or a U+2029 stands from `start` to `end` outside the
- * `items` there, or inside one that is an unclosed directive. mermaid.js
- * removes a closed directive before it reads the text, so a character inside
- * one does not count, and neither does one inside a comment.
- */
-export function holdsSeparatorOutsideItems(
-  source: Source,
-  start: number,
-  end: number,
-  items: readonly Pick<AbsentItem, "range" | "isUnclosed">[],
-): boolean {
-  return (
-    [...items, { range: [end, end] as const }].some((item, index) =>
-      includesLineSeparator(
-        source.text.slice(
-          index === 0 ? start : items[index - 1].range[1],
-          item.range[0],
-        ),
-      ),
-    ) ||
-    items.some(
-      (item) =>
-        item.isUnclosed &&
-        includesLineSeparator(source.text.slice(...item.range)),
-    )
-  )
 }
 
 /** Whether a text holds a U+2028 or a U+2029. */
