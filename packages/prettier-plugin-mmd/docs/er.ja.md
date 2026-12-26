@@ -3428,6 +3428,10 @@ semicolons-at-the-end-of-a-style-statement/empty-lines-around-a-comment-line-bef
 [fixture:
 semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-at-end-of-text]
 [fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-and-separator]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-in-subgraph]
+[fixture:
 semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-semicolon-on-the-line]
 
 最後のスタイルとその `;` の間に、ディレクティブとコメント行の両方がある場合は、

@@ -3428,6 +3428,10 @@ semicolons-at-the-end-of-a-style-statement/empty-lines-around-a-comment-line-bef
 [fixture:
 semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-at-end-of-text]
 [fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-and-separator]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-in-subgraph]
+[fixture:
 semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-semicolon-on-the-line]
 
 Where a directive and a comment line both stand between the last style and that
