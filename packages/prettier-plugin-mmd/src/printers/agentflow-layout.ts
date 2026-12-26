@@ -118,6 +118,7 @@ export function layoutContainerHeader(
     | AgentflowGlobalStatement
     | AgentflowConnectorStatement,
   end: number,
+  read: ReadonlySet<number> = new Set(),
 ): AtomLayout {
   if (node.type === "AgentflowGlobalStatement" || node.name === null) {
     return layoutRange(source, node.range[0], end, [], [], new Map())
@@ -196,15 +197,14 @@ export function layoutContainerHeader(
       // but a `;` that the printer drops is no text of the name, nor are the
       // spaces and tabs around it (see `readNameBeforeDroppedSemicolon`), and
       // neither are the directives at its end. An ignored `;` that stays is
-      // no text of it either, and stands against it, as after any name. It
-      // stays only where the name reads there as written: a `;` that newly
-      // completes an entity is read once the line rule no longer applies, as
-      // when a style of the line is spaced (docs/agentflow.md, Names and
-      // headings).
+      // no text of it either, and stands against it, as after any name. Here
+      // one that the printed line reads (see `graphStatementLayout`) goes,
+      // since directives beside it can leave an entity against it.
       const ignored = readNameBeforeIgnoredSemicolons(
         source,
         nameStart,
         name.range[1],
+        read,
       )
       const ending = findEndingDirectives(source, nameStart, ignored.end)
       const textBeforeEnding = findTextEndBefore(
@@ -213,10 +213,7 @@ export function layoutContainerHeader(
         ignored.end,
         ending,
       )
-      const keeps =
-        ignored.kept.length > 0 &&
-        endsEntityName(source, ignored.kept[0].start) ===
-          endsEntityName(source, textBeforeEnding)
+      const keeps = ignored.kept.length > 0
       const before = keeps
         ? undefined
         : readNameBeforeDroppedSemicolon(source, name, nameStart)
@@ -337,18 +334,20 @@ export function layoutContainerHeader(
  * The end of a name before the `;` that the line rule ignores at the end of it,
  * and the spaces and tabs around them, and those of the `;` that stay. Only on
  * a kept line can removing one make the line rule ignore an earlier `;`
- * instead (see `keepsIgnoredSemicolon`).
+ * instead (see `keepsIgnoredSemicolon`). One in `read` is not kept.
  */
 function readNameBeforeIgnoredSemicolons(
   source: Source,
   start: number,
   end: number,
+  read: ReadonlySet<number> = new Set(),
 ): { readonly end: number; readonly kept: readonly Atom[] } {
   const kept: Atom[] = []
   let position = end
   while (position > start) {
     if (source.ignoredSemicolons.has(position - 1)) {
       if (
+        !read.has(position - 1) &&
         isOnKeptLine(source, position - 1) &&
         keepsIgnoredSemicolon(source, position - 1)
       )
@@ -1581,11 +1580,12 @@ export function layoutStatement(
   written: SimpleStatement,
   end: number,
   preservesDescriptionColumns: boolean,
+  read?: ReadonlySet<number>,
 ): AtomLayout {
   const statement = endingAt(written, end)
   const start = statement.range[0]
   if (statement.type === "AgentflowConnectorStatement")
-    return layoutContainerHeader(source, statement, end)
+    return layoutContainerHeader(source, statement, end, read)
   const accessibility = layoutGraphAccessibility(
     source,
     statement,

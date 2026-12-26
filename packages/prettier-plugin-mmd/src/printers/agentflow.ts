@@ -54,7 +54,7 @@ import {
 /** A flow or global contributes its header to the layout of a joined line. */
 const layoutAgentflowStatement = graphStatementLayout<AgentflowStatement>(
   findAgentflowKeptLines,
-  (source, statement, nested) => {
+  (source, statement, nested, read) => {
     const classified = classifyAgentflowStatement(statement)
     if (classified.kind === "container") {
       const container = classified.statement
@@ -62,6 +62,7 @@ const layoutAgentflowStatement = graphStatementLayout<AgentflowStatement>(
         source,
         container,
         findContainerHeaderEnd(source, container),
+        read,
       )
     }
     return layoutStatement(
@@ -69,6 +70,7 @@ const layoutAgentflowStatement = graphStatementLayout<AgentflowStatement>(
       classified.statement,
       findPrintedEnd(source, statement),
       nested,
+      read,
     )
   },
 )
