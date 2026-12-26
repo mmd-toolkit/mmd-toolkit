@@ -762,12 +762,18 @@ describe("a closing after a line kept for the end of a style", () => {
   })
 })
 
-it("a closing after a member that a line break adds is decided alike twice", async () => {
-  const formatted = await formatMermaid(
-    'flowchart TB\nsubgraph S accDescr {};\nA accDescr {\n};B[";"]\nstyle A fill:red\u00a0\nC[";"];end\nsubgraph S\nD["style:#x"]-->click;; %%{init: {}}%% end;\n',
-  )
+it("a block whose move would give a member to another subgraph stays, with the closing that depends on it", async () => {
+  const input =
+    'flowchart TB\nsubgraph S accDescr {};\nA accDescr {\n};B[";"]\nstyle A fill:red\u00a0\nC[";"];end\nsubgraph S\nD["style:#x"]-->click;; %%{init: {}}%% end;\n'
+  const formatted = await formatMermaid(input)
   expect(formatted).toBe(
-    'flowchart TB\n  subgraph S accDescr {};\n    A\n    accDescr {};B[";"]\n    style A fill:red\u00a0\n    C[";"];\n  end\n  subgraph S\n    D["style:#x"] --> click;; %%{init: {}}%%\n  end\n',
+    'flowchart TB\n  subgraph S accDescr {};\n    A accDescr {\n    };B[";"]\n    style A fill:red\u00a0\n    C[";"];\n  end\n  subgraph S\n    D["style:#x"] --> click;; %%{init: {}}%% end;\n',
   )
   expect(await formatMermaid(formatted)).toBe(formatted)
+  const embedded = defaultEmbedded()
+  const before = dbOfText(input, embedded)
+  const after = dbOfText(formatted, embedded)
+  expect(dbForFormattingComparison(before, after, input, formatted)).toEqual(
+    before,
+  )
 })

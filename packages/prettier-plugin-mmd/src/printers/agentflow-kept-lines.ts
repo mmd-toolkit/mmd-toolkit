@@ -25,6 +25,7 @@ import {
   hasDirectionTextOnFirstLine,
   findSemicolonLeftByBlock,
   holdsStatements,
+  joinBlocksBeforeMemberSemicolons,
 } from "./graph-kept-lines.ts"
 import { findHeadingNameEnd } from "./agentflow-layout.ts"
 import { findWrittenStretches } from "./blocks.ts"
@@ -128,6 +129,11 @@ export function findAgentflowKeptLines(
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
   ])
+  const movedRuns = joinBlocksBeforeMemberSemicolons(
+    source,
+    { joined, verbatim, ownIndentation: new Set(directionText) },
+    joined,
+  )
   const beforeDirection = findLinesBeforeDirectionStatement(
     source,
     statements,
@@ -146,6 +152,7 @@ export function findAgentflowKeptLines(
     statements,
     kept,
     separators,
+    movedRuns,
     (lines) => findWrittenRanges(source, lines),
   )
   keptLinesBySource.set(source, result)

@@ -21,7 +21,11 @@ import {
   agentflowStretchRules,
   keepsContainerOpeningLine,
 } from "./agentflow-kept-lines.ts"
-import { lineStartOf, separatorsDecideLineRule } from "./kept-lines.ts"
+import {
+  lineStartOf,
+  separatorsDecideLineRule,
+  startsDirectionSegment,
+} from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -297,11 +301,12 @@ function agentflowBlockRules(
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     dropsTrailingLineSeparators: true,
-    // Use the same rule as for gaps within a statement (docs/flowchart.md,
+    // Use the same rules as for gaps within a statement (docs/flowchart.md,
     // Semicolons).
     keptInlineGapEnd: (start, end) =>
       includesLineSeparator(source.text.slice(start, end)) &&
-      separatorsDecideLineRule(source, start)
+      (separatorsDecideLineRule(source, start) ||
+        startsDirectionSegment(source, end))
         ? end
         : start,
     // The statements before a `flow` or a `global` on a verbatim line stay as

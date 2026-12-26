@@ -3,14 +3,15 @@ import type {
   FlowchartDiagram,
   FlowchartStatement,
   FlowchartSubgraphStatement,
-  Node,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
-import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
-import { keepsStyleTerminator, separatorsDecideLineRule } from "./kept-lines.ts"
+import {
+  separatorsDecideLineRule,
+  startsDirectionSegment,
+} from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -25,7 +26,12 @@ import {
   flowchartStretchRules,
   keepsSubgraphOpeningLine,
 } from "./flowchart-kept-lines.ts"
-import { layoutStatement, layoutSubgraphHeader } from "./flowchart-layout.ts"
+import {
+  flowchartStatements,
+  isDroppedAtTopLevel,
+  layoutStatement,
+  layoutSubgraphHeader,
+} from "./flowchart-layout.ts"
 import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
 import {
   layoutGraphHeader as layoutHeader,
@@ -202,34 +208,6 @@ function printSubgraph(
   return printClosedBlock(header, block, endKeyword.value, depth, options)
 }
 
-/** The lists of statements that the node holds, the diagram included. */
-function statementListsOf(node: MermaidAst): ReturnType<StatementListsOf> {
-  return node.type === "FlowchartDiagram" ||
-    node.type === "FlowchartSubgraphStatement"
-    ? [{ head: node.range[0], statements: node.body }]
-    : []
-}
-
-/**
- * Whether a statement of the diagram is dropped: a `;` of its own, where the
- * Db does not list it, unless a style terminator on a later line still ends
- * the style before a removed comment (docs/flowchart.md, Semicolons).
- */
-function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
-  return (
-    statement.type === "FlowchartEmptyStatement" &&
-    !keepsStyleTerminator(source, statement.range[0])
-  )
-}
-
-/** The statements of a flowchart (see `DiagramStatements`). */
-function flowchartStatements(source: Source): DiagramStatements {
-  return {
-    listsOf: statementListsOf,
-    isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
-  }
-}
-
 /**
  * The block rules of a flowchart (see `BlockRules`): a subgraph holds
  * statements, and a `;` of its own is dropped at the top level, where the
@@ -252,11 +230,12 @@ function flowchartBlockRules(
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     dropsTrailingLineSeparators: true,
-    // Use the same rule as for gaps within a statement (docs/flowchart.md,
+    // Use the same rules as for gaps within a statement (docs/flowchart.md,
     // Semicolons).
     keptInlineGapEnd: (start, end) =>
       includesLineSeparator(source.text.slice(start, end)) &&
-      separatorsDecideLineRule(source, start)
+      (separatorsDecideLineRule(source, start) ||
+        startsDirectionSegment(source, end))
         ? end
         : start,
     keepsWhitespaceLineAfterComment: false,

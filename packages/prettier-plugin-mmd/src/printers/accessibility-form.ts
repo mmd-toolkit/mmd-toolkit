@@ -882,6 +882,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
         | "editsOnSplitLine"
         | "blockKeptLines"
         | "addedMembers"
+        | "addedBreaks"
       >
     | undefined,
 ): {
@@ -1046,11 +1047,32 @@ export function prepareDescriptionBlocksAndCynefinLines(
           return { effect: blocked ? none : effect, blocked }
         })
 
+  /** Whether the line is printed as written. */
+  function isVerbatim(line: number): boolean {
+    return members?.get(line)!.blocked === true || changesSemicolonReading(line)
+  }
+
+  // What a line was decided beside must be in the rewritten text: read again,
+  // its `;` would else be taken for one that is no member, and a block that
+  // the decision moved could stay (docs/agentflow.md, Kept lines).
+  const breaks = [...lines].some(
+    ([line, { rewrites }]) => rewrites.length > 0 && !isVerbatim(line),
+  )
+    ? (graph?.addedBreaks(source) ?? [])
+    : []
+  for (const at of breaks) {
+    const changes = lines.get(lineStartOf(source, at))!
+    if (changes.rewrites.some(({ range }) => range[0] <= at && at <= range[1]))
+      continue
+    changes.rewrites.push({ range: [at, at], replacement: "\n" })
+    changes.rewrites.sort(compareEdits)
+  }
+
   const verbatim = new Map<number, number>()
   let text = ""
   let from = 0
   for (const [line, changes] of lines) {
-    if (members?.get(line)!.blocked === true || changesSemicolonReading(line)) {
+    if (isVerbatim(line)) {
       verbatim.set(line, text.length + (line - from))
       continue
     }
@@ -1070,21 +1092,17 @@ export function prepareDescriptionBlocksAndCynefinLines(
 
 /**
  * The text with what the layouts write on the joined lines whose spacing
- * changes the members, and with the blocks of the headers that add a member on
- * lines of their own, or `undefined` where the layouts write neither. A line
+ * changes the members, or `undefined` where they write nothing there. A line
  * that the members keep from being split can be split once this is read
  * (docs/flowchart.md, Statements one per line).
  */
 export function writeMemberSpacing(
   source: Source,
-  graph: Pick<GraphLayouts<GraphStatement>, "memberSpacing" | "headerBreaks">,
+  graph: Pick<GraphLayouts<GraphStatement>, "memberSpacing">,
 ): string | undefined {
-  const edits = [
-    ...[...graph.memberSpacing(source).values()].flatMap(
-      (spacing) => spacing.edits,
-    ),
-    ...graph.headerBreaks(source),
-  ].toSorted(compareEdits)
+  const edits = [...graph.memberSpacing(source).values()]
+    .flatMap((spacing) => spacing.edits)
+    .toSorted(compareEdits)
   if (edits.length === 0) return undefined
   let text = ""
   let from = 0
