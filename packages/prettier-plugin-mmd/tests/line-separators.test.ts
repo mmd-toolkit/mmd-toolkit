@@ -53332,3 +53332,26 @@ describe("a line separator on an agentflow line with semicolons", () => {
     await expectKept(input, output)
   })
 })
+
+describe("accessibility lines after an unparsed removal", () => {
+  it("gitgraph: unparsed removal after an empty accessibility line", async () => {
+    await expectKept(
+      'gitGraph\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\n',
+      'gitGraph\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  commit id: "a"\n',
+    )
+  })
+
+  it("gitgraph: later statements after an unparsed removal", async () => {
+    await expectKept(
+      'gitGraph\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\nbranch   dev\ncommit   id: "b"\n',
+      'gitGraph\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  commit id: "a"\n  branch dev\n  commit id: "b"\n',
+    )
+  })
+
+  it("gitgraph: a statement the second removal takes", async () => {
+    await expectKept(
+      'gitGraph\naccTitle:\n%%{%%{x}%%y z %% c}%% commit id: "a"\ncommit   id: "b"\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
+      'gitGraph\n  accTitle:\n  %%{%%{x}%%y z %% c}%% commit id: "a"\n  commit   id: "b"\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n',
+    )
+  })
+})

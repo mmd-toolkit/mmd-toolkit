@@ -717,6 +717,7 @@ railroad、swimlane、agentflow、use case。
 | [gitGraph](./gitgraph.ja.md#title-and-common-values)                                                                     | `accTitle: T` か `accDescr: D`、U+2028 か U+2029、`%%{x}%%%% c`、その後の `%%` の行                                                                                                                                                                                                  | ディレクティブとコメントをそれぞれ自分の行に置いた形                               | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 10.9.8 がほかの形を違って描く                                                                                                                                          | [test: gitgraph/title-and-common-values/acctitle-ls-comment-then-percent-line-kept] [test: gitgraph/title-and-common-values/acctitle-ps-comment-then-percent-line-kept] [test: gitgraph/title-and-common-values/accdescr-ls-comment-then-percent-line-kept] [test: gitgraph/title-and-common-values/accdescr-ps-comment-then-percent-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [gitGraph](./gitgraph.ja.md#frontmatter-yaml)                                                                            | `title: Ignored` を持つ隠れた YAML ブロックの前の、テキストの先頭の改行                                                                                                                                                                                                              | その改行のないテキスト                                                             | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: gitgraph/frontmatter-yaml/prefix-promote-change]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                         | 値のない `accTitle:` または `accDescr:` と、後ろの行の文（`"A":1`）                                                                                                                                                                                                                  | 規則で印字される文（`"A": 1`）                                                     | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 は、コメント行とディレクティブを除いた後で、空白のほかに何かがある次の行を値として読む                                                                          | [fixture: pie/accessibility-lines/a11y-next-join-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| [pie](./pie.ja.md#accessibility-lines)                                                                                   | 空のアクセシビリティの行がラベルの先頭行を取り込んだ後の、ラベルの後続行 `accTitle: x":1`                                                                                                                                                                                            | `accTitle: x": 1`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 は後続行を題として読み、そのテキストが変わる                                                                                                                    | [fixture: pie/accessibility-lines/label-acc-title-continuation-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                         | `accTitle: Value %% note`。値の後の `%%` の前に空白 3 つ                                                                                                                                                                                                                             | `accTitle: Value %% note`、`%%` の前に空白 1 つ                                    | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 は、`%%` とその後ろを title の一部として読む                                                                                                                    | [fixture: pie/accessibility-lines/acc-title-percent-gap-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                         | `accTitle: Value %%{}%%`。値の後の、空白を除いて語の文字が続かない `%%{` の前に空白 3 つ                                                                                                                                                                                             | `accTitle: Value %%{}%%`、`%%{` の前に空白 1 つ                                    | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 は、`%%{}%%` を title の一部として読む                                                                                                                          | [fixture: pie/accessibility-lines/acc-title-empty-directive-gap-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [pie](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)                                                        | `accTitle: T`、空白 2 つ、`%%{init: {`、U+2028 か U+2029、`}}%%`                                                                                                                                                                                                                     | ディレクティブの前を空白 1 つにした同じ形                                          | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 は、空白 2 つのとき題を `T  }}%%`、空白 1 つのとき `T }}%%` と描く                                                                                              | [test: the accTitle: of a pie chart with a directive that holds a line break or a semicolon]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -15589,11 +15590,53 @@ mermaid.js は、閉じていないディレクティブの後ろの空白も取
 `%%{%%{wrap}%%style}%%` の後の `cynefin-beta:%%{wrap}%%complex "#x;"` は
 `cynefin-beta %%{wrap}%% complex "#x;"` と印字します。
 
+cynefin の図では、
+ヘッダーのコロンと `;` の間のディレクティブの前に空白を置くときは、
+その `;` があっても、コロンを除きます。
+`%%{%%{wrap}%%style:#k}%%` の後の `cynefin-beta:%%{wrap}%%;complex` は
+`cynefin-beta %%{wrap}%%; complex` と印字します。
+コロンを除いて印字した行で、
+mermaid.js がディレクティブを取り除いた後に `;` がヘッダーの語に続くときは、
+コロンを残します。
+そのとき mermaid.js は図の種類を読み取れないためです。
+同じディレクティブの後では、`cynefin-beta:%%{wrap}%%;`、
+`cynefin-beta:%%{wrap:x ;complex`、
+`"style:#x;;"` の行の前の `cynefin-beta:%%{wrap}%%;complex` は変わりません。
+この空白は、ディレクティブが閉じていないときも、ヘッダーの語と文を離します。
+`cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;"` は
+`cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;"` と印字します。
+`"style:#x;;"` の行の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` は
+`cynefin-beta %%{x y %%{wrap}%%complex "A;"` と印字します。
+閉じていないディレクティブの後ろの空白は書かれたまま印字し、
+次のディレクティブの前に空白を足しません。
+
+[fixture: cynefin/header/colon-before-unclosed-directive-and-statement-removed]
+[fixture: cynefin/header/colon-between-unclosed-and-closed-directives-before-statement-removed]
+[fixture: cynefin/header/colon-between-unclosed-directives-before-statement-removed]
+[fixture: cynefin/header/space-after-unclosed-directive-kept]
+[fixture: cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-removed]
+[fixture: cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-removed]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-removed]
+[fixture: cynefin/header/colon-before-directives-and-semicolon-removed]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-tab-removed]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-at-line-end-kept]
+[fixture: cynefin/header/colon-before-space-and-unclosed-directive-semicolon-kept]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-on-kept-line-kept]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-hidden-form-kept]
+[fixture: cynefin/header/colon-before-spaced-semicolon-at-line-end-removed]
+[fixture: cynefin/header/colon-before-nested-directive-and-semicolon-at-line-end-kept]
+[fixture: cynefin/header/colon-before-nested-directive-semicolon-and-comment-kept]
+[fixture: cynefin/header/colon-before-nested-directive-semicolon-and-next-line-statement-kept]
+[fixture: cynefin/header/colon-before-closed-and-nested-directives-and-semicolon-kept]
+[fixture: cynefin/header/colon-before-unclosed-and-nested-directives-and-semicolon-kept]
+[fixture:
+cynefin/header/colon-before-unclosed-directive-and-semicolon-kept] [fixture:
+cynefin/header/colon-before-unclosed-and-closed-directives-and-semicolon-kept]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-comment-kept]
+
 [fixture: radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
 [fixture: radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
 [fixture: radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
-[fixture: cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-kept]
-[fixture: cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-kept]
 [fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
 [fixture: radar/header/colon-with-separating-space-before-unclosed-directive-removed]
 [fixture: cynefin/header/colon-after-closed-directive-before-closed-directive-removed]
@@ -19836,10 +19879,19 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   2 回目の除去でキーワードが消える文は、読まれません。
   その上の空の `accTitle:` は、除去で消える部分を越えた行を値にするので、
   そこにある空白を伴う `%%` の行は、空白を残します。
-  1 回の除去で残る文章が構文解析できないときは、2 回目の除去をせず、
-  その文章から決めます。
+  1 回の除去で残る文章を構文解析できない pie と gitGraph では、
+  値のない `accTitle:` か `accDescr:` の行ごとに、後の文を、
+  行の手前に `%%` がない最初の文まで、
+  文の始まりから終わりまで書かれたまま残します。
+  同じ行の `%%` の後の文は、2 回目の除去で消えることがあるからです。
+  残す文の手前の `%%` と空白だけの行は行末の空白を残し、後に文がなければ、
+  テキストの末尾までの同じ行も残します。
+  ほかの文と行は通常どおり印字します。
+  1 回の除去で残る文章から、どの後続行が値になるかは決めません。
   `%%{%%{x}%%y: !`、U+2028、`Z}%%` では、残るディレクティブが U+2028 で終わり、
   その後の `Z}%%` は構文解析できません。
+  残る文章を構文解析できるときは、通常の値の行の規則を適用します。
+  空のアクセシビリティの行がない図は、通常どおり印字します。
   値の後ろの同じ行の文は、そうした文ではありません。
   mermaid.js がディレクティブを取り除いた後で同じ行に残る `%%` は、
   それ自体が値の先頭になることがあります。
@@ -19856,6 +19908,34 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   固定した文法では値が `%%` の前で終わります。
   `accDescr` のブロックと、その文法で空の値と同じように組になる文は、
   末尾まで書かれたまま残します。
+  pie で複数行のラベルの 1 行目がそうした値であり、ラベルの後続行が、
+  字下げを除いて `accTitle:` または `accDescr:` で始まるときも、
+  閉じの引用符の後のコロンと数を含め、区分の末尾まで残します。
+  対象にする版の一部は後続行を別のアクセシビリティの値として読むので、
+  そのコロンの空白を変えると、アクセシビリティのテキストが変わります。
+  詳しくは
+  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+  を参照してください。
+  ほかのラベルには、上の値の行の規則を適用します。
+
+  [fixture: pie/accessibility-lines/label-acc-title-continuation-kept]
+  [fixture: pie/accessibility-lines/label-acc-descr-continuation-kept]
+  [fixture: pie/accessibility-lines/label-ordinary-continuation-spaced]
+  [test: pie/accessibility-lines/unparsed-removal-p5-kept]
+  [test: pie/accessibility-lines/unparsed-removal-p6-kept]
+  [test: pie/accessibility-lines/unparsed-removal-whitespace-kept]
+  [test: pie/accessibility-lines/unparsed-removal-nonempty-spaced]
+  [fixture: pie/accessibility-lines/parsed-removal-row-kept]
+  [test: gitgraph: unparsed removal after an empty accessibility line]
+
+  [fixture: pie/accessibility-lines/label-acc-title-continuation-indented-kept]
+  [test: pie/accessibility-lines/unparsed-removal-later-rows-spaced]
+  [test: pie/accessibility-lines/unparsed-removal-later-title-spaced]
+  [test: gitgraph: later statements after an unparsed removal]
+  [test: pie/accessibility-lines/unparsed-removal-removed-row-kept]
+  [test: pie/accessibility-lines/unparsed-removal-consecutive-empty-kept]
+  [test: pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
+  [test: gitgraph: a statement the second removal takes]
 
   [fixture: pie/accessibility-lines/acc-title-after-inline-comment-keeps-row]
   [fixture: pie/accessibility-lines/acc-title-after-hidden-form-keeps-row]
