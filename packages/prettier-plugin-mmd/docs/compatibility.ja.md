@@ -19996,7 +19996,7 @@ flowchart/directives/unclosed-word-argument-line-end-before-indented-line]
 [test: a no-break space before a treeView node that moves to the next line]
 [test: a no-break space before the closing of a railroad call that breaks]
 
-ブロックを閉じる `end` や `}` がディレクティブの行に残るとき、
+`end` か、文の並びや説明を閉じる `}` がディレクティブの行に残るとき、
 ディレクティブが取る空白は書かれたままで、その後に空白を足さない。
 `B["style:#x"]; %%{x y end;C[#p;]` の `end` の前の空白は 1 つのままになる。
 ディレクティブだけが入った波括弧の中で、
@@ -20007,6 +20007,8 @@ mermaid.js はその空白をすべてディレクティブと一緒に取り除
 
 [fixture: flowchart/directives/unclosed-directive-before-end-on-its-line]
 [fixture: flowchart/directives/unclosed-directive-tab-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directives-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directive-before-end-on-the-header-line]
 [fixture:
 flowchart/directives/swimlane-unclosed-directive-before-end-on-its-line]
 [fixture: agentflow/directives/unclosed-directive-before-end-on-its-line]
@@ -20016,12 +20018,14 @@ er/directives/unclosed-directive-before-end-on-its-line] [fixture:
 block/directives/unclosed-directive-before-end-on-its-line] [test: a no-break
 space that a directive takes before an end on its line] [test: a U+2028 that a
 directive takes before an end on its line]
+[test: a U+2029 that ends free text of a directive before an end on its line]
 [fixture: er/directives/unclosed-directive-before-directive-in-braces]
 [fixture: er/directives/unclosed-directive-against-directive-in-braces]
 [fixture: pie/accessibility-lines/unclosed-directive-before-directive-in-block]
 [fixture: state/directives/unclosed-directive-before-directive-in-braces]
 [fixture: usecase/directives/unclosed-directive-before-directive-in-braces]
 [test: a U+2028 that a directive takes before a directive in braces]
+[test: a U+2028 that ends free text of a directive before a directive in braces]
 
 ## 行の規則が文の値の前で無視する `;`
 
