@@ -15323,15 +15323,21 @@ with whitespace before the directive, before the colon, or on both sides
 rejected by every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 and `cynefin-beta %%{x}%%` with no colon is not changed. The colon stays too in
-two cases where the header line is kept as written for a description block. In
-the first, without the colon the line rule would read a `;` that it ignores:
+two cases where the header line is kept as written, for a description block or
+for a cynefin or a radar statement that starts on it and is printed as written
+for a later line. In the first, without the colon the line rule would read a `;`
+that it ignores:
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};` is not
 changed. In the second, a directive that is not closed stands before the colon,
 with at most whitespace and other directives between them. mermaid.js removes
 every directive, and with one that is not closed the whitespace after it, so
 without the colon a statement could join the header:
-`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed.
+`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed,
+and neither is `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
+`"style:""#x;"`.
 
+[fixture: cynefin/header/colon-kept-before-statement-kept-for-later-line]
+[fixture: radar/header/colon-kept-before-statement-kept-for-later-line]
 [fixture: cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
 cynefin/header/colon-before-directive-after-unclosed-kept] [fixture:
 cynefin/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:

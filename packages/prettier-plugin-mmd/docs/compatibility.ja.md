@@ -15474,8 +15474,10 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照してください。
 コロンのない `cynefin-beta %%{x}%%` は変えません。
-説明ブロックのためにヘッダーの行を書かれたまま残す場合は、
-次の 2 つのときもコロンを残します。
+ヘッダーの行を書かれたまま残す場合は、次の 2 つのときもコロンを残します。
+行を残すのは、説明ブロックのためと、
+その行で始まる cynefin か radar
+の文を後の行のために書かれたまま印字するときです。
 1 つ目は、コロンを除くと、行の規則が無視していた `;` を読むようになるときです。
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};`
 は変えません。
@@ -15485,7 +15487,11 @@ mermaid.js はディレクティブをすべて取り除き、
 閉じていないものは後ろの空白も一緒に取り除きます。
 そのため、コロンを除くと、後の文が見出しにつながることがあります。
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` は変えません。
+行 `"style:""#x;"` の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;"`
+も変えません。
 
+[fixture: cynefin/header/colon-kept-before-statement-kept-for-later-line]
+[fixture: radar/header/colon-kept-before-statement-kept-for-later-line]
 [fixture: cynefin/header/colon-kept-for-ignored-semicolon]
 [fixture: cynefin/header/colon-before-directive-after-unclosed-kept]
 [fixture: cynefin/header/colon-before-space-and-directive-after-unclosed-kept]
