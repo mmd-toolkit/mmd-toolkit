@@ -19925,22 +19925,30 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
     [fixture: pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
 
-  - title か `accTitle:` か `accDescr:` の文より後に、
-    隠れた YAML のブロックに `"` がある場合。
-    そのブロックから残します。
-    10.9.8 はそうした文がブロックの開きの `---` を取り込むと、
-    ブロックを図の本文として読むので、その引用符が文字列を開きます。
+  - 10.9.8 が開きの `---` を文に取り込むブロックか、
+    それより後の隠れた YAML のブロックに `"` がある場合。
+    `"` があるブロックから残します。
+    取り込むのは、値のない `accTitle:` か `accDescr:` の行の後で、
+    その版が最初に読む行にあるブロックです。
+    `title---` のように、pie の `title` の行で始まるブロックも同じです。
+    その版は `"` があるブロックを図の本文として読むので、
+    その引用符が文字列を開きます。
 
     [fixture: pie/accessibility-lines/quoted-yaml-kept]
     [fixture: pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
     [fixture: pie/accessibility-lines/quoted-yaml-below-title-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-header-title-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-split-title-marker-kept]
     [fixture: pie/accessibility-lines/quoted-yaml-after-hidden-block-kept]
     [fixture: gitgraph/title-and-common-values/quoted-yaml-kept]
 
-    そうした文が上になければ、10.9.8 はブロックの `---` を受け付けないので、
-    ブロックは何も残しません。
+    ほかの隠れた YAML のブロックは、何も残しません。
 
     [fixture: pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-title-with-text-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-title-line-alone-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-acc-line-with-value-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-past-the-value-line-spaced]
 
   - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
     ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。

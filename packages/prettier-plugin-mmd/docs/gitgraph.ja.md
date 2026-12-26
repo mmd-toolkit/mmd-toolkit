@@ -863,11 +863,13 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   [test: gitgraph: a statement the second removal takes]
   [test: gitgraph: a statement the second removal takes over a line feed]
 
-- title か `accTitle:` か `accDescr:` の文より後に、
-  隠れた YAML のブロックに `"` がある場合。
-  そのブロックから残します。
-  10.9.8 はそうした文がブロックの開きの `---` を取り込むと、
-  ブロックを図の本文として読むので、その引用符が文字列を開きます。
+- 10.9.8 が開きの `---` を文に取り込むブロックか、
+  それより後の隠れた YAML のブロックに `"` がある場合。
+  `"` があるブロックから残します。
+  取り込むのは、値のない `accTitle:` か `accDescr:` の行の後で、
+  その版が最初に読む行にあるブロックです。
+  その版は `"` があるブロックを図の本文として読むので、
+  その引用符が文字列を開きます。
 
   [fixture: title-and-common-values/quoted-yaml-kept]
 

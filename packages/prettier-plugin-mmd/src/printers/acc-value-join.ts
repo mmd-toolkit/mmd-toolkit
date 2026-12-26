@@ -36,7 +36,12 @@ interface BodyItem {
 
 /** A statement of a body with the texts that mermaid.js ignores after it. */
 interface BodyStatement extends BodyItem {
-  readonly textAfter?: readonly { readonly range: readonly [number, number] }[]
+  /** The kind of a text that mermaid.js ignores, which stands as a statement. */
+  readonly kind?: string
+  readonly textAfter?: readonly {
+    readonly kind?: string
+    readonly range: readonly [number, number]
+  }[]
 }
 
 /**
@@ -128,26 +133,35 @@ function findLeftDirectiveLine(source: Source): number {
 }
 
 /**
- * Where the first hidden yaml block that holds a `"` below a title or an
- * accessibility statement starts, or Infinity. 10.9.8 can take the `---` that
- * opens such a block into such a statement and reads what follows as text of
- * the diagram, where the `"` opens a string. Without one it rejects the block.
+ * Where the hidden yaml block starts that begins on the line of a `title` of a
+ * pie chart, as of `title---`, or Infinity. 10.9.8 reads its `---` as the
+ * title. A gitGraph has no title in that version.
  */
-function findQuotedYaml(source: Source): number {
+function findTitleMarker(source: Source, item: BodyStatement): number {
+  if (item.type !== "PieTitleStatement") return Infinity
+  const block = item.textAfter?.find(
+    ({ kind, range }) =>
+      kind === "yaml-block" &&
+      !readByOldestVersion(source, item.range[0], range[0]).includes("\n"),
+  )
+  return block?.range[0] ?? Infinity
+}
+
+/**
+ * Where the first hidden yaml block that holds a `"` at or after `from` starts,
+ * or Infinity. `from` is the first block whose `---` 10.9.8 takes into a
+ * statement: that version then reads what follows as text of the diagram, where
+ * the `"` opens a string.
+ */
+function findQuotedYaml(source: Source, from: number): number {
   let found = Infinity
-  let belowStatement = false
   traverseNodes(source.root.body, {
     enterNode(node) {
       if (
-        node.type.endsWith("TitleStatement") ||
-        node.type.endsWith("AccDescrStatement")
-      )
-        belowStatement = true
-      else if (
-        belowStatement &&
         (node.type === "PieIgnoredText" ||
           node.type === "GitgraphIgnoredText") &&
         node.kind === "yaml-block" &&
+        node.range[0] >= from &&
         source.text.slice(...node.range).includes('"')
       )
         found = Math.min(found, node.range[0])
@@ -179,9 +193,9 @@ function joinedOf(source: Source) {
     let tailStart: number | undefined,
       /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
       valueFrom: number | undefined
+    /** The first hidden yaml block whose `---` 10.9.8 takes into a statement. */
+    let markerTaken = Infinity
     for (const item of items) {
-      if (item.type.endsWith("IgnoredText")) continue
-      const itemEnd = itemEndOf(item)
       // Only a statement that starts on the first line that 10.9.8 reads after
       // an empty one is its value: a line with no statement can be the value
       // too (docs/compatibility.md, Accessibility lines that the oldest
@@ -191,6 +205,13 @@ function joinedOf(source: Source) {
         !readByOldestVersion(source, valueFrom, item.range[0])
           .trimStart()
           .includes("\n")
+      if (item.type.endsWith("IgnoredText")) {
+        if (isValue && item.kind === "yaml-block")
+          markerTaken = Math.min(markerTaken, item.range[0])
+        continue
+      }
+      const itemEnd = itemEndOf(item)
+      markerTaken = Math.min(markerTaken, findTitleMarker(source, item))
       if (afterEmptyAcc || isValue) kept.add(item)
       if (afterEmptyAcc) paired.add(item)
       if (isValue) values.add(item)
@@ -210,7 +231,7 @@ function joinedOf(source: Source) {
     const from = minOf([
       tailStart ?? Infinity,
       findLeftDirectiveLine(source),
-      findQuotedYaml(source),
+      findQuotedYaml(source, markerTaken),
     ])
     if (from !== Infinity) {
       const before = items.findLast((item) => itemEndOf(item) <= from)

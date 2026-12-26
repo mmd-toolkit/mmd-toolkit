@@ -510,20 +510,27 @@ supplies a value or which statement a removal takes:
   pie/accessibility-lines/unparsed-removal-label-makes-empty-line] [test: pie: a
   row after a nested directive whose remainder does not parse]
 
-- A hidden yaml block that holds a `"` stands below a title, an `accTitle:`, or
-  an `accDescr:` statement: the text stays from the block. Where 10.9.8 takes
-  the `---` that opens the block into such a statement, it reads the block as
-  text of the diagram, where the quote opens a string.
+- A hidden yaml block that holds a `"` is, or stands below, a block whose
+  opening `---` 10.9.8 takes into a statement: the text stays from the block
+  that holds the `"`. Such a block stands on the first line that that version
+  reads after an `accTitle:` or `accDescr:` line with no value, or starts on the
+  line of a pie `title`, as `title---`. That version reads the block that holds
+  the `"` as text of the diagram, where the quote opens a string.
 
   [fixture: accessibility-lines/quoted-yaml-kept] [fixture:
   accessibility-lines/quoted-yaml-after-comment-and-directive-kept] [fixture:
   accessibility-lines/quoted-yaml-below-title-kept] [fixture:
+  accessibility-lines/quoted-yaml-below-header-title-kept] [fixture:
+  accessibility-lines/quoted-yaml-below-split-title-marker-kept] [fixture:
   accessibility-lines/quoted-yaml-after-hidden-block-kept]
 
-  Without such a statement above it that version does not accept the `---` of
-  the block, so the block keeps nothing.
+  Any other hidden yaml block keeps nothing.
 
   [fixture: accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-title-with-text-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-title-line-alone-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-acc-line-with-value-spaced]
+  [fixture: accessibility-lines/quoted-yaml-past-the-value-line-spaced]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement that runs over several lines once the directives are removed, as a

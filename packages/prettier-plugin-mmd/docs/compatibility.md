@@ -19884,22 +19884,30 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     [fixture:
     pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
 
-  - A hidden yaml block that holds a `"` stands below a title, an `accTitle:`,
-    or an `accDescr:` statement: the text stays from the block. Where 10.9.8
-    takes the `---` that opens the block into such a statement, it reads the
-    block as text of the diagram, where the quote opens a string.
+  - A hidden yaml block that holds a `"` is, or stands below, a block whose
+    opening `---` 10.9.8 takes into a statement: the text stays from the block
+    that holds the `"`. Such a block stands on the first line that that version
+    reads after an `accTitle:` or `accDescr:` line with no value, or starts on
+    the line of a pie `title`, as `title---`. That version reads the block that
+    holds the `"` as text of the diagram, where the quote opens a string.
 
     [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
     pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
     [fixture: pie/accessibility-lines/quoted-yaml-below-title-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-below-header-title-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-below-split-title-marker-kept] [fixture:
     pie/accessibility-lines/quoted-yaml-after-hidden-block-kept] [fixture:
     gitgraph/title-and-common-values/quoted-yaml-kept]
 
-    Without such a statement above it that version does not accept the `---` of
-    the block, so the block keeps nothing.
+    Any other hidden yaml block keeps nothing.
 
     [fixture:
     pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-title-with-text-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-title-line-alone-spaced]
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-below-acc-line-with-value-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-past-the-value-line-spaced]
 
   - An empty `accTitle:` or `accDescr:` line takes as its value the first line
     of a statement that runs over several lines once the directives are removed,

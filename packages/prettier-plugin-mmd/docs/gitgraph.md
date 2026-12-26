@@ -811,10 +811,12 @@ value or which statement a removal takes:
   statement the second removal takes] [test: gitgraph: a statement the second
   removal takes over a line feed]
 
-- A hidden yaml block that holds a `"` stands below a title, an `accTitle:`, or
-  an `accDescr:` statement: the text stays from the block. Where 10.9.8 takes
-  the `---` that opens the block into such a statement, it reads the block as
-  text of the diagram, where the quote opens a string.
+- A hidden yaml block that holds a `"` is, or stands below, a block whose
+  opening `---` 10.9.8 takes into a statement: the text stays from the block
+  that holds the `"`. Such a block stands on the first line that that version
+  reads after an `accTitle:` or `accDescr:` line with no value. That version
+  reads the block that holds the `"` as text of the diagram, where the quote
+  opens a string.
 
   [fixture: title-and-common-values/quoted-yaml-kept]
 
