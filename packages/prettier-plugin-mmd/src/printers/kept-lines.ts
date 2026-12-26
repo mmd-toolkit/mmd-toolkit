@@ -105,8 +105,8 @@ export interface KeptLines {
    */
   readonly unjoined?: ReadonlySet<number>
   /**
-   * The starts of subgraph closings printed on lines of their own, in
-   * source order. Gaps inside statements need these before the block prints.
+   * The starts of graph closings printed on lines of their own, in source
+   * order. Gaps and descriptions need these before the block prints.
    */
   readonly splitClosings?: readonly number[]
 }
@@ -368,17 +368,15 @@ export function ignoredSemicolonAtCommentEnd(
  * Whether the line rule ignores the `;` at `offset` on its line as written
  * (common.md, The `style` and `classDef` lines), whether or not the tree has it
  * as a token: a `;` inside a comment that the line rule ignores is read through,
- * as one after it is. With `start`, whether it is still ignored on a line that
- * starts there.
+ * as one after it is. With `start` or `end`, read just that part of the line.
  */
 export function isIgnoredByLineRule(
   source: Source,
   offset: number,
   start: number = lineStartOf(source, offset),
+  end: number = lineEndOf(source, offset),
 ): boolean {
-  return ignoredSemicolonsIn(
-    readSegments(source, start, lineEndOf(source, offset)),
-  ).includes(offset)
+  return ignoredSemicolonsIn(readSegments(source, start, end)).includes(offset)
 }
 
 /**
@@ -4335,10 +4333,12 @@ function statementLineOf(
 }
 
 /**
- * The line of `offset` for the separator rule. In a flowchart, each subgraph
- * closing that the block printer moves ends the preceding line and starts
- * the next, including a `;` that is a statement of the enclosing subgraph
- * (docs/flowchart.md, Semicolons).
+ * The line of `offset` for descriptions and the separator rule. Without the
+ * statements of the diagram, each graph closing that the block printer moves
+ * ends the preceding line and starts the next, including a `;` of the
+ * enclosing block (docs/flowchart.md, Semicolons, and docs/agentflow.md, Kept
+ * lines). With them, as for the separators of an agentflow diagram, the line
+ * is read by its statements.
  */
 export function printedLineOf(
   source: Source,
@@ -4347,7 +4347,8 @@ export function printedLineOf(
 ): PrintedLine {
   const first = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
-  const splitClosings = kept?.splitClosings
+  const splitClosings =
+    statements === undefined ? kept?.splitClosings : undefined
   if (splitClosings === undefined) {
     if (source.root.body.type === "StateDiagram" || kept?.verbatim.has(first))
       return { first, end, semicolons: "written" }
@@ -4395,7 +4396,10 @@ export function separatorsDecideLineRule(
   if (decides === undefined) {
     const segments = withoutDroppedSemicolons(source, line)
     const { kept } = found.rules
-    if (kept?.splitClosings !== undefined) {
+    if (
+      found.rules.statements === undefined &&
+      kept?.splitClosings !== undefined
+    ) {
       const text = segments.map((segment) => segment.text).join(" ")
       decides =
         segments.length > 1 &&

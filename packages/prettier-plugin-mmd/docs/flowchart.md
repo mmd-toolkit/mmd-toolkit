@@ -530,6 +530,12 @@ statements-one-per-line/block-opening-gap-before-text-directive] [fixture:
 statements-one-per-line/block-opening-gap-with-style] [fixture:
 statements-one-per-line/block-opening-gap-with-label]
 
+In `A-->click;style A fill:red;accDescr{# note}`, the `:` still reaches the `#`,
+but there is no `;` after that `#`. The line rule leaves the `;` after `red` in
+place, so the formatter prints `A --> click;style A fill: red;accDescr: # note`.
+
+[fixture: statements-one-per-line/block-opening-gap-without-final-semicolon]
+
 In `style A fill:red;accDescr{# d};` the statements split onto separate lines,
 so the `;` drops and the description is printed `accDescr: # d`. In
 `style A fill:red;accDescr{%%{init: {}}%%# d};`, printing the directive with the
@@ -552,6 +558,24 @@ on the header line after `subgraph s["x:"];`.
 [fixture: statements-one-per-line/two-descriptions-after-label] [fixture:
 statements-one-per-line/two-descriptions-in-body] [fixture:
 statements-one-per-line/two-descriptions-on-header]
+
+In the body of a subgraph, the same line ending in `accDescr {d};end` also
+splits. Moving `end` to its own line leaves the ignored `;` last on the line, so
+it no longer holds the two blocks together. The formatter prints `accDescr: d`
+between the two lines of `;` and puts `end` on the next line.
+
+[fixture: statements-one-per-line/two-descriptions-after-label-before-end]
+
+In `A-->click;B["style:#x"];accDescr %%{x}%%{a};accDescr {d};`, the label itself
+makes the line rule match. Ending the line after `a` would make it ignore the
+`;` that separates the vertex from the first description. The formatter keeps
+the first block on the line with its braces and prints
+`A --> click;B["style:#x"];accDescr %%{x}%% { a };accDescr: d;`. The last `;` is
+still ignored. The same holds after `click A "style:#x";`, where the match is in
+a tooltip.
+
+[fixture: statements-one-per-line/two-descriptions-after-label-with-hash]
+[fixture: statements-one-per-line/two-descriptions-after-tooltip-with-hash]
 
 After `A-->click;style A fill:#f00,stroke:red;`, the formatter prints
 `accDescr {a};accDescr {d};` as `accDescr { a };accDescr: d;`. With a directive

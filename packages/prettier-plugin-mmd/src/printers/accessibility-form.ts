@@ -3,10 +3,10 @@ import { visitorKeys } from "@mmd-toolkit/parser"
 import {
   type KeptLines,
   editsChangeSemicolons,
-  nodesAt,
-  splitsClosing,
   findSemicolonLines,
   holdsOwnSemicolonIn,
+  isIgnoredByLineRule,
+  nodesAt,
   lineEndOf,
   lineStartOf,
   printedLineOf,
@@ -16,10 +16,9 @@ import { appendItems } from "./collections.ts"
 import {
   type GraphLayouts,
   type GraphStatement,
-  holdsStatements as isGraphContainer,
+  isStyleStatement,
 } from "./graph-kept-lines.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
-import { findGraphEndKeyword } from "./graph-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findTokensBetween,
@@ -42,7 +41,7 @@ import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
 import { takesSpaceAfterRewrittenText } from "./gap.ts"
 import { leadingBlankEdits } from "./statement-rules.ts"
-import { collapseRuns, findTextStart, staysAsWritten } from "./text-runs.ts"
+import { collapseRunEdits, findTextStart } from "./text-runs.ts"
 
 /**
  * The diagram types whose form with the `:` ends the text before a `%%` and
@@ -150,7 +149,6 @@ interface DescriptionBlockParts {
   readonly afterText: readonly Token[]
   /** The range of the text, without the whitespace around it. */
   readonly value: Range
-  readonly text: string
 }
 
 /**
@@ -296,7 +294,6 @@ function readBlockText(
       (textOf(source, inner[last]).length -
         textOf(source, inner[last]).trimEnd().length),
   ]
-  const text = source.text.slice(...textRange)
   const spelled = textRead(source, ...textRange)
   // A lexer that reads a whole line starting at its beginning reads a line
   // with `direction` as the direction of the diagram, before or after the rule
@@ -344,7 +341,6 @@ function readBlockText(
     beforeText,
     afterText,
     value: textRange,
-    text,
   }
 }
 
@@ -357,6 +353,31 @@ export function isHeldByColonForm(
   statement: Omit<DescriptionBlock, "type">,
 ): boolean {
   return readBlockText(source, statement, []) !== undefined
+}
+
+/**
+ * Whether ending the line at `end` makes the line rule ignore a `;` before the
+ * block that ends a statement without styles, as after `B["style:#x"]` or
+ * `click A "style:#x"`, and that it does not ignore on the whole line. The line
+ * does not end there. After a `style` statement the split is left to the check
+ * of the rewritten line, which keeps the line as written (common.md, Style and
+ * classDef lines, and docs/flowchart.md, Statements one per line).
+ */
+function losesSeparatorBefore(
+  source: Source,
+  [start, limit]: Range,
+  [from, end]: Range,
+): boolean {
+  const tokens = findTokensBetween(source, start, from)
+  return tokens.some(
+    (token, index) =>
+      token.type === "Punctuator" &&
+      token.value === ";" &&
+      index > 0 &&
+      !nodesAt(source, tokens[index - 1].range[0]).some(isStyleStatement) &&
+      isIgnoredByLineRule(source, token.range[0], start, end) &&
+      !isIgnoredByLineRule(source, token.range[0], start, limit),
+  )
 }
 
 /**
@@ -377,30 +398,26 @@ function followingOf(
   if (!holdsStatementAfter(source, end)) {
     return commentsAfterAllowed(source, end) ? "trivia" : undefined
   }
-  if (kept?.joined.has(line) && semicolon !== undefined) {
-    const [container] = nodesAt(source, semicolon)
-    if (
-      container === undefined ||
-      !isGraphContainer(container) ||
-      container.body.at(-1) !== statement
-    )
-      return undefined
-    const closing = findGraphEndKeyword(source, container).range[0]
-    return closing < lineEndOf(source, end) &&
-      textRead(source, end, closing).trim() === "" &&
-      commentsAfterAllowed(source, end) &&
-      splitsClosing(source, kept, closing)
-      ? closing
-      : undefined
-  }
   // A C4 diagram keeps the statements next to an empty block on their line.
   if (source.root.diagramType === "c4") return undefined
+  const { first: start, end: limit } = printedLineOf(source, end - 1, { kept })
+  const closingMoves = limit < lineEndOf(source, end)
+  if (kept?.joined.has(line) && semicolon !== undefined) {
+    return closingMoves &&
+      textRead(source, end, limit).trim() === "" &&
+      commentsAfterAllowed(source, end)
+      ? limit
+      : undefined
+  }
+  if (
+    kept?.joined.has(line) &&
+    losesSeparatorBefore(source, [start, limit], statement.range)
+  )
+    return undefined
   if (!findSemicolonLines(source).has(line)) return end
   // An ignored `;` before a closing that moves is last on the printed line.
   // It no longer keeps the statements before the closing together.
-  const printed = printedLineOf(source, end - 1, { kept })
-  return printed.end < lineEndOf(source, end) &&
-    !holdsOwnSemicolonIn(source, printed.first, printed.end)
+  return closingMoves && !holdsOwnSemicolonIn(source, start, limit)
     ? end
     : undefined
 }
@@ -461,24 +478,57 @@ export function printAccessibilityLine(
   ) {
     return undefined
   }
-  // Whitespace before a directive that follows the text is kept as one space,
-  // or none where the source has none.
-  // The first one takes the space also where it touches the text, in a diagram
-  // type that prints one there at the end of a line.
-  const trailingDirectives = block.afterText
-    .map(
-      (token, index) =>
-        (isWhitespace(source.text[token.range[0] - 1]) ||
-        (index === 0 && takesSpaceAfterRewrittenText(source, token))
-          ? " "
-          : "") + textOf(source, token),
+  let text = printedToken(source, block.keyword)
+  let from = block.keyword.range[1]
+  for (const { range, replacement } of printedColonEdits(source, block)) {
+    text += source.text.slice(from, range[0]) + replacement
+    from = range[1]
+  }
+  return text
+}
+
+/**
+ * The printed colon form, as edits of the gaps so that the line rule still
+ * sees each directive and semicolon at its source offset. A treemap can keep
+ * its body as written, so its rewritten blocks need this spacing even when
+ * there is no later layout (docs/treemap.md, Semicolons).
+ */
+function printedColonEdits(
+  source: Source,
+  block: DescriptionBlockParts,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  let from = block.keyword.range[1]
+  // In the common line form the directives before the colon touch the
+  // keyword. Graphs space these directives in their own layout.
+  for (const directive of block.beforeBrace) {
+    edits.push({ range: [from, directive.range[0]], replacement: "" })
+    from = directive.range[1]
+  }
+  const start = block.beforeText[0]?.range[0] ?? block.value[0]
+  edits.push({ range: [from, start], replacement: ": " })
+  if (block.beforeText.length > 0) {
+    const textStart = findTextStart(
+      source,
+      [start, block.value[1]],
+      isSpaceOrTab,
     )
-    .join("")
-  return `${printedToken(source, block.keyword)}: ${
-    staysAsWritten(source, ...block.value)
-      ? block.text
-      : collapseRuns(block.text)
-  }${trailingDirectives}`
+    appendItems(edits, leadingBlankEdits(source, textStart, " "))
+  }
+  appendItems(edits, collapseRunEdits(source, ...block.value))
+  // A trailing directive keeps one space where there was whitespace. The
+  // first takes one also where it touches the text in a diagram type that
+  // spaces it at the end of a line.
+  from = block.value[1]
+  for (const [index, token] of block.afterText.entries()) {
+    const space =
+      isWhitespace(source.text[token.range[0] - 1]) ||
+      (index === 0 && takesSpaceAfterRewrittenText(source, token))
+    edits.push({ range: [from, token.range[0]], replacement: space ? " " : "" })
+    from = token.range[1]
+  }
+  edits.push({ range: [from, block.close.range[1]], replacement: "" })
+  return edits
 }
 
 /**
@@ -634,26 +684,16 @@ export function descriptionFormOf(
  * order. The line rule reads through them (common.md, Directives).
  */
 function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
+  if (source.root.body.type === "TreemapDiagram")
+    return printedColonEdits(source, block)
   let gapStart = block.open.range[0]
   while (isWhitespace(source.text[gapStart - 1])) gapStart--
   let textStart = block.open.range[1]
   while (isWhitespace(source.text[textStart])) textStart++
   let textEnd = block.close.range[0]
   while (isWhitespace(source.text[textEnd - 1])) textEnd--
-  // A treemap can keep its body as written to preserve row indentation,
-  // bypassing the layout of the rewritten line. Give its leading directives
-  // the same spacing here as in that layout (docs/treemap.md, Semicolons).
-  const directiveGaps =
-    source.root.body.type === "TreemapDiagram" && block.beforeText.length > 0
-      ? leadingBlankEdits(
-          source,
-          findTextStart(source, [textStart, textEnd], isSpaceOrTab),
-          " ",
-        )
-      : []
   return [
     { range: [gapStart, textStart], replacement: ": " },
-    ...directiveGaps,
     { range: [textEnd, block.close.range[1]], replacement: "" },
   ]
 }

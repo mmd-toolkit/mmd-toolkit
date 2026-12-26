@@ -2152,6 +2152,36 @@ line.
 kept-lines/global-description-with-directive-kept] [fixture:
 kept-lines/global-description-keeps-style-on-line]
 
+With two description blocks before `end`, the formatter checks the line that
+would remain after moving `end`. In a `global` with
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end`, the
+ignored `;` would then be last on the line, so the blocks can split. The second
+description stands on a line without `style`, with each `;` on a line of its
+own.
+
+[fixture: kept-lines/two-descriptions-before-global-end]
+
+Output
+([kept-lines/two-descriptions-before-global-end-output.mmd](../tests/fixtures/agentflow/kept-lines/two-descriptions-before-global-end-output.mmd)):
+
+```mmd
+agentflow-beta TB
+  global
+    A --> click;B["style:"];accDescr: %%{init: {}}%% # a
+    ;
+    accDescr: d
+    ;
+  end
+```
+
+In a `flow` with `A-->click;style A fill:#f00,stroke:red;` followed by
+`accDescr {%%{init: {}}%%a};accDescr {d};end`, splitting after `a` would make
+the line rule ignore the `;` after `stroke:red`. The style would take in the
+first description. Moving only `end` would allow that split on the next
+formatting, so the whole line stays as written, including `end`.
+
+[fixture: kept-lines/two-descriptions-before-flow-end]
+
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
 space after the comma would separate even the second `:` from the `#`. In
@@ -2171,14 +2201,15 @@ A `;` before a directive is treated as in a flowchart (see
 
 Where the `end` of a `flow`, or of `global`, stands on such a line and only `;`,
 whitespace, comments, and directives follow it, the `end` goes to a line of its
-own, and a `;` that stands alone at the top level after it is dropped there, as
-in [Semicolons](./flowchart.md#semicolons): `flow F[x;]; A --> B; end ;  %% c`
-is printed `flow F[x;]; A --> B;` and `end %% c`. A `;` before a directive
-stays, and so does one before a comment that holds a `;` of its own, since the
-line of the `end` then holds a `;` that the line keeps. A statement after the
-`;` keeps the `end` on the line, and the `;` with it. A `;` that the line rule
-ignores next to another `;`, as in `flow F[style:#x;]; A --> B; end ;;`, keeps
-the line as written (see [Semicolons](./flowchart.md#semicolons)).
+own unless the whole line stays as written. A `;` that stands alone at the top
+level after it is dropped there, as in [Semicolons](./flowchart.md#semicolons):
+`flow F[x;]; A --> B; end ;  %% c` is printed `flow F[x;]; A --> B;` and
+`end %% c`. A `;` before a directive stays, and so does one before a comment
+that holds a `;` of its own, since the line of the `end` then holds a `;` that
+the line keeps. A statement after the `;` keeps the `end` on the line, and the
+`;` with it. A `;` that the line rule ignores next to another `;`, as in
+`flow F[style:#x;]; A --> B; end ;;`, keeps the line as written (see
+[Semicolons](./flowchart.md#semicolons)).
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:

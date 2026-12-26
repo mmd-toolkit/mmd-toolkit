@@ -2,7 +2,7 @@ import {
   descriptionFormOf,
   isEmptyStatementInBlock,
 } from "./accessibility-form.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
 import type {
   FlowchartStyleStatement,
   AgentflowStyleStatement,
@@ -33,6 +33,7 @@ import {
   joinsNextLine,
   lineEndOf,
   lineStartOf,
+  splitsClosing,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import type { TextEdit } from "./layout.ts"
@@ -45,6 +46,7 @@ import {
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
+import { findGraphEndKeyword } from "./graph-layout.ts"
 import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
@@ -63,6 +65,7 @@ export interface GraphKeptLines<
 > extends KeptLines {
   readonly statements: readonly Statement[]
   readonly afterWords: ReadonlySet<number>
+  readonly splitClosings: readonly number[]
 }
 
 type FlowchartStyles =
@@ -124,9 +127,7 @@ export function findSemicolonLeftByBlock(
 }
 
 /** The style-bearing family shared by both graph line rules. */
-function isStyleStatement(
-  statement: GraphStatement,
-): statement is StyleStatement {
+export function isStyleStatement(statement: Node): statement is StyleStatement {
   return (
     isFlowchartStyleStatement(statement) ||
     statement.type === "AgentflowStyleStatement" ||
@@ -138,7 +139,7 @@ function isStyleStatement(
 
 /** A statement whose styles use the flowchart layout, also in swimlane. */
 export function isFlowchartStyleStatement(
-  statement: GraphStatement,
+  statement: Node,
 ): statement is FlowchartStyles {
   return (
     statement.type === "FlowchartStyleStatement" ||
@@ -322,13 +323,39 @@ export function findSeparatorsAfterWords(
 }
 
 /**
+ * A gap or a description can be printed before the block that ends its line.
+ * Decide where each `end` starts a line with the block printer's kept lines,
+ * for subgraphs, flows and globals alike (docs/flowchart.md, Statements one
+ * per line, and docs/agentflow.md, Kept lines).
+ */
+export function completeGraphKeptLines<Statement extends GraphStatement>(
+  source: Source,
+  statements: readonly Statement[],
+  kept: KeptLines,
+  separators: readonly WordSeparator[],
+): GraphKeptLines<Statement> {
+  const lines = completeKeptLines(source, kept)
+  const splitClosings: number[] = []
+  for (const container of findNodes(source.root.body, holdsStatements)) {
+    const start = findGraphEndKeyword(source, container).range[0]
+    if (splitsClosing(source, lines, start)) splitClosings.push(start)
+  }
+  return {
+    ...kept,
+    statements,
+    afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
+    splitClosings: splitClosings.sort((a, b) => a - b),
+  }
+}
+
+/**
  * The separators after words that the lexer needs before a line break. A final
  * `direction` takes the break only when a direction value follows it
  * (diagrams/flowchart.md, The direction line). The printer drops a `;` that
  * stands on a later line outside a subgraph, unless it keeps that line, so the
  * value may follow one. `lines` are the completed kept lines.
  */
-export function findSeparatorsBeforeLineBreaks(
+function findSeparatorsBeforeLineBreaks(
   source: Source,
   separators: readonly WordSeparator[],
   lines: KeptLines,

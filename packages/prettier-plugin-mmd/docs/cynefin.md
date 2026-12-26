@@ -46,6 +46,18 @@ end the line, and `cynefin-beta%%{x}%%:%%{y}%%` is printed
 [fixture: cynefin/header/colon-between-touching-directives-dropped] [fixture:
 cynefin/header/colon-before-comment-dropped]
 
+A statement on the line of the header stays there where its line is
+[kept as written](./compatibility.md#a-description-block-on-one-line) for a
+description block. A space takes the place of a colon that nothing but
+directives separates from that statement:
+`cynefin-beta:complex "style:"accDescr{# d};` is printed
+`cynefin-beta complex "style:"accDescr{# d};`, and
+`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` is printed
+`cynefin-beta %%{wrap}%%complex "style:"accDescr{# d};`.
+
+[fixture: cynefin/header/colon-before-written-line-removed] [fixture:
+cynefin/header/colon-directive-before-written-line-removed]
+
 Move an ordinary first statement to the next line, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 a [flowchart](./flowchart.md#statements-one-per-line) and an

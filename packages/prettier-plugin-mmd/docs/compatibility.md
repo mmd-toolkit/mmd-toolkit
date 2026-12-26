@@ -16276,6 +16276,20 @@ description. The line stays as written.
 [fixture: flowchart/statements-one-per-line/two-descriptions-after-label]
 [fixture: flowchart/statements-one-per-line/two-descriptions-with-directives]
 
+The split after `A-->click;B["style:"];` also works when `end` follows the two
+blocks on that line in a subgraph or a [`global`](./agentflow.md#kept-lines).
+The line rule applies to the line left after moving `end`. In a
+[`flow`](./agentflow.md#kept-lines) with
+`A-->click;style A fill:#f00,stroke:red;` followed by
+`accDescr {%%{init: {}}%%a};accDescr {d};end`, moving only `end` would let the
+next formatting split the line after `a` and lose the `;` after `stroke:red`.
+The whole line stays as written.
+
+[fixture:
+flowchart/statements-one-per-line/two-descriptions-after-label-before-end]
+[fixture: agentflow/kept-lines/two-descriptions-before-global-end] [fixture:
+agentflow/kept-lines/two-descriptions-before-flow-end]
+
 In the ER diagram `A["style:"]accDescr{# d};`, the `:` of `style:` reaches the
 `#` without crossing whitespace. Printing `A["style:"]accDescr: # d;` would
 change the description from `# d` to `# d;`. The same holds in
