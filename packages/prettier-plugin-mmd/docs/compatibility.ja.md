@@ -15160,7 +15160,7 @@ C4 は `Rel_Up`、`Rel_Down`、`Rel_Left`、`Rel_Right` を、`Rel_U`、`Rel_D`�
 長い形は短い形で印字し、`Rel_Back` と `BiRel` は残します。
 railroad 図の EBNF 記法は `::=` を `=` として読みます。
 例は `=` を 35 回書き、`::=` は書かないので、
-行の規則がコメントの外の `;` を無視するのに `:` が必要な場合を除き、
+`:` を取り除くと mermaid.js の行の読み方が変わる場合を除き、
 `::=` は `=` と印字します（[代入](./railroad.ja.md#代入)を参照）。
 packet 図の範囲の始まりと終わりが同じ位置のときは、その位置だけになります。
 例は位置だけを 7 回書き、両端が同じ範囲は書かないので、
@@ -24004,7 +24004,7 @@ treeview/branch-prefixes/box-redraw-prefix-trivia-and-value-protection]
 
 [railroad の規則](./railroad.ja.md)は、選ばれた IR、EBNF、ABNF、PEG の見出し、
 EBNF の任意コンマ、式の構造を保ち、EBNF の `::=` は、
-コメントの外の `;` が無視されるかどうかが変わらなければ `=` と印字します。
+行の読み方が変わらなければ `=` と印字します。
 詳しくは [キーワードや記号の別の綴り](#キーワードや記号の別の綴り)
 を参照してください。
 正規化した Db が同じでも要素が 1 つの call と group は残します。
@@ -24042,7 +24042,8 @@ IR の規則 2 つ、EBNF の規則 2 つ、EBNF の選択肢 2 つ、
 引数をさらに1段深く置きます。
 [コメント](./railroad.ja.md#コメント)を参照。
 値の中のセミコロンは、この配置を妨げません。
-無視されるセミコロンは、保護した配置を使います。
+無視される `;` のために、呼び出しを 1 行に保つことがあります。
+詳しくは[セミコロン](./railroad.ja.md#セミコロン)を参照してください。
 EBNF、ABNF、PEG は平坦な配置を保ちます。
 行は折り返しません。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照。
@@ -24167,11 +24168,13 @@ railroad の `;` を含む行は [`;` を含む行](#-を含む行)に従いま�
 mermaid.js は、そのような行の最後のセミコロンを無視し得ます。
 railroad では規則の必須終端や ABNF のコメントの印がその対象になり得るため、
 行を変えると規則が拒否されたり、コメントがコードとして読まれたりします。
-原文を保つことで、移した後の行規則を予測せずに両方を守ります。
-払うものは、名前、文字列、コメントにこれらの文字列を含む行が、
-コロンや `#` がなくても整形されないことです。
-その他の行は通常どおり整形します。
+印字した行を読み直します（[セミコロン](./railroad.ja.md#セミコロン)を参照）。
+この判定でコメントや図固有の隠れたディレクティブの中の `;` が関係するのは、
+そのコメントやディレクティブの始まりか終わりが変わる場合だけです。
 除かれるディレクティブの中にしかない語は、行を保つ対象にしません。
+
+[fixture: railroad/semicolons/ir-hidden-directive-semicolon-allows-join]
+[fixture: railroad/semicolons/ir-hidden-directive-closed-by-ignored-semicolon]
 
 [fixture: railroad/comments/ir-positions]
 [fixture: railroad/comments/ebnf-positions]

@@ -26,6 +26,7 @@ import {
   isAtLineEnd,
   isClosedDirective,
   isCssWhitespace,
+  isHiddenForm,
   isSeparatorGapReadAsSpaces,
   isInlineWhitespace,
   isLineSeparator,
@@ -2544,15 +2545,22 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
   return omitted
 }
 
+/** Closing marks of railroad block comments and native hidden directives. */
+const railroadClosingMarks: ReadonlyMap<string, string> = new Map([
+  ["/*", "*/"],
+  ["(*", "*)"],
+  ["%%{", "}%%"],
+])
+
 /**
  * Whether the line rule reads the `;` at `offset` as it reads the written text,
  * where it ignores the `;` at the offsets in `written` in the written text and
- * at those in `printed` in the printed lines. A change to a `;` of a comment
- * changes nothing while the comment is still that comment: it begins with its
- * mark and, for a block comment, ends at its first closing mark. A line comment
- * reads to the end of its line, so it also holds a `;` after it on the line,
- * which the line rule takes away from the written text
- * (diagrams/railroad.md, Native comments).
+ * at those in `printed` in the printed lines. Inside a comment or a native
+ * hidden directive, only a change to where it begins or ends counts. A line
+ * comment also holds a `;` after it on its line that the line rule takes away
+ * from the written text. A block comment ends at its first closing mark. A
+ * hidden directive ends at the first `}%%` followed by whitespace or the end of
+ * the text (diagrams/railroad.md, Native comments and Native hidden forms).
  */
 function readsAsWritten(
   source: Source,
@@ -2565,14 +2573,16 @@ function readsAsWritten(
   const { trivia } = source
   let index = findFirstIndex(trivia, ({ range }) => range[0] > offset) - 1
   while (index >= 0 && trivia[index].type === "Directive") index--
-  const comment = trivia.at(index)
-  if (index < 0 || comment?.type !== "Comment" || comment.mark === null)
-    return false
-  const {
-    mark,
-    range: [start, end],
-  } = comment
-  const closing = mark === "/*" ? "*/" : mark === "(*" ? "*)" : undefined
+  const [node] = nodesAt(source, offset)
+  const item =
+    node?.type === "RailroadIgnoredText" && isHiddenForm(node)
+      ? node
+      : trivia[index]
+  if (item === undefined || item.type === "Directive") return false
+  const mark = item.type === "Comment" ? item.mark : "%%{"
+  if (mark === null) return false
+  const [start, end] = item.range
+  const closing = railroadClosingMarks.get(mark)
   if (
     offset >= end &&
     (closing !== undefined || source.text.slice(end, offset).includes("\n"))
@@ -2584,10 +2594,18 @@ function readsAsWritten(
     if (next !== at) at = next - 1
     else if (!printed.has(at)) text += source.text[at]
   }
-  return (
-    text.startsWith(mark) &&
-    (closing === undefined || text.indexOf(closing, 2) === text.length - 2)
-  )
+  if (!text.startsWith(mark)) return false
+  if (closing === undefined) return true
+  for (
+    let at = text.indexOf(closing, mark.length);
+    at !== -1;
+    at = text.indexOf(closing, at + closing.length)
+  ) {
+    const after = at + closing.length
+    if (after === text.length) return true
+    if (item.type === "Comment" || isWhitespace(text[after])) return false
+  }
+  return false
 }
 
 /**
