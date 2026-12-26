@@ -46,11 +46,11 @@ import {
   findSemicolonLeftByBlock,
 } from "./graph-kept-lines.ts"
 
-/** The end of the last block kept with each header, or `"move"` for a split. */
+/** Placement of the blocks is shared by the line and name printers. */
 interface FlowchartKeptLines extends GraphKeptLines<FlowchartStatement> {
   readonly headerBlocks: ReadonlyMap<
     FlowchartSubgraphStatement,
-    number | "move"
+    "keep" | "move"
   >
 }
 
@@ -111,7 +111,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const kept = { joined, verbatim, ownIndentation }
   const lines = completeKeptLines(source, kept)
   // A nested header can keep the line of its parent's separator.
-  const headerBlocks = new Map<FlowchartSubgraphStatement, number | "move">()
+  const headerBlocks = new Map<FlowchartSubgraphStatement, "keep" | "move">()
   const subgraphs = findNodes(
     root.body,
     (node) => node.type === "FlowchartSubgraphStatement",
@@ -121,7 +121,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     const blocks = findBlockRun(source, subgraph)
     if (blocks.length === 0) continue
     const end = findKeptHeaderEnd(source, subgraph, blocks, lines)
-    headerBlocks.set(subgraph, end ?? "move")
+    headerBlocks.set(subgraph, end === undefined ? "move" : "keep")
     if (end === undefined) continue
     // The block can start on the last line of a multiline name or title.
     for (
@@ -215,14 +215,22 @@ function findKeptHeaderEnd(
   if (!canMoveHeaderBlocks(source, subgraph, blocks))
     return blocks.at(-1)?.range[1]
 
-  for (const [index, block] of blocks.entries()) {
+  // Blocks without a value give no member, so the first statement that is not
+  // one decides whether the body already holds what the `;` would add.
+  const first = subgraph.body.find(
+    (statement) =>
+      statement.type !== "FlowchartAccDescrBlockStatement" ||
+      statement.value !== null,
+  )
+  if (first?.type === "FlowchartEmptyStatement") return undefined
+
+  for (const block of blocks) {
     const line = lineStartOf(source, block.range[1] - 1)
     if (!kept.verbatim.has(line) && !kept.joined.has(line)) continue
     const at = findHeaderSemicolonIndex(source, block, subgraph.body)
     if (at === undefined) continue
     const offset = source.root.tokens[at].range[0]
     if (source.ignoredSemicolons.has(offset)) continue
-    if (subgraph.body[index + 1]?.type === "FlowchartEmptyStatement") continue
     // A verbatim line keeps every separator. On a joined line printInlineGap
     // keeps them together only where the line has a semicolon of its own.
     if (

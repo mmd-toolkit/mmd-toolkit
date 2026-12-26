@@ -49,7 +49,6 @@ import {
   findTokenStartingAt,
   isInlineWhitespace,
   isWhitespace,
-  previousRead,
   readDiagramText,
   textRead,
 } from "./source.ts"
@@ -170,7 +169,7 @@ const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
 
 /** The graph containers whose body is visited by the shared line rules. */
 function holdsStatements(
-  statement: Node,
+  statement: GraphStatement,
 ): statement is
   | FlowchartSubgraphStatement
   | AgentflowFlowStatement
@@ -583,26 +582,22 @@ function protectJoinedLine(
       // member has an empty statement of its own.
       if (previous === container)
         return findTokenStartingAt(source, wordEnd - 1)?.value === ";"
-      // After the name and its empty blocks, reading the ignored `;` would
-      // make the blanks before it part of the name (docs/flowchart.md,
-      // Subgraph header). Keep the same id wherever the diagram names it.
+      // After the name and its empty blocks, reading the ignored `;` ends
+      // the header there: the blanks before it stay in the name and those
+      // after it leave it, and some version reads another id either way
+      // (docs/flowchart.md, Subgraph header).
       if (
         container.type === "FlowchartSubgraphStatement" &&
         previous === container.name
       )
-        return (
-          keptHeaderSpace(source, container) === "after-blocks" &&
-          isWhitespace(source.text[previousRead(source, offset)])
-        )
+        return keptHeaderSpace(source, container) === "after-blocks"
       if (
-        previous?.type === "FlowchartAccDescrBlockStatement" ||
-        previous?.type === "AgentflowAccDescrBlockStatement"
-      ) {
-        if (previous.value !== null) return true
-        before = previous.range[0]
-        continue
-      }
-      return previous !== undefined && holdsStatements(previous)
+        previous?.type !== "FlowchartAccDescrBlockStatement" &&
+        previous?.type !== "AgentflowAccDescrBlockStatement"
+      )
+        return false
+      if (previous.value !== null) return true
+      before = previous.range[0]
     }
   }
 

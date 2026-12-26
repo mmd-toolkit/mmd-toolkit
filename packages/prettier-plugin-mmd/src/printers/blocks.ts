@@ -276,12 +276,13 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly keepsOpeningLine?: boolean | "verbatim"
   /**
-   * Where a header kept with its empty description blocks ends. In a stretch
-   * that holds one, each block prints its own body, so only the lines of the
-   * headers and closings can keep the whole stretch as written
+   * Whether the statement keeps its own line and not the lines around it: a
+   * subgraph whose empty description blocks stay on the line of its header. In
+   * a stretch that holds one, the lines of the bodies of the blocks do not
+   * make the stretch printed as written, since each block prints its own body
    * (docs/flowchart.md, Subgraph header).
    */
-  readonly keptHeaderEnd?: (statement: Statement) => number | undefined
+  readonly keepsOnlyItsLine?: (statement: Statement) => boolean
   /**
    * Whether trailing spaces inside trivia at the end of a kept stretch are
    * value text. The default keeps the existing line-ending policy; Venn's
@@ -658,8 +659,8 @@ export function keptLinesOfBlock(
  * the directives between them keep the whitespace written beside them. A
  * statement that holds statements is part of such a stretch only when its last
  * line is kept, and its other lines are its own. A stretch that is printed as
- * written holds it as a whole, apart from the bodies beside a kept header
- * (see `BlockRules.keptHeaderEnd`).
+ * written holds it as a whole, apart from the bodies beside a statement that
+ * keeps only its line (see `BlockRules.keepsOnlyItsLine`).
  */
 export function printBlock<Statement extends Positioned>(
   docs: readonly Doc[],
@@ -1389,8 +1390,9 @@ export function printBlock<Statement extends Positioned>(
 
   /**
    * The ranges of a stretch whose lines decide whether it is printed as
-   * written: all of it, or, where it holds a kept header, what lies outside
-   * the bodies of its blocks. The header can span several lines.
+   * written: all of it, or, where it holds a statement that keeps its own line
+   * alone (`BlockRules.keepsOnlyItsLine`), what lies outside the bodies of its
+   * blocks.
    */
   function rangesOutsideBodies(
     stretch: Stretch,
@@ -1398,17 +1400,12 @@ export function printBlock<Statement extends Positioned>(
   ): Range[] {
     const ranges: Range[] = []
     let from = stretch.start
-    const { keptHeaderEnd } = rules
-    if (
-      keptHeaderEnd !== undefined &&
-      covered.some((statement) => keptHeaderEnd(statement) !== undefined)
-    ) {
+    if (covered.some((statement) => rules.keepsOnlyItsLine?.(statement))) {
       for (const statement of covered) {
         if (!rules.holdsStatements(statement)) continue
         const closer = findTokenEndingBefore(source, statement.range[1])
         if (closer === undefined) continue
-        const headerEnd = keptHeaderEnd(statement) ?? printedStartOf(statement)
-        const bodyStart = lineEndOf(source, headerEnd) + 1
+        const bodyStart = lineEndOf(source, printedStartOf(statement)) + 1
         const bodyEnd = lineStartOf(source, closer.range[0])
         if (bodyStart >= bodyEnd) continue
         ranges.push([from, bodyStart])

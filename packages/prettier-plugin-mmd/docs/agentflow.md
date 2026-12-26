@@ -2079,6 +2079,12 @@ of the flow, so the style list keeps its spacing.
 
 [fixture: kept-lines/ignored-semicolon-after-body-block]
 
+The ignored `;` after the `end` of a nested flow, as in `accDescr {} end;`, is
+not printed once `end` stands on a line of its own. It adds no member, so the
+style list is spaced as usual.
+
+[fixture: kept-lines/ignored-semicolon-after-end]
+
 The whitespace in the style lists stays as written (color digits still take
 lower case) where spacing them would change the reading and keeping the other
 gaps does not prevent that. `A-->click;style A fill:#f00;` is printed

@@ -317,14 +317,14 @@ mermaid.js は最後の `;` を本文の空文として読みます。
 
 [fixture: statements-one-per-line/ignored-semicolon-after-body-block]
 
-内側の subgraph を閉じる `end` には区切りが要りません。
-`end accDescr {};` でも、最後の `;` を読むと、
-外側の subgraph にメンバーが加わります。
+`end;` や `accDescr {} end;` のように `end` の後にある無視される `;` は、
+`end` が独立した行に移ると印字しません。
 `subgraph s;;accDescr {};` では、2 つ目の `;` がすでにメンバーです。
-メンバーとして読む `;` は最初の 1 つだけを数えるので、
+どちらの `;` もメンバーを増やさないので、
 スタイルの並びには通常どおり空白を入れます。
 
-[fixture: statements-one-per-line/ignored-semicolon-after-nested-end]
+[fixture: statements-one-per-line/ignored-semicolon-after-end]
+[fixture: statements-one-per-line/ignored-semicolon-after-end-without-block]
 [fixture: statements-one-per-line/ignored-semicolon-already-a-member]
 
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
@@ -5622,6 +5622,16 @@ mermaid.js が文を取る順は読みません。
 [fixture: subgraph-header/ignored-semicolon-after-block-title]
 [fixture: subgraph-header/ignored-semicolon-after-block-click]
 
+その `;` の後に空白があるヘッダーも同じです。
+`;` を読むと、10.9.8 が名前に含めて読む空白より前でヘッダーが終わり、
+id が変わります。
+行が `accDescr {};` と空白で終わり、subgraph が名指されているときは、
+スタイルの並びの中の空白を残し、ヘッダーを書かれたまま残します。
+
+[fixture: subgraph-header/ignored-semicolon-before-blanks]
+[fixture: subgraph-header/ignored-semicolon-before-blanks-click]
+[fixture: subgraph-header/ignored-semicolon-before-tab-click]
+
 ヘッダーの行が、名前の末尾から最初の `;` までに、
 ブロックを除いて空白を持たないときは、名前だけが読まれます。
 ブロックを移すとその `;` が subgraph のメンバーに加わる場合（後述）を除き、
@@ -5680,12 +5690,20 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 [fixture: subgraph-header/nested-multiline-title-before-kept-block]
 [fixture: subgraph-header/multiline-name-before-kept-block]
 
+本文のほかの行と `end` は、通常どおり整形します。
+
+[fixture: subgraph-header/multiline-block-before-kept-body]
+
 `};;B;%%x` のように本文が空文で始まるときは、
 ブロックを移してもメンバーは増えません。
 2 つの `;` は 1 つのメンバーなので、`X;Y;subgraph "S"accDescr {` は、`X`、`Y`、
 `subgraph S`、ブロックをそれぞれ別の行に印字します。
+空文の前に空の説明ブロックがあっても、ブロックはメンバーにならないので、
+同じです。
+`};accDescr {};B;%%x` も同じように行を分けます。
 
 [fixture: subgraph-header/multiline-block-before-empty-statement]
+[fixture: subgraph-header/multiline-blocks-before-empty-statement]
 
 名前やブロックの後に空白が続くとき、つまり最初のブロックの前、ブロックの間、
 mermaid.js が読む `;` の前に空白があるときは、間にディレクティブがあっても、
@@ -5820,10 +5838,10 @@ end
 ```mmd
 flowchart LR
   subgraph "P"accDescr {
-};subgraph S["first
+    };subgraph S["first
 line"]accDescr {
 };B;%%x
-end
+    end
   end
 ```
 

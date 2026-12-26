@@ -2262,6 +2262,13 @@ mermaid.js は空の説明ブロックからトークンを読みません。
 
 [fixture: kept-lines/ignored-semicolon-after-body-block]
 
+`accDescr {} end;` のように内側の flow の `end` の後にある無視される `;` は、
+`end` が独立した行に移ると印字しません。
+この `;` はメンバーを増やさないので、
+スタイルの並びには通常どおり空白を入れます。
+
+[fixture: kept-lines/ignored-semicolon-after-end]
+
 スタイルを整えると読み方が変わり、
 ほかの隙間を書かれたままにしてもそれを防げないときは、
 スタイルの並びの中の空白を書かれたままにします（色の 16 進の数字は、

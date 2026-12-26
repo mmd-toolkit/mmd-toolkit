@@ -266,11 +266,9 @@ function flowchartBlockRules(
       flowchartStatements(source),
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
-    keptHeaderEnd: (statement) => {
-      if (statement.type !== "FlowchartSubgraphStatement") return undefined
-      const end = kept.headerBlocks.get(statement)
-      return end === "move" ? undefined : end
-    },
+    keepsOnlyItsLine: (statement) =>
+      statement.type === "FlowchartSubgraphStatement" &&
+      kept.headerBlocks.get(statement) === "keep",
     dropsTrailingLineSeparators: true,
     // Use the same rule as for gaps within a statement (docs/flowchart.md,
     // Semicolons).

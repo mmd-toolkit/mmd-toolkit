@@ -298,12 +298,13 @@ since some of the versions that count reject the diagram with that extra member
 
 [fixture: statements-one-per-line/ignored-semicolon-after-body-block]
 
-The `end` of a nested subgraph needs no separator. In `end accDescr {};`,
-reading the last `;` would likewise add a member to the enclosing subgraph. In
-`subgraph s;;accDescr {};`, the second `;` is already a member. Only the first
-`;` read as a member counts, so the style list is spaced as usual.
+The ignored `;` after `end`, as in `end;` or `accDescr {} end;`, is not printed
+once `end` stands on a line of its own. In `subgraph s;;accDescr {};` the second
+`;` is already a member. Neither `;` adds a member, so the style list is spaced
+as usual.
 
-[fixture: statements-one-per-line/ignored-semicolon-after-nested-end] [fixture:
+[fixture: statements-one-per-line/ignored-semicolon-after-end] [fixture:
+statements-one-per-line/ignored-semicolon-after-end-without-block] [fixture:
 statements-one-per-line/ignored-semicolon-already-a-member]
 
 Where the reading would change, the gaps between a `:` and a `#` that would
@@ -5316,6 +5317,15 @@ to `S` in the version that reads trailing whitespace into the name. A later
 subgraph-header/ignored-semicolon-after-block-title] [fixture:
 subgraph-header/ignored-semicolon-after-block-click]
 
+So does the header with whitespace after that `;`. Reading the `;` would end the
+header before the whitespace, which 10.9.8 reads into the name, and would change
+the id. Where the line ends with `accDescr {};` and a space and the subgraph is
+named, the style list keeps its spacing and the header stays as written.
+
+[fixture: subgraph-header/ignored-semicolon-before-blanks] [fixture:
+subgraph-header/ignored-semicolon-before-blanks-click] [fixture:
+subgraph-header/ignored-semicolon-before-tab-click]
+
 Where the line of the header holds no whitespace outside the blocks from the end
 of the name to its first `;`, the name is read alone. Unless moving the blocks
 would add that `;` to the members of the subgraph (below), each block is printed
@@ -5364,12 +5374,19 @@ the preceding block ends, so the same rule applies to the enclosing subgraph.
 subgraph-header/nested-multiline-title-before-kept-block] [fixture:
 subgraph-header/multiline-name-before-kept-block]
 
+The other lines of the body and the `end` are formatted as usual.
+
+[fixture: subgraph-header/multiline-block-before-kept-body]
+
 Where the body already starts with an empty statement, as in `};;B;%%x`, moving
 the block adds no member. The two `;` count as one member, so
 `X;Y;subgraph "S"accDescr {` is split into `X`, `Y`, `subgraph S` and the block
-on separate lines.
+on separate lines. Empty description blocks before the empty statement change
+nothing, as they give no member: with `};accDescr {};B;%%x` the lines are split
+in the same way.
 
-[fixture: subgraph-header/multiline-block-before-empty-statement]
+[fixture: subgraph-header/multiline-block-before-empty-statement] [fixture:
+subgraph-header/multiline-blocks-before-empty-statement]
 
 Where whitespace follows the name or a block (before the first block, between
 two blocks, or before a `;` that mermaid.js reads, also with directives in
@@ -5495,10 +5512,10 @@ Output
 ```mmd
 flowchart LR
   subgraph "P"accDescr {
-};subgraph S["first
+    };subgraph S["first
 line"]accDescr {
 };B;%%x
-end
+    end
   end
 ```
 
