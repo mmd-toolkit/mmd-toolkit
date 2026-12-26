@@ -243,7 +243,12 @@ export function joinBlocksBeforeMemberSemicolons(
   }
 
   const runs: BlockRun[] = []
-  for (const container of findNodes(source.root.body, holdsStatements)) {
+  const containers = findNodes(source.root.body, holdsStatements) as (
+    | FlowchartSubgraphStatement
+    | AgentflowFlowStatement
+    | AgentflowGlobalStatement
+  )[]
+  for (const container of containers) {
     appendItems(runs, findBlockRunsBeforeSemicolon(source, container.body))
   }
   // The lines of a later run can hold the `;` of an earlier one.
