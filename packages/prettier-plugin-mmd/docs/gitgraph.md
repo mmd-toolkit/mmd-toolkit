@@ -901,12 +901,18 @@ gitGraph
 one that a backslash escapes in the other versions, and reads what follows in
 other units, where whitespace that formatting adds or removes changes what it
 draws. So where the first escaped quote of the diagram is followed by the end of
-its line, a comment, or `id:`, `msg:`, `tag:`, `type:`, `parent:`, or `order:`,
-the text stays as written from the statement of that string.
+its line, a comment, or the name of an option (`id:`, `msg:`, `tag:`, `type:`,
+`parent:`, or `order:`, in either case of letters), the text stays as written
+from the statement of that string. The quote is looked for in the text that
+10.9.8 reads, without the directives and comment lines. Only what comes right
+after the quote decides: 10.9.8 can still reject what stands further on, and
+then more is kept than needed.
 
 [fixture: gitgraph/escaped-quotes/line-end-kept] [fixture:
 gitgraph/escaped-quotes/comment-after-kept] [fixture:
-gitgraph/escaped-quotes/option-after-kept]
+gitgraph/escaped-quotes/option-after-kept] [fixture:
+gitgraph/escaped-quotes/option-in-capitals-kept] [fixture:
+gitgraph/escaped-quotes/quote-joined-by-a-removal-kept]
 
 Where anything else follows that quote on its line, 10.9.8 rejects the diagram
 before and after formatting, so no string keeps anything.

@@ -943,13 +943,19 @@ gitGraph
 ほかの版がバックスラッシュで逃がす `"` でも、最初の `"` で文字列を閉じ、
 後ろを別の区切りで読むので、
 整形が空白を足したり消したりすると描くものが変わります。
-そのため、図の最初の逃がした引用符の後が、行の終わり、コメント、または `id:`、
-`msg:`、`tag:`、`type:`、`parent:`、`order:` の場合は、
+そのため、図の最初の逃がした引用符の後が、行の終わり、コメント、
+または項目の名前 (`id:`、`msg:`、`tag:`、`type:`、`parent:`、`order:`、
+大文字小文字は問いません) の場合は、
 その文字列の文から後ろを書かれたまま残します。
+引用符は、ディレクティブとコメント行を除いた、10.9.8 が読む文字列で探します。
+決めるのは引用符の直後に何が来るかだけです。
+その先の形を 10.9.8 が拒否することもあり、その場合は必要より多く残します。
 
 [fixture: gitgraph/escaped-quotes/line-end-kept]
 [fixture: gitgraph/escaped-quotes/comment-after-kept]
 [fixture: gitgraph/escaped-quotes/option-after-kept]
+[fixture: gitgraph/escaped-quotes/option-in-capitals-kept]
+[fixture: gitgraph/escaped-quotes/quote-joined-by-a-removal-kept]
 
 その引用符の後の同じ行にほかのものが続く場合は、
 10.9.8 は整形の前も後も図を拒否するので、どの文字列も何も残しません。

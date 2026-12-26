@@ -174,41 +174,47 @@ function findQuotedYaml(source: Source, from: number): number {
 }
 
 /**
- * Where the first string with an escaped quote starts, or Infinity: 10.9.8
+ * Where the first string with an escaped quote starts, or Infinity. 10.9.8
  * reads no escape, so it closes the string at that quote and reads what follows
- * in other units. Where it cannot read on past the quote, it rejects the text
- * before and after formatting, so the string keeps nothing.
+ * in other units. The quote is found in the text that 10.9.8 reads, without the
+ * directives and comment lines. What comes right after the quote decides
+ * whether the string keeps anything; 10.9.8 can still reject what stands
+ * further on, and then more is kept than needed.
  */
 function findEscapedQuote(source: Source, values: Set<BodyItem>): number {
-  let first: readonly [number, number] | undefined
+  const strings: (readonly [number, number])[] = []
   traverseNodes(source.root.body, {
     enterNode(node) {
       // A statement on a line that is read as a value holds no string there.
       if (
-        node.type !== "StringLiteral" ||
-        node.range[0] >= (first?.[0] ?? Infinity) ||
-        [...values].some(
+        node.type === "StringLiteral" &&
+        source.text.slice(...node.range).includes("\\") &&
+        ![...values].some(
           ({ range }) => range[0] <= node.range[0] && node.range[1] <= range[1],
         )
       )
-        return
-      const quote = indexOfEscapedQuote(source.text.slice(...node.range))
-      if (quote !== -1) first = [node.range[0], node.range[0] + quote + 1]
+        strings.push(node.range)
     },
     leaveNode() {
       // The strings are all that is read.
     },
   })
-  if (first === undefined) return Infinity
-  const [start, end] = first
-  const rest = readByOldestVersion(source, end, source.text.length)
-  return isReadAfterString(source.root.body.type, rest) ? start : Infinity
+  for (const [start, end] of strings.sort(([a], [b]) => a - b)) {
+    const read = readByOldestVersion(source, start, end)
+    const quote = indexOfEscapedQuote(read)
+    if (quote === -1) continue
+    const rest =
+      read.slice(quote + 1) +
+      readByOldestVersion(source, end, source.text.length)
+    return isReadAfterString(source.root.body.type, rest) ? start : Infinity
+  }
+  return Infinity
 }
 
 /** The index of the first `"` of a string that a backslash escapes, or -1. */
 function indexOfEscapedQuote(text: string): number {
   if (!text.startsWith('"')) return -1
-  for (let index = 1; index < text.length - 1; index++) {
+  for (let index = 1; index < text.length; index++) {
     if (text[index] !== "\\") continue
     index++
     if (text[index] === '"') return index
@@ -217,23 +223,50 @@ function indexOfEscapedQuote(text: string): number {
 }
 
 /**
- * Whether 10.9.8 can read the text after a string: in a pie chart the `:` and
- * the number of the value, in a gitGraph the end of the line or of the text, a
- * comment, or the next option of the statement.
+ * Whether what comes right after a string can be read by 10.9.8: in a pie chart
+ * the value, at the end of its line; in a gitGraph the end of the line or of
+ * the text, a comment, or the name of an option, in either case of letters.
  */
 function isReadAfterString(diagram: string, text: string): boolean {
   const next = text.trimStart()
-  if (diagram !== "GitgraphDiagram") {
-    const number = next.slice(1).trimStart().charAt(0)
-    return next.startsWith(":") && number >= "0" && number <= "9"
-  }
+  if (diagram !== "GitgraphDiagram")
+    return !text.startsWith("\n") && isValueToLineEnd(next)
+  const name = next.toLowerCase()
   return (
     next === "" ||
     text.slice(0, text.length - next.length).includes("\n") ||
     ["#", "%", "id:", "msg:", "tag:", "type:", "parent:", "order:"].some(
-      (start) => next.startsWith(start),
+      (start) => name.startsWith(start),
     )
   )
+}
+
+/**
+ * Whether the text is the `:` and the number of a pie value as 10.9.8 reads
+ * them, digits with an optional fraction, with nothing after them on the line
+ * but a comment.
+ */
+function isValueToLineEnd(text: string): boolean {
+  if (!text.startsWith(":")) return false
+  const number = text.slice(1).trimStart()
+  let end = skipDigits(number, 0)
+  if (end === 0) return false
+  if (number[end] === "." && skipDigits(number, end + 1) > end + 1)
+    end = skipDigits(number, end + 1)
+  const after = number.slice(end).split("\n", 1)[0]
+  // 10.9.8 also takes the one character before a `%%` into the comment.
+  return (
+    after.trim() === "" ||
+    after.trimStart().startsWith("%%") ||
+    (!after.startsWith("}") && after.slice(1).startsWith("%%"))
+  )
+}
+
+/** The index of the first character from `index` that is no ASCII digit. */
+function skipDigits(text: string, index: number): number {
+  let end = index
+  while (end < text.length && text[end] >= "0" && text[end] <= "9") end++
+  return end
 }
 
 /** The end of a statement with the forms after it. */
