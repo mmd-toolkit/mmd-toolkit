@@ -10,14 +10,12 @@ import { builders, utils } from "prettier/doc"
 import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
 import {
   isBraceReadWithComment,
-  findKeptBreaks,
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
-  spansKeptBreaks,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
@@ -32,7 +30,7 @@ import {
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { readOnce } from "./collections.ts"
-import { joinsClassStatement } from "./requirement-layout.ts"
+import { classContinuesOnNextLine } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
 import {
@@ -214,6 +212,12 @@ export interface ItemLine {
    */
   readonly commentLinesOnly: boolean
   /**
+   * Whether mermaid.js removes the printed line as a comment line: as
+   * `commentLinesOnly`, also where the source has a `;` on the line that the
+   * printer drops.
+   */
+  readonly printsCommentLine: boolean
+  /**
    * Whether the first item of the line is a comment that mermaid.js reads as a
    * comment line (see `isCommentLine`), the one kind of line that it reads
    * after the whitespace of any indentation (see
@@ -237,6 +241,8 @@ export interface Gap {
   readonly leading: ItemRun | null
   /** Whether `leading` prints nothing but directives (see `ItemLine.directivesOnly`). */
   readonly leadingDirectivesOnly: boolean
+  /** Whether `leading` is printed as a comment line (see `ItemLine.printsCommentLine`). */
+  readonly leadingPrintsCommentLine: boolean
   /** Whether the first item of `leading` is a comment line (see `ItemLine.startsWithCommentLine`). */
   readonly leadingStartsWithCommentLine: boolean
   /** The `percentBraceGaps` of the line of `leading`. */
@@ -460,13 +466,15 @@ export function readGap(
     emptyLineSeen = false
     whitespaceLineSeen = false
   }
+  const leading = readLine(last)
   const gap: Gap = {
     trailing,
     lines: ownLines,
-    leading: readLine(last),
+    leading,
     leadingDirectivesOnly: printsOnlyDirectives(last.parts),
     leadingIndentation: indentationBefore(source, last),
     leadingStartsWithCommentLine: startsWithCommentLine(source, last.parts),
+    leadingPrintsCommentLine: printsAsCommentLine(source, last.parts, leading),
     leadingPercentBraceGaps: countGapsBeforePercentBrace(source, last.parts),
     blankAfter: emptyLineSeen,
     breaksLine: true,
@@ -493,17 +501,23 @@ export function readGap(
     false,
   )
   if (lineRightAfter === last) {
+    const leadingAfterSemicolon = toRun(source, afterSemicolon, last.spaceAfter)
     return {
       ...gap,
       withDirectivesAsLine: {
         ...gap,
         lines: [...ownLines, directiveLine],
-        leading: toRun(source, afterSemicolon, last.spaceAfter),
+        leading: leadingAfterSemicolon,
         leadingDirectivesOnly: printsOnlyDirectives(afterSemicolon),
         leadingIndentation: "",
         leadingStartsWithCommentLine: startsWithCommentLine(
           source,
           afterSemicolon,
+        ),
+        leadingPrintsCommentLine: printsAsCommentLine(
+          source,
+          afterSemicolon,
+          leadingAfterSemicolon,
         ),
         leadingPercentBraceGaps: countGapsBeforePercentBrace(
           source,
@@ -615,6 +629,42 @@ function countGapsBeforePercentBrace(
 }
 
 /**
+ * Whether the printer leaves out the spaces and tabs after a `%%` with nothing
+ * else, directives aside, which mermaid.js then does not remove: not where the
+ * diagram type keeps them (`keepsEnd`).
+ */
+function isPrintedAsBarePercents(
+  source: Source,
+  comment: { readonly type: string; readonly range: Range },
+  keepsEnd: boolean,
+): boolean {
+  return !keepsEnd && trimsToBarePercents(source, comment, isSpaceOrTab)
+}
+
+/**
+ * Whether the gap from `start` to `end` is printed with a `%%` comment that
+ * mermaid.js reads: one on a line of its own that is no comment line once
+ * printed (`ItemLine.bareMarker`), or one after the thing before the gap that
+ * is printed as `%%` alone.
+ */
+export function printsBarePercentsBetween(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const { trailing, lines } = readGap(source, start, end, false)
+  return (
+    lines.some((line) => line.bareMarker) ||
+    (trailing !== null &&
+      findTriviaBetween(source, ...trailing.range).some(
+        (item) =>
+          item.type === "Comment" &&
+          isPrintedAsBarePercents(source, item, trailing.endsWithWhitespace),
+      ))
+  )
+}
+
+/**
  * Whether the printed comment is a comment line that mermaid.js removes (see
  * `isCommentLine`): not where the printer leaves out the whitespace after a
  * `%%` with nothing else, which makes it a line of `%%` alone. For the comment
@@ -631,9 +681,7 @@ function isPrintedAsCommentLine(
   // When following a title through removed comment lines, use the actual
   // end of the printed run. Only spaces and tabs can be trimmed from it.
   if (run?.range[1] === item.range[1])
-    return (
-      run.endsWithWhitespace || !trimsToBarePercents(source, item, isSpaceOrTab)
-    )
+    return !isPrintedAsBarePercents(source, item, run.endsWithWhitespace)
   return (
     !trimsToBarePercents(source, item) ||
     keepsEndWhitespace(source, item, item.range[0], part.startsLine)
@@ -665,14 +713,40 @@ function toItemLine(
       (part) => part.item.type === "Comment" && part.item.mark === "%",
     ),
     startsWithCommentLine: startsWithCommentLine(source, line.parts),
-    commentLinesOnly:
-      line.parts.some((part) => part.item.type === "Comment") &&
-      line.parts.every(
-        (part) =>
-          part.item.type === "Directive" ||
-          isPrintedAsCommentLine(source, part, run),
-      ),
+    commentLinesOnly: holdsCommentLinesOnly(source, line.parts, run),
+    printsCommentLine: printsAsCommentLine(source, line.parts, run),
   }
+}
+
+/** Whether the printed `run` of `parts` is a comment line (see `ItemLine.printsCommentLine`). */
+function printsAsCommentLine(
+  source: Source,
+  parts: readonly Part[],
+  run: ItemRun | null,
+): boolean {
+  if (run === null) return false
+  // mermaid.js removes the line from the comment to its end, also an ignored
+  // `;` that stays after it.
+  const first = parts.find(
+    (part) => !part.separates && part.item.type !== "Directive",
+  )
+  return first !== undefined && isPrintedAsCommentLine(source, first, run)
+}
+
+/** Whether `parts` are comment lines and, besides them, only directives. */
+function holdsCommentLinesOnly(
+  source: Source,
+  parts: readonly Part[],
+  run: ItemRun,
+): boolean {
+  return (
+    parts.some((part) => part.item.type === "Comment") &&
+    parts.every(
+      (part) =>
+        part.item.type === "Directive" ||
+        isPrintedAsCommentLine(source, part, run),
+    )
+  )
 }
 
 /** The spaces and tabs before the first item of a line, as written. */
@@ -718,6 +792,7 @@ function readSingleLine(
     leading: toRun(source, after, line.spaceAfter),
     leadingDirectivesOnly: false,
     leadingStartsWithCommentLine: false,
+    leadingPrintsCommentLine: false,
     leadingPercentBraceGaps: null,
     leadingIndentation: "",
     blankAfter: false,
@@ -1631,13 +1706,7 @@ function printsDescriptionLine(source: Source, statement: Node): boolean {
       : { statement, omitted: undefined }
   return (
     read !== undefined &&
-    printAccessibilityLine(
-      source,
-      read.statement,
-      statement.range[0],
-      false,
-      read.omitted,
-    ) !== undefined
+    printAccessibilityLine(source, read.statement, read.omitted) !== undefined
   )
 }
 
@@ -2361,8 +2430,12 @@ function keepsWhitespaceAfterPercent(
  * lexer tries the title rule (diagrams/sequence.md and diagrams/requirement.md,
  * The statement context, and diagrams/venn.md, Units and contexts).
  */
-export function endsWithTitleWord(source: Source, end: number): boolean {
-  const word = titleCandidateBefore(source, end)
+export function endsWithTitleWord(
+  source: Source,
+  end: number,
+  asWritten = false,
+): boolean {
+  const word = titleCandidateBefore(source, end, asWritten)
   return word !== undefined && toAsciiLowerCase(word) === "title"
 }
 
@@ -2370,6 +2443,7 @@ export function endsWithTitleWord(source: Source, end: number): boolean {
 function titleCandidateBefore(
   source: Source,
   printedEnd: number,
+  asWritten: boolean,
 ): string | undefined {
   const { body } = source.root
   const last = findStructuralTokenEndingBefore(source, printedEnd)
@@ -2381,7 +2455,11 @@ function titleCandidateBefore(
   // (docs/sequence.md, Colons).
   if (body.type === "SequenceDiagram") {
     if (last.type !== "Punctuator" || last.value !== ":") return undefined
-    const id = findTextNodeAt(source, findReadEnd(source, last.range[0]) - 1)
+    let idEnd = findReadEnd(source, last.range[0])
+    // A `;` that the line rule ignores can stand between the id and the colon.
+    while (printedIgnoredSemicolonsOf(source).has(idEnd - 1))
+      idEnd = findReadEnd(source, idEnd - 1)
+    const id = findTextNodeAt(source, idEnd - 1)
     return id?.type === "SequenceIdentifier" ? id.name : undefined
   }
 
@@ -2401,14 +2479,11 @@ function titleCandidateBefore(
   if (word?.type !== "RequirementIdentifier") return undefined
   // A name joined to the line of `class` is read as a style word
   // (diagrams/requirement.md, The style context).
-  if (statement?.type === "RequirementClassStatement") {
-    const [start, end] = statement.range
-    if (
-      joinsClassStatement(source, statement) &&
-      !spansKeptBreaks(source, findKeptBreaks(source, start, end), start, end)
-    )
-      return undefined
-  }
+  if (
+    statement?.type === "RequirementClassStatement" &&
+    !classContinuesOnNextLine(source, statement, asWritten)
+  )
+    return undefined
   return word.name
 }
 

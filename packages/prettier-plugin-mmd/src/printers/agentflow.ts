@@ -7,11 +7,11 @@ import type {
   Range,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import { graphStatementLayout } from "./graph-kept-lines.ts"
+import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
-import { lineEndOf } from "./kept-lines.ts"
+import { lineEndOf, separatorsDecideLineRule } from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -29,7 +29,7 @@ import {
   layoutContainerHeader,
   statementListsOf,
 } from "./agentflow-layout.ts"
-import { endsWithSpaceOrTab } from "./gap.ts"
+import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
 import { expectToken, isLineBreak } from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
@@ -52,26 +52,29 @@ import {
 } from "./source.ts"
 
 /** A flow or global contributes its header to the layout of a joined line. */
-const layoutAgentflowStatement = graphStatementLayout<AgentflowStatement>(
-  findAgentflowKeptLines,
-  (source, statement, nested) => {
-    const classified = classifyAgentflowStatement(statement)
-    if (classified.kind === "container") {
-      const container = classified.statement
-      return layoutContainerHeader(
+export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
+  graphStatementLayout<AgentflowStatement>(
+    findAgentflowKeptLines,
+    (source, statement, nested, read) => {
+      const classified = classifyAgentflowStatement(statement)
+      if (classified.kind === "container") {
+        const container = classified.statement
+        return layoutContainerHeader(
+          source,
+          container,
+          findContainerHeaderEnd(source, container),
+          read,
+        )
+      }
+      return layoutStatement(
         source,
-        container,
-        findContainerHeaderEnd(source, container),
+        classified.statement,
+        findPrintedEnd(source, statement),
+        nested,
+        read,
       )
-    }
-    return layoutStatement(
-      source,
-      classified.statement,
-      findPrintedEnd(source, statement),
-      nested,
-    )
-  },
-)
+    },
+  )
 
 /**
  * Prints the body of an agentflow and the nodes below it, to the end of the
@@ -134,7 +137,7 @@ export function printAgentflow(
   const depth = depthOf(path)
   const layout = formatDataBlocks(
     source,
-    layoutAgentflowStatement(source, statement, depth > 1),
+    agentflowLayouts.layout(source, statement, depth > 1),
     statement.range,
     {
       kept: findAgentflowKeptLines(source),
@@ -228,7 +231,7 @@ function printContainer(
     source,
     formatDataBlocks(
       source,
-      layoutAgentflowStatement(source, container, depth > 1),
+      agentflowLayouts.layout(source, container, depth > 1),
       [container.range[0], headerEnd],
       {
         kept: findAgentflowKeptLines(source),
@@ -272,6 +275,13 @@ function agentflowBlockRules(
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     dropsTrailingLineSeparators: true,
+    // Use the same rule as for gaps within a statement (docs/flowchart.md,
+    // Semicolons).
+    keptInlineGapEnd: (start, end) =>
+      includesLineSeparator(source.text.slice(start, end)) &&
+      separatorsDecideLineRule(source, start)
+        ? end
+        : start,
     keepsWhitespaceLineAfterComment: false,
     // A real comment after a separator needs no retained semicolon, unlike
     // flowchart's percent-as-vertex text (docs/agentflow.md, Comments).

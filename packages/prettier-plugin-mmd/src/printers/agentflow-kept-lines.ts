@@ -12,7 +12,7 @@ import {
   findDirectionTextLines,
   findLinesBeforeDirectionStatement,
   findSeparatorsAfterWords,
-  findSeparatorsBeforeLineBreaks,
+  completeGraphKeptLines,
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findStyleLinesWithLineSeparators,
@@ -27,6 +27,22 @@ const keptLinesBySource = new WeakMap<
   Source,
   GraphKeptLines<AgentflowStatement>
 >()
+
+/** The kept lines of each source as `printBlock` takes them, found once. */
+const completeKeptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/**
+ * The kept lines of the agentflow as `printBlock` takes them: what the printer
+ * asks whether a line is printed as written or with its statements together.
+ */
+export function findAgentflowCompleteKeptLines(source: Source): KeptLines {
+  let kept = completeKeptLinesBySource.get(source)
+  if (kept === undefined) {
+    kept = completeKeptLines(source, findAgentflowKeptLines(source))
+    completeKeptLinesBySource.set(source, kept)
+  }
+  return kept
+}
 
 /** Flowchart's textual selection and priority rules, with Agentflow's vocabulary. */
 export function findAgentflowKeptLines(
@@ -91,15 +107,7 @@ export function findAgentflowKeptLines(
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  const result: GraphKeptLines<AgentflowStatement> = {
-    ...kept,
-    statements,
-    afterWords: findSeparatorsBeforeLineBreaks(
-      source,
-      separators,
-      completeKeptLines(source, kept),
-    ),
-  }
+  const result = completeGraphKeptLines(source, statements, kept, separators)
   keptLinesBySource.set(source, result)
   return result
 }

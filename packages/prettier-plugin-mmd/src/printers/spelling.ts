@@ -18,8 +18,10 @@ import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import {
+  editsChangeSemicolons,
   isAfterUnclosedDirective,
   joinsNextLine,
+  lineStartOf,
   omittedEbnfColonsOf,
 } from "./kept-lines.ts"
 import {
@@ -41,6 +43,7 @@ import {
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
+  previousRead,
   skipRemovedBeforeLineRule,
   textRead,
   textReadBeforeLineRule,
@@ -713,7 +716,10 @@ function findTokenRespellings(
         text === ":" &&
         !isTouchedAfter(source, token.range[1]) &&
         (type === "gitGraph" ||
-          !keepsColonAfterUnclosedDirective(source, token.range[0]))
+          !(
+            keepsColonAfterUnclosedDirective(source, token.range[0]) ||
+            keepsColonOnKeptLine(source, token.range[0])
+          ))
           ? ""
           : // A `::=` whose colons the line rule needs stays as written.
             text === "::=" && !omittedColons.has(token.range[0])
@@ -780,6 +786,37 @@ function findRightOfRespellings(
       }
     }
   }
+}
+
+/**
+ * Whether the colon of a radar or cynefin header at `offset` stays on a line
+ * that is kept as written for a description block: where the line rule ignores
+ * a `;` that it would read if the colon went (common.md, The `style` and
+ * `classDef` lines), which neither diagram type accepts, and after a directive
+ * that is not closed, with at most whitespace and other directives between them,
+ * where a statement could join the header (docs/compatibility.md, The colon
+ * after a header). A line that the layouts space is judged with its spaces, so
+ * it does not keep the colon.
+ */
+function keepsColonOnKeptLine(source: Source, offset: number): boolean {
+  const line = lineStartOf(source, offset)
+  if (source.verbatimDescriptionLines?.has(line) !== true) return false
+  let previous = previousRead(source, offset)
+  while (isWhitespace(source.text[previous]))
+    previous = previousRead(source, previous)
+  return (
+    source.root.directives.some(
+      ({ range, closed }) =>
+        !closed && range[0] > previous && range[1] <= offset,
+    ) ||
+    editsChangeSemicolons(
+      source,
+      line,
+      [{ range: [offset, offset + 1], replacement: "" }],
+      () => true,
+      () => false,
+    )
+  )
 }
 
 /**
