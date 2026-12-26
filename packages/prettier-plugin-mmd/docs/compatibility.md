@@ -19713,32 +19713,32 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   pie chart or a gitGraph keeps, after each empty `accTitle:` or `accDescr:`
   line, the statements up to the first one with no `%%` before it on its line as
   written from their start to their end, since the second removal can take a
-  statement after a `%%`. A line before them that holds only `%%` and whitespace
-  keeps its trailing whitespace, as do such lines up to the end of the text
-  where no statement follows. The other statements and lines use their usual
-  formatting. The formatter does not decide which later line supplies the value
-  from the text left after one removal: of `%%{%%{x}%%y: !`, U+2028, and `Z}%%`,
-  one removal leaves a directive that ends at the U+2028, and the `Z}%%` after
-  it does not parse. Where that text parses, the value-line rules apply as
-  usual; without an empty accessibility line, ordinary formatting applies. A
-  statement after a value on the same line is no such statement. A `%%` left on
-  the line after mermaid.js removes directives can itself start the value. In
-  `accDescr: %% note`, the description is `%% note`, so an `accTitle:` below it
-  reads the next line as its title. A line taken as a value starts no statement.
-  A line is the value whether the tree has a statement on it or not: a line of
-  `%%` alone, of `%%{}%% %% c`, of `%%%%{x}%%`, or of an unclosed `%%{! x` is
-  taken so. A `%%` that is still before an `accTitle:` or `accDescr:` on its
-  line once the directives are removed, as of `pie %%{}%% accDescr:`, makes that
-  version read the rest of the line as a comment, so that statement takes no
-  value from a later line. The formatter also keeps, to their end, an `accDescr`
-  block and the statements paired in the same way with empty values in the
-  pinned grammar, which ends the value before the `%%`. In a pie chart where the
-  first line of a label over several lines is such a value, a later label line
-  that, after its indentation, starts with `accTitle:` or `accDescr:` also keeps
-  the section to its end, including the colon and number after the closing
-  quote. Some of the versions that count read the later line as another
-  accessibility value, so changing that colon's spacing changes the accessible
-  text (see
+  statement after a `%%` on its line. A line before them that holds only `%%`
+  and whitespace keeps its trailing whitespace, as do such lines up to the end
+  of the text where no statement follows. The other statements and lines use
+  their usual formatting. The formatter does not decide which later line
+  supplies the value from the text left after one removal: of `%%{%%{x}%%y: !`,
+  U+2028, and `Z}%%`, one removal leaves a directive that ends at the U+2028,
+  and the `Z}%%` after it does not parse. Where that text parses, the value-line
+  rules apply as usual; without an empty accessibility line, ordinary formatting
+  applies. A statement after a value on the same line is no such statement. A
+  `%%` left on the line after mermaid.js removes directives can itself start the
+  value. In `accDescr: %% note`, the description is `%% note`, so an `accTitle:`
+  below it reads the next line as its title. A line taken as a value starts no
+  statement. A line is the value whether the tree has a statement on it or not:
+  a line of `%%` alone, of `%%{}%% %% c`, of `%%%%{x}%%`, or of an unclosed
+  `%%{! x` is taken so. A `%%` that is still before an `accTitle:` or
+  `accDescr:` on its line once the directives are removed, as of
+  `pie %%{}%% accDescr:`, makes that version read the rest of the line as a
+  comment, so that statement takes no value from a later line. The formatter
+  also keeps, to their end, an `accDescr` block and the statements paired in the
+  same way with empty values in the pinned grammar, which ends the value before
+  the `%%`. In a pie chart where the first line of a label over several lines is
+  such a value, a later label line that, after its indentation, starts with
+  `accTitle:` or `accDescr:` also keeps the section to its end, including the
+  colon and number after the closing quote. Some of the versions that count read
+  the later line as another accessibility value, so changing that colon's
+  spacing changes the accessible text (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
   Other labels follow the value-line rules above.
 

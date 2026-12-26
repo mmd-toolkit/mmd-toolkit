@@ -497,13 +497,13 @@ accessibility-lines/label-acc-title-continuation-indented-kept]
 Where the text left after one directive removal cannot be parsed, after each
 empty `accTitle:` or `accDescr:` line the statements up to the first one with no
 `%%` before it on its line stay as written from their start to their end, since
-the second removal can take a statement after a `%%`. A line before them that
-holds only `%%` and whitespace keeps its trailing whitespace, as do such lines
-up to the end of the text where no statement follows. The other statements and
-lines use their usual formatting. The formatter does not infer which later line
-becomes the value after the second removal. Where that text can be parsed, the
-usual value-line rules apply; a diagram without an empty accessibility line gets
-its usual formatting (see
+the second removal can take a statement after a `%%` on its line. A line before
+them that holds only `%%` and whitespace keeps its trailing whitespace, as do
+such lines up to the end of the text where no statement follows. The other
+statements and lines use their usual formatting. The formatter does not infer
+which later line becomes the value after the second removal. Where that text can
+be parsed, the usual value-line rules apply; a diagram without an empty
+accessibility line gets its usual formatting (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
 [test: pie/accessibility-lines/unparsed-removal-p5-kept] [test:
