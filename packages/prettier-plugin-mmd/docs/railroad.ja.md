@@ -2573,17 +2573,20 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 アクセシビリティのテキストで比べます。
 印字したテキストが読めないか、読みが違えば、
 規則と[説明ブロックの開始前の隙間](#説明ブロック)を、書かれたままにします。
-その後、これらの規則と隙間を木の順番で取り、
-それを印字してもテキストが書かれたとおりに読める場合は、印字します。
+その後、これらの規則と隙間を木の順番で半分ずつ取り、
+その半分を印字してもテキストが書かれたとおりに読める場合は、印字します。
+そうでない半分は、さらに半分に分けます。
+1 つになっても書かれたとおりに読めない規則か隙間は、書かれたままにします。
 たとえば `style=sequence(terminal("v"),terminal("w"));/*:#*/;` は、
 `style=sequence(terminal("v"),terminal("w")); /*:#*/;` と印字します。
 `);` を独立した行に置くと、mermaid.js が最後の `;` を読み、図を拒否します。
 `::=` を[短くする](#代入)かどうかも同じ比べ方で決めます。
 コロンを除いたテキストの読みが違う場合は、
-そのような `;` がある行の `::=` を残し、その後、それらの行を前から順に取り、
-書かれたとおりに読める行は `=` にします。
+そのような `;` がある行の `::=` を残し、その後、
+同じように半分ずつ `=` にします。
 
 [fixture: railroad/semicolons/ir-call-after-shortened-description]
+[fixture: railroad/semicolons/ir-kept-rule-before-printed-rules]
 [fixture: railroad/description-blocks/block-trailing-semicolon]
 [fixture: railroad/semicolons/block-ignored-semicolon-line-kept]
 [fixture: railroad/semicolons/word-line-text-runs-collapsed]

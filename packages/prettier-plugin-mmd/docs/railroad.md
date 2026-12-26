@@ -2453,17 +2453,18 @@ a quote, and `::=` against `=` are not compared. Compare text with its ordinary
 spacing, and the block and colon forms of a description by their accessible
 text. If the printed text does not parse or reads differently, keep the rules
 and the [description blocks' opening gaps](#description-blocks) as written. Then
-take these rules and gaps in tree order, and print each where the text still
-reads as written with it printed. For example,
+take these rules and gaps in tree order, a half of them at a time, and print
+each half where the text still reads as written with it printed. Halve the
+others again, down to a single rule or gap, which stays as written. For example,
 `style=sequence(terminal("v"),terminal("w"));/*:#*/;` is printed
 `style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with `);` on a
 line of its own mermaid.js would read the last `;` and reject the diagram. A
 `::=` is [shortened](#assignment) by the same comparison: where the text without
 the colons reads differently, keep the `::=` of the lines with such a `;`, then
-take these lines in order and shorten each where the text still reads as
-written.
+shorten these lines by halves in the same way.
 
 [fixture: railroad/semicolons/ir-call-after-shortened-description] [fixture:
+railroad/semicolons/ir-kept-rule-before-printed-rules] [fixture:
 railroad/description-blocks/block-trailing-semicolon] [fixture:
 railroad/semicolons/block-ignored-semicolon-line-kept] [fixture:
 railroad/semicolons/word-line-text-runs-collapsed] [fixture:
