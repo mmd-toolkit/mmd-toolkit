@@ -148,6 +148,14 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly writtenBeforeBlock?: (from: number, to: number) => boolean
   /**
+   * Where the statement, the last of a line printed as written, needs the
+   * whitespace after the last `;` of the line up to, or undefined where it
+   * needs none (see `trimAfterSemicolon`).
+   */
+  readonly neededEndAfterSemicolon?: (
+    statement: Statement,
+  ) => number | undefined
+  /**
    * A statement that follows a stretch printed as written on its line and
    * that is printed on its own, as the block that it holds: the stretch ends
    * before it, and `writtenGapBefore` attaches it to the line with the gap
@@ -285,13 +293,21 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly keepsOpeningLine?: boolean | "verbatim"
   /**
-   * Whether the statement keeps its own line and not the lines around it: a
-   * subgraph whose empty description blocks stay on the line of its header. In
-   * a stretch that holds one, the lines of the bodies of the blocks do not
-   * make the stretch printed as written, since each block prints its own body
-   * (docs/flowchart.md, Subgraph header).
+   * For a diagram with statements that keep their own line and not the lines
+   * around it, such as a subgraph whose empty description blocks stay on the
+   * line of its header. In a stretch that holds one, the lines of the bodies
+   * of the blocks do not make the stretch printed as written, since each block
+   * prints its own body (docs/flowchart.md, Subgraph header).
    */
-  readonly keepsOnlyItsLine?: (statement: Statement) => boolean
+  readonly keptHeaders?: {
+    readonly keepsOnlyItsLine: (statement: Statement) => boolean
+    /**
+     * An offset on the last line of the header of a statement that holds
+     * statements. The lines of its body that are set apart here start on the
+     * next line.
+     */
+    readonly headerEndOf: (statement: Statement) => number
+  }
   /**
    * Whether trailing spaces inside trivia at the end of a kept stretch are
    * value text. The default keeps the existing line-ending policy; Venn's
@@ -675,7 +691,7 @@ export function keptLinesOfBlock(
  * statement that holds statements is part of such a stretch only when its last
  * line is kept, and its other lines are its own. A stretch that is printed as
  * written holds it as a whole, apart from the bodies beside a statement that
- * keeps only its line (see `BlockRules.keepsOnlyItsLine`).
+ * keeps only its line (see `BlockRules.keptHeaders`).
  */
 export function printBlock<Statement extends Positioned>(
   docs: readonly Doc[],
@@ -1520,7 +1536,7 @@ export function printBlock<Statement extends Positioned>(
   /**
    * The ranges of a stretch whose lines decide whether it is printed as
    * written: all of it, or, where it holds a statement that keeps its own line
-   * alone (`BlockRules.keepsOnlyItsLine`), what lies outside the bodies of its
+   * alone (`BlockRules.keptHeaders`), what lies outside the bodies of its
    * blocks.
    */
   function rangesOutsideBodies(
@@ -1529,12 +1545,17 @@ export function printBlock<Statement extends Positioned>(
   ): Range[] {
     const ranges: Range[] = []
     let from = stretch.start
-    if (covered.some((statement) => rules.keepsOnlyItsLine?.(statement))) {
+    const { keptHeaders } = rules
+    if (
+      keptHeaders !== undefined &&
+      covered.some((statement) => keptHeaders.keepsOnlyItsLine(statement))
+    ) {
       for (const statement of covered) {
         if (!rules.holdsStatements(statement)) continue
         const closer = findTokenEndingBefore(source, statement.range[1])
         if (closer === undefined) continue
-        const bodyStart = lineEndOf(source, printedStartOf(statement)) + 1
+        const headerEnd = keptHeaders.headerEndOf(statement)
+        const bodyStart = lineEndOf(source, headerEnd) + 1
         const bodyEnd = lineStartOf(source, closer.range[0])
         if (bodyStart >= bodyEnd) continue
         ranges.push([from, bodyStart])
@@ -1657,9 +1678,15 @@ export function printBlock<Statement extends Positioned>(
    * where the line rule of mermaid.js ignores that `;`, unless the `;` at
    * that place decides where the line that ends at `end` ends, as after a
    * directive that is not closed (docs/compatibility.md, Whitespace at the
-   * end of a style).
+   * end of a style). The first `neededLength` characters stay: a name keeps
+   * the whitespace after the `;` that it needs (docs/agentflow.md, Names and
+   * headings).
    */
-  function trimAfterSemicolon(written: string, end: number): string {
+  function trimAfterSemicolon(
+    written: string,
+    end: number,
+    neededLength: number,
+  ): string {
     let length = written.length
     while (length > 0 && " \t\f".includes(written[length - 1])) length--
     let sourceEnd = end
@@ -1668,7 +1695,7 @@ export function printBlock<Statement extends Positioned>(
       !source.ignoredSemicolons.has(sourceEnd - 1) ||
       findLinesWithEndDecidedBySemicolon(source).has(lineStartOf(source, end))
       ? written
-      : written.slice(0, length)
+      : written.slice(0, Math.max(length, neededLength))
   }
 
   /**
@@ -1807,8 +1834,17 @@ export function printBlock<Statement extends Positioned>(
       if (
         !source.root.diagramType.startsWith("class") &&
         covered.some(isStyleOrClassDef)
-      )
-        written = trimAfterSemicolon(written, stretch.end)
+      ) {
+        const neededEnd =
+          last === undefined ? undefined : rules.neededEndAfterSemicolon?.(last)
+        written = trimAfterSemicolon(
+          written,
+          stretch.end,
+          neededEnd === undefined
+            ? 0
+            : written.length - tail.length - (tailStart - neededEnd),
+        )
+      }
       return {
         doc: replaceEndOfLine(written),
         blankBefore: false,
@@ -2453,6 +2489,12 @@ export function printClosedBlock(
   const lines = movesEndLeading ? linesWithEndLeading(block) : block.lines
   const last = lines.at(-1) ?? header
   const [first] = lines
+  // An empty line before a line of directives that moves off the closing is
+  // the line of its own that the last statement needs, so none is kept before
+  // the closing as well.
+  const keepsBlank =
+    block.keepsBlankBeforeClosing &&
+    !(movesEndLeading && block.endLeading !== null && block.endBlank)
   const body =
     first === undefined
       ? ""
@@ -2467,7 +2509,7 @@ export function printClosedBlock(
     body,
     block.writtenEnd === undefined
       ? (block.closingJoin ??
-        (block.keepsBlankBeforeClosing
+        (keepsBlank
           ? lineBreakBetween(
               last,
               { blankBefore: true },
