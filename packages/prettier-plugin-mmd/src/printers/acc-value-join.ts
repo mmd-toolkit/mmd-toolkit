@@ -28,6 +28,10 @@ interface BodyItem {
   readonly type: string
   readonly range: readonly [number, number]
   readonly value?: unknown
+}
+
+/** A statement of a body with the texts that mermaid.js ignores after it. */
+interface BodyStatement extends BodyItem {
   readonly textAfter?: readonly { readonly range: readonly [number, number] }[]
 }
 
@@ -106,7 +110,7 @@ function joinedOf(source: Source) {
     const values = new Set<BodyItem>()
     const paired = new Set<BodyItem>()
     const { body } = source.root
-    const items = "body" in body ? (body.body as readonly BodyItem[]) : []
+    const items = "body" in body ? (body.body as readonly BodyStatement[]) : []
     const failed =
       diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
       readOnceMore(source).failed
