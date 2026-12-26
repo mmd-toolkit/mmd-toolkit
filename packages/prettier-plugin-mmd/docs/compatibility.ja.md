@@ -6251,6 +6251,7 @@ requirement 図、use case 図、Venn 図の、4 つの文字のどれかがあ�
 [test: leaves out whitespace at the end of a style that the figure does not need]
 [test: rejects whitespace other than a space and a tab at the end of a style where mermaid.js rejects it]
 [test: leaves out a vertical tab at the end of the classDef of a quadrant chart]
+[test: agentflow: a flow name on a line that ends in U+00A0 after a style]
 
 mermaid.js の line rule は、`style` と `classDef` の行の最後の `;` を取り除き、
 指令も取り除きます。
@@ -19383,6 +19384,8 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 [fixture: sequence/statements-one-per-line/compat-unclosed-directive-joins-line]
 [fixture: state/statements-one-per-line/compat-unclosed-directive-joins-next-line]
 [fixture: class/directives/compat-unclosed-directive-joins-next-line]
+[fixture: agentflow/kept-lines/flow-name-on-line-joined-by-directive-kept-as-written]
+[fixture: agentflow/kept-lines/flow-name-before-comment-on-line-joined-by-directive-kept-as-written]
 [corpus fixture: common/directive-word-argument-unclosed-next-line]
 
 `participant A@{ "style": "x:#y" };participant C%%{init: {}`、行送り、U+2029、

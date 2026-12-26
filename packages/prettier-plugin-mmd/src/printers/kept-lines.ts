@@ -2356,6 +2356,30 @@ export function editsChangeSemicolons(
 }
 
 /**
+ * The `;` on the line of `start` that the line rule ignores as written and no
+ * longer ignores once the edits are made.
+ */
+export function findSemicolonsReadAfterEdits(
+  source: Source,
+  start: number,
+  edits: readonly TextEdit[],
+): ReadonlySet<number> {
+  const end = lineEndOf(source, start)
+  const printed = new Set(
+    ignoredSemicolonsIn(
+      readSegments(source, start, end, {
+        edits: edits.toSorted(compareEdits),
+      }),
+    ),
+  )
+  return new Set(
+    ignoredSemicolonsIn(readSegments(source, start, end)).filter(
+      (offset) => !printed.has(offset),
+    ),
+  )
+}
+
+/**
  * Gaps inside a colon/hash pair whose match the gap rules can change. Read
  * through the gaps that would lose their whitespace, and leave out the spaces
  * that would be added. A blank that neither rule changes still stops a match.
