@@ -53082,3 +53082,70 @@ describe("a line separator after the `{` of a flowchart description block", () =
     await expectKept(input, output)
   })
 })
+
+describe("a line separator on an agentflow line with semicolons", () => {
+  it.each([
+    [
+      "agentflow: keeps U+2028 after the `{` when a space before `#` goes",
+      'agentflow-beta TB\nA["x;style"];accDescr {\u2028 a};B:[ #z];D\n',
+      'agentflow-beta TB\n  A["x;style"];accDescr {\u2028 a};B:[#z];D\n',
+    ],
+    [
+      "agentflow: keeps U+2028 after the `{` when an arrow gains spaces",
+      'agentflow-beta TB\naccDescr {\u2028 a};B["b;style:"]-->C[#z];\n',
+      'agentflow-beta TB\n  accDescr {\u2028 a};B["b;style:"] --> C[#z];\n',
+    ],
+    [
+      "agentflow: keeps U+2029 after the `{` on a line with `classDef`",
+      'agentflow-beta TB\nA["x;classDef"];accDescr {\u2029 a};B:[ #z];D\n',
+      'agentflow-beta TB\n  A["x;classDef"];accDescr {\u2029 a};B:[#z];D\n',
+    ],
+    [
+      "agentflow: keeps U+2028 after an arrow when a label holds `: #`",
+      'agentflow-beta TB\nA["x;style"];B-->\u2028C["a: #z;"]\n',
+      'agentflow-beta TB\n  A["x;style"];B -->\u2028C["a: #z;"]\n',
+    ],
+    [
+      "agentflow: keeps U+2028 before the `;` of a style",
+      "agentflow-beta TB\nA\nstyle A fill:#f00\u2028;\n",
+      "agentflow-beta TB\n  A\n  style A fill:#f00\u2028;\n",
+    ],
+    [
+      "agentflow: prints a space for U+2028 without `style` or `classDef`",
+      'agentflow-beta TB\naccDescr {\u2028 a};B["b;x:"]-->C[#z];\n',
+      'agentflow-beta TB\n  accDescr { a};B["b;x:"] --> C[#z];\n',
+    ],
+    [
+      "agentflow: prints a space for U+2028 when `:` precedes `style`",
+      'agentflow-beta TB\naccDescr {\u2028 a};B["b;:style"]-->C[#z];\n',
+      'agentflow-beta TB\n  accDescr { a};B["b;:style"] --> C[#z];\n',
+    ],
+    [
+      "agentflow: drops U+2028 when the statements move to separate lines",
+      'agentflow-beta TB\nA["style"];accDescr {\u2028 a};B:[ #z];D\n',
+      'agentflow-beta TB\n  A["style"]\n  accDescr: a\n  B:["#z"]\n  D\n',
+    ],
+    [
+      "agentflow: reads only up to an `end` that moves with the `#`",
+      'agentflow-beta TB\nflow F\nA-->\u2028B["x;style:"]; end %% #x;\n',
+      'agentflow-beta TB\n  flow F\n    A --> B["x;style:"];\n  end %% #x;\n',
+    ],
+    [
+      "agentflow: keeps U+2028 when the written line has an ignored `;`",
+      "agentflow-beta TB\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "agentflow-beta TB\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "agentflow: keeps U+2028 when only a space would hide a `;`",
+      'agentflow-beta TB\nA["style"]-->\u2028B[":#x"]; %%{init: {}}%%\n',
+      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"]; %%{init: {}}%%\n',
+    ],
+    [
+      "agentflow: keeps U+2028 between statements to keep a label's `;`",
+      'agentflow-beta TB\nB["style"];\u2028C[":#x;"]\n',
+      'agentflow-beta TB\n  B["style"];\u2028C[":#x;"]\n',
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})

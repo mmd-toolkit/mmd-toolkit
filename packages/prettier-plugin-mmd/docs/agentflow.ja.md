@@ -2170,6 +2170,37 @@ agentflow が受け付ける行の途中の `%%` コメントのテキストを�
 
 [fixture: semicolons/line-rule-comment-read]
 
+`B["style"];` と `C[":#x;"]` の間の U+2028 を空白に替えると、
+行の規則が `C` のラベルの `;` を無視します。
+
+[test: agentflow: keeps U+2028 between statements to keep a label's `;`]
+
+文が同じ行に残るとき、文の中と文の間の U+2028 と U+2029 には、
+[フローチャートの規則](./flowchart.ja.md#セミコロン)を当てます。
+その行に `style` か `classDef`、`:`、`#`、`;` がこの順にあれば、
+U+2028 と U+2029 を残します。
+`B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
+4 つの順序だけを見ます。
+自分の行に移る `end` の手前で、その行は終わります。
+
+[test: agentflow: keeps U+2028 after the `{` when a space before `#` goes]
+[test: agentflow: keeps U+2028 after the `{` when an arrow gains spaces]
+[test: agentflow: keeps U+2029 after the `{` on a line with `classDef`]
+[test: agentflow: keeps U+2028 after an arrow when a label holds `: #`]
+[test: agentflow: keeps U+2028 before the `;` of a style]
+[test: agentflow: prints a space for U+2028 without `style` or `classDef`]
+[test: agentflow: prints a space for U+2028 when `:` precedes `style`]
+[test: agentflow: drops U+2028 when the statements move to separate lines]
+[test: agentflow: reads only up to an `end` that moves with the `#`]
+
+agentflow では、行を書かれたまま読んだときか、
+U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
+行の規則が `;` を無視する場合も、
+区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
+
+[test: agentflow: keeps U+2028 when the written line has an ignored `;`]
+[test: agentflow: keeps U+2028 when only a space would hide a `;`]
+
 入力（エスケープ表記）: `"agentflow-beta TB\nA;B;; ;"`。
 
 [fixture: semicolons/semicolons-top]

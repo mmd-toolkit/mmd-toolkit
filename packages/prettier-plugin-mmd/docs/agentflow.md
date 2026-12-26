@@ -1996,6 +1996,35 @@ tight, while `C[style:]-->D %%{init:{"x":"#;"}}%%` is spaced as any other line.
 
 [fixture: semicolons/line-rule-comment-read]
 
+Replacing a U+2028 between `B["style"];` and `C[":#x;"]` with a space makes the
+line rule ignore the `;` in the label of `C`.
+
+[test: agentflow: keeps U+2028 between statements to keep a label's `;`]
+
+On a line whose statements stay together, a U+2028 or U+2029 within or between
+statements follows the [flowchart rule](./flowchart.md#semicolons). It stays if
+the line holds `style` or `classDef`, `:`, `#`, and `;` in that order. Only the
+order matters because formatting can change the spacing, as when `B:[ #z];D`
+becomes `B:[#z];D`. The line ends before an `end` that moves to a line of its
+own.
+
+[test: agentflow: keeps U+2028 after the `{` when a space before `#` goes]
+[test: agentflow: keeps U+2028 after the `{` when an arrow gains spaces] [test:
+agentflow: keeps U+2029 after the `{` on a line with `classDef`] [test:
+agentflow: keeps U+2028 after an arrow when a label holds `: #`] [test:
+agentflow: keeps U+2028 before the `;` of a style] [test: agentflow: prints a
+space for U+2028 without `style` or `classDef`] [test: agentflow: prints a space
+for U+2028 when `:` precedes `style`] [test: agentflow: drops U+2028 when the
+statements move to separate lines] [test: agentflow: reads only up to an `end`
+that moves with the `#`]
+
+Agentflow also keeps the separator if the line rule ignores a `;` on the line as
+written or with each U+2028 and U+2029 replaced by a space (see
+[Line separators](./sequence.md#line-separators)).
+
+[test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
+agentflow: keeps U+2028 when only a space would hide a `;`]
+
 Input (escaped): `"agentflow-beta TB\nA;B;; ;"`.
 
 [fixture: semicolons/semicolons-top]
