@@ -2447,6 +2447,13 @@ globalの所属を平坦化しません。
 [fixture: semicolons/semicolons-drop-member-unsafe]
 [fixture: semicolons/semicolons-flow] [fixture: semicolons/semicolons-global]
 
+`accTitle`、`accDescr`、`direction` の後の `;` で、
+その後の `end` が自分の行に移って初めて行の規則が無視するものは、
+`;` と `end` の間が空白だけなら、
+[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じく、行を残しません。
+
+[fixture: semicolons/direction-semicolon-before-three-moved-ends]
+
 `global` か、題かデータブロックのある `flow` の、
 見出しの行にある空の説明ブロックの後の `;` は、行の続きがディレクティブ、
 コメント、`end` だけなら印字しません。

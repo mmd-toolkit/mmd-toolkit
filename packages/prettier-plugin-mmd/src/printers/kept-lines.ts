@@ -3269,24 +3269,54 @@ export function printedIgnoredSemicolonsOf(
   let printed: ReadonlySet<number> = source.ignoredSemicolons
   if (cuts.length > 0) {
     const set = new Set(source.ignoredSemicolons)
-    const lines = new Set(cuts.map((cut) => lineStartOf(source, cut)))
-    for (const first of lines) {
-      const segments = readSegments(
-        source,
-        first,
-        lineEndOf(source, first),
-      ).map((segment) =>
-        withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
-      )
-      for (const offset of ignoredSemicolonsIn(cutSegments(segments, cuts))) {
-        if (offset >= 0 && staysIgnoredWhereSplit(source, offset, segments))
-          set.add(offset)
-      }
+    for (const [offset, segments] of findSemicolonsIgnoredOnCutLines(source)) {
+      if (staysIgnoredWhereSplit(source, offset, segments)) set.add(offset)
     }
     printed = set
   }
   printedIgnoredSemicolonsBySource.set(source, printed)
   return printed
+}
+
+/**
+ * The `;` that the line rule ignores and that end the printed line before a
+ * closing that goes to a line of its own, with only whitespace after them: such
+ * a `;` does not separate the word before it from the next statement
+ * (docs/flowchart.md, Statements one per line).
+ */
+export function findSemicolonsIgnoredBeforeMovedClosings(
+  source: Source,
+): ReadonlySet<number> {
+  const cuts = findMovedClosingStarts(source)
+  return new Set(
+    [...findSemicolonsIgnoredOnCutLines(source).keys()].filter((offset) => {
+      const cut = cuts[findFirstIndex(cuts, (start) => start > offset)]
+      return (
+        cut !== undefined && source.text.slice(offset + 1, cut).trim() === ""
+      )
+    }),
+  )
+}
+
+/**
+ * The `;` that the line rule ignores on the lines that are cut where a closing
+ * goes to a line of its own, each with the segments that its line was read in.
+ */
+function findSemicolonsIgnoredOnCutLines(
+  source: Source,
+): ReadonlyMap<number, ReturnType<typeof readSegments>> {
+  const cuts = findMovedClosingStarts(source)
+  const found = new Map<number, ReturnType<typeof readSegments>>()
+  for (const first of new Set(cuts.map((cut) => lineStartOf(source, cut)))) {
+    const segments = readSegments(source, first, lineEndOf(source, first)).map(
+      (segment) =>
+        withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
+    )
+    for (const offset of ignoredSemicolonsIn(cutSegments(segments, cuts))) {
+      if (offset >= 0) found.set(offset, segments)
+    }
+  }
+  return found
 }
 
 /**

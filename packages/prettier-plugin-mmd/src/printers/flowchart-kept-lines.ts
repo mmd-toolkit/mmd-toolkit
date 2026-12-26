@@ -21,6 +21,7 @@ import {
   holdsKeptSemicolon,
   lineEndOf,
   lineStartOf,
+  findSemicolonsIgnoredBeforeMovedClosings,
 } from "./kept-lines.ts"
 import { findGraphTitleEnd } from "./graph-layout.ts"
 import type { Source } from "./source.ts"
@@ -112,11 +113,12 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     source,
     statements,
   )
+  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
   const separators = findSeparatorsAfterWords(
     source,
     statements,
     wordsReadWithLineBreaks,
-  )
+  ).filter(({ range }) => !ignored.has(range[0]))
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),

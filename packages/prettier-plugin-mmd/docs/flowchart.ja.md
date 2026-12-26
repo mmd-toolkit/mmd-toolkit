@@ -217,6 +217,23 @@ direction 行はそれより前へは届きません。
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
 
+文やサブグラフの名前の終わりの `accTitle`、`accDescr`、
+`direction` の後の `;` で、
+その後の `end` が自分の行に移って初めて規則が無視するものも、
+`;` と `end` の間が空白だけなら同じです。
+サブグラフの中の `x["style:#y"]; w-->direction; end;` では、
+1 回目の整形で行を分けます。
+間にディレクティブか空の説明ブロックがある所では、行はまとめたままにします。
+
+[fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-before-three-moved-ends]
+[fixture: statements-one-per-line/direction-semicolon-of-a-subgraph-name-before-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-kept-before-a-directive-and-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-a-moved-end]
+[test: flowchart: a `;` after `direction` before moved ends goes with the U+2028 line]
+
 文はそれぞれ 1 行に置きます。
 この形は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。

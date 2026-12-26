@@ -205,6 +205,26 @@ word. The ignored statement-ending `;` is dropped, a form decided under
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
 
+The same holds for a `;` after `accTitle`, `accDescr`, or `direction`, at the
+end of a statement or of a subgraph name, that the rule ignores only once an
+`end` after it goes to a line of its own, with only whitespace between the two:
+in `x["style:#y"]; w-->direction; end;` in a subgraph, the line is split at the
+first formatting. Where a directive or an empty description block stands between
+them, the line stays as it was.
+
+[fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-before-three-moved-ends]
+[fixture:
+statements-one-per-line/direction-semicolon-of-a-subgraph-name-before-a-moved-end]
+[fixture:
+statements-one-per-line/direction-semicolon-kept-before-a-directive-and-a-moved-end]
+[fixture:
+statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-a-moved-end]
+[test: flowchart: a `;` after `direction` before moved ends goes with the U+2028
+line]
+
 Each statement stands on a line of its own, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A

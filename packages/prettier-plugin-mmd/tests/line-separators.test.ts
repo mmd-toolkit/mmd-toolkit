@@ -53731,6 +53731,11 @@ describe("a line separator on an agentflow line with semicolons", () => {
       'agentflow-beta TB\n  A["style"]\n  accDescr: a\n  B:["#z"]\n  D\n',
     ],
     [
+      "flowchart: a `;` after `direction` before moved ends goes with the U+2028 line",
+      'flowchart TD\nsubgraph A\nsubgraph B\na;\u2028x["style:#x"]-->direction; end; end\n',
+      'flowchart TD\n  subgraph A\n    subgraph B\n      a\n      x["style:#x"] --> direction\n    end\n  end\n',
+    ],
+    [
       "agentflow: reads only up to an `end` that moves with the `#`",
       'agentflow-beta TB\nflow F\nA-->\u2028B["x;style:"]; end %% #x;\n',
       'agentflow-beta TB\n  flow F\n    A --> B["x;style:"];\n  end %% #x;\n',

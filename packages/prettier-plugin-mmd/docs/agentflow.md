@@ -2261,6 +2261,13 @@ before it stays ([Line separators](./sequence.md#line-separators)):
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
 [fixture: semicolons/semicolons-global]
 
+A `;` after `accTitle`, `accDescr`, or `direction` that the line rule ignores
+only once an `end` after it goes to a line of its own, with only whitespace
+between the two, does not keep the line, as in
+[Statements one per line](./flowchart.md#statements-one-per-line).
+
+[fixture: semicolons/direction-semicolon-before-three-moved-ends]
+
 A `;` after an empty description block on the line of the header of a `global`,
 or of a `flow` that has a title or a data block, is not printed where only
 directives, comments, and `end` follow it on the line. mermaid.js reads no
