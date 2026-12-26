@@ -7031,6 +7031,13 @@ it("blanks after the blocks of a subgraph line that a click names", async () => 
   }
 })
 
+it("flowchart: keeps the ; after 1accDescr with U+2028 after it", async () => {
+  await expectKept(
+    "flowchart LR\nA-->1accDescr;\u2028\n;%%{x}%%;:\n",
+    "flowchart LR\n  A --> 1accDescr;\n  %%{x}%% :\n",
+  )
+})
+
 it("flowchart description block before a removed comment after U+2029", async () => {
   await expectKept(
     "flowchart TD\naccDescr {a}\u2029%% c\n",

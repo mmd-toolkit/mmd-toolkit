@@ -262,7 +262,8 @@ function holdsOtherSemicolon(
  * `_click` do not. After a number, as in `1accDescr`, `accTitle` and
  * `accDescr` take the line break only where a `:` follows the text, which ends
  * at `end`: with the lines `1accDescr` and `B` the line break ends a statement
- * as the `;` did.
+ * as the `;` did. Nor do they take it inside an `accTitle:` or `accDescr:`
+ * value, which mermaid.js reads to the end of its line.
  */
 export function endsWithWordReadWithLineBreaks(
   source: Source,
@@ -276,7 +277,8 @@ export function endsWithWordReadWithLineBreaks(
     return (
       (word !== "accTitle" && word !== "accDescr") ||
       !isDigit(last.text[last.text.length - word.length - 1]) ||
-      isFollowedByColon(source, end)
+      (!nodesAt(source, end - 1).some(isAccessibilityLineStatement) &&
+        isFollowedByColon(source, end))
     )
   })
 }
@@ -306,25 +308,27 @@ function endsWithLastUnit(
 }
 
 /**
- * Whether the first token from `offset` that is no `;` and no directive begins
- * with a `:`. A `;` that is an empty statement of a block stays printed, so it
- * is that first token. Nor does a `:` follow where a directive on the line of a
- * `;` comes before another `;`: it stays on the printed line with the first.
+ * Whether the first token from `offset`, the end of a word, that is no `;` and
+ * no directive begins with a `:`. A `;` that is an empty statement of a block
+ * stays printed, so it is that first token. Nor does a `:` follow where a
+ * directive on the line of the word stands between two `;`: it stays on the
+ * printed line with the first. A directive on a later line does not stay on the
+ * line of the word, so the `;` there change nothing.
  */
 function isFollowedByColon(source: Source, offset: number): boolean {
   const { tokens }: Root = source.root
-  let semicolon: number | undefined
-  let followsSemicolonOnItsLine = false
+  let followsSemicolon = false
+  let directiveStaysOnLine = false
   let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
   for (; index < tokens.length; index++) {
     const { type, value, range } = tokens[index]
     if (type === "Directive") {
-      followsSemicolonOnItsLine ||=
-        semicolon !== undefined &&
-        lineStartOf(source, semicolon) === lineStartOf(source, range[0])
+      directiveStaysOnLine ||=
+        followsSemicolon &&
+        lineStartOf(source, offset) === lineStartOf(source, range[0])
     } else if (value === ";" && !isEmptyStatementInBlock(source, range)) {
-      if (followsSemicolonOnItsLine) return false
-      semicolon = range[0]
+      if (directiveStaysOnLine) return false
+      followsSemicolon = true
     } else return source.text[range[0]] === ":"
   }
   return false

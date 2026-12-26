@@ -986,13 +986,16 @@ are units of their own, so `click` before a line break is the keyword.
 `accTitle` and `accDescr` after a number count only where the next statement
 starts with `:`, since they read a line break only before a `:` or a `{`, and no
 statement starts with `{`: `A-->1accDescr;:` stays on one line, and
-`A-->1accDescr;B` is split. In a subgraph, the second `;` of `A-->1accDescr;;:`
-is an empty statement, which stays printed, so the next statement does not start
-with `:` and the line is split. So is `A-->1accDescr;%%{x}%%;:` outside a
-subgraph: the directive between the two `;` stays on the line, and so does the
-`;` before it. With the directive on a later line than the first `;`, that `;`
-stays. In `A-->a&1click`, `A-->a-click`, `A-->_click`, and `A-->xv*click` the
-word is part of one id, and the line is split.
+`A-->1accDescr;B` is split. Inside an `accTitle:` or `accDescr:` value they do
+not count, since mermaid.js reads the value to the end of its line. In a
+subgraph, the second `;` of `A-->1accDescr;;:` is an empty statement, which
+stays printed, so the next statement does not start with `:` and the line is
+split. So is `A-->1accDescr;%%{x}%%;:` outside a subgraph: the directive between
+the two `;` stays on the line of the word, and so does the `;` before it. A
+directive on a later line does not, so the first `;` after the word stays,
+whatever stands before the directive on its line. In `A-->a&1click`,
+`A-->a-click`, `A-->_click`, and `A-->xv*click` the word is part of one id, and
+the line is split.
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept] [fixture:
@@ -1016,6 +1019,31 @@ statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
 [fixture:
 statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-directive-on-a-later-line-between-semicolons-kept]
+[fixture:
+statements-one-per-line/semicolon-before-directive-on-a-later-line-and-a-semicolon-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-semicolon-lines-and-a-directive-kept]
+[fixture:
+statements-one-per-line/accessibility-title-semicolon-before-directive-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-comment-line-and-directive-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-empty-line-and-directive-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-two-directives-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-two-line-directive-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/two-line-directive-between-semicolons-on-the-word-line-split]
+[fixture:
+statements-one-per-line/semicolon-on-a-line-after-the-word-before-directive-kept]
+[fixture:
+statements-one-per-line/semicolon-after-accessibility-title-value-ending-in-a-word-split]
+[fixture:
+statements-one-per-line/semicolon-after-accessibility-description-value-before-directive-split]
+[test: flowchart: keeps the ; after 1accDescr with U+2028 after it]
 
 mermaid.js reads the whitespace after these words, line breaks included, with
 the word: `accTitle ; :` is the vertices `accTitle` and `:`, while `accTitle`
