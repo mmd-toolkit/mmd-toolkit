@@ -455,8 +455,9 @@ the name.
 [fixture:
 names-and-headings/name-heading-blank-split-ignored-semicolon-directive]
 [fixture: names-and-headings/name-heading-blank-split-ignored-semicolon-in-flow]
-[test: agentflow: spaces after a dropped semicolon behind a connector name]
-[test: agentflow: spaces after a dropped semicolon behind a flow name] [fixture:
+[test: agentflow: a directive and a semicolon that the split line reads after a
+connector name] [test: agentflow: a directive and a semicolon that the split
+line reads after a flow name] [fixture:
 names-and-headings/name-heading-blank-split-space-before-directive] [fixture:
 names-and-headings/name-heading-click-blank-split-directive] [fixture:
 names-and-headings/name-heading-whitespace-split]
