@@ -1209,15 +1209,15 @@ erDiagram
 mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
-1 つは `direction` と値の間の改行が残るときで、
-そこにあるコメント行やディレクティブの横の改行がその例です。
-このとき値はコメント行の後に取り残されます。
+1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
+そこにあるディレクティブの横の改行がその例です。
+このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
 もう 1 つは図や subgraph の最後の方向の文で、それがないと方向が変わるときです。
 方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
-書いたままでも、値の後の U+2028 か U+2029 を空白で印字した後でも、
-同じ値になる場合です。
+書いたままで同じ値になる場合か、
+値の後の U+2028 か U+2029 をほかの決まりが空白で印字して、同じ値になる場合です。
 後の場合は、空白を印字します（[方向](#方向)）。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
@@ -1257,6 +1257,11 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: ER: keeps a direction line that starts with %% that a line break beside a directive splits]
 [test: ER: puts a direction line that starts with %% and holds a directive with a line break on a line of its own]
 [test: ER: keeps a direction line that starts with %% where the line before is printed as written]
+[test: ER: keeps a direction line that starts with %% that a comment line after its value splits]
+[test: ER: keeps a direction line that starts with %% where a comment joins the line of the value before]
+[test: ER: keeps a direction line that starts with %% where a comment in the block before keeps the line before]
+[test: ER: keeps a direction line that starts with %% where the line rule keeps the block before the line before]
+[test: ER: puts a direction line that starts with %% on a line of its own where an ignored `;` stands on a line before]
 
 ### 空行
 

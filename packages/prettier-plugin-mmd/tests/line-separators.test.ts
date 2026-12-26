@@ -54147,6 +54147,41 @@ describe("a direction line that starts with %% after another statement on its li
       'requirementDiagram\nclass r\n"c;\u2028d" %% direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nelement r {\n}\n',
       'requirementDiagram\n  class r\n"c;\u2028d" %% direction LR\u2028[direction TB]\n  accDescr {\n    a} %% direction TB\n  element r {\n  }\n',
     ],
+    [
+      "ER: keeps a direction line that starts with %% that a comment line after its value splits",
+      "erDiagram\ndirection LR\naccDescr {\na} %% direction\nLR\u2028%% c\nX\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR\n  accDescr {\na} %% direction\nLR\u2028%% c\nX\n  A ||--o{ B : x\n",
+    ],
+    [
+      "requirement: keeps a direction line that starts with %% that a comment line after its value splits",
+      "requirementDiagram\ndirection LR\naccDescr {\na} %% direction\nLR\u2028%% c\nabc\nelement a {\n}\n",
+      "requirementDiagram\n  direction LR\n  accDescr {\na} %% direction\nLR\u2028%% c\nabc\n  element a {\n  }\n",
+    ],
+    [
+      "ER: keeps a direction line that starts with %% where a comment joins the line of the value before",
+      "erDiagram\ndirection\nLR\u2028[direction TB]\u2028%% c\nX\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  direction\nLR\u2028[direction TB]\u2028%% c\nX\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "requirement: keeps a direction line that starts with %% where a comment joins the line of the value before",
+      "requirementDiagram\ndirection\nLR\u2028[direction TB]\u2028%% c\nabc\naccDescr {\na} %% direction TB\nelement s {\n}\n",
+      "requirementDiagram\n  direction\nLR\u2028[direction TB]\u2028%% c\nabc\n  accDescr {\n    a} %% direction TB\n  element s {\n  }\n",
+    ],
+    [
+      "ER: keeps a direction line that starts with %% where a comment in the block before keeps the line before",
+      "erDiagram\naccDescr {\na\u2028%% c\nx\nb} ; direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  accDescr {\na\u2028%% c\nx\nb} ; direction LR\u2028[direction TB]\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "ER: keeps a direction line that starts with %% where the line rule keeps the block before the line before",
+      "erDiagram\naccDescr {\nstyle a:#x;\u2028b\nc} ; direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  accDescr {\nstyle a:#x;\u2028b\nc} ; direction LR\u2028[direction TB]\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "ER: puts a direction line that starts with %% on a line of its own where an ignored `;` stands on a line before",
+      "erDiagram\nclassDef c fill:#f00; direction\nLR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  classDef c fill:#f00; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
+    ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
   })

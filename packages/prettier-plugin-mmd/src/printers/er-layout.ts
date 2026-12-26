@@ -409,6 +409,23 @@ function ignoredKeywordGaps(
     : new Set()
 }
 
+/** The `end` that closes a subgraph: its last token. */
+export function findSubgraphEnd(
+  source: Source,
+  statement: ErSubgraphStatement,
+): Token {
+  const closing = expectToken(
+    findTokenEndingBefore(source, statement.range[1]),
+    "the `end` of a subgraph",
+  )
+  if (toAsciiLowerCase(closing.value) !== "end") {
+    throw new Error(
+      `prettier-plugin-mmd: expected the \`end\` of a subgraph, found ${JSON.stringify(closing.value)} at offset ${closing.range[0]}`,
+    )
+  }
+  return closing
+}
+
 /**
  * Where the line that opens a subgraph ends: at its title, or at its name.
  * The body of the subgraph starts there.
