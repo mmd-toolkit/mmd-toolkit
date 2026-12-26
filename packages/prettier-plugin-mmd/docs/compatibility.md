@@ -15442,16 +15442,40 @@ is judged on the line without it: after `%%{%%{wrap}%%style}%%`,
 `cynefin-beta:%%{wrap}%%complex "#x;"` is printed
 `cynefin-beta %%{wrap}%% complex "#x;"`.
 
+In a cynefin diagram a space is printed before a directive where a statement
+follows it on the header line. A `;` after that directive therefore does not
+touch the colon, which is removed: after `%%{%%{wrap}%%style:#k}%%`,
+`cynefin-beta:%%{wrap}%%;complex` is printed `cynefin-beta %%{wrap}%%; complex`.
+Where the line ends after the `;`, or a comment follows it, the colon stays. The
+space also keeps the header word apart from the statement where the directive is
+not closed, so `cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;"` is printed
+`cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;"`, and
+`cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line `"style:#x;;"` is
+printed with `cynefin-beta %%{x y %%{wrap}%%complex "A;"`. The whitespace after
+a directive that is not closed is printed as written, and no space is added to
+it before the next directive.
+
+[fixture: cynefin/header/colon-before-unclosed-directive-and-statement-removed]
+[fixture:
+cynefin/header/colon-between-unclosed-and-closed-directives-before-statement-removed]
+[fixture:
+cynefin/header/colon-between-unclosed-directives-before-statement-removed]
+[fixture: cynefin/header/space-after-unclosed-directive-kept] [fixture:
+cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-removed]
+[fixture:
+cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-removed]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-removed] [fixture:
+cynefin/header/colon-before-directives-and-semicolon-removed] [fixture:
+cynefin/header/colon-before-directive-semicolon-and-tab-removed] [fixture:
+cynefin/header/colon-before-directive-and-semicolon-at-line-end-kept] [fixture:
+cynefin/header/colon-before-directive-semicolon-and-comment-kept]
+
 [fixture:
 radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
 [fixture:
 radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
 [fixture:
 radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
-[fixture:
-cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-kept]
-[fixture:
-cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-kept]
 [fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
 [fixture:
 radar/header/colon-with-separating-space-before-unclosed-directive-removed]

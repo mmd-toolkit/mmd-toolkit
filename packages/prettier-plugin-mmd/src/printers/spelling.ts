@@ -754,12 +754,39 @@ function findTokenRespellings(
 function isTouchedAfter(source: Source, offset: number): boolean {
   const position = skipRemovedBeforeLineRule(source, offset)
   return (
-    source.text[position] === ";" ||
+    (source.text[position] === ";" && !spacesBeforeDirective(source, offset)) ||
     source.text[position] === "-" ||
     // A directive that is not closed takes the line break, so the next
     // statement follows the colon directly, and the line cannot be split.
     joinsNextLine(source, offset)
   )
+}
+
+/**
+ * Whether a space is printed before a directive that touches the header colon,
+ * as where a cynefin statement follows on the header line, after directives and
+ * a `;` that the line rule ignores. The `;` then does not touch the colon
+ * (docs/compatibility.md, The colon after a header).
+ */
+function spacesBeforeDirective(source: Source, offset: number): boolean {
+  const { body } = source.root
+  if (body.type !== "CynefinDiagram") return false
+  const start = body.body.at(0)?.range[0]
+  if (start === undefined || !source.text.startsWith("%%{", offset))
+    return false
+  return findRunEnd(source, offset) === start
+}
+
+/** Where the directives, `;`, spaces, and tabs that start at `offset` end. */
+function findRunEnd(source: Source, offset: number): number {
+  let position = offset
+  for (;;) {
+    const next = skipRemovedBeforeLineRule(source, position)
+    const character = source.text[next]
+    if (character !== ";" && character !== " " && character !== "\t")
+      return next
+    position = next + 1
+  }
 }
 
 /**
