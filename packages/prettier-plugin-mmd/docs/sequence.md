@@ -1850,10 +1850,21 @@ text before it, also where whitespace follows the `;`, and also where a
 directive splits the name (`end #a%%{init: {}}%%;`). An `accDescr {…}` block
 before the `end` is printed as `accDescr: …` where the `end` goes to a line of
 its own, also in a block that stands before the `else` or `and` of the block
-around it, and it stays as written where the `end` stays on its line.
-`accDescr {style:#x} end #a;` with two trailing spaces at the end of the text
-stays on one line.
+around it, and it stays as written where the `end` stays on its line. It also
+stays as written where a `;` that the line rule reads follows it on the line
+before the `end`, as in
+`A->>B: style:#x;;accDescr {x}; %%{init: {}}%%; end %% c;`, since the form with
+the `:` would take that `;` into the description. `accDescr {style:#x} end #a;`
+with two trailing spaces at the end of the text stays on one line.
 
+[fixture:
+statements-one-per-line/description-block-before-a-semicolon-and-a-moved-end-takes-the-colon]
+[fixture:
+statements-one-per-line/description-block-before-a-directive-and-a-moved-end-takes-the-colon]
+[fixture:
+statements-one-per-line/description-block-before-a-semicolon-after-a-directive-takes-the-colon]
+[fixture:
+statements-one-per-line/description-block-before-a-read-semicolon-keeps-its-braces]
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
 [fixture: statements-one-per-line/end-comment-two-spaces-after-separator]
@@ -2044,6 +2055,12 @@ statements-one-per-line/separator-semicolon-after-an-and-after-a-style-line-drop
 statements-one-per-line/separator-semicolon-after-an-option-after-a-style-line-dropped]
 [fixture:
 statements-one-per-line/separator-semicolon-after-a-kept-semicolon-before-a-directive-dropped]
+[test: a form feed after the `;` that follows an `end` and a directive] [test: a
+no-break space after the `;` that follows an `end` and a directive] [test: a
+form feed between two `;` after an `end` and a directive] [test: U+2028 after
+the `;` that follows an `end` and a directive] [test: U+2029 after the `;` that
+follows an `end` and a directive] [test: U+2028 between two `;` after an `end`
+and a directive]
 
 A divider that goes to a line of its own does not keep the `end` before it on
 its line, with only `;` and whitespace between the two: `A->>B: #35;; end; else`
@@ -2821,6 +2838,8 @@ space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 [fixture: directives/line-end-touching-spaced] [fixture:
 directives/line-end-after-a-divider-on-its-own-line-spaced] [fixture:
 directives/line-end-after-a-divider-on-its-own-line-before-a-semicolon-spaced]
+[test: a form feed after a directive that touches an `end`] [test: U+2028 after
+a directive that touches an `end`]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;

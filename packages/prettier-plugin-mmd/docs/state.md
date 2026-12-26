@@ -174,15 +174,18 @@ composite-states/split-nested] [fixture: composite-states/split-alias-body]
 [fixture: composite-states/divider-on-own-line] [fixture:
 composite-states/split-directive-in-body]
 
-A `;` that the line rule ignores right after the `}`, where no other `;` stands
-on its line, is dropped, and the `}` goes to a line of its own:
+A `;` that the line rule ignores right after the `}` is dropped, and the `}`
+goes to a line of its own, where no other `;` stands on its line and nothing
+follows the `;` there but whitespace other than U+2028 and U+2029:
 `state "style:#x" as S { B --> C };` is printed without the `;`. Every version
-that counts draws both texts the same. A `;` of a directive counts, since it
-keeps its line together (see
+that counts draws both texts the same. Where a directive, a comment, a
+statement, U+2028, or U+2029 follows the `;` on its line, as in
+`state "style:#x" as S { B --> C }; %%{a}%%`, the `}` and the `;` stay on the
+line. A `;` of a directive is another `;`, since it keeps its line together (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
-`state "style:#x" as S { B --> C %%{a;}%% };` keeps its `;`. A `;` after a
-closing that follows and goes to a line of its own does not count, since it is
-on another line: in `}; } %%{a;}%%` the first `;` is dropped.
+`state "style:#x" as S { B --> C %%{a;}%% };` keeps its `;`. A closing that
+follows and goes to a line of its own ends the line before it, so what stands
+after that closing does not count: in `}; } %%{a;}%%` the first `;` is dropped.
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 [fixture:
@@ -190,6 +193,15 @@ composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-
 [fixture:
 composite-states/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-state]
 [fixture: composite-states/closing-braces-before-a-directive-with-a-semicolon]
+[fixture:
+composite-states/closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[fixture:
+composite-states/closing-brace-before-ignored-semicolon-kept-before-a-comment]
+[fixture:
+composite-states/closing-brace-before-ignored-semicolon-kept-before-a-statement]
+[test: a form feed after the `;` that follows the `}` of a composite state]
+[test: U+2028 after the `;` that follows the `}` of a composite state] [test:
+U+2029 after the `;` that follows the `}` of a composite state]
 
 Input
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):

@@ -845,6 +845,36 @@ const stateSeparatorsAsSpaces: readonly (readonly [string, string, string])[] =
  */
 const semicolonExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 after the `;` that follows the `}` of a namespace",
+    'classDiagram\n  namespace N {\n    class A["style:#x"] };\u2028\n',
+    'classDiagram\n  namespace N {\n    class A["style:#x"] };\u2028\n',
+  ],
+  [
+    "U+2029 after the `;` that follows the `}` of a class body",
+    "classDiagram\nclass Alpha { +style:#x };\u2029\n",
+    "classDiagram\n  class Alpha { +style:#x };\u2029\n",
+  ],
+  [
+    "U+2028 after the `;` that follows the `}` of a composite state",
+    'stateDiagram-v2\nstate "style:#x" as S { B --> C };\u2028\n',
+    'stateDiagram-v2\n  state "style:#x" as S { B --> C };\u2028\n',
+  ],
+  [
+    "U+2029 after the `;` that follows the `}` of a composite state",
+    'stateDiagram-v2\nstate "style:#x" as S { B --> C };\u2029\n',
+    'stateDiagram-v2\n  state "style:#x" as S { B --> C };\u2029\n',
+  ],
+  [
+    "U+2028 after the `;` that follows the `}` of a class body",
+    "classDiagram\nclass Alpha { +style:#x };\u2028\n",
+    "classDiagram\n  class Alpha { +style:#x };\u2028\n",
+  ],
+  [
+    "U+2029 after the `;` that follows the `}` of a namespace",
+    'classDiagram\n  namespace N {\n    class A["style:#x"] };\u2029\n',
+    'classDiagram\n  namespace N {\n    class A["style:#x"] };\u2029\n',
+  ],
+  [
     "a semicolon after a directive that is not closed",
     "stateDiagram-v2\nA   -->   B   %%{wrap foo;\nC   -->   D\n",
     "stateDiagram-v2\n  A   -->   B   %%{wrap foo;\n  C --> D\n",
@@ -1205,6 +1235,56 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "a `;` that the line rule ignores after a no-break space",
     'sequenceDiagram\nparticipant A@{ "alias": "style:#x" };participant B\u00a0;as C\n',
     'sequenceDiagram\n  participant A@{ "alias": "style:#x" };participant B; as C\n',
+  ],
+  [
+    "U+2028 after the `;` that follows an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\u2028\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "U+2029 after the `;` that follows an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\u2029\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "U+2028 between two `;` after an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\u2028;\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "U+2028 after a directive that touches an `end`",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end%%{a}%%\u2028\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end %%{a}%%\n",
+  ],
+  [
+    "U+2028 after a directive that touches the `end` of a subgraph",
+    'flowchart TD\nsubgraph G\nB["#35;"]; end%%{a}%%\u2028\n',
+    'flowchart TD\n  subgraph G\n    B["#35;"];\n  end %%{a}%%\n',
+  ],
+  [
+    "a form feed after the `;` that follows an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\f\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "a no-break space after the `;` that follows an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\u00a0\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "a form feed between two `;` after an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\f;\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "a form feed after a directive that touches an `end`",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end%%{a}%%\f\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end %%{a}%%\n",
+  ],
+  [
+    "a form feed after a directive that touches the `end` of a subgraph",
+    'flowchart TD\nsubgraph G\nB["#35;"]; end%%{a}%%\f\n',
+    'flowchart TD\n  subgraph G\n    B["#35;"];\n  end %%{a}%%\n',
   ],
   [
     "a `;` that the line rule ignores after a form feed",
@@ -2466,6 +2546,21 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
  * diagram type but a state diagram.
  */
 const droppedExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a form feed after the `;` that follows the `}` of a namespace",
+    'classDiagram\nnamespace N {\nclass A["style:#x"] };\f\n',
+    'classDiagram\n  namespace N {\n    class A["style:#x"]\n  }\n',
+  ],
+  [
+    "a form feed after the `;` that follows the `}` of a composite state",
+    'stateDiagram-v2\nstate "style:#x" as S { B --> C };\f\n',
+    'stateDiagram-v2\n  state "style:#x" as S {\n    B --> C\n  }\n',
+  ],
+  [
+    "a form feed after the `;` that follows the `}` of a class body",
+    "classDiagram\nclass Alpha { +style:#x };\f\n",
+    "classDiagram\n  class Alpha {\n    +style:#x\n  }\n",
+  ],
   [
     "U+2028 after the `end` of a subgraph",
     "flowchart LR\nsubgraph S\nA\nend\u2028\nB\n",
