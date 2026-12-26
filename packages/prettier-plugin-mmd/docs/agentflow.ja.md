@@ -3310,10 +3310,11 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
 書かれたまま印字する部分の後ろに続く行の残りも、
-そこで改行するか後ろの `;` を落とすとメンバーが欠ける所では、
+そこで改行するか後ろの `;` を落とすと、
+メンバーか 2 つの文を区切る `;` が失われる所では、
 同じように残ります ([1 行に 1 文](./flowchart.ja.md#1-行に-1-文) を参照)。
-`flow O` と `A["style:#x"];;flow I` の後の `B["style:#x"];;end end;` の行は、
-書かれたまま残り、`global` の後でも同じです。
+`flow O` と `A["style:#x"];;flow I` の後の `B["style:#x"];;end end;` と
+`B["style:#x"];end;; end;` の行は、書かれたまま残り、`global` の後でも同じです。
 そのような部分が別のそのような部分の内側にあるときは、
 そこでも内側の部分の終わりで行を分けません。
 `flow P` の中の、
@@ -3323,6 +3324,8 @@ semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 [fixture: semicolons/end-kept-after-a-written-member]
 [fixture: semicolons/end-kept-after-a-written-member-of-a-global]
 [fixture: semicolons/line-split-after-the-outer-of-two-written-parts]
+[fixture: semicolons/line-kept-for-a-separator-that-is-written]
+[fixture: semicolons/line-kept-for-a-separator-that-is-written-in-a-global]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]

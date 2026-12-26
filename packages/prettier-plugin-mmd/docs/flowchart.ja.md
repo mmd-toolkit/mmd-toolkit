@@ -1542,14 +1542,21 @@ semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 `%%` の文が、内側の subgraph の `end` までの行を保つときがその例です。
 その位置で改行しても、その後ろの `;` を落としても、
 行の規則にとってはそこが行の終わりになります。
-そのため、そうすると subgraph のメンバーが欠ける所では、
+そのため、そうすると subgraph のメンバーが欠ける所と、
+その部分で 2 つの文を区切る `;` を行の規則が無視するようになる所では、
 行の残りも一緒に残します。
-`subgraph O` と `A;%%x;subgraph I` の後の `B["style:#x"];;end end;` の行は、
-書かれたまま残り、次の行が `end` の `B["style:#x"];;end;` も同じです。
-メンバーが欠けないときは、ほかの行と同じように分けます。
-`B;;end end;` のように行の規則がメンバーになる `;` を無視しないときや、
-ほかの subgraph の `;` や見出しの整形で増える `;` のように、
-mermaid.js が読むほかの `;` がそのメンバーを与えるときがそうです。
+`subgraph O` と `A;%%x;subgraph I` の後の `B["style:#x"];;end end;` と
+`B["style:#x"];end;; end;` の行は、書かれたまま残り、
+次の行が `end` の `B["style:#x"];;end;` と `B["style:#x"];end;` も同じです。
+どちらも失われないときは、ほかの行と同じように分けます。
+`B;;end end;` のように、
+mermaid.js が読むその部分の `;` を行の規則が無視しないとき、
+行の規則が無視する `;` がメンバーを与えるだけで、
+mermaid.js が読むほかの `;` もそのメンバーを与えるときがそうです。
+ほかの `;` は、ほかの subgraph の `;` や、見出しの整形で増える `;` です。
+subgraph の `end` の後の `;` は、ディレクティブを除いて、
+その `end` と後ろに続くものの間に空白が残るなら、何も区切っていません。
+`end; end` の `;` は失ってよく、`end;end` の `;` は失えません。
 そのような部分が別のそのような部分の内側にあるときは、
 外側の部分がまとめて書かれたまま印字されるので、
 内側の部分の終わりで行を分けることはありません。
@@ -1566,6 +1573,17 @@ mermaid.js が読むほかの `;` がそのメンバーを与えるときがそ�
 [fixture: semicolons/end-moved-after-a-written-member-that-a-header-split-gives]
 [fixture: semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
 semicolons/line-split-after-the-outer-of-two-written-parts-under-a-description]
+[fixture: semicolons/line-kept-for-a-separator-that-is-written]
+[fixture: semicolons/end-kept-after-a-written-separator]
+[fixture: semicolons/end-kept-after-a-written-separator-and-a-directive]
+[fixture:
+semicolons/line-kept-for-a-written-separator-where-the-outer-has-the-member]
+[fixture:
+semicolons/line-kept-for-a-separator-that-is-written-before-a-line-of-end]
+[fixture:
+semicolons/line-kept-for-a-written-end-without-a-space-after-its-semicolon]
+[fixture:
+semicolons/line-split-where-a-directive-follows-the-semicolon-of-an-end]
 
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。
