@@ -642,7 +642,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -700,7 +704,10 @@ the brace before a comment line] [fixture:
 gitgraph/title-and-common-values/block-run-before-ignored-semicolon] [fixture:
 gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped] [fixture:
 gitgraph/title-and-common-values/brace-on-a-later-line] [fixture:
-gitgraph/title-and-common-values/description-opener-directive]
+gitgraph/title-and-common-values/description-opener-directive] [test:
+accessibility blocks: gitgraph line joined by a comment line keeps its spaces]
+[test: accessibility blocks: gitgraph line joined by a comment line before the
+brace]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed] [fixture:
 title-and-common-values/empty-whitespace-interiors] [test: gitgraph Unicode and
@@ -796,6 +803,24 @@ whole line is the description.
 
 [fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
 [fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
+
+Where an empty accessibility line takes the first line of a statement with a
+string over several lines as its value, the statement stays to its end if a
+later string line starts another accessibility statement in that reading:
+`accTitle` followed by `:`, or `accDescr` followed by `:` or `{`, where the
+whitespace before the mark can take line breaks. This keeps the options after
+the closing quote as written: changing `tag:"v"` to `tag: "v"` can change the
+accessibility title or description in some of the versions that count. Whether a
+later line replaces that value, or 10.9.8 stops reading before the later line,
+is not checked (see
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
+
+[fixture: title-and-common-values/string-acc-title-continuation-kept] [fixture:
+title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+[fixture:
+title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
+[fixture: title-and-common-values/string-acc-descr-continuation-kept] [fixture:
+title-and-common-values/string-acc-descr-block-continuation-kept]
 
 An `accTitle:` or an `accDescr:` line whose value ends at a U+2028 or U+2029,
 with a comment region after it and a line of `%%` and nothing else after the

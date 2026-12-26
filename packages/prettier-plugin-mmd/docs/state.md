@@ -93,10 +93,11 @@ composite-states/multiline-alias-label-kept]
 
 The `{` of a composite state, and of an alias definition with a body, stands on
 the line of its name, after one space, as in a class diagram; a `{` written on
-the next line is moved there.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
-spaces, tabs, and line breaks, and so the move of a `{` from the next line, as
-Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
+the next line is moved there. Where the line breaks of the header stay (see
+[Multi-line statements](#multi-line-statements)), a `{` on a later line stays
+there. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+space for spaces, tabs, and line breaks, and so the move of a `{` from the next
+line, as Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
 `class A {}`. A comment between the name and the brace keeps the line break. So
 does a directive that starts a line, unless the line of the brace joins a line
 that ends in a directive (see
@@ -626,6 +627,34 @@ stateDiagram-v2
   state x "" y
   state z ""
 ```
+
+A direction statement whose text before `direction` starts with `%%`, as the
+`%% direction LR` after a description block or after the `end note` of a note
+does, is a comment at the start of a line, which mermaid.js removes. Such a
+statement stays on the line of the statement before it, and that line keeps its
+statements together, in two cases: where a comment line stands between its
+words, since the value would stay behind that line, and where it is the last
+direction statement of the diagram and the direction would change without it.
+The body of a composite state holds no such statement, since mermaid.js reads
+`%%` there as the start of a comment. Elsewhere this rule keeps nothing, and a
+statement that no other rule keeps goes to a line of its own, which draws the
+same. A directive between its words, with or without a line break, changes none
+of this, since mermaid.js removes directives before comment lines. mermaid.js
+removes no comment line that starts with `%%{`, so a text that still starts so
+once its directives are removed, as `%%{ }%%` does, keeps nothing together.
+
+[fixture: statements-one-per-line/percent-direction-after-empty-block-kept]
+[fixture: statements-one-per-line/percent-direction-after-block-text-kept]
+[fixture: statements-one-per-line/percent-direction-after-note-kept] [fixture:
+statements-one-per-line/percent-direction-over-lines-kept] [fixture:
+statements-one-per-line/percent-direction-last-of-two-kept] [fixture:
+statements-one-per-line/percent-direction-already-given-split] [fixture:
+statements-one-per-line/percent-direction-default-split] [fixture:
+statements-one-per-line/percent-direction-before-later-direction-split]
+[fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-brace-direction-split] [test: state:
+keeps a direction line that starts with %% on the line of an empty block with
+U+2028]
 
 ### Blank lines
 
@@ -2430,7 +2459,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -2475,7 +2508,9 @@ multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: state no-break-space-at-line-ends] [test: accessibility blocks: state
 line-separator-after-the-opening-brace] [test: accessibility blocks: state
 whitespace-before-line-separators-kept] [test: accessibility blocks: state
-whitespace-at-the-end-of-the-text]
+whitespace-at-the-end-of-the-text] [test: accessibility blocks: state line
+joined by a comment line keeps its spaces] [test: accessibility blocks: state
+line joined by a comment line before the brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -2517,6 +2552,15 @@ diagrams drop this statement terminator too;
 this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
+
+The `;` of a `classDef` stays, though, where only it keeps a `direction` at the
+end of its line and `TB`, `BT`, `RL`, or `LR` on a later line, in any case, from
+being one direction line: mermaid.js reads `classDef c x:y,:direction;`, a line
+break, and `LR` as a class definition and then a state, and without the `;` as a
+direction, which drops the class.
+
+[test: state: keeps the `;` of a classDef between a direction and its value]
+[test: state: keeps the `;` of a classDef before a lower case direction value]
 
 Whitespace immediately before a dropped `;` is dropped with it. Dropping the
 style terminator leaves the spaces and tabs before it at the end of the line,
@@ -2791,6 +2835,90 @@ reason for that column.
 [test: accessibility revisions: state next-line-direction-crlf] [test:
 accessibility revisions: state next-line-direction-nbsp]
 
+The same holds for the other statements that go on to a next line. Where joining
+the lines of a `classDef`, a `style`, or a `state` statement would make a
+direction statement of the line on which it starts, its line breaks stay, with
+the usual continuation indentation: `classDef c`, a line break, and
+`direction LR` is printed so, since mermaid.js reads `classDef c direction LR`
+as a direction statement, and the class is lost. So do the lines of the header
+of a composite state and of an alias definition with a body: `state`, a line
+break, and `"x direction LR" as A {` stays so, and so does `state "x"`, a line
+break, and `as direction LR {`. The body of a composite state differs, as
+described after the fixtures of this paragraph.
+
+[test: state: keeps the line break of a classDef before a direction line] [test:
+state: keeps the line break of a style before a direction line] [test: state:
+keeps the line break after classDef before a direction line] [test: state: keeps
+the line break after style before a direction line] [test: state: keeps the line
+break after state before a direction line] [test: state: keeps the line break
+after as before a direction line] [test: state: keeps the line break before as
+where it would end a direction line] [test: state: keeps the line break before a
+lower case direction line] [test: state: keeps the line break before a direction
+whose value stands on the next line] [fixture:
+multi-line-statements/next-line-direction-body-opening] [fixture:
+multi-line-statements/next-line-direction-as-body-opening] [fixture:
+multi-line-statements/next-line-direction-body-opening-brace-kept]
+
+In the body of a composite state, mermaid.js reads `classDef`, `class`, `style`,
+and `state` before it looks for a direction statement, so the lines of such a
+statement are joined there: `classDef c`, a line break, and `direction LR` is
+printed as `classDef c direction LR`. The line breaks stay where another
+statement stands before it on a line whose statements are printed together, as
+in `A; classDef c`, since mermaid.js reads that line from its start, and in a
+`note`, which it reads after it looks for a direction statement. The `{` of its
+body is no such statement where a `state` that itself stands in a body starts
+that line: in `state Parent {`, a line `state Child; { classDef c` and a line
+`direction LR` are joined. Outside every body the line break stays after
+`state A; { classDef c`, since mermaid.js reads that `state` after it looks for
+a direction statement. The header of a composite state, up to its `{`, is not in
+its body: after `state A ""` outside every body, a line
+`state { state B; { classDef c` and a line `direction LR` keep their line break.
+
+[test: state: joins a classDef of a composite state on the line that opens its
+body with a `;`] [test: state: joins a classDef of a composite state whose next
+line starts with direction] [test: state: joins a class statement of a composite
+state whose next line starts with direction] [test: state: joins a style of a
+composite state whose next line starts with direction] [test: state: joins a
+state statement of a composite state whose next line starts with as] [test:
+state: joins a classDef of a composite state after a transition on its line]
+[test: state: keeps the line break of a classDef after a statement on a kept
+line] [test: state: keeps the line break of a note before a direction line in a
+composite state] [test: state: keeps the line break of a classDef after a state
+outside every body] [test: state: keeps the line break of a style after a state
+outside every body] [test: state: keeps the line break of a state statement
+after a state outside every body] [test: state: keeps the line break of a
+classDef after a state in the header of a composite state] [test: state: joins a
+classDef after a state in a header inside a composite state] [fixture:
+multi-line-statements/next-line-direction-body-opening-in-body-joined] [fixture:
+multi-line-statements/next-line-direction-body-opening-after-kept-line]
+[fixture:
+multi-line-statements/next-line-direction-body-opening-after-brace-joined]
+[test: state: joins a classDef after a directive and a state inside a composite
+state]
+
+A line break inside quotes, other than one of a directive there, stays in print,
+so a `direction` after it, in the quoted text or after the closing quote, starts
+no direction statement and keeps no line break: `state`, a line break,
+`"review`, a line break, and `direction LR" as N` is printed with
+`state "review` on its first line. Outside every body, where the first line of
+the quoted text holds `direction` with its value, or ends with `direction`
+before it, the line break before the quotes stays. In the body of a composite
+state, `state`, a line break, and `"x direction LR" as N` are joined, as above.
+A line break of a directive inside the quotes does not count, since mermaid.js
+removes the directive before it reads the line: `state`, a line break,
+`"review%%{init: {`, a line break, and `}}%% direction LR" as N` keep the line
+break after `state`.
+
+[test: state: joins a state before a quoted text whose second line holds a
+direction] [test: state: keeps the line break before a quoted text whose first
+line holds a direction] [test: state: keeps the line break before a quoted
+direction whose value stands on the next line] [test: state: prints {} after a
+quoted text whose second line holds a direction] [test: state: joins a floating
+note whose second line holds a direction] [test: state: keeps the line break
+before a quoted text whose directive holds its line break] [fixture:
+multi-line-statements/next-line-direction-quoted-body-opening] [test: state:
+joins a state before a quoted direction inside a composite state]
+
 `classDef c` followed by a line `fill:red` is printed as `classDef c fill: red`,
 since [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 gives the same one-space gap before the first style as in
@@ -2802,7 +2930,8 @@ is a style of `a`, not a transition, and the printed text shows it.
 multi-line-statements/classdef-takes-next-line]
 
 A statement with a comment, or a directive that starts a line, keeps its line
-breaks, while a line break after a directive that ends a line is joined (see
+breaks, while a line break after a directive that ends a line is joined, except
+on a direction line (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
 structural continuations and intervening trivia stand one level deeper.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
@@ -2848,9 +2977,13 @@ multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 [fixture: notes/payment-prose]
 
 The first gap-line tails are retained; joining regions and the composite-state
-exceptions above keep the whole statement as written.
+exceptions above keep the whole statement as written, apart from the part of a
+composite state's opening line up to its `{` where
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+formats it.
 
-[fixture: multi-line-statements/declaration-trivia-continuations] [fixture:
+[test: state: a composite state opening before a comment region] [fixture:
+multi-line-statements/declaration-trivia-continuations] [fixture:
 multi-line-statements/comment-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
@@ -3087,11 +3220,19 @@ a last comment line] [test: state: U+2028 inside a last comment line after
 U+2028] [test: state: U+2028 at the end of a last comment line after U+2028]
 
 Whitespace inside a compact empty description block is the exception: no text
-there needs protecting.
+there needs protecting. One such block stays as written: after a statement on a
+line that holds a `;` of its own, where only a U+2028 or a U+2029 inside the
+block keeps `{}` from joining the line with a direction line, as in
+`A : x; accDescr {`, U+2028, and `} direction LR`.
 
 [test: state Unicode and tab interiors] [test: state multiline Unicode interior]
 [test: state exterior separator before a word] [test: state separator with
-comment stays written]
+comment stays written] [test: state: keeps U+2028 inside an empty description
+block after a statement on a line with a `;`] [test: state: keeps U+2028 inside
+an empty description block before a %% direction line on a `;` line] [test:
+state: prints {} for an empty description block with U+2028 on a `;` line
+without a direction] [test: state: prints {} for an empty description block with
+U+2028 after a transition]
 
 A U+2028 or U+2029 that stands before a `:`, a `:::`, a `[`, a `"`, or a word,
 or that ends its line, with spaces, tabs, or other whitespace that ends no line
@@ -3370,7 +3511,10 @@ diagram or the input would be rejected:
   spaces and tabs are and the inside of an empty description block that is
   printed `{}` (see [Line separators](#line-separators));
 
-- a statement protected by a semicolon line or a joining comment region;
+- a statement protected by a semicolon line or a joining comment region, apart
+  from the part of a block's opening line that
+  [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+  formats;
 
   [fixture:
   statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
