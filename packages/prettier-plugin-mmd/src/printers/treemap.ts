@@ -16,6 +16,7 @@ import type { Source } from "./source.ts"
 import { findTokenStartingAt, holdsRemoved } from "./source.ts"
 import {
   findTreemapPrintedEnd,
+  hasTrailingIndentation,
   layoutTreemapStatement,
   treemapLines,
   treemapPrintedDepth,
@@ -89,7 +90,18 @@ export function printTreemap(
               ))),
       ),
   )
-  if (protectedRows)
+  // A description line kept as written can supply the next row's indentation
+  // before a comment. Moving it would change the line, and indenting the row
+  // again would give it two runs (docs/treemap.md, Carried indentation).
+  const keptIndentation = lines.some(
+    (line, index) =>
+      index + 1 < lines.length &&
+      source.verbatimDescriptionLines?.has(
+        lineStartOf(source, line.range[1] - 1),
+      ) &&
+      hasTrailingIndentation(source, line.range[1], lines[index + 1].range[0]),
+  )
+  if (protectedRows || keptIndentation)
     return printAsWritten(source, diagram.range[0], source.text.length)
   const placements = new Map(
     lines.map((line) => {

@@ -15475,6 +15475,26 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照してください。
 コロンのない `cynefin-beta %%{x}%%` は変えません。
+説明ブロックのためにヘッダーの行を書かれたまま残す場合は、
+次の 2 つのときもコロンを残します。
+1 つ目は、コロンを除くと、行の規則が無視していた `;` を読むようになるときです。
+`%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};`
+は変えません。
+2 つ目は、コロンの前に閉じていないディレクティブがあり、
+その間に空白とほかのディレクティブしかないときです。
+mermaid.js はディレクティブをすべて取り除き、
+閉じていないものは後ろの空白も一緒に取り除きます。
+そのため、コロンを除くと、後の文が見出しにつながることがあります。
+`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` は変えません。
+
+[fixture: cynefin/header/colon-kept-for-ignored-semicolon]
+[fixture: cynefin/header/colon-before-directive-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-space-and-directive-after-unclosed-kept]
+[fixture: cynefin/header/colon-between-unclosed-directives-kept]
+[fixture: cynefin/header/colon-after-unclosed-and-closed-directives-kept]
+[fixture: radar/header/colon-kept-for-ignored-semicolon]
+[fixture: radar/header/colon-before-space-and-directive-after-unclosed-kept]
+[fixture: radar/header/colon-after-unclosed-and-closed-directives-kept]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: cynefin/header/colon-after-unclosed-directive-kept]
@@ -16281,8 +16301,11 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [規則 3](./printed-form.ja.md#3-綴り)が、
 上で数えた例がほかのどの形の 2 倍以上使う綴りとして与える、
 コロンの形への変換を妨げません。
-波かっこの後で行の規則が無視する `;` も後続の文としては数えず、
-書かれた `;` は説明の後に残します。
+波かっこの後で行の規則が無視する `;` も後続の文としては数えません。
+ER 図の `accDescr {style:#x};` では、`;` を説明の後に残します。
+[フローチャート](./flowchart.ja.md#1-行に-1-文)の
+`style A fill:red;accDescr{# d};` では、文が別々の行に分かれるので、
+`;` を落とします。
 C4 では、コメントの前の U+2028 や U+2029 を改行として印字するとき、
 次の文は別の行にあるものとしてこの判断をします。
 本文の前にディレクティブがあっても、開き波かっこの後に改行があっても同じです。
@@ -16295,12 +16318,138 @@ C4 では、コメントの前の U+2028 や U+2029 を改行として印字す�
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: flowchart/statements-one-per-line/block-opening-gap-split]
 [test: c4: ls-comment-after-description-semicolon]
 [test: c4: ls-comment-after-description-with-leading-directive]
 [test: c4: ls-comment-after-description-text-on-next-line]
 [test: c4: ls-directive-before-spaced-description-semicolon]
 [test: c4: ls-directive-after-spaced-description-semicolon]
 [test: c4: lf-spaced-semicolon-after-colon-description]
+
+無視される `;` が後に続くブロックが前の文と同じ行に残るときは、
+ブロックをコロンの形にして、行全体を実際に印字する形で確かめます。
+[フローチャートやスイムレーン](./flowchart.ja.md#1-行に-1-文)と
+[agentflow 図](./agentflow.ja.md#kept-lines)では、
+[行の規則](#-を含む行)が同じ `;` を無視し、要素になる `;` を残すように、
+スタイルの並び全体を書かれたままにすることがあります。
+それでもブロックの後の `;` が説明に入るときは、
+字下げを除いて行全体を書かれたままにします。
+
+[fixture: flowchart/statements-one-per-line/classdef-before-style-and-description]
+[fixture: agentflow/kept-lines/classdef-before-style-and-description]
+[fixture: flowchart/statements-one-per-line/block-opening-gap]
+[fixture: agentflow/kept-lines/block-opening-gap]
+
+`A-->click;style A fill:#f00,stroke:red;subgraph s;accDescr {d};` では、
+スタイルに空白を入れません。
+`:` が `#` に届くので、行末を `accDescr: d;` と印字しても、
+`;` は説明に入りません。
+`subgraph`、`flow`、`global` の見出しの行では、
+`end` が最初から後の行にあるときも、
+`accDescr {d};end` の `end` を自分の行に移すときも同じです。
+本文でも同じように `end` を別の行に移すことがあります。
+
+[fixture: flowchart/statements-one-per-line/style-before-subgraph-description-kept]
+[fixture: agentflow/kept-lines/style-before-flow-description-kept]
+[fixture: agentflow/kept-lines/style-before-global-description-kept]
+[fixture: flowchart/statements-one-per-line/style-before-subgraph-description-block]
+[fixture: flowchart/statements-one-per-line/description-before-subgraph-end]
+[fixture: agentflow/kept-lines/style-before-flow-description-block]
+[fixture: agentflow/kept-lines/style-before-global-description-block]
+[fixture: agentflow/kept-lines/description-before-flow-end]
+[fixture: agentflow/kept-lines/description-before-global-end]
+
+[フローチャート](./flowchart.ja.md#1-行に-1-文)で説明ブロックが 1 行に 2
+つあるときは、前のブロックをコロンの形にすると、前の説明の後で行が分かれます。
+行の規則は分かれた後の行ごとに働きます。
+`A-->click;B["style:"];` に続く `accDescr{%%{init: {}}%%# a};accDescr {d};`
+は行を分け、`accDescr: d` を独立した行に印字します。
+`A-->click;style A fill:#f00,stroke:red;` に続く
+`accDescr %%{x}%%{a};accDescr %%{x}%%{d};` で行を分けると、
+最初の行ではスタイルを終える `;` が無視され、
+次の行では最後の `;` が説明に入ります。
+そこで、行を書かれたままにします。
+
+[fixture: flowchart/statements-one-per-line/two-descriptions-after-label]
+[fixture: flowchart/statements-one-per-line/two-descriptions-with-directives]
+
+[フローチャートやスイムレーン](./flowchart.ja.md#1-行に-1-文)のサブグラフと
+[agentflow](./agentflow.ja.md#kept-lines) の `flow` や `global` では、
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end`
+の行全体を書かれたままにします。
+`a` の後で行を分けると、後のブロックが `style` のない行に移ります。
+すると、mermaid.js は `end` の前で無視していた `;` を読みます。
+サブグラフや `flow` では `;` がメンバーに加わります。
+
+[fixture: flowchart/statements-one-per-line/adjacent-descriptions-before-end]
+[fixture: flowchart/statements-one-per-line/swimlane-adjacent-descriptions-before-end]
+[fixture: agentflow/kept-lines/adjacent-descriptions-before-flow-end]
+[fixture: agentflow/kept-lines/adjacent-descriptions-before-global-end]
+
+`flow` で `A-->click;style A fill:#f00,stroke:red;` に
+`accDescr {%%{init: {}}%%a};accDescr {d};end` が続く場合は、
+`a` の後で行を分けると、行の規則が `stroke:red` の後の `;` を無視します。
+すると、前の説明がスタイルに入ります。
+
+[fixture: agentflow/kept-lines/two-descriptions-before-flow-end]
+
+ER 図の `A["style:"]accDescr{# d};` では、
+`style:` の `:` が空白を挟まずに `#` に届きます。
+`A["style:"]accDescr: # d;` と書くと、説明が `# d` から `# d;` に変わります。
+ユーザージャーニーの `accDescr {style:}accDescr{%%{init: {}}%%# d};`
+でも同じです。
+mermaid.js は行の規則を適用する前にディレクティブを取り除きます。
+
+cynefin 図の `complex "style:"accDescr{# d};` で `accDescr` の前に、
+または `complex "style:""x"accDescr{# d};`
+で引用符で囲んだ項目の間に空白を入れるだけでも、mermaid.js が `;` を読み、
+行を拒否します。
+`complex "style:"%%{init: {}}%%"#x"accDescr{d};` では、
+ディレクティブを両側の項目に付けたままにします。
+mermaid.js がディレクティブを取り除くと `:` が `#` に届くので、
+行末は `"#x" accDescr: d;` になります。
+
+[fixture: cynefin/description-blocks/block-opening-gap]
+[fixture: cynefin/description-blocks/block-opening-gap-after-items]
+[fixture: cynefin/description-blocks/directive-between-items]
+
+treemap や treeView では、`accDescr {style:}accDescr{# d};%% c` のように、
+その `;` に付いたコメントも付けたままにします。
+treemap でこの行の `%% c` の前に空白が 2 つあるときは、そのまま残します。
+この空白が[次の行の字下げ](./treemap.ja.md#carried-indentation)になるので、
+[本文の字下げ](./treemap.ja.md#semicolons)を保ち、
+`"a": 1` を行頭から印字します。
+この行をさらに字下げすると、字下げが 2 つになり、mermaid.js が拒否します。
+このときも、
+前の行の `accDescr {%%{init: {}}%%first}` は `accDescr: %%{init: {}}%% first`
+と印字します。
+`"a": 1` の後の `accDescr {style:#x};` は波かっこを残します。
+
+[fixture: treemap/description-blocks/block-opening-gap-before-comment]
+[fixture: treeview/description-blocks/block-opening-gap-before-comment]
+[fixture: treemap/description-blocks/block-opening-gap-before-spaced-comment]
+[fixture: treemap/description-blocks/directive-before-text-in-kept-body]
+[fixture: treemap/description-blocks/block-after-row-in-kept-body]
+
+コメントの中の `;` は説明に入りません。
+radar 図の `axis a["style:"]accDescr{# d} %% note;` の行末は
+`accDescr: # d %% note;` になります。
+
+[fixture: radar/description-blocks/semicolon-in-comment]
+
+[fixture: er/accessibility-statements/block-opening-gap]
+[fixture: journey/accessibility-statements/block-opening-gap-with-directive]
+[fixture: gantt/accessibility-statements/block-opening-gap]
+[fixture: quadrant/titles-and-accessibility-statements/block-opening-gap]
+[fixture: radar/description-blocks/block-opening-gap]
+[fixture: railroad/description-blocks/block-opening-gap]
+[fixture: requirement/accessibility-statements/block-opening-gap]
+[fixture: sequence/multi-line-values/block-opening-gap]
+[fixture: state/multi-line-values/block-opening-gap]
+[fixture: timeline/accessibility-statements/block-opening-gap]
+[fixture: treemap/description-blocks/block-opening-gap]
+[fixture: treeview/description-blocks/block-opening-gap]
+[fixture: xychart/accessibility-statements/block-opening-gap]
 
 後の箇条書きで述べるとおり、コロンの形の本文を `%%` の前で終える図種では、
 `}` の後の `%%` で始まるコメントは本文の後に残します。
