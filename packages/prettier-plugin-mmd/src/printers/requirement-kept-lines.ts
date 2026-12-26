@@ -107,6 +107,7 @@ function findRequirementVerbatimLines(source: Source): ReadonlySet<number> {
 /** `findPercentDirectionLines` of a requirement diagram. */
 export function findRequirementPercentDirectionLines(
   source: Source,
+  split: ReadonlySet<number> = new Set(),
 ): ReadonlySet<number> {
   return new Set(
     findPercentDirectionLines(
@@ -117,6 +118,7 @@ export function findRequirementPercentDirectionLines(
         writtenStretches: (kept) =>
           findRequirementWrittenStretches(source, kept),
       }),
+      split,
     ),
   )
 }

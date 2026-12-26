@@ -1149,14 +1149,22 @@ spaces and tabs between `direction` and its value, as Prettier prints
 
 [fixture: direction/value-on-next-line-joined]
 
-A direction line with a comment, or a directive that starts a line, keeps its
-line breaks and indents structural continuations one level deeper; a line break
-after a directive that ends a line is joined (see
+A direction line with a comment, or a directive that starts a line after the
+line of `direction`, keeps its line breaks and indents structural continuations
+one level deeper; a line break after a directive that ends a line stays too (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+Lines that a comment line after U+2028 or U+2029 joins stay as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A directive between two units has a space on each side where the ordinary gap
 has a space, as under [flowchart](./flowchart.md#directives).
 
-[fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/directive-and-comment-line-kept] [fixture:
+direction/value-on-next-line-after-directive-before-direction-joined] [fixture:
+direction/directive-at-line-end-kept] [fixture:
+direction/value-on-next-line-before-directive-joined] [fixture:
+direction/directive-at-the-start-of-the-value-line-kept] [test: U+2028 and a
+comment line between direction and its value] [test: U+2029 and a comment line
+between direction and its value]
 
 The rule of the lexer for a direction line takes the whole line, so a
 relationship that ends with `direction LR` is a direction line with the text
@@ -1442,21 +1450,22 @@ written, or has it once a U+2028 or U+2029 after its value is printed as a
 space, where the other rules print it so; in the second case the space is
 printed (see [Direction](#direction)). Elsewhere this rule keeps nothing, and a
 statement that no other rule keeps goes to a line of its own, which draws the
-same where no description block that holds a directive is printed with the `:`
-before it. A direction statement on a line that a comment or a directive joins
-to another line stays there, and counts for that question, except after a
-description block that is printed with the `:`. mermaid.js removes no comment
-line that starts with `%%{`, so a text that still starts so once its directives
-are removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in
-this way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed
-as written where `{}` would join the line with a direction line (see
+same. A direction statement on a line that a comment or a directive joins to
+another line stays there, and counts for that question. A direction statement
+that follows a description block that is printed with the `:` goes to a line of
+its own instead, and does not count for it. mermaid.js removes no comment line
+that starts with `%%{`, so a text that still starts so once its directives are
+removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
+way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
+written where `{}` would join the line with a direction line (see
 [Line separators](./sequence.md#line-separators)), and a name keeps its quotes,
 as on every line that is kept.
 
-[test: requirement: keeps a direction line that a directive with a line break
-splits on its line] [test: requirement: puts a direction line over lines that
-starts with %% on a line of its own where it gives the direction that the
-diagram has] [test: requirement: keeps a direction line where a line that a
+[test: requirement: keeps the second of two direction lines after blocks with a
+directive] [test: requirement: keeps a direction line that a directive with a
+line break splits on its line] [test: requirement: puts a direction line over
+lines that starts with %% on a line of its own where it gives the direction that
+the diagram has] [test: requirement: keeps a direction line where a line that a
 comment joins gives another direction] [test: requirement: keeps U+2029 inside
 an empty description block after a closing brace before a direction line] [test:
 requirement: keeps the quotes of a name on the line of a direction line that
@@ -1485,7 +1494,8 @@ line of its own] [test: requirement: keeps a direction line that starts with %%
 where the line before is printed as written] [test: requirement: keeps a
 direction line that starts with %% that a comment line after its value splits]
 [test: requirement: keeps a direction line that starts with %% where a comment
-joins the line of the value before]
+joins the line of the value before] [fixture:
+statements-one-per-line/percent-direction-directive-over-lines-split]
 
 Where a `class` statement that starts on an earlier line ends on such a line,
 the lines are printed as written: joined into one line, mermaid.js rejects the
@@ -1794,7 +1804,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -1853,7 +1867,10 @@ requirement line-separator-at-the-end-of-a-block-on-one-line] [test:
 accessibility blocks: requirement line-separator-after-the-opening-brace] [test:
 accessibility blocks: requirement whitespace-before-line-separators-kept]
 [fixture: accessibility-statements/blank-line-run-collapsed] [test:
-accessibility blocks: requirement whitespace-at-the-end-of-the-text]
+accessibility blocks: requirement whitespace-at-the-end-of-the-text] [test:
+accessibility blocks: requirement line joined by a comment line keeps its
+spaces] [test: accessibility blocks: requirement line joined by a comment line
+before the brace]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -2156,7 +2173,8 @@ multi-line-statements/accessibility-joined] [fixture:
 multi-line-statements/string-continued-joined]
 
 Comments, and directives that start a line, keep line breaks (a line break after
-a directive that ends a line is joined, see
+a directive that ends a line is joined, except on a direction line, see
+[Direction](#direction) and
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive))
 without freezing structural columns: continuations and intervening trivia stand
 one level deeper. This applies to block headers, fields, relationships and other

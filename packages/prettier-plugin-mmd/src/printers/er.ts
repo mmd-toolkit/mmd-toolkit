@@ -47,6 +47,7 @@ import {
   layoutSubgraphOpening,
 } from "./er-layout.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
+import { joinsIntoUnreadDirectionLine, lineStartOf } from "./kept-lines.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import { narrowPath } from "./paths.ts"
 import type { Source } from "./source.ts"
@@ -237,7 +238,11 @@ function printSubgraph(
     block,
     [
       printedToken(source, closing),
-      printAsWritten(source, closing.range[1], printedErEnd(source, statement)),
+      printAsWritten(
+        source,
+        closing.range[1],
+        printedErEnd(source, statement, findErKeptLines(source)),
+      ),
     ],
     depth,
     options,
@@ -281,7 +286,7 @@ function printAttributeBlock(
       end: closing.range[0],
       isTopLevel: false,
     },
-    attributeBlockRules(source),
+    attributeBlockRules(source, statement),
   )
   // An attribute on the line of its `{` stands after one space, as Prettier
   // prints the inside of braces on one line, also where the source has none,
@@ -362,7 +367,7 @@ function statementBlockRules(
 ): BlockRules<ErStatement> {
   return {
     ...erStatementLines(source),
-    ...erStretchRules(source),
+    ...erStretchRules(source, findErKeptLines(source)),
     writtenReplacements: (statement) => {
       if (statement.type === "ErSubgraphStatement") {
         return subgraphEmptyBlockReplacements(source, statement)
@@ -440,9 +445,27 @@ function subgraphEmptyBlockReplacements(
  */
 function attributeBlockRules(
   source: Source,
+  statement: ErEntityStatement,
 ): BlockRules<ErAttribute | ErIgnoredText> {
+  const { opening } = findAttributeBraces(source, statement)
+  const braceLine = lineStartOf(source, opening.range[0])
+  const beside = (statement.attributes ?? []).filter(
+    (attribute) => lineStartOf(source, attribute.range[0]) === braceLine,
+  )
+  const last = beside.at(-1)
   return {
     kept: findErKeptLines(source),
+    // Attributes leave the line of the `{` where printing them on it would
+    // make a direction line of it (docs/er.md, Attribute blocks).
+    keepsOpeningLine:
+      last === undefined ||
+      !joinsIntoUnreadDirectionLine(
+        source,
+        [statement.range[0], last.range[1]],
+        beside,
+        new Set(),
+        opening.range[1],
+      ),
     printedEnd: (item) => item.range[1],
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,

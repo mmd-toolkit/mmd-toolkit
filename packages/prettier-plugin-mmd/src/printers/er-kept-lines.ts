@@ -217,15 +217,25 @@ function findErVerbatimLines(source: Source): ReadonlySet<number> {
 /** `findPercentDirectionLines` of an ER diagram. */
 export function findErPercentDirectionLines(
   source: Source,
+  split: ReadonlySet<number> = new Set(),
 ): ReadonlySet<number> {
   return new Set(
     findPercentDirectionLines(
       source,
       diagramOf(source).body,
-      (percentLines) => ({
-        rules: erStatementLines(source, erKeptLinesWith(source, percentLines)),
-        writtenStretches: (kept) => findErWrittenStretches(source, kept),
-      }),
+      (percentLines) => {
+        const kept = erKeptLinesWith(source, percentLines)
+        return {
+          rules: erStatementLines(source, kept),
+          writtenStretches: (completed) =>
+            findErWrittenStretches(
+              source,
+              completed,
+              erStretchRules(source, kept),
+            ),
+        }
+      },
+      split,
     ),
   )
 }
@@ -234,9 +244,12 @@ export function findErPercentDirectionLines(
  * The stretches of the diagram and of its subgraphs that are printed as
  * written with the lines of `kept`.
  */
-function findErWrittenStretches(source: Source, kept: KeptLines): Range[] {
+function findErWrittenStretches(
+  source: Source,
+  kept: KeptLines,
+  rules: ReturnType<typeof erStretchRules>,
+): Range[] {
   const diagram = diagramOf(source)
-  const rules = erStretchRules(source)
   const keyword = expectToken(
     findTokenStartingAt(source, diagram.range[0]),
     "the header keyword",
@@ -263,17 +276,18 @@ function findErWrittenStretches(source: Source, kept: KeptLines): Range[] {
 }
 
 /**
- * The rules of an ER diagram that say where a statement and a stretch end and
- * which statements hold others.
+ * The rules of an ER diagram with the lines of `kept` that say where a
+ * statement and a stretch end and which statements hold others.
  */
 export function erStretchRules(
   source: Source,
+  kept: KeptLines,
 ): Pick<
   BlockRules<ErStatement>,
   "printedEnd" | "holdsStatements" | "endsStretchBefore"
 > {
   return {
-    printedEnd: (statement) => printedErEnd(source, statement),
+    printedEnd: (statement) => printedErEnd(source, statement, kept),
     holdsStatements: (statement) => holdsErStatements(source, statement),
     endsStretchBefore: (statement) =>
       startsBlockAfterJoinedLine(source, statement),
@@ -293,15 +307,25 @@ export function erStretchRules(
  * gap between them holds a U+2028 or a U+2029 (see
  * `endBeforeTriviaAfterSeparators`).
  */
-export function printedErEnd(source: Source, statement: ErStatement): number {
+export function printedErEnd(
+  source: Source,
+  statement: ErStatement,
+  kept: KeptLines,
+): number {
   const from = statement.range[1]
   if (
     statement.type === "ErStyleStatement" ||
     statement.type === "ErClassDefStatement"
   ) {
     const last = statement.styles.at(-1)
+    // A line that is printed as written keeps the character, so the statement
+    // does not end before it (docs/er.md, Semicolons at the end of a style
+    // statement).
+    const line = lineStartOf(source, statement.range[0])
     const separator =
-      last === undefined ? -1 : findDroppedSeparator(source, last, from)
+      last === undefined || kept.joined.has(line) || kept.verbatim.has(line)
+        ? -1
+        : findDroppedSeparator(source, last, from)
     return separator >= 0 && findCommentAfter(source, separator) !== undefined
       ? separator
       : endBeforeTriviaAfterSeparators(source, statement)
