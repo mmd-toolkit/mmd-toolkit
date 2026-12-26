@@ -813,12 +813,16 @@ value or which statement a removal takes:
 
 - A hidden yaml block that holds a `"` is, or stands below, a block whose
   opening `---` 10.9.8 takes into a statement: the text stays from the block
-  that holds the `"`. Such a block stands on the first line that that version
-  reads after an `accTitle:` or `accDescr:` line with no value. That version
-  reads the block that holds the `"` as text of the diagram, where the quote
+  that holds the `"`. The `---` of such a block stands on the first line that
+  that version reads after the `:` of an `accTitle:` or `accDescr:` with no
+  value, which can be the line of the `:` itself, as `accTitle:%%{}%% ---`. It
+  also reads the `---` as a comment where a `%%` stays before it on its line, as
+  `%%{}%% ---`, and then a block with an odd number of `"` counts. That version
+  can read the block that holds the `"` as text of the diagram, where the quote
   opens a string.
 
-  [fixture: title-and-common-values/quoted-yaml-kept]
+  [fixture: title-and-common-values/quoted-yaml-kept] [fixture:
+  title-and-common-values/quoted-yaml-on-a-directive-line-kept]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement that runs over several lines once the directives are removed, as a
