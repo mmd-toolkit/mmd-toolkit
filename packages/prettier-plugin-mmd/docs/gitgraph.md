@@ -718,11 +718,11 @@ blocks: gitgraph whitespace-at-the-end-of-the-text]
 Comment/directive-only blocks keep their trivia. Keep every repeated, empty and
 interleaved assignment, including frontmatter fallback. The pinned grammar reads
 no line form on the next physical line, even across blanks/comments/directives,
-and the oldest version that counts reads the statement after an empty
-`accTitle:` or `accDescr:` as its value, so that statement and the whitespace
-before a `%%` or a `%%{}%%` after an `accTitle` value, and on both sides of a
-`;` that the line rule ignores at its end where such a `%%` follows, stay as
-written (see
+and the oldest version that counts reads the next line after an empty
+`accTitle:` or `accDescr:`, past blank lines, comment lines, and directives, as
+its value, so that line of the statement and the whitespace before a `%%` or a
+`%%{}%%` after an `accTitle` value, and on both sides of a `;` that the line
+rule ignores at its end where such a `%%` follows, stay as written (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));

@@ -1,11 +1,15 @@
-import { lineStartOf } from "./kept-lines.ts"
+import { parse } from "@mmd-toolkit/parser"
+import type { AtomLayout } from "./atoms.ts"
+import { lineEndOf, lineStartOf } from "./kept-lines.ts"
+import { keptAsWritten } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  createSource,
   findTokensBetween,
   isLineSeparator,
-  isSeparatorGapCharacter,
   skipRemoved,
   textRead,
+  textReadBeforeLineRule,
 } from "./source.ts"
 
 /**
@@ -26,10 +30,13 @@ interface BodyItem {
   readonly value?: unknown
 }
 
-/** The statements kept as written and those read as values by 10.9.8. */
+/**
+ * The statements kept as written, those read as values by 10.9.8, and those
+ * paired with an empty value in the tree.
+ */
 const joinedBySource = new WeakMap<
   Source,
-  { kept: ReadonlySet<BodyItem>; values: ReadonlySet<BodyItem> }
+  Record<"kept" | "values" | "paired", ReadonlySet<BodyItem>>
 >()
 
 /**
@@ -58,14 +65,32 @@ export function isReadAsAccValueByOlderVersions(
   if (!diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType)) {
     return false
   }
+  return joinedOf(source)[onlyReadLines ? "values" : "kept"].has(statement)
+}
+
+/**
+ * Whether a statement that is kept for an accessibility value is kept to its
+ * end: one paired with an empty value in the tree, and a description block.
+ * Of any other, only the first line stays as written (see `keepValueLine`).
+ */
+export function isKeptToItsEnd(source: Source, statement: BodyItem): boolean {
+  return (
+    statement.type.endsWith("AccDescrBlockStatement") ||
+    joinedOf(source).paired.has(statement)
+  )
+}
+
+/** The statements of `joinedBySource`, found once for each source. */
+function joinedOf(source: Source) {
   let joined = joinedBySource.get(source)
   if (joined === undefined) {
     const kept = new Set<BodyItem>()
     const values = new Set<BodyItem>()
+    const paired = new Set<BodyItem>()
     const { body } = source.root
     const items = "body" in body ? (body.body as readonly BodyItem[]) : []
     let afterEmptyAcc = false
-    /** The end of an empty accessibility line that can take a later value. */
+    /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
     let valueFrom: number | undefined
     for (const item of items) {
       if (item.type.endsWith("IgnoredText")) continue
@@ -75,8 +100,11 @@ export function isReadAsAccValueByOlderVersions(
       // version reads to the end).
       const isValue =
         valueFrom !== undefined &&
-        !textRead(source, valueFrom, item.range[0]).trimStart().includes("\n")
+        !readByOldestVersion(source, valueFrom, item.range[0])
+          .trimStart()
+          .includes("\n")
       if (afterEmptyAcc || isValue) kept.add(item)
+      if (afterEmptyAcc) paired.add(item)
       if (isValue) values.add(item)
       // A line taken as a value starts no statement in that reading.
       const empty =
@@ -84,24 +112,24 @@ export function isReadAsAccValueByOlderVersions(
           item.type.endsWith("AccDescrStatement")) &&
         hasNoValue(item)
       afterEmptyAcc = !afterEmptyAcc && empty
+      // A value that stands on the line of the `:` ends before any later
+      // line, so `isValue` needs no test of its own for it.
       valueFrom =
-        !isValue && empty && !takesNoLaterAccValue(source, item)
-          ? item.range[1]
+        !isValue && empty && !isUnreadStatement(source, item)
+          ? findColonEnd(source, item)
           : undefined
     }
-    joined = { kept, values }
+    joined = { kept, values, paired }
     joinedBySource.set(source, joined)
   }
-  return (onlyReadLines ? joined.values : joined.kept).has(statement)
+  return joined
 }
 
 /**
- * Whether an empty accessibility line of pie or gitGraph takes no later value.
- * A `%%` left on the line after directive removal is already a value
+ * Whether an empty accessibility line of pie or gitGraph takes no later value:
+ * 10.9.8 reads no statement there, or reads a value on the line of the `:`
  * (docs/compatibility.md, Accessibility lines that the oldest version reads
- * to the end). One left before the keyword on its line, as of a `%%{` block
- * that is no directive, makes 10.9.8 read the rest of the line as a comment,
- * so it reads no accessibility statement there (the same section).
+ * to the end).
  */
 export function takesNoLaterAccValue(
   source: Source,
@@ -110,17 +138,115 @@ export function takesNoLaterAccValue(
   if (!diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType)) {
     return false
   }
+  if (isUnreadStatement(source, statement)) return true
+  const colonEnd = findColonEnd(source, statement)
+  return readRestOfLine(source, colonEnd, statement.range[1]).trim() !== ""
+}
+
+/**
+ * Whether 10.9.8 reads no accessibility statement where this one stands: the
+ * removal of directives and comment lines takes its keyword, or a `%%` stays
+ * before it on its line, as of a `%%{` block that is no directive, so that the
+ * line is a comment from there.
+ */
+function isUnreadStatement(source: Source, statement: BodyItem): boolean {
+  const [start] = statement.range
+  const colonEnd = findColonEnd(source, statement)
+  return (
+    !readByOldestVersion(source, start, colonEnd).startsWith("acc") ||
+    readLineUpTo(source, start).includes("%%")
+  )
+}
+
+/**
+ * The line of `offset` up to it, as 10.9.8 reads it. The second removal can
+ * join lines, so where the text is read once more, the line is found in all
+ * that stands before `offset`.
+ */
+function readLineUpTo(source: Source, offset: number): string {
+  const joinsLines = readOnceMore(source) !== undefined
+  const from = joinsLines ? 0 : lineStartOf(source, offset)
+  const read = readByOldestVersion(source, from, offset)
+  return read.slice(read.lastIndexOf("\n") + 1)
+}
+
+/**
+ * The text from `offset` to the end of its line, as 10.9.8 reads it, where the
+ * statement that holds `offset` ends at `end` (see `readLineUpTo`).
+ */
+function readRestOfLine(source: Source, offset: number, end: number): string {
+  const joinsLines = readOnceMore(source) !== undefined
+  const to = joinsLines ? source.text.length : lineEndOf(source, end)
+  return readByOldestVersion(source, offset, to).split("\n", 1)[0]
+}
+
+/** Where the `:` of an accessibility line ends. */
+function findColonEnd(source: Source, statement: BodyItem): number {
   const [start, end] = statement.range
-  if (textRead(source, lineStartOf(source, start), start).includes("%%")) {
-    return true
-  }
   const colon = findTokensBetween(source, start, end).find(
     (token) => token.value === ":",
   )
-  let next = skipRemoved(source, colon?.range[1] ?? end)
-  while (isSeparatorGapCharacter(source.text[next]))
-    next = skipRemoved(source, next + 1)
-  return source.text.startsWith("%%", next)
+  return colon?.range[1] ?? end
+}
+
+/**
+ * The text from `from` to `to` as 10.9.8 reads it. It removes the directives
+ * and the comment lines twice, so where a `%%{` is left after one removal, as
+ * `%%{y}%%` of `%%{%%{x}%%y}%%`, the text that is left is read once more: the
+ * second removal can take a `%%`, a line break, or the `style:#` that makes a
+ * `;` of a line ignored. Where the text that is left does not parse, the text
+ * is given as one removal leaves it.
+ */
+function readByOldestVersion(source: Source, from: number, to: number): string {
+  const again = readOnceMore(source)
+  if (again === undefined) return textRead(source, from, to)
+  return textRead(
+    again,
+    textReadBeforeLineRule(source, 0, from).length,
+    textReadBeforeLineRule(source, 0, to).length,
+  )
+}
+
+const readOnceMoreBySource = new WeakMap<Source, Source | undefined>()
+
+/**
+ * The text that one removal leaves of the document, read as a document, found
+ * once for each source; `undefined` where it holds no `%%{` or does not parse.
+ */
+function readOnceMore(source: Source): Source | undefined {
+  if (readOnceMoreBySource.has(source)) return readOnceMoreBySource.get(source)
+  const once = textReadBeforeLineRule(source, 0, source.text.length)
+  let again: Source | undefined
+  if (once.includes("%%{")) {
+    try {
+      again = createSource(once, parse(once))
+    } catch {
+      // The text is read as one removal leaves it.
+    }
+  }
+  readOnceMoreBySource.set(source, again)
+  return again
+}
+
+/**
+ * The layout of a statement that 10.9.8 reads as a value, made from `layout`,
+ * its layout as any other statement. That version takes one line, so the
+ * statement stays as written up to the end of its first line, and the gaps
+ * after it, as after a label that runs over several lines, are printed as in
+ * any statement (docs/compatibility.md, Accessibility lines that the oldest
+ * version reads to the end).
+ */
+export function keepValueLine(
+  source: Source,
+  [start, end]: readonly [number, number],
+  layout: AtomLayout,
+): AtomLayout {
+  const next = layout.atoms.findIndex((atom) =>
+    readByOldestVersion(source, start, atom.start).includes("\n"),
+  )
+  if (next < 0) return keptAsWritten(start, end)
+  const kept = { start, end: layout.atoms[next - 1].end }
+  return { ...layout, atoms: [kept, ...layout.atoms.slice(next)] }
 }
 
 /** Whether an `accTitle:` or `accDescr:` statement has no value, or whitespace only. */

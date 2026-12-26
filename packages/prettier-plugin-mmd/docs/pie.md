@@ -357,11 +357,11 @@ assignments and percent comment attachment remain. The pinned grammar never
 joins next-line values, including after blank/comment/directive gaps, because
 its composite line forms stop at physical EOL, but the oldest version that
 counts does: its lexer takes the whitespace after the `:` of an empty
-`accTitle:` or `accDescr:` for the line breaks too, and reads the next
-statement, after the blank lines and the comments and directives that mermaid.js
-removes first, as the value. That statement stays as written (`"A":1` is not
-printed `"A": 1`), as does the whitespace before a `%%` that follows an
-`accTitle` value, which that version reads as part of the title
+`accTitle:` or `accDescr:` for the line breaks too, and reads the next line that
+holds more than whitespace, once mermaid.js has removed the comment lines and
+the directives, as the value. That line of the statement stays as written
+(`"A":1` is not printed `"A": 1`), as does the whitespace before a `%%` that
+follows an `accTitle` value, which that version reads as part of the title
 (`accTitle: Value   %% note`), and before a `%%{` that no word character follows
 after its whitespace, such as `%%{}%%`, which it reads as text too
 (`accTitle: Value   %%{}%%`), and the whitespace on both sides of a `;` that the
