@@ -19924,6 +19924,8 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     gitgraph/title-and-common-values/quoted-yaml-after-options-string-kept]
     [fixture:
     gitgraph/title-and-common-values/quoted-yaml-quote-in-options-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
 
     Any other hidden yaml block keeps nothing.
 

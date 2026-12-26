@@ -883,6 +883,7 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   [fixture: title-and-common-values/quoted-yaml-quote-in-a-comment-spaced]
   [fixture: title-and-common-values/quoted-yaml-after-options-string-kept]
   [fixture: title-and-common-values/quoted-yaml-quote-in-options-spaced]
+  [fixture: title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
 
 - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
   ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。
@@ -967,6 +968,7 @@ gitGraph
 [fixture: gitgraph/escaped-quotes/option-after-kept]
 [fixture: gitgraph/escaped-quotes/option-in-capitals-kept]
 [fixture: gitgraph/escaped-quotes/quote-joined-by-a-removal-kept]
+[fixture: gitgraph/escaped-quotes/name-with-options-kept]
 
 その引用符の後の同じ行にほかのものが続く場合は、
 10.9.8 は整形の前も後も図を拒否するので、どの文字列も何も残しません。

@@ -826,7 +826,8 @@ value or which statement a removal takes:
   title-and-common-values/quoted-yaml-on-a-directive-line-kept] [fixture:
   title-and-common-values/quoted-yaml-quote-in-a-comment-spaced] [fixture:
   title-and-common-values/quoted-yaml-after-options-string-kept] [fixture:
-  title-and-common-values/quoted-yaml-quote-in-options-spaced]
+  title-and-common-values/quoted-yaml-quote-in-options-spaced] [fixture:
+  title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement that runs over several lines once the directives are removed, as a
@@ -920,7 +921,8 @@ then more is kept than needed.
 gitgraph/escaped-quotes/comment-after-kept] [fixture:
 gitgraph/escaped-quotes/option-after-kept] [fixture:
 gitgraph/escaped-quotes/option-in-capitals-kept] [fixture:
-gitgraph/escaped-quotes/quote-joined-by-a-removal-kept]
+gitgraph/escaped-quotes/quote-joined-by-a-removal-kept] [fixture:
+gitgraph/escaped-quotes/name-with-options-kept]
 
 Where anything else follows that quote on its line, 10.9.8 rejects the diagram
 before and after formatting, so no string keeps anything.

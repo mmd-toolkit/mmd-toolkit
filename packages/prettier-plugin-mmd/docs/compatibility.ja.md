@@ -19965,6 +19965,7 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/title-and-common-values/quoted-yaml-quote-in-a-comment-spaced]
     [fixture: gitgraph/title-and-common-values/quoted-yaml-after-options-string-kept]
     [fixture: gitgraph/title-and-common-values/quoted-yaml-quote-in-options-spaced]
+    [fixture: gitgraph/title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
 
     ほかの隠れた YAML のブロックは、何も残しません。
 

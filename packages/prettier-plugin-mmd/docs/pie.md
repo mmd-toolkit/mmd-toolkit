@@ -637,26 +637,30 @@ draws. So where the value follows the first escaped quote of the diagram, the
 text stays as written from the statement of that string: a `:` and a number,
 digits with an optional fraction, with no line break right after the quote and
 nothing but a comment after the number on its line, which 10.9.8 starts at a
-`%%` or at the one character before it. Only what follows that quote decides:
-10.9.8 can still reject what stands further on, and then more is kept than
-needed. A string on a line that 10.9.8 reads as the value of an empty
-`accTitle:` or `accDescr:` line is not counted as the first, since that version
-reads no string there.
+`%%` or at the one character before it, also past whitespace. Only what follows
+that quote decides: 10.9.8 can still reject what stands further on, and then
+more is kept than needed. A string on a line that 10.9.8 reads as the value of
+an empty `accTitle:` or `accDescr:` line is not counted as the first, since that
+version reads no string there.
 
 [fixture: pie/escaped-quotes/value-after-kept] [fixture:
 pie/escaped-quotes/value-after-directive-kept] [fixture:
 pie/escaped-quotes/value-with-fraction-kept] [fixture:
 pie/escaped-quotes/value-then-comment-kept] [fixture:
 pie/escaped-quotes/value-then-comment-after-a-character-kept] [fixture:
+pie/escaped-quotes/value-then-comment-past-space-kept] [fixture:
 pie/escaped-quotes/quote-in-a-value-line-kept]
 
-The quote is looked for in the text that 10.9.8 reads, without the directives
-and comment lines: a quote inside a directive is none, and a removal can put a
-backslash right before a quote.
+The quote is looked for by going through the text without the directives and
+comment lines as 10.9.8 reads it, where a `"` in a comment or in the value of a
+title or an accessibility statement opens no string: a quote inside a directive
+is none, and a removal can put a backslash right before a quote.
 
 [fixture: pie/escaped-quotes/quote-after-a-removed-quote-kept] [fixture:
 pie/escaped-quotes/quote-joined-by-a-removal-kept] [fixture:
-pie/escaped-quotes/quote-only-in-a-directive-spaced]
+pie/escaped-quotes/quote-only-in-a-directive-spaced] [fixture:
+pie/escaped-quotes/quote-in-a-comment-line-spaced] [fixture:
+pie/escaped-quotes/quote-after-a-comment-line-kept]
 
 Where anything else follows that quote, 10.9.8 rejects the diagram before and
 after formatting, so no string keeps anything.

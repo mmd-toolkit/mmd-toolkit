@@ -663,7 +663,8 @@ pie
 その文字列の文から後ろを書かれたまま残します。
 値は `:` と数 (数字の並びと、省ける小数部) で、引用符の直後に改行がなく、
 数の後の同じ行にコメントのほかは何もないものです。
-10.9.8 は `%%` か、その 1 文字前からコメントにします。
+10.9.8 は、空白を読み飛ばした後でも、`%%` か、
+その 1 文字前からコメントにします。
 決めるのはその引用符の後に何が来るかだけです。
 その先を 10.9.8 が拒否することもあり、その場合は必要より多く残します。
 10.9.8 が空の `accTitle:` か `accDescr:` の行の値として読む行の文字列は、
@@ -675,15 +676,20 @@ pie
 [fixture: pie/escaped-quotes/value-with-fraction-kept]
 [fixture: pie/escaped-quotes/value-then-comment-kept]
 [fixture: pie/escaped-quotes/value-then-comment-after-a-character-kept]
+[fixture: pie/escaped-quotes/value-then-comment-past-space-kept]
 [fixture: pie/escaped-quotes/quote-in-a-value-line-kept]
 
-引用符は、ディレクティブとコメント行を除いた、10.9.8 が読む文字列で探します。
+引用符は、ディレクティブとコメント行を除いた文字列を、
+10.9.8 が読むとおりに先頭からたどって探します。
+コメントと、題やアクセシビリティの値の中の `"` は、文字列を開きません。
 ディレクティブの中の引用符は数えず、
 除くことでバックスラッシュと引用符が隣り合うこともあります。
 
 [fixture: pie/escaped-quotes/quote-after-a-removed-quote-kept]
 [fixture: pie/escaped-quotes/quote-joined-by-a-removal-kept]
 [fixture: pie/escaped-quotes/quote-only-in-a-directive-spaced]
+[fixture: pie/escaped-quotes/quote-in-a-comment-line-spaced]
+[fixture: pie/escaped-quotes/quote-after-a-comment-line-kept]
 
 その引用符の後にほかのものが続く場合は、
 10.9.8 は整形の前も後も図を拒否するので、どの文字列も何も残しません。
