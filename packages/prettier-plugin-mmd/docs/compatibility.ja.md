@@ -16280,6 +16280,9 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   説明は `direction RL` です（mermaid.js
   は行を読む前にディレクティブを除きます）。
   コロンの形は、本文をキーワードの行に置きます。
+  ブロックの印字が空白にする U+2028 と U+2029 は、この行終端に数えません
+  （[行区切り](./sequence.ja.md#行区切り)）。
+  `accDescr {`、U+2028、`direction}` は `accDescr: direction` に印字します。
   class 図、state 図、C4 図では、この規則が `accDescr` より前にあるため、
   `accDescr: direction RL` は方向を設定し、説明が空になるか、
   C4 図では拒否されます。
@@ -16306,6 +16309,15 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [test: accessibility blocks: class text-between-ls-direction-kept]
   [test: accessibility blocks: er text-between-ps-direction-kept]
   [test: accessibility blocks: requirement brace-after-ps-direction-kept]
+  [test: accessibility blocks: class ls-before-direction-without-a-value-converted]
+  [test: accessibility blocks: state ps-before-direction-without-a-value-converted]
+  [test: accessibility blocks: er ls-before-direction-without-a-value-converted]
+  [test: accessibility blocks: requirement ls-before-direction-without-a-value-converted]
+  [test: accessibility blocks: flowchart ls-before-direction-without-a-value-converted]
+  [test: accessibility blocks: agentflow ls-before-direction-without-a-value-converted]
+  [test: accessibility blocks: c4 ls-before-direction-without-a-value-converted]
+  [test: accessibility blocks: usecase ls-before-direction-without-a-value-converted]
+  [test: accessibility blocks: requirement ls-before-a-direction-past-another-converted]
 
 - `{` の前か `{` と本文の間にディレクティブがあり、
   ブロック内の図のテキストが複数行にまたがるか、

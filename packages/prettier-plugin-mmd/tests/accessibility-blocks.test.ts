@@ -981,6 +981,91 @@ const cases = [
     output: "stateDiagram-v2\n  accDescr {a\u2028b}\n  A --> B\n",
   },
   {
+    name: "accessibility blocks: requirement ls-before-direction-string-kept",
+    input:
+      'requirementDiagram\naccDescr {\u2028"direction LR"}\nrequirement a {\nid: 1\n}',
+    output:
+      'requirementDiagram\n  accDescr {\u2028"direction LR"}\n  requirement a {\n    id: 1\n  }\n',
+  },
+  {
+    name: "accessibility blocks: er ps-before-direction-string-kept",
+    input: 'erDiagram\naccDescr {\u2029"direction LR"}\nA',
+    output: 'erDiagram\n  accDescr {\u2029"direction LR"}\n  A\n',
+  },
+  {
+    name: "accessibility blocks: flowchart ls-before-a-direction-statement-on-its-line-kept",
+    input: 'flowchart TD\naccDescr {\u2028"D;"} direction LR\nA',
+    output: 'flowchart TD\n  accDescr {\u2028"D;"} direction LR\n  A\n',
+  },
+  {
+    name: "accessibility blocks: agentflow ls-before-a-direction-statement-on-its-line-kept",
+    input: "agentflow-beta TB\naccDescr {\u2028D;} direction LR\nA",
+    output: "agentflow-beta TB\n  accDescr {\u2028D;} direction LR\n  A\n",
+  },
+  {
+    name: "accessibility blocks: requirement ls-after-a-directive-before-direction-kept",
+    input:
+      'requirementDiagram\naccDescr {%%{init: {}}%%\u2028"direction LR"}\nrequirement a {\nid: 1\n}',
+    output:
+      'requirementDiagram\n  accDescr {%%{init: {}}%%\u2028"direction LR"}\n  requirement a {\n    id: 1\n  }\n',
+  },
+  {
+    name: "accessibility blocks: requirement ls-on-a-later-line-before-direction-kept",
+    input:
+      'requirementDiagram\naccDescr {\n\u2028"direction LR"}\nrequirement a {\nid: 1\n}',
+    output:
+      'requirementDiagram\n  accDescr {\n    \u2028"direction LR"}\n  requirement a {\n    id: 1\n  }\n',
+  },
+  {
+    name: "accessibility blocks: requirement ls-before-a-direction-past-another-converted",
+    input:
+      'requirementDiagram\naccDescr {\u2028"x\u2028direction LR"}\nrequirement a {\nid: 1\n}',
+    output:
+      'requirementDiagram\n  accDescr: "x\u2028direction LR"\n  requirement a {\n    id: 1\n  }\n',
+  },
+  {
+    name: "accessibility blocks: class ls-before-direction-without-a-value-converted",
+    input: "classDiagram\naccDescr {\u2028direction}",
+    output: "classDiagram\n  accDescr: direction\n",
+  },
+  {
+    name: "accessibility blocks: state ps-before-direction-without-a-value-converted",
+    input: "stateDiagram-v2\naccDescr {\u2029direction}",
+    output: "stateDiagram-v2\n  accDescr: direction\n",
+  },
+  {
+    name: "accessibility blocks: er ls-before-direction-without-a-value-converted",
+    input: "erDiagram\naccDescr {\u2028direction}\nA",
+    output: "erDiagram\n  accDescr: direction\n  A\n",
+  },
+  {
+    name: "accessibility blocks: requirement ls-before-direction-without-a-value-converted",
+    input:
+      "requirementDiagram\naccDescr {\u2028direction}\nrequirement a {\nid: 1\n}",
+    output:
+      "requirementDiagram\n  accDescr: direction\n  requirement a {\n    id: 1\n  }\n",
+  },
+  {
+    name: "accessibility blocks: flowchart ls-before-direction-without-a-value-converted",
+    input: "flowchart TD\naccDescr {\u2028direction}\nA",
+    output: "flowchart TD\n  accDescr: direction\n  A\n",
+  },
+  {
+    name: "accessibility blocks: agentflow ls-before-direction-without-a-value-converted",
+    input: "agentflow-beta TB\naccDescr {\u2028direction}\nA",
+    output: "agentflow-beta TB\n  accDescr: direction\n  A\n",
+  },
+  {
+    name: "accessibility blocks: c4 ls-before-direction-without-a-value-converted",
+    input: 'C4Context\naccDescr {\u2028direction}\nPerson(a,"A")',
+    output: 'C4Context\n  accDescr: direction\n  Person(a, "A")\n',
+  },
+  {
+    name: "accessibility blocks: usecase ls-before-direction-without-a-value-converted",
+    input: "usecase-beta\naccDescr {\u2028direction}\nactor a",
+    output: "usecase-beta\n  accDescr: direction\n  actor a\n",
+  },
+  {
     name: "accessibility blocks: c4 block-cr-close",
     input:
       'C4Context\raccDescr {\r first block line\r   %% block note\r second block line\r      }\rPerson(p,"CR closer")',

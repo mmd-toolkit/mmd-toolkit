@@ -2285,6 +2285,15 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ER はアクセシビリティの行と属性のコメントを、
   requirement はアクセシビリティの行を、方向の行より先に読むので、
   そこの記号の前の隙間はほかと同じに印字します。
+  `accDescr` ブロックの中の隙間は、これに当たりません。
+  ブロックは字下げした行にあり、そこでは方向の行が先に読まれます。
+  そのため flowchart、agentflow 図、ER 図、requirement 図では、
+  ブロックの中の隙間は、記号の前も語の前も、
+  ほかの U+2028 か U+2029 を挟まずに方向の行が続くときに残します。
+  空白にすると、ER 図と requirement 図の `accDescr {`、U+2028、
+  `"direction LR"}` は、数える版の一部で違う図になります。
+  flowchart の `accDescr {`、U+2028、`"D;"} direction LR` と、
+  `"D;"}` を `D;}` にした agentflow 図は、数えるすべての版で違う図になります。
   flowchart は、そのようなテキストを含み、方向の文でない行を、
   丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
   語の前の隙間は、C4、class、ER、flowchart、requirement の図では、
@@ -2510,6 +2519,12 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: sequence: U+2028 before an as that ends a participant]
   [test: sequence: U+2028 before an as that ends an actor]
   [test: timeline: U+2028 before the word of a style line, where the line rule cuts the rule]
+  [test: accessibility blocks: requirement ls-before-direction-string-kept]
+  [test: accessibility blocks: er ps-before-direction-string-kept]
+  [test: accessibility blocks: flowchart ls-before-a-direction-statement-on-its-line-kept]
+  [test: accessibility blocks: agentflow ls-before-a-direction-statement-on-its-line-kept]
+  [test: accessibility blocks: requirement ls-after-a-directive-before-direction-kept]
+  [test: accessibility blocks: requirement ls-on-a-later-line-before-direction-kept]
 
   [test: quadrant drops U+2028 at the start of a title before a point]
   [test: quadrant drops U+2029 at the start of a title before a point]

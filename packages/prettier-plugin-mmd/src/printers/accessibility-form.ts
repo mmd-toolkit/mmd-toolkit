@@ -6,6 +6,7 @@ import {
   lineEndOf,
   lineStartOf,
   findLineFeedAfterDirective,
+  printsSeparatorGapAsSpaces,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findTriviaBetween, isWhitespace, textRead } from "./source.ts"
@@ -272,9 +273,13 @@ function readBlockText(
   // direction where the text of the block stood out of the reach of that rule:
   // after a line terminator that is no part of a line (LF, CR, U+2028, U+2029),
   // or with a directive inside the word, which mermaid.js takes away first.
-  const apart =
-    holdsLineTerminator(textRead(source, statement.range[0], textRange[0])) ||
-    holdsLineTerminator(textRead(source, textRange[1], statement.range[1]))
+  const apart = (
+    [
+      [parts[0].range[1], parts[open].range[0]],
+      [parts[open].range[1], textRange[0]],
+      [textRange[1], close.range[0]],
+    ] as const
+  ).some(([from, to]) => keepsLineTerminator(source, from, to))
   const endsAtPercent = diagramTypesEndingTextAtPercent.has(
     source.root.diagramType,
   )
@@ -641,6 +646,26 @@ function isBlank(token: Token): boolean {
  */
 function holdsLineTerminator(text: string): boolean {
   return [...text].some((character) => "\n\r\u2028\u2029".includes(character))
+}
+
+/**
+ * Whether the block printed from the source holds a line terminator in the gap
+ * from `from` to `to`: a U+2028 or U+2029 that is printed as spaces
+ * (`printsSeparatorGapAsSpaces`) is none, as the next formatting reads the
+ * printed block.
+ */
+function keepsLineTerminator(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const text = textRead(source, from, to)
+  return (
+    holdsLineTerminator(text) &&
+    (holdsLineBreak(text) ||
+      findTriviaBetween(source, from, to).length > 0 ||
+      !printsSeparatorGapAsSpaces(source, from, to))
+  )
 }
 
 /**

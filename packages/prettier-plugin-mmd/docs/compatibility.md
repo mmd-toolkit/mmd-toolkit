@@ -16286,10 +16286,13 @@ block is:
   precedes the `}`, has the description `direction RL`, as has a block whose
   word `direction` a directive splits (mermaid.js removes a directive before it
   reads the line); the form with the colon puts the text on the line of the
-  keyword. In a class diagram, a state diagram, and a C4 diagram the rule comes
-  before `accDescr`, so `accDescr: direction RL` sets the direction and has an
-  empty description, or, in a C4 diagram, is rejected. In a flowchart, an
-  agentflow diagram, an ER diagram, and a requirement diagram it comes after, so
+  keyword. A U+2028 or U+2029 that the block prints as spaces is no such line
+  terminator (see [Line separators](./sequence.md#line-separators)):
+  `accDescr {`, U+2028, and `direction}` is printed `accDescr: direction`. In a
+  class diagram, a state diagram, and a C4 diagram the rule comes before
+  `accDescr`, so `accDescr: direction RL` sets the direction and has an empty
+  description, or, in a C4 diagram, is rejected. In a flowchart, an agentflow
+  diagram, an ER diagram, and a requirement diagram it comes after, so
   `accDescr: direction RL` is the description at the start of a line and a
   direction line when the line is indented, which the printer does for the
   statements of a body. Statements in an agentflow body stand one level below
@@ -16311,7 +16314,18 @@ block is:
   [test: accessibility blocks: class brace-after-ls-direction-kept] [test:
   accessibility blocks: class text-between-ls-direction-kept] [test:
   accessibility blocks: er text-between-ps-direction-kept] [test: accessibility
-  blocks: requirement brace-after-ps-direction-kept]
+  blocks: requirement brace-after-ps-direction-kept] [test: accessibility
+  blocks: class ls-before-direction-without-a-value-converted] [test:
+  accessibility blocks: state ps-before-direction-without-a-value-converted]
+  [test: accessibility blocks: er ls-before-direction-without-a-value-converted]
+  [test: accessibility blocks: requirement
+  ls-before-direction-without-a-value-converted] [test: accessibility blocks:
+  flowchart ls-before-direction-without-a-value-converted] [test: accessibility
+  blocks: agentflow ls-before-direction-without-a-value-converted] [test:
+  accessibility blocks: c4 ls-before-direction-without-a-value-converted] [test:
+  accessibility blocks: usecase ls-before-direction-without-a-value-converted]
+  [test: accessibility blocks: requirement
+  ls-before-a-direction-past-another-converted]
 
 - A directive stands before the `{` or between the `{` and the text, and the
   diagram text of the block is over several lines, or another statement follows

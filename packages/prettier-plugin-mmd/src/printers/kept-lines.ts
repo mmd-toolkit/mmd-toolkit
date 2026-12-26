@@ -4066,20 +4066,53 @@ function holdsDirectionWithValue(
   rule: DirectionLineRule,
 ): boolean {
   return readSegments(source, offset, lineEndOf(source, offset)).some(
-    ({ text, offsets }) => {
-      const read = toAsciiLowerCase(text)
-      for (
-        let at = read.indexOf("direction");
-        at !== -1;
-        at = read.indexOf("direction", at + 1)
-      ) {
-        const after = offsets[at + "direction".length - 1] + 1
-        if (findDirectionValueEnd(source, after, rule) !== undefined)
-          return true
-      }
-      return false
-    },
+    (segment) => segmentHoldsDirection(source, segment, rule),
   )
+}
+
+/** Whether a `direction` with a value of `rule` starts in `segment`. */
+function segmentHoldsDirection(
+  source: Source,
+  { text, offsets }: ReadableSegment,
+  rule: DirectionLineRule,
+): boolean {
+  const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
+  for (
+    let at = read.indexOf("direction");
+    at !== -1;
+    at = read.indexOf("direction", at + 1)
+  ) {
+    const after = offsets[at + "direction".length - 1] + 1
+    if (findDirectionValueEnd(source, after, rule) !== undefined) return true
+  }
+  return false
+}
+
+/**
+ * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
+ * `to` makes a direction line of a line of an `accDescr` block: the gap stands
+ * in the block, and a direction line follows `to` with no other such character
+ * between. The block is printed on an indented line, where the lexer tries the
+ * direction line first, also in the diagram types whose marks it reads before a
+ * direction line elsewhere. An agentflow diagram has the direction line of a
+ * flowchart.
+ */
+function joinsDescriptionIntoDirectionLine(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const type = source.root.body.type
+  const rule = directionLineRules.get(
+    type === "AgentflowDiagram" ? "FlowchartDiagram" : type,
+  )
+  if (
+    rule === undefined ||
+    !findHoldingStatement(source, from)?.type.endsWith("AccDescrBlockStatement")
+  )
+    return false
+  const [segment] = readSegments(source, to, lineEndOf(source, to))
+  return segmentHoldsDirection(source, segment, rule)
 }
 
 /**
@@ -4243,7 +4276,9 @@ export function separatorsDecideLineRule(
  *   after its value up to the end of the line, whatever they are (the
  *   specification of each diagram type, The direction line). Before a mark, only
  *   a `direction` that follows with no other separator between counts
- *   (`holdsDirectionLine`), before a word any direction line of the line.
+ *   (`holdsDirectionLine`), before a word any direction line of the line. A
+ *   gap of an `accDescr` block also stays where a direction line follows it
+ *   with no other separator between (`joinsDescriptionIntoDirectionLine`).
  * - The line rule must not read the line segment by segment
  *   (`separatorsDecideLineRule`).
  */
@@ -4257,6 +4292,7 @@ export function printsSeparatorGapAsSpaces(
     isSeparatorGapReadAsSpaces(source, from, to, printedFirst) &&
     !isInsideStyleRuleStretch(source, from, to) &&
     !separatorsDecideLineRule(source, to) &&
+    !joinsDescriptionIntoDirectionLine(source, from, to) &&
     (!(startsMark(printedFirst)
       ? holdsDirectionLine(source, to)
       : directionStretchesOf(source, to).length > 0) ||
