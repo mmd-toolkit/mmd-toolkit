@@ -965,6 +965,16 @@ Db はプロパティを対応表として持ち、空白を持ちません。
 コロンの後の隙間は書かれたままにします（`style A fill:#f00;%% c`）。
 mermaid.js の行の規則は、コロンとハッシュの間に空白があるかどうかで、
 `;` を無視するかどうかを決めるからです。
+行は印字した行なので、独立した行に印字する後の文の `;` は数えません。
+`style A fill:#abc title%%{wrap;` に `%%{y}%%` の行と `set After` が続くと、
+タイトルは `;` と一緒に次の行へ移るので、
+プロパティは `fill: #abc` と印字します。
+同じ行の style の前に `set After` があると、タイトルはその行に残るので、
+隙間は書かれたままです。
+
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
+
 裸の値は、書かれた 1 つの `VennLiteral` です。
 単位の間の空白とタブの連続は、rgb・rgba の括弧の外では空白 1 つにします。
 単位と単位の間に空白があるかどうかは、書かれたまま保ちます。
@@ -1109,6 +1119,15 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 文と無視される終端の間にある閉じたディレクティブは残し、`;` は削除します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
+
+`%%` だけの行を含む隙間のように、書かれたまま残す隙間でも、その `;` は除き、
+横の空白は残します。
+その行の前の `style A fill:#abc title; ` では、`title` の後の空白が残ります。
+行末の `title` を、mermaid.js は次の行とともにタイトルとして読むためです。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/before-bare-comment-line]
+[fixture: semicolons-at-the-end-of-a-style-statement/title-value-before-bare-comment-line]
+[fixture: semicolons-at-the-end-of-a-style-statement/before-bare-comment-line-at-end]
 
 出力
 ([semicolons-at-the-end-of-a-style-statement/hash-terminators-output.mmd](../tests/fixtures/venn/semicolons-at-the-end-of-a-style-statement/hash-terminators-output.mmd)):
@@ -1316,6 +1335,30 @@ title に `white-space` が宣言されているときは、
 を参照してください。
 
 [fixture: venn/title/title-blank-kept]
+
+行の規則が無視する `;` が、その空白とタブの中にある場合も、
+書かれたままにします。
+`style A fill:#abc title ; ` のように、
+同じ行の style の後にタイトルが続く形です。
+`;` の横にディレクティブがあっても、同じです。
+
+[fixture: venn/title/ignored-semicolon-blank-title-kept]
+[fixture: venn/title/ignored-semicolon-blank-title-with-tab-kept]
+[fixture: venn/title/ignored-semicolon-blank-title-with-directive-kept]
+
+そのような `;` が `title` と本文の間にある場合、その中の各隙間は、
+空白とタブがあるかどうかを保ち、連続は空白 1 つにします。
+mermaid.js は `;` を除いた行を読むので、
+横に足した空白はタイトルの一部になります。
+`title ;x` の `;` の後や、`title; x` の `;` の前に足す空白がそれです。
+フロントマターかディレクティブが、
+タイトルに `white-space` を宣言している図では、
+本文の始めの空白とタブは書かれたままにします。
+
+[fixture: venn/title/ignored-semicolon-touching-text-kept]
+[fixture: venn/title/ignored-semicolon-touching-keyword-kept]
+[fixture: venn/title/ignored-semicolon-text-blanks-one-space]
+[fixture: venn/title/ignored-semicolon-white-space-blanks-kept]
 
 フロントマターもディレクティブも `white-space`
 をタイトルについて宣言しない図では、

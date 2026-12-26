@@ -883,10 +883,19 @@ the colon of a key (`fill: #f00` in a style), so
 spaces and tabs after it, and the Db holds the properties as a map, without the
 whitespace. On a line with a `;` that the printer keeps, the gap after the colon
 stays as written (`style A fill:#f00;%% c`), since the line rule of mermaid.js
-ignores a `;` by whether whitespace lies between a `:` and a `#`. Each bare
-value is one written `VennLiteral`. A run of spaces and tabs between its atoms,
-outside the parentheses of an rgb/rgba token, is printed as one space, and
-whether whitespace stands between two atoms stays as written.
+ignores a `;` by whether whitespace lies between a `:` and a `#`. The line is
+the printed one, so a `;` of a later statement that is printed on a line of its
+own does not count. In `style A fill:#abc title%%{wrap;`, followed by the lines
+`%%{y}%%` and `set After`, the title goes to the next line with the `;`, and the
+property is printed `fill: #abc`; where `set After` stands before the style on
+its line, the title stays there and the gap stays as written.
+
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
+
+Each bare value is one written `VennLiteral`. A run of spaces and tabs between
+its atoms, outside the parentheses of an rgb/rgba token, is printed as one
+space, and whether whitespace stands between two atoms stays as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, as
 between values that follow one another: Prettier prints `margin: 1px    2px;` in
 CSS as `margin: 1px 2px;`, and prints `1red` and `1 red` each as written, since
@@ -1025,6 +1034,18 @@ the `;` is dropped.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
+
+A gap that stays as written, as one that holds a line of `%%` alone, leaves such
+a `;` out too, and keeps the whitespace beside it. In
+`style A fill:#abc title; ` before such a line the space after `title` stays,
+since mermaid.js reads `title` at the end of a line, with the next line, as a
+title.
+
+[fixture: semicolons-at-the-end-of-a-style-statement/before-bare-comment-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/title-value-before-bare-comment-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/before-bare-comment-line-at-end]
 
 Output
 ([semicolons-at-the-end-of-a-style-statement/hash-terminators-output.mmd](../tests/fixtures/venn/semicolons-at-the-end-of-a-style-statement/hash-terminators-output.mmd)):
@@ -1211,6 +1232,26 @@ counts rejects `title` alone on its line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: venn/title/title-blank-kept]
+
+It stays as written too where a `;` that the line rule ignores stands among
+those spaces and tabs, as in `style A fill:#abc title ; `, where the title
+follows a style on its line. A directive beside the `;` does not change this.
+
+[fixture: venn/title/ignored-semicolon-blank-title-kept] [fixture:
+venn/title/ignored-semicolon-blank-title-with-tab-kept] [fixture:
+venn/title/ignored-semicolon-blank-title-with-directive-kept]
+
+Where such a `;` stands between `title` and its text, each gap there keeps
+whether it holds spaces or tabs, a run becoming one space. mermaid.js reads the
+line without the `;`, so a space added beside it, as after the `;` of `title ;x`
+or before the `;` of `title; x`, would become part of the title. Where the
+frontmatter or directives of the diagram declare `white-space` for the title,
+the spaces and tabs that start the text stay as written.
+
+[fixture: venn/title/ignored-semicolon-touching-text-kept] [fixture:
+venn/title/ignored-semicolon-touching-keyword-kept] [fixture:
+venn/title/ignored-semicolon-text-blanks-one-space] [fixture:
+venn/title/ignored-semicolon-white-space-blanks-kept]
 
 Unless the frontmatter or directives of the diagram declare `white-space` for
 the title, a title that ends with directives and then spaces and tabs is printed
