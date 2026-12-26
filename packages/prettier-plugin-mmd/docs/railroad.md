@@ -2409,12 +2409,19 @@ railroad/semicolons/ir-relayout-keeps-string-semicolon] [fixture:
 railroad/semicolons/ir-value-call-with-comment-in-stretch]
 
 After spacing and line breaks are set, compare each `;` on its written and
-printed lines. If the line rule ignores it on only one of them, keep the rules
-on both lines as written. Check again until no more rules need to stay as
-written, since keeping one can change a neighboring line. For example,
-`style=sequence(terminal("v"),terminal("w"));/*:#*/;` is printed
-`style=sequence(terminal("v"),terminal("w")); /*:#*/;`. With `);` on a line of
-its own, mermaid.js would read the last `;` and reject the diagram.
+printed lines. If the line rule ignores it on only one of them, parse the
+printed text and compare its tokens with those of the written text. The `;` that
+the line rule ignores, comments, the content of
+[native hidden directives](#hidden-forms), the kind of a quote, and `::=`
+against `=` are not compared. If the printed text does not parse or its tokens
+differ, keep the rules on both lines as written; otherwise print them. Keeping a
+rule can change what a neighboring line reads, so repeat until no more rules are
+kept. For example, `style=sequence(terminal("v"),terminal("w"));/*:#*/;` is
+printed `style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with `);`
+on a line of its own mermaid.js would read the last `;` and reject the diagram.
+A `::=` is [shortened](#assignment) by the same comparison: where the text
+without the colons reads differently, each `::=` on a line with such a `;`
+stays.
 
 [fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break] [fixture:
 railroad/semicolons/ir-call-on-one-line-for-trailing-comment] [fixture:
@@ -2449,57 +2456,36 @@ railroad/semicolons/ir-broken-call-with-semicolon-in-value-one-line] [fixture:
 railroad/semicolons/ir-broken-call-with-comment-semicolon-before-stretch]
 [fixture: railroad/semicolons/ir-broken-call-before-value-with-mark-and-hash]
 
-When deciding which lines to join, include `;` in comments. When checking the
-printed lines or shortening [an assignment](#assignment), count a `;` in a
-comment or a [native hidden directive](#hidden-forms) only in or at the edge of
-a mark.
+When deciding which lines to join, include `;` in comments. The comparison of
+the read tokens covers a `;` that splits a mark of a comment or of a directive:
+ignoring it can open or close a comment or a directive. In `%%{!:#};%%`,
+ignoring the `;` closes the directive, and if the call breaks across lines and
+mermaid.js reads the `;`, the directive can take in a following rule up to the
+next `}%%`. A `;` whose reading changes nothing does not keep a rule.
 
-Outside a block comment, count a `;` that splits `/*`, `*/`, `(*`, `*)`, `%%`,
-`%{` or `}%`, and the `;` that starts an ABNF comment. Look past adjacent `;`
-and anything removed before the line rule.
+[fixture: railroad/semicolons/ir-line-comment-semicolon-read-alike] [fixture:
+railroad/semicolons/ir-hidden-directive-semicolon-read-alike] [fixture:
+railroad/semicolons/ebnf-comment-semicolon-read-alike]
 
 [fixture: railroad/semicolons/ir-comment-opener-needs-ignored-semicolon]
 [fixture: railroad/semicolons/ebnf-colons-keep-comment-opened] [fixture:
 railroad/semicolons/ir-comment-opens-directive-by-ignored-semicolon] [fixture:
 railroad/semicolons/ir-comment-closes-directive-by-ignored-semicolon] [fixture:
-railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
-
-Inside a block comment, only two kinds of `;` count. The first splits the
-comment's own closing mark (`*/` for `/*`, `*)` for `(*`). Both `*;;/` and
-`*;%%{wrap}%%/` can close a `/*` comment. Neither `/*:#/;*note*/` nor
-`/*:#*;)*/` splits its closing mark.
-
-[fixture: railroad/semicolons/ir-comment-closer-needs-ignored-semicolon]
-[fixture: railroad/semicolons/ebnf-colons-keep-comment-closed] [fixture:
+railroad/semicolons/abnf-removed-gap-keeps-comment-mark] [fixture:
+railroad/semicolons/ir-comment-closer-needs-ignored-semicolon] [fixture:
+railroad/semicolons/ebnf-colons-keep-comment-closed] [fixture:
 railroad/semicolons/ir-closer-across-directive] [fixture:
 railroad/semicolons/ir-comment-closer-kept-where-call-would-break] [fixture:
 railroad/semicolons/ir-comment-closed-by-two-removed-semicolons] [fixture:
 railroad/semicolons/ir-comment-opener-inside-open-comment] [fixture:
-railroad/semicolons/ir-comment-semicolon-before-unused-closer]
-
-Ignoring the second kind can close a directive. It splits `}%%` as `};%%` or
-`}%;%`, or comes immediately after `}%%` before whitespace or the end of the
-text. Look past further `;` and anything removed before the line rule.
-mermaid.js removes directives before reading comments, so a `}%%` inside a
-comment can close a `%%{` outside it.
-
-[fixture: railroad/semicolons/ir-directive-closer-in-block-comment] [fixture:
+railroad/semicolons/ir-comment-semicolon-before-unused-closer] [fixture:
+railroad/semicolons/ir-directive-closer-in-block-comment] [fixture:
 railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon] [fixture:
-railroad/semicolons/ir-after-directive-closer-in-block-comment]
-
-The same condition after `}%%` applies outside a block comment. In `}%%;x`, the
-`x` prevents `}%%` from closing a directive even if mermaid.js ignores the `;`.
-
-[fixture: railroad/semicolons/ir-closer-before-space] [fixture:
+railroad/semicolons/ir-after-directive-closer-in-block-comment] [fixture:
+railroad/semicolons/ir-closer-before-space] [fixture:
 railroad/semicolons/ir-closer-before-letter] [fixture:
-railroad/semicolons/ir-closer-at-end]
-
-Other `;` in a comment or hidden directive do not count. A `%%` comment line can
-interrupt a block comment. The text after that line still belongs to the comment
-up to its closing mark, so `*;/` there counts but an ordinary `;` inside the
-comment does not.
-
-[fixture: railroad/semicolons/ir-comment-parted-by-comment-line] [fixture:
+railroad/semicolons/ir-closer-at-end] [fixture:
+railroad/semicolons/ir-comment-parted-by-comment-line] [fixture:
 railroad/semicolons/ir-cut-comment-closed-by-ignored-semicolon] [fixture:
 railroad/semicolons/ebnf-colons-kept-before-semicolon-after-cut-comment]
 [fixture: railroad/semicolons/ir-comment-semicolon-split-at-line-of-comment]
@@ -2507,18 +2493,12 @@ railroad/semicolons/ebnf-colons-kept-before-semicolon-after-cut-comment]
 railroad/semicolons/ir-comment-semicolon-before-written-rule] [fixture:
 railroad/semicolons/ir-comment-semicolon-keeps-call-broken] [fixture:
 railroad/semicolons/ir-semicolon-after-line-comment] [fixture:
-railroad/semicolons/ir-hidden-directive-semicolon-allows-join]
+railroad/semicolons/ir-hidden-directive-semicolon-allows-join] [fixture:
+railroad/semicolons/ir-hidden-directive-closed-by-ignored-semicolon]
 
-Each `;` is judged at its own position. In `%%{!:#};%%`, ignoring the `;` closes
-the directive. If the call breaks across lines and mermaid.js reads the `;`, the
-directive can take in a following rule up to the next `}%%`.
-
-[fixture: railroad/semicolons/ir-hidden-directive-closed-by-ignored-semicolon]
-
-In the example below, `};%%` keeps the first call on one line. The `;` at the
-end of `%% :#;` splits no mark, so the second call breaks into argument lines.
-Likewise, after `style::="x#";%%{!x};%%`, `classDef::="y#";(*;*)` is printed
-`classDef = "y#"; (*;*)`.
+Every line with a `;` that is read otherwise is kept together: in the example
+below, `};%%` keeps the first call on one line, and the second call stays too.
+Likewise, after `style::="x#";%%{!x};%%`, `classDef::="y#";(*;*)` keeps `::=`.
 
 [fixture: railroad/semicolons/ir-call-after-unrelated-directive] [fixture:
 railroad/semicolons/ebnf-assignment-after-unrelated-directive]
@@ -2532,9 +2512,7 @@ Output
 ```mmd
 railroad-beta
   style=optional(terminal("x")); %%{!:#};%%
-  classDef = optional(
-    terminal("y")
-  ); %% :#;
+  classDef=optional(terminal("y")); %% :#;
 ```
 
 Where a [hidden form](#hidden-boundaries) keeps a line together, the form and

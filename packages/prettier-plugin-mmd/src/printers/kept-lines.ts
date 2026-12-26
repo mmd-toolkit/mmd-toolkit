@@ -1,4 +1,5 @@
-import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import type { Node, Range, Root, Token } from "@mmd-toolkit/ast"
+import { parse } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { agentflowStatements } from "./agentflow-layout.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
@@ -50,7 +51,6 @@ import {
   isWordCharacter,
   previousRead,
   skipRemoved,
-  skipRemovedBeforeLineRule,
   startsMark,
   textRead,
 } from "./source.ts"
@@ -2537,7 +2537,8 @@ const omittedEbnfColonsBySource = new WeakMap<Source, ReadonlySet<number>>()
 /**
  * The offsets of the two `:` of each EBNF `::=` that is printed `=`. Every
  * `::=` on a line stays where dropping the colons changes which `;` the line
- * rule ignores (see `changedRailroadSemicolons`). The spelling and the layout
+ * rule ignores and the text without the colons does not read as written (see
+ * `readsAsWritten`). The spelling and the layout
  * ask this before the other respellings are known
  * (common.md, The `style` and `classDef` lines; docs/railroad.md, Assignment).
  */
@@ -2558,10 +2559,20 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
       omitted,
       asLineRule: true,
     })
-    const changed = changedRailroadSemicolons(source, written, shortened)
-    for (const { offsets } of written) {
-      if (!offsets.some((at) => changed.has(at))) continue
-      for (const at of offsets) omitted.delete(at)
+    const changed = changedRailroadSemicolons(written, shortened)
+    if (changed.size > 0) {
+      let text = ""
+      let from = 0
+      for (const colon of omitted) {
+        text += source.text.slice(from, colon)
+        from = colon + 1
+      }
+      if (!readsAsWritten(source, text + source.text.slice(from))) {
+        for (const { offsets } of written) {
+          if (!offsets.some((at) => changed.has(at))) continue
+          for (const at of offsets) omitted.delete(at)
+        }
+      }
     }
   }
   omittedEbnfColonsBySource.set(source, omitted)
@@ -2569,85 +2580,69 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
 }
 
 /**
- * The `;` that the line rule ignores on only one side of a change. Inside a
- * comment or hidden directive, count only a `;` in or at the edge of a mark
- * (diagrams/railroad.md, Native comments and Native hidden forms;
- * docs/railroad.md, Semicolons). The written segments already leave out what
- * mermaid.js removes before the line rule.
+ * The `;` of the written segments that the line rule ignores on only one side
+ * of a change. The written segments already leave out what mermaid.js removes
+ * before the line rule.
  */
 function changedRailroadSemicolons(
-  source: Source,
   written: readonly ReadableSegment[],
   printed: readonly ReadableSegment[],
 ): Set<number> {
   const before = new Set(ignoredSemicolonsIn(written))
   const after = new Set(ignoredSemicolonsIn(printed))
-  const changed = new Set<number>()
-  const { comments } = source.root
-  for (const { text, offsets } of written) {
-    for (const [index, offset] of offsets.entries()) {
-      if (text[index] !== ";" || before.has(offset) === after.has(offset))
-        continue
-      let commentIndex =
-        findFirstIndex(comments, ({ range }) => range[0] > offset) - 1
-      const comment = comments[commentIndex]
-      // An ignored `;` at the end of a line comment is a token just outside
-      // its range. A fragment after a comment line has its own range.
-      const inComment =
-        comment !== undefined &&
-        (offset < comment.range[1] ||
-          (previousRead(source, offset) < comment.range[1] &&
-            (comment.mark === "%%" ||
-              comment.mark === "#" ||
-              comment.mark === ";")))
-      const [node] = nodesAt(source, offset)
-      const inDirective =
-        node?.type === "RailroadIgnoredText" && node.kind === "directive"
-      if (
-        (!inComment && !inDirective) ||
-        (comment?.mark === ";" && comment.range[0] === offset)
-      ) {
-        changed.add(offset)
-        continue
-      }
-      let right = index + 1
-      while (text[right] === ";") right++
-      if (text.endsWith("}%%", index)) {
-        if (right === text.length || isWhitespace(text[right]))
-          changed.add(offset)
-        continue
-      }
-      let left = index - 1
-      while (text[left] === ";") left--
-      const pair = text.charAt(left) + text.charAt(right)
-      // A fragment has no mark. Look back past removed comment lines to
-      // the opening mark of the comment that continues here.
-      let opening = comment
-      while (opening?.mark === null && commentIndex > 0) {
-        const previous = comments[--commentIndex]
-        const start = previous.range[0]
-        if (skipRemovedBeforeLineRule(source, start) === start)
-          opening = previous
-      }
-      // A `;` splitting the opener itself is not inside the block yet.
-      if (
-        inComment &&
-        (opening.mark === "/*" || opening.mark === "(*") &&
-        offsets[left] !== opening.range[0]
-      ) {
-        // mermaid.js reads directives before block comments, so a `}%%`
-        // here can close a directive that started outside the comment.
-        if (
-          pair === (opening.mark === "/*" ? "*/" : "*)") ||
-          (text[index - 1] === "}" && text.startsWith("%%", right)) ||
-          (text.endsWith("}%", index) && text[right] === "%")
-        )
-          changed.add(offset)
-      } else if (["/*", "*/", "(*", "*)", "%%", "%{", "}%"].includes(pair))
-        changed.add(offset)
+  return new Set(
+    written.flatMap(({ text, offsets }) =>
+      offsets.filter(
+        (offset, index) =>
+          text[index] === ";" && before.has(offset) !== after.has(offset),
+      ),
+    ),
+  )
+}
+
+/**
+ * Whether `printed` parses to the tokens of the source. Comments are no tokens,
+ * and the `;` that the line rule ignores, the content of a hidden directive,
+ * the kind of a quote, and `::=` for `=` are not compared
+ * (docs/railroad.md, Semicolons).
+ */
+function readsAsWritten(source: Source, printed: string): boolean {
+  let root: Root
+  try {
+    root = parse(printed)
+  } catch (error) {
+    if (error instanceof Error && error.name === "ParseError") return false
+    throw error
+  }
+  const written = comparedTokens(source.root)
+  const read = comparedTokens(root)
+  return (
+    written.length === read.length &&
+    written.every((token, index) => token === read[index])
+  )
+}
+
+/** The tokens of `root` that `readsAsWritten` compares, one string each. */
+function comparedTokens(root: Root): string[] {
+  const hidden = findNodes(
+    root,
+    (node) => node.type === "RailroadIgnoredText" && node.kind === "directive",
+  ).map((node) => node.range)
+  let next = 0
+  const found: string[] = []
+  for (const { type, value, range } of root.tokens) {
+    if (type === "IgnoredSemicolon") continue
+    while (next < hidden.length && hidden[next][1] <= range[0]) next++
+    if (next < hidden.length && hidden[next][0] <= range[0]) {
+      // The first token of a hidden directive stands for all of them.
+      if (hidden[next][0] === range[0]) found.push("hidden directive")
+    } else if (type === "String") {
+      found.push(`String ${value.slice(1, -1)}`)
+    } else {
+      found.push(`${type} ${value === "::=" ? "=" : value}`)
     }
   }
-  return changed
+  return found
 }
 
 /**
@@ -2681,8 +2676,8 @@ function printedRuleOffsets(
 
 /**
  * Read the printed rules, which start at the offset `start` of the source, as
- * the line rule does. For each `;` that it then reads otherwise than as
- * written, give the source range that holds what stands on its printed line
+ * the line rule does. Where it then ignores other `;` than as written, and the
+ * printed text does not read as written, for each such `;` give the source range that holds what stands on its printed line
  * and on its line as written (common.md, The `style` and `classDef` lines;
  * docs/railroad.md, Semicolons).
  */
@@ -2733,7 +2728,11 @@ export function findRereadRanges(
   const written = readSegments(source, start, source.text.length, {
     asLineRule: true,
   }).filter((segment) => segment.offsets.length > 0)
-  const changed = changedRailroadSemicolons(source, written, lines)
+  const changed = changedRailroadSemicolons(written, lines)
+  const prefix = source.text.slice(0, source.root.body.range[0])
+  if (changed.size === 0 || readsAsWritten(source, `${prefix}${printed}\n`)) {
+    return []
+  }
   return lines.flatMap((line) => {
     const inSource = line.offsets.filter((offset) => offset >= 0)
     return inSource

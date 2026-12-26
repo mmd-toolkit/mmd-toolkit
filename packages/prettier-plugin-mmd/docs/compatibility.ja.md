@@ -24523,7 +24523,8 @@ railroad の `;` を含む行は [`;` を含む行](#-を含む行)に従いま�
 [test: railroad/semicolons/peg-classdef-comment-both-ps]
 
 共有の行の保持規則に従い、交差する文や不可分な値・注釈類も全体を保ちます。
-書かれた行と印字した行の片方でだけ mermaid.js が `;` を無視する場合は、
+書かれた行と印字した行の片方でだけ mermaid.js が `;` を無視し、
+印字したテキストが読めないか、書かれたテキストとトークンが違う場合は、
 両方の行にかかる規則を書かれたままにします。
 規則の終端が失われたり、ABNF のコメントが規則の一部になったりするためです。
 EBNF の `::=` にも同じ[判定](./railroad.ja.md#セミコロン)を使います。
@@ -24532,14 +24533,6 @@ EBNF の `::=` にも同じ[判定](./railroad.ja.md#セミコロン)を使い�
 [fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
 [fixture: railroad/semicolons/ir-call-after-unrelated-directive]
 [fixture: railroad/semicolons/ebnf-assignment-after-unrelated-directive]
-
-ブロックコメントの中では、そのコメントの閉じ記号を分ける `;` と、
-ディレクティブの終わりに関わる `;` だけを数えます。
-後者は `}%%` を分けるか、`}%%` の直後で空白か本文の終わりが続く `;` です。
-続く `;` と、行の規則の前に取り除かれる文字は飛ばします。
-mermaid.js はコメントを読む前にディレクティブを取り除くので、
-コメントの中の `}%%` が外で開いた `%%{` を閉じることがあります。
-
 [fixture: railroad/semicolons/ir-closer-across-directive]
 [fixture: railroad/semicolons/ebnf-colons-keep-comment-closed]
 [fixture: railroad/semicolons/ir-comment-semicolon-before-unused-closer]

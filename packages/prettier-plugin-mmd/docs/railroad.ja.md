@@ -2527,13 +2527,22 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ir-value-call-with-comment-in-stretch]
 
 空白と改行を決めた後、`;` ごとに、書かれた行と印字した行を比べます。
-片方でだけ行の規則がその `;` を無視する場合は、
+片方でだけ行の規則がその `;` を無視する場合は、印字したテキストを読み直し、
+書かれたテキストとトークンを比べます。
+行の規則が無視する `;`、コメント、
+[図固有の隠れたディレクティブ](#hidden-form-の保持)の中身、引用符の種類、
+`::=` と `=` の違いは比べません。
+印字したテキストが読めないか、トークンが違えば、
 両方の行にかかる規則を書かれたままにします。
-それで隣の行が変わることがあるので、
+同じなら、そのまま印字します。
+規則を残すと隣の行の読みが変わることがあるので、
 書かれたままにする規則が増えなくなるまで繰り返します。
 たとえば `style=sequence(terminal("v"),terminal("w"));/*:#*/;` は、
 `style=sequence(terminal("v"),terminal("w")); /*:#*/;` と印字します。
 `);` を独立した行に置くと、mermaid.js が最後の `;` を読み、図を拒否します。
+`::=` を[短くする](#代入)かどうかも同じ比べ方で決めます。
+コロンを除いたテキストの読みが違う場合は、
+そのような `;` がある行の `::=` を残します。
 
 [fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break]
 [fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
@@ -2569,26 +2578,24 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ir-broken-call-before-value-with-mark-and-hash]
 
 行を結合するかどうかを決めるときは、コメントの中の `;` も数えます。
-印字した行を調べるときと[代入](#代入)の記号を短くするときは、
-コメントか [図固有の隠れたディレクティブ](#hidden-form-の保持)の中の `;` は、
-記号の途中か端にある場合だけ数えます。
+読み直したトークンの比較は、
+コメントやディレクティブの記号を分ける `;` も扱います。
+そのような `;` を無視すると、
+コメントやディレクティブが開いたり閉じたりするためです。
+`%%{!:#};%%` では、`;` を無視するとディレクティブが閉じます。
+呼び出しを複数行に分けて mermaid.js が `;` を読むようになると、
+次の `}%%` までの規則がディレクティブに取り込まれることがあります。
+読みが何も変わらない `;` のためには、規則を残しません。
 
-ブロックコメントの外では、`/*`、`*/`、`(*`、`*)`、`%%`、`%{`、
-`}%` を分ける `;` と、ABNF のコメントを始める `;` を数えます。
-隣り合う `;` と、行の規則の前に取り除かれる文字は飛ばします。
+[fixture: railroad/semicolons/ir-line-comment-semicolon-read-alike]
+[fixture: railroad/semicolons/ir-hidden-directive-semicolon-read-alike]
+[fixture: railroad/semicolons/ebnf-comment-semicolon-read-alike]
 
 [fixture: railroad/semicolons/ir-comment-opener-needs-ignored-semicolon]
 [fixture: railroad/semicolons/ebnf-colons-keep-comment-opened]
 [fixture: railroad/semicolons/ir-comment-opens-directive-by-ignored-semicolon]
 [fixture: railroad/semicolons/ir-comment-closes-directive-by-ignored-semicolon]
 [fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
-
-ブロックコメントの中で数える `;` は 2 種類だけです。
-1 つ目は、そのコメントの閉じ記号を分ける `;` です。
-`/*` なら `*/`、`(*` なら `*)` です。
-`*;;/` も `*;%%{wrap}%%/` も `/*` のコメントを閉じることがありますが、
-`/*:#/;*note*/` や `/*:#*;)*/` の `;` は数えません。
-
 [fixture: railroad/semicolons/ir-comment-closer-needs-ignored-semicolon]
 [fixture: railroad/semicolons/ebnf-colons-keep-comment-closed]
 [fixture: railroad/semicolons/ir-closer-across-directive]
@@ -2596,31 +2603,12 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ir-comment-closed-by-two-removed-semicolons]
 [fixture: railroad/semicolons/ir-comment-opener-inside-open-comment]
 [fixture: railroad/semicolons/ir-comment-semicolon-before-unused-closer]
-
-2 つ目は、除くとディレクティブを閉じることがある `;` です。
-`};%%` や `}%;%` のように `}%%` を分ける `;` と、
-`}%%` の直後で空白か本文の終わりが続く `;` を数えます。
-続く `;` と、行の規則の前に取り除かれる文字は飛ばします。
-mermaid.js はコメントを読む前にディレクティブを取り除くので、
-コメントの中の `}%%` が外で開いた `%%{` を閉じることがあります。
-
 [fixture: railroad/semicolons/ir-directive-closer-in-block-comment]
 [fixture: railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon]
 [fixture: railroad/semicolons/ir-after-directive-closer-in-block-comment]
-
-ブロックコメントの外でも、`}%%` の直後の `;` には同じ条件を使います。
-`}%%;x` では、mermaid.js が `;` を無視しても、
-`x` が続くので `}%%` はディレクティブを閉じません。
-
 [fixture: railroad/semicolons/ir-closer-before-space]
 [fixture: railroad/semicolons/ir-closer-before-letter]
 [fixture: railroad/semicolons/ir-closer-at-end]
-
-コメントや隠れたディレクティブの中のほかの `;` は数えません。
-ブロックコメントが `%%` のコメント行で切れても、
-その後の閉じ記号まではコメントの続きです。
-その中の `*;/` は数え、記号から離れた `;` は数えません。
-
 [fixture: railroad/semicolons/ir-comment-parted-by-comment-line]
 [fixture: railroad/semicolons/ir-cut-comment-closed-by-ignored-semicolon]
 [fixture: railroad/semicolons/ebnf-colons-kept-before-semicolon-after-cut-comment]
@@ -2630,19 +2618,13 @@ mermaid.js はコメントを読む前にディレクティブを取り除くの
 [fixture: railroad/semicolons/ir-comment-semicolon-keeps-call-broken]
 [fixture: railroad/semicolons/ir-semicolon-after-line-comment]
 [fixture: railroad/semicolons/ir-hidden-directive-semicolon-allows-join]
-
-どの `;` も、その位置で判定します。
-`%%{!:#};%%` では、`;` を無視するとディレクティブが閉じます。
-呼び出しを複数行に分けて mermaid.js が `;` を読むようになると、
-次の `}%%` までの規則がディレクティブに取り込まれることがあります。
-
 [fixture: railroad/semicolons/ir-hidden-directive-closed-by-ignored-semicolon]
 
-次の例では、`};%%` の `;` のために、最初の呼び出しを 1 行に保ちます。
-`%% :#;` の末尾の `;` は記号を分けないので、
-2 つ目の呼び出しは引数の行に分けます。
+扱いが変わる `;` がある行は、まとめて残します。
+次の例では、`};%%` のために最初の呼び出しを 1 行に保ち、
+2 つ目の呼び出しも書かれたままにします。
 同じように、`style::="x#";%%{!x};%%` の次の行の `classDef::="y#";(*;*)` は、
-`classDef = "y#"; (*;*)` と印字します。
+`::=` を残します。
 
 [fixture: railroad/semicolons/ir-call-after-unrelated-directive]
 [fixture: railroad/semicolons/ebnf-assignment-after-unrelated-directive]
@@ -2656,9 +2638,7 @@ mermaid.js はコメントを読む前にディレクティブを取り除くの
 ```mmd
 railroad-beta
   style=optional(terminal("x")); %%{!:#};%%
-  classDef = optional(
-    terminal("y")
-  ); %% :#;
+  classDef=optional(terminal("y")); %% :#;
 ```
 
 [hidden form](#hidden-の境界) が行を 1 行に保つ場合は、

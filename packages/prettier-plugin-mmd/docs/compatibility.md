@@ -24273,7 +24273,8 @@ railroad/semicolons/peg-classdef-comment-after-ps] [test:
 railroad/semicolons/peg-classdef-comment-both-ps]
 
 Shared kept-line layout also retains whole crossing statements and indivisible
-values/trivia. If formatting changes whether mermaid.js ignores a `;`, the rules
+values/trivia. If formatting changes whether mermaid.js ignores a `;`, and the
+printed text does not parse or has other tokens than the written text, the rules
 on its original and printed lines stay as written. Otherwise a rule can lose its
 terminator or an ABNF comment can become part of a rule. The same
 [semicolon check](./railroad.md#semicolons) applies to EBNF `::=`.
@@ -24281,16 +24282,8 @@ terminator or an ABNF comment can become part of a rule. The same
 [fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
 [fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark] [fixture:
 railroad/semicolons/ir-call-after-unrelated-directive] [fixture:
-railroad/semicolons/ebnf-assignment-after-unrelated-directive]
-
-Inside a block comment, count only a `;` that splits the comment's own closing
-mark or can affect the end of a directive. The latter splits `}%%` or comes
-immediately after it before whitespace or the end of the text. Look past further
-`;` and anything removed before the line rule. mermaid.js removes directives
-before reading comments, so a `}%%` inside a comment can close a `%%{` outside
-it.
-
-[fixture: railroad/semicolons/ir-closer-across-directive] [fixture:
+railroad/semicolons/ebnf-assignment-after-unrelated-directive] [fixture:
+railroad/semicolons/ir-closer-across-directive] [fixture:
 railroad/semicolons/ebnf-colons-keep-comment-closed] [fixture:
 railroad/semicolons/ir-comment-semicolon-before-unused-closer] [fixture:
 railroad/semicolons/ir-directive-closer-in-block-comment] [fixture:
