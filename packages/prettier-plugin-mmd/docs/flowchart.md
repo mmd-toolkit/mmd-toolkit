@@ -692,7 +692,14 @@ as in `accTitle: ;` and `accDescr {;}`, or from an inner subgraph whose id is
 an earlier one, since mermaid.js lists a member only in the first subgraph that
 gets it. A subgraph whose id is `;` never lists the member, since mermaid.js
 leaves the id of a subgraph out of its own members, and a `;` in it does not
-keep a later subgraph from listing it.
+keep a later subgraph from listing it. The printed text may also give the member
+to a subgraph. A `;` right after empty description blocks that follow the
+header, or a statement with no `;` between, ends that header or statement as
+written and is no empty statement. Where the printer breaks the line before one
+of these blocks and the `;` stays after them, as before `A-->click;`, the
+printed text holds that `;` as a statement of the subgraph. A `;` that the block
+leaves behind, as before `end`, or that stays on the line where the blocks start
+is no member, and neither is one after a description block with a text.
 
 [fixture: statements-one-per-line/description-before-repeated-member] [fixture:
 statements-one-per-line/end-moves-after-title-member] [fixture:
@@ -706,6 +713,21 @@ statements-one-per-line/end-kept-after-subgraph-with-semicolon-id] [fixture:
 statements-one-per-line/description-split-after-title-member] [fixture:
 statements-one-per-line/description-split-after-description-line-member]
 [fixture: statements-one-per-line/description-split-after-block-member]
+[fixture: statements-one-per-line/end-moves-after-header-semicolon-member]
+[fixture:
+statements-one-per-line/end-moves-after-header-semicolon-member-after-directive]
+[fixture:
+statements-one-per-line/end-moves-after-member-semicolon-after-statement-block]
+[fixture:
+statements-one-per-line/end-moves-after-member-semicolon-on-multiline-header]
+[fixture:
+statements-one-per-line/end-moves-after-member-semicolon-after-adjacent-blocks]
+[fixture:
+statements-one-per-line/end-kept-after-semicolon-after-description-with-text]
+[fixture: statements-one-per-line/end-kept-before-later-header-semicolon-member]
+[fixture: statements-one-per-line/end-kept-after-header-semicolon-left-behind]
+[fixture:
+statements-one-per-line/end-kept-after-header-semicolon-on-header-line]
 
 A line also stays as written where the split would let an `accTitle:` or
 `accDescr:` line, with or without a directive before its `:`, take a `;` that

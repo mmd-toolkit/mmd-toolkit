@@ -744,6 +744,15 @@ mermaid.js はメンバーを、最初に受け取ったサブグラフにだけ
 id が `;` のサブグラフは、このメンバーを並べません。
 mermaid.js がサブグラフ自身の id をメンバーから除くからです。
 その中の `;` があっても、後のサブグラフはこのメンバーを並べます。
+出力する文が、サブグラフにこのメンバーを加えることもあります。
+見出しか、間に `;` のない文に続く、空の説明ブロックの直後の `;` は、
+書かれた文ではその見出しか文を終えるもので、空の文ではありません。
+`A-->click;` の前のように、
+印字がそのブロックのどれかの前で改行して `;` がブロックの後ろに残るときは、
+出力する文では、その `;` がサブグラフの文になります。
+`end` の前のようにブロックが置いていく `;` や、ブロックが始まる行に残る `;` は、
+メンバーではありません。
+本文のある説明ブロックの後の `;` も同じです。
 
 [fixture: statements-one-per-line/description-before-repeated-member]
 [fixture: statements-one-per-line/end-moves-after-title-member]
@@ -757,6 +766,15 @@ mermaid.js がサブグラフ自身の id をメンバーから除くからで�
 [fixture: statements-one-per-line/description-split-after-title-member]
 [fixture: statements-one-per-line/description-split-after-description-line-member]
 [fixture: statements-one-per-line/description-split-after-block-member]
+[fixture: statements-one-per-line/end-moves-after-header-semicolon-member]
+[fixture: statements-one-per-line/end-moves-after-header-semicolon-member-after-directive]
+[fixture: statements-one-per-line/end-moves-after-member-semicolon-after-statement-block]
+[fixture: statements-one-per-line/end-moves-after-member-semicolon-on-multiline-header]
+[fixture: statements-one-per-line/end-moves-after-member-semicolon-after-adjacent-blocks]
+[fixture: statements-one-per-line/end-kept-after-semicolon-after-description-with-text]
+[fixture: statements-one-per-line/end-kept-before-later-header-semicolon-member]
+[fixture: statements-one-per-line/end-kept-after-header-semicolon-left-behind]
+[fixture: statements-one-per-line/end-kept-after-header-semicolon-on-header-line]
 
 分けると、
 規則が無視していた `;` が `accTitle:` や `accDescr:` の行に取り込まれる場合も、
