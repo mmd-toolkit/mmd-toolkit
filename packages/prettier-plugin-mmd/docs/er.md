@@ -1276,11 +1276,11 @@ diagram or a subgraph and the direction would change without it. Elsewhere this
 rule keeps nothing, and a statement that no other rule keeps goes to a line of
 its own, which draws the same. A direction statement on a line that a comment or
 a directive joins to another line stays there, and counts for that question. A
-direction statement that goes to a line of its own after a description block
-that is printed with the `:` does not count for it. mermaid.js removes no
-comment line that starts with `%%{`, so a text that still starts so once its
-directives are removed, as `%%{ }%%` does, keeps nothing together. On a line
-that stays in this way, an empty `accDescr` block that holds a U+2028 or a
+direction statement that follows a description block that is printed with the
+`:` goes to a line of its own instead, and does not count for it. mermaid.js
+removes no comment line that starts with `%%{`, so a text that still starts so
+once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
+line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
 U+2029 is printed as written where `{}` would join the line with a direction
 line (see [Line separators](./sequence.md#line-separators)).
 

@@ -53759,6 +53759,21 @@ describe("a direction line that the printed line must keep reading", () => {
       "erDiagram\n  A\n  accDescr {}\n  %% direction TB\n",
     ],
     [
+      "class: prints {} for an empty description block with U+2028 before a direction line",
+      "classDiagram\naccDescr {\u2028} direction LR\nclass A\n",
+      "classDiagram\n  accDescr {} direction LR\n  class A\n",
+    ],
+    [
+      "class: prints {} for an empty description block with U+2029 before a direction line that starts with %%",
+      "classDiagram\nclass A\naccDescr {\u2029} %% direction TB\n",
+      "classDiagram\n  class A\n  accDescr {} %% direction TB\n",
+    ],
+    [
+      "state: prints {} for an empty description block with U+2028 before a direction line",
+      "stateDiagram-v2\naccDescr {\u2028} direction LR\n",
+      "stateDiagram-v2\n  accDescr {}\n  direction LR\n",
+    ],
+    [
       "requirement: keeps the quotes of a name on the line of a direction line that stays",
       'requirementDiagram\nr - contains -> "x" accDescr {\u2028} %% direction LR\n',
       'requirementDiagram\n  r - contains -> "x" accDescr {\u2028} %% direction LR\n',
