@@ -298,11 +298,11 @@ railroad/assignment/abnf-spaces]
 [fixture: railroad/assignment/peg-spaces]
 
 Keep every `::=` on a line if replacing them all with `=` would change which `;`
-the [line rule](#semicolons) ignores. Count the same `;` as when checking the
-printed lines. In `style::='z#';;` both colons belong to `::=`. Without them
-mermaid.js reads the second `;` and rejects the diagram. In `style::=':z#';;`
-the `:` in the string still makes mermaid.js ignore the second `;`, so the rule
-is printed `style=':z#';;`.
+the [line rule](#semicolons) ignores, and the text would then read differently.
+Count the same `;` as when checking the printed lines. In `style::='z#';;` both
+colons belong to `::=`. Without them mermaid.js reads the second `;` and rejects
+the diagram. In `style::=':z#';;` the `:` in the string still makes mermaid.js
+ignore the second `;`, so the rule is printed `style=':z#';;`.
 
 [fixture: railroad/assignment/ebnf-colons-needed] [fixture:
 railroad/assignment/ebnf-colon-in-string] [fixture:
