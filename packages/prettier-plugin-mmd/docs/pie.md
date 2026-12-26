@@ -480,65 +480,58 @@ such as `%%{init: {}}%%` alone leaves the description empty, so the next
 accessibility-lines/acc-title-after-directive-is-value] [fixture:
 accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
-Where an empty accessibility line takes the first line of a label over several
-lines as its value, a later label line keeps the section to its end if, as the
-oldest version reads it after removing directives and ignoring indentation, it
-starts with `accTitle` followed by `:`, `accDescr` followed by `:` or `{`, or
-`title` followed by no word character. The whitespace before the `:` or the `{`
-can take line breaks, and these keywords are read without regard to case. The
-kept section includes the colon and number after the closing quote. The label
-text already stays as written; keeping the section also preserves the text that
-some of the versions that count read as a later accessibility value or a diagram
-title (see
+In two cases a pie chart or a gitGraph stays as written from the end of an empty
+`accTitle:` or `accDescr:` line to the end of the text, and the formatter does
+not decide which later line supplies the value or which statement a removal
+takes:
+
+- What one removal of the directives leaves does not parse, as of
+  `%%{%%{x}%%y: !`, U+2028, and `Z}%%`: the text stays from the end of the first
+  such line.
+
+  [test: pie/accessibility-lines/unparsed-removal-p5-kept] [test:
+  pie/accessibility-lines/unparsed-removal-p6-kept] [test:
+  pie/accessibility-lines/unparsed-removal-whitespace-kept] [test:
+  pie/accessibility-lines/unparsed-removal-later-rows-kept] [test:
+  pie/accessibility-lines/unparsed-removal-later-title-kept] [test:
+  pie/accessibility-lines/unparsed-removal-removed-row-kept] [test:
+  pie/accessibility-lines/unparsed-removal-consecutive-empty-kept] [test:
+  pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept] [test:
+  pie/accessibility-lines/unparsed-removal-next-line-row-kept] [test:
+  pie/accessibility-lines/unparsed-removal-partly-taken-row] [test:
+  pie/accessibility-lines/unparsed-removal-comment-line-takes-row] [test:
+  pie/accessibility-lines/unparsed-removal-range-from-mid-row] [test:
+  pie/accessibility-lines/unparsed-removal-label-makes-empty-line] [test: pie: a
+  row after a nested directive whose remainder does not parse]
+
+- An empty `accTitle:` or `accDescr:` line takes as its value the first line of
+  a statement written over several lines, as a label or a string that holds a
+  line break: the text stays from the end of that line. 10.9.8 reads what
+  follows in other units, where a closing quote can open a string and an
+  `accTitle:` can start in the middle of a line.
+
+  [fixture: accessibility-lines/label-acc-title-continuation-kept] [fixture:
+  accessibility-lines/label-acc-descr-continuation-kept] [fixture:
+  accessibility-lines/label-ordinary-continuation-kept] [fixture:
+  accessibility-lines/label-acc-title-continuation-indented-kept] [fixture:
+  accessibility-lines/label-acc-title-continuation-spaced-colon-kept] [fixture:
+  accessibility-lines/label-acc-title-continuation-lowercase-kept] [fixture:
+  accessibility-lines/label-title-continuation-kept] [fixture:
+  accessibility-lines/label-acc-title-continuation-directive-kept] [fixture:
+  accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+  [fixture:
+  accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
+  [fixture: accessibility-lines/label-acc-descr-block-continuation-kept]
+  [fixture: accessibility-lines/label-title-colon-continuation-kept] [fixture:
+  accessibility-lines/label-title-quote-continuation-kept] [fixture:
+  accessibility-lines/label-closing-quote-opens-a-string-kept] [fixture:
+  accessibility-lines/block-read-as-value-kept]
+
+Where neither case holds, the usual formatting and value-line rules apply (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
-Whether a later line replaces that value, or 10.9.8 stops reading before the
-later line, is not checked, so changing the spacing can draw the same where the
-section is kept. Other labels follow the value-line rules above.
 
-[fixture: accessibility-lines/label-acc-title-continuation-kept] [fixture:
-accessibility-lines/label-acc-descr-continuation-kept] [fixture:
-accessibility-lines/label-ordinary-continuation-spaced] [fixture:
-accessibility-lines/label-acc-title-continuation-indented-kept] [fixture:
-accessibility-lines/label-acc-title-continuation-spaced-colon-kept] [fixture:
-accessibility-lines/label-acc-title-continuation-lowercase-kept] [fixture:
-accessibility-lines/label-title-continuation-kept] [fixture:
-accessibility-lines/label-acc-title-continuation-directive-kept] [fixture:
-accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
-[fixture:
-accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
-[fixture: accessibility-lines/label-acc-descr-block-continuation-kept] [fixture:
-accessibility-lines/label-title-colon-continuation-kept] [fixture:
-accessibility-lines/label-title-quote-continuation-kept]
-
-Where the text left after one directive removal cannot be parsed, after each
-empty `accTitle:` or `accDescr:` line the statements up to the first one that
-has no `%%` before it on its line and that the second removal does not take
-whole stay as written from their start to their end. That removal can take a
-statement after a `%%` on its line. It can also take the statements on later
-lines: a directive that one removal leaves, that is not closed, and whose
-argument is not a word runs over line feeds, up to a U+2028 or a U+2029 and the
-whitespace after it. A line before them that holds only `%%` and whitespace
-keeps its trailing whitespace, as do such lines up to the end of the text where
-no statement follows. The other statements and lines use their usual formatting.
-The formatter does not infer which later line becomes the value after the second
-removal. Where that text can be parsed, the usual value-line rules apply; a
-diagram without an empty accessibility line gets its usual formatting (see
-[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
-
-[test: pie/accessibility-lines/unparsed-removal-p5-kept] [test:
-pie/accessibility-lines/unparsed-removal-p6-kept] [test:
-pie/accessibility-lines/unparsed-removal-whitespace-kept] [test:
-pie/accessibility-lines/unparsed-removal-nonempty-spaced] [fixture:
-accessibility-lines/parsed-removal-row-kept] [test: pie: a row after a nested
-directive whose remainder does not parse]
-
-[test: pie/accessibility-lines/unparsed-removal-later-rows-spaced] [test:
-pie/accessibility-lines/unparsed-removal-later-title-spaced] [test:
-pie/accessibility-lines/unparsed-removal-removed-row-kept] [test:
-pie/accessibility-lines/unparsed-removal-consecutive-empty-kept] [test:
-pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept] [test:
-pie/accessibility-lines/unparsed-removal-next-line-row-kept] [test:
-pie/accessibility-lines/unparsed-removal-partly-taken-row]
+[test: pie/accessibility-lines/unparsed-removal-nonempty-spaced] [fixture:
+accessibility-lines/parsed-removal-row-kept]
 
 The same holds for an `accTitle:` or an `accDescr:` line: a value that ends at a
 U+2028 or U+2029, a comment region after it, and a line of `%%` and nothing else

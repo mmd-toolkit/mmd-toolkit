@@ -1,4 +1,4 @@
-import { printer } from "prettier/doc"
+import { builders, printer } from "prettier/doc"
 import { appendItems } from "./collections.ts"
 import type { AstPath, Doc, ParserOptions } from "prettier"
 import type { Node, Range } from "@mmd-toolkit/ast"
@@ -21,7 +21,7 @@ import {
 import type { DiagramPrinter } from "./index.ts"
 import { isAfterUnclosedDirective, lineStartOf } from "./kept-lines.ts"
 import { findLayoutEnd } from "./layout.ts"
-import { indentationOf, printAsWritten } from "./lines.ts"
+import { findOpenString, indentationOf, printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
@@ -31,6 +31,8 @@ import {
   isWhitespace,
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
+
+const { literalline } = builders
 
 /** A statement with its own authored body and opening/closing layouts. */
 export interface HiddenBlockLayout<Statement extends Node> {
@@ -68,6 +70,8 @@ interface FlatHiddenLayouts<Diagram extends Node, Statement extends Node> {
     statement: Statement,
     options: ParserOptions<MermaidAst>,
   ) => AtomLayout | HiddenBodyLayout<Statement>
+  /** Where the text that stays as written to its end starts, if it does. */
+  readonly keptTailStart?: (source: Source) => number | undefined
   /** Whether the statement written on the line of the header stays on it. */
   readonly keepsHeaderLine?: (source: Source, diagram: Diagram) => boolean
   /** Keep the complete source gap attached to this unit, including its LF. */
@@ -135,6 +139,13 @@ export function createFlatHiddenDiagramPrinter<
       throw new Error(
         `prettier-plugin-mmd: ${diagram.type} is no ${layouts.type}`,
       )
+    // The statements from there on are no part of the layout: the text is
+    // printed as written after it.
+    const tailStart = layouts.keptTailStart?.(source)
+    const items =
+      tailStart === undefined
+        ? diagram.body
+        : diagram.body.filter((item) => item.range[0] < tailStart)
     const headerLayout = layouts.header(source, diagram)
     const first = headerLayout.atoms[0]
     if (first === undefined)
@@ -145,7 +156,7 @@ export function createFlatHiddenDiagramPrinter<
     // (docs/cynefin.md, Hidden boundaries).
     const allHidden: Node[] = []
     const headerForms: Node[] = []
-    collectBodyHidden(diagram.body)
+    collectBodyHidden(items)
     const everyForm = [...allHidden, ...headerForms]
     const forms = {
       byEnd: new Map(everyForm.map((item) => [item.range[1], item])),
@@ -167,7 +178,7 @@ export function createFlatHiddenDiagramPrinter<
     const headerHiddenEnds = new Set<number>()
     const headerTextEnd = findLayoutEnd(headerLayout)
     let headerEnd = headerTextEnd
-    for (const item of diagram.body) {
+    for (const item of items) {
       if (
         item.type !== layouts.ignoredType ||
         lineStartOf(source, item.range[0]) !== lineStartOf(source, headerEnd)
@@ -177,15 +188,15 @@ export function createFlatHiddenDiagramPrinter<
       headerEnd = item.range[1]
     }
     const bodyDepth = layouts.bodyDepth ?? 1
-    const firstItem = diagram.body.at(0)
+    const firstItem = items.at(0)
     const colon =
       firstItem === undefined
         ? undefined
         : findLeftOutColonBefore(source, firstItem)
     const block = printBody(
-      diagram.body,
+      items,
       findLayoutEnd(headerLayout),
-      source.text.length,
+      tailStart ?? source.text.length,
       bodyDepth,
       true,
       headerHiddenEnds,
@@ -268,7 +279,15 @@ export function createFlatHiddenDiagramPrinter<
       !isHiddenForm(firstItem)
         ? { ...opening, doc: [opening.doc, " "] }
         : opening
-    const printed = printDiagramBlock(source, header, block, options, bodyDepth)
+    const printed = printDiagramBlock(
+      source,
+      header,
+      tailStart === undefined
+        ? block
+        : { ...block, writtenEnd: printTail(tailStart) },
+      options,
+      bodyDepth,
+    )
     // Without its colon, the header word must not meet a `;` once mermaid.js
     // removes the directives, or it reads no diagram type. The printed text
     // says so, whatever printed the line (docs/compatibility.md, The colon
@@ -296,6 +315,18 @@ export function createFlatHiddenDiagramPrinter<
       return item === firstItem && colon?.followsDirective === true
         ? "none"
         : undefined
+    }
+
+    /**
+     * The text from `from` on as written, where the line terminators at the end
+     * of the text are one line break.
+     */
+    function printTail(from: number): Doc {
+      if (findOpenString(source) !== null)
+        return printAsWritten(source, from, source.text.length)
+      let end = source.text.length
+      while (end > from && "\r\n".includes(source.text[end - 1])) end--
+      return [printAsWritten(source, from, end), literalline]
     }
 
     /**

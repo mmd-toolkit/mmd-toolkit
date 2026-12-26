@@ -5,6 +5,7 @@ import type {
   Range,
   Token,
 } from "@mmd-toolkit/ast"
+import { findKeptTailStart } from "./acc-value-join.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
@@ -542,6 +543,11 @@ export function respellingsOf(source: Source): SourceRespellings {
     findFrameNumberRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    // No spelling is replaced in the text that is kept to its end (see
+    // `findKeptTailStart`).
+    const tailStart = findKeptTailStart(source)
+    if (tailStart !== undefined)
+      for (const start of map.keys()) if (start >= tailStart) map.delete(start)
     // Decide added quotes with all the other respellings in place.
     const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
     if (source.quoteMarks !== undefined)

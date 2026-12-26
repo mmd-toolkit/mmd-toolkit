@@ -797,23 +797,37 @@ whole line is the description.
 [fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
 [fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
-Where an empty accessibility line takes the first line of a statement with a
-string over several lines as its value, the statement stays to its end if a
-later string line starts another accessibility statement in that reading:
-`accTitle` followed by `:`, or `accDescr` followed by `:` or `{`, where the
-whitespace before the mark can take line breaks. This keeps the options after
-the closing quote as written: changing `tag:"v"` to `tag: "v"` can change the
-accessibility title or description in some of the versions that count. Whether a
-later line replaces that value, or 10.9.8 stops reading before the later line,
-is not checked (see
-[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
+In two cases a gitGraph stays as written from the end of an empty `accTitle:` or
+`accDescr:` line to the end of the text, and the formatter does not decide which
+later line supplies the value or which statement a removal takes:
 
-[fixture: title-and-common-values/string-acc-title-continuation-kept] [fixture:
-title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
-[fixture:
-title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
-[fixture: title-and-common-values/string-acc-descr-continuation-kept] [fixture:
-title-and-common-values/string-acc-descr-block-continuation-kept]
+- What one removal of the directives leaves does not parse, as of
+  `%%{%%{x}%%y: !`, U+2028, and `Z}%%`: the text stays from the end of the first
+  such line.
+
+  [test: gitgraph: unparsed removal after an empty accessibility line] [test:
+  gitgraph: later statements after an unparsed removal] [test: gitgraph: a
+  statement the second removal takes] [test: gitgraph: a statement the second
+  removal takes over a line feed]
+
+- An empty `accTitle:` or `accDescr:` line takes as its value the first line of
+  a statement written over several lines, as a label or a string that holds a
+  line break: the text stays from the end of that line. 10.9.8 reads what
+  follows in other units, where a closing quote can open a string and an
+  `accTitle:` can start in the middle of a line.
+
+  [fixture: title-and-common-values/string-acc-title-continuation-kept]
+  [fixture:
+  title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+  [fixture:
+  title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
+  [fixture: title-and-common-values/string-acc-descr-continuation-kept]
+  [fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
+  [fixture: title-and-common-values/string-acc-title-in-mid-line-kept] [fixture:
+  title-and-common-values/switch-in-kept-rest-as-written]
+
+(See
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end).)
 
 An `accTitle:` or an `accDescr:` line whose value ends at a U+2028 or U+2029,
 with a comment region after it and a line of `%%` and nothing else after the

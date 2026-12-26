@@ -1,4 +1,3 @@
-import type { Node } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import type { AtomLayout } from "./atoms.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
@@ -8,8 +7,6 @@ import {
   createSource,
   findTokensBetween,
   isLineSeparator,
-  isWhitespace,
-  isWordCharacter,
   skipRemoved,
   textRead,
   textReadBeforeLineRule,
@@ -31,20 +28,18 @@ interface BodyItem {
   readonly type: string
   readonly range: readonly [number, number]
   readonly value?: unknown
+  readonly textAfter?: readonly { readonly range: readonly [number, number] }[]
 }
 
 /**
- * The statements kept as written, those read as values by 10.9.8, and those
- * kept to their end for an empty value in the tree or a failed second reading.
+ * The statements kept as written, those read as values by 10.9.8, those kept
+ * to their end for an empty value in the tree, and where the text that is kept
+ * to its end starts (see `findKeptTailStart`).
  */
 const joinedBySource = new WeakMap<
   Source,
   Record<"kept" | "values" | "paired", ReadonlySet<BodyItem>> & {
-    /**
-     * Where a value that the second reading cannot tell can stand: from the
-     * end of each empty accessibility line to the next statement.
-     */
-    readonly openGaps: readonly (readonly [number, number])[]
+    readonly tailStart: number | undefined
   }
 >()
 
@@ -62,9 +57,8 @@ const joinedBySource = new WeakMap<
  * are read so by a version that counts: the other diagram types whose grammar
  * ends the value at the end of its line have no such version.
  *
- * Statements paired with an empty value in the tree stay as written too, as do
- * the statements that can be the value after each empty line where the second
- * reading fails.
+ * Statements paired with an empty value in the tree stay as written too. Where
+ * the second reading fails, no value is identified (see `findKeptTailStart`).
  * Only the actual reading decides whether a later line of `%%` can be a
  * value (`onlyReadLines`).
  */
@@ -81,66 +75,27 @@ export function isReadAsAccValueByOlderVersions(
 
 /**
  * Whether a statement that is kept for an accessibility value is kept to its
- * end: one paired with an empty value in the tree or kept after a failed second
- * reading, a description block, and a string whose later line starts another
- * accessibility value or a pie title in 10.9.8 (docs/pie.md, Accessibility
- * lines; docs/gitgraph.md, Title and common values).
- * Of any other, only the first line stays as written (see `keepValueLine`).
+ * end: one paired with an empty value in the tree. Of any other, only the first
+ * line stays as written (see `keepValueLine`).
  */
-export function isKeptToItsEnd(
-  source: Source,
-  statement: BodyItem,
-  values: readonly Node[],
-): boolean {
-  return (
-    statement.type.endsWith("AccDescrBlockStatement") ||
-    joinedOf(source).paired.has(statement) ||
-    values.some(
-      (value) =>
-        value.type === "StringLiteral" &&
-        startsLaterStatement(
-          source.root.diagramType,
-          readByOldestVersion(source, ...value.range),
-        ),
-    )
-  )
+export function isKeptToItsEnd(source: Source, statement: BodyItem): boolean {
+  return joinedOf(source).paired.has(statement)
 }
 
 /**
- * Whether 10.9.8 can start an accessibility statement, or in a pie chart a
- * title, at a later line of `read`. Its lexer takes whitespace, line breaks
- * included, between `accTitle` or `accDescr` and the `:` or the `{`, and ends
- * `title` before any character that is no word character.
+ * Where the text of a pie chart or a gitGraph that stays as written to its end
+ * starts: the end of an empty accessibility line, with the forms after it
+ * (docs/compatibility.md, Accessibility lines that the oldest version reads to
+ * the end). Where the second reading fails, it is the first such line, since no
+ * later line can be told to be a value or to be removed. Elsewhere it is the
+ * line that takes, as its value, the first line of a statement over several
+ * lines: 10.9.8 reads what follows in other units, as a closing quote that
+ * opens a string there.
  */
-function startsLaterStatement(diagramType: string, read: string): boolean {
-  const text = read.toLowerCase()
-  for (
-    let end = text.indexOf("\n");
-    end !== -1;
-    end = text.indexOf("\n", end + 1)
-  ) {
-    const rest = text.slice(end + 1).trimStart()
-    if (
-      startsAccStatement(rest, "acctitle", [":"]) ||
-      startsAccStatement(rest, "accdescr", [":", "{"]) ||
-      (diagramType === "pie" &&
-        rest.startsWith("title") &&
-        !isWordCharacter(rest[5]))
-    )
-      return true
-  }
-  return false
-}
-
-/** Whether `text` starts with `keyword` and one of `marks` after whitespace. */
-function startsAccStatement(
-  text: string,
-  keyword: string,
-  marks: readonly string[],
-): boolean {
-  if (!text.startsWith(keyword)) return false
-  const rest = text.slice(keyword.length).trimStart()
-  return marks.some((mark) => rest.startsWith(mark))
+export function findKeptTailStart(source: Source): number | undefined {
+  return diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType)
+    ? joinedOf(source).tailStart
+    : undefined
 }
 
 /** The statements of `joinedBySource`, found once for each source. */
@@ -155,43 +110,19 @@ function joinedOf(source: Source) {
     const failed =
       diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
       readOnceMore(source).failed
-    const openGaps: [number, number][] = []
     let afterEmptyAcc = false
-    // Where the reading failed, what one removal leaves and the directives
-    // that the second removal takes from it.
-    const once = failed
-      ? textReadBeforeLineRule(source, 0, source.text.length)
-      : ""
-    const takenAgain = findDirectiveRanges(once)
-    /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
-    let valueFrom: number | undefined,
-      /** The end of an empty accessibility line, where the reading failed. */
-      openFrom: number | undefined
+    /** The end of the last such line, with the forms after it. */
+    let lineEnd = 0
+    let tailStart: number | undefined,
+      /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
+      valueFrom: number | undefined
     for (const item of items) {
       if (item.type.endsWith("IgnoredText")) continue
-      // A failed second reading gives no value line to identify. An empty line
-      // takes one line as its value, so keep the statements after each up to
-      // one with no `%%` before it on its line that no directive of what one
-      // removal leaves takes whole (docs/pie.md, Accessibility lines).
+      const itemEnd = item.textAfter?.at(-1)?.range[1] ?? item.range[1]
       if (failed) {
-        if (openFrom !== undefined) {
-          kept.add(item)
-          paired.add(item)
-          openGaps.push([openFrom, item.range[0]])
-        }
-        const [start, end] = item.range
-        const canBeRemoved =
-          openFrom !== undefined &&
-          (source.text
-            .slice(lineStartOf(source, start), start)
-            .includes("%%") ||
-            isTaken(
-              takenAgain,
-              textReadBeforeLineRule(source, 0, start).length,
-              textReadBeforeLineRule(source, 0, end).length,
-            ))
-        openFrom = canBeRemoved || isEmptyAccLine(item) ? end : undefined
-        continue
+        if (!isEmptyAccLine(item)) continue
+        tailStart = itemEnd
+        break
       }
       // A statement that the second removal takes is none in the reading of
       // 10.9.8, while the pinned grammar still pairs it.
@@ -213,6 +144,8 @@ function joinedOf(source: Source) {
       if (afterEmptyAcc || isValue) kept.add(item)
       if (afterEmptyAcc) paired.add(item)
       if (isValue) values.add(item)
+      if (isValue && readByOldestVersion(source, ...item.range).includes("\n"))
+        tailStart ??= lineEnd
       // A line taken as a value starts no statement in that reading.
       const empty = isEmptyAccLine(item)
       afterEmptyAcc = !afterEmptyAcc && empty
@@ -223,68 +156,12 @@ function joinedOf(source: Source) {
         !isValue && empty && !isUnreadStatement(source, item)
           ? findColonEnd(source, item)
           : undefined
+      if (valueFrom !== undefined) lineEnd = itemEnd
     }
-    if (openFrom !== undefined) openGaps.push([openFrom, source.text.length])
-    joined = { kept, values, paired, openGaps }
+    joined = { kept, values, paired, tailStart }
     joinedBySource.set(source, joined)
   }
   return joined
-}
-
-/** Whether one of `ranges` starts before `from` and reaches `to`. */
-function isTaken(
-  ranges: readonly (readonly [number, number])[],
-  from: number,
-  to: number,
-): boolean {
-  return ranges.some(([start, end]) => start < from && to <= end)
-}
-
-/**
- * The directives of `text` as the removal of mermaid.js reads them, from left
- * to right (common.md, Where a directive is). One that is not closed and whose
- * argument is no word runs over line feeds, up to a U+2028, a U+2029, or the
- * end of the text, and takes the whitespace there.
- */
-function findDirectiveRanges(text: string): [number, number][] {
-  const ranges: [number, number][] = []
-
-  /** The offset of the first character from `from` on that fails `holds`. */
-  function skip(from: number, holds: (character: string) => boolean): number {
-    let at = from
-    while (at < text.length && holds(text[at])) at++
-    return at
-  }
-
-  for (
-    let start = text.indexOf("%%{");
-    start !== -1;
-    start = text.indexOf("%%{", start)
-  ) {
-    const name = skip(start + 3, isWhitespace)
-    let at = skip(name, isWordCharacter)
-    if (at === name) {
-      start++
-      continue
-    }
-    const colon = skip(at, isWhitespace)
-    if (text[colon] === ":") at = colon + 1
-    at = skip(at, isWhitespace)
-    if (isWordCharacter(text[at])) at = skip(at, isWordCharacter)
-    else {
-      while (
-        at < text.length &&
-        !isLineSeparator(text[at]) &&
-        !text.startsWith("}%%", at)
-      )
-        at++
-    }
-    at = skip(at, isWhitespace)
-    if (text.startsWith("}%%", at)) at += 3
-    ranges.push([start, at])
-    start = at
-  }
-  return ranges
 }
 
 /** Whether the statement is an `accTitle:` or `accDescr:` line with no value. */
@@ -293,24 +170,6 @@ function isEmptyAccLine(item: BodyItem): boolean {
     (item.type.endsWith("AccTitleStatement") ||
       item.type.endsWith("AccDescrStatement")) &&
     hasNoValue(item)
-  )
-}
-
-/**
- * Whether `offset` stands where a value that the failed second reading cannot
- * tell can stand (docs/compatibility.md, Accessibility lines that the oldest
- * version reads to the end).
- */
-export function canStandInUnreadAccValue(
-  source: Source,
-  offset: number,
-): boolean {
-  return (
-    diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
-    readOnceMore(source).failed &&
-    joinedOf(source).openGaps.some(
-      ([from, to]) => offset >= from && offset < to,
-    )
   )
 }
 

@@ -504,70 +504,60 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 [fixture: accessibility-lines/acc-title-after-directive-is-value]
 [fixture: accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
-空のアクセシビリティの行が複数行のラベルの 1 行目を値として取るとき、
-後続行を最も古い版が読む形で判断します。
-ディレクティブと字下げを除いた後で、`accTitle` と `:`、
-`accDescr` と `:` か `{`、または単語の字が続かない `title` で始まるときは、
-閉じの引用符の後のコロンと数も含め、区分の末尾まで書かれたまま残します。
-`:` や `{` の前の空白は改行を含むことができ、
-これらのキーワードは大文字小文字を区別せずに読みます。
-ラベルのテキストはもともとそのままです。
-対象にする版の一部は、後の行をアクセシビリティの値や図の題として読みます。
-区分も残すことで、そのテキストを保ちます。
+次の 2 つの場合、pie と gitGraph は、
+空の `accTitle:` か `accDescr:` の行の後から、
+テキストの末尾までを書かれたまま残します。
+どの後続行が値になるか、除去でどの文が消えるかは判断しません。
+
+- ディレクティブを 1 回取り除いて残る文章を構文解析できない場合。
+  `%%{%%{x}%%y: !`、U+2028、`Z}%%` がその例です。
+  最初のそうした行の後から残します。
+
+  [test: pie/accessibility-lines/unparsed-removal-p5-kept]
+  [test: pie/accessibility-lines/unparsed-removal-p6-kept]
+  [test: pie/accessibility-lines/unparsed-removal-whitespace-kept]
+  [test: pie/accessibility-lines/unparsed-removal-later-rows-kept]
+  [test: pie/accessibility-lines/unparsed-removal-later-title-kept]
+  [test: pie/accessibility-lines/unparsed-removal-removed-row-kept]
+  [test: pie/accessibility-lines/unparsed-removal-consecutive-empty-kept]
+  [test: pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
+  [test: pie/accessibility-lines/unparsed-removal-next-line-row-kept]
+  [test: pie/accessibility-lines/unparsed-removal-partly-taken-row]
+  [test: pie/accessibility-lines/unparsed-removal-comment-line-takes-row]
+  [test: pie/accessibility-lines/unparsed-removal-range-from-mid-row]
+  [test: pie/accessibility-lines/unparsed-removal-label-makes-empty-line]
+  [test: pie: a row after a nested directive whose remainder does not parse]
+
+- 空の `accTitle:` か `accDescr:` の行が、
+  複数行にわたって書かれた文（改行を含むラベルや文字列など）の 1
+  行目を値に取る場合。
+  その行の後から残します。
+  10.9.8 はその後を別の区切りで読むので、閉じの引用符が文字列を開いたり、
+  行の途中で `accTitle:` が始まったりします。
+
+  [fixture: accessibility-lines/label-acc-title-continuation-kept]
+  [fixture: accessibility-lines/label-acc-descr-continuation-kept]
+  [fixture: accessibility-lines/label-ordinary-continuation-kept]
+  [fixture: accessibility-lines/label-acc-title-continuation-indented-kept]
+  [fixture: accessibility-lines/label-acc-title-continuation-spaced-colon-kept]
+  [fixture: accessibility-lines/label-acc-title-continuation-lowercase-kept]
+  [fixture: accessibility-lines/label-title-continuation-kept]
+  [fixture: accessibility-lines/label-acc-title-continuation-directive-kept]
+  [fixture: accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
+  [fixture: accessibility-lines/label-acc-descr-block-continuation-kept]
+  [fixture: accessibility-lines/label-title-colon-continuation-kept]
+  [fixture: accessibility-lines/label-title-quote-continuation-kept]
+  [fixture: accessibility-lines/label-closing-quote-opens-a-string-kept]
+  [fixture: accessibility-lines/block-read-as-value-kept]
+
+どちらでもない場合は、通常の整形と値の行の規則を適用します。
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 を参照してください。
-後の行がその値を上書きするか、
-10.9.8 が後の行の前で読むのをやめるかは調べないので、残す区分でも、
-空白を変えて同じに描くことがあります。
-ほかのラベルには、上の値の行の規則を適用します。
 
-[fixture: accessibility-lines/label-acc-title-continuation-kept]
-[fixture: accessibility-lines/label-acc-descr-continuation-kept]
-[fixture: accessibility-lines/label-ordinary-continuation-spaced]
-[fixture: accessibility-lines/label-acc-title-continuation-indented-kept]
-[fixture: accessibility-lines/label-acc-title-continuation-spaced-colon-kept]
-[fixture: accessibility-lines/label-acc-title-continuation-lowercase-kept]
-[fixture: accessibility-lines/label-title-continuation-kept]
-[fixture: accessibility-lines/label-acc-title-continuation-directive-kept]
-[fixture: accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
-[fixture: accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
-[fixture: accessibility-lines/label-acc-descr-block-continuation-kept]
-[fixture: accessibility-lines/label-title-colon-continuation-kept]
-[fixture: accessibility-lines/label-title-quote-continuation-kept]
-
-ディレクティブを 1 回取り除いて残る文章を構文解析できないときは、
-値のない `accTitle:` か `accDescr:` の行ごとに、後の文を、
-行の手前に `%%` がなく、2 回目の除去で丸ごと消えることもない最初の文まで、
-文の始まりから終わりまで書かれたまま残します。
-2 回目の除去では、同じ行の `%%` の後の文が消えることがあります。
-後の行の文が消えることもあります。
-1 回の除去で残る、閉じておらず引数が単語でないディレクティブは、改行を越えて、
-U+2028 か U+2029 とその後の空白まで続くからです。
-残す文の手前の `%%` と空白だけの行は行末の空白を残し、後に文がなければ、
-テキストの末尾までの同じ行も残します。
-ほかの文と行は、通常どおり印字します。
-2 回目の除去の後、どの後続行が値になるかは推測しません。
-残る文章を構文解析できるときは、通常の値の行の規則を適用します。
-空のアクセシビリティの行がない図は、通常どおり印字します。
-詳しくは
-[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
-を参照してください。
-
-[test: pie/accessibility-lines/unparsed-removal-p5-kept]
-[test: pie/accessibility-lines/unparsed-removal-p6-kept]
-[test: pie/accessibility-lines/unparsed-removal-whitespace-kept]
 [test: pie/accessibility-lines/unparsed-removal-nonempty-spaced]
 [fixture: accessibility-lines/parsed-removal-row-kept]
-[test: pie: a row after a nested directive whose remainder does not parse]
-
-[test: pie/accessibility-lines/unparsed-removal-later-rows-spaced]
-[test: pie/accessibility-lines/unparsed-removal-later-title-spaced]
-[test: pie/accessibility-lines/unparsed-removal-removed-row-kept]
-[test: pie/accessibility-lines/unparsed-removal-consecutive-empty-kept]
-[test: pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
-[test: pie/accessibility-lines/unparsed-removal-next-line-row-kept]
-[test: pie/accessibility-lines/unparsed-removal-partly-taken-row]
 
 `accTitle:` と `accDescr:` の行も同じです。
 U+2028 か U+2029 で値が終わり、コメントの領域が続き、

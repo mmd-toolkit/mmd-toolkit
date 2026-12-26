@@ -426,8 +426,7 @@ export const pieCases: readonly PieCase[] = [
   {
     name: "pie: a row after a nested directive whose remainder does not parse",
     input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\naccDescr:\n"a":1\n',
-    output:
-      'pie\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  accDescr:\n  "a":1\n',
+    output: 'pie\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\naccDescr:\n"a":1\n',
     options: {},
   },
   {
@@ -435,7 +434,7 @@ export const pieCases: readonly PieCase[] = [
     input:
       'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n%%{%%{x}%%y}%% accDescr:\n%% \n"a":1\n',
     output:
-      'pie\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  %%{%%{x}%%y}%% accDescr:\n  %% \n  "a":1\n',
+      'pie\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n%%{%%{x}%%y}%% accDescr:\n%% \n"a":1\n',
     options: {},
   },
   {
@@ -443,7 +442,7 @@ export const pieCases: readonly PieCase[] = [
     input:
       'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\naccDescr:\n"a%%{%%{x}%%y\n}%%":1\n',
     output:
-      'pie\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  accDescr:\n  "a%%{%%{x}%%y\n}%%":1\n',
+      'pie\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\naccDescr:\n"a%%{%%{x}%%y\n}%%":1\n',
     options: {},
   },
   {
@@ -451,7 +450,7 @@ export const pieCases: readonly PieCase[] = [
     input:
       'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n \t%% note  \n \t\n \t"a" :  1 \t\n',
     output:
-      'pie\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n  %% note\n\n  "a" :  1\n',
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n \t%% note  \n \t\n \t"a" :  1 \t\n',
     options: {},
   },
   {
@@ -465,7 +464,7 @@ export const pieCases: readonly PieCase[] = [
     input:
       'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\n"a":1 %% \u2028\n"b":2\n"c":3\n',
     output:
-      'pie\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n  accTitle:\n  %%{%%{x}%%y: !\n  "a":1 %% \u2028\n  "b":2\n  "c": 3\n',
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\n"a":1 %% \u2028\n"b":2\n"c":3\n',
     options: {},
   },
   {
@@ -473,7 +472,7 @@ export const pieCases: readonly PieCase[] = [
     input:
       'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\n"a\u2028b": 1\n"c":2\n"d":3\n',
     output:
-      'pie\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n  accTitle:\n  %%{%%{x}%%y: !\n  "a\u2028b": 1\n  "c": 2\n  "d": 3\n',
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\n"a\u2028b": 1\n"c":2\n"d":3\n',
     options: {},
   },
   {
@@ -481,7 +480,7 @@ export const pieCases: readonly PieCase[] = [
     input:
       'pie\naccTitle:\n%%{%%{x}%%y z %% c}%% "a":1\n"b":2\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
     output:
-      'pie\n  accTitle:\n  %%{%%{x}%%y z %% c}%% "a":1\n  "b":2\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n',
+      'pie\n  accTitle:\n%%{%%{x}%%y z %% c}%% "a":1\n"b":2\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
     options: {},
   },
   {
@@ -489,27 +488,50 @@ export const pieCases: readonly PieCase[] = [
     input:
       'pie\naccTitle:\n%%{%%{x}%%y z %% c}%% accDescr:\n"a":1\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
     output:
-      'pie\n  accTitle:\n  %%{%%{x}%%y z %% c}%% accDescr:\n  "a":1\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n',
+      'pie\n  accTitle:\n%%{%%{x}%%y z %% c}%% accDescr:\n"a":1\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
     options: {},
   },
   {
     name: "pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept",
     input: 'pie\n"a":1\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n%%  \n',
-    output: 'pie\n  "a": 1\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  %%  \n',
+    output: 'pie\n  "a": 1\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n%%  \n',
     options: {},
   },
   {
-    name: "pie/accessibility-lines/unparsed-removal-later-rows-spaced",
+    name: "pie/accessibility-lines/unparsed-removal-later-rows-kept",
     input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\n"b":2\n"c" :  3\n',
     output:
-      'pie\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  "a":1\n  "b": 2\n  "c": 3\n',
+      'pie\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\n"b":2\n"c" :  3\n',
     options: {},
   },
   {
-    name: "pie/accessibility-lines/unparsed-removal-later-title-spaced",
+    name: "pie/accessibility-lines/unparsed-removal-later-title-kept",
     input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\ntitle   T\n',
+    output: 'pie\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\ntitle   T\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-comment-line-takes-row",
+    input:
+      'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y}%% %% c %%{%%{x}%%z w\n"a":1\n"b":2\n"c":3\n',
     output:
-      'pie\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  "a":1\n  title T\n',
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y}%% %% c %%{%%{x}%%z w\n"a":1\n"b":2\n"c":3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-range-from-mid-row",
+    input:
+      'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n"a%%{%%{x}%%y: !":1 %% \u2028\n"b":2\n"c":3\n',
+    output:
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n"a%%{%%{x}%%y: !":1 %% \u2028\n"b":2\n"c":3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-label-makes-empty-line",
+    input:
+      'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n"opening\naccTitle:\n%%{%%{x}%%y: !\n":1 %% \u2028\n"b":2\n"c":3\n',
+    output:
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n"opening\naccTitle:\n%%{%%{x}%%y: !\n":1 %% \u2028\n"b":2\n"c":3\n',
     options: {},
   },
   {

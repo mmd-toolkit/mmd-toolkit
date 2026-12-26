@@ -19861,10 +19861,8 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
-  その文の後の行にある部分は値の一部ではないので、
-  ほかの文と同じように印字します。
-  2 行にわたるラベルを閉じる `":1` は、`": 1` と印字します。
-  ただし、下に書くように末尾まで書かれたまま残す文は別です。
+  その文の後の行にある部分は値の一部ではありません。
+  複数行にわたって書かれた文は、下に書くように、図の残りと一緒に残します。
   10.9.8 はディレクティブとコメント行を 2 回取り除き、
   2 回目の除去で残るものから値を読みます。
   `%%{%%{x}%%y}%%` の `%%{y}%%` のように、
@@ -19877,23 +19875,6 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   2 回目の除去でキーワードが消える文は、読まれません。
   その上の空の `accTitle:` は、除去で消える部分を越えた行を値にするので、
   そこにある空白を伴う `%%` の行は、空白を残します。
-  1 回の除去で残る文章を構文解析できない pie と gitGraph では、
-  値のない `accTitle:` か `accDescr:` の行ごとに、後の文を、
-  行の手前に `%%` がなく、2 回目の除去で丸ごと消えることもない最初の文まで、
-  文の始まりから終わりまで書かれたまま残します。
-  2 回目の除去では、同じ行の `%%` の後の文が消えることがあります。
-  後の行の文が消えることもあります。
-  1 回の除去で残る、閉じておらず引数が単語でないディレクティブは、改行を越えて、
-  U+2028 か U+2029 とその後の空白まで続くからです。
-  残す文の手前の `%%` と空白だけの行は行末の空白を残し、後に文がなければ、
-  テキストの末尾までの同じ行も残します。
-  ほかの文と行は通常どおり印字します。
-  1 回の除去で残る文章から、どの後続行が値になるかは決めません。
-  `%%{%%{x}%%y: !`、U+2028、`Z}%%` では、残るディレクティブが U+2028 で終わり、
-  その後の `Z}%%` は構文解析できません。
-  残る文章を構文解析できるときは、通常の値の行の規則を適用します。
-  空のアクセシビリティの行がない図は、通常どおり印字します。
-  値の後ろの同じ行の文は、そうした文ではありません。
   mermaid.js がディレクティブを取り除いた後で同じ行に残る `%%` は、
   それ自体が値の先頭になることがあります。
   `accDescr: %% note` の説明は `%% note` なので、
@@ -19907,66 +19888,70 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   `%%` が残ると、その版は行の残りをコメントとして読むので、
   その文は後の行を値にしません。
   固定した文法では値が `%%` の前で終わります。
-  `accDescr` のブロックと、その文法で空の値と同じように組になる文は、
-  末尾まで書かれたまま残します。
-  pie で複数行のラベルの 1 行目がそうした値であるとき、
-  後続行を最も古い版が読む形で判断します。
-  ディレクティブと字下げを除いた後で、`accTitle` と `:`、
-  `accDescr` と `:` か `{`、または単語の字が続かない `title` で始まるときも、
-  閉じの引用符の後のコロンと数を含め、区分の末尾まで残します。
-  記号の前の空白は改行を含むことができ、
-  これらのキーワードは大文字小文字を区別せずに読みます。
-  対象にする版の一部は、後続行を別のアクセシビリティの値や図の題として読むので、
-  そのコロンの空白を変えると、テキストが変わることがあります。
-  gitGraph でも、
-  空のアクセシビリティの行が複数行の文字列を持つ文の 1 行目を値として取り、
-  その読みで文字列の後続行が別のアクセシビリティの文を始めるときは、
-  文の末尾まで書かれたまま残します。
-  閉じの引用符の後のオプションの空白を変えると、
-  アクセシビリティのテキストが変わることがあります。
-  後の行がその値を上書きするか、
-  10.9.8 が後の行の前で読むのをやめるかは調べません。
-  詳しくは
-  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-  を参照してください。
-  ほかのラベルと文字列には、上の値の行の規則を適用します。
+  その文法で空の値と同じように組になる文は、末尾まで書かれたまま残します。
 
-  [fixture: pie/accessibility-lines/label-acc-title-continuation-kept]
-  [fixture: pie/accessibility-lines/label-acc-descr-continuation-kept]
-  [fixture: pie/accessibility-lines/label-ordinary-continuation-spaced]
-  [test: pie/accessibility-lines/unparsed-removal-p5-kept]
-  [test: pie/accessibility-lines/unparsed-removal-p6-kept]
-  [test: pie/accessibility-lines/unparsed-removal-whitespace-kept]
+  次の 2 つの場合、pie と gitGraph は、
+  空の `accTitle:` か `accDescr:` の行の後から、
+  テキストの末尾までを書かれたまま残します。
+  どの後続行が値になるか、除去でどの文が消えるかは判断しません。
+
+  - ディレクティブを 1 回取り除いて残る文章を構文解析できない場合。
+    `%%{%%{x}%%y: !`、U+2028、`Z}%%` がその例です。
+    最初のそうした行の後から残します。
+
+    [test: pie/accessibility-lines/unparsed-removal-p5-kept]
+    [test: pie/accessibility-lines/unparsed-removal-p6-kept]
+    [test: pie/accessibility-lines/unparsed-removal-whitespace-kept]
+    [test: pie/accessibility-lines/unparsed-removal-later-rows-kept]
+    [test: pie/accessibility-lines/unparsed-removal-later-title-kept]
+    [test: pie/accessibility-lines/unparsed-removal-removed-row-kept]
+    [test: pie/accessibility-lines/unparsed-removal-consecutive-empty-kept]
+    [test: pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
+    [test: pie/accessibility-lines/unparsed-removal-next-line-row-kept]
+    [test: pie/accessibility-lines/unparsed-removal-partly-taken-row]
+    [test: pie/accessibility-lines/unparsed-removal-comment-line-takes-row]
+    [test: pie/accessibility-lines/unparsed-removal-range-from-mid-row]
+    [test: pie/accessibility-lines/unparsed-removal-label-makes-empty-line]
+    [test: pie: a row after a nested directive whose remainder does not parse]
+    [test: gitgraph: unparsed removal after an empty accessibility line]
+    [test: gitgraph: later statements after an unparsed removal]
+    [test: gitgraph: a statement the second removal takes]
+    [test: gitgraph: a statement the second removal takes over a line feed]
+
+  - 空の `accTitle:` か `accDescr:` の行が、
+    複数行にわたって書かれた文（改行を含むラベルや文字列など）の 1
+    行目を値に取る場合。
+    その行の後から残します。
+    10.9.8 はその後を別の区切りで読むので、閉じの引用符が文字列を開いたり、
+    行の途中で `accTitle:` が始まったりします。
+
+    [fixture: pie/accessibility-lines/label-acc-title-continuation-kept]
+    [fixture: pie/accessibility-lines/label-acc-descr-continuation-kept]
+    [fixture: pie/accessibility-lines/label-ordinary-continuation-kept]
+    [fixture: pie/accessibility-lines/label-acc-title-continuation-indented-kept]
+    [fixture: pie/accessibility-lines/label-acc-title-continuation-spaced-colon-kept]
+    [fixture: pie/accessibility-lines/label-acc-title-continuation-lowercase-kept]
+    [fixture: pie/accessibility-lines/label-title-continuation-kept]
+    [fixture: pie/accessibility-lines/label-acc-title-continuation-directive-kept]
+    [fixture: pie/accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+    [fixture: pie/accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
+    [fixture: pie/accessibility-lines/label-acc-descr-block-continuation-kept]
+    [fixture: pie/accessibility-lines/label-title-colon-continuation-kept]
+    [fixture: pie/accessibility-lines/label-title-quote-continuation-kept]
+    [fixture: pie/accessibility-lines/label-closing-quote-opens-a-string-kept]
+    [fixture: pie/accessibility-lines/block-read-as-value-kept]
+    [fixture: gitgraph/title-and-common-values/string-acc-title-continuation-kept]
+    [fixture: gitgraph/title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+    [fixture: gitgraph/title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
+    [fixture: gitgraph/title-and-common-values/string-acc-descr-continuation-kept]
+    [fixture: gitgraph/title-and-common-values/string-acc-descr-block-continuation-kept]
+    [fixture: gitgraph/title-and-common-values/string-acc-title-in-mid-line-kept]
+    [fixture: gitgraph/title-and-common-values/switch-in-kept-rest-as-written]
+
+  失うのは、整形で変わるはずの空白だけです。
+
   [test: pie/accessibility-lines/unparsed-removal-nonempty-spaced]
   [fixture: pie/accessibility-lines/parsed-removal-row-kept]
-  [test: gitgraph: unparsed removal after an empty accessibility line]
-
-  [fixture: pie/accessibility-lines/label-acc-title-continuation-indented-kept]
-  [fixture:
-  pie/accessibility-lines/label-acc-title-continuation-spaced-colon-kept]
-  [fixture: pie/accessibility-lines/label-acc-title-continuation-lowercase-kept]
-  [fixture: pie/accessibility-lines/label-title-continuation-kept]
-  [fixture: pie/accessibility-lines/label-acc-title-continuation-directive-kept]
-  [fixture: gitgraph/title-and-common-values/string-acc-title-continuation-kept]
-  [fixture: pie/accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
-  [fixture: pie/accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
-  [fixture: pie/accessibility-lines/label-acc-descr-block-continuation-kept]
-  [fixture: pie/accessibility-lines/label-title-colon-continuation-kept]
-  [fixture: pie/accessibility-lines/label-title-quote-continuation-kept]
-  [fixture: gitgraph/title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
-  [fixture: gitgraph/title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
-  [fixture: gitgraph/title-and-common-values/string-acc-descr-continuation-kept]
-  [fixture: gitgraph/title-and-common-values/string-acc-descr-block-continuation-kept]
-  [test: pie/accessibility-lines/unparsed-removal-later-rows-spaced]
-  [test: pie/accessibility-lines/unparsed-removal-later-title-spaced]
-  [test: gitgraph: later statements after an unparsed removal]
-  [test: pie/accessibility-lines/unparsed-removal-removed-row-kept]
-  [test: pie/accessibility-lines/unparsed-removal-consecutive-empty-kept]
-  [test: pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
-  [test: pie/accessibility-lines/unparsed-removal-next-line-row-kept]
-  [test: pie/accessibility-lines/unparsed-removal-partly-taken-row]
-  [test: gitgraph: a statement the second removal takes]
-  [test: gitgraph: a statement the second removal takes over a line feed]
 
   [fixture: pie/accessibility-lines/acc-title-after-inline-comment-keeps-row]
   [fixture: pie/accessibility-lines/acc-title-after-hidden-form-keeps-row]
@@ -19990,8 +19975,8 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [fixture: pie/accessibility-lines/value-past-a-removed-statement]
   [fixture: pie/accessibility-lines/row-after-nested-directive-and-comment-kept]
   [fixture: pie/accessibility-lines/row-after-nested-directive-after-colon-kept]
-  [fixture: pie/accessibility-lines/label-end-after-value-line-spaced]
-  [fixture: gitgraph/title-and-common-values/option-gap-after-value-line-spaced]
+  [fixture: pie/accessibility-lines/label-end-after-value-line-kept]
+  [fixture: gitgraph/title-and-common-values/option-gap-after-value-line-kept]
   [fixture: pie/accessibility-lines/label-after-empty-kept-to-its-end]
   [fixture: pie/comments/percent-line-spaces-kept-after-nested-directive]
   [fixture: gitgraph/comments/percent-line-spaces-kept-after-nested-directive]
@@ -20002,7 +19987,7 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [fixture: gitgraph/title-and-common-values/option-gap-after-removed-line-break-kept]
   [fixture: pie/comments/percent-line-spaces-dropped-after-value-left-by-nested-directive]
   [fixture: pie/accessibility-lines/row-after-nested-directive-semicolon-and-space-kept]
-  [fixture: pie/accessibility-lines/label-end-after-hidden-form-over-lines-spaced]
+  [fixture: pie/accessibility-lines/label-end-after-hidden-form-over-lines-kept]
   [fixture: pie/comments/percent-line-spaces-kept-after-nested-directive-over-lines]
   [fixture: pie/comments/percent-line-spaces-kept-after-joined-line-comment]
   [fixture: pie/comments/percent-line-spaces-kept-after-removed-keyword]

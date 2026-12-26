@@ -849,25 +849,37 @@ Prettier は、何も入っていない波括弧を、
 [fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
 [fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
-空のアクセシビリティの行が複数行の文字列を持つ文の 1 行目を値として取り、
-その読みで文字列の後続行が別のアクセシビリティの文を始めるときは、
-文の末尾まで書かれたまま残します。
-別の文は、`accTitle` と `:`、または `accDescr` と `:` か `{` で始まり、
-記号の前の空白は改行を含むことができます。
-これにより閉じの引用符の後のオプションも残します。
-`tag:"v"` を `tag: "v"` に変えると、対象にする版の一部で、
-アクセシビリティの題か説明が変わることがあります。
-後の行がその値を上書きするか、
-10.9.8 が後の行の前で読むのをやめるかは調べません。
+次の 2 つの場合、gitGraph は、空の `accTitle:` か `accDescr:` の行の後から、
+テキストの末尾までを書かれたまま残します。
+どの後続行が値になるか、除去でどの文が消えるかは判断しません。
+
+- ディレクティブを 1 回取り除いて残る文章を構文解析できない場合。
+  `%%{%%{x}%%y: !`、U+2028、`Z}%%` がその例です。
+  最初のそうした行の後から残します。
+
+  [test: gitgraph: unparsed removal after an empty accessibility line]
+  [test: gitgraph: later statements after an unparsed removal]
+  [test: gitgraph: a statement the second removal takes]
+  [test: gitgraph: a statement the second removal takes over a line feed]
+
+- 空の `accTitle:` か `accDescr:` の行が、
+  複数行にわたって書かれた文（改行を含むラベルや文字列など）の 1
+  行目を値に取る場合。
+  その行の後から残します。
+  10.9.8 はその後を別の区切りで読むので、閉じの引用符が文字列を開いたり、
+  行の途中で `accTitle:` が始まったりします。
+
+  [fixture: title-and-common-values/string-acc-title-continuation-kept]
+  [fixture: title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
+  [fixture: title-and-common-values/string-acc-descr-continuation-kept]
+  [fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
+  [fixture: title-and-common-values/string-acc-title-in-mid-line-kept]
+  [fixture: title-and-common-values/switch-in-kept-rest-as-written]
+
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 を参照してください。
-
-[fixture: title-and-common-values/string-acc-title-continuation-kept] [fixture:
-title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
-[fixture: title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
-[fixture: title-and-common-values/string-acc-descr-continuation-kept]
-[fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
 
 `accTitle:` か `accDescr:` の行で、値が U+2028 か U+2029 で終わり、
 コメントの領域が続き、その後に `%%` だけの行があるものは、
