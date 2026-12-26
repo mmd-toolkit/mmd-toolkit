@@ -681,6 +681,8 @@ export function layoutCommonDescription(
     readonly keepsFirstLineColumn?: boolean
     /** The `{` stays at the column of the statement, as box syntax needs. */
     readonly keepsOpeningAtStatement?: boolean
+    /** Keep the gap where joining it changes the reading of the diagram. */
+    readonly keepsOpeningGap?: boolean
   } = {},
 ): AtomLayout {
   const [start, end] = statement.range
@@ -732,8 +734,11 @@ export function layoutCommonDescription(
     ),
     joinedBefore: new Set([
       ...(layout.joinedBefore ?? []),
-      ...(gapKeepsBreak ? [] : [brace.range[0]]),
+      ...(gapKeepsBreak || options.keepsOpeningGap ? [] : [brace.range[0]]),
     ]),
+    ...(options.keepsOpeningGap
+      ? { writtenGapsBefore: new Set([brace.range[0]]) }
+      : {}),
     atoms: [
       ...layout.atoms,
       ...(statement.textAfter ?? []).map((item) => ({

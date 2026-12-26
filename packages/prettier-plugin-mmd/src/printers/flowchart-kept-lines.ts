@@ -162,6 +162,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
       statements,
       kept,
       separators,
+      wordsReadWithLineBreaks,
       movedRuns,
       (completed) => findWrittenRanges(source, completed, headerBlocks),
     ),
@@ -324,10 +325,10 @@ export function findSemicolonOnLaterLine(
 ): Token | undefined {
   if (subgraph.title !== null) return undefined
   const { range } = subgraph.name
-  const text = textOfLastNode(source, range)
+  const last = textOfLastNode(source, range)
   const end = findWordEnd(source, range)
   if (
-    !endsWithWordReadWithLineBreaks(source, text, wordsReadWithLineBreaks, end)
+    !endsWithWordReadWithLineBreaks(source, last, wordsReadWithLineBreaks, end)
   )
     return undefined
   const { tokens } = source.root

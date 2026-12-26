@@ -1039,7 +1039,11 @@ a block, one level deeper than the line that opens it. Print the lines of an
 [Description block indentation](./compatibility.md#description-block-indentation)
 defines. The spaces and tabs at the end of an inner line of an `accDescr` block
 are dropped (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+except on a line that a comment line after U+2028 or U+2029 joins to the line
+before it, which keeps them unless only whitespace follows up to a `}` on a line
+of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/string-with-line-breaks-kept] [fixture:
@@ -1103,7 +1107,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -1150,7 +1158,9 @@ quadrant no-break-space-before-brace-one-space] [test: accessibility blocks:
 quadrant line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
 blocks: quadrant line-separator-after-the-opening-brace] [test: accessibility
 blocks: quadrant whitespace-before-line-separators-kept] [test: accessibility
-blocks: quadrant whitespace-at-the-end-of-the-text]
+blocks: quadrant whitespace-at-the-end-of-the-text] [test: accessibility blocks:
+quadrant line joined by a comment line keeps its spaces] [test: accessibility
+blocks: quadrant line joined by a comment line before the brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
