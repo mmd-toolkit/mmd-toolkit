@@ -15586,11 +15586,53 @@ mermaid.js は、閉じていないディレクティブの後ろの空白も取
 `%%{%%{wrap}%%style}%%` の後の `cynefin-beta:%%{wrap}%%complex "#x;"` は
 `cynefin-beta %%{wrap}%% complex "#x;"` と印字します。
 
+cynefin の図では、
+ヘッダーのコロンと `;` の間のディレクティブの前に空白を置くときは、
+その `;` があっても、コロンを除きます。
+`%%{%%{wrap}%%style:#k}%%` の後の `cynefin-beta:%%{wrap}%%;complex` は
+`cynefin-beta %%{wrap}%%; complex` と印字します。
+コロンを除いて印字した行で、
+mermaid.js がディレクティブを取り除いた後に `;` がヘッダーの語に続くときは、
+コロンを残します。
+そのとき mermaid.js は図の種類を読み取れないためです。
+同じディレクティブの後では、`cynefin-beta:%%{wrap}%%;`、
+`cynefin-beta:%%{wrap:x ;complex`、
+`"style:#x;;"` の行の前の `cynefin-beta:%%{wrap}%%;complex` は変わりません。
+この空白は、ディレクティブが閉じていないときも、ヘッダーの語と文を離します。
+`cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;"` は
+`cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;"` と印字します。
+`"style:#x;;"` の行の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` は
+`cynefin-beta %%{x y %%{wrap}%%complex "A;"` と印字します。
+閉じていないディレクティブの後ろの空白は書かれたまま印字し、
+次のディレクティブの前に空白を足しません。
+
+[fixture: cynefin/header/colon-before-unclosed-directive-and-statement-removed]
+[fixture: cynefin/header/colon-between-unclosed-and-closed-directives-before-statement-removed]
+[fixture: cynefin/header/colon-between-unclosed-directives-before-statement-removed]
+[fixture: cynefin/header/space-after-unclosed-directive-kept]
+[fixture: cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-removed]
+[fixture: cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-removed]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-removed]
+[fixture: cynefin/header/colon-before-directives-and-semicolon-removed]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-tab-removed]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-at-line-end-kept]
+[fixture: cynefin/header/colon-before-space-and-unclosed-directive-semicolon-kept]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-on-kept-line-kept]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-hidden-form-kept]
+[fixture: cynefin/header/colon-before-spaced-semicolon-at-line-end-removed]
+[fixture: cynefin/header/colon-before-nested-directive-and-semicolon-at-line-end-kept]
+[fixture: cynefin/header/colon-before-nested-directive-semicolon-and-comment-kept]
+[fixture: cynefin/header/colon-before-nested-directive-semicolon-and-next-line-statement-kept]
+[fixture: cynefin/header/colon-before-closed-and-nested-directives-and-semicolon-kept]
+[fixture: cynefin/header/colon-before-unclosed-and-nested-directives-and-semicolon-kept]
+[fixture:
+cynefin/header/colon-before-unclosed-directive-and-semicolon-kept] [fixture:
+cynefin/header/colon-before-unclosed-and-closed-directives-and-semicolon-kept]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-comment-kept]
+
 [fixture: radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
 [fixture: radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
 [fixture: radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
-[fixture: cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-kept]
-[fixture: cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-kept]
 [fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
 [fixture: radar/header/colon-with-separating-space-before-unclosed-directive-removed]
 [fixture: cynefin/header/colon-after-closed-directive-before-closed-directive-removed]
