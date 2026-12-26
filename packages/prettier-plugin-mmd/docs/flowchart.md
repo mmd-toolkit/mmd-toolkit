@@ -2027,6 +2027,22 @@ semicolons/end-before-a-directive-kept-against-text] [fixture:
 semicolons/swimlane-end-before-an-entity-kept-against-text] [fixture:
 semicolons/end-spaced-on-a-line-the-rule-does-not-read]
 
+Where a line is printed as written up to an `end` that stays on it, the
+whitespace written before that `end` stays and no space is added to it: after
+`subgraph P` and `A;%%outer;subgraph O;subgraph I`, the line
+`B["style:#x"];;end; end; subgraph Q` keeps its one space. Where nothing is
+written there and the line is read the same with a space, one is added:
+`B["style:#x"];;end;end; subgraph Q` is printed
+`B["style:#x"];;end; end; subgraph Q`.
+
+[fixture: semicolons/no-space-added-to-a-written-space-before-end] [fixture:
+semicolons/written-spaces-before-end-kept] [fixture:
+semicolons/space-added-where-a-written-end-has-none] [fixture:
+semicolons/no-space-added-after-a-written-directive-space-before-end] [fixture:
+semicolons/space-added-after-a-written-directive-before-end] [fixture:
+semicolons/no-space-added-after-a-written-empty-description-block] [fixture:
+semicolons/swimlane-no-space-added-to-a-written-space-before-end]
+
 A `;` that the rule ignores at the end of the line is dropped, and the line that
 is printed has no `;` for the rule to read, so its whitespace is formatted as
 anywhere else. A link still stands between two things after the ignored final
