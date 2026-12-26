@@ -461,6 +461,28 @@ export const pieCases: readonly PieCase[] = [
     options: {},
   },
   {
+    name: "pie/accessibility-lines/unparsed-removal-removed-row-kept",
+    input:
+      'pie\naccTitle:\n%%{%%{x}%%y z %% c}%% "a":1\n"b":2\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
+    output:
+      'pie\n  accTitle:\n  %%{%%{x}%%y z %% c}%% "a":1\n  "b":2\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-consecutive-empty-kept",
+    input:
+      'pie\naccTitle:\n%%{%%{x}%%y z %% c}%% accDescr:\n"a":1\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
+    output:
+      'pie\n  accTitle:\n  %%{%%{x}%%y z %% c}%% accDescr:\n  "a":1\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept",
+    input: 'pie\n"a":1\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n%%  \n',
+    output: 'pie\n  "a": 1\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  %%  \n',
+    options: {},
+  },
+  {
     name: "pie/accessibility-lines/unparsed-removal-later-rows-spaced",
     input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\n"b":2\n"c" :  3\n',
     output:

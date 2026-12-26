@@ -60,8 +60,9 @@ const joinedBySource = new WeakMap<
  * are read so by a version that counts: the other diagram types whose grammar
  * ends the value at the end of its line have no such version.
  *
- * Statements paired with an empty value in the tree stay as written too, as
- * does the statement after each empty line where the second reading fails.
+ * Statements paired with an empty value in the tree stay as written too, as do
+ * the statements that can be the value after each empty line where the second
+ * reading fails.
  * Only the actual reading decides whether a later line of `%%` can be a
  * value (`onlyReadLines`).
  */
@@ -136,15 +137,20 @@ function joinedOf(source: Source) {
     for (const item of items) {
       if (item.type.endsWith("IgnoredText")) continue
       // A failed second reading gives no value line to identify. An empty line
-      // takes one line as its value, so keep the statement after each
-      // (docs/pie.md, Accessibility lines).
+      // takes one line as its value, so keep the statements after each up to
+      // one that the second removal cannot take: one with no `%%` before it on
+      // its line (docs/pie.md, Accessibility lines).
       if (failed) {
         if (openFrom !== undefined) {
           kept.add(item)
           paired.add(item)
           openGaps.push([openFrom, item.range[0]])
         }
-        openFrom = isEmptyAccLine(item) ? item.range[1] : undefined
+        const [start, end] = item.range
+        const canBeRemoved =
+          openFrom !== undefined &&
+          source.text.slice(lineStartOf(source, start), start).includes("%%")
+        openFrom = canBeRemoved || isEmptyAccLine(item) ? end : undefined
         continue
       }
       // A statement that the second removal takes is none in the reading of
@@ -251,7 +257,7 @@ function isUnreadStatement(source: Source, statement: BodyItem): boolean {
  * that stands before `offset`.
  */
 function readLineUpTo(source: Source, offset: number): string {
-  const joinsLines = readOnceMore(source) !== undefined
+  const joinsLines = readOnceMore(source).source !== undefined
   const from = joinsLines ? 0 : lineStartOf(source, offset)
   const read = readByOldestVersion(source, from, offset)
   return read.slice(read.lastIndexOf("\n") + 1)
@@ -262,7 +268,7 @@ function readLineUpTo(source: Source, offset: number): string {
  * statement that holds `offset` ends at `end` (see `readLineUpTo`).
  */
 function readRestOfLine(source: Source, offset: number, end: number): string {
-  const joinsLines = readOnceMore(source) !== undefined
+  const joinsLines = readOnceMore(source).source !== undefined
   const to = joinsLines ? source.text.length : lineEndOf(source, end)
   return readByOldestVersion(source, offset, to).split("\n", 1)[0]
 }

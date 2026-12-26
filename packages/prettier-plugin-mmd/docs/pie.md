@@ -501,14 +501,16 @@ accessibility-lines/label-acc-title-continuation-lowercase-kept] [fixture:
 accessibility-lines/label-title-continuation-kept] [fixture:
 accessibility-lines/label-acc-title-continuation-directive-kept]
 
-Where the text left after one directive removal cannot be parsed, the statement
-after each empty `accTitle:` or `accDescr:` line stays as written from its start
-to its end, and a line between them that holds only `%%` and whitespace keeps
-its trailing whitespace. The other statements and lines use their usual
-formatting. The formatter does not infer which later line becomes the value
-after the second removal. Where that text can be parsed, the usual value-line
-rules apply; a diagram without an empty accessibility line gets its usual
-formatting (see
+Where the text left after one directive removal cannot be parsed, after each
+empty `accTitle:` or `accDescr:` line the statements up to the first one with no
+`%%` before it on its line stay as written from their start to their end, since
+the second removal can take a statement after a `%%`. A line before them that
+holds only `%%` and whitespace keeps its trailing whitespace, as do such lines
+up to the end of the text where no statement follows. The other statements and
+lines use their usual formatting. The formatter does not infer which later line
+becomes the value after the second removal. Where that text can be parsed, the
+usual value-line rules apply; a diagram without an empty accessibility line gets
+its usual formatting (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
 [test: pie/accessibility-lines/unparsed-removal-p5-kept] [test:
@@ -519,7 +521,10 @@ accessibility-lines/parsed-removal-row-kept] [test: pie: a row after a nested
 directive whose remainder does not parse]
 
 [test: pie/accessibility-lines/unparsed-removal-later-rows-spaced] [test:
-pie/accessibility-lines/unparsed-removal-later-title-spaced]
+pie/accessibility-lines/unparsed-removal-later-title-spaced] [test:
+pie/accessibility-lines/unparsed-removal-removed-row-kept] [test:
+pie/accessibility-lines/unparsed-removal-consecutive-empty-kept] [test:
+pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
 
 The same holds for an `accTitle:` or an `accDescr:` line: a value that ends at a
 U+2028 or U+2029, a comment region after it, and a line of `%%` and nothing else
