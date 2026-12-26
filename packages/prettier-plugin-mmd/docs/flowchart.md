@@ -310,9 +310,9 @@ A later `;` adds nothing either where the subgraph already has a `;` as a member
 before it, as from a line of only `;`, or where a subgraph that closes before it
 has one, since mermaid.js leaves out of a subgraph the members that an earlier
 one has. The style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};`
-is then spaced. In a subgraph whose own id is `;`, a list keeps its spacing,
-since some of the versions that count reject the diagram where the spacing adds
-the `;` (see
+is then spaced. In a subgraph whose own id is `;`, a list keeps its spacing
+where spacing it would add the `;`, since some of the versions that count then
+reject the diagram (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 So does a list in a later subgraph, since that id is no member of the earlier
 one, and a list where the last member before the `;` is `hasOwnProperty`, which
