@@ -51,18 +51,25 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 [fixture: cynefin/header/colon-between-touching-directives-dropped]
 [fixture: cynefin/header/colon-before-comment-dropped]
 
-見出しの行の文は、説明ブロックのためにその行を
+見出しの行の文は、
+説明ブロックのためにその行を
 [書かれたまま残す](./compatibility.ja.md#1-行の説明ブロック)ときは、
 同じ行に残ります。
-コロンとその文の間にディレクティブしかないときは、
-コロンの代わりに空白を置きます。
+文が見出しの行に残り、コロンを除くと見出しの語と文の間に何も残らないか、
+ディレクティブだけが残るときは、`cynefin-beta` の直後に空白を 1 個置きます。
+mermaid.js がディレクティブを取り除いても、見出しの語と文がつながりません。
+2 行目以降に合わせて文全体を書かれたまま残すときも、空白の位置は同じです。
 `cynefin-beta:complex "style:"accDescr{# d};` は
-`cynefin-beta complex "style:"accDescr{# d};` と印字し、
-`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` は
+`cynefin-beta complex "style:"accDescr{# d};` と印字します。
+`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` も
+`cynefin-beta%%{wrap}%%:complex "style:"accDescr{# d};` も
 `cynefin-beta %%{wrap}%%complex "style:"accDescr{# d};` と印字します。
 
 [fixture: cynefin/header/colon-before-written-line-removed]
 [fixture: cynefin/header/colon-directive-before-written-line-removed]
+[fixture: cynefin/header/directive-colon-before-written-line-removed]
+[fixture: cynefin/header/colon-before-multiline-statement]
+[fixture: cynefin/header/colon-directive-before-multiline-statement]
 
 普通の最初の文は次の行へ移します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -1381,15 +1388,28 @@ cynefin-beta
 [fixture: semicolons/protected-multiline-domain-item-gap]
 [fixture: semicolons/gap-after-complete-match]
 
-`%%{!note;}%%` のような、mermaid.js が読まないテキストの中の `;` では、
-項目を接したままにしません。
-`complex   "style:""#x" %%{!note;}%%` は
-`complex "style:" "#x" %%{!note;}%%` と印字します。
-値の中の `;` では接したままにします。
-`cynefin-beta:complex "style:""#x;"` の項目は接したままです。
+項目を接したままにするかどうかを決めるとき、
+[隠れた形](#hidden-forms)の中の `;` を考慮しないのは、
+`;` を取り除いても同じ範囲に同じ形が成り立つときだけです。
+`;` は `%%{` と `}%%` の間の本文か、
+YAML ブロックの開きの行と閉じの行の間の本文にある必要があります。
+たとえば、
+`complex   "style:""#x" %%{!note;}%%` は `complex "style:" "#x" %%{!note;}%%`
+と印字します。
+`%%;{!x}%%` と `%%{!x};%%` は、行の規則が `;` を取り除いて初めて、
+開きの記号や閉じの記号がそろいます。
+YAML ブロックの開きの行の `-;--` や `---;` も、
+行の規則が `;` を取り除く必要があります。
+`cynefin-beta:complex "style:""#x;"` では、
+値の中の `;` のために項目を接したままにします。
 
 [fixture: semicolons/semicolon-in-dropped-text]
 [fixture: semicolons/header-colon-before-semicolon-in-dropped-text]
+[fixture: semicolons/semicolon-in-yaml-body]
+[fixture: semicolons/semicolon-in-hidden-directive-opener]
+[fixture: semicolons/semicolon-in-hidden-directive-closer]
+[fixture: semicolons/semicolon-in-yaml-opening-dashes]
+[fixture: semicolons/semicolon-after-yaml-opening-dashes]
 [fixture: semicolons/header-colon-before-kept-items]
 
 接する要素の間に空白を入れると mermaid.js が無視していた `;` を読むときは、
@@ -1432,19 +1452,23 @@ cynefin-beta
 たとえば、`complex` の次の行の行頭にある `"style:""#line;"` は行頭に残します。
 次の行の項目が字下げされているときは、その字下げも、
 最初の行の `complex   "plain""next"` の空白も残します。
-後の行にも項目が続くときは、
-2 つの項目を、同じ行で後に続くものと一緒の行に印字し、
-後の行の項目は 1 つずつ別の行に印字します。
+後の行にも項目が続くときは、2 つの項目を、
+同じ行で後に続くものと一緒の行に印字します。
+後の行の項目には [Domains and items](#domains-and-items) の決まりを適用します。
+たとえば、`"after"   "next"` は 2 行に分けますが、
+`"a" "b;"` は `;` があるので同じ行に残します。
 
 [fixture: semicolons/touching-items-on-next-line]
 [fixture: semicolons/touching-items-after-first-line]
 [fixture: semicolons/touching-items-before-later-items]
 [fixture: semicolons/touching-items-with-follower-before-later-items]
+[fixture: semicolons/touching-items-before-kept-line]
 
 一致が `"style:#x"` の中のものだけのときや、
 `;` が後続のコメントの中にしかないときは、`accDescr` の前に空白を入れます。
 `complex "style:#x" "classDef:"accDescr{# before; after};` では、
-`classDef` の一致がブロックに接していることを要るので、空白を入れません。
+`classDef` が一致するには項目とブロックが接している必要があるので、
+空白を入れません。
 `:` から `#` までの間で項目とブロックの両方に接するディレクティブは、
 両方に接したままにします。
 行を整形するときは、項目の前の空白を 1 個にまとめます。

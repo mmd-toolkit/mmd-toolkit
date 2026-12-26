@@ -48,15 +48,22 @@ cynefin/header/colon-before-comment-dropped]
 
 A statement on the line of the header stays there where its line is
 [kept as written](./compatibility.md#a-description-block-on-one-line) for a
-description block. A space takes the place of a colon that nothing but
-directives separates from that statement:
+description block. Where a statement stays on the header line, one space is
+printed right after `cynefin-beta` if removing the colon leaves only directives
+or nothing between the header word and the statement. This keeps the words apart
+when mermaid.js removes the directives. The same spacing applies when a later
+line of the statement keeps the whole statement as written.
 `cynefin-beta:complex "style:"accDescr{# d};` is printed
-`cynefin-beta complex "style:"accDescr{# d};`, and
-`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` is printed
+`cynefin-beta complex "style:"accDescr{# d};`. Both
+`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` and
+`cynefin-beta%%{wrap}%%:complex "style:"accDescr{# d};` are printed
 `cynefin-beta %%{wrap}%%complex "style:"accDescr{# d};`.
 
 [fixture: cynefin/header/colon-before-written-line-removed] [fixture:
-cynefin/header/colon-directive-before-written-line-removed]
+cynefin/header/colon-directive-before-written-line-removed] [fixture:
+cynefin/header/directive-colon-before-written-line-removed] [fixture:
+cynefin/header/colon-before-multiline-statement] [fixture:
+cynefin/header/colon-directive-before-multiline-statement]
 
 Move an ordinary first statement to the next line, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
@@ -1299,13 +1306,23 @@ semicolons/no-stretch-formatted] [fixture: semicolons/semi-line-other-value]
 semicolons/protected-multiline-domain-item-gap] [fixture:
 semicolons/gap-after-complete-match]
 
-A `;` in text that mermaid.js does not read, as in `%%{!note;}%%`, keeps no
-items together: `complex   "style:""#x" %%{!note;}%%` is printed
-`complex "style:" "#x" %%{!note;}%%`. A `;` in a value does: in
-`cynefin-beta:complex "style:""#x;"` the items stay together.
+When deciding whether to keep items together, disregard a `;` in a
+[hidden form](#hidden-forms) only if the same form spans the same range with or
+without it. The `;` must lie in the body, between `%%{` and `}%%` or between the
+opening and closing lines of a YAML block. For example,
+`complex   "style:""#x" %%{!note;}%%` is printed
+`complex "style:" "#x" %%{!note;}%%`. In `%%;{!x}%%` and `%%{!x};%%`, the line
+rule must remove the `;` to complete the opening or closing mark. A YAML block
+also needs the rule to remove the `;` in `-;--` or `---;` on its opening line. A
+`;` in a value keeps items together, as in `cynefin-beta:complex "style:""#x;"`.
 
 [fixture: semicolons/semicolon-in-dropped-text] [fixture:
 semicolons/header-colon-before-semicolon-in-dropped-text] [fixture:
+semicolons/semicolon-in-yaml-body] [fixture:
+semicolons/semicolon-in-hidden-directive-opener] [fixture:
+semicolons/semicolon-in-hidden-directive-closer] [fixture:
+semicolons/semicolon-in-yaml-opening-dashes] [fixture:
+semicolons/semicolon-after-yaml-opening-dashes] [fixture:
 semicolons/header-colon-before-kept-items]
 
 Where inserting a space between touching components would make mermaid.js read a
@@ -1347,12 +1364,15 @@ that its first line takes the indentation of the body. For example,
 column. If the items on the next line are indented, keep that indentation and
 the spacing on the first line, as in `complex   "plain""next"`. If more items
 follow on a later line, the two items share a line with what follows them on
-their line, and each item of a later line stands on a line of its own.
+their line. The items on later lines follow
+[Domains and items](#domains-and-items). For example, `"after"   "next"` splits
+across two lines, but `"a" "b;"` stays on one line because of the `;`.
 
 [fixture: semicolons/touching-items-on-next-line] [fixture:
 semicolons/touching-items-after-first-line] [fixture:
 semicolons/touching-items-before-later-items] [fixture:
-semicolons/touching-items-with-follower-before-later-items]
+semicolons/touching-items-with-follower-before-later-items] [fixture:
+semicolons/touching-items-before-kept-line]
 
 Print the space before `accDescr` where `"style:#x"` already holds the only
 match or the only `;` is in a following comment. In

@@ -208,20 +208,18 @@ export function createFlatHiddenDiagramPrinter<
     // Where the first statement stays on the line of the header and nothing
     // but directives stood between it and a `:` that is left out, a space
     // takes the place of the `:` unless the gap rule prints one, so that the
-    // statement does not join the keyword. A line written as it is gets no
-    // space from that rule. A directive before the `:` already has one before
-    // it (docs/compatibility.md, The colon after a header).
-    const headerLine = lineStartOf(source, first.start)
-    const isHeaderLineWritten =
-      kept.verbatim.has(headerLine) ||
-      source.verbatimDescriptionLines?.has(headerLine) === true
+    // statement does not join the keyword. A stretch printed as written gets
+    // no space from that rule, even when a later line is what keeps it as
+    // written. A directive before the `:` already has a space before it
+    // (docs/compatibility.md, The colon after a header).
     const header =
       block.continuesOpeningLine &&
       firstItem !== undefined &&
       colon !== undefined &&
       !colon.followsDirective &&
       colon.touches &&
-      (isHeaderLineWritten || inlineGapBefore(firstItem) !== "space") &&
+      (block.openingStretchAsWritten ||
+        inlineGapBefore(firstItem) !== "space") &&
       !isHiddenForm(firstItem)
         ? { ...opening, doc: [opening.doc, " "] }
         : opening

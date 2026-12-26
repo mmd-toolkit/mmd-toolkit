@@ -718,6 +718,23 @@ interface DescriptionLine {
 }
 
 /**
+ * Only the body of a hidden form can take a `;` without changing its extent.
+ * Read through common removals, which can split the marks themselves. A YAML
+ * opener ends with a line break and its closer starts a line
+ * (diagrams/cynefin.md, Native hidden forms and EOL, and docs/cynefin.md,
+ * Semicolons).
+ */
+function inCynefinHiddenBody(source: Source, offset: number): boolean {
+  const [node] = nodesAt(source, offset)
+  if (node?.type !== "CynefinIgnoredText") return false
+  const before = textRead(source, node.range[0], offset)
+  const after = textRead(source, offset + 1, node.range[1])
+  return node.kind === "directive"
+    ? before.startsWith("%%{") && after.endsWith("}%%")
+    : holdsLineBreak(before) && holdsLineBreak(after)
+}
+
+/**
  * Decide which description blocks to rewrite and which lines to keep as
  * written, including cynefin lines without a block. The forms are decided
  * before rewriting any blocks, and the line rule is checked on each
@@ -800,8 +817,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
         line,
         edits,
         (offset) =>
-          (checkCynefinGaps &&
-            nodesAt(source, offset)[0]?.type !== "CynefinIgnoredText") ||
+          (checkCynefinGaps && !inCynefinHiddenBody(source, offset)) ||
           (semicolon?.followsColon === true && offset === semicolon.offset),
         () => false,
       )
