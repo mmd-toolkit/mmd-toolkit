@@ -1154,8 +1154,9 @@ Prettier は `return  x` を `return x;` と印字します。
 
 [fixture: direction/value-on-next-line-joined]
 
-コメントか、行の始めに立つディレクティブを含む方向の行は改行を残し、
-構造の続きの行を 1 段深く置きます。
+コメントか、
+`direction` の行より後の行の始めに立つディレクティブを含む方向の行は、
+改行を残し、構造の続きの行を 1 段深く置きます。
 行の終わりのディレクティブの後の改行も残します。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
@@ -1169,6 +1170,7 @@ U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたま�
 [flowchart](./flowchart.ja.md#ディレクティブ)と同じです。
 
 [fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/value-on-next-line-after-directive-before-direction-joined]
 [fixture: direction/directive-at-line-end-kept]
 [fixture: direction/value-on-next-line-before-directive-joined]
 [fixture: direction/directive-at-the-start-of-the-value-line-kept]

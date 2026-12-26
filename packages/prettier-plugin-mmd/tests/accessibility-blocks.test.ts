@@ -702,6 +702,33 @@ const cases = [
     output: "timeline TD accDescr {\n A\u2028%% c\n   B  \n}\n",
   },
   {
+    name: "accessibility blocks: a timeline block on the header line that a comment line after U+2028 on its closing line joins",
+    input: "timeline TD accDescr {\n a  \n   b  \n} p\u2028%% c\n : q\n",
+    output: "timeline TD accDescr {\n a  \n   b  \n} p\u2028%% c\n : q\n",
+  },
+  {
+    name: "accessibility blocks: a timeline block on the header line that a comment line after U+2029 on its closing line joins",
+    input: "timeline TD accDescr {\n a  \n   b  \n} p\u2029%% c\n : q\n",
+    output: "timeline TD accDescr {\n a  \n   b  \n} p\u2029%% c\n : q\n",
+  },
+  {
+    name: "accessibility blocks: a timeline block on the header line that a comment line joins where a later block ends",
+    input:
+      "timeline TD accDescr {\n a  \n} accDescr {\n b  \n} p\u2028%% c\n : q\n",
+    output:
+      "timeline TD accDescr {\n a  \n} accDescr {\n b  \n} p\u2028%% c\n : q\n",
+  },
+  {
+    name: "accessibility blocks: a timeline block on the header line that a comment line joins on an event line after it",
+    input: "timeline TD accDescr {\n a  \n} p\n : q\u2028%% c\n : r\n",
+    output: "timeline TD accDescr {\n a  \n} p\n : q\u2028%% c\n : r\n",
+  },
+  {
+    name: "accessibility blocks: a timeline block on the header line before a later line that a comment line joins",
+    input: "timeline TD accDescr {\n a  \n   b  \n}\n p\u2028%% c\n : q\n",
+    output: "timeline TD accDescr {\n    a\n    b\n  }\n  p\u2028%% c\n : q\n",
+  },
+  {
     name: "accessibility blocks: a timeline block on a header line without a direction that a comment line joins before the brace",
     input: "timeline accDescr {\n A\u2028%% c\n   B  \n}\n",
     output: "timeline\n  accDescr {\n    A\u2028%% c\n   B\n  }\n",

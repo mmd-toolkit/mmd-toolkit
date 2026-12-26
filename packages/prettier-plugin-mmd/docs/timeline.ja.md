@@ -1238,7 +1238,21 @@ timeline について対象にする版は、
 `}` の後ろの文は、その行に 1 つずつ残り、その間の隙間も同じ形で印字します。
 閉じ波括弧がブロックの終わりを既に示すので、
 後ろの period までの隙間を広げても新しい境界は示しません。
+ただし、U+2028 か U+2029 の後のコメント行が、見出しの行の文か、
+その中のブロックが終わる行の文をつなぐときは、
+それらの文のブロックはすべて書かれたまま残ります。
+そこにある period は、後の行の event も文に含みます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+これらの文より後の行をつなぐコメント行があっても、ブロックは整形します。
 
+[test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
+[test: accessibility blocks: a timeline block on the header line that a comment line after U+2028 on its closing line joins]
+[test: accessibility blocks: a timeline block on the header line that a comment line after U+2029 on its closing line joins]
+[test: accessibility blocks: a timeline block on the header line before a later line that a comment line joins]
+[test: accessibility blocks: a timeline block on the header line that a comment line joins where a later block ends]
+[test: accessibility blocks: a timeline block on the header line that a comment line joins on an event line after it]
 [fixture: header-and-direction/description-block-over-lines-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-then-period-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-wide-gap-before-period]
@@ -1694,8 +1708,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
-方向を持つ timeline の見出しの行にあるブロックでは、
-そうしたコメント行が行をつなげると、ブロック全体が書かれたまま残るので、
+方向を持つ timeline で、そうしたコメント行が、見出しの行の文か、
+その中の説明ブロックが終わる行の文をつなぐときは、
+それらの文のブロックはすべて書かれたまま残るので、
 そうした `}` の前のものも残ります。
 詳しくは [ヘッダーと方向](#ヘッダーと方向) を参照してください。
 テキストの先頭や末尾のものを落とす場合は、

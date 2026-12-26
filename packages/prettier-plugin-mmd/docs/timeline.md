@@ -1195,7 +1195,22 @@ where the printed `{}` would join the lines, and a blank line in it stays as one
 The statements after the `}` stay on its line, one after another, and the gaps
 between them are printed in the same form: the closing brace already marks the
 end of the block, so a wider gap before the following period adds no boundary.
+Where a comment line after U+2028 or U+2029 joins lines of the statements on the
+header line or on a line where a block among them ends, the events of a period
+there included, every block among them stays as written instead (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+A comment line that joins lines after these statements leaves the blocks
+formatted.
 
+[test: accessibility blocks: a timeline block on the header line that a comment
+line joins before the brace] [test: accessibility blocks: a timeline block on
+the header line that a comment line after U+2028 on its closing line joins]
+[test: accessibility blocks: a timeline block on the header line that a comment
+line after U+2029 on its closing line joins] [test: accessibility blocks: a
+timeline block on the header line before a later line that a comment line joins]
+[test: accessibility blocks: a timeline block on the header line that a comment
+line joins where a later block ends] [test: accessibility blocks: a timeline
+block on the header line that a comment line joins on an event line after it]
 [fixture:
 header-and-direction/description-block-over-lines-on-the-header-line-formatted]
 [fixture:
@@ -1641,9 +1656,10 @@ that a comment line after U+2028 or U+2029 joins to the line before it keeps the
 spaces and tabs at its end, except where only whitespace follows up to a `}` on
 a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-Where such a comment line joins lines of a block on the header line of a
-timeline that has a direction, the whole block stays as written, so it keeps
-them before such a `}` too (see [Header and direction](#header-and-direction)).
+Where such a comment line joins lines of the statements on the header line of a
+timeline that has a direction, or on a line where a description block among them
+ends, every block among them stays as written, so they keep them before such a
+`}` too (see [Header and direction](#header-and-direction)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of

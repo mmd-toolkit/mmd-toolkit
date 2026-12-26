@@ -5796,11 +5796,14 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは [U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行)
 を参照してください。
-flowchart と swimlane はそこでブロック全体を書かれたまま残し、
-timeline も方向の後の見出しの行にあるブロックでは同じなので、
+flowchart と swimlane はそこでブロック全体を書かれたまま残すので、
 そうした `}` の前のものも残ります。
-詳しくは [複数行の文](./flowchart.ja.md#複数行の文) と
-[ヘッダーと方向](./timeline.ja.md#ヘッダーと方向) を参照してください。
+詳しくは [複数行の文](./flowchart.ja.md#複数行の文) を参照してください。
+方向を持つ timeline の、見出しの行か、
+そうしたブロックが終わる行で始まるブロックは、
+そうしたコメント行がこれらの行の文をつなぐときは、
+行末の空白とともに書かれたまま残ります。
+詳しくは [ヘッダーと方向](./timeline.ja.md#ヘッダーと方向) を参照してください。
 次の図種ごとのテキスト（`accDescr {`、改行、`x` と空白 2 つ、改行、
 空白 2 つだけの行、改行、`y` と空白 2 つ、改行、`}`）を、
 その図種で数える版のそれぞれで Chromium に描き、
@@ -5811,6 +5814,9 @@ pie の記録した 2 対では、`x` の後のタブやフォームフィード
 ないときも同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
+[test: accessibility blocks: a timeline block on the header line that a comment line after U+2028 on its closing line joins]
+[test: accessibility blocks: a timeline block on the header line that a comment line after U+2029 on its closing line joins]
+[test: accessibility blocks: a timeline block on the header line before a later line that a comment line joins]
 [test: accessibility blocks: quadrant line joined by a comment line keeps its spaces]
 [test: accessibility blocks: quadrant line joined by a comment line before the brace]
 [test: accessibility blocks: flowchart line joined by a comment line keeps its spaces]
@@ -22375,9 +22381,10 @@ mermaid.js が別の行として読む後の行にあるときは、行の `{` �
 `}` は `class A {` と印字し、行の残りは書かれたままにします。
 そうした行でも、独立した行の `}` まで空白しか続かないときは、
 アクセシビリティの説明ブロックの、本文の最後の行の末尾の空白とタブは落とします。
-ただし、flowchart と swimlane は除きます。
-詳しくは
-[説明ブロックの行末の空白](#説明ブロックの行末の空白)を参照してください。
+ただし、flowchart と swimlane、そして方向を持つ timeline で、見出しの行か、
+そうしたブロックが終わる行で始まるブロックは除きます。
+詳しくは [説明ブロックの行末の空白](#説明ブロックの行末の空白)と
+[ヘッダーと方向](./timeline.ja.md#ヘッダーと方向)を参照してください。
 mindmap でヘッダーの行にある根は、例外になることがあります。
 そこに残すと下のノードの段の幅が変わるときは、自分の行に移します。
 残すと、もう一度整形して字下げが変わるか、
@@ -22412,6 +22419,7 @@ C4 では、
 [test: class: a closing brace right after the comment region]
 [test: accessibility blocks: quadrant line joined by a comment line before the brace]
 [test: accessibility blocks: flowchart line joined by a comment line before the brace]
+[test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
 
 agentflow 図をふつうの配置で印字するときは、図は既定の大きさより小さく、
 mermaid.js がコメントを残すので、そこで行は結ばれません。

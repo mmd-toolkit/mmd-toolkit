@@ -5740,11 +5740,13 @@ description. Some C4 blocks that hold a `;` stay as written, though (see
 line after U+2028 or U+2029 joins to the line before it keeps them, except where
 only whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
-A flowchart and a swimlane diagram keep the whole block as written there, as
-does a timeline for a block on the header line after a direction, so they keep
-them before such a `}` too (see
-[Multi-line statements](./flowchart.md#multi-line-statements) and
-[Header and direction](./timeline.md#header-and-direction)). A text of each
+A flowchart and a swimlane diagram keep the whole block as written there, so
+they keep them before such a `}` too (see
+[Multi-line statements](./flowchart.md#multi-line-statements)). A timeline with
+a direction keeps the blocks that start on its header line, or on the line where
+such a block ends, as written, spaces and tabs at the ends of their lines
+included, where such a comment line joins lines of the statements on these lines
+(see [Header and direction](./timeline.md#header-and-direction)). A text of each
 diagram type below, `accDescr {`, a line break, `x` and two spaces, a line
 break, a line of two spaces, a line break, `y` and two spaces, a line break, and
 `}`, was drawn in Chromium by each version that counts for the diagram type,
@@ -5755,15 +5757,19 @@ the texts, and so they were in the two recorded pie pairs with the tab or the
 form feed after `x` removed (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
-[test: accessibility blocks: quadrant line joined by a comment line keeps its
-spaces] [test: accessibility blocks: quadrant line joined by a comment line
-before the brace] [test: accessibility blocks: flowchart line joined by a
-comment line keeps its spaces] [test: accessibility blocks: flowchart line
-joined by a comment line before the brace] [test: accessibility blocks: swimlane
-line joined by a comment line keeps its spaces] [test: accessibility blocks:
-swimlane line joined by a comment line before the brace] [test: accessibility
-blocks: a timeline block on the header line that a comment line joins before the
-brace]
+[test: accessibility blocks: a timeline block on the header line that a comment
+line after U+2028 on its closing line joins] [test: accessibility blocks: a
+timeline block on the header line that a comment line after U+2029 on its
+closing line joins] [test: accessibility blocks: a timeline block on the header
+line before a later line that a comment line joins] [test: accessibility blocks:
+quadrant line joined by a comment line keeps its spaces] [test: accessibility
+blocks: quadrant line joined by a comment line before the brace] [test:
+accessibility blocks: flowchart line joined by a comment line keeps its spaces]
+[test: accessibility blocks: flowchart line joined by a comment line before the
+brace] [test: accessibility blocks: swimlane line joined by a comment line keeps
+its spaces] [test: accessibility blocks: swimlane line joined by a comment line
+before the brace] [test: accessibility blocks: a timeline block on the header
+line that a comment line joins before the brace]
 
 Where the Db of the pinned version holds the whitespace (the second column of
 the table: mermaid.js removes the whitespace at the ends of the whole text, and
@@ -22238,15 +22244,18 @@ the line up to the `{` is formatted as the opening line of any block is:
 printed `class A {`, with the rest of the line as written. The spaces and tabs
 at the end of the last line of text of an accessibility description block are
 dropped on such a line too where only whitespace follows up to a `}` on a line
-of its own, except in a flowchart and a swimlane diagram (see
-[Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)).
-A mindmap root on the line of the header moves to a line of its own where
-keeping it there would change the steps of the nodes below it: the text would
-then be one that formatting again indents differently or that mermaid.js rejects
-(see [Root on header line](./mindmap.md#root-on-header-line)). In C4, a U+2028
-or U+2029 printed as a line break [after a description](./c4.md#comments) ends
-the line for both the description and the statement after the comment, including
-its directives. A line break printed
+of its own, except in a flowchart and a swimlane diagram, and in a timeline with
+a direction for a block that starts on the header line or on the line where such
+a block ends (see
+[Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)
+and [Header and direction](./timeline.md#header-and-direction)). A mindmap root
+on the line of the header moves to a line of its own where keeping it there
+would change the steps of the nodes below it: the text would then be one that
+formatting again indents differently or that mermaid.js rejects (see
+[Root on header line](./mindmap.md#root-on-header-line)). In C4, a U+2028 or
+U+2029 printed as a line break [after a description](./c4.md#comments) ends the
+line for both the description and the statement after the comment, including its
+directives. A line break printed
 [inside an empty description before a boundary body](./c4.md#empty-description-blocks)
 also separates the continuation of the call from the line of `} {` when deciding
 their indentation.
@@ -22270,7 +22279,8 @@ entity opening before a comment region] [test: class: a block closed on the line
 that the comment region joins] [test: class: a closing brace right after the
 comment region] [test: accessibility blocks: quadrant line joined by a comment
 line before the brace] [test: accessibility blocks: flowchart line joined by a
-comment line before the brace]
+comment line before the brace] [test: accessibility blocks: a timeline block on
+the header line that a comment line joins before the brace]
 
 Where an agentflow diagram is printed in its ordinary layout (see
 [Default size branches](./agentflow.md#default-size-branches)), it is below the

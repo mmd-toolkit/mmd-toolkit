@@ -265,7 +265,7 @@ mermaid.js が拒否します。
 改行のない波括弧の内側に、
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が与える形です。
 行末にある `{` の後ろの空白とタブは落とします。
-1 行に書かれたブロックは 1 行のままで、
+属性を持つブロックを 1 行に書いたものは 1 行のままで、
 `}` の前に空白が 1 つ入ります（そのような行の `T {int a}` は `T { int a }`
 です）。
 `;` を含む行では、行の上で `}` の後ろに文があるか、
@@ -767,10 +767,11 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 
 subgraph を閉じる `end` の後の、
 行の規則が無視する `;` がその行で唯一の `;` であれば、大文字でも、
-行の上で `;` の後ろに、文、ディレクティブ、U+2028、U+2029 のどれもなければ、
-その `;` を消し、`end` は単独の行に置きます。
+行の上で `;` の後ろに空白とタブしかなければ、その `;` を消し、
+`end` は単独の行に置きます。
 `"style:#x" end;` は、`"style:#x"` と、次の行の `end` として印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
+書かれたまま残る行では、`;` も `end` もそのままです。
 `class` や `subgraph` と最初の名前の間に無視される `;` があるときは、
 隙間全体を書かれたまま残します。
 `class;-A a`、`subgraph;-x`、`subgraph;é` は、
@@ -786,6 +787,7 @@ mermaid.js は、テキストを読む前にその `;` を取り除くので、
 [test: an end; on a line of its own in a subgraph of an ER diagram]
 [fixture: statements-one-per-line/closing-end-ignored-semicolon-dropped]
 [fixture: statements-one-per-line/closing-uppercase-end-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/number-name-before-end-with-semicolon-kept]
 [fixture: statements-one-per-line/class-ignored-semicolon-before-dash-kept]
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept]
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept]
@@ -1161,13 +1163,19 @@ U+2028、U+2029 のどれもなければ、消します（`"Alpha" { int x "styl
 [test: a kept semicolon after the closing brace of an ER attribute block that U+2029 follows]
 [test: a kept semicolon after the closing brace of an ER attribute block and U+00A0]
 
-そのような行で、関係か実体の名前のすぐ後ろに書かれた subgraph の `end` は、
-後ろに何もないときも、文と同じように行に残ります。
+そのような行の subgraph の `end` は、後ろに何もないときも、文と同じように、
+前にあるものと同じ行に残ります。
+ただし、前にある、属性を持つブロックの `}` が単独の行に移るときは除きます。
 後ろの `;` を消すときは、上の `end;` のとおり、単独の行に移ります。
 
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-last-kept]
 [fixture: statements-one-per-line/closing-end-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-class-kept]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-empty-block-kept]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-end-kept]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-directive-kept]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):
