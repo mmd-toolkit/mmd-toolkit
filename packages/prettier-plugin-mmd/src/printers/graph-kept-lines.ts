@@ -49,6 +49,7 @@ import {
   findFlowMembers,
   findSubgraphMembers,
   hasSpaceBeforeOneWordName,
+  isMemberLeftOut,
 } from "./flowchart-clusters.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
 import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
@@ -178,9 +179,10 @@ const DIRECTION = "direction"
 const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
 
 /**
- * Whether the statements before `offset` give a subgraph or a flow the member
- * `;`, so that another adds nothing. Not where one of them may give
- * `hasOwnProperty`, which no member may follow.
+ * Whether a `;` at `offset` adds no member to a subgraph or a flow: the
+ * statements before it give it the member `;`, or mermaid.js leaves every `;`
+ * out of it. Not where one of those statements may give `hasOwnProperty`,
+ * which no member may follow.
  */
 function holdsSemicolonMember(
   source: Source,
@@ -198,7 +200,7 @@ function holdsSemicolonMember(
       : findFlowMembers(container.body.filter(isBefore))
   const statements: readonly GraphStatement[] = container.body
   return (
-    members.includes(";") &&
+    (members.includes(";") || isMemberLeftOut(source, container, ";")) &&
     !members.some((member) => member.trim() === "hasOwnProperty") &&
     // With more whitespace before its name, a nested subgraph has a generated
     // id in some versions and its name in the pinned one.

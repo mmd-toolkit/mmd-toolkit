@@ -307,16 +307,20 @@ statements-one-per-line/ignored-semicolon-after-end-without-block] [fixture:
 statements-one-per-line/ignored-semicolon-already-a-member]
 
 A later `;` adds nothing either where the subgraph already has a `;` as a member
-before it, as from a line of only `;`: the style list of
-`A-->click;style A fill:#f00,stroke:red;accDescr {};` after such a line is
-spaced. It keeps its spacing where the last member before that `;` is
+before it, as from a line of only `;`, or where a subgraph that closes before it
+has one, since mermaid.js leaves out of a subgraph the members that an earlier
+one has. The style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};`
+is then spaced. It keeps its spacing where the last member before that `;` is
 `hasOwnProperty`, which no member may follow. A nested subgraph named
 `hasOwnProperty` gives no such member where whitespace follows the name before a
-block or a `;`, or stands between two blocks, as in
-`subgraph "hasOwnProperty"accDescr {} accDescr {}`: it has a generated id, and
-the list is spaced.
+block, a `;`, or the end of the line, or stands between two blocks or between a
+block and a `;`, as in `subgraph "hasOwnProperty"accDescr {} accDescr {}`: it
+has a generated id, and the list is spaced. Whitespace at the end of the line
+after the last block does not count.
 
 [fixture: statements-one-per-line/ignored-semicolon-after-member-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-has-own-property]
 [fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon]
 [fixture:
@@ -329,6 +333,12 @@ statements-one-per-line/ignored-semicolon-after-nested-has-own-property-blank]
 statements-one-per-line/ignored-semicolon-after-nested-has-own-property-blocks]
 [fixture:
 statements-one-per-line/ignored-semicolon-after-nested-has-own-property-block-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-has-own-property-before-block]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-has-own-property-before-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-has-own-property-after-block]
 
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
@@ -5627,6 +5637,15 @@ of the subgraph. Some of the versions that count reject that form (see
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
+Moving the block adds no member where mermaid.js leaves every `;` out of the
+subgraph, or where the first member that it keeps is a `;` already. It leaves
+out the id of the subgraph and the members that a subgraph closed before it has.
+The block then stands on a line of its own.
+
+[fixture: subgraph-header/multiline-block-after-closed-member-semicolon]
+[fixture: subgraph-header/multiline-block-after-earlier-member-semicolon-first]
+[fixture: subgraph-header/multiline-block-own-id-semicolon-first]
+
 The formatter keeps the lines from the one where the first of the blocks starts
 through the one where the last of them ends, also when the name or title spans
 lines. What stands before `subgraph` on an earlier line of such a name or title
@@ -5648,9 +5667,9 @@ The other lines of the body and the `end` are formatted as usual.
 
 A header spans lines where its quoted name, its title, or a block does. Where a
 statement before `subgraph` stays on the first line of such a header and a later
-line of the header is kept as written, the body is kept as written too: in
-`A-->click;subgraph S["a` followed by `b"]accDescr {};%%x`, and in
-`A-->B;subgraph "S"accDescr {` followed by `};B;%%x`.
+line of the header is kept as written, the body and the `end` are kept as
+written too: in `A-->click;subgraph S["a` followed by `b"]accDescr {};%%x`, and
+in `A-->B;subgraph "S"accDescr {` followed by `};B;%%x`.
 
 [fixture: subgraph-header/multiline-block-before-kept-body] [fixture:
 subgraph-header/multiline-blocks-before-kept-body] [fixture:

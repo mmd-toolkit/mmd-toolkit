@@ -1,6 +1,7 @@
 import type {
   AgentflowDiagram,
   AgentflowFlowStatement,
+  AgentflowGlobalStatement,
   AgentflowName,
   AgentflowStatement,
   FlowchartDiagram,
@@ -8,7 +9,7 @@ import type {
   FlowchartSubgraphStatement,
   FlowchartVertexGroup,
 } from "@mmd-toolkit/ast"
-import { appendItems } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
@@ -17,6 +18,8 @@ import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 interface Cluster {
   readonly id: string
   readonly members: string[]
+  /** The offset at which its `end` closes it. */
+  readonly end: number
   /** The offsets at which its own direction statements start. */
   readonly directions: number[]
 }
@@ -273,6 +276,71 @@ export function findFlowMembers(
   return members.filter((member) => member.trim() !== "")
 }
 
+const claimsBySource = new WeakMap<Source, ReadonlyMap<string, number>>()
+
+/**
+ * For each member, the offset from which it is taken: where the first subgraph
+ * or flow that has it closes, or 0 for a member of a `global` block. For a
+ * flow only the `;` is to be asked for: the generated id of a flow without a
+ * name is not the one that mermaid.js gives.
+ */
+function claimsOf(source: Source): ReadonlyMap<string, number> {
+  const cached = claimsBySource.get(source)
+  if (cached !== undefined) return cached
+  const claims = new Map<string, number>()
+
+  /** Keeps the smallest offset from which each member is taken. */
+  function claim(members: readonly string[], offset: number): void {
+    for (const member of members) {
+      if (offset < (claims.get(member) ?? Infinity)) claims.set(member, offset)
+    }
+  }
+
+  const { body } = source.root
+  if (body.type === "FlowchartDiagram") {
+    for (const { members, end } of factsOf(source, body).clusters)
+      claim(members, end)
+  } else {
+    const containers = findNodes(
+      body,
+      (node) =>
+        node.type === "AgentflowFlowStatement" ||
+        node.type === "AgentflowGlobalStatement",
+    ) as (AgentflowFlowStatement | AgentflowGlobalStatement)[]
+    for (const container of containers) {
+      claim(
+        findFlowMembers(container.body),
+        container.type === "AgentflowGlobalStatement" ? 0 : container.range[1],
+      )
+    }
+  }
+  claimsBySource.set(source, claims)
+  return claims
+}
+
+/**
+ * Whether mermaid.js leaves `member` out of a subgraph or a flow, whatever its
+ * own statements give: a subgraph or a flow that closes before it has the
+ * member, a `global` block has it, or it is the id of the subgraph
+ * (db-from-tree/flowchart.md and db-from-tree/agentflow.md, Building the
+ * summary from the tree).
+ */
+export function isMemberLeftOut(
+  source: Source,
+  container: FlowchartSubgraphStatement | AgentflowFlowStatement,
+  member: string,
+): boolean {
+  if ((claimsOf(source).get(member) ?? Infinity) < container.range[1])
+    return true
+  const { body } = source.root
+  return (
+    body.type === "FlowchartDiagram" &&
+    factsOf(source, body).clusters.some(
+      (cluster) => cluster.end === container.range[1] && cluster.id === member,
+    )
+  )
+}
+
 /**
  * Records the links and the subgraphs of the statements and returns their
  * members, in the order of the specification: for a vertex statement, the
@@ -435,6 +503,7 @@ function collectFlow(
   facts.clusters.push({
     id,
     members,
+    end: statement.range[1],
     directions: statement.body
       .filter((item) => item.type === "AgentflowDirectionStatement")
       .map((item) => item.range[0]),
@@ -463,6 +532,7 @@ function collectSubgraph(
   facts.clusters.push({
     id,
     members,
+    end: statement.range[1],
     directions: statement.body
       .filter((item) => item.type === "FlowchartDirectionStatement")
       .map((item) => item.range[0]),

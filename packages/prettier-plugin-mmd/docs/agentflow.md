@@ -2119,15 +2119,18 @@ style list is spaced as usual.
 [fixture: kept-lines/ignored-semicolon-after-end]
 
 A later `;` adds nothing either where the flow already has a `;` as a member
-before it, as from a line of only `;`: the style list of
-`A-->click;style A fill:#f00,stroke:red;accDescr {};` after such a line is
+before it, as from a line of only `;`, or where a flow that closes before it or
+a `global` block holds one, since mermaid.js leaves that member out of the flow.
+The style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};` is then
 spaced. It keeps its spacing where the last member before that `;` is
 `hasOwnProperty`, which no member may follow.
 
 [fixture: kept-lines/ignored-semicolon-after-member-semicolon] [fixture:
 kept-lines/ignored-semicolon-after-has-own-property] [fixture:
 kept-lines/ignored-semicolon-before-member-semicolon] [fixture:
-kept-lines/ignored-semicolon-after-nested-member-semicolon]
+kept-lines/ignored-semicolon-after-nested-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-closed-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-global-semicolon]
 
 The whitespace in the style lists stays as written (color digits still take
 lower case) where spacing them would change the reading and keeping the other
