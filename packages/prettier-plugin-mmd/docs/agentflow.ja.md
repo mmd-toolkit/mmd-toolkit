@@ -2483,22 +2483,47 @@ mermaid.js はそこにコンテナの要素を読まず、ブロックは自分
 flow のメンバーを変える要素になるときは、
 ブロックを `global` か `flow` の見出し、または前の文の行に残します。
 扱いは、flowchart の [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じです。
-`global` の `;` はすべての flow から `;` を外すので、
-`;` をメンバーに持つ flow があるとき、
-`global accDescr {` と次の行の `};A-->click;` は、この 2 行のままにします。
+
+`flow` のブロックがメンバーを変えるのは、そのブロックの flow が、
+書かれた文では並べない `;` を並べるようになるか、
+前より早い位置に `;` を並べるようになるときです。
 
 [fixture: semicolons/header-block-new-member-semicolon-kept]
 [fixture: semicolons/flow-title-header-block-new-member-semicolon-kept]
 [fixture: semicolons/flow-data-header-block-new-member-semicolon-kept]
 [fixture: semicolons/flow-block-new-member-semicolon-kept]
-[fixture: semicolons/global-block-new-member-semicolon-kept]
+[fixture: semicolons/flow-block-before-later-member-semicolon-kept]
 
-`;` をメンバーに持つ flow がないときや、
-`global` のブロックがすでに `;` を持つときのように、メンバーが変わらないときは、
-ブロックを移します。
+その flow の先行する文か、先に閉じた flow がすでに `;` を与えているときと、
+`global` が `;` を持つときは、この決まりでは flow のブロックを行に残しません。
+`global` の `;` は、書かれたものでも、
+`global` のブロックが移って残すものでも同じです。
+
+[fixture: semicolons/flow-block-after-member-semicolon-moved]
+[fixture: semicolons/flow-block-after-closed-member-semicolon-moved]
+[fixture: semicolons/flow-block-after-written-global-member-semicolon-moved]
+[fixture: semicolons/header-block-after-global-member-semicolon-moved]
+[fixture: semicolons/global-before-flow-block-moved]
+[fixture: semicolons/global-after-flow-block-moved]
+[fixture: semicolons/global-header-block-before-flow-header-block-moved]
+
+その `;` が、その flow のメンバー `hasOwnProperty` より後になるときは、
+そのメンバーの後にはメンバーを書けないので、そのときもブロックは行に残します。
+
+[fixture: semicolons/flow-block-after-has-own-property-kept]
+
+`global` の `;` はすべての flow から `;` を外すので、`global` のブロックは、
+`;` を並べる flow があり、まだどの `global` も `;` を持たないときに、
+メンバーを変えます。
+そのとき、`global accDescr {` と次の行の `};A-->click;` は、
+この 2 行のままにします。
+
+[fixture: semicolons/global-block-new-member-semicolon-kept]
+[fixture: semicolons/global-block-kept-before-flow-block-moved]
+
+そうでないときは、この決まりでは `global` のブロックを行に残しません。
 
 [fixture: semicolons/header-block-semicolon-no-flow-moved]
-[fixture: semicolons/header-block-after-global-member-semicolon-moved]
 
 消された `click` を持つ click 文の後では、
 `;` だけの行がなければ mermaid.js が次の行を拒否するとき、
@@ -2687,6 +2712,25 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 
 [test: agentflow: a global line is spaced where its semicolon ends the header]
 [test: agentflow: a flow line is spaced where its semicolon ends a header]
+
+空の説明ブロックが独立した行に移るときに `flow` や `global` の中に残る `;`
+（[Semicolons](#semicolons) を参照）は、行の空白を整えるかを決めるときに、
+書かれた `;` と合わせて数えます。
+整えると `global` の `;` が消えるときは、
+flow に残る `;` がメンバーになりうるので、空白は残します。
+flow の中に `C accDescr {` と `};D-->click;` があるとき、
+`global` の行 `A-->click;style A fill: red;B:[ #z];;accDescr {d}` の `B:[ #z]`
+の空白は残します。
+
+[fixture: kept-lines/global-semicolon-after-moved-block-kept]
+
+整えると flow の `;` が読まれるようになるときは、
+`global` に残る `;` がその `;` を flow から外します。
+`global` の中に `G accDescr {` と `};H-->click;` があるとき、
+flow の中の `A-->click;style A fill:#f00,stroke:red;accDescr {};` の style
+の列は整えます。
+
+[fixture: kept-lines/style-list-after-moved-global-block-spaced]
 
 mermaid.js は空の説明ブロックからトークンを読みません。
 `A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};` では、

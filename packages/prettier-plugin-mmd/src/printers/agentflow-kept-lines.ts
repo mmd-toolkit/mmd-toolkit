@@ -98,7 +98,7 @@ export function findAgentflowKeptLines(
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
   ])
-  joinBlocksBeforeMemberSemicolons(
+  const blockTerminators = joinBlocksBeforeMemberSemicolons(
     source,
     joined,
     completeKeptLines(source, {
@@ -117,7 +117,13 @@ export function findAgentflowKeptLines(
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  const result = completeGraphKeptLines(source, statements, kept, separators)
+  const result = completeGraphKeptLines(
+    source,
+    statements,
+    kept,
+    separators,
+    blockTerminators,
+  )
   keptLinesBySource.set(source, result)
   return result
 }

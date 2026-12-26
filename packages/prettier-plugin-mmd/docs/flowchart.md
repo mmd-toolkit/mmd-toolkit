@@ -464,9 +464,10 @@ statements-one-per-line/empty-description-new-member-semicolon-swimlane] [test:
 U+2028 between an empty description block and a `;` that would be a new member,
 in a flowchart]
 
-The block moves where the members would not change, as where an earlier
-statement of the subgraph or a subgraph closed before it already gives `;`, and
-where the `;` is not printed, as in `};B` and `};end`.
+This rule does not keep the block on the line where the members would not
+change, as where an earlier statement of the subgraph or a subgraph closed
+before it already gives `;`, and where the `;` is not printed, as in `};B` and
+`};end`.
 
 [fixture:
 statements-one-per-line/empty-description-after-member-semicolon-moved]
@@ -476,6 +477,13 @@ statements-one-per-line/empty-description-after-closed-member-semicolon-moved]
 statements-one-per-line/empty-description-before-unprinted-semicolon-moved]
 [fixture:
 statements-one-per-line/empty-description-before-semicolon-before-end-moved]
+
+Where the `;` would follow the member `hasOwnProperty` in the subgraph, which no
+member may follow, the block stays on the line, also where the subgraph already
+lists `;`.
+
+[fixture:
+statements-one-per-line/empty-description-before-member-semicolon-after-has-own-property-kept]
 
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In

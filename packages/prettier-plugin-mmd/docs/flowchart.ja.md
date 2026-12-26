@@ -458,13 +458,19 @@ subgraph の中の `A accDescr {` と、次の行の `};B-->click;` は、
 
 subgraph 内の先行する文か、
 先に閉じた subgraph がすでに `;` を与えているときのように、
-メンバーが変わらないときは、ブロックを移します。
-`};B` や `};end` のように `;` を印字しないときも、ブロックを移します。
+メンバーが変わらないときは、この決まりではブロックを行に残しません。
+`};B` や `};end` のように `;` を印字しないときも同じです。
 
 [fixture: statements-one-per-line/empty-description-after-member-semicolon-moved]
 [fixture: statements-one-per-line/empty-description-after-closed-member-semicolon-moved]
 [fixture: statements-one-per-line/empty-description-before-unprinted-semicolon-moved]
 [fixture: statements-one-per-line/empty-description-before-semicolon-before-end-moved]
+
+その `;` が、subgraph のメンバー `hasOwnProperty` より後になるときは、
+そのメンバーの後にはメンバーを書けないので、
+subgraph がすでに `;` を並べるときも、ブロックは行に残します。
+
+[fixture: statements-one-per-line/empty-description-before-member-semicolon-after-has-own-property-kept]
 
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。

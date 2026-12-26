@@ -40,7 +40,7 @@ import {
   textUpToLastWord,
   findWordEnd,
   endsWithWordReadWithLineBreaks,
-  findHeaderSemicolonIndex,
+  findTerminatorAfterBlockIndex,
   findSemicolonLeftByBlock,
   addsMemberAfterMovedBlock,
   joinBlocksBeforeMemberSemicolons,
@@ -111,7 +111,11 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const ownIndentation = new Set(directionText)
   const kept = { joined, verbatim, ownIndentation }
   const lines = completeKeptLines(source, kept)
-  joinBlocksBeforeMemberSemicolons(source, joined, lines.verbatim)
+  const blockTerminators = joinBlocksBeforeMemberSemicolons(
+    source,
+    joined,
+    lines.verbatim,
+  )
   // A nested header can keep the line of its parent's separator.
   const headerBlocks = new Map<FlowchartSubgraphStatement, number | "move">()
   const subgraphs = findNodes(
@@ -143,7 +147,13 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     ownIndentation.add(line)
   const result: FlowchartKeptLines = {
     headerBlocks,
-    ...completeGraphKeptLines(source, statements, kept, separators),
+    ...completeGraphKeptLines(
+      source,
+      statements,
+      kept,
+      separators,
+      blockTerminators,
+    ),
   }
   keptLinesBySource.set(source, result)
   return result
@@ -211,7 +221,7 @@ function findKeptHeaderEnd(
   for (const block of blocks) {
     const line = lineStartOf(source, block.range[1] - 1)
     if (!kept.verbatim.has(line) && !kept.joined.has(line)) continue
-    const at = findHeaderSemicolonIndex(source, block, subgraph.body)
+    const at = findTerminatorAfterBlockIndex(source, block, subgraph.body)
     if (at === undefined) continue
     // The header's `;` would stand before the statements of the body.
     const offset = source.root.tokens[at].range[0]

@@ -2298,21 +2298,45 @@ statement]
 An empty description block stays on the line of the header of a `global` or a
 `flow`, or of the statement before it, where on a line of its own the `;` after
 it would be an element that changes the members of a flow, as in a flowchart
-(see [Statements one per line](./flowchart.md#statements-one-per-line)). A `;`
-of a `global` takes `;` out of every flow, so `global accDescr {` followed by
-`};A-->click;` is kept on these two lines where a flow lists `;`.
+(see [Statements one per line](./flowchart.md#statements-one-per-line)).
+
+A block of a `flow` changes the members where its flow would then list a `;`
+that it does not list as written, or list one at an earlier place.
 
 [fixture: semicolons/header-block-new-member-semicolon-kept] [fixture:
 semicolons/flow-title-header-block-new-member-semicolon-kept] [fixture:
 semicolons/flow-data-header-block-new-member-semicolon-kept] [fixture:
 semicolons/flow-block-new-member-semicolon-kept] [fixture:
-semicolons/global-block-new-member-semicolon-kept]
+semicolons/flow-block-before-later-member-semicolon-kept]
 
-The block moves where the members would not change, as where no flow lists `;`
-or a `global` block already holds one.
+This rule does not keep a block of a flow on the line where an earlier statement
+of the flow, or a flow closed before it, already gives `;`, or where a `global`
+holds one, as it is written or as a block of the `global` leaves it when it
+moves.
 
-[fixture: semicolons/header-block-semicolon-no-flow-moved] [fixture:
-semicolons/header-block-after-global-member-semicolon-moved]
+[fixture: semicolons/flow-block-after-member-semicolon-moved] [fixture:
+semicolons/flow-block-after-closed-member-semicolon-moved] [fixture:
+semicolons/flow-block-after-written-global-member-semicolon-moved] [fixture:
+semicolons/header-block-after-global-member-semicolon-moved] [fixture:
+semicolons/global-before-flow-block-moved] [fixture:
+semicolons/global-after-flow-block-moved] [fixture:
+semicolons/global-header-block-before-flow-header-block-moved]
+
+Where the `;` would follow the member `hasOwnProperty` in its flow, which no
+member may follow, the block stays on the line also then.
+
+[fixture: semicolons/flow-block-after-has-own-property-kept]
+
+A `;` of a `global` takes `;` out of every flow, so a block of a `global`
+changes the members where a flow lists `;` and no `global` holds one yet:
+`global accDescr {` followed by `};A-->click;` is then kept on these two lines.
+
+[fixture: semicolons/global-block-new-member-semicolon-kept] [fixture:
+semicolons/global-block-kept-before-flow-block-moved]
+
+Otherwise this rule does not keep a block of a `global` on the line.
+
+[fixture: semicolons/header-block-semicolon-no-flow-moved]
 
 After a click statement that holds an erased `click`, a line of only a `;` stays
 at the first column where mermaid.js would reject the line without it, and a `;`
@@ -2483,6 +2507,22 @@ and is no member, so the line is spaced.
 
 [test: agentflow: a global line is spaced where its semicolon ends the header]
 [test: agentflow: a flow line is spaced where its semicolon ends a header]
+
+The `;` that an empty description block leaves in a `flow` or a `global` when it
+moves to a line of its own (see [Semicolons](#semicolons)) counts with the
+written ones where a line is spaced. Where the spacing would drop a `;` of a
+`global`, a `;` left in a flow can become a member, so the gap stays: with
+`C accDescr {` and `};D-->click;` in a flow, the space in `B:[ #z]` of the
+`global` line `A-->click;style A fill: red;B:[ #z];;accDescr {d}` stays.
+
+[fixture: kept-lines/global-semicolon-after-moved-block-kept]
+
+Where the spacing would let a `;` of a flow be read, a `;` left in a `global`
+takes it out of the flow: with `G accDescr {` and `};H-->click;` in a `global`,
+the style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};` in a
+flow is spaced.
+
+[fixture: kept-lines/style-list-after-moved-global-block-spaced]
 
 An empty description block gives mermaid.js no token. In
 `A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};`, the `;` after `f`
