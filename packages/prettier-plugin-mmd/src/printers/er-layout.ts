@@ -3,6 +3,7 @@ import type {
   ErClassDefStatement,
   ErEntityReference,
   ErEntityStatement,
+  ErLiteral,
   ErRelationshipStatement,
   ErStatement,
   ErStyleStatement,
@@ -745,9 +746,9 @@ export function findDroppedSeparator(
  */
 function withoutDroppedSeparator(
   source: Source,
-  styles: readonly Node[],
+  styles: readonly ErLiteral[],
   statementEnd: number,
-): readonly Node[] {
+): readonly ErLiteral[] {
   const last = styles.at(-1)
   if (last === undefined) return styles
   const separator = findDroppedSeparator(source, last, statementEnd)
