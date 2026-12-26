@@ -2722,9 +2722,10 @@ mermaid.js は空白とタブがいくつあっても同じ空のテキストと
 
 [fixture: label-inner-whitespace/all-whitespace-every-shape]
 
-引用符で囲んだラベルは書かれたまま残しますが、
+引用符が残るラベル（[Quotes](#quotes) を参照）は書かれたまま残しますが、
 閉じの引用符と閉じ括弧の間の空白は落とします。
-`A["x" ]` は `A["x"]` に、`B{"x" }`、`C(("x" ))`、`D[/"t" /]` も同じです。
+`A["x (y)" ]` は `A["x (y)"]` と印字し、`B{"x (y)" }`、`C(("x (y)" ))`、
+`D[/"x (y)" /]` も同じです。
 閉じ引用符の後の空白はラベルの区切りの内側の余白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 空白とタブについては落とします。
@@ -2732,6 +2733,7 @@ Prettier は `f( "x" )` を `f("x");` と印字します。
 
 [fixture: label-inner-whitespace/quotes-kept]
 [fixture: label-inner-whitespace/string-closing-touches]
+[fixture: label-inner-whitespace/quoted-string-closing-touches]
 
 落とすのは、閉じの引用符と同じ行にある空白だけで、引用符と括弧の間の改行、
 コメント行、ディレクティブは残り、
@@ -2754,7 +2756,7 @@ mermaid.js は `%%` を行の先頭でだけコメントとして読み、
 [test: U+2029 at the start of the continuation line that closes a flowchart label]
 
 接続のラベルを閉じる `|` も同じく閉じ引用符に接します。
-`A-->|"x" |B` は `A -->|"x"| B` と印字し、
+`A-->|"x (y)" |B` は `A -->|"x (y)"| B` と印字し、
 引用符と `|` の間のディレクティブは残し、
 U+2028 と U+2029 は空白とタブと同じに落とします。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
@@ -3427,10 +3429,14 @@ flowchart LR
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 `subgraph` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
@@ -3440,11 +3446,21 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-整形器はそれを落とします。
-ほかの行の行末では、no-break space と U+3000 は、
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
+最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[test: accessibility blocks: flowchart runs before an ignored semicolon that text follows]
+[test: accessibility blocks: flowchart runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: flowchart runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: flowchart no-break space before a comment line stays]
+[test: accessibility blocks: flowchart no-break space before a directive line after text stays]
+[test: accessibility blocks: flowchart no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: flowchart no-break space on the line of the brace before a comment line]
+[fixture: accessibility-lines/block-run-before-ignored-semicolon]
 [fixture: accessibility-lines/block-trailing-whitespace]
 [fixture: accessibility-lines/block-trailing-tab]
 [fixture: accessibility-lines/block-trailing-before-comment-line]
@@ -3460,6 +3476,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: accessibility-lines/swimlane-block-trailing-semicolon]
 [fixture: accessibility-lines/swimlane-block-trailing-text-on-brace-line]
 [test: accessibility blocks: flowchart no-break-space-at-line-ends]
+[test: accessibility blocks: flowchart line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: flowchart line-separator-after-the-opening-brace]
 [test: accessibility blocks: flowchart whitespace-before-line-separators-kept]
 [test: accessibility blocks: swimlane no-break-space-at-line-ends]
 [test: accessibility blocks: swimlane whitespace-before-line-separators-kept]
@@ -6452,11 +6470,6 @@ flowchart LR
 
 次のものは、変えると図が変わるか、入力が拒否されるので、
 いつも書かれたまま残します。
-
-- ラベルが引用符で囲まれているかどうか。
-  `A[text]` と `A["text"]` はラベルの種類が違います。
-
-  [fixture: label-inner-whitespace/quotes-kept]
 
 - `&` の前後に空白があるかどうか。
   `A&B` は頂点 1 つ、`A & B` は 2 つで、`A &B` は拒否されます。

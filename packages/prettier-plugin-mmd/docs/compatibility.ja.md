@@ -1067,6 +1067,10 @@ railroad、swimlane、agentflow、use case。
 | [timeline, user journey, gantt, sequence, class, state, requirement, xychart, quadrant](./compatibility.ja.md#-だけの行) | ヘッダーか文の中の行に単独で立つ、後に空白のある `%%`                                                                                                                                                                                                                                | `%%` だけの形                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の版のいずれか: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 のうち、文ごとに決まる版がもう一方の形を拒否するか違って描く                                               | [fixture: timeline/comments/percent-line-spaces-kept-in-statement] [fixture: journey/comments/percent-line-spaces-kept-in-statement] [fixture: gantt/comments/percent-line-spaces-kept-in-statement] [fixture: sequence/comments/percent-line-spaces-kept-in-statement] [fixture: class/comments/percent-line-spaces-kept-in-statement] [fixture: state/comments/percent-line-spaces-kept-in-statement] [fixture: requirement/comments/percent-line-spaces-kept-in-statement] [fixture: xychart/comments/percent-line-spaces-kept-in-statement] [fixture: quadrant/comments/percent-line-spaces-kept-in-statement] [fixture: class/comments/percent-line-spaces-kept-before-end-in-value] [fixture: sequence/comments/percent-line-spaces-kept-before-semicolon-value]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [sequence, state, xychart](./compatibility.ja.md#-だけの行)                                                              | 値のない `accTitle:` か `accDescr:` の後の行に単独で立つ、後に空白のある `%%`                                                                                                                                                                                                        | `%%` だけの形                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: sequence/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: state/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: xychart/comments/percent-line-spaces-kept-after-empty-accessibility-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [timeline](./compatibility.ja.md#-だけの行)                                                                              | `title` か `section` だけの行の後の行に単独で立つ、後に空白のある `%%`                                                                                                                                                                                                               | `%%` だけの形                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: timeline/comments/percent-line-spaces-kept-after-section-word] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-comment-line] [fixture: timeline/comments/percent-line-spaces-kept-after-title-word-at-end]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| [sequence](./compatibility.ja.md#-だけの行)                                                                              | 本文が空のメッセージ、ノート、`links`、`link`、`properties`、`details` の `title:` の後の行に単独で立つ、後に空白のある `%%`                                                                                                                                                         | `%%` だけの形                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                               | [fixture: sequence/comments/percent-line-spaces-kept-after-title-target] [fixture: sequence/comments/percent-line-spaces-kept-after-title-note] [fixture: sequence/comments/percent-line-spaces-kept-after-title-links] [fixture: sequence/comments/percent-line-spaces-kept-after-title-link] [fixture: sequence/comments/percent-line-spaces-kept-after-title-properties] [fixture: sequence/comments/percent-line-spaces-kept-after-title-details]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| [requirement](./compatibility.ja.md#-だけの行)                                                                           | `a - satisfies -> title`、`id: title`、`text: title`、`type: title`、`docRef: title`、`r:::title`、または引用符の外の改行が残る `class` 文の最後のクラス名 `title` の後の行に単独で立つ、後に空白のある `%%`                                                                         | `%%` だけの形                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する。関係とフィールドの値の後では 10.9.8 も拒否する                                                               | [fixture: requirement/comments/percent-line-spaces-kept-after-title-name] [fixture: requirement/comments/percent-line-spaces-kept-after-title-id] [fixture: requirement/comments/percent-line-spaces-kept-after-title-field] [fixture: requirement/comments/percent-line-spaces-kept-after-title-type] [fixture: requirement/comments/percent-line-spaces-kept-after-title-docref] [fixture: requirement/comments/percent-line-spaces-kept-after-title-shorthand] [fixture: requirement/comments/percent-line-spaces-kept-after-title-class]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| [Venn](./compatibility.ja.md#-だけの行)                                                                                  | `set title`、`union A, title`、`text A title`、`set A` の下の `text title`、または `style A stroke-width:1title` の後の行に単独で立つ、後に空白のある `%%`                                                                                                                           | `%%` だけの形                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.13.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否するか、`style` 文の後では違って描く                                                                  | [fixture: venn/comments/percent-line-spaces-kept-after-title-set] [fixture: venn/comments/percent-line-spaces-kept-after-title-union] [fixture: venn/comments/percent-line-spaces-kept-after-title-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-implicit-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-style]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| [state](./compatibility.ja.md#-だけの行)                                                                                 | 末尾の id のない `state "Review" as` の後の行に単独で立つ、後に空白のある `%%`                                                                                                                                                                                                       | `%%` だけの形                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0 がもう一方の形を違って描く。`state "Review" as` の前に `A --> B` があると 10.9.8 も違って描く                                                                   | [fixture: state/comments/percent-line-spaces-kept-after-alias-without-id] [fixture: state/comments/percent-line-spaces-kept-after-transition-and-alias-without-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [architecture, packet](./compatibility.ja.md#-だけの行)                                                                  | `accDescr` と `{` の間の行に単独で立つ、後に空白のある `%%`                                                                                                                                                                                                                          | `%%` だけの形                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                   | [fixture: architecture/comments/percent-line-spaces-kept-before-description-brace] [fixture: packet/comments/percent-line-spaces-kept-before-description-brace]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [use case](./compatibility.ja.md#-だけの行)                                                                              | `@{ }` の中の行に単独で立つ、後に空白のある `%%`                                                                                                                                                                                                                                     | `%%` だけの形                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                                    | [fixture: usecase/comments/percent-line-spaces-kept-in-metadata] [fixture: usecase/comments/percent-line-spaces-kept-before-metadata-closer]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [pie, gitGraph](./compatibility.ja.md#-だけの行)                                                                         | 値のない `accTitle:` か `accDescr:` の後の行に単独で立つ、後に空白のある `%%`                                                                                                                                                                                                        | `%%` だけの形                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 がもう一方の形を違って描く                                                                                                                                      | [fixture: pie/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: gitgraph/comments/percent-line-spaces-kept-after-empty-accessibility-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -5808,18 +5812,22 @@ mermaid.js はテキスト全体の両端の空白を取り除き、
 
 [test: a form feed at the end of a line of a description block]
 
-空白の代わりに no-break space や U+3000 を置くと、
+`x` の後の空白の代わりに no-break space や U+3000 を置くと、
 表の版でアクセシビリティのテキストが違いました（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 そのため、それらは書かれたまま残します。
-最後のテキストの行の行末に no-break space があるときは、
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末の no-break space、U+3000、
+フォームフィードを書かれたまま残します。
+ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
+agentflow、class、ER、flowchart、Gantt、journey、quadrant、requirement、
+sequence、state、swimlane、timeline、xychart の図では、テキストが 1 行だけで、
+その行が `{` の行であるところでも同じです。
+mermaid.js は説明の両端の空白を取り除きます。
+また、最後のテキストの行の行末に no-break space があるときは、
 その前に空白があってもなくても、
 pie と gitGraph の記録した対で図と Db が同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-整形器はそこでは落とします。
-U+3000 とフォームフィードも、最後のテキストの行の行末では落とします。
-mermaid.js が説明の両端の空白を取り除くからです。
-ほかの行の行末のフォームフィードは書かれたまま残します。
 `subgraph`、`flow`、`global` の本文の中の説明は、
 mermaid.js がノードの名前として、
 または後の flow のメンバーを決めるテキストとして、
@@ -5829,6 +5837,17 @@ mermaid.js がノードの名前として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の「ブロックの中の行」の行を、
 参照してください。
 
+[test: accessibility blocks: agentflow no-break space on the line of the brace before a directive line]
+[test: accessibility blocks: class no-break space on the line of the brace before a directive line]
+[test: accessibility blocks: pie no-break space on the line of the brace before a directive line]
+[test: accessibility blocks: class no-break space before a comment line stays]
+[test: accessibility blocks: class no-break space before a directive line after text stays]
+[test: accessibility blocks: class no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: class no-break space on the line of the brace before a comment line]
+[test: accessibility blocks: pie no-break space before a comment line stays]
+[test: accessibility blocks: pie no-break space before a directive line after text stays]
+[test: accessibility blocks: pie no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: pie no-break space on the line of the brace before a comment line]
 [test: accessibility blocks: pie U+3000-at-the-end-of-the-last-line] [test:
 accessibility blocks: pie form-feed-at-the-end-of-the-last-line]
 [fixture: flowchart/multi-line-values/accdescr-block-subgraph-line-end-blanks-kept]
@@ -5877,11 +5896,51 @@ accessibility blocks: pie form-feed-at-the-end-of-the-last-line]
 mermaid.js はディレクティブを除くので、その連なりは説明の行の行末の空白で、
 空白 1 つでも図とアクセシビリティのテキストは同じです。
 テキストに接するディレクティブは接したままです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白は、
-行末にないので書かれたまま残します。
-U+2028 か U+2029 を含む行は、行末の空白と同じく、書かれたままです。
+ただし、コロンの形で印字するブロックは、その行の決まりに従います。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、図の種類の規則の文書が述べる形になります。
+本文の途中にある U+2028 と U+2029 は、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、文の 2 つの部分の間にあるので、
+[行区切り](./sequence.ja.md#行区切り)が空白やタブと同じに印字するところ、
+つまり記号や語の前では、そのように印字します。
+`accDescr {`、U+2028、空白 2 つ、`x`、改行、`y}` は、`accDescr { x`、改行、
+字下げした `y}` と印字します。
+その行に、行の規則が無視する `;` があるところでも残るので、`accDescr {`、
+U+2028、空白 2 つ、`a style:#x  ; c}` では残ります。
+`;` を含む C4 のブロックは、
+[説明ブロック](./c4.ja.md#説明ブロック)が述べるとおり、
+全体が書かれたまま残ることがあるので、`accDescr {`、U+2028、空白 2 つ、`a ;`、
+改行、`c}` では残ります。
+state の図は、後ろに `a {b` や `a %%{x}%%` が続くところなど、
+ほかの場所でも残します（[行区切り文字](./state.ja.md#行区切り文字) を参照）。
+mermaid.js は本文の両端の空白を取り除くので、
+ブロックをコロンの形で印字するときは、本文の前と後ろにあるものを落とします。
+`accDescr {x y`、空白 2 つ、U+2028、`}` は、`accDescr: x y` と印字します。
+ディレクティブとその後ろの本文の間にあるものだけは、書かれたまま残します。
+`accDescr {%%{x}%%`、U+2028、`a}` は、`accDescr: %%{x}%%`、U+2028、
+`a` と印字します。
 `subgraph`、`flow`、`global` の本体にある、列を保つ説明の行は、
 ディレクティブの前も書かれたままです。
+
+[test: accessibility blocks: class runs before an ignored semicolon that text follows]
+[test: accessibility blocks: class runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: class runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: pie runs before an ignored semicolon that text follows]
+[test: accessibility blocks: pie runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: pie runs before an ignored semicolon that only a directive follows]
+[fixture: pie/description-blocks/block-run-before-ignored-semicolon]
+[test: accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon]
+[test: accessibility blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon]
+[test: accessibility blocks: state line-separator-before-a-brace-in-the-text-kept]
+[test: accessibility blocks: state line-separator-before-a-directive-after-the-text-kept]
+[test: accessibility blocks: state line-separators-before-and-inside-the-text-kept]
+[test: accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: pie line-separator-after-the-opening-brace]
+[test: accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept]
+[test: accessibility blocks: pie directive-touching-the-end-of-a-text-printed-with-the-colon]
+[test: accessibility blocks: pie directive-touching-a-line-of-a-block-kept]
 
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
@@ -5909,14 +5968,14 @@ U+2028 や U+2029 を横の空白とともに落とし、
 [test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
 
-| 場所                                                | 書かれた形                                        | 印字した形         |
-| --------------------------------------------------- | ------------------------------------------------- | ------------------ |
-| テキストの後の、その行で閉じる指令の前              | `x`、空白 2 つ、`%%{init: {}}%%`                  | `x %%{init: {}}%%` |
-| その行で閉じる指令の後の、行末                      | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 空白 2 つなし      |
-| 行の規則が無視する `;` の後の、行末                 | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 空白 2 つなし      |
-| 行の規則が無視する `;` の前（後ろにテキストがある） | `style:#x`、空白 2 つ、`;`                        | 書かれたまま       |
-| `{` と同じ行のテキストの終わり                      | `accDescr {x` と空白 2 つ                         | `accDescr {x`      |
-| U+2028 や U+2029 の前                               | `a`、空白 2 つ、U+2028、`b`                       | 書かれたまま       |
+| 場所                                                        | 書かれた形                                        | 印字した形                   |
+| ----------------------------------------------------------- | ------------------------------------------------- | ---------------------------- |
+| テキストの後の、その行で閉じる指令の前                      | `x`、空白 2 つ、`%%{init: {}}%%`                  | `x %%{init: {}}%%`           |
+| その行で閉じる指令の後の、行末                              | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 空白 2 つなし                |
+| 行の規則が無視する `;` の後の、行末                         | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 空白 2 つなし                |
+| 行の規則が無視する `;` の前（同じ行の後ろにテキストがある） | `style:#x`、空白 2 つ、`; z`                      | テキストのほかの連なりと同じ |
+| `{` と同じ行のテキストの終わり                              | `accDescr {x` と空白 2 つ                         | `accDescr {x`                |
+| U+2028 や U+2029 の前                                       | `a`、空白 2 つ、U+2028、`b`                       | 書かれたまま                 |
 
 [fixture:
 er/accessibility-statements/block-opening-text-run-before-directive]
@@ -7611,6 +7670,36 @@ U+2028、U+2029、U+202F、U+205F、U+3000、U+FEFF で、
 そこでテキストが終わるときに除きます（下の最初の表の前に挙げた 9
 つの行を参照）。
 
+Gantt 図、user journey、timeline では、
+`title%%{init: {}}%% T` のように `title` に接するディレクティブの前に空白を 1
+つ置き、`title %%{init: {}}%% T` と印字します。
+Gantt 図の `dateFormat` と `axisFormat` に接するディレクティブも同じです。
+mermaid.js はディレクティブを取り除くので、
+ディレクティブの後に空白かタブが 1 つあるときは、
+Db のテキストの先頭に空白が増えます（`T` が ` T` になります）。
+`white-space` を宣言しない図では、この Db の違いは描画に現れません。
+宣言した `white-space` が題か軸の書式に届く図では、
+描かれる空白が増えないように、空白 1 つをディレクティブの後ではなく前に置き、
+`title%%{init: {}}%% T` を `title %%{init: {}}%%T` と印字します。
+sequence、Venn、C4 の図では、`title` に接するディレクティブは接したままで、
+C4 図の `accDescription` に接するディレクティブも同じです。
+
+[fixture: gantt/directives/touching-one-side]
+[fixture: journey/titles-and-sections/title-directive-touching-keyword-space-added]
+[fixture:
+timeline/titles-and-sections/title-directive-touching-keyword-space-added]
+[fixture: gantt/settings/date-format-directive-touching-keyword-space-added]
+[fixture: gantt/settings/directive-between-keyword-and-value]
+[fixture: gantt/directives/title-white-space-touching-keyword-space-moved]
+[fixture: gantt/directives/axis-format-white-space-touching-keyword-space-moved]
+[fixture:
+journey/titles-and-sections/title-white-space-touching-keyword-space-moved]
+[fixture:
+timeline/titles-and-sections/title-white-space-touching-keyword-space-moved]
+[fixture: sequence/title/directive-after-keyword-kept]
+[fixture: venn/title/title-directive-touching-keyword-kept]
+[fixture: c4/title-and-accdescription/keyword-directive-touching-kept]
+
 フロントマターかディレクティブが
 [`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図は、
 これらのテキストのうち一部の両端にある空白とタブを描くので、
@@ -7963,7 +8052,7 @@ pie 図と gitGraph の `accTitle:` の行は対象外です。
 | `  %% c  `                     | `%% c` (c)                       | `%% c`                 | `%% c`                             | `%% c`                 | `%% c`                 |
 | `\u00a0%% c`                   | `%% c`                           | `%% c`                 | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
 | ` %%{x}%%%% c`                 | `%%{x}%% %% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`          | `%%{x}%%%% c`          |
-| 空白 1 つと `%%{x}%%  %% c  `  | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
+| 空白 1 つと `%%{x}%%  %% c  `  | 空白 1 つと `%%{x}%%  %% c` (c)  | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
 | `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`                | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`       | `T %% c %%{x}%%`       |
 | `T\u3000%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
@@ -9843,7 +9932,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
 - 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
   両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、
-  architecture 図の矢印のラベル、Venn 図の `text` 文のラベル、
+  architecture 図の矢印のラベル、Venn 図の `text` 文のテキスト、
   クラス名の `:` の後の注釈の行のうち、
   mermaid.js がテキストを描かないもの（`A : <<inter   face>>` は `<>`
   と描きます）。
@@ -9861,6 +9950,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: venn/labels/text-label-tabs-kept]
   [fixture: venn/labels/implicit-text-label-runs-kept]
   [fixture: venn/labels/implicit-text-label-tabs-kept]
+  [fixture: venn/labels/text-bracket-label-runs-kept]
+  [fixture: venn/labels/implicit-text-bracket-label-tabs-kept]
   [fixture: class/member-lines/colon-annotation-runs-kept]
   [fixture: class/member-lines/colon-annotation-tabs-kept]
 
@@ -14073,7 +14164,7 @@ ER 図の描画は各スタイルから JavaScript が切り落とす空白を�
 Venn 図の `style A fill:rgb(1,2,3)` は `style A fill: rgb(1, 2, 3)` になります。
 場所は、sequence 図の `rect` のテキストと、
 `box` のテキストのうち mermaid.js がブラウザーに尋ねる部分（仕様の
-`color-candidate`）と、Venn 図の `style` のプロパティの値です。
+`color-candidate`）と、Venn 図の `style` の、引用符のないプロパティの値です。
 この空白を入れる関数の、コンマの前、開き括弧 `(` の直後、
 閉じ括弧 `)` の直前にある空白とタブは、`rect`、`box`、
 Venn 図の `style` のどれでも取り除きます。
@@ -15649,7 +15740,7 @@ U+2029 でも同じです。
 `accDescr { a   b style:#x  ;  %%{x}%%`、U+2028、`}`、
 `accDescr {   a   b style:#x  ;`、U+2028、`  }` がその例です。
 `;` とディレクティブの間に no-break space があるブロックも、
-書かれたままにします。
+本文の連なりと `;` の前の空白を書かれたまま残します。
 `accDescr { a   b style:#x  ;` と no-break space と `%%{x}%% }` がその例です。
 
 [fixture: pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
@@ -16046,11 +16137,24 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 コロンの形への変換を妨げません。
 波かっこの後で行の規則が無視する `;` も後続の文としては数えず、
 書かれた `;` は説明の後に残します。
+C4 では、コメントの前の U+2028 や U+2029 を改行として印字するとき、
+次の文は別の行にあるものとしてこの判断をします。
+本文の前にディレクティブがあっても、開き波かっこの後に改行があっても同じです。
+詳しくは [コメント](./c4.ja.md#コメント) を参照してください。
+説明ブロックだけを `accDescr:` の行にするときは、
+`;` の前後どちらにディレクティブがあっても、
+[行の規則が無視する `;` の周りの空白](#-を含む行)を、
+コロンで書いた行と同じに扱います。
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
 [test: c4: ls-comment-after-description-semicolon]
+[test: c4: ls-comment-after-description-with-leading-directive]
+[test: c4: ls-comment-after-description-text-on-next-line]
+[test: c4: ls-directive-before-spaced-description-semicolon]
+[test: c4: ls-directive-after-spaced-description-semicolon]
+[test: c4: lf-spaced-semicolon-after-colon-description]
 
 後の箇条書きで述べるとおり、コロンの形の本文を `%%` の前で終える図種では、
 `}` の後の `%%` で始まるコメントは本文の後に残します。
@@ -16092,7 +16196,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-ブロックの後の文が持つ `;` は、これに当たりません。
+ブロックの後の文を独立した行に移せる行では、その文が持つ `;` は、
+これに当たりません。
 その文は、その `;` とともに独立した行に印字し、
 ブロックはコロンの形で印字します（sequence 図の
 `accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` と
@@ -16156,7 +16261,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [test: accessibility blocks: pie brace-after-ls-direction-converted]
 
 コロンの形ではブロックの内容を保てないか、ブロックと同じに読まれない場合は、
-ブロックを書かれたまま残します。
+ブロックは波括弧のままで、コロンの形にはしません。
 
 - 図のテキストが複数行にまたがる場合です。
   コロンの形は 1 行だからです。
@@ -16217,11 +16322,13 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 
   [fixture: flowchart/accessibility-lines/block-with-directive-before-the-text-over-lines]
   [fixture: flowchart/accessibility-lines/block-with-directive-before-the-text-on-a-kept-line]
+  [test: c4: ls-comment-after-directive-block-without-semicolon]
+  [test: c4: ps-comment-after-description-with-directive-before-brace]
 
 - agentflow、C4、Gantt、ユーザージャーニー、quadrant、requirement、sequence、
   state、timeline、XY チャートの図と、ブロックが最後の文である class の図と、
   対象にする版のうち最も古い版が読む pie と gitGraph の図で、
-  同じ行の `}` の後にコメントがある場合です。
+  印字する行で `}` の後にコメントがある場合です。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
@@ -16452,7 +16559,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [fixture: flowchart/accessibility-lines/block-text-with-percent]
   [test: pie/line-terminators-and-unicode/unicode-values]
 
-- state 図で、ブロックに U+2028 か U+2029 がある場合です。
+- state 図で、本文の途中か、本文とその行の `}` の間に、
+  U+2028 か U+2029 がある場合です。
   state 図は、どちらかを含む行を書かれたまま印字します。
   （[行区切り文字を含む state の行](#行区切り文字を含む-state-の行)）。
 
@@ -18586,7 +18694,8 @@ block 図はコメント行の後ろまで読み続けないので、`;` とそ�
 [test: ER a comment line at the end of the text keeps the terminator after whitespace that is no space or tab]
 
 class、state、ER、requirement、block、Venn、usecase の図では、
-`classDef` 文か `style` 文を終える行末の `;` を削除します。
+`classDef` 文か `style` 文の行末の `;` のうち、
+行の規則が無視するものを削除します。
 [flowchart 図](./flowchart.ja.md#セミコロン)と
 [swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -18628,8 +18737,9 @@ style に接するディレクティブでも同じで、この場合、
 [fixture: treemap/semicolons/class-terminator-touching-directive-kept]
 [fixture: treemap/semicolons/class-terminator-entity-kept]
 
-state のスタイル文と block の `classDef` 文では、最後のスタイルの末尾の `;` が、
-そのスタイルで唯一のセミコロンで、前に空白以外のテキストがある場合に削除します。
+文に `#` がない state と block の `classDef` 文では、
+最後のスタイルの末尾の `;` が、そのスタイルで唯一のセミコロンで、
+前に空白以外のテキストがある場合に削除します。
 [flowchart 図](./flowchart.ja.md#セミコロン)と
 [swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -18868,7 +18978,11 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   [test: style semicolons: block before U+2028 and a directive]
 
 閉じたディレクティブの後の、ほかの `;` がない `;` は、
-落としても何も変わらないので、落とします。
+ディレクティブがない同じ文を終える `;` を落とす所では落とします。
+そこでは落としても何も変わらないからです。
+ほかの所では残します。
+state 図の `A --> B %%{init: {}}%%;` の `;` や、
+requirement 図の `classDef c fill:red%%{init: {}}%%;` の `;` は残ります。
 [flowchart 図](./flowchart.ja.md#セミコロン)と
 [swimlane 図](./flowchart.ja.md#セミコロン)では、文末の `;` を削除するこの形は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
@@ -18879,6 +18993,8 @@ flowchart 図と swimlane 図を前例として、この形を与えます。
 
 [fixture: flowchart/semicolons/closed-directive-formatted]
 [fixture: sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]
+[fixture: state/statements-one-per-line/transition-semicolon-after-directive-kept]
+[fixture: requirement/semicolons-at-the-end-of-a-style-statement/class-def-semicolon-after-directive-kept]
 
 ただし、文の単位である `;` は、treemap と、
 style とディレクティブの間に空白がある ER 図では、そのまま残します。
@@ -19548,6 +19664,15 @@ Prettier は、2 行に書かれたその隙間を、2 つのものをつなぐ�
 [fixture: treemap/comments/percent-line-spaces-dropped-after-ended-class-definition]
 [fixture: usecase/comments/percent-line-spaces-dropped-after-acc-title]
 [fixture: usecase/comments/percent-line-spaces-dropped-after-acc-title-at-end]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-participant-title]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-in-message]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-and-blank]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-blank-and-two-lines]
+[fixture: requirement/comments/percent-line-spaces-dropped-after-title-class]
+[fixture: requirement/comments/percent-line-spaces-dropped-after-joined-class]
+[fixture: requirement/comments/percent-line-spaces-dropped-after-title-style]
+[fixture: requirement/comments/percent-line-spaces-dropped-after-title-value]
+[fixture: venn/comments/percent-line-spaces-dropped-after-title-in-title]
 
 整形器が `%%` の前の U+2028 か U+2029 で改行するときも、同じ規則に従います。
 mindmap の `a  [x]`、U+2028、空白の付いた `%% ` は、
@@ -19622,6 +19747,56 @@ mermaid.js は、`%%` の後に何かが続く場合に限り、
 | treemap の `classDef` 文の中と、`;` で終わらないスタイルのない `classDef` の後                                                                                                                                                                                                                                                                         | 文の中では、対象の版のいずれかがこの行を拒否します。スタイルのない `classDef` の後では、空白がないと `%%` はスタイルとして読まれ、次の整形がそれを `classDef` の行へ移します                                   | [fixture: treemap/comments/percent-line-spaces-kept-in-class-def] [fixture: treemap/comments/percent-line-spaces-kept-after-class-def-without-style]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | railroad 図の、special sequence を閉じない `?` の後で `?` の前                                                                                                                                                                                                                                                                                         | EBNF では、空白がないと 2 つの `?` と行が special sequence になり、対象の全版が別の図を描きます                                                                                                                | [fixture: railroad/comments/percent-line-spaces-kept-between-question-marks]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Venn 図の、行をまたぐ `title` の中                                                                                                                                                                                                                                                                                                                     | 題は書かれたまま印字します。空白がないと、対象の全版が拒否します                                                                                                                                               | [fixture: venn/comments/percent-line-spaces-kept-in-title-over-lines]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| sequence 図で、本文が空のメッセージ、ノート、`links`、`link`、`properties`、`details` の印字した行が、id の `title` とコロンで終わり、mermaid.js がディレクティブとコメント行を取り除いた後、その行の直後に空行が残らない場合                                                                                                                          | mermaid.js は改行を題の前の空白、次の行にあるものを題の本文として読みます。対象の版の一部は拒否します                                                                                                          | [fixture: sequence/comments/percent-line-spaces-kept-after-title-target] [fixture: sequence/comments/percent-line-spaces-kept-after-title-note] [fixture: sequence/comments/percent-line-spaces-kept-after-title-links] [fixture: sequence/comments/percent-line-spaces-kept-after-title-link] [fixture: sequence/comments/percent-line-spaces-kept-after-title-properties] [fixture: sequence/comments/percent-line-spaces-kept-after-title-details] [fixture: sequence/comments/percent-line-spaces-kept-after-title-and-comment] [fixture: sequence/comments/percent-line-spaces-kept-after-title-and-directive] [fixture: sequence/comments/percent-line-spaces-kept-after-title-blank-and-comment] [fixture: sequence/comments/percent-line-spaces-kept-after-title-and-semicolon] [fixture: sequence/comments/percent-line-spaces-kept-after-title-and-directive-comment]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| requirement 図で、印字した行が、関係の右端の名前、フィールドの値、`:::` の後の最後のクラス、または引用符の外の改行が残る `class` 文の最後のクラスとしての引用符のない `title` で終わり、その行の直後に空行が残らない場合                                                                                                                               | mermaid.js は改行を題の前の空白、次の行にあるものを題の本文として読みます。対象の版の一部は拒否します                                                                                                          | [fixture: requirement/comments/percent-line-spaces-kept-after-title-name] [fixture: requirement/comments/percent-line-spaces-kept-after-title-shorthand] [fixture: requirement/comments/percent-line-spaces-kept-after-title-class] [fixture: requirement/comments/percent-line-spaces-kept-after-title-field] [fixture: requirement/comments/percent-line-spaces-kept-after-title-type]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Venn 図で、印字した行が、集合名、和集合の最後の集合名、`text` の id、`style` の値の最後の識別子 (`1title` など) としての `title` で終わり、その行の直後に空行が残らない場合                                                                                                                                                                            | mermaid.js は改行を題の前の空白、次の行にあるものを題の本文として読みます。対象の版の一部は拒否するか、別の図として読みます                                                                                    | [fixture: venn/comments/percent-line-spaces-kept-after-title-set] [fixture: venn/comments/percent-line-spaces-kept-after-title-union] [fixture: venn/comments/percent-line-spaces-kept-after-title-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-implicit-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-style]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| state 図の末尾で、id のない `state "Review" as` の後                                                                                                                                                                                                                                                                                                   | 空白がないと、対象の版の一部は別の図を描きます                                                                                                                                                                 | [fixture: state/comments/percent-line-spaces-kept-after-alias-without-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+sequence 図、requirement 図、Venn 図の `title:` と `title` の 3 行は、
+mermaid.js がディレクティブを取り除いた後の、印字したテキストを見ます。
+`%%` の後の空白を残すのは、改行がその語かコロンのすぐ後に来るときだけです。
+`set title%%{init: {}}%%` はそうなります。
+間に空白か `;` を印字する場合は、`%%` の後の空白を落とします。
+`set title %%{init: {}}%%` と `text: title %%{init: {}}%%` は、
+ディレクティブの前の空白を残します。
+`A->>title:` の後に書いた空白は、
+コロンに接したディレクティブの後にあるものも含めて残ります。
+書いた空白がなければ、そのディレクティブの前に空白を 1 つ印字します。
+`A->>title:;%%{init: {}}%%` は `;` が残ります。
+
+[fixture: venn/comments/percent-line-spaces-kept-after-title-and-touching-directive]
+[fixture: venn/comments/percent-line-spaces-dropped-after-title-and-spaced-directive]
+[fixture: requirement/comments/percent-line-spaces-dropped-after-title-and-spaced-directive]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-and-space]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-directive-spaced]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-semicolon-and-directive]
+
+`A->>title:;` の末尾の `;` と、`;` だけの行は印字しないので、
+語と `%%` の間を隔てません。
+両者の間の空行は残り、U+00A0 だけの行も空行として残ります。
+単独の行にあるディレクティブは、mermaid.js が取り除くと、
+行頭に印字した場合は空行になり、字下げした場合は空白だけの行になります。
+語の次に空行があれば、`%%` は題として読まれません。
+ただし、mermaid.js がその空行を後のコメント行といっしょに取り除く場合は別です。
+語の次に空白だけの行があれば、その空白が題として読まれます。
+`%%` の後に空白があると、
+mermaid.js はその行をコメント行といっしょに取り除きます。
+
+[fixture: sequence/comments/percent-line-spaces-kept-after-title-and-semicolon]
+[fixture: sequence/comments/percent-line-spaces-kept-after-title-and-semicolon-line]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-blank-between-semicolons]
+[test: sequence whitespace-only line of U+00A0 before a line of `%%`]
+[fixture: venn/comments/percent-line-spaces-dropped-after-title-and-unindented-directive]
+[fixture: venn/comments/percent-line-spaces-kept-after-title-and-indented-directive]
+[fixture: sequence/comments/percent-line-spaces-dropped-after-title-and-blank]
+[fixture: sequence/comments/percent-line-spaces-kept-after-title-blank-and-comment]
+
+プリンタがこの行の末尾で切り詰めるのは、空白とタブだけです。
+`%%` の後に U+00A0 と空白がある行では U+00A0 が残り、
+mermaid.js は空白がなくてもコメント行として取り除きます。
+そのため、`A->>title:` の後でも空白を落とします。
+
+[test: sequence U+00A0 and a space after `%%` on the line after `title:`]
 
 [test: flowchart: U+2028 before a blank comment]
 [test: swimlane: U+2028 before a blank comment]
@@ -19839,7 +20014,9 @@ mermaid.js は、説明を読む前にディレクティブを除き、
 `{` の後のディレクティブは `{` の行に残します。
 `{` の行にある本文は、ほかのトークンと同じように空白を整えます。
 これは、このブロックを持つすべての図種に適用します。
-flowchart では、U+2028 や U+2029 を含む開始行は書かれたまま残します。
+flowchart では、複数行のブロックの開始行のうち、
+テキストより前にディレクティブと、U+2028 か U+2029 があるものは、
+書かれたまま残します。
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]
@@ -21300,6 +21477,27 @@ mindmap でヘッダーの行にある根は、例外になることがありま
 mermaid.js が拒否する文章になるためです。
 詳しくは [ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)
 を参照してください。
+C4 では、
+[説明の後](./c4.ja.md#コメント)で改行として印字する U+2028 や U+2029 を、
+説明と、コメントの後の文やそのディレクティブを整形するときに、行末とみなします。
+[境界の本文の前にある空の説明の中](./c4.ja.md#空の説明ブロック)でも、
+区切りを改行として印字するときは、呼び出しの続きの行と `} {` の行を分けて、
+それぞれの字下げを決めます。
+
+[test: c4: ls-comment-in-empty-block-before-inline-child]
+[test: c4: ps-comment-in-second-empty-block-before-inline-child]
+[test: c4: ls-comment-after-description-with-leading-directive]
+[test: c4: ls-comment-after-description-text-on-next-line]
+[test: c4: ls-comment-after-two-description-semicolons]
+[test: c4: ls-directive-line-then-prefixed-call]
+[test: c4: ls-description-before-call-with-end-directive]
+[test: c4: ls-empty-block-after-split-named-argument]
+[test: c4: ls-empty-block-after-comment-line]
+[test: c4: ls-empty-block-after-directive-line]
+[test: c4: ls-empty-block-after-call-end-directive]
+[test: c4: ls-empty-block-after-call-end-comment]
+[test: c4: ls-empty-block-before-body-opener-comment]
+
 agentflow 図をふつうの配置で印字するときは、図は既定の大きさより小さく、
 mermaid.js がコメントを残すので、そこで行は結ばれません。
 詳しくは [Default size branches](./agentflow.ja.md#default-size-branches)
@@ -22406,6 +22604,10 @@ mermaid.js が、字下げのないディレクティブの行を拒否するた
 ブロックの最初では行ごと除きます。
 コメントを移して `comment-takes-line-break` の差異を修復しません。
 すべてのセミコロンと Unicode の区間境界を保ちます。
+ただし、コメントの前の区間境界は、
+行の規則が無視するセミコロンが 2 つ続いた後でも、
+改行として印字することがあります。
+詳しくは [コメント](./c4.ja.md#コメント) を参照してください。
 保つ `;` を含む区間は、ほかの場所と同じように整形します。
 例外は、行の規則が無視する `;` が整形で変わる所と、
 説明ブロックです（[説明ブロック](./c4.ja.md#説明ブロック)を参照）。
@@ -22427,6 +22629,8 @@ mermaid.js が、字下げのないディレクティブの行を拒否するた
 [fixture: c4/line-rule-and-semicolons/semicolon-suffix-spacing]
 [fixture: c4/trailing-whitespace/semicolon-line]
 [test: c4: ls-line-rule-segments]
+[test: c4: ls-comment-after-two-description-semicolons]
+[test: c4: ps-comment-after-description-semicolons-around-directive]
 
 ## Venn の暗黙の text とテキストの行規則
 
