@@ -672,10 +672,10 @@ export function printBlock<Statement extends Positioned>(
 ): PrintedBlock {
   const { statements } = bounds
   const kept = keptLinesOfBlock(source, rules)
-  // Venn takes `indentationAfterTitle` only for a line of `%%` alone.
   const breaksAfterTitle =
     source.root.body.type === "SequenceDiagram" ||
-    source.root.body.type === "RequirementDiagram"
+    source.root.body.type === "RequirementDiagram" ||
+    source.root.body.type === "VennDiagram"
 
   /**
    * The end of the gap that is kept as written from `start` within a line: the
