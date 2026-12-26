@@ -936,13 +936,19 @@ gitgraph/escaped-quotes/quote-opened-in-an-earlier-statement-kept]
 A string is passed over in two cases, since the two readings meet again at a
 later line: where a comment follows its quote and the string of the tree closes
 at the one `"` left on that line, with at most a comment after it; and where
-nothing follows its quote on the line and the string of the tree closes at the
-one `"` of the next line, which 10.9.8 reads as an accessibility statement or a
-comment, with nothing after it. In both, no backslash escapes that `"` and no
-`%%` precedes it on its line.
+nothing or a comment with no `"` follows its quote on the line and the string of
+the tree closes at the one `"` of a later line, with nothing after it, where
+10.9.8 reads all up to the end of that line as accessibility statements and
+comments. In both, no backslash escapes that `"` and no `%%` precedes it on its
+line.
 
 [fixture: gitgraph/escaped-quotes/comment-after-quote-spaced] [fixture:
-gitgraph/escaped-quotes/accessibility-line-after-quote-spaced]
+gitgraph/escaped-quotes/accessibility-line-after-quote-spaced] [fixture:
+gitgraph/escaped-quotes/percent-comment-before-accessibility-line-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-empty-line-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-another-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-block-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-statement-kept]
 
 Where a `%%` precedes the `"`, the text is kept, also where 10.9.8 draws the
 same after formatting.

@@ -985,13 +985,18 @@ gitGraph
 後の行で 2 つの読みが一致するためです。
 引用符の後で 10.9.8 がコメントを読み、木の文字列が同じ行の 1 つの `"` で閉じて、
 後にコメントしかない場合。
-引用符の後に何もなく、
-次の行を 10.9.8 がアクセシビリティの文かコメントとして読み、
-木の文字列がその行の 1 つの `"` で閉じて、後に何もない場合。
+引用符の後の同じ行に何もないか、`"` のないコメントだけが続き、
+木の文字列が後の行の 1 つの `"` で閉じて、その行の `"` の後に何もなく、
+そこまでを 10.9.8 がアクセシビリティの文とコメントだけとして読む場合。
 どちらも、`"` は逃がしがなく、前に `%%` がないものに限ります。
 
-[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced] [fixture:
-gitgraph/escaped-quotes/accessibility-line-after-quote-spaced]
+[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-quote-spaced]
+[fixture: gitgraph/escaped-quotes/percent-comment-before-accessibility-line-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-empty-line-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-another-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-block-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-statement-kept]
 
 `"` の前に `%%` がある場合は、整形後も同じ図でも残します。
 

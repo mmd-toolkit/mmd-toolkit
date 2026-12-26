@@ -697,13 +697,16 @@ pie
 [fixture: pie/escaped-quotes/quote-after-a-comment-line-kept]
 [fixture: pie/escaped-quotes/quote-opened-at-a-closing-quote-kept]
 
-引用符の後が値だけで、次の行を 10.9.8 が title、アクセシビリティの文、
-コメントとして読み、その行の逃がしのない 1 つの `"` で木の文字列が閉じ、
-`"` の前に `%%` がなく、後が整形後の形の値（`: 2`）なら、
-この文字列は飛ばします。
+引用符の後が値だけで、木の文字列が後の行の逃がしのない 1 つの `"` で閉じ、
+その行の終わりまでを 10.9.8 が title、アクセシビリティの文、
+コメントだけとして読み、その行の `"` の前に `%%` がなく、
+後が整形後の形の値（`: 2`）なら、この文字列は飛ばします。
 後の行で 2 つの読みが一致するためです。
 
 [fixture: pie/escaped-quotes/title-line-after-quote-spaced]
+[fixture: pie/escaped-quotes/title-line-after-empty-line-spaced]
+[fixture: pie/escaped-quotes/title-line-after-accessibility-line-spaced]
+[fixture: pie/escaped-quotes/title-line-after-block-spaced]
 
 値が整形後の形でなければ残します。
 整形がその行を変えるためです。

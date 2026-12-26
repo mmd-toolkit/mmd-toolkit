@@ -671,12 +671,16 @@ pie/escaped-quotes/quote-after-a-comment-line-kept] [fixture:
 pie/escaped-quotes/quote-opened-at-a-closing-quote-kept]
 
 A string is passed over where only the value follows its quote on the line and
-the string of the tree closes on the next line, which 10.9.8 reads as a title,
-an accessibility statement, or a comment: at the one `"` there, one that no
-backslash escapes and no `%%` precedes, followed by the value as it is printed
-(`: 2`). The two readings meet again at a later line.
+the string of the tree closes on a later line, where 10.9.8 reads all up to the
+end of that line as titles, accessibility statements, and comments: at the one
+`"` of that line, one that no backslash escapes and no `%%` precedes, followed
+by the value as it is printed (`: 2`). The two readings meet again at a later
+line.
 
-[fixture: pie/escaped-quotes/title-line-after-quote-spaced]
+[fixture: pie/escaped-quotes/title-line-after-quote-spaced] [fixture:
+pie/escaped-quotes/title-line-after-empty-line-spaced] [fixture:
+pie/escaped-quotes/title-line-after-accessibility-line-spaced] [fixture:
+pie/escaped-quotes/title-line-after-block-spaced]
 
 A value in another form is kept, since formatting would change that line.
 

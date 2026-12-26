@@ -251,7 +251,7 @@ function findEscapedQuote(source: Source): number {
   const escaped = findStringsOfOldestVersion(text, isGitgraph, () => text).find(
     ([first, last]) =>
       indexOfEscapedQuote(text.slice(first, last + 1)) !== -1 &&
-      !meetsAtNextLine(isGitgraph, text.slice(last + 1)),
+      !meetsAtLaterLine(isGitgraph, text.slice(last + 1)),
   )
   if (escaped === undefined) return Infinity
   const [open, close] = escaped
@@ -339,31 +339,47 @@ function indexOfEscapedQuote(text: string): number {
  * Whether the two readings meet again at a later line, where `text` follows the
  * quote that closes a string for 10.9.8. The string of the tree ends at the one
  * `"` of its last line, one that no backslash escapes and no `%%` precedes
- * there, and 10.9.8 opens no string at it: in a gitGraph it can stand in the
+ * there, and 10.9.8 opens no string at it: in a gitGraph it can stand in a
  * comment that follows the closing quote, with at most a comment after it; else
- * it stands on the next line, which 10.9.8 reads as a title, an accessibility
- * statement, or a comment, so what follows it there is already as printed.
+ * it stands on a later line, at the end of what 10.9.8 reads outside a string:
+ * comments, accessibility statements, and in a pie chart lines that start with
+ * `title`, so what follows it there is already as printed. 10.9.8 reads such a
+ * line as a title only where no character of a word follows `title`, and
+ * rejects the others before and after formatting.
  */
-function meetsAtNextLine(isGitgraph: boolean, text: string): boolean {
-  const [line, next = ""] = text.split("\n", 2)
+function meetsAtLaterLine(isGitgraph: boolean, text: string): boolean {
+  const quote = text.indexOf('"')
+  if (quote === -1) return false
+  const line = text.slice(0, endOfLine(text, 0))
   const start = line.trimStart()
-  const inComment = isGitgraph && isComment(start, 0, true)
+  const startsComment = isGitgraph && isComment(start, 0, true)
+  const inComment = startsComment && quote < line.length
+  const lastEnd = endOfLine(text, quote)
   if (!inComment) {
-    if (isGitgraph ? start !== "" : readAfterValue(start)?.trim() !== "")
-      return false
-    const indent = next.length - next.trimStart().length
-    const below = text.slice(line.length + 1)
-    if (endOfQuoteless(below, indent, isGitgraph) !== next.length) return false
+    const lineEnds = isGitgraph
+      ? startsComment || start === ""
+      : readAfterValue(start)?.trim() === ""
+    if (!lineEnds) return false
+    let index = line.length
+    while (index < lastEnd) {
+      if (isWhitespace(text[index])) {
+        index++
+        continue
+      }
+      const end = endOfQuoteless(text, index, isGitgraph)
+      if (end === index) return false
+      index = end
+    }
+    if (index !== lastEnd) return false
   }
-  const last = inComment ? line : next
-  const quote = last.indexOf('"')
-  if (quote === -1 || quote !== last.lastIndexOf('"')) return false
-  if (last.slice(0, quote).includes("%%")) return false
+  const before = text.slice(text.lastIndexOf("\n", quote) + 1, quote)
+  if (before.includes("%%")) return false
   // A `"` that a backslash escapes closes no string of the tree.
   let backslashes = 0
-  while (last[quote - 1 - backslashes] === "\\") backslashes++
+  while (before.at(-1 - backslashes) === "\\") backslashes++
   if (backslashes % 2 === 1) return false
-  const rest = last.slice(quote + 1)
+  const rest = text.slice(quote + 1, lastEnd)
+  if (rest.includes('"')) return false
   if (inComment) {
     const comment = rest.trim()
     return comment === "" || isComment(comment, 0, false)
