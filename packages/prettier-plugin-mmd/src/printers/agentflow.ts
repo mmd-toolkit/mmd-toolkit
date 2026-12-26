@@ -7,7 +7,11 @@ import type {
   Range,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
+import {
+  type GraphLayouts,
+  graphStatementLayout,
+  holdsCommentDirectionOnLaterLine,
+} from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import {
@@ -40,7 +44,7 @@ import {
   statementListsOf,
 } from "./agentflow-layout.ts"
 import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
-import { expectToken, isLineBreak } from "./layout.ts"
+import { expectToken, isLineBreak, keptAsWritten } from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
   findGraphHeaderEnd as findHeaderEnd,
@@ -76,13 +80,17 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
           read,
         )
       }
-      return layoutStatement(
-        source,
-        classified.statement,
-        findPrintedEnd(source, statement),
-        nested,
-        read,
-      )
+      const end = findPrintedEnd(source, statement)
+      if (
+        holdsCommentDirectionOnLaterLine(
+          source,
+          [statement.range[0], end],
+          findAgentflowKeptLines(source).verbatim,
+        )
+      ) {
+        return keptAsWritten(statement.range[0], end)
+      }
+      return layoutStatement(source, classified.statement, end, nested, read)
     },
   )
 
