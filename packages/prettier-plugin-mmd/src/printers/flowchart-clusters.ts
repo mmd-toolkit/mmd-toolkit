@@ -526,7 +526,7 @@ function flowMembersByEnd(
   const flows = findNodes(
     source.root.body,
     (node) => node.type === "AgentflowFlowStatement",
-  ) as AgentflowFlowStatement[]
+  )
   const members = new Map(
     flows.map((flow) => [flow.range[1], findFlowMembers(source, flow.body)]),
   )
