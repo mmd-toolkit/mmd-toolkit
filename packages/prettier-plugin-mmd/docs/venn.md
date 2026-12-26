@@ -185,10 +185,10 @@ venn-beta
 
 A line of only directives stands at the first column instead where a line before
 it ends with `title`, in any letter case, as a name or at the end of a `style`
-value, with nothing after it but directives that touch it and then spaces and
-tabs. mermaid.js removes the directives and the comment lines before it reads
-the text, and reads `title`, the line feed, and the indentation of the directive
-line as a title
+value, with nothing after it but directives that touch it, a `;` that mermaid.js
+ignores, and spaces and tabs. mermaid.js removes the directives and the comment
+lines before it reads the text, and reads `title`, the line feed, and the
+indentation of the directive line as a title
 ([rule 12](../../spec/docs/diagrams/venn.md#units-and-contexts)). It rejects
 that title, except after a `style` value with text before `title`: there it
 takes `title` off the value and reads the indentation as the title of the
@@ -201,7 +201,8 @@ indentation/directive-after-set-named-title-with-trailing-space] [fixture:
 indentation/directive-after-set-named-uppercase-title] [fixture:
 indentation/directive-after-text-named-title] [fixture:
 indentation/directive-after-style-value-title] [fixture:
-indentation/directive-after-style-value-of-title-alone]
+indentation/directive-after-style-value-of-title-alone] [fixture:
+indentation/directive-after-title-with-directive-and-ignored-semicolon]
 
 The line is indented as any other where a directive on the line of `title` has
 whitespace before it, or where the line that mermaid.js then reads is empty,
@@ -309,8 +310,8 @@ venn/blank-lines/whitespace-before-empty-braces]
 An empty line is printed after a line that ends with `title`, in any letter
 case, as a name or at the end of a `style` value, where mermaid.js would
 otherwise read the next line with it as a title. mermaid.js reads `title`, one
-whitespace character, a line feed included, and the characters after it that are
-not a line feed as a title
+whitespace character, a line feed included, and the characters after it up to a
+`#`, a `;`, or a line feed as a title
 ([rule 12](../../spec/docs/diagrams/venn.md#units-and-contexts)); with the empty
 line, the character after the first line feed is a line feed. A space left at
 the end of the line would do the same, but editors remove it, and without it the
@@ -319,11 +320,12 @@ diagram is rejected or takes a title.
 the empty line that sequence and requirement diagrams print for the same gap.
 mermaid.js removes a comment line together with the empty lines and the lines of
 directives before it, so the empty line stands after the last comment line that
-follows. No empty line is needed before lines of directives that touch each
-other, which stand at the first column (see [Indentation](#indentation)), or at
-the end of the text.
+follows. No empty line is needed at the end of the text, or before lines of
+directives that touch each other and that no comment line follows, which stand
+at the first column (see [Indentation](#indentation)).
 
 [fixture: venn/blank-lines/title-as-set-name] [fixture:
+venn/blank-lines/uppercase-title-as-set-name] [fixture:
 venn/blank-lines/title-as-style-value] [fixture:
 venn/blank-lines/title-before-ignored-semicolon-and-space] [fixture:
 venn/blank-lines/title-before-percent-line] [fixture:

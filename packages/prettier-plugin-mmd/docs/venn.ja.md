@@ -203,8 +203,8 @@ venn-beta
 
 ただし、ディレクティブだけの行の前の行が、
 名前か `style` の値の末尾の `title` (大文字小文字は問いません) と、
-それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
-そのディレクティブの行を 1 桁目に置きます。
+それに接するディレクティブ、mermaid.js が無視する `;`、
+行末の空白とタブだけで終わる場合は、そのディレクティブの行を 1 桁目に置きます。
 mermaid.js はテキストを読む前にディレクティブとコメント行を除くので、
 `title` と改行とディレクティブの行の字下げが題として読まれます
 ([規則 12](../../spec/docs/diagrams/venn.ja.md#単位と文脈))。
@@ -220,6 +220,7 @@ mermaid.js はその題を拒否します。
 [fixture: indentation/directive-after-text-named-title]
 [fixture: indentation/directive-after-style-value-title]
 [fixture: indentation/directive-after-style-value-of-title-alone]
+[fixture: indentation/directive-after-title-with-directive-and-ignored-semicolon]
 
 `title` の行のディレクティブの前に空白がある場合と、
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
@@ -333,19 +334,21 @@ Venn 図の空行にもこの形を与えます。
 名前か `style` の値の末尾です) の後には、
 mermaid.js が次の行と合わせて題に読む場合に、空行を印字します。
 mermaid.js は `title`、改行を含む空白 1 文字、
-改行でない文字の並びを題に読みます
-([規則 12](../../spec/docs/diagrams/venn.md#units-and-contexts))。
+`#` か `;` か改行の前までの文字を題に読みます
+([規則 12](../../spec/docs/diagrams/venn.ja.md#単位と文脈))。
 空行があると、最初の改行の次の文字が改行になります。
 行末に空白を残しても同じになりますが、編集ツールが消すことが多く、
 消えると図が拒否されるか、題が付きます。
-[規則 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-により、同じ隙間にシーケンス図と要求図が印字する空行を使います。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) により、
+同じ隙間にシーケンス図と要求図が印字する空行を使います。
 mermaid.js はコメント行を、その前の空行とディレクティブの行ごと取り除くので、
 空行は後に続く最後のコメント行の後に置きます。
-互いに接するディレクティブだけの行は 1 列目に置くので
-([字下げ](#indentation)を参照)、その前とテキストの末尾には、空行は要りません。
+テキストの末尾には、空行は要りません。
+互いに接するディレクティブだけの行が続き、その後にコメント行がないときも、
+その行を 1 桁目に置くので ([字下げ](#indentation)を参照)、空行は要りません。
 
 [fixture: venn/blank-lines/title-as-set-name]
+[fixture: venn/blank-lines/uppercase-title-as-set-name]
 [fixture: venn/blank-lines/title-as-style-value]
 [fixture: venn/blank-lines/title-before-ignored-semicolon-and-space]
 [fixture: venn/blank-lines/title-before-percent-line]
