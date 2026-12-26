@@ -317,8 +317,8 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
 
   /**
    * Whether the `;` at `offset` follows the `}` or the `end` that closes a
-   * block and is the only `;` token of its line (docs/state.md, Composite
-   * states; docs/er.md, Statements one per line).
+   * block and is the only `;` token of its line outside its directives
+   * (docs/state.md, Composite states; docs/er.md, Statements one per line).
    */
   function closesBlock(offset: number): boolean {
     const line = text.lastIndexOf("\n", offset) + 1
@@ -327,8 +327,10 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     const onLine = root.tokens.filter(
       (token) => line <= token.range[0] && token.range[0] < lineEnd,
     )
-    if (onLine.filter((token) => token.value.includes(";")).length !== 1)
-      return false
+    const semicolons = onLine.filter(
+      (token) => token.type !== "Directive" && token.value.includes(";"),
+    )
+    if (semicolons.length !== 1) return false
     const closer = onLine.findLast((token) => token.range[1] <= offset)
     return (
       closer !== undefined &&

@@ -208,8 +208,8 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
-本体か namespace の `}` の直後の、
-行の規則が無視する `;` がその行で唯一の `;` であれば、その `;` を消し、
+本体か namespace の `}` の直後の、行の規則が無視する `;` が、
+ディレクティブを除けばその行で唯一の `;` であれば、その `;` を消し、
 `}` は単独の行に置きます。
 `class Alpha { +style:#x };` は `;` なしで印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
@@ -221,6 +221,7 @@ Prettier は、入れ子のブロックの閉じる行をそう印字します�
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-dropped]
 [fixture: member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
 [fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
+[fixture: member-bodies/namespace-closing-braces-before-a-directive-with-a-semicolon]
 
 その `;` の後に、空白だけを挟んで外側の namespace の `}` が続き、
 その `}` が自分の行に移るときも、同じに落とします。

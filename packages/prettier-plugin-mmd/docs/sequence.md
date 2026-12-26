@@ -1926,14 +1926,33 @@ statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-a-separ
 statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
 [fixture: statements-one-per-line/end-kept-after-a-parted-value-and-a-separator]
 
-A `;` that separates statements after such an `end`, with only whitespace
+A `;` that separates statements after such an `end`, or after a divider that
+goes to a line of its own, with only whitespace, directives, and other such `;`
 between the two, is dropped too, unless a comment or a directive follows the
-`;`: `A->>B: #35;; end; end` is printed `A ->> B: #35;;`, `end`, and `end`.
+`;`: `A->>B: #35;; end; end` is printed `A ->> B: #35;;`, `end`, and `end`,
+`end%%{a}%%;` is printed `end %%{a}%%`, and `end; %%{a}%%;` is printed
+`end; %%{a}%%`.
 
 [fixture:
 statements-one-per-line/separator-semicolon-after-an-end-before-an-end-dropped]
 [fixture:
 statements-one-per-line/separator-semicolon-before-a-directive-after-an-end-kept]
+[fixture:
+statements-one-per-line/separator-semicolon-after-a-directive-after-an-end-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-a-directive-with-a-semicolon-after-an-end-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-a-divider-on-its-own-line-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-a-divider-before-an-end-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-an-else-after-a-style-line-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-an-and-after-a-style-line-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-an-option-after-a-style-line-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-a-kept-semicolon-before-a-directive-dropped]
 
 A divider that goes to a line of its own does not keep the `end` before it on
 its line, with only `;` and whitespace between the two: `A->>B: #35;; end; else`
@@ -2651,7 +2670,9 @@ names: `A->>B: m%%{x}%%` is printed `A ->> B: m %%{x}%%`.
 Prettier prints a block comment that follows something on its line with one
 space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 
-[fixture: directives/line-end-touching-spaced]
+[fixture: directives/line-end-touching-spaced] [fixture:
+directives/line-end-after-a-divider-on-its-own-line-spaced] [fixture:
+directives/line-end-after-a-divider-on-its-own-line-before-a-semicolon-spaced]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;

@@ -53221,3 +53221,45 @@ describe("a line separator on an agentflow line with semicolons", () => {
     await expectKept(input, output)
   })
 })
+
+describe("a line separator between two statements of a block line", () => {
+  it.each([
+    [
+      "block: keeps U+2028 between an `end` and a `;` that is a node",
+      'block\nblock:a\nblock:b\nx["style:#x"] end\u2028; end\n',
+      'block\n  block: a\n    block: b\n      x["style:#x"] end\u2028;\n  end\n',
+    ],
+    [
+      "block: keeps U+2029 between an `end` and a `;` that is a node",
+      'block\nblock:a\nblock:b\nx["style:#x"] end\u2029; end\n',
+      'block\n  block: a\n    block: b\n      x["style:#x"] end\u2029;\n  end\n',
+    ],
+    [
+      "block: keeps U+2028 between an `end` and a label that holds a `;`",
+      'block\nblock:a\nx["style:#x"] end\u2028y["a;b"]\n',
+      'block\n  block: a\n    x["style:#x"] end\u2028y["a;b"]\n',
+    ],
+    [
+      "block: adds no space after a U+2028 before an `end`",
+      'block\nblock\nA["style: #z;"];\u2028end;B\n',
+      'block\n  block\n    A["style: #z;"] ;\u2028end;B\n',
+    ],
+    [
+      "block: adds no space after a U+2028 and a space before an `end`",
+      'block\nblock\nA["style: #z;"];\u2028 end;B\n',
+      'block\n  block\n    A["style: #z;"] ;\u2028 end;B\n',
+    ],
+    [
+      "block: adds no space after a U+2029 before an `end`",
+      'block\nblock\nA["style: #z;"];\u2029end;B\n',
+      'block\n  block\n    A["style: #z;"] ;\u2029end;B\n',
+    ],
+    [
+      "flowchart: drops a U+2028 at the end of such a line",
+      'flowchart TD\nsubgraph G\nA\nend\u2028subgraph H; B["n;m"]; end\u2028\n',
+      'flowchart TD\n  subgraph G\n    A\n  end subgraph H; B["n;m"];\n  end\n',
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
