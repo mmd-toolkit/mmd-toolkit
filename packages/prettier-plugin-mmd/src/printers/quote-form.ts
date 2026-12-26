@@ -32,7 +32,10 @@ import { shortestNumber } from "./number-form.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
-import { findRequirementKeptLines } from "./requirement-kept-lines.ts"
+import {
+  findRequirementKeptLines,
+  findRequirementPercentDirectionLines,
+} from "./requirement-kept-lines.ts"
 import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -1810,14 +1813,20 @@ function isKept(source: Source, offset: number): boolean {
 /**
  * Whether every `;` of a line of a requirement diagram lies in a closed
  * directive. mermaid.js removes the directive before it reads the line, so
- * such a `;` keeps no text in its quotes (docs/requirement.md, Directives).
+ * such a `;` keeps no text in its quotes (docs/requirement.md, Directives). A
+ * line that is kept for a `%% direction` keeps them: a statement stands after
+ * the name on that line, and a name without quotes would take it in.
  */
 function keptForDirectiveSemicolons(
   source: Source,
   line: number,
   offset: number,
 ): boolean {
-  if (source.root.diagramType !== "requirement") return false
+  if (
+    source.root.diagramType !== "requirement" ||
+    findRequirementPercentDirectionLines(source).has(line)
+  )
+    return false
   const text = withoutClosedDirectives(source, line, lineEndOf(source, offset))
   return !text.includes(";")
 }
