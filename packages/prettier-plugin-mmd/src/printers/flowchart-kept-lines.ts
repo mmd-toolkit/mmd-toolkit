@@ -14,7 +14,6 @@ import {
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
-  completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   lineEndOf,
@@ -110,35 +109,36 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   ])
   const ownIndentation = new Set(directionText)
   const kept = { joined, verbatim, ownIndentation }
-  const lines = completeKeptLines(source, kept)
-  const blockTerminators = joinBlocksBeforeMemberSemicolons(
-    source,
-    joined,
-    lines.verbatim,
-  )
   // A nested header can keep the line of its parent's separator.
   const headerBlocks = new Map<FlowchartSubgraphStatement, number | "move">()
   const subgraphs = findNodes(
     root.body,
     (node) => node.type === "FlowchartSubgraphStatement",
+  ).reverse()
+  const blockTerminators = joinBlocksBeforeMemberSemicolons(
+    source,
+    kept,
+    joined,
+    (lines, join) => {
+      for (const subgraph of subgraphs) {
+        if (subgraph.type !== "FlowchartSubgraphStatement") continue
+        const blocks = findBlockRun(source, subgraph)
+        if (blocks.length === 0) continue
+        const end = findKeptHeaderEnd(source, subgraph, blocks, lines)
+        headerBlocks.set(subgraph, end ?? "move")
+        if (end === undefined) continue
+        // The block can start on the last line of a multiline name or title.
+        // The lines before it are not joined, so that the statements before
+        // the subgraph are split as elsewhere.
+        for (
+          let line = lineStartOf(source, blocks[0].range[0]);
+          line < end;
+          line = lineEndOf(source, line) + 1
+        )
+          join(line)
+      }
+    },
   )
-  for (const subgraph of subgraphs.reverse()) {
-    if (subgraph.type !== "FlowchartSubgraphStatement") continue
-    const blocks = findBlockRun(source, subgraph)
-    if (blocks.length === 0) continue
-    const end = findKeptHeaderEnd(source, subgraph, blocks, lines)
-    headerBlocks.set(subgraph, end ?? "move")
-    if (end === undefined) continue
-    // The block can start on the last line of a multiline name or title. The
-    // lines before it are not joined, so that the statements before the
-    // subgraph are split as elsewhere.
-    for (
-      let line = lineStartOf(source, blocks[0].range[0]);
-      line < end;
-      line = lineEndOf(source, line) + 1
-    )
-      joined.add(line)
-  }
   for (const line of findLinesBeforeDirectionStatement(
     source,
     statements,
@@ -225,7 +225,7 @@ function findKeptHeaderEnd(
     if (at === undefined) continue
     // The header's `;` would stand before the statements of the body.
     const offset = source.root.tokens[at].range[0]
-    if (addsMemberAfterMovedBlock(source, offset, kept)) return keptEnd
+    if (addsMemberAfterMovedBlock(source, block, offset, kept)) return keptEnd
   }
   return undefined
 }

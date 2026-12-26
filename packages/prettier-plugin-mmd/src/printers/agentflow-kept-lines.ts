@@ -100,12 +100,8 @@ export function findAgentflowKeptLines(
   ])
   const blockTerminators = joinBlocksBeforeMemberSemicolons(
     source,
+    { joined, verbatim, ownIndentation: new Set(directionText) },
     joined,
-    completeKeptLines(source, {
-      joined,
-      verbatim,
-      ownIndentation: new Set(directionText),
-    }).verbatim,
   )
   const beforeDirection = findLinesBeforeDirectionStatement(
     source,

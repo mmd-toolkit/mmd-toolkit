@@ -2309,10 +2309,24 @@ semicolons/flow-data-header-block-new-member-semicolon-kept] [fixture:
 semicolons/flow-block-new-member-semicolon-kept] [fixture:
 semicolons/flow-block-before-later-member-semicolon-kept]
 
-This rule does not keep a block of a flow on the line where an earlier statement
-of the flow, or a flow closed before it, already gives `;`, or where a `global`
-holds one, as it is written or as a block of the `global` leaves it when it
-moves.
+A block of a `flow` or of a `global` also stays where the `;` would be printed
+on a line that is split into statements, also where the members would not
+change: the next formatting would put that `;` on a line of its own. A `;` is
+printed there before a directive, or before a comment that ends in a `;` that
+the line rule ignores, where no statement and no `end` follows on the line:
+`A accDescr {};%% style:#x;` stays on one line. Where only a comment without a
+`;` follows, the `;` is dropped, and the block is printed on a line of its own.
+
+[fixture: semicolons/flow-block-before-split-line-semicolon-directive-kept]
+[fixture: semicolons/flow-block-before-split-line-semicolon-comment-kept]
+[fixture: semicolons/flow-block-after-member-before-split-line-semicolon-kept]
+[fixture: semicolons/global-block-before-split-line-semicolon-kept] [fixture:
+semicolons/flow-block-before-dropped-semicolon-and-comment-moved]
+
+Apart from that, this rule does not keep a block of a flow on the line where an
+earlier statement of the flow, or a flow closed before it, already gives `;`, or
+where a `global` holds one, as it is written or as a block of the `global`
+leaves it when it moves.
 
 [fixture: semicolons/flow-block-after-member-semicolon-moved] [fixture:
 semicolons/flow-block-after-closed-member-semicolon-moved] [fixture:
@@ -2327,14 +2341,19 @@ member may follow, the block stays on the line also then.
 
 [fixture: semicolons/flow-block-after-has-own-property-kept]
 
-A `;` of a `global` takes `;` out of every flow, so a block of a `global`
-changes the members where a flow lists `;` and no `global` holds one yet:
-`global accDescr {` followed by `};A-->click;` is then kept on these two lines.
+A `;` of a `global` takes `;` out of every flow, so a block of a `global` whose
+following `;` would be an element changes the members where a flow lists `;` and
+no `global` holds one yet: `global accDescr {` followed by `};A-->click;` is
+then kept on these two lines. That `;` is printed, and counts, also where the
+line it stands on stays for a block of a flow.
 
 [fixture: semicolons/global-block-new-member-semicolon-kept] [fixture:
-semicolons/global-block-kept-before-flow-block-moved]
+semicolons/global-block-kept-before-flow-block-moved] [fixture:
+semicolons/global-block-before-later-kept-semicolon-kept] [fixture:
+semicolons/global-block-before-unprinted-semicolon-moved]
 
-Otherwise this rule does not keep a block of a `global` on the line.
+Apart from these two cases, this rule does not keep a block of a `global` on the
+line.
 
 [fixture: semicolons/header-block-semicolon-no-flow-moved]
 

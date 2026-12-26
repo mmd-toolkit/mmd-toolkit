@@ -452,7 +452,8 @@ with the block on a line of its own that `;` would be a statement that changes
 the members of the subgraph: the statements of those lines stay together. In a
 subgraph, `A accDescr {` followed by `};B-->click;` is kept on these two lines,
 since with `accDescr` on a line of its own mermaid.js would list `;` among the
-members.
+members. That `;` is printed, and counts, also where the line it stands on stays
+for the description block of a nested subgraph header.
 
 [fixture:
 statements-one-per-line/empty-description-before-new-member-semicolon-kept]
@@ -464,11 +465,24 @@ statements-one-per-line/empty-description-before-new-member-semicolon-directive-
 [fixture:
 statements-one-per-line/empty-description-before-later-member-semicolon-kept]
 [fixture:
-statements-one-per-line/empty-description-new-member-semicolon-swimlane] [test:
-U+2028 between an empty description block and a `;` that would be a new member,
-in a flowchart]
+statements-one-per-line/empty-description-new-member-semicolon-swimlane]
+[fixture:
+statements-one-per-line/empty-description-before-nested-header-description-kept]
+[test: U+2028 between an empty description block and a `;` that would be a new
+member, in a flowchart]
 
-This rule does not keep the block on the line where the members would not
+The block also stays where the `;` would be printed on a line that is split into
+statements, also where the members would not change: the next formatting would
+put that `;` on a line of its own. A `;` is printed there before a directive
+that no statement and no `end` follows on the line:
+`A accDescr {};%%{init: {}}%%` in a subgraph stays on one line.
+
+[fixture:
+statements-one-per-line/empty-description-before-split-line-semicolon-kept]
+[fixture:
+statements-one-per-line/empty-description-after-member-before-split-line-semicolon-kept]
+
+Apart from that, the block is not kept on the line where the members would not
 change, as where an earlier statement of the subgraph or a subgraph closed
 before it already gives `;`, and where the `;` is not printed, as in `};B` and
 `};end`.

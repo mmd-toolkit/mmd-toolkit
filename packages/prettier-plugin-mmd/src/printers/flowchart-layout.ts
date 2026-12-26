@@ -4,6 +4,7 @@ import type {
   FlowchartSubgraphStatement,
   Node,
 } from "@mmd-toolkit/ast"
+import type { MermaidAst } from "../parser.ts"
 import {
   flowchartStyleListUse,
   addHeadingTitleRules,
@@ -38,9 +39,11 @@ import {
 import {
   holdsJoiningRegion,
   isDroppedSemicolon,
+  keepsStyleTerminator,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import {
   findDirectiveEndingAt,
   findStructuralToken,
@@ -476,4 +479,34 @@ function vertexStatementRules(
   })
   addEdgeIdAfterDataBlockRules(source, statement, rules)
   return rules
+}
+
+/** The lists of statements that the node holds, the diagram included. */
+export function flowchartStatementListsOf(
+  node: MermaidAst,
+): ReturnType<StatementListsOf> {
+  return node.type === "FlowchartDiagram" ||
+    node.type === "FlowchartSubgraphStatement"
+    ? [{ head: node.range[0], statements: node.body }]
+    : []
+}
+
+/**
+ * Whether a statement of the diagram is dropped: a `;` of its own, where the
+ * Db does not list it, unless a style terminator on a later line still ends
+ * the style before a removed comment (docs/flowchart.md, Semicolons).
+ */
+export function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
+  return (
+    statement.type === "FlowchartEmptyStatement" &&
+    !keepsStyleTerminator(source, statement.range[0])
+  )
+}
+
+/** The statements of a flowchart (see `DiagramStatements`). */
+export function flowchartStatements(source: Source): DiagramStatements {
+  return {
+    listsOf: flowchartStatementListsOf,
+    isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
+  }
 }

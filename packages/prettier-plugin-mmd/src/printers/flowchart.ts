@@ -3,18 +3,12 @@ import type {
   FlowchartDiagram,
   FlowchartStatement,
   FlowchartSubgraphStatement,
-  Node,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
-import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
-import {
-  keepsStyleTerminator,
-  lineEndOf,
-  separatorsDecideLineRule,
-} from "./kept-lines.ts"
+import { lineEndOf, separatorsDecideLineRule } from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -28,6 +22,9 @@ import {
   keptHeaderSpace,
 } from "./flowchart-kept-lines.ts"
 import {
+  flowchartStatementListsOf,
+  flowchartStatements,
+  isDroppedAtTopLevel,
   findSeveralWordsHeaderEnd,
   layoutStatement,
   layoutSubgraphHeader,
@@ -213,37 +210,9 @@ function printSubgraph(
   return printClosedBlock(header, block, endKeyword.value, depth, options)
 }
 
-/** The lists of statements that the node holds, the diagram included. */
-function statementListsOf(node: MermaidAst): ReturnType<StatementListsOf> {
-  return node.type === "FlowchartDiagram" ||
-    node.type === "FlowchartSubgraphStatement"
-    ? [{ head: node.range[0], statements: node.body }]
-    : []
-}
-
 /** Whether the node holds statements of its own. */
 function holdsStatements(node: MermaidAst): boolean {
-  return statementListsOf(node).length > 0
-}
-
-/**
- * Whether a statement of the diagram is dropped: a `;` of its own, where the
- * Db does not list it, unless a style terminator on a later line still ends
- * the style before a removed comment (docs/flowchart.md, Semicolons).
- */
-function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
-  return (
-    statement.type === "FlowchartEmptyStatement" &&
-    !keepsStyleTerminator(source, statement.range[0])
-  )
-}
-
-/** The statements of a flowchart (see `DiagramStatements`). */
-function flowchartStatements(source: Source): DiagramStatements {
-  return {
-    listsOf: statementListsOf,
-    isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
-  }
+  return flowchartStatementListsOf(node).length > 0
 }
 
 /**

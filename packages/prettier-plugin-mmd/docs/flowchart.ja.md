@@ -452,6 +452,9 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 subgraph の中の `A accDescr {` と、次の行の `};B-->click;` は、
 この 2 行のままにします。
 `accDescr` を独立した行に置くと、mermaid.js が `;` をメンバーに並べるためです。
+その `;` がある行が、
+入れ子の subgraph の見出しの説明ブロックのために残るときも、
+`;` は印字されるので、同じように数えます。
 
 [fixture: statements-one-per-line/empty-description-before-new-member-semicolon-kept]
 [fixture: statements-one-per-line/empty-descriptions-before-new-member-semicolon-kept]
@@ -459,9 +462,19 @@ subgraph の中の `A accDescr {` と、次の行の `};B-->click;` は、
 [fixture: statements-one-per-line/empty-descriptions-of-two-statements-kept]
 [fixture: statements-one-per-line/empty-description-before-later-member-semicolon-kept]
 [fixture: statements-one-per-line/empty-description-new-member-semicolon-swimlane]
+[fixture: statements-one-per-line/empty-description-before-nested-header-description-kept]
 [test: U+2028 between an empty description block and a `;` that would be a new member, in a flowchart]
 
-subgraph 内の先行する文か、
+その `;` が、文ごとに分ける行に印字されるときは、
+メンバーが変わらなくてもブロックは行に残します。
+次の整形が、その `;` を独立した行に置くためです。
+行で後ろに文も `end` もない指令の前では、`;` が印字されます。
+subgraph の中の `A accDescr {};%%{init: {}}%%` は 1 行のままにします。
+
+[fixture: statements-one-per-line/empty-description-before-split-line-semicolon-kept]
+[fixture: statements-one-per-line/empty-description-after-member-before-split-line-semicolon-kept]
+
+そのほかでは、subgraph 内の先行する文か、
 先に閉じた subgraph がすでに `;` を与えているときのように、
 メンバーが変わらないときは、この決まりではブロックを行に残しません。
 `};B` や `};end` のように `;` を印字しないときも同じです。
