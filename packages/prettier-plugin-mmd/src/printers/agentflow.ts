@@ -7,7 +7,11 @@ import type {
   Range,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
+import {
+  type GraphLayouts,
+  graphStatementLayout,
+  holdsCommentDirectionOnLaterLine,
+} from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import {
@@ -32,6 +36,8 @@ import {
   classifyAgentflowStatement,
   endsWithBlankName,
   findHeadingNameEnd,
+  findSemicolonsIgnoredUpTo,
+  findSemicolonsReadFrom,
   findNeededEndAfterSemicolon,
   isDroppedAtTopLevel,
   isEmptyDescriptionBlock,
@@ -40,7 +46,12 @@ import {
   statementListsOf,
 } from "./agentflow-layout.ts"
 import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
-import { expectToken, isLineBreak } from "./layout.ts"
+import {
+  type TextEdit,
+  expectToken,
+  isLineBreak,
+  keptAsWritten,
+} from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
   findGraphHeaderEnd as findHeaderEnd,
@@ -62,8 +73,27 @@ import {
 } from "./source.ts"
 
 /** A flow or global contributes its header to the layout of a joined line. */
-export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
-  graphStatementLayout<AgentflowStatement>(
+export const agentflowLayouts: GraphLayouts<AgentflowStatement> = {
+  // The text with the `:` must parse as the printed lines do. A `;` that the
+  // line rule would ignore once the line ends after the block separates its
+  // statements by a line break, and one that it ignored as written and reads
+  // on the split line is left out (docs/agentflow.md, Names and headings).
+  editsOnSplitLine: (source, lineStart, from, to, lineEnd) =>
+    [
+      ...findSemicolonsIgnoredUpTo(source, lineStart, from, to, lineEnd).map(
+        (offset): TextEdit => ({
+          range: [offset, offset + 1],
+          replacement: "\n",
+        }),
+      ),
+      ...findSemicolonsReadFrom(source, lineStart, from, to, lineEnd).map(
+        (offset): TextEdit => ({
+          range: [offset, offset + 1],
+          replacement: "",
+        }),
+      ),
+    ].toSorted((a, b) => a.range[0] - b.range[0]),
+  ...graphStatementLayout<AgentflowStatement>(
     findAgentflowKeptLines,
     (source, statement, nested, read) => {
       const classified = classifyAgentflowStatement(statement)
@@ -76,15 +106,20 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
           read,
         )
       }
-      return layoutStatement(
-        source,
-        classified.statement,
-        findPrintedEnd(source, statement),
-        nested,
-        read,
-      )
+      const end = findPrintedEnd(source, statement)
+      if (
+        holdsCommentDirectionOnLaterLine(
+          source,
+          [statement.range[0], end],
+          findAgentflowKeptLines(source).verbatim,
+        )
+      ) {
+        return keptAsWritten(statement.range[0], end)
+      }
+      return layoutStatement(source, classified.statement, end, nested, read)
     },
-  )
+  ),
+}
 
 /**
  * Prints the body of an agentflow and the nodes below it, to the end of the
@@ -304,6 +339,15 @@ function agentflowBlockRules(
       ) && agentflowLayouts.spacingChangesIgnored(source, from, to),
     neededEndAfterSemicolon: (statement) =>
       findNeededEndAfterSemicolon(source, statement),
+    // A statement printed as written can start on a line that is split, whose
+    // `;` mermaid.js then reads (docs/agentflow.md, Names and headings).
+    writtenReplacements: (statement, stretchStart) =>
+      findSemicolonsReadFrom(
+        source,
+        stretchStart,
+        Math.max(stretchStart, statement.range[0]),
+        findPrintedEnd(source, statement),
+      ).map((offset) => ({ range: [offset, offset + 1], text: "" })),
     keepsWhitespaceLineAfterComment: false,
     // A real comment after a separator needs no retained semicolon, unlike
     // flowchart's percent-as-vertex text (docs/agentflow.md, Comments).

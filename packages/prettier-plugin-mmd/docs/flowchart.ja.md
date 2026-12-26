@@ -426,6 +426,51 @@ statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-with-semicolon-subgraph-elsewhere]
 [fixture: statements-one-per-line/ignored-semicolon-before-later-semicolon-subgraph-swimlane]
 
+印字でメンバーから外れる `;` と、メンバーに増える `;` は、
+図全体でまとめて判断します。
+どの行の空白を整えても、説明ブロックで行を分けても、
+行の規則が無視するようになる `;` と、読むようになる `;` がこれに当たります。
+行を分けると mermaid.js が subgraph に載せるメンバーが変わる行は、
+ほかの行の空白でメンバーが保たれる場合を除き、書かれたままにします。
+subgraph の中で `A[style:#x];; accDescr {%%{b}%%d} B;` の上に
+`A-->click;style A fill:#f00,stroke:red;accDescr {};` があるときは、
+どちらの行も整形します。
+上の行の空白を整えると、mermaid.js がブロックの後の `;` を読むようになり、
+下の行を分けて失われるメンバーが保たれるためです。
+もう一方の行に、分けるブロックがある場合も同じです。
+上の行の文の前に `accDescr {%%{b}%%d2} C;` があると、そのブロックの後で分け、
+後ろの文の空白を整えてから、下の行を分けます。
+メンバーを保つ行がほかになければ、
+subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
+ブロックの後で分けると、
+メンバーである 2 つ目の `;` を行の規則が無視するようになるので、
+書かれたままにします。
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` も、
+分けると行の規則が最後の `;` を読むようになるので、書かれたままにします。
+
+[fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
+[fixture: statements-one-per-line/split-after-block-balanced-by-split-line]
+[fixture: statements-one-per-line/swimlane-split-after-block-kept]
+[fixture: statements-one-per-line/member-semicolon-before-split-description]
+[fixture: statements-one-per-line/read-semicolon-after-split-description]
+
+`;` という id の subgraph がある `flowchart` では、
+同じ id のどの `subgraph` の文が `;` のメンバーを与えるかも、
+上の並びと同じように比べます。
+そのため、`d` の下に `A[style:#x];; accDescr {%%{b}%%d} d;` がある subgraph で、
+同じ id の後の `subgraph` が `;` を持つ場合、この行は書かれたままにします。
+分けると後の文がそのメンバーを与えることになり、
+対象にする版の一部が図を違う形に描くからです
+([対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照)。
+`;` という id の subgraph がない場合、swimlane の図の場合、
+そのメンバーを与えるのが先の文の場合は、分けます。
+
+[fixture: statements-one-per-line/split-after-block-before-later-semicolon-subgraph-kept]
+[fixture: statements-one-per-line/split-after-block-before-later-semicolon]
+[fixture: statements-one-per-line/swimlane-split-after-block-before-later-semicolon-subgraph]
+[fixture: statements-one-per-line/split-after-block-after-earlier-semicolon-subgraph]
+
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。
 `A-->click;style A fill:red;B["a:b"]-->C#35;` では、
@@ -6029,6 +6074,7 @@ mermaid.js が文を取る順は読みません。
 [fixture: subgraph-header/blanks-after-block-generated-id-kept]
 [fixture: subgraph-header/blanks-after-block-two-blocks-kept]
 [fixture: subgraph-header/blanks-after-block-graph-kept]
+[fixture: subgraph-header/blanks-after-block-member-semicolon-kept]
 [fixture: subgraph-header/blanks-after-block-elk-vertex-kept]
 [fixture: subgraph-header/blanks-after-block-directive-kept]
 [fixture: subgraph-header/blanks-after-block-ignored-semicolon-kept]
