@@ -22,10 +22,8 @@ import type {
   RequirementBodyItem,
 } from "./requirement-layout.ts"
 import {
-  classContinuesOnNextLine,
   classifyRequirementStatement,
   findBlockBraces,
-  isUnquotedTitle,
   layoutBlockOpening,
   layoutBodyItem,
   layoutRequirementStatement,
@@ -142,7 +140,7 @@ function printDiagram(
       end: source.text.length,
       isTopLevel: true,
     },
-    statementBlockRules(source, options, header),
+    statementBlockRules(source, options),
   )
   return printDiagramBlock(
     source,
@@ -181,7 +179,7 @@ function printBody(
       end: closing.range[0],
       isTopLevel: false,
     },
-    bodyBlockRules(source, options, header),
+    bodyBlockRules(source, options),
   )
   return printClosedBlock(
     openingLine(header, block, false),
@@ -202,7 +200,6 @@ function printBody(
 function statementBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
-  header: Doc,
 ): BlockRules<RequirementStatement> {
   /** A direction brought to its colon stands at the first column. */
   function statementIndentation(
@@ -220,15 +217,6 @@ function statementBlockRules(
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    titleGap: {
-      after: (statement) =>
-        endsWithTitle(statement) &&
-        (statement.type !== "RequirementClassStatement" ||
-          classContinuesOnNextLine(source, statement)),
-      options,
-      depth: statementDepth,
-      header,
-    },
     keptIndentationOf: statementIndentation,
     writtenIndentationOf: statementIndentation,
   }
@@ -238,7 +226,6 @@ function statementBlockRules(
 function bodyBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
-  header: Doc,
 ): BlockRules<RequirementBodyItem> {
   return {
     indentationAfterTitle: indentationOf(options, itemDepth),
@@ -248,26 +235,5 @@ function bodyBlockRules(
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    titleGap: { after: endsWithTitle, options, depth: itemDepth, header },
-  }
-}
-
-/** Whether the final name or value can start a title (docs/requirement.md, Directives). */
-function endsWithTitle(
-  statement: RequirementStatement | RequirementBodyItem,
-): boolean {
-  switch (statement.type) {
-    case "RequirementRelationshipStatement":
-      return isUnquotedTitle(statement.right)
-    case "RequirementClassStatement":
-    case "RequirementClassShorthandStatement": {
-      const last = statement.cssClasses.at(-1)
-      return last !== undefined && isUnquotedTitle(last)
-    }
-    case "RequirementValueField":
-    case "RequirementElementField":
-      return isUnquotedTitle(statement.value)
-    default:
-      return false
   }
 }

@@ -160,9 +160,7 @@ export function findBlockBraces(
  * feed follow it (diagrams/requirement.md, The statement context, rule 1).
  * The grammar accepts no title there.
  */
-export function isUnquotedTitle(
-  name: RequirementName | RequirementLiteral,
-): boolean {
+function isUnquotedTitle(name: RequirementName | RequirementLiteral): boolean {
   if (name.type === "StringLiteral") return false
   const text = name.type === "RequirementIdentifier" ? name.name : name.value
   return toAsciiLowerCase(text) === "title"
@@ -375,18 +373,19 @@ export function layoutRequirementStatement(
  * outside strings, without directives or comment regions
  * (diagrams/requirement.md, The style context, rules 8 and 9).
  */
-function findClassBreak(
+function classBreaks(
   source: Source,
   statement: RequirementClassStatement,
-): Range | undefined {
+): Range[] {
+  const gaps: Range[] = []
   let from = statement.range[0]
   for (const token of findTokensBetween(source, ...statement.range)) {
     if (!isStructural(source, token)) continue
     const to = token.range[0]
-    if (textRead(source, from, to).includes("\n")) return [from, to]
+    if (textRead(source, from, to).includes("\n")) gaps.push([from, to])
     from = token.range[1]
   }
-  return undefined
+  return gaps
 }
 
 /**
@@ -400,10 +399,10 @@ function findClassBreak(
  * first line break are strings or read as `style-word` units; otherwise it
  * keeps its line break (docs/requirement.md, Styles and classes).
  */
-export function joinsClassStatement(
+function joinsClassStatement(
   source: Source,
   statement: RequirementClassStatement,
-  gap: Range | undefined = findClassBreak(source, statement),
+  gap: Range | undefined = classBreaks(source, statement).at(0),
 ): boolean {
   if (gap === undefined) return true
   return [...statement.names, ...statement.cssClasses]
@@ -419,16 +418,11 @@ export function classContinuesOnNextLine(
   source: Source,
   statement: RequirementClassStatement,
 ): boolean {
-  const gap = findClassBreak(source, statement)
-  return (
-    gap !== undefined &&
-    (!joinsClassStatement(source, statement, gap) ||
-      gapKeepsLineBreak(
-        source,
-        findKeptBreaks(source, ...statement.range),
-        ...gap,
-      ))
-  )
+  const gaps = classBreaks(source, statement)
+  if (gaps.length === 0) return false
+  if (!joinsClassStatement(source, statement, gaps[0])) return true
+  const kept = findKeptBreaks(source, ...statement.range)
+  return gaps.some(([from, to]) => gapKeepsLineBreak(source, kept, from, to))
 }
 
 /**

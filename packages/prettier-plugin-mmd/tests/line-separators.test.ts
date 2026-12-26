@@ -1437,6 +1437,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     'sequenceDiagram\n  participant P@{ "style":"x:#y" };\u2028;A->>title:;\n  P ->> A: ok\n',
   ],
   [
+    "U+2029 taken by an unclosed directive before a message to title",
+    "sequenceDiagram\nA->>B:style:#35;%%{init: {}\u2029;A->>title:;\n# h\nB->>A:y",
+    "sequenceDiagram\n  A->>B:style:#35;%%{init: {}\u2029;A->>title:;\n# h\n  B ->> A: y\n",
+  ],
+  [
     "U+2028 before a comment line after a message to title",
     "sequenceDiagram\nA->>title:\u2028%% c\n# h\nB->>A:y\n",
     "sequenceDiagram\n  A->>title:\u2028%% c\n# h\n  B ->> A: y\n",

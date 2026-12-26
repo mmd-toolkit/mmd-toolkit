@@ -2214,6 +2214,14 @@ comments/title-with-spaced-directive-before-hash] [fixture:
 comments/title-directive-touching-hash] [fixture:
 comments/title-in-continued-class-before-hash]
 
+If a line break between units of `class` remains before the name `title`, the
+lexer reads the name in the statement context. For example, formatting joins
+`class a` and `c,` but keeps the break before the comment line `%% c`. The name
+`title` on the next line can then start a title, so the following `# css` stays
+in the first column.
+
+[fixture: comments/title-in-class-after-joined-and-kept-breaks]
+
 A comment line before the header stands at the first column, and one at the end
 of a body or of the text stays on a line of its own. The first column reads
 better than the written indentation, for the reasons that

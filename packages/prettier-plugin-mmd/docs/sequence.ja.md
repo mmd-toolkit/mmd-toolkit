@@ -2694,16 +2694,52 @@ mermaid.js はディレクティブ、
 [fixture: directives/title-properties-directive]
 [fixture: directives/title-details-directive]
 
-行の規則は、同じ行に印字するブロックの見出しや前の文も、
-ディレクティブを除いて読みます。
-ディレクティブの外の U+2028 と U+2029 は、行の規則が読む範囲を区切ります。
-その直後からコメント行が始まることもあります。
+行の規則は、同じ行の前の文やブロックの見出しも含め、
+`title:` がある区間全体を読みます。
+次の例では、外側のループの `style:#x;` によって、
+内側のループの `title:` の後の `;` を無視します。
+コロンの直後に改行が来るため、`# h` は 1 桁目に残します。
+字下げすると、その空白が題の本文になります。
 
 [fixture: directives/title-id-after-loop-header]
+[fixture: directives/title-id-after-outer-loop-header]
+[fixture: directives/title-id-after-message-before-loop]
+[fixture: directives/title-id-after-message-before-else]
+[fixture: directives/title-id-after-par-header]
+
+出力
+([directives/title-id-after-outer-loop-header-output.mmd](../tests/fixtures/sequence/directives/title-id-after-outer-loop-header-output.mmd)):
+
+```mmd
+sequenceDiagram
+  loop style:#x;;loop inner;A ->> title:;
+# h
+    end
+  end
+```
+
+ディレクティブの外の U+2028 と U+2029 は、行の規則が読む範囲を区切ります。
+その直後からコメント行が始まることもあります。
+mermaid.js は行の規則を適用する前にディレクティブを取り除きます。
+[閉じていないディレクティブ](../../spec/docs/common.ja.md#ディレクティブの位置)
+では、引数の後の空白も取り除きます。
+こうして U+2029 を取り除くと、`style:#35;` と `title:;` が同じ区間に残り、
+行の規則が最後の `;` を無視します。
+
 [fixture: directives/title-id-after-style-split-by-directive]
 [fixture: directives/title-id-after-style-in-directive]
 [test: U+2028 between a participant with style data and a message to title]
 [test: U+2028 before a comment line after a message to title]
+[test: U+2029 taken by an unclosed directive before a message to title]
+
+`A->>title:%%{x y` の後に空白 2 個と `;` が続くと、
+ディレクティブが空白を 2 個とも取ります。
+その空白の前に改行があれば、改行も取ります。
+どちらも mermaid.js は `title:;` と読むため、
+次のメッセージは通常どおり字下げします。
+
+[fixture: directives/title-id-unclosed-directive-and-spaces]
+[fixture: directives/title-id-unclosed-directive-and-line-break]
 
 行末やディレクティブの間に印字する空白やタブも数えます。
 改行の前にその 1 文字だけがあれば、題の本文がありません。

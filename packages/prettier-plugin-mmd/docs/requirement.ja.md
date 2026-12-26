@@ -2312,6 +2312,15 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/title-directive-touching-hash]
 [fixture: comments/title-in-continued-class-before-hash]
 
+`class` の単位の間の改行が名前 `title` より前に残ると、
+字句解析器はその名前を文の文脈で読みます。
+例えば、`class a` と `c,` は同じ行に詰めても、
+コメント行 `%% c` の前の改行は残します。
+その次の行の `title` が題の始まりになり得るため、
+後に続く `# css` は 1 桁目に残します。
+
+[fixture: comments/title-in-class-after-joined-and-kept-breaks]
+
 ヘッダーの前のコメント行は 1 桁目に置き、ヘッダーより前の行は、
 書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は

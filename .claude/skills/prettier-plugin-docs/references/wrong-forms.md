@@ -1911,6 +1911,12 @@ Contents:
   touching `title` covered names alone, leaving out the last class in
   `element e:::abc, TITLE{`. The example of a mark touching a left name covered
   `title- satisfies -> b` alone, leaving out `title<- copies - a`.
+- The examples of block headers on the line of `title:` in a sequence diagram
+  covered only the innermost header. They missed `style` in an outer header and
+  in a message before a block or section. They also missed the whitespace an
+  unclosed directive takes, including a line feed or U+2029. In a requirement
+  diagram the examples of `class` missed a first break that disappears and a
+  later one that keeps `title` off the keyword's line.
 
 ## 4. Reviewing a change of these documents
 

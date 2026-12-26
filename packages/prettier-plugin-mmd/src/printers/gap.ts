@@ -10,14 +10,12 @@ import { builders, utils } from "prettier/doc"
 import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
 import {
   isBraceReadWithComment,
-  findKeptBreaks,
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
-  spansKeptBreaks,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
@@ -31,7 +29,7 @@ import {
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { readOnce } from "./collections.ts"
-import { joinsClassStatement } from "./requirement-layout.ts"
+import { classContinuesOnNextLine } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
 import {
@@ -230,6 +228,12 @@ export interface Gap {
   readonly trailing: ItemRun | null
   /** Items on lines of their own, in source order. */
   readonly lines: readonly ItemLine[]
+  /**
+   * The first item line left after removing comment lines and the blank
+   * and directive lines before them (common.md, Comment lines). At the end
+   * of the text this includes a last line without a line feed.
+   */
+  readonly firstAfterComments?: ItemLine
   /** Items on the line of the thing after the gap; null when there are none. */
   readonly leading: ItemRun | null
   /** Whether `leading` prints nothing but directives (see `ItemLine.directivesOnly`). */
@@ -398,20 +402,19 @@ export function readGap(
     dropsSeparatorsBeforeComments,
   })
   const ownLines: ItemLine[] = []
-  let ownLineRightAfter: ItemLine | undefined,
-    firstDirectiveLine: ItemLine | undefined
-  let emptyLineSeen = false
-  let whitespaceLineSeen = false
   // A removed comment line takes all preceding blank and directive lines
   // with it. Otherwise only the first line left after the title word matters
   // (common.md, Comment lines; docs/compatibility.md, A line of `%%` alone).
-  let canFollowTitle = true
+  let ownLineRightAfter: ItemLine | undefined,
+    firstAfterComments: ItemLine | undefined
+  let emptyLineSeen = false
+  let whitespaceLineSeen = false
 
   /** Whether dropping the spaces and tabs would expose a line of title text. */
   function readsPercentAsTitle(line: ScannedLine): boolean {
     const item = line.parts[0]?.item
     if (
-      !canFollowTitle ||
+      firstAfterComments?.directivesOnly === false ||
       item?.type !== "Comment" ||
       item.mark !== "%%" ||
       item.range[1] === item.range[0] + 2 ||
@@ -420,10 +423,10 @@ export function readGap(
       return false
     const indentation = options.indentationAfterTitle?.(trailing)
     if (indentation === undefined) return false
-    if (firstDirectiveLine === undefined) return !emptyLineSeen
+    if (firstAfterComments === undefined) return !emptyLineSeen
     return (
-      !firstDirectiveLine.blankBefore &&
-      (indentation !== "" || firstDirectiveLine.run.spaceWithin)
+      !firstAfterComments.blankBefore &&
+      (indentation !== "" || firstAfterComments.run.spaceWithin)
     )
   }
 
@@ -432,6 +435,12 @@ export function readGap(
     return toRun(source, line.parts, line.spaceAfter, {
       keepEndWhitespace: readsPercentAsTitle(line),
     })
+  }
+
+  /** A comment line takes the directive lines immediately before it. */
+  function recordLine(line: ItemLine): void {
+    if (!line.commentLinesOnly) firstAfterComments ??= line
+    else if (firstAfterComments?.directivesOnly) firstAfterComments = undefined
   }
 
   for (const line of rest) {
@@ -450,16 +459,20 @@ export function readGap(
     )
     ownLines.push(printed)
     if (line === lineRightAfter) ownLineRightAfter = printed
-    if (printed.commentLinesOnly) firstDirectiveLine = undefined
-    else if (printed.directivesOnly) firstDirectiveLine ??= printed
-    else canFollowTitle = false
+    recordLine(printed)
     emptyLineSeen = false
     whitespaceLineSeen = false
   }
+  const leading = readLine(last)
+  if (endsText && leading !== null)
+    recordLine(
+      toItemLine(source, last, leading, emptyLineSeen, whitespaceLineSeen),
+    )
   const gap: Gap = {
     trailing,
     lines: ownLines,
-    leading: readLine(last),
+    ...(firstAfterComments === undefined ? {} : { firstAfterComments }),
+    leading,
     leadingDirectivesOnly: printsOnlyDirectives(last.parts),
     leadingIndentation: indentationBefore(source, last),
     leadingStartsWithCommentLine: startsWithCommentLine(source, last.parts),
@@ -2368,14 +2381,11 @@ function titleCandidateBefore(
   if (word?.type !== "RequirementIdentifier") return undefined
   // A name joined to the line of `class` is read as a style word
   // (diagrams/requirement.md, The style context).
-  if (statement?.type === "RequirementClassStatement") {
-    const [start, end] = statement.range
-    if (
-      joinsClassStatement(source, statement) &&
-      !spansKeptBreaks(source, findKeptBreaks(source, start, end), start, end)
-    )
-      return undefined
-  }
+  if (
+    statement?.type === "RequirementClassStatement" &&
+    !classContinuesOnNextLine(source, statement)
+  )
+    return undefined
   return word.name
 }
 

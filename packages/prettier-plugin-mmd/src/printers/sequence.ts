@@ -17,7 +17,7 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import { expectToken, toAsciiLowerCase } from "./layout.ts"
+import { expectToken } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import type { Line } from "./lines.ts"
 import { indentationOf } from "./lines.ts"
@@ -152,7 +152,7 @@ function printDiagram(
       end: source.text.length,
       isTopLevel: true,
     },
-    sequenceBlockRules(source, options, 1, header),
+    sequenceBlockRules(source, options, 1),
   )
   return printDiagramBlock(
     source,
@@ -274,7 +274,7 @@ function openBlock(
     docs,
     source,
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
-    sequenceBlockRules(source, options, depth + 1, header),
+    sequenceBlockRules(source, options, depth + 1),
   )
   return { header: openingLine(header, block, false), block }
 }
@@ -303,27 +303,6 @@ function holdsStatements(node: MermaidAst): boolean {
   return statementListsOf(node).length > 0
 }
 
-/** Whether an empty text follows the participant id `title` and its colon. */
-function endsWithTitleColon(statement: SequenceStatement): boolean {
-  if (
-    (statement.type !== "SequenceMessageStatement" &&
-      statement.type !== "SequenceNoteStatement" &&
-      statement.type !== "SequenceLinkStatement" &&
-      statement.type !== "SequenceLinksStatement" &&
-      statement.type !== "SequencePropertiesStatement" &&
-      statement.type !== "SequenceDetailsStatement") ||
-    statement.text !== null
-  )
-    return false
-  const id =
-    statement.type === "SequenceMessageStatement"
-      ? statement.to
-      : statement.type === "SequenceNoteStatement"
-        ? statement.ids.at(-1)
-        : statement.id
-  return id !== undefined && toAsciiLowerCase(id.name) === "title"
-}
-
 /**
  * The block rules of a sequence diagram (see `BlockRules`): the blocks and
  * boxes hold statements, and no statement is dropped.
@@ -332,15 +311,8 @@ function sequenceBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
   depth: number,
-  header: Doc,
 ): BlockRules<SequenceStatement> {
   return {
-    titleGap: {
-      after: endsWithTitleColon,
-      options,
-      depth,
-      header,
-    },
     indentationAfterTitle: indentationOf(options, depth),
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),

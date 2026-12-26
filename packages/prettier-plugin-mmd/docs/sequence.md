@@ -2596,15 +2596,48 @@ directives/title-links-directive] [fixture:
 directives/title-properties-directive] [fixture:
 directives/title-details-directive]
 
-The line rule includes the block header and earlier statements printed on the
-same line, with their directives removed. A U+2028 or U+2029 outside a directive
-ends the segment that the rule reads. A comment line can start just after it.
+The line rule reads the whole segment that contains `title:`, including earlier
+statements and block headers on the same line. In the example below, `style:#x;`
+in the outer loop makes the rule ignore the `;` after `title:` in the inner
+loop. The line break then follows the colon directly, so `# h` stays in the
+first column. With indentation, the spaces would become the text of a title.
 
 [fixture: directives/title-id-after-loop-header] [fixture:
-directives/title-id-after-style-split-by-directive] [fixture:
+directives/title-id-after-outer-loop-header] [fixture:
+directives/title-id-after-message-before-loop] [fixture:
+directives/title-id-after-message-before-else] [fixture:
+directives/title-id-after-par-header]
+
+Output
+([directives/title-id-after-outer-loop-header-output.mmd](../tests/fixtures/sequence/directives/title-id-after-outer-loop-header-output.mmd)):
+
+```mmd
+sequenceDiagram
+  loop style:#x;;loop inner;A ->> title:;
+# h
+    end
+  end
+```
+
+A U+2028 or U+2029 outside a directive ends the segment and can be followed by a
+comment line. Before applying the line rule, mermaid.js removes directives,
+including the whitespace that an
+[unclosed directive](../../spec/docs/common.md#where-a-directive-is) takes after
+its argument. Removing a U+2029 this way leaves `style:#35;` and `title:;` in
+the same segment, so the rule ignores the last `;`.
+
+[fixture: directives/title-id-after-style-split-by-directive] [fixture:
 directives/title-id-after-style-in-directive] [test: U+2028 between a
 participant with style data and a message to title] [test: U+2028 before a
-comment line after a message to title]
+comment line after a message to title] [test: U+2029 taken by an unclosed
+directive before a message to title]
+
+In `A->>title:%%{x y` followed by two spaces and `;`, the directive takes both
+spaces. It also takes a line break before those spaces. In both cases mermaid.js
+reads `title:;`, so the next message takes its usual indentation.
+
+[fixture: directives/title-id-unclosed-directive-and-spaces] [fixture:
+directives/title-id-unclosed-directive-and-line-break]
 
 A space or tab already printed at the end of the line or between two directives
 counts toward that reading. A single such character before the line break leaves
