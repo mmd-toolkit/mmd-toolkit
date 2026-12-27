@@ -180,9 +180,9 @@ its own is rejected, since the `;` ends the task text and is taken by no rule.
 So the statements of such a line stay on it, with the whitespace between them
 formatted as anywhere else, and the `;` stays as written; one space separates a
 description block from the following task because the closing `}` already shows
-where the task starts, and a wider gap adds no boundary.
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) defines which `;`
-keeps the statements of a line together.
+where the task starts, and a wider gap adds no boundary. For a `;` inside a
+closed directive, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 statements-one-per-line/protected-description-task-gap]

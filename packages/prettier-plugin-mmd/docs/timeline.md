@@ -205,16 +205,14 @@ statements of such a line to lines of their own changes the drawing or is
 rejected, so they stay on their line, with the whitespace between them formatted
 as anywhere else, and the `;` stays as written (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) defines which `;`
-keeps the statements of a line together.
+For a `;` inside a closed directive, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
 A `;` in the last line of the text of an `accDescr` block over several lines
 keeps the statement that follows its `}` on that line too: `accDescr {`, a line
 break, and `alpha;}` stay with `Phase : done` on one line.
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) defines which `;`
-keeps the statements of a line together.
 
 [fixture:
 statements-one-per-line/description-block-end-line-keeps-next-statement]

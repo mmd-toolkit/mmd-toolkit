@@ -18947,27 +18947,29 @@ flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
 
-A `;` inside a closed directive is not such a `;`, since mermaid.js removes the
-directive before it reads the line: it keeps no statements on the line by
-itself, also where another `;` of the line separates or ends statements. It does
-count where the line also holds a `;` that the line rule ignores. Such a `;`
-stays, and its line with it, in these cases: it ends a `classDef` or `style`
-statement and a directive with a `;` follows it, as in
-`style A fill:#f00; %%{a;}%%`; it follows the `}` or the `end` that closes a
-block, in a diagram type where no `;` separates statements, and a directive of
-its line holds a `;`, as in `state "style:#x" as S { B --> C %%{a;}%% };`; or,
-in a treemap, it follows a directive of its line that holds a `;`, as in
-`"s" %%{a;}%% classDef zz color:#f00;`.
+Where a line holds no U+2028 or U+2029 and its `;` all stand inside closed
+directives, its statements are split as those of a line without a `;` are, since
+mermaid.js removes the directive before it reads the line. Where the line holds
+another `;` too, or a U+2028 or U+2029, a `;` inside a closed directive can make
+the line keep its statements and its `;`. It does in
+`style A fill:#f00; %%{a;}%%`, in `a %%{a;}%% classDef k fill:#f00; %%{b}%%` in
+a block diagram, and in a flowchart where the line that holds
+`accDescr {x} A[b] %%{a;}%%`, U+2028, and `%% c` stands before an empty line.
 
 [fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
-[fixture:
-quadrant/statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [fixture:
 flowchart/semicolons/ignored-semicolon-before-a-directive-with-a-semicolon-kept]
 [fixture:
 state/composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
 [fixture:
 treemap/semicolons/ignored-semicolon-after-a-directive-with-a-semicolon-kept]
+[fixture:
+block/semicolons-at-the-end-of-a-style-statement/directive-semicolon-before-a-class-definition-kept]
+[test: flowchart: two statements before a comment line that an empty line
+follows stay on their line] [test: flowchart: two statements before a U+2029 and
+a comment line that an empty line follows stay on their line] [test: flowchart:
+a description block and a style statement that a directive holding U+2028 ends
+stay on their line]
 
 What follows a `;` that the line rule ignores, up to the end of its line, does
 not decide how the text before it is printed, whether it is whitespace, a closed

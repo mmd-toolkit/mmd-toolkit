@@ -19083,27 +19083,24 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: class/labels/semicolon-line-kept]
 [fixture: state/descriptions-and-labels/semicolon-line-kept]
 
-閉じたディレクティブの中の `;` は、そのような `;` ではありません。
+行に U+2028 も U+2029 もなく、`;` が閉じたディレクティブの中にしかないときは、
+文を、`;` のない行と同じように分けます。
 mermaid.js が、行を読む前にディレクティブを取り除くためです。
-行のほかの `;` が文を区切ったり終わらせたりするときも、
-この `;` だけで文が行に残ることはありません。
-ただし、行の規則が無視する `;` も行にあるときは、数えることがあります。
-次の場合、その無視される `;` は残り、行も残ります。
-1 つ目は、`classDef` か `style` の文を終わらせる `;` で、
-後ろに `;` を含むディレクティブが続くときです。
-`style A fill:#f00; %%{a;}%%` がそうです。
-2 つ目は、`;` が文を区切らない図の種類で、
-`;` がブロックを閉じる `}` か `end` の後ろにあり、
-同じ行のディレクティブが `;` を含むときです。
-`state "style:#x" as S { B --> C %%{a;}%% };` がそうです。
-3 つ目は、treemap で、`;` を含むディレクティブが同じ行の前にあるときです。
-`"s" %%{a;}%% classDef zz color:#f00;` がそうです。
+行にほかの `;` もあるときや、U+2028 か U+2029 があるときは、
+閉じたディレクティブの中の `;` のために、文と `;` が行に残ることがあります。
+`style A fill:#f00; %%{a;}%%`、
+block 図の `a %%{a;}%% classDef k fill:#f00; %%{b}%%`、
+flowchart 図で `accDescr {x} A[b] %%{a;}%%`、U+2028、
+`%% c` がある行の後ろに空行が続く場合がそうです。
 
 [fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
-[fixture: quadrant/statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [fixture: flowchart/semicolons/ignored-semicolon-before-a-directive-with-a-semicolon-kept]
 [fixture: state/composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
 [fixture: treemap/semicolons/ignored-semicolon-after-a-directive-with-a-semicolon-kept]
+[fixture: block/semicolons-at-the-end-of-a-style-statement/directive-semicolon-before-a-class-definition-kept]
+[test: flowchart: two statements before a comment line that an empty line follows stay on their line]
+[test: flowchart: two statements before a U+2029 and a comment line that an empty line follows stay on their line]
+[test: flowchart: a description block and a style statement that a directive holding U+2028 ends stay on their line]
 
 行の規則が無視する `;` の後ろに、行末まで何があっても、
 その前のテキストをどう印字するかは、変わりません。

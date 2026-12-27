@@ -1979,8 +1979,8 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 複数行の description block の最後の行に `;` があり、
 その `}` の後ろに文が続くときも同じです。
 `accDescr {x`、改行、`y;}` は、`tf 17 evt End` と同じ行に残ります。
-どの `;` が行の文をまとめて残すかは、
-[`;` を含む行](./compatibility.ja.md#-を含む行)が定めます。
+閉じたディレクティブの中の `;` については、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: eventmodeling/semicolons/description-block-end-line-keeps-next-statement]
 [fixture: eventmodeling/semicolons/native-gwt-value]

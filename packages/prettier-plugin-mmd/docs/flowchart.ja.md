@@ -253,11 +253,12 @@ direction 行はそれより前へは届きません。
 [fixture: statements-one-per-line/separated-by-semicolons-after-data-block]
 
 ただし、文を区切る `;` 以外の `;` を含む行は、文と `;` を行に残します。
-閉じたディレクティブの中の `;` は、これに数えません。
 `A[x;]`、`accTitle: a;b`、コメントの中の `;` などがそうした `;` です。
 文を別の行に分けず、`;` はその位置に残し、両側に空白があるかどうかは変えず、
 空白の連なりは空白 1 つにします。
-詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
+ここまでは、閉じたディレクティブの外の `;` についてのことです。
+閉じたディレクティブの中の `;` については、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed]
 [fixture: statements-one-per-line/compat-semicolon-in-label-without-style-kept]

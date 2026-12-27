@@ -1542,10 +1542,9 @@ label that is drawn differs, and another width of it draws the same (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A directive that holds a `;` after the character stays as written on the line of
-the column or of the card too (see
-[Line rule and kept lines](#line-rule-and-kept-lines)): with a comment after it,
-at the end of the text and before a line that goes on in the text, and without
-the comment, at the end of the text and before a card.
+the column or of the card too: with a comment after it, at the end of the text
+and before a line that goes on in the text, and without the comment, at the end
+of the text and before a card.
 
 [test: kanban: separator-then-comment-at-end-of-text] [test: kanban:
 paragraph-separator-then-comment-at-end-of-text] [test: kanban:

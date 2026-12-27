@@ -52275,6 +52275,32 @@ describe("a line that a `;` keeps together, with a comment line after a line sep
 })
 
 /**
+ * A `;` of a closed directive can keep the statements of a line that holds a
+ * U+2028 or a U+2029 on it (docs/compatibility.md, Lines that hold a `;`).
+ */
+describe("a `;` of a closed directive on a line that holds a line separator", () => {
+  it.each([
+    [
+      "flowchart: two statements before a comment line that an empty line follows stay on their line",
+      "flowchart TD\naccDescr {x} A[b] %%{a;}%%\u2028%% c\n\nB\n",
+      "flowchart TD\n  accDescr {x} A[b] %%{a;}%%\u2028%% c\n\n  B\n",
+    ],
+    [
+      "flowchart: two statements before a U+2029 and a comment line that an empty line follows stay on their line",
+      "flowchart TD\naccDescr {x} A[b] %%{a;}%%\u2029%% c\n\nB\n",
+      "flowchart TD\n  accDescr {x} A[b] %%{a;}%%\u2029%% c\n\n  B\n",
+    ],
+    [
+      "flowchart: a description block and a style statement that a directive holding U+2028 ends stay on their line",
+      "flowchart TD\naccDescr {x} style A fill:red %%{a;\u2028}%%\n",
+      "flowchart TD\n  accDescr {x} style A fill:red %%{a;\u2028}%%\n",
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
  * A comment of just a space loses it where the printed line of %% alone
  * can stand, including where the gap breaks at U+2028 or U+2029
  * (docs/compatibility.md, A line of `%%` alone).
