@@ -1398,10 +1398,7 @@ function toRun(
           range: part.item.range,
           doc: printItem(source, part.item),
           isSemicolon: part.item.type === "IgnoredSemicolon",
-          isUnclosed:
-            part.item.type === "Directive" &&
-            "closed" in part.item &&
-            !part.item.closed,
+          isUnclosed: isUnclosedDirective(part.item),
         }))
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
@@ -2292,6 +2289,11 @@ export interface InlineGap {
   readonly doc: Doc
   /** Whether ordinary spacing leaves any whitespace outside the directives. */
   readonly spaced?: boolean
+}
+
+/** Whether `item` is a directive that no `}%%` closes (`AbsentItem.isUnclosed`). */
+export function isUnclosedDirective(item: GapItem): boolean {
+  return item.type === "Directive" && "closed" in item && !item.closed
 }
 
 /**

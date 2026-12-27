@@ -1761,14 +1761,26 @@ interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`.
 The source retention rules for protected common comment regions and semicolon
 prefixes still take priority.
 
-A directive that touches the colon stands before the text. One space is printed
-after the colon and after each such directive, whatever whitespace stands there,
-a no-break space too, since mermaid.js removes the directive and trims the value
-of every whitespace character. `accTitle:%%{x}%%T` and `accTitle:%%{x}%% T` are
-printed `accTitle: %%{x}%% T`, and `accTitle:%%{x}%%%%{y}%% T` is printed
-`accTitle: %%{x}%% %%{y}%% T`. A U+2028 or U+2029 there stays, with no space
-before it. A directive that is all the line holds stays touching the colon:
-`accTitle:%%{x}%%`.
+The directives that touch the `:`, the first touching it and each other one the
+directive before it, stand before the text. One space is printed after the `:`,
+between two of these directives, and between the last of them and the text,
+whatever whitespace stands there, a no-break space too, unless a U+2028 or
+U+2029 is among it or the text starts with `%%` or `;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space,
+as Prettier prints a block comment between two things with a space on each side
+(`x = a/* c */+b` is printed `x = a /* c */ + b;`), and mermaid.js reads the
+same text with it, since it removes the directives and trims the value of every
+whitespace character. `accTitle:%%{x}%%T` and `accTitle:%%{x}%% T` are printed
+`accTitle: %%{x}%% T`, and `accTitle:%%{x}%%%%{y}%% T` is printed
+`accTitle: %%{x}%% %%{y}%% T`. Where a U+2028 or U+2029 stands in the whitespace
+before the text, it stays, the spaces and tabs that touch the last of these
+directives become one space, none being added where there are none, and the
+other characters there stay. A directive that follows whitespace is not one of
+these directives, and a no-break space after it stays. A text that starts with
+`%%` or `;`, with no U+2028 or U+2029 before it, is printed touching the last of
+these directives: `accTitle:%%{x}%% %% c`, whose text is `%% c`, is printed
+`accTitle: %%{x}%%%% c`. Directives that are all the line holds stay touching
+the `:`: `accTitle:%%{x}%%` and `accTitle:%%{x}%% %%{y}%%`.
 
 [fixture:
 direction-and-accessibility/acctitle-directive-touching-colon-space-before-text]
@@ -1785,13 +1797,34 @@ direction-and-accessibility/acctitle-directive-touching-colon-and-end-directive]
 [fixture:
 direction-and-accessibility/acctitle-directive-touching-colon-ignored-semicolon]
 [fixture:
-direction-and-accessibility/acctitle-directive-alone-touching-colon-kept] [test:
-U+00A0 after a directive that touches the colon of an accDescr line of a use
-case diagram] [test: U+2028 after a directive that touches the colon of an
-accTitle line of a use case diagram] [test: U+2029 after a directive that
-touches the colon of an accTitle line of a use case diagram] [test: U+2028
-inside a directive that touches the colon of an accTitle line of a use case
-diagram]
+direction-and-accessibility/acctitle-directive-alone-touching-colon-kept]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-tab-before-text]
+[fixture:
+direction-and-accessibility/acctitle-two-directives-alone-touching-colon-kept]
+[fixture:
+direction-and-accessibility/acctitle-directives-apart-alone-touching-colon-kept]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-and-percent-text]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-and-semicolon-text]
+[test: two directives that touch the colon of an accTitle line of a use case
+diagram before U+2028] [test: a tab and U+2029 after a directive that touches
+the colon of an accTitle line of a use case diagram] [test: a no-break space and
+U+2028 after a directive that touches the colon of an accTitle line of a use
+case diagram] [test: a no-break space after a directive apart from the colon of
+an accTitle line of a use case diagram] [test: two spaces and U+2028 after a
+directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2028 before a space and a tab after a directive that touches the colon
+of an accTitle line of a use case diagram] [test: a no-break space between a
+directive that touches the colon and one apart from it in an accTitle line of a
+use case diagram] [test: U+2028 after a directive that is all an accTitle line
+of a use case diagram holds] [test: U+00A0 after a directive that touches the
+colon of an accDescr line of a use case diagram] [test: U+2028 after a directive
+that touches the colon of an accTitle line of a use case diagram] [test: U+2029
+after a directive that touches the colon of an accTitle line of a use case
+diagram] [test: U+2028 inside a directive that touches the colon of an accTitle
+line of a use case diagram]
 
 The directives that end the value of an `accTitle` or an `accDescr` are printed
 as those that end a title (see

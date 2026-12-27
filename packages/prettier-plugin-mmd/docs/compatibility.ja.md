@@ -13088,6 +13088,18 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 [test: rejects a tab, a vertical tab, and a form feed after a directive at the start of the left label of the y axis of a quadrant chart, as mermaid.js does]
 [test: rejects a tab, a vertical tab, and a form feed after a directive at the start of the right label of the y axis of a quadrant chart, as mermaid.js does]
 
+表の中の use case 図の `accDescr:` の行は、
+`:` の後の空白かタブに続くディレクティブの場合を示します。
+`:` に接するディレクティブは
+[Direction and accessibility](./usecase.ja.md#direction-and-accessibility)
+のとおりに印字します。
+テキストの前に U+2028 も U+2029 もなければ、
+その後の改行なし空白は空白 1 つになります。
+そのディレクティブが改行を含むときも、テキストの中の連なりは空白 1 つにします。
+
+[fixture: usecase/direction-and-accessibility/accdescr-directive-over-lines-touching-colon]
+[test: U+00A0 after a directive that touches the colon of an accDescr line of a use case diagram]
+
 class 図のメンバーが、`;` を含むディレクティブの後にあるときは、
 class の本体の中でも単独の行でも、テキストの中の連なりを残します。
 対象にする版の一部は、長いメンバーを連なりがある形で、
