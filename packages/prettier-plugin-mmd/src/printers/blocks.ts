@@ -2403,10 +2403,13 @@ export function printBlock<Statement extends Positioned>(
     // A kept line takes its indentation when it starts the stretch, including
     // a new diagram line after a comment-ending separator on the same LF line
     // (docs/kanban.md, Indentation; docs/mindmap.md and docs/ishikawa.md, Line
-    // separators).
+    // separators). The stretch before it ends at that separator, or before it
+    // where nothing keeps the part of the line that it is on.
     const keepsIndentation =
       kept.ownIndentation.has(lineStart) &&
-      (offset <= lineStart || rules.diagramLineEnd?.(offset) === offset) &&
+      (offset <= lineStart ||
+        rules.diagramLineEnd?.(offset) === offset ||
+        kept.releases?.(offset) === true) &&
       gap.leading === null
     pushLine({
       ...line,
@@ -2930,6 +2933,7 @@ export function holdsVerbatimLine(
   while (line < end) {
     if (
       kept.verbatim.has(line) &&
+      kept.releases?.(Math.max(start, line)) !== true &&
       !(exceptClosers && isCloserLine(source, line))
     ) {
       return true
@@ -3220,7 +3224,10 @@ function isOnKeptLine(
   position: number,
 ): boolean {
   const line = lineStartOf(source, position)
-  return kept.joined.has(line) || kept.verbatim.has(line)
+  return (
+    (kept.joined.has(line) || kept.verbatim.has(line)) &&
+    kept.releases?.(position) !== true
+  )
 }
 
 /**

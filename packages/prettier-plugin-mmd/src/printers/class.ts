@@ -28,6 +28,7 @@ import {
   layoutClassHeader,
   layoutClassStatement,
   printClassMember,
+  findNamespaceOpening,
 } from "./class-layout.ts"
 import { expectToken, expectValue } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
@@ -41,9 +42,7 @@ import type { Source } from "./source.ts"
 import {
   findTokenEndingBefore,
   findTokenStartingAt,
-  findTokensBetween,
   indexOutsideDirectives,
-  isStructural,
 } from "./source.ts"
 
 const { dedent } = builders
@@ -282,25 +281,6 @@ function printMemberBlock(
     false,
   )
   return printClosedBlock(header, block, closing.value, depth, options)
-}
-
-/**
- * The `{` that opens the body of a namespace: the first after its name, and
- * after the `]` of its label when it has one.
- */
-function findNamespaceOpening(
-  source: Source,
-  statement: ClassNamespaceStatement,
-): Token {
-  const opening = expectToken(
-    findTokensBetween(
-      source,
-      (statement.label ?? statement.name).range[1],
-      statement.range[1],
-    ).find((token) => isStructural(source, token) && token.value === "{"),
-    "the `{` of a namespace",
-  )
-  return opening
 }
 
 /** The `}` that closes a namespace: its last token. */

@@ -7891,6 +7891,91 @@ const mindmapLineSeparatorExamples: readonly (readonly [
     { useTabs: true },
   ],
   [
+    "mindmap: quoted-text-after-ignored-semicolon-ls",
+    'mindmap\nRoot[x]%% style:#fill;\u2028 Child["a"]\n',
+    "mindmap\n  Root[x] %% style:#fill;\n    Child[a]\n",
+  ],
+  [
+    "mindmap: quoted-text-before-ps-and-semicolon-line",
+    'mindmap\nRoot["a"]%% c\u2029 Child[x;]\n',
+    "mindmap\n  Root[a] %% c\n    Child[x;]\n",
+  ],
+  [
+    "mindmap: quoted-text-after-directive-line-ls",
+    'mindmap\nRoot\n  %%{a}%% A[x]%% c;\u2028 B["b"]\n',
+    "mindmap\n  Root\n    %%{a}%% A[x] %% c;\n    B[b]\n",
+  ],
+  [
+    "mindmap: quoted-text-beside-closed-directive-semicolon",
+    'mindmap\nRoot[x]%% c;\u2028 Child["a"]%%{a;}%%\n',
+    "mindmap\n  Root[x] %% c;\n    Child[a]%%{a;}%%\n",
+  ],
+  [
+    "mindmap: quoted-text-kept-by-semicolon-after-ls",
+    'mindmap\nRoot[x]%% c\u2028 Child["a"] %% d;\n',
+    'mindmap\n  Root[x] %% c\n    Child["a"] %% d;\n',
+  ],
+  [
+    "mindmap: quoted-text-kept-by-directive-after-ls",
+    'mindmap\nRoot[x]%% style:#fill;\u2028 %%{a}%% B["b"]\n',
+    'mindmap\n  Root[x] %% style:#fill;\n    %%{a}%% B["b"]\n',
+  ],
+  [
+    "mindmap: line-end-ls-after-a-split",
+    "mindmap\nRoot[x]%% c;\u2028 Child[a]\u2028\n",
+    "mindmap\n  Root[x] %% c;\n    Child[a]\n",
+  ],
+  [
+    "mindmap: line-end-ps-after-a-split",
+    "mindmap\nRoot[x]%% c;\u2028 Child[a]\u2029\n",
+    "mindmap\n  Root[x] %% c;\n    Child[a]\n",
+  ],
+  [
+    "mindmap: quoted-text-line-end-after-a-split",
+    'mindmap\nRoot[x]%% c;\u2028 Child["a"]\u2028\n',
+    "mindmap\n  Root[x] %% c;\n    Child[a]\n",
+  ],
+  [
+    "mindmap: padded-quoted-text-after-a-split",
+    'mindmap\nRoot[x]%% c;\u2028 Child[" x "]\n',
+    'mindmap\n  Root[x] %% c;\n    Child[" x "]\n',
+  ],
+  [
+    "mindmap: shapeless-text-separator-after-a-split",
+    "mindmap\nRoot[x]%% c;\u2028 Child\u2028\n",
+    "mindmap\n  Root[x] %% c;\n    Child\u2028\n",
+  ],
+  [
+    "mindmap: icon-line-end-after-a-split",
+    "mindmap\nRoot[x]%% c;\u2028 ::icon(i)\u2028\n",
+    "mindmap\n  Root[x] %% c;\n  ::icon(i)\n",
+  ],
+  [
+    "mindmap: line-end-kept-by-semicolon-after-a-split",
+    "mindmap\nRoot[x]%% c;\u2028 Child[x;]\u2028\n",
+    "mindmap\n  Root[x] %% c;\n    Child[x;]\u2028\n",
+  ],
+  [
+    "mindmap: shape-padding-after-a-directive-line",
+    "mindmap\nRoot\n  %%{a}%% A[x]%% c\u2028 b  (x)\n",
+    "mindmap\n  Root\n    %%{a}%% A[x] %% c\n    b(x)\n",
+  ],
+  [
+    "mindmap: quoted-text-before-a-joining-region",
+    'mindmap\nR["r"]%% c\u2028 C[\u2028%% q\nx]\n',
+    "mindmap\n  R[r] %% c\n    C[\u2028%% q\nx]\n",
+  ],
+  [
+    "mindmap: icon-words-before-a-directive-line",
+    "mindmap\nRoot[x]\n::icon(a  b)%% c\u2028%%{init: {}}%%Child[y]\n",
+    "mindmap\n  Root[x]\n  ::icon(a b) %% c\n   %%{init: {}}%%Child[y]\n",
+  ],
+  [
+    "mindmap: comment-space-before-a-directive-line",
+    "mindmap\nRoot[x]  %% c\u2028 %%{init: {}}%% Child[a]\n",
+    "mindmap\n  Root[x] %% c\n    %%{init: {}}%% Child[a]\n",
+  ],
+  [
     "U+2028 before a directive that starts the line",
     "mindmap\nR[x]%% c\u2028%%{init: {}}%% C\n",
     "mindmap\n  R[x] %% c\n   %%{init: {}}%% C\n",

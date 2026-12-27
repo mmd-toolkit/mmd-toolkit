@@ -2074,6 +2074,29 @@ keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
+A line here is a written one, cut where the printer starts another line. The
+printer keeps the statements of a written line together where it holds a `;` of
+its own, an empty description block, or a member that starts with `%%` after its
+`{`, and such a line is judged whole: ``accDescr %%{init: {}}%% {} class `A` ``
+keeps its backquotes. On another line, a name after the `{` of a body is judged
+from that `{`: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed with
+`%%{init: {}}%% class B` inside the namespace. A name before a `{` is judged up
+to that `{`: ``class `A` { %%{init: {}}%% }`` is printed
+`class A { %%{init: {}}%%}`. The directives between a name inside a body and the
+`}` of that body are printed on a line of their own, so that name keeps no
+backquotes for them. A `}` that closes no body, such as one of a type argument,
+ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
+
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
+[fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
+quotes/name-before-a-body-with-only-a-directive] [fixture:
+quotes/name-before-a-type-argument-brace-kept] [fixture:
+quotes/name-before-a-namespace-brace-with-a-directive] [fixture:
+quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
+quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
+quotes/name-before-a-namespace-brace-on-a-kept-line-kept] [test: a no-break
+space between a directive and the closing of a namespace]
+
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR` keeps
 its backquotes too, since the lexer reads `direction`, white space (a line break
 too), and the name of a direction as one line, which a name without backquotes

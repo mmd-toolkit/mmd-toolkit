@@ -164,6 +164,13 @@ export interface KeptLines {
    * diagram that decides every closing from its source line.
    */
   readonly closingsAfterMoved?: ReadonlySet<number>
+  /**
+   * Whether nothing keeps the printed line of `position`, although its line of
+   * the source is joined or verbatim, in a diagram type whose printer splits
+   * such a line (see `findMindmapKeptLines`). Absent for a diagram that keeps a
+   * line of the source whole.
+   */
+  readonly releases?: (position: number) => boolean
 }
 
 /** Grammatical punctuation and whether statement semicolons are optional. */
@@ -6269,6 +6276,16 @@ function findPrintedLine(source: Source, block: Node, offset: number): Range {
 }
 
 const stayingLinesBySource = new WeakMap<Source, KeptLines | null>()
+
+/**
+ * Whether the diagram printer keeps the statements of the line that starts at
+ * `line` together, so that the line is not split into printed lines of its
+ * own (see `findStayingLines`).
+ */
+export function staysOnOneLine(source: Source, line: number): boolean {
+  const kept = findStayingLines(source)
+  return kept !== null && (kept.joined.has(line) || kept.verbatim.has(line))
+}
 
 /**
  * The kept lines of a diagram that reads a direction line in a description
