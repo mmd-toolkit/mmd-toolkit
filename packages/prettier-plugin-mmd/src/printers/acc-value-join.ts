@@ -234,6 +234,14 @@ function findOpenYaml(
       )
     }
   }
+  // Before the first statement, `from` also starts a reading of the header `:`
+  // of a gitGraph and of what follows it, which formatting removes or moves
+  // (docs/gitgraph.md, Header). The rest of that reading is compared too: a
+  // later title can overwrite the one that took a statement.
+  if (isBeforeStatements(source, from)) {
+    first ??= from
+    ends.set(-1, readStatements(text, isGitgraph).others)
+  }
   if (first === undefined) return undefined
   const { title, description } = readStatements(text, isGitgraph)
   return {
@@ -243,6 +251,14 @@ function findOpenYaml(
     strings: [...open.values()],
     ends: [...ends.values()],
   }
+}
+
+/** Whether no statement of the diagram starts before `offset`. */
+function isBeforeStatements(source: Source, offset: number): boolean {
+  const { body } = source.root
+  const items = "body" in body ? (body.body as readonly BodyStatement[]) : []
+  const first = items.find(({ type }) => !type.endsWith("IgnoredText"))
+  return first === undefined || offset < first.range[0]
 }
 
 /**
@@ -715,7 +731,10 @@ function joinedOf(source: Source) {
       /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
       valueFrom: number | undefined
     /** The first hidden yaml block whose `---` 10.9.8 takes into a statement. */
-    let markerTaken = Infinity
+    let markerTaken =
+      body.type === "GitgraphDiagram"
+        ? findTakenMarker(source, body.textBeforeColon, undefined)
+        : Infinity
     for (const item of items) {
       // Only a statement that starts on the first line that 10.9.8 reads after
       // an empty one is its value: a line with no statement can be the value
