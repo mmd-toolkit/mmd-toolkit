@@ -310,6 +310,24 @@ attribute-blocks/written-line-semicolon-in-a-comment-before-the-closing-brace]
 [fixture:
 attribute-blocks/written-line-percent-direction-after-the-closing-brace]
 [fixture: attribute-blocks/written-line-empty-block-before-a-statement]
+[fixture:
+attribute-blocks/written-line-block-after-a-description-block-before-a-statement]
+[fixture:
+attribute-blocks/written-line-block-that-opens-on-a-second-written-line]
+
+The statements that start on a line that stays as written are printed together
+with those on the later lines that they go on to. A later line inside a block or
+a subgraph, or one on which a block or a subgraph opens and none closes, is
+printed by it. Where another of these later lines stays as written, as the line
+of a `}` can, all of these statements stay as written, also a block among them
+whose own `}` stands on no such line. So in `1A accDescr {`, `t`, `} X[";"] {`,
+`int y`, `} 1b B {`, `int x`, and `} C[";"]`, the line of the `}` of `X` stays
+as written, and `B` stays as written with it.
+
+[fixture:
+attribute-blocks/written-line-closing-brace-on-the-opening-line-of-the-next-block]
+[fixture:
+attribute-blocks/written-line-block-before-a-statement-on-a-later-written-line]
 
 A block whose `}` stands on a line that stays as written, as in `A {`, a line
 break, and `}1b`, stays as written with that line when it holds attributes. An
@@ -2152,15 +2170,18 @@ subgraphs/end-case-kept] [fixture: subgraphs/entity-after-end]
 A subgraph whose header stands on a line that stays as written (see
 [Statements one per line](#statements-one-per-line)), as `1A subgraph s` does,
 is printed as any subgraph where its `end` stands on a line that does not stay
-as written: the header stays on its line, and the body and `end` stand as those
-of any subgraph. A line that holds a `;` keeps its statements together there
-too.
+as written and no other later line keeps it (see
+[Attribute blocks](#attribute-blocks)): the header stays on its line, and the
+body and `end` stand as those of any subgraph. A line that holds a `;` keeps its
+statements together there too.
 
 [fixture: subgraphs/written-line-end-after-a-statement] [fixture:
 subgraphs/written-line-end-after-a-block] [fixture:
 subgraphs/written-line-body-with-a-kept-attribute] [fixture:
 subgraphs/written-line-header-with-a-description-block] [fixture:
-subgraphs/written-line-end-on-a-line-with-a-semicolon]
+subgraphs/written-line-end-on-a-line-with-a-semicolon] [fixture:
+subgraphs/written-line-subgraph-after-a-description-block-before-a-statement]
+[fixture: subgraphs/written-line-subgraph-that-opens-on-a-second-written-line]
 
 A subgraph without statements is printed with its `end` on the next line, the
 empty lines between the header and the `end` being dropped.

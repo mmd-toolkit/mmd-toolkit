@@ -3051,12 +3051,13 @@ function holdsOnlyEdgeVerbatimLines(
 }
 
 /**
- * Whether the only verbatim lines of `stretch` are its first line and lines in
- * the bodies of the blocks of `covered`, one of which closes on a later line
- * and begins on the first line or ends the stretch: the layout of a block
- * prints its opening line, and each block prints its own body. A body ends
- * before the line of its closing, so a closing line that stays as written keeps
- * the stretch.
+ * Whether the only verbatim lines of `stretch` are its first line, the lines
+ * on which the blocks of `covered` that close on a later line open, and lines
+ * in their bodies, with at least one such block: the layout prints the first
+ * line and each opening line with its statements, and each block prints its own
+ * body. A line on which such a block closes is not one of them, also where the
+ * next one opens on it, so a closing line that stays as written keeps the
+ * stretch.
  */
 function holdsOnlyFirstAndBodyVerbatimLines<Statement extends Positioned>(
   source: Source,
@@ -3066,7 +3067,7 @@ function holdsOnlyFirstAndBodyVerbatimLines<Statement extends Positioned>(
   covered: readonly Statement[],
 ): boolean {
   const openingEnd = lineEndOf(source, stretch.start)
-  let printsABlock = false
+  let closesBlockLater = false
   let outsideBodies = openingEnd + 1
   for (const statement of covered) {
     if (!rules.holdsStatements(statement)) continue
@@ -3074,14 +3075,18 @@ function holdsOnlyFirstAndBodyVerbatimLines<Statement extends Positioned>(
     if (closer === undefined) continue
     const closingStart = lineStartOf(source, closer.range[0])
     if (closingStart <= openingEnd) continue
-    printsABlock ||=
-      statement.range[0] < openingEnd || statement === covered.at(-1)
     const bodyStart = lineEndOf(source, statement.range[0]) + 1
-    if (holdsVerbatimLine(source, kept, outsideBodies, bodyStart)) return false
+    const openingStart = lineStartOf(source, statement.range[0])
+    const followsClosingOnItsLine =
+      closesBlockLater && openingStart === outsideBodies
+    const checkedEnd = followsClosingOnItsLine ? bodyStart : openingStart
+    if (holdsVerbatimLine(source, kept, outsideBodies, checkedEnd)) return false
+    closesBlockLater = true
     outsideBodies = closingStart
   }
   return (
-    printsABlock && !holdsVerbatimLine(source, kept, outsideBodies, stretch.end)
+    closesBlockLater &&
+    !holdsVerbatimLine(source, kept, outsideBodies, stretch.end)
   )
 }
 
