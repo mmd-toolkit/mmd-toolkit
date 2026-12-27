@@ -4665,7 +4665,8 @@ whose types hold `~`]
 
 It is kept where such a word starts before it and a `~` follows it, in one
 attribute or in a line that stays together, also where the gap is after a `{`,
-beside the colon of an `accTitle` statement, or in an empty `accDescr` block.
+beside the colon of an `accTitle` statement, or in an empty `accDescr` block. An
+attribute counts as the one line that it is printed on.
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with
 `~`] [test: U+2028 after the `{` of an ER block that a `~` word of an earlier
@@ -4673,15 +4674,27 @@ block reaches] [test: U+2028 after an ER attribute type with `~` on a line that
 is not kept] [test: U+2028 before the colon of an accTitle that a `~` word of an
 ER block reaches] [test: U+2028 after the colon of an accTitle that a `~` word
 of an ER block reaches] [test: U+2028 in an empty accDescr block that a `~` word
-of an ER block reaches]
+of an ER block reaches] [test: U+2028 in an ER attribute over lines whose
+comment holds `~`]
+
+An `accDescr` block with a text keeps its braces where such a word would run on
+into the text: the line with the `:` that the block becomes elsewhere has no
+line break, U+2028, or U+2029 before the text.
+
+[test: U+2028 around the text of an accDescr block that a `~` word of an ER
+block reaches] [fixture:
+er/accessibility-statements/block-after-a-tilde-type-on-its-line-kept]
 
 It is printed as other such whitespace is where no `~` follows it, where the
-printer breaks the line between the word and it, where no word starts at the `~`
-before it (one in a name outside a block, or after a space in a comment), or
-where a U+2028 or U+2029 inside a name or a string already ends the word. A `~`
-in a directive, which mermaid.js removes before it reads the text, is none.
+printer breaks the line between the word and it or that `~`, where no word
+starts at the `~` before it (one in a name outside a block, or after a space in
+a comment), or where a U+2028 or U+2029 inside a name or a string already ends
+the word. A `~` in a directive, which mermaid.js removes before it reads the
+text, is none.
 
 [test: U+2028 after an ER type with `~` that no `~` follows] [test: U+2028
+before an ER attribute name whose next attribute holds `~`] [test: U+2028 in the
+last ER attribute of a block before an accTitle that holds `~`] [test: U+2028
 before an ER statement that the printer moves off the line of a `~` word] [test:
 U+2028 before an ER attribute whose only later `~` is in a directive] [test:
 U+2028 after an ER entity name in quotes with `~` outside a block] [test: U+2028

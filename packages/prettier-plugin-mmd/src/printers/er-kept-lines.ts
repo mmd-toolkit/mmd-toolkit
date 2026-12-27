@@ -1,5 +1,5 @@
 import { appendItems, findNodes } from "./collections.ts"
-import type { ErStatement, Node } from "@mmd-toolkit/ast"
+import type { ErStatement, Node, Range } from "@mmd-toolkit/ast"
 import type { BlockRules } from "./blocks.ts"
 import { classifyErStatement, hasAttributeBlock } from "./er-layout.ts"
 import type { KeptLines } from "./kept-lines.ts"
@@ -26,6 +26,7 @@ import {
   findFirstIndex,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
+  findTokensBetween,
   isLineSeparator,
   isWhitespace,
   isWordCharacter,
@@ -137,8 +138,9 @@ interface TildeWords {
     readonly attributeEnd: number
   }[]
   /**
-   * Where a word ends however the printer prints the gaps: at the line breaks
-   * and at the U+2028 and U+2029 inside names and strings. Those that
+   * Where a word ends however the printer prints the gaps: at the line breaks,
+   * except those that it takes out of an attribute, which it prints on one
+   * line, and at the U+2028 and U+2029 inside names and strings. Those that
    * mermaid.js removes with a comment or a directive end none.
    */
   readonly ends: readonly number[]
@@ -169,10 +171,31 @@ function findOffsetFrom(
   return offsets[index] ?? source.text.length
 }
 
+/**
+ * The gaps of whitespace between the tokens of an attribute, sorted, without
+ * those beside a directive.
+ */
+function findJoinedGaps(source: Source, attribute: Range): Range[] {
+  const tokens = findTokensBetween(source, ...attribute).filter(
+    (token) => token.type !== "Directive",
+  )
+  return tokens
+    .slice(1)
+    .map((token, index): Range => [tokens[index].range[1], token.range[0]])
+    .filter(([from, to]) => source.text.slice(from, to).trim() === "")
+}
+
 /** The `~` words of `source`, found once. */
 function findTildeWords(source: Source): TildeWords {
   let words = tildeWordsBySource.get(source)
   if (words !== undefined) return words
+  const attributes = findNodes(
+    source.root,
+    (node) => node.type === "ErAttribute",
+  )
+  const joinedGaps = attributes.flatMap((node) =>
+    findJoinedGaps(source, node.range),
+  )
   const ends: number[] = []
   const tildes: number[] = []
   for (let offset = 0; offset < source.text.length; offset++) {
@@ -180,17 +203,15 @@ function findTildeWords(source: Source): TildeWords {
     if (findCoveringRange(source.removed, offset) !== undefined) continue
     if (character === "~") tildes.push(offset)
     else if (
-      character === "\n" ||
+      (character === "\n" &&
+        findCoveringRange(joinedGaps, offset) === undefined) ||
       (isLineSeparator(character) && isInsideToken(source, offset))
     ) {
       ends.push(offset)
     }
   }
   const starts: { start: number; attributeEnd: number }[] = []
-  for (const node of findNodes(
-    source.root,
-    (item) => item.type === "ErAttribute",
-  )) {
+  for (const node of attributes) {
     if (node.type !== "ErAttribute") continue
     const { dataType, name, keys, comment } = node
     for (const unit of [dataType, name, ...keys, comment]) {
@@ -217,9 +238,9 @@ function findTildeWords(source: Source): TildeWords {
  * stands in its place. The lexer reads such a word through the last `~` before
  * a line break, U+2028, or U+2029 (diagrams/er.md, The cardinalities, numbers,
  * and relationship lines), so a word that can start before the gap would take a
- * `~` that follows it on the printed line (docs/er.md, Line separators). The
- * word reaches the gap where both stand in one attribute, or in one line that
- * is kept: elsewhere the printer breaks the line between them.
+ * `~` that follows it on the printed line (docs/er.md, Line separators). That
+ * line ends with the attribute that the word starts in, unless the line of the
+ * source is kept.
  */
 export function separatorEndsTildeWord(
   source: Source,
@@ -229,11 +250,12 @@ export function separatorEndsTildeWord(
   if (source.root.body.type !== "ErDiagram") return false
   const { starts, ends, tildes } = findTildeWords(source)
   const word = starts[findFirstIndex(starts, ({ start }) => start >= from) - 1]
+  if (word === undefined || findOffsetFrom(source, ends, word.start) < from)
+    return false
+  const tilde = findOffsetFrom(source, tildes, to)
   return (
-    word !== undefined &&
-    findOffsetFrom(source, ends, word.start) >= from &&
-    findOffsetFrom(source, tildes, to) < findOffsetFrom(source, ends, to) &&
-    (to <= word.attributeEnd || isErLineKept(source, from))
+    tilde < findOffsetFrom(source, ends, to) &&
+    (tilde < word.attributeEnd || isErLineKept(source, from))
   )
 }
 

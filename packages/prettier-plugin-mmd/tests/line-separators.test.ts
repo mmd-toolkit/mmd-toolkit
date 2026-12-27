@@ -3098,6 +3098,26 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  A { List~int~ a "x;" } accDescr {\u2028} B { List~str~ b\n  }\n',
   ],
   [
+    "U+2028 before an ER attribute name whose next attribute holds `~`",
+    "erDiagram\nA { List~int~\u2028a Map~k~ b }\n",
+    "erDiagram\n  A {\n    List~int~ a\n    Map~k~ b\n  }\n",
+  ],
+  [
+    "U+2028 in the last ER attribute of a block before an accTitle that holds `~`",
+    "erDiagram\nA { List~int~\u2028a } accTitle: x~\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accTitle: x~\n",
+  ],
+  [
+    "U+2028 in an ER attribute over lines whose comment holds `~`",
+    'erDiagram\nA {\nList~int~\u2028a\n"x~"\n}\n',
+    'erDiagram\n  A {\n    List~int~\u2028a "x~"\n  }\n',
+  ],
+  [
+    "U+2028 around the text of an accDescr block that a `~` word of an ER block reaches",
+    'erDiagram\nA { List~int~ a "x;" } accDescr {\u2028b~\u2028}\n',
+    'erDiagram\n  A { List~int~ a "x;" } accDescr {\u2028b~\u2028}\n',
+  ],
+  [
     "U+2028 after an ER type with `~` that no `~` follows",
     'erDiagram\nA { List~int~ a "x;"\u2028string b }\n',
     'erDiagram\n  A { List~int~ a "x;" string b\n  }\n',

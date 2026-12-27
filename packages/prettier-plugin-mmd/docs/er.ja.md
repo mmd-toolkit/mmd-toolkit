@@ -4501,6 +4501,7 @@ mermaid.js は、この語を、改行、U+2028、U+2029 の手前にある最�
 両方が 1 つの属性の中か、1 行に残る行にある場合です。
 `{` の後、`accTitle` 文のコロンの前後、
 空の `accDescr` ブロックの中の隙間も同じです。
+属性は、印字する 1 行として数えます。
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with `~`]
 [test: U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches]
@@ -4508,15 +4509,26 @@ mermaid.js は、この語を、改行、U+2028、U+2029 の手前にある最�
 [test: U+2028 before the colon of an accTitle that a `~` word of an ER block reaches]
 [test: U+2028 after the colon of an accTitle that a `~` word of an ER block reaches]
 [test: U+2028 in an empty accDescr block that a `~` word of an ER block reaches]
+[test: U+2028 in an ER attribute over lines whose comment holds `~`]
+
+本文のある `accDescr` ブロックは、この語が本文まで伸びる所では、
+波かっこの形のまま残します。
+ほかの所で書き換える `:` の行は、本文の前に改行、U+2028、
+U+2029 を持たないからです。
+
+[test: U+2028 around the text of an accDescr block that a `~` word of an ER block reaches]
+[fixture: er/accessibility-statements/block-after-a-tilde-type-on-its-line-kept]
 
 次の場合は、ほかの同じ空白と同じに印字します。
-後ろに `~` がない場合、語と空白の間で整形が改行する場合、
+後ろに `~` がない場合、語と、空白か後ろの `~` との間で整形が改行する場合、
 前の `~` で語が始まらない場合（ブロックの外の名前の中の `~` と、
 コメントの中で空白より後の `~`）、
 名前や文字列の中の U+2028 や U+2029 がすでに語を終わらせる場合です。
 mermaid.js が読む前に取り除くディレクティブの中の `~` は、数えません。
 
 [test: U+2028 after an ER type with `~` that no `~` follows]
+[test: U+2028 before an ER attribute name whose next attribute holds `~`]
+[test: U+2028 in the last ER attribute of a block before an accTitle that holds `~`]
 [test: U+2028 before an ER statement that the printer moves off the line of a `~` word]
 [test: U+2028 before an ER attribute whose only later `~` is in a directive]
 [test: U+2028 after an ER entity name in quotes with `~` outside a block]

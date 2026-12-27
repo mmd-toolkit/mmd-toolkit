@@ -22,7 +22,10 @@ import {
   compareEdits,
   joiningChangesIgnoredSemicolon,
 } from "./kept-lines.ts"
-import { findErPercentDirectionLines } from "./er-kept-lines.ts"
+import {
+  findErPercentDirectionLines,
+  separatorEndsTildeWord,
+} from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
 import { findStatePercentDirectionLines } from "./state-kept-lines.ts"
@@ -349,13 +352,12 @@ function readBlockText(
   // direction where the text of the block stood out of the reach of that rule:
   // after a line terminator that is no part of a line (LF, CR, U+2028, U+2029),
   // or with a directive inside the word, which mermaid.js takes away first.
-  const apart = (
-    [
-      [parts[0].range[1], parts[open].range[0]],
-      [parts[open].range[1], textRange[0]],
-      [textRange[1], close.range[0]],
-    ] as const
-  ).some(([from, to]) => keepsLineTerminator(source, from, to))
+  const gaps = [
+    [parts[0].range[1], parts[open].range[0]],
+    [parts[open].range[1], textRange[0]],
+    [textRange[1], close.range[0]],
+  ] as const
+  const apart = gaps.some(([from, to]) => keepsLineTerminator(source, from, to))
   const endsAtPercent = diagramTypesEndingTextAtPercent.has(
     source.root.diagramType,
   )
@@ -371,6 +373,7 @@ function readBlockText(
   if (
     holdsLineBreak(spelled) ||
     holdsUnclosedDirective ||
+    gaps.some(([from, to]) => separatorEndsTildeWord(source, from, to)) ||
     (apart &&
       bodiesReadingDirectionLines.has(source.root.body.type) &&
       spelled.toLowerCase().includes("direction")) ||
