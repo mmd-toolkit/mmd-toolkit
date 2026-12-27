@@ -210,7 +210,8 @@ radar-beta
 [er](./er.ja.md#1-行に-1-文)、[gantt](./gantt.ja.md#1-行に-1-文)、
 [journey](./journey.ja.md#1-行に-1-文)も、各文を自分の行に印字します。
 ただし、ほかの規則が書かれたままにする行は別です。
-文字列の中の `;` のように、`;` がある行は、文を同じ行に残します。
+文字列の中の `;` のように、閉じたディレクティブの外にあって残る `;` がある行は、
+文を同じ行に残します。
 行の規則がその行の `;` を無視するときは、文を自分の行へ移すと、
 規則が別の `;` を無視するようになることがあります。
 詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)と
@@ -230,6 +231,7 @@ radar-beta
 [fixture: radar/statements-one-per-line/line-rule-semicolon-keeps-statements-together]
 [fixture:
 radar/statements-one-per-line/semicolon-line-kept]
+[fixture: radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]
 
 [fixture: radar/statements-one-per-line/line-owns-keywords]
 
@@ -3434,7 +3436,9 @@ radar-beta
 
 ### Semicolons
 
-すべての書かれたセミコロンを保ちます。
+書かれたセミコロンは、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べる `}`
+の後ろのものを除いて、すべて保ちます。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、

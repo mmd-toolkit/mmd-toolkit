@@ -181,22 +181,32 @@ U+2028 か U+2029 だけの行が間にあっても、`{` の行を名前の行�
 [fixture: composite-states/divider-on-own-line]
 [fixture: composite-states/split-directive-in-body]
 
-`}` の直後の、行の規則が無視する `;` は、その行にほかの `;` がなければ消し、
+`}` の直後の、行の規則が無視する `;` は、その行にほかの `;` がなく、
+`;` の後ろに U+2028 と U+2029 以外の空白しかなければ消し、
 `}` は単独の行に置きます。
 `state "style:#x" as S { B --> C };` は `;` なしで印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
-ディレクティブの中の `;` も数えます。
+`state "style:#x" as S { B --> C }; %%{a}%%` のように、
+`;` の後ろに同じ行でディレクティブ、コメント、文、U+2028、
+U+2029 が続くところでは、`}` と `;` を行に残します。
+ディレクティブの中の `;` もほかの `;` です。
 その `;` が行をまとめて残すためです。
 詳しくは[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 `state "style:#x" as S { B --> C %%{a;}%% };` は `;` を残します。
-後に続く閉じが自分の行に移るときは、
-その閉じより後の `;` は別の行にあるので数えません。
+後に続く閉じが自分の行に移るときは、そこで行が終わるので、
+その閉じより後ろにあるものは数えません。
 `}; } %%{a;}%%` では、1 つ目の `;` を消します。
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-state]
 [fixture: composite-states/closing-braces-before-a-directive-with-a-semicolon]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-comment]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-statement]
+[test: a form feed after the `;` that follows the `}` of a composite state]
+[test: U+2028 after the `;` that follows the `}` of a composite state]
+[test: U+2029 after the `;` that follows the `}` of a composite state]
 
 入力
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
@@ -3160,6 +3170,26 @@ mermaid.js はその `state` を、方向の文を探した後に読むからで
 [fixture: multi-line-statements/next-line-direction-body-opening-after-kept-line]
 [fixture: multi-line-statements/next-line-direction-body-opening-after-brace-joined]
 [test: state: joins a classDef after a directive and a state inside a composite state]
+
+方向の文では、1 行にすると図か、文の立つ複合状態が別の方向になる所と、
+次の行を取り込む所で、`direction` と値の間の改行を残し、
+通常の継続の字下げで印字します。
+`direction`、改行、`LR direction TB` は 2 行で印字します。
+mermaid.js が `direction LR direction TB` を方向 `TB` として読むためです。
+mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字を区別せず、
+行のどの `direction` の後にも探します。
+値の行が `LR direction` のように `direction` で終わり、
+次の行が `LR --> C` のときは、1 行にすると、
+`LR --> C` が方向の文のテキストとして取り込まれ、遷移が失われます。
+`TD` は state の方向ではないので、後の行が `LR direction TD` なら結合します。
+
+[fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
+[fixture: multi-line-statements/direction-value-before-direction-bt-kept]
+[fixture: multi-line-statements/direction-value-before-direction-rl-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-composite-state-kept]
+[fixture: multi-line-statements/direction-value-before-a-lower-case-one-after-text-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-kept]
+[fixture: multi-line-statements/direction-value-before-direction-td-joined]
 
 引用符の中の改行は、そこにあるディレクティブの中のものを除き、印字でも残ります。
 そのため、その後の `direction` は、引用符の中でも閉じ引用符の後でも、

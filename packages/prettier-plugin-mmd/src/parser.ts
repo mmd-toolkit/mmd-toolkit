@@ -161,19 +161,36 @@ function prepareDocument(
   )
   const final = splitDescriptionLines(calls)
   const { source } = final
+  const prepared = withBlockIndentation(final, options)
   if (
     source.quoteMarks === undefined ||
     !respellingsOf(source).movesOrRemovesQuotes
   )
-    return final
+    return prepared
   // Prettier caches the Doc of each node, so the two layouts need separate
   // trees of the same text (docs/compatibility.md, Strings between `"`).
   return {
-    ...final,
-    keptQuotes: keepDescriptionLines(
-      parseText(source.text, true, source.keepsOpenYaml),
-      source.verbatimDescriptionLines,
+    ...prepared,
+    keptQuotes: withBlockIndentation(
+      keepDescriptionLines(
+        parseText(source.text, true, source.keepsOpenYaml),
+        source.verbatimDescriptionLines,
+      ),
+      options,
     ),
+  }
+}
+
+/** The document with the indentation that it is printed with. */
+function withBlockIndentation(
+  document: FormattedDocument,
+  options: ParserOptions<MermaidAst> | undefined,
+): FormattedDocument {
+  if (options === undefined) return document
+  const { tabWidth, useTabs } = options
+  return {
+    ...document,
+    source: { ...document.source, blockIndentation: { tabWidth, useTabs } },
   }
 }
 

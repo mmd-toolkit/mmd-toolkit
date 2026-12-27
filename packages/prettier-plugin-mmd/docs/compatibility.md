@@ -341,6 +341,8 @@ drawing shows that no version that counts needs the form.
 | [state](./state.md#notes)                                                                                                    | the margins of the later lines of a note, where `themeCSS` declares `white-space: pre` for the labels                                                                                                                                                                                                                                                                                  | the margins aligned                                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 draws the other form differently                                                                                                                                    | [fixture: state/notes/white-space-declared-margins-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [state](./state.md#notes)                                                                                                    | a note line wider than the width at which it wraps, followed by one space, with a line after it                                                                                                                                                                                                                                                                                        | the space dropped                                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently; 10.9.8 draws it the same                                                                              | [fixture: state/notes/over-lines-wide-line-space-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [state](./state.md#multi-line-statements)                                                                                    | `accTitle:` or `accDescr:`, a line break, and `direction LR`                                                                                                                                                                                                                                                                                                                           | `accTitle: direction LR` or `accDescr: direction LR`                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 read the joined text as a direction and draw no title or description                                 | [fixture: state/multi-line-statements/next-line-direction-title] [fixture: state/multi-line-statements/next-line-direction-description]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| [state](./state.md#multi-line-statements)                                                                                    | `direction`, a line break, and `LR direction TB`                                                                                                                                                                                                                                                                                                                                       | `direction LR direction TB`                                                                                             | [4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)                            | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form in another direction; also with `dagre`                                         | [fixture: state/multi-line-statements/direction-value-before-one-tried-first-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| [state](./state.md#multi-line-statements)                                                                                    | `direction`, a line break, and `LR direction`, before a line `LR --> C`                                                                                                                                                                                                                                                                                                                | `direction LR direction`                                                                                                | [4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)                            | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form without the transition; also with `dagre`                                       | [fixture: state/multi-line-statements/direction-value-before-a-direction-at-the-line-end-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [state](./state.md#composite-states)                                                                                         | `state "d" as X   %%   c`                                                                                                                                                                                                                                                                                                                                                              | `state "d" as X %%   c`                                                                                                 | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | some of the versions that count: 10.9.8 and 11.7.0 give the state another id in the SVG for the other form; 11.17.2, 12.0.0, and 12.3.0 draw it the same                   | [fixture: state/composite-states/alias-comment-gap-before-body-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [state](./state.md#composite-states)                                                                                         | `state X`, then `%%{}`                                                                                                                                                                                                                                                                                                                                                                 | `state X %%{}`                                                                                                          | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 12.0.0 and 12.3.0 draw a different figure; 10.9.8 and 11.7.0 stop with an error when they draw the other form                                                              | [fixture: state/composite-states/percent-before-body-drawn]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [state](./state.md#composite-states)                                                                                         | `state X`, then `{%% c`                                                                                                                                                                                                                                                                                                                                                                | `state X { %% c`                                                                                                        | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | some of the versions that count: 10.9.8 and 11.7.0 draw a different figure for the other form; 11.17.2, 12.0.0, and 12.3.0 draw it the same                                | [fixture: state/composite-states/brace-touched-by-comment-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -13303,6 +13305,28 @@ with other pixels and another SVG by every version that counts, since the
 no-break space is a character of the title that mermaid.js draws (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
+In a `title`, `accTitle:`, or `accDescr:` line of a pie chart, a radar chart, a
+packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a
+treemap, a Wardley map, a treeView, an info diagram, and a railroad diagram, a
+`%%` comment can touch a directive that stands after a no-break space or another
+such character, as in `title %%{x}%%%%{y}%%\u00a0%%{z}%%%% d`. Where formatting
+puts a space before that comment, the character and the directive are a part of
+the text in the printed line, so the directives that start it are printed as
+before any other text: `title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d`. Without the
+comment, `title %%{x}%%%%{y}%%\u00a0%%{z}%%` is not changed.
+
+[test: a no-break space before a directive that a comment touches] [test: an
+ideographic space before a directive that a comment touches] [test: a no-break
+space before two directives that a comment touches] [test: several spaces before
+a title whose comment touches a directive] [test: a `;` before a comment that
+follows a directive after a no-break space] [test: an accTitle whose comment
+touches a directive after a no-break space] [test: an accDescr whose comment
+touches a directive after a no-break space] [test: one directive before a
+no-break space and a directive that a comment touches] [test: a comment that has
+its space after a directive after a no-break space] [test: a no-break space
+before a directive and no comment] [test: a comment that touches a no-break
+space after two directives]
+
 A member in the body of a class diagram stands in that table for the space after
 the directive: the line printed there has one space after it, and the line of
 the text without the directive has none after its indentation;
@@ -19019,13 +19043,13 @@ sequence/comments/hash-after-colon-touching-comment-kept]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
-where lines break, so no text of a line with a `;` moves to another line and two
-lines are not joined. The rule reads no other whitespace, so the rest is printed
-by the ordinary rules, also where the line holds two `;`, or text after the one
-that the rule ignores. The line of the header is an exception: a node of a
-mindmap, kanban, or ishikawa diagram written after the keyword can go to a line
-of its own, since the keyword holds nothing that the rule reads (see
-[Root on header line](./mindmap.md#root-on-header-line),
+where lines break, so no text of a line with a `;` that stays moves to another
+line and two lines are not joined. The rule reads no other whitespace, so the
+rest is printed by the ordinary rules, also where the line holds two `;`, or
+text after the one that the rule ignores. The line of the header is an
+exception: a node of a mindmap, kanban, or ishikawa diagram written after the
+keyword can go to a line of its own, since the keyword holds nothing that the
+rule reads (see [Root on header line](./mindmap.md#root-on-header-line),
 [Header](./kanban.md#header), and
 [Root on header line](./ishikawa.md#root-on-header-line)).
 
@@ -19040,11 +19064,11 @@ diagram] [test: runs before the `;` that the line rule ignores and U+2028 after
 it, in a title of a radar chart]
 
 Both are accepted, so only the diagram shows the change. A line that holds a `;`
-outside closed directives, other than one that separates statements or ends a
-statement therefore keeps its statements on it and its `;` where they are,
-whether the rule applies to it or not; the rule does not read the whitespace
-between other tokens, so that is formatted as usual. The semicolon line rule
-does not read the gaps beside a link, so
+outside closed directives, other than one that separates statements, ends a
+statement, or is dropped as said below, therefore keeps its statements on it and
+its `;` where they are, whether the rule applies to it or not; the rule does not
+read the whitespace between other tokens, so that is formatted as usual. The
+semicolon line rule does not read the gaps beside a link, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the link one
 space on each side for spaces and tabs while the semicolons stay in place. See
 [Statements one per line](./flowchart.md#statements-one-per-line).
@@ -19054,6 +19078,49 @@ flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 [fixture: sequence/comments/semicolon-after-comment-kept] [fixture:
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
+
+Flowchart, agentflow, sequence, quadrant, and xychart diagrams separate
+statements with `;`. In the other diagram types, an ignored `;` after a closing
+`}` or `end` is dropped where only spaces and tabs stand between the closing and
+it, and where, on the line as printed, it is the only `;` and only spaces and
+tabs follow it. A closing after the `;` that goes to a line of its own is not on
+that line, as the last `}` of `namespace N { class A["style:#x"] { x };}` is
+not. mermaid.js removes it before it reads the line, so both texts are read
+alike, and the line is printed as one without a `;`. The `;` after the `}` of an
+`accDescr` block or the `}}` of a hexagon shape stays there, and so does one
+after a `}` that is a character of a text and closes nothing, as in
+`title style:#x};` in a radar chart.
+
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-dropped]
+[fixture:
+er/statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]
+[fixture:
+er/statements-one-per-line/semicolon-after-block-closing-and-blanks-dropped]
+[fixture:
+class/member-bodies/namespace-closing-braces-around-ignored-semicolon-dropped]
+[fixture: er/statements-one-per-line/closing-end-ignored-semicolon-dropped]
+[fixture:
+radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]
+[fixture:
+eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
+[fixture:
+c4/statements-one-per-line/dropped-ignored-semicolon-after-a-closing-brace-splits-line]
+[fixture:
+architecture/semicolons/dropped-ignored-semicolon-after-a-group-modifier]
+[fixture: kanban/labels/blank-id-ignored-semicolon] [fixture:
+er/statements-one-per-line/semicolon-after-block-closing-second-on-line-kept]
+[fixture:
+er/statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
+[fixture:
+er/statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture:
+er/statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture:
+radar/statements-one-per-line/ignored-semicolon-after-a-curve-before-a-comment-kept]
+[fixture:
+er/statements-one-per-line/ignored-semicolon-after-an-accdescr-block-kept]
+[fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept] [fixture:
+radar/title/ignored-semicolon-after-a-brace-of-the-text-kept]
 
 Where a line holds no U+2028 or U+2029 and its `;` all stand inside closed
 directives, its statements are split as those of a line without a `;` are, since
@@ -23155,6 +23222,27 @@ a subgraph header, U+2028, a comment line, and an empty line before its node:
 the U+2028 stays] [test: flowchart: a node, U+2028, a comment line, an empty
 line, and the arrow that goes on the statement: the U+2028 stays]
 
+In a flowchart and a swimlane diagram, a `;` that stands on a later line than
+the one right after the comment lines, at the end of the text, keeps no line:
+formatting drops it, and places the comment line as where the text holds no such
+`;`. A `;` outside a directive on the line right after the comment lines keeps
+them as written. A line here is a line as written, which a line break inside a
+directive ends too.
+
+[test: flowchart: a comment line after U+2028, a directive with a `;`, and a
+line of a semicolon: the `;` is dropped] [test: flowchart: a comment line after
+U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, two directives, and a line of a
+semicolon: the `;` is dropped] [test: flowchart: a comment line after U+2028, a
+directive with a `;` over two lines, and a line of a semicolon: the `;` is
+dropped] [test: swimlane: a comment line after U+2028, a directive with a `;`,
+and a line of a semicolon: the `;` is dropped] [test: flowchart: a comment line
+after U+2028, then a directive with a `;` and a semicolon on one line: the line
+stays] [test: flowchart: a statement, U+2028, a comment, and a line of a
+semicolon right after it] [test: flowchart: a comment line after U+2028, a
+directive with a `;` over two lines, and a `;` after its close: the `;` is
+dropped]
+
 Where the comment line goes to a line of its own, the U+2028 or U+2029 before it
 is left out, and the comment line and each line after it stand as on a plain
 line: `style a fill:#F00`, a U+2028, and `%% c` at the end of a block diagram
@@ -23989,7 +24077,8 @@ board]
 
 Lines kept because of the shared `style`/`classDef` line rule retain their
 complete segments, whitespace, comments, and directives. Kanban keeps `;`,
-including ignored semicolons: none is a statement separator. Removing a
+including ignored semicolons, since none is a statement separator, but the one
+after a `}` that [Lines that hold a `;`](#lines-that-hold-a-) drops. Removing a
 semicolon or moving its inline comment can select a different last semicolon.
 Unicode segment boundaries and comment endings remain characters; configured
 CR/LF conversion is shared with the other diagrams.
@@ -24088,7 +24177,8 @@ that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 which prints the line empty, as Prettier prints a whitespace-only line, and
 leaves it out at the start of a block. The `comment-takes-line-break` divergence
-is not repaired by moving comments. C4 keeps every semicolon. A segment that
+is not repaired by moving comments. C4 keeps every semicolon but the one after a
+`}` that [Lines that hold a `;`](#lines-that-hold-a-) drops. A segment that
 holds a kept `;` is formatted as anywhere else, except where formatting could
 change which `;` the line rule ignores and in a description block (see
 [Description blocks](./c4.md#description-blocks)). The rule reads a segment from
@@ -24991,7 +25081,8 @@ These boundaries can decide acceptance. Only the header's own hidden forms need
 no spare LF; a statement on the header line still needs its statement boundary.
 Keep the retained prefix so ignored YAML cannot become effective frontmatter.
 Only safe real frontmatter uses guarded YAML formatting, with the shared
-positive minimum indentation. All authored semicolons remain under shared
+positive minimum indentation. All authored semicolons but the one after a `}`
+that [Lines that hold a `;`](#lines-that-hold-a-) drops remain under shared
 segment protection; removing a selected one can select another and change a
 label. Source order, repeated constraints and empty common assignments remain
 written. Swapping two `service` declarations, two `group` declarations, or two
@@ -25089,10 +25180,12 @@ The last member of a group owns its suffix; it uses the same boundary rule as
 other statements. Only the header's own hidden forms use the header-edge
 exception. Keep the retained prefix so ignored YAML does not become effective
 frontmatter; safe real frontmatter alone uses guarded YAML formatting. All
-authored semicolons stay under shared segment protection, preserving
-continuation columns without added indentation inside each protected segment,
-including a semicolon on the last line of a multiline statement: joining a
-style-like label to it can change another statement's value.
+authored semicolons but the one after a `}` that
+[Lines that hold a `;`](#lines-that-hold-a-) drops stay under shared segment
+protection, preserving continuation columns without added indentation inside
+each protected segment, including a semicolon on the last line of a multiline
+statement: joining a style-like label to it can change another statement's
+value.
 
 [fixture: radar/title/title-edge-trim] [fixture:
 radar/description-blocks/block-empty-fixed] [fixture:
@@ -26159,7 +26252,8 @@ eventmodeling/hidden-forms/gwt-required-source-and-given-hidden-gaps] [fixture:
 eventmodeling/frontmatter-yaml/retained-prefix-whole] [fixture:
 eventmodeling/frontmatter-yaml/safe-real-yaml]
 
-Keep every authored semicolon, including one at a child body's opening edge. A
+Keep every authored semicolon, including one at a child body's opening edge, but
+the one after a `}` that [Lines that hold a `;`](#lines-that-hold-a-) drops. A
 segment that holds a kept `;` is formatted as anywhere else, except where
 formatting could change which `;` the line rule ignores (see
 [Semicolons](./eventmodeling.md#semicolons)); value-owned padding remains

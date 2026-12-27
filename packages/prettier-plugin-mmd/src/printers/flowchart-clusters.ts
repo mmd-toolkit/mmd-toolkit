@@ -464,8 +464,6 @@ function findSubgraphMembers(
 /**
  * The members that statements of a flow give it, without the blank ones
  * (diagrams/agentflow.md, Rejections outside the grammar).
- * `collectFlowMembers` lists those that the decisions on the figure read; the
- * accessibility values and `;` are added here.
  */
 function findFlowMembers(
   source: Source,
@@ -474,18 +472,7 @@ function findFlowMembers(
   const [first] = statements
   if (first === undefined) return []
   const facts = factsBefore(source, first.range[0])
-  const members = statements.flatMap((statement) => {
-    switch (statement.type) {
-      case "AgentflowAccTitleStatement":
-      case "AgentflowAccDescrStatement":
-      case "AgentflowAccDescrBlockStatement":
-        return statement.value === null ? [] : [statement.value.value]
-      case "AgentflowEmptyStatement":
-        return [";"]
-      default:
-        return collectFlowMembers([statement], facts, new Set())
-    }
-  })
+  const members = collectFlowMembers(statements, facts, new Set())
   return members.filter((member) => member.trim() !== "")
 }
 
@@ -900,8 +887,9 @@ function collectVertexGroup(
 
 /**
  * Walks the statements of an agentflow diagram as `collectMembers` walks those
- * of a flowchart: a flow is a cluster, and the members of a `global` block go
- * to `global`.
+ * of a flowchart: a flow is a cluster, the value of an accessibility statement
+ * and the `;` of an empty statement are members as there, and the members of a
+ * `global` block go to `global`.
  */
 function collectFlowMembers(
   statements: readonly AgentflowStatement[],
@@ -944,6 +932,14 @@ function collectFlowMembers(
         break
       case "AgentflowStyleStatement":
         facts.vertices.add(statement.id.name)
+        break
+      case "AgentflowAccTitleStatement":
+      case "AgentflowAccDescrStatement":
+      case "AgentflowAccDescrBlockStatement":
+        if (statement.value !== null) members.push(statement.value.value)
+        break
+      case "AgentflowEmptyStatement":
+        members.push(";")
         break
       default:
         break

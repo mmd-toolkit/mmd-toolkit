@@ -3798,6 +3798,18 @@ direction/statement-td-before-another-in-the-outer-flow] [fixture:
 direction/statement-td-before-a-later-flow-with-the-outer-id] [fixture:
 direction/statement-td-in-a-later-flow-with-the-outer-id-kept]
 
+The members of a `flow` are those that the specification defines. The value of
+an `accTitle` or `accDescr` statement is among them: where the diagram has a
+node `A`, `accTitle: A` in a `flow` gives it that node as the statement `A`
+would, and in a `global` block it takes the node out of every `flow`. A value
+that names nothing in the figure adds nothing to it.
+
+[fixture: direction/statement-td-holding-flow-with-title-member] [fixture:
+direction/statement-td-holding-flow-with-description-member] [fixture:
+direction/statement-td-holding-flow-with-description-block-member] [fixture:
+direction/statement-td-holding-flow-with-title-naming-no-node] [fixture:
+direction/statement-td-member-released-by-global-title]
+
 Indentation can make a line become a direction statement before its
 accessibility text is read (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).

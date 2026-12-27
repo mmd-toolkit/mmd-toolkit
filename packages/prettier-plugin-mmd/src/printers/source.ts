@@ -71,6 +71,14 @@ export interface Source {
    * comment.
    */
   readonly ignoredSemicolons: ReadonlySet<number>
+  /**
+   * The indentation that the text is printed with, which decides whether the
+   * lines of a data block move (see `formatDataBlocks`).
+   */
+  readonly blockIndentation?: {
+    readonly tabWidth: number
+    readonly useTabs: boolean | undefined
+  }
   /** Whether the header colon stays, as the printed line decides. */
   readonly keepsHeaderColon?: boolean
   /** Lines whose description would change if the line were formatted. */
@@ -955,12 +963,26 @@ export const diagramBodiesWithSeparatingSemicolons: ReadonlySet<string> =
     "XychartDiagram",
   ])
 
-/** Whether the physical line that starts at `offset` holds a `;`. */
-function holdsSemicolonOnLine(text: string, offset: number): boolean {
-  const lineEnd = text.indexOf("\n", offset)
-  return text
-    .slice(offset, lineEnd === -1 ? text.length : lineEnd)
-    .includes(";")
+/**
+ * Whether the physical line that starts at `offset` holds a `;` outside the
+ * directives. mermaid.js removes a directive before it reads the text, so a `;`
+ * in one is no `;` of the line.
+ */
+function holdsSemicolonOnLine(
+  text: string,
+  offset: number,
+  directiveRanges: readonly Range[],
+): boolean {
+  const lineFeed = text.indexOf("\n", offset)
+  const lineEnd = lineFeed === -1 ? text.length : lineFeed
+  for (
+    let at = text.indexOf(";", offset);
+    at !== -1 && at < lineEnd;
+    at = text.indexOf(";", at + 1)
+  ) {
+    if (findCoveringRange(directiveRanges, at) === undefined) return true
+  }
+  return false
 }
 
 /**
@@ -1171,7 +1193,8 @@ function findCommentRegions(
       : readEnd
     return (region: { readonly end: number }) =>
       region.end < statementEnd ||
-      (region.end < readEnd && holdsSemicolonOnLine(text, region.end))
+      (region.end < readEnd &&
+        holdsSemicolonOnLine(text, region.end, directiveRanges))
   }
 
   // mermaid.js removes the directives too, so directive lines are no text. They
@@ -1883,6 +1906,20 @@ export function findDirectiveEndingAt(
   offset: number,
 ): Trivia | undefined {
   return findTriviaEndingAt(source, offset, "Directive")
+}
+
+/**
+ * Where the directives that end at `end`, with the whitespace around them,
+ * start.
+ */
+export function findDirectiveRunStart(source: Source, end: number): number {
+  let start = end
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, start)
+    if (directive !== undefined) start = directive.range[0]
+    else if (isWhitespace(source.text[start - 1] ?? "")) start--
+    else return start
+  }
 }
 
 /**
