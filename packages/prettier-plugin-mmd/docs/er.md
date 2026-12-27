@@ -276,6 +276,12 @@ brace, after a tilde in an attribute block, in a subgraph] [fixture:
 attribute-blocks/written-line-closing-brace-after-an-attribute] [fixture:
 attribute-blocks/written-line-closing-brace-after-two-attributes] [fixture:
 attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-statement]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-an-ignored-semicolon]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-an-empty-description]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-replaced-percent-direction]
 [fixture: attribute-blocks/written-line-closing-brace-after-a-directive]
 [fixture:
 attribute-blocks/written-line-closing-brace-after-an-attribute-of-the-opening-line]
@@ -289,7 +295,8 @@ attribute-blocks/written-line-closing-brace-after-an-attribute-at-the-end]
 number-name line, in an ER diagram] [test: U+2029 between an attribute and the
 closing brace of a block on a number-name line, in an ER diagram] [test: U+00A0
 between an attribute and the closing brace of a block on a number-name line, in
-an ER diagram]
+an ER diagram] [test: U+2028 after the closing brace of a block on a number-name
+line, in an ER diagram]
 
 A block whose `}` stands on a line that stays as written, as in `A {`, a line
 break, and `}1b`, stays as written with that line when it holds attributes. An

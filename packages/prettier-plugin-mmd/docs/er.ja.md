@@ -253,6 +253,9 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/written-line-closing-brace-after-an-attribute]
 [fixture: attribute-blocks/written-line-closing-brace-after-two-attributes]
 [fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-statement]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-before-an-ignored-semicolon]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-before-an-empty-description]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-replaced-percent-direction]
 [fixture: attribute-blocks/written-line-closing-brace-after-a-directive]
 [fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-of-the-opening-line]
 [fixture: attribute-blocks/written-line-closing-brace-after-a-comment-line-and-an-attribute]
@@ -261,6 +264,7 @@ mermaid.js が拒否します。
 [test: U+2028 between an attribute and the closing brace of a block on a number-name line, in an ER diagram]
 [test: U+2029 between an attribute and the closing brace of a block on a number-name line, in an ER diagram]
 [test: U+00A0 between an attribute and the closing brace of a block on a number-name line, in an ER diagram]
+[test: U+2028 after the closing brace of a block on a number-name line, in an ER diagram]
 
 `}` が、書かれたまま残る行にあるブロックは、`A {`、改行、`}1b` のように、
 属性があれば、その行と一緒に書かれたままにします。

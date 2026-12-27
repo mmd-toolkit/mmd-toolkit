@@ -6907,6 +6907,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n1A {\n  int x\u00a0}\n",
     "erDiagram\n  1A {\n    int x\n  }\n",
   ],
+  [
+    "U+2028 after the closing brace of a block on a number-name line, in an ER diagram",
+    "erDiagram\n1A {\n  int x }\u2028B\n",
+    "erDiagram\n  1A {\n    int x\n  }\n  \u2028B\n",
+  ],
 ]
 
 /**

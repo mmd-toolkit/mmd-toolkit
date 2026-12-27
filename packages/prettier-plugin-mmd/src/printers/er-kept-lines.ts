@@ -829,8 +829,9 @@ export function erStretchRules(
   return {
     printedEnd: (statement) => printedErEnd(source, statement, kept),
     holdsStatements: (statement) => holdsErStatements(source, statement),
-    // Only for an attribute block, not for the `end` of a subgraph
-    // (docs/er.md, Attribute blocks).
+    // Only for an attribute block (docs/er.md, Attribute blocks). A subgraph
+    // that opens on such a line and whose `end` follows a statement on its line
+    // stays as written.
     separatesKeptBlockClosing: (statement) =>
       statement.type === "ErEntityStatement",
     endsStretchBefore: (statement) =>
