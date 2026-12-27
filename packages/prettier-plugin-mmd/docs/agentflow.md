@@ -2924,10 +2924,11 @@ written, also with a directive before the opening brace.
 kept-lines/block-opening-gap] [fixture:
 kept-lines/block-opening-gap-before-brace-directive]
 
-As in [a flowchart](./flowchart.md#statements-one-per-line), the blocks of such
-a line that have a directive before their `{` or their text are decided
-together. `A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` keeps the
-braces of both blocks, and the arrow is spaced.
+As in [a flowchart](./flowchart.md#statements-one-per-line), where the
+statements of a line stay on one line, as after a `click`, the blocks that have
+a directive before their `{` or their text are decided together.
+`A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` keeps the braces of
+both blocks, and the arrow is spaced.
 
 [fixture: kept-lines/two-blocks-beside-arrow-kept-in-braces]
 
