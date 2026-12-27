@@ -2465,6 +2465,13 @@ globalの所属を平坦化しません。
 [fixture: semicolons/semicolons-drop-member-unsafe]
 [fixture: semicolons/semicolons-flow] [fixture: semicolons/semicolons-global]
 
+`accTitle`、`accDescr`、`direction` の後の `;` で、
+その後の `end` が自分の行に移って初めて行の規則が無視するものは、
+`;` と `end` の間が空白だけなら、
+[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じく、行を残しません。
+
+[fixture: semicolons/direction-semicolon-before-three-moved-ends]
+
 `global` か、題かデータブロックのある `flow` の、
 見出しの行にある空の説明ブロックの後の `;` は、行の続きがディレクティブ、
 コメント、`end` だけなら印字しません。
@@ -3438,6 +3445,21 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
+書かれたまま印字する部分の後ろに続く行の残りも、
+そこで改行するか後ろの `;` を落とすとメンバーが欠ける所では、
+同じように残ります ([1 行に 1 文](./flowchart.ja.md#1-行に-1-文) を参照)。
+`flow O` と `A["style:#x"];;flow I` の後の `B["style:#x"];;end end;` の行は、
+書かれたまま残り、`global` の後でも同じです。
+そのような部分が別のそのような部分の内側にあるときは、
+そこでも内側の部分の終わりで行を分けません。
+`flow P` の中の、
+`A["style:#x"];;flow O` と `C["style:#x"];;flow I` の後の
+`B["style:#x"];;end; end end;` の行は、`flow O` の `end` の後で分けます。
+
+[fixture: semicolons/end-kept-after-a-written-member]
+[fixture: semicolons/end-kept-after-a-written-member-of-a-global]
+[fixture: semicolons/line-split-after-the-outer-of-two-written-parts]
+
 そこと同じく、整形が印字しない `;` は、member を与えません。
 `B["style:#x"]; end accDescr {x} ;` の `end` は、自分の行に移ります。
 
@@ -3487,6 +3509,31 @@ semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 [test: agentflow: U+2029 after `end ;` of a flow on a kept line, then a second `;`]
 [test: agentflow: U+2029 after `end ;` of a flow on a kept line, then the end of the text]
 [test: agentflow: U+2029 between `end` and `;` of a flow on a kept line, then a comment]
+
+行の規則は、独立した行に移る `end` とその前の文字列を 2 つの行として読みます。
+規則が無視する `;` が `end` と一緒にもう一方の行へ移るときは、
+残る行では `end` の前の `;` が無視されるものになることがあります。
+無視されるものと扱うのは、値の中の `;` や `click` のような語があるときなど、
+その行の文がまとまって残るときと、`;` が行を終えていて、
+前の文から読んで規則が当たるときです。
+その `;` が行末になるときは、
+`x["style:#y"]; c["a;b"]; w; end;` のように文がまとまって残る行では残し、
+`x["style:#x"]-->direction; end; end` のようなほかの行では取り除きます。
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`
+のように行末にならないときは、
+その周りの空白をほかの無視される `;` の周りと同じように印字します。
+`x["style:#y"]; w; %%{init: {}}%% end;` では文がそれぞれの行に移るので、
+`w` の後ろの `;` は文を区切るだけです。
+`accDescr {};accDescr {};end` のように、
+無視される `;` が `end` の前に残るときは、
+代わりにほかの `;` を無視されるものとは扱いません。
+
+[fixture:
+semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-at-end-of-kept-line-kept] [fixture:
+semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
+semicolons/header-line-block-semicolon-dropped]
+[fixture: semicolons/moved-end-separator-before-directive]
 
 `flow` の `end` の後ろに、同じ行で、外側の `flow` の `end` だけが続くときは、
 内側の `end` も自分の行に移ります。
@@ -5260,6 +5307,72 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-then-empty-description-block-then-directive-line]
 [fixture: click-statements/erased-click-then-semicolon-and-directive-on-one-line]
 [fixture: click-statements/erased-click-then-empty-description-block-and-comment-ending-with-semicolon]
+
+文の直後の行の 1 列目に来る `;` は、文の行の終わりの空白を一緒に落とします。
+その空白がないと、mermaid.js はこの `;` を文として読みません。
+そのため、`;%%{wrap x` と次の行の `%%{wrap}%%` のように、
+同じ行の後ろにコメント、指令、空の説明ブロックしかないとき、
+この `;` は印字しません。
+`%%{init: {}}%%;%%{wrap x` のように前に指令が接するときと、
+前に `;` だけの行があるときも同じです。
+それらの `;` だけの行も印字しません。
+
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-and-comment]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-and-touching-comment]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-and-comment-ending-with-semicolon]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-directive-and-comment-ending-with-semicolon]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-empty-description-block]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-at-the-end]
+[fixture: click-statements/erased-click-and-touching-directive-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-directive-and-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-then-semicolon-line-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-directive-and-semicolon-and-unclosed-directive-line]
+[test: agentflow: a U+2028 after a semicolon that is left out after a click]
+
+閉じていない指令は `;%%{wrap x` を次の行とつなぎます。
+このような行では、同じ行の後ろに文か別の `;` があるとき、
+同じ行の前に別の `;` があるとき、指令の後に空白を挟むとき、
+前にコメント行か空行があるとき、文の行で空白の後に指令があるときは、
+`;` を残します。
+`;%% c;` のように、`;` の直後が `;` で終わるコメントのときは、
+字下げの後に印字するので、`;` も空白も残します。
+
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-semicolon-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-then-statement]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolons-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-comment-line-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-comment-line-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-empty-line-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-directive-and-spaced-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-and-spaced-directive-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-comment-ending-with-semicolon]
+
+`;` の前に指令があり、行末を取り込む指令の後にコメントがあるときは、
+たとえば `%%{init: {}}%%;%%{wrap x` と次の行の `%%{wrap}%% %% c` では、
+行を書いたまま 1 列目に印字します。
+字下げすると mermaid.js が拒否するためです。
+その行の指令がすべて閉じていれば、`;` を印字せず、行を字下げします。
+
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-directive-and-semicolon-and-unclosed-directive-line-and-comment]
+[fixture: click-statements/erased-click-then-directive-and-semicolon-and-unclosed-directive-line-and-comment]
+[fixture: click-statements/erased-click-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-statement]
+[fixture: click-statements/erased-click-in-flow-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-end]
+[fixture: click-statements/erased-click-in-global-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-end]
+[fixture: click-statements/erased-click-then-directive-and-semicolon-and-directive-and-comment]
+
+flow と `global` の中では、その空白の後の `;` は要素なので、
+`;` も空白も残します。
+その空白がなければ要素ではないので、`;%%{wrap x` の `;` は印字しません。
+`;` だけの行は残します。
+詳しくは [Semicolons](#semicolons) を参照してください。
+
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-end]
+[fixture: click-statements/erased-click-in-global-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-unclosed-directive-line-then-end]
+[fixture: click-statements/erased-click-in-global-then-semicolon-and-unclosed-directive-line-then-end]
 
 `click A href click "/u" ;` と、後ろにタブが続く `click A href click "/u"` と、
 `click A href click "/u"%%{init: {}}%% ;` は、その行の最後に文が来ます。

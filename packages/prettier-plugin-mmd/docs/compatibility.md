@@ -19989,6 +19989,35 @@ no-break space before a statement after directives on the header line] [test: a
 no-break space before a treeView node that moves to the next line] [test: a
 no-break space before the closing of a railroad call that breaks]
 
+Where an `end`, or a `}` that closes statements or a description, stays on the
+line of the directive, the whitespace that the directive takes stays as written,
+and no space is added after it: the `end` of `B["style:#x"]; %%{x y end;C[#p;]`
+keeps one space before it. The same holds before another directive inside braces
+that hold nothing but directives: `A {%%{x y %%{z w }` keeps one space between
+the two. mermaid.js removes all of that whitespace with the directive, so a
+space added there would be taken too, and each formatting would add another one.
+
+[fixture: flowchart/directives/unclosed-directive-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directive-tab-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directives-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directive-before-end-on-the-header-line]
+[fixture:
+flowchart/directives/swimlane-unclosed-directive-before-end-on-its-line]
+[fixture: agentflow/directives/unclosed-directive-before-end-on-its-line]
+[fixture: state/directives/unclosed-directive-before-closing-brace-on-its-line]
+[fixture: er/directives/unclosed-directive-before-end-on-its-line] [fixture:
+block/directives/unclosed-directive-before-end-on-its-line] [test: a no-break
+space that a directive takes before an end on its line] [test: a U+2028 that a
+directive takes before an end on its line] [test: a U+2029 that ends free text
+of a directive before an end on its line] [fixture:
+er/directives/unclosed-directive-before-directive-in-braces] [fixture:
+er/directives/unclosed-directive-against-directive-in-braces] [fixture:
+pie/accessibility-lines/unclosed-directive-before-directive-in-block] [fixture:
+state/directives/unclosed-directive-before-directive-in-braces] [fixture:
+usecase/directives/unclosed-directive-before-directive-in-braces] [test: a
+U+2028 that a directive takes before a directive in braces] [test: a U+2028 that
+ends free text of a directive before a directive in braces]
+
 ## A `;` that the line rule ignores before the value of its statement
 
 The line rule of mermaid.js (the specification's
