@@ -720,3 +720,26 @@ describe("a directive that is not closed before a closing on its line", () => {
   it("a U+2029 after free text before an end", () =>
     expectKept(written(": [1\u2029"), printed(": [1\u2029")))
 })
+
+describe("a directive that is not closed where the formatter ends the line", () => {
+  it("a no-break space before a semicolon that is left out on a kept line", () =>
+    expectKept(
+      "sequenceDiagram\n%%{wrap x\u00a0;\nparticipant A\n",
+      "sequenceDiagram\n  %%{wrap x\n  participant A\n",
+    ))
+  it("a no-break space before a statement after directives on the header line", () =>
+    expectKept(
+      'pie %%{wrap}%% %%{wrap x\u00a0"A": 1\n',
+      'pie\n  %%{wrap}%% %%{wrap x\n  "A": 1\n',
+    ))
+  it("a no-break space before a treeView node that moves to the next line", () =>
+    expectKept(
+      'treeView-beta\n"a"%%{wrap x\u00a0"b"\n└── c\n',
+      'treeView-beta\n"a"\n%%{wrap x\n"b"\n└── c\n',
+    ))
+  it("a no-break space before the closing of a railroad call that breaks", () =>
+    expectKept(
+      'railroad-beta\nr = sequence(terminal("a") %%{wrap x\u00a0);\n',
+      'railroad-beta\n  r = sequence(\n    terminal("a") %%{wrap x\n  );\n',
+    ))
+})

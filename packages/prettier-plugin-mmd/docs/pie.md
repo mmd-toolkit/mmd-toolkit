@@ -480,60 +480,115 @@ such as `%%{init: {}}%%` alone leaves the description empty, so the next
 accessibility-lines/acc-title-after-directive-is-value] [fixture:
 accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
-Where an empty accessibility line takes the first line of a label over several
-lines as its value, a later label line keeps the section to its end if, as the
-oldest version reads it after removing directives and ignoring indentation, it
-starts with `accTitle` followed by `:`, `accDescr` followed by `:` or `{`, or
-`title` followed by no word character. The whitespace before the `:` or the `{`
-can take line breaks, and these keywords are read without regard to case. The
-kept section includes the colon and number after the closing quote. The label
-text already stays as written; keeping the section also preserves the text that
-some of the versions that count read as a later accessibility value or a diagram
-title (see
+A pie chart or a gitGraph stays as written to its end from the first of these
+three places, with the blank lines, comments, and directives between it and the
+statement before it, and the formatter does not decide there which later line
+supplies a value or which statement a removal takes:
+
+- A directive is left once the directives are removed, as `%%{y}%%` of
+  `%%{%%{x}%%y}%%`: the text stays from the line that holds it. `%%{}%%` is no
+  directive and keeps nothing.
+
+  [fixture: accessibility-lines/left-directive-without-accessibility-line-kept]
+  [fixture: accessibility-lines/left-directive-before-header-kept] [fixture:
+  accessibility-lines/left-directive-after-comment-lines-kept] [fixture:
+  accessibility-lines/left-directive-after-directive-line-kept] [test:
+  pie/accessibility-lines/left-directive-joins-a-label] [test:
+  pie/accessibility-lines/left-directive-before-a-later-title] [test:
+  pie/accessibility-lines/unparsed-removal-p5-kept] [test:
+  pie/accessibility-lines/unparsed-removal-p6-kept] [test:
+  pie/accessibility-lines/unparsed-removal-whitespace-kept] [test:
+  pie/accessibility-lines/unparsed-removal-later-rows-kept] [test:
+  pie/accessibility-lines/unparsed-removal-later-title-kept] [test:
+  pie/accessibility-lines/unparsed-removal-removed-row-kept] [test:
+  pie/accessibility-lines/unparsed-removal-consecutive-empty-kept] [test:
+  pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept] [test:
+  pie/accessibility-lines/unparsed-removal-next-line-row-kept] [test:
+  pie/accessibility-lines/unparsed-removal-partly-taken-row] [test:
+  pie/accessibility-lines/unparsed-removal-comment-line-takes-row] [test:
+  pie/accessibility-lines/unparsed-removal-range-from-mid-row] [test:
+  pie/accessibility-lines/unparsed-removal-label-makes-empty-line] [test: pie: a
+  row after a nested directive whose remainder does not parse]
+
+- 10.9.8 reads a hidden yaml block as text of the diagram and has a string open
+  at its end: the text stays from that block. A `"` in a comment, or in the
+  value of a title or of an accessibility statement, opens no string. That
+  version reads a block so where it does not read the opening `---` of the
+  block, or of a block above, as the marker: the `---` stands on the first line
+  that it reads after the `:` of an `accTitle:` or `accDescr:` with no value,
+  which can be the line of the `:` itself, as `accTitle:%%{}%% ---`, or on the
+  line of a pie `title` that no `%%` precedes there, as `title---`. It also
+  reads the `---` as a comment where a `%%` stays before it on its line, as
+  `%%{}%% ---`.
+
+  [fixture: accessibility-lines/quoted-yaml-kept] [fixture:
+  accessibility-lines/quoted-yaml-after-comment-and-directive-kept] [fixture:
+  accessibility-lines/quoted-yaml-below-title-kept] [fixture:
+  accessibility-lines/quoted-yaml-below-header-title-kept] [fixture:
+  accessibility-lines/quoted-yaml-below-split-title-marker-kept] [fixture:
+  accessibility-lines/quoted-yaml-after-hidden-block-kept] [fixture:
+  accessibility-lines/quoted-yaml-on-the-acc-line-kept] [fixture:
+  accessibility-lines/quoted-yaml-on-the-acc-descr-line-kept] [fixture:
+  accessibility-lines/quoted-yaml-on-a-directive-line-kept] [fixture:
+  accessibility-lines/quoted-yaml-comment-quote-line-open-kept] [fixture:
+  accessibility-lines/quoted-yaml-after-quoted-value-kept] [fixture:
+  accessibility-lines/quoted-yaml-after-quoted-next-line-value-kept] [fixture:
+  accessibility-lines/quoted-yaml-after-quoted-description-block-kept] [fixture:
+  accessibility-lines/quoted-yaml-after-quoted-title-kept] [fixture:
+  accessibility-lines/quoted-yaml-below-commented-title-kept] [fixture:
+  accessibility-lines/quoted-yaml-below-commented-marker-kept]
+
+  A block is read both in one reading from the first such block and from its own
+  start, and counts where either leaves a string open: inside an `accDescr {`
+  block that an earlier block opens, the one reading has no string, but
+  formatting can move where it ends, so more can be kept than needed.
+
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-kept]
+
+  Any other hidden yaml block keeps nothing.
+
+  [fixture: accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-title-with-text-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-title-line-alone-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-acc-line-with-value-spaced]
+  [fixture: accessibility-lines/quoted-yaml-past-the-value-line-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-commented-title-spaced]
+  [fixture: accessibility-lines/quoted-yaml-quote-in-a-comment-spaced] [fixture:
+  accessibility-lines/quoted-yaml-quote-in-a-value-spaced] [fixture:
+  accessibility-lines/quoted-yaml-quote-in-a-description-block-spaced] [fixture:
+  accessibility-lines/quoted-yaml-quote-in-a-title-spaced] [fixture:
+  accessibility-lines/quoted-yaml-quote-in-a-taken-value-spaced] [fixture:
+  accessibility-lines/quoted-yaml-closed-string-spaced]
+
+- An empty `accTitle:` or `accDescr:` line takes as its value the first line of
+  a statement that runs over several lines once the directives are removed, as a
+  label or a string that holds a line break: the text stays from the end of that
+  line. 10.9.8 reads what follows in other units, where a closing quote can open
+  a string and an `accTitle:` can start in the middle of a line.
+
+  [fixture: accessibility-lines/label-acc-title-continuation-kept] [fixture:
+  accessibility-lines/label-acc-descr-continuation-kept] [fixture:
+  accessibility-lines/label-ordinary-continuation-kept] [fixture:
+  accessibility-lines/label-acc-title-continuation-indented-kept] [fixture:
+  accessibility-lines/label-acc-title-continuation-spaced-colon-kept] [fixture:
+  accessibility-lines/label-acc-title-continuation-lowercase-kept] [fixture:
+  accessibility-lines/label-title-continuation-kept] [fixture:
+  accessibility-lines/label-acc-title-continuation-directive-kept] [fixture:
+  accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+  [fixture:
+  accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
+  [fixture: accessibility-lines/label-acc-descr-block-continuation-kept]
+  [fixture: accessibility-lines/label-title-colon-continuation-kept] [fixture:
+  accessibility-lines/label-title-quote-continuation-kept] [fixture:
+  accessibility-lines/label-closing-quote-opens-a-string-kept] [fixture:
+  accessibility-lines/block-read-as-value-kept]
+
+Where none of them is found, the usual formatting and value-line rules apply
+(see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
-Whether a later line replaces that value, or 10.9.8 stops reading before the
-later line, is not checked, so changing the spacing can draw the same where the
-section is kept. Other labels follow the value-line rules above.
 
-[fixture: accessibility-lines/label-acc-title-continuation-kept] [fixture:
-accessibility-lines/label-acc-descr-continuation-kept] [fixture:
-accessibility-lines/label-ordinary-continuation-spaced] [fixture:
-accessibility-lines/label-acc-title-continuation-indented-kept] [fixture:
-accessibility-lines/label-acc-title-continuation-spaced-colon-kept] [fixture:
-accessibility-lines/label-acc-title-continuation-lowercase-kept] [fixture:
-accessibility-lines/label-title-continuation-kept] [fixture:
-accessibility-lines/label-acc-title-continuation-directive-kept] [fixture:
-accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
-[fixture:
-accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
-[fixture: accessibility-lines/label-acc-descr-block-continuation-kept] [fixture:
-accessibility-lines/label-title-colon-continuation-kept] [fixture:
-accessibility-lines/label-title-quote-continuation-kept]
-
-Where the text left after one directive removal cannot be parsed, after each
-empty `accTitle:` or `accDescr:` line the statements up to the first one with no
-`%%` before it on its line stay as written from their start to their end, since
-the second removal can take a statement after a `%%` on its line. A line before
-them that holds only `%%` and whitespace keeps its trailing whitespace, as do
-such lines up to the end of the text where no statement follows. The other
-statements and lines use their usual formatting. The formatter does not infer
-which later line becomes the value after the second removal. Where that text can
-be parsed, the usual value-line rules apply; a diagram without an empty
-accessibility line gets its usual formatting (see
-[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
-
-[test: pie/accessibility-lines/unparsed-removal-p5-kept] [test:
-pie/accessibility-lines/unparsed-removal-p6-kept] [test:
-pie/accessibility-lines/unparsed-removal-whitespace-kept] [test:
-pie/accessibility-lines/unparsed-removal-nonempty-spaced] [fixture:
-accessibility-lines/parsed-removal-row-kept] [test: pie: a row after a nested
-directive whose remainder does not parse]
-
-[test: pie/accessibility-lines/unparsed-removal-later-rows-spaced] [test:
-pie/accessibility-lines/unparsed-removal-later-title-spaced] [test:
-pie/accessibility-lines/unparsed-removal-removed-row-kept] [test:
-pie/accessibility-lines/unparsed-removal-consecutive-empty-kept] [test:
-pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
+[test: pie/accessibility-lines/unparsed-removal-nonempty-spaced] [fixture:
+accessibility-lines/parsed-removal-row-kept]
 
 The same holds for an `accTitle:` or an `accDescr:` line: a value that ends at a
 U+2028 or U+2029, a comment region after it, and a line of `%%` and nothing else
@@ -577,6 +632,96 @@ pie
   accTitle: Title  words
   accDescr: Description text
   "Line": 1
+```
+
+### Escaped quotes
+
+10.9.8 reads no escape in a string: it closes a string at the first `"`, also at
+one that a backslash escapes in the other versions, and reads what follows in
+other units, where whitespace that formatting adds or removes changes what it
+draws. Of the strings that 10.9.8 opens, take the first that it closes at an
+escaped quote. Where the value follows that quote, the text stays as written
+from the statement in which 10.9.8 opens that string. The value is a `:` and a
+number, digits with an optional fraction, with no line break right after the
+quote and nothing but a comment after the number on its line, which 10.9.8
+starts at a `%%` or at the one character before it, also past whitespace. A
+string on a line that 10.9.8 reads as the value of an empty `accTitle:` or
+`accDescr:` line is not counted as the first, since that version reads no string
+there.
+
+[fixture: pie/escaped-quotes/value-after-kept] [fixture:
+pie/escaped-quotes/value-after-directive-kept] [fixture:
+pie/escaped-quotes/value-with-fraction-kept] [fixture:
+pie/escaped-quotes/value-then-comment-kept] [fixture:
+pie/escaped-quotes/value-then-comment-after-a-character-kept] [fixture:
+pie/escaped-quotes/value-then-comment-past-space-kept] [fixture:
+pie/escaped-quotes/quote-in-a-value-line-kept]
+
+The quote is looked for by going through the text without the directives and
+comment lines as 10.9.8 reads it, where a `"` in a comment or in the value of a
+title or an accessibility statement opens no string: a quote inside a directive
+is none, and a removal can put a backslash right before a quote. The opening
+quote can be one that closes a string node of the tree.
+
+[fixture: pie/escaped-quotes/quote-after-a-removed-quote-kept] [fixture:
+pie/escaped-quotes/quote-joined-by-a-removal-kept] [fixture:
+pie/escaped-quotes/quote-only-in-a-directive-spaced] [fixture:
+pie/escaped-quotes/quote-in-a-comment-line-spaced] [fixture:
+pie/escaped-quotes/quote-after-a-comment-line-kept] [fixture:
+pie/escaped-quotes/quote-opened-at-a-closing-quote-kept]
+
+A string is passed over where only the value follows its quote on the line and
+the string of the tree closes on a later line, where 10.9.8 reads all up to the
+end of that line as titles, accessibility statements, and comments: at the one
+`"` of that line, one that no backslash escapes and no `%%` precedes, followed
+by the value as it is printed (`: 2`). The two readings meet again at a later
+line.
+
+[fixture: pie/escaped-quotes/title-line-after-quote-spaced] [fixture:
+pie/escaped-quotes/title-line-after-empty-line-spaced] [fixture:
+pie/escaped-quotes/title-line-after-accessibility-line-spaced] [fixture:
+pie/escaped-quotes/title-line-after-block-spaced]
+
+A value in another form, such as `:2` or `: 2.00`, is kept, since formatting
+would change that line.
+
+[fixture: pie/escaped-quotes/title-line-value-unspaced-kept] [fixture:
+pie/escaped-quotes/title-line-value-with-zeros-kept] [fixture:
+pie/escaped-quotes/later-title-line-value-with-zeros-kept]
+
+Where a `%%` precedes the `"`, the text is kept, also where 10.9.8 draws the
+same after formatting.
+
+[fixture: pie/escaped-quotes/comment-after-value-kept]
+
+Where 10.9.8 rejects what stands further on, more is kept than needed, and
+reading a hidden yaml block from its own start can keep more than needed too.
+
+Where anything else follows that quote, 10.9.8 rejects the diagram before and
+after formatting, so no string keeps anything.
+
+[fixture: pie/escaped-quotes/word-after-spaced] [fixture:
+pie/escaped-quotes/later-quote-spaced] [fixture:
+pie/escaped-quotes/word-after-colon-spaced] [fixture:
+pie/escaped-quotes/value-then-text-spaced] [fixture:
+pie/escaped-quotes/number-of-another-form-spaced] [fixture:
+pie/escaped-quotes/line-break-before-colon-spaced]
+
+The quote after `\\`, an escaped backslash, closes the string in every version.
+
+[fixture: pie/escaped-quotes/escaped-backslash-spaced]
+
+Input (escaped): `"pie\n\"b\" :  9\n\"A\\\":1\n\":2\naccDescr: \" :3\n"`.
+
+Output
+([escaped-quotes/value-after-kept-output.mmd](../tests/fixtures/pie/escaped-quotes/value-after-kept-output.mmd)):
+
+```mmd
+pie
+  "b": 9
+"A\":1
+":2
+accDescr: " :3
 ```
 
 ### Description blocks

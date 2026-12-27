@@ -504,65 +504,121 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 [fixture: accessibility-lines/acc-title-after-directive-is-value]
 [fixture: accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
-空のアクセシビリティの行が複数行のラベルの 1 行目を値として取るとき、
-後続行を最も古い版が読む形で判断します。
-ディレクティブと字下げを除いた後で、`accTitle` と `:`、
-`accDescr` と `:` か `{`、または単語の字が続かない `title` で始まるときは、
-閉じの引用符の後のコロンと数も含め、区分の末尾まで書かれたまま残します。
-`:` や `{` の前の空白は改行を含むことができ、
-これらのキーワードは大文字小文字を区別せずに読みます。
-ラベルのテキストはもともとそのままです。
-対象にする版の一部は、後の行をアクセシビリティの値や図の題として読みます。
-区分も残すことで、そのテキストを保ちます。
+pie と gitGraph は、次の 3 つの場所のうち最初のものから、
+その前の文との間にある空行、コメント、ディレクティブも含めて、
+テキストの末尾までを書かれたまま残します。
+そこでは、どの後続行が値になるか、除去でどの文が消えるかは判断しません。
+
+- ディレクティブを取り除いた後にディレクティブが残る場合。
+  `%%{%%{x}%%y}%%` の `%%{y}%%` がその例です。
+  それがある行から残します。
+  `%%{}%%` はディレクティブではないので、何も残しません。
+
+  [fixture: accessibility-lines/left-directive-without-accessibility-line-kept]
+  [fixture: accessibility-lines/left-directive-before-header-kept]
+  [fixture: accessibility-lines/left-directive-after-comment-lines-kept]
+  [fixture: accessibility-lines/left-directive-after-directive-line-kept]
+  [test: pie/accessibility-lines/left-directive-joins-a-label]
+  [test: pie/accessibility-lines/left-directive-before-a-later-title]
+  [test: pie/accessibility-lines/unparsed-removal-p5-kept]
+  [test: pie/accessibility-lines/unparsed-removal-p6-kept]
+  [test: pie/accessibility-lines/unparsed-removal-whitespace-kept]
+  [test: pie/accessibility-lines/unparsed-removal-later-rows-kept]
+  [test: pie/accessibility-lines/unparsed-removal-later-title-kept]
+  [test: pie/accessibility-lines/unparsed-removal-removed-row-kept]
+  [test: pie/accessibility-lines/unparsed-removal-consecutive-empty-kept]
+  [test: pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
+  [test: pie/accessibility-lines/unparsed-removal-next-line-row-kept]
+  [test: pie/accessibility-lines/unparsed-removal-partly-taken-row]
+  [test: pie/accessibility-lines/unparsed-removal-comment-line-takes-row]
+  [test: pie/accessibility-lines/unparsed-removal-range-from-mid-row]
+  [test: pie/accessibility-lines/unparsed-removal-label-makes-empty-line]
+  [test: pie: a row after a nested directive whose remainder does not parse]
+
+- 10.9.8 が隠れた YAML のブロックを図の本文として読み、
+  読み終えた所で文字列が開いたままになる場合。
+  そのブロックから残します。
+  コメントの中の `"` と、題やアクセシビリティの文の値の中の `"` は、
+  文字列を開きません。
+  その版がそう読むのは、そのブロックか上のブロックの開きの `---` を、
+  目印として読まない場合です。
+  値のない `accTitle:` か `accDescr:` の `:` の後で、
+  その版が最初に読む行に `---` がある場合で、
+  `accTitle:%%{}%% ---` のように `:` と同じ行も含みます。
+  `title---` のように、`%%` が前にない pie の `title` の行にある場合も同じです。
+  `%%{}%% ---` のように行の `---` の前に `%%` が残る場合も、
+  その版はコメントとして読みます。
+
+  [fixture: accessibility-lines/quoted-yaml-kept]
+  [fixture: accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
+  [fixture: accessibility-lines/quoted-yaml-below-title-kept]
+  [fixture: accessibility-lines/quoted-yaml-below-header-title-kept]
+  [fixture: accessibility-lines/quoted-yaml-below-split-title-marker-kept]
+  [fixture: accessibility-lines/quoted-yaml-after-hidden-block-kept]
+  [fixture: accessibility-lines/quoted-yaml-on-the-acc-line-kept]
+  [fixture: accessibility-lines/quoted-yaml-on-the-acc-descr-line-kept]
+  [fixture: accessibility-lines/quoted-yaml-on-a-directive-line-kept]
+  [fixture: accessibility-lines/quoted-yaml-comment-quote-line-open-kept]
+  [fixture: accessibility-lines/quoted-yaml-after-quoted-value-kept]
+  [fixture: accessibility-lines/quoted-yaml-after-quoted-next-line-value-kept]
+  [fixture: accessibility-lines/quoted-yaml-after-quoted-description-block-kept]
+  [fixture: accessibility-lines/quoted-yaml-after-quoted-title-kept]
+  [fixture: accessibility-lines/quoted-yaml-below-commented-title-kept]
+  [fixture: accessibility-lines/quoted-yaml-below-commented-marker-kept]
+
+  ブロックは、そのようなブロックの最初のものから続けて読むほかに、
+  それ自身の先頭からも読みます。
+  どちらかで文字列が開いたままなら数えます。
+  前のブロックが開いた`accDescr {` のブロックの中では、
+  続けて読むと文字列は開きませんが、整形がその終わりを動かすことがあるためです。
+  そのため、必要より多く残すことがあります。
+
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-kept]
+
+  ほかの隠れた YAML のブロックは、何も残しません。
+
+  [fixture: accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-title-with-text-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-title-line-alone-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-acc-line-with-value-spaced]
+  [fixture: accessibility-lines/quoted-yaml-past-the-value-line-spaced]
+  [fixture: accessibility-lines/quoted-yaml-below-commented-title-spaced]
+  [fixture: accessibility-lines/quoted-yaml-quote-in-a-comment-spaced]
+  [fixture: accessibility-lines/quoted-yaml-quote-in-a-value-spaced]
+  [fixture: accessibility-lines/quoted-yaml-quote-in-a-description-block-spaced]
+  [fixture: accessibility-lines/quoted-yaml-quote-in-a-title-spaced]
+  [fixture: accessibility-lines/quoted-yaml-quote-in-a-taken-value-spaced]
+  [fixture: accessibility-lines/quoted-yaml-closed-string-spaced]
+
+- 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
+  ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。
+  その行の後から残します。
+  10.9.8 はその後を別の区切りで読むので、閉じの引用符が文字列を開いたり、
+  行の途中で `accTitle:` が始まったりします。
+
+  [fixture: accessibility-lines/label-acc-title-continuation-kept]
+  [fixture: accessibility-lines/label-acc-descr-continuation-kept]
+  [fixture: accessibility-lines/label-ordinary-continuation-kept]
+  [fixture: accessibility-lines/label-acc-title-continuation-indented-kept]
+  [fixture: accessibility-lines/label-acc-title-continuation-spaced-colon-kept]
+  [fixture: accessibility-lines/label-acc-title-continuation-lowercase-kept]
+  [fixture: accessibility-lines/label-title-continuation-kept]
+  [fixture: accessibility-lines/label-acc-title-continuation-directive-kept]
+  [fixture: accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
+  [fixture: accessibility-lines/label-acc-descr-block-continuation-kept]
+  [fixture: accessibility-lines/label-title-colon-continuation-kept]
+  [fixture: accessibility-lines/label-title-quote-continuation-kept]
+  [fixture: accessibility-lines/label-closing-quote-opens-a-string-kept]
+  [fixture: accessibility-lines/block-read-as-value-kept]
+
+どれもない場合は、通常の整形と値の行の規則を適用します。
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 を参照してください。
-後の行がその値を上書きするか、
-10.9.8 が後の行の前で読むのをやめるかは調べないので、残す区分でも、
-空白を変えて同じに描くことがあります。
-ほかのラベルには、上の値の行の規則を適用します。
 
-[fixture: accessibility-lines/label-acc-title-continuation-kept]
-[fixture: accessibility-lines/label-acc-descr-continuation-kept]
-[fixture: accessibility-lines/label-ordinary-continuation-spaced]
-[fixture: accessibility-lines/label-acc-title-continuation-indented-kept]
-[fixture: accessibility-lines/label-acc-title-continuation-spaced-colon-kept]
-[fixture: accessibility-lines/label-acc-title-continuation-lowercase-kept]
-[fixture: accessibility-lines/label-title-continuation-kept]
-[fixture: accessibility-lines/label-acc-title-continuation-directive-kept]
-[fixture: accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
-[fixture: accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
-[fixture: accessibility-lines/label-acc-descr-block-continuation-kept]
-[fixture: accessibility-lines/label-title-colon-continuation-kept]
-[fixture: accessibility-lines/label-title-quote-continuation-kept]
-
-ディレクティブを 1 回取り除いて残る文章を構文解析できないときは、
-値のない `accTitle:` か `accDescr:` の行ごとに、後の文を、
-行の手前に `%%` がない最初の文まで、
-文の始まりから終わりまで書かれたまま残します。
-同じ行の `%%` の後の文は、2 回目の除去で消えることがあるからです。
-残す文の手前の `%%` と空白だけの行は行末の空白を残し、後に文がなければ、
-テキストの末尾までの同じ行も残します。
-ほかの文と行は、通常どおり印字します。
-2 回目の除去の後、どの後続行が値になるかは推測しません。
-残る文章を構文解析できるときは、通常の値の行の規則を適用します。
-空のアクセシビリティの行がない図は、通常どおり印字します。
-詳しくは
-[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
-を参照してください。
-
-[test: pie/accessibility-lines/unparsed-removal-p5-kept]
-[test: pie/accessibility-lines/unparsed-removal-p6-kept]
-[test: pie/accessibility-lines/unparsed-removal-whitespace-kept]
 [test: pie/accessibility-lines/unparsed-removal-nonempty-spaced]
 [fixture: accessibility-lines/parsed-removal-row-kept]
-[test: pie: a row after a nested directive whose remainder does not parse]
-
-[test: pie/accessibility-lines/unparsed-removal-later-rows-spaced]
-[test: pie/accessibility-lines/unparsed-removal-later-title-spaced]
-[test: pie/accessibility-lines/unparsed-removal-removed-row-kept]
-[test: pie/accessibility-lines/unparsed-removal-consecutive-empty-kept]
-[test: pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept]
 
 `accTitle:` と `accDescr:` の行も同じです。
 U+2028 か U+2029 で値が終わり、コメントの領域が続き、
@@ -603,6 +659,95 @@ pie
   accTitle: Title  words
   accDescr: Description text
   "Line": 1
+```
+
+### Escaped quotes
+
+10.9.8 は文字列の中の逃がしを読みません。
+10.9.8 は、逃がした `"` も含めて最初の `"` で文字列を閉じます。
+後ろは別の区切りで読みます。
+そこで空白を変えると、描くものが変わることがあります。
+10.9.8 が開き、逃がした引用符で閉じる最初の文字列を探します。
+値が続けば、10.9.8 がその文字列を開く文から書かれたまま残します。
+値は `:` と数で、数は数字の並びと、省ける小数部からなります。
+引用符の直後には改行がなく、数の後の同じ行にはコメントしか続きません。
+10.9.8 は、空白の後でも `%%` かその 1 文字前からコメントにします。
+空の `accTitle:` か `accDescr:` の値として読む行の文字列は数えません。
+10.9.8 はそこで文字列を読まないためです。
+
+[fixture: pie/escaped-quotes/value-after-kept]
+[fixture: pie/escaped-quotes/value-after-directive-kept]
+[fixture: pie/escaped-quotes/value-with-fraction-kept]
+[fixture: pie/escaped-quotes/value-then-comment-kept]
+[fixture: pie/escaped-quotes/value-then-comment-after-a-character-kept]
+[fixture: pie/escaped-quotes/value-then-comment-past-space-kept]
+[fixture: pie/escaped-quotes/quote-in-a-value-line-kept]
+
+引用符は、ディレクティブとコメント行を除いて先頭から探します。
+10.9.8 が読むとおりにたどります。
+コメントと、題やアクセシビリティの値の中の `"` は、文字列を開きません。
+ディレクティブの中の引用符は数えません。
+除くことでバックスラッシュと引用符が隣り合うこともあります。
+木の文字列ノードを閉じる引用符で、10.9.8 が文字列を開くこともあります。
+
+[fixture: pie/escaped-quotes/quote-after-a-removed-quote-kept]
+[fixture: pie/escaped-quotes/quote-joined-by-a-removal-kept]
+[fixture: pie/escaped-quotes/quote-only-in-a-directive-spaced]
+[fixture: pie/escaped-quotes/quote-in-a-comment-line-spaced]
+[fixture: pie/escaped-quotes/quote-after-a-comment-line-kept]
+[fixture: pie/escaped-quotes/quote-opened-at-a-closing-quote-kept]
+
+引用符の後が値だけで、木の文字列が後の行の逃がしのない 1 つの `"` で閉じ、
+その行の終わりまでを 10.9.8 が title、アクセシビリティの文、
+コメントだけとして読み、その行の `"` の前に `%%` がなく、
+後が整形後の形の値（`: 2`）なら、この文字列は飛ばします。
+後の行で 2 つの読みが一致するためです。
+
+[fixture: pie/escaped-quotes/title-line-after-quote-spaced]
+[fixture: pie/escaped-quotes/title-line-after-empty-line-spaced]
+[fixture: pie/escaped-quotes/title-line-after-accessibility-line-spaced]
+[fixture: pie/escaped-quotes/title-line-after-block-spaced]
+
+値が `:2` や `: 2.00` のように整形後の形でなければ残します。
+整形がその行を変えるためです。
+
+[fixture: pie/escaped-quotes/title-line-value-unspaced-kept]
+[fixture: pie/escaped-quotes/title-line-value-with-zeros-kept]
+[fixture: pie/escaped-quotes/later-title-line-value-with-zeros-kept]
+
+`"` の前に `%%` がある場合は、整形後も同じ図でも残します。
+
+[fixture: pie/escaped-quotes/comment-after-value-kept]
+
+10.9.8 がその先を拒否する場合は、必要より多く残します。
+隠れた YAML のブロックを先頭からも読むことでも、必要より多く残すことがあります。
+
+ほかのものが続けば、10.9.8 は整形の前も後も図を拒否します。
+その場合、どの文字列も何も残しません。
+
+[fixture: pie/escaped-quotes/word-after-spaced]
+[fixture: pie/escaped-quotes/later-quote-spaced]
+[fixture: pie/escaped-quotes/word-after-colon-spaced]
+[fixture: pie/escaped-quotes/value-then-text-spaced]
+[fixture: pie/escaped-quotes/number-of-another-form-spaced]
+[fixture: pie/escaped-quotes/line-break-before-colon-spaced]
+
+逃がしたバックスラッシュ `\\` の後の引用符は、どの版でも文字列を閉じます。
+
+[fixture: pie/escaped-quotes/escaped-backslash-spaced]
+
+入力（エスケープ表記）:
+`"pie\n\"b\" :  9\n\"A\\\":1\n\":2\naccDescr: \" :3\n"`。
+
+出力
+([escaped-quotes/value-after-kept-output.mmd](../tests/fixtures/pie/escaped-quotes/value-after-kept-output.mmd)):
+
+```mmd
+pie
+  "b": 9
+"A\":1
+":2
+accDescr: " :3
 ```
 
 ### Description blocks
