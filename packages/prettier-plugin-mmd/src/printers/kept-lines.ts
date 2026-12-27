@@ -22,7 +22,7 @@ import { classStatementLines } from "./class-kept-lines.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
-import { erStatementLines } from "./er-kept-lines.ts"
+import { erStatementLines, isErLineKept } from "./er-kept-lines.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
 import {
   findFlowchartKeptLines,
@@ -41,7 +41,10 @@ import {
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
-import { findRequirementKeptLines } from "./requirement-kept-lines.ts"
+import {
+  findRequirementKeptLines,
+  isRequirementLineKept,
+} from "./requirement-kept-lines.ts"
 import { findSequenceKeptLines } from "./sequence-kept-lines.ts"
 import {
   classifySequenceStatement,
@@ -5451,12 +5454,11 @@ export function holdsLineTerminator(text: string): boolean {
 }
 
 /**
- * The direction line of the diagram type, for a line of an `accDescr` block
- * and for the statements of a graph line. An agentflow diagram has the
+ * The direction line of the diagram type. An agentflow diagram has the
  * direction line of a flowchart, which the other separator rules of this
  * module do not read in it.
  */
-function graphDirectionRule(source: Source): DirectionLineRule | undefined {
+function directionRuleOf(source: Source): DirectionLineRule | undefined {
   const type = source.root.body.type
   return directionLineRules.get(
     type === "AgentflowDiagram" ? "FlowchartDiagram" : type,
@@ -5499,7 +5501,7 @@ export function startsDirectionSegment(
   end: number = lineEndOf(source, to),
   values?: readonly string[],
 ): boolean {
-  const rule = graphDirectionRule(source)
+  const rule = directionRuleOf(source)
   if (rule === undefined) return false
   const [segment] = readSegments(source, to, end)
   return segmentHoldsDirection(source, segment, {
@@ -5508,17 +5510,101 @@ export function startsDirectionSegment(
   })
 }
 
+const lastDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The offsets of the last direction statement of an ER or a requirement
+ * diagram, and of each subgraph of an ER diagram, that the printed text holds
+ * as a statement: the statements whose value mermaid.js takes (db-from-tree/er.md,
+ * Direction and Subgraphs; db-from-tree/requirement.md). Which statements
+ * become comment lines is decided first, from the values as written
+ * (`findPercentDirectionLines`): that decision takes the values before them to
+ * be read as written, which the separators of the statements found here are
+ * then kept for.
+ */
+function lastDirections(source: Source): ReadonlySet<number> {
+  const cached = lastDirectionsBySource.get(source)
+  if (cached !== undefined) return cached
+  const found = new Set<number>()
+  for (const node of findNodes(source.root.body, () => true)) {
+    if (
+      node.type !== "ErDiagram" &&
+      node.type !== "RequirementDiagram" &&
+      node.type !== "ErSubgraphStatement"
+    )
+      continue
+    const statements: readonly (ErStatement | RequirementStatement)[] =
+      node.body
+    const last = statements.findLast(
+      (statement) =>
+        (statement.type === "ErDirectionStatement" ||
+          statement.type === "RequirementDirectionStatement") &&
+        !isPrintedAsComment(source, statement),
+    )
+    if (last !== undefined) found.add(last.range[0])
+  }
+  lastDirectionsBySource.set(source, found)
+  return found
+}
+
+/**
+ * Whether the printer puts a direction statement on a line of its own where it
+ * is a comment: its text before `direction` starts with `%%`, and its line is
+ * not one that stays.
+ */
+function isPrintedAsComment(
+  source: Source,
+  statement: ErDirectionStatement | RequirementDirectionStatement,
+): boolean {
+  const isLineKept =
+    statement.type === "ErDirectionStatement"
+      ? isErLineKept
+      : isRequirementLineKept
+  return (
+    startsWithPercents(source, statement) &&
+    !isLineKept(source, statement.range[0])
+  )
+}
+
+/**
+ * Whether what stands between `direction` and the value, from `from` to `to`,
+ * keeps the line from being read across it: a line break, a U+2028, or a U+2029
+ * that stays. A flowchart and an agentflow diagram print a line break as
+ * written. An ER and a requirement diagram print the statement that holds the
+ * two on one line, save where the line break stays (`gapKeepsLineBreak`).
+ * Without a line break, the gap answers for itself.
+ */
+function staysBeforeValue(
+  source: Source,
+  statement: Range,
+  from: number,
+  to: number,
+  isGraph: boolean,
+): boolean {
+  const read = textRead(source, from, to)
+  if (read.includes("\n") || read.includes("\r")) {
+    return (
+      isGraph ||
+      gapKeepsLineBreak(source, findKeptBreaks(source, ...statement), from, to)
+    )
+  }
+  return (
+    includesLineSeparator(read) && !printsSeparatorGapAsSpaces(source, from, to)
+  )
+}
+
 /**
  * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
- * `to`, in a direction line of a subgraph or a flow, changes the direction
- * that mermaid.js takes. Only the statements of `directionsTaken` count: a
- * direction line elsewhere changes nothing. The lexer tries the values in
- * their order, so a direction line after the gap takes the whole line where its
- * value is tried before the printed one (the specification's flowchart.md, The
- * direction line). It does not where a line break, a U+2028, or a U+2029 stays
- * between `direction` and the value, which the line cannot be read across. A `TD` is
- * printed `TB`, which no value is tried before, except where it stays
- * (docs/flowchart.md, Direction).
+ * `to`, in a direction line, changes the direction that mermaid.js takes. Only
+ * the statements whose value is taken count (`directionsTaken`,
+ * `lastDirections`): a direction line elsewhere changes nothing. The lexer
+ * tries the values in their order, so a direction line after the gap takes the
+ * whole line where its value is tried before the printed one (the
+ * specification of each diagram type, The direction line). It does not where a
+ * line break, a U+2028, or a U+2029 stays between `direction` and the value,
+ * which the line cannot be read across. A `TD` of a flowchart or an agentflow
+ * diagram is printed `TB`, which no value is tried before, except where it
+ * stays (docs/flowchart.md, Direction).
  */
 function changesDirectionValue(
   source: Source,
@@ -5528,30 +5614,31 @@ function changesDirectionValue(
   const statement = nodesAt(source, from).find(
     (node) =>
       node.type === "FlowchartDirectionStatement" ||
-      node.type === "AgentflowDirectionStatement",
+      node.type === "AgentflowDirectionStatement" ||
+      node.type === "ErDirectionStatement" ||
+      node.type === "RequirementDirectionStatement",
   )
-  if (
-    statement === undefined ||
-    !directionsTaken(source).has(statement.range[0])
-  ) {
-    return false
-  }
+  if (statement === undefined) return false
+  const isGraph =
+    statement.type === "FlowchartDirectionStatement" ||
+    statement.type === "AgentflowDirectionStatement"
+  const taken = isGraph ? directionsTaken(source) : lastDirections(source)
+  if (!taken.has(statement.range[0])) return false
   const [keyword, value] = findTokensBetween(source, ...statement.range).filter(
     (token) => token.type === "Keyword",
   )
-  const beforeValue = textRead(source, keyword.range[1], value.range[0])
-  // A line break is printed as written here, and the gap from `keyword` to
-  // `value` answers for its own U+2028 and U+2029.
   if (
     from >= value.range[1] &&
-    (beforeValue.includes("\n") ||
-      beforeValue.includes("\r") ||
-      (includesLineSeparator(beforeValue) &&
-        !printsSeparatorGapAsSpaces(source, keyword.range[1], value.range[0])))
-  ) {
+    staysBeforeValue(
+      source,
+      statement.range,
+      keyword.range[1],
+      value.range[0],
+      isGraph,
+    )
+  )
     return false
-  }
-  const { values } = graphDirectionRule(source)!
+  const { values } = directionRuleOf(source)!
   const { direction } = statement
   const followsEarlierValue = startsDirectionSegment(
     source,
@@ -5646,7 +5733,7 @@ export function joinsTextWithDirectionValue(
   end: number,
   staysPrinted: (offset: number) => boolean,
 ): boolean {
-  const rule = graphDirectionRule(source)
+  const rule = directionRuleOf(source)
   if (rule === undefined) return false
   const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
   if (
@@ -6112,9 +6199,8 @@ export function separatorsDecideLineRule(
  *   (`holdsDirectionLine`), before a word any direction line of the line. A
  *   gap of an `accDescr` block also stays where a direction line follows it
  *   with no other separator between (`joinsDescriptionIntoDirectionLine`), and
- *   so does a gap of a direction line of a subgraph or a flow where a
- *   direction line after it would change the direction that is taken
- *   (`changesDirectionValue`).
+ *   so does a gap of a direction line where a direction line after it would
+ *   change the direction that is taken (`changesDirectionValue`).
  * - The line rule must not read the line segment by segment
  *   (`separatorsDecideLineRule`).
  */
