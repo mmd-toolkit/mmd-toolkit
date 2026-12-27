@@ -199,8 +199,14 @@ function findOpenYaml(
       readonly start: number
       readonly title: string | undefined
       readonly description: string | undefined
+      /** The last `title` line of a pie chart, which is drawn. */
+      readonly heading: string | undefined
       readonly strings: readonly string[]
       readonly ends: readonly string[]
+      /** The content of each string that is drawn, from `start` on, in order. */
+      readonly quoted: readonly string[]
+      /** Which of the labels of a pie chart are the first with their content. */
+      readonly firstLabels: readonly boolean[]
     }
   | undefined {
   if (from === Infinity) return undefined
@@ -245,13 +251,22 @@ function findOpenYaml(
     ends.set(-1, readStatements(text, isGitgraph).others)
   }
   if (first === undefined) return undefined
-  const { title, description } = readStatements(text, isGitgraph)
+  const { title, description, heading } = readStatements(text, isGitgraph)
+  const contents = strings
+    .filter(([opening]) => !(isGitgraph && isMessage(text, opening)))
+    .map(([opening, closing]) =>
+      text.slice(opening + 1, closing === -1 ? text.length : closing),
+    )
   return {
     start: first,
     title,
     description,
+    heading,
     strings: [...open.values()],
     ends: [...ends.values()],
+    // A pie chart draws the first of the values with one label.
+    quoted: isGitgraph ? contents : [...new Set(contents)],
+    firstLabels: isGitgraph ? [] : findFirstOfEach(contents),
   }
 }
 
@@ -275,9 +290,12 @@ function readStatements(
 ): {
   readonly title: string | undefined
   readonly description: string | undefined
+  readonly heading: string | undefined
   readonly others: string
 } {
-  let title: string | undefined, description: string | undefined
+  let title: string | undefined,
+    description: string | undefined,
+    heading: string | undefined
   let others = ""
   let index = 0
   while (index < text.length) {
@@ -306,8 +324,10 @@ function readStatements(
       // A block with only whitespace sets no description.
       else if (word === "accdescr")
         description = readAccValue(statement) || description
-      else if (word.startsWith("title"))
-        others += collapseWhitespace(statement.trim())
+      else if (word.startsWith("title")) {
+        heading = collapseWhitespace(statement.trim())
+        others += heading
+      }
       index = past
     } else if (text[index] === '"') {
       const close = text.indexOf('"', index + 1)
@@ -320,7 +340,7 @@ function readStatements(
       index++
     }
   }
-  return { title, description, others }
+  return { title, description, heading, others }
 }
 
 /**
@@ -368,13 +388,60 @@ export function readOpenYaml(source: Source): string | undefined {
     source.quoteMarks === undefined
       ? marked
       : removeQuoteMarks(marked, source.quoteMarks)
-  let ends: readonly string[] | undefined = written.ends
+  let read: typeof written | undefined = written
   if (text !== source.text) {
     const respelled = createSource(text, parse(text))
-    ends = findOpenYaml(respelled, joinedOf(respelled).markerTaken)?.ends
+    read = findOpenYaml(respelled, joinedOf(respelled).markerTaken)
   }
-  const { title, description, strings } = written
-  return JSON.stringify([title, description, strings, ends])
+  // A spelling that changes what that version reads inside a string is a
+  // difference: it is compared with the written text, the rest with the text
+  // that has the spellings changed. A string whose quotes a spelling removes is
+  // no string there, so the others are looked for in order.
+  let next = 0
+  const changesString = read?.quoted.some((content) => {
+    const at = written.quoted.indexOf(content, next)
+    next = at + 1
+    return at === -1
+  })
+  // The labels that a pie chart draws are the ones at the same places: a
+  // spelling that makes a label equal to an earlier one removes its sector.
+  const changesLabels =
+    read !== undefined &&
+    String(read.firstLabels) !== String(written.firstLabels)
+  // The titles and the description are drawn as written, also where a spelling
+  // would change a number in them.
+  const { title, description, heading, strings } = written
+  return JSON.stringify([
+    title,
+    description,
+    heading,
+    strings,
+    read?.ends,
+    changesString === true || changesLabels,
+  ])
+}
+
+/** Whether each of the `contents` differs from all that stand before it. */
+function findFirstOfEach(contents: readonly string[]): boolean[] {
+  const seen = new Set<string>()
+  return contents.map((content) => {
+    const first = !seen.has(content)
+    seen.add(content)
+    return first
+  })
+}
+
+/**
+ * Whether the string that opens at `opening` is the message of a commit, which
+ * 10.9.8 does not draw.
+ */
+function isMessage(text: string, opening: number): boolean {
+  let end = opening
+  while (end > 0 && isWhitespace(text.charAt(end - 1))) end--
+  // Only as many characters as the words have are read, so that the strings cost
+  // their own length: no string follows a longer word that ends so.
+  const before = text.slice(Math.max(0, end - 6), end).toLowerCase()
+  return before.endsWith("msg:") || before === "commit"
 }
 
 /** The ranges of the hidden yaml blocks of a pie or gitGraph, in order. */

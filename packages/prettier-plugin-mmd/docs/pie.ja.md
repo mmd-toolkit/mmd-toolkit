@@ -577,6 +577,13 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   [fixture: accessibility-lines/hidden-yaml-before-value-comment]
   [fixture: accessibility-lines/hidden-yaml-before-spaced-title]
 
+  - pie で描く題は、最後の `title` 行です。
+    表記を書き換える前の、書かれたテキストを比べます。
+    両端の空白を除き、空白の連続を空白 1 つにします。
+
+    [fixture: accessibility-lines/open-yaml-drawn-title-number-kept]
+    [fixture: accessibility-lines/open-yaml-drawn-title-whitespace-formatted]
+
   - アクセシビリティの題と説明。
     題は最後の `accTitle`、説明はテキストのある最後の `accDescr` で、
     図に出るのはこの 2 つです。
@@ -607,6 +614,18 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   - ブロックの中で開き、その中で閉じない文字列。
 
     [fixture: accessibility-lines/quoted-yaml-kept]
+
+  - そのブロック以降で読む文字列の中身。
+    後で開く文字列も含みます。
+    表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+    現れないものがあれば、違いに数えます。
+    書かれた文で前の値と同じ項目名は描かれないので、比べません。
+    表記の書き換えで前の項目名と同じになる場合は、違いに数えます。
+
+    [fixture: accessibility-lines/open-yaml-later-string-number-kept]
+    [fixture: accessibility-lines/open-yaml-string-becomes-another-kept]
+    [fixture: accessibility-lines/open-yaml-repeated-label-respelled]
+    [fixture: accessibility-lines/open-yaml-label-made-equal-kept]
 
   この規則は、比較した値が同じなら何も残しません。
   比較を始めるブロックがない場合も同じです。
