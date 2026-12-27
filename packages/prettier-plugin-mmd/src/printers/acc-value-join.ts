@@ -205,6 +205,8 @@ function findOpenYaml(
       readonly ends: readonly string[]
       /** The content of each string that is drawn, from `start` on, in order. */
       readonly quoted: readonly string[]
+      /** Which of the labels of a pie chart are the first with their content. */
+      readonly firstLabels: readonly boolean[]
     }
   | undefined {
   if (from === Infinity) return undefined
@@ -264,6 +266,7 @@ function findOpenYaml(
     ends: [...ends.values()],
     // A pie chart draws the first of the values with one label.
     quoted: isGitgraph ? contents : [...new Set(contents)],
+    firstLabels: isGitgraph ? [] : findFirstOfEach(contents),
   }
 }
 
@@ -400,6 +403,11 @@ export function readOpenYaml(source: Source): string | undefined {
     next = at + 1
     return at === -1
   })
+  // The labels that a pie chart draws are the ones at the same places: a
+  // spelling that makes a label equal to an earlier one removes its sector.
+  const changesLabels =
+    read !== undefined &&
+    String(read.firstLabels) !== String(written.firstLabels)
   // The titles and the description are drawn as written, also where a spelling
   // would change a number in them.
   const { title, description, heading, strings } = written
@@ -409,8 +417,18 @@ export function readOpenYaml(source: Source): string | undefined {
     heading,
     strings,
     read?.ends,
-    changesString === true,
+    changesString === true || changesLabels,
   ])
+}
+
+/** Whether each of the `contents` differs from all that stand before it. */
+function findFirstOfEach(contents: readonly string[]): boolean[] {
+  const seen = new Set<string>()
+  return contents.map((content) => {
+    const first = !seen.has(content)
+    seen.add(content)
+    return first
+  })
 }
 
 /**
