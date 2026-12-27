@@ -264,6 +264,79 @@ export interface PrintedAtoms {
 }
 
 /**
+ * The line breaks that a layout that joins its line breaks keeps, those that
+ * cannot go: the statement is not kept whole for them (see `findKeptBreaks`).
+ */
+function findLayoutKeptBreaks(
+  source: Source,
+  layout: AtomLayout,
+): ReadonlySet<number> {
+  return layout.lineBreaks === "joined" && layout.atoms.length > 0
+    ? findKeptBreaks(
+        source,
+        layout.atoms[0].start,
+        layout.atoms.at(-1)!.end,
+        layout.printsColonsSpaced,
+        layout.statementEndingGapsBefore,
+      )
+    : new Set()
+}
+
+/**
+ * Whether the layout joins a line break of the gap from `from` to the atom that
+ * starts at `to`: it joins its line breaks, or the one before that atom, and
+ * this one is not kept (see `gapKeepsLineBreak`).
+ */
+function joinsGapBreak(
+  source: Source,
+  layout: AtomLayout,
+  keptBreaks: ReadonlySet<number>,
+  from: number,
+  to: number,
+): boolean {
+  return (
+    layout.joinedBefore?.has(to) === true ||
+    (layout.lineBreaks === "joined" &&
+      !gapKeepsLineBreak(
+        source,
+        keptBreaks,
+        from,
+        to,
+        layout.statementEndingGapsBefore,
+      ))
+  )
+}
+
+/**
+ * Whether `printAtoms` keeps the line break before the value of a direction
+ * statement, at `offset`: no atom starts there, so the text around it is
+ * printed as written, or the gap after the atom before it is not joined. That
+ * atom can hold the rest of its line (see `keepFirstGapLineTails`), so the gap
+ * can be shorter than the one between the tokens. Such a layout writes no gap
+ * before the value as written, and `printAtoms` respells and collapses none of
+ * its atoms: the atoms of the layout are read as they are, since respelling
+ * reads the kept lines of the diagram, which ask this.
+ */
+export function keepsLineBreakBefore(
+  source: Source,
+  layout: AtomLayout,
+  offset: number,
+): boolean {
+  const { atoms } = layout
+  const index = atoms.findIndex((atom) => atom.start === offset)
+  return (
+    index <= 0 ||
+    !joinsGapBreak(
+      source,
+      layout,
+      findLayoutKeptBreaks(source, layout),
+      atoms[index - 1].end,
+      offset,
+    )
+  )
+}
+
+/**
  * Prints atoms with the gaps between them.
  *
  * Within a line, a run of whitespace becomes one space, or what the gap's
@@ -328,18 +401,7 @@ export function printAtoms(
     currentWrittenBreak = undefined
   }
 
-  // A layout that joins its line breaks keeps the ones that cannot go: the
-  // statement is not kept whole for them (see `findKeptBreaks`).
-  const keptBreaks: ReadonlySet<number> =
-    layout.lineBreaks === "joined" && layout.atoms.length > 0
-      ? findKeptBreaks(
-          source,
-          layout.atoms[0].start,
-          layout.atoms.at(-1)!.end,
-          layout.printsColonsSpaced,
-          layout.statementEndingGapsBefore,
-        )
-      : new Set()
+  const keptBreaks = findLayoutKeptBreaks(source, layout)
 
   // The runs of spaces and tabs inside a text are drawn as one space.
   for (const atom of collapseTextAtoms(
@@ -429,19 +491,7 @@ export function printAtoms(
       })
       if (
         gap.breaksLine &&
-        (layout.lineBreaks === "joined" ||
-          layout.joinedBefore?.has(atom.start) === true) &&
-        !(
-          layout.lineBreaks === "joined" &&
-          layout.joinedBefore?.has(atom.start) !== true &&
-          gapKeepsLineBreak(
-            source,
-            keptBreaks,
-            previous.end,
-            atom.start,
-            layout.statementEndingGapsBefore,
-          )
-        )
+        joinsGapBreak(source, layout, keptBreaks, previous.end, atom.start)
       ) {
         if (
           gap.trailing !== null &&

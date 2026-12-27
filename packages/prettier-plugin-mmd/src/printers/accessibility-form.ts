@@ -43,6 +43,7 @@ import { changesMemberLists } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findDirectiveRangesBetween,
   findTokensBetween,
   findTriviaBetween,
   isInlineWhitespace,
@@ -497,6 +498,25 @@ export function followingOf(
   return closingMoves && !holdsOwnSemicolonIn(source, start, limit)
     ? end
     : undefined
+}
+
+/**
+ * One space in place of the whitespace that holds a line break, from `from` to
+ * `to`, where nothing but whitespace and directives stands: the directives, and
+ * the line breaks inside them, stay as written.
+ */
+function lineBreakSpaceEdits(source: Source, [from, to]: Range): TextEdit[] {
+  const edits: TextEdit[] = []
+  let start = from
+  for (const [end, next] of [
+    ...findDirectiveRangesBetween(source, from, to),
+    [to, to],
+  ]) {
+    if (holdsLineBreak(source.text.slice(start, end)))
+      edits.push({ range: [start, end], replacement: " " })
+    start = next
+  }
+  return edits
 }
 
 /**
@@ -1040,11 +1060,11 @@ export function descriptionFormOf(
     // a line of its own, only its first line would be the comment.
     const follower = percentFollowerOf(source, following)
     const direction = follower && joinedDirection(source, follower)
-    if (direction) {
-      const gap = directionValueGap(source, direction)
-      if (holdsLineBreak(textRead(source, ...gap)))
-        edits.push({ range: gap, replacement: " " })
-    }
+    if (direction)
+      appendItems(
+        edits,
+        lineBreakSpaceEdits(source, directionValueGap(source, direction)),
+      )
     return { edits, print: "rewrite", split: following, semicolon }
   }
   if (

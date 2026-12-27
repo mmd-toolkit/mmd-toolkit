@@ -123,7 +123,7 @@ function findStateJoinedLines(source: Source): ReadonlySet<number> {
 }
 
 /** The lines of a state diagram that are printed as written. */
-function findStateVerbatimLines(source: Source): ReadonlySet<number> {
+export function findStateVerbatimLines(source: Source): ReadonlySet<number> {
   return new Set([
     ...findLineSeparatorLines(source),
     ...findLinesEndedBySemicolon(source),

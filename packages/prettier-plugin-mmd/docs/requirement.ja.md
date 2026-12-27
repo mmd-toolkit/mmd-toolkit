@@ -1499,11 +1499,12 @@ mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
 1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
-そこにあるディレクティブの横の改行がその例です。
+そこにあるディレクティブのすぐ後か、空白とタブを挟んだ後の改行がその例です。
 このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
-残らない改行は、文を単独の行に移すときも、空白で印字します。
+残らない改行は、文を単独の行に移すときも、空白で印字し、
+そこにあるディレクティブは書かれたまま残します。
 もう 1 つは図の最後の方向の文で、それがないと方向が変わるときです。
 方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
 書いたままで同じ値になる場合か、
@@ -1554,6 +1555,8 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-on-the-line-where-a-class-statement-ends]
+[test: requirement: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
+[fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 
 前の行で始まる `class` 文がそのような行で終わるときは、
 行を書かれたまま印字します。
