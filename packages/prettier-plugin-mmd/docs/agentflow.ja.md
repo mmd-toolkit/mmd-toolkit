@@ -937,7 +937,14 @@ mermaid.js が名前の一部として読むときは、その `;` は名前の�
 1 回で `A[style:#x]; connector I %%{x}%% end; %%{y}%%` と印字します。
 `A[style:#x]; connector x  ; %%{y}%%` の後に空白が 2 つ続くときは、
 `A[style:#x]; connector x; %%{y}%%` と印字します。
+そのようなディレクティブが `;` に接し、
+名前のテキストがディレクティブもコメントも持たないときも同じです。
+`A[style:#x]; connector x  ;%%{y}%%` の後に空白が 2 つ続くときは、
+`A[style:#x]; connector x;%%{y}%%` と印字します。
 
+[test: agentflow: spaces before an ignored semicolon that a directive closing the line touches]
+[test: agentflow: spaces before an ignored semicolon that two touching directives closing the line touch]
+[test: agentflow: spaces before an ignored semicolon that a directive closing the line touches, after a flow name]
 [test: agentflow: spaces before an ignored semicolon that a directive ending the line follows]
 [test: agentflow: spaces before an ignored semicolon after a directive and end that a directive ending the line follows]
 [test: agentflow: spaces at the end of a line after a directive, after a
@@ -2471,6 +2478,20 @@ globalの所属を平坦化しません。
 [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じく、行を残しません。
 
 [fixture: semicolons/direction-semicolon-before-three-moved-ends]
+
+行を離れる `end` の前で行を終える `;` の前の空白は、
+flowchart の [セミコロン](./flowchart.md#semicolons) のとおりに決めます。
+`linkStyle default style:#f00` は `style: #f00` と印字するので、空白を残します。
+`connector "" ;`、`flow "" ;`、`connector click F ;` のように、
+mermaid.js が名前や click の id の後ろに空白を必要とする所でも残します。
+`connector c ;` と `connector "  " ;` では残しません。
+
+[fixture: semicolons/before-split-closing-link-style-color-space-kept]
+[fixture: semicolons/before-split-closing-empty-connector-name-ignored-semicolon-space-kept]
+[fixture: semicolons/before-split-closing-empty-flow-name-ignored-semicolon-space-kept]
+[fixture: semicolons/before-split-closing-click-id-space-kept]
+[fixture: semicolons/before-split-closing-connector-name-without-space]
+[fixture: semicolons/before-split-closing-blank-connector-name-without-space]
 
 `global` か、題かデータブロックのある `flow` の、
 見出しの行にある空の説明ブロックの後の `;` は、行の続きがディレクティブ、
