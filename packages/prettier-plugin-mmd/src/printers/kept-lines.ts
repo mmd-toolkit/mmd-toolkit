@@ -15,6 +15,7 @@ import {
   agentflowWordsReadWithLineBreaks,
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
+import { agentflowLayouts } from "./agentflow.ts"
 import { agentflowStatements, keepsNameTerminator } from "./agentflow-layout.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
@@ -29,6 +30,7 @@ import {
   isLeftByMovedBlocks,
   wordsReadWithLineBreaks as flowchartWordsReadWithLineBreaks,
 } from "./flowchart-kept-lines.ts"
+import { flowchartLayouts } from "./flowchart.ts"
 import {
   findSeparatorsAfterWords,
   isStyleStatement,
@@ -241,12 +243,15 @@ export function grammaticalSemicolonsOf(source: Source): ReadonlySet<number> {
   return semicolonRulesOf(source).grammatical
 }
 
+/** Offsets that are only asked about, one at a time. */
+type OffsetLookup = Pick<ReadonlySet<number>, "has">
+
 /**
  * The lines that a decision about a `;` reads: the `;` that the line rule
  * ignores in them, and where the line of each offset ends.
  */
 export interface LineReading {
-  readonly ignored: ReadonlySet<number>
+  readonly ignored: OffsetLookup
   readonly endOf: (offset: number) => number
 }
 
@@ -1805,7 +1810,7 @@ function isFollowedByTriviaInGap(source: Source, offset: number): boolean {
 export function staysForEarlierSemicolon(
   source: Source,
   offset: number,
-  ignored: ReadonlySet<number>,
+  ignored: OffsetLookup,
 ): boolean {
   return (
     source.root.body.type === "TreemapDiagram" &&
@@ -1886,6 +1891,23 @@ const styleStatementTypes: ReadonlySet<string> = new Set([
 
 const styleSemicolonsBySource = new WeakMap<Source, StyleSemicolons>()
 
+/**
+ * Whether both a comment and a directive stand between the style `style` and
+ * the end of `statement`.
+ */
+function holdsCommentAndDirective(
+  source: Source,
+  style: Node | undefined,
+  statement: Node,
+): boolean {
+  if (style === undefined) return false
+  const trivia = findTriviaBetween(source, style.range[1], statement.range[1])
+  return (
+    trivia.some((item) => item.type === "Comment") &&
+    trivia.some((item) => item.type === "Directive")
+  )
+}
+
 /** The `;` of the style statements of a source. */
 function styleSemicolonsOf(source: Source): StyleSemicolons {
   const cached = styleSemicolonsBySource.get(source)
@@ -1943,7 +1965,11 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
       node.type === "ErClassDefStatement" ||
       node.type === "ErStyleStatement"
     ) {
-      addUnitTerminator(node, node.styles.at(-1), true)
+      // Where a comment line and a directive stand between the last style and
+      // the `;`, the gap stays as written with the `;`
+      // (docs/er.md, Semicolons at the end of a style statement).
+      if (!holdsCommentAndDirective(source, node.styles.at(-1), node))
+        addUnitTerminator(node, node.styles.at(-1), true)
     } else if (
       // The `;` that ends a `style` of a state diagram stays: 10.9.8 reads it
       // as a state of its own (docs/compatibility.md, Forms kept for versions
@@ -2506,7 +2532,11 @@ export function editsChangeSemicolons(
   readsAsContent: (offset: number) => boolean,
   needsTerminator: (offset: number) => boolean,
   lineBreaks: readonly number[] = [],
-  endsBeforeEmptyBlock?: (offset: number, block: number) => boolean,
+  endsBeforeEmptyBlock?: (
+    offset: number,
+    block: number,
+    endsLine: boolean,
+  ) => boolean,
 ): boolean {
   const end = lineEndOf(source, start)
   const before = new Set(ignoredSemicolonsIn(readSegments(source, start, end)))
@@ -2530,20 +2560,23 @@ export function editsChangeSemicolons(
 
   /**
    * Whether a printed line break follows the `;` before any other token than
-   * those of empty description blocks, which `needsTerminator` answers for.
+   * those of empty description blocks, before which the statement also ends
+   * without the `;`. Without `endsBeforeEmptyBlock`, `needsTerminator` answers
+   * for those blocks.
    */
   function isLastBeforeLineBreak(offset: number): boolean {
     const next = lineBreaks.find((at) => at > offset)
+    if (next === undefined) return false
+    const following = findTokensBetween(source, offset + 1, next).filter(
+      (token) =>
+        token.type !== "Directive" &&
+        token.type !== "IgnoredSemicolon" &&
+        token.value.trim() !== "",
+    )
     return (
-      next !== undefined &&
-      findTokensBetween(source, offset + 1, next).every((token) => {
-        return (
-          token.type === "Directive" ||
-          token.type === "IgnoredSemicolon" ||
-          token.value.trim() === "" ||
-          isInEmptyDescriptionBlock(source, token)
-        )
-      })
+      following.every((token) => isInEmptyDescriptionBlock(source, token)) &&
+      (following.length === 0 ||
+        endsBeforeEmptyBlock?.(offset, following[0].range[0], true) !== false)
     )
   }
 
@@ -2580,7 +2613,8 @@ export function editsChangeSemicolons(
         token.type !== "Directive" && token.type !== "IgnoredSemicolon",
     )
     const endsWithoutIt =
-      endsBeforeEmptyBlock?.(offset, nextRead?.range[0] ?? limit) === true
+      endsBeforeEmptyBlock?.(offset, nextRead?.range[0] ?? limit, false) ===
+      true
     return (
       following.some(
         (token) =>
@@ -3183,26 +3217,87 @@ function findStretchesOfLines(
   return stretches
 }
 
+/** The diagrams in whose printed lines a closing ends the line before it. */
+const cutLineDiagrams: ReadonlySet<string> = new Set([
+  "AgentflowDiagram",
+  "FlowchartDiagram",
+  "SequenceDiagram",
+])
+
+/** The copies of the graphs on which their closings are judged. */
+const judgedCopies = new WeakSet<Source>()
+
+/** The judged copy of each graph. */
+const judgedCopiesBySource = new WeakMap<Source, Source>()
+
 /**
- * The offsets of the closings and dividers of a sequence diagram that the
- * printer puts on a line of its own: those that nothing keeps on the line
- * before them (see `findMovedStartsOfLine`). The `#` of a comment after such a
- * closing leaves the line that it ended a stretch of, so the line that the
- * printer prints holds the stretches of the text before the closing only, and
- * the whitespace that lay in the longer stretch is printed as anywhere else
- * (docs/sequence.md, Semicolons).
+ * The offsets of the closings and dividers that the printer puts on a line of
+ * its own: those that nothing keeps on the line before them (see
+ * `findMovedStartsOfLine`), of a sequence, flowchart, or agentflow diagram. A
+ * closing that a statement follows on its line is not among them, although it
+ * moves as well where the layout prints each statement of that line on a line
+ * of its own (`end;B-->accTitle;end;`).
+ *
+ * The `#` of a comment after such a closing leaves the line that it ended a
+ * stretch of, so the line that the printer prints holds the stretches of the
+ * text before the closing only, and the whitespace that lay in the longer
+ * stretch is printed as anywhere else (docs/sequence.md, Semicolons). The last
+ * `;` before the closing can be the one that the line rule ignores there
+ * (docs/flowchart.md, Semicolons).
  */
 function findMovedClosingStarts(source: Source): readonly number[] {
   const cached = closingStartsBySource.get(source)
   if (cached !== undefined) return cached
   const starts: number[] = []
-  if (source.root.body.type === "SequenceDiagram") {
+  if (cutLineDiagrams.has(source.root.body.type)) {
     for (const line of findLineBreakCandidates(source).keys())
       appendItems(starts, findMovedStartsOfLine(source, line))
     starts.sort((a, b) => a - b)
   }
-  closingStartsBySource.set(source, starts)
-  return starts
+  const moved =
+    starts.length === 0 || judgedCopies.has(source)
+      ? starts
+      : findJudgedClosings(source, starts)
+  closingStartsBySource.set(source, moved)
+  return moved
+}
+
+/**
+ * A copy of a graph that is read with every closing that can move on a line of
+ * its own. The layouts decide which closings do by what that changes, so they
+ * judge the copy: what is cached for the source itself reads only the closings
+ * that do move.
+ */
+export function judgedCopyOf(source: Source): Source {
+  let copy = judgedCopiesBySource.get(source)
+  if (copy === undefined) {
+    copy = { ...source }
+    judgedCopies.add(copy)
+    judgedCopiesBySource.set(source, copy)
+  }
+  return copy
+}
+
+/** Whether `source` is a copy of `judgedCopyOf`. */
+export function isJudgedCopy(source: Source): boolean {
+  return judgedCopies.has(source)
+}
+
+/**
+ * The closings of `starts` that go to lines of their own: a flowchart or an
+ * agentflow diagram keeps those that its layouts do not move.
+ */
+function findJudgedClosings(
+  source: Source,
+  starts: readonly number[],
+): readonly number[] {
+  const { type } = source.root.body
+  if (type === "SequenceDiagram") return starts
+  const layouts =
+    type === "AgentflowDiagram" ? agentflowLayouts : flowchartLayouts
+  const { splitClosings } = layouts.blockKeptLines(judgedCopyOf(source))
+  const moved = new Set(splitClosings)
+  return starts.filter((at) => moved.has(at))
 }
 
 /** The closings of the blocks of each source, found once. */
@@ -3234,10 +3329,32 @@ function findBlockClosings(source: Source): readonly Token[] {
 }
 
 /** The `;` that the line rule ignores in the lines that the printer prints, of each source. */
-const printedIgnoredSemicolonsBySource = new WeakMap<
-  Source,
-  ReadonlySet<number>
->()
+const printedIgnoredSemicolonsBySource = new WeakMap<Source, OffsetLookup>()
+
+/** The `joined` lines of each graph (see `KeptLines`), while and once decided. */
+const graphJoinedLines = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The set that the `joined` lines of a graph are decided into. The decision
+ * itself asks which `;` the line rule ignores in the printed lines, which the
+ * lines that it has joined so far answer, so it takes the set before it fills
+ * it.
+ */
+export function createGraphJoinedLines(source: Source): Set<number> {
+  const joined = new Set<number>()
+  graphJoinedLines.set(source, joined)
+  return joined
+}
+
+/** The `joined` lines of a graph, as far as they are decided. */
+function graphJoinedLinesOf(source: Source): ReadonlySet<number> {
+  if (!graphJoinedLines.has(source)) {
+    if (source.root.body.type === "AgentflowDiagram")
+      findAgentflowKeptLines(source)
+    else findFlowchartKeptLines(source)
+  }
+  return graphJoinedLines.get(source)!
+}
 
 /**
  * The offsets of the `;` that the line rule ignores in the lines that the
@@ -3246,32 +3363,153 @@ const printedIgnoredSemicolonsBySource = new WeakMap<
  * ignores in the source, which mermaid.js removes from the text, and the `;`
  * that it ignores in the text before the closing without them, whose last `;`
  * is then the one that the rule ignores in the line that the printer prints
- * (docs/sequence.md, Semicolons).
+ * (docs/sequence.md and docs/flowchart.md, Semicolons). In a flowchart or an
+ * agentflow diagram, a `;` that the rule would not ignore once its line is
+ * split is ignored only where the line stays together.
  */
-export function printedIgnoredSemicolonsOf(
-  source: Source,
-): ReadonlySet<number> {
+export function printedIgnoredSemicolonsOf(source: Source): OffsetLookup {
   const cached = printedIgnoredSemicolonsBySource.get(source)
   if (cached !== undefined) return cached
   const cuts = findMovedClosingStarts(source)
-  let printed: ReadonlySet<number> = source.ignoredSemicolons
+  let printed: OffsetLookup = source.ignoredSemicolons
   if (cuts.length > 0) {
     const set = new Set(source.ignoredSemicolons)
-    const lines = new Set(cuts.map((cut) => lineStartOf(source, cut)))
-    for (const first of lines) {
-      const segments = readSegments(
-        source,
-        first,
-        lineEndOf(source, first),
-      ).map((segment) => withoutOffsets(segment, source.ignoredSemicolons))
-      for (const offset of ignoredSemicolonsIn(cutSegments(segments, cuts))) {
-        if (offset >= 0) set.add(offset)
-      }
+    const whereKept = new Set<number>()
+    for (const [offset, segments] of findSemicolonsIgnoredOnCutLines(source)) {
+      if (staysIgnoredWhereSplit(source, offset, segments)) set.add(offset)
+      else whereKept.add(offset)
     }
-    printed = set
+    printed =
+      whereKept.size === 0
+        ? set
+        : {
+            has: (offset) =>
+              set.has(offset) ||
+              (whereKept.has(offset) && staysWithItsLine(source, offset)),
+          }
   }
   printedIgnoredSemicolonsBySource.set(source, printed)
   return printed
+}
+
+/**
+ * The `;` that the line rule ignores and that end the printed line before a
+ * closing that goes to a line of its own, with only whitespace after them: such
+ * a `;` does not separate the word before it from the next statement
+ * (docs/flowchart.md, Statements one per line).
+ */
+export function findSemicolonsIgnoredBeforeMovedClosings(
+  source: Source,
+): ReadonlySet<number> {
+  const cuts = findMovedClosingStarts(source)
+  return new Set(
+    [...findSemicolonsIgnoredOnCutLines(source).keys()].filter((offset) => {
+      const cut = cuts[findFirstIndex(cuts, (start) => start > offset)]
+      return (
+        cut !== undefined && source.text.slice(offset + 1, cut).trim() === ""
+      )
+    }),
+  )
+}
+
+/**
+ * The `;` that the line rule ignores on the lines that are cut where a closing
+ * goes to a line of its own, each with the segments that its line was read in.
+ */
+function findSemicolonsIgnoredOnCutLines(
+  source: Source,
+): ReadonlyMap<number, ReturnType<typeof readSegments>> {
+  const cuts = findMovedClosingStarts(source)
+  const found = new Map<number, ReturnType<typeof readSegments>>()
+  for (const first of new Set(cuts.map((cut) => lineStartOf(source, cut)))) {
+    const segments = readSegments(source, first, lineEndOf(source, first)).map(
+      (segment) =>
+        withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
+    )
+    for (const offset of ignoredSemicolonsIn(cutSegments(segments, cuts))) {
+      if (offset >= 0) found.set(offset, segments)
+    }
+  }
+  return found
+}
+
+/**
+ * The `;` that the line rule ignores on the line that starts at `first` and
+ * that the printed lines before it are read without. A sequence diagram drops
+ * each of them. A flowchart or an agentflow diagram reads without those that
+ * go to another line with a closing: one that stays before the closing is
+ * still the one that the rule ignores there (docs/flowchart.md, Semicolons).
+ */
+function findSemicolonsLeavingLine(
+  source: Source,
+  first: number,
+  cuts: readonly number[],
+): ReadonlySet<number> {
+  if (source.root.body.type === "SequenceDiagram")
+    return source.ignoredSemicolons
+  const cut = cuts.find((start) => start > first)
+  return new Set(
+    [...source.ignoredSemicolons].filter(
+      (offset) => cut !== undefined && offset > cut,
+    ),
+  )
+}
+
+/**
+ * Whether the statements of the line of `offset` stay together once the closings
+ * that move are on lines of their own (see `isKeptTogetherAfterBreaks`).
+ */
+function staysWithItsLine(source: Source, offset: number): boolean {
+  const line = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
+  return isKeptTogetherAfterBreaks(
+    source,
+    offset,
+    findMovedClosingStarts(source).filter(
+      (start) => start > line && start < end,
+    ),
+    graphJoinedLinesOf(source),
+  )
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores in the line of
+ * `segments` cut at the closings, is ignored in the line that the printer prints
+ * it on whether or not that line stays together. A flowchart or an agentflow
+ * diagram prints each statement of a line on a line of its own unless the line
+ * is kept together, so for the `;` to be ignored where it is split, it has to
+ * end its line and the rule has to match from the start of the statement before
+ * it (docs/flowchart.md, Semicolons).
+ */
+function staysIgnoredWhereSplit(
+  source: Source,
+  offset: number,
+  segments: ReturnType<typeof readSegments>,
+): boolean {
+  const { type } = source.root.body
+  if (
+    source.ignoredSemicolons.has(offset) ||
+    (type !== "FlowchartDiagram" && type !== "AgentflowDiagram")
+  )
+    return true
+  const cuts = findMovedClosingStarts(source)
+  const end =
+    cuts[findFirstIndex(cuts, (start) => start > offset)] ??
+    lineEndOf(source, offset)
+  // What follows the `;` on a line that is split is printed after it on a line
+  // of its own, where the rule does not match and the `;` would be read.
+  if (
+    findTriviaBetween(source, offset + 1, end).length > 0 ||
+    findTokensBetween(source, offset + 1, end).some(
+      (token) => source.text.slice(...token.range).trim() !== "",
+    )
+  )
+    return false
+  const last = findUnitEnd(source, end, offset)
+  const statement = findHoldingStatement(source, last - 1)
+  if (statement === undefined) return true
+  const starts = [...cuts, statement.range[0]].sort((a, b) => a - b)
+  return ignoredSemicolonsIn(cutSegments(segments, starts)).includes(offset)
 }
 
 /**
