@@ -243,6 +243,12 @@ mermaid.js の文書もそう書いているためです（`a b c`、`a["A label
 [fixture: rows/empty-description-block-on-a-line-of-its-own]
 [fixture: rows/composite-on-lines-of-its-own] [fixture: rows/row-in-a-composite]
 
+残る `;` がある行は例外で、その行の文は同じ行に残ります。
+`b; columns 2` がそうです（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: rows/semicolon-line-kept]
+
 `%%` で始まる文は、行頭に動かしません。
 mermaid.js はノードの後の `%%x` を id として読みますが、
 `%%x` で始まる行はコメント行で、

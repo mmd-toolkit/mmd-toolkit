@@ -234,11 +234,13 @@ later declaration on the same line resets the mode and splitting would be
 harmless: the rule is local to the syntax, not a search for the final normalized
 state. A title takes the rest of its line as its value, so statement-looking
 words after `title` cannot be split out, and swallowed fragments stay with their
-written line neighbours. Where whitespace stands between statements that stay
-together on a line, it is one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space
-between things that follow one another for spaces and tabs, as Prettier prints
-`margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
+written line neighbours. A line that holds a `;` that stays, such as one in a
+string, keeps its statements together too (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where
+whitespace stands between statements that stay together on a line, it is one
+space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one
+space between things that follow one another for spaces and tabs, as Prettier
+prints `margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
 
 [corpus fixture: venn/db-indent-after-same-line-explicit-text] [fixture:
 venn/statements-one-per-line/directive-in-declaration-group] [corpus fixture:
@@ -260,6 +262,8 @@ venn/statements-one-per-line/split-inline-directive] [fixture:
 venn/statements-one-per-line/statements-split-control] [fixture:
 venn/statements-one-per-line/statements-split] [fixture:
 venn/statements-one-per-line/title-not-two-statements]
+
+[fixture: venn/statements-one-per-line/semicolon-line-kept]
 
 Input (escaped):
 

@@ -176,6 +176,12 @@ flowchart と [ER 図](./er.ja.md#1-行に-1-文) と同じく、それぞれの
 gitgraph に区切りのセミコロンはありません。
 不正な隣接文やブロック後のセミコロンはコーパスで拒否を検査し、修復しません。
 
+ヘッダーの行に書かれた文は、文字列の中の `;` のように、
+その行に `;` があるときは、その行に残ります（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: gitgraph/statements-one-per-line/eol-header-inline]
 [fixture: gitgraph/statements-one-per-line/eol-title-owns-text]
 [fixture: gitgraph/statements-one-per-line/eol-values-semicolon]

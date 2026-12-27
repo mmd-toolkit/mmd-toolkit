@@ -317,12 +317,14 @@ statements stand on separate lines in
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 ordinary domains, transitions and common statements the same line separation.
 Cynefin has no grammatical semicolon, and mermaid.js rejects a semicolon after
-an ordinary domain, so no semicolon is added. Transitions and common statements
-need visible EOL. A title containing apparent domain syntax remains one value,
-and an empty description block remains a statement that ends an item sequence.
-Swapping two transition statements or two `title` assignments changes the
-drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr`
-blocks changes the accessible text.
+an ordinary domain, so no semicolon is added. A line that holds a `;`, such as
+one in a string, keeps its statements together (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Transitions and
+common statements need visible EOL. A title containing apparent domain syntax
+remains one value, and an empty description block remains a statement that ends
+an item sequence. Swapping two transition statements or two `title` assignments
+changes the drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two
+`accDescr` blocks changes the accessible text.
 
 [corpus fixture: cynefin/tail-domain-semicolon]
 
@@ -333,6 +335,8 @@ blocks changes the accessible text.
 [fixture: cynefin/statements-one-per-line/common-apparent-domain]
 
 [fixture: cynefin/statements-one-per-line/empty-description-redeclare]
+
+[fixture: cynefin/statements-one-per-line/semicolon-line-kept]
 
 Input (escaped):
 `"cynefin-beta\ncomplex\"Left\"clear\"Right\"chaotic-->clear\nconfusion\"End\""`.

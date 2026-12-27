@@ -108,6 +108,12 @@ accDescr: direction TB
 pie のセミコロンは文の区切りではなく、ラベルや共通値の文字です。
 不正に並ぶ文は修復せず、コーパスの失敗経路で扱います。
 
+ヘッダーの行に書かれた文は、文字列の中の `;` のように、
+その行に `;` があるときは、その行に残ります（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: pie/statements-one-per-line/body-lines]
 [fixture: pie/statements-one-per-line/semicolon-values]
 [fixture: pie/statements-one-per-line/statement-interleaving]

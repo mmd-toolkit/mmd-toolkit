@@ -136,6 +136,12 @@ one after an anchor is rejected, and Wardley does not use semicolons as
 statement separators. Apparent statements inside values remain value text; the
 source tree already distinguishes them.
 
+A statement written on the line of the header stays there where the line holds a
+`;` in a text, such as a title (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: wardley/statements-one-per-line/statement-eol] [corpus fixture:
 wardley/line-ls-gap] [corpus fixture: wardley/line-ps-gap] [corpus fixture:
 wardley/gram-anchor-component-one-line] [corpus fixture:

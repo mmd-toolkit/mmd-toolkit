@@ -91,6 +91,12 @@ statements-one-per-line/semicolon-line-alone-dropped] [fixture:
 directives/directive-after-the-header-then-statement] [fixture:
 statements-one-per-line/directive-between-two-statements-moves-with-the-next]
 
+A line that holds a `;` that stays and separates no statements, such as one in a
+string, keeps its statements and its `;`, as `x-axis "a;" [b] y-axis c` does
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 A statement is not moved when a `;` of its line is read by the line rule of
 mermaid.js: it removes the last `;` of a line that holds `style` or `classDef`,
 a later `:`, a `#` after that with no whitespace between them, and a later `;`.

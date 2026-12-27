@@ -194,9 +194,10 @@ place of rule 1, so
 decides, as [er](./er.md#statements-one-per-line),
 [gantt](./gantt.md#statements-one-per-line), and
 [journey](./journey.md#statements-one-per-line) print each statement on a line
-of its own, where no other rule keeps it as written (a line that holds a `;`
-that the line rule ignores keeps its statements together, since moving a
-statement to a line of its own can make the rule ignore another `;`; see
+of its own, where no other rule keeps it as written (a line that holds a `;`,
+such as one in a string, keeps its statements together; where the line rule
+ignores a `;` of the line, moving a statement to a line of its own can make the
+rule ignore another one; see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) and
 [Semicolons](#semicolons)). A keyword's comma group remains one statement; never
 duplicate its keyword. For spaces and tabs, rule 1 prints the comma of a list
@@ -210,6 +211,7 @@ precedence.
 
 [fixture: radar/statements-one-per-line/all-inline-kinds] [fixture:
 radar/statements-one-per-line/line-rule-semicolon-keeps-statements-together]
+[fixture: radar/statements-one-per-line/semicolon-line-kept]
 
 [fixture: radar/statements-one-per-line/line-owns-keywords]
 

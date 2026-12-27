@@ -158,6 +158,12 @@ Gitgraph has no separator semicolon. Invalid adjacent statements and
 block-following semicolons are parser failures, covered by the corpus, and are
 never repaired.
 
+A statement written on the line of the header stays there where the line holds a
+`;`, such as one in a string (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: gitgraph/statements-one-per-line/eol-header-inline] [fixture:
 gitgraph/statements-one-per-line/eol-title-owns-text] [fixture:
 gitgraph/statements-one-per-line/eol-values-semicolon]

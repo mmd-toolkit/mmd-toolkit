@@ -231,6 +231,12 @@ rows/style-on-a-line-of-its-own] [fixture: rows/class-on-a-line-of-its-own]
 [fixture: rows/empty-description-block-on-a-line-of-its-own] [fixture:
 rows/composite-on-lines-of-its-own] [fixture: rows/row-in-a-composite]
 
+A line that holds a `;` that stays is an exception: its statements stay on it,
+as `b; columns 2` does (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: rows/semicolon-line-kept]
+
 A statement that starts with `%%` is not moved to the start of a line:
 mermaid.js reads `%%x` after a node as an id, and a line that starts with `%%x`
 is a comment line and is removed (see [Comments](#comments)). A line that holds

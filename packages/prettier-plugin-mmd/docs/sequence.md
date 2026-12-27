@@ -151,12 +151,14 @@ an [ER diagram](./er.md#statements-one-per-line).
 
 [fixture: statements-one-per-line/split]
 
-A line that holds a `;` that the line rule of mermaid.js ignores keeps its
+A line that holds a `;` that stays and separates no statements, such as one in a
+description block or one that the line rule of mermaid.js ignores, keeps its
 statements and its `;`, as in a flowchart (see
 [Statements one per line](./flowchart.md#statements-one-per-line)).
 
-[corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id] [corpus
-fixture: sequence/tokens-ignored-semicolon-in-message-id] [fixture:
+[fixture: statements-one-per-line/semicolon-line-kept] [corpus fixture:
+sequence/tokens-ignored-semicolon-in-participant-id] [corpus fixture:
+sequence/tokens-ignored-semicolon-in-message-id] [fixture:
 statements-one-per-line/line-with-ignored-semicolon-kept]
 
 A line also keeps its statements where a directive parts a `;` of a value from

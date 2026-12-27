@@ -99,6 +99,12 @@ changes the accessible text. Pie has no separator semicolon: semicolons in
 labels and common values stay text. Invalid adjacent statements are handled by
 the corpus failure path rather than repaired.
 
+A statement written on the line of the header stays there where the line holds a
+`;`, such as one in a string (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: pie/statements-one-per-line/body-lines] [fixture:
 pie/statements-one-per-line/semicolon-values] [fixture:
 pie/statements-one-per-line/statement-interleaving]

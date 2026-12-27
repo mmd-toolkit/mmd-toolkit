@@ -93,6 +93,13 @@ XY チャートでは、文の間に何も要りません（diagrams/xychart.md�
 [fixture: directives/directive-after-the-header-then-statement]
 [fixture: statements-one-per-line/directive-between-two-statements-moves-with-the-next]
 
+文字列の中の `;` のように、残っていて文を区切らない `;` がある行は、
+文と `;` をそのままその行に残します。
+`x-axis "a;" [b] y-axis c` がそうです（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 行の規則が読む `;` がある行では、文を動かしません。
 mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、その後の、
 `:` との間に空白のない `#`、その後の `;` を持つ行の、最後の `;` を取り除きます。

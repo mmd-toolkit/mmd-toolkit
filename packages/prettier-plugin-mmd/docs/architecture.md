@@ -102,6 +102,12 @@ this form. A common line value owns apparent keywords through physical EOL, so
 do not split it. Semicolons are not statement separators; invalid adjacent
 statements and empty descriptions used as component gaps remain failures.
 
+A statement written on the line of the header stays there where the line holds a
+`;`, such as one in a string (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: architecture/statements-one-per-line/line-value-owns-keywords]
 
 [corpus fixture: architecture/gram-same-line-statements]
