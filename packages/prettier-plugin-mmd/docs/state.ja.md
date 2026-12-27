@@ -3264,6 +3264,8 @@ mermaid.js は `direction LR` と読みます。
 [fixture: multi-line-statements/direction-value-after-a-touching-directive-and-an-ignored-semicolon-joined]
 [fixture: multi-line-statements/direction-value-after-two-directives-and-an-ignored-semicolon-joined]
 [fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-an-empty-line-joined]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-directive-that-starts-its-line-kept]
 [fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-and-a-directive-kept]
 [test: U+2028 in the indentation of the value after a directive and an ignored `;`, in a state diagram]
 [test: U+2029 in the indentation of the value after a directive and an ignored `;`, in a state diagram]

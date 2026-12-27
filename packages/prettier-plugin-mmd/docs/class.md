@@ -2713,6 +2713,8 @@ multi-line-statements/direction-value-after-two-directives-and-an-ignored-semico
 [fixture:
 multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-an-empty-line-joined]
 [fixture:
+multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-directive-that-starts-its-line-kept]
+[fixture:
 multi-line-statements/direction-value-after-an-ignored-semicolon-and-a-directive-kept]
 [fixture:
 multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-comment-line-kept]

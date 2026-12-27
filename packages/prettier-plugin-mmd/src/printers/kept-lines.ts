@@ -4806,8 +4806,8 @@ export function findLineFeedAfterDirectionSemicolon(
       node.type === "StateDirectionStatement",
   )
   if (statement === undefined) return undefined
-  const [keyword, value] = keywordAndValueOf(source, statement)
-  if (from < keyword.range[1] || to > value.range[0]) return undefined
+  const [gapStart, gapEnd] = directionValueGap(source, statement)
+  if (from < gapStart || to > gapEnd) return undefined
   let lineFeed: number | undefined
   let ignored = false
   let position = from
