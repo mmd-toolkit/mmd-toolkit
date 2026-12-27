@@ -19002,13 +19002,13 @@ sequence/comments/hash-after-colon-touching-comment-kept]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
-where lines break, so no text of a line with a `;` moves to another line and two
-lines are not joined. The rule reads no other whitespace, so the rest is printed
-by the ordinary rules, also where the line holds two `;`, or text after the one
-that the rule ignores. The line of the header is an exception: a node of a
-mindmap, kanban, or ishikawa diagram written after the keyword can go to a line
-of its own, since the keyword holds nothing that the rule reads (see
-[Root on header line](./mindmap.md#root-on-header-line),
+where lines break, so no text of a line with a `;` that stays moves to another
+line and two lines are not joined. The rule reads no other whitespace, so the
+rest is printed by the ordinary rules, also where the line holds two `;`, or
+text after the one that the rule ignores. The line of the header is an
+exception: a node of a mindmap, kanban, or ishikawa diagram written after the
+keyword can go to a line of its own, since the keyword holds nothing that the
+rule reads (see [Root on header line](./mindmap.md#root-on-header-line),
 [Header](./kanban.md#header), and
 [Root on header line](./ishikawa.md#root-on-header-line)).
 
@@ -19023,11 +19023,11 @@ diagram] [test: runs before the `;` that the line rule ignores and U+2028 after
 it, in a title of a radar chart]
 
 Both are accepted, so only the diagram shows the change. A line that holds a `;`
-outside closed directives, other than one that separates statements or ends a
-statement therefore keeps its statements on it and its `;` where they are,
-whether the rule applies to it or not; the rule does not read the whitespace
-between other tokens, so that is formatted as usual. The semicolon line rule
-does not read the gaps beside a link, so
+outside closed directives, other than one that separates statements, ends a
+statement, or is dropped as said below, therefore keeps its statements on it and
+its `;` where they are, whether the rule applies to it or not; the rule does not
+read the whitespace between other tokens, so that is formatted as usual. The
+semicolon line rule does not read the gaps beside a link, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the link one
 space on each side for spaces and tabs while the semicolons stay in place. See
 [Statements one per line](./flowchart.md#statements-one-per-line).
@@ -19040,9 +19040,11 @@ state/descriptions-and-labels/semicolon-line-kept]
 
 Flowchart, agentflow, sequence, quadrant, and xychart diagrams separate
 statements with `;`. In the other diagram types, an ignored `;` after a closing
-`}` or `end` is dropped where it is the only `;` of its line, only spaces and
-tabs stand between the closing and it, and only spaces and tabs follow it on the
-line. mermaid.js removes it before it reads the line, so both texts are read
+`}` or `end` is dropped where only spaces and tabs stand between the closing and
+it, and where, on the line as printed, it is the only `;` and only spaces and
+tabs follow it. A closing after the `;` that goes to a line of its own is not on
+that line, as the last `}` of `namespace N { class A["style:#x"] { x };}` is
+not. mermaid.js removes it before it reads the line, so both texts are read
 alike, and the line is printed as one without a `;`. The `;` after the `}` of an
 `accDescr` block or the `}}` of a hexagon shape stays there, and so does one
 after a `}` that is a character of a text and closes nothing, as in
@@ -19051,6 +19053,10 @@ after a `}` that is a character of a text and closes nothing, as in
 [fixture: er/statements-one-per-line/semicolon-after-block-closing-dropped]
 [fixture:
 er/statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]
+[fixture:
+er/statements-one-per-line/semicolon-after-block-closing-and-blanks-dropped]
+[fixture:
+class/member-bodies/namespace-closing-braces-around-ignored-semicolon-dropped]
 [fixture: er/statements-one-per-line/closing-end-ignored-semicolon-dropped]
 [fixture:
 radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]

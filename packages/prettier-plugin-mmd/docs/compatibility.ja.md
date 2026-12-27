@@ -19126,7 +19126,7 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、
 行がどこで分かれるかです。
-`;` のある行のテキストは別の行に移さず、2 つの行はつなぎません。
+残る `;` のある行のテキストは別の行に移さず、2 つの行はつなぎません。
 規則はほかの空白を読まないので、残りは通常の規則で印字します。
 行に `;` が 2 つあるときも、
 規則が無視する `;` の後ろにテキストがあるときも同じです。
@@ -19148,8 +19148,8 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [test: runs before the `;` that the line rule ignores and U+2028 after it, in a title of a radar chart]
 
 どちらも受理されるので、変化は図にしか現れません。
-そのため、閉じたディレクティブの外に、
-文を区切る `;` と文の終わりの `;` 以外の `;` を含む行は、
+そのため、閉じたディレクティブの外に、文を区切る `;`、文の終わりの `;`、
+下で消すと述べる `;` 以外の `;` を含む行は、
 規則が当てはまるかどうかにかかわらず、文を行に残し、`;` をその位置に残します。
 規則はほかのトークンの間の空白を読まないので、そこは通常どおり整形します。
 セミコロンの行の規則は、リンクの両側の隙間を読まないので、
@@ -19166,8 +19166,10 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 
 flowchart、agentflow、sequence、quadrant、xychart は、`;` で文を区切ります。
 ほかの図種では、閉じの `}` か `end` の後ろの、行の規則が無視する `;` は、
-その行でただ 1 つの `;` で、閉じとの間に空白とタブしかなく、
-行の後ろにも空白とタブしかなければ消します。
+閉じとの間に空白とタブしかなく、印字する行の中でただ 1 つの `;` で、
+その行の残りにも空白とタブしかなければ消します。
+`;` の後ろで自分の行に移る閉じは、その行に数えません。
+`namespace N { class A["style:#x"] { x };}` の最後の `}` がその例です。
 mermaid.js は行を読む前にこの `;` を取り除くので、2 つのテキストは同じに読まれ、
 行は `;` のない行と同じように印字します。
 ただし、`accDescr` ブロックの `}` の後ろと、
@@ -19177,6 +19179,8 @@ radar の `title style:#x};` のように、
 
 [fixture: er/statements-one-per-line/semicolon-after-block-closing-dropped]
 [fixture: er/statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-and-blanks-dropped]
+[fixture: class/member-bodies/namespace-closing-braces-around-ignored-semicolon-dropped]
 [fixture: er/statements-one-per-line/closing-end-ignored-semicolon-dropped]
 [fixture: radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]
 [fixture: eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
