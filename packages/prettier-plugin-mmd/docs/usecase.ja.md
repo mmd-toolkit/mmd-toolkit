@@ -720,6 +720,9 @@ mermaid.js は
 その結果 `;` が `>>` に直接、
 または隙間なく続く閉じたディレクティブを介して接するときは、
 `;` とその前後に接する閉じたディレクティブをひとまとまりとして扱います。
+`;` の後のディレクティブは閉じていないものでもよく、
+それが取り込む空白も含めます。
+`<< x style:#a  ;  %%{x y>>` は `<<x style:#a ;%%{x y>>` になります。
 このまとまりの前に空白があれば、1 つにします。
 `<< x style:#a  ;  >>` は `<<x style:#a ;>>` に、
 `<< x style:#a;  >>` は `<<x style:#a;>>` になります。
@@ -734,6 +737,8 @@ mermaid.js は
 [fixture: stereotypes/semicolon-between-directives]
 [fixture: stereotypes/directive-semicolon-no-gap]
 [fixture: stereotypes/semicolon-directive-endpoint]
+[fixture: stereotypes/semicolon-before-unclosed-directive]
+[fixture: stereotypes/semicolon-before-unclosed-directive-and-space]
 
 ディレクティブと後ろの `;` の間に空白があれば、
 ディレクティブはまとまりに含めません。
@@ -774,6 +779,38 @@ mermaid.js が読む `;` も含めません。
 [fixture: stereotypes/semicolon-before-padded-directive]
 [fixture: stereotypes/directive-apart-from-closer]
 [test: usecase: stereotype with U+2029 between a semicolon and a directive]
+
+先頭の無視される `;` の前の余白を取ると、その `;` は、
+空白を挟まずに続く無視される `;` やディレクティブと一緒に値の外になるので、
+その後の空白も余白です。
+この空白は取り、後ろにディレクティブが続くときは、
+ディレクティブの前に空白を 1 つ残します。
+`A[style:#a] << ; x>>` は `A[style:#a] <<;x>>` になり、
+同じ文の `<< ; %%{y}%%x>>` は `<<; %%{y}%%x>>` になります。
+この空白の中の U+2028 と U+2029 には、上の行の規則を適用します。
+最初の `;` の前の余白を行の規則が保つときは、`;` は値の中に残り、
+その後の空白は書かれたままです。
+`A[style:#a classDef:#b] << ;  x#c;>>` はこのまま印字します。
+詳しくは [Statements and semicolons](#statements-and-semicolons)
+を参照してください。
+
+[fixture: stereotypes/semicolon-first]
+[fixture: stereotypes/semicolon-first-after-directive]
+[fixture: stereotypes/semicolon-first-before-directive]
+[fixture: stereotypes/semicolon-first-against-directive]
+[fixture: stereotypes/semicolon-first-touching-directive]
+[fixture: stereotypes/semicolon-first-directive-and-directive]
+[fixture: stereotypes/semicolon-first-directive-and-semicolon]
+[fixture: stereotypes/semicolon-first-final-gt]
+[test: usecase: stereotype separator after a leading semicolon]
+[test: usecase: stereotype separator kept after a leading semicolon]
+[test: usecase: stereotype separators after two leading semicolons]
+[test: usecase: stereotype comment line after a leading semicolon]
+[test: usecase: stereotype padding kept before a leading semicolon]
+[test: usecase: stereotype separator after two touching leading semicolons]
+[test: usecase: stereotype directive between two leading semicolons]
+[test: usecase: stereotype directive apart from two leading semicolons]
+[test: usecase: stereotype semicolon before a directive and another semicolon]
 
 行の規則が `>>` の前の隙間を保つ場合は、そこに空白 1 つを残します。
 詳しくは [Statements and semicolons](#statements-and-semicolons)
@@ -848,6 +885,22 @@ LS か PS と `%%` の間に空白を加えません。
 [test: usecase: stereotype closer at the start of the line after a comment]
 [test: usecase: stereotype attribute closed in a comment after U+2029]
 [test: usecase: a comment region in a stereotype, a joined line that holds only the closer]
+
+mermaid.js は行を読む前にディレクティブを取り除くので、
+その行の `>>` の前にディレクティブが立つこともあります。
+`>>` が最後のディレクティブに接するときと、
+間にあるのが閉じていないディレクティブの取り込む空白だけのときは、
+最初のディレクティブの前の空白は書かれたままにします。
+`actor A <<x`、U+2028、`%% c`、改行、空白 1 つと `%%{y}%%>>` は空白を保ち、
+空白がなければ、コメントは値の外のままです。
+
+[test: usecase: a directive against the closer after a comment line]
+[test: usecase: a space and a directive against the closer after a comment line]
+[test: usecase: an unclosed directive against the closer after a comment line]
+[test: usecase: a space after a directive before the closer after a comment line]
+[test: usecase: a no-break space before a directive against the closer after a comment line]
+[test: usecase: an unclosed directive that takes a no-break space before the closer]
+[test: usecase: stereotype two directives against the closer after a comment line]
 
 U+2028 か U+2029 と改行の後で、コメント行がテキストの先頭に立っていても、
 `>>` の前の余白の取り除き方は変わりません。
@@ -1788,7 +1841,8 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 複数行の `accDescr` ブロックのテキスト行の末尾の空白とタブは落とします。
-詳しくは
+詳しくは、
+それらが残る所も述べる
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
 空と空白だけの行は、値のないコロン形式にします。
@@ -1859,6 +1913,70 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じで、
 [fixture: direction-and-accessibility/empty-block-lines]
 
 書かれた原文を保つ共有コメント領域とセミコロンの規則は、そのまま優先します。
+
+`:` には、ディレクティブが接していることがあります。
+1 つ目が `:` に接し、残りがそれぞれ前のディレクティブに接するものです。
+この行のテキストは、これらのディレクティブと、その後の空白に続くものです。
+そのため、`accTitle:%%{x}%% %%{y}%% T` の `%%{y}%%` のように、
+離れて立つディレクティブはテキストの中にあり、その後の改行なし空白は残ります。
+`:` の後、`:` に接するディレクティブの間、その最後のものとテキストの間には、
+空白を 1 つ印字します。
+`accTitle:%%{x}%%T` と `accTitle:%%{x}%% T` は `accTitle: %%{x}%% T`、
+`accTitle:%%{x}%%%%{y}%% T` は `accTitle: %%{x}%% %%{y}%% T` と印字します。
+空白 1 つは[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
+Prettier は、ブロックコメントが 2 つのものの間にあれば、
+その両側に空白を置きます（`x = a/* c */+b` は `x = a /* c */ + b;`
+と印字します）。
+mermaid.js はディレクティブを取り除き、値の両端の空白文字をすべて除くので、
+この形にしても読むテキストは同じです。
+
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-space-before-text]
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-text]
+[fixture: direction-and-accessibility/accdescr-directive-touching-colon-space-before-text]
+[fixture: direction-and-accessibility/acctitle-two-directives-touching-colon]
+[fixture: direction-and-accessibility/acctitle-directives-apart-touching-colon]
+[fixture: direction-and-accessibility/acctitle-directive-over-lines-touching-colon]
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-end-directive]
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-ignored-semicolon]
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-tab-before-text]
+[test: U+00A0 after a directive that touches the colon of an accDescr line of a use case diagram]
+[test: a no-break space after a directive apart from the colon of an accTitle line of a use case diagram]
+[test: a no-break space between a directive that touches the colon and one apart from it in an accTitle line of a use case diagram]
+
+テキストの前の空白 1 つは、そこにどの空白文字が書かれていても、
+改行なし空白でも、印字します。
+例外は 2 つあります。
+その空白の中に U+2028 か U+2029 があるときは、それを残します。
+その前のディレクティブに接する空白とタブは空白 1 つにし、なければ足しません。
+そこにあるほかの文字は残します。
+U+2028 も U+2029 もなく、テキストが `;` か、
+ディレクティブを開かない `%%` で始まるときは、テキストの前に何も印字しません。
+テキストが `%% c` の `accTitle:%%{x}%% %% c` は、
+`accTitle: %%{x}%%%% c` と印字します。
+
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-percent-text]
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-semicolon-text]
+[fixture: direction-and-accessibility/acctitle-directives-apart-touching-colon-and-percent-text]
+[test: U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2029 after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2028 inside a directive that touches the colon of an accTitle line of a use case diagram]
+[test: two directives that touch the colon of an accTitle line of a use case diagram before U+2028]
+[test: a tab and U+2029 after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: a no-break space and U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: two spaces and U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2028 before a space and a tab after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: a no-break space before a percent text after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: a no-break space before a semicolon text after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2028 and a comment after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2028 before a semicolon text after a directive that touches the colon of an accTitle line of a use case diagram]
+
+行の中身がディレクティブだけなら、
+`:` に接したままにします（`accTitle:%%{x}%%` と `accTitle:%%{x}%% %%{y}%%`）。
+
+[fixture: direction-and-accessibility/acctitle-directive-alone-touching-colon-kept]
+[fixture: direction-and-accessibility/acctitle-two-directives-alone-touching-colon-kept]
+[fixture: direction-and-accessibility/acctitle-directives-apart-alone-touching-colon-kept]
+[test: U+2028 after a directive that is all an accTitle line of a use case diagram holds]
 
 `accTitle` か `accDescr` の値の最後にあるディレクティブは、
 タイトルの最後にあるディレクティブと同じに印字します。
@@ -2147,6 +2265,12 @@ usecase-beta
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -2209,6 +2333,8 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept]
 [test: accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: usecase spaces-after-a-U+2028-before-the-brace-kept]
+[test: accessibility blocks: usecase line joined by a comment line keeps its spaces]
+[test: accessibility blocks: usecase line joined by a comment line before the brace]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。

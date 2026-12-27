@@ -108,6 +108,14 @@ title の一部で、title と一緒に残ります。
 [fixture: statements-one-per-line/semicolon-in-an-accessibility-text-is-text]
 [fixture: statements-one-per-line/empty-description-block-in-a-title-stays]
 
+文字列の中の `;` のように、閉じたディレクティブの外にあって残り、
+文を区切らない `;` がある行は、文と `;` をそのままその行に残します。
+`x-axis "a;"; y-axis b` がそうです（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+[fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
+
 mermaid.js の行の規則が読む `;` がある行では、文を動かしません。
 行の規則は、`style` か `classDef`、その後の `:`、その後の、
 `:` との間に空白のない `#`、その後の `;` を持つ行の、最後の `;` を取り除きます。
@@ -1103,6 +1111,11 @@ Mermaid が LF 後の字下げを除くためです。
 `accDescr` ブロックの途中の行の行末の空白とタブは落とします（詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照）。
+ただし、U+2028 か U+2029 の後のコメント行が前の行につなげる行は、
+独立した行の `}` まで空白しか続かないところを除き、
+それらを残します（詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/string-with-line-breaks-kept]
@@ -1172,6 +1185,12 @@ quadrantChart
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -1221,6 +1240,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: quadrant line-separator-after-the-opening-brace]
 [test: accessibility blocks: quadrant whitespace-before-line-separators-kept]
 [test: accessibility blocks: quadrant whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: quadrant line joined by a comment line keeps its spaces]
+[test: accessibility blocks: quadrant line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。

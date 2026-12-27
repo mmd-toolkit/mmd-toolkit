@@ -3,12 +3,18 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
+import type { KeptLines } from "./kept-lines.ts"
 import {
   expectToken,
   layoutKeywordHeader,
   readsIndentationAfterTitle,
 } from "./layout.ts"
-import { holdsKeptSemicolon, lineStartOf } from "./kept-lines.ts"
+import {
+  holdsKeptSemicolon,
+  isDroppedSemicolon,
+  lineEndOf,
+  lineStartOf,
+} from "./kept-lines.ts"
 import {
   indentationOf,
   significantIndentationOf,
@@ -18,6 +24,7 @@ import type { Source } from "./source.ts"
 import {
   findTokenEndingBefore,
   findTokenStartingAt,
+  findTokensBetween,
   findTriviaBetween,
 } from "./source.ts"
 import {
@@ -53,8 +60,25 @@ export function printVenn(
     "the venn header",
   )
   const units = groupVennUnits(source, diagram.body)
+  const kept = findVennKeptLines(source)
+
+  /**
+   * Where the printed line of a statement of the unit at `position` ends in the
+   * source: at the next unit of its line, which goes to a line of its own
+   * unless the line is kept.
+   */
+  function printedLineEnd(position: number, start: number): number {
+    const next = units[position + 1]
+    const end = lineEndOf(source, start)
+    if (next === undefined) return end
+    const line = lineStartOf(source, next.range[0])
+    return kept.joined.has(line) || kept.verbatim.has(line)
+      ? end
+      : Math.min(end, next.range[0])
+  }
+
   const block = printBlock(
-    units.map((unit) =>
+    units.map((unit, position) =>
       unit.statements.map((statement, index) => {
         const previous = unit.statements[index - 1]
         const start = previous?.range[1] ?? statement.range[0]
@@ -73,10 +97,15 @@ export function printVenn(
                 : " "
         return [
           before,
-          printAtoms(source, layoutVennStatement(source, statement), {
-            statement: "",
-            continuation: "",
-          }).doc,
+          printAtoms(
+            source,
+            layoutVennStatement(
+              source,
+              statement,
+              printedLineEnd(position, statement.range[0]),
+            ),
+            { statement: "", continuation: "" },
+          ).doc,
         ]
       }),
     ),
@@ -87,7 +116,7 @@ export function printVenn(
       end: source.text.length,
       isTopLevel: true,
     },
-    blockRules(source, options),
+    blockRules(source, options, kept),
   )
   return printDiagramBlock(
     source,
@@ -109,6 +138,7 @@ export function printVenn(
 function blockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  kept: KeptLines,
 ): BlockRules<VennUnit> {
   /**
    * The indentation of a unit: one configured step for an ordinary statement,
@@ -139,7 +169,7 @@ function blockRules(
   }
 
   return {
-    kept: findVennKeptLines(source),
+    kept,
     printedEnd: (unit) => unit.range[1],
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
@@ -159,6 +189,17 @@ function blockRules(
     },
     keepsInlineDirectivesWithPrevious: true,
     keepsTrailingWhitespaceInKeptTrivia: true,
+    // A statement before a gap that stays as written is printed without the
+    // `;` that is dropped, so the gap leaves it out too: the whitespace beside
+    // it stays, which a title at the end of the line needs (docs/venn.md,
+    // Semicolons at the end of a style statement).
+    keptGapEdits: ([start, end]) =>
+      findTokensBetween(source, start, end)
+        .filter(
+          (token) =>
+            token.value === ";" && isDroppedSemicolon(source, token.range[0]),
+        )
+        .map((token) => ({ range: token.range, replacement: "" })),
     indentationAfterTitle: "",
     extraIndentationOf: indentationOfUnit,
     // A leading directive's gaps already supply a positive marker. Preserve

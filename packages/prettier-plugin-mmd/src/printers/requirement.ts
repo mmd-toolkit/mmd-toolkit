@@ -1,5 +1,9 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
-import type { RequirementDiagram, RequirementStatement } from "@mmd-toolkit/ast"
+import type {
+  RequirementAccDescrBlockStatement,
+  RequirementDiagram,
+  RequirementStatement,
+} from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { printAtoms } from "./atoms.ts"
@@ -20,7 +24,10 @@ import { indentationOf } from "./lines.ts"
 import {
   findRequirementKeptLines,
   isDirectionBroughtToTheColon,
+  requirementStretchRules,
 } from "./requirement-kept-lines.ts"
+import { keepsLineTerminator } from "./accessibility-form.ts"
+import { holdsLineTerminator, printsBlockAtFirstColumn } from "./kept-lines.ts"
 import type {
   RequirementBlockStatement,
   RequirementBodyItem,
@@ -33,7 +40,11 @@ import {
   layoutRequirementStatement,
 } from "./requirement-layout.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt } from "./source.ts"
+import {
+  findTokensBetween,
+  findTokenStartingAt,
+  findTriviaBetween,
+} from "./source.ts"
 
 /** The level of the lines of the statements, one deeper than the header. */
 const statementDepth = 1
@@ -186,6 +197,41 @@ function printBody(
   return printClosedBlock(header, block, closing.value, statementDepth, options)
 }
 
+/** Whether a statement is an `accDescr` block without a text. */
+function isEmptyBlock(statement: RequirementStatement): boolean {
+  return (
+    statement.type === "RequirementAccDescrBlockStatement" &&
+    statement.value === null
+  )
+}
+
+/**
+ * Whether the printed `accDescr` block holds a line terminator that mermaid.js
+ * reads. One inside a directive is none, nor is one that the printer drops, as
+ * between the braces of an empty block.
+ */
+function runsOverLines(
+  source: Source,
+  statement: RequirementAccDescrBlockStatement,
+): boolean {
+  if (
+    isEmptyBlock(statement) &&
+    findTriviaBetween(source, ...statement.range).length === 0
+  )
+    return false
+  const tokens = findTokensBetween(source, ...statement.range)
+  return tokens.some(
+    (token, index) =>
+      (token.type === "RawText" && holdsLineTerminator(token.value)) ||
+      (index > 0 &&
+        keepsLineTerminator(
+          source,
+          tokens[index - 1].range[1],
+          token.range[0],
+        )),
+  )
+}
+
 /**
  * The block rules of the statements of a requirement diagram (see
  * `BlockRules`): a requirement and an element hold a body of their own, and
@@ -200,9 +246,21 @@ function statementBlockRules(
   return {
     indentationAfterTitle: indentationOf(options, statementDepth),
     kept: findRequirementKeptLines(source),
-    printedEnd: (statement) => statement.range[1],
-    holdsStatements: (statement) =>
-      classifyRequirementStatement(statement).kind === "block",
+    ...requirementStretchRules,
+    // No direction line takes an `accDescr` block at the first column, where the
+    // lexer tries `accDescr {` first (specification, requirement.md, the rules
+    // of the statement context), or one that runs over lines, and one that takes
+    // only blocks without a text changes nothing.
+    spacesBeforeDirectionLine(before, statement) {
+      const last = before.at(-1)
+      return (
+        last?.type === "RequirementAccDescrBlockStatement" &&
+        statement.type === "RequirementDirectionStatement" &&
+        (runsOverLines(source, last) ||
+          printsBlockAtFirstColumn(source, last.range[0], false) ||
+          before.every(isEmptyBlock))
+      )
+    },
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,

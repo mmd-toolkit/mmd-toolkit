@@ -123,6 +123,25 @@ composites/composite-between-rows] [fixture:
 composites/end-on-a-line-of-its-own] [fixture:
 composites/head-over-lines-joined]
 
+A `;` that the line rule ignores after an `end`, with only whitespace between
+the two, is dropped where the `end` of the composite around it follows it, with
+only whitespace between the two, and goes to a line of its own, and where no
+other `;` stands on its line before that `end`: `x["style:#x"] end; end` is
+printed with each `end` on a line of its own and without the `;`, while
+`x["style:#x;z"] end; end` and `%%{a;}%% x["style:#x"] end; end` keep it. A `;`
+after that `end`, as in `end; end %%{a;}%%`, is on another line and does not
+count.
+
+[fixture:
+composites/ignored-semicolon-before-the-end-of-the-composite-around-dropped]
+[fixture:
+composites/ignored-semicolon-before-the-end-after-a-percent-id-dropped]
+[fixture: composites/ignored-semicolon-before-the-end-beside-another-kept]
+[fixture:
+composites/ignored-semicolon-before-an-end-and-a-directive-with-a-semicolon-dropped]
+[fixture:
+composites/ignored-semicolon-before-the-end-after-a-directive-with-a-semicolon-kept]
+
 Input
 ([composites/space-after-the-colon-input.mmd](../tests/fixtures/block/composites/space-after-the-colon-input.mmd)):
 
@@ -211,6 +230,12 @@ rows/class-definition-on-a-line-of-its-own] [fixture:
 rows/style-on-a-line-of-its-own] [fixture: rows/class-on-a-line-of-its-own]
 [fixture: rows/empty-description-block-on-a-line-of-its-own] [fixture:
 rows/composite-on-lines-of-its-own] [fixture: rows/row-in-a-composite]
+
+A line that holds a `;` that stays is an exception: its statements stay on it,
+as `b; columns 2` does (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: rows/semicolon-line-kept]
 
 A statement that starts with `%%` is not moved to the start of a line:
 mermaid.js reads `%%x` after a node as an id, and a line that starts with `%%x`
@@ -2241,11 +2266,29 @@ block-beta
 ### Line separators
 
 U+2028 and U+2029 are whitespace between the units of a block diagram, as a
-space is, and a gap that holds one on a line is printed as written, except where
+space is. A gap that holds one inside a statement, or between two nodes or
+`space` blocks of a [row](#rows), is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
-are. Where the printer puts a line break instead of the gap, or the gap ends a
-line, they are dropped with it. A comment line after one of them joins the lines
-of the source that mermaid.js reads as one (see
+are. Between two other statements that stay on one line, as on a
+[line that holds a `;`](./compatibility.md#lines-that-hold-a-), it is printed as
+one space, and stays as written where a space would change which `;` the line
+rule ignores or where it holds a directive. A line that is printed as written
+keeps its gaps too: `x["style:#x;"]` followed by U+2028 and `columns 2` stays as
+it is. Where the printer puts a line break instead of the gap, or the gap ends a
+line, they are dropped with it.
+
+[test: block: U+2028 between two nodes of a row] [test: block: U+2028 between
+two nodes of a row before a `*`] [test: block: U+2028 between statements of a
+line that holds a `;`] [test: block: U+2028 between statements where a space
+would change the ignored `;`] [test: block: U+2028 between statements after a
+directive on a line that holds a `;`] [test: block: U+2028 between statements on
+lines of their own] [test: block: U+2028 between statements of a line printed as
+written] [test: block: U+2028 between two `space` blocks of a row] [test: block:
+U+2028 at the end of a line] [test: block: U+2029 between statements of a line
+that holds a `;`]
+
+A comment line after one of them joins the lines of the source that mermaid.js
+reads as one (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 where text follows it, and the whitespace and the line breaks of the statements
 on those lines are kept as written. What follows the comment line decides the

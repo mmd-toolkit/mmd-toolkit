@@ -7,8 +7,10 @@
  * runs of them between a block comment and a line comment, and between a
  * statement and a block comment, as one space in every parser of JavaScript.
  * Each example formats to the text with one space, formatting again changes
- * nothing, and the Db that the tree denotes is the same. The characters are
- * written as escapes, and no file holds them.
+ * nothing, and the Db that the tree denotes is the same. A name in backquotes
+ * before such a directive and the closing of a namespace is judged without the
+ * directive, which is printed on a line of its own (docs/class.md, Quotes). The
+ * characters are written as escapes, and no file holds them.
  */
 import { describe, expect, it } from "vitest"
 import * as prettier from "prettier"
@@ -688,4 +690,104 @@ describe("whitespace before a comment or a directive after a directive", () => {
   it.each(examples)("prints %s as one space", async (_name, input, output) => {
     await expectKept(input, output)
   })
+})
+
+/**
+ * The whitespace that a directive that is not closed takes after a word
+ * argument, where the closing that follows it on its line is printed on the
+ * next line (docs/compatibility.md, A line that a directive that is not closed
+ * joins). After free text, only a U+2028 or U+2029 lets the closing follow.
+ */
+describe("a directive before the closing of a namespace", () => {
+  it("a no-break space between a directive and the closing of a namespace", () =>
+    expectKept(
+      "classDiagram\nnamespace N { class `A` %%{init: {}}%%\u00a0}\n",
+      "classDiagram\n  namespace N {\n    class A\n    %%{init: {}}%%\n  }\n",
+    ))
+})
+
+describe("a directive that is not closed before a closing on its line", () => {
+  /** A subgraph whose `end` stands on the line of an unclosed directive. */
+  function written(rest: string): string {
+    return `flowchart TB\nsubgraph s\nA\n%%{wrap${rest}end\n`
+  }
+
+  /** The same subgraph with `end` on the next line. */
+  function printed(rest: string): string {
+    return `flowchart TB\n  subgraph s\n    A\n    %%{wrap${rest}\n  end\n`
+  }
+
+  it("a no-break space that a directive takes before an end", () =>
+    expectKept(written(" x\u00a0"), printed(" x")))
+  it("a form feed that a directive takes before an end", () =>
+    expectKept(written(" x\f"), printed(" x")))
+  it("a U+2028 that a directive takes before an end", () =>
+    expectKept(written(" x\u2028"), printed(" x")))
+  it("a U+2028 after free text before an end", () =>
+    expectKept(written(": [1\u2028"), printed(": [1\u2028")))
+  it("a U+2029 that a directive takes before an end", () =>
+    expectKept(written(" x\u2029"), printed(" x")))
+  it("a U+2029 after free text before an end", () =>
+    expectKept(written(": [1\u2029"), printed(": [1\u2029")))
+})
+
+describe("a directive that is not closed before an end or a directive on its line", () => {
+  /** A subgraph whose `end` stays on the line of an unclosed directive. */
+  function kept(indentation: string, space: string, text = "x y"): string {
+    return `${indentation}B["style:#x"]; %%{${text}${space}end;C[#p;]\n`
+  }
+
+  /** The formatter keeps `space` before the `end` and adds nothing. */
+  async function expectSpaceKept(space: string, text?: string): Promise<void> {
+    await expectKept(
+      `flowchart TB\nsubgraph s\n${kept("", space, text)}`,
+      `flowchart TB\n  subgraph s\n${kept("    ", space, text)}`,
+    )
+  }
+
+  it("a no-break space that a directive takes before an end on its line", () =>
+    expectSpaceKept("\u00a0"))
+  it("a U+2028 that a directive takes before an end on its line", () =>
+    expectSpaceKept("\u2028"))
+  it("a U+2029 that ends free text of a directive before an end on its line", () =>
+    expectSpaceKept("\u2029", "x : [1"))
+  it("a U+2028 that a directive takes before a directive in braces", () =>
+    expectKept(
+      "erDiagram\nA {%%{x y\u2028%%{z w }\n",
+      "erDiagram\n  A {%%{x y\u2028%%{z w }\n",
+    ))
+  it("a U+2028 that ends free text of a directive before a directive in braces", () =>
+    expectKept(
+      "erDiagram\nA {%%{x : [1\u2028%%{z w }\n",
+      "erDiagram\n  A {%%{x : [1\u2028%%{z w }\n",
+    ))
+})
+
+describe("a directive that is not closed where the formatter ends the line", () => {
+  it("agentflow: a U+2028 after a semicolon that is left out after a click", () =>
+    expectKept(
+      'agentflow-beta TB\nA\nclick A href click "/u" \n;\u2028%%{wrap x\n%%{wrap}%%\n',
+      'agentflow-beta TB\n  A\n  click A href click "/u"\n%%{wrap x\n%%{wrap}%%\n',
+    ))
+
+  it("a no-break space before a semicolon that is left out on a kept line", () =>
+    expectKept(
+      "sequenceDiagram\n%%{wrap x\u00a0;\nparticipant A\n",
+      "sequenceDiagram\n  %%{wrap x\n  participant A\n",
+    ))
+  it("a no-break space before a statement after directives on the header line", () =>
+    expectKept(
+      'pie %%{wrap}%% %%{wrap x\u00a0"A": 1\n',
+      'pie\n  %%{wrap}%% %%{wrap x\n  "A": 1\n',
+    ))
+  it("a no-break space before a treeView node that moves to the next line", () =>
+    expectKept(
+      'treeView-beta\n"a"%%{wrap x\u00a0"b"\n└── c\n',
+      'treeView-beta\n"a"\n%%{wrap x\n"b"\n└── c\n',
+    ))
+  it("a no-break space before the closing of a railroad call that breaks", () =>
+    expectKept(
+      'railroad-beta\nr = sequence(terminal("a") %%{wrap x\u00a0);\n',
+      'railroad-beta\n  r = sequence(\n    terminal("a") %%{wrap x\n  );\n',
+    ))
 })

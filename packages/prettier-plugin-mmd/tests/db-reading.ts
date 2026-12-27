@@ -35,6 +35,7 @@ import type {
   Root,
   EventmodelingDataBlock,
   FlowchartLink,
+  FlowchartSubgraphStatement,
   Frontmatter,
   MindmapNode,
   Range,
@@ -315,10 +316,17 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   }
   return offsets
 
+  /** Whether the token is written as the closing of a block. */
+  function isClosing({ value }: Root["tokens"][number]): boolean {
+    return value === "}" || value.toLowerCase() === "end"
+  }
+
   /**
    * Whether the `;` at `offset` follows the `}` or the `end` that closes a
-   * block and is the only `;` token of its line (docs/state.md, Composite
-   * states; docs/er.md, Statements one per line).
+   * block and is the only `;` token of its line, leaving out the directives
+   * after a later closing of the line: the formatter prints that closing on a
+   * line of its own (docs/state.md, Composite states; docs/er.md, Statements
+   * one per line).
    */
   function closesBlock(offset: number): boolean {
     const line = text.lastIndexOf("\n", offset) + 1
@@ -327,13 +335,21 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     const onLine = root.tokens.filter(
       (token) => line <= token.range[0] && token.range[0] < lineEnd,
     )
-    if (onLine.filter((token) => token.value.includes(";")).length !== 1)
-      return false
-    const closer = onLine.findLast((token) => token.range[1] <= offset)
-    return (
-      closer !== undefined &&
-      (closer.value === "}" || closer.value.toLowerCase() === "end")
+    const laterClosing = onLine.find(
+      (token) => token.range[0] > offset && isClosing(token),
     )
+    const semicolons = onLine.filter(
+      (token) =>
+        token.value.includes(";") &&
+        !(
+          token.type === "Directive" &&
+          laterClosing !== undefined &&
+          laterClosing.range[0] < token.range[0]
+        ),
+    )
+    if (semicolons.length !== 1) return false
+    const closer = onLine.findLast((token) => token.range[1] <= offset)
+    return closer !== undefined && isClosing(closer)
   }
 }
 
@@ -417,11 +433,11 @@ function convertedAccessibilityBlocksOf(
 }
 
 /**
- * The link respellings that need the gaps formatted can be skipped in a
- * statement printed as written. Pair the links by their order to see which
- * ones took bars and which labels lost their quotes.
+ * The respellings that need the text formatted can be skipped in a statement
+ * printed as written. Pair the links and the subgraphs by their order to see
+ * which links took bars and which labels and names lost their quotes.
  */
-function printedLinkRespellings(
+function printedFormattedRespellings(
   before: Root,
   after: Root,
 ): ReadonlySet<number> {
@@ -433,19 +449,32 @@ function printedLinkRespellings(
     return offsets
   const [written, printed] = [before, after].map((root) => {
     const links: (FlowchartLink | AgentflowLink)[] = []
+    const subgraphs: FlowchartSubgraphStatement[] = []
     walk(root.body, (node) => {
       if (node.type === "FlowchartLink" || node.type === "AgentflowLink")
         links.push(node as FlowchartLink | AgentflowLink)
+      else if (node.type === "FlowchartSubgraphStatement")
+        subgraphs.push(node as FlowchartSubgraphStatement)
     })
-    return links
+    return { links, subgraphs }
   })
-  if (written.length !== printed.length) return offsets
-  for (const [index, { opening, label }] of written.entries()) {
-    const link = printed[index]
-    if (opening !== null && link.opening === null && link.label !== null)
-      offsets.add(opening.range[0])
-    if (label?.kind === "string" && link.label?.kind === "text")
-      offsets.add(label.range[0])
+  if (written.links.length === printed.links.length) {
+    for (const [index, { opening, label }] of written.links.entries()) {
+      const link = printed.links[index]
+      if (opening !== null && link.opening === null && link.label !== null)
+        offsets.add(opening.range[0])
+      if (label?.kind === "string" && link.label?.kind === "text")
+        offsets.add(label.range[0])
+    }
+  }
+  if (written.subgraphs.length === printed.subgraphs.length) {
+    for (const [index, { name }] of written.subgraphs.entries()) {
+      if (
+        name.kind === "string" &&
+        printed.subgraphs[index].name.kind === "text"
+      )
+        offsets.add(name.range[0])
+    }
   }
   return offsets
 }
@@ -471,15 +500,16 @@ export function writtenTextKeptUpToSeparators(
     diagramTextRules[beforeRoot.body.type]?.keepsCommentLines,
   )
   // The printer selects one set of spellings for the entire diagram. A mix
-  // of the two sets does not count as keeping the written text.
-  if (matchesRespellings(source, after, afterRoot)) return true
-  return (
-    respellingsOf(source).movesOrRemovesQuotes &&
-    matchesRespellings(
-      { ...source, keepsWrittenQuotes: true },
-      after,
-      afterRoot,
-    )
+  // of the sets of two layouts does not count as keeping the written text.
+  return [source, { ...source, keepsOpenYaml: true }].some(
+    (layout) =>
+      matchesRespellings(layout, after, afterRoot) ||
+      (respellingsOf(layout).movesOrRemovesQuotes &&
+        matchesRespellings(
+          { ...layout, keepsWrittenQuotes: true },
+          after,
+          afterRoot,
+        )),
   )
 }
 
@@ -492,7 +522,7 @@ function matchesRespellings(
   const { text: before, root: beforeRoot } = source
   const spellings = findRespellings(source)
   const accessibility = convertedAccessibilityBlocksOf(beforeRoot, afterRoot)
-  const printedLinks = printedLinkRespellings(beforeRoot, afterRoot)
+  const printedFormatted = printedFormattedRespellings(beforeRoot, afterRoot)
   const droppable = new Set([
     ...droppableSemicolonsOf(before, beforeRoot),
     ...droppableEntryCommasOf(before, beforeRoot, after),
@@ -527,7 +557,7 @@ function matchesRespellings(
       const respelling = side === 0 ? spellings.get(offset) : undefined
       if (
         respelling !== undefined &&
-        (respelling.formattedOnly !== true || printedLinks.has(offset))
+        (respelling.formattedOnly !== true || printedFormatted.has(offset))
       ) {
         for (const character of respelling.text) {
           if (character.trim() !== "") {

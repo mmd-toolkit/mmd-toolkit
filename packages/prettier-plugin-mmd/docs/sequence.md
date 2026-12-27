@@ -151,13 +151,37 @@ an [ER diagram](./er.md#statements-one-per-line).
 
 [fixture: statements-one-per-line/split]
 
-A line that holds a `;` that the line rule of mermaid.js ignores keeps its
-statements and its `;`, as in a flowchart (see
-[Statements one per line](./flowchart.md#statements-one-per-line)).
+A line that holds a `;` outside closed directives that stays and separates no
+statements, such as one in a description block or one that the line rule of
+mermaid.js ignores, keeps its statements and its `;`, as in a flowchart (see
+[Statements one per line](./flowchart.md#statements-one-per-line) and
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
+[fixture: statements-one-per-line/semicolon-line-kept] [fixture:
+statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id] [corpus
 fixture: sequence/tokens-ignored-semicolon-in-message-id] [fixture:
 statements-one-per-line/line-with-ignored-semicolon-kept]
+
+A line also keeps its statements where a directive parts a `;` of a value from
+the rest of the value and the line rule would ignore that `;` in a printed line
+that held the statement of the value and ended after the `;`:
+`loop style:#x%%{a}%%;;A->>B:hi;` stays one line, since on a line of its own
+`loop style:#x%%{a}%%;` would lose the `;` of the entity `#x;`. A `style:#x` of
+a statement before it does not count, since that statement goes to a line of its
+own. The line is kept for it only where a statement, a divider, or an `end`
+follows the value on its line.
+
+[fixture:
+statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-header]
+[fixture:
+statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-message]
+[fixture:
+statements-one-per-line/style-word-of-a-statement-before-a-parted-semicolon-split]
+[fixture:
+statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-before-an-end]
+[fixture:
+statements-one-per-line/parted-entity-semicolon-with-nothing-after-it-split]
 
 Input
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/sequence/statements-one-per-line/split-input.mmd)):
@@ -1982,7 +2006,10 @@ this form. A line that stays together because of a `;` in the comment after the
 `end`, where the text before the `end` holds only a `;` that separates
 statements, keeps the `end`: `A->>B: x;end #;` is printed `A ->> B: x; end #;`,
 since without the comment the `;` after `x` would be dropped by a second
-formatting, and the statements of the line printed on lines of their own.
+formatting, and the statements of the line printed on lines of their own. A `;`
+of a value that a directive parts from the rest of the value is no `;` that
+keeps the text before the `end`: `A->>B: style:#35%%{a}%%;; end %% c; d;` stays
+one line.
 
 [fixture:
 statements-one-per-line/end-semicolon-dropped-where-the-end-goes-to-its-own-line]
@@ -1992,6 +2019,84 @@ statements-one-per-line/end-space-semicolon-dropped-where-the-end-goes-to-its-ow
 statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-a-separator-semicolon]
 [fixture:
 statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
+[fixture: statements-one-per-line/end-kept-after-a-parted-value-and-a-separator]
+
+A `;` that separates statements after such an `end`, or after a divider that
+goes to a line of its own, with only whitespace, directives, and other such `;`
+between the two, is dropped too, unless a comment or a directive follows the
+`;`: `A->>B: #35;; end; end` is printed `A ->> B: #35;;`, `end`, and `end`,
+`end%%{a}%%;` is printed `end %%{a}%%`, and `end; %%{a}%%;` is printed
+`end; %%{a}%%`.
+
+[fixture:
+statements-one-per-line/separator-semicolon-after-an-end-before-an-end-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-before-a-directive-after-an-end-kept]
+[fixture:
+statements-one-per-line/separator-semicolon-after-a-directive-after-an-end-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-a-directive-with-a-semicolon-after-an-end-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-a-divider-on-its-own-line-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-a-divider-before-an-end-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-an-else-after-a-style-line-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-an-and-after-a-style-line-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-an-option-after-a-style-line-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-after-a-kept-semicolon-before-a-directive-dropped]
+
+A divider that goes to a line of its own does not keep the `end` before it on
+its line, with only `;` and whitespace between the two: `A->>B: #35;; end; else`
+is printed `A ->> B: #35;;`, `end`, and `else`. A divider that stays on the
+line, as one with a text does, keeps the `end`: `A->>B: #35;; end; else y;`
+stays one line.
+
+[fixture:
+statements-one-per-line/end-before-a-divider-that-goes-to-its-own-line]
+[fixture: statements-one-per-line/end-kept-before-a-divider-that-stays]
+[fixture:
+statements-one-per-line/separator-semicolon-before-an-end-and-a-divider-dropped]
+[fixture:
+statements-one-per-line/end-with-an-ignored-semicolon-before-a-divider]
+
+An `end` or a divider goes to a line of its own only where the printed lines
+read every `;` as the written line does: each `;` of a value is read, and the
+statement before each separator still ends. A line break takes the place of a
+separator that the line rule ignores only where mermaid.js reads that line
+break, which it does not where the printed line keeps whitespace, as beside a
+directive, after an `autonumber` statement or the data block of a participant or
+an actor, or after the empty description blocks that follow one of them. So
+`accDescr {style:#35%%{a}%%;} end # c; x`, where the value would lose its `;`,
+and `A->>B: style:#x;;autonumber %%{b}%%; end %% c;`, where the line break after
+`autonumber` would be lost, keep their `end`. After other statements the line
+break is read, so `A->>B: style:#x;;accDescr {} %%{b}%%; end %% c;` does not
+keep it. Where no directive or comment stands beside a `;`, the whitespace
+before it is not printed, so `A->>B: style:#x;;autonumber ; end %% c;` does not
+keep its `end` either.
+
+[fixture:
+statements-one-per-line/end-kept-where-a-value-would-lose-its-semicolon]
+[fixture:
+statements-one-per-line/end-kept-where-a-dropped-semicolon-would-lose-a-value]
+[fixture:
+statements-one-per-line/end-kept-where-a-block-value-would-lose-its-semicolon]
+[fixture:
+statements-one-per-line/end-kept-where-autonumber-would-not-read-the-line-break]
+[fixture:
+statements-one-per-line/end-kept-where-a-directive-after-the-semicolon-leaves-whitespace]
+[fixture:
+statements-one-per-line/end-moved-where-the-printed-autonumber-has-no-whitespace]
+[fixture:
+statements-one-per-line/end-kept-where-a-directive-leaves-whitespace-after-a-data-block-or-autonumber]
+[fixture:
+statements-one-per-line/end-moved-after-a-description-block-that-a-semicolon-parts]
+[fixture:
+statements-one-per-line/end-moved-after-a-participant-alias-ending-in-a-brace]
+[fixture: statements-one-per-line/autonumber-gap-before-a-comment-kept]
 
 A divider on the next line (`else`, `and`, `option`) is a statement of its own,
 as any statement is: it holds no value of the line before it, so the `;` that
@@ -2287,32 +2392,36 @@ characters as escapes too (see
   between a `:` and a `#` (`mystyle :`, U+2028, and `x:#y;#z` in a timeline is
   drawn differently with a space in every version that counts that accepts it;
   see [Semicolons](./flowchart.md#semicolons)). A gap before a mark stays as
-  written too where, in a C4, class, or state diagram, `direction`, whitespace,
-  and a direction value of the diagram type follow the gap with no other U+2028
-  or U+2029 between, also inside words and where a directive splits `direction`.
+  written too where, in a C4, class, or state diagram, or in a `style` or a
+  `classDef` statement of an ER diagram, `direction`, whitespace, and a
+  direction value of the diagram type follow the gap with no other U+2028 or
+  U+2029 between, also inside words and where a directive splits `direction`.
   The direction line takes the whole line from the last U+2028 or U+2029 before
   `direction`, so a space in place of the character gives it the text before the
   gap too: a C4 `accTitle`, U+2028, and `: direction LR` is then rejected, and
   `class A`, U+2028, and `["x direction LR"]`, and `state`, U+2028, and
-  `"direction LR" as A`, are drawn differently. The gap stays as written also in
-  the body of a class namespace, and in a class or a C4 diagram where an earlier
-  direction line wins. In a state diagram, a direction line takes the whole line
-  once no U+2028 or U+2029 divides it, and `TB`, `BT`, `RL`, and `LR` are tried
-  in this order, so the gap after a direction line stays where a value that is
-  tried before its value follows: `A : direction LR`, U+2028, and
-  `: direction TB` stays, while `A : direction TB`, U+2028, and `: direction LR`
-  is printed `A : direction TB : direction LR`. In the body of a composite
-  state, the lexer reads `state` before a direction line, so the gap before the
-  quoted name of a `state` statement on a line of its own there is printed as
-  any other. Where `direction` stands before the gap or past another U+2028 or
-  U+2029, the gap before a mark is printed as any other: `A : direction TB`,
-  U+2028, and `: x` in a state diagram is printed `A : direction TB : x`. A
-  U+2028 or U+2029 before the first part of a line stands between no two parts,
-  and this item does not print it. A state diagram keeps a whole line, its gaps
-  before marks too, where one of its U+2028 and U+2029 does not stand after a
-  token of the line and before a `"`, a `[`, a `:`, or a `:::`, those inside an
-  empty description block aside, which is printed `{}`: `A`, U+2028, `: a`,
-  U+2028, and ` b` stays (see [Line separators](./state.md#line-separators)). ER
+  `"direction LR" as A`, are drawn differently. An ER diagram reads the marks of
+  a `style` and a `classDef` statement after the direction line, so with a space
+  `style A x:y,`, U+2028, and `:direction LR` is read as a direction line. The
+  gap stays as written also in the body of a class namespace, and in a class or
+  a C4 diagram where an earlier direction line wins. In a state diagram, a
+  direction line takes the whole line once no U+2028 or U+2029 divides it, and
+  `TB`, `BT`, `RL`, and `LR` are tried in this order, so the gap after a
+  direction line stays where a value that is tried before its value follows:
+  `A : direction LR`, U+2028, and `: direction TB` stays, while
+  `A : direction TB`, U+2028, and `: direction LR` is printed
+  `A : direction TB : direction LR`. In the body of a composite state, the lexer
+  reads `state` before a direction line, so the gap before the quoted name of a
+  `state` statement on a line of its own there is printed as any other. Where
+  `direction` stands before the gap or past another U+2028 or U+2029, the gap
+  before a mark is printed as any other: `A : direction TB`, U+2028, and `: x`
+  in a state diagram is printed `A : direction TB : x`. A U+2028 or U+2029
+  before the first part of a line stands between no two parts, and this item
+  does not print it. A state diagram keeps a whole line, its gaps before marks
+  too, where one of its U+2028 and U+2029 does not stand after a token of the
+  line and before a `"`, a `[`, a `:`, or a `:::`, those inside an empty
+  description block aside, which is printed `{}`: `A`, U+2028, `: a`, U+2028,
+  and ` b` stays (see [Line separators](./state.md#line-separators)). ER
   diagrams read their accessibility lines and attribute comments, and
   requirement diagrams their accessibility lines, before the direction line, so
   the gaps before a mark there are printed as any other. The gaps in an
@@ -2359,18 +2468,17 @@ characters as escapes too (see
   a `;` that the line rule ignores]
 
   The line that is looked at is the written line without a `;` that the
-  formatter drops at its end; an ER diagram still counts that `;` where one
-  inside a quoted text keeps the statements of the line together. In agentflow,
-  sequence, quadrant, and xychart diagrams, where no `;` keeps the statements of
-  the line together and the formatter prints them on lines of their own, it is
-  only the statement that holds the gap, with what is printed after that
-  statement on its line. So in a quadrant chart, `title`, U+2029, and
-  `style:#x;` is printed `title style:#x`, and in a sequence diagram, `A->>B`,
-  U+2028, and `: foo; C->>D: style x:#f00;` is printed `A ->> B: foo` and
-  `C ->> D: style x:#f00;` on two lines. The line also ends before an `end`, or
-  a section keyword such as `else`, that the formatter puts on a line of its
-  own. So in a loop, `A->>B`, U+2028, and `: #35;; end # style:#x;` is printed
-  `A ->> B: #35;;` with `end # style:#x;` on the next line.
+  formatter drops at its end. In agentflow, sequence, quadrant, and xychart
+  diagrams, where no `;` keeps the statements of the line together and the
+  formatter prints them on lines of their own, it is only the statement that
+  holds the gap, with what is printed after that statement on its line. So in a
+  quadrant chart, `title`, U+2029, and `style:#x;` is printed `title style:#x`,
+  and in a sequence diagram, `A->>B`, U+2028, and `: foo; C->>D: style x:#f00;`
+  is printed `A ->> B: foo` and `C ->> D: style x:#f00;` on two lines. The line
+  also ends before an `end`, or a section keyword such as `else`, that the
+  formatter puts on a line of its own. So in a loop, `A->>B`, U+2028, and
+  `: #35;; end # style:#x;` is printed `A ->> B: #35;;` with `end # style:#x;`
+  on the next line.
 
   [test: quadrant drops U+2029 before the colon of a point] [test: quadrant
   drops U+2029 in a title split from the header] [test: xychart prints a space
@@ -2615,7 +2723,20 @@ characters as escapes too (see
   [test: accessibility blocks: er
   ls-before-a-word-after-a-direction-statement-that-moves-converted] [test:
   accessibility blocks: er
-  ls-before-a-string-before-a-direction-on-the-next-line-converted]
+  ls-before-a-string-before-a-direction-on-the-next-line-converted] [test: ER:
+  keeps U+2028 before the colon of a style that a direction line follows] [test:
+  ER: keeps U+2028 before the colon of a classDef that a direction line follows]
+  [test: ER: keeps U+2029 before the colon of a first style that a direction
+  line follows] [test: ER: keeps U+2028 before the colon of a style in a
+  subgraph that a direction line follows] [test: ER: keeps U+2028 before the
+  colon of a style that a direction with its value on the next line follows]
+  [test: ER: prints U+2028 before the colon of a style as a space where the
+  direction line follows U+2029] [test: ER: prints U+2028 before the colon of a
+  style as a space where no direction value follows] [test: class: prints {} for
+  an empty description block with U+2028 before a direction line] [test: class:
+  prints {} for an empty description block with U+2029 before a direction line
+  that starts with %%] [test: state: prints {} for an empty description block
+  with U+2028 before a direction line]
 
   [test: quadrant drops U+2028 at the start of a title before a point] [test:
   quadrant drops U+2029 at the start of a title before a point] [test: quadrant
@@ -2718,7 +2839,16 @@ names: `A->>B: m%%{x}%%` is printed `A ->> B: m %%{x}%%`.
 Prettier prints a block comment that follows something on its line with one
 space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 
-[fixture: directives/line-end-touching-spaced]
+[fixture: directives/line-end-touching-spaced] [fixture:
+directives/line-end-after-a-divider-on-its-own-line-spaced] [fixture:
+directives/line-end-after-a-divider-on-its-own-line-before-a-semicolon-spaced]
+
+A `;` that the line rule ignores after such a directive is dropped, unless the
+line is printed as written, and the directive has the space all the same: after
+an `end` that goes to a line of its own, `end%%{x}%%;` is printed `end %%{x}%%`.
+
+[fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
+statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
@@ -3115,7 +3245,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -3162,7 +3296,9 @@ sequence no-break-space-before-brace-one-space] [test: accessibility blocks:
 sequence line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
 blocks: sequence line-separator-after-the-opening-brace] [test: accessibility
 blocks: sequence whitespace-before-line-separators-kept] [test: accessibility
-blocks: sequence whitespace-at-the-end-of-the-text]
+blocks: sequence whitespace-at-the-end-of-the-text] [test: accessibility blocks:
+sequence line joined by a comment line keeps its spaces] [test: accessibility
+blocks: sequence line joined by a comment line before the brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the

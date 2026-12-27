@@ -183,6 +183,8 @@ mermaid.js の行の規則は、`style` と、
 そのため、そのような行の文はその行に残し、文の間の空白はほかと同じに整形し、
 `;` は書かれたまま残し、説明ブロックと後続のタスクの間は空白 1 つにします。
 閉じる `}` がすでにタスクの始まりを示すので、隙間を広げても境界は増えません。
+閉じたディレクティブの中の `;` については、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 [fixture: statements-one-per-line/protected-description-task-gap]
@@ -1192,7 +1194,8 @@ mermaid.js は、これらの行を字下げなしで読むからです。
 `accDescr` ブロックでは、内部の LF 前の空白を mermaid.js が Db に保ち、
 LF 後の字下げを除きます。
 整形器は、その空白とタブを落とします。
-詳しくは
+詳しくは、
+それらが残る所も述べる
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
 
@@ -1246,6 +1249,12 @@ journey
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -1295,6 +1304,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: journey line-separator-after-the-opening-brace]
 [test: accessibility blocks: journey whitespace-before-line-separators-kept]
 [test: accessibility blocks: journey whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: journey line joined by a comment line keeps its spaces]
+[test: accessibility blocks: journey line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -1676,6 +1687,27 @@ journey
 U+2028 と U+2029 は、journey の単位の間の空白であり、
 テキストの文字でもあります。
 文の間では、どの空白とも同じ改行として扱い、文はそれぞれの行に移ります。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように文が 1 行に残る所では、
+2 つの文の間の隙間を空白 1 つとして印字し、
+空白にすると行の規則が無視する `;` が変わる所と、ディレクティブを含む所では、
+書かれたまま残します。
+書かれたまま印字する行では、隙間もそのまま残します。
+`accDescr {style:#x;}` の後に U+2028 と `section s` が続く行は、
+書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+その行は書かれたまま残します（詳しくは、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
+
+[test: journey: U+2028 between statements on lines of their own]
+[test: journey: U+2028 between statements of a line that holds a `;`]
+[test: journey: U+2028 between statements where a space would change the ignored `;`]
+[test: journey: U+2028 between statements after a directive on a line that holds a `;`]
+[test: journey: U+2028 between statements of a line that a comment line joins to the next]
+[test: journey: U+2028 between statements of a line printed as written]
+[test: journey: U+2029 between statements of a line that holds a `;`]
+
 文の中で、これを含む間隔は、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、説明、タイトル、
 セクション名、無視されるデータ、

@@ -5,6 +5,7 @@ import type {
   Range,
   Token,
 } from "@mmd-toolkit/ast"
+import { findKeptTailStart } from "./acc-value-join.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
@@ -518,6 +519,21 @@ export function findRespellings(
   return respellingsOf(source).byStart
 }
 
+/**
+ * A copy of the source whose layout writes every spelling as written, for a
+ * step before layout that changes only where lines end. The spelling of the
+ * text it writes is then decided once, when that text is printed.
+ */
+export function withWrittenSpellings(source: Source): Source {
+  const written = { ...source }
+  respellingsOfSource.set(written, {
+    byStart: new Map(),
+    starts: [],
+    movesOrRemovesQuotes: false,
+  })
+  return written
+}
+
 /** The respellings of a source, found once, with their offsets in order. */
 export function respellingsOf(source: Source): SourceRespellings {
   let found = respellingsOfSource.get(source)
@@ -542,6 +558,11 @@ export function respellingsOf(source: Source): SourceRespellings {
     findFrameNumberRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    // No spelling is replaced in the text that is kept to its end (see
+    // `findKeptTailStart`).
+    const tailStart = findKeptTailStart(source)
+    if (tailStart !== undefined)
+      for (const start of map.keys()) if (start >= tailStart) map.delete(start)
     // Decide added quotes with all the other respellings in place.
     const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
     if (source.quoteMarks !== undefined)
@@ -651,7 +672,8 @@ function findTokenRespellings(
   // (docs/compatibility.md, The colon after a header; Forms kept for versions
   // of mermaid.js that count). A hidden YAML block between them does not keep
   // it: the versions that count read the header the same with the colon and
-  // without it, or reject both.
+  // without it, or reject both. Where 10.9.8 reads the block as text, the text
+  // is compared as a whole (see `readOpenYaml`).
   const afterHeader = tokens.findIndex(
     (token, index) =>
       index > headerIndex &&
@@ -754,11 +776,27 @@ function findTokenRespellings(
 function isTouchedAfter(source: Source, offset: number): boolean {
   const position = skipRemovedBeforeLineRule(source, offset)
   return (
-    source.text[position] === ";" ||
+    source.keepsHeaderColon === true ||
+    (source.text[position] === ";" &&
+      !isDecidedAfterPrinting(source, offset)) ||
     source.text[position] === "-" ||
     // A directive that is not closed takes the line break, so the next
     // statement follows the colon directly, and the line cannot be split.
     joinsNextLine(source, offset)
+  )
+}
+
+/**
+ * Whether the printed text decides a header colon that a directive parts from
+ * the `;` after it: in a cynefin diagram a space may be printed before the
+ * directive. The header printer keeps the colon where the `;` still follows
+ * the header word (`keepsHeaderColon`, docs/compatibility.md, The colon after
+ * a header).
+ */
+function isDecidedAfterPrinting(source: Source, offset: number): boolean {
+  return (
+    source.root.body.type === "CynefinDiagram" &&
+    source.text.startsWith("%%{", offset)
   )
 }
 
@@ -789,26 +827,25 @@ function findRightOfRespellings(
 }
 
 /**
- * Whether the colon of a radar or cynefin header at `offset` stays on a line
- * that is kept as written for a description block: where the line rule ignores
- * a `;` that it would read if the colon went (common.md, The `style` and
- * `classDef` lines), which neither diagram type accepts, and after a directive
- * that is not closed, with at most whitespace and other directives between them,
- * where a statement could join the header (docs/compatibility.md, The colon
- * after a header). A line that the layouts space is judged with its spaces, so
- * it does not keep the colon.
+ * Whether the colon of a radar or cynefin header at `offset` stays because its
+ * line would read otherwise without it: the line rule would read a `;` that it
+ * ignores (common.md, The `style` and `classDef` lines), which neither diagram
+ * type accepts, or a statement could join the header where a directive that is
+ * not closed stands before the colon, with at most whitespace and other
+ * directives between them, on a line kept as written
+ * (docs/compatibility.md, The colon after a header).
  */
 function keepsColonOnKeptLine(source: Source, offset: number): boolean {
   const line = lineStartOf(source, offset)
-  if (source.verbatimDescriptionLines?.has(line) !== true) return false
   let previous = previousRead(source, offset)
   while (isWhitespace(source.text[previous]))
     previous = previousRead(source, previous)
   return (
-    source.root.directives.some(
-      ({ range, closed }) =>
-        !closed && range[0] > previous && range[1] <= offset,
-    ) ||
+    (source.verbatimDescriptionLines?.has(line) === true &&
+      source.root.directives.some(
+        ({ range, closed }) =>
+          !closed && range[0] > previous && range[1] <= offset,
+      )) ||
     editsChangeSemicolons(
       source,
       line,

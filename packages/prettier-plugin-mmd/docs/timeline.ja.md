@@ -214,6 +214,8 @@ mermaid.js の行の規則は、`style` と、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+閉じたディレクティブの中の `;` については、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -1238,7 +1240,21 @@ timeline について対象にする版は、
 `}` の後ろの文は、その行に 1 つずつ残り、その間の隙間も同じ形で印字します。
 閉じ波括弧がブロックの終わりを既に示すので、
 後ろの period までの隙間を広げても新しい境界は示しません。
+ただし、U+2028 か U+2029 の後のコメント行が、見出しの行の文か、
+その中のブロックが終わる行の文をつなぐときは、
+それらの文のブロックはすべて書かれたまま残ります。
+そこにある period は、後の行の event も文に含みます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+これらの文より後の行をつなぐコメント行があっても、ブロックは整形します。
 
+[test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
+[test: accessibility blocks: a timeline block on the header line that a comment line after U+2028 on its closing line joins]
+[test: accessibility blocks: a timeline block on the header line that a comment line after U+2029 on its closing line joins]
+[test: accessibility blocks: a timeline block on the header line before a later line that a comment line joins]
+[test: accessibility blocks: a timeline block on the header line that a comment line joins where a later block ends]
+[test: accessibility blocks: a timeline block on the header line that a comment line joins on an event line after it]
 [fixture: header-and-direction/description-block-over-lines-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-then-period-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-wide-gap-before-period]
@@ -1688,6 +1704,17 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+方向を持つ timeline で、そうしたコメント行が、見出しの行の文か、
+その中の説明ブロックが終わる行の文をつなぐときは、
+それらの文のブロックはすべて書かれたまま残るので、
+そうした `}` の前のものも残ります。
+詳しくは [ヘッダーと方向](#ヘッダーと方向) を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -1723,6 +1750,9 @@ Prettier が関数本体の文を印字する形です。
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 開始行のテキストはその行に残し、テキスト内の空行も空行のまま残します。
 
+[test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
+[test: accessibility blocks: a timeline block on a header line without a direction that a comment line joins before the brace]
+[test: accessibility blocks: a timeline block on its own line after a direction that a comment line joins before the brace]
 [test: accessibility blocks: timeline runs before an ignored semicolon that text follows]
 [test: accessibility blocks: timeline runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: timeline runs before an ignored semicolon that only a directive follows]
@@ -1747,6 +1777,8 @@ Prettier が関数本体の文を印字する形です。
 [test: accessibility blocks: timeline line-separator-after-the-opening-brace]
 [test: accessibility blocks: timeline whitespace-before-line-separators-kept]
 [test: accessibility blocks: timeline whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: timeline line joined by a comment line keeps its spaces]
+[test: accessibility blocks: timeline line joined by a comment line before the brace]
 
 ブロック内の `#` コメントはテキストなので、同じ字下げを使います。
 `%%` のコメント行もテキストにそろえます。
@@ -2238,6 +2270,31 @@ timeline
 
 U+2028 と U+2029 は、timeline の単位の間では空白で、テキストの中では文字です。
 文の間では、ほかの空白と同じく改行として扱い、文を自分の行に移します。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように文が 1 行に残る所では、
+2 つの文の間の隙間を空白 1 つとして印字し、
+空白にすると行の規則が無視する `;` が変わる所と、ディレクティブを含む所では、
+書かれたまま残します。
+書かれたまま印字する行では、隙間もそのまま残します。
+`accDescr {style:#x;}` の後に U+2028 と `section s` が続く行は、
+書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+その行は書かれたまま残します（詳しくは、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
+方向を持つヘッダーの行は例外で、文はその位置に残り、
+U+2028 と U+2029 もそこに書かれたまま残します（詳しくは、
+[ヘッダーと方向](#ヘッダーと方向)を参照）。
+
+[test: timeline: U+2028 between statements on lines of their own]
+[test: timeline: U+2028 between statements of a line that holds a `;`]
+[test: timeline: U+2028 between statements where a space would change the ignored `;`]
+[test: timeline: U+2028 between statements after a directive on a line that holds a `;`]
+[test: timeline: U+2028 between statements of a line that a comment line joins to the next]
+[test: timeline: U+2028 between statements of a line printed as written]
+[test: timeline: U+2028 between statements on the line of a header with a direction]
+[test: timeline: U+2029 between statements of a line that holds a `;`]
+
 文の中の隙間にあるものは、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、テキストも同じです。
 period、event、title、section の名前、アクセシビリティのテキストは、

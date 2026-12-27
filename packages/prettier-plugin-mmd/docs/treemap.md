@@ -45,6 +45,44 @@ treemap
     "HeadingChild": 3
 ```
 
+A `;` can keep the line of the header one line (see [Semicolons](#semicolons)).
+The section on that line is indented by the whitespace printed before it there,
+counted without the directives: every space and tab that was written where a
+line of its name or its class (`:::aa`), or of a statement printed on with them,
+is kept as written, and otherwise one space, or nothing where the section
+touches the header. A statement is printed on with them where it starts on the
+last line of the name and the class and stays on that line, and so is one that
+starts on the last line of such a statement and stays there. mermaid.js reads a
+row indented more than that as its child and any other row as beside it, and a
+row that touches the class definition before it has no indentation. Where a row
+after the section would then not be read as the tree has it, the section moves
+to a line of its own, at its own indentation and without the whitespace written
+before it. Thus `treemap-beta "A;"`, a line break, and `"B": 1` is printed
+`treemap`, then `"A;"` and `"B": 1` one step in. Directives before a moved
+section start its line, and the whitespace after them is shortened where it is
+wider than that indentation (see [Directives](#directives)).
+
+[fixture: treemap/header/section-moved-before-a-root] [fixture:
+treemap/header/touching-section-moved] [fixture:
+treemap/header/section-moved-before-a-title] [fixture:
+treemap/header/section-moved-before-comment-and-empty-lines] [fixture:
+treemap/header/verbatim-section-moved] [fixture:
+treemap/header/section-moved-with-tab-indentation] [fixture:
+treemap/header/two-line-section-moved-with-tab-indentation] [fixture:
+treemap/header/directive-before-a-moved-section] [fixture:
+treemap/header/directive-before-a-moved-verbatim-section] [fixture:
+treemap/header/section-kept-with-its-children] [fixture:
+treemap/header/section-kept-with-a-one-column-step] [fixture:
+treemap/header/section-kept-with-written-spaces] [fixture:
+treemap/header/two-line-section-kept-with-written-spaces] [fixture:
+treemap/header/section-kept-before-a-kept-description] [fixture:
+treemap/header/section-kept-before-a-kept-description-after-its-class] [fixture:
+treemap/header/two-line-section-kept-before-a-kept-description] [fixture:
+treemap/header/two-line-section-kept-before-a-later-kept-description] [fixture:
+treemap/header/directive-before-a-kept-verbatim-section] [fixture:
+treemap/header/section-kept-before-a-touching-class] [fixture:
+treemap/header/leaf-kept]
+
 ### Indentation
 
 Read parents from AST children in source order. Only sections have children; a
@@ -201,6 +239,12 @@ leaf's colon to `"style:#red;": 2` in a body that it keeps would give the same
 kind of separator two forms beside `"Following":3` and `"Child":4`. Its colon
 spacing stays consistent with those leaves. Text already owned by a title or
 class style is one value, not a new statement.
+
+Where a line that holds a `;` that stays has a row and another statement, such
+as `"a;": 1 "b": 2`, the body stays as written apart from description blocks
+already converted to the colon form (see [Semicolons](#semicolons)).
+
+[fixture: semicolons/body-kept]
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -1785,7 +1829,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -1832,7 +1880,9 @@ treemap line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
 blocks: treemap line-separator-after-the-opening-brace] [test: accessibility
 blocks: treemap no-break-space-before-brace-one-space] [test: accessibility
 blocks: treemap whitespace-before-line-separators-kept] [test: accessibility
-blocks: treemap whitespace-at-the-end-of-the-text]
+blocks: treemap whitespace-at-the-end-of-the-text] [test: accessibility blocks:
+treemap line joined by a comment line keeps its spaces] [test: accessibility
+blocks: treemap line joined by a comment line before the brace]
 
 ### Long lines
 

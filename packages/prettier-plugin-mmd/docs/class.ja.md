@@ -208,12 +208,13 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
-本体か namespace の `}` の直後の、
-行の規則が無視する `;` がその行で唯一の `;` であれば、その `;` を消し、
-`}` は単独の行に置きます。
+本体か namespace の `}` の直後の、行の規則が無視する `;` は、
+その行にほかの `;` がなければ消し、`}` は単独の行に置きます。
 `class Alpha { +style:#x };` は `;` なしで印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
-その行に別の `;` もあるときは、`}` はその前のメンバーの行に残します。
+その行に別の `;` もあるときは、ディレクティブの中のものでも、
+`}` はその前のメンバーの行に残します。
+`class Alpha { +style:#x %%{a;}%% };` は、`;` を付けたまま 1 行に印字します。
 閉じる `}` をそれぞれ単独の行に置く形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は、入れ子のブロックの閉じる行をそう印字します。
@@ -221,6 +222,21 @@ Prettier は、入れ子のブロックの閉じる行をそう印字します�
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-dropped]
 [fixture: member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
 [fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-class]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive-with-a-semicolon]
+
+その `;` の後に、空白だけを挟んで外側の namespace の `}` が続き、
+その `}` が自分の行に移るときも、同じに落とします。
+`namespace N { namespace M { class A["style:#x"] }; }` は、
+`}` をそれぞれ単独の行に置いて、`;` なしで印字します。
+その外側の `}` より後の `;` は別の行にあるので数えません。
+`}; } %%{a;}%%` では、1 つ目の `;` を消します。
+
+[fixture: member-bodies/namespace-closing-braces-before-a-directive-with-a-semicolon]
+[fixture: member-bodies/namespace-closing-braces-around-ignored-semicolon-dropped]
+[fixture: member-bodies/namespace-closing-braces-after-a-percent-member]
+[fixture: member-bodies/namespace-closing-braces-after-an-empty-description-block]
 
 入力
 ([member-bodies/split-input.mmd](../tests/fixtures/class/member-bodies/split-input.mmd)):
@@ -741,6 +757,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 保つ `;` のある行は、書かれたまま残します。
 `style A fill:#f00;color:white;` を規則 1 の空白にした
 `style A fill: #f00; color: white;` は、対象にするどの版も拒否するからです。
+[`;` を含む行](./compatibility.ja.md#-を含む行)も参照してください。
 
 [fixture: whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-percent-text-spaced]
@@ -2288,6 +2305,31 @@ printer が別の行に置くので、その行の名前は数えません。
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted]
 [fixture: quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
+ここでの行は、書かれた行を、整形器が別の行を始める所で切ったものです。
+整形器は、行自身の `;`、空の説明ブロック、
+または `{` の後の `%%` で始まるメンバーがある行の文を同じ行に保ち、
+その行は全体で判断します。
+``accDescr %%{init: {}}%% {} class `A` `` はバッククォートを残します。
+ほかの行では、本体の `{` の後の名前はその `{` から判断します。
+``namespace `A` { %%{init: {}}%% class `B` }`` は、
+namespace の中に `%%{init: {}}%% class B` と印字します。
+`{` の前の名前はその `{` まで判断します。
+``class `A` { %%{init: {}}%% }`` は `class A { %%{init: {}}%%}` と印字します。
+本体の中の名前と、その本体の `}` の間のディレクティブは別の行に印字するので、
+その名前のバッククォートを残しません。
+型引数の `}` のように本体を閉じない `}` は、行を終えません。
+``class `A`~}~ %%{init: {}}%%`` はバッククォートを残します。
+
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
+[fixture: quotes/name-after-a-namespace-brace-and-a-directive]
+[fixture: quotes/name-before-a-body-with-only-a-directive]
+[fixture: quotes/name-before-a-type-argument-brace-kept]
+[fixture: quotes/name-before-a-namespace-brace-with-a-directive]
+[fixture: quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
+quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
+quotes/name-before-a-namespace-brace-on-a-kept-line-kept] [test: a no-break
+space between a directive and the closing of a namespace]
+
 `direction` で終わる名前と、`TB`、`BT`、`RL`、`LR` で始まる名前も、
 バッククォートを保ちます。
 字句解析器は、`direction`、空白（改行も含みます）、向きの名前を 1 行として読み、
@@ -2511,6 +2553,12 @@ classDiagram
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -2566,6 +2614,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: class directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept]
 [test: accessibility blocks: class directive-after-an-ignored-semicolon-with-text-on-the-brace-line]
+[test: accessibility blocks: class line joined by a comment line keeps its spaces]
+[test: accessibility blocks: class line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -2769,7 +2819,7 @@ class 図では、改行は文を終えます。
 
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-ただし、行の終わりのディレクティブの後の改行はつなぎます。
+ただし、行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
@@ -2785,6 +2835,10 @@ class 図では、改行は文を終えます。
 空白 2 つ、`b`）。
 各隙間の最初の改行の前の空白は保ちます。
 コメントで結合される領域では、文全体を原文のまま残します。
+ただし、
+ブロックの開始行の `{` までの部分を
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+が整形する場合は除きます。
 `;` があるだけでは、複数行に書かれた文をつなぐ妨げにはなりません。
 class では文の区切りに `;` を使えず、
 そのような文の最初の行にはキーワードしかないので、行をつないでも、
@@ -2794,6 +2848,7 @@ class では文の区切りに `;` を使えず、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 値の中の `;` は、値の文字として残ります。
 
+[test: class: a block opening before a comment region]
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/comment-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
@@ -2806,6 +2861,7 @@ mermaid.js はそのコメント行を除き、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）、その文は、
 各部分の間隔と後の行のインデントも含めて書かれたまま残します。
+ただし、ここでリンクした節が整形する、ブロックの開始行の部分は除きます。
 その文字を改行にすると、対象にするどの版も、`class A`、U+2028、コメント行、
 `B` を `AB` ではなくクラス `A` と読みます。
 ラベルが次の行に立つ関係は、
@@ -3147,6 +3203,10 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
 - 方向の行の、`direction` の前と値の後のテキスト。
 
 - セミコロン行かコメントで結合される領域の保護対象の文。
+  ただし、
+  ブロックの開始行のうち
+  [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+  が整形する部分は除きます。
 
 - 注釈を含む隙間の最初の改行の前の空白。
 

@@ -45,16 +45,46 @@ as they are.
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
-A colon that a hidden YAML block precedes is left out like any other, since the
-versions that count read the header the same with it and without it, or reject
-both: `gitGraph ---`, the block, and `--- :` are printed with `---` and no colon
-(see
+A colon that a hidden YAML block precedes is normally left out: `gitGraph ---`,
+the block, and `--- :` are printed with `---` and no colon (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The header has the spelling that [rule 3](./printed-form.md#3-a-spelling) gives:
-the examples in the documentation of mermaid.js write it without the colon 30
-times and with it twice.
+For this form, the versions that count read the header the same with and without
+the colon, or reject both. The header has the spelling that
+[rule 3](./printed-form.md#3-a-spelling) gives: the examples in the
+documentation of mermaid.js write it without the colon 30 times and with it
+twice.
 
 [fixture: gitgraph/header/header-yaml-before-colon]
+
+10.9.8 can read a hidden YAML block before the colon as diagram text. The
+comparison covers the final accessibility title and description. It also covers
+strings opened in a block that do not close inside it. It covers the text after
+each section left open too. Before the first statement, it covers all text from
+the block, even if nothing is open. These last two comparisons apply the
+formatter's spelling changes first. They omit accessibility statements and
+comments outside `options` sections. They omit all whitespace in `options`
+sections. Elsewhere, they omit whitespace outside strings. String contents from
+the block on are compared too. A spelling change counts as a difference if a
+string's new content matches none of the contents before the change. If these
+comparisons find a difference, the whole diagram stays as written, including the
+colon.
+
+[fixture: gitgraph/header/header-yaml-open-id-colon-kept] [fixture:
+gitgraph/header/header-yaml-open-tag-colon-kept] [fixture:
+gitgraph/header/header-yaml-empty-title-inline-commit-colon-kept] [fixture:
+gitgraph/header/header-yaml-empty-title-before-first-commit-kept] [fixture:
+gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
+[fixture:
+gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-colon-open-yaml-later-string-switch-kept]
+
+If none of these comparisons finds a difference, a header without a direction
+loses the colon.
+
+[fixture: gitgraph/header/header-yaml-options-colon-removed] [fixture:
+gitgraph/header/header-yaml-options-string-spaces-colon-removed] [fixture:
+gitgraph/header/header-yaml-closed-title-colon-removed]
 
 A colon on a line of its own after the block is left out with the line break
 before it, so that no empty line stays. Removing only the colon would leave an
@@ -73,8 +103,11 @@ gitgraph/header/yaml-colon-after-inline-directive] [fixture:
 gitgraph/header/yaml-colon-after-directive] [fixture:
 gitgraph/header/yaml-colon-after-nested-directive] [fixture:
 gitgraph/header/yaml-colon-after-unclosed-directive] [fixture:
-gitgraph/header/header-yaml-colon-on-its-own-line] [corpus fixture:
-gitgraph/header-hidden-before-colon]
+gitgraph/header/yaml-colon-after-unclosed-directive-and-argument] [fixture:
+gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end]
+[fixture: gitgraph/header/header-yaml-colon-on-its-own-line] [corpus fixture:
+gitgraph/header-hidden-before-colon] [fixture:
+gitgraph/header/header-yaml-read-as-text-colon-on-its-own-line]
 
 Hidden gaps and protected header/body groups retain their source boundaries.
 Where such a form keeps a first statement on the line of the header and the
@@ -155,6 +188,12 @@ owns apparent later operations and semicolons; quoted semicolons remain text.
 Gitgraph has no separator semicolon. Invalid adjacent statements and
 block-following semicolons are parser failures, covered by the corpus, and are
 never repaired.
+
+A statement written on the line of the header stays there where the line holds a
+`;`, such as one in a string (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept]
 
 [fixture: gitgraph/statements-one-per-line/eol-header-inline] [fixture:
 gitgraph/statements-one-per-line/eol-title-owns-text] [fixture:
@@ -642,7 +681,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -700,7 +743,10 @@ the brace before a comment line] [fixture:
 gitgraph/title-and-common-values/block-run-before-ignored-semicolon] [fixture:
 gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped] [fixture:
 gitgraph/title-and-common-values/brace-on-a-later-line] [fixture:
-gitgraph/title-and-common-values/description-opener-directive]
+gitgraph/title-and-common-values/description-opener-directive] [test:
+accessibility blocks: gitgraph line joined by a comment line keeps its spaces]
+[test: accessibility blocks: gitgraph line joined by a comment line before the
+brace]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed] [fixture:
 title-and-common-values/empty-whitespace-interiors] [test: gitgraph Unicode and
@@ -797,6 +843,112 @@ whole line is the description.
 [fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
 [fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
+A gitGraph stays as written to its end from the first of these three places,
+with the blank lines, comments, and directives between it and the statement
+before it, and the formatter does not decide there which later line supplies a
+value or which statement a removal takes:
+
+- A directive is left once the directives are removed, as `%%{y}%%` of
+  `%%{%%{x}%%y}%%`: the text stays from the line that holds it. `%%{}%%` is no
+  directive and keeps nothing.
+
+  [test: gitgraph: unparsed removal after an empty accessibility line] [test:
+  gitgraph: later statements after an unparsed removal] [test: gitgraph: a
+  statement the second removal takes] [test: gitgraph: a statement the second
+  removal takes over a line feed]
+
+- 10.9.8 reads a hidden yaml block as text of the diagram. Such a block can
+  leave a string opened inside it, an `accDescr {` block, or an `options`
+  section open at its end. A `"` in a comment, or in the value of an
+  accessibility statement, opens no string. Nor does a `"` in an `options`
+  section of a gitGraph, up to its `end`. That version reads a block so where it
+  does not read the opening `---` of the block, or of a block above, as the
+  marker: the `---` stands on the first line that it reads after the `:` of an
+  `accTitle:` or `accDescr:` with no value, which can be the line of the `:`
+  itself, as `accTitle:%%{}%% ---`. It also reads the `---` as a comment where a
+  `%%` stays before it on its line, as `%%{}%% ---`.
+
+  [fixture: title-and-common-values/quoted-yaml-kept] [fixture:
+  title-and-common-values/quoted-yaml-on-a-directive-line-kept] [fixture:
+  title-and-common-values/quoted-yaml-quote-in-a-comment-spaced] [fixture:
+  title-and-common-values/quoted-yaml-after-options-string-kept] [fixture:
+  title-and-common-values/quoted-yaml-quote-in-options-spaced] [fixture:
+  title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
+
+  The blocks are read in one reading from the first such block, without
+  restarting at a later block. Where a block leaves a string or a section open,
+  the normal layout is printed only if the following comparisons find no
+  difference, since a change can change what that version draws. Otherwise the
+  text stays as written from the first block that leaves something open, and a
+  description block in that text stays a block.
+
+  - The title and the description for accessibility: the last `accTitle`, and
+    the last `accDescr` with a text, which are the ones drawn. They are compared
+    without the whitespace at their ends and with each run of whitespace as one
+    space.
+
+    [fixture: title-and-common-values/open-yaml-drawn-common-values-formatted]
+    [fixture:
+    title-and-common-values/open-yaml-description-before-later-description-spaced]
+
+  - What follows the end of each section left open, without the statements for
+    accessibility, the comments, and the whitespace outside strings. A spelling
+    that the formatter changes, as that of a branch name, is no difference.
+
+    [fixture: title-and-common-values/open-yaml-description-later-block-kept]
+    [fixture:
+    title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
+    [fixture:
+    title-and-common-values/quoted-yaml-after-open-description-block-spaced]
+    [fixture:
+    title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
+    [fixture: title-and-common-values/open-yaml-description-branch-respelled]
+    [fixture: title-and-common-values/open-yaml-options-later-end-kept]
+    [fixture: title-and-common-values/quoted-yaml-after-open-options-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-in-string-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-inside-value-spaced]
+    [fixture:
+    title-and-common-values/open-yaml-options-end-before-present-end-spaced]
+    [fixture:
+    title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
+    [fixture:
+    title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+    [fixture: title-and-common-values/open-yaml-options-end-in-description-kept]
+
+  - Each string that opens inside a block and does not close in it.
+
+    [fixture: title-and-common-values/quoted-yaml-kept]
+
+  - The contents of strings read from the block on, including later strings.
+    After respelling, the contents must be found among the original ones in the
+    same order. Otherwise it counts as a difference. The message of a gitGraph
+    commit is not drawn, so it is not compared.
+
+    [fixture: title-and-common-values/open-yaml-later-string-switch-kept]
+    [fixture: title-and-common-values/open-yaml-later-message-switch] [fixture:
+    title-and-common-values/open-yaml-later-bare-message-switch]
+
+- An empty `accTitle:` or `accDescr:` line takes as its value the first line of
+  a statement that runs over several lines once the directives are removed, as a
+  label or a string that holds a line break: the text stays from the end of that
+  line. 10.9.8 reads what follows in other units, where a closing quote can open
+  a string and an `accTitle:` can start in the middle of a line.
+
+  [fixture: title-and-common-values/string-acc-title-continuation-kept]
+  [fixture:
+  title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+  [fixture:
+  title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
+  [fixture: title-and-common-values/string-acc-descr-continuation-kept]
+  [fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
+  [fixture: title-and-common-values/string-acc-descr-line-continuation-kept]
+  [fixture: title-and-common-values/string-acc-title-in-mid-line-kept] [fixture:
+  title-and-common-values/switch-in-kept-rest-as-written]
+
+(See
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end).)
+
 An `accTitle:` or an `accDescr:` line whose value ends at a U+2028 or U+2029,
 with a comment region after it and a line of `%%` and nothing else after the
 region, is printed as written, up to that `%%`: mermaid.js removes the comment
@@ -850,6 +1002,72 @@ Output
 ```mmd
 gitGraph
   title A B C
+```
+
+### Escaped quotes
+
+10.9.8 reads no escape in a string: it closes a string at the first `"`, also at
+one that a backslash escapes in the other versions, and reads what follows in
+other units, where whitespace that formatting adds or removes changes what it
+draws. Of the strings that 10.9.8 opens, take the first that it closes at an
+escaped quote. Where that quote is followed by the end of its line, a comment,
+or the name of an option (`id:`, `msg:`, `tag:`, `type:`, `parent:`, or
+`order:`, in either case of letters), the text stays as written from the
+statement in which 10.9.8 opens that string. The quote is looked for in the text
+without hidden yaml blocks, directives, and comment lines.
+
+[fixture: gitgraph/escaped-quotes/line-end-kept] [fixture:
+gitgraph/escaped-quotes/comment-after-kept] [fixture:
+gitgraph/escaped-quotes/comment-then-escaped-quote-kept] [fixture:
+gitgraph/escaped-quotes/option-after-kept] [fixture:
+gitgraph/escaped-quotes/option-in-capitals-kept] [fixture:
+gitgraph/escaped-quotes/quote-joined-by-a-removal-kept] [fixture:
+gitgraph/escaped-quotes/name-with-options-kept] [fixture:
+gitgraph/escaped-quotes/quote-opened-in-an-earlier-statement-kept]
+
+A string is passed over in two cases, since the two readings meet again at a
+later line: where a comment follows its quote and the string of the tree closes
+at the one `"` left on that line, with at most a comment after it; and where
+nothing or a comment with no `"` follows its quote on the line and the string of
+the tree closes at the one `"` of a later line, with nothing after it, where
+10.9.8 reads all up to the end of that line as accessibility statements and
+comments. In both, no backslash escapes that `"` and no `%%` precedes it on its
+line.
+
+[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced] [fixture:
+gitgraph/escaped-quotes/accessibility-line-after-quote-spaced] [fixture:
+gitgraph/escaped-quotes/percent-comment-before-accessibility-line-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-empty-line-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-another-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-block-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-statement-kept]
+
+Where a `%%` precedes the `"`, the text is kept, also where 10.9.8 draws the
+same after formatting.
+
+[fixture: gitgraph/escaped-quotes/comment-mark-before-quote-kept]
+
+Where 10.9.8 rejects what stands further on, more is kept than needed.
+
+Where anything else follows that quote on its line, 10.9.8 rejects the diagram
+before and after formatting, so no string keeps anything.
+
+[fixture: gitgraph/escaped-quotes/word-after-spaced]
+
+Input (escaped):
+`"gitGraph\ncommit   id:\"a\"\ncommit   id:\"F\\\"\ncommit   id:\"\ncheckout main\ncommit   id:\"\naccDescr: \"\n"`.
+
+Output
+([escaped-quotes/line-end-kept-output.mmd](../tests/fixtures/gitgraph/escaped-quotes/line-end-kept-output.mmd)):
+
+```mmd
+gitGraph
+  commit id: "a"
+commit   id:"F\"
+commit   id:"
+checkout main
+commit   id:"
+accDescr: "
 ```
 
 ### Multiline values

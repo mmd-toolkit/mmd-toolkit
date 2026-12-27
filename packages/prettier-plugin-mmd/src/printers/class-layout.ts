@@ -198,6 +198,25 @@ export function findMemberBraces(
   return { opening, closing }
 }
 
+/**
+ * The `{` that opens the body of a namespace: the first after its name, and
+ * after the `]` of its label when it has one.
+ */
+export function findNamespaceOpening(
+  source: Source,
+  statement: ClassNamespaceStatement,
+): Token {
+  const opening = expectToken(
+    findTokensBetween(
+      source,
+      (statement.label ?? statement.name).range[1],
+      statement.range[1],
+    ).find((token) => isStructural(source, token) && token.value === "{"),
+    "the `{` of a namespace",
+  )
+  return opening
+}
+
 /** The layout of the header line: the keyword `classDiagram`. */
 export function layoutClassHeader(source: Source, keyword: Token): AtomLayout {
   return {

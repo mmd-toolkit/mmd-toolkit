@@ -109,6 +109,12 @@ architecture-beta
 セミコロンは文の区切りではありません。
 隣接する不正な文や部品の隙間に使われた空の説明は、失敗のままです。
 
+ヘッダーの行に書かれた文は、文字列の中の `;` のように、
+その行に `;` があるときは、その行に残ります（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: architecture/statements-one-per-line/line-value-owns-keywords]
 
 [corpus fixture: architecture/gram-same-line-statements]
@@ -975,16 +981,60 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末に空白を残さないのと同じく、行末の空白を除きます（項目 1）。
 
-テキストの中に U+2028 か U+2029 があるとき、または値がディレクティブだけで、
-項目 1 の前に挙げた除外条件に当たらないときは、
-最後のディレクティブとコメントの間、
-または 2 つのディレクティブの間に空白かタブがあれば、
-項目 1 が除く行末の空白とタブのほかは、行を書かれたままにし、
-項目 3 は適用しません。
-どちらでもなければ、ほかの項目が、
+テキストの前にも中にもディレクティブがない題で、
+テキストの中に U+2028 か U+2029 があるものと、値がディレクティブだけの行では、
+項目 1 の前に挙げた除外条件に当たらないとき、まず行末の空白とタブを除き、
+残った行で印字の仕方を決めます。
+項目 6 が分けると述べる行は分けます。
+それ以外で次の行は、
+ディレクティブに接するコメントの前に空白を 1 つ置くほかは書かれたままにし、
+項目 3 と 5 は適用しません。
+
+[fixture: title/title-of-directives-only]
+[test: a U+2028 inside a title or accessibility line that one directive ends]
+
+- テキストの中に U+2028 か U+2029 がある行と、
+  最初のディレクティブの前に幅のある空白か U+2028 か U+2029 がある、
+  ディレクティブだけの行のうち、最初のディレクティブより後の、
+  ディレクティブとコメントの外に、空白かタブか幅のある空白があるもの。
+
+  [test: a U+2028 inside a title or accessibility line that two spaced directives end]
+  [test: U+2028 before two spaced directives of a title or accessibility line]
+  [test: a no-break space before two spaced directives of a title or accessibility line]
+  [test: wide spaces after the first directive that ends a title or accessibility text with a U+2028]
+  [test: wide spaces before and after a directive of a title or accessibility line of directives only]
+  [test: a comment that touches the second of two spaced directives of a title or accessibility line]
+
+- それ以外のディレクティブだけの行のうち、2 つのディレクティブの間か、
+  最後のディレクティブとコメントの間に空白かタブがあり、
+  最初のディレクティブより後の、ディレクティブとコメントの外に、
+  幅のある空白がないもの。
+
+  [fixture: title/title-of-directives-only]
+  [test: a wide space in the comment of a title or accessibility line of directives only]
+
+最初のディレクティブの前に幅のある空白も U+2028 も U+2029 もなく、それより後の、
+ディレクティブとコメントの外に幅のある空白がある、ディレクティブだけの行は、
+その幅のある空白から後を、
+ディレクティブに接するコメントの前に空白を 1 つ置くほかは、
+書かれたままにします。
+そのような行で `title` の後に空白かタブが 2 つ以上あれば、
+その幅のある空白より前にある各ディレクティブの前に、
+前のディレクティブに接して書かれていても、空白を 1 つ置き、
+そのうち最後のディレクティブと幅のある空白の間の空白とタブは空白 1 つにします。
+
+[test: touching directives before a wide space of a title or accessibility line]
+[test: spaces before a wide space after the directives of a title or accessibility line]
+[test: spaces after a wide space between the directives of a title or accessibility line]
+[test: a comment that touches a directive after a wide space of a title or accessibility line]
+[test: one space after the keyword before a wide space between the directives of a title or accessibility line]
+
+それ以外の行は、ほかの項目が、
 ほかのテキストの行を印字するのと同じに印字するので、
 ディレクティブの前の空白とタブの連なり（キーワードの後のものも）はそれぞれ空白 1
 つになります。
+
+[fixture: title/title-of-directives-only]
 
 行に U+2028 も U+2029 もないとき、
 行そのもののコメントの中の `;` は行を変えないので、`;` がそこだけにある行は、
@@ -2205,16 +2255,60 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末に空白を残さないのと同じく、行末の空白を除きます（項目 1）。
 
-テキストの中に U+2028 か U+2029 があるとき、または値がディレクティブだけで、
-題の一覧の項目 1 の前に挙げた除外条件に当たらないときは、
-最後のディレクティブとコメントの間、
-または 2 つのディレクティブの間に空白かタブがあれば、
-項目 1 が除く行末の空白とタブのほかは、行を書かれたままにし、
-項目 3 は適用しません。
-どちらでもなければ、ほかの項目が、
+テキストの前にも中にもディレクティブがない accessibility の行で、
+テキストの中に U+2028 か U+2029 があるものと、値がディレクティブだけの行では、
+題の一覧の項目 1 の前に挙げた除外条件に当たらないとき、
+まず行末の空白とタブを除き、残った行で印字の仕方を決めます。
+題の一覧の項目 6 が分けると述べる行は分けます。
+それ以外で次の行は、
+ディレクティブに接するコメントの前に空白を 1 つ置くほかは書かれたままにし、
+項目 3 と 4 は適用しません。
+
+[fixture: accessibility-lines/acc-of-directives-only]
+[test: a U+2028 inside a title or accessibility line that one directive ends]
+
+- テキストの中に U+2028 か U+2029 がある行と、
+  最初のディレクティブの前に幅のある空白か U+2028 か U+2029 がある、
+  ディレクティブだけの行のうち、最初のディレクティブより後の、
+  ディレクティブとコメントの外に、空白かタブか幅のある空白があるもの。
+
+  [test: a U+2028 inside a title or accessibility line that two spaced directives end]
+  [test: U+2028 before two spaced directives of a title or accessibility line]
+  [test: a no-break space before two spaced directives of a title or accessibility line]
+  [test: wide spaces after the first directive that ends a title or accessibility text with a U+2028]
+  [test: wide spaces before and after a directive of a title or accessibility line of directives only]
+  [test: a comment that touches the second of two spaced directives of a title or accessibility line]
+
+- それ以外のディレクティブだけの行のうち、2 つのディレクティブの間か、
+  最後のディレクティブとコメントの間に空白かタブがあり、
+  最初のディレクティブより後の、ディレクティブとコメントの外に、
+  幅のある空白がないもの。
+
+  [fixture: accessibility-lines/acc-of-directives-only]
+  [test: a wide space in the comment of a title or accessibility line of directives only]
+
+最初のディレクティブの前に幅のある空白も U+2028 も U+2029 もなく、それより後の、
+ディレクティブとコメントの外に幅のある空白がある、ディレクティブだけの行は、
+その幅のある空白から後を、
+ディレクティブに接するコメントの前に空白を 1 つ置くほかは、
+書かれたままにします。
+そのような行でコロンの後に空白かタブがあれば、
+その幅のある空白より前にある各ディレクティブの前に、
+前のディレクティブに接して書かれていても、空白を 1 つ置き、
+そのうち最後のディレクティブと幅のある空白の間の空白とタブは空白 1 つにします。
+
+[test: touching directives before a wide space of a title or accessibility line]
+[test: spaces before a wide space after the directives of a title or accessibility line]
+[test: spaces after a wide space between the directives of a title or accessibility line]
+[test: a comment that touches a directive after a wide space of a title or accessibility line]
+[test: one space after the keyword before a wide space between the directives of a title or accessibility line]
+
+それ以外の行は、ほかの項目が、
 ほかのテキストの行を印字するのと同じに印字するので、
 ディレクティブの前の空白とタブの連なり（キーワードの後のものも）はそれぞれ空白 1
 つになります。
+
+[fixture: accessibility-lines/acc-of-directives-only]
 
 行に U+2028 も U+2029 もないとき、
 行そのもののコメントの中の `;` は行を変えないので、`;` がそこだけにある行は、
@@ -3016,6 +3110,12 @@ Db で LF 後の字下げが取り除かれるためです。
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -3092,6 +3192,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: description-blocks/blank-lines-at-the-start-dropped]
 [fixture: description-blocks/blank-lines-at-the-end-dropped]
 [fixture: architecture/description-blocks/directive-star-interior-moved]
+[test: accessibility blocks: architecture line joined by a comment line keeps its spaces]
+[test: accessibility blocks: architecture line joined by a comment line before the brace]
 
 [fixture: architecture/description-blocks/asymmetric]
 [fixture: architecture/description-blocks/directive-line-between-keyword-and-brace]

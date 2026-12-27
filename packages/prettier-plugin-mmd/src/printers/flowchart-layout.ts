@@ -4,6 +4,7 @@ import type {
   FlowchartSubgraphStatement,
   Node,
 } from "@mmd-toolkit/ast"
+import type { MermaidAst } from "../parser.ts"
 import {
   flowchartStyleListUse,
   addHeadingTitleRules,
@@ -31,16 +32,20 @@ import {
   findAccDescrBlockStretches,
   formatDescriptionBlock,
   keptAsWritten,
+  printWithEdits,
   replaceInAtoms,
   toAsciiLowerCase,
   walk,
+  type TextEdit,
 } from "./layout.ts"
 import {
   holdsJoiningRegion,
   isDroppedSemicolon,
+  keepsStyleTerminator,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import {
   findDirectiveEndingAt,
   findStructuralToken,
@@ -53,6 +58,7 @@ import {
   normalizeCallArguments,
   normalizeStyleList,
 } from "./statement-rules.ts"
+import { findTextEnd, semicolonTailEdits } from "./text-runs.ts"
 
 /**
  * The node types whose text is a value, printed as written. They have no
@@ -91,7 +97,7 @@ function startsInside(kept: readonly Atom[], atom: Atom): boolean {
  * name as its id or a generated id, while a name of several words has a
  * generated id either way (docs/flowchart.md, Subgraph header).
  */
-function isOneWord(name: FlowchartLabel): boolean {
+export function isOneWord(name: FlowchartLabel): boolean {
   return ![...name.value.trimEnd()].some((character) => character.trim() === "")
 }
 
@@ -128,6 +134,13 @@ export function findSeveralWordsHeaderEnd(
   return directivesStart
 }
 
+/** Whether the statements of the line of `offset` stay on it as written. */
+function staysWholeLine(source: Source, offset: number): boolean {
+  const kept = findFlowchartKeptLines(source)
+  const line = lineStartOf(source, offset)
+  return kept.joined.has(line) || kept.verbatim.has(line)
+}
+
 /**
  * Whether the line of the header of `subgraph` ends at `offset`, apart from a
  * `;` that is dropped: an ignored one, or the one that ends the header, on a
@@ -144,15 +157,45 @@ function endsLine(
   if (character === undefined || character === "\n" || character === "\r")
     return true
   if (character !== ";") return false
-  const kept = findFlowchartKeptLines(source)
-  const line = lineStartOf(source, next)
   return (
-    !kept.joined.has(line) &&
-    !kept.verbatim.has(line) &&
+    !staysWholeLine(source, next) &&
     (isDroppedSemicolon(source, next) ||
       subgraph.body[0] === undefined ||
       next < subgraph.body[0].range[0])
   )
+}
+
+/**
+ * The atom of the name of a subgraph without a title, up to `end`. Spaces and
+ * tabs that end the line after a `;` that the line rule ignores end a name of
+ * one word for mermaid.js, which then does not take it as the id of the
+ * subgraph. Where the printer would leave them all out, as they follow the `;`
+ * or a directive that touches it, one space stays for them. The `;` is left out
+ * where a `;` that ends a statement is, and stays before the space elsewhere
+ * (docs/flowchart.md, Subgraph header). Where whitespace stands between the `;`
+ * and a directive, it is printed as one space and ends the name already.
+ */
+function layoutSubgraphName(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+  end: number,
+): Atom {
+  const start = subgraph.name.range[0]
+  const atom = { start, end }
+  if (!isOneWord(subgraph.name)) return atom
+  const { semicolon, blanks } = findTextEnd(source, start, end)
+  if (semicolon === null) return atom
+  const [tail, ...others] = semicolonTailEdits(source, semicolon, end)
+  if (others.length > 0 || tail?.replacement !== "") return atom
+  const edits: TextEdit[] = [{ range: tail.range, replacement: " " }]
+  if (
+    !staysWholeLine(source, semicolon) &&
+    isDroppedSemicolon(source, semicolon)
+  ) {
+    const from = blanks?.[0] ?? semicolon
+    edits.unshift({ range: [from, semicolon + 1], replacement: "" })
+  }
+  return { ...atom, doc: printWithEdits(source, [start, end], edits), edits }
 }
 
 /**
@@ -193,7 +236,7 @@ export function layoutSubgraphHeader(
   }
   const kept: Atom[] =
     subgraph.title === null
-      ? [{ start: subgraph.name.range[0], end: keptEnd }]
+      ? [layoutSubgraphName(source, subgraph, keptEnd)]
       : []
   const values: Node[] =
     subgraph.title === null ? [] : [subgraph.name, subgraph.title]
@@ -476,4 +519,34 @@ function vertexStatementRules(
   })
   addEdgeIdAfterDataBlockRules(source, statement, rules)
   return rules
+}
+
+/** The lists of statements that the node holds, the diagram included. */
+export function flowchartStatementListsOf(
+  node: MermaidAst,
+): ReturnType<StatementListsOf> {
+  return node.type === "FlowchartDiagram" ||
+    node.type === "FlowchartSubgraphStatement"
+    ? [{ head: node.range[0], statements: node.body }]
+    : []
+}
+
+/**
+ * Whether a statement of the diagram is dropped: a `;` of its own, where the
+ * Db does not list it, unless a style terminator on a later line still ends
+ * the style before a removed comment (docs/flowchart.md, Semicolons).
+ */
+export function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
+  return (
+    statement.type === "FlowchartEmptyStatement" &&
+    !keepsStyleTerminator(source, statement.range[0])
+  )
+}
+
+/** The statements of a flowchart (see `DiagramStatements`). */
+export function flowchartStatements(source: Source): DiagramStatements {
+  return {
+    listsOf: flowchartStatementListsOf,
+    isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
+  }
 }

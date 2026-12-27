@@ -186,17 +186,38 @@ version that counts (see
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
 A `;` that the line rule ignores right after the `}` of a body or of a
-namespace, where it is the only `;` of its line, is dropped, and the `}` goes to
-a line of its own: `class Alpha { +style:#x };` is printed without the `;`.
+namespace, where no other `;` stands on its line, is dropped, and the `}` goes
+to a line of its own: `class Alpha { +style:#x };` is printed without the `;`.
 Every version that counts draws both texts the same. A `}` stays on the line of
-the member before it where that line holds another `;` as well.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each closing
-`}` a line of its own, as Prettier prints the closing lines of nested blocks.
+the member before it where that line holds another `;` as well, also one of a
+directive: `class Alpha { +style:#x %%{a;}%% };` is printed as one line with its
+`;`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each
+closing `}` a line of its own, as Prettier prints the closing lines of nested
+blocks.
 
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-dropped]
 [fixture:
 member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
-[fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
+[fixture: member-bodies/nested-closing-braces-after-ignored-semicolon] [fixture:
+member-bodies/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture:
+member-bodies/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-class]
+[fixture:
+member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive-with-a-semicolon]
+
+The `;` is dropped in the same way where the `}` of the namespace around it
+follows it, with only whitespace between the two, and goes to a line of its own:
+`namespace N { namespace M { class A["style:#x"] }; }` is printed with each `}`
+on a line of its own and without the `;`. A `;` after that outer `}` is on
+another line and does not count: in `}; } %%{a;}%%` the first `;` is dropped.
+
+[fixture:
+member-bodies/namespace-closing-braces-before-a-directive-with-a-semicolon]
+[fixture:
+member-bodies/namespace-closing-braces-around-ignored-semicolon-dropped]
+[fixture: member-bodies/namespace-closing-braces-after-a-percent-member]
+[fixture:
+member-bodies/namespace-closing-braces-after-an-empty-description-block]
 
 Input
 ([member-bodies/split-input.mmd](../tests/fixtures/class/member-bodies/split-input.mmd)):
@@ -652,7 +673,8 @@ styles for `style A fill: #f00 %%{x}%%, color: white` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A line that holds a kept `;` stays as written, since
 `style A fill:#f00;color:white;` with the spacing of rule 1,
-`style A fill: #f00; color: white;`, is rejected in every version that counts.
+`style A fill: #f00; color: white;`, is rejected in every version that counts
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: whitespace-between-tokens/style-comma-before-dropped] [fixture:
 whitespace-between-tokens/style-directive-before-the-styles]
@@ -2052,6 +2074,29 @@ keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
+A line here is a written one, cut where the printer starts another line. The
+printer keeps the statements of a written line together where it holds a `;` of
+its own, an empty description block, or a member that starts with `%%` after its
+`{`, and such a line is judged whole: ``accDescr %%{init: {}}%% {} class `A` ``
+keeps its backquotes. On another line, a name after the `{` of a body is judged
+from that `{`: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed with
+`%%{init: {}}%% class B` inside the namespace. A name before a `{` is judged up
+to that `{`: ``class `A` { %%{init: {}}%% }`` is printed
+`class A { %%{init: {}}%%}`. The directives between a name inside a body and the
+`}` of that body are printed on a line of their own, so that name keeps no
+backquotes for them. A `}` that closes no body, such as one of a type argument,
+ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
+
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
+[fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
+quotes/name-before-a-body-with-only-a-directive] [fixture:
+quotes/name-before-a-type-argument-brace-kept] [fixture:
+quotes/name-before-a-namespace-brace-with-a-directive] [fixture:
+quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
+quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
+quotes/name-before-a-namespace-brace-on-a-kept-line-kept] [test: a no-break
+space between a directive and the closing of a namespace]
+
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR` keeps
 its backquotes too, since the lexer reads `direction`, white space (a line break
 too), and the name of a direction as one line, which a name without backquotes
@@ -2263,7 +2308,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -2319,7 +2368,10 @@ accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: class
 directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept] [test:
 accessibility blocks: class
-directive-after-an-ignored-semicolon-with-text-on-the-brace-line]
+directive-after-an-ignored-semicolon-with-text-on-the-brace-line] [test:
+accessibility blocks: class line joined by a comment line keeps its spaces]
+[test: accessibility blocks: class line joined by a comment line before the
+brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -2534,7 +2586,7 @@ multi-line-statements/empty-line-inside-joined] [corpus fixture:
 class/lex-direction-line-value-next-line]
 
 A line break next to a comment or a directive stays, except a line break after a
-directive that ends a line (see
+directive that ends a line, other than on a direction line (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
 while structural continuations and intervening trivia stand one level deeper.
 
@@ -2546,16 +2598,19 @@ no directive stands in the text (see [Labels](#labels)). A run inside the text
 of `accTitle` or of a note stays, including the two spaces of a note
 (`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The
 whitespace before the first line break of each gap is retained; joining regions
-keep the whole statement as written. A `;` does not keep a statement over
-several lines from being joined: no `;` separates statements in a class diagram,
-and the first line of such a statement holds only its keyword, so joining its
-lines cannot change which `;` the line rule ignores. The colon after `accTitle`
-or `accDescr` gives a key its value, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins an ordinary
-next-line value with one space after that colon. A `;` inside the value remains
-part of it.
+keep the whole statement as written, apart from the part of a block's opening
+line up to its `{` where
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+formats it. A `;` does not keep a statement over several lines from being
+joined: no `;` separates statements in a class diagram, and the first line of
+such a statement holds only its keyword, so joining its lines cannot change
+which `;` the line rule ignores. The colon after `accTitle` or `accDescr` gives
+a key its value, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+joins an ordinary next-line value with one space after that colon. A `;` inside
+the value remains part of it.
 
-[fixture: multi-line-statements/semicolon-value-joined] [fixture:
+[test: class: a block opening before a comment region] [fixture:
+multi-line-statements/semicolon-value-joined] [fixture:
 multi-line-statements/comment-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/comment-inside-title-kept] [corpus fixture:
@@ -2566,10 +2621,11 @@ region: mermaid.js removes the comment line and reads the text on both sides as
 one line (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 so the statement is kept as written, with the spacing of its parts and the
-indentation of its later lines. With a line break in place of the character,
-every version that counts reads `class A`, U+2028, a comment line, and `B` as
-the class `A` instead of `AB`, and rejects a relation whose label stands on the
-next line (see
+indentation of its later lines, apart from the part of a block's opening line
+that the section linked here formats. With a line break in place of the
+character, every version that counts reads `class A`, U+2028, a comment line,
+and `B` as the class `A` instead of `AB`, and rejects a relation whose label
+stands on the next line (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 With a space in place of the U+2029 in `A --> B`, U+2029, `%% keep`, a line
 break, and `: x`, every version that counts draws the same, but the comment
@@ -2893,7 +2949,10 @@ spaces at the start of those lines change, as
 
 - the text of a direction line before `direction` and after its value;
 
-- a statement protected by a semicolon line or a joining comment region;
+- a statement protected by a semicolon line or a joining comment region, apart
+  from the part of a block's opening line that
+  [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+  formats;
 
 - the whitespace before the first line break of a gap containing trivia;
 

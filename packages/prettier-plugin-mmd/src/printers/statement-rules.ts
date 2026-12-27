@@ -318,7 +318,8 @@ export function printsEveryColonSpaced(
  * physical/Unicode line boundaries and complete semicolon-sensitive lines (a
  * line that holds a `;` of its own, not one that separates statements and is
  * dropped) on their original path (diagrams/er.md and diagrams/requirement.md,
- * Style context).
+ * Style context). `ownLines` is the lines that hold such a `;`, where the caller
+ * has read them.
  */
 export function styleUnitsCanCompact(
   source: Source,
@@ -327,6 +328,7 @@ export function styleUnitsCanCompact(
   styles: readonly Node[],
   formatsBesideDirectiveOrSemicolon = false,
   readsSeparators = false,
+  ownLines?: ReadonlySet<number>,
 ): boolean {
   // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
   // that the printer keeps matters for the styles of a line that holds a `#`.
@@ -349,7 +351,9 @@ export function styleUnitsCanCompact(
     }) &&
     !(
       keptSemicolonCounts &&
-      findLinesWithOwnSemicolons(source).has(lineStartOf(source, start))
+      (ownLines ?? findLinesWithOwnSemicolons(source)).has(
+        lineStartOf(source, start),
+      )
     ) &&
     findTriviaBetween(
       source,
@@ -666,11 +670,35 @@ export function readStyleList(
 export function normalizeStyleList(
   source: Source,
   atoms: Atom[],
-  statement: {
-    readonly type: Node["type"]
-    readonly range: Range
-    readonly styles: readonly (Node | null)[]
-  },
+  statement: StyleListStatement,
+  use: StyleListUse = {},
+): readonly TextEdit[] {
+  // An insertion at the edge of an atom is the business of the gap rules.
+  const applied = styleListEdits(source, statement, use).filter((edit) =>
+    atoms.some((atom) =>
+      edit.range[0] === edit.range[1]
+        ? atom.start < edit.range[0] && edit.range[0] < atom.end
+        : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
+    ),
+  )
+  replaceInAtoms(source, atoms, applied)
+  return applied
+}
+
+/** A statement whose styles `normalizeStyleList` prints. */
+interface StyleListStatement {
+  readonly type: Node["type"]
+  readonly range: Range
+  readonly styles: readonly (Node | null)[]
+}
+
+/**
+ * The edits that `normalizeStyleList` makes in a statement, none where its
+ * styles stay as written. `ownLines` is as for `styleUnitsCanCompact`.
+ */
+export function styleListEdits(
+  source: Source,
+  statement: StyleListStatement,
   {
     keepsSpaceBeforeFill = false,
     isLinkStyle = false,
@@ -691,7 +719,8 @@ export function normalizeStyleList(
     dropsGapBeforeFirstColon = false,
     formatsBesideDirectiveOrSemicolon = false,
     readsSeparators = false,
-  }: StyleListUse = {},
+  }: StyleListUse,
+  ownLines?: ReadonlySet<number>,
 ): readonly TextEdit[] {
   const styles = statement.styles.filter((style) => style !== null)
   const first = styles.at(0)
@@ -707,6 +736,7 @@ export function normalizeStyleList(
       styles,
       formatsBesideDirectiveOrSemicolon,
       readsSeparators,
+      ownLines,
     )
   ) {
     return []
@@ -819,16 +849,7 @@ export function normalizeStyleList(
     hasFillColonBefore ||= source.text.slice(start, comma).includes("fill:")
     start = comma + 1
   }
-  // An insertion at the edge of an atom is the business of the gap rules.
-  const applied = edits.filter((edit) =>
-    atoms.some((atom) =>
-      edit.range[0] === edit.range[1]
-        ? atom.start < edit.range[0] && edit.range[0] < atom.end
-        : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
-    ),
-  )
-  replaceInAtoms(source, atoms, applied)
-  return applied
+  return edits
 }
 
 /**

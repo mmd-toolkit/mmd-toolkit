@@ -9,18 +9,21 @@ import {
   readGapElement,
 } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
+import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findSemicolonLines,
   isDroppedSemicolon,
   isInsideStyleRuleStretch,
   joiningChangesIgnoredSemicolon,
+  joinsDescriptionIntoDirectionLine,
   lineStartOf,
   semicolonSegmentEnd,
   spansLines,
   findLineFeedAfterDirective,
   findKeptBreaks,
   gapKeepsLineBreak,
+  findLinesWithOwnSemicolons,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
@@ -42,6 +45,7 @@ import {
   isStructural,
   isWhitespace,
   skipRemoved,
+  textRead,
 } from "./source.ts"
 
 /**
@@ -367,11 +371,46 @@ export function layoutCompactEmptyDescriptionBlock(
   )
   expectValue(closing, "}")
   const layout = layoutEmptyDescriptionBlock(source, start, end, false, opening)
+  // In an ER and a requirement diagram, a separator of the gap between the
+  // braces stays where a space, or nothing, in its place would make a direction
+  // line of the printed line (docs/sequence.md, Line separators). In a state
+  // diagram it stays so where the block follows text on a line that a `;`
+  // keeps together: the direction line would take that text. In an ER diagram
+  // it also stays where it ends a `~` word (docs/er.md, Line separators).
+  const [openingBrace, closingBrace] = layout.atoms.slice(-2)
+  const type = source.root.body.type
+  if (
+    findErTildeBreaks(source, openingBrace.end, closingBrace.start).length >
+      0 ||
+    (includesLineSeparator(
+      source.text.slice(openingBrace.end, closingBrace.start),
+    ) &&
+      (separatorEndsTildeWord(source, openingBrace.end, closingBrace.start) ||
+        ((type === "ErDiagram" ||
+          type === "RequirementDiagram" ||
+          (type === "StateDiagram" &&
+            followsTextOnSemicolonLine(source, start))) &&
+          joinsDescriptionIntoDirectionLine(
+            source,
+            openingBrace.end,
+            closingBrace.start,
+          ))))
+  )
+    return null
   return {
     ...layout,
     rules: new Map([...layout.rules, [closing.range[0], "none"]]),
     joinedBefore: new Set([closing.range[0]]),
   }
+}
+
+/** Whether text stands before `offset` on a line that holds a `;`. */
+function followsTextOnSemicolonLine(source: Source, offset: number): boolean {
+  const line = lineStartOf(source, offset)
+  return (
+    textRead(source, line, offset).trim() !== "" &&
+    findLinesWithOwnSemicolons(source).has(line)
+  )
 }
 
 /**
@@ -839,9 +878,20 @@ function breakBeforeClosingAfterDirectives(
   const followsDirectivesOnly =
     source.text[position - 1] === "\n" &&
     directives.some(([start, end]) => start >= position && end <= closing)
-  return followsDirectivesOnly
-    ? { ...layout, breaksBefore: new Set([closing]) }
-    : layout
+  if (!followsDirectivesOnly) return layout
+  // The line of the directives ends before the `}` now, so it is printed up to
+  // the end of the last one: the whitespace after it, which a directive that
+  // is not closed takes, would end the line.
+  const [, written] = directives.at(-1)!
+  return {
+    ...layout,
+    atoms: layout.atoms.map((atom) =>
+      atom.end === closing && written < closing
+        ? { ...atom, end: written }
+        : atom,
+    ),
+    breaksBefore: new Set([closing]),
+  }
 }
 
 /**

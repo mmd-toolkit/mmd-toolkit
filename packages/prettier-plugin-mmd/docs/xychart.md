@@ -91,6 +91,14 @@ statements-one-per-line/semicolon-line-alone-dropped] [fixture:
 directives/directive-after-the-header-then-statement] [fixture:
 statements-one-per-line/directive-between-two-statements-moves-with-the-next]
 
+A line that holds a `;` outside closed directives that stays and separates no
+statements, such as one in a string, keeps its statements and its `;`, as
+`x-axis "a;" [b] y-axis c` does (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept] [fixture:
+statements-one-per-line/semicolon-inside-a-directive-split]
+
 A statement is not moved when a `;` of its line is read by the line rule of
 mermaid.js: it removes the last `;` of a line that holds `style` or `classDef`,
 a later `:`, a `#` after that with no whitespace between them, and a later `;`.
@@ -866,7 +874,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -912,7 +924,9 @@ blocks: xychart no-break-space-at-line-ends] [test: accessibility blocks:
 xychart line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
 blocks: xychart line-separator-after-the-opening-brace] [test: accessibility
 blocks: xychart whitespace-before-line-separators-kept] [test: accessibility
-blocks: xychart whitespace-at-the-end-of-the-text]
+blocks: xychart whitespace-at-the-end-of-the-text] [test: accessibility blocks:
+xychart line joined by a comment line keeps its spaces] [test: accessibility
+blocks: xychart line joined by a comment line before the brace]
 
 ### Empty description blocks
 
@@ -1380,8 +1394,28 @@ xychart
 
 U+2028 and U+2029 are whitespace between the units of an XY chart and characters
 of a string and of an accessibility text. Between statements they are a line
-break like any whitespace: the statements go to lines of their own. A gap inside
-a statement that holds one is printed as written, except where
+break like any whitespace: the statements go to lines of their own. Where the
+statements of a line stay on it instead, as on a
+[line that holds a `;`](./compatibility.md#lines-that-hold-a-) that separates no
+statements, such as one in a string, the gap between two of them is printed as
+one space, and stays as written where a space would change which `;` the line
+rule ignores or where it holds a directive. A line that is printed as written
+keeps its gaps too: `title "style:#x;"` followed by U+2028 and `bar [1]` stays
+as it is. A comment line after U+2028 or U+2029 can join its line to the next,
+and those lines are kept as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+
+[test: xychart: U+2028 between statements on lines of their own] [test: xychart:
+U+2028 after a `;` that separates statements] [test: xychart: U+2028 between
+statements of a line that holds a `;` in a string] [test: xychart: U+2028
+between statements where a space would change the ignored `;`] [test: xychart:
+U+2028 between statements after a directive on a line that holds a `;`] [test:
+xychart: U+2028 between statements of a line that a comment line joins to the
+next] [test: xychart: U+2028 between statements of a line printed as written]
+[test: xychart: U+2029 between statements of a line that holds a `;` in a
+string]
+
+A gap inside a statement that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
 are, since mermaid.js does not read them as whitespace in every rule (see
 [Line separators](./journey.md#line-separators)), and a string and a text keep

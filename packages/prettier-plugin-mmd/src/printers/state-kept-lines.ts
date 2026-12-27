@@ -8,6 +8,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  findPercentDirectionLines,
   findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
@@ -90,20 +91,69 @@ export function findStateSemicolonLines(source: Source): ReadonlySet<number> {
 export function findStateKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
-  const kept: KeptLines = {
-    joined: new Set([
-      ...findStateSemicolonLines(source),
-      ...findStateContextLines(source, diagramOf(source).body),
-    ]),
-    verbatim: new Set([
-      ...findLineSeparatorLines(source),
-      ...findLinesEndedBySemicolon(source),
-      ...findLinesReadAsCommentsByOlderVersions(source, diagramOf(source).body),
-    ]),
-    ownIndentation: findLinesStartingWithSeparator(source),
-  }
+  const kept = stateKeptLinesWith(
+    source,
+    findStatePercentDirectionLines(source),
+  )
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/**
+ * The kept lines of a state diagram where the `%%` direction statements of
+ * `percentLines` stay on their lines.
+ */
+function stateKeptLinesWith(
+  source: Source,
+  percentLines: Iterable<number>,
+): KeptLines {
+  return {
+    joined: new Set([...findStateJoinedLines(source), ...percentLines]),
+    verbatim: findStateVerbatimLines(source),
+    ownIndentation: findLinesStartingWithSeparator(source),
+  }
+}
+
+/** The joined lines, without those of the direction statements. */
+function findStateJoinedLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findStateSemicolonLines(source),
+    ...findStateContextLines(source, diagramOf(source).body),
+  ])
+}
+
+/** The lines of a state diagram that are printed as written. */
+function findStateVerbatimLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findLineSeparatorLines(source),
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesReadAsCommentsByOlderVersions(source, diagramOf(source).body),
+  ])
+}
+
+/**
+ * `findPercentDirectionLines` of a state diagram. The stretches given are the
+ * lines printed as written; the printer leaves the whole of a statement that
+ * holds such a line as written. The difference changes no direction: the printer
+ * prints no gap as a space where a direction would be read differently (see
+ * `separatorGapReadAsSpacesEnd`).
+ */
+export function findStatePercentDirectionLines(
+  source: Source,
+  split: ReadonlySet<number> = new Set(),
+): ReadonlySet<number> {
+  return new Set(
+    findPercentDirectionLines(
+      source,
+      diagramOf(source).body,
+      (percentLines) => ({
+        rules: { kept: stateKeptLinesWith(source, percentLines) },
+        writtenStretches: ({ verbatim }) =>
+          [...verbatim].map((line): Range => [line, lineEndOf(source, line)]),
+      }),
+      split,
+    ),
+  )
 }
 
 /**

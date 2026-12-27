@@ -1,14 +1,16 @@
 import { findSemicolonsLeftByContainerBlocks } from "./agentflow-kept-lines.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
 import type {
   FlowchartAccDescrBlockStatement,
   FlowchartStatement,
   FlowchartSubgraphStatement,
+  Range,
   Token,
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import {
   hasSpaceBeforeOneWordName,
+  namesObjectProperty,
   namesSubgraphId,
 } from "./flowchart-clusters.ts"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
@@ -16,9 +18,20 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  createGraphJoinedLines,
   lineEndOf,
   lineStartOf,
+  findSemicolonsIgnoredBeforeMovedClosings,
 } from "./kept-lines.ts"
+import {
+  findGraphEndKeyword,
+  findGraphHeaderEnd,
+  findGraphTitleEnd,
+  findStyleStatementEnd,
+} from "./graph-layout.ts"
+import { findWrittenStretches } from "./blocks.ts"
+import type { WrittenStretchRules } from "./blocks.ts"
+import { findSeveralWordsHeaderEnd } from "./flowchart-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
@@ -35,17 +48,27 @@ import {
   findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
   findLinesBeforeDirectionStatement,
-  textUpToLastWord,
+  textOfLastNode,
   findWordEnd,
   endsWithWordReadWithLineBreaks,
+  findTerminatorAfterBlockIndex,
   findSemicolonLeftByBlock,
+  holdsStatements,
+  addsMemberAfterMovedBlock,
+  joinBlocksBeforeMemberSemicolons,
 } from "./graph-kept-lines.ts"
 
+/** Placement of the blocks is shared by the line and name printers. */
+interface FlowchartKeptLines extends GraphKeptLines<FlowchartStatement> {
+  /** Where the last block ends, for the blocks kept with their header. */
+  readonly headerBlocks: ReadonlyMap<
+    FlowchartSubgraphStatement,
+    number | "move"
+  >
+}
+
 /** The kept lines of each source, found once per source. */
-const keptLinesBySource = new WeakMap<
-  Source,
-  GraphKeptLines<FlowchartStatement>
->()
+const keptLinesBySource = new WeakMap<Source, FlowchartKeptLines>()
 
 /**
  * Words after which the lexer reads the whitespace that follows, line
@@ -61,7 +84,7 @@ const keptLinesBySource = new WeakMap<
  * a style: `subgraph Front end ;` has members, and `subgraph Front end` and
  * `A` on two lines has the name `Front end`, a line feed, and `A`.
  */
-const wordsReadWithLineBreaks: readonly string[] = [
+export const wordsReadWithLineBreaks: readonly string[] = [
   "accTitle",
   "accDescr",
   "click",
@@ -71,48 +94,228 @@ const wordsReadWithLineBreaks: readonly string[] = [
 ]
 
 /** Finds the kept lines of a flowchart. */
-export function findFlowchartKeptLines(
-  source: Source,
-): GraphKeptLines<FlowchartStatement> {
+export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
   const { root } = source
   if (root.body.type !== "FlowchartDiagram") {
     throw new Error("prettier-plugin-mmd: kept lines of a non-flowchart")
   }
+  // Before anything here reads the printed `;` (see `createGraphJoinedLines`).
+  const joined = createGraphJoinedLines(source)
   const statements = root.body.body
   const directionText = findDirectionTextLines(source, statements)
+  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
   const separators = findSeparatorsAfterWords(
     source,
     statements,
     wordsReadWithLineBreaks,
+  ).filter(
+    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
   )
-  const joined = new Set([
+  for (const line of [
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
     ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
-    ...findLinesOfSubgraphBlocks(source, statements),
   ])
+    joined.add(line)
   const verbatim = new Set([
     ...directionText,
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
     ...findLinesOfPercentStatements(source, statements),
   ])
-  const beforeDirection = findLinesBeforeDirectionStatement(
+  const ownIndentation = new Set(directionText)
+  const kept = { joined, verbatim, ownIndentation }
+  // A nested header can keep the line of its parent's separator.
+  const headerBlocks = new Map<FlowchartSubgraphStatement, number | "move">()
+  const subgraphs = findNodes(
+    root.body,
+    (node) => node.type === "FlowchartSubgraphStatement",
+  ).reverse()
+  const movedRuns = joinBlocksBeforeMemberSemicolons(
+    source,
+    kept,
+    joined,
+    (lines, join) => {
+      for (const subgraph of subgraphs) {
+        if (subgraph.type !== "FlowchartSubgraphStatement") continue
+        const blocks = findBlockRun(source, subgraph)
+        if (blocks.length === 0) continue
+        const end = findKeptHeaderEnd(source, subgraph, blocks, lines)
+        headerBlocks.set(subgraph, end ?? "move")
+        if (end === undefined) continue
+        // The block can start on the last line of a multiline name or title.
+        // The lines before it are not joined, so that the statements before
+        // the subgraph are split as elsewhere.
+        for (
+          let line = lineStartOf(source, blocks[0].range[0]);
+          line < end;
+          line = lineEndOf(source, line) + 1
+        )
+          join(line)
+      }
+    },
+  )
+  for (const line of findLinesBeforeDirectionStatement(
     source,
     statements,
-    { joined, verbatim },
-  )
-  const kept: KeptLines = {
-    joined,
-    verbatim,
-    ownIndentation: new Set([...directionText, ...beforeDirection]),
+    kept,
+  ))
+    ownIndentation.add(line)
+  const result: FlowchartKeptLines = {
+    headerBlocks,
+    ...completeGraphKeptLines(
+      source,
+      statements,
+      kept,
+      separators,
+      wordsReadWithLineBreaks,
+      movedRuns,
+      (completed) => findWrittenRanges(source, completed, headerBlocks),
+    ),
   }
-  const result = completeGraphKeptLines(source, statements, kept, separators)
   keptLinesBySource.set(source, result)
   return result
+}
+
+/**
+ * The ranges that the printer prints as written in the diagram and in its
+ * subgraphs, with the lines that `lines` keeps.
+ */
+function findWrittenRanges(
+  source: Source,
+  lines: KeptLines,
+  headerBlocks: FlowchartKeptLines["headerBlocks"],
+): Range[] {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram") return []
+  const rules = flowchartStretchRules(source, headerBlocks)
+  const ranges = findWrittenStretches(source, lines, rules, {
+    statements: body.body,
+    start: findGraphHeaderEnd(source, body),
+    end: source.text.length,
+  })
+  for (const subgraph of findNodes(body, holdsStatements)) {
+    if (subgraph.type !== "FlowchartSubgraphStatement") continue
+    appendItems(
+      ranges,
+      findWrittenStretches(
+        source,
+        lines,
+        {
+          ...rules,
+          keepsOpeningLine: keepsSubgraphOpeningLine(source, subgraph),
+        },
+        {
+          statements: subgraph.body,
+          start: findSubgraphHeaderEnd(source, subgraph),
+          end: findGraphEndKeyword(source, subgraph).range[0],
+        },
+      ),
+    )
+  }
+  return ranges
+}
+
+/**
+ * The rules of a flowchart that decide the stretches of its blocks (see
+ * `WrittenStretchRules`). `headerBlocks` are those of the kept lines.
+ */
+export function flowchartStretchRules(
+  source: Source,
+  headerBlocks: FlowchartKeptLines["headerBlocks"],
+): WrittenStretchRules<FlowchartStatement> {
+  return {
+    printedEnd: (statement) => findPrintedEnd(source, statement),
+    holdsStatements,
+    keptHeaders: {
+      keepsOnlyItsLine: (statement) =>
+        statement.type === "FlowchartSubgraphStatement" &&
+        typeof headerBlocks.get(statement) === "number",
+      // Only a subgraph holds statements. Its name, its title, and the blocks
+      // kept with them can span lines.
+      headerEndOf: (statement) => {
+        if (statement.type !== "FlowchartSubgraphStatement") {
+          return statement.range[0]
+        }
+        const blocksEnd = headerBlocks.get(statement)
+        return typeof blocksEnd === "number"
+          ? blocksEnd
+          : findSubgraphHeaderEnd(source, statement)
+      },
+    },
+  }
+}
+
+/** What a subgraph keeps of its opening line (`BlockRules.keepsOpeningLine`). */
+export function keepsSubgraphOpeningLine(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+): true | "verbatim" {
+  return keptHeaderSpace(source, subgraph) === "after-blocks"
+    ? "verbatim"
+    : true
+}
+
+/**
+ * Where the printed text of a statement ends.
+ *
+ * A statement ends at its last token, except for a list of styles whose
+ * last style is all whitespace, or whose text ends with a `,`: the grammar
+ * needs a style after every `,` it reads, and the whitespace after the last
+ * `,` is that style (diagrams/flowchart.md, Style, class, and link style
+ * statements). `style A fill:red, ` is accepted and `style A fill:red,` is
+ * rejected. A style that is all whitespace is null in the tree, so the
+ * whitespace lies after the range. The `,` may end the last token of the
+ * tree's last style: in `classDef c fill:x\, ` the `,` after the `\` belongs
+ * to the style `fill:x\,`, yet the grammar reads it and needs the whitespace
+ * after it. That whitespace belongs to the statement: it ends where the
+ * whitespace written after it ends (see `findWrittenWhitespaceEnd`). A
+ * subgraph ends at its `end`.
+ */
+export function findPrintedEnd(
+  source: Source,
+  statement: FlowchartStatement,
+): number {
+  switch (statement.type) {
+    case "FlowchartStyleStatement":
+    case "FlowchartClassDefStatement":
+    case "FlowchartLinkStyleStatement":
+    case "FlowchartDefaultLinkStyleStatement": {
+      return findStyleStatementEnd(source, statement)
+    }
+    default:
+      return statement.range[1]
+  }
+}
+
+/**
+ * Where the `subgraph` line ends: after the `]` of its title, or else after
+ * its name, whose tokens and value run over the whitespace after it (ast/
+ * flowchart.md, FlowchartSubgraphStatement). A subgraph without a title
+ * whose name is followed by whitespace does not get its name as its id:
+ * `subgraph S ` has the id `subGraph0`. The empty description blocks after
+ * the name are statements of the subgraph, and the line ends before the
+ * first of them, or before the line feed that the name may reach over: after
+ * a name that ends with `end`, which takes the line feed after it. A `;` that
+ * stands on a later line after such a name is part of the line (see
+ * `findSemicolonOnLaterLine`).
+ */
+export function findSubgraphHeaderEnd(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+): number {
+  if (subgraph.title !== null) return findGraphTitleEnd(source, subgraph.title)
+  const semicolon = findSemicolonOnLaterLine(source, subgraph)
+  if (semicolon !== undefined) return semicolon.range[1]
+  const { range } = subgraph.name
+  return findSeveralWordsHeaderEnd(
+    source,
+    subgraph,
+    Math.min(range[1], lineEndOf(source, range[1] - 1)),
+  )
 }
 
 /**
@@ -131,8 +334,11 @@ export function findSemicolonOnLaterLine(
 ): Token | undefined {
   if (subgraph.title !== null) return undefined
   const { range } = subgraph.name
-  const text = textUpToLastWord(source, range)
-  if (!endsWithWordReadWithLineBreaks(text, wordsReadWithLineBreaks))
+  const last = textOfLastNode(source, range)
+  const end = findWordEnd(source, range)
+  if (
+    !endsWithWordReadWithLineBreaks(source, last, wordsReadWithLineBreaks, end)
+  )
     return undefined
   const { tokens } = source.root
   let after = findFirstIndex(tokens, (token) => token.range[0] >= range[1])
@@ -147,78 +353,66 @@ export function findSemicolonOnLaterLine(
       statement.range[0] === separator.range[0],
   )
   if (isStatement) return undefined
-  const between = textRead(
-    source,
-    findWordEnd(source, range),
-    separator.range[0],
-  )
+  const between = textRead(source, end, separator.range[0])
   return between.includes("\n") || between.includes("\r")
     ? separator
     : undefined
 }
 
 /**
- * The lines of the empty description blocks that follow the name of a
- * subgraph without a title on its line, with the line of the `subgraph`: the
- * blocks stay on that line as written, apart from those that move to lines of
- * their own (see `movesHeaderBlocks`). The blocks read no token, so for
- * mermaid.js the whitespace around them, and the `;` that follows them, belong
- * to the name, and the line break after the header is hidden by whitespace
- * that ends it: with the blocks on a line of their own, `subgraph S`, a space,
- * `accDescr {}`, a space, a `;`, and a directive is read as `subgraph S` and
- * the vertex `;` (diagrams/flowchart.md, Subgraphs; ast/flowchart.md,
- * FlowchartSubgraphStatement).
+ * The end of the last empty description block kept with the header. Whitespace
+ * around the blocks can be part of the name (see `canMoveHeaderBlocks`).
+ * Even where the name allows a split, moving a block whose line keeps the
+ * header's `;` would make it a new member unless the first member of the body
+ * is already a `;` (diagrams/flowchart.md, Empty description blocks
+ * before a separator; docs/flowchart.md, Subgraph header).
  */
-function findLinesOfSubgraphBlocks(
-  source: Source,
-  statements: readonly FlowchartStatement[],
-): number[] {
-  const lines: number[] = []
-  for (const statement of statements) {
-    if (statement.type !== "FlowchartSubgraphStatement") continue
-    appendItems(lines, findLinesOfSubgraphBlocks(source, statement.body))
-    const blocks = findHeaderBlocks(source, statement)
-    if (blocks.length === 0) continue
-    lines.push(lineStartOf(source, statement.range[0]))
-    appendItems(
-      lines,
-      blocks.map((block) => lineStartOf(source, block.range[1] - 1)),
-    )
-  }
-  return lines
-}
-
-/**
- * The empty description blocks that stay on the line of the header: those of
- * the run after the name (see `findBlockRun`), unless they are printed on
- * lines of their own (see `movesHeaderBlocks`).
- */
-export function findHeaderBlocks(
+function findKeptHeaderEnd(
   source: Source,
   subgraph: FlowchartSubgraphStatement,
-): FlowchartAccDescrBlockStatement[] {
-  return movesHeaderBlocks(source, subgraph)
-    ? []
-    : findBlockRun(source, subgraph)
+  blocks: readonly FlowchartAccDescrBlockStatement[],
+  kept: KeptLines,
+): number | undefined {
+  const keptEnd = blocks.at(-1)?.range[1]
+  if (!canMoveHeaderBlocks(source, subgraph, blocks)) return keptEnd
+
+  for (const block of blocks) {
+    const line = lineStartOf(source, block.range[1] - 1)
+    if (!kept.verbatim.has(line) && !kept.joined.has(line)) continue
+    const at = findTerminatorAfterBlockIndex(source, block, subgraph.body)
+    if (at === undefined) continue
+    // The header's `;` would stand before the statements of the body.
+    const offset = source.root.tokens[at].range[0]
+    if (addsMemberAfterMovedBlock(source, block, offset, kept)) return keptEnd
+  }
+  return undefined
 }
 
-/**
- * Whether the empty description blocks after the name move to lines of their
- * own: the header, which ends at its first `;`, holds nothing from the end of
- * the name outside the blocks, so mermaid.js reads the name alone
- * (docs/flowchart.md, Subgraph header). Whitespace that only a line break
- * follows does not count, except where the header stays as written.
- */
+/** A name can lose its quotes without touching a block that moves away. */
 export function movesHeaderBlocks(
   source: Source,
   subgraph: FlowchartSubgraphStatement,
 ): boolean {
-  const blocks = findBlockRun(source, subgraph)
-  if (
-    blocks.length === 0 ||
-    keptHeaderSpace(source, subgraph) === "after-blocks"
+  return (
+    subgraph.title === null &&
+    findFlowchartKeptLines(source).headerBlocks.get(subgraph) === "move"
   )
-    return false
+}
+
+/**
+ * Whether the name allows the empty description blocks after it to move to
+ * lines of their own: the header, which ends at its first `;`, holds nothing
+ * after the name outside the blocks, so mermaid.js reads the name alone
+ * (docs/flowchart.md, Subgraph header). Whitespace that only a line break
+ * follows does not count, except where the header stays as written.
+ */
+function canMoveHeaderBlocks(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+  blocks: readonly FlowchartAccDescrBlockStatement[],
+): boolean {
+  if (subgraph.title !== null) return true
+  if (keptHeaderSpace(source, subgraph) === "after-blocks") return false
   const { between, after } = readHeaderAroundBlocks(source, subgraph, blocks)
   const header = between + after.trimEnd()
   return header === "" || header.startsWith(";")
@@ -281,7 +475,11 @@ export function keptHeaderSpace(
       // The headers are collected on the way down.
     },
   })
-  if (headers.size > 0 && !namesSubgraphId(source, body, headers.keys()))
+  if (
+    headers.size > 0 &&
+    !namesSubgraphId(source, body, headers.keys()) &&
+    !namesObjectProperty(source, headers.keys())
+  )
     headers.clear()
   keptHeaderSpaces.set(source, headers)
   return headers.get(subgraph)
@@ -295,11 +493,29 @@ function hasBlanksAfterBlocks(
   source: Source,
   subgraph: FlowchartSubgraphStatement,
 ): boolean {
-  if ([...subgraph.name.value].some(isWhitespace)) return false
+  if (subgraph.title !== null || [...subgraph.name.value].some(isWhitespace))
+    return false
   const blocks = findBlockRun(source, subgraph)
   if (blocks.length === 0) return false
   const { between, after } = readHeaderAroundBlocks(source, subgraph, blocks)
   return between === "" && after !== "" && after.trimEnd() === ""
+}
+
+/**
+ * Whether the text that mermaid.js reads as a name holds whitespace around the
+ * empty description blocks after it: from the name to the last block, and on
+ * to a `;` that follows, without the blocks and up to the first `;`
+ * (diagrams/flowchart.md, Subgraphs).
+ */
+export function hasSpaceAroundBlocks(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+): boolean {
+  const blocks = findBlockRun(source, subgraph)
+  if (blocks.length === 0) return false
+  const { between, after } = readHeaderAroundBlocks(source, subgraph, blocks)
+  const header = between + after.trimEnd()
+  return header !== "" && isWhitespace(header[0])
 }
 
 /** The `;` that moved blocks leave behind in each source, found once. */
@@ -309,7 +525,7 @@ const semicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
  * Whether the `;` at `offset` is left behind by an empty description block that
  * moves to a line of its own, so that it is not printed (see
  * `findSemicolonLeftByBlock`): a block that leaves the line of a subgraph
- * header, because it moves from a name (see `movesHeaderBlocks`) or follows a
+ * header, because it moves from a name (see `canMoveHeaderBlocks`) or follows a
  * title (docs/flowchart.md, Subgraph header), or a block that leaves the line
  * of a `global` or `flow` header (see `findSemicolonsLeftByContainerBlocks`;
  * docs/agentflow.md, Semicolons).
@@ -339,12 +555,9 @@ function findSemicolonsLeftByBlocks(
   for (const subgraph of statements) {
     if (subgraph.type !== "FlowchartSubgraphStatement") continue
     appendItems(found, findSemicolonsLeftByBlocks(source, subgraph.body))
-    let blocks: FlowchartAccDescrBlockStatement[] = []
-    if (subgraph.title !== null) {
-      blocks = findBlocksAfter(source, subgraph, subgraph.title.range[1])
-    } else if (movesHeaderBlocks(source, subgraph)) {
-      blocks = findBlockRun(source, subgraph)
-    }
+    const blocks = findBlockRun(source, subgraph)
+    if (blocks.length === 0 || !canMoveHeaderBlocks(source, subgraph, blocks))
+      continue
     for (const block of blocks) {
       const semicolon = findSemicolonLeftByBlock(source, block, subgraph.body)
       if (semicolon !== undefined) found.push(semicolon)
@@ -354,28 +567,18 @@ function findSemicolonsLeftByBlocks(
 }
 
 /**
- * The empty description blocks that follow the name of a subgraph without a
- * title on its line, one after the other, as far as they are written on the
- * line where the previous one ends.
+ * The empty description blocks at the start of the body, one after the other,
+ * as far as they are written on the line where what precedes them ends: the
+ * header, which ends at `headerEnd`, or the previous block.
  */
 function findBlockRun(
   source: Source,
   subgraph: FlowchartSubgraphStatement,
 ): FlowchartAccDescrBlockStatement[] {
-  if (subgraph.title !== null) return []
-  return findBlocksAfter(source, subgraph, subgraph.name.range[1])
-}
-
-/**
- * The empty description blocks at the start of the body, one after the other,
- * as far as they are written on the line where what precedes them ends: the
- * header, which ends at `headerEnd`, or the previous block.
- */
-function findBlocksAfter(
-  source: Source,
-  subgraph: FlowchartSubgraphStatement,
-  headerEnd: number,
-): FlowchartAccDescrBlockStatement[] {
+  const headerEnd =
+    subgraph.title === null
+      ? subgraph.name.range[1]
+      : findGraphTitleEnd(source, subgraph.title)
   const blocks: FlowchartAccDescrBlockStatement[] = []
   let previousLine = lineStartOf(source, headerEnd - 1)
   for (const next of subgraph.body) {

@@ -1,12 +1,14 @@
 import type { Doc } from "prettier"
 import type { Range } from "@mmd-toolkit/ast"
 import { builders } from "prettier/doc"
+import { findErTildeBreaks } from "./er-kept-lines.ts"
 import type { Gap, InlineGap } from "./gap.ts"
 import {
   endsWithSpaceOrTab,
   includesLineSeparator,
   printAbsentItems,
   readGap,
+  beforeLineBreak,
 } from "./gap.ts"
 import {
   findKeptBreaks,
@@ -418,16 +420,22 @@ export function printAtoms(
             layout.statementEndingGapsBefore,
           )
         : undefined
+      // A line break that a `~` word of an ER diagram would run on over stays
+      // in every layout, also in one that joins the break before an atom.
+      const endsTildeWord =
+        findErTildeBreaks(source, previous.end, atom.start).length > 0
       const gap = readGap(source, previous.end, atom.start, true, {
         omitted: layout.omittedRanges,
         joinedLineFeed:
           lineFeed !== undefined &&
+          !endsTildeWord &&
           !gapHasKeptBreak(keptBreaks, previous.end, atom.start)
             ? lineFeed
             : undefined,
       })
       if (
         gap.breaksLine &&
+        !endsTildeWord &&
         (layout.lineBreaks === "joined" ||
           layout.joinedBefore?.has(atom.start) === true) &&
         !(
@@ -577,8 +585,9 @@ export function printAtoms(
           )
           // Nothing follows the directive on its line, so it takes no space
           // after it.
-          current = [gap.leading.doc]
-          currentEndsWithWhitespace = gap.leading.endsWithWhitespace
+          const directiveLine = beforeLineBreak(gap.leading)
+          current = [directiveLine.doc]
+          currentEndsWithWhitespace = directiveLine.endsWithWhitespace
         }
         breakCurrentLine(
           !followsDirective && gap.blankAfter && limit !== 0,
@@ -600,8 +609,9 @@ export function printAtoms(
           current = [withLeading(gap.leading, "")]
       } else {
         const inline = inlineAtomGap(source, layout, previous, atom, gap)
-        if (inline !== null) current.push(inline.doc)
-        else {
+        if (inline !== null) {
+          current.push(inline.doc)
+        } else {
           current = [withTrailing(current, gap.trailing)]
           if (gap.leading !== null) {
             const spaced =

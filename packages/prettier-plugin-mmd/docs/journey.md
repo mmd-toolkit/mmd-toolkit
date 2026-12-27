@@ -180,7 +180,9 @@ its own is rejected, since the `;` ends the task text and is taken by no rule.
 So the statements of such a line stay on it, with the whitespace between them
 formatted as anywhere else, and the `;` stays as written; one space separates a
 description block from the following task because the closing `}` already shows
-where the task starts, and a wider gap adds no boundary.
+where the task starts, and a wider gap adds no boundary. For a `;` inside a
+closed directive, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 statements-one-per-line/protected-description-task-gap]
@@ -1153,7 +1155,8 @@ described in [Accessibility statements](#accessibility-statements).
 these lines, since mermaid.js reads them without their indentation. Spaces
 before an internal LF in an `accDescr` block remain in the Db, while mermaid.js
 discards indentation after LF. The formatter drops those spaces and tabs (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block),
+which also says where they stay).
 
 [corpus fixture: journey/db-acc-descr-block-spaces-before-line-feed] [fixture:
 multi-line-values/description-block-inner-line-trailing-spaces-kept]
@@ -1199,7 +1202,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -1246,7 +1253,9 @@ journey no-break-space-before-brace-one-space] [test: accessibility blocks:
 journey line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
 blocks: journey line-separator-after-the-opening-brace] [test: accessibility
 blocks: journey whitespace-before-line-separators-kept] [test: accessibility
-blocks: journey whitespace-at-the-end-of-the-text]
+blocks: journey whitespace-at-the-end-of-the-text] [test: accessibility blocks:
+journey line joined by a comment line keeps its spaces] [test: accessibility
+blocks: journey line joined by a comment line before the brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -1613,8 +1622,25 @@ journey
 
 U+2028 and U+2029 are whitespace between the units of a user journey and
 characters of a text. Between statements they are a line break like any
-whitespace: the statements go to lines of their own. A gap inside a statement
-that holds one is printed as written, except where
+whitespace: the statements go to lines of their own. Where the statements of a
+line stay on it instead, as on a
+[line that holds a `;`](./compatibility.md#lines-that-hold-a-), the gap between
+two of them is printed as one space, and stays as written where a space would
+change which `;` the line rule ignores or where it holds a directive. A line
+that is printed as written keeps its gaps too: `accDescr {style:#x;}` followed
+by U+2028 and `section s` stays as it is. A comment line after U+2028 or U+2029
+can join its line to the next, and those lines are kept as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+
+[test: journey: U+2028 between statements on lines of their own] [test: journey:
+U+2028 between statements of a line that holds a `;`] [test: journey: U+2028
+between statements where a space would change the ignored `;`] [test: journey:
+U+2028 between statements after a directive on a line that holds a `;`] [test:
+journey: U+2028 between statements of a line that a comment line joins to the
+next] [test: journey: U+2028 between statements of a line printed as written]
+[test: journey: U+2029 between statements of a line that holds a `;`]
+
+A gap inside a statement that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
 are, and so is a text: a description, a title, a section name, the ignored data,
 and an accessibility text keep them. The examples are written as strings, in

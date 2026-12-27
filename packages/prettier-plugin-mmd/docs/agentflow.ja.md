@@ -190,7 +190,8 @@ mermaid.js は `config` の設定を `agentflow` の下へ移します。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図も、すべてのタイトルの語の間の連なりを書かれたまま残します。
-`white-space` か `white-space-collapse` を名指す `classDef` か `style` が、
+`white-space` か `white-space-collapse` を名指す `classDef` か、
+`white-space` を小文字で名指す `style` が、
 クラスか id で届く flow のタイトルも同じです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 と
@@ -384,6 +385,7 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 [fixture: names-and-headings/name-heading-click-id-split]
 [fixture: names-and-headings/name-heading-click-id-dropped-separator]
 [fixture: names-and-headings/name-heading-click-id-kept-separator]
+[test: agentflow: no-break space that a printed space stands for after a click id]
 
 click の id にディレクティブが接し、
 残る区切りの手前の U+2028 や改行しない空白が id を終わらせるときは、
@@ -406,7 +408,21 @@ U+2028 や U+2029 も、その後の空白も残ります。
 `connector    ;B` の空白は、`B` が次の行に移るときも、
 `;B` が同じ行に残るときも、4 つとも残ります。
 `connector    %%{x}%%` の空白も 4 つとも残ります。
+コメントの前は別です。
+整形器が落とす `;` の前の空白とタブは、`;` と一緒になくなり、
+コメントの前には[規則 1](./printed-form.ja.md#1-記号の横の空白)の空白が 1
+つ入ります。
+`connector`、空白、ノーブレークスペース、空白 2 つ、`;%% c` は、
+`;` がないときと同じに印字します。
+`;` とコメントの間に、ノーブレークスペースなど行を終えない空白文字があっても、
+`;` は同じように落ち、その空白も一緒になくなります。
+`connector`、空白、ノーブレークスペース、空白 2 つ、`;`、ノーブレークスペース、
+`%% c` は、`connector`、空白、ノーブレークスペース、空白、`%% c` と印字します。
+名前の U+2028 の後のように `;` が残るときは、その前の空白も残ります。
 
+[test: agentflow: a blank connector name before a dropped semicolon and a comment]
+[test: agentflow: a blank connector name before a dropped semicolon, a no-break space, and a comment]
+[test: agentflow: a blank connector name with U+2028 before a semicolon and a comment]
 [test: agentflow: whitespace-only connector name before a dropped separator]
 [test: agentflow: whitespace-only flow name before a dropped separator]
 [test: agentflow: whitespace-only connector name before a line break]
@@ -450,6 +466,67 @@ U+2028 や U+2029 も、その後の空白も残ります。
 id が `#x` のときのように、`;` の前の空白を詰めると実体参照になる所は、
 その空白を書かれたまま残します。
 
+`;` がそのような id に接して、行の終わりまで空白だけのこともあります。
+このときは、印字する次の行が id と一緒に読まれる場合に、
+id を終わらせる空白を `;` の後に 1 つ残します。
+次の行に文か `end` があるときです。
+`flow` や `global` が印字する `;` も、そこでは文です。
+`flow` の本体の始めや `end` の直前の、印字しない空行があっても同じです。
+次の行がコメントのときも残します。
+2 回目の整形でコメントが同じに印字されるようにするためです。
+空行、ディレクティブだけの行、空の説明ブロックの行をそこに印字するときと、
+テキストがそこで終わるときは、残しません。
+`A[style:#x]-->click;connector click #x;` と空白 2 つは、
+次の行に `B` があれば空白を 1 つ残し、`B` の前に空行があれば残しません。
+`click #x ;` のように `;` の前の空白が id を終わらせるときは、
+`;` の後の空白は残しません。
+
+[test: agentflow: a space after an ignored semicolon that ends a click id]
+[test: agentflow: a space after an ignored semicolon that ends a click id in a flow heading]
+[test: agentflow: a space after a click id before a dropped line of a semicolon]
+[test: agentflow: a space after a click id before an empty line and end]
+[test: agentflow: a space after a click id before an empty line at the start of a flow body]
+[test: agentflow: a space after a click id before a comment line]
+[test: agentflow: no space after a click id before an empty line]
+[test: agentflow: no space after a click id before a directive line]
+[test: agentflow: no space after a click id before an empty description block line]
+[test: agentflow: no space after a click id at the end of the text]
+[test: agentflow: no space added after a click id that whitespace ends before the semicolon]
+[test: agentflow: a space after a click id before a directive and a semicolon that a flow prints]
+[test: agentflow: a space after a click id before a semicolon and a directive that a global prints]
+
+書かれたまま印字する行では、最後の `;` の後の空白は、
+スタイルの後と同じようになくします（詳しくは
+[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白) を参照）。
+ただし、名前に要る分は残します。
+click の id は、上の文が空白を 1 つ残す所で 1 つ残します。
+コメントの行の前だけは残しません。
+本文が `""` だけの名前は空白を 1 つ残し、
+`connector I "" x%%{d}%%;` は残しません。
+`connector click "";` は、id を終える分と本文の分の 2 つを残します。
+ただし、ディレクティブだけの行か空の説明ブロックの行の前では残しません。
+そこでは改行が id を終わらせ、その行の字下げが本文になります。
+`flow click "";` でも同じです。
+`connector` の空白だけの名前は、`;` の前の空白で足りるときは残さず、
+`;` の前の空白が 1 つの `connector ;` では 1 つ残します。
+`flow` の空白だけの名前の後では、`;` の後の空白を書かれたまま残します。
+
+[test: agentflow: no space after a click and an empty string in a flow name before a directive line]
+[test: agentflow: no space after a click and an empty string in a flow name before an empty description block line]
+[test: agentflow: a space after a click id on a line printed as written]
+[test: agentflow: two spaces after a click and an empty string on a line printed as written]
+[test: agentflow: no space after a click id before an empty line on a line printed as written]
+[test: agentflow: no space after a click id before a comment line on a line printed as written]
+[test: agentflow: spaces after a directive that holds U+2028 before a connector]
+[test: agentflow: a blank connector name before two semicolons]
+[test: agentflow: no space after a name that needs none on a line printed as written]
+[test: agentflow: no space after a click and an empty string before a directive line on a line printed as written]
+[test: agentflow: no space after a click and an empty string before an empty description block line on a line printed as written]
+[test: agentflow: a space after a click and an empty string that whitespace ends before a directive line on a line printed as written]
+[test: agentflow: no space after a blank connector name of spaces on a line printed as written]
+[test: agentflow: a space after a blank connector name of one space on a line printed as written]
+[test: agentflow: spaces after a blank flow name on a line printed as written]
+
 [fixture: names-and-headings/name-heading-click-id-joined-ignored-semicolon-comment]
 [test: agentflow: tab after a click id before an ignored semicolon and a comment]
 [test: agentflow: click id that would form an entity before an ignored semicolon and a comment]
@@ -490,6 +567,26 @@ mermaid.js がその `;` を文の終わりと読まないように、`;` を落
 [fixture: names-and-headings/name-heading-blank-split-space-before-directive]
 [fixture: names-and-headings/name-heading-click-blank-split-directive]
 [fixture: names-and-headings/name-heading-whitespace-split]
+
+こうして落とす `;` からは、名前のほかのことも決めません。
+名前はその `;` がないときと同じ所で終わり、引用符付きの名前は、
+ないときに引用符が外れるなら外します。
+`A[style:#x]; connector "s";` と空白 2 つは、
+`connector s` を自分の行に印字します。
+`connector I "" J %%{y}%%;` と空白 2 つは、
+`connector I "" J %%{y}%%` になります。
+同じ行に残す行で、スタイルの空白を整えた後の行が `;` を読むときも同じです。
+`style A x:#z,y:z; A-->click;` の後の `connector ;` と空白 2 つは、
+`connector` と空白 3 つになります。
+整えたスタイルの後の `connector I "" x%%{d}%%;` と空白 2 つは、
+`;` と一緒に空白もなくなります。
+
+[test: agentflow: a semicolon that the split line reads after a quoted name]
+[test: agentflow: a blank connector name before a semicolon that a spaced style makes read]
+[test: agentflow: a blank connector name of spaces before a semicolon that a spaced style makes read]
+[test: agentflow: a connector name of several parts before a semicolon that a spaced style makes read]
+[test: agentflow: a connector keyword before a dropped semicolon]
+[test: agentflow: spaces after a directive that holds U+2028 before a connector]
 
 `""` と空白 1 つのように、空白のほかに本文がない名前があります。
 その後ろの `;` は、落とすと残る空白が足りなくなる所では残します。
@@ -689,6 +786,7 @@ Prettier は、
 
 [test: agentflow: U+2028 and spaces at the end of a flow name]
 [test: agentflow: U+2029 and spaces at the end of a connector name]
+[test: agentflow: spaces after U+2028 at the end of a name before a kept separator]
 [fixture: trailing-whitespace/trailing-name-dropped]
 [fixture: containers/end-name-not-greedy]
 [fixture: names-and-headings/heading-percent-text-trailing-dropped]
@@ -832,12 +930,23 @@ mermaid.js が名前の一部として読むときは、その `;` は名前の�
 `A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%` は変えず、
 `; %%{y}%% %% c` で終わる行も変えません。
 行末のスペースとタブは、そのように数えません。
-最初の文字より後にディレクティブを持つ名前で、`;` の後にスペースかタブがあり、
+`;` の後にスペースかタブがあり、
 その後に互いに接するディレクティブだけが続くときは、
 行末の空白がないときと同じに印字します。
 `A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` の後に空白が 2 つ続くときは、
 1 回で `A[style:#x]; connector I %%{x}%% end; %%{y}%%` と印字します。
+`A[style:#x]; connector x  ; %%{y}%%` の後に空白が 2 つ続くときは、
+`A[style:#x]; connector x; %%{y}%%` と印字します。
+そのようなディレクティブが `;` に接し、
+名前のテキストがディレクティブもコメントも持たないときも同じです。
+`A[style:#x]; connector x  ;%%{y}%%` の後に空白が 2 つ続くときは、
+`A[style:#x]; connector x;%%{y}%%` と印字します。
 
+[test: agentflow: spaces before an ignored semicolon that a directive closing the line touches]
+[test: agentflow: spaces before an ignored semicolon that two touching directives closing the line touch]
+[test: agentflow: spaces before an ignored semicolon that a directive closing the line touches, after a flow name]
+[test: agentflow: spaces before an ignored semicolon that a directive ending the line follows]
+[test: agentflow: spaces before an ignored semicolon after a directive and end that a directive ending the line follows]
 [test: agentflow: spaces at the end of a line after a directive, after a
 connector name that ends in end] [test: agentflow: spaces at the end of a line
 after a directive, after a flow name that a directive splits] [test: agentflow:
@@ -942,6 +1051,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/heading-word-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-id-run-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
+[fixture: names-and-headings/heading-end-keyword-after-quoted-click-id-semicolon-comment]
 [test: agentflow: end and a directive in a name of several parts]
 [fixture: names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
@@ -1045,7 +1155,7 @@ mermaid.js は名前を読む前にディレクティブを取り除くので、
 [test: agentflow: a directive before a connector named global]
 [test: agentflow: directives on both sides of end before a comment]
 
-書かれたまま残す行の `;` の前では、空白を除くとエンティティになる場合、
+[残す行](#kept-lines)の `;` の前では、空白を除くとエンティティになる場合、
 名前の末尾の空白を保ちます。
 `flow F%% style:#x ;;` は `;;` の前の空白を保ち、
 セミコロンの後ろに空白がある場合も同じです。
@@ -1068,6 +1178,7 @@ connector の見出しのときも同じです。
 `accDescr {style:#x} flow F %%{init: {}}%% %%{a}%%;;` も同じです。
 
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons]
+[test: agentflow: an entity-shaped connector name before a semicolon on a joined line]
 [fixture: names-and-headings/heading-entity-gap-on-line-joined-by-directive]
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
 [fixture: names-and-headings/heading-entity-gap-before-directive-and-kept-semicolons]
@@ -1919,6 +2030,8 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 コメントの前の空白文字の連なりは、空白、タブ、
 仕様が空白と定めるほかの文字（改行しない空白、U+3000、U+2003、U+2028、
 U+2029 を含みます）が 1 種類でも混ざっていても、空白 1 つにします。
+その空白でコメントが方向の行になる場合は、
+U+2028 と U+2029 を残します（[Direction](#direction)）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -1999,6 +2112,8 @@ Db で `x` です。空白の代わりに仕様が空白と定めるほかの文
 U+3000、U+2003、U+2028、U+2029 などがあっても同じです）。
 コメントの前の空白文字の連なりは、1 種類の文字でも複数の文字でも、
 空白 1 つにします。
+その空白でコメントが方向の行になる場合は、
+U+2028 と U+2029 を残します（[Direction](#direction)）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -2342,9 +2457,39 @@ flowとglobalの両方で、入れ子のendの後の空文も保ちます。
 globalの所属を平坦化しません。
 行の保持と、空のstyleに続く空の説明ブロックの同じ行の保持が優先します。
 
+コメントの前で落とす `;` で、コメントとの間が、`;` と、
+行を終えない空白文字だけのものは、
+その前の U+2028 や U+2029 を残すかを決めるために行を読むとき、
+ないものとして数えます ([行区切り](./sequence.ja.md#行区切り))。
+`A["style:#x"]-->`、U+2029、`B; %% c` は、そこを空白にして印字します。
+
+[test: agentflow: U+2029 before a dropped semicolon and a comment]
+[test: agentflow: U+2028 before a dropped semicolon, a no-break space, and a comment]
+
 [fixture: semicolons/semicolon-before-directive]
 [fixture: semicolons/semicolons-drop-member-unsafe]
 [fixture: semicolons/semicolons-flow] [fixture: semicolons/semicolons-global]
+
+`accTitle`、`accDescr`、`direction` の後の `;` で、
+その後の `end` が自分の行に移って初めて行の規則が無視するものは、
+`;` と `end` の間が空白だけなら、
+[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じく、行を残しません。
+
+[fixture: semicolons/direction-semicolon-before-three-moved-ends]
+
+行を離れる `end` の前で行を終える `;` の前の空白は、
+flowchart の [セミコロン](./flowchart.md#semicolons) のとおりに決めます。
+`linkStyle default style:#f00` は `style: #f00` と印字するので、空白を残します。
+`connector "" ;`、`flow "" ;`、`connector click F ;` のように、
+mermaid.js が名前や click の id の後ろに空白を必要とする所でも残します。
+`connector c ;` と `connector "  " ;` では残しません。
+
+[fixture: semicolons/before-split-closing-link-style-color-space-kept]
+[fixture: semicolons/before-split-closing-empty-connector-name-ignored-semicolon-space-kept]
+[fixture: semicolons/before-split-closing-empty-flow-name-ignored-semicolon-space-kept]
+[fixture: semicolons/before-split-closing-click-id-space-kept]
+[fixture: semicolons/before-split-closing-connector-name-without-space]
+[fixture: semicolons/before-split-closing-blank-connector-name-without-space]
 
 `global` か、題かデータブロックのある `flow` の、
 見出しの行にある空の説明ブロックの後の `;` は、行の続きがディレクティブ、
@@ -2364,6 +2509,85 @@ mermaid.js はそこにコンテナの要素を読まず、ブロックは自分
 [test: U+2028 after the `;` of an empty description block after a flow title, before `end`]
 [test: U+2029 after the `;` of an empty description block after a global keyword, before a statement]
 
+空の説明ブロックを独立した行に置くと、その後の `;` が、
+flow のメンバーを変える要素になるときは、
+ブロックを `global` か `flow` の見出し、または前の文の行に残します。
+扱いは、flowchart の [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じです。
+
+`flow` のブロックがメンバーを変えるのは、そのブロックの flow が、
+書かれた文では並べない `;` を並べるようになるか、
+前より早い位置に `;` を並べるようになるときです。
+
+[fixture: semicolons/header-block-new-member-semicolon-kept]
+[fixture: semicolons/flow-title-header-block-new-member-semicolon-kept]
+[fixture: semicolons/flow-data-header-block-new-member-semicolon-kept]
+[fixture: semicolons/flow-block-new-member-semicolon-kept]
+[fixture: semicolons/flow-block-before-later-member-semicolon-kept]
+
+`;` が、文ごとに分ける行に印字されるときは、メンバーが変わらなくても、
+`flow` と `global` のブロックは行に残します。
+次の整形が、その `;` を独立した行に置くためです。
+行で後ろに文も `end` もないときは、指令の前と、
+行の規則が無視する `;` で終わるコメントの前で、`;` が印字されます。
+`A accDescr {};%% style:#x;` は 1 行のままにします。
+後ろが `;` のないコメントだけのときは `;` を削除し、
+ブロックは独立した行に印字します。
+
+[fixture: semicolons/flow-block-before-split-line-semicolon-directive-kept]
+[fixture: semicolons/flow-block-before-split-line-semicolon-comment-kept]
+[fixture: semicolons/flow-block-after-member-before-split-line-semicolon-kept]
+[fixture: semicolons/global-block-before-split-line-semicolon-kept]
+[fixture: semicolons/flow-block-before-dropped-semicolon-and-comment-moved]
+
+そのほかでは、その flow の先行する文か、
+先に閉じた flow がすでに `;` を与えているときと、`global` が `;` を持つときは、
+この決まりでは flow のブロックを行に残しません。
+`global` の `;` は、書かれたものでも、
+`global` のブロックが移って残すものでも同じです。
+
+[fixture: semicolons/flow-block-after-member-semicolon-moved]
+[fixture: semicolons/flow-block-after-closed-member-semicolon-moved]
+[fixture: semicolons/flow-block-after-written-global-member-semicolon-moved]
+[fixture: semicolons/header-block-after-global-member-semicolon-moved]
+[fixture: semicolons/global-before-flow-block-moved]
+[fixture: semicolons/global-after-flow-block-moved]
+[fixture: semicolons/global-header-block-before-flow-header-block-moved]
+
+その `;` が、その flow のメンバー `hasOwnProperty` より後になるときは、
+そのメンバーの後にはメンバーを書けないので、そのときもブロックは行に残します。
+
+[fixture: semicolons/flow-block-after-has-own-property-kept]
+
+`global` の `;` はすべての flow から `;` を外すので、`global` のブロックは、
+後の `;` が要素になり、`;` を並べる flow があり、
+まだどの `global` も `;` を持たないときに、メンバーを変えます。
+そのとき、`global accDescr {` と次の行の `};A-->click;` は、
+この 2 行のままにします。
+
+[fixture: semicolons/global-block-new-member-semicolon-kept]
+[fixture: semicolons/global-block-kept-before-flow-block-moved]
+[fixture: semicolons/global-block-before-unprinted-semicolon-moved]
+
+この決まりがほかのブロック（flow か `global` のもの）のために行を残すと、
+その行の、`global` のブロックの後の `;` が新たに印字されることがあります。
+そのときは、メンバーが変わらなくても、その `global` のブロックも行に残します。
+次の整形はその `;` を文として読み、flow から `;` を外すので、
+残した理由のブロックの判定が変わりうるためです。
+`};A-->click;` のように、ほかの理由で残る行では、上のとおりメンバーで決めます。
+
+[fixture: semicolons/global-block-before-later-kept-semicolon-kept]
+[fixture: semicolons/global-block-before-flow-header-line-kept]
+[fixture: semicolons/global-header-block-before-flow-line-kept]
+[fixture: semicolons/global-block-between-flow-blocks-kept]
+[fixture: semicolons/global-blocks-on-one-line-before-flow-line-kept]
+[fixture: semicolons/global-block-before-global-line-kept]
+[fixture: semicolons/global-block-before-written-line-semicolon-moved]
+[test: U+2028 after the `;` of a `global` block on a line that stays for a flow block]
+
+ここまでの場合のほかでは、この決まりでは `global` のブロックを行に残しません。
+
+[fixture: semicolons/header-block-semicolon-no-flow-moved]
+
 消された `click` を持つ click 文の後では、
 `;` だけの行がなければ mermaid.js が次の行を拒否するとき、
 その行を 1 列目に残します。
@@ -2382,20 +2606,23 @@ agentflow が受け付ける行の途中の `%%` コメントのテキストを�
 
 [fixture: semicolons/line-rule-comment-read]
 
-文が同じ行に残るとき、文の中と文の間、
-その行に残る `end` の前にある U+2028 と U+2029 には、
+文が同じ行に残るとき、
+U+2028 と U+2029 には
 [フローチャートの規則](./flowchart.ja.md#セミコロン)を当てます。
-その行に `style` か `classDef`、`:`、`#`、`;` がこの順にあれば、
-U+2028 と U+2029 を残します。
+文の中では、その行に `style` か `classDef`、`:`、`#`、
+`;` がこの順にあれば残します。
+文と文の間、`;` の前後、その行に残る `end` の前では、
+空白を置くと行の規則が無視する `;` が変わりうる所だけ残します。
 `B["style"];` と `C[":#x;"]` の間の U+2028 を空白に替えると、
-行の規則が `C` のラベルの `;` を無視するからです。
-`B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
+規則が `C` のラベルの `;` を無視するからです。
+どちらも、`B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
 4 つの順序だけを見ます。
 自分の行に移る `end` の手前で、その行は終わります。
 `accDescr: テキスト` の形で印字する説明ブロックでは、
 波かっこの横の空白の中のものを、その空白と一緒に除きます。
 
 [test: agentflow: keeps U+2028 between statements to keep a label's `;`]
+[test: agentflow: keeps U+2028 between two statements where a comment holds a U+2028 between `style` and `:#`]
 [test: agentflow: keeps U+2028 before an `end` of a flow that stays on its line]
 [test: agentflow: keeps U+2028 before an `end` of `global` that stays on its line]
 [test: agentflow: drops U+2029 at the start of a description that loses its braces]
@@ -2410,13 +2637,66 @@ U+2028 と U+2029 を残します。
 [test: agentflow: drops U+2028 when the statements move to separate lines]
 [test: agentflow: reads only up to an `end` that moves with the `#`]
 
+このような行で、2 つの文の間か、行に残る `end` の前にある U+2028 か U+2029 は、
+向きの指定の行の前でも、
+[フローチャート](./flowchart.ja.md#1-行に-1-文)と同じように残ります。
+
+[test: U+2028 after a `;` before a direction line, in an agentflow diagram]
+[test: U+2029 after a `;` before a description block and a direction line, in an agentflow diagram]
+
+`flow` の `direction` 文の中でも、空白に替えると向きが変わる場合は、
+[subgraph の中](./flowchart.ja.md#1-行に-1-文)と同じように残ります。
+`global` の `direction` 文は、`flow` の中にあっても何も変えません。
+同じ id の flow のうち `direction` 文を持つものでは、
+`end` が最後に来る flow の文の値が使われます。
+入れ子の 2 つでは、外側の flow です。
+id は、`#x;` のような実体参照を変換せず、書かれたとおりに比べます。
+1 つの flow の中では、後の文の値が使われます。
+値の使われない文と、`flow` の外の文には当たりません。
+`direction` と値の間に、ディレクティブの外の改行か、
+残る U+2028 か U+2029 がある場合も当たりません。
+同じ id の flow が後にあり、そのどれにも `direction` 文がない場合、
+前の文の区切りは、どの設定でも残します。
+設定 `flowchart.inheritDir` が `true` だと後の flow が図の向きを与えますが、
+既定の設定では前の文が向きを与えます。
+
+[test: U+2028 in a direction statement of a flow before a value that is tried first, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before a word, in an agentflow diagram]
+[test: U+2028 in a direction statement of a global in a flow, in an agentflow diagram]
+[test: U+2028 in a direction statement that another follows in its flow, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one with the same id that has a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one with the same id without a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow after one with the same id that has a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow around one with the same id that has a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one of the same id without a `direction`, with `flowchart.inheritDir`, in an agentflow diagram]
+[test: U+2028 in a direction statement that follows another in its flow, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow inside one with the same id that has a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement outside a flow, in an agentflow diagram]
+[test: U+2028 in a direction statement after a line break before its value, in an agentflow diagram]
+[test: U+2028 in a direction statement after a U+2028 before its value that is printed as a space, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow whose id an entity alone tells from that of a later one, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one of the same id without a `direction` and one with it, in an agentflow diagram]
+[test: U+2028 in a direction statement after a kept U+2028 before its value, in an agentflow diagram]
+[test: U+2028 in a direction statement after a line break in a directive before its value, in an agentflow diagram]
+
 agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
 行の規則が `;` を無視する場合も、
-区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
+文の中の区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
 
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 [test: agentflow: keeps U+2028 when only a space would hide a `;`]
+
+[flowchart](./flowchart.ja.md#セミコロン) と同じく、
+行に残る `flow` と `global` の `end` の前には、
+空白を足すと mermaid.js が行を違う形で読む所では、空白を書きません。
+`B["style:"];end;C[#x;]` がその例です。
+そのような行でも、矢印の横のような `style` より前の隙間は、
+ほかの行と同じに印字します。
+
+[fixture: semicolons/end-of-a-flow-before-an-entity-kept-against-text]
+[fixture: semicolons/end-of-a-global-before-an-entity-kept-against-text]
+[fixture: semicolons/arrow-spaced-on-a-line-with-a-glued-end]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA;B;; ;"`。
 
@@ -2473,6 +2753,20 @@ flow の題や名前やデータの文字になります。
 [fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-split]
 [fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
 
+書かれたまま印字する行の最後が `flow` か `global` の見出しのときは、
+見出しより前の文の空白を整えると行の規則が無視する `;` が変わる所では、
+その文も書かれたままにします。
+`classDef c fill:#abc`、ノーブレークスペース、`; flow F;` がその例で、
+`fill:` の後に空白を置くと mermaid.js が `;` を読みます。
+ほかの行では整形します。
+`A[style:#x]-->B;; flow F` は矢印の両側に空白が入ります。
+本体はほかと同じように印字します。
+
+[test: agentflow: styles before a flow heading on a line printed as written]
+[test: agentflow: an arrow before a flow heading on a line printed as written]
+[test: agentflow: an arrow before a global heading on a line printed as written]
+[test: agentflow: a style before U+2028 and a flow heading]
+
 `flow` や `connector` の名前の後で行の規則が無視する行末の `;` だけでは、
 文を同じ行にまとめません。
 後ろの空白で `;` が名前の範囲に入っても、名前の文字にはならないためです。
@@ -2507,8 +2801,15 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 `;` を残します（[Names and headings](#names-and-headings)）。
 `%% #35;` の `;` もコメントの一部なので、
 行の規則が無視するかどうかで読み方は変わりません。
-余分な `;` は、subgraph と同じく `flow` ではメンバーに数えますが、
-`global` では数えません。
+余分な `;` は、subgraph と同じく `flow` ではメンバーに数えます。
+`global` はメンバーを持たず、その `;` は flow から `;` を外すだけなので、
+ある flow が `;` を持ち、
+`global` のほかの文が `;` を与え続けると言えない場合に数えます。
+後ろにある空の文が `;` を与え続けるのは、その行を印字する形に整えた後も、
+その `;` が読まれる場合だけです。
+そのため、`;` を与える文が 2 つの空の文だけで、どちらの行も、
+空白を整えると行の規則がその `;` を無視する形なら、
+1 行目はその `;` に要る隙間を書かれたままにし、2 行目は整えます。
 
 [fixture: kept-lines/heading-before-directive]
 [fixture: kept-lines/label-before-comment]
@@ -2516,6 +2817,341 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/entity-in-comment]
 [fixture: kept-lines/empty-statement-in-flow]
 [fixture: kept-lines/empty-statement-in-global]
+
+説明ブロックの後の無視される `;` は文ではありませんが、
+行の規則が読むと空の文になります。
+`flow` ではメンバーになり、
+`global` ではすべての flow からそのメンバーを外します。
+`flow` は、`;` であるアクセシビリティの値、connector の名前、
+入れ子の flow の名前でも、`;` をメンバーに持ちます。
+残す行の空白を整えるとそのような `;` が読まれ、メンバーが変わる場合は、
+その行の空白を書かれたままにします。
+`;` の前にあるのが `flow` か `global` のヘッダーと空の説明ブロックだけのときは、
+`;` はヘッダーを終えるのでメンバーにならず、行には空白を入れます。
+
+[test: agentflow: a global line is spaced where its semicolon ends the header]
+[test: agentflow: a flow line is spaced where its semicolon ends a header]
+
+空の説明ブロックが独立した行に移るときに `flow` や `global` の中に残る `;`
+（[Semicolons](#semicolons) を参照）は、行の空白を整えるかを決めるときに、
+書かれた `;` と合わせて数えます。
+整えると `global` の `;` が消えるときは、
+flow に残る `;` がメンバーになりうるので、空白は残します。
+flow の中に `C accDescr {` と `};D-->click;` があるとき、
+`global` の行 `A-->click;style A fill: red;B:[ #z];;accDescr {d}` の `B:[ #z]`
+の空白は残します。
+
+[fixture: kept-lines/global-semicolon-after-moved-block-kept]
+
+整えると flow の `;` が読まれるようになるときは、
+`global` に残る `;` がその `;` を flow から外します。
+`global` の中に `G accDescr {` と `};H-->click;` があるとき、
+flow の中の `A-->click;style A fill:#f00,stroke:red;accDescr {};` の style
+の列は整えます。
+
+[fixture: kept-lines/style-list-after-moved-global-block-spaced]
+
+mermaid.js は空の説明ブロックからトークンを読みません。
+`A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};` では、
+`f` の後の `;` がヘッダーを終えています。
+`fill:` の後に空白を入れると最後の `;` が flow のメンバーになるので、
+スタイルの並びの中の空白を残します。
+
+[fixture: kept-lines/ignored-semicolon-after-body-block]
+
+入れ子の flow か `global` の `end` に続く空の説明ブロックの後の `;` も、
+外側の flow がメンバーとして読みます。
+`A-->click;style A fill:#f00,stroke:red;end accDescr {};` で、
+その `end` が 2 つの flow の内側を閉じるとき、
+スタイルの並びの中の空白を残します。
+その `end` より後の文が外の flow に足す最初の新しいメンバーが `;` のときは、
+並びに空白を入れます。
+`A["style:#x"];; accDescr {%%{b}%%d} B;` が後に続く場合がその例です。
+
+[fixture: kept-lines/ignored-semicolon-after-nested-end-block]
+[fixture: kept-lines/ignored-semicolon-after-nested-global-end-block]
+[fixture: kept-lines/ignored-semicolon-after-nested-end-before-split-line]
+[fixture: kept-lines/ignored-semicolon-after-nested-end-before-later-member-semicolon]
+
+`accDescr {} end;` のように内側の flow の `end` の後にある無視される `;` は、
+`end` が独立した行に移ると印字しません。
+この `;` はメンバーを増やさないので、
+スタイルの並びには通常どおり空白を入れます。
+
+[fixture: kept-lines/ignored-semicolon-after-end]
+
+`;` だけの行などで、flow がすでに `;` をメンバーに持つときも、
+その後の `;` は何も増やしません。
+mermaid.js は、
+先に閉じた flow や `global` ブロックが持つメンバーを flow から外すので、
+そのどちらかが `;` を持つときも、後の `;` は何も増やしません。
+そのときの `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
+スタイルの並びに空白を入れます。
+並びより後の文が flow に足す最初の新しいメンバーが `;` のときも、
+空白を入れます。
+`;` だけの行が後に続く場合がその例です。
+後に書いた同じ id の `flow` の文も、並びより後の文に数えます。
+mermaid.js はそのメンバーを同じ flow に足すからです。
+flow がすでに持つメンバーと、自身の名前や、先に閉じた flow、
+`global` ブロックのメンバーのように mermaid.js が flow から外すメンバーは、
+新しいメンバーではありません。
+例外は、
+その id の `flow` の文のうち最初に閉じるものが 2 回以上与える `__proto__`
+だけで、mermaid.js はそのすべてを残します。
+ただし、`global` ブロックか、先に閉じた別の flow が `__proto__` を持つときは、
+残りません。
+2 つの間に `B` の行があるときのように、ほかの新しいメンバーが先に来るときは、
+並びの中の空白を残します。
+自身の id が `;` の flow は、`;` をメンバーに持ちません。
+その中の並びにも空白を入れ、後の flow の中の並びは書かれたままの空白を残します。
+その `;` の直前のメンバーが `hasOwnProperty` のときも、
+後にどのメンバーも置けないので、並びの中の空白を残します。
+`global` はどのメンバーも受け付けるので、`;` を持つ flow がなければ、
+その中の `hasOwnProperty` の後の並びには空白を入れます。
+
+[fixture: kept-lines/global-has-own-property-spaced]
+[fixture: kept-lines/ignored-semicolon-after-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-after-has-own-property]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow-after-new-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-earlier-statement]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-global]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-closed-flow]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-later-flow]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-nested-flow]
+[fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon-declared-twice]
+[fixture: kept-lines/ignored-semicolon-after-nested-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-closed-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-global-semicolon]
+[fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon]
+[fixture: kept-lines/ignored-semicolon-after-flow-named-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-closed-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-global-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-own-name]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-new-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-generated-id]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-generated-own-id]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-repeated-proto]
+[test: U+2028 after a `;` that follows the styles of a line in a flow]
+[test: agentflow: spacing kept where a read semicolon would take a member from a flow]
+[test: agentflow: spacing kept where a read semicolon would add a member to a flow]
+[test: agentflow: spacing where a read semicolon after a description block changes no member]
+[test: agentflow: spacing after the empty statement that gives a flow its semicolon]
+[test: agentflow: spacing before the semicolon that a flow gets next]
+[test: agentflow: spacing kept where a flow gets another member before its semicolon]
+[test: agentflow: spacing where a flow that closes first holds the semicolon]
+[test: agentflow: spacing in a flow whose id is a semicolon]
+[test: agentflow: spacing kept after the member hasOwnProperty]
+[test: agentflow: spacing kept where an accDescr value gives a flow a semicolon]
+[test: agentflow: spacing kept where an accTitle value gives a flow a semicolon]
+[test: agentflow: spacing kept where an accDescr block gives a flow a semicolon]
+[test: agentflow: spacing kept where a connector name gives a flow a semicolon]
+[test: agentflow: spacing kept where a nested flow name gives a flow a semicolon]
+[test: agentflow: spacing where a later flow of the same id holds the semicolon]
+[test: agentflow: spacing where a later flow of the same id lists a held member and then a semicolon]
+[test: agentflow: spacing where a later nested flow of the same id holds the semicolon]
+[test: agentflow: spacing kept where a later flow of the same id gives another member first]
+[test: agentflow: spacing kept where a flow between two of the same id holds the semicolon]
+[test: agentflow: spacing where a flow already lists the vertex that stands before its semicolon]
+[test: agentflow: spacing where an earlier flow holds the vertex that stands before a semicolon]
+[test: agentflow: spacing where a blank connector name stands before the semicolon of a flow]
+
+`global` の中では、読まれる `;` が空の文になり、ある flow が `;` を持ち、
+`global` のほかの文が `;` を与え続けると言えない場合に、
+行の空白を書かれたままにします。
+`;` の前に区切りと空の説明ブロックがある場合も同じです。
+そのため `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
+`;` を持つ flow がない図の `global` の中では空白を入れます。
+数える `global` の `;` を行の規則が無視するようになる空白の調整も、
+書かれたままにします。
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};`
+では `#z` の前の空白が残ります。
+
+[test: agentflow: a global line keeps its spacing where its semicolon follows a separator and an empty block]
+[test: agentflow: spacing where a global holds the semicolon]
+[test: agentflow: a global keeps the empty statement that takes a semicolon from a flow]
+[test: agentflow: a global drops the empty statement where no flow lists a semicolon]
+[test: agentflow: a global drops the empty statement beside another that gives a semicolon]
+[test: agentflow: a global keeps the first of two empty statements that the line rule can ignore]
+[test: agentflow: a global keeps the first of two empty statements that spacing lets the line rule ignore]
+[test: agentflow: a global drops the empty statement before one on a line of its own]
+[test: agentflow: a global drops the empty statement before one on a line that is split]
+[test: agentflow: a global drops the empty statement before a line where one of two stays]
+[test: agentflow: a global drops the empty statement before a line that is printed as written]
+[test: agentflow: a global drops the empty statement before a line that keeps its own spacing]
+
+印字でメンバーから外れる `;` と、メンバーに増える `;` は、
+図全体でまとめて判断します。
+どの行の空白を整えても、説明ブロックで行を分けても、
+単独の行に `end` を移しても、行の規則が無視するようになる `;` と、
+読むようになる `;` がこれに当たります。
+そのため、ほかの行の変更でメンバーが保たれる行は、空白を入れるか、
+ブロックの後で分けます。
+`flow` に `style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};`、
+その下の `global` に `C-->click;style C fill:#0f0,stroke:blue;accDescr {};`
+があるときは、どちらの行も整形します。
+`global` の行の空白を整えて増える `;` が、
+もう一方の行を分けて増える `;` を外すためです。
+もう一方の行に、分けるブロックがある場合も同じです。
+`flow` に `A-->click;style A fill:#f00,stroke:red;accDescr {};` と
+`B["style:#x"]; accDescr {%%{b}%%d} C;accDescr {};` を順に書き、
+その下の `global` に
+`accDescr {%%{q}%%e} G-->click;style G fill:#0f0,stroke:blue;accDescr {};`
+があるときは、`global` の行をブロックの後で分け、
+2 つのスタイルの並びに空白を入れてから、`flow` の 2 行目を分けます。
+`A-->click;style A fill:#f00,stroke:red;accDescr {};` を `global` に書き、
+その下の `flow` にもう一度書くと、どちらの行にも空白を入れます。
+`global` が得る `;` が、`flow` の `;` を外すためです。
+代わりに、そのような `flow` の下の `global` に、
+`A-->click;style A fill:red;B:[ #z];;accDescr {d}` がある場合は、
+その行の空白を整えるとその `;` が失われるので、
+`flow` の行はスタイルの並びを書かれたままにします。
+
+[test: agentflow: a flow below a global line that gets a semicolon is spaced]
+[test: agentflow: a flow keeps its spacing beside a global line that loses its semicolon]
+[test: agentflow: a global is spaced where another global gives the semicolon]
+[test: agentflow: spacing kept where a later flow of the same id gives another member and then a semicolon]
+[fixture: kept-lines/split-after-block-balanced-by-global-spacing]
+[fixture: kept-lines/split-after-block-balanced-by-split-global-line]
+[fixture: kept-lines/split-after-block-balanced-by-line-of-same-flow]
+
+`flow f;A-->click;B[style];C:[ #x];accDescr {d};end;` では、
+`end` を単独の行に移すと、ブロックの後の `;` が行の末尾になるので、
+`#x` の前の空白を残します。
+`;end;` が `;;end` なら空白を整えます。
+行の規則が無視するのは 2 つ目の `;` だけで、
+先の `;` がメンバーのまま残るためです。
+`#x` の前に空白を書いていない場合は、
+空白の入れ方によらず `end` を移すとメンバーが失われるので、`end` を行に残し、
+行のほかの所は空白を整えます。
+説明ブロックのない行の `end` も同じで、
+`flow f;A-->click;B[style];C:[#x];;end;` がその例です。
+
+[fixture: kept-lines/end-after-member-semicolon-kept]
+[fixture: kept-lines/double-semicolon-before-end-spaced]
+[fixture: kept-lines/end-after-member-semicolon-without-space-stays]
+[fixture: kept-lines/end-after-member-semicolon-without-description-stays]
+
+`flow f;A-->click;B[style];C:[ #x];end` では、
+規則が無視するようになる `;` の代わりに `end` の前の改行が文を終えるので、
+行の空白を整えます。
+
+[fixture: kept-lines/style-gap-dropped-before-moved-end]
+
+書かれたまま印字する文は、原文では行頭でなかった所が、
+印字では行頭になることがあります。
+`end` が書かれたまま残る行にある `flow` は、
+前の `;` の代わりになる改行の後に続きます。
+行の規則はその印字した行だけを読むので、
+原文で無視していた `;` を読むことがあります。
+そのような `;` は、実体参照を閉じることになる所と、
+click で終わる名前が名前の文字として読むことになる所では印字しません。
+次の行が `end;C[style:#z];;` のとき、
+`A[style:#x]; flow #x;` は `A["style:#x"]`、`flow #x`、
+`end;C[style:#z];;` と印字し、そこの `flow click x;` は `flow click x`、
+`flow click "";` は `flow click ""` と印字します。
+コメントの `;` はコメントの一部なので残ります。
+文の 2 行目より後の `;` も、その行は原文のとおりに始まるので残ります。
+
+[test: agentflow: a semicolon that a moved flow would read as the end of an entity]
+[test: agentflow: a semicolon that a click id of a moved flow would take]
+[test: agentflow: a semicolon that a moved flow name of a click and an empty string would take]
+[test: agentflow: a semicolon of a comment after a moved flow]
+[test: agentflow: a semicolon on a later line of a moved flow]
+[test: agentflow: an ignored semicolon after a name in a flow statement printed as written]
+
+コロンの形で印字する説明ブロックは、行の残りを本文にします。
+そのため同じ行の後の文は次の行に移り、行の規則は 2 つの行を別々に読みます。
+ブロックの前で文を区切る `;` は、1 行目で行の規則が無視することになるなら、
+改行にします。
+2 行目の `;` で行の規則がそこで読むものは、実体参照を閉じることになる所と、
+click で終わる名前が読むことになる所では印字しません。
+`end;C[style:#z];;` の前の `A[style:#x]; accDescr {d} flow #x;` は、
+`A["style:#x"]`、`accDescr: d`、`flow #x`、`end;C[style:#z];;` と印字します。
+このような `;` の前の空白とタブは印字しないので、
+実体参照の名前と `;` の間に空白やタブがあるときも印字しません。
+`A-->click;` の後の `accDescr {%%{b}%%style:#x} flow #x ;` は、
+`flow #x` を 1 行に印字します。
+
+[fixture: kept-lines/spaced-semicolon-after-entity-name-left-out]
+
+そこでもコメントの `;` は残ります。
+`accDescr {%%{b}%%style:#x} B %% #x ;` でも `#x;` と書いた場合でも、
+コメントは書かれたまま印字します。
+
+[fixture: kept-lines/semicolon-after-comment-kept-after-description]
+[fixture: kept-lines/spaced-semicolon-after-comment-kept-after-description]
+
+[test: agentflow: a connector name that would read its semicolon after a description block takes the colon]
+[test: agentflow: a flow name that would read its semicolon after a description block takes the colon]
+[test: agentflow: a connector in a flow that would read its semicolon after a description block takes the colon]
+[test: agentflow: a flow name that would read its semicolon after a description block without a directive]
+[test: agentflow: a connector name that would read its semicolon after two statements split from a description block]
+[test: agentflow: a separator before a description block that takes the colon becomes a line break]
+[test: agentflow: a semicolon that a moved flow would read after a description block]
+[test: agentflow: a separator before a split description block in a flow becomes a line break]
+[test: agentflow: a semicolon that a click id would take after a description block]
+
+説明ブロックで行を分けることでも、このような `;` が外れたり増えたりします。
+メンバーが変わる行は、書かれたままにします。
+メンバーを保つ行がほかになければ、
+`flow` の中の `A[style:#x];; accDescr {%%{b}%%d} connector #x;` は、
+ブロックの後で分けると、
+メンバーである 2 つ目の `;` を行の規則が無視するようになるので、
+書かれたままにします。
+`accDescr {d}` なら、`;` が単独の行に残るので分けます。
+flow がすでに `;` のメンバーを持つ場合も分けます。
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` も、
+メンバーを保つ行がほかになければ書かれたままにします。
+分けると行の規則が最後の `;` を読むようになるためです。
+そのような行で flow も閉じる `A["style:#x"];;accDescr {%%{b}%%d} B;end;`
+も同じです。
+
+[fixture: kept-lines/member-semicolon-before-split-description-and-end]
+
+`global` の見出しに続く空の説明ブロックの直後の `;` は、見出しを終えます。
+印字がそのブロックの前で改行し、`;` がブロックの後に残る所では、
+印字された文はその `;` を `global` の文として持ち、
+すべての flow からメンバーの `;` が除かれます
+([1 行に 1 文](./flowchart.ja.md#1-行に-1-文) を参照)。
+そのため、flow にそのメンバーを足すはずの分割や空白は、何も足さず、
+そのメンバーのためだけに残る行は分けます。
+`accDescr {`、改行、`};A[style:#x;]` を持つ `global` の後では、
+後の `flow` の `accDescr %%{x}%%{style:#x}accDescr {};end` がそうです。
+見出しのブロックの前のディレクティブは、ブロックと一緒に移ります。
+`global accDescr {};A[style:#x;]` のように見出しの行が自分の `;` を残すときや、
+`global` が周りの flow とともに書かれたまま印字されるときは、見出しは残り、
+`;` は文になりません。
+`global` の文の後に続くブロックが移る所でも、後の行は同じように分けます。
+`G accDescr {`、改行、`};H-->click;` を持つ `global` の後で、
+`flow` に `accDescr%%{init:{}}%%{style:#abc}accDescr{};end` があるときは、
+ブロックは移り、行は分けます。
+
+[fixture: semicolons/global-statement-block-before-split-line-moved]
+[test: such a `;` in a `global` of an agentflow diagram]
+[fixture: semicolons/header-line-block-semicolon-after-directive]
+[fixture: semicolons/header-line-block-semicolon-on-kept-line]
+[test: such a `;` of a `global` in a `flow` printed as written]
+
+`flow` の空の説明ブロックの後の `;` がそのメンバーをすでに足す所でも、
+そのメンバーのためだけに残るはずの後の行は分けます。
+その `;` の行は文をまとめて保つので、
+後に `end` とコメントしかなくても `;` は印字されます。
+`flow F[T]accDescr {`、改行、`};end %% keep; x` では、
+`;` が `F` にメンバーの `;` を与えます。
+そのため後の `flow F` の `end` は、
+そこで行の規則が `;` を無視するようになっても移ります。
+
+[fixture: semicolons/end-moved-beside-block-semicolon-on-kept-line]
+
+[test: agentflow: a split that would ignore a semicolon of a flow keeps the line]
+[test: agentflow: a split that would ignore a semicolon of a global keeps the line]
+[test: agentflow: a split that keeps the semicolon of a flow splits the line]
+[test: agentflow: a split that ignores a semicolon that the flow already has splits the line]
+[test: agentflow: a split that would read a semicolon into a flow keeps the line]
+[test: agentflow: a split that would read a semicolon into a global keeps the line]
 
 スタイルを整えると読み方が変わり、
 ほかの隙間を書かれたままにしてもそれを防げないときは、
@@ -2545,6 +3181,73 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/style-before-description-block]
 [fixture: kept-lines/block-opening-gap]
 [fixture: kept-lines/block-opening-gap-before-brace-directive]
+
+[flowchart](./flowchart.ja.md#1-行に-1-文) と同じく、
+`click` の後のように文が 1 行にまとまったままの行では、
+`{` の前か文の前にディレクティブのあるブロックをまとめて判定します。
+`A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` は、
+2 つのブロックとも波かっこを残し、矢印の前後には空白を入れます。
+
+[fixture: kept-lines/two-blocks-beside-arrow-kept-in-braces]
+
+2 行以上にわたるブロックの最後の行で後に続くものを別の行に印字するときも、
+フローチャートと同じく、そこに書かれた場合と同じように整形し、
+読まれるようになる無視される `;` は同じように残すか印字しないかを決めます。
+`accDescr %%{b}%%`、改行、`{style:#x} #x;` は、`accDescr %%{b}%%: style:#x` と、
+独立した行の `#x` に印字します。
+エンティティの名前に接した `;` と、click で終わる名前が読む `;` は、
+改行を読む語があるために 1 行に残す行でも印字しないので、
+そのためにブロックを波かっこのまま残すことはありません。
+`{style:#x} A-->click;#x;` の終わりは `A --> click;#x` です。
+
+[fixture: kept-lines/statement-after-block-over-lines]
+[fixture: kept-lines/click-entity-after-block-over-lines]
+[fixture: kept-lines/semicolon-after-nested-end-after-block-over-lines]
+[fixture: kept-lines/click-name-semicolon-after-block-over-lines]
+[fixture: kept-lines/click-name-semicolon-on-held-line-after-block-over-lines]
+[fixture: kept-lines/click-name-directive-semicolon-after-block-over-lines]
+
+`global` の開始行より後の行に
+`A-->click;classDef k fill:red;B:[ #z];accDescr {d};` があるときは、
+`B:[#z]` と印字すると行の規則が最後の `;` を無視するので、
+行末は `accDescr: d;` になります。
+最上位の `A-->click;style A fill:red;B:[ #z];` の後では、
+閉じ波括弧と `;` の間にディレクティブがあってもコロンの形にします。
+本文の前にディレクティブがないブロックの後に `; %% c` があるときは、
+コロンの形にするとコメントが説明の一部になるので、波括弧を残します。
+そこが `accDescr{%%{wrap}%%d}; %% c` のときは、コロンの形にし、
+`%% c` は次の行に移ります。
+
+[fixture: kept-lines/label-before-global-description-block]
+[fixture: kept-lines/directive-before-description-semicolon]
+[fixture: kept-lines/comment-after-description-semicolon]
+[fixture: kept-lines/comment-after-directive-block-semicolon]
+
+`global` の見出しの行では、
+ブロックは `;` が無視されるようになってからコロンの形になります。
+そのため、
+`end` の行の前の `global;A-->click;B[style];C:[ #x];accDescr{d};` では、
+`#x` の前の空白を残し、ブロックを波括弧のまま印字します。
+ブロックと `;` の間にディレクティブがあるときも同じです。
+そこが `;%% c` のときは、コメントがコロンの形の本文に入るため、
+どちらの回もブロックは波括弧のままで、`#x` の前の空白は取ります。
+
+[fixture: kept-lines/global-header-before-description-block-kept]
+[fixture: kept-lines/global-header-before-description-block-with-directive-kept]
+[fixture: kept-lines/global-header-before-description-block-and-comment-removed]
+
+`flow` の中では、そのような行の最後の `;` はフローの要素です。
+ラベルの前にあるのが `style` でも `classDef` でも、`#z` の前の空白を残し、
+ブロックの波括弧も残します。
+
+[fixture: kept-lines/label-before-description-block-in-flow]
+[fixture: kept-lines/class-before-description-in-flow]
+
+`A-->click;style A fill:red;B:[ #z];C["q:"];accDescr{%%{wrap}%%# d};` では、
+ラベルの空白を整える前にコロンに書き換えると `# d` が `# d;` に変わります。
+行を書かれたままにします。
+
+[fixture: kept-lines/label-before-block-with-text-directive]
 
 `flow` の中で `A-->click;classDef k fill:#f00,stroke:red;style A fill:red;`
 で始まる行の `B:[ #z];;accDescr {d};` は `B:[ #z];;accDescr: d;` と印字します。
@@ -2580,6 +3283,26 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/titled-flow-description-kept]
 [fixture: kept-lines/flow-description-after-data-kept]
 [fixture: kept-lines/flow-description-with-directive]
+
+`global` の行では、前の文の空白を整えることや、`end` が行を離れることで、
+行の規則がブロックの後ろの `;` を無視するようになることがあります。
+テキストの前にディレクティブがないブロックは、
+そのときは 1 回でコロン形にします。
+`global;A-->click;B[style];C:[ #x];accDescr{d};end` は
+`global;A --> click;B[style];C:[#x];accDescr: d;` と印字し、
+`end` は次の行に置きます。
+`;` の後ろにディレクティブがあるときや、本体の行でも同じです。
+空のブロックは波括弧のままにし、その `;` の前の空白を除きます。
+`accDescr {} ;end` の行は `accDescr {};` で終わります。
+ブロックのテキストの前にディレクティブがあるときは、
+`;` が読まれるままになるように、`#x` の前の空白を残します。
+
+[fixture: kept-lines/global-header-description-before-end-takes-colon]
+[fixture: kept-lines/global-header-description-directive-after-semicolon-takes-colon]
+[fixture: kept-lines/global-body-description-before-end-takes-colon]
+[fixture: kept-lines/global-header-empty-description-space-before-semicolon-dropped]
+[fixture: kept-lines/global-header-description-directive-before-brace-kept-spacing]
+[fixture: kept-lines/global-header-description-directive-in-braces-kept-spacing]
 
 `A-->click;flow f` でフローが始まるときも、本文を字下げし、
 `X-->Y` を `X --> Y` と印字します。
@@ -2639,6 +3362,55 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 [fixture: kept-lines/two-descriptions-before-flow-end]
 [fixture: kept-lines/two-descriptions-after-style-in-flow]
 
+`flow` で、同じスタイルの後の `accDescr %%{x}%%{a};B;` のように、
+前のブロックの後に文が続くときは、行を分けます。
+前の説明はコロンの形になります。
+その後の `;` は、`flow` の要素のまま、それだけの行になります。
+
+[fixture: kept-lines/description-before-statement-after-style]
+
+`flow` の `end` は、その前で行を終えると、2 つの文を区切るのに要る `;` か、
+値の中の `;` を行の規則が無視する場合、まとめた行に残します。
+[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じです。
+`A["style:#x"];accDescr {x;y}end;` がその例です。
+
+[fixture: kept-lines/end-kept-before-semicolon-in-value]
+
+その節のほかの場合は `flow` にも当てはまります。
+行の空白で行の規則の一致がなくなるときは、`end` を移します。
+語で終わるだけの ID の後でも、`end` を移します。
+空の説明ブロックの前に `;` が要らないときも、`end` を移します。
+`B["style:#x"]-->click;C-->D; accDescr {} end;` と、スタイル、クラス定義、
+リンクスタイルの文の値の後の `style A fill:red; accDescr {}` がその例です。
+`click`、`call`、`href` は、数字の後と、キーワードと `*` の後でも、
+改行を読み取ります。
+`23click` と、`flow` 名の `flow*click` がそうです。
+agentflow の `graph*click` は、ただの ID です。
+文とブロックの間に空白があるときは、スタイルのないリンクスタイルの後のほか、
+データブロックの後と、`flow` やコネクタの題の後でも、`;` が要ります。
+
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-word]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-style]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-class-definition]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-link-style]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-default-link-style]
+[fixture: kept-lines/end-kept-before-spaced-empty-description-after-interpolate]
+[fixture: kept-lines/end-kept-after-digits-and-word]
+[fixture: kept-lines/end-kept-after-container-word-in-name]
+[fixture: kept-lines/end-moves-after-flowchart-header-word]
+[fixture: kept-lines/end-moves-where-spacing-ends-style-match]
+[fixture: kept-lines/end-moves-after-id-ending-with-word]
+[fixture: kept-lines/end-moved-past-semicolon-before-directive]
+[fixture: kept-lines/end-moves-where-spacing-ends-style-match-for-flow]
+[fixture: kept-lines/end-kept-before-empty-description-after-data]
+[fixture: kept-lines/end-kept-before-empty-description-after-connector-title]
+[fixture: kept-lines/end-kept-before-empty-description-after-flow-title]
+[fixture: kept-lines/end-kept-before-empty-description-after-id]
+
+行の中で前にディレクティブしかない `end` も、同じように前の行につなぎません。
+
+[fixture: kept-lines/end-after-directive-before-kept-statement]
+
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
 `fill:red:x,#f00;` では、コンマの後に空白を入れると、
@@ -2671,6 +3443,87 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 行の規則が無視する `;` が別の `;`
 に接するとき（`flow F[style:#x;]; A --> B; end ;;`）は、
 行を書かれたまま残します（[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
+
+flowchart で `end` を行に残す所は、
+[セミコロン](./flowchart.ja.md#セミコロン) が挙げています。
+agentflow でも同じです。
+角括弧のタイトルで終わる connector
+文の後でディレクティブが空白を残す所も同じです。
+`x["style:#x;"];connector c[t]; %%{init: {}}%% end;` がその例です。
+角括弧のタイトルで終わる `flow` を開く行の後も同じで、
+`x["style:#x;"];flow F[T]; %%{init: {}}%% end; end` がその例です。
+裸の名前はその空白を名前の一部として読めるので、
+`connector C; %%{init: {}}%% end;` の `end` は移します。
+
+[fixture: kept-lines/end-kept-after-whitespace-after-an-empty-description-block]
+[fixture: semicolons/end-kept-after-whitespace-before-a-directive]
+[fixture: semicolons/end-moved-after-a-bare-connector-name]
+[fixture: semicolons/end-kept-after-a-flow-title-before-a-directive]
+[fixture: semicolons/end-moved-after-a-flow-title-and-data-block]
+
+自分の行に置くと行の規則が member である `;` を無視するようになり、
+その `;` がないと mermaid.js が flow に並べる member が、
+順番まで同じにはならない所でも、`end` は行に残ります。
+subgraph については[セミコロン](./flowchart.ja.md#セミコロン)が述べます。
+`global` の中の `;` の文は、すべての flow からその member を除くので、
+`global` がそれを持つ所では、flow の `;` は `end` を行に残しません。
+そのうえで `global` は、自分の `;` がないと `;` を並べる flow がある所で、
+自分の `end` を行に残します。
+flow が `flow ";"` を持ち、その後に `global` がある所がその例です。
+
+[fixture: semicolons/end-moved-after-a-second-member-semicolon]
+[fixture: semicolons/end-kept-after-the-member-semicolon-of-a-global]
+[fixture: semicolons/end-moved-after-a-member-semicolon-that-a-global-takes]
+[fixture: semicolons/end-kept-after-a-member-semicolon-after-a-flow-of-that-id]
+[fixture: semicolons/end-moved-after-a-member-semicolon-that-a-child-flow-gives]
+[fixture: semicolons/end-moved-after-a-member-semicolon-that-a-connector-gives]
+[fixture: semicolons/end-moved-after-a-member-semicolon-that-a-redeclaration-gives]
+[fixture: semicolons/end-kept-after-a-global-semicolon-that-keeps-a-member-out]
+[fixture: semicolons/end-moved-after-member-semicolons-of-a-global-and-a-flow]
+[fixture: semicolons/end-kept-after-a-global-semicolon-before-a-flow-line-that-stays]
+[fixture: semicolons/end-kept-after-a-global-semicolon-where-a-child-flow-gives-the-member]
+
+`;` の前の語のために行の文がまとまる行でも同じで、
+`flow` の中の `A[style:#x]-->accTitle;:;;end;` は行に残ります。
+
+[fixture: semicolons/end-kept-on-a-line-kept-for-the-word-acctitle]
+
+そこと同じく、整形が印字する行で比べ、
+ほかの所の style の並びの空白が mermaid.js に読ませる `;` も合わせます。
+
+[fixture: semicolons/end-moved-beside-a-style-that-gives-the-member-semicolon]
+[fixture: semicolons/end-moved-where-spacing-ends-style-match]
+[fixture: semicolons/end-moved-where-spacing-ends-style-match-after-click]
+
+空の説明ブロックの前の改行で空の文になる `;` も同じです。
+`A accDescr {` のブロックを、
+次の行の `};A-->click;` の前で閉じる形がその例です。
+
+[fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
+
+書かれたまま印字する部分の後ろに続く行の残りも、
+そこで改行するか後ろの `;` を落とすと、
+メンバーか 2 つの文を区切る `;` が失われる所では、
+同じように残ります ([1 行に 1 文](./flowchart.ja.md#1-行に-1-文) を参照)。
+`flow O` と `A["style:#x"];;flow I` の後の `B["style:#x"];;end end;` と
+`B["style:#x"];end;; end;` の行は、書かれたまま残り、`global` の後でも同じです。
+そのような部分が別のそのような部分の内側にあるときは、
+そこでも内側の部分の終わりで行を分けません。
+`flow P` の中の、
+`A["style:#x"];;flow O` と `C["style:#x"];;flow I` の後の
+`B["style:#x"];;end; end end;` の行は、`flow O` の `end` の後で分けます。
+
+[fixture: semicolons/end-kept-after-a-written-member]
+[fixture: semicolons/end-kept-after-a-written-member-of-a-global]
+[fixture: semicolons/line-split-after-the-outer-of-two-written-parts]
+[fixture: semicolons/line-kept-for-a-separator-that-is-written]
+[fixture: semicolons/line-kept-for-a-separator-that-is-written-in-a-global]
+
+そこと同じく、整形が印字しない `;` は、member を与えません。
+`B["style:#x"]; end accDescr {x} ;` の `end` は、自分の行に移ります。
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]
@@ -2716,6 +3569,31 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 [test: agentflow: U+2029 after `end ;` of a flow on a kept line, then a second `;`]
 [test: agentflow: U+2029 after `end ;` of a flow on a kept line, then the end of the text]
 [test: agentflow: U+2029 between `end` and `;` of a flow on a kept line, then a comment]
+
+行の規則は、独立した行に移る `end` とその前の文字列を 2 つの行として読みます。
+規則が無視する `;` が `end` と一緒にもう一方の行へ移るときは、
+残る行では `end` の前の `;` が無視されるものになることがあります。
+無視されるものと扱うのは、値の中の `;` や `click` のような語があるときなど、
+その行の文がまとまって残るときと、`;` が行を終えていて、
+前の文から読んで規則が当たるときです。
+その `;` が行末になるときは、
+`x["style:#y"]; c["a;b"]; w; end;` のように文がまとまって残る行では残し、
+`x["style:#x"]-->direction; end; end` のようなほかの行では取り除きます。
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`
+のように行末にならないときは、
+その周りの空白をほかの無視される `;` の周りと同じように印字します。
+`x["style:#y"]; w; %%{init: {}}%% end;` では文がそれぞれの行に移るので、
+`w` の後ろの `;` は文を区切るだけです。
+`accDescr {};accDescr {};end` のように、
+無視される `;` が `end` の前に残るときは、
+代わりにほかの `;` を無視されるものとは扱いません。
+
+[fixture:
+semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-at-end-of-kept-line-kept] [fixture:
+semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
+semicolons/header-line-block-semicolon-dropped]
+[fixture: semicolons/moved-end-separator-before-directive]
 
 `flow` の `end` の後ろに、同じ行で、外側の `flow` の `end` だけが続くときは、
 内側の `end` も自分の行に移ります。
@@ -2776,12 +3654,29 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 
 文か名前がaccTitle/accDescr/direction/click/call/hrefで終わる場合と、
 IDがdirectionで終わる場合は、その後の区切りセミコロンを保ちます。
+`A --> 1click`、`A --> v*click`、`flow "a"click` のように、語の前に数の数字、
+`v` と `*`、文字列だけがある場合も同じですが、
+`A --> a-click` のように語がより長い id の一部である場合は違います。
 対象にするどの版でも、区切りセミコロンを改行に置き換えると、
 `A --> direction; TB` と `accTitle ; :` は図が変わり、
 `call` と `B` を別々の行に置いた形は拒否されるためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+数の後の `accTitle` と `accDescr` では、次の文が `:` で始まるときだけ保ちます。
+`A --> 1accDescr;:` は 1 行のままにし、`A --> 1accDescr; B` は行を分けます。
+`accTitle:` と `accDescr:` の値の中では数えません。
+mermaid.js は値を行末まで読むからです。
+`flow` と `global` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、
+印字に残る空の文なので、そこで行を分けます。
+どちらの外でも、`A --> 1accDescr;%%{x}%%;:` は行を分けます。
+2 つの `;` の間のディレクティブは語の行に残り、その前の `;` も残るからです。
+後の行にあるディレクティブは語の行に残らないので、
+語の後で mermaid.js が読む最初の `;` は残ります。
+ディレクティブの行で、その前に何があっても同じです。
+`click` を含む名前は、その後の id を、空白か `,` まで、
+数字も含めて丸ごと読みます。
+`flow click 1click ;A` は行を分け、`flow click click ;A` は保ちます。
 最後のstyleが空で、その行に空の説明ブロックが続く場合も同じ行に保ちます。
 `linkStyle 0 interpolate basis accDescr {} ;` のような、番号でリンクを指し、
 `interpolate` のほかにスタイルを持たない `linkStyle` 文は、
@@ -2792,6 +3687,24 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 `themeCSS` がリンクに与える塗りがそのリンクに付きます。
 
 [fixture: kept-lines/word-separator-kept]
+[fixture: kept-lines/word-after-a-number-separator-kept]
+[fixture: kept-lines/word-after-a-v-separator-kept]
+[fixture: kept-lines/word-after-a-string-separator-kept]
+[fixture: kept-lines/accessibility-word-after-a-number-separator-kept]
+[fixture: kept-lines/accessibility-word-after-a-number-separator-split]
+[fixture: kept-lines/separator-before-empty-statement-and-colon-split]
+[fixture: kept-lines/separator-before-empty-statement-and-colon-in-a-global-split]
+[fixture: kept-lines/separator-before-directive-on-a-later-line-in-a-global-split]
+[fixture: kept-lines/ignored-separator-before-directive-on-a-later-line-split]
+[fixture: kept-lines/separator-before-directive-between-semicolons-and-colon-split]
+[fixture: kept-lines/separator-before-directive-on-the-next-line-kept]
+[fixture: kept-lines/separator-before-directive-on-a-later-line-between-separators-kept]
+[fixture: kept-lines/separator-after-accessibility-value-ending-in-a-word-split]
+[fixture: kept-lines/separator-after-click-context-id-split]
+[fixture: kept-lines/separator-after-click-context-word-kept]
+[fixture: kept-lines/name-ending-in-a-word-split]
+[fixture: kept-lines/acc-descr-after-a-number-separator-split]
+[fixture: kept-lines/acc-descr-after-a-number-before-a-member-colon-split]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。
@@ -2858,6 +3771,15 @@ mermaid.js は、そのような文の直後の `end` を拒否するからで�
 詳しくは [Click statements](#click-statements) を参照してください。
 
 [fixture: click-statements/erased-click-in-flow-then-empty-line-then-end]
+
+空行の後に、その `end` の行にあるディレクティブの行が続くときは、
+空行はディレクティブの前に残し、`end` の前には足しません。
+`flow Alpha`、`click A href click "/go"`、空行、`%%{wrap}%% end` は、
+`%%{wrap}%%` の前に空行を 1 つ置いて印字します。
+空行の前に `;` だけの行があるときも同じです。
+
+[test: agentflow: an empty line before directives on the line of end after an erased click]
+[test: agentflow: a semicolon line and an empty line before directives on the line of end]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA\n%% c\n\n\nB"`。
 
@@ -3211,6 +4133,50 @@ agentflow-beta TB
     A
   end
 ```
+
+`A[x`、U+2028、`%% direction LR`、改行、`]` のように、
+ラベルに含まれないコメントが U+2028 や U+2029 に続くとき、
+その前の文字を空白として印字すると、コメントは同じ行で文字の後に続きます。
+コメントに `direction`、空白、方向の値があり（値は次の行でもかまいません）、
+コメントの中の `direction` より前に U+2028 も U+2029 もないと、
+その行は方向の行になり、mermaid.js はテキストを拒否するか、
+そこから方向を読みます。
+そのため、そのコメントが文の最初の行にあるときは、
+その行を書かれたまま印字します。
+そのようなコメントを持つ `flow` や `connector` の見出しも同じで、
+`flow` の見出しには、その段の字下げを付けます。
+コメントが後の行にあるときは、文を書かれたまま印字します。
+ただし、その前にある複数の行にわたる裸のラベルには、
+ほかの場所と同じく引用符を付けます。
+詳しくは [同じに描かれるラベル](./compatibility.ja.md#同じに描かれるラベル)
+を参照してください。
+ラベルの中では方向の行は読まれません。
+そのため、コメントを持つ形、リンク、見出しが、
+コメントより前の最後の改行より前から始まるとき、
+またはコメントの行にある引用符付きの文字の U+2028 や U+2029
+より前から始まるときは、整形します。
+
+[test: agentflow: formats a label whose comment after U+2028 holds direction without a value]
+[test: agentflow: formats a heading whose comment holds direction without a value]
+[test: agentflow: formats a label whose comment follows a U+2028 of a quoted label]
+[test: agentflow: formats a heading whose comment follows a U+2028 of a quoted title]
+[test: agentflow: formats a label whose comment stands after a line break in the brackets]
+[test: agentflow: formats a link label whose comment stands after a line break after the |]
+[test: agentflow: formats a label whose comment with a directive follows a line break in a quoted label]
+[test: agentflow: keeps a link label where the brackets of an earlier label close before the comment]
+[test: agentflow: keeps a label as written where only the later direction in the comment has a value]
+[test: agentflow: quotes a bare label before a link label that stays as written]
+[test: agentflow: keeps a label as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a quoted label as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a label as written where the direction after U+2029 has its value on the next line]
+[test: agentflow: keeps a label as written where a directive stands before the comment with a direction]
+[test: agentflow: keeps a link label as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a flow heading as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a connector as written where a comment after U+2029 holds a direction]
+[test: agentflow: formats a label with a comment after U+2028 that holds no direction]
+[test: agentflow: keeps as written a statement whose second line holds a comment with a direction]
+[test: agentflow: keeps as written a link label on a later line with a comment with a direction]
+[test: agentflow: formats a label with a comment whose direction follows another U+2029]
 
 ### Accessibility
 
@@ -4296,7 +5262,55 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/click-then-empty-description-block-kept]
 [fixture: click-statements/empty-forms-then-empty-description-block-kept]
 
-1 列目に置くのは、その行だけです。
+コンテナの `end` の行で、`end` の前にあるのが、
+閉じていて互いに接する指令だけなら、その指令は独立した行に移ります。
+詳しくは [ディレクティブ](#directives) を参照してください。
+この文がその行の最後に来て、`end` の行がその次の行なら、
+指令は文の直後の行の 1 列目に置き、文の後の空白は印字しません。
+文と `end` の行の間に `;` 1 つだけの行があり、
+文の行の終わりに空白がないときも同じで、`click A href click "/go"`、
+`;` だけの行、`%%{wrap}%% end` は、`;` を除いて印字します。
+文と `end` の行の間に空行があるときは、指令を文と同じ字下げにし、
+文の後の空白はやはり印字しません。
+そのような指令が文の行の `;` の後にあるときは、
+次の行にあるときと同じように印字します。
+`click A href click "/go" ;%%{wrap}%% end` は、
+`;` とその前の空白を除いて印字します。
+指令の間に空白があると、指令を取り除いた行が空白だけの行になるので、
+直前の `;` の行や、文の行の `;` の前の空白は残します。
+最後の指令が閉じていないときは、後ろの改行も取り除くので、
+その行は空の行を残しません。
+このとき、直前の `;` の行や文の行の空白は残し、
+その指令が取り除く空白は印字しません。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
+`%%{wrap x %%{wrap}%% end` のように最後の指令が閉じていれば、
+前に閉じていない指令があっても、印字は変わりません。
+
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-touching-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-global-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directive-and-semicolon-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-closed-and-unclosed-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-and-tab-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-and-closed-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-and-closed-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-empty-line-then-unclosed-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-comment-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-directive-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-global-then-semicolon-and-directive-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-spaced-directives-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-unclosed-directive-and-end-on-one-line]
+
+指令だけ、または空の説明ブロックだけの行のうち、
+1 列目に置くのは文の直後の行だけです。
 空行、コメント行、指令だけの行、空の説明ブロックだけの行の後では、
 指令や空の説明ブロックが残す空白を mermaid.js が受け付けるので、
 そこのそれらの行は、ブロックの中のほかの行と同じく、文の字下げに置きます。
@@ -4304,6 +5318,16 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 文の後にそれらの行が 2 行続くときは、指令と空の説明ブロックのどちらの行でも、
 1 行目を 1 列目に、2 行目を字下げに置きます。
 1 行目が取り除かれると、空の行になるからです。
+1 行目が閉じていない指令で終わるときは、その指令が改行も取り除くので、
+2 行は 1 つの行になります。
+その行は、始まりを除いて書かれたままに印字します。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
+その行に指令と空の説明ブロックしかないときは、1 列目から始めます。
+ほかのものもあるときは、文と同じ字下げにします。
+2 行目が `%%{wrap}%%;` のときの、そこに残る `;` や、
+2 行目も閉じていない指令で終わるときの、その下の文がそうです。
 行の初めか終わりで落とされる `;` は数えないので、
 `%%{init: {}}%%;` も `;%%{init: {}}%%` も指令だけの行です。
 コメント行と、後ろにコメントが続く指令の行は、文の字下げのままでも読まれるので、
@@ -4318,6 +5342,12 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-lines]
 [fixture: click-statements/erased-click-then-directive-line-then-indented-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-indented-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-empty-description-block]
+[fixture: click-statements/erased-click-then-block-and-unclosed-directive-line-then-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-directive-and-semicolon-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-lines-then-statement]
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-comment-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-line-then-comment-line-then-directive-line]
@@ -4337,6 +5367,72 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-then-empty-description-block-then-directive-line]
 [fixture: click-statements/erased-click-then-semicolon-and-directive-on-one-line]
 [fixture: click-statements/erased-click-then-empty-description-block-and-comment-ending-with-semicolon]
+
+文の直後の行の 1 列目に来る `;` は、文の行の終わりの空白を一緒に落とします。
+その空白がないと、mermaid.js はこの `;` を文として読みません。
+そのため、`;%%{wrap x` と次の行の `%%{wrap}%%` のように、
+同じ行の後ろにコメント、指令、空の説明ブロックしかないとき、
+この `;` は印字しません。
+`%%{init: {}}%%;%%{wrap x` のように前に指令が接するときと、
+前に `;` だけの行があるときも同じです。
+それらの `;` だけの行も印字しません。
+
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-and-comment]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-and-touching-comment]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-and-comment-ending-with-semicolon]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-directive-and-comment-ending-with-semicolon]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-empty-description-block]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-at-the-end]
+[fixture: click-statements/erased-click-and-touching-directive-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-directive-and-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-then-semicolon-line-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-directive-and-semicolon-and-unclosed-directive-line]
+[test: agentflow: a U+2028 after a semicolon that is left out after a click]
+
+閉じていない指令は `;%%{wrap x` を次の行とつなぎます。
+このような行では、同じ行の後ろに文か別の `;` があるとき、
+同じ行の前に別の `;` があるとき、指令の後に空白を挟むとき、
+前にコメント行か空行があるとき、文の行で空白の後に指令があるときは、
+`;` を残します。
+`;%% c;` のように、`;` の直後が `;` で終わるコメントのときは、
+字下げの後に印字するので、`;` も空白も残します。
+
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-semicolon-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-then-statement]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolons-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-comment-line-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-comment-line-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-empty-line-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-directive-and-spaced-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-and-spaced-directive-then-semicolon-and-unclosed-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-comment-ending-with-semicolon]
+
+`;` の前に指令があり、行末を取り込む指令の後にコメントがあるときは、
+たとえば `%%{init: {}}%%;%%{wrap x` と次の行の `%%{wrap}%% %% c` では、
+行を書いたまま 1 列目に印字します。
+字下げすると mermaid.js が拒否するためです。
+その行の指令がすべて閉じていれば、`;` を印字せず、行を字下げします。
+
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-directive-and-semicolon-and-unclosed-directive-line-and-comment]
+[fixture: click-statements/erased-click-then-directive-and-semicolon-and-unclosed-directive-line-and-comment]
+[fixture: click-statements/erased-click-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-statement]
+[fixture: click-statements/erased-click-in-flow-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-end]
+[fixture: click-statements/erased-click-in-global-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-end]
+[fixture: click-statements/erased-click-then-directive-and-semicolon-and-directive-and-comment]
+
+flow と `global` の中では、その空白の後の `;` は要素なので、
+`;` も空白も残します。
+その空白がなければ要素ではないので、`;%%{wrap x` の `;` は印字しません。
+`;` だけの行は残します。
+詳しくは [Semicolons](#semicolons) を参照してください。
+
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-end]
+[fixture: click-statements/erased-click-in-global-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-unclosed-directive-line-then-end]
+[fixture: click-statements/erased-click-in-global-then-semicolon-and-unclosed-directive-line-then-end]
 
 `click A href click "/u" ;` と、後ろにタブが続く `click A href click "/u"` と、
 `click A href click "/u"%%{init: {}}%% ;` は、その行の最後に文が来ます。
@@ -4541,11 +5637,12 @@ mermaid.js は、その行を `;` で始まる行として読み、
 `;` の後ろにコメントだけが続く行は、そのような行ではありません。
 `;%% c;` は、書かれたままに残るとき、文の字下げに置きます。
 `;` だけの行の次が空行、コメント行、互いに接する指令だけの行、
-指令の間に `;` がある行、空の説明ブロックで始まる行、
-`;` で始まって 1 列目に置く行、テキストの終わりのときは、
-その `;` だけの行を落とします。
+空の説明ブロックで始まる行、`;` で始まって 1 列目に置く行、
+テキストの終わりのときは、その `;` だけの行を落とします。
 `;%% c` のように、`;` と同じ行にコメントがあるときも、`;` を落とします。
-指令の間に `;` がある行とは、`%%{init: {}}%%;%%{init: {}}%%` のように、
+次が、指令の間に `;` がある行のときは、最上位でだけ落とし、
+flow や `global` の中では残します。
+ここで言うのは、`%%{init: {}}%%;%%{init: {}}%%` のように、
 `;` の前の指令が互いに接する行です。
 `%%{init: {}}%% %%{init: {}}%%;%%{init: {}}%%` のように、
 その指令の間に空白があるときは、`;` を落とした行が、
@@ -4580,6 +5677,9 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 [fixture: click-statements/erased-click-in-flow-then-directive-semicolon-and-end-on-one-line]
 [fixture: click-statements/erased-click-then-directive-and-empty-description-block]
 [fixture: click-statements/erased-click-then-semicolon-line-then-empty-description-block]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directives-around-semicolon-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-global-then-semicolon-line-then-directives-around-semicolon-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directives-around-semicolon-then-end]
 [fixture: click-statements/erased-click-then-semicolon-and-comment-line-then-statement]
 [fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-statement]
 [fixture: click-statements/erased-click-in-global-then-semicolon-line-then-end]

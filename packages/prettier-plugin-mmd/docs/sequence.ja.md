@@ -151,13 +151,34 @@ mermaid.js は `;` を改行と同じに読むからです。
 
 [fixture: statements-one-per-line/split]
 
-mermaid.js の行単位の規則が無視する `;` を含む行は、flowchart と同じく、
-その行の文と、
-`;` を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)を参照）。
+説明ブロックの中の `;` や、mermaid.js の行単位の規則が無視する `;` のように、
+閉じたディレクティブの外にあって残り、文を区切らない `;` がある行は、
+flowchart と同じく、その行の文と、
+`;` を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
+[fixture: statements-one-per-line/semicolon-line-kept]
+[fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-message-id]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
+
+値の `;` がディレクティブで残りの値から切り離されていて、その値の文を持ち、
+その `;` で終わる行に印字すると行の規則がその `;` を無視するときも、
+行の文は残します。
+`loop style:#x%%{a}%%;;A->>B:hi;` は 1 行のままにします。
+`loop style:#x%%{a}%%;` だけの行にすると、
+実体参照 `#x;` の `;` が失われるからです。
+前の文の `style:#x` は数えません。
+その文は自分の行に移るためです。
+その `;` が行を残すのは、値の後ろに、
+行の中で文か分かれ目か `end` が続くときだけです。
+
+[fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-header]
+[fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-message]
+[fixture: statements-one-per-line/style-word-of-a-statement-before-a-parted-semicolon-split]
+[fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-before-an-end]
+[fixture: statements-one-per-line/parted-entity-semicolon-with-nothing-after-it-split]
 
 入力
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/sequence/statements-one-per-line/split-input.mmd)):
@@ -2028,11 +2049,73 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 `A->>B: x;end #;` は `A ->> B: x; end #;` と印字します。
 コメントがないと、`x` の後の `;` は 2 回目の整形で落ち、
 行の文も別の行に印字するからです。
+ディレクティブで残りの値から切り離された値の `;` は、
+`end` の前のテキストを残す `;` に数えません。
+`A->>B: style:#35%%{a}%%;; end %% c; d;` は 1 行のままです。
 
 [fixture: statements-one-per-line/end-semicolon-dropped-where-the-end-goes-to-its-own-line]
 [fixture: statements-one-per-line/end-space-semicolon-dropped-where-the-end-goes-to-its-own-line]
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-a-separator-semicolon]
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
+[fixture: statements-one-per-line/end-kept-after-a-parted-value-and-a-separator]
+
+そうした `end` や、単独の行に移る区切りの後ろの、間が空白、ディレクティブ、
+ほかのそういう `;` だけの、文を区切る `;` も、
+`;` の後にコメントもディレクティブも続かなければ落とします。
+`A->>B: #35;; end; end` は、`A ->> B: #35;;`、`end`、`end` に印字し、
+`end%%{a}%%;` は `end %%{a}%%` に、
+`end; %%{a}%%;` は `end; %%{a}%%` に印字します。
+
+[fixture: statements-one-per-line/separator-semicolon-after-an-end-before-an-end-dropped]
+[fixture: statements-one-per-line/separator-semicolon-before-a-directive-after-an-end-kept]
+[fixture: statements-one-per-line/separator-semicolon-after-a-directive-after-an-end-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-a-directive-with-a-semicolon-after-an-end-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-a-divider-on-its-own-line-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-a-divider-before-an-end-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-an-else-after-a-style-line-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-an-and-after-a-style-line-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-an-option-after-a-style-line-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-a-kept-semicolon-before-a-directive-dropped]
+
+自分の行に移る分かれ目は、間が `;` と空白だけの前の `end` を、
+同じ行に残しません。
+`A->>B: #35;; end; else` は、`A ->> B: #35;;`、`end`、`else` に印字します。
+テキストを持つ分かれ目のように行に残るものは、`end` も残します。
+`A->>B: #35;; end; else y;` は 1 行のままです。
+
+[fixture: statements-one-per-line/end-before-a-divider-that-goes-to-its-own-line]
+[fixture: statements-one-per-line/end-kept-before-a-divider-that-stays]
+[fixture: statements-one-per-line/separator-semicolon-before-an-end-and-a-divider-dropped]
+[fixture: statements-one-per-line/end-with-an-ignored-semicolon-before-a-divider]
+
+`end` や分かれ目が自分の行に移るのは、印字する行でも、
+どの `;` も書かれた行と同じに読まれるときだけです。
+値の `;` はどれも読まれ、どの区切りの前の文も終わります。
+行の規則が無視する区切りの代わりを改行がするのは、
+mermaid.js がその改行を読むときだけです。
+`autonumber` 文、participant や actor のデータブロック、
+そのどちらかに続く空の説明ブロックの後で、ディレクティブの脇などに空白が残ると、
+改行は読まれません。
+そのため、値の `;` が失われる `accDescr {style:#35%%{a}%%;} end # c; x` も、
+`autonumber` の後の改行が失われる
+`A->>B: style:#x;;autonumber %%{b}%%; end %% c;` も、`end` を行に残します。
+ほかの文の後の改行は読まれるので、
+`A->>B: style:#x;;accDescr {} %%{b}%%; end %% c;` は `end` を残しません。
+ディレクティブもコメントも脇にない `;` の前の空白は印字しないので、
+`A->>B: style:#x;;autonumber ; end %% c;` も `end` を残しません。
+
+[fixture: statements-one-per-line/end-kept-where-a-value-would-lose-its-semicolon]
+[fixture: statements-one-per-line/end-kept-where-a-dropped-semicolon-would-lose-a-value]
+[fixture: statements-one-per-line/end-kept-where-a-block-value-would-lose-its-semicolon]
+[fixture: statements-one-per-line/end-kept-where-autonumber-would-not-read-the-line-break]
+[fixture: statements-one-per-line/end-kept-where-a-directive-after-the-semicolon-leaves-whitespace]
+[fixture: statements-one-per-line/end-moved-where-the-printed-autonumber-has-no-whitespace]
+[fixture: statements-one-per-line/end-kept-where-a-directive-leaves-whitespace-after-a-data-block-or-autonumber]
+[fixture: statements-one-per-line/end-moved-after-a-description-block-that-a-semicolon-parts]
+[fixture:
+statements-one-per-line/end-moved-after-a-participant-alias-ending-in-a-brace]
+[fixture:
+statements-one-per-line/autonumber-gap-before-a-comment-kept]
 
 次の行の分かれ目（`else`、`and`、`option`）は、どの文とも同じく、
 それ自身の文です。
@@ -2354,8 +2437,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。
   [セミコロン](./flowchart.ja.md#セミコロン)を参照）が、これに当たります。
-  C4、class、state の図で、隙間より後ろに、
-  ほかの U+2028 と U+2029 を挟まずに `direction`、空白、
+  C4、class、state の図と、ER 図の `style` 文と `classDef` 文で、
+  隙間より後ろに、ほかの U+2028 と U+2029 を挟まずに `direction`、空白、
   その図種の方向の値が続くときも、記号の前の隙間を書かれたまま残します。
   語の中にある場合と、ディレクティブが `direction` を分ける場合も同じです。
   方向の行は、`direction` より前の最後の U+2028 か U+2029 から行全体を取るので、
@@ -2363,6 +2446,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   C4 の `accTitle`、U+2028、`: direction LR` は拒否されるようになり、`class A`、
   U+2028、`["x direction LR"]` と、`state`、U+2028、
   `"direction LR" as A` は描きが変わります。
+  ER 図は `style` 文と `classDef` 文の記号を方向の行より後に読むので、
+  `style A x:y,`、U+2028、`:direction LR` は、
+  空白に替えると方向の行として読まれます。
   class の namespace の本体と、class 図か C4 図で手前の方向の行が勝つ所も、
   書かれたまま残します。
   state 図の方向の行は、U+2028 や U+2029 で区切られていなければ行の全体を取り、
@@ -2428,8 +2514,6 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
 
   ここで見るのは、書かれた行から、整形がその末尾で落とす `;` を除いたものです。
-  ただし ER 図では、引用符の中の `;` が行の文をまとめて残すとき、
-  末尾で落とす `;` も数えます。
   agentflow、sequence、quadrant、xychart の図で、`;` が行の文をまとめて残さず、
   文をそれぞれの行に印字するときは、隙間を持つ文と、
   その行でその文の後に印字するものだけを見ます。
@@ -2557,6 +2641,16 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before the colon of an accTitle line of an ER diagram with direction and a value]
   [test: U+2028 before the colon of an accTitle line of a requirement diagram with direction and a value]
   [test: U+2028 before the comment of an ER attribute that holds direction and a value]
+  [test: ER: keeps U+2028 before the colon of a style that a direction line follows]
+  [test: ER: keeps U+2028 before the colon of a classDef that a direction line follows]
+  [test: ER: keeps U+2029 before the colon of a first style that a direction line follows]
+  [test: ER: keeps U+2028 before the colon of a style in a subgraph that a direction line follows]
+  [test: ER: keeps U+2028 before the colon of a style that a direction with its value on the next line follows]
+  [test: ER: prints U+2028 before the colon of a style as a space where the direction line follows U+2029]
+  [test: ER: prints U+2028 before the colon of a style as a space where no direction value follows]
+  [test: class: prints {} for an empty description block with U+2028 before a direction line]
+  [test: class: prints {} for an empty description block with U+2029 before a direction line that starts with %%]
+  [test: state: prints {} for an empty description block with U+2028 before a direction line]
   [test: U+2028 between an id and an arrow]
   [test: U+2029 between an arrow and an id]
   [test: U+2028 between an id and `as`]
@@ -2811,6 +2905,16 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 空白を 1 つ置くからです（`x = 1;/* c */` は `x = 1; /* c */` と印字されます）。
 
 [fixture: directives/line-end-touching-spaced]
+[fixture: directives/line-end-after-a-divider-on-its-own-line-spaced]
+[fixture: directives/line-end-after-a-divider-on-its-own-line-before-a-semicolon-spaced]
+
+そのようなディレクティブの後にある、行の規則が無視する `;` は、
+行を書いたまま印字するときを除いて取り除き、
+ディレクティブの前には同じように空白を置きます。
+独立した行に移る `end` の後では、`end%%{x}%%;` を `end %%{x}%%` と印字します。
+
+[fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
+statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
@@ -3241,6 +3345,12 @@ sequenceDiagram
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -3290,6 +3400,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: sequence line-separator-after-the-opening-brace]
 [test: accessibility blocks: sequence whitespace-before-line-separators-kept]
 [test: accessibility blocks: sequence whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: sequence line joined by a comment line keeps its spaces]
+[test: accessibility blocks: sequence line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。

@@ -53,6 +53,50 @@ treemap
     "HeadingChild": 3
 ```
 
+`;` があると、
+ヘッダーの行は 1 行のまま残ることがあります（[Semicolons](#semicolons)
+を参照）。
+その行にあるセクションの字下げは、そこでセクションの前に印字される空白を、
+ディレクティブを除いて数えたものです。
+名前とクラス（`:::aa`）の行か、
+それに続けて印字される文の行が書かれたまま残るときは、
+書かれたスペースとタブのすべてです。
+それ以外では 1 つで、セクションがヘッダーに接するときはありません。
+続けて印字される文は、名前とクラスの最後の行で始まり、その行に残る文です。
+そのような文の最後の行で始まり、同じように残る文も含みます。
+mermaid.js は、それより深く字下げした行をセクションの子として読み、
+ほかの行を横に並ぶ行として読みます。
+直前のクラス定義に接する行には、字下げがありません。
+そのため、後の行が木の通りに読まれなくなる場合は、
+セクションを自分の行へ移します。
+移した行は自分の深さに字下げし、前に書かれた空白は印字しません。
+したがって `treemap-beta "A;"`、改行、`"B": 1` は、`treemap` の次に、
+`"A;"` と `"B": 1` を 1 段下げて印字します。
+移すセクションの前のディレクティブは行の先頭に来ます。
+その後ろの空白は、
+字下げより広くなる分を詰めます（[Directives](#directives) を参照）。
+
+[fixture: treemap/header/section-moved-before-a-root]
+[fixture: treemap/header/touching-section-moved]
+[fixture: treemap/header/section-moved-before-a-title]
+[fixture: treemap/header/section-moved-before-comment-and-empty-lines]
+[fixture: treemap/header/verbatim-section-moved]
+[fixture: treemap/header/section-moved-with-tab-indentation]
+[fixture: treemap/header/two-line-section-moved-with-tab-indentation]
+[fixture: treemap/header/directive-before-a-moved-section]
+[fixture: treemap/header/directive-before-a-moved-verbatim-section]
+[fixture: treemap/header/section-kept-with-its-children]
+[fixture: treemap/header/section-kept-with-a-one-column-step]
+[fixture: treemap/header/section-kept-with-written-spaces]
+[fixture: treemap/header/two-line-section-kept-with-written-spaces]
+[fixture: treemap/header/section-kept-before-a-kept-description]
+[fixture: treemap/header/section-kept-before-a-kept-description-after-its-class]
+[fixture: treemap/header/two-line-section-kept-before-a-kept-description]
+[fixture: treemap/header/two-line-section-kept-before-a-later-kept-description]
+[fixture: treemap/header/directive-before-a-kept-verbatim-section]
+[fixture: treemap/header/section-kept-before-a-touching-class]
+[fixture: treemap/header/leaf-kept]
+
 ### Indentation
 
 AST の `children` から、書かれた順に親を読みます。
@@ -213,6 +257,14 @@ ER 図では属性ブロックの `}` の後の文も次の行に置きます。
 これらの leaf とコロンの空白をそろえます。
 タイトルやクラスのスタイルが既に所有する文字は、1 つの値であり、
 別文にはしません。
+
+残る `;` がある行に、section か leaf と、ほかの文が並ぶときは、
+本体は書かれたまま残ります。
+`"a;": 1 "b": 2` がそうです。
+すでにコロンの形に変えた説明ブロックは別です（詳しくは、
+[セミコロン](#semicolons)を参照）。
+
+[fixture: semicolons/body-kept]
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -1913,6 +1965,12 @@ accDescr {
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -1964,6 +2022,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: treemap no-break-space-before-brace-one-space]
 [test: accessibility blocks: treemap whitespace-before-line-separators-kept]
 [test: accessibility blocks: treemap whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: treemap line joined by a comment line keeps its spaces]
+[test: accessibility blocks: treemap line joined by a comment line before the brace]
 
 ### Long lines
 

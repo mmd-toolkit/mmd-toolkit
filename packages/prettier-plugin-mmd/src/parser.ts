@@ -2,10 +2,16 @@ import type { Parser, ParserOptions } from "prettier"
 import type { Node, Position, Range, Root } from "@mmd-toolkit/ast"
 import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
-import { rewriteDescriptionBlocks } from "./printers/accessibility-form.ts"
+import { readOpenYaml } from "./printers/acc-value-join.ts"
+import {
+  prepareDescriptionBlocksAndCynefinLines,
+  writeMemberSpacing,
+} from "./printers/accessibility-form.ts"
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
+import { trimLineEndsAfterTitleSemicolons } from "./printers/graph-kept-lines.ts"
+import { breakRailroadCallLines } from "./printers/railroad-layout.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
@@ -43,6 +49,14 @@ export interface FormattedDocument {
   readonly root: Root
   /** The same text printed without moving or removing double quotes. */
   readonly keptQuotes?: FormattedDocument
+  /**
+   * The same text with what a hidden yaml block leaves open kept as written,
+   * and what the layout must leave as it is to be printed instead
+   * (docs/compatibility.md, Accessibility lines that the oldest version reads
+   * to the end).
+   */
+  readonly keptOpenYaml?: FormattedDocument
+  readonly openYaml?: string
   /** The printer of the diagram type, chosen once while parsing. */
   readonly printDiagram: DiagramPrinter
   /** The source text with the tree, for the printers. */
@@ -80,47 +94,72 @@ export function parseDocument(
   options?: ParserOptions<MermaidAst>,
 ): FormattedDocument {
   const written = parseText(text)
+  const document = prepareDocument(written, options)
+  const openYaml = readOpenYaml(written.source)
+  if (openYaml === undefined) return document
+  const kept = parseText(written.source.text, false, true)
+  return {
+    ...document,
+    openYaml,
+    keptOpenYaml: prepareDocument(kept, options),
+  }
+}
+
+/**
+ * What the printed `text` holds of what a hidden yaml block leaves open (see
+ * `readOpenYaml`), or undefined where it holds nothing or does not parse.
+ */
+export function readPrintedOpenYaml(text: string): string | undefined {
+  try {
+    return readOpenYaml(parseText(text).source)
+  } catch {
+    return undefined
+  }
+}
+
+/** Reads the text again where a layout needs it written in another way. */
+function prepareDocument(
+  written: FormattedDocument,
+  options: ParserOptions<MermaidAst> | undefined,
+): FormattedDocument {
+  const text = written.source.text
   // Whitespace at the ends of the lines that a directive takes after a word is
   // left out before the text is printed. mermaid.js reads both texts the same,
   // so an error in reading the shorter one is a fault of the plugin and is
   // thrown.
   const trimmed = trimLineEndsAfterWordArguments(text, written.root.directives)
-  const argumentsTrimmed = trimmed === undefined ? written : parseText(trimmed)
+  const argumentsTrimmed =
+    trimmed === undefined
+      ? written
+      : parseText(trimmed, false, written.source.keepsOpenYaml)
   // The same holds for the blanks after a directive that ends a title or
   // accessibility line.
   const shortened = trimLineEndsAfterDirectives(
     argumentsTrimmed.source.text,
     argumentsTrimmed.root,
   )
-  const document =
-    shortened === undefined ? argumentsTrimmed : parseText(shortened)
+  const document = readAgain(argumentsTrimmed, shortened)
+  const titled = readAgain(
+    document,
+    trimLineEndsAfterTitleSemicolons(document.source),
+  )
   // A separator beside a line feed that is joined after a directive is printed
   // as a space, so the document is read again with it written so
   // (docs/compatibility.md, Line breaks after a directive).
-  const spaced = readAgain(
-    document,
-    spaceSeparatorsBeforeJoins(document.source),
-  )
+  const spaced = readAgain(titled, spaceSeparatorsBeforeJoins(titled.source))
   // Read the line ends that C4 prints before deciding which descriptions
   // end their line, including those rewritten before layout.
   const broken = readAgain(
     spaced,
     breakC4DescriptionLines(spaced.source, options),
   )
-  // Keep the same description lines even when other blocks are rewritten
-  // before layout (docs/compatibility.md, A description block on one line).
-  const { type } = broken.source.root.body
-  const { text: rewritten, verbatim } = rewriteDescriptionBlocks(
-    broken.source,
-    type === "FlowchartDiagram"
-      ? flowchartLayouts
-      : type === "AgentflowDiagram"
-        ? agentflowLayouts
-        : undefined,
+  // Read the argument lines of railroad calls before deciding which lines
+  // stay together (docs/railroad.md, Semicolons).
+  const calls = readAgain(
+    broken,
+    breakRailroadCallLines(broken.source, options),
   )
-  const result = readAgain(broken, rewritten)
-  const lines = result === broken ? verbatim.keys() : verbatim.values()
-  const final = keepDescriptionLines(result, new Set(lines))
+  const final = splitDescriptionLines(calls)
   const { source } = final
   if (
     source.quoteMarks === undefined ||
@@ -132,9 +171,59 @@ export function parseDocument(
   return {
     ...final,
     keptQuotes: keepDescriptionLines(
-      parseText(source.text, true),
+      parseText(source.text, true, source.keepsOpenYaml),
       source.verbatimDescriptionLines,
     ),
+  }
+}
+
+/**
+ * The document with the lines after its description blocks split, and the
+ * description and cynefin lines that stay as written marked, so that they are
+ * kept even when other blocks are rewritten before layout
+ * (docs/compatibility.md, A description block on one line).
+ *
+ * A split is judged by the members of the text as it is read, and the spacing
+ * of the layouts can change them. So while the members keep a line from being
+ * split, the text is read again: with the other lines split, or, where no line
+ * is left to split, with the spacing that changes the members written, if a
+ * line can then be split (docs/flowchart.md, Statements one per line). It is
+ * read again as well while the part of a line that a block written over lines
+ * moves to a line of its own is left to judge there. Each round that goes on
+ * turns a block into its `:` form, so the rounds end.
+ */
+function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
+  let current = document
+  for (;;) {
+    const { type } = current.source.root.body
+    const graph =
+      type === "FlowchartDiagram"
+        ? flowchartLayouts
+        : type === "AgentflowDiagram"
+          ? agentflowLayouts
+          : undefined
+    const { text, verbatim, keptByMembers, deferred } =
+      prepareDescriptionBlocksAndCynefinLines(current.source, graph)
+    const split = readAgain(current, text)
+    if (split !== current) {
+      if (!keptByMembers && !deferred) {
+        return keepDescriptionLines(split, new Set(verbatim.values()))
+      }
+      current = split
+      continue
+    }
+    const kept = keepDescriptionLines(current, new Set(verbatim.keys()))
+    if (!keptByMembers) return kept
+    // The layouts see the lines that are kept, as when they print them.
+    const spaced = readAgain(current, writeMemberSpacing(kept.source, graph!))
+    if (spaced === current) return kept
+    const next = readAgain(
+      spaced,
+      prepareDescriptionBlocksAndCynefinLines(spaced.source, graph).text,
+    )
+    // Where no line can be split even so, the spacing is left to the layouts.
+    if (next === spaced) return kept
+    current = next
   }
 }
 
@@ -160,7 +249,7 @@ function readAgain(
 ): FormattedDocument {
   if (rewritten === undefined) return document
   try {
-    return parseText(rewritten)
+    return parseText(rewritten, false, document.source.keepsOpenYaml)
   } catch {
     return document
   }
@@ -170,6 +259,7 @@ function readAgain(
 function parseText(
   text: string,
   keepsWrittenQuotes = false,
+  keepsOpenYaml = false,
 ): FormattedDocument {
   const range: Range = [0, text.length]
   let root: Root
@@ -192,6 +282,7 @@ function parseText(
       textRules?.keepsCommentLines,
       keepsWrittenQuotes,
       chooseQuoteMarks(text),
+      keepsOpenYaml,
     ),
     textRules,
   }

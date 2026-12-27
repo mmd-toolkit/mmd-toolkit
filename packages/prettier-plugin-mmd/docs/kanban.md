@@ -36,8 +36,9 @@ Some words are used in the rules below:
   or a data block, as in `S[x] %% note`. The known divergence
   [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.md)
   defines both.
-- A **kept line** is a line that holds a `;`. The text of its node stays as
-  written (see [Line rule and kept lines](#line-rule-and-kept-lines)).
+- A **kept line** is a line that holds a `;` outside closed directives. The text
+  of its node stays as written (see
+  [Line rule and kept lines](#line-rule-and-kept-lines)).
 
 The parser rejects some boards, and the plugin then reports a syntax error and
 leaves the text as it is; the printer repairs nothing (see
@@ -1204,21 +1205,24 @@ line-rule-and-kept-lines/line-rule-comment-move] [fixture:
 line-rule-and-kept-lines/line-rule-classdef-and-style] [fixture:
 line-rule-and-kept-lines/line-rule-two-semicolons]
 
-So a line that holds a `;` is a kept line: the text of its node, and the comment
-or the directive on the line, stay as written, with the gaps between them and
-the whitespace between a `:` and a `#`. This holds wherever the `;` stands: in
-an id (`astyle:#x;y`), a label, an icon (`::icon(style:#x;y)`), a class, a data
-block, a comment, or a directive, and it holds whether the rule applies to the
-line or not. A `style` that is in upper case (`aStyle`), a `:` and a `#` with
-whitespace between them (`style: #x;`), no `#`, or a `;` on another line of a
-multi-line label do not make the rule apply, and the text is kept all the same.
-The `;` changes none of what stays: the text of a node stays as written on a
-line with no `;` too (see [Shapes](#shapes), [Labels](#labels), and
-[Quotes](#quotes)), and so does the text after a node on its line, such as
-`A ::icon(x)`, which is part of one node (see
-[Icons and classes](#icons-and-classes)).
+So a line that holds a `;` outside closed directives is a kept line: the text of
+its node, and the comment or the directive on the line, stay as written, with
+the gaps between them and the whitespace between a `:` and a `#`. This holds
+wherever that `;` stands: in an id (`astyle:#x;y`), a label, an icon
+(`::icon(style:#x;y)`), a class, a data block, or a comment, and it holds
+whether the rule applies to the line or not. A `;` inside a closed directive
+makes no kept line, since mermaid.js removes the directive before it reads the
+line: in `a[x]    %%{a;}%%`, the gap becomes one space. A `style` that is in
+upper case (`aStyle`), a `:` and a `#` with whitespace between them
+(`style: #x;`), no `#`, or a `;` on another line of a multi-line label do not
+make the rule apply, and the text is kept all the same. The `;` changes none of
+what stays: the text of a node stays as written on a line with no `;` too (see
+[Shapes](#shapes), [Labels](#labels), and [Quotes](#quotes)), and so does the
+text after a node on its line, such as `A ::icon(x)`, which is part of one node
+(see [Icons and classes](#icons-and-classes)).
 
 [fixture: line-rule-and-kept-lines/style-segment] [fixture:
+line-rule-and-kept-lines/directive-semicolon-gap-not-kept] [fixture:
 line-rule-and-kept-lines/line-rule-kept] [fixture:
 line-rule-and-kept-lines/line-rule-wrap] [fixture:
 line-rule-and-kept-lines/line-rule-colon-space] [fixture:
@@ -1537,10 +1541,9 @@ label that is drawn differs, and another width of it draws the same (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A directive that holds a `;` after the character stays as written on the line of
-the column or of the card too (see
-[Line rule and kept lines](#line-rule-and-kept-lines)): with a comment after it,
-at the end of the text and before a line that goes on in the text, and without
-the comment, at the end of the text and before a card.
+the column or of the card too: with a comment after it, at the end of the text
+and before a line that goes on in the text, and without the comment, at the end
+of the text and before a card.
 
 [test: kanban: separator-then-comment-at-end-of-text] [test: kanban:
 paragraph-separator-then-comment-at-end-of-text] [test: kanban:
