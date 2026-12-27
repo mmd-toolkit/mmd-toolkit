@@ -2925,6 +2925,8 @@ transition would be lost. `TD` is not a state direction, so `LR direction TD` on
 the later line is joined.
 
 [fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
+[fixture: multi-line-statements/direction-value-before-direction-bt-kept]
+[fixture: multi-line-statements/direction-value-before-direction-rl-kept]
 [fixture:
 multi-line-statements/direction-value-before-one-tried-first-in-a-composite-state-kept]
 [fixture:

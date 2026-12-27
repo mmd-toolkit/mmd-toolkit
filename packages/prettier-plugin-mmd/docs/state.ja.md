@@ -3176,6 +3176,8 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字
 `TD` は state の方向ではないので、後の行が `LR direction TD` なら結合します。
 
 [fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
+[fixture: multi-line-statements/direction-value-before-direction-bt-kept]
+[fixture: multi-line-statements/direction-value-before-direction-rl-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-composite-state-kept]
 [fixture: multi-line-statements/direction-value-before-a-lower-case-one-after-text-kept]
 [fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-kept]
