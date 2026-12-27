@@ -3250,7 +3250,7 @@ whitespace-between-tokens/link-style-fill-opacity-after-comma-kept]
 
 A `linkStyle`, with link numbers or `default`, keeps it for a style that starts
 with `stroke:` too, since adding whitespace before `stroke:` changes the SVG in
-some of the versions that count where the look is `handDrawn` (see
+some of the versions that count where the text sets the look to `handDrawn` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/link-style-stroke-after-comma-kept]
@@ -6619,10 +6619,10 @@ the `TD` draws the two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The `TD` stays where a subgraph that no link joins to the outside holds, at any
 depth, a subgraph that has no direction of its own (as said above of the header,
-without the exception for one that holds its own id, which 12.3.0 with dagre
-lays out differently there), has a member, and that no link joins to the
-outside, since some of the versions and layouts that count lay the inner one out
-differently with `TD` than with `TB` (see
+without the exception for one that holds its own id, which 12.3.0 lays out
+differently there where the text sets `layout: dagre`), has a member, and that
+no link joins to the outside, since some of the versions that count lay the
+inner one out differently with `TD` than with `TB` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 In these conditions, a link between the id of a subgraph and a node inside it,
 as `A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
@@ -6639,9 +6639,9 @@ after more than one whitespace character (see
 that count and the id itself in 12.x, so the `TD` stays where the above holds
 with either of the two. Where `subgraph P` holds `subgraph  S` and
 `direction TD`, and `subGraph0 --> Z` follows, the link joins `P` to the outside
-only where the id is generated, and some of the layouts that count lay `S` out
-differently with `TD`. The other values, and the text that mermaid.js does not
-read, stay as written.
+only where the id is generated, and where the text sets `layout: dagre`, some of
+the versions that count lay `S` out differently with `TD`. The other values, and
+the text that mermaid.js does not read, stay as written.
 
 [fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
 [fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]

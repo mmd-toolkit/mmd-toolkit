@@ -6796,7 +6796,8 @@ usecase 図の `style` と `classDef` は、明示的な id を持つ関係に�
 [fixture: usecase/classes-and-styles/css-stroke-before-colon-run-collapsed]
 [fixture: usecase/classes-and-styles/css-stroke-before-colon-touching]
 
-look が `handDrawn` のときは、リンクのスタイルの先頭も読まれます。
+テキストが look を `handDrawn` にするときは、
+リンクのスタイルの先頭も読まれます。
 [`insertEdge`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/edges.js#L899)
 は、リンクのスタイルのうち、
 `stroke:` で始まる最初のもの全体を矢印の頭の色として使い、それ以上は探しません。
@@ -11899,10 +11900,12 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `cluster`、`clusters`、`cluster-label`、`nodeLabel`、`nodes`、
   `root` がそれで、これらの `classDef` は、
   `class` 文なしにすべての flow に届きます。
-  `nodes` を要素に与えるのは dagre の配置だけで、既定の配置では、
+  `nodes` を要素に与えるのは dagre の配置だけなので、このクラスが図に出るのは、
+  `layout: dagre` を設定するテキストです。
+  既定の配置では、
   対象にするどの版も図が同じです（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-  フォーマッターは配置を読まないので、
+  フォーマッターは、配置を設定しないテキストも含め、
   `nodes` をどの agentflow 図のクラスとしても扱います。
   プロパティを名指さない 2 つ目の `classDef` は、1 つ目を取り消しません。
   クラス `default` はどの flow にも届かず、
@@ -12293,8 +12296,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
 - state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明。
-  `flowchart.htmlLabels` が `false` のとき、対象にする版の一部は、
-  すべての空白を残す SVG のテキストとして描きます。
+  テキストが `flowchart.htmlLabels` を `false` にするとき、
+  対象にする版の一部は、すべての空白を残す SVG のテキストとして描きます。
   それぞれを、その設定で、空白 2 つの連なりと空白 1 つで、
   対象にするすべての版に描かせると、
   一部の版で画素が異なりました（詳しくは
@@ -14480,7 +14483,7 @@ CSS は図全体に当たるので、設定のスタイルシートは図を単�
 
 `stroke` の値を比べるセレクターがあるときは、Venn 図のどの `style` でも、
 `stroke` と `fill` の値を書かれたまま残します。
-手描きではどちらも輪郭の色になり得て、手描きは組み込む側でも指定できます。
+手描きではどちらも輪郭の色になり得て、手描きはテキストが指定できます。
 `color` の値はどちらの属性にも入りません。
 Venn 図の `style` の値は `fill` 属性に入らないので、
 `fill` のセレクターがあっても、その値は残しません。
@@ -14539,8 +14542,8 @@ use case 図の `style` と `classDef` は、どちらにも当たります。
 そのため `themeCSS: '[fill="#ABC"] { fill: red }'` があると、
 `style A fill:#ABC,stroke:#DEF` は `style A fill: #ABC, stroke: #def`
 と印字します。
-図の外観や形は問いません。
-そのどれかが属性に書き込む色は、書かれたまま残します。
+テキストで指定できる外観か図形のどれかが属性に書き込む色は、
+その外観を指定していないテキストでも、書かれたまま残します。
 値を比べるセレクターは、別の値を指すものも数えるので、
 `[style*="display"]` があると、flowchart のどのスタイルの色も残します。
 属性の有無を尋ねるだけのセレクターでは、何も残しません。
@@ -15451,7 +15454,8 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、
 自分の向きがないことの意味は [方向](./flowchart.ja.md#方向) に、
 agentflow は [agentflow の方向](./agentflow.ja.md#direction)
 に書いたとおりです。
-対象にする版と配置の一部が、内側を違って並べるためです。
+対象にする版の一部が、内側を違って並べるためです。
+agentflow 図では、テキストが `layout: dagre` を設定するときに違って並べます。
 mermaid.js は `direction` の文に書かれた語を Db に保つので、
 `TD` を `TB` と印字すると、Db は変わり、図は変わりません。
 これは文の方向についての例外の種類です。
@@ -18245,8 +18249,7 @@ Db も描画も同じでした。
 一部の版が一方の名前を読んでもう一方を拒否するか、両方を違って描きます。
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 の flowchart と state の行が、その版を挙げています。
-テキストの指令も、整形ツールが読めないサイトの設定も、
-この描画処理を設定できるので、テキストの内容によらず、この名前は残します。
+この描画処理を設定しないテキストでも、これらの名前は書かれたまま残します。
 記録した対では、対象にする版は、`treemap-beta` と `treemap` をどちらも読むか、
 どちらも読まないかのどちらかであり、`ishikawa-beta` と `ishikawa` も、
 記録したテキストの大文字小文字で、どちらも読むか、

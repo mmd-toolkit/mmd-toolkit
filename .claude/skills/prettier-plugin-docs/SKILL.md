@@ -168,10 +168,12 @@ The wrong forms of this section are listed in
 - A fact about a version outside the versions that count for the diagram type is
   no reason. A form kept for such a version is kept for nothing. Wrong: a
   gitGraph `"commit-x"` kept for a version that no longer counts.
-- "Draws the same in every version that counts" holds in every layout that the
-  bundle of each version can select (ELK and dagre for 12.x, the bundled ELK of
-  10.9.8, dagre for 11.x). Wrong: a flowchart `TB` judged on the default layout
-  of 12.x only.
+- "Draws the same in every version that counts" holds with the layout that the
+  text selects, and where it selects none, with the default layout of each
+  version for the diagram type (for a flowchart, ELK in 12.x and dagre before).
+  A layout that only a page sets does not count
+  ([What decides a form](../../../packages/prettier-plugin-mmd/docs/printed-form.md#what-decides-a-form)).
+  Wrong: a text that sets `layout: dagre` judged on the default layout of 12.x.
 - At the end of a line, rule 1 covers spaces and tabs. A reason says "spaces and
   tabs", not "whitespace". Rule 1 gives a form for another character only where
   every language that has that mark or place (JavaScript, CSS, HTML, YAML,
@@ -392,21 +394,21 @@ The wrong forms of this section are listed in
   rejects every text with a second `:`. Wrong: a `classDef` of a class diagram
   said to draw both forms of the whitespace around a `,` that no string holds
   the same, with records of the texts that 10.9.8 rejects only.
-- "Drawn the same" is backed by drawing both forms in each version and layout
-  with fixed ids, and comparing the SVG with only what item 4 of AGENTS.md
-  leaves out and the text runs that a kind of exception names normalized. Equal
-  pixels prove nothing alone. Wrong: `subgraph  S` with `click S href`, where
-  the pixels were equal and the cluster lost its `clickable` class. A pixel
-  count and an SVG verdict that disagree are resolved before either is written.
-  A helper that builds the Db from the tree follows the printer, and shows
-  nothing of the drawing.
+- "Drawn the same" is backed by drawing both forms in each version, with the
+  layout that the point above names, with fixed ids, and comparing the SVG with
+  only what item 4 of AGENTS.md leaves out and the text runs that a kind of
+  exception names normalized. Equal pixels prove nothing alone. Wrong:
+  `subgraph  S` with `click S href`, where the pixels were equal and the cluster
+  lost its `clickable` class. A pixel count and an SVG verdict that disagree are
+  resolved before either is written. A helper that builds the Db from the tree
+  follows the printer, and shows nothing of the drawing.
 - The runs that a comparison normalizes are those of the text that the kind of
   exception names, and no other. A value that CSS can read whole (the `class`
   attribute of an element, which a selector such as `[class*="c d"]` compares
   character by character) is compared as it is, and a form that changes it is
-  drawn with a rule that reads it, in each version and layout. Wrong: a class
-  name `c   d` printed `c d` because the comparison collapsed the runs in the
-  `class` attribute before it compared the SVG.
+  drawn with a rule that reads it, which the text writes (`themeCSS`), in each
+  version. Wrong: a class name `c   d` printed `c d` because the comparison
+  collapsed the runs in the `class` attribute before it compared the SVG.
 - A result cell of a record that says where the SVG differs holds in each
   version of its row. A version that reads the text as another statement draws
   the difference elsewhere. Wrong: the rows of `classDef k content:"a ,  b"`

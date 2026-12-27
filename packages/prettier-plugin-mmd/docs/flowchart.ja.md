@@ -3232,7 +3232,7 @@ mermaid.js は先頭だけを読むので、`fill-opacity` で始まるスタイ
 
 番号か `default` を指定した `linkStyle` では、`stroke:` で始まるスタイルも、
 前に空白があるかないかを保ちます。
-look が `handDrawn` のとき、`stroke:` の前に空白を足すと、
+テキストが look を `handDrawn` にするとき、`stroke:` の前に空白を足すと、
 対象にする版の一部で SVG が変わるからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -6843,8 +6843,9 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 (ヘッダーについて上に書いた意味で) 自分の向きがなく、メンバーがあり、
 外とつながらない subgraph があるときは、`TD` のまま残します。
 ここでの自分の向きがないことには、自分の id を持つ subgraph の例外を当てません。
-12.3.0 の dagre が、ここではそれを違って並べるからです。
-対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
+テキストが `layout: dagre` を設定するとき、12.3.0 が、
+ここではそれを違って並べるからです。
+対象にする版の一部は、`TD` と `TB` で内側を違って並べます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -6865,7 +6866,8 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 `subgraph P` が `subgraph  S` と `direction TD` を持ち、
 後に `subGraph0 --> Z` があるとき、
 この接続が `P` を外につなぐのは id が生成される場合だけで、
-対象にする配置の一部は、`TD` があると `S` を違って並べます。
+テキストが `layout: dagre` を設定するとき、対象にする版の一部は、
+`TD` があると `S` を違って並べます。
 ほかの値と、mermaid.js が読まないテキストは、書かれたまま残します。
 
 [fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
