@@ -1235,10 +1235,18 @@ function className(text: string): string | undefined {
 }
 
 /**
- * Whether a name between backquotes that follows letters, digits, or `_` of
- * the name before it would make with them, without the backquotes, a word that
- * mermaid.js does not read as a name where it stands, between the texts that
- * the printer keeps before and after it (docs/class.md, Quotes).
+ * The words that the printer keeps against a name where they touch it as
+ * written: the keyword of an empty description block, and the `href` of a click
+ * statement. Every other word that can follow a name gets a space before it.
+ */
+const wordsKeptAfterName: readonly string[] = ["accDescr", "href"]
+
+/**
+ * Whether a name between backquotes would make, without them, a word with the
+ * letters, digits, or `_` that touch it: one of `wordsKeptAfterName` after it,
+ * or those of the name before it, where mermaid.js does not read the whole as a
+ * name where it stands, between the texts that the printer keeps before and
+ * after it (docs/class.md, Quotes).
  */
 function joinsClassWord(
   _before: string,
@@ -1251,7 +1259,9 @@ function joinsClassWord(
 ): boolean {
   const written = node as ClassName | ClassNamespaceStatement
   const { prefix, name } = written
-  if (prefix === null || name.type !== "StringLiteral") return false
+  if (name.type !== "StringLiteral") return false
+  if (wordsKeptAfterName.some((word) => after.startsWith(word))) return true
+  if (prefix === null) return false
   const head = textRead(source, prefix.range[0], start)
   let from = head.length
   while (isWordCharacter(head[from - 1])) from--
