@@ -6724,7 +6724,8 @@ the `:`, a run of whitespace becoming one space, in a `style` too:
 usecase/classes-and-styles/css-stroke-before-colon-run-collapsed] [fixture:
 usecase/classes-and-styles/css-stroke-before-colon-touching]
 
-Where the look is `handDrawn`, the start of a style of a link is read too.
+Where the text sets the look to `handDrawn`, the start of a style of a link is
+read too.
 [`insertEdge`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/edges.js#L899)
 takes the first style of the link that starts with `stroke:` whole as the colour
 of the arrowheads and does not look further, and a style with whitespace before
@@ -12327,11 +12328,11 @@ These stay as written:
   class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
 - The second description of an alias definition, and the descriptions of a state
-  that has two or more, in a state diagram. Where `flowchart.htmlLabels` is
-  `false`, some of the versions that count draw them as SVG text that keeps
-  every space. Each was drawn with a run of two spaces and with one space, with
-  that setting, in every version that counts, and the pixels differed in some of
-  them (see
+  that has two or more, in a state diagram. Where the text sets
+  `flowchart.htmlLabels` to `false`, some of the versions that count draw them
+  as SVG text that keeps every space. Each was drawn with a run of two spaces
+  and with one space, with that setting, in every version that counts, and the
+  pixels differed in some of them (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture: state/aliases/second-description-inner-run-kept] [fixture:
@@ -14433,7 +14434,7 @@ sequence/colors/box-title-runs-kept-beside-directive-in-color]
 
 Where a selector compares `stroke` by value, every Venn `style` keeps the values
 of `stroke` and `fill` as written. Either can supply the outline in the
-hand-drawn look, which the host can set. The `color` property supplies neither
+hand-drawn look, which a text can set. The `color` property supplies neither
 attribute, and a selector on `fill` keeps no Venn color, since no value of a
 Venn `style` goes into that attribute.
 
@@ -15335,10 +15336,11 @@ link joins to the outside holds, at any depth, one that has no direction of its
 own (as [Direction](./flowchart.md#direction) and, for agentflow,
 [Direction](./agentflow.md#direction) say), has a member, and that no link joins
 to the outside, the `TD` of the statement that gives the outer one its direction
-stays, since some of the versions and layouts that count lay the inner one out
-differently. mermaid.js keeps the written word of a `direction` statement in the
-Db, so a `TD` printed `TB` changes the Db and not the drawing: the kind of
-exception for the direction of a statement.
+stays, since some of the versions that count lay the inner one out differently,
+in an agentflow diagram where the text sets `layout: dagre`. mermaid.js keeps
+the written word of a `direction` statement in the Db, so a `TD` printed `TB`
+changes the Db and not the drawing: the kind of exception for the direction of a
+statement.
 
 [fixture: agentflow/header/header-direction-spelling] [fixture:
 agentflow/header/header-direction-spelling-after-directive] [fixture:

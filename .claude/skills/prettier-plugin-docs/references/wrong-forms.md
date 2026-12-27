@@ -116,8 +116,6 @@ Contents:
   spacing of attributes, and, in the Japanese document of requirement, the comma
   of a list of names and classes; rule 2 for an empty description block and for
   the `;` at the end of a statement.
-- A flowchart `TB` judged on the default layout of 12.x only. ELK and dagre are
-  both drawn for 12.x.
 - A rule 1 reason for a U+2028 or a no-break space at the end of a comment, and
   for a line break after `title`; a form feed after a keyword given to rule 1,
   where YAML keeps `%YAML`, a form feed, and `1.2`. Rule 1 gives another

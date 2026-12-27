@@ -169,9 +169,9 @@ The wrong forms of this section are listed in
   no reason. A form kept for such a version is kept for nothing. Wrong: a
   gitGraph `"commit-x"` kept for a version that no longer counts.
 - "Draws the same in every version that counts" holds with the layout that the
-  text selects, and with the default layout of each version where it selects
-  none (ELK for 12.x, dagre for 11.x, the layout of the header for 10.9.8). A
-  layout that only a page sets does not count
+  text selects, and where it selects none, with the default layout of each
+  version for the diagram type (for a flowchart, ELK in 12.x and dagre before).
+  A layout that only a page sets does not count
   ([What decides a form](../../../packages/prettier-plugin-mmd/docs/printed-form.md#what-decides-a-form)).
   Wrong: a text that sets `layout: dagre` judged on the default layout of 12.x.
 - At the end of a line, rule 1 covers spaces and tabs. A reason says "spaces and
@@ -406,9 +406,9 @@ The wrong forms of this section are listed in
   exception names, and no other. A value that CSS can read whole (the `class`
   attribute of an element, which a selector such as `[class*="c d"]` compares
   character by character) is compared as it is, and a form that changes it is
-  drawn with a rule that reads it, in each version. Wrong: a class name `c   d`
-  printed `c d` because the comparison collapsed the runs in the `class`
-  attribute before it compared the SVG.
+  drawn with a rule that reads it, which the text writes (`themeCSS`), in each
+  version. Wrong: a class name `c   d` printed `c d` because the comparison
+  collapsed the runs in the `class` attribute before it compared the SVG.
 - A result cell of a record that says where the SVG differs holds in each
   version of its row. A version that reads the text as another statement draws
   the difference elsewhere. Wrong: the rows of `classDef k content:"a ,  b"`

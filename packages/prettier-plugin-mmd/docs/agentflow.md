@@ -1481,7 +1481,8 @@ are left out: `style A  fill:red` is printed `style A fill: red` (see
 They stay before a `fill` that starts the first style of a `linkStyle` with link
 numbers, and before a `stroke:` that starts the first style of any `linkStyle`,
 since every version that counts draws `linkStyle 0  fill:red` differently with
-one space, and `linkStyle 0  stroke:red` where the look is `handDrawn` (see
+one space, and `linkStyle 0  stroke:red` where the text sets the look to
+`handDrawn` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: single-space-gaps/style-first-spaces] [fixture:
@@ -1659,7 +1660,7 @@ single-space-gaps/link-style-fill-opacity-after-comma-kept]
 
 A `linkStyle`, with link numbers or `default`, keeps it for a style that starts
 with `stroke:` too, since adding a space before `stroke:` changes the SVG in
-every version that counts where the look is `handDrawn` (see
+every version that counts where the text sets the look to `handDrawn` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: single-space-gaps/link-style-stroke-after-comma-kept]
@@ -3841,14 +3842,14 @@ Reuse the `TD` of [Direction](./flowchart.md#direction) and the
 `flow` that no link joins to the outside holds, at any depth, a `flow` that has
 no direction of its own, has a member, and that no link joins to the outside,
 the `TD` of the outer one stays in the statement that gives it its direction,
-the last `direction` statement of all the `flow`s with its id, since some of the
-versions and layouts that count lay the inner one out differently with `TD` than
-with `TB` there; every other `TD` of the outer one is printed `TB`. A link joins
-a `flow` to the outside as [Direction](./flowchart.md#direction) says of a
-subgraph, and, as there, so does a link between the id of a `flow` and a node
-inside it. Unlike a subgraph there, a `flow` has no direction of its own only
-where no `flow` with its id has a `direction` statement, since mermaid.js takes
-the direction of a later one too.
+the last `direction` statement of all the `flow`s with its id, since every
+version that counts lays the inner one out differently with `TD` than with `TB`
+there where the text sets `layout: dagre`; every other `TD` of the outer one is
+printed `TB`. A link joins a `flow` to the outside as
+[Direction](./flowchart.md#direction) says of a subgraph, and, as there, so does
+a link between the id of a `flow` and a node inside it. Unlike a subgraph there,
+a `flow` has no direction of its own only where no `flow` with its id has a
+`direction` statement, since mermaid.js takes the direction of a later one too.
 
 [fixture: direction/statement-td-holding-flow-linked-to-its-id] [fixture:
 direction/statement-td-holding-flow-with-a-later-direction] [fixture:

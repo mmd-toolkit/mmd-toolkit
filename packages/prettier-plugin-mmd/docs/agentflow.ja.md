@@ -1552,7 +1552,7 @@ flowchart は同じ隙間に空白を 1 つ印字します。
 どの `linkStyle` でも最初のスタイルを始める `stroke:` の前では、残します。
 数える版はすべて、`linkStyle 0  fill:red` を空白 1 つの形と違う図に描き、
 `linkStyle 0  stroke:red` は、
-見た目が `handDrawn` のときに違う図に描くからです（詳しくは
+テキストが見た目を `handDrawn` にするときに違う図に描くからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
@@ -1761,7 +1761,7 @@ mermaid.js は先頭だけを読むので、`fill-opacity` も含みます。
 
 番号か `default` を指定した `linkStyle` では、`stroke:` で始まるスタイルも、
 前に空白があるかないかを保ちます。
-look が `handDrawn` のとき、その前に空白を足すと、
+テキストが look を `handDrawn` にするとき、その前に空白を足すと、
 対象にするどの版でも SVG が変わるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
@@ -4103,7 +4103,8 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 メンバーがあり、外とつながらない `flow` があるとき、
 外側の `flow` に向きを与える文の `TD` は残します。
 同じ id の全部の `flow` の、最後の `direction` の文です。
-その文の `TD` と `TB` では、対象にする版と配置の一部が内側を違って並べます。
+テキストが `layout: dagre` を設定するとき、その文の `TD` と `TB` では、
+対象にする版のすべてが内側を違って並べます。
 外側のほかの `TD` は `TB` と印字します。
 `flow` が外につながるかは、[向き](./flowchart.ja.md#方向)の subgraph と同じで、
 `flow` の id と、その中の node との接続も、

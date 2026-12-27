@@ -6796,7 +6796,8 @@ usecase 図の `style` と `classDef` は、明示的な id を持つ関係に�
 [fixture: usecase/classes-and-styles/css-stroke-before-colon-run-collapsed]
 [fixture: usecase/classes-and-styles/css-stroke-before-colon-touching]
 
-look が `handDrawn` のときは、リンクのスタイルの先頭も読まれます。
+テキストが look を `handDrawn` にするときは、
+リンクのスタイルの先頭も読まれます。
 [`insertEdge`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/edges.js#L899)
 は、リンクのスタイルのうち、
 `stroke:` で始まる最初のもの全体を矢印の頭の色として使い、それ以上は探しません。
@@ -12295,8 +12296,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
 - state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明。
-  `flowchart.htmlLabels` が `false` のとき、対象にする版の一部は、
-  すべての空白を残す SVG のテキストとして描きます。
+  テキストが `flowchart.htmlLabels` を `false` にするとき、
+  対象にする版の一部は、すべての空白を残す SVG のテキストとして描きます。
   それぞれを、その設定で、空白 2 つの連なりと空白 1 つで、
   対象にするすべての版に描かせると、
   一部の版で画素が異なりました（詳しくは
@@ -14482,7 +14483,7 @@ CSS は図全体に当たるので、設定のスタイルシートは図を単�
 
 `stroke` の値を比べるセレクターがあるときは、Venn 図のどの `style` でも、
 `stroke` と `fill` の値を書かれたまま残します。
-手描きではどちらも輪郭の色になり得て、手描きは組み込む側でも指定できます。
+手描きではどちらも輪郭の色になり得て、手描きはテキストが指定できます。
 `color` の値はどちらの属性にも入りません。
 Venn 図の `style` の値は `fill` 属性に入らないので、
 `fill` のセレクターがあっても、その値は残しません。
@@ -15453,7 +15454,8 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、
 自分の向きがないことの意味は [方向](./flowchart.ja.md#方向) に、
 agentflow は [agentflow の方向](./agentflow.ja.md#direction)
 に書いたとおりです。
-対象にする版と配置の一部が、内側を違って並べるためです。
+対象にする版の一部が、内側を違って並べるためです。
+agentflow 図では、テキストが `layout: dagre` を設定するときに違って並べます。
 mermaid.js は `direction` の文に書かれた語を Db に保つので、
 `TD` を `TB` と印字すると、Db は変わり、図は変わりません。
 これは文の方向についての例外の種類です。
