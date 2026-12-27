@@ -554,6 +554,13 @@ supplies a value or which statement a removal takes:
   [fixture: accessibility-lines/hidden-yaml-before-value-comment] [fixture:
   accessibility-lines/hidden-yaml-before-spaced-title]
 
+  - The last pie `title` line, which is drawn. It is compared as written, before
+    spelling changes. Its ends are trimmed, and each whitespace run becomes one
+    space.
+
+    [fixture: accessibility-lines/open-yaml-drawn-title-number-kept] [fixture:
+    accessibility-lines/open-yaml-drawn-title-whitespace-formatted]
+
   - The title and the description for accessibility: the last `accTitle`, and
     the last `accDescr` with a text, which are the ones drawn. They are compared
     without the whitespace at their ends and with each run of whitespace as one
@@ -592,6 +599,17 @@ supplies a value or which statement a removal takes:
   - Each string that opens inside a block and does not close in it.
 
     [fixture: accessibility-lines/quoted-yaml-kept]
+
+  - The contents of strings read from the block on, including later strings.
+    After respelling, the contents must be found among the original ones in the
+    same order. Otherwise it counts as a difference. A label that an earlier
+    value has in the written text is not drawn, so it is not compared. A
+    spelling that makes a label equal to an earlier one counts as a difference.
+
+    [fixture: accessibility-lines/open-yaml-later-string-number-kept] [fixture:
+    accessibility-lines/open-yaml-string-becomes-another-kept] [fixture:
+    accessibility-lines/open-yaml-repeated-label-respelled] [fixture:
+    accessibility-lines/open-yaml-label-made-equal-kept]
 
   This rule keeps no text if these compared values agree. It also keeps none if
   no block starts a comparison.

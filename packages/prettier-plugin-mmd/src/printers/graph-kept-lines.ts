@@ -71,6 +71,7 @@ import type { MemberEffect } from "./flowchart-clusters.ts"
 import {
   flowchartStatements,
   valueNodeTypes as flowchartValueNodeTypes,
+  isOneWord,
 } from "./flowchart-layout.ts"
 import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
 import {
@@ -1218,7 +1219,9 @@ function collectLineRanges(statements: readonly GraphStatement[]): Range[] {
  * rule ignores and that a title holds, or `undefined` where there are none. The
  * tree holds such a `;` in the title only where blanks follow it, and the
  * blanks are not printed, so the lines are decided as the next formatting reads
- * them (docs/flowchart.md, Statements one per line).
+ * them (docs/flowchart.md, Statements one per line). A name of one word without
+ * a title is left as written, since the blanks after it decide whether it is
+ * the id of the subgraph (docs/flowchart.md, Subgraph header).
  */
 export function trimLineEndsAfterTitleSemicolons(
   source: Source,
@@ -1231,10 +1234,13 @@ export function trimLineEndsAfterTitleSemicolons(
     (a, b) => a - b,
   )) {
     if (findValueHolder(source, offset) === undefined) continue
-    const [value] = nodesAt(source, offset)
+    const [value, statement] = nodesAt(source, offset)
     const end = lineEndOf(source, offset)
     if (
       value.range[1] !== end ||
+      (statement.type === "FlowchartSubgraphStatement" &&
+        statement.title === null &&
+        isOneWord(statement.name)) ||
       findSemicolonTail(source, value.range)?.semicolon !== offset
     )
       continue
