@@ -19,7 +19,6 @@ import {
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
-  canStandInUnreadAccValue,
   hasNoValue,
   isReadAsAccValueByOlderVersions,
   leavesOnlyWhitespace,
@@ -62,6 +61,7 @@ import {
   findFirstIndex,
   findStructuralTokenEndingBefore,
   findReadStart,
+  findTextEndBefore,
   findTriviaAt,
   commentWithoutDirectives,
   isCommentLine,
@@ -2562,9 +2562,6 @@ function keepsWhitespaceAfterPercent(
   if (!startsLine && before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
-  // A failed second reading leaves no value line to identify after an empty
-  // accessibility line (docs/pie.md, Accessibility lines).
-  if (canStandInUnreadAccValue(source, offset)) return true
   switch (body.type) {
     case "BlockDiagram":
     case "C4Diagram":
@@ -2867,19 +2864,11 @@ const findStatementEdges = readOnce((diagram) => {
  * even when the printer keeps it (common.md, `style` and `classDef` lines).
  */
 function findReadEnd(source: Source, offset: number): number {
-  let end = offset
-  while (end > 0) {
-    const trivia = findTriviaAt(source, end - 1)
-    if (trivia !== undefined) end = trivia.range[0]
-    else if (
-      isWhitespace(source.text[end - 1]) ||
-      source.ignoredSemicolons.has(end - 1) ||
-      isDroppedSemicolon(source, end - 1)
-    )
-      end--
-    else break
-  }
-  return end
+  return findTextEndBefore(
+    source,
+    offset,
+    (at) => source.ignoredSemicolons.has(at) || isDroppedSemicolon(source, at),
+  )
 }
 
 /**
