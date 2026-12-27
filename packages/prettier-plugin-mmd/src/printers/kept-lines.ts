@@ -138,6 +138,12 @@ export interface KeptLines {
    * order. Gaps and descriptions need these before the block prints.
    */
   readonly splitClosings?: readonly number[]
+  /**
+   * The starts of closings that go on lines of their own because the closing
+   * right before them moves to one (see `findErKeptLines`). Absent for a
+   * diagram that decides every closing from its source line.
+   */
+  readonly closingsAfterMoved?: ReadonlySet<number>
 }
 
 /** Grammatical punctuation and whether statement semicolons are optional. */
@@ -3363,6 +3369,7 @@ export function splitsClosing(
       (printedEnd !== undefined && printedEnd <= first)
     )
   }
+  if (kept.closingsAfterMoved?.has(closingStart)) return true
   const line = lineStartOf(source, closingStart)
   if (!kept.joined.has(line) && !kept.verbatim.has(line)) return true
   let end = printedEnd ?? closingStart
