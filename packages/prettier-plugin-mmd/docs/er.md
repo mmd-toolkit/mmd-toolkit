@@ -272,7 +272,31 @@ lines with U+2028 after its opening brace, after a tilde in an attribute block]
 [test: an empty ER attribute block that stays over several lines with U+2029
 after its opening brace, after a tilde in an attribute block] [test: an empty ER
 attribute block that stays over several lines with U+2028 after its opening
-brace, after a tilde in an attribute block, in a subgraph]
+brace, after a tilde in an attribute block, in a subgraph] [fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute] [fixture:
+attribute-blocks/written-line-closing-brace-after-two-attributes] [fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-statement]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-an-ignored-semicolon]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-an-empty-description]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-replaced-percent-direction]
+[fixture: attribute-blocks/written-line-closing-brace-after-a-directive]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-of-the-opening-line]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-a-comment-line-and-an-attribute]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-empty-lines-and-attributes]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-at-the-end]
+[test: U+2028 between an attribute and the closing brace of a block on a
+number-name line, in an ER diagram] [test: U+2029 between an attribute and the
+closing brace of a block on a number-name line, in an ER diagram] [test: U+00A0
+between an attribute and the closing brace of a block on a number-name line, in
+an ER diagram] [test: U+2028 after the closing brace of a block on a number-name
+line, in an ER diagram]
 
 A block whose `}` stands on a line that stays as written, as in `A {`, a line
 break, and `}1b`, stays as written with that line when it holds attributes. An
@@ -282,6 +306,10 @@ empty block is printed as above.
 attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
 [fixture:
 attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-on-a-kept-line]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-attributes-with-tildes-kept]
 
 Apart from the spacing between the parts of an attribute, the attributes of a
 block whose `}` stands on such a line and a subgraph whose `end` stands on such
@@ -3485,12 +3513,12 @@ its name of an ER diagram: the gap stays as written] [test: U+2029 and a
 directive with a space after it in the gap between the type and the name of an
 ER attribute]
 
-A directive that is not closed is kept as written, with the text that goes on
-its line. Only the whitespace that it takes after a word argument at the end of
-a line is left out. An argument that starts with a word character ends with that
-word, also on the next line, and the directive takes the whitespace after it,
-line breaks included, so the text after it goes on the line of the directive
-(see
+A directive that is not closed is kept as written, and so is the text that goes
+on its line where that line opens no block. Only the whitespace that it takes
+after a word argument at the end of a line is left out. An argument that starts
+with a word character ends with that word, also on the next line, and the
+directive takes the whitespace after it, line breaks included, so the text after
+it goes on the line of the directive (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `A`, `%%{x`, `B`, and `C` give the entities `A` and `C`. Any other argument, as
 in `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as

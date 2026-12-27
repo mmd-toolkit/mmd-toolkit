@@ -595,25 +595,176 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: "agentflow-beta\n  connector %%{x}%%end%%{y}%%%% c\n  B\n",
   },
   {
+    name: "agentflow: a quoted connector name before an unclosed directive",
+    input: 'agentflow-beta\nconnector "x" %%{y \nB\n',
+    output: "agentflow-beta\n  connector x %%{y \nB\n",
+  },
+  {
+    name: "agentflow: spaces and a tab before an unclosed directive at the end of the text",
+    input: "agentflow-beta\nconnector X \t %%{z",
+    output: "agentflow-beta\n  connector X \t %%{z\n",
+  },
+  {
+    name: "agentflow: a flow name before an unclosed directive that holds a semicolon",
+    input: 'agentflow-beta\nflow "x"  %%{x: y;A\nend\n',
+    output: 'agentflow-beta\n  flow "x"  %%{x: y;A\n  end\n',
+  },
+  {
+    name: "agentflow: a name of two words before an unclosed directive",
+    input: "agentflow-beta\nconnector I J  %%{y\nB\n",
+    output: "agentflow-beta\n  connector I J  %%{y\nB\n",
+  },
+  {
+    name: "agentflow: a closed and an unclosed directive after a name",
+    input: "agentflow-beta\nconnector X  %%{a}%%%%{z",
+    output: "agentflow-beta\n  connector X  %%{a}%%%%{z\n",
+  },
+  {
+    name: "agentflow: a quoted name between a closed and an unclosed directive",
+    input: 'agentflow-beta\nconnector %%{a}%%"x" %%{z',
+    output: "agentflow-beta\n  connector %%{a}%%x %%{z\n",
+  },
+  {
+    name: "agentflow: an unclosed directive with a word argument after a name at the end of the text",
+    input: "agentflow-beta\nconnector X  %%{x: w  ",
+    output: "agentflow-beta\n  connector X  %%{x: w\n",
+  },
+  {
+    name: "agentflow: an ignored semicolon before an unclosed directive after a name",
+    input: "agentflow-beta\nconnector style:#x end ;%%{z",
+    output: "agentflow-beta\n  connector style:#x end;%%{z\n",
+  },
+  {
+    name: "agentflow: a comment touching the semicolon after a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end;%% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end%% c\n  B\n",
+  },
+  {
+    name: "agentflow: spaces after the semicolon after a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end;  %% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a tab before two semicolons after a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end\t;;%% c",
+    output: "agentflow-beta\n  connector I %%{x}%% end\t%% c\n",
+  },
+  {
+    name: "agentflow: an unclosed directive before end in a name of one part",
+    input: "agentflow-beta\nconnector I %%{x: a end  ;%% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x: a end  %% c\n  B\n",
+  },
+  {
+    name: "agentflow: an unclosed directive before end in a name of several parts",
+    input: 'agentflow-beta\nconnector I "" %%{x: a end  ;%% c\nB\n',
+    output: 'agentflow-beta\n  connector I "" %%{x: a end  %% c\n  B\n',
+  },
+  {
+    name: "agentflow: a directive and end before an empty statement in a flow",
+    input: "agentflow-beta\nflow F\nconnector I %%{x}%% end  ;;%% c\nend\n",
+    output:
+      "agentflow-beta\n  flow F\n    connector I %%{x}%% end  \n    ; %% c\n  end\n",
+  },
+  {
+    name: "agentflow: spaces around the semicolon after a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end  ;  %% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end   %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a directive touching end in a name of several parts",
+    input: 'agentflow-beta\nconnector I "" %%{x}%%end  ;%% c\nB\n',
+    output: 'agentflow-beta\n  connector I "" %%{x}%%end   %% c\n  B\n',
+  },
+  {
+    name: "agentflow: a comment touching end that a directive touches in a name of several parts",
+    input: 'agentflow-beta\nconnector I "" %%{x}%%end%% c\nB\n',
+    output: 'agentflow-beta\n  connector I "" %%{x}%%end %% c\n  B\n',
+  },
+  {
+    name: "agentflow: a number between a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%%9end  ;%% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x}%%9end %% c\n  B\n",
+  },
+  {
+    name: "agentflow: an unclosed directive joins end to a connector id",
+    input: "agentflow-beta\nconnector I%%{x: a end;%% c\nB\n",
+    output: "agentflow-beta\n  connector I%%{x: a end %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a directive over two lines before an unclosed directive after a name",
+    input: "agentflow-beta\nconnector X  %%{a\n  }%%%%{y\nB\n",
+    output: "agentflow-beta\n  connector X  %%{a\n  }%%%%{y\nB\n",
+  },
+  {
+    name: "agentflow: a tab before an unclosed directive on a line that ends with CRLF",
+    input: "agentflow-beta\nconnector X\t%%{y\r\nB\r\n",
+    output: "agentflow-beta\n  connector X\t%%{y\nB\n",
+  },
+  {
+    name: "agentflow: U+2028 before the spaces before an unclosed directive after a name",
+    input: "agentflow-beta\nconnector X\u2028  %%{y\nB\n",
+    output: "agentflow-beta\n  connector X\u2028  %%{y\nB\n",
+  },
+  {
+    name: "agentflow: an empty string in a name before an unclosed directive",
+    input: 'agentflow-beta\nconnector X ""  %%{y\nB\n',
+    output: 'agentflow-beta\n  connector X ""  %%{y\nB\n',
+  },
+  {
+    name: "agentflow: CRLF after a comment that follows a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end  ;%% c\r\nB\r\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end  %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a no-break space before the semicolon after a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end\u00a0 ;%% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end\u00a0 %% c\n  B\n",
+  },
+  {
+    name: "agentflow: spaces after end in a name of several parts",
+    input: 'agentflow-beta\nconnector "" I end  %% c\nB\n',
+    output: 'agentflow-beta\n  connector "" I end  %% c\n  B\n',
+  },
+  {
+    name: "agentflow: spaces around a semicolon after end in a name of several parts",
+    input: 'agentflow-beta\nconnector "" I end  ;  %% c\nB\n',
+    output: 'agentflow-beta\n  connector "" I end   %% c\n  B\n',
+  },
+  {
+    name: "agentflow: a semicolon after global in a flow name of several parts",
+    input: 'agentflow-beta\nflow "" I global  ;%% c\n  A\nend\n',
+    output: 'agentflow-beta\n  flow "" I global  %% c\n    A\n  end\n',
+  },
+  {
+    name: "agentflow: a no-break space before the semicolon after end",
+    input: "agentflow-beta\nconnector I end\u00a0;%% c\nB\n",
+    output: "agentflow-beta\n  connector I end\u00a0 %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a no-break space before the semicolon after end in a name of several parts",
+    input: 'agentflow-beta\nconnector "" I end\u00a0;%% c\nB\n',
+    output: 'agentflow-beta\n  connector "" I end\u00a0 %% c\n  B\n',
+  },
+  {
     name: "agentflow: a directive between I and end, a semicolon and a comment",
     input: "agentflow-beta\nconnector I %%{x}%% end  ;%% c\nB\n",
-    output: "agentflow-beta\n  connector I %%{x}%% end   %% c\n  B\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end  %% c\n  B\n",
   },
   {
     name: "agentflow: a directive between I and global in a flow name",
     input: "agentflow-beta\nflow I %%{x}%% global  ;%% c\n  A\nend\n",
-    output: "agentflow-beta\n  flow I %%{x}%% global   %% c\n    A\n  end\n",
+    output: "agentflow-beta\n  flow I %%{x}%% global  %% c\n    A\n  end\n",
   },
   {
     name: "agentflow: an empty string and a directive before end in a name",
     input: 'agentflow-beta\nconnector I "" %%{x}%% end  ;%% c\nB\n',
-    output: 'agentflow-beta\n  connector I "" %%{x}%% end   %% c\n  B\n',
+    output: 'agentflow-beta\n  connector I "" %%{x}%% end  %% c\n  B\n',
   },
   {
     name: "agentflow: a directive before end after click and U+00A0",
     input: 'agentflow-beta\nconnector click ""\n\u00a0%%{x}%% end  ;%% c\nB\n',
     output:
-      'agentflow-beta\n  connector click ""\n\u00a0%%{x}%% end   %% c\n  B\n',
+      'agentflow-beta\n  connector click ""\n\u00a0%%{x}%% end  %% c\n  B\n',
   },
   {
     name: "agentflow: a semicolon at line end after a directive and end",

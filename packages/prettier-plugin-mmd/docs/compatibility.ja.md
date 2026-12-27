@@ -5907,6 +5907,10 @@ accessibility blocks: pie form-feed-at-the-end-of-the-last-line]
 [fixture: er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-kept]
 [fixture: agentflow/accessibility/flow-description-line-end-blanks-kept]
 [fixture: agentflow/accessibility/global-description-line-end-blanks-kept]
+[fixture: flowchart/multi-line-values/accdescr-block-subgraph-last-line-blanks-before-comment]
+[fixture: flowchart/multi-line-values/swimlane-accdescr-block-subgraph-last-line-blanks-before-comment]
+[fixture: er/accessibility-statements/accdescr-block-subgraph-last-line-blanks-before-comment]
+[fixture: agentflow/accessibility/flow-description-last-line-blanks-before-directive]
 
 | 図種                                                    | 固定した版の Db が空白を持つ | no-break space か U+3000 で図を違って描く版                                            | fixture                                                                                 |
 | ------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -20077,10 +20081,19 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 そのため、次の行は、コメント行の後と同じく、
 ディレクティブの行の続きになります（詳しくは、
 [U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行) を参照）。
-その行は、その上にあるものごと、書かれたまま印字します。
+後の行がこうして続き、ブロックを開かない行は、その上にあるものごと、
+書かれたまま印字します。
 そのために `;` は要りません。
 ただし、語の引数の後にディレクティブが取る空白は、下で述べるとおり、
 改行の前とテキストの末尾では落とします。
+ブロックを開く行は、書かれたまま残るとは限りません。
+`A   -->   B %%{wrap foo`、改行、`;subgraph   s`、改行、`C   -->   D`、改行、
+`end` は、`A --> B %%{wrap foo`、改行、`;subgraph s` になり、
+`C --> D` と `end` はどの subgraph とも同じように印字します。
+テキストの末尾では後の行がないので、ディレクティブの行は、
+ディレクティブが取る部分を書かれたままにして、ほかの行と同じに印字します。
+`agentflow` 図の末尾の `connector X @{ a: 1 } %%{y` は、
+`connector X@{ a: 1 } %%{y` になります。
 
 [fixture: flowchart/directives/compat-unclosed-directive-joins-next-line]
 [fixture: sequence/statements-one-per-line/compat-unclosed-directive-joins-line]
@@ -20089,6 +20102,10 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 [fixture: agentflow/kept-lines/flow-name-on-line-joined-by-directive-kept-as-written]
 [fixture: agentflow/kept-lines/flow-name-before-comment-on-line-joined-by-directive-kept-as-written]
 [corpus fixture: common/directive-word-argument-unclosed-next-line]
+[fixture: agentflow/directives/unclosed-directive-at-end-after-quoted-name]
+[fixture: agentflow/directives/unclosed-directive-at-end-after-node-config]
+[fixture: agentflow/directives/unclosed-directive-at-end-of-second-line]
+[fixture: flowchart/directives/unclosed-directive-joins-line-that-opens-block]
 
 `participant A@{ "style": "x:#y" };participant C%%{init: {}`、行送り、U+2029、
 `;participant D` は、行の規則にとって 1 行で、`participant C` を別の行に移すと、
@@ -21243,22 +21260,24 @@ pie/comments/percent-line-spaces-kept-after-restored-semicolon]
 | Venn 図で、印字した行が、集合名、和集合の最後の集合名、`text` の id、`style` の値の最後の識別子 (`1title` など) としての `title` で終わり、その行の直後に空行が残らない場合                                                                                                                                                                                                        | mermaid.js は改行を題の前の空白、次の行にあるものを題の本文として読みます。対象の版の一部は拒否するか、別の図として読みます                                                                                    | [fixture: venn/comments/percent-line-spaces-kept-after-title-set] [fixture: venn/comments/percent-line-spaces-kept-after-title-union] [fixture: venn/comments/percent-line-spaces-kept-after-title-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-implicit-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-style]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | state 図の末尾で、id のない `state "Review" as` の後                                                                                                                                                                                                                                                                                                                               | 空白がないと、対象の版の一部は別の図を描きます                                                                                                                                                                 | [fixture: state/comments/percent-line-spaces-kept-after-alias-without-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
-pie と gitGraph の図で、値のない `accTitle:` か `accDescr:` の後の、
-空白のある `%%` は、前の行が値になるときも、空白を残すことがあります。
-残すのは、その行が `%%` だけの行か、
-`%%{! x` のように閉じていない `%%{` で始まる行で、その行と `%%` の間に、
-コメント行、ディレクティブ、空行しかないときです。
-後ろに、コメント行、ディレクティブ、空行だけを挟んで `%%` だけの行があり、
-その `accTitle:` か `accDescr:` に `;` がなく、`%%` より前の行を値として取らず、
-それ自体が前の行の値でもないときも、空白を残します。
+pie と gitGraph の図で、前の行が `accTitle:` か `accDescr:` の値になるときは、
+`%%` の後の空白を落とします。
+`%%` だけの行や、`%%{! x` のように閉じていない `%%{` で始まる行がそうです。
+このとき 10.9.8 は、後の `%%` を値として読みません。
 
-[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-line]
-[fixture: gitgraph/comments/percent-line-spaces-kept-after-bare-percent-line]
-[fixture: pie/comments/percent-line-spaces-kept-after-unclosed-directive-line]
-[fixture: gitgraph/comments/percent-line-spaces-kept-after-unclosed-directive-line]
-[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-and-comment-line]
-[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-and-directive]
-[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-and-blank-line]
+[fixture: pie/comments/percent-line-spaces-dropped-after-bare-percent-line]
+[fixture: gitgraph/comments/percent-line-spaces-dropped-after-bare-percent-line]
+[fixture: pie/comments/percent-line-spaces-dropped-after-unclosed-directive-line]
+[fixture: gitgraph/comments/percent-line-spaces-dropped-after-unclosed-directive-line]
+[fixture: pie/comments/percent-line-spaces-dropped-after-bare-percent-and-comment-line]
+[fixture: pie/comments/percent-line-spaces-dropped-after-bare-percent-and-directive]
+[fixture: pie/comments/percent-line-spaces-dropped-after-bare-percent-and-blank-line]
+
+値のない `accTitle:` か `accDescr:` の後の、空白のある `%%` は、後ろに、
+コメント行、ディレクティブ、空行だけを挟んで `%%` だけの行があり、
+その `accTitle:` か `accDescr:` に `;` がなく、`%%` より前の行を値として取らず、
+それ自体が前の行の値でもないときは、空白を残します。
+
 [fixture: pie/comments/percent-line-spaces-kept-before-percent-line]
 [fixture: gitgraph/comments/percent-line-spaces-kept-before-percent-line]
 [fixture: pie/comments/percent-line-spaces-kept-before-comment-and-percent-line]

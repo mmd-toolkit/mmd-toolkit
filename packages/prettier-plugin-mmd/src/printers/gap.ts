@@ -24,6 +24,7 @@ import {
   hasNoValue,
   isReadAsAccValueByOlderVersions,
   leavesOnlyWhitespace,
+  readsAccValueBefore,
   takesNoLaterAccValue,
 } from "./acc-value-join.ts"
 import {
@@ -2768,8 +2769,7 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
       // An accessibility line that 10.9.8 takes as a value cannot start
       // another one (docs/pie.md, Accessibility lines).
       return (
-        (node.type.endsWith("AccTitleStatement") ||
-          node.type.endsWith("AccDescrStatement")) &&
+        isAccessibilityStatement(node) &&
         bodiesReadingLaterAccValues.has(source.root.body.type) &&
         hasNoValue(node) &&
         !isReadAsAccValueByOlderVersions(source, node, {
@@ -2816,7 +2816,22 @@ function statementTakingValueAt(
     textRead(source, statement.range[1], offset).trim() !== ""
   )
     return undefined
+  // An earlier line with text is the value of an accessibility line.
+  if (
+    statement !== undefined &&
+    isAccessibilityStatement(statement) &&
+    readsAccValueBefore(source, statement, offset)
+  )
+    return undefined
   return statement
+}
+
+/** Whether the node is an `accTitle:` or `accDescr:` line. */
+function isAccessibilityStatement(node: Node): boolean {
+  return (
+    node.type.endsWith("AccTitleStatement") ||
+    node.type.endsWith("AccDescrStatement")
+  )
 }
 
 /**
@@ -2835,8 +2850,7 @@ function findAccStatementBeforeSecondRemoval(
     found = statement
   }
   return found !== undefined &&
-    (found.type.endsWith("AccTitleStatement") ||
-      found.type.endsWith("AccDescrStatement")) &&
+    isAccessibilityStatement(found) &&
     leavesOnlyWhitespace(source, found.range[1], offset)
     ? found
     : undefined

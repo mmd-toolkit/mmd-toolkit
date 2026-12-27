@@ -1873,9 +1873,11 @@ Prettier が関数本体の文を印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この深さを与えます。
 閉じる行を `{` のある行と同じ段に置く形で、
 Prettier がブロックを閉じる行を印字する形です。
-`{` のある行は、`accDescr` の行か、`{` の前に、
-コメントかディレクティブが独立した行にあるときは、`{` が置かれた自分の行で、
-そのコメントやディレクティブと同じ段に置きます。
+`{` のある行は、`accDescr` の行か、`{` が置かれた後の行です。
+後の行がディレクティブで始まるときは、独立した行のディレクティブと同じく、
+文より 1 段内側に置きます。
+`{` の前に、コメントかディレクティブが独立した行にあるときは、
+`{` の行をそのコメントやディレクティブと同じ段に置きます。
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 最初の `}` がブロックを閉じます。
@@ -1891,6 +1893,7 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: treemap/description-blocks/brace-on-a-later-line]
 [fixture: treemap/description-blocks/brace-on-a-later-line-comment-only]
 [fixture: treemap/description-blocks/directive-before-the-brace]
+[fixture: treemap/description-blocks/directive-starts-brace-line]
 
 [fixture: treemap/description-blocks/block-touching-with-text-fixed]
 [fixture: treemap/description-blocks/empty]

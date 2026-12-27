@@ -2837,12 +2837,12 @@ them.
 
 [fixture: directives/percent-signs-in-quotes-kept]
 
-A directive that is not closed is kept as written, with the text that goes on
-its line. Only the whitespace that it takes after a word argument at the end of
-a line is left out. An argument that starts with a word character ends with that
-word, also on the next line, and the directive takes the whitespace after it,
-line breaks included, so the text after it goes on the line of the directive
-(see
+A directive that is not closed is kept as written, and so is the text that goes
+on its line where that line opens no block. Only the whitespace that it takes
+after a word argument at the end of a line is left out. An argument that starts
+with a word character ends with that word, also on the next line, and the
+directive takes the whitespace after it, line breaks included, so the text after
+it goes on the line of the directive (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `%%{x`, `y`, and `element e {` keep the element `e`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as

@@ -6892,6 +6892,26 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\nA { int a "style:#x"\u2028int b } "B;"\n',
     'erDiagram\n  A { int a "style:#x"\u2028int b } "B;"\n',
   ],
+  [
+    "U+2028 between an attribute and the closing brace of a block on a number-name line, in an ER diagram",
+    "erDiagram\n1A {\n  int x\u2028}\n",
+    "erDiagram\n  1A {\n    int x\u2028\n  }\n",
+  ],
+  [
+    "U+2029 between an attribute and the closing brace of a block on a number-name line, in an ER diagram",
+    "erDiagram\n1A {\n  int x\u2029}\n",
+    "erDiagram\n  1A {\n    int x\u2029\n  }\n",
+  ],
+  [
+    "U+00A0 between an attribute and the closing brace of a block on a number-name line, in an ER diagram",
+    "erDiagram\n1A {\n  int x\u00a0}\n",
+    "erDiagram\n  1A {\n    int x\n  }\n",
+  ],
+  [
+    "U+2028 after the closing brace of a block on a number-name line, in an ER diagram",
+    "erDiagram\n1A {\n  int x }\u2028B\n",
+    "erDiagram\n  1A {\n    int x\n  }\n  \u2028B\n",
+  ],
 ]
 
 /**
@@ -6922,6 +6942,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  inclusiveEndDates\n",
   ],
   [
+    "U+2028 before a blank Gantt list with a directive",
+    "gantt\naccDescr {a}\u2028includes %%{x}%% \n",
+    "gantt\n  accDescr: a\n  includes %%{x}%% \n",
+  ],
+  [
     "U+2028 as the list on the next line",
     "gantt\nexcludes\n\u2028\ntitle T\n",
     "gantt\n  excludes\n\u2028\n  title T\n",
@@ -6930,6 +6955,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "U+2029 as the list on the next line",
     "gantt\nincludes\n\u2029\ntitle T\n",
     "gantt\n  includes\n\u2029\n  title T\n",
+  ],
+  [
+    "a gantt statement before a blank list on a joined line stays",
+    "gantt\naccDescr {a} includes  %%{x}%%\u2028%% c\n #a : 2024-01-01, 1d\n",
+    "gantt\n  accDescr {a} includes  %%{x}%%\u2028%% c\n #a : 2024-01-01, 1d\n",
   ],
   [
     "a blank Gantt list at EOF after U+2029 and a comment",
@@ -7107,6 +7137,46 @@ const ganttLineSeparatorExamples: readonly (readonly [
  */
 const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
   [
+    [
+      "U+00A0 as the first whitespace of a blank list before a task at a hash",
+      "gantt\ndateFormat YYYY-MM-DD\nincludes\u00a0 #a : 2024-01-01, 1d\nT :2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes\u00a0 \n  #a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
+    ],
+    [
+      "U+00A0 after the two whitespace characters of a blank list before a task at a hash",
+      "gantt\ndateFormat YYYY-MM-DD\nincludes  \u00a0#a : 2024-01-01, 1d\nT :2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes  \n  #a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
+    ],
+    [
+      "U+3000 after the two whitespace characters of a blank list before a task at a hash",
+      "gantt\ndateFormat YYYY-MM-DD\nincludes  \u3000#a : 2024-01-01, 1d\nT :2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes  \n  #a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
+    ],
+    [
+      "U+2028 as the second whitespace of a blank list before a task at a hash",
+      "gantt\ndateFormat YYYY-MM-DD\nincludes \u2028#a : 2024-01-01, 1d\nT :2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes \u2028\n  #a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
+    ],
+    [
+      "U+00A0 at the end of a blank list at the end of its line stays",
+      "gantt\ndateFormat YYYY-MM-DD\nincludes  \u00a0\nT :2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes  \u00a0\n  T : 2024-01-01, 1d\n",
+    ],
+    [
+      "U+00A0 after a directive after a blank list before a task at a hash",
+      "gantt\ndateFormat YYYY-MM-DD\nincludes  %%{init: {}}%%\u00a0#a : 2024-01-01, 1d\nT :2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes  \n  %%{init: {}}%% #a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
+    ],
+    [
+      "a directive after U+00A0 after a blank list before a task at a hash",
+      "gantt\ndateFormat YYYY-MM-DD\nincludes  \u00a0%%{init: {}}%%#a : 2024-01-01, 1d\nT :2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes  \n  %%{init: {}}%%#a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
+    ],
+    [
+      "U+2028 and a space at the end of a blank list at the end of its line stay",
+      "gantt\ndateFormat YYYY-MM-DD\nincludes \u2028 \nT :2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes \u2028 \n  T : 2024-01-01, 1d\n",
+    ],
     [
       "U+00A0 before a list with U+FEFF between its items",
       "gantt\nincludes\u00a0a\ufeffb\n",
