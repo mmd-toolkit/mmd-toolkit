@@ -16638,6 +16638,34 @@ C4 では、コメントの前の U+2028 や U+2029 を改行として印字す�
 [fixture: agentflow/kept-lines/description-before-flow-end]
 [fixture: agentflow/kept-lines/description-before-global-end]
 
+何行にもわたるブロックは、`a style:#x };end` のように、`subgraph`、`flow`、
+`global` の `end` と同じ行に書けます。
+本文が 1 行で、その前にディレクティブがないブロックは、
+`end` を次の行に移すのと同じ整形でコロンの形になります。
+本文の前にディレクティブがあるか、本文が 2 行あって波括弧のままのブロックでは、
+その `;` を印字しません。
+`end` が後の行に書かれている場合と同じく、`;` が行の終わりになるからです。
+その `;` は、後ろにディレクティブが続くときと、
+同じ行にほかの `;` があるときは残します。
+ほかの `;` が `style:#` の後ろにあると、行の規則は代わりにそちらを無視します。
+
+[fixture: flowchart/statements-one-per-line/multiline-description-before-subgraph-end-takes-colon]
+[fixture: agentflow/kept-lines/global-header-multiline-description-before-end-takes-colon]
+[fixture: agentflow/kept-lines/global-body-multiline-description-before-end-takes-colon]
+[fixture: agentflow/kept-lines/flow-header-multiline-description-before-end-takes-colon]
+[fixture: flowchart/statements-one-per-line/multiline-directive-description-before-subgraph-end]
+[fixture: flowchart/statements-one-per-line/multiline-two-line-description-before-later-end]
+[fixture: agentflow/kept-lines/global-header-multiline-directive-description-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-directive-before-brace-before-end]
+[fixture: agentflow/kept-lines/flow-header-multiline-two-line-description-before-end]
+[fixture: agentflow/kept-lines/global-body-multiline-directive-description-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-directive-description-spaces-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-description-semicolon-in-directive-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-description-directive-before-semicolon-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-description-directive-after-semicolon-kept]
+[fixture: agentflow/kept-lines/global-header-multiline-description-second-semicolon-kept]
+[fixture: flowchart/statements-one-per-line/multiline-description-semicolon-before-style-kept]
+
 [フローチャート](./flowchart.ja.md#1-行に-1-文)で説明ブロックが 1 行に 2
 つあるときは、前のブロックをコロンの形にすると、前の説明の後で行が分かれます。
 行の規則は分かれた後の行ごとに働きます。
@@ -20361,6 +20389,9 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       後で開く文字列も含みます。
       表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
       現れないものがあれば、違いに数えます。
+      表記を書き換えた後の、描かれる文字列の一覧全体も印字後のものと比べます。
+      空白のない所に配置が足す空白は、違いに数えます。
+      空白の並びの長さだけの違いは、空白 1 つとして描かれるので、数えません。
       gitGraph の commit のメッセージと、
       書かれた文で前の値と同じ pie の項目名は描かれないので、比べません。
       表記の書き換えで前の項目名と同じになる場合は、違いに数えます。
@@ -20368,6 +20399,8 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       [fixture: pie/accessibility-lines/open-yaml-later-string-number-kept]
       [fixture: gitgraph/title-and-common-values/open-yaml-later-string-switch-kept]
       [fixture: pie/accessibility-lines/open-yaml-repeated-label-respelled]
+      [fixture: pie/accessibility-lines/open-yaml-later-string-layout-kept]
+      [fixture: pie/accessibility-lines/open-yaml-later-string-indentation-changed]
       [fixture: pie/accessibility-lines/open-yaml-label-made-equal-kept]
 
     この規則は、比較した値が同じなら何も残しません。
