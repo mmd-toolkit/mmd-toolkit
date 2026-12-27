@@ -16331,7 +16331,7 @@ const eventmodelingCommentGapExamples: readonly (readonly [
   [
     "a no-break space after a comment inside a type tag, before its closing backtick, of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `json/*a*/\u00a0`{x}\n",
-    "eventmodeling\ntf 01 evt Alpha `json/*a*/ ` {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `json /*a*/` {x}\n",
   ],
   [
     "a no-break space before a comment after a type tag of an eventmodeling diagram",
@@ -16341,7 +16341,7 @@ const eventmodelingCommentGapExamples: readonly (readonly [
   [
     "a no-break space after a comment after a type tag of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `json`/*c*/\u00a0{x}\n",
-    "eventmodeling\ntf 01 evt Alpha `json`/*c*/ {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `json` /*c*/ {x}\n",
   ],
   [
     "a no-break space between the parts of a type tag of an eventmodeling diagram",
@@ -16366,17 +16366,17 @@ const eventmodelingCommentGapExamples: readonly (readonly [
   [
     "U+3000 after a comment inside a type tag, before its closing backtick, of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `json/*a*/\u3000`{x}\n",
-    "eventmodeling\ntf 01 evt Alpha `json/*a*/ ` {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `json /*a*/` {x}\n",
   ],
   [
     "U+2028 after a comment inside a type tag, before its closing backtick, of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `json/*a*/\u2028`{x}\n",
-    "eventmodeling\ntf 01 evt Alpha `json/*a*/ ` {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `json /*a*/` {x}\n",
   ],
   [
     "U+2029 after a comment inside a type tag, before its closing backtick, of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `json/*a*/\u2029`{x}\n",
-    "eventmodeling\ntf 01 evt Alpha `json/*a*/ ` {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `json /*a*/` {x}\n",
   ],
   [
     "U+3000 before a comment after a type tag of an eventmodeling diagram",
@@ -16396,17 +16396,17 @@ const eventmodelingCommentGapExamples: readonly (readonly [
   [
     "U+3000 after a comment after a type tag of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `json`/*c*/\u3000{x}\n",
-    "eventmodeling\ntf 01 evt Alpha `json`/*c*/ {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `json` /*c*/ {x}\n",
   ],
   [
     "U+2028 after a comment after a type tag of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `json`/*c*/\u2028{x}\n",
-    "eventmodeling\ntf 01 evt Alpha `json`/*c*/ {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `json` /*c*/ {x}\n",
   ],
   [
     "U+2029 after a comment after a type tag of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `json`/*c*/\u2029{x}\n",
-    "eventmodeling\ntf 01 evt Alpha `json`/*c*/ {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `json` /*c*/ {x}\n",
   ],
   [
     "U+3000 between the parts of a type tag of an eventmodeling diagram",
@@ -16426,22 +16426,22 @@ const eventmodelingCommentGapExamples: readonly (readonly [
   [
     "a no-break space after the opening backtick of a type tag, before a comment, of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `\u00a0/*a*/json`{x}\n",
-    "eventmodeling\ntf 01 evt Alpha ` /*a*/json` {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `/*a*/ json` {x}\n",
   ],
   [
     "U+3000 after the opening backtick of a type tag, before a comment, of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `\u3000/*a*/json`{x}\n",
-    "eventmodeling\ntf 01 evt Alpha ` /*a*/json` {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `/*a*/ json` {x}\n",
   ],
   [
     "U+2028 after the opening backtick of a type tag, before a comment, of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `\u2028/*a*/json`{x}\n",
-    "eventmodeling\ntf 01 evt Alpha ` /*a*/json` {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `/*a*/ json` {x}\n",
   ],
   [
     "U+2029 after the opening backtick of a type tag, before a comment, of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha `\u2029/*a*/json`{x}\n",
-    "eventmodeling\ntf 01 evt Alpha ` /*a*/json` {x}\n",
+    "eventmodeling\ntf 01 evt Alpha `/*a*/ json` {x}\n",
   ],
   [
     "a no-break space before a comment that a statement follows, after a statement of an eventmodeling diagram",

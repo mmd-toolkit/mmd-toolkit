@@ -132,6 +132,15 @@ export interface AtomLayout {
   /** Rules by the start of the atom after the gap. */
   readonly rules: ReadonlyMap<number, GapRule>
   /**
+   * Whether the comments between two atoms of one line have a space before and
+   * after them, by the start of the second atom. Without an entry, each side
+   * keeps what the gap says.
+   */
+  readonly commentSpaces?: ReadonlyMap<
+    number,
+    readonly [before: boolean, after: boolean]
+  >
+  /**
    * The starts of the atoms whose line, when the source breaks the line
    * before them, starts at the indentation of the statement rather than one
    * level deeper, such as the `}` that closes an `accDescr` block.
@@ -664,11 +673,20 @@ export function printAtoms(
         } else {
           current = [withTrailing(current, gap.trailing)]
           if (gap.leading !== null) {
-            const spaced =
+            const sides =
               gap.trailing === null
+                ? layout.commentSpaces?.get(atom.start)
+                : undefined
+            const spaced =
+              sides?.[0] ??
+              (gap.trailing === null
                 ? gap.leading.spaceBefore
-                : gap.trailing.spaceAfter
-            current = [current, spaced ? " " : "", withLeading(gap.leading, "")]
+                : gap.trailing.spaceAfter)
+            const leading =
+              sides === undefined
+                ? gap.leading
+                : { ...gap.leading, spaceAfter: sides[1] }
+            current = [current, spaced ? " " : "", withLeading(leading, "")]
           }
         }
       }

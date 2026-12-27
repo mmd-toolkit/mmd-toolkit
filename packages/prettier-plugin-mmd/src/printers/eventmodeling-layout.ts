@@ -304,6 +304,7 @@ function layoutComponents(
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()
   const writtenGapsBefore = new Set<number>()
+  const commentSpaces = new Map<number, [before: boolean, after: boolean]>()
   const canJoin = !spansLinesThatCannotJoin(source, start, end)
   // The line feed after directives at the end of a line is joined beside
   // other comments and directives too (see `findLineFeedAfterDirective`).
@@ -341,6 +342,21 @@ function layoutComponents(
       inTag
     if (previous !== undefined) {
       rules.set(atom.start, touches ? "none" : "space")
+      // A comment touches a dot, a backtick, and a reference bracket on the
+      // side of the mark, and has one space on each other side. Padding before
+      // a `title` can turn it into `EM_TITLE`
+      // (docs/eventmodeling.md, Comments).
+      if (!titleStarts.has(atom.start) && !touchesIgnoredSemicolon) {
+        const opensMark =
+          before?.value === "." ||
+          before?.value === "[[" ||
+          (inTag && before?.value === "`")
+        const closesMark =
+          token?.value === "." ||
+          token?.value === "]]" ||
+          (inTag && token?.value === "`")
+        commentSpaces.set(atom.start, [!opensMark, !closesMark])
+      }
       const titleBoundary = !touches && titleStarts.has(atom.start)
       if (
         titleBoundary &&
@@ -364,6 +380,7 @@ function layoutComponents(
     {
       atoms: protectSemicolonPrefixes(source, start, end, atoms),
       rules,
+      commentSpaces,
       outdented: new Set(),
       lineBreaks: "kept",
       joinedBefore,
