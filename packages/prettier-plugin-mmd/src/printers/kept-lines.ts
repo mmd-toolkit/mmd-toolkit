@@ -33,6 +33,7 @@ import {
   isErLineKept,
   findErTildeBreaks,
   separatorEndsTildeWord,
+  withoutTildeWords,
 } from "./er-kept-lines.ts"
 import { layoutErStatement } from "./er-layout.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
@@ -5480,7 +5481,8 @@ export function findPercentDirectionLines(
  * stands in it, or a line break between `direction` and the value stays, on a
  * line that is printed as written or where the printer of the statement keeps
  * it. A line break inside a directive is none, since mermaid.js removes the
- * directive before it reads the lines.
+ * directive before it reads the lines, and one that only a `~` word keeps is not
+ * asked for.
  */
 export function isDirectionPrintedOverLines(
   source: Source,
@@ -5493,12 +5495,15 @@ export function isDirectionPrintedOverLines(
   )
     return true
   const [from, to] = directionValueGap(source, statement)
+  // Which line breaks stay for a `~` word of an ER diagram depends on the kept
+  // lines, and those ask this.
+  const wordless = withoutTildeWords(source)
   return (
     holdsLineBreakReadAsOne(source, from, to) &&
     (holdsLinePrintedAsWritten(source, statement) ||
       keepsLineBreakBefore(
-        source,
-        layoutDirectionStatement(source, statement),
+        wordless,
+        layoutDirectionStatement(wordless, statement),
         to,
       ))
   )
@@ -6281,6 +6286,56 @@ function isPrintedAsComment(
   return (
     startsWithPercents(source, statement) &&
     !isLineKept(source, statement.range[0])
+  )
+}
+
+/**
+ * Whether the line breaks between `direction` and the value stay in the
+ * direction statement at `start`, of an ER or a requirement diagram, since one
+ * line would give another direction: the line of the value holds a `direction`
+ * with a value that the lexer tries before it, and no later direction statement
+ * of the same list takes the value instead (docs/er.md and docs/requirement.md,
+ * Direction). Of the later ones that start with `%%`, only the last one counts,
+ * and only with a third value: whether it stays a statement is decided with the
+ * kept lines, which ask the layout, and so this. It does where its value is not
+ * that of this statement, and with the value that one line would give it could
+ * go to a comment line in a second formatting.
+ */
+export function keepsDirectionBreak(source: Source, start: number): boolean {
+  const holders = nodesAt(source, start)
+  const statement = holders.find(
+    (node) =>
+      node.type === "ErDirectionStatement" ||
+      node.type === "RequirementDirectionStatement",
+  )
+  if (statement === undefined) return false
+  const [, to] = directionValueGap(source, statement)
+  const { values } = directionRuleOf(source)!
+  const joinedValue = values
+    .slice(0, values.indexOf(statement.direction))
+    .find((value) =>
+      startsDirectionSegment(source, to, lineEndOf(source, to), [value]),
+    )
+  if (joinedValue === undefined) return false
+  const list = holders.find(
+    (node) =>
+      node.type === "ErDiagram" ||
+      node.type === "RequirementDiagram" ||
+      node.type === "ErSubgraphStatement",
+  )!
+  const statements: readonly (ErStatement | RequirementStatement)[] = list.body
+  const directions = statements.filter(
+    (other) =>
+      other.type === "ErDirectionStatement" ||
+      other.type === "RequirementDirectionStatement",
+  )
+  return (
+    directions.every(
+      (other) =>
+        other.range[0] <= statement.range[0] ||
+        startsWithPercents(source, other),
+    ) &&
+    [statement.direction, joinedValue].includes(directions.at(-1)!.direction)
   )
 }
 

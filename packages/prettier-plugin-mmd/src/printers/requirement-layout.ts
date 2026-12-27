@@ -19,6 +19,7 @@ import type { MermaidAst } from "../parser.ts"
 import type { AtomLayout, GapRule } from "./atoms.ts"
 import {
   findKeptBreaks,
+  keepsDirectionBreak,
   gapKeepsLineBreak,
   holdsJoiningRegion,
   isFirstOnItsLine,
@@ -361,8 +362,9 @@ export function layoutRequirementStatement(
     rules: statementRules(source, statement, styles.length > 0),
     outdented: new Set(),
     lineBreaks:
-      statement.type === "RequirementClassStatement" &&
-      !joinsClassStatement(source, statement)
+      keepsDirectionBreak(source, start) ||
+      (statement.type === "RequirementClassStatement" &&
+        !joinsClassStatement(source, statement))
         ? "kept"
         : "joined",
   }

@@ -85,8 +85,8 @@ export interface Source {
    */
   readonly holdsNoPercentLines?: boolean
   /**
-   * On a copy of the source, on which the `~` words of an ER diagram are being
-   * found: no word keeps anything (see `findTildeWords`).
+   * On a copy of an ER diagram, for what is asked before its `~` words are
+   * found: no word keeps anything (see `withoutTildeWords`).
    */
   readonly readsNoTildeWords?: boolean
   /**

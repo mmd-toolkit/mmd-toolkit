@@ -343,10 +343,32 @@ function findJoinableBreaks(source: Source, items: readonly Node[]): number[] {
   return breaks.sort((a, b) => a - b)
 }
 
+const wordlessCopies = new WeakMap<Source, Source>()
+
+/**
+ * The copy of an ER diagram on which no `~` word keeps anything
+ * (`Source.readsNoTildeWords`), made once, for the questions about the printer
+ * that finding the words asks itself, directly or for the kept lines. The words
+ * are read in ER diagrams only, so any other diagram is returned itself.
+ */
+export function withoutTildeWords(source: Source): Source {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    source.readsNoTildeWords === true
+  ) {
+    return source
+  }
+  let copy = wordlessCopies.get(source)
+  if (copy === undefined) {
+    copy = { ...source, readsNoTildeWords: true }
+    wordlessCopies.set(source, copy)
+  }
+  return copy
+}
+
 /**
  * The `~` words of `source`, found once. Finding them asks what the printer
- * does where no word keeps anything, and it asks the printer itself, on a copy
- * of the source on which it reads none (`Source.readsNoTildeWords`).
+ * does where no word keeps anything (`withoutTildeWords`).
  */
 function findTildeWords(source: Source): TildeWords {
   let words = tildeWordsBySource.get(source)
@@ -355,10 +377,7 @@ function findTildeWords(source: Source): TildeWords {
     source.root,
     (node) => node.type === "ErAttribute" || classifyErStatement(node) !== null,
   )
-  const joinable = findJoinableBreaks(
-    { ...source, readsNoTildeWords: true },
-    items,
-  )
+  const joinable = findJoinableBreaks(withoutTildeWords(source), items)
   const joined = new Set(joinable)
   const ends: number[] = []
   const tildes: number[] = []
