@@ -1513,6 +1513,21 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "a form feed after the `;` before an `end` that leaves its line, in a flowchart",
+    'flowchart TD\nsubgraph S\nx["style:#x;"]-->b@{ shape: rect } ;\fend;\n',
+    'flowchart TD\n  subgraph S\n    x["style:#x;"] --> b@{ shape: rect };\n  end\n',
+  ],
+  [
+    "a form feed after the `;` that keeps the space after a color, before an `end`",
+    "flowchart TD\nsubgraph S\nA-->click;style A fill:#f00 ;\fend;\n",
+    "flowchart TD\n  subgraph S\n    A --> click;style A fill: #f00 ;\n  end\n",
+  ],
+  [
+    "a form feed before the `;` before an `end` that leaves its line, in a flowchart",
+    'flowchart TD\nsubgraph S\nx["style:#x;"]-->b@{ shape: rect }\f; end;\n',
+    'flowchart TD\n  subgraph S\n    x["style:#x;"] --> b@{ shape: rect };\n  end\n',
+  ],
+  [
     "a no-break space at the end of a line after a word argument",
     "flowchart TD\n%%{x y\u00a0\nA-->B\n",
     "flowchart TD\n  %%{x y\nA-->B\n",
