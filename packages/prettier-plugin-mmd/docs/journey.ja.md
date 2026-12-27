@@ -453,8 +453,8 @@ score は mermaid.js が数として読むので、
 [規則 3](./printed-form.ja.md#3-綴り)が最短の形を与えます（詳しくは
 [最短の形の数](./compatibility.ja.md#最短の形の数)を参照）。
 `05` は `5`、`3.50` は `3.5` になります。
-`1e2` のようにゼロでない指数を持つ score と、`0x10`、
-`abc` のように 10 進数でない score は、書かれたままです。
+`1e2` のようにゼロでない指数を持つ score、15 桁を超える score、
+`0x10` や `abc` のように 10 進数でない score は、書かれたままです。
 人の名前の中の空白は、変えると図が変わるため、残します。
 名前が空白の連なりだけ違う 2 人は 2 人で、
 連なりを空白 1 つにすると 1 人になります。
@@ -466,6 +466,8 @@ score は mermaid.js が数として読むので、
 [fixture: task-data/people-inner-whitespace-kept]
 [fixture: task-data/people-differing-by-a-run-kept]
 [fixture: task-data/score-number-forms]
+[fixture: task-data/score-number-forms-with-trivia]
+[test: U+2028 after the score of a journey task]
 
 データの末尾の空白は落とします。
 データの末尾の空白とタブは、
