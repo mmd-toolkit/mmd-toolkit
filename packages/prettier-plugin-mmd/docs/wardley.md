@@ -136,6 +136,12 @@ one after an anchor is rejected, and Wardley does not use semicolons as
 statement separators. Apparent statements inside values remain value text; the
 source tree already distinguishes them.
 
+A statement written on the line of the header stays there where the line holds a
+`;` in a text, such as a title (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: wardley/statements-one-per-line/statement-eol] [corpus fixture:
 wardley/line-ls-gap] [corpus fixture: wardley/line-ps-gap] [corpus fixture:
 wardley/gram-anchor-component-one-line] [corpus fixture:
@@ -866,10 +872,9 @@ character of its text, closed or not (see
 Where a title has text and no directive stands before its text or inside it, and
 no U+2028 or U+2029 stands inside the text, the directives that end it are
 printed as follows, by what stands before them and after them. These directive
-layouts cover a line only where it holds no `;`, including inside a directive or
-a comment, no U+2028 or U+2029 stands after its first directive outside a
-directive that a `}%%` closes, or inside one that is not closed, and no line
-between it and the next statement holds a `;` inside a comment. A wide space is
+layouts cover a line only where it holds no `;` outside a directive and a
+comment, and no U+2028 or U+2029 stands after its first directive outside a
+directive that a `}%%` closes, or inside one that is not closed. A wide space is
 one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
 and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
 
@@ -939,15 +944,65 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
 
-Where a U+2028 or U+2029 stands inside the text, or the value holds directives
-only, and the line meets the conditions above for directive layouts, the line
-stays as written if spaces or tabs follow the last directive, whether the end of
-the line or a comment comes after them, or if spaces or tabs stand between two
-directives, and item 3 does not apply to it; otherwise the other items print it
-as they print a line of any other text, so each run of spaces and tabs before a
-directive, the one after the keyword included, is one space.
+Where a U+2028 or U+2029 stands inside the text of a title with no directive
+before or inside the text, or the value holds directives only, and the line
+meets the conditions above for directive layouts, the spaces and tabs at the end
+of the line are left out first, and the line that is left decides how it is
+printed. Item 6 splits it where that item says so. Otherwise the following lines
+stay as written, apart from one space before a comment that touches a directive,
+and items 3 and 5 do not apply to them:
 
-A line with directives and a `;` inside a comment stays as written.
+[fixture: title/title-of-directives-only] [test: a U+2028 inside a title or
+accessibility line that one directive ends]
+
+- A line with a U+2028 or U+2029 inside the text, or a line of directives only
+  with a wide space, U+2028, or U+2029 before the first directive, where spaces,
+  tabs, or wide spaces stand after the first directive, outside the directives
+  and the comment.
+
+  [test: a U+2028 inside a title or accessibility line that two spaced
+  directives end] [test: U+2028 before two spaced directives of a title or
+  accessibility line] [test: a no-break space before two spaced directives of a
+  title or accessibility line] [test: wide spaces after the first directive that
+  ends a title or accessibility text with a U+2028] [test: wide spaces before
+  and after a directive of a title or accessibility line of directives only]
+  [test: a comment that touches the second of two spaced directives of a title
+  or accessibility line]
+
+- Any other line of directives only, where spaces or tabs stand between two
+  directives, or between the last one and a comment, and no wide space stands
+  after the first directive, outside the directives and the comment.
+
+  [fixture: title/title-of-directives-only] [test: a wide space in the comment
+  of a title or accessibility line of directives only]
+
+In a line of directives only with no wide space, U+2028, or U+2029 before the
+first directive and a wide space after it, outside the directives and the
+comment, the line stays as written from that wide space on, apart from one space
+before a comment that touches a directive. Where two or more spaces or tabs
+follow `title` in such a line, one space is printed before each directive that
+stands before that wide space, also where it touches the one before, and spaces
+and tabs between the last of those directives and the wide space are one space.
+
+[test: touching directives before a wide space of a title or accessibility line]
+[test: spaces before a wide space after the directives of a title or
+accessibility line] [test: spaces after a wide space between the directives of a
+title or accessibility line] [test: a comment that touches a directive after a
+wide space of a title or accessibility line] [test: one space after the keyword
+before a wide space between the directives of a title or accessibility line]
+
+The other items print every other line as they print a line of any other text,
+so each run of spaces and tabs before a directive, the one after the keyword
+included, is one space.
+
+[fixture: title/title-of-directives-only]
+
+Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
+difference to it, so a line that holds one only there is printed under the items
+above.
+
+[fixture: title/title-directive-then-comment-with-semicolon] [fixture:
+title/title-directives-with-semicolon-inside-and-in-the-next-comment]
 
 A title that holds a `;` is printed as a title of the other diagram types is, as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says:
@@ -2745,15 +2800,64 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
 
-Where a U+2028 or U+2029 stands inside the text, or the value holds directives
-only, and the line meets those conditions, the line stays as written if spaces
-or tabs follow the last directive, whether the end of the line or a comment
-comes after them, or if spaces or tabs stand between two directives, and item 3
-does not apply to it; otherwise the other items print it as they print a line of
-any other text, so each run of spaces and tabs before a directive, the one after
-the keyword included, is one space.
+Where a U+2028 or U+2029 stands inside the text of an accessibility line with no
+directive before or inside the text, or the value holds directives only, and the
+line meets those conditions, the spaces and tabs at the end of the line are left
+out first, and the line that is left decides how it is printed. Item 6 of the
+title list splits it where that item says so. Otherwise the following lines stay
+as written, apart from one space before a comment that touches a directive, and
+items 3 and 4 do not apply to them:
 
-A line with directives and a `;` inside a comment stays as written.
+[fixture: accessibility/acc-of-directives-only] [test: a U+2028 inside a title
+or accessibility line that one directive ends]
+
+- A line with a U+2028 or U+2029 inside the text, or a line of directives only
+  with a wide space, U+2028, or U+2029 before the first directive, where spaces,
+  tabs, or wide spaces stand after the first directive, outside the directives
+  and the comment.
+
+  [test: a U+2028 inside a title or accessibility line that two spaced
+  directives end] [test: U+2028 before two spaced directives of a title or
+  accessibility line] [test: a no-break space before two spaced directives of a
+  title or accessibility line] [test: wide spaces after the first directive that
+  ends a title or accessibility text with a U+2028] [test: wide spaces before
+  and after a directive of a title or accessibility line of directives only]
+  [test: a comment that touches the second of two spaced directives of a title
+  or accessibility line]
+
+- Any other line of directives only, where spaces or tabs stand between two
+  directives, or between the last one and a comment, and no wide space stands
+  after the first directive, outside the directives and the comment.
+
+  [fixture: accessibility/acc-of-directives-only] [test: a wide space in the
+  comment of a title or accessibility line of directives only]
+
+In a line of directives only with no wide space, U+2028, or U+2029 before the
+first directive and a wide space after it, outside the directives and the
+comment, the line stays as written from that wide space on, apart from one space
+before a comment that touches a directive. Where a space or a tab follows the
+colon in such a line, one space is printed before each directive that stands
+before that wide space, also where it touches the one before, and spaces and
+tabs between the last of those directives and the wide space are one space.
+
+[test: touching directives before a wide space of a title or accessibility line]
+[test: spaces before a wide space after the directives of a title or
+accessibility line] [test: spaces after a wide space between the directives of a
+title or accessibility line] [test: a comment that touches a directive after a
+wide space of a title or accessibility line] [test: one space after the keyword
+before a wide space between the directives of a title or accessibility line]
+
+The other items print every other line as they print a line of any other text,
+so each run of spaces and tabs before a directive, the one after the keyword
+included, is one space.
+
+[fixture: accessibility/acc-of-directives-only]
+
+Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
+difference to it, so a line that holds one only there is printed under the items
+above.
+
+[fixture: accessibility/acc-directive-then-comment-with-semicolon]
 
 A line of `accTitle:` or `accDescr:` that holds a `;` is printed as the
 accessibility lines of the other diagram types are, as

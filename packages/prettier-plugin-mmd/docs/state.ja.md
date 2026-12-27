@@ -609,7 +609,8 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 [fixture: statements-one-per-line/state-names-kept]
 
 保持する `;` を含む行は、flowchart と同じく、
-その行の文を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)を参照）。
+その行の文を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 state 図では、`;` は id の文字です。
 
 [fixture: statements-one-per-line/line-with-semicolon-kept]

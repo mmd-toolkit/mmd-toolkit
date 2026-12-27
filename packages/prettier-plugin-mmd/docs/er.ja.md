@@ -171,6 +171,8 @@ mermaid.js が拒否します。
 引用符の名前やディレクティブの中の `~` は、行を離したままにせず、
 行をつなぎます。
 `A["x;~y"] B {`、改行、`}` は、`A["x;~y"] B {}` です。
+`{}` にすると、ブロックより前の属性の `~` の語が伸びる所でも、
+行を離したままにします（[複数行の文](#複数行の文)を参照）。
 行を離したままにするとき、波括弧の間に空白とタブと改行だけがあれば、
 文は `{` までを書かれたまま印字し、改行を 1 つ置き、
 実体の字下げに `}` を置きます。
@@ -258,7 +260,8 @@ mermaid.js が拒否します。
 空の description ブロックがある subgraph の見出しの行も、
 テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行で、
 その行かテキストの行に `;` か `%%` があるものも、同じです。
-そのような行の文は、行に一緒に残ります。
+そのような行の文は、
+行に一緒に残ります（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 その行にあるブロックはブロックとして印字します。
 `{` の行にある属性は、その行が上の行のどれかであれば、そこに残り、
 ソースに空白がなくても、前に空白が 1 つ入ります。
@@ -333,6 +336,8 @@ mermaid.js はその行を拒否します。
 `A { %%{init: {}}%% }` は `A {%%{init: {}}%%}` と印字します。
 間に空行だけを挟んで `}` が後の行にあっても同じです。
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
+ただし、
+そうすると `~` の語が伸びる所は別です（[複数行の文](#複数行の文)を参照）。
 コメント行や、行に単独で置かれたディレクティブがあるブロックは、
 ブロックとして印字します。
 
@@ -543,6 +548,7 @@ Prettier は CSS の `margin: 1px`、改行、
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
+例外は、`~` の語が越えて伸びる改行です（[複数行の文](#複数行の文)を参照）。
 後続の構造部分と独立した注釈類行は、subgraph の中でも、
 属性の内側に 1 段字下げします。
 型、名前、引用符付きコメントの内部は、書かれたまま残します。
@@ -1156,7 +1162,8 @@ mermaid.js が行をどう読むかを決めないかぎり通常どおり整形
 また、保持する `;` がある行は、その文を一緒に残します。
 mermaid.js の行の規則は行のテキストを読み、テキストを別の行に動かすと、
 規則に合う行と、規則が無視する `;` が、
-変わるからです（[スタイルとクラス](#スタイルとクラス)を参照）。
+変わるからです（[スタイルとクラス](#スタイルとクラス)と
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
@@ -4139,9 +4146,69 @@ mermaid.js が複数行にわたって読む文は、改行が、
 [fixture: multi-line-statements/direction-value-joined]
 [fixture: multi-line-statements/style-over-lines-joined]
 
+属性ブロックの `~` の語が改行を越えて伸びる所でも、改行を残します。
+mermaid.js はこの語を、空白も含めて、改行、U+2028、
+U+2029 より前の最後の `~` まで読みます。
+そのため `erDiagram\nA {\nList~int~\na "x~"\n}\n` で `List~int~` と `a`
+をつなぐと、`List~int~ a "x~"` が 1 語になり、
+mermaid.js はこのテキストを拒否します。
+行は先頭から順につなぎます。
+改行より前に始まる語が、次の行で後に続く `~` を取り込む所では、
+その改行を残すので、語は元の所で終わります。
+その `~` は、語が始まる属性の中か、1 行に残る行の後ろの方にあります。
+1 行に残る行は、[`;` を含む行](./compatibility.ja.md#-を含む行) のとおりです。
+次の行の `accTitle:` の値が、その行の属性の後ろに来るのが、その例です。
+そのような `~` が続かない所では、改行をつなぎます。
+前で語がすでに終わる所でも、つなぎます。
+語を終えるのは、1 行に残らない行の文の前に整形ツールが入れる改行、前に残る改行、
+U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）。
+そのような語は、数行にわたって書かれた空でない属性ブロックや、
+数行にわたって書かれた本文のある `accDescr` ブロックを越えません。
+それらの改行の 1 つが残るか、後ろに続くものが別の行に行くためです。
+`{}` にすると語が伸びる所では、
+空の `accDescr` ブロックと空の属性ブロックは波括弧を 2 行に分けたまま残し、
+`:` の形にすると伸びる所では、`accDescr` ブロックはブロックのままにします。
+
+[fixture: multi-line-statements/tilde-word-break-in-attribute-kept]
+[fixture: multi-line-statements/tilde-word-break-before-the-tilde-line-kept]
+[fixture: multi-line-statements/tilde-word-break-without-a-later-tilde-joined]
+[fixture: multi-line-statements/tilde-word-break-before-the-next-attribute-joined]
+[fixture: multi-line-statements/tilde-word-break-between-attributes-on-a-semicolon-line-kept]
+[fixture: multi-line-statements/tilde-word-break-after-a-directive-kept]
+[fixture: multi-line-statements/tilde-word-acctitle-value-kept]
+[fixture: multi-line-statements/tilde-word-accdescr-value-kept]
+[fixture: multi-line-statements/tilde-word-break-before-the-colon-kept]
+[fixture: multi-line-statements/tilde-word-empty-accdescr-block-kept]
+[fixture: multi-line-statements/tilde-word-empty-accdescr-block-before-a-split-line-joined]
+[fixture: multi-line-statements/tilde-word-block-over-lines-before-the-tilde-line-joined]
+[fixture: multi-line-statements/tilde-word-block-on-one-line-before-the-tilde-line-kept]
+[fixture: multi-line-statements/tilde-word-block-with-its-brace-on-the-next-line-before-the-tilde-line-joined]
+[fixture: multi-line-statements/tilde-word-empty-attribute-block-over-lines-before-the-tilde-line-joined]
+[fixture: multi-line-statements/tilde-word-direction-after-a-block-before-a-tilde-joined]
+[fixture: multi-line-statements/tilde-word-direction-after-an-attribute-kept]
+[fixture: multi-line-statements/tilde-word-empty-attribute-block-before-a-tilde-on-its-closing-line-kept]
+[fixture: multi-line-statements/tilde-word-attribute-block-of-a-directive-before-a-tilde-on-its-closing-line-kept]
+[fixture: multi-line-statements/tilde-word-break-before-the-braces-of-an-empty-accdescr-block-kept]
+[fixture: multi-line-statements/tilde-word-directive-in-an-empty-accdescr-block-kept]
+[fixture: multi-line-statements/tilde-word-braces-on-lines-of-their-own-before-the-description-kept]
+[fixture: multi-line-statements/tilde-word-braces-of-the-later-of-two-empty-blocks-kept]
+[fixture: multi-line-statements/tilde-word-accdescr-block-after-an-empty-block-kept]
+[fixture: multi-line-statements/tilde-word-accdescr-block-before-a-statement-on-its-closing-line-kept]
+[fixture: multi-line-statements/tilde-word-empty-block-after-braces-on-a-line-kept-as-written-joined]
+[fixture: multi-line-statements/tilde-word-empty-block-before-a-statement-on-a-new-line-joined]
+[fixture: multi-line-statements/tilde-word-empty-block-after-an-accdescr-block-with-a-directive-joined]
+[test: U+2028 after a line break of an ER attribute whose comment holds `~`]
+[test: U+2028 ending an ER attribute name before a line break and a `~`]
+[test: U+2028 in an ER attribute before a directive that ends a line and a `~`]
+[test: U+2028 before the colon of an accTitle whose value on the next line holds `~`]
+[test: U+2029 inside an empty attribute block before a `~` on its closing line]
+[test: U+2029 in an ER attribute before a direction line that takes `~`]
+[test: U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`]
+
 コメント行か、行の始めのディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
+行の終わりのディレクティブの後の改行は、方向の行と、
+上の `~` の語が越えて伸びる所を除いて、つなぎます。
 詳しくは [方向](#方向) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
@@ -4175,7 +4242,8 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
-それ以外の改行は、`;` を含む文でも通常どおりつなぎます。
+上の `~` の語の場合を除き、それ以外の改行は、
+`;` を含む文でも通常どおりつなぎます。
 `classDef` 文や `style` 文の `:` がすべてスタイルの `:` のときは、つないだ行を、
 印字する形、つまりそれぞれの `:` の後に空白がある形で読みます。
 行の規則はその行のどの `;` も無視しないので、
@@ -4552,6 +4620,20 @@ U+2028 や U+2029 を含む空白は、トークンの間で、
 [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
 書かれたまま残し、それを含む名前も同じです。
 ER 図では、空白そのものを読む規則を除き、これらは名前の文字です。
+別々の行に移る 2 つの文の間にディレクティブやコメントがないときは、空白、タブ、
+改行は残さず、U+2028 か U+2029 は残します。
+この文字は 2 つ目の文の行の先頭、字下げの後に置き、この文字の後に空白、タブ、
+改行があるときは、2 つの文の間の、自分だけの行に置きます。
+
+[test: ER: U+2028 between two entities]
+[test: ER: a space and U+2028 between two entities]
+[test: ER: U+2028 and a space between two entities]
+[test: ER: U+2028 and a line break between two entities]
+[test: ER: U+2029 between two entities]
+[test: ER: U+2028 and a tab between two entities]
+[test: ER: a tab and U+2028 between two entities]
+[test: ER: a line break and U+2028 between two entities]
+
 ER 図のエンティティの名前の中の U+2028 は、書かれたまま残します。
 U+2028 を消すと、
 対象にするどの版でも描画が変わります（詳しくは
@@ -4595,6 +4677,9 @@ mermaid.js は、この語を、改行、U+2028、U+2029 の手前にある最�
 `~` を含む属性や文は、それが始まる行から印字します。
 `{` の後、`accTitle` 文のコロンの前後、空の `accDescr` ブロックの中の隙間も、
 同じ場合に残します。
+整形が取り除ける改行は、ここでは印字する行を終えません。
+そのうちどれをこの語のために残すかは、
+U+2028 と U+2029 の後に決めます（[複数行の文](#複数行の文)を参照）。
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with `~`]
 [test: U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches]

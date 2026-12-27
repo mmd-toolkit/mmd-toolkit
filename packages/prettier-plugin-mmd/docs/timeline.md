@@ -205,6 +205,8 @@ statements of such a line to lines of their own changes the drawing or is
 rejected, so they stay on their line, with the whitespace between them formatted
 as anywhere else, and the `;` stays as written (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+For a `;` inside a closed directive, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -2191,8 +2193,30 @@ timeline
 
 U+2028 and U+2029 are whitespace between the units of a timeline and characters
 of a text. Between statements they are a line break like any whitespace: the
-statements go to lines of their own. A gap inside a statement that holds one is
-printed as written, except where
+statements go to lines of their own. Where the statements of a line stay on it
+instead, as on a [line that holds a `;`](./compatibility.md#lines-that-hold-a-),
+the gap between two of them is printed as one space, and stays as written where
+a space would change which `;` the line rule ignores or where it holds a
+directive. A line that is printed as written keeps its gaps too:
+`accDescr {style:#x;}` followed by U+2028 and `section s` stays as it is. A
+comment line after U+2028 or U+2029 can join its line to the next, and those
+lines are kept as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+On the line of a header with a direction, however, the statements stay where
+they are, and U+2028 and U+2029 stay there as written (see
+[Header and direction](#header-and-direction)).
+
+[test: timeline: U+2028 between statements on lines of their own] [test:
+timeline: U+2028 between statements of a line that holds a `;`] [test: timeline:
+U+2028 between statements where a space would change the ignored `;`] [test:
+timeline: U+2028 between statements after a directive on a line that holds a
+`;`] [test: timeline: U+2028 between statements of a line that a comment line
+joins to the next] [test: timeline: U+2028 between statements of a line printed
+as written] [test: timeline: U+2028 between statements on the line of a header
+with a direction] [test: timeline: U+2029 between statements of a line that
+holds a `;`]
+
+A gap inside a statement that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
 are, and so is a text: a period, an event, a title, a section name, and an
 accessibility text keep them. The examples are written as strings, in which

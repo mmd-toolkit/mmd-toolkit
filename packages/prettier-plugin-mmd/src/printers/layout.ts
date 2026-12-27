@@ -9,7 +9,7 @@ import {
   readGapElement,
 } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
-import { separatorEndsTildeWord } from "./er-kept-lines.ts"
+import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findSemicolonLines,
@@ -380,19 +380,21 @@ export function layoutCompactEmptyDescriptionBlock(
   const [openingBrace, closingBrace] = layout.atoms.slice(-2)
   const type = source.root.body.type
   if (
-    includesLineSeparator(
+    findErTildeBreaks(source, openingBrace.end, closingBrace.start).length >
+      0 ||
+    (includesLineSeparator(
       source.text.slice(openingBrace.end, closingBrace.start),
     ) &&
-    (separatorEndsTildeWord(source, openingBrace.end, closingBrace.start) ||
-      ((type === "ErDiagram" ||
-        type === "RequirementDiagram" ||
-        (type === "StateDiagram" &&
-          followsTextOnSemicolonLine(source, start))) &&
-        joinsDescriptionIntoDirectionLine(
-          source,
-          openingBrace.end,
-          closingBrace.start,
-        )))
+      (separatorEndsTildeWord(source, openingBrace.end, closingBrace.start) ||
+        ((type === "ErDiagram" ||
+          type === "RequirementDiagram" ||
+          (type === "StateDiagram" &&
+            followsTextOnSemicolonLine(source, start))) &&
+          joinsDescriptionIntoDirectionLine(
+            source,
+            openingBrace.end,
+            closingBrace.start,
+          ))))
   )
     return null
   return {
