@@ -931,14 +931,19 @@ it, also before a comment: `flow Front end %% c` is printed
 stays against the directive, since mermaid.js reads the whitespace after the
 directive as that of the name: `flow Front end%%{x}%%%% c` is not changed. After
 the `end` that closes a block the comment has its space there too. A `;` that
-the printer drops after such a name, and the whitespace around it, whatever its
-characters, go the same way, so `flow Front end ;  %% c` is printed
-`flow Front end%% c` at once, as the text without the `;` is, and a second
-formatting changes nothing. So does a run of `;` that the printer drops, as in
-`connector Front end ; ;  %% c`. A name of several parts keeps the spaces and
-tabs after the keyword: `connector "" I end  %% c` is not changed,
-`connector "" I end  ;%% c` is printed the same, and where whitespace follows
-the `;`, one space stands for it before the comment. A `;` that the printer
+the printer drops after such a name goes the same way with the spaces and tabs
+before it and the whitespace after it, whatever its characters, so
+`flow Front end ;  %% c` is printed `flow Front end%% c` at once, as the text
+without the `;` is, and a second formatting changes nothing. So does a run of
+`;` that the printer drops, as in `connector Front end ; ;  %% c`. A name of
+several parts keeps the spaces and tabs after the keyword:
+`connector "" I end  %% c` is not changed, `connector "" I end  ;%% c` is
+printed the same, and where whitespace follows the `;`, one space stands for it
+before the comment. In every name that ends with such a keyword, whitespace
+after it other than a space, a tab, a line break, a U+2028, or a U+2029, such as
+a U+00A0, stays, and the `;`, the spaces, and the tabs from there to the comment
+become one space: `connector I end`, a U+00A0, and `;%% c` are printed
+`connector I end`, the U+00A0, a space, and `%% c`. A `;` that the printer
 keeps, because the `;` that the line rule ignores at the end of the comment
 follows it, or because a directive does, stays against the name:
 `connector Front end ; %% style:#x;` is printed
@@ -1003,7 +1008,9 @@ names-and-headings/heading-end-keyword-after-quoted-click-id-semicolon-comment]
 [test: agentflow: end and a directive in a name of several parts] [test:
 agentflow: spaces after end in a name of several parts] [test: agentflow: spaces
 around a semicolon after end in a name of several parts] [test: agentflow: a
-semicolon after global in a flow name of several parts] [fixture:
+semicolon after global in a flow name of several parts] [test: agentflow: a
+no-break space before the semicolon after end] [test: agentflow: a no-break
+space before the semicolon after end in a name of several parts] [fixture:
 names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture:
@@ -1078,12 +1085,10 @@ tabs before it stay. Where the directive stands apart from the keyword and only
 the comment follows them directly, as the text without the `;` is printed:
 `connector I %%{x}%% end  ;%% c` is printed `connector I %%{x}%% end  %% c`.
 Where whitespace follows the `;`, one space stands for it before the comment:
-`connector I %%{x}%% end;  %% c` is printed `connector I %%{x}%% end %% c`.
-After a U+00A0 that follows the keyword, the `;`, the spaces, and the tabs
-before the comment become one space. At the end of a line,
-`connector I %%{x}%% end  ;` keeps its two spaces. After such a name of one
-part, an ignored `;` that the printed line reads, with spaces or tabs after it,
-goes with the spaces and tabs before it:
+`connector I %%{x}%% end;  %% c` is printed `connector I %%{x}%% end %% c`. At
+the end of a line, `connector I %%{x}%% end  ;` keeps its two spaces. After such
+a name of one part, an ignored `;` that the printed line reads, with spaces or
+tabs after it, goes with the spaces and tabs before it:
 `A[style:#x]; connector I %%{x}%% end  ;` followed by two spaces and, on the
 next line, `B` is printed `connector I %%{x}%% end`. A statement that is printed
 as written keeps such a `;`, as `flow I %%{x}%% end  ;  ` does where the next

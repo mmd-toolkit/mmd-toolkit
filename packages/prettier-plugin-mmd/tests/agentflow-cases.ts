@@ -736,6 +736,16 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta\n  flow "" I global  %% c\n    A\n  end\n',
   },
   {
+    name: "agentflow: a no-break space before the semicolon after end",
+    input: "agentflow-beta\nconnector I end\u00a0;%% c\nB\n",
+    output: "agentflow-beta\n  connector I end\u00a0 %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a no-break space before the semicolon after end in a name of several parts",
+    input: 'agentflow-beta\nconnector "" I end\u00a0;%% c\nB\n',
+    output: 'agentflow-beta\n  connector "" I end\u00a0 %% c\n  B\n',
+  },
+  {
     name: "agentflow: a directive between I and end, a semicolon and a comment",
     input: "agentflow-beta\nconnector I %%{x}%% end  ;%% c\nB\n",
     output: "agentflow-beta\n  connector I %%{x}%% end  %% c\n  B\n",

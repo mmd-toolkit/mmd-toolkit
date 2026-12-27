@@ -994,8 +994,8 @@ name that holds a directive]
 mermaid.js がディレクティブの後の空白を、名前の空白として読むためです。
 `flow Front end%%{x}%%%% c` は変えません。
 ブロックを閉じる `end` の後では、そこでもコメントの前に空白を置きます。
-そのような名前の後でプリンタが落とす `;` と、その周りの空白は、
-どんな文字でも同じに扱うので、`flow Front end ;  %% c` は、
+そのような名前の後でプリンタが落とす `;` は、その前のスペースとタブ、
+その後の空白（どんな文字でも）と一緒に落とすので、`flow Front end ;  %% c` は、
 `;` のないテキストと同じく、すぐに `flow Front end%% c` と印字し、
 2 回目の整形は何も変えません。
 プリンタが落とす `;` の連なり、
@@ -1004,6 +1004,11 @@ mermaid.js がディレクティブの後の空白を、名前の空白として
 `connector "" I end  %% c` は変えず、
 `connector "" I end  ;%% c` も同じ形に印字し、`;` の後に空白があれば、
 コメントの前に `;` の分のスペースを 1 つ置きます。
+このようなキーワードで終わるどの名前でも、キーワードの後の、スペース、タブ、
+改行、U+2028、U+2029 のどれでもない空白文字（U+00A0 など）は残し、
+そこからコメントまでの `;` とスペースとタブを、スペース 1 つにします。
+`connector I end`、U+00A0、`;%% c` は、`connector I end`、U+00A0、スペース、
+`%% c` と印字します。
 プリンタが残す `;` は名前に付けたまま残します。
 残すのは、コメントの末尾にある、行の規則が無視する `;` が後ろに続く場合と、
 ディレクティブが後ろに続く場合です。
@@ -1077,6 +1082,8 @@ id の連なりの中（`Front-end`、`Front9end`、
 [test: agentflow: spaces after end in a name of several parts]
 [test: agentflow: spaces around a semicolon after end in a name of several parts]
 [test: agentflow: a semicolon after global in a flow name of several parts]
+[test: agentflow: a no-break space before the semicolon after end]
+[test: agentflow: a no-break space before the semicolon after end in a name of several parts]
 [fixture: names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-number-semicolon-comment]
@@ -1142,8 +1149,6 @@ id の連なりの中（`Front-end`、`Front9end`、
 `;` の後に空白があれば、コメントの前に `;` の分のスペースを 1 つ置きます。
 `connector I %%{x}%% end;  %% c` は `connector I %%{x}%% end %% c`
 と印字します。
-キーワードの後に U+00A0 があれば、
-そこからコメントまでの `;` とスペースとタブを、スペース 1 つにします。
 行末の `connector I %%{x}%% end  ;` は 2 つのスペースを残します。
 このような名前が 1 つの部分のときは、行の規則が無視していて、
 印字する行では読まれる `;` を、後ろにスペースかタブがあれば、
