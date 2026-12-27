@@ -2750,12 +2750,12 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a `;` before `direction` with its value after another U+2028, in a flowchart",
     "flowchart TB\nsubgraph S\nB-->click;\u2028direction\u2028TB\nend\n",
-    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\u2028TB\n  end\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction TB\n  end\n",
   ],
   [
     "U+2028 after a `;` before `direction` with its value after a U+2029, in a flowchart",
     "flowchart TB\nsubgraph S\nB-->click;\u2028direction\u2029TB\nend\n",
-    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\u2029TB\n  end\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction TB\n  end\n",
   ],
   [
     "U+2028 after a `;` before `direction` with a directive before its value, in a flowchart",
@@ -3991,11 +3991,6 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before the colon of a role",
     "erDiagram\nA ||--o{ B\u2028: x\n",
     "erDiagram\n  A ||--o{ B\u2028 : x\n",
-  ],
-  [
-    "U+2028 between direction and its value",
-    "erDiagram\n   direction  \u2028 LR\n",
-    "erDiagram\n  direction  \u2028 LR\n",
   ],
   [
     "U+2028 in the text after a direction",
@@ -7352,6 +7347,11 @@ const journeyLineSeparatorExamples: readonly (readonly [
     "journey\n  A: 5: Me: x\u2028y\n",
   ],
   [
+    "U+2028 after the score of a journey task",
+    "journey\nA: 05\u2028\n",
+    "journey\n  A: 5\n",
+  ],
+  [
     "U+2029 inside a title",
     "journey\ntitle a\u2029b\n",
     "journey\n  title a\u2029b\n",
@@ -7638,11 +7638,6 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "U+2028 after the name of a relationship",
     "requirementDiagram\na\u2028- satisfies -> b\n",
     "requirementDiagram\n  a\u2028- satisfies -> b\n",
-  ],
-  [
-    "U+2028 between direction and its value",
-    "requirementDiagram\ndirection\u2028LR\n",
-    "requirementDiagram\n  direction\u2028LR\n",
   ],
   [
     "U+2029 and a comment line between direction and its value",
@@ -12183,6 +12178,71 @@ describe("a class diagram with a space in place of a line separator that is reje
 
 const markGapExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 before the bracket of a class label with a direction in a namespace body",
+    'classDiagram\nnamespace N {\nclass A\u2028["x direction LR"]\n}\n',
+    'classDiagram\n  namespace N {\n    class A["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction in a namespace body on one line",
+    'classDiagram\nnamespace N { class A\u2028["x direction LR"] }\n',
+    'classDiagram\n  namespace N {\n    class A["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a note with a direction in a namespace body",
+    'classDiagram\nnamespace N {\nnote\u2028"direction LR"\n}\n',
+    'classDiagram\n  namespace N {\n    note "direction LR"\n  }\n',
+  ],
+  [
+    "U+2028 before the label of a namespace with a direction in a namespace body",
+    'classDiagram\nnamespace M {\nnamespace N\u2028["x direction LR"] {\nclass A\n}\n}\n',
+    'classDiagram\n  namespace M {\n    namespace N["x direction LR"] {\n      class A\n    }\n  }\n',
+  ],
+  [
+    "U+2028 between direction and its value in a class diagram",
+    "classDiagram\ndirection\u2028LR\n",
+    "classDiagram\n  direction LR\n",
+  ],
+  [
+    "U+2028 between direction and its value in a flowchart subgraph",
+    "flowchart TD\nsubgraph s\ndirection\u2028LR\nend\n",
+    "flowchart TD\n  subgraph s\n    direction LR\n  end\n",
+  ],
+  [
+    "U+2028 between direction and its value in an ER diagram",
+    "erDiagram\n   direction  \u2028 LR\n",
+    "erDiagram\n  direction LR\n",
+  ],
+  [
+    "U+2028 between direction and its value in a requirement diagram",
+    "requirementDiagram\ndirection\u2028LR\n",
+    "requirementDiagram\n  direction LR\n",
+  ],
+  [
+    "U+2029 between direction and its value in a requirement diagram",
+    "requirementDiagram\ndirection\u2029LR\n",
+    "requirementDiagram\n  direction LR\n",
+  ],
+  [
+    "U+2028 between the value of direction and a text in a class diagram",
+    "classDiagram\ndirection LR\u2028x\n",
+    "classDiagram\n  direction LR x\n",
+  ],
+  [
+    "U+2028 between the value of direction and a text in a flowchart subgraph",
+    "flowchart TD\nsubgraph S\ndirection LR\u2028A-->B\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR A-->B\n  end\n",
+  ],
+  [
+    "U+2028 between the value of direction and a text in an ER diagram",
+    "erDiagram\ndirection LR\u2028x\n",
+    "erDiagram\n  direction LR x\n",
+  ],
+  [
+    "U+2028 between the value of direction and a text in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028x\n",
+    "requirementDiagram\n  direction LR x\n",
+  ],
+  [
     "U+2028 before the colon of a C4 accTitle line with a direction past another separator",
     "C4Context\naccTitle\u2028: x\u2028direction LR\n",
     "C4Context\n  accTitle: x\u2028direction LR\n",
@@ -12792,6 +12852,21 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\naccDescr {a\u2028b}\nA --> B\n",
     "stateDiagram-v2\n  accDescr: a\u2028b\n  A --> B\n",
   ],
+  [
+    "U+2029 before a class label with a direction in a namespace body",
+    'classDiagram\nnamespace N {\nclass\u2029A["x direction LR"]\n}\n',
+    'classDiagram\n  namespace N {\n    class A["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2029 between direction and its value in a class diagram",
+    "classDiagram\ndirection\u2029LR\n",
+    "classDiagram\n  direction LR\n",
+  ],
+  [
+    "U+2029 between direction and its value in an ER diagram",
+    "erDiagram\ndirection\u2029LR\n",
+    "erDiagram\n  direction LR\n",
+  ],
 ]
 
 /**
@@ -12836,11 +12911,6 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before the colon of a sequence message on a line with an ignored semicolon stays",
     "sequenceDiagram\nA->>B\u2028: style x:#f00;\n",
     "sequenceDiagram\n  A ->> B\u2028: style x:#f00;\n",
-  ],
-  [
-    "U+2028 before the bracket of a class label with a direction in a namespace stays",
-    'classDiagram\nnamespace N {\nclass A\u2028["x direction LR"]\n}\n',
-    'classDiagram\n  namespace N {\n    class A\u2028["x direction LR"]\n  }\n',
   ],
   [
     "U+2028 before the string of a state statement with a direction in a composite state is a space",
@@ -13776,6 +13846,11 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before a class name with a direction that a directive splits stays",
     "classDiagram\nclass\u2028A dir%%{init: {}}%%ection LR\n",
     "classDiagram\n  class\u2028A dir%%{init: {}}%%ection LR\n",
+  ],
+  [
+    "U+2028 after the title word of a C4 diagram before a direction stays",
+    "C4Context\ntitle\u2028 direction LR\n",
+    "C4Context\n  title\u2028 direction LR\n",
   ],
 ]
 

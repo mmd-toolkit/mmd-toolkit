@@ -482,11 +482,13 @@ accDescr {}
 （[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)を参照）。
 mermaid.js の文書の例は `stateDiagram-v2` を 17 回、`stateDiagram` を 5 回使い、
 固定版の mermaid.js はどちらも同じ図に描きます。
-`state.defaultRenderer` が `dagre-d3` のとき、
-対象にする版の 1 つは 2 つを違って描くので、一方を他方に書き換えません。
+テキストが `state.defaultRenderer` を `dagre-d3` にするとき、
+対象にする版の 1 つは 2 つを違って描くので、
+そのテキストでは一方を他方に書き換えません。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+これを設定しないテキストでも、ヘッダーは書かれたまま残します。
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
 
@@ -1602,8 +1604,8 @@ mermaid.js 10.9.8 と 11.7.0 は、
 [fixture: descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
 説明を 2 つ以上持つ状態でも、空白の連なりは残します。
-`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
-連なりの空白をすべて描くからです。
+テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
+連なりの空白をすべて描きます。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
@@ -2241,8 +2243,8 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
 2 つ目の説明の中の空白の連なりは残します。
-`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
-連なりの空白をすべて描くからです。
+テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
+連なりの空白をすべて描きます。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。

@@ -464,9 +464,11 @@ written, like the name of any other header (see
 [The names of a header](./compatibility.md#the-names-of-a-header)): the examples
 in the documentation of mermaid.js use `stateDiagram-v2` 17 times and
 `stateDiagram` 5 times, and pinned mermaid.js draws both with the same diagram.
-Where `state.defaultRenderer` is `dagre-d3`, one of the versions that count
-draws the two differently, so neither is rewritten to the other (see
+In a text that sets `state.defaultRenderer` to `dagre-d3`, one of the versions
+that count draws the two differently, so neither is rewritten to the other there
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A text that does not set it keeps its header too.
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
 
@@ -1450,9 +1452,9 @@ The runs after a `;` that the line rule ignores stay too (see
 descriptions-and-labels/long-text-kept] [fixture:
 descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
-In a state that has two or more descriptions, a run of spaces stays too: where
-`flowchart.htmlLabels` is `false`, some of the versions that count draw every
-space of the run (see
+In a state that has two or more descriptions, a run of spaces stays too. In a
+text that sets `flowchart.htmlLabels` to `false`, some of the versions that
+count draw every space of the run (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: descriptions-and-labels/several-descriptions-runs-kept]
@@ -2037,8 +2039,8 @@ of an alias that a directive ends with blanks on a U+2028 line] [test: a second
 description of an alias with blanks around its text and a directive on a U+2028
 line]
 
-A run of spaces inside the second description stays: where
-`flowchart.htmlLabels` is `false`, some of the versions that count draw every
+A run of spaces inside the second description stays. In a text that sets
+`flowchart.htmlLabels` to `false`, some of the versions that count draw every
 space of the run (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has

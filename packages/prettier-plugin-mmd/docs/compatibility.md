@@ -6723,7 +6723,8 @@ the `:`, a run of whitespace becoming one space, in a `style` too:
 usecase/classes-and-styles/css-stroke-before-colon-run-collapsed] [fixture:
 usecase/classes-and-styles/css-stroke-before-colon-touching]
 
-Where the look is `handDrawn`, the start of a style of a link is read too.
+Where the text sets the look to `handDrawn`, the start of a style of a link is
+read too.
 [`insertEdge`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/edges.js#L899)
 takes the first style of the link that starts with `stroke:` whole as the colour
 of the arrowheads and does not look further, and a style with whitespace before
@@ -11902,11 +11903,11 @@ These stay as written:
   gives to the element of its title: `cluster`, `clusters`, `cluster-label`,
   `nodeLabel`, `nodes`, and `root`, so that a `classDef` of one of them reaches
   every flow, with no `class` statement. Only the dagre layout gives `nodes` to
-  the element, and the default layout draws the same figure in every version
-  that counts (see
-  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count));
-  the formatter does not read the layout, so it takes `nodes` for a class of
-  every agentflow diagram. A second `classDef` of the class that names no
+  the element, so that the class shows in a text that sets `layout: dagre`; the
+  default layout draws the same figure in every version that counts (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+  The formatter takes `nodes` for a class of every agentflow diagram, also of
+  one whose text sets no layout. A second `classDef` of the class that names no
   property does not take the first one away. The class `default` reaches no
   flow, nor does `node`, which mermaid.js gives to the vertices, and a class
   given to a vertex that is no flow reaches no title.
@@ -12326,11 +12327,11 @@ These stay as written:
   class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
 - The second description of an alias definition, and the descriptions of a state
-  that has two or more, in a state diagram. Where `flowchart.htmlLabels` is
-  `false`, some of the versions that count draw them as SVG text that keeps
-  every space. Each was drawn with a run of two spaces and with one space, with
-  that setting, in every version that counts, and the pixels differed in some of
-  them (see
+  that has two or more, in a state diagram. Where the text sets
+  `flowchart.htmlLabels` to `false`, some of the versions that count draw them
+  as SVG text that keeps every space. Each was drawn with a run of two spaces
+  and with one space, with that setting, in every version that counts, and the
+  pixels differed in some of them (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture: state/aliases/second-description-inner-run-kept] [fixture:
@@ -14432,7 +14433,7 @@ sequence/colors/box-title-runs-kept-beside-directive-in-color]
 
 Where a selector compares `stroke` by value, every Venn `style` keeps the values
 of `stroke` and `fill` as written. Either can supply the outline in the
-hand-drawn look, which the host can set. The `color` property supplies neither
+hand-drawn look, which a text can set. The `color` property supplies neither
 attribute, and a selector on `fill` keeps no Venn color, since no value of a
 Venn `style` goes into that attribute.
 
@@ -14487,14 +14488,14 @@ quadrant/colors/colors-in-lower-case-where-css-reads-style]
 A `fill` goes into `stroke` because the hand-drawn look fills a shape with
 strokes, and the `stroke` of an edge goes into `fill` because its arrowheads are
 filled with it. So with `themeCSS: '[fill="#ABC"] { fill: red }'`,
-`style A fill:#ABC,stroke:#DEF` is printed `style A fill: #ABC, stroke: #def`.
-The look and the shape of the diagram do not matter: a color is kept where any
-of them writes it into the attribute. Every selector that compares the value
-counts, also one that names another value, so `[style*="display"]` keeps the
-colors of every style of a flowchart. A selector that only asks for the
-attribute keeps none. Each version of mermaid.js that counts and writes the
-attribute draws the two cases differently with a selector that compares the
-value (see
+`style A fill:#ABC,stroke:#DEF` is printed `style A fill: #ABC, stroke: #def`. A
+color is kept where any look that a text can set, or any shape, writes it into
+the attribute, also in a text that does not set that look. Every selector that
+compares the value counts, also one that names another value, so
+`[style*="display"]` keeps the colors of every style of a flowchart. A selector
+that only asks for the attribute keeps none. Each version of mermaid.js that
+counts and writes the attribute draws the two cases differently with a selector
+that compares the value (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture:
@@ -15255,16 +15256,16 @@ value of a treemap leaf, in the forms digits, digits with a `.` with or without
 a fraction, and a fraction alone (a leaf with a sign or with a `,` or a `_` in
 it stays as written); the `max`, `min`, `ticks`, and curve values of a radar
 chart; the value of a link of a sankey diagram, not a value in quotes or
-followed by text; the size after the `:` of a Venn set, not the numbers of a
-`text` or of a style; and the two coordinates of a point of a quadrant chart and
-the number of its `radius` style, where only the zeros at the start are left
-out. The Db holds a coordinate as text, so a change of its spelling changes the
-Db and not the drawing. Of the 300 numbers in these places in the examples, 297
-are in this form and 3 (all in xychart: `49.0`, `103.0`, and `177.0`) have a
-zero at the end of the fraction. No number that the examples write in these
-places has a zero at the start of its integer part, is a negative zero, ends
-with a `.`, or has an exponent, so [rule 3](./printed-form.md#3-a-spelling)
-gives the form without them.
+followed by text; the score of a task of a user journey; the size after the `:`
+of a Venn set, not the numbers of a `text` or of a style; and the two
+coordinates of a point of a quadrant chart and the number of its `radius` style,
+where only the zeros at the start are left out. The Db holds a coordinate as
+text, so a change of its spelling changes the Db and not the drawing. Of the 305
+numbers in these places in the examples, 302 are in this form and 3 (all in
+xychart: `49.0`, `103.0`, and `177.0`) have a zero at the end of the fraction.
+No number that the examples write in these places has a zero at the start of its
+integer part, is a negative zero, ends with a `.`, or has an exponent, so
+[rule 3](./printed-form.md#3-a-spelling) gives the form without them.
 
 [fixture: pie/numbers/shortest-form] [fixture:
 xychart/numbers/range-numbers-one-form] [fixture:
@@ -15309,11 +15310,10 @@ xychart/numbers/category-trailing-zero-kept] [fixture: sankey/values/forms-kept]
 packet/numbers/number-precision]
 
 The formatter prints these spellings as written: a zero at the start of the
-integer part (`007`) in the score of a task of a user journey and in the counts
-of a railroad ABNF repeat.
+integer part (`007`) in the counts of a railroad ABNF repeat.
 
-[fixture: journey/task-data/score-forms-kept] [fixture:
-railroad/repeats/abnf-spellings] [fixture: quadrant/styles/style-colon-padding]
+[fixture: railroad/repeats/abnf-spellings] [fixture:
+quadrant/styles/style-colon-padding]
 
 ### The direction of a header or a `direction` statement
 
@@ -15334,9 +15334,10 @@ link joins to the outside holds, at any depth, one that has no direction of its
 own (as [Direction](./flowchart.md#direction) and, for agentflow,
 [Direction](./agentflow.md#direction) say), has a member, and that no link joins
 to the outside, the `TD` of the statement that gives the outer one its direction
-stays, since some of the versions and layouts that count lay the inner one out
-differently. mermaid.js keeps the written word of a `direction` statement in the
-Db, so a `TD` printed `TB` changes the Db and not the drawing: the kind of
+stays, since some of the versions that count lay the inner one out differently.
+An agentflow diagram is laid out differently only where the text sets
+`layout: dagre`. mermaid.js keeps the written word of a `direction` statement in
+the Db, so a `TD` printed `TB` changes the Db and not the drawing: the kind of
 exception for the direction of a statement.
 
 [fixture: agentflow/header/header-direction-spelling] [fixture:
@@ -18158,12 +18159,10 @@ unless the text sets the `defaultRenderer` of the diagram to `dagre-d3`: then
 some of them read one name and reject the other, or draw the two differently
 (the rows of these two diagrams in
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-A directive of the text can set the renderer, and so can the configuration of
-the site, which the formatter cannot read, so these names stay as written
-whatever the text holds. In the recorded pairs, the versions that count read
-`treemap-beta` and `treemap` both or neither, and `ishikawa-beta` and `ishikawa`
-in the cases of the recorded texts both or neither, and draw the two names of a
-diagram the same (see
+These names stay as written, also in a text that does not set the renderer. In
+the recorded pairs, the versions that count read `treemap-beta` and `treemap`
+both or neither, and `ishikawa-beta` and `ishikawa` in the cases of the recorded
+texts both or neither, and draw the two names of a diagram the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 and the CHANGELOG.md records no change of the names of the treemap and ishikawa
 diagrams. The table records pairs of a treemap or an ishikawa header with one

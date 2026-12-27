@@ -3221,11 +3221,18 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 [corpus fixture: class/lex-direction-in-namespace]
 [corpus fixture: class/lex-direction-in-member-body]
 
+namespace の本体の行は方向の行にならないので、そこの U+2028 と U+2029 は、
+ほかの行と同じに印字します。
+
+[test: U+2028 before the bracket of a class label with a direction in a namespace body]
+[test: U+2028 before the bracket of a class label with a direction in a namespace body on one line]
+[test: U+2028 before the string of a note with a direction in a namespace body]
+[test: U+2028 before the label of a namespace with a direction in a namespace body]
+
 記号の前の U+2028 と U+2029 は、`direction` の行のそばでは、
 書かれたまま残ることがあります。
 どこで残すかは[行区切り](./sequence.ja.md#行区切り)のとおりです。
 
-[test: U+2028 before the bracket of a class label with a direction in a namespace stays]
 [test: U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays]
 [test: U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays]
 [test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]
