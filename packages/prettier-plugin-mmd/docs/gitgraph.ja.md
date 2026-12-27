@@ -54,17 +54,41 @@ mermaid.js はコロンのない `gitGraph LR` を拒否するためです。
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
-隠れた YAML ブロックが前にあるコロンは、ほかのコロンと同じく除きます。
-対象にする版は、コロンの有無にかかわらず見出しを同じに読むか、
-どちらも拒否するためです。
+隠れた YAML ブロックが前にあるコロンは、通常は除きます。
 `gitGraph ---`、ブロック、`--- :` は、
 `---` のままコロンなしで印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+この形では、対象の版はコロンの有無で同じに読むか、両方を拒否します。
 見出しの綴りは、[規則 3](./printed-form.ja.md#3-綴り)が与える形です。
 mermaid.js の文書の例は、コロンなしで 30 回、コロンつきで 2 回書いています。
 
 [fixture: gitgraph/header/header-yaml-before-colon]
+
+10.9.8 は、コロン前の隠れた YAML を図のテキストとして読む場合があります。
+アクセシビリティの題と説明の最後の値を比べます。
+ブロックの中で開き、その中で閉じない文字列も比べます。
+開いたままの節ごとに、その終わりより後の本文も比べます。
+最初の文の前では、何も開いていなくてもブロックからの本文すべてを比べます。
+後の 2 つの比較には、整形の表記の書き換えを先に適用します。
+`options` の外のアクセシビリティ文とコメントを除きます。
+`options` の中では、文字列内も含め空白をすべて除きます。
+その外では、文字列の外の空白を除きます。
+比較した値が変わる場合は、コロンを含めて図全体を書かれたまま残します。
+
+[fixture: gitgraph/header/header-yaml-open-id-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-tag-colon-kept]
+[fixture: gitgraph/header/header-yaml-empty-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-empty-title-before-first-commit-kept]
+[fixture: gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
+[fixture: gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+
+比較した値が同じなら、方向のない見出しのコロンを除きます。
+
+[fixture: gitgraph/header/header-yaml-options-colon-removed]
+[fixture: gitgraph/header/header-yaml-options-string-spaces-colon-removed]
+[fixture: gitgraph/header/header-yaml-closed-title-colon-removed]
 
 ブロックの後の、単独の行にあるコロンは、その前の改行と一緒に除くので、
 空の行は残りません。
@@ -88,6 +112,7 @@ Prettier はブロックの先頭に空行を残さないので、
 [fixture: gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end]
 [fixture: gitgraph/header/header-yaml-colon-on-its-own-line]
 [corpus fixture: gitgraph/header-hidden-before-colon]
+[fixture: gitgraph/header/header-yaml-read-as-text-colon-on-its-own-line]
 
 隠れた形の隙間と保護された見出し・本文の境界は保持します。
 そのような形がヘッダーの行に残す最初の文に、除くコロンが接していたときは、
