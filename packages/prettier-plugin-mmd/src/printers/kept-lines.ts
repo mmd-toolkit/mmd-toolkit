@@ -1,4 +1,6 @@
 import type {
+  ClassDirectionStatement,
+  ClassStatement,
   ErDirectionStatement,
   FlowchartDirectionStatement,
   ErStatement,
@@ -5689,7 +5691,7 @@ function directionWhereFree(
  */
 function directionOnOneLine(
   source: Source,
-  statement: PercentDirectionStatement,
+  statement: PercentDirectionStatement | ClassDirectionStatement,
 ): string | undefined {
   const [, to] = directionValueGap(source, statement)
   const { values } = directionRuleOf(source)!
@@ -6325,10 +6327,10 @@ export function startsDirectionSegment(
 const lastDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
- * The offsets of the direction statements of an ER or a requirement diagram
- * whose value the printed text must keep: in the diagram, and in each subgraph
- * of an ER diagram, the last one that stays a statement, since mermaid.js takes
- * its value (db-from-tree/er.md, Direction and Subgraphs;
+ * The offsets of the direction statements whose value the printed text must
+ * keep, asked for those of an ER and a requirement diagram: in the diagram, and
+ * in each subgraph of an ER diagram, the last one that stays a statement, since
+ * mermaid.js takes its value (db-from-tree/er.md, Direction and Subgraphs;
  * db-from-tree/requirement.md). Which statements become comment lines is decided
  * first (`findPercentDirectionLines`). Where the last statement becomes one and
  * has another value than the one found here, it was moved for the value that a
@@ -6352,27 +6354,30 @@ function lastDirections(source: Source): ReadonlySet<number> {
 }
 
 /**
- * The direction statements of an ER or a requirement diagram, those of the
- * diagram and those of each subgraph of an ER diagram apart: mermaid.js takes
- * the last value of each.
+ * The direction statements of a class, an ER, or a requirement diagram, those
+ * of the diagram and those of each subgraph of an ER diagram apart: mermaid.js
+ * takes the last value of each.
  */
 function directionLists(
   source: Source,
 ): readonly (readonly (
-  ErDirectionStatement | RequirementDirectionStatement
+  ClassDirectionStatement | ErDirectionStatement | RequirementDirectionStatement
 )[])[] {
   return findNodes(source.root.body, () => true).flatMap((node) => {
     if (
+      node.type !== "ClassDiagram" &&
       node.type !== "ErDiagram" &&
       node.type !== "RequirementDiagram" &&
       node.type !== "ErSubgraphStatement"
     )
       return []
-    const statements: readonly (ErStatement | RequirementStatement)[] =
-      node.body
+    const statements: readonly (
+      ClassStatement | ErStatement | RequirementStatement
+    )[] = node.body
     return [
       statements.filter(
         (statement) =>
+          statement.type === "ClassDirectionStatement" ||
           statement.type === "ErDirectionStatement" ||
           statement.type === "RequirementDirectionStatement",
       ),
@@ -6383,12 +6388,16 @@ function directionLists(
 /**
  * Whether the printer puts a direction statement on a line of its own where it
  * is a comment: its text before `direction` starts with `%%`, and its line is
- * not one that stays.
+ * not one that stays. In a class diagram no such line goes to a line of its own.
  */
 function isPrintedAsComment(
   source: Source,
-  statement: ErDirectionStatement | RequirementDirectionStatement,
+  statement:
+    | ClassDirectionStatement
+    | ErDirectionStatement
+    | RequirementDirectionStatement,
 ): boolean {
+  if (statement.type === "ClassDirectionStatement") return false
   const isLineKept =
     statement.type === "ErDirectionStatement"
       ? isErLineKept
@@ -6416,27 +6425,39 @@ function endsDirectionList(source: Source, statement: Node): boolean {
 }
 
 /**
- * The layout of an ER or a requirement statement as it is printed: `layout`,
- * with the line breaks as written in a direction statement that would give
- * another direction on one line (docs/er.md and docs/requirement.md,
- * Direction). Only the last statement of a list gives the direction, and only
- * where it is not printed as a comment. The functions that lay a statement out
- * do not ask this, since the kept lines ask them (`layoutDirectionStatement`),
- * and which statements are printed as comments depends on the kept lines.
+ * Whether the statement is a direction statement whose line breaks stay, since
+ * it would give another direction on one line (docs/class.md, Multi-line
+ * statements; docs/er.md and docs/requirement.md, Direction). Only the last
+ * statement of a list gives the direction, and only where it is not printed as a
+ * comment.
+ */
+export function keepsDirectionBreaks(
+  source: Source,
+  statement: ClassStatement | ErStatement | RequirementStatement,
+): boolean {
+  return (
+    (statement.type === "ClassDirectionStatement" ||
+      statement.type === "ErDirectionStatement" ||
+      statement.type === "RequirementDirectionStatement") &&
+    endsDirectionList(source, statement) &&
+    directionOnOneLine(source, statement) !== undefined &&
+    !isPrintedAsComment(source, statement)
+  )
+}
+
+/**
+ * The layout of a class, an ER, or a requirement statement as it is printed:
+ * `layout`, with the line breaks that `keepsDirectionBreaks` keeps. The
+ * functions that lay a statement out do not ask this, since the kept lines ask
+ * them (`layoutDirectionStatement`), and which statements are printed as comments
+ * depends on the kept lines.
  */
 export function withDirectionBreaks(
   source: Source,
-  statement: ErStatement | RequirementStatement,
+  statement: ClassStatement | ErStatement | RequirementStatement,
   layout: AtomLayout,
 ): AtomLayout {
-  if (
-    statement.type !== "ErDirectionStatement" &&
-    statement.type !== "RequirementDirectionStatement"
-  )
-    return layout
-  return endsDirectionList(source, statement) &&
-    directionOnOneLine(source, statement) !== undefined &&
-    !isPrintedAsComment(source, statement)
+  return keepsDirectionBreaks(source, statement)
     ? { ...layout, lineBreaks: "kept" }
     : layout
 }

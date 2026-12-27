@@ -30,6 +30,7 @@ import {
   printClassMember,
   findNamespaceOpening,
 } from "./class-layout.ts"
+import { withDirectionBreaks } from "./kept-lines.ts"
 import { expectToken, expectValue } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import {
@@ -135,10 +136,14 @@ export function printClass(
       const printed = printLine(
         source,
         bodyOptions,
-        layoutClassStatement(
+        withDirectionBreaks(
           source,
           classified.statement,
-          findClassPrintedEnd(source, classified.statement),
+          layoutClassStatement(
+            source,
+            classified.statement,
+            findClassPrintedEnd(source, classified.statement),
+          ),
         ),
         depth,
       )

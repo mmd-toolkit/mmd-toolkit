@@ -37,6 +37,7 @@ import {
   printsSeparatorGapAsSpaces,
   gapKeepsLineBreak,
   joinsNextLine,
+  keepsDirectionBreaks,
   lineEndOf,
   lineStartOf,
   findKeptBreaks,
@@ -1426,7 +1427,9 @@ function isCutOffFromDirectionLine(
     statement.type === "ClassStyleStatement" ||
     statement.type === "ClassClassDefStatement"
   const keptBreaks = findKeptBreaks(source, start, statementEnd)
-  const keepsEveryBreak = isTitle && keepsDirectionValue(source, statement)
+  const keepsEveryBreak =
+    (isTitle && keepsDirectionValue(source, statement)) ||
+    keepsDirectionBreaks(source, statement)
 
   /** Whether the printer keeps a line terminator of a gap between tokens. */
   function keepsTerminator(from: number, to: number): boolean {

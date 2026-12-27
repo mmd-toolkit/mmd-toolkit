@@ -6793,6 +6793,21 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  direction\n    LR direction\u2029TB\n  A ||--o{ B : x\n",
   ],
   [
+    "U+2028 past a `direction` with a value that is tried first on the line of the value, in a class diagram",
+    "classDiagram\ndirection\nLR direction\u2028TB\nA --> B\n",
+    "classDiagram\n  direction\n    LR direction\u2028TB\n  A --> B\n",
+  ],
+  [
+    "U+2029 past a `direction` with a value that is tried first on the line of the value, in a class diagram",
+    "classDiagram\ndirection\nLR direction\u2029TB\nA --> B\n",
+    "classDiagram\n  direction\n    LR direction\u2029TB\n  A --> B\n",
+  ],
+  [
+    "U+2028 after the value on a later line, before a `direction` with a value that is tried first, in a class diagram",
+    "classDiagram\ndirection\nLR x\u2028direction TB\nA --> B\n",
+    "classDiagram\n  direction LR x\u2028direction TB\n  A --> B\n",
+  ],
+  [
     "U+2028 in a direction line before a `%%` line that is printed as a comment, in an ER diagram",
     "erDiagram\ndirection LR\u2028[direction TB]\naccDescr {\na} %% direction LR\nA ||--o{ B : x\n",
     "erDiagram\n  direction LR\u2028[direction TB]\n  accDescr: a\n  %% direction LR\n  A ||--o{ B : x\n",
