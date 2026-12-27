@@ -6257,7 +6257,7 @@ export function printedLineOf(
   source: Source,
   offset: number,
   rules: SeparatorLineRules,
-  closings = joinedLineClosingsBySource,
+  closings: WeakMap<Source, readonly number[]> = joinedLineClosingsBySource,
 ): PrintedLine {
   const { kept, statements } = rules
   const first = lineStartOf(source, offset)
