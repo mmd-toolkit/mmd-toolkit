@@ -1397,16 +1397,20 @@ statement goes to a line of its own. The direction does not change where the
 direction statement before it that stays a statement gives the same value as it
 is printed, or gives it once a U+2028 or U+2029 after its value is printed as a
 space, where the other rules print it so; in the second case the space is
-printed (see [Direction](#direction)). Elsewhere this rule keeps nothing, and a
-statement that no other rule keeps goes to a line of its own, which draws the
-same. A direction statement on a line that a comment or a directive joins to
-another line stays there, and counts for that question. A direction statement
-that follows a description block that is printed with the `:` goes to a line of
-its own instead, and does not count for it. mermaid.js removes no comment line
-that starts with `%%{`, so a text that still starts so once its directives are
-removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
-way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
-written where `{}` would join the line with a direction line (see
+printed (see [Direction](#direction)). The line break between `direction` and
+the value of that statement counts as it is printed: it stays where another rule
+keeps it, on a line that is printed as written or for a `~` word (see
+[Multi-line statements](#multi-line-statements)), and is joined in the other
+cases. Elsewhere this rule keeps nothing, and a statement that no other rule
+keeps goes to a line of its own, which draws the same. A direction statement on
+a line that a comment or a directive joins to another line stays there, and
+counts for that question. A direction statement that follows a description block
+that is printed with the `:` goes to a line of its own instead, and does not
+count for it. mermaid.js removes no comment line that starts with `%%{`, so a
+text that still starts so once its directives are removed, as `%%{ }%%` does,
+keeps nothing together. On a line that stays in this way, an empty `accDescr`
+block that holds a U+2028 or a U+2029 is printed as written where `{}` would
+join the line with a direction line (see
 [Line separators](./sequence.md#line-separators)).
 
 [test: ER: keeps the second of two direction lines where the first block is
@@ -1475,6 +1479,17 @@ statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted
 statements-one-per-line/percent-direction-over-lines-in-a-diagram-with-a-tilde-word]
 [fixture:
 statements-one-per-line/percent-direction-over-lines-after-a-tilde-word-on-a-line-with-a-semicolon-kept]
+[fixture:
+direction/value-on-a-line-with-tilde-attributes-before-a-percent-line-kept]
+[fixture:
+direction/value-on-a-line-with-tilde-attributes-before-a-percent-line-with-its-value-kept]
+[fixture: direction/value-that-a-tilde-word-keeps-before-a-percent-line-kept]
+[fixture:
+direction/value-that-a-tilde-word-keeps-before-a-percent-line-with-its-value-kept]
+[test: ER: keeps a direction line that starts with %% where the direction line
+before stands on a line that starts with U+2028] [test: ER: puts a direction
+line that starts with %% on a line of its own where it gives the value of a
+direction line on a line that starts with U+2028]
 
 ### Blank lines
 

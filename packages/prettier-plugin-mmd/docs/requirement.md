@@ -1493,18 +1493,20 @@ line of its own. The direction does not change where the direction statement
 before it that stays a statement gives the same value as it is printed, or gives
 it once a U+2028 or U+2029 after its value is printed as a space, where the
 other rules print it so; in the second case the space is printed (see
-[Direction](#direction)). Elsewhere this rule keeps nothing, and a statement
-that no other rule keeps goes to a line of its own, which draws the same. A
-direction statement on a line that a comment or a directive joins to another
-line stays there, and counts for that question. A direction statement that
-follows a description block that is printed with the `:` goes to a line of its
-own instead, and does not count for it. mermaid.js removes no comment line that
-starts with `%%{`, so a text that still starts so once its directives are
-removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
-way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
-written where `{}` would join the line with a direction line (see
-[Line separators](./sequence.md#line-separators)), and a name keeps its quotes,
-as on every line that is kept.
+[Direction](#direction)). The line break between `direction` and the value of
+that statement counts as it is printed: it stays where another rule keeps it, as
+beside an ignored `;`, and is joined in the other cases. Elsewhere this rule
+keeps nothing, and a statement that no other rule keeps goes to a line of its
+own, which draws the same. A direction statement on a line that a comment or a
+directive joins to another line stays there, and counts for that question. A
+direction statement that follows a description block that is printed with the
+`:` goes to a line of its own instead, and does not count for it. mermaid.js
+removes no comment line that starts with `%%{`, so a text that still starts so
+once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
+line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
+U+2029 is printed as written where `{}` would join the line with a direction
+line (see [Line separators](./sequence.md#line-separators)), and a name keeps
+its quotes, as on every line that is kept.
 
 [test: requirement: keeps the second of two direction lines after blocks with a
 directive] [test: requirement: keeps a direction line that a directive with a
@@ -1549,6 +1551,9 @@ statements-one-per-line/percent-direction-after-a-description-block-on-the-line-
 [test: requirement: prints the line break after a directive and U+2028 in a %%
 direction statement as a space, with the directive] [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
+[fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-kept]
+[fixture:
+direction/value-on-a-line-with-a-semicolon-before-a-percent-line-with-its-value-kept]
 
 Where a `class` statement that starts on an earlier line ends on such a line,
 the lines are printed as written: joined into one line, mermaid.js rejects the

@@ -5468,7 +5468,7 @@ export function findPercentDirectionLines(
       others === undefined
         ? [unset]
         : [
-            directionAsPrinted(source, others),
+            directionAsPrinted(source, others, printedWithoutLasts),
             directionWhereFree(source, others, printedWithoutLasts),
           ]
     if (!given.includes(last.direction)) lines.push(lineOf(last))
@@ -5609,16 +5609,24 @@ function holdsLineBreakReadAsOne(
 /**
  * The value that mermaid.js takes from a direction statement that is not the
  * last of its list, as it is printed: its line breaks are joined where nothing
- * else keeps them (`withDirectionBreaks`).
+ * else keeps them (`withDirectionBreaks`), such as a line that is printed as
+ * written or a `~` word of an ER diagram. Both depend on the kept lines, which
+ * ask this, so the lines are given.
  */
 function directionAsPrinted(
   source: Source,
   statement: PercentDirectionStatement,
+  printed: () => ReadPrinting,
 ): string {
-  const joined = isDirectionPrintedOverLines(source, statement)
-    ? undefined
-    : directionOnOneLine(source, statement)
-  return joined ?? statement.direction
+  const joined = directionOnOneLine(source, statement)
+  if (joined === undefined || isDirectionPrintedOverLines(source, statement))
+    return statement.direction
+  const { kept } = printed()
+  return holdsVerbatimLine(source, kept, ...statement.range) ||
+    findErTildeBreaks(source, ...directionValueGap(source, statement), kept)
+      .length > 0
+    ? statement.direction
+    : joined
 }
 
 /**
@@ -5632,7 +5640,7 @@ function directionWhereFree(
   printed: () => ReadPrinting,
 ): string {
   const given = [
-    directionAsPrinted(source, statement),
+    directionAsPrinted(source, statement, printed),
     spacedDirection(source, statement, printed),
   ]
   return directionRuleOf(source)!.values.find((value) => given.includes(value))!
