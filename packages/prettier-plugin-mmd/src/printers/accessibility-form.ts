@@ -1275,9 +1275,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
   // A line of its own for an `end` also ends the line for the line rule. Only
   // the closings that the layouts move do so.
   const closings = kept?.splitClosings?.some((start) =>
-    lines.has(
-      joinedTo.get(lineStartOf(source, start)) ?? lineStartOf(source, start),
-    ),
+    lines.has(lineStartOf(source, start)),
   )
     ? graph?.blockKeptLines(source)
     : undefined
