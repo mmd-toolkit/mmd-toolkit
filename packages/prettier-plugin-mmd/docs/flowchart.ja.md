@@ -2528,6 +2528,37 @@ swimlane 図の `end` も同じです。
 [fixture: semicolons/swimlane-end-before-an-entity-kept-against-text]
 [fixture: semicolons/end-spaced-on-a-line-the-rule-does-not-read]
 
+行に残る `end` の直前まで行が書かれたまま印字されるところでは、
+その `end` の前に書かれた空白をそのまま残し、空白を足しません。
+`subgraph P` と `A;%%outer;subgraph O;subgraph I` の後の
+`B["style:#x"];;end; end; subgraph Q` の行は、空白 1 つのままです。
+そこに何も書かれていなくて、空白を足しても行が同じに読まれるときは、
+1 つ足します。
+`B["style:#x"];;end;end; subgraph Q` は `B["style:#x"];;end; end; subgraph Q`
+と印字します。
+`%%` で始まるテキストがある行には足しません。
+その行は、
+トークンを書かれたまま保つためです（[1 行に 1 文](#1-行に-1-文)を参照）。
+`A;%%x;end;B` はそのまま残ります。
+
+[fixture: semicolons/no-space-added-to-a-written-space-before-end]
+[fixture: semicolons/written-spaces-before-end-kept]
+[fixture: semicolons/space-added-where-a-written-end-has-none] [fixture:
+semicolons/no-space-added-after-a-written-directive-space-before-end]
+[fixture: semicolons/space-added-after-a-written-directive-before-end]
+[fixture: semicolons/no-space-added-after-a-written-empty-description-block]
+[fixture: semicolons/swimlane-no-space-added-to-a-written-space-before-end]
+[fixture: semicolons/no-space-added-on-a-line-with-a-percent-text]
+
+規則が無視する `;` の後では、その `end` の前の空白とタブを空白 1 つにします。
+`end` の前の書かれたままのテキストに、その `end` が閉じる subgraph の `style`、
+`classDef`、`linkStyle` の文がある場合です。
+`subgraph P` と `A;%%outer;subgraph O;style Z fill:red;subgraph I` の後の
+`B["style:#x"];;end;  end subgraph Q` の行は、
+`B["style:#x"];;end; end subgraph Q` と印字します。
+
+[fixture: semicolons/spaces-before-end-after-a-written-style-become-one]
+
 行の末尾にある、規則が無視する `;` は落とします。
 印字した行には規則が読む `;` がないので、その空白はほかと同じに整えます。
 無視される末尾の `;` を落とした後も、リンクは 2 つのものの間の記号です。

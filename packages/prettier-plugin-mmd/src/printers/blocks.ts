@@ -745,7 +745,10 @@ export function printBlock<Statement extends Positioned>(
   let offset = bounds.start
   let next = 0
   let continuesOpeningLine = false
-  let openingStretchAsWrittenEnd: number | undefined
+  let openingStretchAsWrittenEnd: number | undefined,
+    // Where the last stretch printed as written with whitespace at its end
+    // ends.
+    spacedWrittenEnd: number | undefined
   let spaceLinePending = false
   let blankLinePending = false
   let keepsBlankBeforeClosing = false
@@ -1848,6 +1851,7 @@ export function printBlock<Statement extends Positioned>(
             : written.length - tail.length - (tailStart - neededEnd),
         )
       }
+      if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
         doc: replaceEndOfLine(written),
         blankBefore: false,
@@ -2091,6 +2095,7 @@ export function printBlock<Statement extends Positioned>(
       directive !== undefined &&
       isWhitespace(source.text.charAt(bounds.end - 1))
     return keepsGap ||
+      spacedWrittenEnd === bounds.end ||
       directiveHoldsSpace ||
       kept.protectedGaps?.has(bounds.end) === true ||
       kept.verbatim.has(lineStartOf(source, bounds.end))
