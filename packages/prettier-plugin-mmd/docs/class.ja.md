@@ -2972,6 +2972,7 @@ mermaid.js が `TB` を先に試すからです。
 [fixture: multi-line-statements/direction-value-before-the-same-value-after-an-ignored-semicolon-kept]
 [fixture:
 multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
 [fixture: multi-line-statements/direction-value-before-a-later-line-with-a-lower-case-value-joined]
 [fixture: multi-line-statements/direction-value-before-text-and-a-later-line-with-the-same-value-joined]
 [fixture: multi-line-statements/direction-value-before-a-direction-at-the-end-of-the-text-joined]

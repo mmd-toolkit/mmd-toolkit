@@ -2328,6 +2328,7 @@ mermaid.js が `TB` を先に試すからです。
 [fixture: direction/value-before-the-same-value-after-an-ignored-semicolon-kept]
 [fixture:
 direction/value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture: direction/value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
 [fixture: direction/value-before-text-and-a-later-line-with-the-same-value-joined]
 [fixture: direction/value-before-a-direction-at-the-end-of-the-text-joined]
 [fixture: direction/percent-value-before-a-later-line-with-the-same-value-kept]

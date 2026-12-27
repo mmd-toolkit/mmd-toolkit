@@ -2761,6 +2761,8 @@ multi-line-statements/direction-value-before-the-same-value-after-an-ignored-sem
 [fixture:
 multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
 [fixture:
+multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
+[fixture:
 multi-line-statements/direction-value-before-a-later-line-with-a-lower-case-value-joined]
 [fixture:
 multi-line-statements/direction-value-before-text-and-a-later-line-with-the-same-value-joined]
