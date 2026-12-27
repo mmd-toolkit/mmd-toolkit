@@ -1,14 +1,17 @@
-import type { Node } from "@mmd-toolkit/ast"
-import { parse } from "@mmd-toolkit/parser"
+import { parse, traverseNodes } from "@mmd-toolkit/parser"
 import type { AtomLayout } from "./atoms.ts"
+import { minOf } from "./collections.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
+import { shortestNumber } from "./number-form.ts"
 import type { Source } from "./source.ts"
 import {
   createSource,
   findTokensBetween,
   isLineSeparator,
+  isWhitespace,
   isWordCharacter,
+  readDiagramText,
   skipRemoved,
   textRead,
   textReadBeforeLineRule,
@@ -32,18 +35,25 @@ interface BodyItem {
   readonly value?: unknown
 }
 
+/** A statement of a body with the texts that mermaid.js ignores after it. */
+interface BodyStatement extends BodyItem {
+  /** The kind of a text that mermaid.js ignores, which stands as a statement. */
+  readonly kind?: string
+  readonly textAfter?: readonly {
+    readonly kind?: string
+    readonly range: readonly [number, number]
+  }[]
+}
+
 /**
- * The statements kept as written, those read as values by 10.9.8, and those
- * kept to their end for an empty value in the tree or a failed second reading.
+ * The statements kept as written, those read as values by 10.9.8, those kept
+ * to their end for an empty value in the tree, and where the text that is kept
+ * to its end starts (see `findKeptTailStart`).
  */
 const joinedBySource = new WeakMap<
   Source,
   Record<"kept" | "values" | "paired", ReadonlySet<BodyItem>> & {
-    /**
-     * Where a value that the second reading cannot tell can stand: from the
-     * end of each empty accessibility line to the next statement.
-     */
-    readonly openGaps: readonly (readonly [number, number])[]
+    readonly tailStart: number | undefined
   }
 >()
 
@@ -61,9 +71,7 @@ const joinedBySource = new WeakMap<
  * are read so by a version that counts: the other diagram types whose grammar
  * ends the value at the end of its line have no such version.
  *
- * Statements paired with an empty value in the tree stay as written too, as do
- * the statements that can be the value after each empty line where the second
- * reading fails.
+ * Statements paired with an empty value in the tree stay as written too.
  * Only the actual reading decides whether a later line of `%%` can be a
  * value (`onlyReadLines`).
  */
@@ -80,66 +88,463 @@ export function isReadAsAccValueByOlderVersions(
 
 /**
  * Whether a statement that is kept for an accessibility value is kept to its
- * end: one paired with an empty value in the tree or kept after a failed second
- * reading, a description block, and a string whose later line starts another
- * accessibility value or a pie title in 10.9.8 (docs/pie.md, Accessibility
- * lines; docs/gitgraph.md, Title and common values).
- * Of any other, only the first line stays as written (see `keepValueLine`).
+ * end: one paired with an empty value in the tree. Of any other, only the first
+ * line stays as written (see `keepValueLine`).
  */
-export function isKeptToItsEnd(
+export function isKeptToItsEnd(source: Source, statement: BodyItem): boolean {
+  return joinedOf(source).paired.has(statement)
+}
+
+/**
+ * Where the text of a pie chart or a gitGraph that stays as written to its end
+ * starts (docs/compatibility.md, Accessibility lines that the oldest version
+ * reads to the end): the end of the last statement, with the forms after it,
+ * before the first place that 10.9.8 reads in other units than the pinned
+ * grammar, or the start of the diagram where there is none. Those places are a
+ * directive that one removal leaves, a hidden yaml block that holds a `"`, and
+ * an empty accessibility line that takes as its value the first line of a
+ * statement over several lines.
+ */
+export function findKeptTailStart(source: Source): number | undefined {
+  return diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType)
+    ? joinedOf(source).tailStart
+    : undefined
+}
+
+/**
+ * The start of the first line that holds a directive once the directives are
+ * removed, as of `%%{%%{x}%%y}%%`, or Infinity. 10.9.8 removes such a
+ * directive too: `%%{`, whitespace, and a word character, so that `%%{}%%` is
+ * none.
+ */
+function findLeftDirectiveLine(source: Source): number {
+  const { text, offsetOf } = readDiagramText(source)
+  for (
+    let at = text.indexOf("%%{");
+    at >= 0;
+    at = text.indexOf("%%{", at + 1)
+  ) {
+    let word = at + 3
+    while (word < text.length && isWhitespace(text.charAt(word))) word++
+    if (isWordCharacter(text[word])) {
+      return offsetOf(text.lastIndexOf("\n", at) + 1)
+    }
+  }
+  return Infinity
+}
+
+/**
+ * Where the hidden yaml block starts that begins on the line of a `title` of a
+ * pie chart, as of `title---`, or Infinity. 10.9.8 reads its `---` as the
+ * title. A gitGraph has no title in that version.
+ */
+function findTitleMarker(source: Source, item: BodyStatement): number {
+  if (
+    item.type !== "PieTitleStatement" ||
+    // 10.9.8 reads a line with a `%%` before the keyword as a comment.
+    readLineUpTo(source, item.range[0]).includes("%%")
+  )
+    return Infinity
+  const block = item.textAfter?.find(
+    ({ kind, range }) =>
+      kind === "yaml-block" &&
+      !readByOldestVersion(source, item.range[0], range[0]).includes("\n"),
+  )
+  return block?.range[0] ?? Infinity
+}
+
+/**
+ * Where the first hidden yaml block of `blocks` starts whose `---` 10.9.8 does
+ * not read as the marker, or Infinity. That version takes the line as the value
+ * where it is the first one after the `:` of an empty accessibility line, which
+ * ends at `from`. It reads the line as a comment where a `%%` stays before the
+ * `---`.
+ */
+function findTakenMarker(
   source: Source,
-  statement: BodyItem,
-  values: readonly Node[],
-): boolean {
+  blocks: BodyStatement["textAfter"],
+  from: number | undefined,
+): number {
+  const block = blocks?.find(
+    ({ kind, range }) =>
+      kind === "yaml-block" &&
+      ((from !== undefined &&
+        !readByOldestVersion(source, from, range[0])
+          .trimStart()
+          .includes("\n")) ||
+        readLineUpTo(source, range[0]).includes("%%")),
+  )
+  return block?.range[0] ?? Infinity
+}
+
+/**
+ * Where the first hidden yaml block at or after `from` starts that leaves a
+ * string open, or Infinity. `from` is the first block whose `---` 10.9.8 does
+ * not read as the marker: that version reads the diagram from there as text.
+ * The block is read both in one reading from `from` and from its own start:
+ * where an earlier block opens an `accDescr {` block or an `options` section,
+ * the one reading has no string there, but formatting can move the end of that
+ * block or section.
+ */
+function findQuotedYaml(source: Source, from: number): number {
+  if (!source.text.slice(from).includes('"')) return Infinity
+  const blocks = yamlBlocksOf(source).filter(([start]) => start >= from)
+  if (blocks.length === 0) return Infinity
+  const isGitgraph = source.root.body.type === "GitgraphDiagram"
+
+  /** The strings in one reading of the text from `start` to `end`. */
+  function stringsFrom(start: number, end: number) {
+    return findStringsOfOldestVersion(
+      readByOldestVersion(source, start, end),
+      isGitgraph,
+      () => readByOldestVersion(source, start, source.text.length),
+    )
+  }
+
+  const strings = stringsFrom(from, source.text.length)
+  const open = blocks.find(([start, end]) => {
+    if (stringsFrom(start, end).at(-1)?.[1] === -1) return true
+    const first = readByOldestVersion(source, from, start).length
+    const past = readByOldestVersion(source, from, end).length
+    return strings.some(
+      ([opening, closing]) =>
+        opening >= first &&
+        opening < past &&
+        (closing === -1 || closing >= past),
+    )
+  })
+  return open?.[0] ?? Infinity
+}
+
+/** The ranges of the hidden yaml blocks of a pie or gitGraph, in order. */
+function yamlBlocksOf(source: Source): (readonly [number, number])[] {
+  const blocks: (readonly [number, number])[] = []
+  traverseNodes(source.root.body, {
+    enterNode(node) {
+      if (
+        (node.type === "PieIgnoredText" ||
+          node.type === "GitgraphIgnoredText") &&
+        node.kind === "yaml-block"
+      )
+        blocks.push(node.range)
+    },
+    leaveNode() {
+      // The blocks are all that is read.
+    },
+  })
+  return blocks.sort(([a], [b]) => a - b)
+}
+
+/**
+ * Where the statement starts in which 10.9.8 opens the first string that closes
+ * at an escaped quote, or Infinity: that version reads no escape, so it closes
+ * the string there and reads what follows in other units. Its string need not
+ * start where a string of the tree starts. What comes right after the quote
+ * decides whether anything is kept, so more can be kept than needed: also where
+ * 10.9.8 accepts what follows and draws it the same after formatting.
+ */
+function findEscapedQuote(source: Source): number {
+  const { body } = source.root
+  if (!source.text.includes("\\")) return Infinity
+  const isGitgraph = body.type === "GitgraphDiagram"
+  const blocks = yamlBlocksOf(source)
+  const text = readOutsideYaml(source, blocks, source.text.length)
+  const escaped = findStringsOfOldestVersion(text, isGitgraph, () => text).find(
+    ([first, last]) =>
+      indexOfEscapedQuote(text.slice(first, last + 1)) !== -1 &&
+      !meetsAtLaterLine(isGitgraph, text.slice(last + 1)),
+  )
+  if (escaped === undefined) return Infinity
+  const [open, close] = escaped
+  if (!isReadAfterString(isGitgraph, text.slice(close + 1))) return Infinity
+  const items = "body" in body ? (body.body as readonly BodyStatement[]) : []
+  // What is read before a statement only grows from one to the next, so the
+  // last one that starts at or before the quote is found by halving.
+  let low = 0
+  let high = items.length
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    const { range } = items[middle]
+    if (readOutsideYaml(source, blocks, range[0]).length <= open)
+      low = middle + 1
+    else high = middle
+  }
+  return items[low - 1]?.range[0] ?? body.range[0]
+}
+
+/**
+ * The text of the diagram before `offset` as 10.9.8 reads it, without the
+ * hidden yaml `blocks`: one that the version reads as text is kept by
+ * `findQuotedYaml`.
+ */
+function readOutsideYaml(
+  source: Source,
+  blocks: (readonly [number, number])[],
+  offset: number,
+): string {
+  let text = ""
+  let from = source.root.body.range[0]
+  for (const [start, end] of blocks) {
+    if (start >= offset) break
+    text += readByOldestVersion(source, from, start)
+    from = end
+  }
+  return text + readByOldestVersion(source, from, offset)
+}
+
+/**
+ * The strings of `text` as 10.9.8 reads it, the text of a diagram without the
+ * directives and comment lines: the indexes of the opening and the closing `"`,
+ * where the closing one is -1 for a string that stays open. No `"` opens a
+ * string in a comment, which the lexer of a pie chart starts at a `%%` or at
+ * the one character before it, in the value of a title or an accessibility
+ * statement, or in an `options` section of a gitGraph, whose end is looked for
+ * in `rest`, the text to the end of the diagram.
+ */
+function findStringsOfOldestVersion(
+  text: string,
+  isGitgraph: boolean,
+  rest: () => string,
+): (readonly [number, number])[] {
+  const strings: (readonly [number, number])[] = []
+  let index = 0
+  while (index < text.length) {
+    if (isGitgraph && startsOptions(text, index)) {
+      index = endOfOptions(rest(), index)
+      continue
+    }
+    const past = endOfQuoteless(text, index, isGitgraph)
+    if (past > index) index = past
+    else if (text[index] === '"') {
+      const close = text.indexOf('"', index + 1)
+      strings.push([index, close])
+      if (close === -1) break
+      index = close + 1
+    } else index++
+  }
+  return strings
+}
+
+/** The index of the first `"` of a string that a backslash escapes, or -1. */
+function indexOfEscapedQuote(text: string): number {
+  if (!text.startsWith('"')) return -1
+  for (let index = 1; index < text.length; index++) {
+    if (text[index] !== "\\") continue
+    index++
+    if (text[index] === '"') return index
+  }
+  return -1
+}
+
+/**
+ * Whether the two readings meet again at a later line, where `text` follows the
+ * quote that closes a string for 10.9.8. The string of the tree ends at the one
+ * `"` of its last line, one that no backslash escapes and no `%%` precedes
+ * there, and 10.9.8 opens no string at it: in a gitGraph it can stand in a
+ * comment that follows the closing quote, with at most a comment after it; else
+ * it stands on a later line, at the end of what 10.9.8 reads outside a string:
+ * comments, accessibility statements, and in a pie chart lines that start with
+ * `title`, so what follows it there is already as printed. 10.9.8 reads such a
+ * line as a title only where no character of a word follows `title`, and
+ * rejects the others before and after formatting.
+ */
+function meetsAtLaterLine(isGitgraph: boolean, text: string): boolean {
+  const quote = text.indexOf('"')
+  if (quote === -1) return false
+  const line = text.slice(0, endOfLine(text, 0))
+  const start = line.trimStart()
+  const startsComment = isGitgraph && isComment(start, 0, true)
+  const inComment = startsComment && quote < line.length
+  const lastEnd = endOfLine(text, quote)
+  if (!inComment) {
+    const lineEnds = isGitgraph
+      ? startsComment || start === ""
+      : readAfterValue(start)?.trim() === ""
+    if (!lineEnds) return false
+    let index = line.length
+    while (index < lastEnd) {
+      if (isWhitespace(text[index])) {
+        index++
+        continue
+      }
+      const end = endOfQuoteless(text, index, isGitgraph)
+      if (end === index) return false
+      index = end
+    }
+    if (index !== lastEnd) return false
+  }
+  const before = text.slice(text.lastIndexOf("\n", quote) + 1, quote)
+  if (before.includes("%%")) return false
+  // A `"` that a backslash escapes closes no string of the tree.
+  let backslashes = 0
+  while (before.at(-1 - backslashes) === "\\") backslashes++
+  if (backslashes % 2 === 1) return false
+  const rest = text.slice(quote + 1, lastEnd)
+  if (rest.includes('"')) return false
+  if (inComment) {
+    const comment = rest.trim()
+    return comment === "" || isComment(comment, 0, false)
+  }
+  if (isGitgraph) return rest === ""
+  // The value as the formatter prints it, which it then leaves as it is.
+  const value = rest.slice(2)
   return (
-    statement.type.endsWith("AccDescrBlockStatement") ||
-    joinedOf(source).paired.has(statement) ||
-    values.some(
-      (value) =>
-        value.type === "StringLiteral" &&
-        startsLaterStatement(
-          source.root.diagramType,
-          readByOldestVersion(source, ...value.range),
-        ),
+    rest.startsWith(": ") &&
+    skipDigits(rest, 2) > 2 &&
+    readAfterValue(rest) === "" &&
+    (shortestNumber(value) ?? value) === value
+  )
+}
+
+/**
+ * Whether what comes right after a string can be read by 10.9.8: in a pie chart
+ * the value, with nothing after it on its line but a comment; in a gitGraph the
+ * end of the line or of the text, a comment, or the name of an option, in
+ * either case of letters.
+ */
+function isReadAfterString(isGitgraph: boolean, text: string): boolean {
+  const next = text.trimStart()
+  if (!isGitgraph) return !text.startsWith("\n") && isValueToLineEnd(next)
+  const name = next.toLowerCase()
+  return (
+    next === "" ||
+    text.slice(0, text.length - next.length).includes("\n") ||
+    ["#", "%", "id:", "msg:", "tag:", "type:", "parent:", "order:"].some(
+      (start) => name.startsWith(start),
     )
   )
 }
 
 /**
- * Whether 10.9.8 can start an accessibility statement, or in a pie chart a
- * title, at a later line of `read`. Its lexer takes whitespace, line breaks
- * included, between `accTitle` or `accDescr` and the `:` or the `{`, and ends
- * `title` before any character that is no word character.
+ * Whether the text is the `:` and the number of a pie value as 10.9.8 reads
+ * them with nothing after them on the line but a comment.
  */
-function startsLaterStatement(diagramType: string, read: string): boolean {
-  const text = read.toLowerCase()
-  for (
-    let end = text.indexOf("\n");
-    end !== -1;
-    end = text.indexOf("\n", end + 1)
-  ) {
-    const rest = text.slice(end + 1).trimStart()
-    if (
-      startsAccStatement(rest, "acctitle", [":"]) ||
-      startsAccStatement(rest, "accdescr", [":", "{"]) ||
-      (diagramType === "pie" &&
-        rest.startsWith("title") &&
-        !isWordCharacter(rest[5]))
-    )
-      return true
-  }
-  return false
+function isValueToLineEnd(text: string): boolean {
+  const after = readAfterValue(text)
+  if (after === undefined) return false
+  const next = after.trimStart()
+  // A comment can start at the number's next character or past whitespace.
+  return next === "" || isComment(after, 0, false) || isComment(next, 0, false)
 }
 
-/** Whether `text` starts with `keyword` and one of `marks` after whitespace. */
-function startsAccStatement(
+/**
+ * The rest of the line after the `:` and the number at the start of `text`,
+ * digits with an optional fraction, or undefined where none stands there.
+ */
+function readAfterValue(text: string): string | undefined {
+  if (!text.startsWith(":")) return undefined
+  const number = text.slice(1).trimStart()
+  let end = skipDigits(number, 0)
+  if (end === 0) return undefined
+  if (number[end] === "." && skipDigits(number, end + 1) > end + 1)
+    end = skipDigits(number, end + 1)
+  return number.slice(end).split("\n", 1)[0]
+}
+
+/** The index of the first character from `index` that is no ASCII digit. */
+function skipDigits(text: string, index: number): number {
+  let end = index
+  while (end < text.length && text[end] >= "0" && text[end] <= "9") end++
+  return end
+}
+
+/**
+ * Whether 10.9.8 reads a comment from `index` outside a string: in a pie chart
+ * it starts at a `%%` or at the one character before it.
+ */
+function isComment(text: string, index: number, isGitgraph: boolean): boolean {
+  return isGitgraph
+    ? text[index] === "#" || text[index] === "%"
+    : text.startsWith("%%", index) ||
+        (text[index] !== "}" && text.startsWith("%%", index + 1))
+}
+
+/**
+ * The end of the comment, or of the title or accessibility statement with its
+ * value, that 10.9.8 reads from `index` outside a string, or `index` where none
+ * starts there. A title is read only in a pie chart.
+ */
+function endOfQuoteless(
   text: string,
-  keyword: string,
-  marks: readonly string[],
-): boolean {
-  if (!text.startsWith(keyword)) return false
-  const rest = text.slice(keyword.length).trimStart()
-  return marks.some((mark) => rest.startsWith(mark))
+  index: number,
+  isGitgraph: boolean,
+): number {
+  if (isComment(text, index, isGitgraph)) return endOfLine(text, index)
+  const word = text.slice(index, index + 8).toLowerCase()
+  if (!isGitgraph && word.startsWith("title")) return endOfLine(text, index)
+  if (word !== "acctitle" && word !== "accdescr") return index
+  const rest = text.slice(index + word.length).trimStart()
+  const value = text.length - rest.length
+  if (word === "accdescr" && rest.startsWith("{")) {
+    const close = text.indexOf("}", value)
+    return close === -1 ? text.length : close + 1
+  }
+  if (!rest.startsWith(":")) return index
+  return endOfLine(text, text.length - rest.slice(1).trimStart().length)
+}
+
+/** Whether 10.9.8 reads an `options` section of a gitGraph from `index`. */
+function startsOptions(text: string, index: number): boolean {
+  const before = text.charAt(index - 1)
+  const word = text.slice(index, index + 9).toLowerCase()
+  return (
+    // Inside a name, as of `foo-options`, the word starts no section.
+    !isNameCharacter(before) &&
+    before !== "-" &&
+    before !== "." &&
+    before !== "/" &&
+    (word.startsWith("options\n") || word.startsWith("options\r\n"))
+  )
+}
+
+/** Whether the character is an ASCII letter, digit, or `_`. */
+function isNameCharacter(character: string): boolean {
+  const lower = character.toLowerCase()
+  return (
+    (lower >= "a" && lower <= "z") ||
+    (lower >= "0" && lower <= "9") ||
+    lower === "_"
+  )
+}
+
+/**
+ * The end of the `end` that closes the `options` section at `index`, as
+ * 10.9.8 reads it, or the length of the text: the one right after the line of
+ * `options`, or else the last `end` after whitespace.
+ */
+function endOfOptions(text: string, index: number): number {
+  const body = text.indexOf("\n", index) + 1
+  const rest = text.slice(body)
+  let spaces = 0
+  while (isSpaceOfOptions(rest.charAt(spaces))) spaces++
+  const next = rest.slice(spaces)
+  if (
+    spaces > 0 &&
+    next.slice(0, 3).toLowerCase() === "end" &&
+    !isNameCharacter(next.charAt(3))
+  )
+    return text.length - next.length + 3
+  const lower = text.toLowerCase()
+  for (let at = lower.length - 3; at > body; at--)
+    if (lower.startsWith("end", at) && isSpaceOfOptions(lower.charAt(at - 1)))
+      return at + 3
+  return text.length
+}
+
+/** The whitespace that 10.9.8 takes before an `end`: `[ \r\n\t]`. */
+function isSpaceOfOptions(character: string): boolean {
+  return character !== "" && " \r\n\t".includes(character)
+}
+
+/** The index of the line feed that ends the line of `index`, or the length. */
+function endOfLine(text: string, index: number): number {
+  const feed = text.indexOf("\n", index)
+  return feed === -1 ? text.length : feed
+}
+
+/** The end of a statement with the forms after it. */
+function itemEndOf(item: BodyStatement): number {
+  return item.textAfter?.at(-1)?.range[1] ?? item.range[1]
 }
 
 /** The statements of `joinedBySource`, found once for each source. */
@@ -150,68 +555,76 @@ function joinedOf(source: Source) {
     const values = new Set<BodyItem>()
     const paired = new Set<BodyItem>()
     const { body } = source.root
-    const items = "body" in body ? (body.body as readonly BodyItem[]) : []
-    const failed =
-      diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
-      readOnceMore(source).failed
-    const openGaps: [number, number][] = []
+    const items = "body" in body ? (body.body as readonly BodyStatement[]) : []
     let afterEmptyAcc = false
-    /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
-    let valueFrom: number | undefined,
-      /** The end of an empty accessibility line, where the reading failed. */
-      openFrom: number | undefined
+    /** The end of the last such line, with the forms after it. */
+    let lineEnd = 0
+    let tailStart: number | undefined,
+      /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
+      valueFrom: number | undefined
+    /** The first hidden yaml block whose `---` 10.9.8 takes into a statement. */
+    let markerTaken = Infinity
     for (const item of items) {
-      if (item.type.endsWith("IgnoredText")) continue
-      // A failed second reading gives no value line to identify. An empty line
-      // takes one line as its value, so keep the statements after each up to
-      // one that the second removal cannot take: one with no `%%` before it on
-      // its line (docs/pie.md, Accessibility lines).
-      if (failed) {
-        if (openFrom !== undefined) {
-          kept.add(item)
-          paired.add(item)
-          openGaps.push([openFrom, item.range[0]])
-        }
-        const [start, end] = item.range
-        const canBeRemoved =
-          openFrom !== undefined &&
-          source.text.slice(lineStartOf(source, start), start).includes("%%")
-        openFrom = canBeRemoved || isEmptyAccLine(item) ? end : undefined
-        continue
-      }
-      // A statement that the second removal takes is none in the reading of
-      // 10.9.8, while the pinned grammar still pairs it.
-      const isRemoved = leavesOnlyWhitespace(
-        source,
-        item.range[0],
-        item.range[1],
-      )
       // Only a statement that starts on the first line that 10.9.8 reads after
       // an empty one is its value: a line with no statement can be the value
       // too (docs/compatibility.md, Accessibility lines that the oldest
       // version reads to the end).
       const isValue =
-        !isRemoved &&
         valueFrom !== undefined &&
         !readByOldestVersion(source, valueFrom, item.range[0])
           .trimStart()
           .includes("\n")
+      if (item.type.endsWith("IgnoredText")) {
+        markerTaken = Math.min(
+          markerTaken,
+          findTakenMarker(source, [item], valueFrom),
+        )
+        continue
+      }
+      const itemEnd = itemEndOf(item)
+      markerTaken = Math.min(markerTaken, findTitleMarker(source, item))
+      // A form after the statement can stand on the line of an earlier `:`.
+      markerTaken = Math.min(
+        markerTaken,
+        findTakenMarker(source, item.textAfter, valueFrom),
+      )
       if (afterEmptyAcc || isValue) kept.add(item)
       if (afterEmptyAcc) paired.add(item)
       if (isValue) values.add(item)
+      if (isValue && readByOldestVersion(source, ...item.range).includes("\n"))
+        tailStart ??= lineEnd
       // A line taken as a value starts no statement in that reading.
       const empty = isEmptyAccLine(item)
       afterEmptyAcc = !afterEmptyAcc && empty
       // A value that stands on the line of the `:` ends before any later
       // line, so `isValue` needs no test of its own for it.
-      if (isRemoved) continue
       valueFrom =
         !isValue && empty && !isUnreadStatement(source, item)
           ? findColonEnd(source, item)
           : undefined
+      if (valueFrom !== undefined) lineEnd = itemEnd
+      // Or on the line of the `:` of the statement itself.
+      markerTaken = Math.min(
+        markerTaken,
+        findTakenMarker(source, item.textAfter, valueFrom),
+      )
     }
-    if (openFrom !== undefined) openGaps.push([openFrom, source.text.length])
-    joined = { kept, values, paired, openGaps }
+    const from = minOf([
+      tailStart ?? Infinity,
+      findLeftDirectiveLine(source),
+      findQuotedYaml(source, markerTaken),
+      findEscapedQuote(source),
+    ])
+    if (from !== Infinity) {
+      const before = items.findLast((item) => itemEndOf(item) <= from)
+      if (before === undefined) tailStart = body.range[0]
+      else {
+        // The whitespace at the end of the statement is part of what is kept.
+        tailStart = itemEndOf(before)
+        while (isWhitespace(source.text.charAt(tailStart - 1))) tailStart--
+      }
+    }
+    joined = { kept, values, paired, tailStart }
     joinedBySource.set(source, joined)
   }
   return joined
@@ -223,24 +636,6 @@ function isEmptyAccLine(item: BodyItem): boolean {
     (item.type.endsWith("AccTitleStatement") ||
       item.type.endsWith("AccDescrStatement")) &&
     hasNoValue(item)
-  )
-}
-
-/**
- * Whether `offset` stands where a value that the failed second reading cannot
- * tell can stand (docs/compatibility.md, Accessibility lines that the oldest
- * version reads to the end).
- */
-export function canStandInUnreadAccValue(
-  source: Source,
-  offset: number,
-): boolean {
-  return (
-    diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
-    readOnceMore(source).failed &&
-    joinedOf(source).openGaps.some(
-      ([from, to]) => offset >= from && offset < to,
-    )
   )
 }
 
@@ -346,8 +741,6 @@ export function leavesOnlyWhitespace(
 /** The second reading of a document, or why it has none. */
 interface SecondReading {
   readonly source: Source | undefined
-  /** Whether what one removal leaves does not parse. */
-  readonly failed: boolean
 }
 
 const readOnceMoreBySource = new WeakMap<Source, SecondReading>()
@@ -361,15 +754,15 @@ function readOnceMore(source: Source): SecondReading {
   if (cached !== undefined) return cached
   const once = textReadBeforeLineRule(source, 0, source.text.length)
   let again: Source | undefined
-  let failed = false
   if (once.includes("%%{")) {
     try {
       again = createSource(once, parse(once))
     } catch {
-      failed = true
+      // What is left does not parse: there is no second reading. It starts
+      // with a directive, so it lies in the text that is kept to its end.
     }
   }
-  const read = { source: again, failed }
+  const read = { source: again }
   readOnceMoreBySource.set(source, read)
   return read
 }
