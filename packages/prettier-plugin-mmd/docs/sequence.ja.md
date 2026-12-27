@@ -1769,6 +1769,8 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 `style:#x` のままです。
 1 行に残る文はまとめて読むので、
 `A->>B: style#59;;participant C as y:#z` は `y:#z` のままです。
+ディレクティブの中の改行も行を終えるので、`participant A as x:#y %%{a:`、改行、
+`"style;"}%%` は `x: #y` に印字します。
 
 [fixture: comments/hash-after-colon-after-separator-spaced]
 [fixture: comments/hash-after-colon-after-separator-before-semicolon-kept]
@@ -1781,6 +1783,7 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [fixture: comments/hash-after-colon-after-directive-with-semicolon-kept]
 [fixture: comments/hash-after-colon-on-kept-line-kept]
 [fixture: comments/hash-after-colon-after-directive-before-separator-spaced]
+[fixture: comments/hash-after-colon-before-directive-over-lines-spaced]
 [test: sequence: a hash comment after a colon, after a separator and U+2028]
 
 メッセージ、ノート、`title`、`accTitle:` と `accDescr:` の行、

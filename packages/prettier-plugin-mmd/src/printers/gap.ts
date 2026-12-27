@@ -2146,9 +2146,11 @@ function isHashThatFreesSemicolon(source: Source, offset: number): boolean {
   if (source.text[offset] !== "#" || source.text[offset - 1] !== ":") {
     return false
   }
+  // The line ends at its line break, also inside a directive.
+  const end = source.text.indexOf("\n", offset)
   const line = source.text.slice(
     findPrintedStatementLineStart(source, offset),
-    lineEndOf(source, offset),
+    end === -1 ? source.text.length : end,
   )
   return (
     (line.includes("style") || line.includes("classDef")) && line.includes(";")

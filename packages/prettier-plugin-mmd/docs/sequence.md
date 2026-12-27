@@ -1677,7 +1677,9 @@ counts and `x:#59;` is kept. A directive that stands between the `;` and the
 statement is printed on the line of the statement, so
 `participant A;%%{a;}%% participant B as style:#x` keeps `style:#x`. Statements
 that stay on one line are read together:
-`A->>B: style#59;;participant C as y:#z` keeps `y:#z`.
+`A->>B: style#59;;participant C as y:#z` keeps `y:#z`. A line break ends the
+line also inside a directive: `participant A as x:#y %%{a:`, a line break, and
+`"style;"}%%` is printed with `x: #y`.
 
 [fixture: comments/hash-after-colon-after-separator-spaced] [fixture:
 comments/hash-after-colon-after-separator-before-semicolon-kept] [fixture:
@@ -1689,8 +1691,9 @@ comments/hash-after-colon-after-directive-spaced] [fixture:
 comments/hash-after-colon-semicolon-in-data-block-kept] [fixture:
 comments/hash-after-colon-after-directive-with-semicolon-kept] [fixture:
 comments/hash-after-colon-on-kept-line-kept] [fixture:
-comments/hash-after-colon-after-directive-before-separator-spaced] [test:
-sequence: a hash comment after a colon, after a separator and U+2028]
+comments/hash-after-colon-after-directive-before-separator-spaced] [fixture:
+comments/hash-after-colon-before-directive-over-lines-spaced] [test: sequence: a
+hash comment after a colon, after a separator and U+2028]
 
 In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
