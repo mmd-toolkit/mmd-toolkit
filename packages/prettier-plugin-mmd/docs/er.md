@@ -4218,14 +4218,16 @@ did. That `~` is in the attribute that the word starts in, or further on in a
 line that stays together (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), as the value of
 an `accTitle:` on the next line follows an attribute of that line. A line break
-is joined where no `~` follows so, and where a line break that stays before it,
-or a U+2028 or a U+2029, already ends the word (see
-[Line separators](#line-separators)). No such word runs past an attribute block
-written over several lines, or past an `accDescr` block with a text that is
-written over several lines: a line break of theirs stays, or what follows them
-goes to a line of its own. Where `{}` would make a word run on, an empty
-`accDescr` block and an empty attribute block keep their braces on two lines,
-and where the form with the `:` would, an `accDescr` block stays a block.
+is joined where no `~` follows so, and where the word already ends before it: at
+a line break that stays, at a U+2028 or a U+2029 (see
+[Line separators](#line-separators)), or at the line break that the formatter
+puts before a statement of a line that does not stay together. No such word runs
+past an attribute block written over several lines, or past an `accDescr` block
+with a text that is written over several lines: a line break of theirs stays, or
+what follows them goes to a line of its own. Where `{}` would make a word run
+on, an empty `accDescr` block and an empty attribute block keep their braces on
+two lines, and where the form with the `:` would, an `accDescr` block stays a
+block.
 
 [fixture: multi-line-statements/tilde-word-break-in-attribute-kept] [fixture:
 multi-line-statements/tilde-word-break-before-the-tilde-line-kept] [fixture:
@@ -4260,6 +4262,16 @@ multi-line-statements/tilde-word-break-before-the-braces-of-an-empty-accdescr-bl
 multi-line-statements/tilde-word-directive-in-an-empty-accdescr-block-kept]
 [fixture:
 multi-line-statements/tilde-word-braces-on-lines-of-their-own-before-the-description-kept]
+[fixture:
+multi-line-statements/tilde-word-braces-of-the-later-of-two-empty-blocks-kept]
+[fixture:
+multi-line-statements/tilde-word-accdescr-block-after-an-empty-block-kept]
+[fixture:
+multi-line-statements/tilde-word-empty-block-after-braces-on-a-line-kept-as-written-joined]
+[fixture:
+multi-line-statements/tilde-word-empty-block-before-a-statement-on-a-new-line-joined]
+[fixture:
+multi-line-statements/tilde-word-empty-block-after-an-accdescr-block-with-a-directive-joined]
 [test: U+2028 after a line break of an ER attribute whose comment holds `~`]
 [test: U+2028 ending an ER attribute name before a line break and a `~`] [test:
 U+2028 in an ER attribute before a directive that ends a line and a `~`] [test:

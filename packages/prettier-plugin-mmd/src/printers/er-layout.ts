@@ -48,7 +48,7 @@ import {
   holdsAttributeTildeBefore,
   isDirectionBroughtToTheColon,
   isErLineKept,
-  separatorEndsTildeWord,
+  gapEndsTildeWord,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import type { Source } from "./source.ts"
@@ -176,7 +176,7 @@ export function hasAttributeBlock(
  *   that stays as written and holds such a `~` before the `{` could become one
  *   that they do not draw (`holdsAttributeTildeBefore`).
  * - A `~` word of an attribute before the block can run on to a `~` after the
- *   `}` (`separatorEndsTildeWord`).
+ *   `}` (`gapEndsTildeWord`).
  *
  * The statement is then printed as written (docs/er.md, Attribute blocks).
  */
@@ -188,9 +188,26 @@ export function keepsEmptyBlockLines(
   if (!isEmptyAttributeBlock(source, statement)) return false
   const { opening, closing } = findAttributeBraces(source, statement)
   return (
+    keepsEmptyBlockLinesWithoutTildeWords(source, statement, (offset) =>
+      isErLineKept(source, offset),
+    ) || gapEndsTildeWord(source, opening.range[1], closing.range[0])
+  )
+}
+
+/**
+ * The reasons of `keepsEmptyBlockLines` but the `~` words, which ask for the
+ * blocks that are printed as `{}` before they are found. `isKept` answers
+ * whether the line of an offset is kept.
+ */
+export function keepsEmptyBlockLinesWithoutTildeWords(
+  source: Source,
+  statement: ErEntityStatement,
+  isKept: (offset: number) => boolean,
+): boolean {
+  const { opening, closing } = findAttributeBraces(source, statement)
+  return (
     spansLinesThatCannotJoin(source, opening.range[0], closing.range[1]) ||
-    separatorEndsTildeWord(source, opening.range[1], closing.range[0]) ||
-    (isErLineKept(source, opening.range[0]) &&
+    (isKept(opening.range[0]) &&
       holdsAttributeTildeBefore(source, opening.range[0]))
   )
 }

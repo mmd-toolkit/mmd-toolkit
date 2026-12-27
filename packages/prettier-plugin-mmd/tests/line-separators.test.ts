@@ -3200,7 +3200,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`",
     'erDiagram\nYY { Vec~z~\u2028a "p;" } accDescr\n{\nbody~\n}\n',
-    'erDiagram\n  YY { Vec~z~ a "p;" } accDescr\n    {\n      body~\n    }\n',
+    'erDiagram\n  YY { Vec~z~\u2028a "p;" } accDescr: body~\n',
   ],
   [
     "U+2028 around the text of an accDescr block that a `~` word of an ER block reaches",

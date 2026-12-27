@@ -24,6 +24,7 @@ import {
 } from "./kept-lines.ts"
 import {
   findErPercentDirectionLines,
+  gapEndsTildeWord,
   separatorEndsTildeWord,
 } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
@@ -193,6 +194,10 @@ interface DescriptionBlockParts {
  * that a comment line follows (see `precedesSeparatorOfCommentLine`). The
  * characters in the `omitted` ranges are not printed (the drawing of a box in a
  * treeView), and count as whitespace.
+ *
+ * In an ER diagram it also stays where a `~` word would run on over what the
+ * form with the `:` takes away (docs/er.md, Multi-line statements and Line
+ * separators).
  */
 export function readDescriptionBlock(
   source: Source,
@@ -202,6 +207,44 @@ export function readDescriptionBlock(
         readonly range: readonly [number, number]
       }
     | undefined,
+  omitted: readonly Range[],
+): DescriptionBlockParts | undefined {
+  const block = readDescriptionBlockWithoutKeptLines(source, statement, omitted)
+  if (block === undefined || statement === undefined) return undefined
+  if (
+    joinsTextWithDirectionValue(
+      source,
+      textRead(source, ...block.value),
+      statement.range[1],
+      (offset) => isEmptyStatementInBlock(source, [offset, offset + 1]),
+    ) &&
+    !printsBlockAtFirstColumn(
+      source,
+      statement.range[0],
+      block.beforeBrace.length > 0 || block.beforeText.length > 0,
+    )
+  ) {
+    return undefined
+  }
+  // The form with the `:` takes away all that stands between the keyword and
+  // the text in one piece, so a `~` word ends there or nowhere, also where each
+  // of the two gaps beside the `{` alone holds what ends it. After the text it
+  // takes no line break away: what follows the block goes to a line of its own.
+  return gapEndsTildeWord(source, block.keyword.range[1], block.value[0]) ||
+    separatorEndsTildeWord(source, block.value[1], block.close.range[0])
+    ? undefined
+    : block
+}
+
+/**
+ * The description block of `readDescriptionBlock` without what asks for the
+ * kept lines: a direction value that the form with the `:` would join to the
+ * text, and the `~` words of an ER diagram. The `~` words ask for the blocks
+ * that are printed on one line before they, and the kept lines, are found.
+ */
+function readDescriptionBlockWithoutKeptLines(
+  source: Source,
+  statement: Parameters<typeof readDescriptionBlock>[1],
   omitted: readonly Range[],
 ): DescriptionBlockParts | undefined {
   if (
@@ -216,15 +259,7 @@ export function readDescriptionBlock(
   ) {
     return undefined
   }
-  const block = readBlockText(source, statement, omitted)
-  // The form with the `:` takes away all that stands between the keyword and
-  // the text in one piece, so a `~` word ends there or nowhere, also where each
-  // of the two gaps beside the `{` alone holds what ends it (see
-  // `separatorEndsTildeWord`).
-  return block !== undefined &&
-    separatorEndsTildeWord(source, block.keyword.range[1], block.value[0])
-    ? undefined
-    : block
+  return readBlockText(source, statement, omitted)
 }
 
 /**
@@ -381,21 +416,9 @@ function readBlockText(
   if (
     holdsLineBreak(spelled) ||
     holdsUnclosedDirective ||
-    gaps.some(([from, to]) => separatorEndsTildeWord(source, from, to)) ||
     (apart &&
       bodiesReadingDirectionLines.has(source.root.body.type) &&
       spelled.toLowerCase().includes("direction")) ||
-    (joinsTextWithDirectionValue(
-      source,
-      spelled,
-      statement.range[1],
-      (offset) => isEmptyStatementInBlock(source, [offset, offset + 1]),
-    ) &&
-      !printsBlockAtFirstColumn(
-        source,
-        statement.range[0],
-        beforeBrace.length > 0 || beforeText.length > 0,
-      )) ||
     (source.root.diagramType === "treeView" &&
       [...spelled].some((character) =>
         treeviewBoxCharacters.includes(character),
@@ -559,40 +582,81 @@ export function printAccessibilityLine(
     statement === undefined ||
     block.beforeBrace.length > 0 ||
     block.beforeText.length > 0 ||
-    (stretch?.keepsFollowing &&
-      holdsStatementAfter(source, statement.range[1])) ||
-    holdsKeptSemicolonAfter(source, statement.range[1]) ||
-    !commentsAfterAllowed(source, statement.range[1])
+    keepsBlockWhereItStands(source, statement.range, block, stretch)
   ) {
     return undefined
+  }
+  return printColonForm(source, block)
+}
+
+/**
+ * Whether what stands around the block at `range`, or what joining its lines
+ * changes, keeps it from the form with the `:` (see `printAccessibilityLine`).
+ */
+function keepsBlockWhereItStands(
+  source: Source,
+  range: readonly [number, number],
+  block: DescriptionBlockParts,
+  stretch?: { readonly start: number; readonly keepsFollowing: boolean },
+): boolean {
+  if (
+    (stretch?.keepsFollowing && holdsStatementAfter(source, range[1])) ||
+    holdsKeptSemicolonAfter(source, range[1]) ||
+    !commentsAfterAllowed(source, range[1])
+  ) {
+    return true
   }
   // Keep the block where joining its lines changes the ignored `;` or the
   // end of its last line. Include only preceding statements that stay on its
   // printed line, since the line rule reads them too (docs/compatibility.md,
   // A description block on one line).
-  if (
-    spansLinesThatCannotJoin(
-      source,
-      stretch?.start ?? statement.range[0],
-      statement.range[1],
-      {
-        ignoresTrivia: true,
-      },
-    )
-  ) {
-    return undefined
-  }
-  if (
+  const start = stretch?.start ?? range[0]
+  return (
+    spansLinesThatCannotJoin(source, start, range[1], {
+      ignoresTrivia: true,
+    }) ||
     dropsSeparatorThatTheLineRuleReads(
       source,
-      statement.range,
-      stretch?.start ?? statement.range[0],
+      range,
+      start,
       printedColonEdits(source, block),
     )
-  ) {
+  )
+}
+
+/**
+ * The parts of the description block at `statement` of an ER diagram that is
+ * printed on one line unless a `~` word keeps a line break of it, or undefined:
+ * the rewriting before layout (`descriptionFormOf`) or layout
+ * (`printAccessibilityLine`) prints it with the `:`. Both are asked without
+ * what reads the `~` words, which are being found: the kept lines of the whole
+ * diagram and those that a `%%` direction statement keeps. `isOnKeptLine` says
+ * whether the line of the block stays together.
+ */
+export function findOneLineDescription(
+  source: Source,
+  statement: Node,
+  isOnKeptLine: boolean,
+): DescriptionBlockParts | undefined {
+  const block = readDescriptionBlockWithoutKeptLines(source, statement, [])
+  if (block === undefined) return undefined
+  const rewritten = descriptionFormOf(
+    source,
+    statement,
+    lineStartOf(source, statement.range[0]),
+    undefined,
+    new Set(),
+    readDescriptionBlockWithoutKeptLines,
+  )
+  if (rewritten !== undefined && rewritten.print !== "defer") return block
+  if (block.beforeBrace.length > 0 || block.beforeText.length > 0)
     return undefined
-  }
-  return printColonForm(source, block)
+  return keepsBlockWhereItStands(source, statement.range, block, {
+    start: statement.range[0],
+    keepsFollowing: isOnKeptLine,
+  })
+    ? undefined
+    : block
 }
 
 /** The printed colon form of a block, without what follows its `}`. */
@@ -843,8 +907,9 @@ export function descriptionFormOf(
   start: number,
   kept: KeptLines | undefined,
   percentLines?: ReadonlySet<number>,
+  read: typeof readDescriptionBlock = readDescriptionBlock,
 ): DescriptionForm | undefined {
-  const block = readDescriptionBlock(source, statement, [])
+  const block = read(source, statement, [])
   if (block === undefined) return undefined
   const directive = block.beforeBrace.length > 0 || block.beforeText.length > 0
   const semicolon = ignoredAfterBlock(source, statement.range[1])

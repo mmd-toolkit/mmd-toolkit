@@ -4155,9 +4155,10 @@ mermaid.js はこのテキストを拒否します。
 その `~` は、語が始まる属性の中か、1 行に残る行の後ろの方にあります。
 1 行に残る行は、[`;` を含む行](./compatibility.ja.md#-を含む行) のとおりです。
 次の行の `accTitle:` の値が、その行の属性の後ろに来るのが、その例です。
-そのような `~` が続かない所と、前に残る改行、U+2028、
-U+2029 がすでに語を終える所（[行区切り文字](#行区切り文字)を参照）では、
-改行をつなぎます。
+そのような `~` が続かない所では、改行をつなぎます。
+前で語がすでに終わる所でも、つなぎます。
+語を終えるのは、1 行に残らない行の文の前に整形ツールが入れる改行、前に残る改行、
+U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）。
 そのような語は、数行にわたって書かれた属性ブロックや、
 数行にわたって書かれた本文のある `accDescr` ブロックを越えません。
 それらの改行の 1 つが残るか、後ろに続くものが別の行に行くためです。
@@ -4187,6 +4188,11 @@ U+2029 がすでに語を終える所（[行区切り文字](#行区切り文字
 [fixture: multi-line-statements/tilde-word-break-before-the-braces-of-an-empty-accdescr-block-kept]
 [fixture: multi-line-statements/tilde-word-directive-in-an-empty-accdescr-block-kept]
 [fixture: multi-line-statements/tilde-word-braces-on-lines-of-their-own-before-the-description-kept]
+[fixture: multi-line-statements/tilde-word-braces-of-the-later-of-two-empty-blocks-kept]
+[fixture: multi-line-statements/tilde-word-accdescr-block-after-an-empty-block-kept]
+[fixture: multi-line-statements/tilde-word-empty-block-after-braces-on-a-line-kept-as-written-joined]
+[fixture: multi-line-statements/tilde-word-empty-block-before-a-statement-on-a-new-line-joined]
+[fixture: multi-line-statements/tilde-word-empty-block-after-an-accdescr-block-with-a-directive-joined]
 [test: U+2028 after a line break of an ER attribute whose comment holds `~`]
 [test: U+2028 ending an ER attribute name before a line break and a `~`]
 [test: U+2028 in an ER attribute before a directive that ends a line and a `~`]
