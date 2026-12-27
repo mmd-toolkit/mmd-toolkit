@@ -258,7 +258,8 @@ mermaid.js が拒否します。
 空の description ブロックがある subgraph の見出しの行も、
 テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行で、
 その行かテキストの行に `;` か `%%` があるものも、同じです。
-そのような行の文は、行に一緒に残ります。
+そのような行の文は、
+行に一緒に残ります（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 その行にあるブロックはブロックとして印字します。
 `{` の行にある属性は、その行が上の行のどれかであれば、そこに残り、
 ソースに空白がなくても、前に空白が 1 つ入ります。
@@ -1156,7 +1157,8 @@ mermaid.js が行をどう読むかを決めないかぎり通常どおり整形
 また、保持する `;` がある行は、その文を一緒に残します。
 mermaid.js の行の規則は行のテキストを読み、テキストを別の行に動かすと、
 規則に合う行と、規則が無視する `;` が、
-変わるからです（[スタイルとクラス](#スタイルとクラス)を参照）。
+変わるからです（[スタイルとクラス](#スタイルとクラス)と
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
@@ -4552,6 +4554,20 @@ U+2028 や U+2029 を含む空白は、トークンの間で、
 [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
 書かれたまま残し、それを含む名前も同じです。
 ER 図では、空白そのものを読む規則を除き、これらは名前の文字です。
+別々の行に移る 2 つの文の間にディレクティブやコメントがないときは、空白、タブ、
+改行は残さず、U+2028 か U+2029 は残します。
+この文字は 2 つ目の文の行の先頭、字下げの後に置き、この文字の後に空白、タブ、
+改行があるときは、2 つの文の間の、自分だけの行に置きます。
+
+[test: ER: U+2028 between two entities]
+[test: ER: a space and U+2028 between two entities]
+[test: ER: U+2028 and a space between two entities]
+[test: ER: U+2028 and a line break between two entities]
+[test: ER: U+2029 between two entities]
+[test: ER: U+2028 and a tab between two entities]
+[test: ER: a tab and U+2028 between two entities]
+[test: ER: a line break and U+2028 between two entities]
+
 ER 図のエンティティの名前の中の U+2028 は、書かれたまま残します。
 U+2028 を消すと、
 対象にするどの版でも描画が変わります（詳しくは

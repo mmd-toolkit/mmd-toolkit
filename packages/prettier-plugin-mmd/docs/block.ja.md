@@ -243,6 +243,12 @@ mermaid.js の文書もそう書いているためです（`a b c`、`a["A label
 [fixture: rows/empty-description-block-on-a-line-of-its-own]
 [fixture: rows/composite-on-lines-of-its-own] [fixture: rows/row-in-a-composite]
 
+残る `;` がある行は例外で、その行の文は同じ行に残ります。
+`b; columns 2` がそうです（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: rows/semicolon-line-kept]
+
 `%%` で始まる文は、行頭に動かしません。
 mermaid.js はノードの後の `%%x` を id として読みますが、
 `%%x` で始まる行はコメント行で、
@@ -2389,10 +2395,29 @@ block-beta
 ### 行区切り文字
 
 U+2028 と U+2029 は、ブロック図の単位の間の空白で、空白と同じです。
-それを含む、行の中の隙間は、
+それを含む隙間のうち、文の中と、
+[行](#行)の 2 つのノードや `space` ブロックの間にあるものは、
 [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
 書かれたまま印字します。
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように 1 行に残る、
+そのほかの 2 つの文の間では、空白 1 つとして印字し、
+空白にすると行の規則が無視する `;` が変わる所と、ディレクティブを含む所では、
+書かれたまま残します。
+書かれたまま印字する行では、隙間もそのまま残します。
+`x["style:#x;"]` の後に U+2028 と `columns 2` が続く行は、書かれたまま残ります。
 隙間の代わりに印字が改行を置く所と、行末の隙間では、一緒に落とします。
+
+[test: block: U+2028 between two nodes of a row]
+[test: block: U+2028 between two nodes of a row before a `*`]
+[test: block: U+2028 between statements of a line that holds a `;`]
+[test: block: U+2028 between statements where a space would change the ignored `;`]
+[test: block: U+2028 between statements after a directive on a line that holds a `;`]
+[test: block: U+2028 between statements on lines of their own]
+[test: block: U+2028 between statements of a line printed as written]
+[test: block: U+2028 between two `space` blocks of a row]
+[test: block: U+2028 at the end of a line]
+[test: block: U+2029 between statements of a line that holds a `;`]
+
 それらの後のコメント行は、mermaid.js が 1 行として読む行をつなぎ（詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）、コメント行の後にテキストが続くときは、

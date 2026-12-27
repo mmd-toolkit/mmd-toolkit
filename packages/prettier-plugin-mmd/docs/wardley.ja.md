@@ -146,6 +146,12 @@ U+2028 や U+2029（改行ではありません）の後の 2 つ目の文と、
 Wardley のセミコロンは文の区切りではありません。
 値の内部の見かけの文は、木が区別した値のテキストとして残します。
 
+ヘッダーの行に書かれた文は、タイトルの中の `;` のように、
+テキストの中に `;` があるときは、その行に残ります（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: wardley/statements-one-per-line/statement-eol]
 [corpus fixture: wardley/line-ls-gap] [corpus fixture: wardley/line-ps-gap]
 [corpus fixture: wardley/gram-anchor-component-one-line]

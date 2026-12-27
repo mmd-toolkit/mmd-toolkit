@@ -673,7 +673,8 @@ styles for `style A fill: #f00 %%{x}%%, color: white` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A line that holds a kept `;` stays as written, since
 `style A fill:#f00;color:white;` with the spacing of rule 1,
-`style A fill: #f00; color: white;`, is rejected in every version that counts.
+`style A fill: #f00; color: white;`, is rejected in every version that counts
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: whitespace-between-tokens/style-comma-before-dropped] [fixture:
 whitespace-between-tokens/style-directive-before-the-styles]

@@ -12969,6 +12969,318 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
   ],
 ]
 
+/** Separators between two statements (the Line separators of each diagram). */
+const betweenStatementsExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "block: U+2028 between two nodes of a row",
+    'block\nx["a"]\u2028y["b"]\n',
+    'block\n  x["a"] y["b"]\n',
+  ],
+  [
+    "block: U+2028 between two nodes of a row before a `*`",
+    "block\na\u2028*b\n",
+    "block\n  a\u2028*b\n",
+  ],
+  [
+    "block: U+2028 between statements of a line that holds a `;`",
+    "block\nb;\u2028columns 2\n",
+    "block\n  b; columns 2\n",
+  ],
+  [
+    "block: U+2028 between statements where a space would change the ignored `;`",
+    'block\nx["style:#x"]\u2028columns 2\u2028y["a;b"]\n',
+    'block\n  x["style:#x"]\u2028columns 2\u2028y["a;b"]\n',
+  ],
+  [
+    "block: U+2028 between statements after a directive on a line that holds a `;`",
+    "block\nb;%%{x}%%\u2028columns 2\n",
+    "block\n  b;%%{x}%%\u2028columns 2\n",
+  ],
+  [
+    "block: U+2028 between statements on lines of their own",
+    'block\nx["a"]\u2028columns 2\n',
+    'block\n  x["a"]\n  columns 2\n',
+  ],
+  [
+    "gantt: U+2028 between statements on lines of their own",
+    "gantt\naccDescr {d}\u2028section s\n",
+    "gantt\n  accDescr: d\n  section s\n",
+  ],
+  [
+    "gantt: U+2028 between statements of a line that holds a `;`",
+    "gantt\naccDescr {d;}\u2028section s\n",
+    "gantt\n  accDescr {d;} section s\n",
+  ],
+  [
+    "gantt: U+2028 between statements where a space would change the ignored `;`",
+    "gantt\naccDescr {style:#x}\u2028accTitle: a;b\n",
+    "gantt\n  accDescr {style:#x}\u2028accTitle: a;b\n",
+  ],
+  [
+    "gantt: U+2028 between statements after a directive on a line that holds a `;`",
+    "gantt\naccDescr {d;}%%{x}%%\u2028section s\n",
+    "gantt\n  accDescr {d;}%%{x}%%\u2028section s\n",
+  ],
+  [
+    "gantt: U+2028 between statements of a line that a comment line joins to the next",
+    "gantt\naccDescr {d;}\u2028section s\u2028%% c\ntitle t\n",
+    "gantt\n  accDescr {d;}\u2028section s\u2028%% c\ntitle t\n",
+  ],
+  [
+    "journey: U+2028 between statements on lines of their own",
+    "journey\naccDescr {d}\u2028section s\n",
+    "journey\n  accDescr: d\n  section s\n",
+  ],
+  [
+    "journey: U+2028 between statements of a line that holds a `;`",
+    "journey\naccDescr {d;}\u2028section s\n",
+    "journey\n  accDescr {d;} section s\n",
+  ],
+  [
+    "journey: U+2028 between statements where a space would change the ignored `;`",
+    "journey\naccDescr {style:#x}\u2028accTitle: a;b\n",
+    "journey\n  accDescr {style:#x}\u2028accTitle: a;b\n",
+  ],
+  [
+    "journey: U+2028 between statements after a directive on a line that holds a `;`",
+    "journey\naccDescr {d;}%%{x}%%\u2028section s\n",
+    "journey\n  accDescr {d;}%%{x}%%\u2028section s\n",
+  ],
+  [
+    "journey: U+2028 between statements of a line that a comment line joins to the next",
+    "journey\naccDescr {d;}\u2028section s\u2028%% c\ntitle t\n",
+    "journey\n  accDescr {d;}\u2028section s\u2028%% c\ntitle t\n",
+  ],
+  [
+    "timeline: U+2028 between statements on lines of their own",
+    "timeline\naccDescr {d}\u2028section s\n",
+    "timeline\n  accDescr: d\n  section s\n",
+  ],
+  [
+    "timeline: U+2028 between statements of a line that holds a `;`",
+    "timeline\naccDescr {d;}\u2028section s\n",
+    "timeline\n  accDescr {d;} section s\n",
+  ],
+  [
+    "timeline: U+2028 between statements where a space would change the ignored `;`",
+    "timeline\naccDescr {style:#x}\u2028accTitle: a;b\n",
+    "timeline\n  accDescr {style:#x}\u2028accTitle: a;b\n",
+  ],
+  [
+    "timeline: U+2028 between statements after a directive on a line that holds a `;`",
+    "timeline\naccDescr {d;}%%{x}%%\u2028section s\n",
+    "timeline\n  accDescr {d;}%%{x}%%\u2028section s\n",
+  ],
+  [
+    "timeline: U+2028 between statements of a line that a comment line joins to the next",
+    "timeline\naccDescr {d;}\u2028section s\u2028%% c\ntitle t\n",
+    "timeline\n  accDescr {d;}\u2028section s\u2028%% c\ntitle t\n",
+  ],
+  [
+    "xychart: U+2028 between statements on lines of their own",
+    'xychart-beta\ntitle "a"\u2028bar [1]\n',
+    'xychart-beta\n  title "a"\n  bar [1]\n',
+  ],
+  [
+    "xychart: U+2028 after a `;` that separates statements",
+    "xychart-beta\ntitle a;\u2028bar [1]\n",
+    'xychart-beta\n  title "a"\n  bar [1]\n',
+  ],
+  [
+    "xychart: U+2028 between statements of a line that holds a `;` in a string",
+    'xychart-beta\ntitle "a;"\u2028bar [1]\n',
+    'xychart-beta\n  title "a;" bar [1]\n',
+  ],
+  [
+    "xychart: U+2028 between statements where a space would change the ignored `;`",
+    'xychart-beta\ntitle "style:#x"\u2028bar "a;b" [1]\n',
+    'xychart-beta\n  title "style:#x"\u2028bar "a;b" [1]\n',
+  ],
+  [
+    "xychart: U+2028 between statements after a directive on a line that holds a `;`",
+    'xychart-beta\ntitle "a;"%%{x}%%\u2028bar [1]\n',
+    'xychart-beta\n  title "a;"%%{x}%%\u2028bar [1]\n',
+  ],
+  [
+    "xychart: U+2028 between statements of a line that a comment line joins to the next",
+    'xychart-beta\ntitle "a;"\u2028bar [1]\u2028%% c\nline [2]\n',
+    'xychart-beta\n  title "a;"\u2028bar [1]\u2028%% c\nline [2]\n',
+  ],
+  [
+    "requirement: U+2028 between relationships on lines of their own",
+    'requirementDiagram\na - satisfies -> "b"\u2028c - satisfies -> "d"\n',
+    "requirementDiagram\n  a - satisfies -> b\n  c - satisfies -> d\n",
+  ],
+  [
+    "requirement: U+2028 between relationships of a line that holds a `;`",
+    'requirementDiagram\na - satisfies -> "b"\u2028c - satisfies -> "d;"\n',
+    'requirementDiagram\n  a - satisfies -> "b" c - satisfies -> "d;"\n',
+  ],
+  [
+    "requirement: U+2028 between relationships where a space would change the ignored `;`",
+    'requirementDiagram\na - satisfies -> "style:#x"\u2028c - satisfies -> "d;e"\n',
+    'requirementDiagram\n  a - satisfies -> "style:#x"\u2028c - satisfies -> "d;e"\n',
+  ],
+  [
+    "requirement: U+2028 between relationships after a directive on a line that holds a `;`",
+    'requirementDiagram\na - satisfies -> "b;"%%{x}%%\u2028c - satisfies -> d\n',
+    'requirementDiagram\n  a - satisfies -> "b;"%%{x}%%\u2028c - satisfies -> d\n',
+  ],
+  [
+    "requirement: U+2028 before a direction on a line that holds a `;`",
+    'requirementDiagram\na - satisfies -> "b;"\u2028direction LR\n',
+    'requirementDiagram\n  a - satisfies -> "b;"\u2028direction LR\n',
+  ],
+  [
+    "requirement: U+2028 before a string that holds a direction",
+    'requirementDiagram\na - satisfies -> "b;"\u2028c - satisfies -> "direction LR"\n',
+    'requirementDiagram\n  a - satisfies -> "b;"\u2028c - satisfies -> "direction LR"\n',
+  ],
+  [
+    "requirement: U+2028 before another U+2028 and a direction",
+    'requirementDiagram\na - satisfies -> "b;"\u2028c - satisfies -> d\u2028direction LR\n',
+    'requirementDiagram\n  a - satisfies -> "b;" c - satisfies -> d\u2028direction LR\n',
+  ],
+  [
+    "requirement: U+2028 between relationships of a line that a comment line joins to the next",
+    'requirementDiagram\na - satisfies -> "b;"\u2028c - satisfies -> "d"\u2028%% c\ne - satisfies -> "f"\n',
+    'requirementDiagram\n  a - satisfies -> "b;"\u2028c - satisfies -> "d"\u2028%% c\ne - satisfies -> "f"\n',
+  ],
+  [
+    "ER: U+2028 between two entities",
+    "erDiagram\nA {\n}\u2028B {\n}\n",
+    "erDiagram\n  A {}\n  \u2028B {}\n",
+  ],
+  [
+    "ER: a space and U+2028 between two entities",
+    "erDiagram\nA {\n} \u2028B {\n}\n",
+    "erDiagram\n  A {}\n  \u2028B {}\n",
+  ],
+  [
+    "ER: U+2028 and a space between two entities",
+    "erDiagram\nA {\n}\u2028 B {\n}\n",
+    "erDiagram\n  A {}\n  \u2028\n  B {}\n",
+  ],
+  [
+    "ER: U+2028 and a line break between two entities",
+    "erDiagram\nA {\n}\u2028\nB {\n}\n",
+    "erDiagram\n  A {}\n  \u2028\n  B {}\n",
+  ],
+  [
+    "ER: U+2028 and a tab between two entities",
+    "erDiagram\nA {\n}\u2028\tB {\n}\n",
+    "erDiagram\n  A {}\n  \u2028\n  B {}\n",
+  ],
+  [
+    "ER: a tab and U+2028 between two entities",
+    "erDiagram\nA {\n}\t\u2028B {\n}\n",
+    "erDiagram\n  A {}\n  \u2028B {}\n",
+  ],
+  [
+    "ER: a line break and U+2028 between two entities",
+    "erDiagram\nA {\n}\n\u2028B {\n}\n",
+    "erDiagram\n  A {}\n  \u2028B {}\n",
+  ],
+  [
+    "gantt: U+2028 between statements of a line printed as written",
+    "gantt\naccDescr {style:#x;}\u2028section s\n",
+    "gantt\n  accDescr {style:#x;}\u2028section s\n",
+  ],
+  [
+    "journey: U+2028 between statements of a line printed as written",
+    "journey\naccDescr {style:#x;}\u2028section s\n",
+    "journey\n  accDescr {style:#x;}\u2028section s\n",
+  ],
+  [
+    "timeline: U+2028 between statements of a line printed as written",
+    "timeline\naccDescr {style:#x;}\u2028section s\n",
+    "timeline\n  accDescr {style:#x;}\u2028section s\n",
+  ],
+  [
+    "timeline: U+2028 between statements on the line of a header with a direction",
+    "timeline LR accDescr {d}\u2028section s\n",
+    "timeline LR accDescr {d}\u2028section s\n",
+  ],
+  [
+    "block: U+2028 between statements of a line printed as written",
+    'block\nx["style:#x;"]\u2028columns 2\n',
+    'block\n  x["style:#x;"]\u2028columns 2\n',
+  ],
+  [
+    "block: U+2028 between two `space` blocks of a row",
+    "block\nspace\u2028space\n",
+    "block\n  space space\n",
+  ],
+  [
+    "block: U+2028 at the end of a line",
+    'block\nx["a"]\u2028\n',
+    'block\n  x["a"]\n',
+  ],
+  [
+    "xychart: U+2028 between statements of a line printed as written",
+    'xychart-beta\ntitle "style:#x;"\u2028bar [1]\n',
+    'xychart-beta\n  title "style:#x;"\u2028bar [1]\n',
+  ],
+  [
+    "requirement: U+2028 between relationships of a line printed as written",
+    'requirementDiagram\na - satisfies -> "style:#x;"\u2028c - satisfies -> "d"\n',
+    'requirementDiagram\n  a - satisfies -> "style:#x;"\u2028c - satisfies -> "d"\n',
+  ],
+  [
+    "requirement: U+2028 before a direction whose value is on the next line",
+    'requirementDiagram\na - satisfies -> "b;"\u2028direction\nLR\n',
+    'requirementDiagram\n  a - satisfies -> "b;"\u2028direction LR\n',
+  ],
+  [
+    "block: U+2029 between statements of a line that holds a `;`",
+    "block\nb;\u2029columns 2\n",
+    "block\n  b; columns 2\n",
+  ],
+  [
+    "gantt: U+2029 between statements of a line that holds a `;`",
+    "gantt\naccDescr {d;}\u2029section s\n",
+    "gantt\n  accDescr {d;} section s\n",
+  ],
+  [
+    "journey: U+2029 between statements of a line that holds a `;`",
+    "journey\naccDescr {d;}\u2029section s\n",
+    "journey\n  accDescr {d;} section s\n",
+  ],
+  [
+    "timeline: U+2029 between statements of a line that holds a `;`",
+    "timeline\naccDescr {d;}\u2029section s\n",
+    "timeline\n  accDescr {d;} section s\n",
+  ],
+  [
+    "xychart: U+2029 between statements of a line that holds a `;` in a string",
+    'xychart-beta\ntitle "a;"\u2029bar [1]\n',
+    'xychart-beta\n  title "a;" bar [1]\n',
+  ],
+  [
+    "requirement: U+2029 between relationships of a line that holds a `;`",
+    'requirementDiagram\na - satisfies -> "b"\u2029c - satisfies -> "d;"\n',
+    'requirementDiagram\n  a - satisfies -> "b" c - satisfies -> "d;"\n',
+  ],
+  [
+    "ER: U+2029 between two entities",
+    "erDiagram\nA {\n}\u2029B {\n}\n",
+    "erDiagram\n  A {}\n  \u2029B {}\n",
+  ],
+]
+
+describe("a line separator between two statements", () => {
+  it.each(betweenStatementsExamples)(
+    "formats %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
 describe("a line separator that is printed as a space", () => {
   it.each(markGapExamples)(
     "prints %s as spaces",
@@ -52100,6 +52412,32 @@ describe("a line that a `;` keeps together, with a comment line after a line sep
       await expectKept(input, output)
     },
   )
+})
+
+/**
+ * A `;` of a closed directive can keep the statements of a line that holds a
+ * U+2028 or a U+2029 on it (docs/compatibility.md, Lines that hold a `;`).
+ */
+describe("a `;` of a closed directive on a line that holds a line separator", () => {
+  it.each([
+    [
+      "flowchart: two statements before a comment line that an empty line follows stay on their line",
+      "flowchart TD\naccDescr {x} A[b] %%{a;}%%\u2028%% c\n\nB\n",
+      "flowchart TD\n  accDescr {x} A[b] %%{a;}%%\u2028%% c\n\n  B\n",
+    ],
+    [
+      "flowchart: two statements before a U+2029 and a comment line that an empty line follows stay on their line",
+      "flowchart TD\naccDescr {x} A[b] %%{a;}%%\u2029%% c\n\nB\n",
+      "flowchart TD\n  accDescr {x} A[b] %%{a;}%%\u2029%% c\n\n  B\n",
+    ],
+    [
+      "flowchart: a description block and a style statement that a directive holding U+2028 ends stay on their line",
+      "flowchart TD\naccDescr {x} style A fill:red %%{a;\u2028}%%\n",
+      "flowchart TD\n  accDescr {x} style A fill:red %%{a;\u2028}%%\n",
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
 })
 
 /**

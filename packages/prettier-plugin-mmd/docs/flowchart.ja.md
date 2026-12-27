@@ -256,11 +256,15 @@ direction 行はそれより前へは届きません。
 `A[x;]`、`accTitle: a;b`、コメントの中の `;` などがそうした `;` です。
 文を別の行に分けず、`;` はその位置に残し、両側に空白があるかどうかは変えず、
 空白の連なりは空白 1 つにします。
+ここまでは、閉じたディレクティブの外の `;` についてのことです。
+閉じたディレクティブの中の `;` については、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed]
 [fixture: statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 [fixture: statements-one-per-line/inner-semicolon-kept]
 [fixture: statements-one-per-line/comment-semicolon-not-separator]
+[fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 
 文そのものは、ほかと同じように整形します。
 残す `;` の両側の空白は揃えません。

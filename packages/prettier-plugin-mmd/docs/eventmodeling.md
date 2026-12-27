@@ -1880,7 +1880,8 @@ does not freeze the whole line.
 A line that holds a `;` keeps its statements together, also where the `;` stands
 in the last line of a description block over several lines and a statement
 follows its `}`: `accDescr {x`, a line break, and `y;}` stay with
-`tf 17 evt End` on one line.
+`tf 17 evt End` on one line. For a `;` inside a closed directive, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture:
 eventmodeling/semicolons/description-block-end-line-keeps-next-statement]

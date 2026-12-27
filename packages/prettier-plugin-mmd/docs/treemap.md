@@ -240,6 +240,12 @@ kind of separator two forms beside `"Following":3` and `"Child":4`. Its colon
 spacing stays consistent with those leaves. Text already owned by a title or
 class style is one value, not a new statement.
 
+Where a line that holds a `;` that stays has a row and another statement, such
+as `"a;": 1 "b": 2`, the body stays as written apart from description blocks
+already converted to the colon form (see [Semicolons](#semicolons)).
+
+[fixture: semicolons/body-kept]
+
 [fixture: treemap/statements-one-per-line/adjacent]
 
 [fixture: treemap/statements-one-per-line/empty-class-before-comment]

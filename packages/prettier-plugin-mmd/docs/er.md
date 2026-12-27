@@ -280,9 +280,10 @@ A line that holds a `;` and stays as written for no other reason is formatted,
 and so is the line of a subgraph header that holds an empty description block
 and the line of an `accTitle` or `accDescr` whose text goes to the `:` and then
 holds `direction`, where that line or the line of the text holds a `;` or a
-`%%`; the statements of such a line stay together on it. A block on it is
-printed as a block. An attribute on the line of its `{` stays there where that
-line is one of these lines, after one space, also where the source has none
+`%%`; the statements of such a line stay together on it (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A block on it
+is printed as a block. An attribute on the line of its `{` stays there where
+that line is one of these lines, after one space, also where the source has none
 there, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 inside of braces on one line. The spaces and tabs after a `{` that ends its line
 are dropped. A block that holds attributes and is written on one line stays on
@@ -1210,7 +1211,8 @@ of a subgraph with a dash, and a comment line after U+2028 and a statement]
 And a line that holds a kept `;` keeps its statements together: the line rule of
 mermaid.js reads the text of a line, and moving text to another line changes
 which line matches the rule and which `;` it ignores (see
-[Styles and classes](#styles-and-classes)).
+[Styles and classes](#styles-and-classes) and
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/ignored-semicolon-line-kept]
@@ -4727,9 +4729,22 @@ erDiagram
 Whitespace that holds U+2028 or U+2029 is kept as written between tokens, except
 where [Line separators](./sequence.md#line-separators) prints it as spaces and
 tabs are, and so is a name that holds one: in an ER diagram they are characters
-of a name, except where a rule reads whitespace itself. A U+2028 inside the name
-of an entity of an ER diagram stays as written: leaving it out changes the
-drawing in every version that counts (see
+of a name, except where a rule reads whitespace itself. Between two statements
+that go to lines of their own, with no directive or comment between them, the
+spaces, tabs, and line breaks are not kept, and the U+2028 or U+2029 is: it
+starts the line of the second statement, after the indentation, and where a
+space, a tab, or a line break follows it, it stands on a line of its own between
+the two.
+
+[test: ER: U+2028 between two entities] [test: ER: a space and U+2028 between
+two entities] [test: ER: U+2028 and a space between two entities] [test: ER:
+U+2028 and a line break between two entities] [test: ER: U+2029 between two
+entities] [test: ER: U+2028 and a tab between two entities] [test: ER: a tab and
+U+2028 between two entities] [test: ER: a line break and U+2028 between two
+entities]
+
+A U+2028 inside the name of an entity of an ER diagram stays as written: leaving
+it out changes the drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Replacing it with a space changes the drawing in some of the versions that count
 (see

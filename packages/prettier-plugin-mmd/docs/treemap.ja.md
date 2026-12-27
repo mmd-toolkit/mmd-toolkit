@@ -258,6 +258,14 @@ ER 図では属性ブロックの `}` の後の文も次の行に置きます。
 タイトルやクラスのスタイルが既に所有する文字は、1 つの値であり、
 別文にはしません。
 
+残る `;` がある行に、section か leaf と、ほかの文が並ぶときは、
+本体は書かれたまま残ります。
+`"a;": 1 "b": 2` がそうです。
+すでにコロンの形に変えた説明ブロックは別です（詳しくは、
+[セミコロン](#semicolons)を参照）。
+
+[fixture: semicolons/body-kept]
+
 [fixture: treemap/statements-one-per-line/adjacent]
 
 [fixture: treemap/statements-one-per-line/empty-class-before-comment]

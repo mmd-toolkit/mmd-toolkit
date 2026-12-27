@@ -757,6 +757,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 保つ `;` のある行は、書かれたまま残します。
 `style A fill:#f00;color:white;` を規則 1 の空白にした
 `style A fill: #f00; color: white;` は、対象にするどの版も拒否するからです。
+[`;` を含む行](./compatibility.ja.md#-を含む行)も参照してください。
 
 [fixture: whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-percent-text-spaced]
