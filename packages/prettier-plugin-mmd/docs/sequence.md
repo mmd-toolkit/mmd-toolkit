@@ -1666,6 +1666,35 @@ comments/kept] [corpus fixture: sequence/lex-percent-comment-takes-number]
 comments/after-last-statement-without-line-break] [fixture:
 comments/block-end-comment-without-line-break]
 
+Where a statement, an `else`, an `and`, an `option`, or an `end` moves to a line
+of its own, a `style`, a `classDef`, or a `;` that stays on a line before it
+does not keep a `#` touching the `:` on the new line (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
+`participant A;participant B as style:#x` is printed as `participant A` and
+`participant B as style: #x`. A `;` inside a statement, as in the data block of
+`participant style@{;} as x:#59;`, starts no line, so the `style` before it
+counts and `x:#59;` is kept. A directive that stands between the `;` and the
+statement is printed on the line of the statement, so
+`participant A;%%{a;}%% participant B as style:#x` keeps `style:#x`. Statements
+that stay on one line are read together:
+`A->>B: style#59;;participant C as y:#z` keeps `y:#z`. A line break ends the
+line also inside a directive: `participant A as x:#y %%{a:`, a line break, and
+`"style;"}%%` is printed with `x: #y`.
+
+[fixture: comments/hash-after-colon-after-separator-spaced] [fixture:
+comments/hash-after-colon-after-separator-before-semicolon-kept] [fixture:
+comments/hash-after-colon-after-classdef-statement-spaced] [fixture:
+comments/hash-after-colon-after-description-block-spaced] [fixture:
+comments/hash-after-colon-after-end-that-moves-spaced] [fixture:
+comments/hash-after-colon-before-section-keyword-spaced] [fixture:
+comments/hash-after-colon-after-directive-spaced] [fixture:
+comments/hash-after-colon-semicolon-in-data-block-kept] [fixture:
+comments/hash-after-colon-after-directive-with-semicolon-kept] [fixture:
+comments/hash-after-colon-on-kept-line-kept] [fixture:
+comments/hash-after-colon-after-directive-before-separator-spaced] [fixture:
+comments/hash-after-colon-before-directive-over-lines-spaced] [test: sequence: a
+hash comment after a colon, after a separator and U+2028]
+
 In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
 `option`, `break`), the text of a `box`, and the description after `as`, `%%` is

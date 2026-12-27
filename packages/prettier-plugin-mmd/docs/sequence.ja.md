@@ -1755,6 +1755,37 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [fixture: comments/after-last-statement-without-line-break]
 [fixture: comments/block-end-comment-without-line-break]
 
+文、`else`、`and`、`option`、`end` が自分の行に移るときは、
+前の行に残る `style`、`classDef`、`;` があっても、
+移った行の `:` に付いた `#` を付けたままにはしません。
+（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）
+`participant A;participant B as style:#x` は、
+`participant A` と `participant B as style: #x` に印字します。
+`participant style@{;} as x:#59;` のデータブロックの中の `;` のように、
+文の中の `;` は行を分けないので、その前の `style` も数え、
+`x:#59;` は付けたままです。
+`;` と文の間のディレクティブは、その文の行に印字します。
+そのため `participant A;%%{a;}%% participant B as style:#x` は、
+`style:#x` のままです。
+1 行に残る文はまとめて読むので、
+`A->>B: style#59;;participant C as y:#z` は `y:#z` のままです。
+ディレクティブの中の改行も行を終えるので、`participant A as x:#y %%{a:`、改行、
+`"style;"}%%` は `x: #y` に印字します。
+
+[fixture: comments/hash-after-colon-after-separator-spaced]
+[fixture: comments/hash-after-colon-after-separator-before-semicolon-kept]
+[fixture: comments/hash-after-colon-after-classdef-statement-spaced]
+[fixture: comments/hash-after-colon-after-description-block-spaced]
+[fixture: comments/hash-after-colon-after-end-that-moves-spaced]
+[fixture: comments/hash-after-colon-before-section-keyword-spaced]
+[fixture: comments/hash-after-colon-after-directive-spaced]
+[fixture: comments/hash-after-colon-semicolon-in-data-block-kept]
+[fixture: comments/hash-after-colon-after-directive-with-semicolon-kept]
+[fixture: comments/hash-after-colon-on-kept-line-kept]
+[fixture: comments/hash-after-colon-after-directive-before-separator-spaced]
+[fixture: comments/hash-after-colon-before-directive-over-lines-spaced]
+[test: sequence: a hash comment after a colon, after a separator and U+2028]
+
 メッセージ、ノート、`title`、`accTitle:` と `accDescr:` の行、
 ブロックのラベル（`loop`、`alt`、`else`、`opt`、`par`、`and`、`critical`、
 `option`、`break`）、`box` のテキスト、`as` の後の説明の中の `%%` は、

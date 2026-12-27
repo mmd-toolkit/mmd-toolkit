@@ -1887,6 +1887,20 @@ export function findDirectiveEndingAt(
 }
 
 /**
+ * Where the directives that end at `end`, with the whitespace around them,
+ * start.
+ */
+export function findDirectiveRunStart(source: Source, end: number): number {
+  let start = end
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, start)
+    if (directive !== undefined) start = directive.range[0]
+    else if (isWhitespace(source.text[start - 1] ?? "")) start--
+    else return start
+  }
+}
+
+/**
  * Whether the `;` at `offset` is in a comment or right after one, which holds
  * it: it then contributes nothing to the diagram (ast.md, Comment).
  */
