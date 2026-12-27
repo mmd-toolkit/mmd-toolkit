@@ -44,7 +44,8 @@ import {
   significantIndentationWidth,
   withSignificantIndentation,
 } from "./lines.ts"
-import type { Source } from "./source.ts"
+import { findSemicolonsReadFrom } from "./agentflow-layout.ts"
+import { isSpaceOrTab, type Source } from "./source.ts"
 
 /** A subgraph contributes its header to the layout of a joined line. */
 export const flowchartLayouts: GraphLayouts<FlowchartStatement> =
@@ -63,6 +64,14 @@ export const flowchartLayouts: GraphLayouts<FlowchartStatement> =
             findPrintedEnd(source, statement),
             nested,
           ),
+    // A `;` with spaces or tabs before it that the line rule ignored as written,
+    // and reads on the split line, is left out: without them it would end an
+    // entity (docs/flowchart.md, Statements one per line). One that touches the
+    // text stays, and so does its line.
+    (source, lineStart, from, to, lineEnd) =>
+      findSemicolonsReadFrom(source, lineStart, from, to, lineEnd)
+        .filter((offset) => isSpaceOrTab(source.text[offset - 1]))
+        .map((offset) => ({ range: [offset, offset + 1], replacement: "" })),
   )
 
 /**

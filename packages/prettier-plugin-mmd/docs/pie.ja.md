@@ -574,11 +574,14 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
 
   ブロックは、最初に本文として読むものから一続きに読みます。
   後のブロックの先頭から読み直しません。
-  文字列や区間が開いたままなら、10.9.8 が読む本文の次の 3 つが、
-  通常の配置でも入力と同じときだけ、通常の配置を印字します。
-  1 つでも変わると、その版の図が変わりうるためです。
-  同じでなければ、何かが開いたままの最初のブロックから末尾まで残します。
+  文字列や区間が開いたままのブロックから比べます。
+  最初の文の前では、何も開いていないブロックからも比べます。
+  次の比較で違いがないときだけ、通常の配置を印字します。
+  同じでなければ、そのブロックから末尾まで書かれたまま残します。
   その範囲の説明ブロックは、`accDescr:` に書き換えません。
+
+  [fixture: accessibility-lines/hidden-yaml-before-value-comment]
+  [fixture: accessibility-lines/hidden-yaml-before-spaced-title]
 
   - アクセシビリティの題と説明。
     題は最後の `accTitle`、説明はテキストのある最後の `accDescr` で、
@@ -593,8 +596,12 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
     [fixture: accessibility-lines/open-yaml-description-before-later-empty-block-kept]
 
   - 開いたままの区間ごとの、区間の終わりより後の部分。
-    アクセシビリティの文、コメント、文字列の外の空白は除いて比べます。
-    数のように、整形が変える表記は違いに数えません。
+    最初の文の前のブロックでは、そのブロックからの本文すべてを比べます。
+    整形の表記の書き換えを先に適用します。
+    `options` は gitGraph の節を指します。
+    その外のアクセシビリティ文とコメントを除きます。
+    pie の題の前後の空白を除き、残りの連続空白は 1 個にします。
+    それ以外の文字列外の空白と、`options` 内の空白すべてを除きます。
 
     [fixture: accessibility-lines/open-yaml-description-later-block-kept]
     [fixture: accessibility-lines/open-yaml-description-later-directed-block-kept]
@@ -607,7 +614,8 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
 
     [fixture: accessibility-lines/quoted-yaml-kept]
 
-  読みが同じか、本文として読まないブロックは、この規則では何も残しません。
+  この規則は、比較した値が同じなら何も残しません。
+  比較を始めるブロックがない場合も同じです。
 
   [fixture: accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
   [fixture: accessibility-lines/quoted-yaml-below-title-with-text-spaced]

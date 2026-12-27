@@ -45,16 +45,41 @@ as they are.
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
-A colon that a hidden YAML block precedes is left out like any other, since the
-versions that count read the header the same with it and without it, or reject
-both: `gitGraph ---`, the block, and `--- :` are printed with `---` and no colon
-(see
+A colon that a hidden YAML block precedes is normally left out: `gitGraph ---`,
+the block, and `--- :` are printed with `---` and no colon (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The header has the spelling that [rule 3](./printed-form.md#3-a-spelling) gives:
-the examples in the documentation of mermaid.js write it without the colon 30
-times and with it twice.
+For this form, the versions that count read the header the same with and without
+the colon, or reject both. The header has the spelling that
+[rule 3](./printed-form.md#3-a-spelling) gives: the examples in the
+documentation of mermaid.js write it without the colon 30 times and with it
+twice.
 
 [fixture: gitgraph/header/header-yaml-before-colon]
+
+10.9.8 can read a hidden YAML block before the colon as diagram text. The
+comparison covers the final accessibility title and description. It also covers
+strings opened in a block that do not close inside it. It covers the text after
+each section left open too. Before the first statement, it covers all text from
+the block, even if nothing is open. These last two comparisons apply the
+formatter's spelling changes first. They omit accessibility statements and
+comments outside `options` sections. They omit all whitespace in `options`
+sections. Elsewhere, they omit whitespace outside strings. If these compared
+values differ, the whole diagram stays as written, including the colon.
+
+[fixture: gitgraph/header/header-yaml-open-id-colon-kept] [fixture:
+gitgraph/header/header-yaml-open-tag-colon-kept] [fixture:
+gitgraph/header/header-yaml-empty-title-inline-commit-colon-kept] [fixture:
+gitgraph/header/header-yaml-empty-title-before-first-commit-kept] [fixture:
+gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
+[fixture:
+gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+
+If the compared values agree, a header without a direction loses the colon.
+
+[fixture: gitgraph/header/header-yaml-options-colon-removed] [fixture:
+gitgraph/header/header-yaml-options-string-spaces-colon-removed] [fixture:
+gitgraph/header/header-yaml-closed-title-colon-removed]
 
 A colon on a line of its own after the block is left out with the line break
 before it, so that no empty line stays. Removing only the colon would leave an
@@ -76,7 +101,8 @@ gitgraph/header/yaml-colon-after-unclosed-directive] [fixture:
 gitgraph/header/yaml-colon-after-unclosed-directive-and-argument] [fixture:
 gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end]
 [fixture: gitgraph/header/header-yaml-colon-on-its-own-line] [corpus fixture:
-gitgraph/header-hidden-before-colon]
+gitgraph/header-hidden-before-colon] [fixture:
+gitgraph/header/header-yaml-read-as-text-colon-on-its-own-line]
 
 Hidden gaps and protected header/body groups retain their source boundaries.
 Where such a form keeps a first statement on the line of the header and the
