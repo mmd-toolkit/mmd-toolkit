@@ -63,6 +63,7 @@ import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
   findDirectiveEndingAt,
+  isHeldByComment,
   findDirectiveRangeStartingAt,
   findFirstIndex,
   findTextEndBefore,
@@ -2589,18 +2590,6 @@ export function editsChangeSemicolons(
   )
 
   /**
-   * The line rule sees an inline comment, but its `;` contributes nothing to
-   * the diagram. An ignored `;` at the end has a token just outside the
-   * comment's range (ast.md, Comment).
-   */
-  function inComment(offset: number): boolean {
-    return (
-      findTriviaAt(source, offset)?.type === "Comment" ||
-      findCommentEndingAt(source, offset + 1) !== undefined
-    )
-  }
-
-  /**
    * Whether a printed line break follows the `;` before any other token than
    * those of empty description blocks, before which the statement also ends
    * without the `;`. Without `endsBeforeEmptyBlock`, `needsTerminator` answers
@@ -2628,7 +2617,7 @@ export function editsChangeSemicolons(
    * empty statement, as after a description block, separates only two words.
    */
   function changesIfLost(offset: number): boolean {
-    if (inComment(offset)) return false
+    if (isHeldByComment(source, offset)) return false
     const next = endsBeforeEmptyBlock
       ? sorted.find(
           ({ range, replacement }) => replacement === "\n" && range[0] > offset,
@@ -2680,7 +2669,11 @@ export function editsChangeSemicolons(
     }
     if (before.size === 0) continue
     for (const [index, offset] of segment.offsets.entries()) {
-      if (!before.has(offset) || after.includes(offset) || inComment(offset))
+      if (
+        !before.has(offset) ||
+        after.includes(offset) ||
+        isHeldByComment(source, offset)
+      )
         continue
       if (readsAsContent(offset)) return true
       // Whitespace alone before a kept `;` can disappear, leaving `#word;`

@@ -36,12 +36,14 @@ import {
   isStyleStatement,
   decideByMembers,
   findMemberEffect,
+  readsAsEmptyStatement,
 } from "./graph-kept-lines.ts"
 import { changesMemberLists } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findTokensBetween,
+  isHeldByComment,
   findTriviaBetween,
   isInlineWhitespace,
   isLineSeparator,
@@ -1165,12 +1167,31 @@ export function prepareDescriptionBlocksAndCynefinLines(
   verbatim: ReadonlyMap<number, number>
   /** Whether the members keep a line from being split. */
   keptByMembers: boolean
+  /** Whether a part of a line is left to be judged on a line of its own. */
+  deferred: boolean
 } {
   const { body } = source.root
   const checkCynefinGaps =
     body.type === "CynefinDiagram" && source.ignoredSemicolons.size > 0
   const lines = new Map<number, DescriptionLine>()
   let kept: KeptLines | undefined
+
+  /**
+   * By the last line of a graph's block written over lines that is split after
+   * it: where the part that moves to a line of its own starts. The kept lines,
+   * the members, and the braces of that part are judged when the rewritten
+   * text is read again, since they depend on what shares its line.
+   */
+  const movedParts = new Map<number, number>()
+  let deferred = false
+
+  /** Whether `offset` is in such a part, which is then left as it is. */
+  function isDeferred(offset: number): boolean {
+    const from = movedParts.get(lineStartOf(source, offset))
+    if (from === undefined || offset < from) return false
+    deferred = true
+    return true
+  }
 
   /** Several blocks can share a line. Keep or rewrite them together. */
   function changesOn(line: number): DescriptionLine {
@@ -1192,6 +1213,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
       changesOn(line).spacing.push({ range: [start, start], replacement: " " })
     }
     if (!isDescriptionBlock(node)) return
+    if (isDeferred(start)) return
     const line = lineStartOf(source, node.range[0])
     // The plan reads the closings that the layouts move, not every one that
     // could move.
@@ -1215,10 +1237,98 @@ export function prepareDescriptionBlocksAndCynefinLines(
       appendItems(changes.spacing, form.edits)
     }
     addBlockRewrite(source, line, changes, node, form, graph?.editsOnSplitLine)
+    const splitLine = lineStartOf(source, changes.start)
+    if (graph !== undefined && splitLine !== line)
+      movedParts.set(splitLine, changes.start)
   })
   for (const [line, changes] of lines) {
-    const end = lineEndOf(source, line)
-    decideSemicolons(source, changes, end, end, graph?.editsOnSplitLine)
+    const splitLine = lineStartOf(source, changes.start)
+    if (movedParts.get(splitLine) !== changes.start) {
+      const end = lineEndOf(source, line)
+      decideSemicolons(source, changes, end, end, graph?.editsOnSplitLine)
+    } else if (!decideMovedSemicolons(changes, lineEndOf(source, splitLine))) {
+      lines.delete(line)
+    }
+  }
+
+  /**
+   * Decides the `;` of the part from `changes.start` to `end`, which a block
+   * written over lines moves to a line of its own, that the line rule ignores
+   * as written and would read on that line. One that reads the same there
+   * stays. One that would end an entity, be text of a title or a value, or be a
+   * member is left out; where a word that reads the line break holds that line
+   * together, the block stays as written instead, so this returns `false`
+   * (docs/flowchart.md, Statements one per line).
+   */
+  function decideMovedSemicolons(
+    changes: DescriptionLine,
+    end: number,
+  ): boolean {
+    const from = changes.start
+    const { afterWords } = graph!.keptLines(source)
+    // Read with the blocks above, one of which split this line.
+    const splitClosings = kept!.splitClosings ?? []
+
+    /**
+     * Whether the printed line of `offset`, which a closing that moves to a
+     * line of its own starts anew, keeps its statements together.
+     */
+    function isHeld(offset: number): boolean {
+      let start = from
+      for (const at of splitClosings) if (at > start && at < offset) start = at
+      return [...afterWords].some((word) => start <= word && word <= offset)
+    }
+
+    // What the layouts leave out on a line split after any block: a `;` that
+    // would end an entity, or that a name ending in a click would read.
+    const leftOut =
+      graph!.editsOnSplitLine?.(source, from, changes.decided, end, end) ?? []
+    // A held line keeps its spaces, so a `;` after them ends no entity on it.
+    const apart = new Set(
+      leftOut
+        .map(({ range }) => range[0])
+        .filter(
+          (offset) => isHeld(offset) && isSpaceOrTab(source.text[offset - 1]),
+        ),
+    )
+    appendItems(
+      changes.rewrites,
+      leftOut.filter(({ range }) => !apart.has(range[0])),
+    )
+    const read = [...source.ignoredSemicolons].filter(
+      (offset) =>
+        from <= offset &&
+        offset < end &&
+        !apart.has(offset) &&
+        !isIgnoredByLineRule(source, offset, from, end) &&
+        !isHeldByComment(source, offset) &&
+        !changes.rewrites.some(
+          ({ range }) => range[0] <= offset && offset < range[1],
+        ),
+    )
+    // A `;` of this part is decided here, so it is not checked to stay ignored.
+    if (changes.semicolon !== undefined && changes.semicolon.offset >= from)
+      delete changes.semicolon
+    // The `;` stays on the split line, so no break takes its place.
+    const members = read.filter((offset) =>
+      readsAsEmptyStatement(source, offset, []),
+    )
+    const readsAsBefore =
+      read.length === 0 ||
+      (!graph!.changesSemicolons(source, lineStartOf(source, from), [
+        // The printed side is the part alone; what the line rule ignored is
+        // read from the written line.
+        { range: [lineStartOf(source, from), from], replacement: "" },
+        { range: [from, from], replacement: "\n" },
+        ...changes.rewrites.filter(({ range }) => range[0] > from),
+      ]) &&
+        !changesMemberLists(source, [{ lost: [], gained: members }]))
+    if (readsAsBefore) return true
+    if (read.some(isHeld)) return false
+    for (const offset of read)
+      changes.rewrites.push({ range: [offset, offset + 1], replacement: "" })
+    changes.rewrites.sort(compareEdits)
+    return true
   }
 
   /**
@@ -1340,7 +1450,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
     ? (graph?.addedBreaks(source) ?? [])
     : []
   for (const at of breaks) {
-    const changes = lines.get(lineStartOf(source, at))!
+    if (isDeferred(at)) continue
+    const changes = changesOn(lineStartOf(source, at))
     if (changes.rewrites.some(({ range }) => range[0] <= at && at <= range[1]))
       continue
     changes.rewrites.push({ range: [at, at], replacement: "\n" })
@@ -1367,6 +1478,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
     keptByMembers: [...(members?.values() ?? [])].some(
       ({ blocked }) => blocked,
     ),
+    deferred,
   }
 }
 

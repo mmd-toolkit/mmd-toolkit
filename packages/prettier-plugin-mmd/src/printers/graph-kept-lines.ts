@@ -1308,7 +1308,7 @@ export interface GraphLayouts<Statement extends GraphStatement> {
     statement: Statement,
     nested: boolean,
   ) => AtomLayout
-  readonly keptLines: (source: Source) => KeptLines
+  readonly keptLines: (source: Source) => GraphKeptLines<Statement>
   /** `changesGraphSemicolons` on a line. */
   readonly changesSemicolons: (
     source: Source,
@@ -1681,7 +1681,10 @@ export function graphStatementLayout<
     layout: (source, statement, nested) =>
       joinedLines(source).layouts.get(statement) ??
       layoutOf(source, statement, nested),
-    keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
+    keptLines(source) {
+      const kept = keptLinesOf(source)
+      return { ...kept, ...completeKeptLines(source, kept) }
+    },
     blockKeptLines,
     editsOnSplitLine,
     bracedLines: (source) => joinedLines(source).braced,
@@ -1900,7 +1903,7 @@ function findUnitBefore(
  * line break takes the place of a `;` that follows what is printed as written
  * or a closing that goes to a line of its own.
  */
-function readsAsEmptyStatement(
+export function readsAsEmptyStatement(
   source: Source,
   offset: number,
   breaks: readonly number[],
