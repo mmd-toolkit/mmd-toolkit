@@ -2668,8 +2668,8 @@ so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
 after it for spaces, tabs, and line breaks, joining an ordinary next-line value
 onto the line of the colon. The next-line value of `direction`, a keyword before
 the value it takes, is joined onto the line of the keyword too, save where one
-line would give another direction, as said below. Rules 1 to 3 give that line
-break no form, and
+line would give another direction or let the statement take a later line, as
+said below. Rules 1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/joined] [fixture:
@@ -2722,6 +2722,51 @@ the value, in a class diagram] [test: U+2029 past a `direction` with a value
 that is tried first on the line of the value, in a class diagram] [test: U+2028
 after the value on a later line, before a `direction` with a value that is tried
 first, in a class diagram]
+
+The line breaks between `direction` and the value also stay where one line would
+let a `direction` on the line of the value take a later line: where only
+whitespace and comment lines stand between that `direction` and a value on a
+later line that is the value of the statement or one that mermaid.js tries
+before it, and no U+2028 or U+2029 stands between the value of the statement and
+that `direction`. Directives and a `;` that the line rule ignores are left out.
+On one line, mermaid.js would read the value on the later line as the direction,
+together with the rest of its line, so what that line states would be lost or
+the direction would change. This holds for every direction statement, also one
+that is not the last. So `direction`, a line break, `LR direction`, a line
+break, and `LR --> C` keeps its line breaks, while `TB direction` in the place
+of `LR direction` is joined, since mermaid.js tries `TB` first.
+
+[fixture:
+multi-line-statements/direction-value-before-a-later-line-with-the-same-value-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-later-line-with-one-tried-first-that-a-direction-follows-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-later-line-with-one-tried-later-joined]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-an-empty-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-a-comment-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-a-directive-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-an-ignored-semicolon-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-later-line-with-a-lower-case-value-joined]
+[fixture:
+multi-line-statements/direction-value-before-text-and-a-later-line-with-the-same-value-joined]
+[fixture:
+multi-line-statements/direction-value-before-a-direction-at-the-end-of-the-text-joined]
+[fixture:
+multi-line-statements/direction-value-before-a-later-line-with-the-same-value-in-a-percent-statement-kept]
+[test: U+2028 past the `direction` that ends the line of the value, before a
+later line with that value, in a class diagram] [test: U+2029 past the
+`direction` that ends the line of the value, before a later line with that
+value, in a class diagram] [test: U+2028 before the `direction` that ends the
+line of the value, before a later line with that value, in a class diagram]
+[test: U+2029 before the `direction` that ends the line of the value, before a
+later line with that value, in a class diagram]
 
 A line break next to a comment or a directive stays, except a line break after a
 directive that ends a line, other than on a direction line (see

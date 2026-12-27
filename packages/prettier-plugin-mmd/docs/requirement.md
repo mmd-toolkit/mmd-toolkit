@@ -1142,10 +1142,11 @@ in a requirement diagram] [test: requirement: U+2029 in a direction line after a
 line break that a semicolon keeps before its value, in a requirement diagram]
 
 A value written on a later line is printed after `direction` on one line, save
-where one line would give another direction, as said below.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs between `direction` and its value, as Prettier prints
-`return  x` as `return x;`. Rules 1 to 3 give a line break there no form, and
+where one line would give another direction or let the statement take a later
+line, as said below. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space for spaces and tabs between `direction` and its value, as
+Prettier prints `return  x` as `return x;`. Rules 1 to 3 give a line break there
+no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: direction/value-on-next-line-joined]
@@ -1172,10 +1173,10 @@ value that is tried first, in a requirement diagram] [test: requirement: U+2029
 past a `direction` with a value that is tried first on the line of the value, in
 a requirement diagram]
 
-They are joined where the line does not give the direction: where another
-direction line follows among the statements of the diagram and where the line
-starts with `%%` and is printed as a comment. The last direction line gives the
-direction, also one that starts with `%%`: it stays on its line where the
+They are not kept for the direction where the line does not give it: where
+another direction line follows among the statements of the diagram and where the
+line starts with `%%` and is printed as a comment. The last direction line gives
+the direction, also one that starts with `%%`: it stays on its line where the
 direction would change without it (see
 [Statements one per line](#statements-one-per-line)).
 
@@ -1189,6 +1190,50 @@ direction/percent-value-before-one-tried-first-that-is-a-comment-joined]
 direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
 [fixture:
 direction/percent-value-before-one-tried-first-after-a-description-block-kept]
+
+The line breaks between `direction` and the value also stay where one line would
+let a `direction` on the line of the value take a later line: where only
+whitespace and comment lines stand between that `direction` and a value on a
+later line that is, in any case, the value of the statement or one that
+mermaid.js tries before it, and no U+2028 or U+2029 stands between the value of
+the statement and that `direction`. Directives and a `;` that the line rule
+ignores are left out. On one line, mermaid.js would read the value on the later
+line as the direction, together with the rest of its line, so what that line
+states would be lost or the direction would change. This holds for every
+direction statement, also one that is not the last. A line that starts with `%%`
+and is printed as a comment takes no later line, so it is joined. So
+`direction`, a line break, `LR direction`, a line break, and a relationship that
+starts with `LR` keeps its line breaks, while `TB direction` in the place of
+`LR direction` is joined, since mermaid.js tries `TB` first.
+
+[fixture: direction/value-before-a-later-line-with-the-same-value-kept]
+[fixture:
+direction/value-before-a-later-line-with-the-same-value-in-lower-case-kept]
+[fixture:
+direction/value-before-a-later-line-with-one-tried-first-that-a-direction-follows-kept]
+[fixture: direction/value-before-a-later-line-with-one-tried-later-joined]
+[fixture: direction/value-before-the-same-value-after-an-empty-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-comment-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-directive-line-kept]
+[fixture: direction/value-before-the-same-value-after-an-ignored-semicolon-kept]
+[fixture:
+direction/value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture:
+direction/value-before-text-and-a-later-line-with-the-same-value-joined]
+[fixture: direction/value-before-a-direction-at-the-end-of-the-text-joined]
+[fixture: direction/percent-value-before-a-later-line-with-the-same-value-kept]
+[fixture:
+direction/percent-value-before-a-later-line-before-a-percent-line-kept]
+[fixture:
+direction/percent-value-before-a-later-line-with-the-same-value-that-is-a-comment-joined]
+[test: requirement: U+2028 past the `direction` that ends the line of the value,
+before a later line with that value, in a requirement diagram] [test:
+requirement: U+2029 past the `direction` that ends the line of the value, before
+a later line with that value, in a requirement diagram] [test: requirement:
+U+2028 before the `direction` that ends the line of the value, before a later
+line with that value, in a requirement diagram] [test: requirement: U+2029
+before the `direction` that ends the line of the value, before a later line with
+that value, in a requirement diagram]
 
 A direction line with a comment, or a directive that starts a line after the
 line of `direction`, keeps its line breaks and indents structural continuations
@@ -1495,7 +1540,8 @@ it once a U+2028 or U+2029 after its value is printed as a space, where the
 other rules print it so; in the second case the space is printed (see
 [Direction](#direction)). The line break between `direction` and the value of
 that statement counts as it is printed: it stays where another rule keeps it, as
-beside an ignored `;`, and is joined in the other cases. Elsewhere this rule
+beside an ignored `;`, and where one line would take a later line (see
+[Direction](#direction)), and is joined in the other cases. Elsewhere this rule
 keeps nothing, and a statement that no other rule keeps goes to a line of its
 own, which draws the same. A direction statement on a line that a comment or a
 directive joins to another line stays there, and counts for that question. A
@@ -2231,7 +2277,8 @@ multi-line-statements/accessibility-joined] [fixture:
 multi-line-statements/string-continued-joined]
 
 The line breaks between `direction` and the value stay where one line would give
-another direction (see [Direction](#direction)).
+another direction or let the statement take a later line (see
+[Direction](#direction)).
 
 [fixture: direction/value-before-one-tried-first-kept]
 
