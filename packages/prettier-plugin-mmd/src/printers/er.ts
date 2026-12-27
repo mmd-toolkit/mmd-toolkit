@@ -47,7 +47,11 @@ import {
   layoutSubgraphOpening,
 } from "./er-layout.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
-import { joinsIntoUnreadDirectionLine, lineStartOf } from "./kept-lines.ts"
+import {
+  isDroppedSemicolon,
+  joinsIntoUnreadDirectionLine,
+  lineStartOf,
+} from "./kept-lines.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import { narrowPath } from "./paths.ts"
 import type { Source } from "./source.ts"
@@ -238,7 +242,7 @@ function printSubgraph(
     block,
     [
       printedToken(source, closing),
-      printAsWritten(
+      printAfterErEnd(
         source,
         closing.range[1],
         printedErEnd(source, statement, findErKeptLines(source)),
@@ -247,6 +251,24 @@ function printSubgraph(
     depth,
     options,
   )
+}
+
+/**
+ * The text after the `end` of a subgraph up to `end` (see `printedErEnd`), as
+ * written, without a `;` that the printer drops: the line rule ignores it on
+ * the line as written only, and the line that the `end` goes to need not be one
+ * that the rule reads so (docs/er.md, Statements one per line). The whitespace on both sides of it stays.
+ */
+function printAfterErEnd(source: Source, from: number, end: number): Doc {
+  for (let at = from; at < end; at++) {
+    if (source.ignoredSemicolons.has(at) && isDroppedSemicolon(source, at)) {
+      return [
+        printAsWritten(source, from, at),
+        printAsWritten(source, at + 1, end),
+      ]
+    }
+  }
+  return printAsWritten(source, from, end)
 }
 
 /**

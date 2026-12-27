@@ -28,6 +28,7 @@ import {
   isFirstOnItsLine,
   lineEndOf,
   lineStartOf,
+  splitsClosing,
 } from "./kept-lines.ts"
 import {
   holdsDirection,
@@ -38,6 +39,7 @@ import {
 import type { Source } from "./source.ts"
 import {
   findStructuralTokenEndingBefore,
+  findTokenEndingBefore,
   findTokenStartingAt,
   findTriviaAt,
   isWhitespace,
@@ -187,13 +189,59 @@ function erKeptLinesWith(
   source: Source,
   percentLines: Iterable<number>,
 ): KeptLines {
-  return {
+  const lines: KeptLines = {
     joined: new Set([...findErJoinedLines(source), ...percentLines]),
     verbatim: findErVerbatimLines(source),
     ownIndentation: new Set(
       findAccessibilityLines(source, diagramOf(source).body),
     ),
   }
+  return {
+    ...lines,
+    closingsAfterMoved: findClosingsAfterMoved(
+      source,
+      completeKeptLines(source, lines),
+    ),
+  }
+}
+
+/**
+ * The closings that go on lines of their own because the closing right before
+ * them moves to one: the line that the moved closing starts holds no `;`, so
+ * the closing after it goes to a line of its own as on any such line, and a
+ * second formatting changes nothing (docs/er.md, Statements one per line). A
+ * closing that the source already puts at the start of its line does not move.
+ */
+function findClosingsAfterMoved(
+  source: Source,
+  kept: KeptLines,
+): ReadonlySet<number> {
+  // By the start of each closing of a block, whether a `}` or an `end` closes it.
+  const blocks = new Map(
+    findNodes(source.root, (node) => holdsErStatements(source, node)).flatMap(
+      (node) => {
+        const closing = findTokenEndingBefore(source, node.range[1])
+        return closing === undefined
+          ? []
+          : [[closing.range[0], node.type === "ErSubgraphStatement"] as const]
+      },
+    ),
+  )
+  const moved = new Set<number>()
+  const found = { ...kept, closingsAfterMoved: moved }
+  for (const start of [...blocks.keys()].sort((a, b) => a - b)) {
+    const before = findStructuralTokenEndingBefore(source, start)
+    if (before === undefined) continue
+    const previous = before.range[0]
+    const endsBlock = blocks.get(previous)
+    if (endsBlock === undefined) continue
+    if (
+      !isFirstOnItsLine(source, previous) &&
+      splitsClosing(source, found, previous, endsBlock ? " " : undefined)
+    )
+      moved.add(start)
+  }
+  return moved
 }
 
 /** The joined lines, without those of the direction statements. */
