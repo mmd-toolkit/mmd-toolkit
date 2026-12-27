@@ -4046,7 +4046,7 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 図に node `A` があるとき、`flow` の中の `accTitle: A` は、
 文 `A` と同じようにその node を `flow` に与え、`global` の中では、
 その node をすべての `flow` から外します。
-図の何も指さない値は、図のメンバーではありません。
+図の何も指さない値は、図に何も加えません。
 
 [fixture: direction/statement-td-holding-flow-with-title-member] [fixture:
 direction/statement-td-holding-flow-with-description-member] [fixture:

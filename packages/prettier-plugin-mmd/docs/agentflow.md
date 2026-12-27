@@ -3794,7 +3794,7 @@ The members of a `flow` are those that the specification defines. The value of
 an `accTitle` or `accDescr` statement is among them: where the diagram has a
 node `A`, `accTitle: A` in a `flow` gives it that node as the statement `A`
 would, and in a `global` block it takes the node out of every `flow`. A value
-that names nothing in the figure is no member of it.
+that names nothing in the figure adds nothing to it.
 
 [fixture: direction/statement-td-holding-flow-with-title-member] [fixture:
 direction/statement-td-holding-flow-with-description-member] [fixture:
