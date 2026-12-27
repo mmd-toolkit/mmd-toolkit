@@ -1392,17 +1392,23 @@ function followsDirectionKeyword(
  * Whether the printed text holds a U+2028, a U+2029, or a line break between
  * the last place before the `direction` that ends at `end` where mermaid.js
  * tries the direction line and that `direction`, so that no direction line is
- * read there (diagrams/class.md, The direction line). That place is the
- * keyword of a title or a description, the start of a direction line, the `:`
- * of a label or a member, or the last `:` before `direction` in a style. A
- * `direction` elsewhere, such as a name, starts a unit of its own. `before` is
- * where the word after it starts.
+ * read there (diagrams/class.md, The direction line). It tries it where it
+ * starts to read a unit in the statement context: at the keyword of a title, a
+ * description, or a class statement, whose rest it reads in other contexts, at
+ * the start of a direction line, at the `%%` of a comment, at the `:` of a label
+ * or a member, and at the last `:` before `direction` in a style. A `direction`
+ * elsewhere, such as a name in a relation, starts a unit of its own. `before`
+ * is where the word after it starts.
  */
 function isCutOffFromDirectionLine(
   source: Source,
   end: number,
   before: number,
 ): boolean {
+  // A comment is printed as written, but for the whitespace at its end.
+  const comment = findTriviaAt(source, end - 1)
+  if (comment !== undefined)
+    return [...textRead(source, comment.range[0], end)].some(isLineSeparator)
   const { body } = source.root.body as ClassDiagram
   const statement = body[
     findFirstIndex(body, (item) => item.range[1] >= end)
@@ -1413,7 +1419,9 @@ function isCutOffFromDirectionLine(
     statement.type === "ClassAccTitleStatement" ||
     statement.type === "ClassAccDescrStatement"
   const isReadFromStart =
-    isTitle || statement.type === "ClassDirectionStatement"
+    isTitle ||
+    statement.type === "ClassDirectionStatement" ||
+    statement.type === "ClassDeclaration"
   const isStyle =
     statement.type === "ClassStyleStatement" ||
     statement.type === "ClassClassDefStatement"
@@ -1451,7 +1459,7 @@ function isCutOffFromDirectionLine(
   ) {
     isCut ||= keepsTerminator(token.range[1], from)
     from = token.range[0]
-    // The text of a token is printed as written.
+    // The printer keeps the U+2028 and U+2029 inside a token.
     const text = textRead(source, from, Math.min(token.range[1], end))
     let colon = -1
     if (isStyle) colon = text.lastIndexOf(":")
