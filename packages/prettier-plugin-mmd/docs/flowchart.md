@@ -1116,6 +1116,23 @@ the arrow.
 statements-one-per-line/end-moves-where-spacing-ends-style-match-after-click]
 [fixture: statements-one-per-line/end-moves-where-spacing-ends-arrow-match]
 
+An `end` that only directives stand before on its line does not join the line
+before it, also where a statement stays on its line after it. Where
+`%%{x}%% end;C[#p;]` follows the line of `B`, the directive goes to a line of
+its own, and `end;C[#p;]` starts the next one.
+
+[fixture: statements-one-per-line/end-after-directive-before-kept-statement]
+[fixture:
+statements-one-per-line/end-after-directive-with-line-break-before-kept-statement]
+[fixture:
+statements-one-per-line/end-after-empty-line-and-directive-before-kept-statement]
+[fixture:
+statements-one-per-line/nested-ends-after-directive-before-kept-statement]
+[fixture:
+statements-one-per-line/swimlane-end-after-directive-before-kept-statement]
+[test: U+2028 between a directive and an `end` that starts a kept line, in a
+flowchart]
+
 An empty description block reads nothing, so it needs no `;` before it in most
 places, and `end` moves in `A-->click;B["style:#x"];accDescr {} end;` and, with
 whitespace after the `;`, in `B["style:#x"]-->click;C-->D; accDescr {} end;`.
