@@ -1745,10 +1745,11 @@ own before it. A directive on the `accDescr` line puts the `{` one level inside
 the statement. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
-prints the closing line of a block, and that line is the `accDescr` line or,
+prints the closing line of a block, and that line is the `accDescr` line or a
+later line that the `{` stands on. Where a directive starts that later line, it
+stands one level inside the statement, as a directive on a line of its own does;
 where a comment or a directive stands on a line of its own before the `{`, the
-line of its own that the `{` stands on, which stands at the level of that
-comment or directive (the
+line of the `{` stands at the level of that comment or directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
 that level). The first `}` still closes the block. A block that was not written
 indented is printed at the start of its line, with its body one step inside it
@@ -1760,7 +1761,8 @@ space inside its braces (see
 treemap/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 treemap/description-blocks/brace-on-a-later-line] [fixture:
 treemap/description-blocks/brace-on-a-later-line-comment-only] [fixture:
-treemap/description-blocks/directive-before-the-brace]
+treemap/description-blocks/directive-before-the-brace] [fixture:
+treemap/description-blocks/directive-starts-brace-line]
 
 [fixture: treemap/description-blocks/block-touching-with-text-fixed] [fixture:
 treemap/description-blocks/empty]
