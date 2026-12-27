@@ -6808,6 +6808,66 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "classDiagram\n  direction LR x\u2028direction TB\n  A --> B\n",
   ],
   [
+    "U+2028 past the `direction` that ends the line of the value, before a later line with that value, in a class diagram",
+    "classDiagram\ndirection\nLR direction\u2028\nLR --> C\n",
+    "classDiagram\n  direction\n    LR direction\n  LR --> C\n",
+  ],
+  [
+    "U+2028 before the `direction` that ends the line of the value, before a later line with that value, in a class diagram",
+    "classDiagram\ndirection\nLR x\u2028direction\nLR --> C\n",
+    "classDiagram\n  direction LR x\u2028direction\n  LR --> C\n",
+  ],
+  [
+    "U+2028 past the `direction` that ends the line of the value, before a later line with that value, in an ER diagram",
+    "erDiagram\ndirection\nLR direction\u2028\nLR ||--o{ B : x\n",
+    "erDiagram\n  direction\n    LR direction\n  LR ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 before the `direction` that ends the line of the value, before a later line with that value, in an ER diagram",
+    "erDiagram\ndirection\nLR x\u2028direction\nLR ||--o{ B : x\n",
+    "erDiagram\n  direction LR x\u2028direction\n  LR ||--o{ B : x\n",
+  ],
+  [
+    "requirement: U+2028 past the `direction` that ends the line of the value, before a later line with that value, in a requirement diagram",
+    "requirementDiagram\ndirection\nLR direction\u2028\nLR - copies -> B\nelement LR {\n}\nelement B {\n}\n",
+    "requirementDiagram\n  direction\n    LR direction\n  LR - copies -> B\n  element LR {\n  }\n  element B {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 before the `direction` that ends the line of the value, before a later line with that value, in a requirement diagram",
+    "requirementDiagram\ndirection\nLR x\u2028direction\nLR - copies -> B\nelement LR {\n}\nelement B {\n}\n",
+    "requirementDiagram\n  direction LR x\u2028direction\n  LR - copies -> B\n  element LR {\n  }\n  element B {\n  }\n",
+  ],
+  [
+    "U+2029 past the `direction` that ends the line of the value, before a later line with that value, in a class diagram",
+    "classDiagram\ndirection\nLR direction\u2029\nLR --> C\n",
+    "classDiagram\n  direction\n    LR direction\n  LR --> C\n",
+  ],
+  [
+    "U+2029 before the `direction` that ends the line of the value, before a later line with that value, in a class diagram",
+    "classDiagram\ndirection\nLR x\u2029direction\nLR --> C\n",
+    "classDiagram\n  direction LR x\u2029direction\n  LR --> C\n",
+  ],
+  [
+    "U+2029 past the `direction` that ends the line of the value, before a later line with that value, in an ER diagram",
+    "erDiagram\ndirection\nLR direction\u2029\nLR ||--o{ B : x\n",
+    "erDiagram\n  direction\n    LR direction\n  LR ||--o{ B : x\n",
+  ],
+  [
+    "U+2029 before the `direction` that ends the line of the value, before a later line with that value, in an ER diagram",
+    "erDiagram\ndirection\nLR x\u2029direction\nLR ||--o{ B : x\n",
+    "erDiagram\n  direction LR x\u2029direction\n  LR ||--o{ B : x\n",
+  ],
+  [
+    "requirement: U+2029 past the `direction` that ends the line of the value, before a later line with that value, in a requirement diagram",
+    "requirementDiagram\ndirection\nLR direction\u2029\nLR - copies -> B\nelement LR {\n}\nelement B {\n}\n",
+    "requirementDiagram\n  direction\n    LR direction\n  LR - copies -> B\n  element LR {\n  }\n  element B {\n  }\n",
+  ],
+  [
+    "requirement: U+2029 before the `direction` that ends the line of the value, before a later line with that value, in a requirement diagram",
+    "requirementDiagram\ndirection\nLR x\u2029direction\nLR - copies -> B\nelement LR {\n}\nelement B {\n}\n",
+    "requirementDiagram\n  direction LR x\u2029direction\n  LR - copies -> B\n  element LR {\n  }\n  element B {\n  }\n",
+  ],
+  [
     "U+2028 in a direction line before a `%%` line that is printed as a comment, in an ER diagram",
     "erDiagram\ndirection LR\u2028[direction TB]\naccDescr {\na} %% direction LR\nA ||--o{ B : x\n",
     "erDiagram\n  direction LR\u2028[direction TB]\n  accDescr: a\n  %% direction LR\n  A ||--o{ B : x\n",

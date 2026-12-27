@@ -1324,7 +1324,8 @@ mermaid.js がディレクティブをコメント行より先に取り除くた
 後の場合は、空白を印字します（[方向](#方向)）。
 その文の `direction` と値の間の改行は、印字した形で数えます。
 書かれたまま印字するテキストの中、`~` の語の前、コメント行のそばのように、
-ほかの決まりで改行が残る所（[複数行の文](#複数行の文)）では残り、
+ほかの決まりで改行が残る所（[複数行の文](#複数行の文)）と、
+1 行にすると後の行を取り込む所（[方向](#方向)）では残り、
 ほかの所では 1 行につなぎます。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
@@ -2255,7 +2256,8 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 [test: U+2029 in a direction line after a line break that a semicolon keeps before its value, in an ER diagram]
 
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
-ただし、下で述べるとおり、1 行にすると別の向きになる所では改行を残します。
+ただし、下で述べるとおり、1 行にすると別の向きになる所と、
+文が後の行を取り込む所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -2285,7 +2287,7 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 [test: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in an ER diagram]
 [test: U+2029 past a `direction` with a value that is tried first on the line of the value, in an ER diagram]
 
-この行が向きを決めない所では、改行をつなぎます。
+この行が向きを決めない所では、向きのためには改行を残しません。
 図の文、またはその行を持つ subgraph の文の中で、別の方向の行が後に続く所と、
 この行が `%%` で始まり、コメントとして印字される所です。
 最後の方向の行は、`%%` で始まるときも向きを決めます。
@@ -2299,6 +2301,42 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 [fixture: direction/value-before-a-percent-line-on-a-semicolon-line-joined]
 [fixture: direction/percent-value-before-one-tried-first-that-is-a-comment-joined]
 [fixture: direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
+
+1 行にすると値の行の `direction` が後の行を取り込む所でも、
+`direction` と値の間の改行は残します。
+その `direction` と後の行の値との間が空白とコメント行だけで、その値が、
+大文字小文字を問わず、文の値と同じか、mermaid.js が先に試す値であり、
+文の値とその `direction` の間に U+2028 も U+2029 もない所です。
+ディレクティブと、無視される `;` は除いて読みます。
+1 行にすると、mermaid.js は後の行の値を向きとして読み、
+その行の残りも一緒に取り込むので、その行が述べる内容が失われるか、
+向きが変わります。
+最後でない文も含め、どの向きの指定の文も同じです。
+`%%` で始まり、コメントとして印字される行は、後の行を取り込まないので、
+つなぎます。
+`direction`、改行、`LR direction`、改行、`LR` で始まる関係なら改行を残します。
+`LR direction` の所が `TB direction` なら 1 行につなぎます。
+mermaid.js が `TB` を先に試すからです。
+
+[fixture: direction/value-before-a-later-line-with-the-same-value-kept]
+[fixture: direction/value-before-a-later-line-with-the-same-value-in-lower-case-kept]
+[fixture: direction/value-before-a-later-line-with-one-tried-first-that-a-direction-follows-kept]
+[fixture: direction/value-before-a-later-line-with-one-tried-later-joined]
+[fixture: direction/value-before-the-same-value-after-an-empty-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-comment-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-directive-line-kept]
+[fixture: direction/value-before-the-same-value-after-an-ignored-semicolon-kept]
+[fixture:
+direction/value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture: direction/value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
+[fixture: direction/value-before-text-and-a-later-line-with-the-same-value-joined]
+[fixture: direction/value-before-a-direction-at-the-end-of-the-text-joined]
+[fixture: direction/percent-value-before-a-later-line-with-the-same-value-kept]
+[fixture: direction/percent-value-before-a-later-line-with-the-same-value-that-is-a-comment-joined]
+[test: U+2028 past the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
+[test: U+2029 past the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
+[test: U+2028 before the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
+[test: U+2029 before the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
 
 コメントか、行の始めのディレクティブがある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
@@ -4227,7 +4265,8 @@ mermaid.js が複数行にわたって読む文は、改行が、
 [fixture: multi-line-statements/direction-value-joined]
 [fixture: multi-line-statements/style-over-lines-joined]
 
-`direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
+`direction` と値の間の改行は、1 行にすると別の向きになる所と、
+文が後の行を取り込む所では残します。
 詳しくは [方向](#方向) にあります。
 
 [fixture: direction/value-before-one-tried-first-kept]

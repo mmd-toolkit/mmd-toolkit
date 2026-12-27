@@ -2906,7 +2906,8 @@ class 図では、改行は文を終えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白、タブ、改行について、
 その後に空白を 1 つ置き、通常の次行の値をコロンの行につなげます。
 `direction` は値の前のキーワードで、その次行の値も、キーワードの行につなげます。
-ただし、下で述べるとおり、1 行にすると別の向きになる所では改行を残します。
+ただし、下で述べるとおり、1 行にすると別の向きになる所と、
+文が後の行を取り込む所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -2947,6 +2948,39 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` の順に大文字だけを試し、
 [test: U+2028 past a `direction` with a value that is tried first on the line of the value, in a class diagram]
 [test: U+2029 past a `direction` with a value that is tried first on the line of the value, in a class diagram]
 [test: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in a class diagram]
+
+1 行にすると値の行の `direction` が後の行を取り込む所でも、
+`direction` と値の間の改行は残します。
+その `direction` と後の行の値との間が空白とコメント行だけで、その値が、
+文の値と同じか、mermaid.js が先に試す値であり、
+文の値とその `direction` の間に U+2028 も U+2029 もない所です。
+ディレクティブと、無視される `;` は除いて読みます。
+1 行にすると、mermaid.js は後の行の値を向きとして読み、
+その行の残りも一緒に取り込むので、その行が述べる内容が失われるか、
+向きが変わります。
+最後でない文も含め、どの向きの指定の文も同じです。
+`direction`、改行、`LR direction`、改行、`LR --> C` は改行を残します。
+`LR direction` の所が `TB direction` なら 1 行につなぎます。
+mermaid.js が `TB` を先に試すからです。
+
+[fixture: multi-line-statements/direction-value-before-a-later-line-with-the-same-value-kept]
+[fixture: multi-line-statements/direction-value-before-a-later-line-with-one-tried-first-that-a-direction-follows-kept]
+[fixture: multi-line-statements/direction-value-before-a-later-line-with-one-tried-later-joined]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-an-empty-line-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-a-directive-line-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-an-ignored-semicolon-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
+[fixture: multi-line-statements/direction-value-before-a-later-line-with-a-lower-case-value-joined]
+[fixture: multi-line-statements/direction-value-before-text-and-a-later-line-with-the-same-value-joined]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-end-of-the-text-joined]
+[fixture: multi-line-statements/direction-value-before-a-later-line-with-the-same-value-in-a-percent-statement-kept]
+[test: U+2028 past the `direction` that ends the line of the value, before a later line with that value, in a class diagram]
+[test: U+2029 past the `direction` that ends the line of the value, before a later line with that value, in a class diagram]
+[test: U+2028 before the `direction` that ends the line of the value, before a later line with that value, in a class diagram]
+[test: U+2029 before the `direction` that ends the line of the value, before a later line with that value, in a class diagram]
 
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。

@@ -5546,6 +5546,40 @@ export function isDirectionPrintedOverLines(
 }
 
 /**
+ * Whether one line would let the `direction` that ends the line of the value of
+ * a direction statement take a later line: that line starts with a value that
+ * the lexer tries no later than the value of the statement, so the direction
+ * line would end with it, and the text of that line with it (the specification
+ * of the class diagram, The direction line; ER and requirement diagrams read the
+ * same line).
+ */
+function takesLaterLine(
+  source: Source,
+  statement: PercentDirectionStatement | ClassDirectionStatement,
+): boolean {
+  const [, value] = keywordAndValueOf(source, statement)
+  const from = value.range[1]
+  const end = lineEndOf(source, from)
+  const { values, ignoresCase } = directionRuleOf(source)!
+  // Only the last `direction` before a U+2028 or a U+2029 can be followed by a
+  // value on a later line, and a direction line reaches no further back.
+  const [segment] = readSegments(source, from, end)
+  const { text, offsets } = withoutOffsets(segment, source.ignoredSemicolons)
+  const read = ignoresCase ? toAsciiLowerCase(text) : text
+  const at = read.lastIndexOf("direction")
+  if (at === -1) return false
+  const taken = findDirectionValueEnd(
+    source,
+    offsets[at + "direction".length - 1] + 1,
+    {
+      ignoresCase,
+      values: values.slice(0, values.indexOf(statement.direction) + 1),
+    },
+  )
+  return taken !== undefined && taken > end
+}
+
+/**
  * Whether a line of a direction statement is printed as written, whichever
  * direction statements stay on their lines (see `findPercentDirectionLines`,
  * which asks while it finds those). In ER and requirement diagrams only the
@@ -5656,7 +5690,11 @@ function directionAsPrinted(
   printed: () => ReadPrinting,
 ): string {
   const joined = directionOnOneLine(source, statement)
-  if (joined === undefined || isDirectionPrintedOverLines(source, statement))
+  if (
+    joined === undefined ||
+    takesLaterLine(source, statement) ||
+    isDirectionPrintedOverLines(source, statement)
+  )
     return statement.direction
   const { kept, written } = printed()
   const [from, to] = directionValueGap(source, statement)
@@ -6426,10 +6464,10 @@ function endsDirectionList(source: Source, statement: Node): boolean {
 
 /**
  * Whether the statement is a direction statement whose line breaks stay, since
- * it would give another direction on one line (docs/class.md, Multi-line
- * statements; docs/er.md and docs/requirement.md, Direction). Only the last
- * statement of a list gives the direction, and only where it is not printed as a
- * comment.
+ * one line would let it take a later line (`takesLaterLine`), or would give the
+ * diagram another direction (docs/class.md, Multi-line statements; docs/er.md
+ * and docs/requirement.md, Direction). Only the last statement of a list gives
+ * the direction. A statement that is printed as a comment takes nothing.
  */
 export function keepsDirectionBreaks(
   source: Source,
@@ -6439,8 +6477,9 @@ export function keepsDirectionBreaks(
     (statement.type === "ClassDirectionStatement" ||
       statement.type === "ErDirectionStatement" ||
       statement.type === "RequirementDirectionStatement") &&
-    endsDirectionList(source, statement) &&
-    directionOnOneLine(source, statement) !== undefined &&
+    (takesLaterLine(source, statement) ||
+      (endsDirectionList(source, statement) &&
+        directionOnOneLine(source, statement) !== undefined)) &&
     !isPrintedAsComment(source, statement)
   )
 }
