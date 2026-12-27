@@ -19164,6 +19164,34 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: class/labels/semicolon-line-kept]
 [fixture: state/descriptions-and-labels/semicolon-line-kept]
 
+flowchart、agentflow、sequence、quadrant、xychart は、`;` で文を区切ります。
+ほかの図種では、閉じの `}` か `end` の後ろの、行の規則が無視する `;` は、
+その行でただ 1 つの `;` で、閉じとの間に空白とタブしかなく、
+行の後ろにも空白とタブしかなければ消します。
+mermaid.js は行を読む前にこの `;` を取り除くので、2 つのテキストは同じに読まれ、
+行は `;` のない行と同じように印字します。
+ただし、`accDescr` ブロックの `}` の後ろと、
+六角形の形の `}}` の後ろの `;` は残します。
+radar の `title style:#x};` のように、
+テキストの文字で何も閉じない `}` の後ろの `;` も残します。
+
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-dropped]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]
+[fixture: er/statements-one-per-line/closing-end-ignored-semicolon-dropped]
+[fixture: radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]
+[fixture: eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
+[fixture: c4/statements-one-per-line/dropped-ignored-semicolon-after-a-closing-brace-splits-line]
+[fixture: architecture/semicolons/dropped-ignored-semicolon-after-a-group-modifier]
+[fixture: kanban/labels/blank-id-ignored-semicolon]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-second-on-line-kept]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture: radar/statements-one-per-line/ignored-semicolon-after-a-curve-before-a-comment-kept]
+[fixture: er/statements-one-per-line/ignored-semicolon-after-an-accdescr-block-kept]
+[fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept]
+[fixture: radar/title/ignored-semicolon-after-a-brace-of-the-text-kept]
+
 行に U+2028 も U+2029 もなく、`;` が閉じたディレクティブの中にしかないときは、
 文を、`;` のない行と同じように分けます。
 mermaid.js が、行を読む前にディレクティブを取り除くためです。
@@ -23958,7 +23986,8 @@ YAML 整形は、保護条件付きのフロントマターだけです。
 
 共通の `style`・`classDef` の行規則で保持する行は、区間全体、空白、コメント、
 ディレクティブを保ちます。
-無視するセミコロンも含め `;` を残し、文の区切りとは扱いません。
+無視するセミコロンも含め、`;` は文の区切りとは扱わずに残します。
+例外は、[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものです。
 削除やインラインコメントの移動で、最後に選ばれるセミコロンが変わり得るためです。
 Unicode の区間境界とコメントの終わりは文字として残し、
 CR・LF の変換は他図種と共通の設定に従います。
@@ -24074,7 +24103,8 @@ mermaid.js が、字下げのないディレクティブの行を拒否するた
 規則 1 は、Prettier が空白だけの行を空行にするのと同じくその行を空にし、
 ブロックの最初では行ごと除きます。
 コメントを移して `comment-takes-line-break` の差異を修復しません。
-C4 はすべてのセミコロンを保ちます。
+C4 は、[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものを除いて、
+すべてのセミコロンを保ちます。
 保つ `;` を含む区間は、ほかの場所と同じように整形します。
 例外は、行の規則が無視する `;` が整形で変わる所と、
 説明ブロックです（[説明ブロック](./c4.ja.md#説明ブロック)を参照）。
@@ -25065,7 +25095,9 @@ Markdown では埋め込みを辞退して本文を修復しません。
 保持する前置部分を保ちます。
 安全な実際のフロントマターだけを保護条件付きの YAML 整形処理に渡し、
 共有の正の最小字下げ幅を使います。
-作者のセミコロンはすべて共有の区間保護で保ちます。
+作者のセミコロンは、
+[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものを除いて、
+すべて共有の区間保護で保ちます。
 選択された1個の削除が別の選択を生み、ラベルを変え得るためです。
 原文順、繰り返す制約、空の共通代入も保ちます。
 2 つの `service` 宣言、2 つの `group` 宣言、
@@ -25177,7 +25209,9 @@ radar 図の最小値は最大値を超えてもかまいません。
 見出し端の例外は見出し自身の隠れた形だけに適用します。
 保持された前置部分は残し、無視された YAML のフロントマター昇格を防ぎます。
 安全な実際のフロントマターだけ保護つき YAML 整形を使います。
-すべてのセミコロンは共有の文字区間の保護下に残します。
+セミコロンは、
+[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものを除いて、
+すべて共有の文字区間の保護下に残します。
 保護区間内に字下げを足さず、継続列を保ちます。
 複数行の文の終端行のセミコロンも同じです。
 style に似たラベルと結合すると、別の文の値が変わりうるためです。
@@ -26341,6 +26375,7 @@ GWT の節・項目は範囲で終わる共有の本文経路を使います。
 [fixture: eventmodeling/frontmatter-yaml/safe-real-yaml]
 
 子の本文の開始境界も含め、書かれたセミコロンはすべて残します。
+例外は、[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものです。
 保持する `;` がある区間は、行の規則が無視する `;` が変わりうる場合を除き、
 ほかと同じように整形します。
 （[セミコロン](./eventmodeling.ja.md#semicolons)）。

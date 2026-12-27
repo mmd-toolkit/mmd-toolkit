@@ -246,12 +246,14 @@ the `;` goes with the split, since it only separates them.
 [fixture: statements-one-per-line/separated-by-semicolons-meets-others]
 [fixture: statements-one-per-line/separated-by-semicolons-after-data-block]
 
-A line that holds a `;` other than one that separates statements, such as the
-`;` in `A[x;]`, in `accTitle: a;b`, or in a comment, keeps its statements and
-its `;` instead: they are not split into lines of their own, and its `;` stay
-where they are, keeping whether whitespace was written on each side of them, a
-run of whitespace becoming one space. This is about a `;` outside closed
-directives; for one inside them, see
+A line that holds a `;` other than one that separates statements or ends a
+statement keeps its statements and its `;` instead: they are not split into
+lines of their own, and its `;` stay where they are, keeping whether whitespace
+was written on each side of them, a run of whitespace becoming one space. The
+`;` in `A[x;]`, in `accTitle: a;b`, and in a comment are such `;`. An `end` that
+closes a subgraph on such a line can still go to a line of its own, and a `;`
+after it be dropped, as [Semicolons](#semicolons) says. This is about a `;`
+outside closed directives; for one inside them, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed] [fixture:
@@ -259,6 +261,8 @@ statements-one-per-line/compat-semicolon-in-label-without-style-kept] [fixture:
 statements-one-per-line/inner-semicolon-kept] [fixture:
 statements-one-per-line/comment-semicolon-not-separator] [fixture:
 statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
+[fixture: semicolons/ignored-removed] [fixture:
+semicolons/closing-semicolon-after-kept-line-dropped]
 
 The statements are formatted as anywhere else. The whitespace beside a kept `;`
 is not made the same everywhere, because on such a line the `;` may be one that

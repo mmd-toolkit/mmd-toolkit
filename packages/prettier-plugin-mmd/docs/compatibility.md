@@ -19038,6 +19038,43 @@ flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
 
+Flowchart, agentflow, sequence, quadrant, and xychart diagrams separate
+statements with `;`. In the other diagram types, an ignored `;` after a closing
+`}` or `end` is dropped where it is the only `;` of its line, only spaces and
+tabs stand between the closing and it, and only spaces and tabs follow it on the
+line. mermaid.js removes it before it reads the line, so both texts are read
+alike, and the line is printed as one without a `;`. The `;` after the `}` of an
+`accDescr` block or the `}}` of a hexagon shape stays there, and so does one
+after a `}` that is a character of a text and closes nothing, as in
+`title style:#x};` in a radar chart.
+
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-dropped]
+[fixture:
+er/statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]
+[fixture: er/statements-one-per-line/closing-end-ignored-semicolon-dropped]
+[fixture:
+radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]
+[fixture:
+eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
+[fixture:
+c4/statements-one-per-line/dropped-ignored-semicolon-after-a-closing-brace-splits-line]
+[fixture:
+architecture/semicolons/dropped-ignored-semicolon-after-a-group-modifier]
+[fixture: kanban/labels/blank-id-ignored-semicolon] [fixture:
+er/statements-one-per-line/semicolon-after-block-closing-second-on-line-kept]
+[fixture:
+er/statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
+[fixture:
+er/statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture:
+er/statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture:
+radar/statements-one-per-line/ignored-semicolon-after-a-curve-before-a-comment-kept]
+[fixture:
+er/statements-one-per-line/ignored-semicolon-after-an-accdescr-block-kept]
+[fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept] [fixture:
+radar/title/ignored-semicolon-after-a-brace-of-the-text-kept]
+
 Where a line holds no U+2028 or U+2029 and its `;` all stand inside closed
 directives, its statements are split as those of a line without a `;` are, since
 mermaid.js removes the directive before it reads the line. Where the line holds
@@ -23972,7 +24009,8 @@ board]
 
 Lines kept because of the shared `style`/`classDef` line rule retain their
 complete segments, whitespace, comments, and directives. Kanban keeps `;`,
-including ignored semicolons: none is a statement separator. Removing a
+including ignored semicolons, since none is a statement separator, but the one
+after a `}` that [Lines that hold a `;`](#lines-that-hold-a-) drops. Removing a
 semicolon or moving its inline comment can select a different last semicolon.
 Unicode segment boundaries and comment endings remain characters; configured
 CR/LF conversion is shared with the other diagrams.
@@ -24071,7 +24109,8 @@ that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 which prints the line empty, as Prettier prints a whitespace-only line, and
 leaves it out at the start of a block. The `comment-takes-line-break` divergence
-is not repaired by moving comments. C4 keeps every semicolon. A segment that
+is not repaired by moving comments. C4 keeps every semicolon but the one after a
+`}` that [Lines that hold a `;`](#lines-that-hold-a-) drops. A segment that
 holds a kept `;` is formatted as anywhere else, except where formatting could
 change which `;` the line rule ignores and in a description block (see
 [Description blocks](./c4.md#description-blocks)). The rule reads a segment from
@@ -24974,7 +25013,8 @@ These boundaries can decide acceptance. Only the header's own hidden forms need
 no spare LF; a statement on the header line still needs its statement boundary.
 Keep the retained prefix so ignored YAML cannot become effective frontmatter.
 Only safe real frontmatter uses guarded YAML formatting, with the shared
-positive minimum indentation. All authored semicolons remain under shared
+positive minimum indentation. All authored semicolons but the one after a `}`
+that [Lines that hold a `;`](#lines-that-hold-a-) drops remain under shared
 segment protection; removing a selected one can select another and change a
 label. Source order, repeated constraints and empty common assignments remain
 written. Swapping two `service` declarations, two `group` declarations, or two
@@ -25072,10 +25112,12 @@ The last member of a group owns its suffix; it uses the same boundary rule as
 other statements. Only the header's own hidden forms use the header-edge
 exception. Keep the retained prefix so ignored YAML does not become effective
 frontmatter; safe real frontmatter alone uses guarded YAML formatting. All
-authored semicolons stay under shared segment protection, preserving
-continuation columns without added indentation inside each protected segment,
-including a semicolon on the last line of a multiline statement: joining a
-style-like label to it can change another statement's value.
+authored semicolons but the one after a `}` that
+[Lines that hold a `;`](#lines-that-hold-a-) drops stay under shared segment
+protection, preserving continuation columns without added indentation inside
+each protected segment, including a semicolon on the last line of a multiline
+statement: joining a style-like label to it can change another statement's
+value.
 
 [fixture: radar/title/title-edge-trim] [fixture:
 radar/description-blocks/block-empty-fixed] [fixture:
@@ -26142,7 +26184,8 @@ eventmodeling/hidden-forms/gwt-required-source-and-given-hidden-gaps] [fixture:
 eventmodeling/frontmatter-yaml/retained-prefix-whole] [fixture:
 eventmodeling/frontmatter-yaml/safe-real-yaml]
 
-Keep every authored semicolon, including one at a child body's opening edge. A
+Keep every authored semicolon, including one at a child body's opening edge, but
+the one after a `}` that [Lines that hold a `;`](#lines-that-hold-a-) drops. A
 segment that holds a kept `;` is formatted as anywhere else, except where
 formatting could change which `;` the line rule ignores (see
 [Semicolons](./eventmodeling.md#semicolons)); value-owned padding remains
