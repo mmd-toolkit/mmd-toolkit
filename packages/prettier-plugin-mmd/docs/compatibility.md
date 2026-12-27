@@ -8564,7 +8564,7 @@ Langium types leave out the spaces and tabs at the end of such a line. They then
 print one space after a colon that a space or a tab follows, as in
 `accTitle:    %%{x}%%  ` printed `accTitle: %%{x}%%`, but where a space or a tab
 stands between two directives, they keep the whitespace before the last
-directive as written, as in `accTitle:    %%{x}%%  %%{y}%%`.
+directive as written. `accTitle:    %%{x}%%  %%{y}%%` is such a line.
 [Accessibility lines](./radar.md#accessibility-lines) lists the other lines of a
 radar chart that stay as written, and
 [A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)
