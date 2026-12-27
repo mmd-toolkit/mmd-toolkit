@@ -203,7 +203,7 @@ function findOpenYaml(
       readonly heading: string | undefined
       readonly strings: readonly string[]
       readonly ends: readonly string[]
-      /** The content of every string that is drawn, from `start` on, in order. */
+      /** The content of each string that is drawn, from `start` on, in order. */
       readonly quoted: readonly string[]
     }
   | undefined {
@@ -250,6 +250,11 @@ function findOpenYaml(
   }
   if (first === undefined) return undefined
   const { title, description, heading } = readStatements(text, isGitgraph)
+  const contents = strings
+    .filter(([opening]) => !(isGitgraph && isMessage(text, opening)))
+    .map(([opening, closing]) =>
+      text.slice(opening + 1, closing === -1 ? text.length : closing),
+    )
   return {
     start: first,
     title,
@@ -257,11 +262,8 @@ function findOpenYaml(
     heading,
     strings: [...open.values()],
     ends: [...ends.values()],
-    quoted: strings
-      .filter(([opening]) => !(isGitgraph && isMessage(text, opening)))
-      .map(([opening, closing]) =>
-        text.slice(opening + 1, closing === -1 ? text.length : closing),
-      ),
+    // A pie chart draws the first of the values with one label.
+    quoted: isGitgraph ? contents : [...new Set(contents)],
   }
 }
 
@@ -418,7 +420,8 @@ export function readOpenYaml(source: Source): string | undefined {
 function isMessage(text: string, opening: number): boolean {
   let end = opening
   while (end > 0 && isWhitespace(text.charAt(end - 1))) end--
-  // Only the last word is read, so that the strings cost their own length.
+  // Only as many characters as the words have are read, so that the strings cost
+  // their own length: no string follows a longer word that ends so.
   const before = text.slice(Math.max(0, end - 6), end).toLowerCase()
   return before.endsWith("msg:") || before === "commit"
 }

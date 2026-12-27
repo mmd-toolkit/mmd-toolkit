@@ -619,9 +619,11 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
     後で開く文字列も含みます。
     表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
     現れないものがあれば、違いに数えます。
+    前の値と同じ項目名は描かれないので、比べません。
 
     [fixture: accessibility-lines/open-yaml-later-string-number-kept]
     [fixture: accessibility-lines/open-yaml-string-becomes-another-kept]
+    [fixture: accessibility-lines/open-yaml-repeated-label-respelled]
 
   この規則は、比較した値が同じなら何も残しません。
   比較を始めるブロックがない場合も同じです。
