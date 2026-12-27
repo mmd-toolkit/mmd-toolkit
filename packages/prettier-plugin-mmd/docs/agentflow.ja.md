@@ -1000,6 +1000,10 @@ mermaid.js がディレクティブの後の空白を、名前の空白として
 2 回目の整形は何も変えません。
 プリンタが落とす `;` の連なり、
 たとえば `connector Front end ; ;  %% c` も同じです。
+複数の部分からなる名前は、キーワードの後のスペースとタブを残します。
+`connector "" I end  %% c` は変えず、
+`connector "" I end  ;%% c` も同じ形に印字し、`;` の後に空白があれば、
+コメントの前に `;` の分のスペースを 1 つ置きます。
 プリンタが残す `;` は名前に付けたまま残します。
 残すのは、コメントの末尾にある、行の規則が無視する `;` が後ろに続く場合と、
 ディレクティブが後ろに続く場合です。
@@ -1070,6 +1074,9 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-quoted-click-id-semicolon-comment]
 [test: agentflow: end and a directive in a name of several parts]
+[test: agentflow: spaces after end in a name of several parts]
+[test: agentflow: spaces around a semicolon after end in a name of several parts]
+[test: agentflow: a semicolon after global in a flow name of several parts]
 [fixture: names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-number-semicolon-comment]
@@ -1135,6 +1142,8 @@ id の連なりの中（`Front-end`、`Front9end`、
 `;` の後に空白があれば、コメントの前に `;` の分のスペースを 1 つ置きます。
 `connector I %%{x}%% end;  %% c` は `connector I %%{x}%% end %% c`
 と印字します。
+キーワードの後に U+00A0 があれば、
+そこからコメントまでの `;` とスペースとタブを、スペース 1 つにします。
 行末の `connector I %%{x}%% end  ;` は 2 つのスペースを残します。
 このような名前が 1 つの部分のときは、行の規則が無視していて、
 印字する行では読まれる `;` を、後ろにスペースかタブがあれば、
@@ -1143,8 +1152,8 @@ id の連なりの中（`Front-end`、`Front9end`、
 次の行が `B` なら、`connector I %%{x}%% end` と印字します。
 書かれたまま印字する文は、その `;` を残します。
 次の行が `end;C[style:#z];;` のときの `flow I %%{x}%% end  ;  ` がその例です。
-ディレクティブとキーワードの間に数字しかない `%%{x}%%9end` のような場合も、
-ディレクティブはキーワードに接します。
+ディレクティブとキーワードの間に数字か文字列しかない `%%{x}%%9end`
+のような場合も、ディレクティブはキーワードに接します。
 部分が 1 つの名前でディレクティブがキーワードに接するときは、
 落とす `;` の後のコメントと、キーワードに接するコメントの前に、
 スペースを 1 つ置きます。
@@ -1272,7 +1281,7 @@ connector の見出しも、flow の中の flow も同じです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`;` の後にコメントが続くとき、または何も続かないときは、ほかの名前の後と同じく、
+`;` の後にコメントが続くとき、または何も続かないときは、
 `;` とその前の空白を落とします。
 `flow Front#fin ;  %% c` は `flow Front#fin %% c` と印字します。
 文末のセミコロンは、[flowchart](./flowchart.ja.md#セミコロン)と同じく、
