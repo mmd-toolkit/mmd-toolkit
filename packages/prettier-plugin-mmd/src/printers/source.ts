@@ -686,6 +686,29 @@ function takesAllWhitespace(directive: Directive): boolean {
 }
 
 /**
+ * Where the directive whose printed range is `range` ends without the
+ * whitespace that it takes after a word argument (see `takesAllWhitespace`),
+ * or the end of `range` where it holds none.
+ */
+export function endBeforeTakenWhitespace(
+  root: Root,
+  range: readonly [number, number],
+): number {
+  const record =
+    root.directives[
+      findFirstIndex(
+        root.directives,
+        (directive) => directive.range[0] >= range[0],
+      )
+    ]
+  return record?.range[0] === range[0] &&
+    !record.closed &&
+    takesAllWhitespace(record)
+    ? record.range[1]
+    : range[1]
+}
+
+/**
  * The text without the whitespace before a line break, and at the end of the
  * text, that a directive that is not closed takes after an argument that is a
  * word, or after its name where it has none, or undefined where there is

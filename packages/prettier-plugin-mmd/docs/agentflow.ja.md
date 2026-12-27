@@ -2988,11 +2988,15 @@ IDがdirectionで終わる場合は、その後の区切りセミコロンを保
 を参照してください。
 数の後の `accTitle` と `accDescr` では、次の文が `:` で始まるときだけ保ちます。
 `A --> 1accDescr;:` は 1 行のままにし、`A --> 1accDescr; B` は行を分けます。
-`flow` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、印字に残る空の文なので、
-そこで行を分けます。
-`flow` の外の `A --> 1accDescr;%%{x}%%;:` も行を分けます。
-2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
-ディレクティブが 1 つ目の `;` より後の行にあるときは、その `;` は残ります。
+`accTitle:` と `accDescr:` の値の中では数えません。
+mermaid.js は値を行末まで読むからです。
+`flow` と `global` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、
+印字に残る空の文なので、そこで行を分けます。
+どちらの外でも、`A --> 1accDescr;%%{x}%%;:` は行を分けます。
+2 つの `;` の間のディレクティブは語の行に残り、その前の `;` も残るからです。
+後の行にあるディレクティブは語の行に残らないので、
+語の後で mermaid.js が読む最初の `;` は残ります。
+ディレクティブの行で、その前に何があっても同じです。
 `click` を含む名前は、その後の id を、空白か `,` まで、
 数字も含めて丸ごと読みます。
 `flow click 1click ;A` は行を分け、`flow click click ;A` は保ちます。
@@ -3012,8 +3016,13 @@ kept-lines/word-after-a-string-separator-kept]
 [fixture: kept-lines/accessibility-word-after-a-number-separator-kept]
 [fixture: kept-lines/accessibility-word-after-a-number-separator-split]
 [fixture: kept-lines/separator-before-empty-statement-and-colon-split]
+[fixture: kept-lines/separator-before-empty-statement-and-colon-in-a-global-split]
+[fixture: kept-lines/separator-before-directive-on-a-later-line-in-a-global-split]
+[fixture: kept-lines/ignored-separator-before-directive-on-a-later-line-split]
 [fixture: kept-lines/separator-before-directive-between-semicolons-and-colon-split]
 [fixture: kept-lines/separator-before-directive-on-the-next-line-kept]
+[fixture: kept-lines/separator-before-directive-on-a-later-line-between-separators-kept]
+[fixture: kept-lines/separator-after-accessibility-value-ending-in-a-word-split]
 [fixture: kept-lines/separator-after-click-context-id-split]
 [fixture: kept-lines/separator-after-click-context-word-kept]
 [fixture: kept-lines/name-ending-in-a-word-split]
@@ -4582,14 +4591,21 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 文と `end` の行の間に `;` 1 つだけの行があり、
 文の行の終わりに空白がないときも同じで、`click A href click "/go"`、
 `;` だけの行、`%%{wrap}%% end` は、`;` を除いて印字します。
-間に空行があるときは、指令を文と同じ字下げにし、
+文と `end` の行の間に空行があるときは、指令を文と同じ字下げにし、
 文の後の空白はやはり印字しません。
+そのような指令が文の行の `;` の後にあるときは、
+次の行にあるときと同じように印字します。
+`click A href click "/go" ;%%{wrap}%% end` は、
+`;` とその前の空白を除いて印字します。
 指令の間に空白があると、指令を取り除いた行が空白だけの行になるので、
-直前の `;` の行は残します。
+直前の `;` の行や、文の行の `;` の前の空白は残します。
 最後の指令が閉じていないときは、後ろの改行も取り除くので、
 その行は空の行を残しません。
-このとき、直前の `;` の行か、直前の文の行の終わりの空白は残し、
-その指令の後の空白とタブは印字しません。
+このとき、直前の `;` の行や文の行の空白は残し、
+その指令が取り除く空白は印字しません。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
 `%%{wrap x %%{wrap}%% end` のように最後の指令が閉じていれば、
 前に閉じていない指令があっても、印字は変わりません。
 
@@ -4609,6 +4625,10 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-and-closed-directives-on-the-line-of-end]
 [fixture: click-statements/erased-click-in-flow-then-empty-line-then-unclosed-directive-on-the-line-of-end]
 [fixture: click-statements/erased-click-in-flow-then-comment-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-directive-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-global-then-semicolon-and-directive-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-spaced-directives-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-unclosed-directive-and-end-on-one-line]
 
 指令だけ、または空の説明ブロックだけの行のうち、
 1 列目に置くのは文の直後の行だけです。
@@ -4619,6 +4639,16 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 文の後にそれらの行が 2 行続くときは、指令と空の説明ブロックのどちらの行でも、
 1 行目を 1 列目に、2 行目を字下げに置きます。
 1 行目が取り除かれると、空の行になるからです。
+1 行目が閉じていない指令で終わるときは、その指令が改行も取り除くので、
+2 行は 1 つの行になります。
+その行は、始まりを除いて書かれたままに印字します。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
+その行に指令と空の説明ブロックしかないときは、1 列目から始めます。
+ほかのものもあるときは、文と同じ字下げにします。
+2 行目が `%%{wrap}%%;` のときの、そこに残る `;` や、
+2 行目も閉じていない指令で終わるときの、その下の文がそうです。
 行の初めか終わりで落とされる `;` は数えないので、
 `%%{init: {}}%%;` も `;%%{init: {}}%%` も指令だけの行です。
 コメント行と、後ろにコメントが続く指令の行は、文の字下げのままでも読まれるので、
@@ -4633,6 +4663,12 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-lines]
 [fixture: click-statements/erased-click-then-directive-line-then-indented-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-indented-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-empty-description-block]
+[fixture: click-statements/erased-click-then-block-and-unclosed-directive-line-then-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-directive-and-semicolon-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-lines-then-statement]
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-comment-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-line-then-comment-line-then-directive-line]
@@ -4856,11 +4892,12 @@ mermaid.js は、その行を `;` で始まる行として読み、
 `;` の後ろにコメントだけが続く行は、そのような行ではありません。
 `;%% c;` は、書かれたままに残るとき、文の字下げに置きます。
 `;` だけの行の次が空行、コメント行、互いに接する指令だけの行、
-指令の間に `;` がある行、空の説明ブロックで始まる行、
-`;` で始まって 1 列目に置く行、テキストの終わりのときは、
-その `;` だけの行を落とします。
+空の説明ブロックで始まる行、`;` で始まって 1 列目に置く行、
+テキストの終わりのときは、その `;` だけの行を落とします。
 `;%% c` のように、`;` と同じ行にコメントがあるときも、`;` を落とします。
-指令の間に `;` がある行とは、`%%{init: {}}%%;%%{init: {}}%%` のように、
+次が、指令の間に `;` がある行のときは、最上位でだけ落とし、
+flow や `global` の中では残します。
+ここで言うのは、`%%{init: {}}%%;%%{init: {}}%%` のように、
 `;` の前の指令が互いに接する行です。
 `%%{init: {}}%% %%{init: {}}%%;%%{init: {}}%%` のように、
 その指令の間に空白があるときは、`;` を落とした行が、
@@ -4895,6 +4932,9 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 [fixture: click-statements/erased-click-in-flow-then-directive-semicolon-and-end-on-one-line]
 [fixture: click-statements/erased-click-then-directive-and-empty-description-block]
 [fixture: click-statements/erased-click-then-semicolon-line-then-empty-description-block]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directives-around-semicolon-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-global-then-semicolon-line-then-directives-around-semicolon-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directives-around-semicolon-then-end]
 [fixture: click-statements/erased-click-then-semicolon-and-comment-line-then-statement]
 [fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-statement]
 [fixture: click-statements/erased-click-in-global-then-semicolon-line-then-end]

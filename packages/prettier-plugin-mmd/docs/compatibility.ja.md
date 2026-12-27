@@ -19944,6 +19944,38 @@ flowchart/directives/unclosed-word-argument-line-end-before-indented-line]
 [test: a colon and no argument followed by U+3000 on a kanban card]
 [test: a spaced colon and no argument followed by a form feed on a kanban card]
 
+整形ツールが自分で行を終える所でも、同じように除きます。
+指令の後の同じ行にあるものを次の行に印字する所がそれで、
+ブロックを閉じる `end` や `}`、`sequence` 図の `else`、`and`、`option` の行、
+自分の行に移る `accDescr` ブロックの `}` がそうです。
+その `}` が移る所は [説明ブロックの字下げ](#説明ブロックの字下げ)
+を参照してください。
+`%%{wrap x end` は `%%{wrap x` と次の行の `end` に印字します。
+
+[fixture: flowchart/directives/unclosed-directive-before-end]
+[fixture: flowchart/directives/swimlane-unclosed-directive-before-end]
+[fixture: sequence/directives/unclosed-directive-before-end]
+[fixture: block/directives/unclosed-directive-before-end]
+[fixture: er/directives/unclosed-directive-before-end]
+[fixture: er/directives/unclosed-directive-before-entity-closing-brace]
+[fixture: agentflow/directives/unclosed-directive-before-end]
+[fixture: state/directives/unclosed-directive-before-closing-brace]
+[fixture: class/directives/unclosed-directive-before-namespace-closing-brace]
+[fixture: class/directives/unclosed-directive-before-class-closing-brace]
+[fixture: requirement/directives/unclosed-directive-before-closing-brace]
+[fixture: c4/directives/unclosed-directive-before-closing-brace]
+[fixture: wardley/pipeline/unclosed-directive-before-closing-brace]
+[fixture: flowchart/directives/unclosed-directive-before-description-closing-brace]
+[fixture: flowchart/directives/unclosed-directive-alone-before-description-closing-brace]
+[fixture: sequence/directives/unclosed-directive-before-description-closing-brace]
+[fixture: sequence/directives/unclosed-directive-before-separator]
+[test: a no-break space that a directive takes before an end]
+[test: a form feed that a directive takes before an end]
+[test: a U+2028 that a directive takes before an end]
+[test: a U+2028 after free text before an end]
+[test: a U+2029 that a directive takes before an end]
+[test: a U+2029 after free text before an end]
+
 ## 行の規則が文の値の前で無視する `;`
 
 mermaid.js の行の規則は、規則の条件となる部分と `;` がそれぞれどの文にあっても、

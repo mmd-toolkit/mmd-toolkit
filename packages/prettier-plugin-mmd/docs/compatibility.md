@@ -19922,6 +19922,37 @@ followed by a no-break space on a kanban column] [test: a colon and no argument
 followed by U+3000 on a kanban card] [test: a spaced colon and no argument
 followed by a form feed on a kanban card]
 
+The formatter leaves it out too where it ends the line itself, before something
+that follows the directive on its line: an `end` or a `}` that closes a block,
+an `else`, `and`, or `option` line of a `sequence` diagram, and the `}` of an
+`accDescr` block where that `}` moves to a line of its own (see
+[Description block indentation](#description-block-indentation)). So
+`%%{wrap x end` is printed `%%{wrap x` and, on the next line, `end`.
+
+[fixture: flowchart/directives/unclosed-directive-before-end] [fixture:
+flowchart/directives/swimlane-unclosed-directive-before-end] [fixture:
+sequence/directives/unclosed-directive-before-end] [fixture:
+block/directives/unclosed-directive-before-end] [fixture:
+er/directives/unclosed-directive-before-end] [fixture:
+er/directives/unclosed-directive-before-entity-closing-brace] [fixture:
+agentflow/directives/unclosed-directive-before-end] [fixture:
+state/directives/unclosed-directive-before-closing-brace] [fixture:
+class/directives/unclosed-directive-before-namespace-closing-brace] [fixture:
+class/directives/unclosed-directive-before-class-closing-brace] [fixture:
+requirement/directives/unclosed-directive-before-closing-brace] [fixture:
+c4/directives/unclosed-directive-before-closing-brace] [fixture:
+wardley/pipeline/unclosed-directive-before-closing-brace] [fixture:
+flowchart/directives/unclosed-directive-before-description-closing-brace]
+[fixture:
+flowchart/directives/unclosed-directive-alone-before-description-closing-brace]
+[fixture:
+sequence/directives/unclosed-directive-before-description-closing-brace]
+[fixture: sequence/directives/unclosed-directive-before-separator] [test: a
+no-break space that a directive takes before an end] [test: a form feed that a
+directive takes before an end] [test: a U+2028 that a directive takes before an
+end] [test: a U+2028 after free text before an end] [test: a U+2029 that a
+directive takes before an end] [test: a U+2029 after free text before an end]
+
 ## A `;` that the line rule ignores before the value of its statement
 
 The line rule of mermaid.js (the specification's

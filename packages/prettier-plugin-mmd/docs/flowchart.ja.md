@@ -972,11 +972,15 @@ id が `A-->call;` のようにリンクの末尾にあるときも同じです�
 この 2 語が改行を読み取るのは `:` か `{` の前だけで、
 `{` で始まる文はないためです。
 `A-->1accDescr;:` は 1 行のままにし、`A-->1accDescr;B` は行を分けます。
+`accTitle:` と `accDescr:` の値の中では数えません。
+mermaid.js は値を行末まで読むからです。
 subgraph の中の `A-->1accDescr;;:` の 2 つ目の `;` は、印字に残る空の文です。
 次の文が `:` で始まらないので、行を分けます。
 subgraph の外の `A-->1accDescr;%%{x}%%;:` も行を分けます。
-2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
-ディレクティブが 1 つ目の `;` より後の行にあるときは、その `;` は残ります。
+2 つの `;` の間のディレクティブは語の行に残り、その前の `;` も残るからです。
+後の行にあるディレクティブは語の行に残らないので、
+語の後で mermaid.js が読む最初の `;` は残ります。
+ディレクティブの行で、その前に何があっても同じです。
 `A-->a&1click`、`A-->a-click`、`A-->_click`、
 `A-->xv*click` の語は 1 つの id の一部なので、行を分けます。
 
@@ -995,6 +999,21 @@ subgraph の外の `A-->1accDescr;%%{x}%%;:` も行を分けます。
 [fixture: statements-one-per-line/semicolon-before-empty-statement-and-colon-split]
 [fixture: statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-split]
 [fixture: statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
+[fixture: statements-one-per-line/ignored-semicolon-before-directive-on-a-later-line-split]
+[fixture: statements-one-per-line/semicolon-before-directive-on-a-later-line-between-semicolons-kept]
+[fixture: statements-one-per-line/semicolon-before-directive-on-a-later-line-and-a-semicolon-line-kept]
+[fixture: statements-one-per-line/semicolon-before-semicolon-lines-and-a-directive-kept]
+[fixture: statements-one-per-line/accessibility-title-semicolon-before-directive-on-a-later-line-kept]
+[fixture: statements-one-per-line/semicolon-before-comment-line-and-directive-on-a-later-line-kept]
+[fixture: statements-one-per-line/semicolon-before-empty-line-and-directive-on-a-later-line-kept]
+[fixture: statements-one-per-line/semicolon-before-two-directives-on-a-later-line-kept]
+[fixture: statements-one-per-line/semicolon-before-two-line-directive-on-a-later-line-kept]
+[fixture: statements-one-per-line/two-line-directive-between-semicolons-on-the-word-line-split]
+[fixture: statements-one-per-line/semicolon-on-a-line-after-the-word-before-directive-kept]
+[fixture: statements-one-per-line/semicolon-after-accessibility-title-value-ending-in-a-word-split]
+[fixture: statements-one-per-line/semicolon-after-accessibility-description-value-before-directive-split]
+[test: flowchart: keeps the ; after 1accDescr with U+2028 after it]
+[test: flowchart: keeps the ; after 1accDescr with U+2029 after it]
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
 
 mermaid.js は、これらの語の後の空白を、改行も含めて語と一緒に読むからです。
