@@ -3184,7 +3184,11 @@ const judgedCopiesBySource = new WeakMap<Source, Source>()
 /**
  * The offsets of the closings and dividers that the printer puts on a line of
  * its own: those that nothing keeps on the line before them (see
- * `findMovedStartsOfLine`), of a sequence, flowchart, or agentflow diagram.
+ * `findMovedStartsOfLine`), of a sequence, flowchart, or agentflow diagram. A
+ * closing that a statement follows on its line is not among them, although it
+ * moves as well where the layout prints each statement of that line on a line
+ * of its own (`end;B-->accTitle;end;`).
+ *
  * The `#` of a comment after such a closing leaves the line that it ended a
  * stretch of, so the line that the printer prints holds the stretches of the
  * text before the closing only, and the whitespace that lay in the longer
