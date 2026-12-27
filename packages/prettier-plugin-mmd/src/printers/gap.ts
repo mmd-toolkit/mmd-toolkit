@@ -13,7 +13,7 @@ import {
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
-  findSemicolonLines,
+  findPrintedStatementLineStart,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
@@ -71,7 +71,6 @@ import {
   isSeparatorGapCharacter,
   findTokenStartingAt,
   findTokenEndingBefore,
-  findTokensBetween,
   findTriviaBetween,
   isInlineWhitespace,
   isSpaceOrTab,
@@ -2154,22 +2153,6 @@ function isHashThatFreesSemicolon(source: Source, offset: number): boolean {
   return (
     (line.includes("style") || line.includes("classDef")) && line.includes(";")
   )
-}
-
-/**
- * Where the printed line of `offset` starts: the line of the source, or, where
- * the line holds no `;` that keeps its statements together (see
- * `findSemicolonLines`), after the last `;` before `offset` that ends a
- * statement, since the next statement goes to a line of its own.
- */
-function findPrintedStatementLineStart(source: Source, offset: number): number {
-  const start = lineStartOf(source, offset)
-  if (findSemicolonLines(source).has(start)) return start
-  const separator = findTokensBetween(source, start, offset).findLast(
-    (token) =>
-      token.value === ";" && !source.ignoredSemicolons.has(token.range[0]),
-  )
-  return separator === undefined ? start : separator.range[1]
 }
 
 /**

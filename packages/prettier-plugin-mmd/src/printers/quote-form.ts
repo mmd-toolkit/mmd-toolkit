@@ -52,6 +52,7 @@ import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
+  findDirectiveRunStart,
   findTokenStartingAt,
   findTokensBetween,
   findTriviaAt,
@@ -1894,20 +1895,6 @@ function keptByHiddenForm(source: Source, line: number): boolean {
   }
 
   return findHiddenKeptLines(source, formsOf(body.body)).joined.has(line)
-}
-
-/**
- * Where the directives that end at `end`, with the whitespace around them,
- * start.
- */
-function findDirectiveRunStart(source: Source, end: number): number {
-  let start = end
-  for (;;) {
-    const directive = findDirectiveEndingAt(source, start)
-    if (directive !== undefined) start = directive.range[0]
-    else if (isWhitespace(source.text[start - 1] ?? "")) start--
-    else return start
-  }
 }
 
 /**
