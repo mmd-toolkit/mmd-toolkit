@@ -94,12 +94,13 @@ export async function testCorpus(diagram: DiagramType): Promise<void> {
       const writtenBefore = writtenEmbeddedTexts(input)
       const writtenAfter = writtenEmbeddedTexts(formatted)
       const isEventmodeling = fixture.diagram === "eventmodeling"
+      const recorded = fixture.specified ?? fixture.expected
       expect(
         isEventmodeling
           ? eventmodelingEmbeddedForFormattingComparison(
               writtenBefore,
               writtenAfter,
-              (fixture.specified ?? fixture.expected).db,
+              recorded.accepted ? recorded.db : null,
             )
           : dataBlockEmbeddedForFormattingComparison(
               writtenBefore,
@@ -109,7 +110,6 @@ export async function testCorpus(diagram: DiagramType): Promise<void> {
       ).toEqual(writtenBefore)
       expect(await describeFrontmatterChange(input, formatted)).toBeNull()
       expect(writtenTextKeptUpToSeparators(input, formatted), output).toBe(true)
-      const recorded = fixture.specified ?? fixture.expected
       const embedded = embeddedValuesOf(fixture, recorded)
       if (!recorded.accepted || recorded.db === null || embedded === undefined)
         return

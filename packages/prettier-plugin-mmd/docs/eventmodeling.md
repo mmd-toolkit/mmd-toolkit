@@ -867,7 +867,8 @@ eventmodeling/data-blocks/note-semicolon-indented] [fixture:
 eventmodeling/data-blocks/note-blank-lines-collapsed] [fixture:
 eventmodeling/data-blocks/note-tab-margin] [fixture:
 eventmodeling/data-blocks/note-blank-body] [fixture:
-eventmodeling/data-blocks/note-zero-width]
+eventmodeling/data-blocks/note-zero-width] [test:
+eventmodeling/data-blocks/body-leading-nbsp-unread]
 
 Such a body stays as written where it holds `%%{`, since mermaid.js reads a
 directive wherever it stands, and where moving the lines would bring a `}` to

@@ -936,6 +936,7 @@ Prettier がブロックの中でするのと同じです。
 [fixture: eventmodeling/data-blocks/note-tab-margin]
 [fixture: eventmodeling/data-blocks/note-blank-body]
 [fixture: eventmodeling/data-blocks/note-zero-width]
+[test: eventmodeling/data-blocks/body-leading-nbsp-unread]
 
 そうした本文が `%%{` を含む場合と、行をずらすと `}` が第 1 列に来る場合は、
 書かれたまま残します。
