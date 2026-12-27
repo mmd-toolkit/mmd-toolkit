@@ -6,7 +6,11 @@ import type { ItemRun } from "./gap.ts"
 import { readGapElement } from "./gap.ts"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab, isWhitespace } from "./source.ts"
+import {
+  endBeforeTakenWhitespace,
+  isSpaceOrTab,
+  isWhitespace,
+} from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 
 const { align, hardline, literalline } = builders
@@ -284,10 +288,17 @@ export function printTextGap(
 
 /**
  * Prints the items of a run as written, with the whitespace that stays after
- * them (`ItemRun.tail`): for a line that is kept as written.
+ * them (`ItemRun.tail`): for a line that is kept as written. The line ends
+ * after them, so a last directive that is not closed is printed without the
+ * whitespace that it takes (see `ItemRun.docBeforeLineBreak`).
  */
 export function printRunAsWritten(source: Source, run: ItemRun): Doc {
-  return [printAsWritten(source, run.range[0], run.range[1]), run.tail]
+  const last = run.printedParts.at(-1)!.item
+  const end =
+    last.type === "Directive"
+      ? endBeforeTakenWhitespace(source.root, last.range)
+      : run.range[1]
+  return [printAsWritten(source, run.range[0], end), run.tail]
 }
 
 /** Prints items that stand after `doc` on its line. */
