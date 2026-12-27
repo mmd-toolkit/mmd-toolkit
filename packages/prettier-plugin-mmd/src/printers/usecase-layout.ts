@@ -56,6 +56,7 @@ import {
   findTokensBetween,
   isInlineWhitespace,
   isLineSeparator,
+  isSpaceOrTab,
   isStructural,
   isWhitespace,
   lineTerminatorLengthAt,
@@ -74,12 +75,13 @@ import {
   readStyleList,
   trimmedTextEnd,
   styleUnitsCanCompact,
-  trimmedTextDirectiveEdits,
+  leadingBlankEdits,
 } from "./statement-rules.ts"
 import { findTags, readAttributeQuotes } from "./tag-attributes.ts"
 import {
   collapseRunEdits,
   editsBesides,
+  findTextStart,
   isTextLine,
   semicolonEndedTextEdits,
 } from "./text-runs.ts"
@@ -748,19 +750,21 @@ function layoutUsecaseAccessibility(
     // the other texts (docs/compatibility.md, Lines that hold a `;`). The edits
     // of the end of the line come first.
     const edits = [...(lineEnd ?? [])]
-    // A directive that touches the `:` stands in the gap before the value of
-    // the tree, whose spaces the rule of that gap prints, so the edits of the
-    // directives that start the text change nothing up to the value.
-    appendItems(
-      edits,
-      editsBesides(
-        edits,
-        trimmedTextDirectiveEdits(source, [
-          separator.range[1],
-          valueRange[1],
-        ]).filter((edit) => edit.range[0] > valueRange[0]),
-      ),
+    // The directives are read from the start of the value: the gap before it is
+    // printed by its rule, whatever whitespace it holds, so a line is spaced the
+    // same as the line that the printer makes of it. A line break stays in that
+    // gap only where a comment line removes it; the gap is then printed as
+    // written, and the directives after it are not spaced.
+    const textStart = findTextStart(source, valueRange, isSpaceOrTab)
+    if (
+      !source.text.slice(separator.range[1], valueRange[0]).includes("\n") &&
+      textStart.skipsDirective &&
+      textStart.start < valueRange[1]
     )
+      appendItems(
+        edits,
+        editsBesides(edits, leadingBlankEdits(source, textStart, " ")),
+      )
     if (statement.type === "UsecaseAccDescrStatement")
       appendItems(
         edits,
