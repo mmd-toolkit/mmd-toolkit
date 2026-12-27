@@ -2576,14 +2576,56 @@ where the text may be: so `direction`, a line break, and `LR` is printed as
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
 after it for spaces, tabs, and line breaks, joining an ordinary next-line value
 onto the line of the colon. The next-line value of `direction`, a keyword before
-the value it takes, is joined onto the line of the keyword too. Rules 1 to 3
-give that line break no form, and
+the value it takes, is joined onto the line of the keyword too, save where one
+line would give another direction, as said below. Rules 1 to 3 give that line
+break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/acc-descr-joined] [fixture:
 multi-line-statements/empty-line-inside-joined] [corpus fixture:
 class/lex-direction-line-value-next-line]
+
+The line breaks between `direction` and the value stay where one line would give
+another direction: where the text from the value up to the next U+2028, U+2029,
+or line break holds `direction` and then a value that mermaid.js tries before
+the value of the line, also where the whitespace between the two holds a line
+break, a U+2028, or a U+2029. Directives are left out. mermaid.js tries `TB`,
+`BT`, `RL`, and `LR` in this order, in upper case only, and the last direction
+statement of the diagram gives the direction, so only that statement keeps its
+line breaks for this. A statement that starts with `%%` counts as any other
+here. The lines that stay take the usual continuation indentation, without
+spaces or tabs at their ends. So `direction`, a line break, and
+`LR direction TB` is printed on two lines, since `direction LR direction TB`
+gives the direction `TB`, while `TB direction LR` on the later line is joined.
+
+[fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-later-joined]
+[fixture: multi-line-statements/direction-value-before-the-same-value-joined]
+[fixture:
+multi-line-statements/direction-value-before-a-lower-case-value-joined]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-on-a-later-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-after-an-empty-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-with-a-directive-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-with-a-comment-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-with-a-semicolon-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-with-text-before-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-later-direction-statement-joined]
+[fixture:
+multi-line-statements/direction-value-of-the-last-direction-statement-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-percent-direction-statement-with-its-value-joined]
+[fixture:
+multi-line-statements/percent-direction-value-before-one-tried-first-kept]
+[test: U+2028 past a `direction` with a value that is tried first on the line of
+the value, in a class diagram]
 
 A line break next to a comment or a directive stays, except a line break after a
 directive that ends a line, other than on a direction line (see

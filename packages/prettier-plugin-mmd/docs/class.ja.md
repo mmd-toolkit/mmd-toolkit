@@ -2809,6 +2809,7 @@ class 図では、改行は文を終えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白、タブ、改行について、
 その後に空白を 1 つ置き、通常の次行の値をコロンの行につなげます。
 `direction` は値の前のキーワードで、その次行の値も、キーワードの行につなげます。
+ただし、下で述べるとおり、1 行にすると別の向きになる所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -2816,6 +2817,36 @@ class 図では、改行は文を終えます。
 [fixture: multi-line-statements/acc-descr-joined]
 [fixture: multi-line-statements/empty-line-inside-joined]
 [corpus fixture: class/lex-direction-line-value-next-line]
+
+`direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
+値から次の U+2028、U+2029、改行までの文字列に、`direction` と、
+その行の値より先に mermaid.js が試す値が続いている所です。
+2 つの間の空白に改行、U+2028、U+2029 があっても同じです。
+ディレクティブは除いて読みます。
+mermaid.js は `TB`、`BT`、`RL`、`LR` の順に大文字だけを試し、
+図の向きは最後の向きの指定の文が決めるので、
+この理由で改行を残すのはその文だけです。
+`%%` で始まる文も、ここではほかの文と同じに数えます。
+残した行は通常の継続の字下げにし、行末の空白とタブは付けません。
+`direction`、改行、`LR direction TB` は 2 行で印字します。
+`direction LR direction TB` の向きが `TB` になるからです。
+後の行が `TB direction LR` なら 1 行につなぎます。
+
+[fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-later-joined]
+[fixture: multi-line-statements/direction-value-before-the-same-value-joined]
+[fixture: multi-line-statements/direction-value-before-a-lower-case-value-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-on-a-later-line-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-after-an-empty-line-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-directive-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-semicolon-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-with-text-before-kept]
+[fixture: multi-line-statements/direction-value-before-a-later-direction-statement-joined]
+[fixture: multi-line-statements/direction-value-of-the-last-direction-statement-kept]
+[fixture: multi-line-statements/direction-value-before-a-percent-direction-statement-with-its-value-joined]
+[fixture: multi-line-statements/percent-direction-value-before-one-tried-first-kept]
+[test: U+2028 past a `direction` with a value that is tried first on the line of the value, in a class diagram]
 
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
