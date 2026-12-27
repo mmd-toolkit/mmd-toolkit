@@ -3208,6 +3208,16 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  A { List~int~ a "x;" } accDescr {\u2028b~\u2028}\n',
   ],
   [
+    "U+2028 after the brace of an ER accDescr block with a text over two lines",
+    "erDiagram\naccDescr {\u2028  x\ny}\nA\n",
+    "erDiagram\n  accDescr { x\n    y}\n  A\n",
+  ],
+  [
+    "U+2028 after the brace of an ER accDescr block with a direction line in its text",
+    'erDiagram\naccDescr {\u2028"heading"\ndirection LR}\nA\n',
+    'erDiagram\n  accDescr { "heading"\n    direction LR}\n  A\n',
+  ],
+  [
     "U+2028 after an ER type with `~` that no `~` follows",
     'erDiagram\nA { List~int~ a "x;"\u2028string b }\n',
     'erDiagram\n  A { List~int~ a "x;" string b\n  }\n',

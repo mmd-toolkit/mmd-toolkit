@@ -188,26 +188,9 @@ export function keepsEmptyBlockLines(
   if (!isEmptyAttributeBlock(source, statement)) return false
   const { opening, closing } = findAttributeBraces(source, statement)
   return (
-    keepsEmptyBlockLinesWithoutTildeWords(source, statement, (offset) =>
-      isErLineKept(source, offset),
-    ) || gapEndsTildeWord(source, opening.range[1], closing.range[0])
-  )
-}
-
-/**
- * The reasons of `keepsEmptyBlockLines` but the `~` words, which ask for the
- * blocks that are printed as `{}` before they are found. `isKept` answers
- * whether the line of an offset is kept.
- */
-export function keepsEmptyBlockLinesWithoutTildeWords(
-  source: Source,
-  statement: ErEntityStatement,
-  isKept: (offset: number) => boolean,
-): boolean {
-  const { opening, closing } = findAttributeBraces(source, statement)
-  return (
     spansLinesThatCannotJoin(source, opening.range[0], closing.range[1]) ||
-    (isKept(opening.range[0]) &&
+    gapEndsTildeWord(source, opening.range[1], closing.range[0]) ||
+    (isErLineKept(source, opening.range[0]) &&
       holdsAttributeTildeBefore(source, opening.range[0]))
   )
 }
@@ -891,22 +874,16 @@ export function layoutAttribute(
  * keeps them, stay: all of them where it is printed as written, and else those
  * of the gaps that `keeps` answers true for. The attribute is printed by this,
  * and a `~` word of the diagram ends at a break that stays
- * (`separatorEndsTildeWord`), which asks for the breaks that stay without
- * regard to the `~` words.
+ * (`separatorEndsTildeWord`).
  */
 export function decideAttributeBreaks(
   source: Source,
   [start, end]: Range,
-  findBreaks: (
-    source: Source,
-    start: number,
-    end: number,
-  ) => ReadonlySet<number> = findKeptBreaks,
 ): {
   readonly asWritten: boolean
   readonly keeps: (from: number, to: number) => boolean
 } {
-  const keptBreaks = findBreaks(source, start, end)
+  const keptBreaks = findKeptBreaks(source, start, end)
   return {
     asWritten:
       spansKeptBreaks(source, keptBreaks, start, end) &&

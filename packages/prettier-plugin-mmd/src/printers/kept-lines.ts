@@ -4525,7 +4525,7 @@ function findBreaksBesideTrivia(
  * These are the line breaks of `findKeptBreaks` without those that a `~` word
  * of an ER diagram keeps, which are decided after these.
  */
-export function findKeptBreaksWithoutTildeWords(
+function findKeptBreaksWithoutTildeWords(
   source: Source,
   start: number,
   end: number,

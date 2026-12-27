@@ -1,5 +1,6 @@
 import { appendItems } from "./collections.ts"
 import type {
+  ErAccDescrBlockStatement,
   ErStatement,
   ErSubgraphStatement,
   Node,
@@ -19,14 +20,17 @@ import {
   hasAttributeBlock,
   isBlockAfterJoinedLine,
   isEmptyAttributeBlock,
-  keepsEmptyBlockLinesWithoutTildeWords,
+  keepsEmptyBlockLines,
 } from "./er-layout.ts"
-import { findOneLineDescription } from "./accessibility-form.ts"
+import {
+  descriptionFormOf,
+  printAccessibilityLine,
+} from "./accessibility-form.ts"
 import { includesLineSeparator } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   completeKeptLines,
-  findKeptBreaksWithoutTildeWords,
+  findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   findPercentDirectionLines,
@@ -194,6 +198,14 @@ interface TildeWords {
 /** The `~` words of each source, found once per source. */
 const tildeWordsBySource = new WeakMap<Source, TildeWords>()
 
+/**
+ * The copies of the sources on which no `~` word is found. Finding the words
+ * asks what the printer does where no word keeps anything, and it asks the
+ * printer itself, on such a copy. What the printer caches for the copy is not
+ * what it prints, which is cached for the source.
+ */
+const undecidedCopies = new WeakSet<Source>()
+
 /** Whether a token of the tree covers the character at `offset`. */
 function isInsideToken(source: Source, offset: number): boolean {
   const { tokens } = source.root
@@ -220,11 +232,7 @@ function findOffsetFrom(
  * `decideAttributeBreaks`).
  */
 function findJoinedGaps(source: Source, attribute: Range): Range[] {
-  const breaks = decideAttributeBreaks(
-    source,
-    attribute,
-    findKeptBreaksWithoutTildeWords,
-  )
+  const breaks = decideAttributeBreaks(source, attribute)
   if (breaks.asWritten) return []
   const tokens = findTokensBetween(source, ...attribute).filter(
     (token) => token.type !== "Directive",
@@ -236,11 +244,13 @@ function findJoinedGaps(source: Source, attribute: Range): Range[] {
 }
 
 /**
- * Whether the statement is a description block with a text and a line break
- * after its keyword. Printed as a block it keeps a line break.
+ * Whether the description block holds a text and a line break. Printed as a
+ * block it keeps a line break.
  */
-function holdsDescriptionOverLines(source: Source, statement: Node): boolean {
-  if (statement.type !== "ErAccDescrBlockStatement") return false
+function holdsDescriptionOverLines(
+  source: Source,
+  statement: ErAccDescrBlockStatement,
+): boolean {
   const [start, end] = statement.range
   const opening = findTokensBetween(source, start, end).find(
     (token) => source.text.charAt(token.range[0]) === "{",
@@ -252,18 +262,40 @@ function holdsDescriptionOverLines(source: Source, statement: Node): boolean {
 }
 
 /**
+ * Whether the printer prints the description block at `statement` on one line:
+ * the rewriting before layout (`descriptionFormOf`) or layout
+ * (`printAccessibilityLine`) prints it with the `:`. A statement stays after the
+ * block on its printed line where the line that the block ends on is kept.
+ */
+function printsDescriptionOnOneLine(
+  source: Source,
+  statement: ErAccDescrBlockStatement,
+): boolean {
+  const [start, end] = statement.range
+  const lineStart = lineStartOf(source, start)
+  const rewritten = descriptionFormOf(source, statement, lineStart, undefined)
+  if (rewritten !== undefined && rewritten.print !== "defer") return true
+  return (
+    printAccessibilityLine(source, statement, [], {
+      start: isErLineKept(source, start) ? lineStart : start,
+      keepsFollowing: isErLineKept(source, end - 1),
+    }) !== undefined
+  )
+}
+
+/**
  * The line breaks that the printer takes out unless a `~` word keeps them, in
  * order: those that it takes out of an attribute, of a statement that holds no
- * statement or attribute block (see `findKeptBreaksWithoutTildeWords`), between
- * the braces of an empty attribute block that is printed as `{}`, and before the
- * text of a description block that is printed on one line. An attribute block
- * with attributes and a description over lines that stays a block keep a line
- * break, and what follows a description that takes one line goes to a line of
- * its own, so the break before its `}` stays one in effect.
+ * statement or attribute block, between the braces of an empty attribute block
+ * that is printed as `{}`, and before the text of a description block that is
+ * printed on one line. `source` is a copy of `undecidedCopies`, so the printer
+ * answers as it prints where no word keeps anything. An attribute block with
+ * attributes and a description over lines that stays a block keep a line break,
+ * and what follows a description that takes one line goes to a line of its own,
+ * so the break before its `}` stays one in effect.
  */
 function findJoinableBreaks(source: Source, items: readonly Node[]): number[] {
   const breaks: number[] = []
-  const kept = findErLinesKeptBeforeTildeWords(source)
 
   /** Adds the line breaks from `start` to `end` that `takesOut` answers for. */
   function add(
@@ -296,48 +328,27 @@ function findJoinableBreaks(source: Source, items: readonly Node[]): number[] {
       const { statement } = classified
       if (
         isEmptyAttributeBlock(source, statement) &&
-        !keepsEmptyBlockLinesWithoutTildeWords(source, statement, (offset) =>
-          isErLineKept(source, offset, kept),
-        )
+        !keepsEmptyBlockLines(source, statement)
       ) {
         const { opening, closing } = findAttributeBraces(source, statement)
         add([opening.range[1], closing.range[0]])
       }
       continue
     }
-    if (holdsDescriptionOverLines(source, node)) {
-      const block = findOneLineDescription(
-        source,
-        node,
-        isErLineKept(source, node.range[0], kept),
-      )
-      if (block !== undefined) add([block.keyword.range[1], block.value[0]])
+    if (
+      node.type === "ErAccDescrBlockStatement" &&
+      holdsDescriptionOverLines(source, node)
+    ) {
+      if (printsDescriptionOnOneLine(source, node)) {
+        // A block with a text has a value.
+        add([node.range[0], node.value!.range[0]])
+      }
       continue
     }
-    const keptBreaks = findKeptBreaksWithoutTildeWords(source, ...node.range)
+    const keptBreaks = findKeptBreaks(source, ...node.range)
     add(node.range, (offset) => !keptBreaks.has(offset))
   }
   return breaks.sort((a, b) => a - b)
-}
-
-/**
- * The kept lines of `findErKeptLines` that are found without the `~` words,
- * which ask what is printed before those are found: all but the lines that
- * only a `%%` direction statement keeps, whose search asks for the words. So
- * a line of this set is kept, and the breaks of an empty attribute block or of
- * a description block on such a line are not counted as taken out.
- */
-function findErLinesKeptBeforeTildeWords(source: Source): KeptLines {
-  const statements = diagramOf(source).body
-  return completeKeptLines(source, {
-    joined: new Set([
-      ...findErSemicolonLines(source),
-      ...findSubgraphHeaderLines(source, statements),
-      ...findAccessibilityLines(source, statements, () => false),
-    ]),
-    verbatim: findErVerbatimLines(source),
-    ownIndentation: new Set<number>(),
-  })
 }
 
 /** The `~` words of `source`, found once. */
@@ -348,7 +359,9 @@ function findTildeWords(source: Source): TildeWords {
     source.root,
     (node) => node.type === "ErAttribute" || classifyErStatement(node) !== null,
   )
-  const joinable = findJoinableBreaks(source, items)
+  const undecided = { ...source }
+  undecidedCopies.add(undecided)
+  const joinable = findJoinableBreaks(undecided, items)
   const joined = new Set(joinable)
   const ends: number[] = []
   const tildes: number[] = []
@@ -451,7 +464,9 @@ export function separatorEndsTildeWord(
   to: number,
   kept?: KeptLines,
 ): boolean {
-  if (source.root.body.type !== "ErDiagram") return false
+  if (source.root.body.type !== "ErDiagram" || undecidedCopies.has(source)) {
+    return false
+  }
   const words = findTildeWords(source)
   const word = findTildeWordBefore(source, words, from)
   if (word === undefined) return false
@@ -495,7 +510,9 @@ export function findErTildeBreaks(
   start: number,
   end: number,
 ): readonly number[] {
-  if (source.root.body.type !== "ErDiagram") return []
+  if (source.root.body.type !== "ErDiagram" || undecidedCopies.has(source)) {
+    return []
+  }
   let breaks = tildeBreaksBySource.get(source)
   if (breaks === undefined) {
     breaks = decideTildeBreaks(source)
