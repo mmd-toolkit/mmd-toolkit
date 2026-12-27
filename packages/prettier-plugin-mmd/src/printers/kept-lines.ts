@@ -5569,7 +5569,11 @@ function startsWithPercents(
     | StateDirectionStatement,
 ): boolean {
   if (textBefore === null) return false
-  const text = textRead(source, ...textBefore.range).trimStart()
+  return startsAsComment(textRead(source, ...textBefore.range).trimStart())
+}
+
+/** Whether a line that starts with `text` is a comment: `%%` and no directive. */
+function startsAsComment(text: string): boolean {
   return text.startsWith("%%") && !text.startsWith("%%{")
 }
 
@@ -5798,17 +5802,20 @@ export function joinsIntoUnreadDirectionLine(
  * (docs/compatibility.md, Line breaks after a directive). The printer joins
  * other line breaks of a statement too, such as the one after a `:` on a line
  * of its own, so every line of the statement is read (see
- * `findJoinableRange`), with the lines around that closed directives end.
+ * `findJoinableRange`), with the lines around that closed directives end. The
+ * last of these lines ends at a description block whose follower moves to a
+ * line of its own (see `findBreakAfterStatement`).
  */
 function joinsIntoDirectionLine(source: Source, lineFeed: number): boolean {
   const rule = directionLineRules.get(source.root.body.type)
   if (rule === undefined) return false
   const [from, to] = findJoinableRange(source, lineFeed)
+  const breaksAt = findBreakAfterStatement(source, lineFeed)
   let line = lineStartOf(source, from)
   while (line > 0 && endsWithClosedDirective(source, line - 1))
     line = lineStartOf(source, line - 1)
   for (;;) {
-    const end = lineEndOf(source, line)
+    const end = Math.min(lineEndOf(source, line), breaksAt)
     for (const { text, offsets } of readSegments(source, line, end)) {
       const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
       for (
@@ -5822,6 +5829,7 @@ function joinsIntoDirectionLine(source: Source, lineFeed: number): boolean {
       }
     }
     if (
+      end === breaksAt ||
       end >= source.text.length ||
       (end >= to && !endsWithClosedDirective(source, end))
     )
@@ -5844,6 +5852,28 @@ function findJoinableRange(source: Source, lineFeed: number): Range {
     (token) => token.type === "Punctuator" && token.value === "{",
   )
   return [found[0], opening?.range[0] ?? found[1]]
+}
+
+/**
+ * Where the printer breaks the line after the statement at `offset`: at the end
+ * of a description block that another statement follows on its line, and
+ * nowhere (`Infinity`) otherwise. The statements stay together on a line that
+ * holds a `;`, in a C4 diagram, and in a class diagram, where only an empty
+ * block has a follower on its line. A follower that starts with `%%`, as
+ * `%% direction TB`, stays too: on a line of its own it would be a comment.
+ */
+function findBreakAfterStatement(source: Source, offset: number): number {
+  const block = findHoldingStatement(source, offset)
+  if (
+    !block?.type.endsWith("AccDescrBlockStatement") ||
+    source.root.body.type === "C4Diagram" ||
+    source.root.body.type === "ClassDiagram" ||
+    findSemicolonLines(source).has(lineStartOf(source, block.range[1] - 1))
+  )
+    return Infinity
+  const [, end] = block.range
+  const follower = textRead(source, end, lineEndOf(source, end)).trim()
+  return follower === "" || startsAsComment(follower) ? Infinity : end
 }
 
 /**
