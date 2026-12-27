@@ -2355,18 +2355,20 @@ space between a directive and the closing of a namespace]
 - `namespace`: `class` の直後を除く所。
 - `classDef`、`classDiagram`、`style`: `class` と `namespace` の直後、
   および namespace の本体を除く所。
-- `accTitle` と `accDescr` は `:` の前で、`call` は空白か改行の前で残します。
+- `accTitle` と `accDescr` は `:` の前で、
+  `call` は印字した名前に `~` が接しない所で残します。
   除く所は `style` と同じです。
-  printer はこうした名前の後に空白か改行を置きます。
-  ただし総称型の `~` の前には置かず、
+  printer は総称型の `~` の前には空白を置かず、
   間に何もない 2 つの `~` の前は書いたとおりに残します。
 - namespace の本体の外で、`direction` で終わる語は、
   次のテキストが書いたとおりの `TB`、`BT`、`RL`、`LR` で始まる所。
   これらで始まる語は、前の印字したテキストが `direction` で終わる所。
   2 つが 1 つの direction の行として読まれるためです。
-  2 つの名前がそうなる場合は、後ろの名前がバッククォートを残します。
-  ``A --> direc`tion` `` の次に行 ``T`B` --> C`` が続くと、
-  `A --> direction` と ``T`B` --> C`` を印字します。
+  印字したラベル、題、説明、member の中で、
+  U+2028 か U+2029 より後にある `direction` は、そうした行になりません。
+  ``A --> direc`tion` `` の次に行 ``T`B` --> C`` が続くと `A --> direction` と
+  ``T`B` --> C`` を印字し、
+  ``TB`x` --> C`` が続くと ``A --> direc`tion` `` と `TBx --> C` を印字します。
 
 そのため ``A --> c`lass` `` はそのままで、
 ``A --> dir`ection` `` の次に行 `TB --> C` が続く場合も同じです。
@@ -2377,6 +2379,14 @@ space between a directive and the closing of a namespace]
 [fixture: quotes/names-that-complete-a-word-read-as-a-name]
 [test: U+2028 between a partly backquoted class name and the `:` of its label]
 [test: U+2029 between `direction` and a partly backquoted class name]
+[test: U+2028 before `direction` in a label before a partly backquoted class name]
+[test: U+2029 before `direction` in a title before a partly backquoted class name]
+[test: U+2028 before `direction` in a description before a partly backquoted class name]
+[test: U+2028 between a label's `:` and `direction` before a partly backquoted class name]
+[test: U+2028 before `direction` in a member before a partly backquoted class name]
+[test: U+2028 and a directive before `direction` in a label before a partly backquoted class name]
+[test: U+2028 and a directive after a label's `:` before `direction` before a partly backquoted class name]
+[test: U+2028 in a member on the line before `direction` before a partly backquoted class name]
 
 printer は引用符を付けません。
 文法が文字列を要求する箇所では、mermaid.js は引用符のないテキストを拒否します。

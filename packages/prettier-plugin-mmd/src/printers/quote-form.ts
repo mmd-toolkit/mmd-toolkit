@@ -1163,10 +1163,10 @@ const classContextKeywords: ReadonlyMap<string, ClassContextKeyword> = new Map<
       isReadBefore: (after) => after.trimStart().startsWith(":"),
     },
   ],
-  // The statement context, rule 10: before whitespace. The printer puts a space
-  // or a line break after a name, but not before the `~` of its generic type,
-  // and keeps what is written before two `~` with nothing between them
-  // (docs/class.md, Generic types).
+  // The statement context, rule 10: before whitespace. The word is taken for
+  // the keyword wherever no `~` touches the printed name: the printer puts no
+  // space before the `~` of a generic type, and keeps what is written before
+  // two `~` with nothing between them (docs/class.md, Generic types).
   [
     "call",
     {
@@ -1340,9 +1340,10 @@ function textAfterWhitespace(source: Source, offset: number): string {
 }
 
 /**
- * Whether `direction` ends the text that is printed before the word that the
- * text at `offset` continues, with whitespace between. A name there that loses
- * its backquotes (`found`) ends with its own characters.
+ * Whether the text that is printed before the word that the text at `offset`
+ * continues ends with a `direction` that can start a direction line, with
+ * whitespace between. A name there that loses its backquotes (`found`) ends
+ * with its own characters.
  */
 function followsDirectionKeyword(
   source: Source,
@@ -1354,6 +1355,7 @@ function followsDirectionKeyword(
     position = previousRead(source, position)
   while (position >= 0 && isWhitespace(source.text[position]))
     position = previousRead(source, position)
+  const end = position + 1
   let opening: number | null = null
   if (source.text[position] === "`") {
     opening = source.text.lastIndexOf("`", position - 1)
@@ -1365,7 +1367,21 @@ function followsDirectionKeyword(
     if (source.text[position] !== character) return false
     position = previousRead(source, position)
   }
-  return true
+  // The run of characters that the direction line takes before `direction` ends
+  // at a U+2028 or a U+2029 (diagrams/class.md, The direction line), so a label,
+  // a title, a description, or a member that holds one before it makes none.
+  // Those follow a `:`, and directives may split them into several tokens.
+  let token = findStructuralTokenEndingBefore(source, end)
+  while (token?.type === "RawText")
+    token = findStructuralTokenEndingBefore(source, token.range[0])
+  if (token?.value !== ":") return true
+  // The printer drops the whitespace after the `:` unless a directive stands in
+  // it.
+  let from = token.range[1]
+  while (isWhitespace(source.text[from])) from++
+  if (skipRemoved(source, from) !== from) from = token.range[1]
+  const literal = textRead(source, from, end)
+  return literal.includes("\n") || ![...literal].some(isLineSeparator)
 }
 
 /**

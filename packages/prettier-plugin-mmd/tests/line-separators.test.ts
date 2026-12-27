@@ -3045,6 +3045,46 @@ const classLineSeparatorExamples: readonly (readonly [
     "classDiagram\n  A --> direction\n  T`B` --> C\n",
   ],
   [
+    "U+2028 before `direction` in a label before a partly backquoted class name",
+    "classDiagram\nA --> B : x\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  A --> B : x\u2028direction\n  TB --> C\n",
+  ],
+  [
+    "U+2029 before `direction` in a title before a partly backquoted class name",
+    "classDiagram\naccTitle: x\u2029direction\nT`B` --> C\n",
+    "classDiagram\n  accTitle: x\u2029direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 before `direction` in a description before a partly backquoted class name",
+    "classDiagram\naccDescr: x\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  accDescr: x\u2028direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 between a label's `:` and `direction` before a partly backquoted class name",
+    "classDiagram\nA --> B :\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  A --> B : direction\n  T`B` --> C\n",
+  ],
+  [
+    "U+2028 before `direction` in a member before a partly backquoted class name",
+    "classDiagram\nA : x\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  A : x\u2028direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 and a directive before `direction` in a label before a partly backquoted class name",
+    "classDiagram\nA --> B : x\u2028%%{init: {}}%%direction\nT`B` --> C\n",
+    "classDiagram\n  A --> B : x\u2028%%{init: {}}%%direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 and a directive after a label's `:` before `direction` before a partly backquoted class name",
+    "classDiagram\nA --> B :\u2028%%{init: {}}%%direction\nT`B` --> C\n",
+    "classDiagram\n  A --> B :\u2028%%{init: {}}%%direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 in a member on the line before `direction` before a partly backquoted class name",
+    "classDiagram\nA : x\u2028y\ndirection\nT`B` --> C\n",
+    "classDiagram\n  A : x\u2028y\n  direction\n  T`B` --> C\n",
+  ],
+  [
     "U+2028 between a class relation end and its line",
     "classDiagram\nA <|\u2028-- B\n",
     "classDiagram\n  A <|\u2028-- B\n",
