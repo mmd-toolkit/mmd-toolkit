@@ -3194,6 +3194,19 @@ next line before `};A-->click;`.
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
+So does the rest of a line that goes on after what is printed as written, where
+a line break there, or a `;` left out after it, would lose a member (see
+[Statements one per line](./flowchart.md#statements-one-per-line)): after
+`flow O` and `A["style:#x"];;flow I`, the line `B["style:#x"];;end end;` stays
+as written, and so it does after `global`. The end of such a part inside another
+one breaks no line there either: in a `flow P`, after `A["style:#x"];;flow O`
+and `C["style:#x"];;flow I`, the line `B["style:#x"];;end; end end;` is split
+after the `end` of `flow O`.
+
+[fixture: semicolons/end-kept-after-a-written-member] [fixture:
+semicolons/end-kept-after-a-written-member-of-a-global] [fixture:
+semicolons/line-split-after-the-outer-of-two-written-parts]
+
 As there, a `;` that formatting does not print gives no member: the `end` in
 `B["style:#x"]; end accDescr {x} ;` goes to a line of its own.
 
@@ -4955,6 +4968,103 @@ click-statements/erased-click-then-empty-description-block-then-directive-line]
 click-statements/erased-click-then-semicolon-and-directive-on-one-line]
 [fixture:
 click-statements/erased-click-then-empty-description-block-and-comment-ending-with-semicolon]
+
+A `;` that would start the line right after the statement, at the first column,
+takes the whitespace at the end of the statement's line with it, and without
+that whitespace mermaid.js reads no statement of the `;`. So the `;` is not
+printed where nothing but comments, directives, and empty description blocks
+follows it on its line, as in `;%%{wrap x` followed by a line of `%%{wrap}%%`.
+The same holds where directives touch it from the left, as in
+`%%{init: {}}%%;%%{wrap x`, and where lines of only a `;` stand before it, which
+are not printed either.
+
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-and-comment]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-and-touching-comment]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-and-comment-ending-with-semicolon]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-directive-and-comment-ending-with-semicolon]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-empty-description-block]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-at-the-end]
+[fixture:
+click-statements/erased-click-and-touching-directive-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-directive-and-semicolon-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-semicolon-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-then-semicolon-line-then-semicolon-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-directive-and-semicolon-and-unclosed-directive-line]
+[test: agentflow: a U+2028 after a semicolon that is left out after a click]
+
+A directive that is not closed joins `;%%{wrap x` with the next line. On such a
+line, the `;` stays in the other cases: where a statement or another `;` follows
+it, after another `;`, after whitespace that follows a directive, after a
+comment line or an empty line, and where a directive follows whitespace on the
+statement's line. Where a comment that ends with a `;` is the first thing after
+the `;`, as in `;%% c;`, it is printed after the indentation, so it stays, and
+so does the whitespace.
+
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-semicolon-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-unclosed-directive-then-statement]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolons-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-comment-line-then-semicolon-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-comment-line-then-semicolon-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-empty-line-then-semicolon-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-directive-and-spaced-semicolon-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-and-spaced-directive-then-semicolon-and-unclosed-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-comment-ending-with-semicolon]
+
+Where directives stand before the `;` and a comment follows a directive that
+takes the line feed, as in `%%{init: {}}%%;%%{wrap x` above `%%{wrap}%% %% c`,
+the line is printed as written, at the first column, since mermaid.js rejects it
+after the indentation. Where every directive of the line is closed, the `;` is
+not printed, and the line is indented.
+
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-directive-and-semicolon-and-unclosed-directive-line-and-comment]
+[fixture:
+click-statements/erased-click-then-directive-and-semicolon-and-unclosed-directive-line-and-comment]
+[fixture:
+click-statements/erased-click-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-statement]
+[fixture:
+click-statements/erased-click-in-flow-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-end]
+[fixture:
+click-statements/erased-click-in-global-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-end]
+[fixture:
+click-statements/erased-click-then-directive-and-semicolon-and-directive-and-comment]
+
+In a flow or in `global`, a `;` after that whitespace is an element, so it
+stays, and the whitespace with it. Without the whitespace it is no element, and
+`;%%{wrap x` is printed without it. A line of only a `;` stays there (see
+[Semicolons](#semicolons)).
+
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-end]
+[fixture:
+click-statements/erased-click-in-global-with-trailing-whitespace-then-semicolon-and-unclosed-directive-line-then-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-and-unclosed-directive-line-then-end]
+[fixture:
+click-statements/erased-click-in-global-then-semicolon-and-unclosed-directive-line-then-end]
 
 `click A href click "/u" ;`, `click A href click "/u"` followed by a tab, and
 `click A href click "/u"%%{init: {}}%% ;` end their line, and so does
