@@ -516,21 +516,36 @@ statements-one-per-line/description-gap-before-member] [fixture:
 statements-one-per-line/style-before-empty-description-member]
 
 Elsewhere, where writing a block as `accDescr:`, or ending the line after it,
-would change which `;` the line rule ignores, the block keeps its braces. Where
-the statements of the line stay on one line, as after a `click`, and no `end`
-moves from it, the rest of the line is spaced as other lines are, except where
-the spacing would change which `;` the rule ignores; a line that would be split
-stays as written. `A-->click;accDescr {%%{b}%%style:#x} subgraph #x%%{d}%%;` is
-printed with the arrow spaced and the block as written.
+would change which `;` the line rule ignores, the block keeps its braces, unless
+the only such `;` is one that is left out where the line is split, as described
+below. Where the statements of the line stay on one line, as after a `click`,
+and no `end` moves from it, the rest of the line is spaced as other lines are,
+except where the spacing would change which `;` the rule ignores; a line that
+would be split stays as written.
+`A-->click;accDescr {%%{b}%%style:#x} subgraph #x%%{d}%%;` is printed with the
+arrow spaced and the block as written.
 
 [fixture: statements-one-per-line/arrows-spaced-beside-description-in-braces]
 
-Where a line is split after such a block, a `;` that the rule ignored as written
-and would read on the split line is left out if spaces or tabs stand between the
-name of an entity and the `;`: without them, it would end the entity. After
-`A-->click;`, `accDescr {%%{b}%%style:#x} #x ;` is printed with `#x` on a line
-of its own. Where the `;` touches the name, as in `#x;`, the block keeps its
-braces and the line stays on one line.
+The blocks of such a line that have a directive before their `{` or their text
+are decided together. In
+`A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};`, the line end after
+the first description would let mermaid.js read the last `;`, which the second,
+written as `accDescr:`, would then take into its text. Both blocks keep their
+braces, and the arrow is spaced, also where a statement such as `C-->D;` stands
+between them.
+
+[fixture: statements-one-per-line/two-blocks-beside-arrow-kept-in-braces]
+[fixture:
+statements-one-per-line/swimlane-two-blocks-beside-arrow-kept-in-braces]
+[fixture: statements-one-per-line/statement-between-blocks-kept-in-braces]
+
+Where a line is split after a block that is written as `accDescr:`, a `;` that
+the rule ignored as written and would read on the split line is left out if
+spaces or tabs stand between the name of an entity and the `;`: without them, it
+would end the entity. After `A-->click;`, `accDescr {%%{b}%%style:#x} #x ;` is
+printed with `#x` on a line of its own. Where the `;` touches the name, as in
+`#x;`, the block keeps its braces and the line stays on one line.
 
 [fixture: statements-one-per-line/spaced-semicolon-after-entity-name-left-out]
 [fixture:
@@ -538,10 +553,11 @@ statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
 [fixture:
 statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
 
-Where a subgraph title holds a `;` that the line rule ignores, and only spaces
-and tabs follow it on its line, the line is decided as it is without them, since
-they are not printed. After a name of one word they decide the id of the
-subgraph, so one space stays there (see [Subgraph header](#subgraph-header)).
+Where a subgraph title ends in one `;` that the line rule ignores, and only
+spaces and tabs follow it on its line, the line is decided as it is without
+them, since they are not printed. After a name of one word they decide the id of
+the subgraph, so they are not left out there (see
+[Subgraph header](#subgraph-header)).
 
 [fixture: statements-one-per-line/title-spaces-after-ignored-semicolon]
 
