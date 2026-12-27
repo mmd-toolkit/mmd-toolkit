@@ -1,6 +1,6 @@
 import { parse, traverseNodes } from "@mmd-toolkit/parser"
 import type { AtomLayout } from "./atoms.ts"
-import { minOf } from "./collections.ts"
+import { minOf, readOnceEach } from "./collections.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
 import { shortestNumber } from "./number-form.ts"
@@ -17,6 +17,7 @@ import {
   skipRemoved,
   textRead,
   textReadBeforeLineRule,
+  readOffsetBeforeLineRule,
 } from "./source.ts"
 
 /**
@@ -990,10 +991,57 @@ function readByOldestVersion(source: Source, from: number, to: number): string {
   if (again === undefined) return textRead(source, from, to)
   return textRead(
     again,
-    textReadBeforeLineRule(source, 0, from).length,
-    textReadBeforeLineRule(source, 0, to).length,
+    readOffsetBeforeLineRule(source, from),
+    readOffsetBeforeLineRule(source, to),
   )
 }
+
+/**
+ * The first offset up to which the text that 10.9.8 reads from `from` answers
+ * `isRead`, or one past the end of the text. A longer stretch reads what a
+ * shorter one reads and more, so the stretch is doubled until it answers and
+ * the offset is found by halving: no reading is much longer than the one that
+ * is looked for, however many statements ask.
+ */
+function findReadingOffset(
+  source: Source,
+  from: number,
+  isRead: (read: string) => boolean,
+): number {
+  /** Whether the text read up to `to` answers. */
+  function reads(to: number): boolean {
+    return isRead(readByOldestVersion(source, from, to))
+  }
+
+  const end = source.text.length + 1
+  let low = from
+  let length = 1
+  while (from + length < end && !reads(from + length)) {
+    low = from + length + 1
+    length *= 2
+  }
+  let high = Math.min(from + length, end)
+  while (low < high) {
+    const middle = (low + high) >>> 1
+    if (reads(middle)) high = middle
+    else low = middle + 1
+  }
+  return low
+}
+
+// The two offsets below are asked from every line of `%%` after a statement,
+// and reading up to each line takes time in the square of their number. So
+// each is found once for the statement.
+
+/** Where 10.9.8 has read text from `from` on. */
+const findTextReadOffset = readOnceEach((source: Source, from: number) =>
+  findReadingOffset(source, from, (read) => read.trim() !== ""),
+)
+
+/** Where 10.9.8 has read a line with text from `from` on. */
+const findValueLineOffset = readOnceEach((source: Source, from: number) =>
+  findReadingOffset(source, from, (read) => read.trimStart().includes("\n")),
+)
 
 /**
  * Whether the second removal of 10.9.8 leaves only whitespace from `from` to
@@ -1007,7 +1055,7 @@ export function leavesOnlyWhitespace(
 ): boolean {
   return (
     readOnceMore(source).source !== undefined &&
-    readByOldestVersion(source, from, to).trim() === ""
+    to < findTextReadOffset(source, from)
   )
 }
 
@@ -1083,9 +1131,29 @@ export function readsAccValueBefore(
   statement: BodyItem,
   offset: number,
 ): boolean {
-  return readByOldestVersion(source, findColonEnd(source, statement), offset)
-    .trimStart()
-    .includes("\n")
+  return offset >= findValueLineOffset(source, findColonEnd(source, statement))
+}
+
+const readsBarePercentsFrom = readOnceEach((source: Source, from: number) => {
+  const end = findValueLineOffset(source, from)
+  return readByOldestVersion(source, from, end).trim() === "%%"
+})
+
+/**
+ * Whether the value that 10.9.8 reads for the empty `accTitle:` or `accDescr:`
+ * statement of a pie chart or a gitGraph is a line of `%%` alone. That version
+ * reads it where the comment lines are removed, so a `%%` above it that loses
+ * the spaces after it gives the same value (docs/compatibility.md, A line of
+ * `%%` alone).
+ */
+export function readsBarePercentsAsAccValue(
+  source: Source,
+  statement: BodyItem,
+): boolean {
+  return (
+    diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
+    readsBarePercentsFrom(source, findColonEnd(source, statement))
+  )
 }
 
 /**
