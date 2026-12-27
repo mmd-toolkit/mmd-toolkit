@@ -20083,15 +20083,16 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
 
     The blocks are read in one reading from the first such block, without
     restarting at a later block. Where a block leaves a string or a section
-    open, the normal layout is printed only if 10.9.8 draws the same from it as
-    from the written text, for which three parts of the text that it reads are
-    compared. If one of them differs, the text stays as written from the first
-    block that leaves something open, and a description block in that text stays
-    a block.
+    open, the normal layout is printed only if three parts of the text that
+    10.9.8 reads are the same in it as in the written text, since a change of
+    one of them can change what that version draws. Otherwise the text stays as
+    written from the first block that leaves something open, and a description
+    block in that text stays a block.
 
-    - The title and the description for accessibility that are drawn: the last
-      `accTitle`, and the last `accDescr` with a text. They are compared without
-      the whitespace at their ends and with each run of whitespace as one space.
+    - The title and the description for accessibility: the last `accTitle`, and
+      the last `accDescr` with a text, which are the ones drawn. They are
+      compared without the whitespace at their ends and with each run of
+      whitespace as one space.
 
       [fixture:
       pie/accessibility-lines/open-yaml-description-later-value-in-comment-kept]
