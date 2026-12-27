@@ -25,7 +25,6 @@ import {
   isDroppedSemicolon,
   isFirstOnItsLine,
   joinsIntoUnreadDirectionLine,
-  keepsDirectionBreak,
   lineEndOf,
   lineStartOf,
   spansKeptBreaks,
@@ -659,7 +658,7 @@ export function layoutErStatement(
     ),
     rules,
     outdented: new Set(),
-    lineBreaks: keepsDirectionBreak(source, start) ? "kept" : "joined",
+    lineBreaks: "joined",
     printsColonsSpaced,
     writtenGapsBefore:
       statement.type === "ErClassStatement"

@@ -1172,17 +1172,23 @@ value that is tried first, in a requirement diagram] [test: requirement: U+2029
 past a `direction` with a value that is tried first on the line of the value, in
 a requirement diagram]
 
-They are joined where a later direction line gives the direction instead: where
-one that does not start with `%%` follows among the statements of the diagram.
-They are joined too where only lines that start with `%%` follow and the last of
-them has another value than this line. Where it has the value of this line, the
-line breaks stay, since it can be printed as a comment, and this line then gives
-the direction.
+They are joined where the line does not give the direction: where another
+direction line follows among the statements of the diagram and where the line
+starts with `%%` and is printed as a comment. The last direction line gives the
+direction, also one that starts with `%%`: it stays on its line where the
+direction would change without it (see
+[Statements one per line](#statements-one-per-line)).
 
 [fixture: direction/value-that-a-later-direction-follows-joined] [fixture:
-direction/value-before-a-percent-line-with-its-value-kept] [fixture:
+direction/value-before-a-percent-line-with-its-value-joined] [fixture:
 direction/value-before-a-percent-line-with-the-joined-value-joined] [fixture:
-direction/value-before-a-percent-line-with-a-third-value-joined]
+direction/value-before-a-percent-line-with-a-third-value-joined] [fixture:
+direction/value-before-a-percent-line-on-a-semicolon-line-joined] [fixture:
+direction/percent-value-before-one-tried-first-that-is-a-comment-joined]
+[fixture:
+direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
+[fixture:
+direction/percent-value-before-one-tried-first-after-a-description-block-kept]
 
 A direction line with a comment, or a directive that starts a line after the
 line of `direction`, keeps its line breaks and indents structural continuations
@@ -1484,16 +1490,16 @@ first case, since mermaid.js removes the directive before the comment line. A
 line break between `direction` and the value that does not stay is printed as a
 space, with the directives there as written, also where the statement goes to a
 line of its own. The direction does not change where the direction statement
-before it that stays a statement has the same value as written, or has it once a
-line break before its value, or a U+2028 or U+2029 after it, is printed as a
-space, where the other rules print it so; in the second case the space is
-printed (see [Direction](#direction)). Elsewhere this rule keeps nothing, and a
-statement that no other rule keeps goes to a line of its own, which draws the
-same. A direction statement on a line that a comment or a directive joins to
-another line stays there, and counts for that question. A direction statement
-that follows a description block that is printed with the `:` goes to a line of
-its own instead, and does not count for it. mermaid.js removes no comment line
-that starts with `%%{`, so a text that still starts so once its directives are
+before it that stays a statement gives the same value as it is printed, or gives
+it once a U+2028 or U+2029 after its value is printed as a space, where the
+other rules print it so; in the second case the space is printed (see
+[Direction](#direction)). Elsewhere this rule keeps nothing, and a statement
+that no other rule keeps goes to a line of its own, which draws the same. A
+direction statement on a line that a comment or a directive joins to another
+line stays there, and counts for that question. A direction statement that
+follows a description block that is printed with the `:` goes to a line of its
+own instead, and does not count for it. mermaid.js removes no comment line that
+starts with `%%{`, so a text that still starts so once its directives are
 removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
 way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
 written where `{}` would join the line with a direction line (see

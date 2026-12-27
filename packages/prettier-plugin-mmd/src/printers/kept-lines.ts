@@ -5468,7 +5468,7 @@ export function findPercentDirectionLines(
       others === undefined
         ? [unset]
         : [
-            others.direction,
+            directionAsPrinted(source, others),
             directionWhereFree(source, others, printedWithoutLasts),
           ]
     if (!given.includes(last.direction)) lines.push(lineOf(last))
@@ -5481,8 +5481,8 @@ export function findPercentDirectionLines(
  * stands in it, or a line break between `direction` and the value stays, on a
  * line that is printed as written or where the printer of the statement keeps
  * it. A line break inside a directive is none, since mermaid.js removes the
- * directive before it reads the lines, and one that only a `~` word keeps is not
- * asked for.
+ * directive before it reads the lines. One that only a `~` word keeps is not
+ * asked for, nor is one that stays for the value (`withDirectionBreaks`).
  */
 export function isDirectionPrintedOverLines(
   source: Source,
@@ -5607,11 +5607,24 @@ function holdsLineBreakReadAsOne(
 }
 
 /**
- * The value that mermaid.js takes from a direction statement as it is printed
- * where its value need not stay: a line break before the value
- * (`keepsDirectionBreak`) and a U+2028 or U+2029 after it (`lastDirections`)
- * can be printed as a space then, and the lexer takes the first of the values
- * that these spaces bring to it.
+ * The value that mermaid.js takes from a direction statement that is not the
+ * last of its list, as it is printed: its line breaks are joined where nothing
+ * else keeps them (`withDirectionBreaks`).
+ */
+function directionAsPrinted(
+  source: Source,
+  statement: PercentDirectionStatement,
+): string {
+  const joined = isDirectionPrintedOverLines(source, statement)
+    ? undefined
+    : directionOnOneLine(source, statement)
+  return joined ?? statement.direction
+}
+
+/**
+ * `directionAsPrinted` where the value need not stay: a U+2028 or U+2029 after
+ * it can be printed as a space then (`lastDirections`), and the lexer takes the
+ * first of the values that the space brings to it.
  */
 function directionWhereFree(
   source: Source,
@@ -5619,11 +5632,8 @@ function directionWhereFree(
   printed: () => ReadPrinting,
 ): string {
   const given = [
-    statement.direction,
+    directionAsPrinted(source, statement),
     spacedDirection(source, statement, printed),
-    isDirectionPrintedOverLines(source, statement)
-      ? undefined
-      : directionOnOneLine(source, statement),
   ]
   return directionRuleOf(source)!.values.find((value) => given.includes(value))!
 }
@@ -6346,48 +6356,46 @@ function isPrintedAsComment(
   )
 }
 
-const keptDirectionBreaksBySource = new WeakMap<Source, ReadonlySet<number>>()
+/** The last direction statement of each list of a source, found once. */
+const directionListEndsBySource = new WeakMap<Source, ReadonlySet<Node>>()
 
 /**
- * Whether the line breaks between `direction` and the value stay in the
- * direction statement at `start`, of an ER or a requirement diagram, since one
- * line would give the diagram another direction (docs/er.md and
- * docs/requirement.md, Direction).
+ * Whether the statement is the last direction statement of its list, whose value
+ * mermaid.js takes (see `directionLists`).
  */
-export function keepsDirectionBreak(source: Source, start: number): boolean {
-  let found = keptDirectionBreaksBySource.get(source)
-  if (found === undefined) {
-    found = findKeptDirectionBreaks(source)
-    keptDirectionBreaksBySource.set(source, found)
+function endsDirectionList(source: Source, statement: Node): boolean {
+  let ends = directionListEndsBySource.get(source)
+  if (ends === undefined) {
+    ends = new Set(directionLists(source).flatMap((list) => list.slice(-1)))
+    directionListEndsBySource.set(source, ends)
   }
-  return found.has(start)
+  return ends.has(statement)
 }
 
 /**
- * The offsets of the direction statements whose line breaks before the value
- * stay (`keepsDirectionBreak`): one line would give another value
- * (`directionOnOneLine`), only direction statements that start with `%%` follow
- * in the same list, and the last of the list has the value that is written. A
- * later one that starts with `%%` can be printed as a comment line, and the
- * statement gives the direction then. With another value, the last one either
- * stays a statement or repeats the value that one line gives.
+ * The layout of an ER or a requirement statement as it is printed: `layout`,
+ * with the line breaks as written in a direction statement that would give
+ * another direction on one line (docs/er.md and docs/requirement.md,
+ * Direction). Only the last statement of a list gives the direction, and only
+ * where it is not printed as a comment. The functions that lay a statement out
+ * do not ask this, since the kept lines ask them (`layoutDirectionStatement`),
+ * and which statements are printed as comments depends on the kept lines.
  */
-function findKeptDirectionBreaks(source: Source): ReadonlySet<number> {
-  const found = new Set<number>()
-  for (const directions of directionLists(source)) {
-    const from = directions.findLastIndex(
-      (statement) => !startsWithPercents(source, statement),
-    )
-    const last = directions.at(-1)
-    for (const statement of directions.slice(Math.max(from, 0))) {
-      if (
-        statement.direction === last?.direction &&
-        directionOnOneLine(source, statement) !== undefined
-      )
-        found.add(statement.range[0])
-    }
-  }
-  return found
+export function withDirectionBreaks(
+  source: Source,
+  statement: ErStatement | RequirementStatement,
+  layout: AtomLayout,
+): AtomLayout {
+  if (
+    statement.type !== "ErDirectionStatement" &&
+    statement.type !== "RequirementDirectionStatement"
+  )
+    return layout
+  return endsDirectionList(source, statement) &&
+    directionOnOneLine(source, statement) !== undefined &&
+    !isPrintedAsComment(source, statement)
+    ? { ...layout, lineBreaks: "kept" }
+    : layout
 }
 
 /**
