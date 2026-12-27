@@ -72,6 +72,7 @@ import {
   findFirstIndex,
   findSeparatorGapAround,
   findTokensBetween,
+  findCommentEndingAt,
   findTriviaAt,
   isSeparatorGapBeforeMark,
 } from "./source.ts"
@@ -1317,16 +1318,23 @@ export function isReadOnSplitLine(source: Source, offset: number): boolean {
   return !isIgnoredByLineRule(source, offset, from)
 }
 
+/** Where the text before `offset` ends, without spaces and tabs. */
+function endOfTextBefore(source: Source, offset: number): number {
+  let end = offset
+  while (isSpaceOrTab(source.text[end - 1])) end--
+  return end
+}
+
 /**
  * The `;` from `start` to `end` that the line rule ignores as written and reads
  * where the printed line runs from `from` to `lineEnd`, as where a statement
  * moves to a line of its own or a line is split after a description block, and
- * that then change what the text before them is: one that ends
- * an entity (common.md, Entities), or that a name ending in a click reads as
- * its own text (diagrams/agentflow.md, Names, strings, and click text). A `;`
- * of a comment is not among them, since a comment holds it either way. Only the
- * line of `from` is printed otherwise than as written, so none of a later line
- * is among them.
+ * that then change what the text before them is: one that ends an entity, also
+ * across spaces and tabs, which are not printed (common.md, Entities), or that a
+ * name ending in a click reads as its own text (diagrams/agentflow.md, Names,
+ * strings, and click text). A `;` of a comment, or one right after a comment, is
+ * not among them, since the comment holds it. Only the line of `from` is printed
+ * otherwise than as written, so none of a later line is among them.
  */
 export function findSemicolonsReadFrom(
   source: Source,
@@ -1340,8 +1348,10 @@ export function findSemicolonsReadFrom(
     (offset) =>
       start <= offset &&
       offset < last &&
-      (endsEntityName(source, offset) || joinsClickName(source, offset)) &&
+      (endsEntityName(source, endOfTextBefore(source, offset)) ||
+        joinsClickName(source, offset)) &&
       findTriviaAt(source, offset)?.type !== "Comment" &&
+      findCommentEndingAt(source, offset + 1) === undefined &&
       !isIgnoredByLineRule(source, offset, from, lineEnd),
   )
 }

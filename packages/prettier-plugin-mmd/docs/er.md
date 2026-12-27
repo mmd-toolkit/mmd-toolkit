@@ -1365,13 +1365,18 @@ A direction statement whose text before `direction` starts with `%%`, as the
 `%% direction LR` after a description block does, is a comment at the start of a
 line, which mermaid.js removes. Such a statement stays on the line of the
 statement before it, and that line keeps its statements together, in two cases:
-where a comment line stands between its words, since the value would stay behind
-that line, and where it is the last direction statement of a diagram or a
-subgraph and the direction would change without it. Elsewhere this rule keeps
-nothing, and a statement that no other rule keeps goes to a line of its own,
-which draws the same. A directive between its words, with or without a line
-break, changes none of this, since mermaid.js removes directives before comment
-lines. A direction statement on a line that a comment or a directive joins to
+where a comment line stands in it, or a line break between `direction` and the
+value stays, as beside a directive there, since what follows would stay behind
+where the first line is a comment, and where it is the last direction statement
+of a diagram or a subgraph and the direction would change without it. A line
+break inside a directive does not count for the first case, since mermaid.js
+removes the directive before the comment line. The direction does not change
+where the direction statement before it that stays a statement has the same
+value as written, or has it once a U+2028 or U+2029 after its value is printed
+as a space, where the other rules print it so; in the second case the space is
+printed (see [Direction](#direction)). Elsewhere this rule keeps nothing, and a
+statement that no other rule keeps goes to a line of its own, which draws the
+same. A direction statement on a line that a comment or a directive joins to
 another line stays there, and counts for that question. A direction statement
 that follows a description block that is printed with the `:` goes to a line of
 its own instead, and does not count for it. mermaid.js removes no comment line
@@ -1398,7 +1403,29 @@ direction line that starts with %% on a line of its own where it gives the
 direction that the diagram has] [test: ER: keeps a direction line with TB that
 starts with %% on its line in a subgraph] [test: ER: keeps a direction line over
 lines that starts with %% before a later direction] [test: ER: keeps the last
-direction line where an earlier one stays at the first column] [fixture:
+direction line where an earlier one stays at the first column] [test: ER: puts a
+direction line that starts with %% on a line of its own where a space gives its
+value to the line before] [test: ER: puts a direction line that starts with %%
+on a line of its own where a space gives its value to the line before in a
+subgraph] [test: ER: puts a direction line that starts with %% on a line of its
+own where a space gives its value to the line before whose value stands after a
+line break] [test: ER: keeps a direction line that starts with %% where a word
+follows the U+2028 of the line before] [test: ER: keeps a direction line that
+starts with %% where an ignored `;` keeps the U+2028 of the line before] [test:
+ER: keeps a direction line that starts with %% where the value of the line
+before stands on another line] [test: ER: keeps a direction line that starts
+with %% where a space gives another value to the line before] [test: ER: keeps a
+direction line that starts with %% that a line break beside a directive splits]
+[test: ER: puts a direction line that starts with %% and holds a directive with
+a line break on a line of its own] [test: ER: keeps a direction line that starts
+with %% where the line before is printed as written] [test: ER: keeps a
+direction line that starts with %% that a comment line after its value splits]
+[test: ER: keeps a direction line that starts with %% where a comment joins the
+line of the value before] [test: ER: keeps a direction line that starts with %%
+where a comment in the block before keeps the line before] [test: ER: keeps a
+direction line that starts with %% where the line rule keeps the block before
+the line before] [test: ER: puts a direction line that starts with %% on a line
+of its own where an ignored `;` stands on a line before] [fixture:
 statements-one-per-line/percent-direction-directive-over-lines-split]
 
 ### Blank lines
@@ -2130,6 +2157,79 @@ and `direction TB` differently (see
 direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
 [fixture: direction/case-bt-rl-kept]
+
+A U+2028 or U+2029 in a direction line whose value is taken stays where the text
+after it, up to the next U+2028, U+2029, or line break, holds `direction` and
+then a value that mermaid.js tries before the value of the line, also where the
+whitespace between the two holds a line break, a U+2028, or a U+2029. Directives
+are left out. mermaid.js tries `TB`, `BT`, `RL`, and `LR` in this order, in any
+case, and the first of them that the line holds gives the direction. With a
+space in place of the character, `direction LR`, U+2028, and `[direction TB]`
+would give the direction `TB`.
+
+[test: U+2028 in a direction line before a value that is tried first, in an ER
+diagram] [test: U+2029 in a direction line before a value that is tried first,
+in an ER diagram] [test: U+2028 in a direction line before `BT`, in an ER
+diagram] [test: U+2028 in a direction line before `RL`, in an ER diagram] [test:
+U+2028 in a direction line before a value in lower case, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after
+another U+2028, in an ER diagram] [test: U+2028 in a direction line before a
+`direction` that holds a directive, in an ER diagram] [test: U+2028 in a
+direction line before a value that is tried later, in an ER diagram] [test:
+U+2028 in a direction line before the same value, in an ER diagram] [test:
+U+2028 in a direction line before a value past the next U+2028, in an ER
+diagram] [test: U+2028 in a direction line before a `direction` whose value
+stands after a U+2029, in an ER diagram] [test: U+2028 in a direction line
+before a value past the next U+2029, in an ER diagram] [test: U+2028 in a
+direction line before a value past the next line break, in an ER diagram] [test:
+U+2028 in a direction line of a subgraph before a value that is tried first, in
+an ER diagram] [test: U+2028 in a direction line before a `direction` whose
+value stands after a line break, in an ER diagram]
+
+The value of a direction line is taken where no other direction line follows it
+among the statements of the diagram, or of the subgraph that holds it, not
+counting those of nested subgraphs. A direction line that starts with `%%` and
+is printed on a line of its own, where it is a comment (see
+[Statements one per line](#statements-one-per-line)), is not counted. Where it
+is printed so because the space gives the line before it its value, that line is
+printed with the space. Elsewhere this does not apply.
+
+[test: U+2028 in a direction line that another follows, in an ER diagram] [test:
+U+2028 in a direction line that follows another, in an ER diagram] [test: two
+direction lines with a U+2028 that a third follows, in an ER diagram] [test:
+U+2028 in a direction line that another with a U+2028 follows, in an ER diagram]
+[test: U+2028 in a direction line that another follows in its subgraph, in an ER
+diagram] [test: U+2028 in a direction line of a subgraph that one outside it
+follows, in an ER diagram] [test: U+2028 in a direction line that only one in a
+subgraph follows, in an ER diagram] [test: U+2028 in a direction line of a
+subgraph that only one in a nested subgraph follows, in an ER diagram] [test:
+U+2028 in a direction line of a subgraph before one with the same id, in an ER
+diagram] [test: U+2028 in a direction line before a `%%` line that is printed as
+a comment, in an ER diagram] [test: U+2028 in a direction line before a `%%`
+line that stays on its line, in an ER diagram] [test: ER: puts a direction line
+that starts with %% on a line of its own where a space gives its value to the
+line before]
+
+It does not apply either where the gap between `direction` and the value is not
+printed on one line, as where a comment line stands there, or a directive with a
+line break beside it, or where a U+2028 or U+2029 stays there: what starts at
+the first `direction` cannot reach the later one across it. A line break inside
+a directive does not count, since mermaid.js removes the directive before it
+reads the line. A line break there that is printed as a space, with the U+2028
+and U+2029 beside it, does not stop the line.
+
+[test: U+2028 in a direction line after a kept U+2028 before its value, in an ER
+diagram] [test: U+2028 in a direction line after a comment line before its
+value, in an ER diagram] [test: U+2028 in a direction line after a U+2028 and a
+line break before its value, in an ER diagram] [test: U+2028 in a direction line
+after a line break before its value, in an ER diagram] [test: U+2028 in a
+direction line after a directive and a line break before its value, in an ER
+diagram] [test: U+2028 in a direction line after a U+2029, a directive, and a
+line break before its value, in an ER diagram] [test: U+2028 in a direction line
+after a directive before its value, in an ER diagram] [test: U+2028 in a
+direction line after a directive that holds a line break before its value, in an
+ER diagram] [test: U+2029 in a direction line after a line break that a
+semicolon keeps before its value, in an ER diagram]
 
 A value written on a later line is printed after `direction` on one line. Rules
 1 to 3 give that line break no form, and
@@ -3516,6 +3616,37 @@ Blank lines and comment lines keep their usual layout around the statement (see
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
+Where the `;` that is dropped stands on a later line than the last style, the
+comment lines between them stay, after the statement.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/class-def-comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-lines-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/empty-lines-around-a-comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-at-end-of-text]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-in-subgraph]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-semicolon-on-the-line]
+[test: ER: keeps U+2029 at the end of a comment line before the `;` that a style
+statement drops]
+
+Where a directive and a comment line both stand between the last style and that
+`;`, the gap and the `;` stay as written, and the statement keeps its styles as
+written.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-before-a-comment-line-before-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-a-directive-before-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-before-semicolon-kept]
+
 An empty description block follows its usual layout while the style terminator
 is dropped.
 
@@ -3560,6 +3691,8 @@ is an entity, so removing its terminator changes the drawing.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-hex-color-kept]
 
 A directive after the semicolon on the same line keeps the `;`, also where it
 touches the `;`. Where whitespace stands before the directive, the line break
