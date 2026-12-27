@@ -197,6 +197,16 @@ const printedAsSpaces: readonly Example[] = [
     "stateDiagram-v2\n  state\u2028X {\n    A\n  }\n",
     "stateDiagram-v2\n  state X {\n    A\n  }\n",
   ],
+  [
+    "er: U+2028 between direction and its value",
+    "erDiagram\n  Direction\u2028lr\n  A\n",
+    "erDiagram\n  Direction lr\n  A\n",
+  ],
+  [
+    "requirement: U+2028 between direction and its value",
+    "requirementDiagram\n  direction\u2028rl\n",
+    "requirementDiagram\n  direction rl\n",
+  ],
 ]
 
 const keptAsWritten: readonly Example[] = [
@@ -241,19 +251,9 @@ const keptAsWritten: readonly Example[] = [
     "flowchart LR\n  A[\u2028 direction TB]\n",
   ],
   [
-    "er: U+2028 on a line that holds direction",
-    "erDiagram\n  Direction\u2028lr\n  A\n",
-    "erDiagram\n  Direction\u2028lr\n  A\n",
-  ],
-  [
     "requirement: U+2028 before the brace of a requirement",
     "requirementDiagram\n  requirement r\u2028{\n  }\n",
     "requirementDiagram\n  requirement r\u2028{\n  }\n",
-  ],
-  [
-    "requirement: U+2028 on a line that holds direction",
-    "requirementDiagram\n  direction\u2028rl\n",
-    "requirementDiagram\n  direction\u2028rl\n",
   ],
   [
     "c4: U+2028 before a title that holds direction",
