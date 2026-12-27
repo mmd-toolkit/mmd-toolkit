@@ -1,0 +1,8 @@
+---
+"prettier-plugin-mmd": patch
+---
+
+Keep the line break between `direction` and its value in an `erDiagram` or
+`requirementDiagram` where one line would give another direction: `direction`, a
+line break, and `LR direction TB` became `direction LR direction TB`, which
+mermaid.js reads as `TB`.

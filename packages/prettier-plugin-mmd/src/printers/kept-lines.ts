@@ -6285,6 +6285,56 @@ function isPrintedAsComment(
 }
 
 /**
+ * Whether the line breaks between `direction` and the value stay in the
+ * direction statement at `start`, of an ER or a requirement diagram, since one
+ * line would give another direction: the line of the value holds a `direction`
+ * with a value that the lexer tries before it, and no later direction statement
+ * of the same list takes the value instead (docs/er.md and docs/requirement.md,
+ * Direction). Of the later ones that start with `%%`, only the last one counts,
+ * and only with a third value: whether it stays a statement is decided with the
+ * kept lines, which ask the layout, and so this. It does where its value is not
+ * that of this statement, and with the value that one line would give it could
+ * go to a comment line in a second formatting.
+ */
+export function keepsDirectionBreak(source: Source, start: number): boolean {
+  const holders = nodesAt(source, start)
+  const statement = holders.find(
+    (node) =>
+      node.type === "ErDirectionStatement" ||
+      node.type === "RequirementDirectionStatement",
+  )
+  if (statement === undefined) return false
+  const [, to] = directionValueGap(source, statement)
+  const { values } = directionRuleOf(source)!
+  const joinedValue = values
+    .slice(0, values.indexOf(statement.direction))
+    .find((value) =>
+      startsDirectionSegment(source, to, lineEndOf(source, to), [value]),
+    )
+  if (joinedValue === undefined) return false
+  const list = holders.find(
+    (node) =>
+      node.type === "ErDiagram" ||
+      node.type === "RequirementDiagram" ||
+      node.type === "ErSubgraphStatement",
+  )!
+  const statements: readonly (ErStatement | RequirementStatement)[] = list.body
+  const directions = statements.filter(
+    (other) =>
+      other.type === "ErDirectionStatement" ||
+      other.type === "RequirementDirectionStatement",
+  )
+  return (
+    directions.every(
+      (other) =>
+        other.range[0] <= statement.range[0] ||
+        startsWithPercents(source, other),
+    ) &&
+    [statement.direction, joinedValue].includes(directions.at(-1)!.direction)
+  )
+}
+
+/**
  * Whether what stands between `direction` and the value, from `from` to `to`,
  * keeps the line from being read across it: a line break, a U+2028, or a U+2029
  * that stays. A flowchart and an agentflow diagram print a line break as

@@ -6498,6 +6498,16 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  classDef c fill:#f00; direction\n    BT;\u2029[direction TB]\n  A ||--o{ B : x\n",
   ],
   [
+    "U+2028 after the value on a later line, before a `direction` with a value that is tried first, in an ER diagram",
+    "erDiagram\ndirection\nLR\u2028direction TB\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028direction TB\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2029 past a `direction` with a value that is tried first on the line of the value, in an ER diagram",
+    "erDiagram\ndirection\nLR direction\u2029TB\nA ||--o{ B : x\n",
+    "erDiagram\n  direction\n    LR direction\u2029TB\n  A ||--o{ B : x\n",
+  ],
+  [
     "U+2028 in a direction line before a `%%` line that is printed as a comment, in an ER diagram",
     "erDiagram\ndirection LR\u2028[direction TB]\naccDescr {\na} %% direction LR\nA ||--o{ B : x\n",
     "erDiagram\n  direction LR\u2028[direction TB]\n  accDescr: a\n  %% direction LR\n  A ||--o{ B : x\n",
@@ -7558,6 +7568,16 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirement: U+2029 in a direction line after a line break that a semicolon keeps before its value, in a requirement diagram",
     "requirementDiagram\nclassDef c fill:#f00; direction\nBT;\u2029[direction TB]\nelement a {\n}\n",
     "requirementDiagram\n  classDef c fill:#f00; direction\n    BT;\u2029[direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in a requirement diagram",
+    "requirementDiagram\ndirection\nLR\u2028direction TB\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028direction TB\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2029 past a `direction` with a value that is tried first on the line of the value, in a requirement diagram",
+    "requirementDiagram\ndirection\nLR direction\u2029TB\nelement a {\n}\n",
+    "requirementDiagram\n  direction\n    LR direction\u2029TB\n  element a {\n  }\n",
   ],
   [
     "requirement: U+2028 in a direction line before a `%%` line that is printed as a comment, in a requirement diagram",
