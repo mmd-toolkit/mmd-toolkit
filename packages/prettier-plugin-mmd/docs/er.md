@@ -287,11 +287,12 @@ Apart from the spacing between the parts of an attribute, the attributes of a
 block whose `}` stands on such a line and a subgraph whose `end` stands on such
 a line are kept as written.
 
-A line that holds a `;` and stays as written for no other reason is formatted,
-and so is the line of a subgraph header that holds an empty description block
-and the line of an `accTitle` or `accDescr` whose text goes to the `:` and then
-holds `direction`, where that line or the line of the text holds a `;` or a
-`%%`; the statements of such a line stay together on it (see
+A line that holds a `;` outside closed directives that stays, and that no other
+rule keeps as written, is formatted, and so is the line of a subgraph header
+that holds an empty description block and the line of an `accTitle` or
+`accDescr` whose text goes to the `:` and then holds `direction`, where that
+line or the line of the text holds a `;` or a `%%`; the statements of such a
+line stay together on it (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A block on it
 is printed as a block. An attribute on the line of its `{` stays there where
 that line is one of these lines, after one space, also where the source has none
@@ -299,9 +300,9 @@ there, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 inside of braces on one line. The spaces and tabs after a `{` that ends its line
 are dropped. A block that holds attributes and is written on one line stays on
 one line, with one space before its `}` (`T {int a}` on such a line is
-`T { int a }`), except on a line that holds a `;`, where its `}` goes to a line
-of its own unless a statement follows it on the line or a `;` outside a
-directive stays after it (see
+`T { int a }`), except on a line that holds a `;` outside closed directives that
+stays, where its `}` goes to a line of its own unless a statement follows it on
+the line or a `;` outside a directive stays after it (see
 [Statements one per line](#statements-one-per-line)). The attributes do not stay
 on the line of the `{`, though, where printing them there would make a direction
 line of that line, which mermaid.js rejects: printing drops a U+2028 or a U+2029
@@ -314,6 +315,8 @@ attributes there.
 
 [fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
 statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture:
+statements-one-per-line/dropped-style-semicolon-after-a-block-splits-line]
 [test: ER: keeps an attribute on the line of its `{` where U+2028 after a
 directive stays] [test: ER: keeps an attribute on the line of its `{` where
 U+2028 before a directive stays] [test: ER: keeps two attributes on the line of
@@ -592,10 +595,10 @@ attribute-spacing/directive-inside-kept] [fixture:
 attribute-spacing/comment-continuation-with-multiline-value] [fixture:
 attribute-spacing/directive-continuation-tabs]
 
-A `;` keeps the statements of its line together and stays where it is (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), but it does not
-keep the indentation of a continuation: the continuation of an attribute that
-holds a `;` in a string is aligned as any other.
+A `;` outside closed directives that stays keeps the statements of its line
+together (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)),
+but it does not keep the indentation of a continuation: the continuation of an
+attribute that holds a `;` in a string is aligned as any other.
 
 [fixture: attribute-spacing/semicolon-continuation-aligned]
 

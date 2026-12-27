@@ -1,12 +1,15 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
 import type {
   Node,
+  Range,
   SequenceDiagram,
+  SequenceParticipantStatement,
   SequenceStatement,
   Token,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printedToken } from "./spelling.ts"
+import type { AtomLayout } from "./atoms.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import type { BlockRules, PrintedBlock } from "./blocks.ts"
@@ -16,6 +19,7 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
+import { nodesAt } from "./kept-lines.ts"
 import { expectToken } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import type { Line } from "./lines.ts"
@@ -27,6 +31,7 @@ import {
 import type {
   SequenceBodyBlockStatement,
   SequenceSectionBlockStatement,
+  SequenceSimpleStatement,
 } from "./sequence-statements.ts"
 import {
   classifySequenceStatement,
@@ -91,11 +96,7 @@ export function printSequence(
         source,
         formatDataBlocks(
           source,
-          layoutSequenceStatement(
-            source,
-            statement,
-            findSequencePrintedEnd(source, statement),
-          ),
+          layoutSimpleStatement(source, statement),
           statement.range,
           {
             kept: findSequenceKeptLines(source),
@@ -306,6 +307,43 @@ function sequenceBlockRules(
     dropsTrailingLineSeparators: true,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
+  }
+}
+
+/** The layout of a statement that holds no other, before its data block. */
+function layoutSimpleStatement(
+  source: Source,
+  statement: SequenceSimpleStatement,
+): AtomLayout {
+  return layoutSequenceStatement(
+    source,
+    statement,
+    findSequencePrintedEnd(source, statement),
+  )
+}
+
+/**
+ * The participant statement that holds `offset`, and its layout as the printer
+ * builds it, for what is asked before the statement is printed (see
+ * `findMovedClosing`). Building a layout prints no gap, so it asks for the start
+ * of no printed line.
+ */
+export function layoutParticipantAt(
+  source: Source,
+  offset: number,
+): { readonly range: Range; readonly layout: AtomLayout } {
+  const statement = nodesAt(source, offset).find(
+    (node): node is SequenceParticipantStatement =>
+      node.type === "SequenceParticipantStatement",
+  )
+  if (statement === undefined) {
+    throw new Error(
+      `prettier-plugin-mmd: no participant statement holds offset ${offset}`,
+    )
+  }
+  return {
+    range: statement.range,
+    layout: layoutSimpleStatement(source, statement),
   }
 }
 

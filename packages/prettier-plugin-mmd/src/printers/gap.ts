@@ -13,6 +13,7 @@ import {
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
+  findPrintedStatementLineStart,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
@@ -2136,18 +2137,19 @@ function runKindOf(character: string): "digit" | "ascii" | "other" | undefined {
 }
 
 /**
- * Whether the `#` at `offset` follows `:` in a line that holds `style` or
- * `classDef`, that `:`, the `#`, and a `;` in this order: mermaid.js drops the
- * last `;` of such a line only while no whitespace stands before the `#`
- * (common.md, `style` and `classDef` lines).
+ * Whether the `#` at `offset` follows `:` in a printed line that holds `style`
+ * or `classDef` and a `;`: mermaid.js drops the last `;` of a line that holds
+ * `style` or `classDef`, `:`, `#`, and that `;` in this order only while no
+ * whitespace stands before the `#` (common.md, `style` and `classDef` lines).
  */
 function isHashThatFreesSemicolon(source: Source, offset: number): boolean {
   if (source.text[offset] !== "#" || source.text[offset - 1] !== ":") {
     return false
   }
+  // The line ends at its line break, also inside a directive.
   const end = source.text.indexOf("\n", offset)
   const line = source.text.slice(
-    lineStartOf(source, offset),
+    findPrintedStatementLineStart(source, offset),
     end === -1 ? source.text.length : end,
   )
   return (

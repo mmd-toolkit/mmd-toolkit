@@ -262,7 +262,8 @@ mermaid.js が拒否します。
 属性の各部分の間の空白を除き、そのような行に `}` があるブロックの属性と、
 そのような行に `end` がある subgraph は、書かれたまま残します。
 
-`;` を含み、ほかに書かれたまま残る理由がない行は整形します。
+閉じたディレクティブの外にあって残る `;` を含み、
+ほかに書かれたまま残る理由がない行は整形します。
 空の description ブロックがある subgraph の見出しの行も、
 テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行で、
 その行かテキストの行に `;` か `%%` があるものも、同じです。
@@ -277,7 +278,8 @@ mermaid.js が拒否します。
 属性を持つブロックを 1 行に書いたものは 1 行のままで、
 `}` の前に空白が 1 つ入ります（そのような行の `T {int a}` は `T { int a }`
 です）。
-`;` を含む行では、行の上で `}` の後ろに文があるか、
+閉じたディレクティブの外にあって残る `;` を含む行では、
+行の上で `}` の後ろに文があるか、
 ディレクティブの外の `;` が後ろに残る場合を除いて、
 `}` が単独の行に移ります（[1 行に 1 文](#1-行に-1-文)を参照）。
 ただし、属性を `{` の行に印字するとその行が方向の行になる所では、
@@ -293,6 +295,7 @@ mermaid.js はその行を拒否します。
 
 [fixture: statements-one-per-line/semicolon-line-block-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture: statements-one-per-line/dropped-style-semicolon-after-a-block-splits-line]
 [test: ER: keeps an attribute on the line of its `{` where U+2028 after a directive stays]
 [test: ER: keeps an attribute on the line of its `{` where U+2028 before a directive stays]
 [test: ER: keeps two attributes on the line of their `{` where U+2028 before a directive between them stays]
@@ -572,7 +575,7 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 [fixture: attribute-spacing/comment-continuation-with-multiline-value]
 [fixture: attribute-spacing/directive-continuation-tabs]
 
-`;` は、その行の文をひとまとめに残し、`;` 自体も今の位置に残します。
+閉じたディレクティブの外にあって残る `;` は、その行の文をひとまとめに残します。
 詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 しかし継続行の字下げは残しません。
 文字列の中に `;` がある属性の継続行も、ほかと同じにそろえます。

@@ -366,6 +366,8 @@ railroad、swimlane、agentflow、use case。
 | [state](./state.ja.md#ノート)                                                                                            | `themeCSS` がラベルに `white-space: pre` を宣言する、ノートの後ろの行の余白                                                                                                                                                                                                                                                      | 余白をそろえた形                                                                   | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 が別の形を違って描く                                                                                                                                            | [fixture: state/notes/white-space-declared-margins-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [state](./state.ja.md#ノート)                                                                                            | 折り返す幅より長いノートの行の後に空白 1 つがあり、次の行が続くもの                                                                                                                                                                                                                                                              | 空白を取り除いた形                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く。10.9.8 は同じに描く                                                                                        | [fixture: state/notes/over-lines-wide-line-space-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [state](./state.ja.md#複数行の文)                                                                                        | `accTitle:` か `accDescr:`、改行、`direction LR`                                                                                                                                                                                                                                                                                 | `accTitle: direction LR` か `accDescr: direction LR`                               | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、結合したテキストを方向文として読み、タイトルも説明もない図を描く                                               | [fixture: state/multi-line-statements/next-line-direction-title] [fixture: state/multi-line-statements/next-line-direction-description]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| [state](./state.ja.md#複数行の文)                                                                                        | `direction`、改行、`LR direction TB`                                                                                                                                                                                                                                                                                             | `direction LR direction TB`                                                        | [4](./printed-form.ja.md#4-どの決まりも形を決めない所)                       | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、与える形を別の向きで描く。`dagre` でも同じ                                                                     | [fixture: state/multi-line-statements/direction-value-before-one-tried-first-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| [state](./state.ja.md#複数行の文)                                                                                        | `LR --> C` の行の前の、`direction`、改行、`LR direction`                                                                                                                                                                                                                                                                         | `direction LR direction`                                                           | [4](./printed-form.ja.md#4-どの決まりも形を決めない所)                       | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、与える形を遷移なしで描く。`dagre` でも同じ                                                                     | [fixture: state/multi-line-statements/direction-value-before-a-direction-at-the-line-end-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [state](./state.ja.md#複合状態)                                                                                          | `state "d" as X   %%   c`                                                                                                                                                                                                                                                                                                        | `state "d" as X %%   c`                                                            | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にする版の一部: 10.9.8 と 11.7.0 が、もう一方の形では状態の SVG の id を別にする。11.17.2、12.0.0、12.3.0 は同じに描く                                             | [fixture: state/composite-states/alias-comment-gap-before-body-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [state](./state.ja.md#複合状態)                                                                                          | `state X` の次の行の `%%{}`                                                                                                                                                                                                                                                                                                      | `state X %%{}`                                                                     | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 12.0.0、12.3.0 が違う図を描き、10.9.8、11.7.0 がもう一方の形を描くときにエラーで止まる                                                                                 | [fixture: state/composite-states/percent-before-body-drawn]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [state](./state.ja.md#複合状態)                                                                                          | `state X` の次の行の `{%% c`                                                                                                                                                                                                                                                                                                     | `state X { %% c`                                                                   | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にする版の一部: 10.9.8 と 11.7.0 が、もう一方の形では違う図を描く。11.17.2、12.0.0、12.3.0 は同じに描く                                                            | [fixture: state/composite-states/brace-touched-by-comment-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -13252,6 +13254,31 @@ Venn diagram の `title` を始めるディレクティブの後ろのノーブ�
 別の画素と別の SVG で描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
+pie chart、radar chart、packet diagram、architecture diagram、gitGraph、
+cynefin diagram、treemap、Wardley map、treeView、info diagram、
+railroad diagram の `title`、`accTitle:`、`accDescr:` の行では、
+ノーブレークスペースなどの文字の後のディレクティブに、
+`%%` コメントが接することがあります。
+例は `title %%{x}%%%%{y}%%\u00a0%%{z}%%%% d` です。
+フォーマッターがそのコメントの前に空白を置くとき、印字する行では、
+その文字とディレクティブはテキストの一部です。
+そのため、テキストの先頭のディレクティブは、
+ほかのテキストの前と同じように `title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d`
+と印字します。
+コメントがない `title %%{x}%%%%{y}%%\u00a0%%{z}%%` は変えません。
+
+[test: a no-break space before a directive that a comment touches] [test: an
+ideographic space before a directive that a comment touches] [test: a no-break
+space before two directives that a comment touches] [test: several spaces before
+a title whose comment touches a directive] [test: a `;` before a comment that
+follows a directive after a no-break space] [test: an accTitle whose comment
+touches a directive after a no-break space] [test: an accDescr whose comment
+touches a directive after a no-break space] [test: one directive before a
+no-break space and a directive that a comment touches] [test: a comment that has
+its space after a directive after a no-break space] [test: a no-break space
+before a directive and no comment] [test: a comment that touches a no-break
+space after two directives]
+
 class diagram の本体のメンバーは、ディレクティブの後ろの空白のために、
 その表に載っていて、この空白は、空白かタブが書かれたときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与え、ノーブレークスペース、
@@ -19140,7 +19167,7 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、
 行がどこで分かれるかです。
-`;` のある行のテキストは別の行に移さず、2 つの行はつなぎません。
+残る `;` のある行のテキストは別の行に移さず、2 つの行はつなぎません。
 規則はほかの空白を読まないので、残りは通常の規則で印字します。
 行に `;` が 2 つあるときも、
 規則が無視する `;` の後ろにテキストがあるときも同じです。
@@ -19162,8 +19189,8 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [test: runs before the `;` that the line rule ignores and U+2028 after it, in a title of a radar chart]
 
 どちらも受理されるので、変化は図にしか現れません。
-そのため、閉じたディレクティブの外に、
-文を区切る `;` と文の終わりの `;` 以外の `;` を含む行は、
+そのため、閉じたディレクティブの外に、文を区切る `;`、文の終わりの `;`、
+下で消すと述べる `;` 以外の `;` を含む行は、
 規則が当てはまるかどうかにかかわらず、文を行に残し、`;` をその位置に残します。
 規則はほかのトークンの間の空白を読まないので、そこは通常どおり整形します。
 セミコロンの行の規則は、リンクの両側の隙間を読まないので、
@@ -19177,6 +19204,38 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: sequence/comments/semicolon-after-comment-kept]
 [fixture: class/labels/semicolon-line-kept]
 [fixture: state/descriptions-and-labels/semicolon-line-kept]
+
+flowchart、agentflow、sequence、quadrant、xychart は、`;` で文を区切ります。
+ほかの図種では、閉じの `}` か `end` の後ろの、行の規則が無視する `;` は、
+閉じとの間に空白とタブしかなく、印字する行の中でただ 1 つの `;` で、
+その行の残りにも空白とタブしかなければ消します。
+`;` の後ろで自分の行に移る閉じは、その行に数えません。
+`namespace N { class A["style:#x"] { x };}` の最後の `}` がその例です。
+mermaid.js は行を読む前にこの `;` を取り除くので、2 つのテキストは同じに読まれ、
+行は `;` のない行と同じように印字します。
+ただし、`accDescr` ブロックの `}` の後ろと、
+六角形の形の `}}` の後ろの `;` は残します。
+radar の `title style:#x};` のように、
+テキストの文字で何も閉じない `}` の後ろの `;` も残します。
+
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-dropped]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-and-blanks-dropped]
+[fixture: class/member-bodies/namespace-closing-braces-around-ignored-semicolon-dropped]
+[fixture: er/statements-one-per-line/closing-end-ignored-semicolon-dropped]
+[fixture: radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]
+[fixture: eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
+[fixture: c4/statements-one-per-line/dropped-ignored-semicolon-after-a-closing-brace-splits-line]
+[fixture: architecture/semicolons/dropped-ignored-semicolon-after-a-group-modifier]
+[fixture: kanban/labels/blank-id-ignored-semicolon]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-second-on-line-kept]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture: er/statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture: radar/statements-one-per-line/ignored-semicolon-after-a-curve-before-a-comment-kept]
+[fixture: er/statements-one-per-line/ignored-semicolon-after-an-accdescr-block-kept]
+[fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept]
+[fixture: radar/title/ignored-semicolon-after-a-brace-of-the-text-kept]
 
 行に U+2028 も U+2029 もなく、`;` が閉じたディレクティブの中にしかないときは、
 文を、`;` のない行と同じように分けます。
@@ -23186,6 +23245,22 @@ mermaid.js は、次の行の文字を、空白とタブも含めて、
 [test: flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays]
 [test: flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 stays]
 
+flowchart と swimlane の図では、コメント行のすぐ次の行より後の行にあって、
+テキストの終わりにある `;` は、行を残しません。
+整形はその `;` を落とし、`;` のないテキストと同じようにコメント行を置きます。
+コメント行のすぐ次の行で、ディレクティブの外にある `;` は、
+コメント行ごと書かれたまま残します。
+ここで言う行は書かれたままの行で、ディレクティブの中の改行でも終わります。
+
+[test: flowchart: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, two directives, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a line of a semicolon: the `;` is dropped]
+[test: swimlane: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, then a directive with a `;` and a semicolon on one line: the line stays]
+[test: flowchart: a statement, U+2028, a comment, and a line of a semicolon right after it]
+[test: flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a `;` after its close: the `;` is dropped]
+
 コメント行を自分の行に置くときは、その前の U+2028 か U+2029 を除き、
 コメント行とその後の各行を、普通の行と同じように置きます。
 block 図の終わりの `style a fill:#F00`、U+2028、`%% c` は、
@@ -23972,7 +24047,8 @@ YAML 整形は、保護条件付きのフロントマターだけです。
 
 共通の `style`・`classDef` の行規則で保持する行は、区間全体、空白、コメント、
 ディレクティブを保ちます。
-無視するセミコロンも含め `;` を残し、文の区切りとは扱いません。
+無視するセミコロンも含め、`;` は文の区切りとは扱わずに残します。
+例外は、[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものです。
 削除やインラインコメントの移動で、最後に選ばれるセミコロンが変わり得るためです。
 Unicode の区間境界とコメントの終わりは文字として残し、
 CR・LF の変換は他図種と共通の設定に従います。
@@ -24088,7 +24164,8 @@ mermaid.js が、字下げのないディレクティブの行を拒否するた
 規則 1 は、Prettier が空白だけの行を空行にするのと同じくその行を空にし、
 ブロックの最初では行ごと除きます。
 コメントを移して `comment-takes-line-break` の差異を修復しません。
-C4 はすべてのセミコロンを保ちます。
+C4 は、[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものを除いて、
+すべてのセミコロンを保ちます。
 保つ `;` を含む区間は、ほかの場所と同じように整形します。
 例外は、行の規則が無視する `;` が整形で変わる所と、
 説明ブロックです（[説明ブロック](./c4.ja.md#説明ブロック)を参照）。
@@ -25079,7 +25156,9 @@ Markdown では埋め込みを辞退して本文を修復しません。
 保持する前置部分を保ちます。
 安全な実際のフロントマターだけを保護条件付きの YAML 整形処理に渡し、
 共有の正の最小字下げ幅を使います。
-作者のセミコロンはすべて共有の区間保護で保ちます。
+作者のセミコロンは、
+[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものを除いて、
+すべて共有の区間保護で保ちます。
 選択された1個の削除が別の選択を生み、ラベルを変え得るためです。
 原文順、繰り返す制約、空の共通代入も保ちます。
 2 つの `service` 宣言、2 つの `group` 宣言、
@@ -25191,7 +25270,9 @@ radar 図の最小値は最大値を超えてもかまいません。
 見出し端の例外は見出し自身の隠れた形だけに適用します。
 保持された前置部分は残し、無視された YAML のフロントマター昇格を防ぎます。
 安全な実際のフロントマターだけ保護つき YAML 整形を使います。
-すべてのセミコロンは共有の文字区間の保護下に残します。
+セミコロンは、
+[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものを除いて、
+すべて共有の文字区間の保護下に残します。
 保護区間内に字下げを足さず、継続列を保ちます。
 複数行の文の終端行のセミコロンも同じです。
 style に似たラベルと結合すると、別の文の値が変わりうるためです。
@@ -26355,6 +26436,7 @@ GWT の節・項目は範囲で終わる共有の本文経路を使います。
 [fixture: eventmodeling/frontmatter-yaml/safe-real-yaml]
 
 子の本文の開始境界も含め、書かれたセミコロンはすべて残します。
+例外は、[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものです。
 保持する `;` がある区間は、行の規則が無視する `;` が変わりうる場合を除き、
 ほかと同じように整形します。
 （[セミコロン](./eventmodeling.ja.md#semicolons)）。

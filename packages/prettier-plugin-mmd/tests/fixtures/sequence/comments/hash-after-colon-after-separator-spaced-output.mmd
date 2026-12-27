@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant A as style: #x
+  participant B
+  participant C as style: #x
+  A ->> B: style
+  participant D as x: #y
+  participant E
+  participant F as classDef: #x
+  A ->> B: a
+  A ->> B: style: #x
+  A ->> B: b
+  Note over A: style: #x
+  participant G
+  loop style: #x
+    A ->> B: y
+  end
