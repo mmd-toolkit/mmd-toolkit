@@ -6892,6 +6892,26 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\nA { int a "style:#x"\u2028int b } "B;"\n',
     'erDiagram\n  A { int a "style:#x"\u2028int b } "B;"\n',
   ],
+  [
+    "U+2028 between an attribute and the closing brace of a block on a number-name line, in an ER diagram",
+    "erDiagram\n1A {\n  int x\u2028}\n",
+    "erDiagram\n  1A {\n    int x\u2028\n  }\n",
+  ],
+  [
+    "U+2029 between an attribute and the closing brace of a block on a number-name line, in an ER diagram",
+    "erDiagram\n1A {\n  int x\u2029}\n",
+    "erDiagram\n  1A {\n    int x\u2029\n  }\n",
+  ],
+  [
+    "U+00A0 between an attribute and the closing brace of a block on a number-name line, in an ER diagram",
+    "erDiagram\n1A {\n  int x\u00a0}\n",
+    "erDiagram\n  1A {\n    int x\n  }\n",
+  ],
+  [
+    "U+2028 after the closing brace of a block on a number-name line, in an ER diagram",
+    "erDiagram\n1A {\n  int x }\u2028B\n",
+    "erDiagram\n  1A {\n    int x\n  }\n  \u2028B\n",
+  ],
 ]
 
 /**

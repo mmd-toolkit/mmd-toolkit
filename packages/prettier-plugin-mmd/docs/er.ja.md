@@ -250,6 +250,21 @@ mermaid.js が拒否します。
 [test: an empty ER attribute block that stays over several lines with U+2028 after its opening brace, after a tilde in an attribute block]
 [test: an empty ER attribute block that stays over several lines with U+2029 after its opening brace, after a tilde in an attribute block]
 [test: an empty ER attribute block that stays over several lines with U+2028 after its opening brace, after a tilde in an attribute block, in a subgraph]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute]
+[fixture: attribute-blocks/written-line-closing-brace-after-two-attributes]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-statement]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-before-an-ignored-semicolon]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-before-an-empty-description]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-replaced-percent-direction]
+[fixture: attribute-blocks/written-line-closing-brace-after-a-directive]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-of-the-opening-line]
+[fixture: attribute-blocks/written-line-closing-brace-after-a-comment-line-and-an-attribute]
+[fixture: attribute-blocks/written-line-closing-brace-after-empty-lines-and-attributes]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-at-the-end]
+[test: U+2028 between an attribute and the closing brace of a block on a number-name line, in an ER diagram]
+[test: U+2029 between an attribute and the closing brace of a block on a number-name line, in an ER diagram]
+[test: U+00A0 between an attribute and the closing brace of a block on a number-name line, in an ER diagram]
+[test: U+2028 after the closing brace of a block on a number-name line, in an ER diagram]
 
 `}` が、書かれたまま残る行にあるブロックは、`A {`、改行、`}1b` のように、
 属性があれば、その行と一緒に書かれたままにします。
@@ -258,6 +273,8 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/written-line-closing-brace]
 [fixture: attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
 [fixture: attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
+[fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-on-a-kept-line]
+[fixture: attribute-blocks/written-line-closing-brace-after-attributes-with-tildes-kept]
 
 属性の各部分の間の空白を除き、そのような行に `}` があるブロックの属性と、
 そのような行に `end` がある subgraph は、書かれたまま残します。
