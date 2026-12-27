@@ -45,6 +45,9 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   isAtLineEnd,
+  isInlineWhitespace,
+  isSpaceOrTab,
+  skipBlanksAndRemoved,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -119,8 +122,11 @@ export function findGanttPrintedEnd(
  * text another one at least). The whitespace is outside the range of the
  * statement. A list on a later line keeps its first character on that line,
  * with the line break in the gap before it (docs/gantt.md, Task data and
- * Lists). Null when the statement is not of that kind, or when the whitespace
- * is on the same line and the line must stay whole (see `findGanttKeptLines`).
+ * Lists). On the line of the colon or keyword, the whitespace ends the line, or,
+ * for a list, the next statement follows it, which starts with a `#`, also
+ * after directives (docs/gantt.md, Statements one per line). Null when the
+ * statement is not of that kind, or when something else follows the whitespace
+ * on the same line, which is then kept (see `findGanttKeptLines`).
  */
 export function findBlankRemainder(
   source: Source,
@@ -147,16 +153,39 @@ export function findBlankRemainder(
       }
     }
   }
+  if (statement.type !== "GanttTaskStatement")
+    return findBlankListRemainder(source, start)
   const first = source.text[start]
   if (first !== " " && first !== "\t") return null
   let end = start
   while (source.text[end] === " " || source.text[end] === "\t") end++
-  // The characters of whitespace that the lexer needs: one after the colon of
-  // a task, and, for a list, the one that follows the keyword and one of the
-  // list text.
-  const needed = statement.type === "GanttTaskStatement" ? 1 : 2
-  return isAtLineEnd(source, end) && end - start >= needed
-    ? { start, end: start + needed }
+  // The lexer needs one character of whitespace after the colon of a task.
+  return isAtLineEnd(source, end) ? { start, end: start + 1 } : null
+}
+
+/**
+ * The remainder of a list of whitespace only on the line of its keyword, which
+ * ends at `start`: up to the second character of whitespace, the one that
+ * follows the keyword and one of the list text, with the directives before and
+ * between them, which mermaid.js removes first (docs/gantt.md, Lists). Null
+ * where there are not two, something other than a statement that starts with
+ * `#` follows them on the line, or a directive among them holds a line feed, so
+ * that indenting its lines would change it.
+ */
+function findBlankListRemainder(source: Source, start: number): Atom | null {
+  let end = start
+  for (let needed = 2; needed > 0; needed--) {
+    end = skipRemoved(source, end)
+    if (!isInlineWhitespace(source.text[end])) return null
+    end++
+  }
+  let rest = end
+  while (isSpaceOrTab(source.text.charAt(rest))) rest++
+  const endsLine =
+    isAtLineEnd(source, rest) ||
+    source.text[skipBlanksAndRemoved(source, rest, source.text.length)] === "#"
+  return endsLine && !source.text.slice(start, end).includes("\n")
+    ? { start, end }
     : null
 }
 

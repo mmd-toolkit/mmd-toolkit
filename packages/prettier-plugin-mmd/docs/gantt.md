@@ -140,7 +140,16 @@ statements-one-per-line/weekday-then-task] [fixture:
 statements-one-per-line/weekday-then-weekend] [fixture:
 statements-one-per-line/inclusive-then-title] [fixture:
 statements-one-per-line/description-block-then-task] [fixture:
-statements-one-per-line/click-then-task]
+statements-one-per-line/click-then-task] [fixture:
+statements-one-per-line/description-block-then-blank-list-with-directive]
+[fixture: statements-one-per-line/inclusive-then-blank-list-with-directive]
+[fixture: statements-one-per-line/header-then-blank-list-with-directive]
+[fixture: statements-one-per-line/weekday-then-blank-list-with-directive]
+[fixture: statements-one-per-line/weekend-then-blank-list-with-directive]
+[fixture: statements-one-per-line/click-then-blank-list-with-directive]
+[fixture:
+statements-one-per-line/empty-description-block-then-blank-list-with-directive]
+[fixture: statements-one-per-line/directive-then-blank-list-with-directive]
 
 The statements `title`, `section`, `accTitle`, and `accDescr:` take the rest of
 their line, so nothing follows them on it. The value of `todayMarker` ends at a
@@ -158,6 +167,24 @@ statements-one-per-line/task-data-then-task-at-hash] [fixture:
 statements-one-per-line/list-then-task-at-hash] [fixture:
 statements-one-per-line/today-marker-takes-hash] [fixture:
 statements-one-per-line/today-marker-then-task-at-semicolon-line-kept]
+
+A list of whitespace only ends at a `#` too. The two whitespace characters that
+mermaid.js needs stay after the keyword (see [Lists](#lists)), with the
+directives before and between them, and the next statement goes to a line of its
+own. Where one of those directives holds a line break, the line is printed as
+written from the `includes` or `excludes` statement on.
+
+[fixture: statements-one-per-line/blank-list-then-task-at-hash] [fixture:
+statements-one-per-line/blank-excludes-list-with-spaces-then-task-at-hash]
+[fixture: statements-one-per-line/header-then-blank-list-then-task-at-hash]
+[fixture: statements-one-per-line/blank-list-then-directive-and-task-at-hash]
+[fixture:
+statements-one-per-line/blank-list-then-directive-space-and-task-at-hash]
+[fixture:
+statements-one-per-line/blank-list-with-directive-between-the-whitespace-then-task-at-hash]
+[fixture:
+statements-one-per-line/blank-excludes-list-with-directive-before-the-whitespace-then-task-at-hash]
+[test: U+00A0 as the first whitespace of a blank list before a task at a hash]
 
 A line that is kept as written, as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
@@ -1117,16 +1144,45 @@ removal at the end of an `includes` or `excludes` list.
 A list of whitespace only has no items. mermaid.js needs one whitespace
 character after the keyword and at least one more character for the list text.
 When the list is on the same line as the keyword, two whitespace characters stay
-as written. The same holds where a directive follows the whitespace. `includes`,
-two spaces, and `%%{init: {}}%%` stay, since mermaid.js takes the directive out
-before it reads the list, and every version of mermaid.js that counts rejects
-the form with one space (see
+as written, also where directives stand before or between them, as in
+`includes %%{init: {}}%% ` with a space at its end. The same holds where a
+directive follows the whitespace. `includes`, two spaces, and `%%{init: {}}%%`
+stay, since mermaid.js takes the directive out before it reads the list, and
+every version of mermaid.js that counts rejects the form with one space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between a keyword and its text, as Prettier prints `return  x`
 as `return x;`; the rejected one-space form is why these two spaces stay.
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
+
+Where something other than a statement that starts with `#` follows a list of
+whitespace only on its line, as such a directive does, the line is kept as
+written from the `includes` or `excludes` statement on. What stands before that
+statement goes to lines of its own, as anywhere else (see
+[Statements one per line](#statements-one-per-line)), unless a `;` keeps the
+line, a task on the line does (see [Task data](#task-data)), or mermaid.js reads
+the line with the next one, as
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+says.
+
+[fixture:
+statements-one-per-line/description-block-then-blank-list-with-directive]
+[fixture: statements-one-per-line/inclusive-then-blank-list-with-directive]
+[fixture: statements-one-per-line/header-then-blank-list-with-directive]
+[fixture: statements-one-per-line/weekday-then-blank-list-with-directive]
+[fixture: statements-one-per-line/weekend-then-blank-list-with-directive]
+[fixture: statements-one-per-line/click-then-blank-list-with-directive]
+[fixture:
+statements-one-per-line/empty-description-block-then-blank-list-with-directive]
+[fixture: statements-one-per-line/directive-then-blank-list-with-directive]
+[fixture:
+statements-one-per-line/comment-and-empty-line-around-blank-list-with-directive]
+[fixture: statements-one-per-line/description-block-then-blank-list-at-end]
+[fixture: statements-one-per-line/semicolon-line-before-blank-list-kept] [test:
+U+2028 before a blank Gantt list with a directive] [fixture:
+statements-one-per-line/blank-list-then-blank-task-with-directive-kept] [test: a
+gantt statement before a blank list on a joined line stays]
 
 When mermaid.js reads a line break as the separator after `includes` or
 `excludes`, a list of whitespace only keeps that line break and the first
