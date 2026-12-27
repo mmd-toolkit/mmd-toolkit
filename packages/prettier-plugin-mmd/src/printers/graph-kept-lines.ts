@@ -1263,7 +1263,7 @@ export interface GraphLayouts<Statement extends GraphStatement> {
     statement: Statement,
     nested: boolean,
   ) => AtomLayout
-  readonly keptLines: (source: Source) => KeptLines
+  readonly keptLines: (source: Source) => GraphKeptLines<Statement>
   /** `changesGraphSemicolons` on a line. */
   readonly changesSemicolons: (
     source: Source,
@@ -1608,7 +1608,10 @@ export function graphStatementLayout<
     layout: (source, statement, nested) =>
       joinedLines(source).layouts.get(statement) ??
       layoutOf(source, statement, nested),
-    keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
+    keptLines(source) {
+      const kept = keptLinesOf(source)
+      return { ...kept, ...completeKeptLines(source, kept) }
+    },
     blockKeptLines,
     editsOnSplitLine,
     bracedLines: (source) => joinedLines(source).braced,
