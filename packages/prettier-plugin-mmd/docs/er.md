@@ -318,12 +318,15 @@ attribute-blocks/written-line-block-that-opens-on-a-second-written-line]
 The statements that start on a line that stays as written are printed together
 with those on the later lines that they go on to. A later line inside a block or
 a subgraph, or one on which a block or a subgraph opens and none closes, is
-printed by it. Where another of these later lines stays as written, as the line
-of a `}` can, all of these statements stay as written, also a block among them
-whose own `}` stands on no such line. So in `1A accDescr {`, `t`, `} X[";"] {`,
-`int y`, `} 1b B {`, `int x`, and `} C[";"]`, the line of the `}` of `X` stays
-as written, and `B` stays as written with it.
+printed by it. A `{}` without attributes on one line counts as no block here, so
+`} D {} 1b B {` is such a line too. Where another of these later lines stays as
+written, as the line of a `}` can, all of these statements stay as written, also
+a block among them whose own `}` stands on no such line. So in `1A accDescr {`,
+`t`, `} X[";"] {`, `int y`, `} 1b B {`, `int x`, and `} C[";"]`, the line of the
+`}` of `X` stays as written, and `B` stays as written with it.
 
+[fixture:
+attribute-blocks/written-line-empty-block-on-the-opening-line-of-the-next-block]
 [fixture:
 attribute-blocks/written-line-closing-brace-on-the-opening-line-of-the-next-block]
 [fixture:
@@ -2170,7 +2173,7 @@ subgraphs/end-case-kept] [fixture: subgraphs/entity-after-end]
 A subgraph whose header stands on a line that stays as written (see
 [Statements one per line](#statements-one-per-line)), as `1A subgraph s` does,
 is printed as any subgraph where its `end` stands on a line that does not stay
-as written and no other later line keeps it (see
+as written and no other later line keeps it as written (see
 [Attribute blocks](#attribute-blocks)): the header stays on its line, and the
 body and `end` stand as those of any subgraph. A line that holds a `;` keeps its
 statements together there too.

@@ -284,12 +284,15 @@ mermaid.js が拒否します。
 後の行のうち、ブロックや subgraph の中の行と、
 ブロックや subgraph が開くだけでどれも閉じない行は、
 そのブロックや subgraph が印字します。
+1 行の中で閉じる、属性のない `{}` は、ここではブロックに数えないので、
+`} D {} 1b B {` もそういう行です。
 `}` の行のように、それ以外の後の行が書かれたまま残るときは、
 それらの文はすべて書かれたままです。
 自分の `}` がそういう行にないブロックも同じです。
 `1A accDescr {`、`t`、`} X[";"] {`、`int y`、`} 1b B {`、`int x`、
 `} C[";"]` では、`X` の `}` の行が書かれたまま残るので、`B` も書かれたままです。
 
+[fixture: attribute-blocks/written-line-empty-block-on-the-opening-line-of-the-next-block]
 [fixture: attribute-blocks/written-line-closing-brace-on-the-opening-line-of-the-next-block]
 [fixture: attribute-blocks/written-line-block-before-a-statement-on-a-later-written-line]
 
@@ -2104,7 +2107,8 @@ mermaid.js は、それを書かれたまま subgraph のノードに並べ、
 [fixture: subgraphs/end-case-kept] [fixture: subgraphs/entity-after-end]
 
 `1A subgraph s` のように、見出しの行が書かれたまま残る subgraph は、
-`end` の行が書かれたまま残らず、ほかの後の行もその subgraph を残さなければ、
+`end` の行が書かれたまま残らず、
+ほかの後の行もその subgraph を書かれたまま残さなければ、
 ほかの subgraph と同じに印字します（[1 行に 1 文](#1-行に-1-文)を参照）。
 後の行については[属性ブロック](#属性ブロック)で述べます。
 見出しはその行に残し、本体と `end` は、ほかの subgraph と同じに置きます。
