@@ -1831,15 +1831,16 @@ One exterior space stands on each side of an arrow, as
 tabs beside another mark between two things (Prettier prints `x = a+b` as
 `x = a + b;`). An edge id touches its @ and arrow. A directive beside an arrow
 or an edge id is placed as under [Directives](./flowchart.md#directives). Keep
-exact dash/dot counts, including counts beyond the Db cap. Below the cap,
-shortening or lengthening an arrow changes the drawing with the layout `dagre`
-(`A---->B` printed as `A --> B`); beyond the cap an arrow is not shortened
-either: printed as `A --> B`, the form that the examples write,
-`A ----------------> B` draws another figure with that layout (see
+exact dash/dot counts, including counts beyond the Db cap. In a text that sets
+`layout: dagre`, shortening or lengthening an arrow below the cap changes the
+drawing (`A---->B` printed as `A --> B`), and beyond the cap an arrow is not
+shortened either there: printed as `A --> B`, the form that the examples write,
+`A ----------------> B` draws another figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Agentflow has only sequence `-->`, failure `--x`, and reference `-.-`, with
-their extensions. Reference length counts dots. A following x may be vertex
-text; no unsupported arrow family is introduced.
+A text that does not set it keeps its counts too. Agentflow has only sequence
+`-->`, failure `--x`, and reference `-.-`, with their extensions. Reference
+length counts dots. A following x may be vertex text; no unsupported arrow
+family is introduced.
 
 [fixture: arrows/arrow-cap-spelling] [fixture:
 arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths] [fixture:

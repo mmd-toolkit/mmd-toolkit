@@ -11903,11 +11903,11 @@ These stay as written:
   gives to the element of its title: `cluster`, `clusters`, `cluster-label`,
   `nodeLabel`, `nodes`, and `root`, so that a `classDef` of one of them reaches
   every flow, with no `class` statement. Only the dagre layout gives `nodes` to
-  the element, and the default layout draws the same figure in every version
-  that counts (see
-  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count));
-  the formatter does not read the layout, so it takes `nodes` for a class of
-  every agentflow diagram. A second `classDef` of the class that names no
+  the element, so that the class shows in a text that sets `layout: dagre`; the
+  default layout draws the same figure in every version that counts (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+  The formatter takes `nodes` for a class of every agentflow diagram, also of
+  one whose text sets no layout. A second `classDef` of the class that names no
   property does not take the first one away. The class `default` reaches no
   flow, nor does `node`, which mermaid.js gives to the vertices, and a class
   given to a vertex that is no flow reaches no title.
@@ -18167,12 +18167,10 @@ unless the text sets the `defaultRenderer` of the diagram to `dagre-d3`: then
 some of them read one name and reject the other, or draw the two differently
 (the rows of these two diagrams in
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-A directive of the text can set the renderer, and so can the configuration of
-the site, which the formatter cannot read, so these names stay as written
-whatever the text holds. In the recorded pairs, the versions that count read
-`treemap-beta` and `treemap` both or neither, and `ishikawa-beta` and `ishikawa`
-in the cases of the recorded texts both or neither, and draw the two names of a
-diagram the same (see
+These names stay as written, also in a text that does not set the renderer. In
+the recorded pairs, the versions that count read `treemap-beta` and `treemap`
+both or neither, and `ishikawa-beta` and `ishikawa` in the cases of the recorded
+texts both or neither, and draw the two names of a diagram the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 and the CHANGELOG.md records no change of the names of the treemap and ishikawa
 diagrams. The table records pairs of a treemap or an ishikawa header with one
