@@ -2088,15 +2088,35 @@ in backquotes]
 
 A backquote may open in the middle of a word, as in ``c`lass` ``. The ASCII
 letters, digits, and `_` that touch it make one word with the name, and the name
-keeps its backquotes also where that word is one of the words above, ends with
-`direction`, or starts with `TB`, `BT`, `RL`, or `LR`: ``A --> c`lass` `` stays,
-as do ``n`ote` : a`` and ``A.n`ote` : a``. After `class` and `namespace`
-mermaid.js reads `accDescr`, `accTitle`, `call`, `class`, `classDef`,
-`classDiagram`, and `style` as names, and after `class` also `namespace`, so
-there ``class c`lass` `` is printed `class class`.
+keeps its backquotes also where mermaid.js would not read that word as a name
+without them:
+
+- `_blank`, `_parent`, `_self`, `_top`, `callback`, `click`, `cssClass`, `href`,
+  `link`, and `note`: everywhere.
+- `class`: except right after `class` or `namespace`.
+- `namespace`: except right after `class`.
+- `classDef`, `classDiagram`, and `style`: except right after `class` or
+  `namespace` and in the body of a namespace.
+- `accTitle` and `accDescr` before a `:`, and `call` before a space or a line
+  break, with the same exceptions as `style`. The printer puts a space or a line
+  break after every such name, except before the `~` of a generic type, and
+  keeps what is written before two `~` with nothing between them.
+- Outside the body of a namespace, a word that ends with `direction` where the
+  next text starts with `TB`, `BT`, `RL`, or `LR` as written, and a word that
+  starts with one of these where the printed text before it ends with
+  `direction`, since the two are then read as one direction line. Of two names
+  that would make one, the second keeps its backquotes: ``A --> direc`tion` ``
+  followed by a line ``T`B` --> C`` is printed `A --> direction` and
+  ``T`B` --> C``.
+
+So ``A --> c`lass` `` stays, as does ``A --> dir`ection` `` followed by a line
+`TB --> C`, while ``class c`lass` `` is printed `class class` and
+``A --> a`ccDescr` `` is printed `A --> accDescr`.
 
 [fixture: quotes/names-that-complete-a-reserved-word-kept] [fixture:
-quotes/names-that-complete-a-word-read-as-a-name]
+quotes/names-that-complete-a-word-read-as-a-name] [test: U+2028 between a partly
+backquoted class name and the `:` of its label] [test: U+2029 between
+`direction` and a partly backquoted class name]
 
 The printer adds no quotes. Where the grammar needs a string, mermaid.js rejects
 the text without quotes: `class A["Label"]` is read and `class A[Label]` is

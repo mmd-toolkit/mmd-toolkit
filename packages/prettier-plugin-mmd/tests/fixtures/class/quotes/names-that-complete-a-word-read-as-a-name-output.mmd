@@ -6,3 +6,67 @@ classDiagram
   }
   cl ass : a
   class A.b
+  12_class
+  class namespace
+  BTNode : a
+  A --> accDescr
+  accDescr --> B
+  A --> accTitle
+  accTitle --> B
+  A --> call~T~
+  call~~ --> B
+  direction : a
+  xdirection : a
+  class TB
+  namespace class {
+    class B
+  }
+  namespace N {
+    note for accTitle "t"
+    note for call "t"
+    note for style "t"
+  }
+  A --> direction
+  B --> C
+  A --> x
+  TB --> C
+  A --> B : set direction
+  class TB
+  A --> B : set direction
+  A.TB --> C
+  note "direction"
+  TB --> C
+  A --> direction
+  `TB` --> C
+  namespace classDef {
+    class D
+  }
+  namespace classDiagram {
+    class E
+  }
+  class classDiagram
+  class style
+  class accTitle
+  namespace accTitle {
+    class F
+  }
+  class accDescr
+  namespace accDescr {
+    class G
+  }
+  class call
+  namespace call {
+    class H
+  }
+  namespace N {
+    note for classDef "t"
+    note for classDiagram "t"
+    note for accDescr "t"
+    class direction TB
+  }
+  A --> direction
+  T`B b` --> C
+  A --> x`a direction`
+  TB --> C
+  A --> direc`tion`%%{init: {}}%%
+  TB --> C

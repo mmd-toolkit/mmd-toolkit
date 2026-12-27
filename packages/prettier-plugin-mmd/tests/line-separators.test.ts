@@ -2995,6 +2995,16 @@ const classLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "U+2028 between a partly backquoted class name and the `:` of its label",
+    "classDiagram\na`ccTitle`\u2028: x\n",
+    "classDiagram\n  a`ccTitle` : x\n",
+  ],
+  [
+    "U+2029 between `direction` and a partly backquoted class name",
+    "classDiagram\nA --> direction\u2029\nT`B` --> C\n",
+    "classDiagram\n  A --> direction\n  T`B` --> C\n",
+  ],
+  [
     "U+2028 between a class relation end and its line",
     "classDiagram\nA <|\u2028-- B\n",
     "classDiagram\n  A <|\u2028-- B\n",

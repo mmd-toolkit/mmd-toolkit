@@ -2320,16 +2320,37 @@ printer が別の行に置くので、その行の名前は数えません。
 バッククォートは、``c`lass` `` のように語の途中で開くこともできます。
 開きのバッククォートに接する ASCII の英字、数字、`_` は、
 名前とつながって 1 語になります。
-その語が上に挙げた語の 1 つか、`direction` で終わるか、`TB`、`BT`、`RL`、
-`LR` で始まるときも、名前はバッククォートを残します。
-``A --> c`lass` `` はそのままで、``n`ote` : a`` と ``A.n`ote` : a`` も同じです。
-`class` と `namespace` の後では、mermaid.js は `accDescr`、`accTitle`、`call`、
-`class`、`classDef`、`classDiagram`、`style` と、
-`class` の後では `namespace` も名前として読むので、
-そこでは ``class c`lass` `` を `class class` と印字します。
+外すと mermaid.js がその語を名前として読まない所でも、
+名前はバッククォートを残します。
+
+- `_blank`、`_parent`、`_self`、`_top`、`callback`、`click`、`cssClass`、
+  `href`、`link`、`note`: どこでも。
+- `class`: `class` と `namespace` の直後を除く所。
+- `namespace`: `class` の直後を除く所。
+- `classDef`、`classDiagram`、`style`: `class` と `namespace` の直後、
+  および namespace の本体を除く所。
+- `accTitle` と `accDescr` は `:` の前で、`call` は空白か改行の前で残します。
+  除く所は `style` と同じです。
+  printer はこうした名前の後に空白か改行を置きます。
+  ただし総称型の `~` の前には置かず、
+  間に何もない 2 つの `~` の前は書いたとおりに残します。
+- namespace の本体の外で、`direction` で終わる語は、
+  次のテキストが書いたとおりの `TB`、`BT`、`RL`、`LR` で始まる所。
+  これらで始まる語は、前の印字したテキストが `direction` で終わる所。
+  2 つが 1 つの direction の行として読まれるためです。
+  2 つの名前がそうなる場合は、後ろの名前がバッククォートを残します。
+  ``A --> direc`tion` `` の次に行 ``T`B` --> C`` が続くと、
+  `A --> direction` と ``T`B` --> C`` を印字します。
+
+そのため ``A --> c`lass` `` はそのままで、
+``A --> dir`ection` `` の次に行 `TB --> C` が続く場合も同じです。
+一方、``class c`lass` `` は `class class` と印字し、
+``A --> a`ccDescr` `` は `A --> accDescr` と印字します。
 
 [fixture: quotes/names-that-complete-a-reserved-word-kept]
 [fixture: quotes/names-that-complete-a-word-read-as-a-name]
+[test: U+2028 between a partly backquoted class name and the `:` of its label]
+[test: U+2029 between `direction` and a partly backquoted class name]
 
 printer は引用符を付けません。
 文法が文字列を要求する箇所では、mermaid.js は引用符のないテキストを拒否します。
