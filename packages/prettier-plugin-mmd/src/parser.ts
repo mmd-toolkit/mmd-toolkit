@@ -3,7 +3,10 @@ import type { Node, Position, Range, Root } from "@mmd-toolkit/ast"
 import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
 import { readOpenYaml } from "./printers/acc-value-join.ts"
-import { prepareDescriptionBlocksAndCynefinLines } from "./printers/accessibility-form.ts"
+import {
+  prepareDescriptionBlocksAndCynefinLines,
+  writeMemberSpacing,
+} from "./printers/accessibility-form.ts"
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
@@ -154,20 +157,7 @@ function prepareDocument(
     broken,
     breakRailroadCallLines(broken.source, options),
   )
-  // Keep description and cynefin lines even when other blocks are rewritten
-  // before layout (docs/compatibility.md, A description block on one line).
-  const { type } = calls.source.root.body
-  const { text: rewritten, verbatim } = prepareDescriptionBlocksAndCynefinLines(
-    calls.source,
-    type === "FlowchartDiagram"
-      ? flowchartLayouts
-      : type === "AgentflowDiagram"
-        ? agentflowLayouts
-        : undefined,
-  )
-  const result = readAgain(calls, rewritten)
-  const lines = result === calls ? verbatim.keys() : verbatim.values()
-  const final = keepDescriptionLines(result, new Set(lines))
+  const final = splitDescriptionLines(calls)
   const { source } = final
   if (
     source.quoteMarks === undefined ||
@@ -182,6 +172,54 @@ function prepareDocument(
       parseText(source.text, true, source.keepsOpenYaml),
       source.verbatimDescriptionLines,
     ),
+  }
+}
+
+/**
+ * The document with the lines after its description blocks split, and the
+ * description and cynefin lines that stay as written marked, so that they are
+ * kept even when other blocks are rewritten before layout
+ * (docs/compatibility.md, A description block on one line).
+ *
+ * A split is judged by the members of the text as it is read, and the spacing
+ * of the layouts can change them. So while the members keep a line from being
+ * split, the text is read again: with the other lines split, or, where no line
+ * is left to split, with the spacing that changes the members written, if a
+ * line can then be split (docs/flowchart.md, Statements one per line). Each
+ * round that goes on turns a block into its `:` form, so the rounds end.
+ */
+function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
+  let current = document
+  for (;;) {
+    const { type } = current.source.root.body
+    const graph =
+      type === "FlowchartDiagram"
+        ? flowchartLayouts
+        : type === "AgentflowDiagram"
+          ? agentflowLayouts
+          : undefined
+    const { text, verbatim, keptByMembers } =
+      prepareDescriptionBlocksAndCynefinLines(current.source, graph)
+    const split = readAgain(current, text)
+    if (split !== current) {
+      if (!keptByMembers) {
+        return keepDescriptionLines(split, new Set(verbatim.values()))
+      }
+      current = split
+      continue
+    }
+    const kept = keepDescriptionLines(current, new Set(verbatim.keys()))
+    if (!keptByMembers) return kept
+    // The layouts see the lines that are kept, as when they print them.
+    const spaced = readAgain(current, writeMemberSpacing(kept.source, graph!))
+    if (spaced === current) return kept
+    const next = readAgain(
+      spaced,
+      prepareDescriptionBlocksAndCynefinLines(spaced.source, graph).text,
+    )
+    // Where no line can be split even so, the spacing is left to the layouts.
+    if (next === spaced) return kept
+    current = next
   }
 }
 
