@@ -2905,7 +2905,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a flowchart",
     "flowchart TB\nsubgraph S\nA\nend\nsubgraph S\ndirection LR\u2028[direction TB]\nB\nend\n",
-    "flowchart TD\n  subgraph S\n    A\n  end\n  subgraph S\n    direction LR\u2028[direction TB]\n    B\n  end\n",
+    "flowchart TB\n  subgraph S\n    A\n  end\n  subgraph S\n    direction LR\u2028[direction TB]\n    B\n  end\n",
   ],
   [
     "U+2028 in a direction statement that another follows in its flow, in an agentflow diagram",
@@ -2955,7 +2955,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 in a direction statement of the third subgraph of an id, after a first without a `direction`, in a flowchart",
     "flowchart TB\nsubgraph S\nA\nend\nsubgraph S\ndirection RL\nB\nend\nsubgraph S\ndirection LR\u2028[direction TB]\nC\nend\n",
-    "flowchart TD\n  subgraph S\n    A\n  end\n  subgraph S\n    direction RL\n    B\n  end\n  subgraph S\n    direction LR [direction TB]\n    C\n  end\n",
+    "flowchart TB\n  subgraph S\n    A\n  end\n  subgraph S\n    direction RL\n    B\n  end\n  subgraph S\n    direction LR [direction TB]\n    C\n  end\n",
   ],
   [
     "U+2028 in a direction statement of a subgraph whose id an entity alone tells from that of an earlier one, in a flowchart",
@@ -3010,7 +3010,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 in a direction statement that another follows, after a subgraph with the same id without a `direction`, in a flowchart",
     "flowchart TB\nsubgraph S\nA\nend\nsubgraph S\ndirection LR\u2028[direction TB]\ndirection BT\nB\nend\n",
-    "flowchart TD\n  subgraph S\n    A\n  end\n  subgraph S\n    direction LR [direction TB]\n    direction BT\n    B\n  end\n",
+    "flowchart TB\n  subgraph S\n    A\n  end\n  subgraph S\n    direction LR [direction TB]\n    direction BT\n    B\n  end\n",
   ],
   [
     "U+2028 in a direction statement of a subgraph around one with the same id without a `direction`, in a swimlane diagram",
