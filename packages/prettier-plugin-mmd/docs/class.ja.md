@@ -209,9 +209,14 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
 本体か namespace の `}` の直後の、行の規則が無視する `;` は、
-その行にほかの `;` がなければ消し、`}` は単独の行に置きます。
+その行にほかの `;` がなく、
+`;` の後ろに U+2028 と U+2029 以外の空白しかなければ消し、
+`}` は単独の行に置きます。
 `class Alpha { +style:#x };` は `;` なしで印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
+`class Alpha { +style:#x }; %%{a}%%` のように、
+`;` の後ろに同じ行でディレクティブ、U+2028、U+2029 が続くところでは、
+`}` と `;` を行に残します。
 その行に別の `;` もあるときは、ディレクティブの中のものでも、
 `}` はその前のメンバーの行に残します。
 `class Alpha { +style:#x %%{a;}%% };` は、`;` を付けたまま 1 行に印字します。
@@ -225,6 +230,14 @@ Prettier は、入れ子のブロックの閉じる行をそう印字します�
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-class]
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive-with-a-semicolon]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[fixture: member-bodies/namespace-closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[test: a form feed after the `;` that follows the `}` of a class body]
+[test: U+2028 after the `;` that follows the `}` of a class body]
+[test: U+2029 after the `;` that follows the `}` of a namespace]
+[test: a form feed after the `;` that follows the `}` of a namespace]
+[test: U+2028 after the `;` that follows the `}` of a namespace]
+[test: U+2029 after the `;` that follows the `}` of a class body]
 
 その `;` の後に、空白だけを挟んで外側の namespace の `}` が続き、
 その `}` が自分の行に移るときも、同じに落とします。

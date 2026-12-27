@@ -64,6 +64,7 @@ import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
   findDirectiveEndingAt,
+  findDirectiveRunStart,
   isHeldByComment,
   findDirectiveRangeStartingAt,
   findFirstIndex,
@@ -6305,6 +6306,35 @@ function findPrintedLine(source: Source, block: Node, offset: number): Range {
 }
 
 const stayingLinesBySource = new WeakMap<Source, KeptLines | null>()
+
+/**
+ * Where the printed line of `offset` starts in a sequence diagram; in another
+ * diagram, where the line of the source starts. Where the printer keeps the
+ * statements of the source line together (see `staysOnOneLine`), only a closing
+ * or a section keyword that leaves it starts another line (see
+ * `findPrintedLineCuts`). Elsewhere each statement, section keyword, and `end`
+ * starts one (see `statementStretchesOf`), whether or not a `;` stands before
+ * it. The directives right before a statement are printed on its line, and
+ * those right before a section keyword or an `end` on the line before.
+ */
+export function findPrintedStatementLineStart(
+  source: Source,
+  offset: number,
+): number {
+  const line = lineStartOf(source, offset)
+  if (source.root.body.type !== "SequenceDiagram") return line
+  const starts = staysOnOneLine(source, line)
+    ? findPrintedLineCuts(source)
+    : statementStretchesOf(source, sequenceStatements).starts
+  const start = starts[findFirstIndex(starts, (at) => at > offset) - 1]
+  if (start === undefined || start <= line) return line
+  const isClosing = findLineBreakCandidates(source)
+    .get(line)
+    ?.some((token) => token.range[0] === start)
+  return isClosing
+    ? start
+    : Math.max(line, findDirectiveRunStart(source, start))
+}
 
 /**
  * Whether the diagram printer keeps the statements of the line that starts at
