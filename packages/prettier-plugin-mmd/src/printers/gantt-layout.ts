@@ -46,8 +46,8 @@ import {
   findTokensBetween,
   isAtLineEnd,
   isInlineWhitespace,
+  isLineSeparator,
   isSpaceOrTab,
-  skipBlanksAndRemoved,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -170,23 +170,39 @@ export function findBlankRemainder(
  * between them, which mermaid.js removes first (docs/gantt.md, Lists). Null
  * where there are not two, something other than a statement that starts with
  * `#` follows them on the line, or a directive among them holds a line feed, so
- * that indenting its lines would change it.
+ * that indenting its lines would change it. Before such a statement, any
+ * whitespace of a list counts, U+2028 and U+2029 included; where nothing
+ * follows on the line, only whitespace that ends no line, followed by spaces
+ * and tabs.
  */
 function findBlankListRemainder(source: Source, start: number): Atom | null {
   let end = start
+  let holdsSeparator = false
   for (let needed = 2; needed > 0; needed--) {
     end = skipRemoved(source, end)
-    if (!isInlineWhitespace(source.text[end])) return null
+    const character = source.text[end]
+    if (!isListWhitespace(character)) return null
+    holdsSeparator ||= isLineSeparator(character)
     end++
   }
+  if (source.text.slice(start, end).includes("\n")) return null
+  let next = skipRemoved(source, end)
+  while (isListWhitespace(source.text[next])) {
+    next = skipRemoved(source, next + 1)
+  }
+  if (source.text[next] === "#") return { start, end }
   let rest = end
   while (isSpaceOrTab(source.text.charAt(rest))) rest++
-  const endsLine =
-    isAtLineEnd(source, rest) ||
-    source.text[skipBlanksAndRemoved(source, rest, source.text.length)] === "#"
-  return endsLine && !source.text.slice(start, end).includes("\n")
-    ? { start, end }
-    : null
+  return isAtLineEnd(source, rest) && !holdsSeparator ? { start, end } : null
+}
+
+/**
+ * Whether a character is whitespace of the list text of `includes` or
+ * `excludes`: any that is no line break (diagrams/gantt.md, The statement
+ * context, rule 16).
+ */
+function isListWhitespace(character: string | undefined): boolean {
+  return isInlineWhitespace(character) || isLineSeparator(character)
 }
 
 /**

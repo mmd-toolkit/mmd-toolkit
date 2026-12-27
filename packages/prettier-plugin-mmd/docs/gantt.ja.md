@@ -168,7 +168,10 @@ click 文の後ろには、同じ行に次の文を続けられます。
 mermaid.js が必要とする空白 2 文字は、
 その前や間にあるディレクティブとともにキーワードの後ろに残し、
 次の文は自分の行に移します（[リスト](#リスト)を参照）。
-そのディレクティブのどれかが改行を含むときは、
+その 2 文字の後ろのディレクティブも、次の文の行に移します。
+`#` の前のそのほかの空白は、no-break space や U+2028 も含めてリストの一部で、
+次の文を同じ行に留める理由になりません。
+2 文字の前や間のディレクティブが改行を含むときは、
 `includes` や `excludes` の文から後ろを、書かれたまま残します。
 
 [fixture: statements-one-per-line/blank-list-then-task-at-hash]
@@ -179,6 +182,10 @@ mermaid.js が必要とする空白 2 文字は、
 [fixture: statements-one-per-line/blank-list-with-directive-between-the-whitespace-then-task-at-hash]
 [fixture: statements-one-per-line/blank-excludes-list-with-directive-before-the-whitespace-then-task-at-hash]
 [test: U+00A0 as the first whitespace of a blank list before a task at a hash]
+[test: U+00A0 after the two whitespace characters of a blank list before a task at a hash]
+[test: U+3000 after the two whitespace characters of a blank list before a task at a hash]
+[test: U+2028 as the second whitespace of a blank list before a task at a hash]
+[test: U+00A0 after a directive after a blank list before a task at a hash]
 
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 のとおりに書かれたまま残る行では、その行の上にある文は、同じ行に残ります。
@@ -1201,10 +1208,11 @@ Prettier が `return  x` を `return x;` と印字するのと同じく、
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
 
-そのようなディレクティブなど、
-`#` で始まる文のほかのものが同じ行で空白だけのリストに続くときは、
-`includes` や `excludes` の文から後ろを、書かれたまま残します。
-その文より前にあるものは、
+空白だけのリストの行が、そのようなディレクティブか、
+U+0020 とタブ以外の空白で終わるときは、`includes` や `excludes` の文から後ろを、
+書かれたまま残します。
+`#` で始まる文が後ろに続くディレクティブは、その文の行に移します。
+`includes` や `excludes` の文より前にある文は、
 ほかの所と同じく自分の行に移します（[1 行に 1 文](#1-行に-1-文)を参照）。
 ただし、`;` が行を残すときは別です。
 行にあるタスクが、
@@ -1226,6 +1234,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じく、
 [test: U+2028 before a blank Gantt list with a directive]
 [fixture: statements-one-per-line/blank-list-then-blank-task-with-directive-kept]
 [test: a gantt statement before a blank list on a joined line stays]
+[test: U+00A0 at the end of a blank list at the end of its line stays]
 
 mermaid.js が `includes` や `excludes` の後の改行を区切りとして読むときは、
 空白だけのリストでは、その改行とリストの最初の空白 1 文字を残します。
