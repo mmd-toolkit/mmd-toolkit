@@ -10,6 +10,22 @@ interface GitgraphCase {
 
 export const gitgraphCases: readonly GitgraphCase[] = [
   {
+    name: "gitgraph/title-and-common-values/quoted-yaml-quote-after-nbsp-end-line-spaced",
+    input:
+      'gitGraph %%{}%% ---\noptions\n\u00a0end\n"\n---\naccTitle: end\ncommit  id: "c"\n',
+    output:
+      'gitGraph %%{}%% ---\noptions\n\u00a0end\n"\n---\n  accTitle: end\n  commit id: "c"\n',
+    options: {},
+  },
+  {
+    name: "gitgraph/title-and-common-values/quoted-yaml-after-nbsp-end-in-string-kept",
+    input:
+      'gitGraph %%{}%% ---\noptions\n{}\n end\ncommit id:"\n\u00a0end\n---\naccTitle  : " %% stop\ncommit id: "c"\n',
+    output:
+      'gitGraph %%{}%% ---\noptions\n{}\n end\ncommit id:"\n\u00a0end\n---\naccTitle  : " %% stop\ncommit id: "c"\n',
+    options: {},
+  },
+  {
     name: "gitgraph/title-and-common-values/block-opener-join-fixed",
     input: "gitGraph\naccDescr\n\u00a0{ A }\n",
     output: "gitGraph\n  accDescr: A\n",
