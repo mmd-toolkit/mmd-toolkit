@@ -27,7 +27,11 @@ import { classStatementLines } from "./class-kept-lines.ts"
 import { followingOf } from "./accessibility-form.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
-import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
+import {
+  findMovedClosing,
+  readPrintedRunAfter,
+  statementStretchesOf,
+} from "./data-blocks.ts"
 import {
   erStatementLines,
   isErLineKept,
@@ -63,6 +67,7 @@ import {
 } from "./requirement-kept-lines.ts"
 import { layoutRequirementStatement } from "./requirement-layout.ts"
 import { findSequenceKeptLines } from "./sequence-kept-lines.ts"
+import { layoutParticipantAt } from "./sequence.ts"
 import {
   classifySequenceStatement,
   sequenceStatements,
@@ -718,6 +723,34 @@ function staysIgnoredAlone(
   return ignoredSemicolonsIn(
     readSegments(source, holderStart, lineEndOf(source, semicolon)),
   ).includes(semicolon)
+}
+
+/**
+ * Whether a line break before `start` makes mermaid.js read a comment after it
+ * as an entity: a `;` that the line rule ignores on the written line, and reads
+ * once the text from `start` stands on a line of its own, ends `#name` where
+ * the `#` starts a comment, as in `style} as x:#59;` (common.md, `style` and
+ * `classDef` lines).
+ */
+export function readsCommentAsEntityFrom(
+  source: Source,
+  start: number,
+): boolean {
+  const end = lineEndOf(source, start)
+  const alone = ignoredSemicolonsIn(readSegments(source, start, end))
+  const comments = findTriviaBetween(source, start, end).filter(
+    (item) => item.type === "Comment",
+  )
+  return ignoredSemicolonsIn(
+    readSegments(source, lineStartOf(source, start), end),
+  ).some(
+    (semicolon) =>
+      semicolon > start &&
+      !alone.includes(semicolon) &&
+      comments.some((comment) =>
+        endsEntityName(source, semicolon, comment.range[0]),
+      ),
+  )
 }
 
 /**
@@ -6546,7 +6579,9 @@ const stayingLinesBySource = new WeakMap<Source, KeptLines | null>()
  * `findPrintedLineCuts`). Elsewhere each statement, section keyword, and `end`
  * starts one (see `statementStretchesOf`), whether or not a `;` stands before
  * it. The directives right before a statement are printed on its line, and
- * those right before a section keyword or an `end` on the line before.
+ * those right before a section keyword or an `end` on the line before. A `}` of
+ * a data block that goes from its row to a line of its own starts one too (see
+ * `findMovedClosing`).
  */
 export function findPrintedStatementLineStart(
   source: Source,
@@ -6554,17 +6589,31 @@ export function findPrintedStatementLineStart(
 ): number {
   const line = lineStartOf(source, offset)
   if (source.root.body.type !== "SequenceDiagram") return line
+  const { blockIndentation } = source
+  const first =
+    (blockIndentation &&
+      findMovedClosing(
+        source,
+        offset,
+        {
+          ...blockIndentation,
+          kept: findSequenceKeptLines(source),
+          diagramStatements: sequenceStatements,
+        },
+        (at) => layoutParticipantAt(source, at),
+      )) ??
+    line
   const starts = staysOnOneLine(source, line)
     ? findPrintedLineCuts(source)
     : statementStretchesOf(source, sequenceStatements).starts
   const start = starts[findFirstIndex(starts, (at) => at > offset) - 1]
-  if (start === undefined || start <= line) return line
+  if (start === undefined || start <= first) return first
   const isClosing = findLineBreakCandidates(source)
     .get(line)
     ?.some((token) => token.range[0] === start)
   return isClosing
     ? start
-    : Math.max(line, findDirectiveRunStart(source, start))
+    : Math.max(first, findDirectiveRunStart(source, start))
 }
 
 /**

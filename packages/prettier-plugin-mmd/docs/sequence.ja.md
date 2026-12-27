@@ -1764,6 +1764,10 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 `participant style@{;} as x:#59;` のデータブロックの中の `;` のように、
 文の中の `;` は行を分けないので、その前の `style` も数え、
 `x:#59;` は付けたままです。
+データブロックの `}` が自分の行に移るときも、そこから行が始まります。
+`participant A@{`、`style} as x:# y;` は、`} as x: # y;` と印字します。
+[データブロック](#複数行の値)が書かれたまま残るときは、
+`}` の行にある `style` を数えます。
 `;` と文の間のディレクティブは、その文の行に印字します。
 そのため `participant A;%%{a;}%% participant B as style:#x` は、
 `style:#x` のままです。
@@ -1785,6 +1789,11 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [fixture: comments/hash-after-colon-after-directive-before-separator-spaced]
 [fixture: comments/hash-after-colon-before-directive-over-lines-spaced]
 [test: sequence: a hash comment after a colon, after a separator and U+2028]
+[fixture: comments/hash-after-colon-after-data-block-closing-spaced]
+[fixture: comments/hash-after-colon-before-data-block-closing-with-tab-width-zero-kept]
+[fixture: comments/hash-after-colon-before-data-block-closing-with-use-tabs-kept]
+[fixture: comments/hash-after-colon-after-data-block-below-directive-kept]
+[test: sequence: a hash comment after a data block kept for a comment after U+2028]
 
 メッセージ、ノート、`title`、`accTitle:` と `accDescr:` の行、
 ブロックのラベル（`loop`、`alt`、`else`、`opt`、`par`、`and`、`critical`、
@@ -3301,11 +3310,23 @@ Mermaid はデータブロック全体の両端の空白を除くので、最初
 行全体を保つ行、`tabWidth: 0` もそのまま残します。
 最初の行との相対的な余白やディレクティブのテキストを変えず、
 行全体の保持を守るためです。
+`}` を自分の行に移すと、
+後ろの `#` のコメントが文字参照として読まれるようになるブロックも、
+書かれたまま残します。
+`participant A@{`、`style} as x:#59;` では、
+mermaid.js は `style` が行にある間は `;` を落とし、
+行になくなると `#59;` を読むためです。
+`x:#59;x` のように、後ろに文字が続いても同じです。
+`x # a#59;` のようにコメントの先頭にない `#59;` は、コメントの一部のままなので、
+ブロックを移します。
 
 [fixture: multi-line-values/data-multiple-lines-kept]
 [fixture: multi-line-values/data-inline-and-directive-kept]
 [fixture: multi-line-values/data-kept-body-line]
 [fixture: multi-line-values/data-zero-width-kept]
+[fixture: multi-line-values/data-closing-before-entity-comment-kept]
+[fixture: multi-line-values/data-closing-before-entity-inside-comment]
+[fixture: multi-line-values/data-closing-before-entity-starting-longer-comment-kept]
 
 前後のコメント、ディレクティブ、空行、
 空の説明ブロックはそれぞれの規則に従います。

@@ -71,6 +71,14 @@ export interface Source {
    * comment.
    */
   readonly ignoredSemicolons: ReadonlySet<number>
+  /**
+   * The indentation that the text is printed with, which decides whether the
+   * lines of a data block move (see `formatDataBlocks`).
+   */
+  readonly blockIndentation?: {
+    readonly tabWidth: number
+    readonly useTabs: boolean | undefined
+  }
   /** Whether the header colon stays, as the printed line decides. */
   readonly keepsHeaderColon?: boolean
   /** Lines whose description would change if the line were formatted. */
