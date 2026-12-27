@@ -15715,8 +15715,11 @@ each section left open too. Before the first statement, it covers all text from
 the block, even if nothing is open. These last two comparisons apply the
 formatter's spelling changes first. They omit accessibility statements and
 comments outside `options` sections. They omit all whitespace in `options`
-sections. Elsewhere, they omit whitespace outside strings. If these compared
-values differ, the whole diagram stays as written, including the colon.
+sections. Elsewhere, they omit whitespace outside strings. String contents from
+the block on are compared too. A spelling change counts as a difference if a
+string's new content matches none of the contents before the change. If these
+comparisons find a difference, the whole diagram stays as written, including the
+colon.
 
 [fixture: gitgraph/header/header-yaml-open-id-colon-kept] [fixture:
 gitgraph/header/header-yaml-open-tag-colon-kept] [fixture:
@@ -15726,8 +15729,10 @@ gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
 [fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
 [fixture:
 gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-colon-open-yaml-later-string-switch-kept]
 
-If the compared values agree, a header without a direction loses the colon.
+If none of these comparisons finds a difference, a header without a direction
+loses the colon.
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed] [fixture:
 gitgraph/header/header-yaml-options-string-spaces-colon-removed] [fixture:
@@ -18697,6 +18702,48 @@ class/multi-line-statements/title-colon-on-own-line-after-a-directive-joined]
 [fixture:
 state/composite-states/brace-after-a-directive-before-a-direction-joined]
 
+The line that holds the `{` of an `accDescr` block ends for this at the `}`
+where the formatter breaks the line there. So in a flowchart, `accDescr %%{x}%%`
+with `{a} direction TB` on the next line is printed `accDescr %%{x}%%: a`, with
+`direction TB` on a line of its own. The braces of an empty block are joined the
+same way.
+
+[fixture: flowchart/direction/block-after-a-directive-before-a-direction-line]
+[fixture:
+flowchart/direction/empty-block-after-a-directive-before-a-direction-line]
+[fixture: flowchart/direction/braced-directive-before-a-direction-line]
+[fixture:
+flowchart/direction/swimlane-block-after-a-directive-before-a-direction-line]
+[fixture: flowchart/direction/block-before-a-directive-and-a-direction-line]
+[fixture: flowchart/direction/block-before-a-direction-line-with-a-semicolon]
+[fixture: er/direction/block-after-a-directive-before-a-direction-line]
+[fixture: requirement/direction/block-after-a-directive-before-a-direction-line]
+[fixture:
+state/multi-line-statements/block-after-a-directive-before-a-direction-line]
+[test: U+2028 between a flowchart description block after a directive and its
+direction line] [test: U+2028 before the brace of an empty flowchart description
+block before a direction line]
+
+Where the formatter does not break the line there, the whole line is read. So
+the line break after the directive stays where that line holds `direction` and a
+direction, as before `{a}; direction TB` and, in a class diagram, before
+`{} direction LR`. In a flowchart the formatter does not break the line before a
+direction line that starts with `%%`, as `%% direction TB`, which would be a
+comment on a line of its own. `%%{ }%%` starts no comment, so `{a}` and
+`%%{ }%% direction TB` after it are printed on two lines.
+
+[fixture:
+flowchart/direction/block-before-a-semicolon-and-a-direction-line-kept]
+[fixture:
+class/direction-lines/empty-block-after-a-directive-before-a-direction-line-kept]
+[fixture:
+class/direction-lines/empty-block-after-a-directive-before-a-class-joined]
+[fixture: flowchart/direction/block-before-a-percent-direction-line-kept]
+[fixture:
+flowchart/direction/block-before-a-directive-and-a-percent-direction-line-kept]
+[fixture: flowchart/direction/block-before-braced-percents-and-a-direction]
+[fixture: er/direction/block-before-braced-percents-and-a-direction]
+
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]
 [fixture: c4/boundary-bodies/brace-comment-after-directive-line-kept] [fixture:
@@ -20228,6 +20275,14 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     gitgraph/header/header-yaml-options-colon-removed] [fixture:
     gitgraph/header/header-yaml-closed-title-colon-removed]
 
+    - The last pie `title` line, which is drawn. It is compared as written,
+      before spelling changes. Its ends are trimmed, and each whitespace run
+      becomes one space.
+
+      [fixture: pie/accessibility-lines/open-yaml-drawn-title-number-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-drawn-title-whitespace-formatted]
+
     - The title and the description for accessibility: the last `accTitle`, and
       the last `accDescr` with a text, which are the ones drawn. They are
       compared without the whitespace at their ends and with each run of
@@ -20278,6 +20333,8 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
       [fixture:
       gitgraph/title-and-common-values/open-yaml-description-branch-respelled]
       [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-description-runs-formatted]
+      [fixture:
       gitgraph/title-and-common-values/open-yaml-options-later-end-kept]
       [fixture:
       gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
@@ -20298,6 +20355,23 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
 
       [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
       gitgraph/title-and-common-values/quoted-yaml-kept]
+
+    - The contents of strings read from the block on, including later strings.
+      After respelling, the contents must be found among the original ones in
+      the same order. Otherwise it counts as a difference. The message of a
+      gitGraph commit and a pie label that an earlier value has in the written
+      text are not drawn, so they are not compared. A spelling that makes a pie
+      label equal to an earlier one counts as a difference.
+
+      [fixture: pie/accessibility-lines/open-yaml-later-string-number-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-later-string-switch-kept]
+      [fixture: pie/accessibility-lines/open-yaml-string-becomes-another-kept]
+      [fixture: pie/accessibility-lines/open-yaml-repeated-label-respelled]
+      [fixture: pie/accessibility-lines/open-yaml-label-made-equal-kept]
+      [fixture: gitgraph/title-and-common-values/open-yaml-later-message-switch]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-later-bare-message-switch]
 
     This rule keeps no text if these compared values agree. It also keeps none
     if no block starts a comparison.

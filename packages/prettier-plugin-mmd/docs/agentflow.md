@@ -875,8 +875,15 @@ without the whitespace at its end:
 `A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` followed by two spaces is
 printed `A[style:#x]; connector I %%{x}%% end; %%{y}%%` at once, and
 `A[style:#x]; connector x  ; %%{y}%%` so followed is printed
-`A[style:#x]; connector x; %%{y}%%`.
+`A[style:#x]; connector x; %%{y}%%`. So it is where such directives touch the
+`;` and the text of the name holds no directive or comment:
+`A[style:#x]; connector x  ;%%{y}%%` so followed is printed
+`A[style:#x]; connector x;%%{y}%%`.
 
+[test: agentflow: spaces before an ignored semicolon that a directive closing
+the line touches] [test: agentflow: spaces before an ignored semicolon that two
+touching directives closing the line touch] [test: agentflow: spaces before an
+ignored semicolon that a directive closing the line touches, after a flow name]
 [test: agentflow: spaces before an ignored semicolon that a directive ending the
 line follows] [test: agentflow: spaces before an ignored semicolon after a
 directive and end that a directive ending the line follows] [test: agentflow:
