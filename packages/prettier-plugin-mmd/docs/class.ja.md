@@ -2358,14 +2358,19 @@ space between a directive and the closing of a namespace]
 - `accTitle` と `accDescr` は `:` の前で、
   `call` は印字した名前に `~` が接しない所で残します。
   除く所は `style` と同じです。
-  printer は総称型の `~` の前には空白を置かず、
-  間に何もない 2 つの `~` の前は書いたとおりに残します。
+  printer は総称型の `~` の前には空白を置かず、間に何もない 2 つの `~` の前は、
+  空白の有無を書いたとおりに残します。
 - namespace の本体の外で、`direction` で終わる語は、
   次のテキストが書いたとおりの `TB`、`BT`、`RL`、`LR` で始まる所。
   これらで始まる語は、前の印字したテキストが `direction` で終わる所。
   2 つが 1 つの direction の行として読まれるためです。
-  印字したラベル、題、説明、member の中で、
-  U+2028 か U+2029 より後にある `direction` は、そうした行になりません。
+  `direction` を含むテキストがそれより前で始まり、印字でその間に U+2028、
+  U+2029、改行のどれかがある場合は、そうした行になりません。
+  テキストの始まりは、題では `accTitle`、説明では `accDescr`、
+  direction の行では行の先頭、ラベルと member では `:`、
+  `style` と `classDef` では `direction` より前の最後の `:` です。
+  名前や、前に `:` のない style の語のような、
+  ほかの `direction` はそうした行になります。
   ``A --> direc`tion` `` の次に行 ``T`B` --> C`` が続くと `A --> direction` と
   ``T`B` --> C`` を印字し、
   ``TB`x` --> C`` が続くと ``A --> direc`tion` `` と `TBx --> C` を印字します。
@@ -2387,6 +2392,20 @@ space between a directive and the closing of a namespace]
 [test: U+2028 and a directive before `direction` in a label before a partly backquoted class name]
 [test: U+2028 and a directive after a label's `:` before `direction` before a partly backquoted class name]
 [test: U+2028 in a member on the line before `direction` before a partly backquoted class name]
+[test: U+2028 in a title that a line break after a directive starts before a partly backquoted class name]
+[test: U+2029 on the line of a description that a line break after a directive starts before a partly backquoted class name]
+[test: U+2028 before `direction` in a `style` value before a partly backquoted class name]
+[test: U+2028 before `direction` in a `classDef` value before a partly backquoted class name]
+[test: U+2028 before `direction` in a member with a visibility before a partly backquoted class name]
+[test: U+2029 before `direction` in a member after a method before a partly backquoted class name]
+[test: U+2028 after a label's `:` on a line that holds `;` before a partly backquoted class name]
+[test: U+2028 before `direction` on a direction line before a partly backquoted class name]
+[test: U+2028 and a directive after a title's `:` before `direction` on the next line before a partly backquoted class name]
+[test: U+2028 before a `direction` that is a word of a `style` with no `:` before a partly backquoted class name]
+[test: U+2028 and a line break that is joined on a direction line before a partly backquoted class name]
+[test: U+2028 before a line break that stays on a direction line before a partly backquoted class name]
+[test: U+2028 in a title before a `:` that directives part from it before a partly backquoted class name]
+[test: U+2028 between `accTitle` and its `:` before a partly backquoted class name]
 
 printer は引用符を付けません。
 文法が文字列を要求する箇所では、mermaid.js は引用符のないテキストを拒否します。

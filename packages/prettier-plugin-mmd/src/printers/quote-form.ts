@@ -16,7 +16,11 @@ import { visitorKeys } from "@mmd-toolkit/parser"
 import { findNodes } from "./collections.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { c4BoundaryBraces, movesC4BoundaryBrace } from "./c4-layout.ts"
-import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
+import {
+  findMemberBraces,
+  findNamespaceOpening,
+  keepsDirectionValue,
+} from "./class-layout.ts"
 import { isReadOnSplitLine } from "./agentflow-layout.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
@@ -31,6 +35,7 @@ import {
   holdsJoiningRegion,
   isFollowedByComment,
   printsSeparatorGapAsSpaces,
+  gapKeepsLineBreak,
   joinsNextLine,
   lineEndOf,
   lineStartOf,
@@ -59,6 +64,7 @@ import {
   findTokenStartingAt,
   findTokensBetween,
   findTriviaAt,
+  findTriviaBetween,
   isBracketPadding,
   isInlineWhitespace,
   isLineSeparator,
@@ -1353,6 +1359,7 @@ function followsDirectionKeyword(
   let position = previousRead(source, offset)
   while (isWordCharacter(source.text[position]))
     position = previousRead(source, position)
+  const wordStart = position + 1
   while (position >= 0 && isWhitespace(source.text[position]))
     position = previousRead(source, position)
   const end = position + 1
@@ -1367,21 +1374,80 @@ function followsDirectionKeyword(
     if (source.text[position] !== character) return false
     position = previousRead(source, position)
   }
-  // The run of characters that the direction line takes before `direction` ends
-  // at a U+2028 or a U+2029 (diagrams/class.md, The direction line), so a label,
-  // a title, a description, or a member that holds one before it makes none.
-  // Those follow a `:`, and directives may split them into several tokens.
-  let token = findStructuralTokenEndingBefore(source, end)
-  while (token?.type === "RawText")
+  return !isCutOffFromDirectionLine(source, end, wordStart)
+}
+
+/**
+ * Whether the printed text holds a U+2028, a U+2029, or a line break between
+ * the last place before the `direction` that ends at `end` where mermaid.js
+ * tries the direction line and that `direction`, so that no direction line is
+ * read there (diagrams/class.md, The direction line). That place is the
+ * keyword of a title or a description, the start of a direction line, the `:`
+ * of a label or a member, or the last `:` before `direction` in a style. A
+ * `direction` elsewhere, such as a name, starts a unit of its own. `before` is
+ * where the word after it starts.
+ */
+function isCutOffFromDirectionLine(
+  source: Source,
+  end: number,
+  before: number,
+): boolean {
+  const { body } = source.root.body as ClassDiagram
+  const statement = body[
+    findFirstIndex(body, (item) => item.range[1] >= end)
+  ] as ClassDiagram["body"][number] | undefined
+  if (statement === undefined) return false
+  const [start, statementEnd] = statement.range
+  const isTitle =
+    statement.type === "ClassAccTitleStatement" ||
+    statement.type === "ClassAccDescrStatement"
+  const isReadFromStart =
+    isTitle || statement.type === "ClassDirectionStatement"
+  const isStyle =
+    statement.type === "ClassStyleStatement" ||
+    statement.type === "ClassClassDefStatement"
+  const keptBreaks = findKeptBreaks(source, start, statementEnd)
+  const keepsEveryBreak = isTitle && keepsDirectionValue(source, statement)
+
+  /** Whether the printer keeps a line terminator of a gap between tokens. */
+  function keepsTerminator(from: number, to: number): boolean {
+    const gap = textRead(source, from, to)
+    const hasSeparator = [...gap].some(isLineSeparator)
+    // A member line is kept as written.
+    if (
+      statement?.type === "ClassMemberStatement" &&
+      from >= statement.member.range[0]
+    )
+      return hasSeparator
+    // A line break that is joined takes the whole gap with it.
+    if (gap.includes("\n"))
+      return keepsEveryBreak || gapKeepsLineBreak(source, keptBreaks, from, to)
+    // Beside a comment or a directive, the whitespace stays as written.
+    return (
+      hasSeparator &&
+      (findTriviaBetween(source, from, to).length > 0 ||
+        !printsSeparatorGapAsSpaces(source, from, to))
+    )
+  }
+
+  let isCut = false
+  let from = end
+  for (
+    let token = findStructuralTokenEndingBefore(source, before);
+    token !== undefined && token.range[0] >= start;
     token = findStructuralTokenEndingBefore(source, token.range[0])
-  if (token?.value !== ":") return true
-  // The printer drops the whitespace after the `:` unless a directive stands in
-  // it.
-  let from = token.range[1]
-  while (isWhitespace(source.text[from])) from++
-  if (skipRemoved(source, from) !== from) from = token.range[1]
-  const literal = textRead(source, from, end)
-  return literal.includes("\n") || ![...literal].some(isLineSeparator)
+  ) {
+    isCut ||= keepsTerminator(token.range[1], from)
+    from = token.range[0]
+    // The text of a token is printed as written.
+    const text = textRead(source, from, Math.min(token.range[1], end))
+    let colon = -1
+    if (isStyle) colon = text.lastIndexOf(":")
+    else if (!isReadFromStart && token.value === ":") colon = 0
+    isCut ||= [...text.slice(Math.max(colon, 0))].some(isLineSeparator)
+    if (colon !== -1) return isCut
+  }
+  return isReadFromStart && isCut
 }
 
 /**
