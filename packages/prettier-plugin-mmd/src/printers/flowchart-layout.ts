@@ -173,10 +173,7 @@ function endsLine(
  * or a directive that touches it, one space stays for them. The `;` is left out
  * where a `;` that ends a statement is, and stays before the space elsewhere
  * (docs/flowchart.md, Subgraph header). Where whitespace stands between the `;`
- * and a directive, it is printed as one space and ends the name already. In a
- * name of several words, such a `;` that ends the line is left out, with the
- * blanks before it: without the spaces after it the name ends before it, so
- * keeping it would have a second formatting drop it.
+ * and a directive, it is printed as one space and ends the name already.
  */
 function layoutSubgraphName(
   source: Source,
@@ -185,16 +182,8 @@ function layoutSubgraphName(
 ): Atom {
   const start = subgraph.name.range[0]
   const atom = { start, end }
-  const { end: textEnd, semicolon, blanks } = findTextEnd(source, start, end)
-  if (!isOneWord(subgraph.name)) {
-    let after = end
-    while (isSpaceOrTab(source.text[after])) after++
-    const next = source.text[after]
-    return semicolon === end - 1 &&
-      (next === undefined || next === "\n" || next === "\r")
-      ? { start, end: textEnd }
-      : atom
-  }
+  if (!isOneWord(subgraph.name)) return atom
+  const { semicolon, blanks } = findTextEnd(source, start, end)
   if (semicolon === null) return atom
   const [tail, ...others] = semicolonTailEdits(source, semicolon, end)
   if (others.length > 0 || tail?.replacement !== "") return atom
