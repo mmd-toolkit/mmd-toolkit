@@ -4760,10 +4760,14 @@ make one attribute of the two.
 a `;`] [test: U+2028 between two ER attributes of a block over several lines
 whose types hold `~`]
 
-It is kept where such a word starts before it and a `~` follows it, in one
-attribute or in a line that stays together, also where the gap is after a `{`,
-beside the colon of an `accTitle` statement, or in an empty `accDescr` block. An
-attribute counts as the one line that it is printed on.
+It is kept where such a word starts before it and a `~` follows it on the line
+that the word is printed on. That line holds the rest of the attribute that the
+word starts in, up to a line break that the printer keeps in the attribute. What
+follows the attribute is on it only where the line that the attribute ends on
+stays together, and the line that the `~` is printed from too: an attribute or a
+statement that holds the `~` is printed from the line that it starts on. The
+same holds where the gap is after a `{`, beside the colon of an `accTitle`
+statement, or in an empty `accDescr` block.
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with
 `~`] [test: U+2028 after the `{` of an ER block that a `~` word of an earlier
@@ -4772,7 +4776,14 @@ is not kept] [test: U+2028 before the colon of an accTitle that a `~` word of an
 ER block reaches] [test: U+2028 after the colon of an accTitle that a `~` word
 of an ER block reaches] [test: U+2028 in an empty accDescr block that a `~` word
 of an ER block reaches] [test: U+2028 in an ER attribute over lines whose
-comment holds `~`]
+comment holds `~`] [test: U+2028 before an empty accDescr block over lines that
+a `~` word of an ER block reaches] [test: U+2028 in an ER attribute over lines
+whose last line holds a `;` and a later `~`] [test: U+2028 in an ER attribute
+over lines before an accTitle with `~` on its last line] [test: U+2028 in an ER
+attribute before a later attribute over lines that holds `~`] [test: U+2028 in
+an ER attribute before a directive that ends a line and a `~`] [test: U+2028 in
+an ER attribute before a directive line and a `~`] [test: U+2028 before a line
+break that the printer keeps in an ER attribute]
 
 An `accDescr` block with a text keeps its braces where such a word would run on
 into the text: the line with the `:` that the block becomes elsewhere has no
@@ -4780,7 +4791,10 @@ line break, U+2028, or U+2029 before the text.
 
 [test: U+2028 around the text of an accDescr block that a `~` word of an ER
 block reaches] [fixture:
-er/accessibility-statements/block-after-a-tilde-type-on-its-line-kept]
+er/accessibility-statements/block-after-a-tilde-type-on-its-line-kept] [fixture:
+er/accessibility-statements/block-before-a-tilde-on-the-next-line-written-as-a-line]
+[fixture:
+er/accessibility-statements/block-before-a-tilde-label-on-its-closing-line-written-as-a-line]
 
 It is printed as other such whitespace is where no `~` follows it, where the
 printer breaks the line between the word and it or that `~`, where no word

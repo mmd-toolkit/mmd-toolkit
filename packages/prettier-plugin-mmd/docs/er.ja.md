@@ -4587,11 +4587,14 @@ mermaid.js は、この語を、改行、U+2028、U+2029 の手前にある最�
 [test: U+2029 between two ER attributes whose types hold `~` on a line with a `;`]
 [test: U+2028 between two ER attributes of a block over several lines whose types hold `~`]
 
-残すのは、その空白の前でこの語が始まり、後ろに `~` があって、
-両方が 1 つの属性の中か、1 行に残る行にある場合です。
+残すのは、その空白の前でこの語が始まり、
+語が印字される行の後ろに `~` がある場合です。
+その行には、語が始まる属性の残りが、整形が属性の中に残す改行まで入ります。
+属性より後ろがその行に入るのは、属性が終わる行が 1 行に残り、
+`~` を印字し始める行も 1 行に残る場合だけです。
+`~` を含む属性や文は、それが始まる行から印字します。
 `{` の後、`accTitle` 文のコロンの前後、
 空の `accDescr` ブロックの中の隙間も同じです。
-属性は、印字する 1 行として数えます。
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with `~`]
 [test: U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches]
@@ -4600,6 +4603,13 @@ mermaid.js は、この語を、改行、U+2028、U+2029 の手前にある最�
 [test: U+2028 after the colon of an accTitle that a `~` word of an ER block reaches]
 [test: U+2028 in an empty accDescr block that a `~` word of an ER block reaches]
 [test: U+2028 in an ER attribute over lines whose comment holds `~`]
+[test: U+2028 before an empty accDescr block over lines that a `~` word of an ER block reaches]
+[test: U+2028 in an ER attribute over lines whose last line holds a `;` and a later `~`]
+[test: U+2028 in an ER attribute over lines before an accTitle with `~` on its last line]
+[test: U+2028 in an ER attribute before a later attribute over lines that holds `~`]
+[test: U+2028 in an ER attribute before a directive that ends a line and a `~`]
+[test: U+2028 in an ER attribute before a directive line and a `~`]
+[test: U+2028 before a line break that the printer keeps in an ER attribute]
 
 本文のある `accDescr` ブロックは、この語が本文まで伸びる所では、
 波かっこの形のまま残します。
@@ -4608,6 +4618,8 @@ U+2029 を持たないからです。
 
 [test: U+2028 around the text of an accDescr block that a `~` word of an ER block reaches]
 [fixture: er/accessibility-statements/block-after-a-tilde-type-on-its-line-kept]
+[fixture: er/accessibility-statements/block-before-a-tilde-on-the-next-line-written-as-a-line]
+[fixture: er/accessibility-statements/block-before-a-tilde-label-on-its-closing-line-written-as-a-line]
 
 次の場合は、ほかの同じ空白と同じに印字します。
 後ろに `~` がない場合、語と、空白か後ろの `~` との間で整形が改行する場合、

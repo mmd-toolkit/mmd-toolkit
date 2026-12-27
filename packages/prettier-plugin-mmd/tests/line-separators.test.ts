@@ -3128,6 +3128,41 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  A {\n    List~int~\u2028a "x~"\n  }\n',
   ],
   [
+    "U+2028 before an empty accDescr block over lines that a `~` word of an ER block reaches",
+    'erDiagram\nA { List~int~ a "x;" } accDescr {\u2028\n} accTitle: x~\n',
+    'erDiagram\n  A { List~int~ a "x;" } accDescr {}\n  accTitle: x~\n',
+  ],
+  [
+    "U+2028 in an ER attribute over lines whose last line holds a `;` and a later `~`",
+    'erDiagram\nA {\nList~int~\u2028a\n"x;" } B { List~k~ b }\n',
+    'erDiagram\n  A {\n    List~int~\u2028a "x;" } B { List~k~ b\n  }\n',
+  ],
+  [
+    "U+2028 in an ER attribute over lines before an accTitle with `~` on its last line",
+    'erDiagram\nA {\nList~int~\u2028a\n"x;" } accTitle: y~\n',
+    'erDiagram\n  A {\n    List~int~\u2028a "x;" } accTitle: y~\n',
+  ],
+  [
+    "U+2028 in an ER attribute before a later attribute over lines that holds `~`",
+    'erDiagram\nA {\nList~int~\u2028a "p;" int b\n"y~" }\n',
+    'erDiagram\n  A {\n    List~int~\u2028a "p;" int b "y~"\n  }\n',
+  ],
+  [
+    "U+2028 in an ER attribute before a directive that ends a line and a `~`",
+    'erDiagram\nA {\nList~int~\u2028a %%{init: {}}%%\n"x~"\n}\n',
+    'erDiagram\n  A {\n    List~int~\u2028a %%{init: {}}%% "x~"\n  }\n',
+  ],
+  [
+    "U+2028 in an ER attribute before a directive line and a `~`",
+    'erDiagram\nA {\nList~int~\u2028a\n%%{init: {}}%%\n"x~"\n}\n',
+    'erDiagram\n  A {\n    List~int~ a\n      %%{init: {}}%%\n      "x~"\n  }\n',
+  ],
+  [
+    "U+2028 before a line break that the printer keeps in an ER attribute",
+    'erDiagram\nA {\nList~int~\u2028style\n":#q~;"\n}\n',
+    'erDiagram\n  A {\n    List~int~ style\n      ":#q~;"\n  }\n',
+  ],
+  [
     "U+2028 around the text of an accDescr block that a `~` word of an ER block reaches",
     'erDiagram\nA { List~int~ a "x;" } accDescr {\u2028b~\u2028}\n',
     'erDiagram\n  A { List~int~ a "x;" } accDescr {\u2028b~\u2028}\n',
