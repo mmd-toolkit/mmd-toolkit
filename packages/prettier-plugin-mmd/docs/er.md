@@ -1446,6 +1446,13 @@ statements-one-per-line/percent-direction-over-lines-after-a-description-block]
 [fixture:
 statements-one-per-line/percent-direction-over-lines-after-an-attribute-block]
 [fixture:
+statements-one-per-line/percent-direction-after-an-attribute-block-with-a-directive-before-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-with-a-directive-before-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-with-a-directive-before-an-empty-block]
+[test: ER: finds the direction lines where a description with U+2028 follows an
+empty block with a directive] [fixture:
 statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
 [fixture:
 statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]

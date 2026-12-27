@@ -1501,6 +1501,8 @@ statements-one-per-line/percent-direction-directive-over-lines-split] [fixture:
 statements-one-per-line/percent-direction-over-lines-after-a-description-block]
 [fixture:
 statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-after-a-description-block-on-the-line-where-a-class-statement-ends]
 
 Where a `class` statement that starts on an earlier line ends on such a line,
 the lines are printed as written: joined into one line, mermaid.js rejects the

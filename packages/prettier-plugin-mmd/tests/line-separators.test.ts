@@ -54443,6 +54443,11 @@ describe("a direction line that starts with %% after another statement on its li
       "erDiagram\n  A {\n    string x\n  } %% direction LR\n",
     ],
     [
+      "ER: finds the direction lines where a description with U+2028 follows an empty block with a directive",
+      "erDiagram\nA {%%{b}%%\n} %% direction LR\naccDescr {\u2028d;} %% direction LR\n",
+      "erDiagram\n  A {%%{b}%%}\n  %% direction LR\n  accDescr {\u2028d;} %% direction LR\n",
+    ],
+    [
       "ER: keeps a direction line that starts with %% after a name with U+2028",
       "erDiagram\nA\u2028B %% direction LR\n",
       "erDiagram\n  A\u2028B %% direction LR\n",

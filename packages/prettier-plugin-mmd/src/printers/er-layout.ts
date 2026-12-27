@@ -50,7 +50,7 @@ import {
   isErLineKept,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
-import { findNodes } from "./collections.ts"
+import { findNodes, readOnce } from "./collections.ts"
 import type { Source } from "./source.ts"
 import { isWordKeptAfterNumber, printedToken } from "./spelling.ts"
 import {
@@ -64,6 +64,7 @@ import {
   printsEveryColonSpaced,
 } from "./statement-rules.ts"
 import {
+  findFirstIndex,
   findStructuralToken,
   previousRead,
   findTokenEndingBefore,
@@ -196,18 +197,24 @@ export function keepsEmptyBlockLines(
   )
 }
 
+/** Where the direction statements of an ER diagram start, in source order. */
+const findDirectionStarts = readOnce((diagram) =>
+  findNodes(diagram, (node) => node.type === "ErDirectionStatement").map(
+    ({ range }) => range[0],
+  ),
+)
+
 /**
  * Whether a direction line follows the `}` `closing` on its line and stays
  * there, the line being one that is kept.
  */
 function keepsDirectionLineAfter(source: Source, closing: Token): boolean {
-  const end = lineEndOf(source, closing.range[0])
-  return (
-    isErLineKept(source, closing.range[0]) &&
-    findNodes(source.root, (node) => node.type === "ErDirectionStatement").some(
-      ({ range }) => closing.range[1] <= range[0] && range[0] < end,
-    )
+  if (!isErLineKept(source, closing.range[0])) return false
+  const starts = findDirectionStarts(source.root)
+  const next = starts.at(
+    findFirstIndex(starts, (start) => start >= closing.range[1]),
   )
+  return next !== undefined && next < lineEndOf(source, closing.range[0])
 }
 
 /**

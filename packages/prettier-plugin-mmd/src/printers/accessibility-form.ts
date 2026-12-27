@@ -558,11 +558,29 @@ function isFollowedByBoundPercentText(source: Source, offset: number): boolean {
 /** The `%%` lines of each diagram that stay as written, found once. */
 const percentLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
 
-/** The lines of the direction statements of the diagram that stay as written. */
+/** The copies of the sources on which those lines are being found. */
+const undecidedCopies = new WeakSet<Source>()
+
+/**
+ * The lines of the direction statements of the diagram that stay as written.
+ * Finding them asks questions that depend on them, such as whether an empty ER
+ * attribute block stays over several lines, also through the line rules that
+ * every diagram type shares. So an ER, a requirement, and a state diagram find
+ * them on a copy of the source, where no line is held yet: what is cached for
+ * the source itself reads only the lines that are found. A flowchart finds its
+ * own without asking for them.
+ */
 function percentLinesOf(source: Source): ReadonlySet<number> {
+  if (undecidedCopies.has(source)) return new Set()
   let lines = percentLinesBySource.get(source)
   if (lines === undefined) {
-    lines = findPercentLines(source)
+    if (source.root.body.type === "FlowchartDiagram") {
+      lines = findPercentLines(source)
+    } else {
+      const copy = { ...source }
+      undecidedCopies.add(copy)
+      lines = findPercentLines(copy)
+    }
     percentLinesBySource.set(source, lines)
   }
   return lines
