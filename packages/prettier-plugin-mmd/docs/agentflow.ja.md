@@ -4018,8 +4018,12 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 `flow` が外につながるかは、[向き](./flowchart.ja.md#方向)の subgraph と同じで、
 `flow` の id と、その中の node との接続も、
 その `flow` を外につなぐものとして数えます。
+subgraph と違い、`flow` に自分の向きがないのは、
+同じ id を持つどの `flow` にも `direction` の文がないときだけです。
+mermaid.js は後の `flow` の向きも取るからです。
 
 [fixture: direction/statement-td-holding-flow-linked-to-its-id]
+[fixture: direction/statement-td-holding-flow-with-a-later-direction]
 
 字下げでは、アクセシビリティより先に方向文を読めます。
 詳しくは

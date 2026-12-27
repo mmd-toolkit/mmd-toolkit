@@ -15273,12 +15273,14 @@ The `TD` of a `direction` statement of a flowchart, a swimlane diagram, and an
 agentflow diagram is printed `TB` too, as the examples of the documentation
 write `TB` in such a statement 3 times and `TD` never (see
 [Direction](./flowchart.md#direction)). Where a subgraph or a container that no
-link joins to the outside holds, at any depth, one that has no `direction`
-statement of its own, has a member, and that no link joins to the outside, the
-`TD` of the outer one stays, since some of the versions and layouts that count
-lay the inner one out differently. mermaid.js keeps the written word of a
-`direction` statement in the Db, so a `TD` printed `TB` changes the Db and not
-the drawing: the kind of exception for the direction of a statement.
+link joins to the outside holds, at any depth, one that has no direction of its
+own (as [Direction](./flowchart.md#direction) and, for agentflow,
+[Direction](./agentflow.md#direction) say), has a member, and that no link joins
+to the outside, the `TD` of the outer one stays, since some of the versions and
+layouts that count lay the inner one out differently. mermaid.js keeps the
+written word of a `direction` statement in the Db, so a `TD` printed `TB`
+changes the Db and not the drawing: the kind of exception for the direction of a
+statement.
 
 [fixture: agentflow/header/header-direction-spelling] [fixture:
 agentflow/header/header-direction-spelling-after-directive] [fixture:

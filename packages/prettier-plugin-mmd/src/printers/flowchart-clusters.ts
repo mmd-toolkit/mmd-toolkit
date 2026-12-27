@@ -13,7 +13,6 @@ import type {
 } from "@mmd-toolkit/ast"
 import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
-import { startsWithPercents } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
@@ -52,15 +51,15 @@ interface Facts {
 /**
  * Whether the flowchart has a subgraph that the dagre layout of some versions
  * that count draws in the opposite direction of the figure: a subgraph without
- * a direction of its own, with a member, and without a link that joins a vertex
- * or a subgraph inside it to one outside it. That layout takes such a subgraph
- * out of the figure and lays it out alone, in `LR` where the figure is `TB` and
- * in `TB` where it is not, so the figure drawn with `TB` and with `TD` differs
- * there (docs/flowchart.md, Direction; docs/compatibility.md, Forms kept for
- * versions of mermaid.js that count). A link to the id of the subgraph does not
- * join the subgraph to the outside, and a link from a vertex inside it to its
- * id is counted as no link to the outside, as the layout of the first of those
- * versions counts it.
+ * a direction of its own (`idsWithoutDirection`), with a member, and without a
+ * link that joins a vertex or a subgraph inside it to one outside it. That
+ * layout takes such a subgraph out of the figure and lays it out alone, in `LR`
+ * where the figure is `TB` and in `TB` where it is not, so the figure drawn with
+ * `TB` and with `TD` differs there (docs/flowchart.md, Direction;
+ * docs/compatibility.md, Forms kept for versions of mermaid.js that count). A
+ * link to the id of the subgraph does not join the subgraph to the outside, and
+ * a link from a vertex inside it to its id is counted as no link to the
+ * outside, as the layout of the first of those versions counts it.
  *
  * The members of a subgraph and its id follow the specification (diagrams/
  * flowchart.md, Subgraph members), except that the list of the specification
@@ -76,8 +75,9 @@ export function hasSubgraphWithoutOuterLink(
   const facts = factsOf(source, diagram)
   const clusters = figureClusters(facts)
   const children = new Map(clusters.map((item) => [item.id, item.members]))
+  const undirected = idsWithoutDirection(facts.clusters, diagram.type)
   return clusters.some((cluster) => {
-    if (cluster.members.length === 0 || cluster.directions.length > 0)
+    if (cluster.members.length === 0 || !undirected.has(cluster.id))
       return false
     const inside = descendantsOf(cluster.id, children)
     return !facts.links.some(
@@ -95,9 +95,10 @@ const keptDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
  * The offsets of the direction statements of the subgraphs and the flows whose
  * `TD` is drawn otherwise than `TB` by some versions that count: those of a
  * subgraph that no link joins to the outside and that holds, at any depth, one
- * without a direction of its own, with a member, and that no link joins to the
- * outside either. Here a link between the id of a subgraph and a member of it
- * joins it to the outside (docs/flowchart.md, Direction).
+ * without a direction of its own (`idsWithoutDirection`), with a member, and
+ * that no link joins to the outside either. Here a link between the id of a
+ * subgraph and a member of it joins it to the outside (docs/flowchart.md,
+ * Direction).
  */
 export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
   const cached = keptDirectionsBySource.get(source)
@@ -107,27 +108,11 @@ export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
   keptDirectionsBySource.set(source, found)
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return found
-  // A `%% direction` statement whose value no version that counts takes gives
-  // its subgraph no direction: on a line of its own, it is a comment.
-  const taken = directionsTaken(source)
-  const ignored = new Set(
-    findNodes(
-      body,
-      (node): node is FlowchartDirectionStatement =>
-        node.type === "FlowchartDirectionStatement",
-    )
-      .filter(
-        (statement) =>
-          startsWithPercents(source, statement) &&
-          !taken.has(statement.range[0]),
-      )
-      .map((statement) => statement.range[0]),
-  )
   // 12.x reads a name after spaces as the id, and the other versions a
   // generated one: keep what either reading needs.
   for (const spacedNameId of ["generated", "name"] as const) {
     const facts = factsOf(source, body, spacedNameId)
-    addDirectionsKeptAsTD(facts, ignored, found)
+    addDirectionsKeptAsTD(facts, body.type, found)
   }
   return found
 }
@@ -147,15 +132,39 @@ export function isDirectionRespelledAsTB(
 }
 
 /**
- * Adds the offsets that `directionsKeptAsTD` finds with the ids of `facts`.
- * The statements at `ignored` give their subgraph no direction.
+ * The ids of the subgraphs and the flows to which some version that counts
+ * gives no direction. In a flowchart and a swimlane diagram, those whose first
+ * subgraph has no `direction` statement, whatever a later one with the id
+ * holds, since the pinned mermaid.js takes the direction of the first one
+ * (db-from-tree/flowchart.md, Subgraphs). In an agentflow diagram, those of
+ * which no flow has one (db-from-tree/agentflow.md, Names and flows).
+ * `clusters` are in the order in which their `end` closes them.
  */
+function idsWithoutDirection(
+  clusters: readonly Cluster[],
+  diagramType: (FlowchartDiagram | AgentflowDiagram)["type"],
+): ReadonlySet<string> {
+  const seen = new Set<string>()
+  const found = new Set<string>()
+  for (const { id, directions } of clusters) {
+    if (directions.length === 0) {
+      if (!seen.has(id)) found.add(id)
+    } else if (diagramType === "AgentflowDiagram") {
+      found.delete(id)
+    }
+    seen.add(id)
+  }
+  return found
+}
+
+/** Adds the offsets that `directionsKeptAsTD` finds with the ids of `facts`. */
 function addDirectionsKeptAsTD(
   facts: Facts,
-  ignored: ReadonlySet<number>,
+  diagramType: (FlowchartDiagram | AgentflowDiagram)["type"],
   found: Set<number>,
 ): void {
   const clusters = figureClusters(facts)
+  const undirected = idsWithoutDirection(facts.clusters, diagramType)
   const children = new Map(clusters.map((item) => [item.id, item.members]))
   const insides = new Map(
     clusters.map((item) => [item.id, descendantsOf(item.id, children)]),
@@ -174,7 +183,7 @@ function addDirectionsKeptAsTD(
       .filter(
         (item) =>
           item.members.length > 0 &&
-          item.directions.every((offset) => ignored.has(offset)) &&
+          undirected.has(item.id) &&
           isUnlinked(item.id),
       )
       .map((item) => item.id),

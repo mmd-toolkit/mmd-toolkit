@@ -3767,9 +3767,12 @@ outside, the `TD` of the outer one stays, since some of the versions and layouts
 that count lay the inner one out differently with `TD` than with `TB`. A link
 joins a `flow` to the outside as [Direction](./flowchart.md#direction) says of a
 subgraph, and, as there, so does a link between the id of a `flow` and a node
-inside it.
+inside it. Unlike a subgraph there, a `flow` has no direction of its own only
+where no `flow` with its id has a `direction` statement, since mermaid.js takes
+the direction of a later one too.
 
-[fixture: direction/statement-td-holding-flow-linked-to-its-id]
+[fixture: direction/statement-td-holding-flow-linked-to-its-id] [fixture:
+direction/statement-td-holding-flow-with-a-later-direction]
 
 Indentation can make a line become a direction statement before its
 accessibility text is read (see

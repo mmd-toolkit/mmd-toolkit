@@ -15386,8 +15386,11 @@ flowchart、swimlane、agentflow の図の `direction` の文の `TD` も、
 mermaid.js の文書の例は、この文に `TB` を 3 回書き、
 `TD` は書かないからです（[方向](./flowchart.ja.md#方向)）。
 外とつながらない subgraph かコンテナーの中に、何段目であっても、
-自分の `direction` の文がなく、メンバーがあり、外とつながらないものがあるとき、
+自分の向きがなく、メンバーがあり、外とつながらないものがあるとき、
 外側の `TD` は残します。
+自分の向きがないことの意味は [方向](./flowchart.ja.md#方向) に、
+agentflow は [agentflow の方向](./agentflow.ja.md#direction)
+に書いたとおりです。
 対象にする版と配置の一部が、内側を違って並べるためです。
 mermaid.js は `direction` の文に書かれた語を Db に保つので、
 `TD` を `TB` と印字すると、Db は変わり、図は変わりません。
