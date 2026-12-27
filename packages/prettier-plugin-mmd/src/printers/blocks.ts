@@ -1946,13 +1946,10 @@ export function printBlock<Statement extends Positioned>(
       printedEnd >= bounds.end &&
       gapStart < bounds.end &&
       keptInlineGapEnd(gapStart, bounds.end) >= bounds.end
-    // A directive that is not closed holds the whitespace that it takes. Where
-    // the directive starts on a later line than what stands before it, the text
-    // is added before the directive, not after its whitespace.
+    // A directive that is not closed holds the whitespace that it takes.
     const directive = findDirectiveEndingAt(source, bounds.end)
     const directiveHoldsSpace =
       directive !== undefined &&
-      lineStartOf(source, directive.range[0]) <= gapStart &&
       isWhitespace(source.text.charAt(bounds.end - 1))
     return keepsGap ||
       directiveHoldsSpace ||
