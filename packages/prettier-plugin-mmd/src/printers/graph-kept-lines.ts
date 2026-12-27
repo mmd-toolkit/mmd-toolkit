@@ -129,6 +129,12 @@ export interface GraphKeptLines<
    */
   readonly writtenEnds: readonly number[]
   /**
+   * The closings that are written with no whitespace before them, in source
+   * order. One that stays on its line gets a space there where the line is
+   * read the same (see `findEditsOnLine`).
+   */
+  readonly unspacedClosings: readonly number[]
+  /**
    * The members that the `;` after empty description blocks that move add,
    * printed as empty statements outside what is printed as written (see
    * `joinBlocksBeforeMemberSemicolons`).
@@ -777,6 +783,7 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
 ): GraphKeptLines<Statement> {
   const lines = completeKeptLines(source, kept)
   const splitClosings: number[] = []
+  const unspacedClosings: number[] = []
   const containers = findNodes(source.root.body, holdsStatements)
   // Nothing is broken or counted in what is printed as written.
   const writtenRanges = findWrittenRanges(lines)
@@ -791,6 +798,7 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
     }
     const start = findGraphEndKeyword(source, container).range[0]
     if (splitsClosing(source, lines, start)) splitClosings.push(start)
+    if (!isWhitespace(source.text[start - 1])) unspacedClosings.push(start)
   }
   // What is printed as written can end before its line does, and a line can
   // break there. An end inside another such part is no such place, since the
@@ -809,6 +817,7 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
     words,
     afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
     splitClosings: splitClosings.sort((a, b) => a - b),
+    unspacedClosings: unspacedClosings.sort((a, b) => a - b),
     writtenRanges,
     writtenEnds,
     unwrittenMembers: {
@@ -1337,6 +1346,8 @@ interface JoinedGraphLines {
   readonly braced: ReadonlySet<number>
   /** The closings that start a new line. */
   readonly splitClosings: readonly number[]
+  /** See `KeptLines.protectedGaps`. */
+  readonly protectedGaps: ReadonlySet<number>
   /** The lines whose statements the members keep together. */
   readonly together: ReadonlySet<number>
   readonly spacing: Map<number, MemberSpacing>
@@ -1510,7 +1521,7 @@ export function graphStatementLayout<
         }
       }
       if (decision.edits !== undefined) edits.set(line, decision.edits)
-      const { styles, gaps, colons, leavesBlock } = findEditsOnLine(
+      const { styles, gaps, closings, colons, leavesBlock } = findEditsOnLine(
         source,
         line,
         members,
@@ -1519,16 +1530,23 @@ export function graphStatementLayout<
         editsOnSplitLine,
       )
       if (leavesBlock) braced.add(line)
+      // The layouts give no edit at a protected gap; a closing still does.
+      const spaced = [
+        ...gaps,
+        ...closings.filter(
+          (edit) => !decision.protectedGaps.has(edit.range[1]),
+        ),
+      ]
       const { effect } = decision
       if (effect.lost.length > 0 || effect.gained.length > 0) {
         spacing.set(line, {
           effect,
-          edits: [...styles, ...gaps, ...colons].toSorted(compareEdits),
+          edits: [...styles, ...spaced, ...colons].toSorted(compareEdits),
         })
       }
       for (const offset of findSemicolonsReadAfterEdits(source, line, [
         ...styles,
-        ...gaps,
+        ...spaced,
         ...colons,
       ])) {
         read.add(offset)
@@ -1549,6 +1567,7 @@ export function graphStatementLayout<
       edits,
       braced,
       splitClosings,
+      protectedGaps,
       together,
       spacing,
     }
@@ -1558,11 +1577,11 @@ export function graphStatementLayout<
 
   /** The kept lines of the block printer. */
   function blockKeptLines(source: Source): GraphKeptLines<Statement> {
-    const { splitClosings, together } = joinedLines(source)
+    const { splitClosings, protectedGaps, together } = joinedLines(source)
     const kept = keptLinesOf(source)
     // A `;` after a closing is kept where the statements stay together.
     const joined = new Set([...kept.joined, ...together])
-    return { ...kept, joined, splitClosings }
+    return { ...kept, joined, splitClosings, protectedGaps }
   }
 
   /**
@@ -1632,6 +1651,11 @@ interface EditsOnLine {
   readonly styles: TextEdit[]
   /** The whitespace that the other statements add or drop. */
   readonly gaps: TextEdit[]
+  /**
+   * The spaces before the closings that stay on the line. No layout holds
+   * them; the block printer writes them (see `KeptLines.protectedGaps`).
+   */
+  readonly closings: TextEdit[]
   /** Those of the description blocks that take the colon form. */
   readonly colons: TextEdit[]
   /** The last of these blocks, whose text reads to the end of the line. */
@@ -1742,7 +1766,20 @@ function findEditsOnLine(
     }
     appendItems(gaps, gapEditsOnLine(source, layout, line))
   }
-  return { styles, gaps, colons, block, leavesBlock }
+  const closings: TextEdit[] = []
+  const { unspacedClosings, splitClosings } = kept
+  for (
+    let index = findFirstIndex(unspacedClosings, (start) => start > line);
+    unspacedClosings[index] < end;
+    index++
+  ) {
+    const closing = unspacedClosings[index]
+    const split = findFirstIndex(splitClosings, (start) => start >= closing)
+    if (splitClosings[split] !== closing) {
+      closings.push({ range: [closing, closing], replacement: " " })
+    }
+  }
+  return { styles, gaps, closings, colons, block, leavesBlock }
 }
 
 /** The layout with the gaps at `protectedGaps` printed as written. */
@@ -1972,14 +2009,16 @@ function protectJoinedLine(
   others: readonly MemberEffect[],
   editsOnSplitLine: GraphLayouts<GraphStatement>["editsOnSplitLine"],
 ): LineDecision {
-  const { styles, gaps, colons, block, leavesBlock } = findEditsOnLine(
-    source,
-    line,
-    statements,
-    layouts,
-    kept,
-    editsOnSplitLine,
-  )
+  const {
+    styles,
+    gaps: statementGaps,
+    closings,
+    colons,
+    block,
+    leavesBlock,
+  } = findEditsOnLine(source, line, statements, layouts, kept, editsOnSplitLine)
+  // The space before a closing is judged with the other gaps.
+  const gaps = [...statementGaps, ...closings]
   const accessibility = statements.find(isAccessibilityLineStatement)
   // A block printed with a colon replaces its own layout. Its other
   // statements contribute their ordinary spacing to the same comparison.
