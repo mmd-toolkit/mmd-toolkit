@@ -2,6 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Print an `erDiagram` attribute block after an entity name such as `1A` as a
-block also when its `}` follows an attribute on the same line: `1A {` and
-`int x }` become `1A {`, `int x`, and `}` on lines of their own.
+Print an `erDiagram` attribute block or `subgraph` as a block also where its
+first line, such as `1A {`, or a line inside it made all of it stay as written:
+`1A subgraph s` and `B end` become `1A subgraph s`, `B`, and `end` on lines of
+their own.
