@@ -33,8 +33,10 @@ import {
 import { flowchartLayouts } from "./flowchart.ts"
 import {
   findSeparatorsAfterWords,
+  isFlowchartStyleStatement,
   isStyleStatement,
 } from "./graph-kept-lines.ts"
+import { agentflowStyleListUse, flowchartStyleListUse } from "./graph-layout.ts"
 import {
   includesLineSeparator,
   isDroppedBeforeComment,
@@ -87,6 +89,7 @@ import {
   startsMark,
   textRead,
 } from "./source.ts"
+import { styleListEdits } from "./statement-rules.ts"
 import { collapseRuns } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
@@ -3453,16 +3456,55 @@ function findSemicolonsIgnoredOnCutLines(
 ): ReadonlyMap<number, ReturnType<typeof readSegments>> {
   const cuts = findMovedClosingStarts(source)
   const found = new Map<number, ReturnType<typeof readSegments>>()
-  for (const first of new Set(cuts.map((cut) => lineStartOf(source, cut)))) {
-    const segments = readSegments(source, first, lineEndOf(source, first)).map(
-      (segment) =>
-        withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
+  const lines = new Set(cuts.map((cut) => lineStartOf(source, cut)))
+  const edits = findStyleEditsOnCutLines(source, lines)
+  for (const first of lines) {
+    const segments = readSegments(source, first, lineEndOf(source, first), {
+      edits: edits.slice(
+        findFirstIndex(edits, ({ range }) => range[0] >= first),
+      ),
+    }).map((segment) =>
+      withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
     )
     for (const offset of ignoredSemicolonsIn(cutSegments(segments, cuts))) {
       if (offset >= 0) found.set(offset, segments)
     }
   }
   return found
+}
+
+/**
+ * The edits that the printer makes in the styles of a flowchart or an agentflow
+ * diagram on `lines`, which start at those offsets, in source order: the line
+ * rule matches `fill:#f00 ;` and not the printed `fill: #f00 ;`, whose `;` ends
+ * the statement (docs/flowchart.md, Semicolons).
+ */
+function findStyleEditsOnCutLines(
+  source: Source,
+  lines: ReadonlySet<number>,
+): readonly TextEdit[] {
+  const statements = findNodes(source.root.body, isStyleStatement).filter(
+    (statement) => lines.has(lineStartOf(source, statement.range[0])),
+  )
+  if (statements.length === 0) return []
+  // The `;` that the rule ignores on the printed lines follow from these edits,
+  // so the lines are read with those that it ignores as written.
+  const ownLines = findLinesWithOwnSemicolons(source, {
+    ignored: source.ignoredSemicolons,
+    endOf: (offset) => printedLineEndOf(source, offset),
+  })
+  return statements
+    .flatMap((statement) =>
+      styleListEdits(
+        source,
+        statement,
+        isFlowchartStyleStatement(statement)
+          ? flowchartStyleListUse(source, statement)
+          : agentflowStyleListUse(statement),
+        ownLines,
+      ),
+    )
+    .sort(compareEdits)
 }
 
 /**
@@ -3560,6 +3602,29 @@ export function isIgnoredOnPrintedLineEndingAt(
   const segments = readSegments(source, first, lineEndOf(source, first))
   const cuts = [...findMovedClosingStarts(source), end].sort((a, b) => a - b)
   return ignoredSemicolonsIn(cutSegments(segments, cuts)).includes(offset)
+}
+
+/**
+ * Whether the line rule ignores a `;` that stands after `printed`, the printed
+ * text of a line without its directives. For a line that the printer ends where
+ * the written line goes on, since the written text does not say how the printer
+ * spaces it: `fill:#f00` printed as `fill: #f00` keeps the `;`.
+ */
+export function isIgnoredAfterPrintedText(printed: string): boolean {
+  const text = `${printed};`
+  const offsets = Array.from({ length: text.length }, (_, index) => index)
+  // The rule reads one line, and the printed text can hold earlier lines, of a
+  // string or of a nested block.
+  const start =
+    Math.max(
+      text.lastIndexOf("\n"),
+      text.lastIndexOf("\r"),
+      text.lastIndexOf("\u2028"),
+      text.lastIndexOf("\u2029"),
+    ) + 1
+  return ignoredSemicolonsIn([
+    { text: text.slice(start), offsets: offsets.slice(start) },
+  ]).includes(printed.length)
 }
 
 /**
