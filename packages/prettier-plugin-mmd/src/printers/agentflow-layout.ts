@@ -53,6 +53,7 @@ import {
   endsWithSpaceOrTab,
   findStatementBefore,
   isDroppedBeforeComment,
+  isUnclosedDirective,
   readGapElement,
 } from "./gap.ts"
 import type { ItemRun } from "./gap.ts"
@@ -592,8 +593,9 @@ function isBeforeUnclosedDirective(source: Source, offset: number): boolean {
   let position = offset
   while (position < source.text.length) {
     const { element, end } = readGapElement(source, position)
-    if (element.kind === "item" && element.item.type === "Directive") {
-      if (!element.item.closed) return true
+    if (element.kind === "item") {
+      if (isUnclosedDirective(element.item)) return true
+      if (element.item.type !== "Directive") return false
     } else if (element.kind !== "whitespace") return false
     position = end
   }
