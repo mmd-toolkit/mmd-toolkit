@@ -23,20 +23,20 @@ type Ends =
   | "eventmodeling-description"
 
 /**
- * The keys of the Db that hold a text after a keyword, for each diagram type:
- * a title, and the date format and the axis format of a Gantt chart, whose
- * whitespace at both ends the formatter leaves out; the events of a timeline
- * whose whitespace at the end it leaves out, since the whitespace at their start
- * is the padding that aligns colons, and to which it adds spaces at the start of
- * a text that has none, each after a directive; the second description of a
- * state, whose whitespace at the end it leaves out and whose whitespace at the
- * start it makes one space, the space after the `:`; the periods of a timeline,
- * to which it adds one space at the end where there is none, before a colon;
- * and the name of a task of a Gantt chart
- * and the description of a task of a user journey, whose whitespace at the end,
- * before the first colon, the formatter sets so that the colons of the tasks of
- * a section stand in one column, or leaves out. The name of a section is not
- * one: two sections that differ by their whitespace are two sections; and the
+ * The keys of the Db that hold a text after a keyword, for each diagram type: a
+ * title, and the date format, the axis format, and the today marker of a Gantt
+ * chart, whose whitespace at both ends the formatter leaves out; the events of
+ * a timeline whose whitespace at the end it leaves out, since the whitespace at
+ * their start is the padding that aligns colons, and to which it adds spaces at
+ * the start of a text that has none, each after a directive; the second
+ * description of a state, whose whitespace at the end it leaves out and whose
+ * whitespace at the start it makes one space, the space after the `:`; the
+ * periods of a timeline, to which it adds one space at the end where there is
+ * none, before a colon; and the name of a task of a Gantt chart and the
+ * description of a task of a user journey, whose whitespace at the end, before
+ * the first colon, the formatter sets so that the colons of the tasks of a
+ * section stand in one column, or leaves out. The name of a section is not one:
+ * two sections that differ by their whitespace are two sections; and the
  * description of an `accDescr:` line of an eventmodeling diagram, which
  * mermaid.js reads with the keyword and to which the formatter adds spaces
  * after the directives that start the text, or leaves out the spaces and tabs
@@ -52,6 +52,7 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
         ["dateFormat", "both"],
         ["task", "end"],
         ["title", "both"],
+        ["todayMarker", "both"],
       ]),
     ],
     [

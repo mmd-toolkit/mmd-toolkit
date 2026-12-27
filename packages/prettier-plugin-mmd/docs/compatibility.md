@@ -18433,8 +18433,8 @@ comment beside such a mark without one, as `x = [/*c*/1];` is printed
 After the line that opens a subgraph, a directive keeps touching the id of the
 subgraph or the `]` of its title, as the table says, and takes the space after a
 name of several words. Where spaces or tabs follow the directive at the end of a
-period without events or of a `todayMarker` line, they belong to that line, and
-the gap before the directive stays as written too.
+period without events or of a `todayMarker` line whose value is `off` or blank,
+they belong to that line, and the gap before the directive stays as written too.
 
 Other places are not changed by this section. A `{` that opens a block takes the
 lines after it one level deeper, and
@@ -18460,7 +18460,7 @@ flowchart/directives/line-end-split-closing-two-directives-spaced] [fixture:
 timeline/directives/line-end-spaced-directives-touching-spaced] [fixture:
 gantt/directives/axis-format-spaced-directives-touching-spaced] [fixture:
 timeline/directives/line-end-period-blanks-kept] [fixture:
-gantt/directives/line-end-today-marker-other-value-run-kept] [fixture:
+gantt/directives/line-end-today-marker-other-value-run-dropped] [fixture:
 architecture/hidden-boundaries/suffix-space] [fixture:
 architecture/global-directives/line-end-directive-spaced] [fixture:
 architecture/global-directives/line-end-directive-touching-kept] [fixture:
@@ -19246,14 +19246,15 @@ other sections, so removing it from `section style:#x;y; ` (a space at its end)
 changes the drawing in every version that counts where another section has the
 name without it, and the name stays as written (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-The formatter also keeps the space at the end of `todayMarker style:#x; `. A `;`
-that the line rule does not ignore is part of the text and stays where it is.
-What follows it on its line does not decide the runs inside the text either: a
-pie title `a   b;  c` followed by `%%{x}%%` and two spaces is printed
-`a b; c%%{x}%%`, as it is with nothing after the text. A directive inside the
-text before the `;` keeps the runs of the text, as it does in a line where
-nothing follows the `;`, and a directive that stands between the text and the
-`;` is a directive at the end of the text, whatever follows the `;`: a pie title
+The formatter leaves out the space at the end of `todayMarker style:#x; `, as at
+the end of any value of `todayMarker` other than `off`. A `;` that the line rule
+does not ignore is part of the text and stays where it is. What follows it on
+its line does not decide the runs inside the text either: a pie title
+`a   b;  c` followed by `%%{x}%%` and two spaces is printed `a b; c%%{x}%%`, as
+it is with nothing after the text. A directive inside the text before the `;`
+keeps the runs of the text, as it does in a line where nothing follows the `;`,
+and a directive that stands between the text and the `;` is a directive at the
+end of the text, whatever follows the `;`: a pie title
 `a   b %%{x}%% c style:#x  ;  %%{y}%%` is printed
 `a   b %%{x}%% c style:#x; %%{y}%%`, and `a   b style:#x  %%{x}%%  ;  %%{y}%%`
 is printed `a b style:#x %%{x}%%; %%{y}%%`, as they are with nothing after the
@@ -22127,14 +22128,14 @@ See [Task data](./gantt.md#task-data), [Settings](./gantt.md#settings),
 [Titles and sections](./gantt.md#titles-and-sections), and
 [Lists](./gantt.md#lists).
 
-- The whitespace at the ends of the value of `tickInterval`, `todayMarker`, and
-  `section`. The Db keeps it, and it is drawn: `tickInterval  1week` with two
-  spaces turns the ticks into the default ones, and `section  A` is another
-  section than `section A`. The spaces and tabs at the ends of `dateFormat`,
-  `axisFormat`, and `title` are left out where no declared `white-space` reaches
-  the text, and the whitespace between the text of a task description and its
-  colon is set one space after the longest name of a section whose names have
-  padding, a form decided under
+- The whitespace at the ends of the value of `tickInterval`, `section`, and
+  `todayMarker off`. The Db keeps it, and it is drawn: `tickInterval  1week`
+  with two spaces turns the ticks into the default ones, and `section  A` is
+  another section than `section A`. The spaces and tabs at the ends of
+  `dateFormat`, `axisFormat`, `title`, and another value of `todayMarker` are
+  left out where no declared `white-space` reaches the text, and the whitespace
+  between the text of a task description and its colon is set one space after
+  the longest name of a section whose names have padding, a form decided under
   [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
   [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
   or of the sections that share a column, and one space after a name that

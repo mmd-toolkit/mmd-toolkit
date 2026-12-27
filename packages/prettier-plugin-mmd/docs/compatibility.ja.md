@@ -18548,7 +18548,7 @@ Wardley の図では、修飾名の `.`、packet の欄の `+`、
 subgraph を開く行の後ろのディレクティブは、表のとおり、
 subgraph の id と題の `]` には接したままにし、
 複数の語の名前の後ろでは空白を取ります。
-イベントのない期間と `todayMarker` の行の終わりで、
+イベントのない期間と、値が `off` か空白だけの `todayMarker` の行の終わりで、
 ディレクティブの後ろに空白かタブが続く場合、それらはその行のもので、
 ディレクティブの前の隙間も書かれたままにします。
 
@@ -18577,7 +18577,7 @@ subgraph の id と題の `]` には接したままにし、
 [fixture: timeline/directives/line-end-spaced-directives-touching-spaced]
 [fixture: gantt/directives/axis-format-spaced-directives-touching-spaced]
 [fixture: timeline/directives/line-end-period-blanks-kept]
-[fixture: gantt/directives/line-end-today-marker-other-value-run-kept]
+[fixture: gantt/directives/line-end-today-marker-other-value-run-dropped]
 [fixture: architecture/hidden-boundaries/suffix-space]
 [fixture: architecture/global-directives/line-end-directive-spaced]
 [fixture: architecture/global-directives/line-end-directive-touching-kept]
@@ -19375,7 +19375,8 @@ mermaid.js がほかのセクション名と比べる名前の一部です。
 名前は書かれたままです（詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-整形ツールは `todayMarker style:#x; ` の末尾の空白も残します。
+整形ツールは `todayMarker style:#x; ` の末尾の空白を除きます。
+`off` 以外の `todayMarker` の値の末尾と同じです。
 行の規則が無視しない `;` はテキストの一部で、その位置に残ります。
 同じ行でその後ろに何があっても、テキストの中の連なりの扱いは変わりません。
 pie 図のタイトル `a   b;  c` の後ろに `%%{x}%%` と空白 2 つがあるときは、
@@ -22088,10 +22089,11 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
 [タイトルとセクション](./gantt.ja.md#タイトルとセクション)、
 [リスト](./gantt.ja.md#リスト)を参照してください。
 
-- `tickInterval`、`todayMarker`、`section` の値の両端の空白。
+- `tickInterval`、`section`、`todayMarker off` の値の両端の空白。
   Db が持ち、図にも描かれるので、空白 2 つの `tickInterval  1week` は、
   目盛りが既定のものになり、`section  A` は `section A` とは別のセクションです。
-  `dateFormat`、`axisFormat`、`title` の両端の空白とタブは、
+  `dateFormat`、`axisFormat`、`title`、
+  ほかの `todayMarker` の値の両端の空白とタブは、
   宣言された `white-space` がそのテキストに届く図のほかでは除きます。
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、キーワードと、
   それが取るものとの間の空白とタブを、空白 1 つにします。
