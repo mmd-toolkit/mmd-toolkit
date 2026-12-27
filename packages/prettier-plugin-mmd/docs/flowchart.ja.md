@@ -254,9 +254,12 @@ direction 行はそれより前へは届きません。
 - 複数の行にわたる `%% direction` の行。
 - 向きを mermaid.js が subgraph の向きとして取る `%% direction` の行。
   ただし、subgraph の中のそれより前の `%%` で始まらない direction の行のうち、
-  最後のものが同じ向きのときは除きます。
+  最後のものが同じ向きで印字されるときは除きます。
+  ここでは、`TB` と印字する `TD` は向き `TB` で、
+  `TD` のまま残すものはそうではありません ([向き](#向き))。
 
-ほかの `%% direction` の行は自分の行に移り、描画は変わりません。
+`:` で印字するブロックの後では、ほかの `%% direction` の行は自分の行に移り、
+描画は変わりません。
 
 [fixture: statements-one-per-line/percent-direction-after-a-description-block-kept]
 [fixture: statements-one-per-line/swimlane-percent-direction-after-a-description-block-kept]
@@ -266,6 +269,10 @@ direction 行はそれより前へは届きません。
 [fixture: statements-one-per-line/percent-direction-before-a-later-direction-after-a-description-block]
 [fixture: statements-one-per-line/percent-direction-after-two-directions-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-direction-after-a-percent-direction-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-direction-given-as-td-before-after-a-description-block]
+[fixture: statements-one-per-line/percent-td-direction-given-before-after-a-description-block]
+[fixture: statements-one-per-line/swimlane-percent-td-direction-given-before-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-after-a-kept-td-after-a-description-block-kept]
 
 1 行に書かれ `;` で区切られた文は、行に分けます。
 `;` は文を区切るだけなので、分けるときに取り除きます。
@@ -6548,6 +6555,10 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+`%%` で始まり、対象にするどの版も値を取らない `direction` の文は、
+自分の行ではコメントになるので、ここでは subgraph の文に数えません。
+swimlane で、`direction` の文がない subgraph と同じ id を持つ、
+後の subgraph にある文がそうです。
 この文では、subgraph の id と、その中の node との接続も、
 その subgraph を外につなぐものとして数えます。
 `A` を持つ `subgraph I` に対する `A --> I` がその例です。
@@ -6612,6 +6623,7 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 [fixture: direction/statement-td-holding-linked-subgraph]
 [fixture: direction/statement-td-kept-holding-deeper-subgraph]
 [fixture: direction/statement-td-in-linked-subgraph]
+[fixture: direction/swimlane-statement-td-kept-over-a-percent-direction-that-gives-none]
 
 `direction` の文では、mermaid.js は `direction` の前と値の後を、
 ラベルや文字列を含みうるテキストとして読み、値の後の `;` はそのテキストに属し、

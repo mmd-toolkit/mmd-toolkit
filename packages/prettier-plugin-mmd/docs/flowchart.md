@@ -248,9 +248,12 @@ line of its `}` to a line of its own:
 - A `%% direction` line over several lines.
 - A `%% direction` line whose direction mermaid.js takes for its subgraph,
   unless the last direction line before it in the subgraph that does not start
-  with `%%` gives the same direction.
+  with `%%` is printed with the same direction. A `TD` that is printed as `TB`
+  is the direction `TB` here, and one that stays `TD` is not (see
+  [Direction](#direction)).
 
-Any other `%% direction` line goes to a line of its own, which draws the same.
+After a block that is printed with the `:`, any other `%% direction` line goes
+to a line of its own, which draws the same.
 
 [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-kept]
@@ -267,6 +270,14 @@ statements-one-per-line/percent-direction-before-a-later-direction-after-a-descr
 statements-one-per-line/percent-direction-after-two-directions-after-a-description-block-kept]
 [fixture:
 statements-one-per-line/percent-direction-after-a-percent-direction-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-given-as-td-before-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-td-direction-given-before-after-a-description-block]
+[fixture:
+statements-one-per-line/swimlane-percent-td-direction-given-before-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-after-a-kept-td-after-a-description-block-kept]
 
 Statements written on one line and separated by `;` are split into lines, and
 the `;` goes with the split, since it only separates them.
@@ -6337,7 +6348,11 @@ depth, a subgraph that has no `direction` statement of its own, has a member,
 and that no link joins to the outside, since some of the versions and layouts
 that count lay the inner one out differently with `TD` than with `TB` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-In this sentence, a link between the id of a subgraph and a node inside it, as
+A `direction` statement that starts with `%%` and whose value no version that
+counts takes is not counted here as a statement of its subgraph, since on a line
+of its own it is a comment: such is one in a swimlane diagram, in a later
+subgraph with the id of an earlier one that has no `direction` statement. In
+this sentence, a link between the id of a subgraph and a node inside it, as
 `A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
 outside: every version that counts and accepts the `TD` then draws it the same
 as `TB`. A subgraph name of one word, without a title or quotes, after more than
@@ -6396,7 +6411,8 @@ direction/swimlane-statement-td-kept-holding-subgraph] [fixture:
 direction/statement-td-holding-subgraph-with-direction] [fixture:
 direction/statement-td-holding-linked-subgraph] [fixture:
 direction/statement-td-kept-holding-deeper-subgraph] [fixture:
-direction/statement-td-in-linked-subgraph]
+direction/statement-td-in-linked-subgraph] [fixture:
+direction/swimlane-statement-td-kept-over-a-percent-direction-that-gives-none]
 
 In a `direction` statement mermaid.js reads the text before `direction` and
 after the value as text, which may hold labels and strings, and a `;` after the

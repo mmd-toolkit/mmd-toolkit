@@ -12,7 +12,7 @@ import { findArrowLengthRespellings } from "./arrow-length.ts"
 import { findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import {
-  directionsKeptAsTD,
+  isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
 } from "./flowchart-clusters.ts"
 import { includesLineSeparator } from "./gap.ts"
@@ -593,13 +593,11 @@ function findDirectionStatementRespellings(
       node.type === "AgentflowDirectionStatement",
   )
   if (statements.length === 0) return
-  const kept = directionsKeptAsTD(source)
   for (const statement of statements) {
     if (
       (statement.type !== "FlowchartDirectionStatement" &&
         statement.type !== "AgentflowDirectionStatement") ||
-      statement.direction !== "TD" ||
-      kept.has(statement.range[0])
+      !isDirectionRespelledAsTB(source, statement)
     )
       continue
     // The value is the first token `TD` after the text that mermaid.js does

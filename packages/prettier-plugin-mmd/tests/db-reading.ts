@@ -465,6 +465,32 @@ function printedFormattedRespellings(
 }
 
 /**
+ * A `%% direction` statement that is printed on a line of its own is a comment
+ * there, and a comment keeps its text: the ranges of the direction statements
+ * of `before` that are comments of `after`, where no respelling applies.
+ */
+function directionsPrintedAsComments(
+  before: string,
+  beforeRoot: Root,
+  after: string,
+  afterRoot: Root,
+): readonly Range[] {
+  const comments = new Set(
+    afterRoot.comments.map(({ range }) => after.slice(...range).trimEnd()),
+  )
+  const found: Range[] = []
+  walk(beforeRoot.body, (node) => {
+    if (
+      (node.type === "FlowchartDirectionStatement" ||
+        node.type === "AgentflowDirectionStatement") &&
+      comments.has(before.slice(...node.range).trimEnd())
+    )
+      found.push(node.range)
+  })
+  return found
+}
+
+/**
  * Compare authored text while allowing treeview's explicitly redrawn outer
  * box structure. Only the `;` of `droppableSemicolonsOf` and the `,` of
  * `droppableEntryCommasOf` may be removed from the input. Ignore common.md's
@@ -508,6 +534,12 @@ function matchesRespellings(
   const spellings = findRespellings(source)
   const accessibility = convertedAccessibilityBlocksOf(beforeRoot, afterRoot)
   const printedFormatted = printedFormattedRespellings(beforeRoot, afterRoot)
+  const commented = directionsPrintedAsComments(
+    before,
+    beforeRoot,
+    after,
+    afterRoot,
+  )
   const droppable = new Set([
     ...droppableSemicolonsOf(before, beforeRoot),
     ...droppableEntryCommasOf(before, beforeRoot, after),
@@ -542,7 +574,8 @@ function matchesRespellings(
       const respelling = side === 0 ? spellings.get(offset) : undefined
       if (
         respelling !== undefined &&
-        (respelling.formattedOnly !== true || printedFormatted.has(offset))
+        (respelling.formattedOnly !== true || printedFormatted.has(offset)) &&
+        !commented.some(([from, to]) => from <= offset && offset < to)
       ) {
         for (const character of respelling.text) {
           if (character.trim() !== "") {

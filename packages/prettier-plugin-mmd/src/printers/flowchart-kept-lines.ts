@@ -11,6 +11,7 @@ import type {
 import { traverseNodes } from "@mmd-toolkit/parser"
 import {
   directionsTaken,
+  isDirectionRespelledAsTB,
   hasSpaceBeforeOneWordName,
   namesObjectProperty,
   namesSubgraphId,
@@ -630,7 +631,8 @@ function findLinesOfPercentStatements(
  * diagram that stay as written. Moved to a line of its own, such a statement is
  * a comment, so the one whose direction mermaid.js takes stays, unless the last
  * direction statement before it in the subgraph that does not start with `%%`
- * gives the same direction.
+ * gives the same direction. The directions are compared as they are printed: a
+ * `TD` that is printed as `TB` gives the direction `TB`.
  */
 export function findFlowchartPercentDirectionLines(
   source: Source,
@@ -657,8 +659,21 @@ export function findFlowchartPercentDirectionLines(
       (statement) =>
         statement !== last && !startsWithPercents(source, statement),
     )
-    if (given?.direction !== last.direction)
+    if (
+      given === undefined ||
+      printedDirection(source, given) !== printedDirection(source, last)
+    )
       lines.add(lineStartOf(source, last.range[0]))
   }
   return lines
+}
+
+/** The direction of `statement` as it is printed. */
+function printedDirection(
+  source: Source,
+  statement: FlowchartDirectionStatement,
+): string {
+  return isDirectionRespelledAsTB(source, statement)
+    ? "TB"
+    : statement.direction
 }
