@@ -2,6 +2,7 @@ import type {
   ArchitectureBodyItem,
   GitgraphBodyItem,
   Node,
+  Token,
   WardleyBodyItem,
   WardleyPipelineBodyItem,
   WardleyDiagram,
