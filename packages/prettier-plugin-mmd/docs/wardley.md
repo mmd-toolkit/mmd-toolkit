@@ -992,7 +992,11 @@ included, is one space.
 
 [fixture: title/title-of-directives-only]
 
-A line with directives and a `;` inside a comment stays as written.
+Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
+difference to it, so a line that holds one only there is printed under the items
+above.
+
+[fixture: title/title-directive-then-comment-with-semicolon]
 
 A title that holds a `;` is printed as a title of the other diagram types is, as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says:
@@ -2843,7 +2847,11 @@ included, is one space.
 
 [fixture: accessibility/acc-of-directives-only]
 
-A line with directives and a `;` inside a comment stays as written.
+Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
+difference to it, so a line that holds one only there is printed under the items
+above.
+
+[fixture: accessibility/acc-directive-then-comment-with-semicolon]
 
 A line of `accTitle:` or `accDescr:` that holds a `;` is printed as the
 accessibility lines of the other diagram types are, as

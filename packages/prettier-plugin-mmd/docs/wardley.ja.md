@@ -1059,7 +1059,11 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 
 [fixture: title/title-of-directives-only]
 
-ディレクティブがあり、コメントの中に `;` がある行は、書かれたままにします。
+行に U+2028 も U+2029 もないとき、
+行そのもののコメントの中の `;` は行を変えないので、`;` がそこだけにある行は、
+上の項目どおりに印字します。
+
+[fixture: title/title-directive-then-comment-with-semicolon]
 
 `;` のある題は、ほかの図種の題と同じに印字します。
 詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
@@ -2365,7 +2369,11 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 
 [fixture: accessibility/acc-of-directives-only]
 
-ディレクティブがあり、コメントの中に `;` がある行は、書かれたままにします。
+行に U+2028 も U+2029 もないとき、
+行そのもののコメントの中の `;` は行を変えないので、`;` がそこだけにある行は、
+上の項目どおりに印字します。
+
+[fixture: accessibility/acc-directive-then-comment-with-semicolon]
 
 `;` のある `accTitle:` と `accDescr:` の行は、
 ほかの図種のアクセシビリティの行と同じに印字します。

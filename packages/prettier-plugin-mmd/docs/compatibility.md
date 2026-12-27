@@ -8560,11 +8560,11 @@ The seven rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`,
 that a statement follows directly or after which the text ends, as the same rows
 of the first table are. A line of directives only is not in the table. The
 Langium types leave out the spaces and tabs at the end of such a line. They then
-print one space after a keyword that a space or a tab follows, as in
+print one space after a colon that a space or a tab follows, as in
 `accTitle:    %%{x}%%  ` printed `accTitle: %%{x}%%`, except in the lines that
-they keep as written, such as `accTitle:    %%{x}%%  %%{y}%%`
-([Title](./radar.md#title) lists them for a radar chart), and in a line with a
-comment after a U+2028 or U+2029 (see
+they keep as written, such as `accTitle:    %%{x}%%  %%{y}%%` (see
+[Accessibility lines](./radar.md#accessibility-lines) for a radar chart), and in
+a line with a comment after a U+2028 or U+2029 (see
 [A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
 In a Gantt chart, a user journey, a timeline, a quadrant chart, a sequence
 diagram, and a C4 diagram, the next line that holds text is its value, and where
