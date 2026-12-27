@@ -2,6 +2,7 @@ import type { Parser, ParserOptions } from "prettier"
 import type { Node, Position, Range, Root } from "@mmd-toolkit/ast"
 import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
+import { readOpenYaml } from "./printers/acc-value-join.ts"
 import {
   prepareDescriptionBlocksAndCynefinLines,
   writeMemberSpacing,
@@ -48,6 +49,14 @@ export interface FormattedDocument {
   readonly root: Root
   /** The same text printed without moving or removing double quotes. */
   readonly keptQuotes?: FormattedDocument
+  /**
+   * The same text with what a hidden yaml block leaves open kept as written,
+   * and what the layout must leave as it is to be printed instead
+   * (docs/compatibility.md, Accessibility lines that the oldest version reads
+   * to the end).
+   */
+  readonly keptOpenYaml?: FormattedDocument
+  readonly openYaml?: string
   /** The printer of the diagram type, chosen once while parsing. */
   readonly printDiagram: DiagramPrinter
   /** The source text with the tree, for the printers. */
@@ -85,20 +94,51 @@ export function parseDocument(
   options?: ParserOptions<MermaidAst>,
 ): FormattedDocument {
   const written = parseText(text)
+  const document = prepareDocument(written, options)
+  const openYaml = readOpenYaml(written.source)
+  if (openYaml === undefined) return document
+  const kept = parseText(written.source.text, false, true)
+  return {
+    ...document,
+    openYaml,
+    keptOpenYaml: prepareDocument(kept, options),
+  }
+}
+
+/**
+ * What the printed `text` holds of what a hidden yaml block leaves open (see
+ * `readOpenYaml`), or undefined where it holds nothing or does not parse.
+ */
+export function readPrintedOpenYaml(text: string): string | undefined {
+  try {
+    return readOpenYaml(parseText(text).source)
+  } catch {
+    return undefined
+  }
+}
+
+/** Reads the text again where a layout needs it written in another way. */
+function prepareDocument(
+  written: FormattedDocument,
+  options: ParserOptions<MermaidAst> | undefined,
+): FormattedDocument {
+  const text = written.source.text
   // Whitespace at the ends of the lines that a directive takes after a word is
   // left out before the text is printed. mermaid.js reads both texts the same,
   // so an error in reading the shorter one is a fault of the plugin and is
   // thrown.
   const trimmed = trimLineEndsAfterWordArguments(text, written.root.directives)
-  const argumentsTrimmed = trimmed === undefined ? written : parseText(trimmed)
+  const argumentsTrimmed =
+    trimmed === undefined
+      ? written
+      : parseText(trimmed, false, written.source.keepsOpenYaml)
   // The same holds for the blanks after a directive that ends a title or
   // accessibility line.
   const shortened = trimLineEndsAfterDirectives(
     argumentsTrimmed.source.text,
     argumentsTrimmed.root,
   )
-  const document =
-    shortened === undefined ? argumentsTrimmed : parseText(shortened)
+  const document = readAgain(argumentsTrimmed, shortened)
   const titled = readAgain(
     document,
     trimLineEndsAfterTitleSemicolons(document.source),
@@ -131,7 +171,7 @@ export function parseDocument(
   return {
     ...final,
     keptQuotes: keepDescriptionLines(
-      parseText(source.text, true),
+      parseText(source.text, true, source.keepsOpenYaml),
       source.verbatimDescriptionLines,
     ),
   }
@@ -207,7 +247,7 @@ function readAgain(
 ): FormattedDocument {
   if (rewritten === undefined) return document
   try {
-    return parseText(rewritten)
+    return parseText(rewritten, false, document.source.keepsOpenYaml)
   } catch {
     return document
   }
@@ -217,6 +257,7 @@ function readAgain(
 function parseText(
   text: string,
   keepsWrittenQuotes = false,
+  keepsOpenYaml = false,
 ): FormattedDocument {
   const range: Range = [0, text.length]
   let root: Root
@@ -239,6 +280,7 @@ function parseText(
       textRules?.keepsCommentLines,
       keepsWrittenQuotes,
       chooseQuoteMarks(text),
+      keepsOpenYaml,
     ),
     textRules,
   }
