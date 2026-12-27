@@ -7337,6 +7337,11 @@ const journeyLineSeparatorExamples: readonly (readonly [
     "journey\n  A: 5: Me: x\u2028y\n",
   ],
   [
+    "U+2028 after the score of a journey task",
+    "journey\nA: 05\u2028\n",
+    "journey\n  A: 5\n",
+  ],
+  [
     "U+2029 inside a title",
     "journey\ntitle a\u2029b\n",
     "journey\n  title a\u2029b\n",
