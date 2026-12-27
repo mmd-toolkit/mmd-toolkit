@@ -3165,6 +3165,156 @@ const classLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "U+2028 between a partly backquoted class name and the `:` of its label",
+    "classDiagram\na`ccTitle`\u2028: x\n",
+    "classDiagram\n  a`ccTitle` : x\n",
+  ],
+  [
+    "U+2029 between `direction` and a partly backquoted class name",
+    "classDiagram\nA --> direction\u2029\nT`B` --> C\n",
+    "classDiagram\n  A --> direction\n  T`B` --> C\n",
+  ],
+  [
+    "U+2028 before `direction` in a label before a partly backquoted class name",
+    "classDiagram\nA --> B : x\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  A --> B : x\u2028direction\n  TB --> C\n",
+  ],
+  [
+    "U+2029 before `direction` in a title before a partly backquoted class name",
+    "classDiagram\naccTitle: x\u2029direction\nT`B` --> C\n",
+    "classDiagram\n  accTitle: x\u2029direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 before `direction` in a description before a partly backquoted class name",
+    "classDiagram\naccDescr: x\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  accDescr: x\u2028direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 between a label's `:` and `direction` before a partly backquoted class name",
+    "classDiagram\nA --> B :\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  A --> B : direction\n  T`B` --> C\n",
+  ],
+  [
+    "U+2028 before `direction` in a member before a partly backquoted class name",
+    "classDiagram\nA : x\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  A : x\u2028direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 and a directive before `direction` in a label before a partly backquoted class name",
+    "classDiagram\nA --> B : x\u2028%%{init: {}}%%direction\nT`B` --> C\n",
+    "classDiagram\n  A --> B : x\u2028%%{init: {}}%%direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 and a directive after a label's `:` before `direction` before a partly backquoted class name",
+    "classDiagram\nA --> B :\u2028%%{init: {}}%%direction\nT`B` --> C\n",
+    "classDiagram\n  A --> B :\u2028%%{init: {}}%%direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 in a member on the line before `direction` before a partly backquoted class name",
+    "classDiagram\nA : x\u2028y\ndirection\nT`B` --> C\n",
+    "classDiagram\n  A : x\u2028y\n  direction\n  T`B` --> C\n",
+  ],
+  [
+    "U+2028 in a title that a line break after a directive starts before a partly backquoted class name",
+    "classDiagram\naccTitle: %%{init: {}}%%\nq\u2028direction\nL`R` --> Z\n",
+    "classDiagram\n  accTitle: %%{init: {}}%% q\u2028direction\n  LR --> Z\n",
+  ],
+  [
+    "U+2029 on the line of a description that a line break after a directive starts before a partly backquoted class name",
+    "classDiagram\naccDescr:%%{init: {}}%%\n\u2029direction\nL`R` --> Z\n",
+    "classDiagram\n  accDescr:%%{init: {}}%%\n    direction\n  LR --> Z\n",
+  ],
+  [
+    "U+2028 before `direction` in a `style` value before a partly backquoted class name",
+    "classDiagram\nstyle A fill:red\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  style A fill:red\u2028direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 before `direction` in a `classDef` value before a partly backquoted class name",
+    "classDiagram\nclassDef k fill:red\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  classDef k fill:red\u2028direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 before `direction` in a member with a visibility before a partly backquoted class name",
+    "classDiagram\nX : +q\u2028direction\nL`R` --> Z\n",
+    "classDiagram\n  X : +q\u2028direction\n  LR --> Z\n",
+  ],
+  [
+    "U+2029 before `direction` in a member after a method before a partly backquoted class name",
+    "classDiagram\nX : q()\u2029direction\nL`R` --> Z\n",
+    "classDiagram\n  X : q()\u2029direction\n  LR --> Z\n",
+  ],
+  [
+    "U+2028 after a label's `:` on a line that holds `;` before a partly backquoted class name",
+    'classDiagram\nX "style:#q;" --> Y :\u2028direction\nL`R` --> Z\n',
+    'classDiagram\n  X "style:#q;" --> Y :\u2028direction\n  LR --> Z\n',
+  ],
+  [
+    "U+2028 before `direction` on a direction line before a partly backquoted class name",
+    "classDiagram\ndirection TB q\u2028direction\nL`R` --> Z\n",
+    "classDiagram\n  direction TB q\u2028direction\n  LR --> Z\n",
+  ],
+  [
+    "U+2028 and a directive after a title's `:` before `direction` on the next line before a partly backquoted class name",
+    "classDiagram\naccTitle:\u2028%%{init: {}}%%\ndirection\nL`R` --> Z\n",
+    "classDiagram\n  accTitle:\u2028%%{init: {}}%%\n    direction\n  LR --> Z\n",
+  ],
+  [
+    "U+2028 before a `direction` that is a word of a `style` with no `:` before a partly backquoted class name",
+    "classDiagram\nstyle A x\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  style A x\u2028direction\n  T`B` --> C\n",
+  ],
+  [
+    "U+2028 and a line break that is joined on a direction line before a partly backquoted class name",
+    "classDiagram\ndirection\u2028\nLR direction\nT`BX` --> Z\n",
+    "classDiagram\n  direction LR direction\n  T`BX` --> Z\n",
+  ],
+  [
+    "U+2028 before a line break that stays on a direction line before a partly backquoted class name",
+    "classDiagram\ndirection\u2028\n%%{init: {}}%%\nLR direction\nT`BX` --> Z\n",
+    "classDiagram\n  direction\u2028\n    %%{init: {}}%%\n    LR direction\n  TBX --> Z\n",
+  ],
+  [
+    "U+2028 in a title before a `:` that directives part from it before a partly backquoted class name",
+    "classDiagram\naccTitle: x\u2028%%{init: {}}%%:%%{init: {}}%%direction\nT`BX` --> Z\n",
+    "classDiagram\n  accTitle: x\u2028%%{init: {}}%%:%%{init: {}}%%direction\n  TBX --> Z\n",
+  ],
+  [
+    "U+2028 between `accTitle` and its `:` before a partly backquoted class name",
+    "classDiagram\naccTitle\u2028%%{init: {}}%%: direction\nT`BX` --> Z\n",
+    "classDiagram\n  accTitle\u2028%%{init: {}}%%: direction\n  TBX --> Z\n",
+  ],
+  [
+    "U+2028 before `direction` in a `class` statement before a partly backquoted class name",
+    "classDiagram\nclass A\u2028direction\nTB`x` --> C\n",
+    "classDiagram\n  class A\u2028direction\n  TBx --> C\n",
+  ],
+  [
+    "U+2028 and a directive before `direction` in a `class` statement before a partly backquoted class name",
+    "classDiagram\nclass A\u2028%%{init: {}}%%direction\nT`B` --> C\n",
+    "classDiagram\n  class A\u2028%%{init: {}}%%direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 that is printed as a space after `class` before a partly backquoted class name",
+    "classDiagram\nclass\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  class direction\n  T`B` --> C\n",
+  ],
+  [
+    "U+2028 before `direction` in a comment after a statement before a partly backquoted class name",
+    "classDiagram\nA %% q\u2028direction\n \nT`B` --> C\n",
+    "classDiagram\n  A %% q\u2028direction\n \n  TB --> C\n",
+  ],
+  [
+    "U+2029 before `direction` in a comment after a statement before a partly backquoted class name",
+    "classDiagram\nA %% q\u2029direction\n \nT`B` --> C\n",
+    "classDiagram\n  A %% q\u2029direction\n \n  TB --> C\n",
+  ],
+  [
+    "U+2028 before the last `:` of a `style` value before a partly backquoted class name",
+    "classDiagram\nstyle A fill:x\u2028other:direction\nT`B` --> C\n",
+    "classDiagram\n  style A fill:x\u2028other:direction\n  T`B` --> C\n",
+  ],
+  [
     "U+2028 between a class relation end and its line",
     "classDiagram\nA <|\u2028-- B\n",
     "classDiagram\n  A <|\u2028-- B\n",

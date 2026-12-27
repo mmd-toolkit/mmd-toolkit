@@ -2122,6 +2122,83 @@ in backquotes] [test: U+2028, a directive, and a comment after a name in
 backquotes] [test: U+2028, a directive, and a body with a comment after a name
 in backquotes]
 
+A backquote may open in the middle of a word, as in ``c`lass` ``. The ASCII
+letters, digits, and `_` that touch it make one word with the name, and the name
+keeps its backquotes also where mermaid.js would not read that word as a name
+without them:
+
+- `_blank`, `_parent`, `_self`, `_top`, `callback`, `click`, `cssClass`, `href`,
+  `link`, and `note`: everywhere.
+- `class`: except right after `class` or `namespace`.
+- `namespace`: except right after `class`.
+- `classDef`, `classDiagram`, and `style`: except right after `class` or
+  `namespace` and in the body of a namespace.
+- `accTitle` and `accDescr` before a `:`, and `call` where no `~` touches the
+  printed name, with the same exceptions as `style`. The printer puts no space
+  before the `~` of a generic type, and keeps whether whitespace is written
+  before two `~` with nothing between them.
+- Outside the body of a namespace, a word that ends with `direction` where the
+  next text starts with `TB`, `BT`, `RL`, or `LR` as written, and a word that
+  starts with one of these where the printed text before it ends with
+  `direction`, since the two are then read as one direction line. A `direction`
+  makes no such line where the text that it is a part of starts before it and
+  the printed text holds a U+2028, a U+2029, or a line break between the two.
+  That text starts at `accTitle`, at `accDescr`, at `class`, at the start of a
+  direction line, at the `%%` of a comment after a statement, at the `:` of a
+  label or a member, and at the last `:` before `direction` in a `style` or a
+  `classDef`. Any other `direction`, such as a name in a relation or a word of a
+  style with no `:` before it, starts a text of its own and makes the line.
+  ``A --> direc`tion` `` followed by a line ``T`B` --> C`` is printed
+  `A --> direction` and ``T`B` --> C``, and followed by ``TB`x` --> C`` it is
+  printed ``A --> direc`tion` `` and `TBx --> C`.
+
+So ``A --> c`lass` `` stays, as does ``A --> dir`ection` `` followed by a line
+`TB --> C`, while ``class c`lass` `` is printed `class class` and
+``A --> a`ccDescr` `` is printed `A --> accDescr`.
+
+[fixture: quotes/names-that-complete-a-reserved-word-kept] [fixture:
+quotes/names-that-complete-a-word-read-as-a-name] [test: U+2028 between a partly
+backquoted class name and the `:` of its label] [test: U+2029 between
+`direction` and a partly backquoted class name] [test: U+2028 before `direction`
+in a label before a partly backquoted class name] [test: U+2029 before
+`direction` in a title before a partly backquoted class name] [test: U+2028
+before `direction` in a description before a partly backquoted class name]
+[test: U+2028 between a label's `:` and `direction` before a partly backquoted
+class name] [test: U+2028 before `direction` in a member before a partly
+backquoted class name] [test: U+2028 and a directive before `direction` in a
+label before a partly backquoted class name] [test: U+2028 and a directive after
+a label's `:` before `direction` before a partly backquoted class name] [test:
+U+2028 in a member on the line before `direction` before a partly backquoted
+class name] [test: U+2028 in a title that a line break after a directive starts
+before a partly backquoted class name] [test: U+2029 on the line of a
+description that a line break after a directive starts before a partly
+backquoted class name] [test: U+2028 before `direction` in a `style` value
+before a partly backquoted class name] [test: U+2028 before `direction` in a
+`classDef` value before a partly backquoted class name] [test: U+2028 before
+`direction` in a member with a visibility before a partly backquoted class name]
+[test: U+2029 before `direction` in a member after a method before a partly
+backquoted class name] [test: U+2028 after a label's `:` on a line that holds
+`;` before a partly backquoted class name] [test: U+2028 before `direction` on a
+direction line before a partly backquoted class name] [test: U+2028 and a
+directive after a title's `:` before `direction` on the next line before a
+partly backquoted class name] [test: U+2028 before a `direction` that is a word
+of a `style` with no `:` before a partly backquoted class name] [test: U+2028
+and a line break that is joined on a direction line before a partly backquoted
+class name] [test: U+2028 before a line break that stays on a direction line
+before a partly backquoted class name] [test: U+2028 in a title before a `:`
+that directives part from it before a partly backquoted class name] [test:
+U+2028 between `accTitle` and its `:` before a partly backquoted class name]
+[test: U+2028 before `direction` in a `class` statement before a partly
+backquoted class name] [test: U+2028 and a directive before `direction` in a
+`class` statement before a partly backquoted class name] [test: U+2028 that is
+printed as a space after `class` before a partly backquoted class name] [test:
+U+2028 before `direction` in a comment after a statement before a partly
+backquoted class name] [test: U+2029 before `direction` in a comment after a
+statement before a partly backquoted class name] [test: U+2028 before the last
+`:` of a `style` value before a partly backquoted class name] [fixture:
+quotes/name-after-a-direction-in-a-class-statement-kept] [fixture:
+quotes/name-after-a-direction-in-a-comment-kept]
+
 The printer adds no quotes. Where the grammar needs a string, mermaid.js rejects
 the text without quotes: `class A["Label"]` is read and `class A[Label]` is
 rejected, and so are `note for B Text` and a cardinality without quotes
