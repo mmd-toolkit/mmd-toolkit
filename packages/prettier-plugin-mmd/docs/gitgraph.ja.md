@@ -66,11 +66,15 @@ mermaid.js の文書の例は、コロンなしで 30 回、コロンつきで 2
 [fixture: gitgraph/header/header-yaml-before-colon]
 
 10.9.8 は、コロン前の隠れた YAML を図のテキストとして読む場合があります。
-そのブロックからの原文と整形後の文を、この版の読み方で比べます。
-読み方が変わる場合は、コロンを含めて図全体を書かれたまま残します。
-最初の文の前では、文字列や節が開いていないブロックからも比べます。
-そこでは通常の文も比べます。
-後の題が前の題を上書きする場合があるためです。
+アクセシビリティの題と説明の最後の値を比べます。
+ブロックの中で開き、その中で閉じない文字列も比べます。
+開いたままの節ごとに、その終わりより後の本文も比べます。
+最初の文の前では、何も開いていなくてもブロックからの本文すべてを比べます。
+後の 2 つの比較には、整形の表記の書き換えを先に適用します。
+`options` の外のアクセシビリティ文とコメントを除きます。
+`options` の中では、文字列内も含め空白をすべて除きます。
+その外では、文字列の外の空白を除きます。
+比較した値が変わる場合は、コロンを含めて図全体を書かれたまま残します。
 
 [fixture: gitgraph/header/header-yaml-open-id-colon-kept]
 [fixture: gitgraph/header/header-yaml-open-tag-colon-kept]
@@ -80,7 +84,7 @@ mermaid.js の文書の例は、コロンなしで 30 回、コロンつきで 2
 [fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
 [fixture: gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
 
-読み方が同じなら、方向のない見出しのコロンを除きます。
+比較した値が同じなら、方向のない見出しのコロンを除きます。
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed]
 [fixture: gitgraph/header/header-yaml-closed-title-colon-removed]

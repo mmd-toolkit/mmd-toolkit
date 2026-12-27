@@ -15705,11 +15705,14 @@ block rejects both, so the colon is left out (see
 [fixture: gitgraph/header/header-yaml-before-colon]
 
 10.9.8 can read a hidden YAML block before the colon as diagram text. The
-written and printed texts from that block are compared as 10.9.8 reads them. If
-its reading changes, the whole diagram stays as written, including the colon.
-Before the first statement, the comparison also starts at a block that leaves no
-string or section open. There the statements are compared too, since a later
-title can overwrite the one that took a statement.
+comparison covers the final accessibility title and description. It also covers
+strings opened in a block that do not close inside it. It covers the text after
+each section left open too. Before the first statement, it covers all text from
+the block, even if nothing is open. These last two comparisons apply the
+formatter's spelling changes first. They omit accessibility statements and
+comments outside `options` sections. They omit all whitespace in `options`
+sections. Elsewhere, they omit whitespace outside strings. If these compared
+values differ, the whole diagram stays as written, including the colon.
 
 [fixture: gitgraph/header/header-yaml-open-id-colon-kept] [fixture:
 gitgraph/header/header-yaml-open-tag-colon-kept] [fixture:
@@ -15720,8 +15723,7 @@ gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
 [fixture:
 gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
 
-If 10.9.8 reads both forms the same, a header without a direction loses the
-colon.
+If the compared values agree, a header without a direction loses the colon.
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed] [fixture:
 gitgraph/header/header-yaml-closed-title-colon-removed]
@@ -20176,12 +20178,12 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     does not restart at a later block. The comparison starts where a block
     leaves a string or a section open. It also starts at a block before the
     first statement, even if nothing is open. The normal layout is printed only
-    if these three parts of the text that 10.9.8 reads stay the same. A change
-    can change what that version draws. Otherwise the text stays as written from
-    that block. A description block in that text stays a block. Where the block
-    precedes the first statement, the whole diagram stays as written, including
-    the header colon.
+    if the following comparisons find no difference. Otherwise the text stays as
+    written from that block. A description block in that text stays a block.
+    Where the block precedes the first statement, the whole diagram stays as
+    written, including the header colon.
 
+    [fixture: pie/accessibility-lines/hidden-yaml-before-value-comment]
     [fixture: gitgraph/header/header-yaml-empty-title-before-first-commit-kept]
     [fixture: gitgraph/header/header-yaml-open-id-colon-kept] [fixture:
     gitgraph/header/header-yaml-options-colon-removed] [fixture:
@@ -20209,10 +20211,12 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
       [fixture:
       gitgraph/title-and-common-values/open-yaml-description-before-later-description-spaced]
 
-    - What follows the end of each section left open, without the statements for
-      accessibility, the comments, and the whitespace outside strings. A
-      spelling that the formatter changes, as that of a number or of a branch
-      name, is no difference.
+    - What follows the end of each section left open, or all text from a block
+      before the first statement. The formatter's spelling changes are applied
+      first. Accessibility statements and comments outside gitGraph `options`
+      sections are left out. A pie title is trimmed, then its whitespace runs
+      become one space. Other whitespace outside strings, and all whitespace in
+      `options` sections, is left out.
 
       [fixture: pie/accessibility-lines/open-yaml-description-later-block-kept]
       [fixture:
@@ -20256,8 +20260,8 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
       [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
       gitgraph/title-and-common-values/quoted-yaml-kept]
 
-    A block whose readings agree, or that is not read this way, keeps nothing
-    for this rule.
+    This rule keeps no text if these compared values agree. It also keeps none
+    if no block starts a comparison.
 
     [fixture:
     pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]

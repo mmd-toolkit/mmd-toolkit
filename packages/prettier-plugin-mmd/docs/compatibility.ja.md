@@ -15843,11 +15843,15 @@ mermaid.js が、コロンのない `gitGraph LR` と `gitGraph TB` を拒否す
 [fixture: gitgraph/header/header-yaml-before-colon]
 
 10.9.8 は、コロン前の隠れた YAML を図のテキストとして読む場合があります。
-そのブロックからの原文と整形後の文を、この版の読み方で比べます。
-読み方が変わる場合は、コロンを含めて図全体を書かれたまま残します。
-最初の文の前では、文字列や節が開いていないブロックからも比べます。
-そこでは通常の文も比べます。
-後の題が前の題を上書きする場合があるためです。
+アクセシビリティの題と説明の最後の値を比べます。
+ブロックの中で開き、その中で閉じない文字列も比べます。
+開いたままの節ごとに、その終わりより後の本文も比べます。
+最初の文の前では、何も開いていなくてもブロックからの本文すべてを比べます。
+後の 2 つの比較には、整形の表記の書き換えを先に適用します。
+`options` の外のアクセシビリティ文とコメントを除きます。
+`options` の中では、文字列内も含め空白をすべて除きます。
+その外では、文字列の外の空白を除きます。
+比較した値が変わる場合は、コロンを含めて図全体を書かれたまま残します。
 
 [fixture: gitgraph/header/header-yaml-open-id-colon-kept]
 [fixture: gitgraph/header/header-yaml-open-tag-colon-kept]
@@ -15857,7 +15861,7 @@ mermaid.js が、コロンのない `gitGraph LR` と `gitGraph TB` を拒否す
 [fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
 [fixture: gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
 
-読み方が同じなら、方向のない見出しのコロンを除きます。
+比較した値が同じなら、方向のない見出しのコロンを除きます。
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed]
 [fixture: gitgraph/header/header-yaml-closed-title-colon-removed]
@@ -20198,12 +20202,12 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     後のブロックの先頭から読み直しません。
     文字列や区間が開いたままのブロックから比べます。
     最初の文の前では、何も開いていないブロックからも比べます。
-    10.9.8 が読む本文の次の 3 つが同じときだけ、通常の配置を印字します。
-    1 つでも変わると、その版の図が変わりうるためです。
+    次の比較で違いがないときだけ、通常の配置を印字します。
     同じでなければ、そのブロックから末尾まで書かれたまま残します。
     その範囲の説明ブロックは、`accDescr:` に書き換えません。
     最初の文の前のブロックなら、ヘッダーのコロンも含めて図全体を残します。
 
+    [fixture: pie/accessibility-lines/hidden-yaml-before-value-comment]
     [fixture: gitgraph/header/header-yaml-empty-title-before-first-commit-kept]
     [fixture: gitgraph/header/header-yaml-open-id-colon-kept]
     [fixture: gitgraph/header/header-yaml-options-colon-removed]
@@ -20224,8 +20228,12 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       [fixture: gitgraph/title-and-common-values/open-yaml-description-before-later-description-spaced]
 
     - 開いたままの区間ごとの、区間の終わりより後の部分。
-      アクセシビリティの文、コメント、文字列の外の空白は除いて比べます。
-      数やブランチ名のように、整形が変える表記は違いに数えません。
+      最初の文の前のブロックでは、そのブロックからの本文すべてを比べます。
+      整形の表記の書き換えを先に適用します。
+      `options` は gitGraph の節を指します。
+      その外のアクセシビリティ文とコメントを除きます。
+      pie の題の前後の空白を除き、残りの連続空白は 1 個にします。
+      それ以外の文字列外の空白と、`options` 内の空白すべてを除きます。
 
       [fixture: pie/accessibility-lines/open-yaml-description-later-block-kept]
       [fixture: pie/accessibility-lines/open-yaml-description-later-directed-block-kept]
@@ -20252,7 +20260,8 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       [fixture: pie/accessibility-lines/quoted-yaml-kept]
       [fixture: gitgraph/title-and-common-values/quoted-yaml-kept]
 
-    読みが同じか、本文として読まないブロックは、この規則では何も残しません。
+    この規則は、比較した値が同じなら何も残しません。
+    比較を始めるブロックがない場合も同じです。
 
     [fixture: pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
     [fixture: pie/accessibility-lines/quoted-yaml-below-title-with-text-spaced]

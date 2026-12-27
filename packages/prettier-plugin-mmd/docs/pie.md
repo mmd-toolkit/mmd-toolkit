@@ -538,13 +538,14 @@ supplies a value or which statement a removal takes:
   accessibility-lines/quoted-yaml-below-commented-title-kept] [fixture:
   accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
-  The blocks are read in one reading from the first such block, without
-  restarting at a later block. Where a block leaves a string or a section open,
-  the normal layout is printed only if three parts of the text that 10.9.8 reads
-  are the same in it as in the written text, since a change of one of them can
-  change what that version draws. Otherwise the text stays as written from the
-  first block that leaves something open, and a description block in that text
-  stays a block.
+  The blocks are read in one reading from the first such block. The reading does
+  not restart at a later block. The comparison starts where a block leaves a
+  string or a section open. It also starts at a block before the first
+  statement, even if nothing is open. The normal layout is printed only if the
+  following comparisons find no difference. Otherwise the text stays as written
+  from that block, and a description block in that text stays a block.
+
+  [fixture: accessibility-lines/hidden-yaml-before-value-comment]
 
   - The title and the description for accessibility: the last `accTitle`, and
     the last `accDescr` with a text, which are the ones drawn. They are compared
@@ -563,9 +564,12 @@ supplies a value or which statement a removal takes:
     [fixture:
     accessibility-lines/open-yaml-description-before-later-empty-block-kept]
 
-  - What follows the end of each section left open, without the statements for
-    accessibility, the comments, and the whitespace outside strings. A spelling
-    that the formatter changes, as that of a number, is no difference.
+  - What follows the end of each section left open, or all text from a block
+    before the first statement. The formatter's spelling changes are applied
+    first. Accessibility statements and comments outside gitGraph `options`
+    sections are left out. A pie title is trimmed, then its whitespace runs
+    become one space. Other whitespace outside strings, and all whitespace in
+    `options` sections, is left out.
 
     [fixture: accessibility-lines/open-yaml-description-later-block-kept]
     [fixture:
@@ -582,8 +586,8 @@ supplies a value or which statement a removal takes:
 
     [fixture: accessibility-lines/quoted-yaml-kept]
 
-  A block whose readings agree, or that is not read this way, keeps nothing for
-  this rule.
+  This rule keeps no text if these compared values agree. It also keeps none if
+  no block starts a comparison.
 
   [fixture: accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
   [fixture: accessibility-lines/quoted-yaml-below-title-with-text-spaced]

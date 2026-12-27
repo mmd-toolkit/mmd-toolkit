@@ -57,11 +57,14 @@ twice.
 [fixture: gitgraph/header/header-yaml-before-colon]
 
 10.9.8 can read a hidden YAML block before the colon as diagram text. The
-written and printed texts from that block are compared as 10.9.8 reads them. If
-its reading changes, the whole diagram stays as written, including the colon.
-Before the first statement, the comparison also starts at a block that leaves no
-string or section open. There the statements are compared too, since a later
-title can overwrite the one that took a statement.
+comparison covers the final accessibility title and description. It also covers
+strings opened in a block that do not close inside it. It covers the text after
+each section left open too. Before the first statement, it covers all text from
+the block, even if nothing is open. These last two comparisons apply the
+formatter's spelling changes first. They omit accessibility statements and
+comments outside `options` sections. They omit all whitespace in `options`
+sections. Elsewhere, they omit whitespace outside strings. If these compared
+values differ, the whole diagram stays as written, including the colon.
 
 [fixture: gitgraph/header/header-yaml-open-id-colon-kept] [fixture:
 gitgraph/header/header-yaml-open-tag-colon-kept] [fixture:
@@ -72,8 +75,7 @@ gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
 [fixture:
 gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
 
-If 10.9.8 reads both forms the same, a header without a direction loses the
-colon.
+If the compared values agree, a header without a direction loses the colon.
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed] [fixture:
 gitgraph/header/header-yaml-closed-title-colon-removed]
