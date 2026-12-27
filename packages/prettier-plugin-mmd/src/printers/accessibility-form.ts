@@ -1469,7 +1469,7 @@ function isBlank(token: Token): boolean {
  * (`printsSeparatorGapAsSpaces`) is none, as the next formatting reads the
  * printed block.
  */
-function keepsLineTerminator(
+export function keepsLineTerminator(
   source: Source,
   from: number,
   to: number,
