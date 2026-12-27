@@ -7676,6 +7676,16 @@ const mindmapLineSeparatorExamples: readonly (readonly [
     "mindmap\n  Root[x] %% c;\n    Child[a]\n",
   ],
   [
+    "mindmap: padded-quoted-text-after-a-split",
+    'mindmap\nRoot[x]%% c;\u2028 Child[" x "]\n',
+    'mindmap\n  Root[x] %% c;\n    Child[" x "]\n',
+  ],
+  [
+    "mindmap: shapeless-text-separator-after-a-split",
+    "mindmap\nRoot[x]%% c;\u2028 Child\u2028\n",
+    "mindmap\n  Root[x] %% c;\n    Child\u2028\n",
+  ],
+  [
     "mindmap: icon-line-end-after-a-split",
     "mindmap\nRoot[x]%% c;\u2028 ::icon(i)\u2028\n",
     "mindmap\n  Root[x] %% c;\n  ::icon(i)\n",

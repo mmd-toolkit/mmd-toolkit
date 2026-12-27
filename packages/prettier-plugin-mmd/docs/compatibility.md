@@ -17970,11 +17970,14 @@ quadrant/quotes/texts-that-need-quotes] [fixture:
 quadrant/quotes/texts-before-a-directive] [fixture:
 quadrant/quotes/texts-before-a-semicolon]
 
-In an architecture diagram, a gitGraph, and a Wardley map, a `;` or a `%%`
-between the header and a first statement on its line keeps none of the quotes of
-that statement: in `gitGraph %%{init: {}}%% branch "a"`, where the directive and
-the statement are printed on lines of their own, the branch is printed
-`branch a`. A `%%` comment after the statement on its line keeps them.
+In an architecture diagram, a gitGraph, and a Wardley map, where the printer
+puts a first statement that follows the header on a line of its own, a `;` or a
+`%%` before it on the written line keeps none of its quotes: in
+`gitGraph %%{init: {}}%% branch "a"`, where the directive and the statement are
+printed on lines of their own, the branch is printed `branch a`. A `%%` comment
+after the statement on its line keeps them. A hidden form on the line of the
+header, such as the opening of a hidden YAML block, keeps the statement there,
+and the statement keeps its quotes.
 
 [fixture: architecture/quotes/label-after-header-directive] [fixture:
 architecture/quotes/label-after-header-directive-over-lines] [fixture:
@@ -17982,7 +17985,10 @@ architecture/quotes/label-after-header-directive-before-a-comment-kept]
 [fixture: gitgraph/quotes/reference-after-header-directive] [fixture:
 gitgraph/quotes/reference-after-header-directive-with-semicolon] [fixture:
 wardley/names-and-quotes/name-after-header-directive] [fixture:
-wardley/names-and-quotes/stage-names-after-header-directive]
+wardley/names-and-quotes/stage-names-after-header-directive] [fixture:
+gitgraph/quotes/reference-on-a-header-line-before-a-hidden-yaml-kept] [fixture:
+architecture/quotes/label-on-a-header-line-before-a-hidden-yaml-kept] [fixture:
+wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-kept]
 
 The inputs of the conformance corpus that are counted for a diagram type are
 those that mermaid.js accepts, that no declared divergence makes it read

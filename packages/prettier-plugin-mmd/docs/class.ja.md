@@ -2298,7 +2298,11 @@ printer が別の行に置くので、その行の名前は数えません。
 [fixture: quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
 ここでの行は、印字した後の行です。
-namespace の `{` より後にある同じ行の名前は、その `{` から後で判断します。
+整形器は、行自身の `;`、空の説明ブロック、
+または `{` の後の `%%` で始まるメンバーがある行の文を同じ行に保ち、
+その行は全体で判断します。
+``accDescr %%{init: {}}%% {} class `A` `` はバッククォートを残します。
+ほかの行では、namespace の `{` の後の名前はその `{` から判断します。
 名前と namespace の `}` の間のディレクティブは別の行に印字するので、
 バッククォートを残しません。
 ``namespace `A` { %%{init: {}}%% class `B` }`` は、
@@ -2306,7 +2310,10 @@ namespace の中に `%%{init: {}}%% class B` と印字します。
 
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive]
 [fixture: quotes/name-before-a-namespace-brace-with-a-directive]
-[fixture: quotes/name-after-a-namespace-brace-with-a-semicolon-kept]
+[fixture: quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
+quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
+quotes/name-before-a-namespace-brace-on-a-kept-line-kept] [test: a no-break
+space between a directive and the closing of a namespace]
 
 `direction` で終わる名前と、`TB`、`BT`、`RL`、`LR` で始まる名前も、
 バッククォートを保ちます。

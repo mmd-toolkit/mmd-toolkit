@@ -10,6 +10,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { movesC4BoundaryBrace } from "./c4-layout.ts"
 import { isReadOnSplitLine } from "./agentflow-layout.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
@@ -17,6 +18,7 @@ import {
   movesHeaderBlocks,
 } from "./flowchart-kept-lines.ts"
 import { isSeparatedComment } from "./gap.ts"
+import { findHiddenKeptLines } from "./hidden-forms.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findCommentAfter,
@@ -27,6 +29,7 @@ import {
   lineEndOf,
   lineStartOf,
   findKeptBreaks,
+  staysOnOneLine,
 } from "./kept-lines.ts"
 import { shortestNumber } from "./number-form.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -1776,31 +1779,39 @@ function isKept(source: Source, offset: number): boolean {
 
 /**
  * The range of the printed line that holds the text at `offset`, in a diagram
- * type without kept lines. It is the line of the source, cut where the printer
- * starts or ends another line: at a first statement that follows the header,
- * which goes on a line after the header and the directives between them unless
- * its own text keeps it there; after the `{` of a body that stands before the
- * text and before one that follows it; and, in a class diagram, before the
- * directives between the text and the `}` of its body.
+ * type without a function in `keptLinesOf`. It is the line of the source, cut
+ * where the printer starts or ends another line: at a first statement that
+ * follows the header, which goes on a line after the header and the directives
+ * between them unless its own text or a hidden form (see `keptByHiddenForm`)
+ * keeps it there; after the `{` of a body that stands before the text and
+ * before one that follows it; and, in a class diagram, before the directives
+ * between the text and the `}` of its body. A line that the printer keeps
+ * together (see `staysOnOneLine`) is cut only at a `{` that is moved up to its
+ * call (see `movesC4BoundaryBrace`).
  */
 function findUnkeptPrintedLine(source: Source, offset: number): Range {
   let start = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
+  const stays = staysOnOneLine(source, start)
   const diagram = source.root.body
   const first = "body" in diagram ? diagram.body[0] : undefined
   if (
+    !stays &&
     first !== undefined &&
     first.range[0] > start &&
     first.range[0] <= offset &&
-    !startsItsLine(source, first.range[0])
+    !startsItsLine(source, first.range[0]) &&
+    !keptByHiddenForm(source, start)
   )
     start = first.range[0]
   for (const token of findTokensBetween(source, start, end)) {
     if (!isStructural(source, token)) continue
     if (token.value === "{") {
+      if (stays && !movesC4BoundaryBrace(source, token.range[0])) continue
       if (token.range[0] > offset) return [start, token.range[0]]
       start = token.range[1]
     } else if (
+      !stays &&
       token.value === "}" &&
       token.range[0] > offset &&
       diagram.type === "ClassDiagram"
@@ -1811,7 +1822,28 @@ function findUnkeptPrintedLine(source: Source, offset: number): Range {
 }
 
 /**
- * Where the directives that end at `end`, with the spaces and tabs around them,
+ * Whether a hidden form keeps the line that starts at `line` in a gitGraph, an
+ * architecture diagram, or a Wardley map, so that the printer leaves a first
+ * statement on the line of the header. The forms of the top level are those
+ * that `createFlatHiddenDiagramPrinter` gives `findHiddenKeptLines`.
+ */
+function keptByHiddenForm(source: Source, line: number): boolean {
+  const { body } = source.root
+  if (
+    body.type !== "GitgraphDiagram" &&
+    body.type !== "ArchitectureDiagram" &&
+    body.type !== "WardleyDiagram"
+  )
+    return false
+  const forms = body.body.flatMap((item) => [
+    ...(item.type.endsWith("IgnoredText") ? [item] : []),
+    ...("textAfter" in item ? item.textAfter : []),
+  ])
+  return findHiddenKeptLines(source, forms).joined.has(line)
+}
+
+/**
+ * Where the directives that end at `end`, with the whitespace around them,
  * start.
  */
 function findDirectiveRunStart(source: Source, end: number): number {
@@ -1819,7 +1851,7 @@ function findDirectiveRunStart(source: Source, end: number): number {
   for (;;) {
     const directive = findDirectiveEndingAt(source, start)
     if (directive !== undefined) start = directive.range[0]
-    else if (isSpaceOrTab(source.text[start - 1])) start--
+    else if (isWhitespace(source.text[start - 1] ?? "")) start--
     else return start
   }
 }

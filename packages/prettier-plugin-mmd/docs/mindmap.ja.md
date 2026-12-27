@@ -1316,8 +1316,8 @@ mermaid.js が読まないのもほかの文字と同じです。
 その行に閉じたディレクティブの外の `;` がなく、ディレクティブで始まらず、
 コメント領域やディレクティブが取り除く改行もなければ、
 元の行のほかの所の `;` やディレクティブは、何も書いたまま残しません。
-引用符を除き、テキストの前後の詰め物を除き、コメントの前の空白は 1 つにし、
-U+2028 と U+2029 を含む行末の空白を除きます。
+そのノードの引用符、空白、行区切りのうち、どれを除いてどれを残すかは、
+ほかの決まりが定めます。
 `mindmap` に続く `R[x] %% style:#x;`、U+2028、` a["y"]` と U+2028 は、
 コメントの次の行に `a[y]` と印字します。
 
@@ -1336,6 +1336,8 @@ shape-padding-after-a-directive-line] [test: mindmap:
 quoted-text-before-a-joining-region] [test: mindmap:
 icon-words-before-a-directive-line] [test: mindmap:
 comment-space-before-a-directive-line]
+[test: mindmap: padded-quoted-text-after-a-split]
+[test: mindmap: shapeless-text-separator-after-a-split]
 
 区切り文字の後ろの行頭にあるディレクティブは、
 他の行と同じ行頭のディレクティブです（[ディレクティブ](#ディレクティブ)

@@ -2063,15 +2063,21 @@ keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
-A line here is a printed one. A name after the `{` of a namespace on its line is
-judged from that `{`, and the directives between a name and the `}` of its
-namespace are printed on a line of their own, so they keep no backquotes:
-``namespace `A` { %%{init: {}}%% class `B` }`` is printed with
-`%%{init: {}}%% class B` inside the namespace.
+A line here is a printed one. The printer keeps the statements of a written line
+together where it holds a `;` of its own, an empty description block, or a
+member that starts with `%%` after its `{`, and such a line is judged whole:
+``accDescr %%{init: {}}%% {} class `A` `` keeps its backquotes. On another line,
+a name after the `{` of a namespace is judged from that `{`, and the directives
+between a name and the `}` of its namespace are printed on a line of their own,
+so they keep no backquotes: ``namespace `A` { %%{init: {}}%% class `B` }`` is
+printed with `%%{init: {}}%% class B` inside the namespace.
 
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
 quotes/name-before-a-namespace-brace-with-a-directive] [fixture:
-quotes/name-after-a-namespace-brace-with-a-semicolon-kept]
+quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
+quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
+quotes/name-before-a-namespace-brace-on-a-kept-line-kept] [test: a no-break
+space between a directive and the closing of a namespace]
 
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR` keeps
 its backquotes too, since the lexer reads `direction`, white space (a line break

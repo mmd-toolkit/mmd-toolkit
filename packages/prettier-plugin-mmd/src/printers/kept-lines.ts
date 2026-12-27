@@ -6183,6 +6183,16 @@ function findPrintedLine(source: Source, block: Node, offset: number): Range {
 const stayingLinesBySource = new WeakMap<Source, KeptLines | null>()
 
 /**
+ * Whether the diagram printer keeps the statements of the line that starts at
+ * `line` together, so that the line is not split into printed lines of its
+ * own (see `findStayingLines`).
+ */
+export function staysOnOneLine(source: Source, line: number): boolean {
+  const kept = findStayingLines(source)
+  return kept !== null && (kept.joined.has(line) || kept.verbatim.has(line))
+}
+
+/**
  * The kept lines of a diagram that reads a direction line in a description
  * block, as its printer passes them to `printBlock`. Null for a diagram type
  * that `separatorLineRulesOf` gives none, such as a state diagram, which prints

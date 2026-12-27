@@ -18042,11 +18042,14 @@ mermaid.js の行の規則がそのような行を読むためです。
 [fixture: quadrant/quotes/texts-before-a-directive]
 [fixture: quadrant/quotes/texts-before-a-semicolon]
 
-architecture 図、gitGraph、Wardley マップでは、ヘッダーと、
-同じ行の最初の文の間にある `;` や `%%` は、その文の引用符を残しません。
+architecture 図、gitGraph、Wardley マップで、
+ヘッダーに続く最初の文を printer が別の行に印字するときは、
+書かれた行でその文の前にある `;` や `%%` は、引用符を残しません。
 `gitGraph %%{init: {}}%% branch "a"` は、
 ディレクティブと文をそれぞれの行に印字し、ブランチは `branch a` と印字します。
 文の後ろに同じ行で続く `%%` のコメントがあると、引用符を残します。
+隠れた YAML ブロックの開きなど、ヘッダーの行にある隠れた形は、文をその行に残し、
+その文は引用符を残します。
 
 [fixture: architecture/quotes/label-after-header-directive]
 [fixture: architecture/quotes/label-after-header-directive-over-lines]
@@ -18055,6 +18058,9 @@ architecture 図、gitGraph、Wardley マップでは、ヘッダーと、
 [fixture: gitgraph/quotes/reference-after-header-directive-with-semicolon]
 [fixture: wardley/names-and-quotes/name-after-header-directive]
 [fixture: wardley/names-and-quotes/stage-names-after-header-directive]
+[fixture: gitgraph/quotes/reference-on-a-header-line-before-a-hidden-yaml-kept]
+[fixture: architecture/quotes/label-on-a-header-line-before-a-hidden-yaml-kept]
+[fixture: wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-kept]
 
 各図種で数える適合性コーパスの入力は、mermaid.js が受理し、
 宣言された相違によって仕様と異なる読みにならず、
