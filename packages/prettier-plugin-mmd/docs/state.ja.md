@@ -3171,6 +3171,26 @@ mermaid.js はその `state` を、方向の文を探した後に読むからで
 [fixture: multi-line-statements/next-line-direction-body-opening-after-brace-joined]
 [test: state: joins a classDef after a directive and a state inside a composite state]
 
+方向の文では、1 行にすると図か、文の立つ複合状態が別の方向になる所と、
+次の行を取り込む所で、`direction` と値の間の改行を残し、
+通常の継続の字下げで印字します。
+`direction`、改行、`LR direction TB` は 2 行で印字します。
+mermaid.js が `direction LR direction TB` を方向 `TB` として読むためです。
+mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字を区別せず、
+行のどの `direction` の後にも探します。
+値の行が `LR direction` のように `direction` で終わり、
+次の行が `LR --> C` のときは、1 行にすると、
+`LR --> C` が方向の文のテキストとして取り込まれ、遷移が失われます。
+`TD` は state の方向ではないので、後の行が `LR direction TD` なら結合します。
+
+[fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
+[fixture: multi-line-statements/direction-value-before-direction-bt-kept]
+[fixture: multi-line-statements/direction-value-before-direction-rl-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-composite-state-kept]
+[fixture: multi-line-statements/direction-value-before-a-lower-case-one-after-text-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-kept]
+[fixture: multi-line-statements/direction-value-before-direction-td-joined]
+
 引用符の中の改行は、そこにあるディレクティブの中のものを除き、印字でも残ります。
 そのため、その後の `direction` は、引用符の中でも閉じ引用符の後でも、
 方向の文を作らず、改行を残す理由になりません。
