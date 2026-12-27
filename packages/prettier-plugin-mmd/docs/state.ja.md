@@ -3171,7 +3171,7 @@ mermaid.js はその `state` を、方向の文を探した後に読むからで
 [fixture: multi-line-statements/next-line-direction-body-opening-after-brace-joined]
 [test: state: joins a classDef after a directive and a state inside a composite state]
 
-方向の文では、1 行にすると図か、文の立つ複合状態が別の方向になる所と、
+方向の文では、1 行にすると図か、文の立つ複合状態や領域が別の方向になる所と、
 次の行を取り込む所で、`direction` と値の間の改行を残し、
 通常の継続の字下げで印字します。
 `direction`、改行、`LR direction TB` は 2 行で印字します。
@@ -3190,6 +3190,20 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字
 [fixture: multi-line-statements/direction-value-before-a-lower-case-one-after-text-kept]
 [fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-kept]
 [fixture: multi-line-statements/direction-value-before-direction-td-joined]
+[fixture: multi-line-statements/direction-value-tried-first-before-another-joined]
+[fixture: multi-line-statements/direction-value-before-the-same-one-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-in-a-composite-state-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-second-body-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-region-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-second-body-of-a-start-state-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-start-state-of-another-state-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-state-with-the-name-of-a-region-joined]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-later-direction-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-an-empty-line-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-directive-line-kept]
+[test: state: keeps the line break after direction where U+2028 ends the line of the value and the next line starts with one]
 
 引用符の中の改行は、そこにあるディレクティブの中のものを除き、印字でも残ります。
 そのため、その後の `direction` は、引用符の中でも閉じ引用符の後でも、
