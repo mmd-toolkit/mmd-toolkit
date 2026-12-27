@@ -866,10 +866,9 @@ character of its text, closed or not (see
 Where a title has text and no directive stands before its text or inside it, and
 no U+2028 or U+2029 stands inside the text, the directives that end it are
 printed as follows, by what stands before them and after them. These directive
-layouts cover a line only where it holds no `;`, including inside a directive or
-a comment, no U+2028 or U+2029 stands after its first directive outside a
-directive that a `}%%` closes, or inside one that is not closed, and no line
-between it and the next statement holds a `;` inside a comment. A wide space is
+layouts cover a line only where it holds no `;` outside a directive and a
+comment, and no U+2028 or U+2029 stands after its first directive outside a
+directive that a `}%%` closes, or inside one that is not closed. A wide space is
 one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
 and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
 
@@ -996,7 +995,8 @@ Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
 difference to it, so a line that holds one only there is printed under the items
 above.
 
-[fixture: title/title-directive-then-comment-with-semicolon]
+[fixture: title/title-directive-then-comment-with-semicolon] [fixture:
+title/title-directives-with-semicolon-inside-and-in-the-next-comment]
 
 A title that holds a `;` is printed as a title of the other diagram types is, as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says:
