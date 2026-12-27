@@ -10,7 +10,6 @@ import type {
 import { traverseNodes } from "@mmd-toolkit/parser"
 import {
   hasSpaceBeforeOneWordName,
-  namesObjectProperty,
   namesSubgraphId,
 } from "./flowchart-clusters.ts"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
@@ -18,8 +17,10 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  createGraphJoinedLines,
   lineEndOf,
   lineStartOf,
+  findSemicolonsIgnoredBeforeMovedClosings,
 } from "./kept-lines.ts"
 import {
   findGraphEndKeyword,
@@ -99,19 +100,25 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   if (root.body.type !== "FlowchartDiagram") {
     throw new Error("prettier-plugin-mmd: kept lines of a non-flowchart")
   }
+  // Before anything here reads the printed `;` (see `createGraphJoinedLines`).
+  const joined = createGraphJoinedLines(source)
   const statements = root.body.body
   const directionText = findDirectionTextLines(source, statements)
+  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
   const separators = findSeparatorsAfterWords(
     source,
     statements,
     wordsReadWithLineBreaks,
+  ).filter(
+    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
   )
-  const joined = new Set([
+  for (const line of [
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
     ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
   ])
+    joined.add(line)
   const verbatim = new Set([
     ...directionText,
     ...findStyleLinesWithLineSeparators(source, statements),
@@ -467,11 +474,7 @@ export function keptHeaderSpace(
       // The headers are collected on the way down.
     },
   })
-  if (
-    headers.size > 0 &&
-    !namesSubgraphId(source, body, headers.keys()) &&
-    !namesObjectProperty(source, headers.keys())
-  )
+  if (headers.size > 0 && !namesSubgraphId(source, body, headers.keys()))
     headers.clear()
   keptHeaderSpaces.set(source, headers)
   return headers.get(subgraph)

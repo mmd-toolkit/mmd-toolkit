@@ -35,7 +35,6 @@ import type {
   Root,
   EventmodelingDataBlock,
   FlowchartLink,
-  FlowchartSubgraphStatement,
   Frontmatter,
   MindmapNode,
   Range,
@@ -418,11 +417,11 @@ function convertedAccessibilityBlocksOf(
 }
 
 /**
- * The respellings that need the text formatted can be skipped in a statement
- * printed as written. Pair the links and the subgraphs by their order to see
- * which links took bars and which labels and names lost their quotes.
+ * The link respellings that need the gaps formatted can be skipped in a
+ * statement printed as written. Pair the links by their order to see which
+ * ones took bars and which labels lost their quotes.
  */
-function printedFormattedRespellings(
+function printedLinkRespellings(
   before: Root,
   after: Root,
 ): ReadonlySet<number> {
@@ -434,32 +433,19 @@ function printedFormattedRespellings(
     return offsets
   const [written, printed] = [before, after].map((root) => {
     const links: (FlowchartLink | AgentflowLink)[] = []
-    const subgraphs: FlowchartSubgraphStatement[] = []
     walk(root.body, (node) => {
       if (node.type === "FlowchartLink" || node.type === "AgentflowLink")
         links.push(node as FlowchartLink | AgentflowLink)
-      else if (node.type === "FlowchartSubgraphStatement")
-        subgraphs.push(node as FlowchartSubgraphStatement)
     })
-    return { links, subgraphs }
+    return links
   })
-  if (written.links.length === printed.links.length) {
-    for (const [index, { opening, label }] of written.links.entries()) {
-      const link = printed.links[index]
-      if (opening !== null && link.opening === null && link.label !== null)
-        offsets.add(opening.range[0])
-      if (label?.kind === "string" && link.label?.kind === "text")
-        offsets.add(label.range[0])
-    }
-  }
-  if (written.subgraphs.length === printed.subgraphs.length) {
-    for (const [index, { name }] of written.subgraphs.entries()) {
-      if (
-        name.kind === "string" &&
-        printed.subgraphs[index].name.kind === "text"
-      )
-        offsets.add(name.range[0])
-    }
+  if (written.length !== printed.length) return offsets
+  for (const [index, { opening, label }] of written.entries()) {
+    const link = printed[index]
+    if (opening !== null && link.opening === null && link.label !== null)
+      offsets.add(opening.range[0])
+    if (label?.kind === "string" && link.label?.kind === "text")
+      offsets.add(label.range[0])
   }
   return offsets
 }
@@ -485,15 +471,16 @@ export function writtenTextKeptUpToSeparators(
     diagramTextRules[beforeRoot.body.type]?.keepsCommentLines,
   )
   // The printer selects one set of spellings for the entire diagram. A mix
-  // of the two sets does not count as keeping the written text.
-  if (matchesRespellings(source, after, afterRoot)) return true
-  return (
-    respellingsOf(source).movesOrRemovesQuotes &&
-    matchesRespellings(
-      { ...source, keepsWrittenQuotes: true },
-      after,
-      afterRoot,
-    )
+  // of the sets of two layouts does not count as keeping the written text.
+  return [source, { ...source, keepsOpenYaml: true }].some(
+    (layout) =>
+      matchesRespellings(layout, after, afterRoot) ||
+      (respellingsOf(layout).movesOrRemovesQuotes &&
+        matchesRespellings(
+          { ...layout, keepsWrittenQuotes: true },
+          after,
+          afterRoot,
+        )),
   )
 }
 
@@ -506,7 +493,7 @@ function matchesRespellings(
   const { text: before, root: beforeRoot } = source
   const spellings = findRespellings(source)
   const accessibility = convertedAccessibilityBlocksOf(beforeRoot, afterRoot)
-  const printedFormatted = printedFormattedRespellings(beforeRoot, afterRoot)
+  const printedLinks = printedLinkRespellings(beforeRoot, afterRoot)
   const droppable = new Set([
     ...droppableSemicolonsOf(before, beforeRoot),
     ...droppableEntryCommasOf(before, beforeRoot, after),
@@ -541,7 +528,7 @@ function matchesRespellings(
       const respelling = side === 0 ? spellings.get(offset) : undefined
       if (
         respelling !== undefined &&
-        (respelling.formattedOnly !== true || printedFormatted.has(offset))
+        (respelling.formattedOnly !== true || printedLinks.has(offset))
       ) {
         for (const character of respelling.text) {
           if (character.trim() !== "") {

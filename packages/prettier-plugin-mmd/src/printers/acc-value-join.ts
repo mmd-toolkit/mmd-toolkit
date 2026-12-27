@@ -5,6 +5,8 @@ import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
 import { shortestNumber } from "./number-form.ts"
 import type { Source } from "./source.ts"
+import { writtenWithRespellings } from "./spelling.ts"
+import { removeQuoteMarks } from "./tag-attributes.ts"
 import {
   createSource,
   findTokensBetween,
@@ -54,6 +56,7 @@ const joinedBySource = new WeakMap<
   Source,
   Record<"kept" | "values" | "paired", ReadonlySet<BodyItem>> & {
     readonly tailStart: number | undefined
+    readonly markerTaken: number
   }
 >()
 
@@ -101,8 +104,9 @@ export function isKeptToItsEnd(source: Source, statement: BodyItem): boolean {
  * reads to the end): the end of the last statement, with the forms after it,
  * before the first place that 10.9.8 reads in other units than the pinned
  * grammar, or the start of the diagram where there is none. Those places are a
- * directive that one removal leaves, a hidden yaml block that holds a `"`, and
- * an empty accessibility line that takes as its value the first line of a
+ * directive that one removal leaves, a hidden yaml block that leaves a string
+ * or a section open, a string closed at an escaped quote, and an empty
+ * accessibility line that takes as its value the first line of a
  * statement over several lines.
  */
 export function findKeptTailStart(source: Source): number | undefined {
@@ -178,42 +182,172 @@ function findTakenMarker(
 }
 
 /**
- * Where the first hidden yaml block at or after `from` starts that leaves a
- * string open, or Infinity. `from` is the first block whose `---` 10.9.8 does
- * not read as the marker: that version reads the diagram from there as text.
- * The block is read both in one reading from `from` and from its own start:
- * where an earlier block opens an `accDescr {` block or an `options` section,
- * the one reading has no string there, but formatting can move the end of that
- * block or section.
+ * What 10.9.8 reads where a hidden yaml block leaves a string, an `accDescr {`
+ * block or an `options` section open at its end: the title and the description
+ * that are drawn, the strings left open, and what follows the end of each
+ * section; with the start of the first such block. Or undefined. That version
+ * reads the diagram as text, in one reading, from the first block whose `---`
+ * it does not read as the marker.
  */
-function findQuotedYaml(source: Source, from: number): number {
-  if (!source.text.slice(from).includes('"')) return Infinity
+function findOpenYaml(
+  source: Source,
+  from: number,
+):
+  | {
+      readonly start: number
+      readonly title: string | undefined
+      readonly description: string | undefined
+      readonly strings: readonly string[]
+      readonly ends: readonly string[]
+    }
+  | undefined {
+  if (from === Infinity) return undefined
   const blocks = yamlBlocksOf(source).filter(([start]) => start >= from)
-  if (blocks.length === 0) return Infinity
+  if (blocks.length === 0) return undefined
+  const text = readByOldestVersion(source, from, source.text.length)
+  const { strings, sections } = findStringsOfOldestVersion(
+    text,
+    source.root.body.type === "GitgraphDiagram",
+    () => text,
+  )
   const isGitgraph = source.root.body.type === "GitgraphDiagram"
 
-  /** The strings in one reading of the text from `start` to `end`. */
-  function stringsFrom(start: number, end: number) {
-    return findStringsOfOldestVersion(
-      readByOldestVersion(source, start, end),
-      isGitgraph,
-      () => readByOldestVersion(source, start, source.text.length),
-    )
-  }
-
-  const strings = stringsFrom(from, source.text.length)
-  const open = blocks.find(([start, end]) => {
-    if (stringsFrom(start, end).at(-1)?.[1] === -1) return true
-    const first = readByOldestVersion(source, from, start).length
+  let first: number | undefined
+  /** What follows each open section, and each open string, by its start. */
+  const ends = new Map<number, string>()
+  const open = new Map<number, string>()
+  for (const [start, end] of blocks) {
+    const opened = readByOldestVersion(source, from, start).length
     const past = readByOldestVersion(source, from, end).length
-    return strings.some(
-      ([opening, closing]) =>
-        opening >= first &&
-        opening < past &&
-        (closing === -1 || closing >= past),
-    )
-  })
-  return open?.[0] ?? Infinity
+    for (const [opening, closing] of sections) {
+      if (opening >= past || closing <= past || ends.has(opening)) continue
+      first ??= start
+      ends.set(opening, readStatements(text.slice(closing), isGitgraph).others)
+    }
+    for (const [opening, closing] of strings) {
+      if (opening < opened || opening >= past) continue
+      if (closing !== -1 && closing < past) continue
+      first ??= start
+      open.set(
+        opening,
+        text.slice(opening, closing === -1 ? text.length : closing + 1),
+      )
+    }
+  }
+  if (first === undefined) return undefined
+  const { title, description } = readStatements(text, isGitgraph)
+  return {
+    start: first,
+    title,
+    description,
+    strings: [...open.values()],
+    ends: [...ends.values()],
+  }
+}
+
+/**
+ * What 10.9.8 reads from `text`, which starts outside a string: the title and
+ * the description for accessibility, of which the last of each is drawn, and
+ * the rest without the comments and without the whitespace outside strings,
+ * which formatting changes.
+ */
+function readStatements(
+  text: string,
+  isGitgraph: boolean,
+): {
+  readonly title: string | undefined
+  readonly description: string | undefined
+  readonly others: string
+} {
+  let title: string | undefined, description: string | undefined
+  let others = ""
+  let index = 0
+  while (index < text.length) {
+    if (isGitgraph && startsOptions(text, index)) {
+      const end = endOfOptions(text, index)
+      // The JSON of the section is read without its whitespace.
+      for (const character of text.slice(index, end))
+        if (!isWhitespace(character)) others += character
+      index = end
+      continue
+    }
+    const past = endOfQuoteless(text, index, isGitgraph)
+    if (past > index) {
+      const statement = text.slice(index, past)
+      const word = statement.slice(0, 8).toLowerCase()
+      if (word === "acctitle") title = readAccValue(statement)
+      // A block with only whitespace sets no description.
+      else if (word === "accdescr")
+        description = readAccValue(statement) || description
+      else if (word.startsWith("title"))
+        others += collapseWhitespace(statement.trim())
+      index = past
+    } else if (text[index] === '"') {
+      const close = text.indexOf('"', index + 1)
+      const end = close === -1 ? text.length : close + 1
+      others += text.slice(index, end)
+      index = end
+    } else {
+      const character = text.charAt(index)
+      if (!isWhitespace(character)) others += character
+      index++
+    }
+  }
+  return { title, description, others }
+}
+
+/**
+ * The value of an accessibility statement as 10.9.8 gives it, written after a
+ * `:` or between braces.
+ */
+function readAccValue(statement: string): string {
+  const rest = statement.slice(8).trim()
+  const value = rest.slice(1)
+  return collapseWhitespace(
+    (rest.startsWith("{") && value.endsWith("}")
+      ? value.slice(0, -1)
+      : value
+    ).trim(),
+  )
+}
+
+/** `text` with each run of whitespace written as one space. */
+function collapseWhitespace(text: string): string {
+  let collapsed = ""
+  /** Whether the last character written stands for whitespace. */
+  let spaced = false
+  for (const character of text) {
+    const blank = isWhitespace(character)
+    if (!blank) collapsed += character
+    else if (!spaced) collapsed += " "
+    spaced = blank
+  }
+  return collapsed
+}
+
+/**
+ * What formatting must leave as it is in a pie chart or a gitGraph whose hidden
+ * yaml block leaves something open (see `findOpenYaml`), or undefined. What
+ * follows the end of a section is read with the spellings that the formatter
+ * changes already changed, so that they are no difference.
+ */
+export function readOpenYaml(source: Source): string | undefined {
+  if (!diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType))
+    return undefined
+  const written = findOpenYaml(source, joinedOf(source).markerTaken)
+  if (written === undefined) return undefined
+  const marked = writtenWithRespellings(source, 0, source.text.length)
+  const text =
+    source.quoteMarks === undefined
+      ? marked
+      : removeQuoteMarks(marked, source.quoteMarks)
+  let ends: readonly string[] | undefined = written.ends
+  if (text !== source.text) {
+    const respelled = createSource(text, parse(text))
+    ends = findOpenYaml(respelled, joinedOf(respelled).markerTaken)?.ends
+  }
+  const { title, description, strings } = written
+  return JSON.stringify([title, description, strings, ends])
 }
 
 /** The ranges of the hidden yaml blocks of a pie or gitGraph, in order. */
@@ -249,7 +383,8 @@ function findEscapedQuote(source: Source): number {
   const isGitgraph = body.type === "GitgraphDiagram"
   const blocks = yamlBlocksOf(source)
   const text = readOutsideYaml(source, blocks, source.text.length)
-  const escaped = findStringsOfOldestVersion(text, isGitgraph, () => text).find(
+  const { strings } = findStringsOfOldestVersion(text, isGitgraph, () => text)
+  const escaped = strings.find(
     ([first, last]) =>
       indexOfEscapedQuote(text.slice(first, last + 1)) !== -1 &&
       !meetsAtLaterLine(isGitgraph, text.slice(last + 1)),
@@ -275,7 +410,7 @@ function findEscapedQuote(source: Source): number {
 /**
  * The text of the diagram before `offset` as 10.9.8 reads it, without the
  * hidden yaml `blocks`: one that the version reads as text is kept by
- * `findQuotedYaml`.
+ * `findOpenYaml`.
  */
 function readOutsideYaml(
   source: Source,
@@ -295,7 +430,8 @@ function readOutsideYaml(
 /**
  * The strings of `text` as 10.9.8 reads it, the text of a diagram without the
  * directives and comment lines: the indexes of the opening and the closing `"`,
- * where the closing one is -1 for a string that stays open. No `"` opens a
+ * where the closing one is -1 for a string that stays open; and the starts and
+ * ends of its `accDescr {` blocks and `options` sections. No `"` opens a
  * string in a comment, which the lexer of a pie chart starts at a `%%` or at
  * the one character before it, in the value of a title or an accessibility
  * statement, or in an `options` section of a gitGraph, whose end is looked for
@@ -305,24 +441,40 @@ function findStringsOfOldestVersion(
   text: string,
   isGitgraph: boolean,
   rest: () => string,
-): (readonly [number, number])[] {
+): Record<"strings" | "sections", (readonly [number, number])[]> {
   const strings: (readonly [number, number])[] = []
+  const sections: (readonly [number, number])[] = []
   let index = 0
   while (index < text.length) {
     if (isGitgraph && startsOptions(text, index)) {
-      index = endOfOptions(rest(), index)
+      const end = endOfOptions(rest(), index)
+      sections.push([index, end])
+      index = end
       continue
     }
     const past = endOfQuoteless(text, index, isGitgraph)
-    if (past > index) index = past
-    else if (text[index] === '"') {
+    if (past > index) {
+      if (startsDescriptionBlock(text, index)) sections.push([index, past])
+      index = past
+    } else if (text[index] === '"') {
       const close = text.indexOf('"', index + 1)
       strings.push([index, close])
       if (close === -1) break
       index = close + 1
     } else index++
   }
-  return strings
+  return { strings, sections }
+}
+
+/** Whether the `accDescr {` of a description block starts at `index`. */
+function startsDescriptionBlock(text: string, index: number): boolean {
+  return (
+    text.slice(index, index + 8).toLowerCase() === "accdescr" &&
+    text
+      .slice(index + 8)
+      .trimStart()
+      .startsWith("{")
+  )
 }
 
 /** The index of the first `"` of a string that a backslash escapes, or -1. */
@@ -612,7 +764,9 @@ function joinedOf(source: Source) {
     const from = minOf([
       tailStart ?? Infinity,
       findLeftDirectiveLine(source),
-      findQuotedYaml(source, markerTaken),
+      source.keepsOpenYaml
+        ? (findOpenYaml(source, markerTaken)?.start ?? Infinity)
+        : Infinity,
       findEscapedQuote(source),
     ])
     if (from !== Infinity) {
@@ -624,7 +778,7 @@ function joinedOf(source: Source) {
         while (isWhitespace(source.text.charAt(tailStart - 1))) tailStart--
       }
     }
-    joined = { kept, values, paired, tailStart }
+    joined = { kept, values, paired, tailStart, markerTaken }
     joinedBySource.set(source, joined)
   }
   return joined

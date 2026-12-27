@@ -104,15 +104,7 @@ export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
   keptDirectionsBySource.set(source, found)
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return found
-  // 12.x reads a name after spaces as the id, and the other versions a
-  // generated one: keep what either reading needs.
-  addDirectionsKeptAsTD(factsOf(source, body, "generated"), found)
-  addDirectionsKeptAsTD(factsOf(source, body, "name"), found)
-  return found
-}
-
-/** Adds the offsets that `directionsKeptAsTD` finds with the ids of `facts`. */
-function addDirectionsKeptAsTD(facts: Facts, found: Set<number>): void {
+  const facts = factsOf(source, body)
   const clusters = figureClusters(facts)
   const children = new Map(clusters.map((item) => [item.id, item.members]))
   const insides = new Map(
@@ -143,6 +135,7 @@ function addDirectionsKeptAsTD(facts: Facts, found: Set<number>): void {
     if (!isUnlinked(cluster.id)) continue
     for (const offset of cluster.directions) found.add(offset)
   }
+  return found
 }
 
 const takenDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
@@ -304,24 +297,6 @@ export function hasSpaceBeforeOneWordName(
   if (keyword === undefined) return false
   const gap = textRead(source, keyword.range[1], name.range[0])
   return [...gap].filter(isWhitespace).length > 1
-}
-
-/**
- * Whether a header of a flowchart has for its name a property that every
- * JavaScript object has, such as `constructor`. Where that name becomes the
- * id, some versions that count draw no diagram. The versions that draw a
- * swimlane diagram draw it the same with that id (docs/flowchart.md, Subgraph
- * header).
- */
-export function namesObjectProperty(
-  source: Source,
-  headers: Iterable<FlowchartSubgraphStatement>,
-): boolean {
-  if (source.root.diagramType === "swimlane") return false
-  for (const { name } of headers) {
-    if (Object.hasOwn(Object.prototype, name.value.trim())) return true
-  }
-  return false
 }
 
 /**

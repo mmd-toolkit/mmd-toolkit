@@ -205,6 +205,26 @@ word. The ignored statement-ending `;` is dropped, a form decided under
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
 
+The same holds for a `;` after `accTitle`, `accDescr`, or `direction`, at the
+end of a statement or of a subgraph name, that the rule ignores only once an
+`end` after it goes to a line of its own, with only whitespace between the two:
+in `x["style:#y"]; w-->direction; end;` in a subgraph, the line is split at the
+first formatting. Where a directive or an empty description block stands between
+them, the line keeps its statements together.
+
+[fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-before-three-moved-ends]
+[fixture:
+statements-one-per-line/direction-semicolon-of-a-subgraph-name-before-a-moved-end]
+[fixture:
+statements-one-per-line/direction-semicolon-kept-before-a-directive-and-a-moved-end]
+[fixture:
+statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-a-moved-end]
+[test: flowchart: a `;` after `direction` before moved ends goes with the U+2028
+line]
+
 Each statement stands on a line of its own, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
@@ -1121,21 +1141,19 @@ moves where a unit still starts at `accDescr`, as after `C-->1`, `C-->D:`,
 `C-->default*`, or `click B href "u"`. `end` moves after `a-click; accDescr {}`,
 where the block takes a line of its own, and after `accDescr; accDescr {}`, also
 with no `;` of a value before it, since a second formatting keeps the `;` before
-an empty block. The `;` is also kept, and `end` stays on its line, where a
-second formatting would space the line another way. Once `end` moves, the `;` is
-ignored, and formatting prints an ignored `;` against the statement, or against
-a directive before it, with the directives beside it touching. So `end` stays in
+an empty block. Once `end` moves, a `;` that ends its line before such a block
+is ignored, and formatting prints it at once as any ignored `;`:
 `C-->D ; accDescr {} end;` and `C-->D;%%{init: {}}%% accDescr {} end;` after
-`B["style:#x"]-->click;`, and moves in `C-->D; %%{init: {}}%%accDescr {} end;`.
+`B["style:#x"]-->click;` are split too.
 
 [fixture:
-statements-one-per-line/end-kept-before-empty-description-after-spaced-semicolon]
+statements-one-per-line/end-moves-before-empty-description-after-spaced-semicolon]
 [fixture:
-statements-one-per-line/end-kept-before-empty-description-after-semicolon-and-spaced-directive]
+statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-spaced-directive]
 [fixture:
-statements-one-per-line/end-kept-before-empty-description-after-directive-and-spaced-semicolon]
+statements-one-per-line/end-moves-before-empty-description-after-directive-and-spaced-semicolon]
 [fixture:
-statements-one-per-line/end-kept-before-empty-description-after-spaced-directives]
+statements-one-per-line/end-moves-before-empty-description-after-spaced-directives]
 [fixture:
 statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-touching-directive]
 [fixture:
@@ -1202,14 +1220,13 @@ or a keyword and a `*`, as in `v*click`, `default*click`, and the subgraph name
 `graph*click`. mermaid.js reads no such word in `a-click`, `a*click`, or
 `fill:x-click`, so `end` moves after them: `B["style:#x"]-->a-click;end;` is
 printed with `a-click` and `end` on lines of their own, without the `;`.
-`accTitle` and `accDescr` read a line break only before a `:` or `{`. `end`
-moves after them if an earlier `;` of the line stays, one in a value or one
-after a word that reads the line break, as in `x["style:#x;"]-->accDescr; end;`,
-and the line stays joined. Without one, as in `B["style:#x"]-->accDescr;end;`,
-the line stays as written: moving `end` would leave a `;` after `accDescr` that
-a second formatting drops. After a number, as in
-`B["style:#x"]-->1accDescr;end;`, `end` moves also without such a `;`, since
-mermaid.js reads no word there.
+`accTitle` and `accDescr` read a line break only before a `:` or `{`, so `end`
+moves after them. With an earlier `;` of the line that stays, one in a value or
+one after a word that reads the line break, as in
+`x["style:#x;"]-->accDescr; end;`, the line stays joined. Without one, as in
+`B["style:#x"]-->accDescr;end;`, the statements go to lines of their own. After
+a number, as in `B["style:#x"]-->1accDescr;end;`, mermaid.js reads no word
+there, and `end` moves as well.
 
 [fixture: statements-one-per-line/end-kept-after-word] [fixture:
 statements-one-per-line/end-kept-after-number-and-word] [fixture:
@@ -1222,7 +1239,7 @@ statements-one-per-line/end-moves-after-id-ending-with-word-behind-word]
 [fixture:
 statements-one-per-line/end-moves-after-id-ending-with-word-without-staying-semicolon]
 [fixture:
-statements-one-per-line/end-kept-after-accessibility-word-without-staying-semicolon]
+statements-one-per-line/end-moves-after-accessibility-word-without-staying-semicolon]
 [fixture:
 statements-one-per-line/end-moves-after-digits-and-accessibility-word-without-staying-semicolon]
 [fixture:
@@ -1792,12 +1809,78 @@ semicolons/end-moved-before-a-statement-and-a-block-with-an-ignored-semicolon]
 [fixture:
 semicolons/end-moved-before-an-empty-block-and-a-block-with-an-ignored-semicolon]
 
+What is printed as written can end before its line does, as where a `%%`
+statement keeps the lines of a subgraph up to the `end` of an inner one. A line
+break at that point, or a `;` left out after it, ends the line for the line rule
+too, so the rest of the line stays with it where a subgraph would then lack a
+member. So after `subgraph O` and `A;%%x;subgraph I`, the line
+`B["style:#x"];;end end;` stays as written, and so does `B["style:#x"];;end;`
+before a line of `end`. The line is split as usual where no member is lost:
+where the rule ignores no `;` that gives one, as in `B;;end end;`, or where
+another `;` that mermaid.js reads gives the member, as one of another subgraph
+or one that formatting a header adds. A `;` right after such a part that the
+rule ignores as written goes with the line break, so it does not keep the line
+either: `B;accDescr {style:#x}end ;` is printed without it. Nor does one after a
+description block that is printed without it:
+`B;accDescr {style:#x}end accDescr {a} ;` is split after the `end`. Where such a
+part lies inside another one, the outer part is printed as written as a whole,
+so no line breaks at the end of the inner one: in a `subgraph P`, after
+`A;%%outer;subgraph O` and `C;%%inner;subgraph I`, the line
+`B["style:#x"];;end; end end;` is split after the `end` of `subgraph O`.
+
+[fixture: semicolons/end-kept-after-a-written-member] [fixture:
+semicolons/end-kept-after-a-written-member-in-swimlane] [fixture:
+semicolons/end-kept-after-a-written-member-and-a-directive] [fixture:
+semicolons/line-kept-for-a-semicolon-after-what-is-written] [fixture:
+semicolons/end-moved-after-what-is-written-without-a-style-match] [fixture:
+semicolons/end-moved-after-a-written-member-that-another-subgraph-has] [fixture:
+semicolons/end-moved-after-a-written-member-that-a-header-split-gives] [fixture:
+semicolons/line-split-where-an-ignored-semicolon-follows-what-is-written]
+[fixture:
+semicolons/line-split-where-an-ignored-semicolon-follows-a-block-after-what-is-written]
+[fixture:
+semicolons/line-split-where-an-ignored-semicolon-follows-a-directive-after-what-is-written]
+[fixture:
+semicolons/line-split-where-an-ignored-semicolon-follows-an-empty-block-after-what-is-written]
+[fixture: semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
+semicolons/line-split-after-the-outer-of-two-written-parts-under-a-description]
+
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the
 line of the first `end` to keep it for: `x["style:#x"]; end; end` is printed
 with each `end` on a line of its own and without a `;`.
 
 [fixture: semicolons/closing-semicolon-between-subgraph-ends-dropped]
+
+The line rule reads an `end` that goes to a line of its own and the text before
+it as two lines. Where the `;` that the rule ignores goes to the other line with
+the `end`, a `;` before the `end` can be the one that it ignores on the line
+that is left. It is taken for ignored where the statements of that line stay
+together, as they do for a `;` in a value or a word such as `click`, or where
+the `;` ends its line and the rule matches from the statement before it. At the
+end of that line, it stays where the statements stay together, as in
+`x["style:#y"]; c["a;b"]; w; end;`, and is dropped elsewhere, as in
+`x["style:#x"]-->direction; end; end`. Before the end of the line, the
+whitespace beside it is printed as around any ignored `;`, as in
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`. In
+`x["style:#y"]; w; %%{init: {}}%% end;` the statements go to lines of their own,
+so the `;` after `w` only separates statements. Where the ignored `;` stays
+before the `end`, no other `;` is taken for ignored in its place, as in
+`accDescr {};accDescr {};end`.
+
+[fixture: semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-at-end-of-kept-line-kept] [fixture:
+semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
+semicolons/moved-end-ignored-semicolon-stays-before-end] [fixture:
+semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped] [fixture:
+semicolons/moved-end-separator-before-directive] [fixture:
+semicolons/moved-end-separator-before-empty-block] [fixture:
+semicolons/moved-end-separator-before-directive-without-space] [fixture:
+semicolons/moved-end-separator-after-style-statement-before-directive] [fixture:
+semicolons/moved-end-separator-swimlane-before-directive] [fixture:
+semicolons/moved-end-separator-style-statement-last] [fixture:
+semicolons/moved-end-separator-style-statement-first] [fixture:
+semicolons/moved-end-ignored-semicolon-on-line-kept-by-value]
 
 A `;` ends the printed line where only spaces, tabs, and such an `end` follow it
 on its line, and only spaces, tabs, and directives stand between the statement
@@ -6151,12 +6234,9 @@ around it, so its vertices are inside both), except that the value of an
 specification holds too, are no node of the figure: a subgraph that holds only
 them is empty, also where a `click` names the same id as such a value. A link to
 the id of the subgraph itself, or from it, does not join it to the outside, and
-a `subgraph` in a label, an id, or a comment is no subgraph. A subgraph name of
-one word, without a title or quotes, after more than one whitespace character
-(see [Subgraph header](#subgraph-header)) is a generated id in this rule, as the
-versions that draw the two headers differently read it. Every other version that
-counts draws the figure the same with the two, with the layout that each version
-uses by default and with the other one where it has two (see
+a `subgraph` in a label, an id, or a comment is no subgraph. Every other version
+that counts draws the figure the same with the two, with the layout that each
+version uses by default and with the other one where it has two (see
 [Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with),
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and
@@ -6175,9 +6255,6 @@ direction/header-tb-subgraph-linked-out] [fixture:
 direction/header-tb-link-to-subgraph-id-kept] [fixture:
 direction/header-tb-link-to-nested-subgraph-id] [fixture:
 direction/header-tb-link-from-inside-to-subgraph-id-kept] [fixture:
-direction/header-tb-link-from-inside-to-spaced-name] [fixture:
-direction/header-tb-link-from-inside-to-spaced-titled-name] [fixture:
-direction/header-tb-link-from-inside-to-spaced-quoted-name] [fixture:
 direction/header-graph-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-tb-nested-inner-unlinked-kept] [fixture:
 direction/header-tb-nested-inner-linked] [fixture:
@@ -6226,20 +6303,10 @@ that count lay the inner one out differently with `TD` than with `TB` (see
 In this sentence, a link between the id of a subgraph and a node inside it, as
 `A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
 outside: every version that counts and accepts the `TD` then draws it the same
-as `TB`. A subgraph name of one word, without a title or quotes, after more than
-one whitespace character (see [Subgraph header](#subgraph-header)) is a
-generated id in some of the versions that count and the id itself in 12.x, so
-the `TD` stays where the above holds with either of the two. Where `subgraph P`
-holds `subgraph  S` and `direction TD`, and `subGraph0 --> Z` follows, the link
-joins `P` to the outside only where the id is generated, and some of the layouts
-that count lay `S` out differently with `TD`. The other values, and the text
-that mermaid.js does not read, stay as written.
+as `TB`. The other values, and the text that mermaid.js does not read, stay as
+written.
 
-[fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
-[fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
 [fixture: direction/statement-td-holding-subgraph-linked-to-its-id] [fixture:
-direction/statement-td-holding-spaced-name-generated-id-edge-kept] [fixture:
-direction/statement-td-holding-spaced-name-linked-inside-kept] [fixture:
 direction/statement-td-printed-tb] [fixture:
 direction/swimlane-statement-td-printed-tb] [fixture:
 direction/statement-td-holding-empty-subgraph] [fixture:
@@ -6490,11 +6557,7 @@ Formatting can change the id of such a line, and of a line with more than one
 whitespace character before its name (below). These lines are decided together,
 once for the whole diagram. Their headers stay as written where another
 statement names the name of one of them, or `subGraph` followed by digits alone,
-or where one of them has such a name itself. In a flowchart, they stay as
-written also where the name of one of them is a property that every JavaScript
-object has, such as `constructor` or `hasOwnProperty`: with that name as the id,
-some of the versions that count draw no diagram. The versions that draw a
-swimlane diagram draw it the same with that id. A vertex, the id of a link, a
+or where one of them has such a name itself. A vertex, the id of a link, a
 `style`, a `class`, a `click`, a `:::`, a `@{ }` and the name of another
 subgraph name an id, wherever they stand. The value of an accessibility
 statement inside a subgraph also names an id, since it is a member of that
@@ -6502,11 +6565,12 @@ subgraph. With `accDescr: subGraph0` in `subgraph T`, changing the earlier
 `subgraph  S` to `subgraph S` makes some of the versions that count reject the
 diagram and others draw it differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where none of these holds, all of the lines are formatted. The rule reads which
-ids the diagram names, not the order in which mermaid.js takes the statements,
-so it also keeps some lines that would draw the same formatted, such as one
-whose id only a `click` before the subgraph names. The lines are not decided one
-by one, since formatting one of them alone can give two subgraphs one id.
+Where nothing names such an id, all of the lines are formatted. The rule reads
+which ids the diagram names, not the order in which mermaid.js takes the
+statements, so it also keeps some lines that would draw the same formatted, such
+as one whose id only a `click` before the subgraph names. The lines are not
+decided one by one, since formatting one of them alone can give two subgraphs
+one id.
 
 [fixture: subgraph-header/blanks-after-block-click-kept] [fixture:
 subgraph-header/blanks-after-block-class-kept] [fixture:
@@ -6530,12 +6594,8 @@ subgraph-header/name-leading-space-generated-id-vertex-data-kept] [fixture:
 subgraph-header/name-leading-space-generated-id-description-kept] [fixture:
 subgraph-header/blanks-after-block-and-before-name-dropped] [fixture:
 subgraph-header/blanks-after-block-swimlane-dropped] [fixture:
-subgraph-header/blanks-after-block-two-words-dropped] [fixture:
-subgraph-header/blanks-after-block-object-property-kept] [fixture:
-subgraph-header/name-leading-space-object-property-kept] [fixture:
-subgraph-header/name-leading-space-object-property-nested-kept] [fixture:
-subgraph-header/name-leading-space-object-property-swimlane-collapsed] [test:
-blanks after the blocks of a subgraph line that a click names]
+subgraph-header/blanks-after-block-two-words-dropped] [test: blanks after the
+blocks of a subgraph line that a click names]
 
 In `style A fill:#f00,stroke:red;subgraph "S"accDescr {} ;`, the line rule
 ignores the last `;`, so the space before it counts as whitespace at the end of
@@ -7048,28 +7108,19 @@ quotes would take the word into itself, as does a name of two spaces in a
 subgraph that has a title, since there the name is an id, and two ids that
 differ by a run are two ids (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A name that touches such a block also keeps its quotes where its line is printed
-as written, since the block stays on it, as in `subgraph "S"accDescr {` followed
-by `};;B` and `end;%%z`. A name whose first part is in quotes, with a space or a
-tab after it, is printed without them where that part and the words after it are
-words of the names above, or a `%%` starts what follows, which is then part of
-the name and no comment: `subgraph "A" B` is printed `subgraph A B`, and
-`subgraph "C" %% note` `subgraph C %% note`, since mermaid.js reads the same
-name without the quotes, as [rule 3](./printed-form.md#3-a-spelling) gives. Any
-other name that is partly in quotes, such as `"A"B`, is printed as written. A
-`;` or a directive after a name takes nothing into it, so a name that is printed
-without quotes loses them there: `subgraph "D"%%{init: {}}%%` is printed
-`subgraph D%%{init: {}}%%`. A name that keeps its quotes keeps them there too:
-`subgraph "f.g"%%{init: {}}%%` stays as written.
+A name whose first part is in quotes, with a space or a tab after it, is printed
+without them where that part and the words after it are words of the names
+above, or a `%%` starts what follows, which is then part of the name and no
+comment: `subgraph "A" B` is printed `subgraph A B`, and `subgraph "C" %% note`
+`subgraph C %% note`, since mermaid.js reads the same name without the quotes,
+as [rule 3](./printed-form.md#3-a-spelling) gives. Any other name that is partly
+in quotes, such as `"A"B`, is printed as written. A `;` or a directive after a
+name takes nothing into it, so a name that is printed without quotes loses them
+there: `subgraph "D"%%{init: {}}%%` is printed `subgraph D%%{init: {}}%%`. A
+name that keeps its quotes keeps them there too: `subgraph "f.g"%%{init: {}}%%`
+stays as written.
 
-[fixture: subgraph-header/name-before-kept-block-line-quotes-kept] [fixture:
-subgraph-header/name-before-kept-end-line-quotes-kept] [fixture:
-subgraph-header/name-inside-kept-subgraph-quotes-kept] [fixture:
-subgraph-header/name-before-joined-end-line-quotes-kept] [fixture:
-subgraph-header/name-before-joined-end-line-quotes-dropped] [fixture:
-subgraph-header/name-inside-header-only-subgraph-quotes-dropped] [fixture:
-subgraph-header/name-beside-header-only-subgraph-quotes-dropped] [fixture:
-quotes/subgraph-names-without-quotes] [fixture:
+[fixture: quotes/subgraph-names-without-quotes] [fixture:
 quotes/subgraph-names-with-hyphens] [fixture:
 quotes/swimlane-lane-names-without-quotes] [fixture:
 quotes/subgraph-names-that-need-quotes] [fixture:
