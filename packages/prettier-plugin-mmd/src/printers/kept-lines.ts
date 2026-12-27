@@ -28,7 +28,11 @@ import { followingOf } from "./accessibility-form.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
-import { erStatementLines, isErLineKept } from "./er-kept-lines.ts"
+import {
+  erStatementLines,
+  isErLineKept,
+  separatorEndsTildeWord,
+} from "./er-kept-lines.ts"
 import { layoutErStatement } from "./er-layout.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
 import {
@@ -5587,7 +5591,7 @@ function spacedDirection(
   // A gap without such a character is printed as no space, and the diagram is
   // not read for it.
   if (!isSeparatorGapReadAsSpaces(source, from, to)) return direction
-  const { rules, written, closings } = printed()
+  const { rules, kept, written, closings } = printed()
   if (
     !printsSeparatorGapOnLine(
       source,
@@ -5595,6 +5599,7 @@ function spacedDirection(
       to,
       source.text.charAt(to),
       (_, offset) => readsSegmentsForLineRule(source, offset, rules, closings),
+      kept,
     ) ||
     written().some(([start, end]) => start <= from && to <= end) ||
     staysBeforeValue(source, range, keyword.range[1], value.range[0], false)
@@ -6928,6 +6933,8 @@ function readsSegmentsForLineRule(
  *   change the direction that is taken (`changesDirectionValue`).
  * - The line rule must not read the line segment by segment
  *   (`separatorsDecideLineRule`).
+ * - No `~` word of an ER diagram may run over the gap
+ *   (`separatorEndsTildeWord`).
  */
 export function printsSeparatorGapAsSpaces(
   source: Source,
@@ -6948,7 +6955,8 @@ export function printsSeparatorGapAsSpaces(
 
 /**
  * `printsSeparatorGapAsSpaces` without the direction that is taken, where
- * `decidesLineRule` answers for the line rule.
+ * `decidesLineRule` answers for the line rule, and `kept`, if given, holds the
+ * completed kept lines of the diagram.
  */
 function printsSeparatorGapOnLine(
   source: Source,
@@ -6956,11 +6964,13 @@ function printsSeparatorGapOnLine(
   to: number,
   printedFirst: string,
   decidesLineRule: (source: Source, offset: number) => boolean,
+  kept?: KeptLines,
 ): boolean {
   return (
     isSeparatorGapReadAsSpaces(source, from, to, printedFirst) &&
     !isInsideStyleRuleStretch(source, from, to) &&
     !decidesLineRule(source, to) &&
+    !separatorEndsTildeWord(source, from, to, kept) &&
     !joinsDescriptionIntoDirectionLine(source, from, to) &&
     (!(startsMark(printedFirst)
       ? holdsDirectionLine(source, to)
