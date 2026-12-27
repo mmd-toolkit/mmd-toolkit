@@ -1939,20 +1939,24 @@ What is printed as written can end before its line does, as where a `%%`
 statement keeps the lines of a subgraph up to the `end` of an inner one. A line
 break at that point, or a `;` left out after it, ends the line for the line rule
 too, so the rest of the line stays with it where a subgraph would then lack a
-member. So after `subgraph O` and `A;%%x;subgraph I`, the line
-`B["style:#x"];;end end;` stays as written, and so does `B["style:#x"];;end;`
-before a line of `end`. The line is split as usual where no member is lost:
-where the rule ignores no `;` that gives one, as in `B;;end end;`, or where
-another `;` that mermaid.js reads gives the member, as one of another subgraph
-or one that formatting a header adds. A `;` right after such a part that the
-rule ignores as written goes with the line break, so it does not keep the line
-either: `B;accDescr {style:#x}end ;` is printed without it. Nor does one after a
-description block that is printed without it:
-`B;accDescr {style:#x}end accDescr {a} ;` is split after the `end`. Where such a
-part lies inside another one, the outer part is printed as written as a whole,
-so no line breaks at the end of the inner one: in a `subgraph P`, after
-`A;%%outer;subgraph O` and `C;%%inner;subgraph I`, the line
-`B["style:#x"];;end; end end;` is split after the `end` of `subgraph O`.
+member, or where the rule would then ignore a `;` of that part that keeps two
+statements apart. So after `subgraph O` and `A;%%x;subgraph I`, the lines
+`B["style:#x"];;end end;` and `B["style:#x"];end;; end;` stay as written, and so
+do `B["style:#x"];;end;` and `B["style:#x"];end;` before a line of `end`. The
+line is split as usual where nothing of this is lost: where the rule ignores no
+`;` of that part that mermaid.js reads, as in `B;;end end;`, or where the `;`
+that the rule ignores only gives a member that another `;` that mermaid.js reads
+gives too, as one of another subgraph or one that formatting a header adds. A
+`;` right after such a part that the rule ignores as written goes with the line
+break, so it does not keep the line either: `B;accDescr {style:#x}end ;` is
+printed without it. Nor does one after a description block that is printed
+without it: `B;accDescr {style:#x}end accDescr {a} ;` is split after the `end`.
+A `;` after the `end` of a subgraph keeps nothing apart where whitespace still
+parts that `end` from what follows, directives aside: `end; end` can lose it,
+and `end;end` cannot. Where such a part lies inside another one, the outer part
+is printed as written as a whole, so no line breaks at the end of the inner one:
+in a `subgraph P`, after `A;%%outer;subgraph O` and `C;%%inner;subgraph I`, the
+line `B["style:#x"];;end; end end;` is split after the `end` of `subgraph O`.
 
 [fixture: semicolons/end-kept-after-a-written-member] [fixture:
 semicolons/end-kept-after-a-written-member-in-swimlane] [fixture:
@@ -1970,6 +1974,18 @@ semicolons/line-split-where-an-ignored-semicolon-follows-a-directive-after-what-
 semicolons/line-split-where-an-ignored-semicolon-follows-an-empty-block-after-what-is-written]
 [fixture: semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
 semicolons/line-split-after-the-outer-of-two-written-parts-under-a-description]
+[fixture: semicolons/line-kept-for-a-separator-that-is-written] [fixture:
+semicolons/end-kept-after-a-written-separator] [fixture:
+semicolons/end-kept-after-a-written-separator-and-a-directive] [fixture:
+semicolons/line-kept-for-a-written-separator-where-the-outer-has-the-member]
+[fixture:
+semicolons/line-kept-for-a-separator-that-is-written-before-a-line-of-end]
+[fixture:
+semicolons/line-kept-for-a-written-end-without-a-space-after-its-semicolon]
+[fixture:
+semicolons/line-split-where-a-directive-follows-the-semicolon-of-an-end]
+[fixture: semicolons/line-kept-for-a-written-end-before-a-directive] [fixture:
+semicolons/line-split-where-only-a-dropped-semicolon-is-read]
 
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the

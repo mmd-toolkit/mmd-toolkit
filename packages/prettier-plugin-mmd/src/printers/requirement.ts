@@ -20,6 +20,7 @@ import { indentationOf } from "./lines.ts"
 import {
   findRequirementKeptLines,
   isDirectionBroughtToTheColon,
+  requirementStretchRules,
 } from "./requirement-kept-lines.ts"
 import type {
   RequirementBlockStatement,
@@ -200,9 +201,7 @@ function statementBlockRules(
   return {
     indentationAfterTitle: indentationOf(options, statementDepth),
     kept: findRequirementKeptLines(source),
-    printedEnd: (statement) => statement.range[1],
-    holdsStatements: (statement) =>
-      classifyRequirementStatement(statement).kind === "block",
+    ...requirementStretchRules,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,

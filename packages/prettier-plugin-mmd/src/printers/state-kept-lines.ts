@@ -8,7 +8,6 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
-  completeKeptLines,
   findPercentDirectionLines,
   findKeptBreaks,
   findLinesEndedBySemicolon,
@@ -92,16 +91,27 @@ export function findStateSemicolonLines(source: Source): ReadonlySet<number> {
 export function findStateKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
-  const kept: KeptLines = {
-    joined: new Set([
-      ...findStateJoinedLines(source),
-      ...findStatePercentDirectionLines(source),
-    ]),
+  const kept = stateKeptLinesWith(
+    source,
+    findStatePercentDirectionLines(source),
+  )
+  keptLinesBySource.set(source, kept)
+  return kept
+}
+
+/**
+ * The kept lines of a state diagram where the `%%` direction statements of
+ * `percentLines` stay on their lines.
+ */
+function stateKeptLinesWith(
+  source: Source,
+  percentLines: Iterable<number>,
+): KeptLines {
+  return {
+    joined: new Set([...findStateJoinedLines(source), ...percentLines]),
     verbatim: findStateVerbatimLines(source),
     ownIndentation: findLinesStartingWithSeparator(source),
   }
-  keptLinesBySource.set(source, kept)
-  return kept
 }
 
 /** The joined lines, without those of the direction statements. */
@@ -121,23 +131,27 @@ function findStateVerbatimLines(source: Source): ReadonlySet<number> {
   ])
 }
 
-/** `findPercentDirectionLines` of a state diagram. */
+/**
+ * `findPercentDirectionLines` of a state diagram. The stretches given are the
+ * lines printed as written; the printer leaves the whole of a statement that
+ * holds such a line as written. The difference changes no direction: the printer
+ * prints no gap as a space where a direction would be read differently (see
+ * `separatorGapReadAsSpacesEnd`).
+ */
 export function findStatePercentDirectionLines(
   source: Source,
   split: ReadonlySet<number> = new Set(),
 ): ReadonlySet<number> {
-  // The lines that stay whatever the direction statements say, with those
-  // that a comment joins to them (see `completeKeptLines`).
-  const { joined, verbatim } = completeKeptLines(source, {
-    joined: findStateJoinedLines(source),
-    verbatim: findStateVerbatimLines(source),
-    ownIndentation: new Set(),
-  })
   return new Set(
     findPercentDirectionLines(
       source,
       diagramOf(source).body,
-      new Set([...joined, ...verbatim].filter((line) => !split.has(line))),
+      (percentLines) => ({
+        rules: { kept: stateKeptLinesWith(source, percentLines) },
+        writtenStretches: ({ verbatim }) =>
+          [...verbatim].map((line): Range => [line, lineEndOf(source, line)]),
+      }),
+      split,
     ),
   )
 }
