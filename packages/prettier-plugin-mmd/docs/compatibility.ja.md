@@ -13226,6 +13226,31 @@ Venn diagram の `title` を始めるディレクティブの後ろのノーブ�
 別の画素と別の SVG で描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
+pie chart、radar chart、packet diagram、architecture diagram、gitGraph、
+cynefin diagram、treemap、Wardley map、treeView、info diagram、
+railroad diagram の `title`、`accTitle:`、`accDescr:` の行では、
+ノーブレークスペースなどの文字の後のディレクティブに、
+`%%` コメントが接することがあります。
+例は `title %%{x}%%%%{y}%%\u00a0%%{z}%%%% d` です。
+フォーマッターがそのコメントの前に空白を置くとき、印字する行では、
+その文字とディレクティブはテキストの一部です。
+そのため、テキストの先頭のディレクティブは、
+ほかのテキストの前と同じように `title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d`
+と印字します。
+コメントがない `title %%{x}%%%%{y}%%\u00a0%%{z}%%` は変えません。
+
+[test: a no-break space before a directive that a comment touches] [test: an
+ideographic space before a directive that a comment touches] [test: a no-break
+space before two directives that a comment touches] [test: several spaces before
+a title whose comment touches a directive] [test: a `;` before a comment that
+follows a directive after a no-break space] [test: an accTitle whose comment
+touches a directive after a no-break space] [test: an accDescr whose comment
+touches a directive after a no-break space] [test: one directive before a
+no-break space and a directive that a comment touches] [test: a comment that has
+its space after a directive after a no-break space] [test: a no-break space
+before a directive and no comment] [test: a comment that touches a no-break
+space after two directives]
+
 class diagram の本体のメンバーは、ディレクティブの後ろの空白のために、
 その表に載っていて、この空白は、空白かタブが書かれたときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与え、ノーブレークスペース、

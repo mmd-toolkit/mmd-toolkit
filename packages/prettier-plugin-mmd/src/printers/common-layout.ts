@@ -78,7 +78,7 @@ import {
 } from "./text-runs.ts"
 import { gapKeepsLineBreak } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { takesSpaceAtLineEnd } from "./gap.ts"
+import { isSeparatedComment, takesSpaceAtLineEnd } from "./gap.ts"
 import {
   findDirectiveEndingAt,
   findStructuralToken,
@@ -610,6 +610,16 @@ export function layoutCommonLine(
       ].sort((a, b) => a.start - b.start),
       rules: new Map([...lineRules, [delimiter.range[1], "none"]]),
     }
+    // One space is printed before a comment that a directive touches, and the
+    // value of that printed line holds the directive, with the whitespace
+    // before it as the text. So the directives before that whitespace are
+    // spaced as before any other text.
+    if (commentStart !== null && isSeparatedComment(source, commentStart))
+      replaceInAtoms(
+        source,
+        layout.atoms,
+        trimmedTextDirectiveEdits(source, [delimiter.range[1], textEnd]),
+      )
   }
 
   return layout
