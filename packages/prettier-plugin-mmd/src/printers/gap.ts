@@ -19,7 +19,6 @@ import {
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
-  canStandInUnreadAccValue,
   hasNoValue,
   isReadAsAccValueByOlderVersions,
   leavesOnlyWhitespace,
@@ -62,6 +61,7 @@ import {
   findFirstIndex,
   findStructuralTokenEndingBefore,
   findReadStart,
+  findTextEndBefore,
   findTriviaAt,
   commentWithoutDirectives,
   isCommentLine,
@@ -71,7 +71,9 @@ import {
   findTokenStartingAt,
   findTokenEndingBefore,
   findTriviaBetween,
+  isInlineWhitespace,
   isSpaceOrTab,
+  endBeforeTakenWhitespace,
   isWhitespace,
   previousRead,
   skipRemoved,
@@ -111,6 +113,15 @@ export interface ItemRun {
   /** Source extent of the printed items, excluding exterior whitespace. */
   readonly range: readonly [number, number]
   readonly doc: Doc
+  /**
+   * `doc` as it is printed where a line break follows the run and the source
+   * has the next thing on its line: without the whitespace that a last
+   * directive, one that is not closed, takes after a word argument, which
+   * would end the line there and which a second formatting leaves out
+   * (docs/compatibility.md, A line that a directive that is not closed
+   * joins).
+   */
+  readonly docBeforeLineBreak: Doc
   /**
    * `doc` with no space before a `;` that the line rule ignores: the `;` stands
    * against the item before it, as it stands against the text of a title or
@@ -160,6 +171,16 @@ export interface ItemRun {
    * adds it to the text of the items (`printRunAsWritten`).
    */
   readonly tail: string
+}
+
+/**
+ * `run` as it is printed where a line break follows it (see
+ * `ItemRun.docBeforeLineBreak`).
+ */
+export function beforeLineBreak(run: ItemRun): ItemRun {
+  return run.docBeforeLineBreak === run.doc
+    ? run
+    : { ...run, doc: run.docBeforeLineBreak, endsWithWhitespace: false }
 }
 
 /** An item that mermaid.js reads as not there. */
@@ -606,6 +627,18 @@ export function readRunOnItsLine(
   offset: number,
   options: { readonly dropsSeparatorsBeforeComments?: boolean } = {},
 ): ItemRun | null | undefined {
+  const end = findGapLineEnd(source, offset)
+  return end === undefined
+    ? undefined
+    : readGap(source, offset, end, false, { ...options, endsText: true })
+        .trailing
+}
+
+/**
+ * The end of the gap from `offset` to the end of its line, with the line
+ * terminator; undefined where the line holds other text.
+ */
+function findGapLineEnd(source: Source, offset: number): number | undefined {
   let end = offset
   while (end < source.text.length) {
     const element = readGapElement(source, end)
@@ -613,8 +646,63 @@ export function readRunOnItsLine(
     end = element.end
     if (element.element.kind === "lineTerminator") break
   }
-  return readGap(source, offset, end, false, { ...options, endsText: true })
-    .trailing
+  return end
+}
+
+/**
+ * Whether the printer prints the `;` at `offset` in the gap from `start`, where
+ * an item ends, on the line of that item, on a line that is split; `next` is
+ * the first offset on the line where the printer starts a line. It reads what
+ * `readPrintedRunAfter` reads, without the spacing, which asks for the kept
+ * lines, so that the kept lines can ask while they are found.
+ */
+export function printsSeparator(
+  source: Source,
+  start: number,
+  offset: number,
+  next: number | undefined,
+  dropsSeparatorsBeforeComments = false,
+): boolean {
+  const end = next ?? findGapLineEnd(source, start)
+  if (end === undefined) return false
+  const [line] = scanLines(source, start, end, false, [], [], [], undefined)
+  // Before a line that starts, what follows the last `;` goes with it.
+  const run =
+    next === undefined
+      ? line.parts
+      : line.parts.slice(0, line.afterLastSeparator)
+  const index = run.findIndex((part) => part.item.range[0] === offset)
+  return (
+    index >= 0 && isPrintedPart(run, index, true, dropsSeparatorsBeforeComments)
+  )
+}
+
+/**
+ * Whether a run prints the part at `index`: each one but a `;` that separates
+ * statements, which stays only in a run that keeps a `;` before items, where an
+ * item follows it, and not only comments where the diagram drops a `;` before
+ * them.
+ */
+function isPrintedPart(
+  parts: readonly Part[],
+  index: number,
+  keepsSeparatorsBeforeItems: boolean,
+  dropsSeparatorsBeforeComments: boolean,
+): boolean {
+  const { item, separates } = parts[index]
+  if (!separates) return true
+  return (
+    keepsSeparatorsBeforeItems &&
+    // mermaid.js reads the text without a `;` that the line rule ignores.
+    item.type !== "IgnoredSemicolon" &&
+    parts
+      .slice(index + 1)
+      .some(
+        (following) =>
+          !following.separates &&
+          !(dropsSeparatorsBeforeComments && following.item.type === "Comment"),
+      )
+  )
 }
 
 /**
@@ -978,7 +1066,10 @@ export function isDroppedBeforeComment(
   if (source.text[offset] !== ";" || source.ignoredSemicolons.has(offset))
     return false
   let position = offset + 1
-  while (isSpaceOrTab(source.text[position]) || source.text[position] === ";")
+  while (
+    isInlineWhitespace(source.text[position]) ||
+    source.text[position] === ";"
+  )
     position++
   if (
     findTriviaBetween(source, position, position + 1).at(0)?.type !== "Comment"
@@ -1208,10 +1299,6 @@ function toRun(
     keepsSeparatorsBeforeItems = false,
     dropsSeparatorsBeforeComments = false,
   } = options
-  let lastItem = -1
-  for (const [index, part] of parts.entries()) {
-    if (!part.separates) lastItem = index
-  }
   const doc: Doc[] = []
   const docWithSemicolonsAgainstItems: Doc[] = []
   const separators: number[] = []
@@ -1226,20 +1313,12 @@ function toRun(
       part.spaceBefore ||
       isTouchingComment(source, part.item) ||
       isTouchingDirective(source, part.item)
-    const beforeComment =
-      dropsSeparatorsBeforeComments &&
-      parts
-        .slice(index + 1)
-        .filter((following) => !following.separates)
-        .every((following) => following.item.type === "Comment")
     if (
-      part.separates &&
-      !(
-        keepsSeparatorsBeforeItems &&
-        index < lastItem &&
-        !beforeComment &&
-        // mermaid.js reads the text without a `;` that the line rule ignores.
-        part.item.type !== "IgnoredSemicolon"
+      !isPrintedPart(
+        parts,
+        index,
+        keepsSeparatorsBeforeItems,
+        dropsSeparatorsBeforeComments,
       )
     ) {
       // A dropped `;` that the line rule ignores is no whitespace: what touches
@@ -1265,6 +1344,16 @@ function toRun(
   }
   if (printed === undefined) return null
   const tail = bareSemicolonTail(source, printed.item)
+  let docBeforeLineBreak: Doc = doc
+  if (tail === "" && printed.item.type === "Directive") {
+    const [start, end] = printed.item.range
+    const written = endBeforeTakenWhitespace(source.root, printed.item.range)
+    if (written < end)
+      docBeforeLineBreak = [
+        ...doc.slice(0, -1),
+        replaceEndOfLine(source.text.slice(start, written)),
+      ]
+  }
   // Where nothing is printed before the item on its line, the `;` that are
   // dropped before it are no text that stands before it.
   const first = firstPrinted === printed ? parts[0] : printed
@@ -1296,6 +1385,7 @@ function toRun(
     printedParts,
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
     doc,
+    docBeforeLineBreak,
     docWithSemicolonsAgainstItems,
     spaceBefore,
     startsWithIgnoredSemicolon:
@@ -2472,9 +2562,6 @@ function keepsWhitespaceAfterPercent(
   if (!startsLine && before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
-  // A failed second reading leaves no value line to identify after an empty
-  // accessibility line (docs/pie.md, Accessibility lines).
-  if (canStandInUnreadAccValue(source, offset)) return true
   switch (body.type) {
     case "BlockDiagram":
     case "C4Diagram":
@@ -2777,19 +2864,11 @@ const findStatementEdges = readOnce((diagram) => {
  * even when the printer keeps it (common.md, `style` and `classDef` lines).
  */
 function findReadEnd(source: Source, offset: number): number {
-  let end = offset
-  while (end > 0) {
-    const trivia = findTriviaAt(source, end - 1)
-    if (trivia !== undefined) end = trivia.range[0]
-    else if (
-      isWhitespace(source.text[end - 1]) ||
-      source.ignoredSemicolons.has(end - 1) ||
-      isDroppedSemicolon(source, end - 1)
-    )
-      end--
-    else break
-  }
-  return end
+  return findTextEndBefore(
+    source,
+    offset,
+    (at) => source.ignoredSemicolons.has(at) || isDroppedSemicolon(source, at),
+  )
 }
 
 /**

@@ -1,0 +1,11 @@
+flowchart TD
+  a --> b
+  subgraph A
+    x["style:#x;"] --> b{b} %%{init: {}}%%;
+  end
+  subgraph B
+    x["style:#x;"] --> b@{ shape: rect }; %%{init: {}}%%
+  end
+  subgraph C
+    x["style:#x;"] --> b; %%{init: {}}%%
+  end

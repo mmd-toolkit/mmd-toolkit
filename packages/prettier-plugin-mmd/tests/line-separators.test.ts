@@ -1773,6 +1773,21 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart LR\n  A["style;"];accDescr\u2028{ :#x;}\n',
   ],
   [
+    "U+2028 before the text of a flowchart description block with a directive before the brace after a style word",
+    'flowchart LR\nA["style;"];accDescr %%{wrap}%% {\u2028 :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr %%{wrap}%% {\u2028 :#x;}\n',
+  ],
+  [
+    "U+2028 before a directive in a flowchart description block after a style word",
+    'flowchart LR\nA["style;"];accDescr {\u2028%%{wrap}%% :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr {\u2028%%{wrap}%% :#x;}\n',
+  ],
+  [
+    "U+2029 before the text of a flowchart description block with a directive before the brace after a style word",
+    'flowchart LR\nA["style;"];accDescr %%{wrap}%% {\u2029a :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr %%{wrap}%% {\u2029a :#x;}\n',
+  ],
+  [
     "U+2028 before a flowchart description text that holds U+2029 after a style word",
     'flowchart LR\nA["style;"];accDescr {\u2028style\u2029:#x;}\n',
     'flowchart LR\n  A["style;"];accDescr: style\u2029:#x;\n',
@@ -2013,6 +2028,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "agentflow-beta TB\n  global\n    accDescr {}\n    A\n  end\n",
   ],
   [
+    "U+2028 after the `;` of a `global` block on a line that stays for a flow block",
+    'agentflow-beta\nglobal\nZ accDescr {\n};\u2028flow F["F"]accDescr {\n};A[";"]\nend\nend\n',
+    'agentflow-beta\n  global\n    Z accDescr {\n    }; flow F["F"]accDescr {\n      };A[";"]\n    end\n  end\n',
+  ],
+  [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
     "agentflow-beta TB\nA --> B\u2028%% c\n\n;\n",
     "agentflow-beta TB\n  A --> B %% c\n",
@@ -2148,6 +2168,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\n  subgraph S\n    A["style: #z;"];\u2028 end;B\n',
   ],
   [
+    "U+2028 between a directive and an `end` that starts a kept line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB\n%%{x}%%\u2028end;C[#p;]\n",
+    "flowchart TB\n  subgraph S\n    B\n    %%{x}%%\n  end;C[#p;]\n",
+  ],
+  [
     "the line rule at U+2028 before accDescr with a semicolon after a moved flowchart end",
     'flowchart TD\nsubgraph S;A["style;"];\u2028accDescr {:#x}end;\n',
     'flowchart TD\n  subgraph S;A["style;"]; accDescr: :#x\n  end\n',
@@ -2251,6 +2276,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before the `;` after an empty description block on a line where the line rule ignores the same `;` also with a space, in a flowchart",
     'flowchart TD\nsubgraph "x"accDescr {}\u2028;B["style:#x;"]\nend\n',
     'flowchart TD\n  subgraph "x"accDescr {}\u2028;B["style:#x;"]\n  end\n',
+  ],
+  [
+    "U+2028 between an empty description block and a `;` that would be a new member, in a flowchart",
+    "flowchart TB\nsubgraph S\nA accDescr {\n}\u2028;B-->click;\nend\n",
+    "flowchart TB\n  subgraph S\n    A accDescr {\n    } ;B --> click;\n  end\n",
   ],
   [
     "U+2029 on a line where only the `;` before `end` would be ignored with a space, in a swimlane diagram",
@@ -2486,6 +2516,411 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 in a directive whose lines start with `*`",
     "flowchart LR\n%%{x\u2028 * a\n * b\n}%%\nA\n",
     "flowchart LR\n  %%{x\u2028 * a\n * b\n}%%\n  A\n",
+  ],
+  [
+    "U+2028 after a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2028 before a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2028;\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2029\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2029 before a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2029;\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` that follows the styles of a line in a flow",
+    "agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
+    "agentflow-beta LR\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction LR\n  end\n",
+  ],
+  [
+    "U+2029 after a `;` before a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2029direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2029direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a direction line at the end of the text, in a flowchart",
+    "flowchart TB\nB-->click;\u2028direction LR",
+    "flowchart TD\n  B --> click;\u2028direction LR\n",
+  ],
+  [
+    "U+2028 after a `;` before a description block and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028accDescr {d} direction TB\nend\n",
+    "flowchart TD\n  subgraph S\nB --> click;\u2028accDescr { d } direction TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a description block and a direction line, in a swimlane diagram",
+    "swimlane-beta LR\nsubgraph S\nB-->click;\u2028accDescr {d} direction TB\nend\n",
+    "swimlane-beta LR\n  subgraph S\nB --> click;\u2028accDescr { d } direction TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before an empty description block and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028accDescr {} direction TB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028accDescr {} direction TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a label that holds a direction, in a flowchart",
+    'flowchart TB\nsubgraph S\nB-->click;\u2028A["direction TB"]\nend\n',
+    'flowchart TD\n  subgraph S\n    B --> click;\u2028A["direction TB"]\n  end\n',
+  ],
+  [
+    "U+2028 after a `;` and a directive before a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;%%{x}%%\u2028direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;%%{x}%%\u2028direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a directive and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028%%{x}%%direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028%%{x}%%direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a direction line and a comment, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction LR %% c\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction LR %% c\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `end` and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028end;direction LR\n",
+    "flowchart TB\n  subgraph S\n    B --> click;\u2028end;direction LR\n",
+  ],
+  [
+    "a U+2028 before a statement and one before a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028C-->click;\u2028direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click; C --> click;\u2028direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a statement with a direction in a directive, in a flowchart",
+    'flowchart TB\nsubgraph S\nB-->click;\u2028C%%{x: "direction LR"}%%\nend\n',
+    'flowchart TB\n  subgraph S\n    B --> click; C%%{x: "direction LR"}%%\n  end\n',
+  ],
+  [
+    "U+2028 after a `;` before a direction line, in an agentflow diagram",
+    "agentflow-beta TB\nflow f\nB-->click;\u2028direction LR\nend\n",
+    "agentflow-beta TB\n  flow f\n    B --> click;\u2028direction LR\n  end\n",
+  ],
+  [
+    "U+2029 after a `;` before a description block and a direction line, in an agentflow diagram",
+    "agentflow-beta TB\nflow f\nB-->click;\u2029accDescr {d} direction LR\nend\n",
+    "agentflow-beta TB\n  flow f\nB --> click;\u2029accDescr { d } direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with its value on the next line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction\nTB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\n      TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with its value after another U+2028, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction\u2028TB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\u2028TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with its value after a U+2029, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction\u2029TB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\u2029TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with a directive before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction %%{x}%%TB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction %%{x}%% TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with a comment line before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction\n%% c\nTB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\n      %% c\n      TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with an empty line before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction\n\nTB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\n\n      TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a comment line and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028\n%% c\ndirection TB\nend\n",
+    "flowchart TD\n  subgraph S\n    B-->click;\u2028\n%% c\ndirection TB\n  end\n",
+  ],
+  [
+    "U+2028 and U+2029 after a `;` before a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028\u2029direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028\u2029direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a description block with an ignored `;` and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028accDescr {style:#x;} direction TB\nend\n",
+    "flowchart TD\n  subgraph S\nB --> click;\u2028accDescr {style:#x;} direction TB\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before a value that is tried first, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2029 in a direction statement of a subgraph before a value that is tried first, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2029[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2029[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before a value that is tried first, in a swimlane diagram",
+    "swimlane-beta LR\nsubgraph S\ndirection BT\u2028[direction TB]\nend\n",
+    "swimlane-beta LR\n  subgraph S\n    direction BT\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement before a `direction` whose value stands after another U+2028, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[x direction\u2028TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2028[x direction\u2028TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement before a `direction` that holds a directive, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direc%%{x}%%tion TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2028[direc%%{x}%%tion TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement before a value that is tried later, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection TB\u2028[direction LR]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction TB [direction LR]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement before the same value, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction LR]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR [direction LR]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement with `TD`, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection TD\u2028[direction LR]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction TB [direction LR]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement before a value past the next U+2028, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[x\u2028direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR [x\u2028direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement outside a subgraph, in a flowchart",
+    "flowchart TB\ndirection LR\u2028[direction TB]\nA\n",
+    "flowchart TD\n  direction LR [direction TB]\n  A\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow before a value that is tried first, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection LR\u2028[direction TB]\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before `BT`, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection RL\u2028[direction BT]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction RL\u2028[direction BT]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before `RL`, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction RL]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2028[direction RL]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement with a `TD` that stays, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection TD\u2028[direction LR]\nsubgraph I\nA-->B\nend\nend\n",
+    "flowchart TB\n  subgraph S\n    direction TD\u2028[direction LR]\n    subgraph I\n      A --> B\n    end\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow before a word, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection LR\u2028direction TB\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR\u2028direction TB\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a global in a flow, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\nglobal\ndirection LR\u2028[direction TB]\nG\nend\nend\n",
+    "agentflow-beta TB\n  flow S\n    global\n      direction LR [direction TB]\n      G\n    end\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that another follows in its subgraph, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction TB]\ndirection BT\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR [direction TB]\n    direction BT\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that follows another in its subgraph, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection BT\ndirection LR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction BT\n    direction LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "two direction statements with a U+2028 that a third follows in a subgraph, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction TB]\ndirection RL\u2028[direction BT]\ndirection BT\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR [direction TB]\n    direction RL [direction BT]\n    direction BT\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that another with a U+2028 follows, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction TB]\ndirection RL\u2028[direction BT]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR [direction TB]\n    direction RL\u2028[direction BT]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a line break before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection\nLR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction\n      LR [direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a line break in a directive before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection %%{x\n}%%LR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction %%{x\n    }%% LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a kept U+2028 before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection\u2028LR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction\u2028LR [direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph after one with the same id that has a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection BT\nA\nend\nsubgraph S\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "flowchart TD\n  subgraph S\n    direction BT\n    A\n  end\n  subgraph S\n    direction LR [direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before one with the same id that has a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction TB]\nA\nend\nsubgraph S\ndirection BT\nB\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2028[direction TB]\n    A\n  end\n  subgraph S\n    direction BT\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph S\nA\nend\nsubgraph S\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "flowchart TD\n  subgraph S\n    A\n  end\n  subgraph S\n    direction LR\u2028[direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that another follows in its flow, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection LR\u2028[direction TB]\ndirection BT\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR [direction TB]\n    direction BT\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow before one with the same id that has a `direction`, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection LR\u2028[direction TB]\nA\nend\nflow S\ndirection BT\nB\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR [direction TB]\n    A\n  end\n  flow S\n    direction BT\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow before one with the same id without a `direction`, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection LR\u2028[direction TB]\nA\nend\nflow S\nB\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR\u2028[direction TB]\n    A\n  end\n  flow S\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow after one with the same id that has a `direction`, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection BT\nA\nend\nflow S\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction BT\n    A\n  end\n  flow S\n    direction LR\u2028[direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a line break before its value, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection\nLR\u2028[direction TB]\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction\n      LR [direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a U+2028 before its value that is printed as a space, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection\u2028LR\u2028[direction TB]\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph whose id is the generated one that some versions give an earlier subgraph, in a flowchart",
+    "flowchart TB\nsubgraph   S\ndirection BT\nend\nsubgraph subGraph0\ndirection LR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph   S\n    direction BT\n  end\n  subgraph subGraph0\n    direction LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph inside one with the same id that has a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph A\ndirection RL\nsubgraph A\ndirection LR\u2028[direction TB]\nX\nend\nY\nend\n",
+    "flowchart TD\n  subgraph A\n    direction RL\n    subgraph A\n      direction LR\u2028[direction TB]\n      X\n    end\n    Y\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph around one with the same id that has a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph A\ndirection LR\u2028[direction TB]\nsubgraph A\ndirection RL\nX\nend\nY\nend\n",
+    "flowchart TD\n  subgraph A\n    direction LR [direction TB]\n    subgraph A\n      direction RL\n      X\n    end\n    Y\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of the third subgraph of an id, after a first without a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph S\nA\nend\nsubgraph S\ndirection RL\nB\nend\nsubgraph S\ndirection LR\u2028[direction TB]\nC\nend\n",
+    "flowchart TD\n  subgraph S\n    A\n  end\n  subgraph S\n    direction RL\n    B\n  end\n  subgraph S\n    direction LR [direction TB]\n    C\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph whose id an entity alone tells from that of an earlier one, in a flowchart",
+    'flowchart TB\nsubgraph "#x;"[T]\ndirection BT\nA\nend\nsubgraph "ﬂ°x¶ß"[T]\ndirection LR\u2028[direction TB]\nB\nend\n',
+    'flowchart TD\n  subgraph "#x;"[T]\n    direction BT\n    A\n  end\n  subgraph "ﬂ°x¶ß"[T]\n    direction LR\u2028[direction TB]\n    B\n  end\n',
+  ],
+  [
+    "U+2028 in a direction statement of a flow around one with the same id that has a `direction`, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\ndirection LR\u2028[direction TB]\nflow F\ndirection RL\nX\nend\nY\nend\n",
+    "agentflow-beta TB\n  flow F\n    direction LR\u2028[direction TB]\n    flow F\n      direction RL\n      X\n    end\n    Y\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow before one of the same id without a `direction`, with `flowchart.inheritDir`, in an agentflow diagram",
+    "---\nconfig:\n  flowchart:\n    inheritDir: true\n---\nagentflow-beta TB\nflow S\ndirection LR\u2028[direction TB]\nA\nend\nflow S\nB\nend\n",
+    "---\nconfig:\n  flowchart:\n    inheritDir: true\n---\nagentflow-beta TB\n  flow S\n    direction LR\u2028[direction TB]\n    A\n  end\n  flow S\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a swimlane diagram",
+    "swimlane-beta TB\nsubgraph S\nA\nend\nsubgraph S\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "swimlane-beta TB\n  subgraph S\n    A\n  end\n  subgraph S\n    direction LR [direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before one with the same id without a `direction`, in a swimlane diagram",
+    "swimlane-beta TB\nsubgraph S\ndirection LR\u2028[direction TB]\nA\nend\nsubgraph S\nB\nend\n",
+    "swimlane-beta TB\n  subgraph S\n    direction LR\u2028[direction TB]\n    A\n  end\n  subgraph S\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow whose id an entity alone tells from that of a later one, in an agentflow diagram",
+    'agentflow-beta TB\nflow "#x;"\ndirection LR\u2028[direction TB]\nA\nend\nflow "ﬂ°x¶ß"\ndirection BT\nB\nend\n',
+    'agentflow-beta TB\n  flow "#x;"\n    direction LR\u2028[direction TB]\n    A\n  end\n  flow "ﬂ°x¶ß"\n    direction BT\n    B\n  end\n',
+  ],
+  [
+    "U+2028 in a direction statement of a flow before one of the same id without a `direction` and one with it, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\ndirection LR\u2028[direction TB]\nA\nend\nflow F\nB\nend\nflow F\ndirection BT\nC\nend\n",
+    "agentflow-beta TB\n  flow F\n    direction LR [direction TB]\n    A\n  end\n  flow F\n    B\n  end\n  flow F\n    direction BT\n    C\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a kept U+2028 before its value, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\ndirection %%{x}%%\u2028LR\u2028[direction TB]\nA\nend\n",
+    "agentflow-beta TB\n  flow F\n    direction %%{x}%%\u2028LR [direction TB]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a line break in a directive before its value, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\ndirection %%{x\n}%% LR\u2028[direction TB]\nA\nend\n",
+    "agentflow-beta TB\n  flow F\n    direction %%{x\n    }%%LR\u2028[direction TB]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph after others that have its id in one version each, in a flowchart",
+    "flowchart TB\nsubgraph subGraph2\ndirection BT\nA\nend\nsubgraph S\ndirection BT\nB\nend\nsubgraph   S\ndirection LR\u2028[direction TB]\nC\nend\n",
+    "flowchart TD\n  subgraph subGraph2\n    direction BT\n    A\n  end\n  subgraph S\n    direction BT\n    B\n  end\n  subgraph   S\n    direction LR [direction TB]\n    C\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that another follows, after a subgraph with the same id without a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph S\nA\nend\nsubgraph S\ndirection LR\u2028[direction TB]\ndirection BT\nB\nend\n",
+    "flowchart TD\n  subgraph S\n    A\n  end\n  subgraph S\n    direction LR [direction TB]\n    direction BT\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph around one with the same id without a `direction`, in a swimlane diagram",
+    "swimlane-beta TB\nsubgraph S\nsubgraph S\nA\nend\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "swimlane-beta TB\n  subgraph S\n    subgraph S\n      A\n    end\n    direction LR [direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph after one without a `direction` that has its id in some versions, in a swimlane diagram",
+    "swimlane-beta TB\nsubgraph S\nA\nend\nsubgraph   S\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "swimlane-beta TB\n  subgraph S\n    A\n  end\n  subgraph   S\n    direction LR\u2028[direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that follows another in its flow, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\ndirection RL\ndirection LR\u2028[direction TB]\nX\nend\n",
+    "agentflow-beta TB\n  flow F\n    direction RL\n    direction LR\u2028[direction TB]\n    X\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow inside one with the same id that has a `direction`, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\nflow F\ndirection LR\u2028[direction TB]\nX\nend\ndirection RL\nY\nend\n",
+    "agentflow-beta TB\n  flow F\n    flow F\n      direction LR [direction TB]\n      X\n    end\n    direction RL\n    Y\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement outside a flow, in an agentflow diagram",
+    "agentflow-beta TB\ndirection LR\u2028[direction TB]\nA\n",
+    "agentflow-beta TB\n  direction LR [direction TB]\n  A\n",
   ],
 ]
 
@@ -53502,6 +53937,38 @@ describe("a line separator after the `{` of a flowchart description block", () =
   })
 })
 
+describe("lines that lose a `;` or a line when they are printed", () => {
+  it.each([
+    [
+      "er name: a `;` in a quoted name",
+      'erDiagram\n"A;style:#x" classDef\u2028c fill:red;\n',
+      'erDiagram\n  "A;style:#x" classDef c fill:red\n',
+    ],
+    [
+      "er alias: a `;` in an alias",
+      'erDiagram\nA["a;style:#x"] classDef\u2028c fill:red;\n',
+      'erDiagram\n  A["a;style:#x"] classDef c fill:red\n',
+    ],
+    [
+      "namespaces on one line",
+      'classDiagram\nnamespace N { namespace M { class\u2028A["style:#x"] }; }\n',
+      'classDiagram\n  namespace N {\n    namespace M {\n      class A["style:#x"]\n    }\n  }\n',
+    ],
+    [
+      "namespaces over lines",
+      'classDiagram\nnamespace N {\nnamespace M {\nclass\u2028A["style:#x"] }; }\n',
+      'classDiagram\n  namespace N {\n    namespace M {\n      class A["style:#x"]\n    }\n  }\n',
+    ],
+    [
+      "loop end before a divider",
+      "sequenceDiagram\nalt a\nloop x\nA->>B\u2029: #35;; end; else # style:#x;\nend\n",
+      "sequenceDiagram\n  alt a\n    loop x\n      A ->> B: #35;;\n    end\n  else # style:#x;\n  end\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("an ER style that a direction line follows after a line separator", () => {
   it.each([
     [
@@ -54600,21 +55067,28 @@ describe("accessibility lines after an unparsed removal", () => {
   it("gitgraph: unparsed removal after an empty accessibility line", async () => {
     await expectKept(
       'gitGraph\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\n',
-      'gitGraph\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  commit id: "a"\n',
+      'gitGraph\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\n',
     )
   })
 
   it("gitgraph: later statements after an unparsed removal", async () => {
     await expectKept(
       'gitGraph\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\nbranch   dev\ncommit   id: "b"\n',
-      'gitGraph\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  commit id: "a"\n  branch dev\n  commit id: "b"\n',
+      'gitGraph\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\nbranch   dev\ncommit   id: "b"\n',
     )
   })
 
   it("gitgraph: a statement the second removal takes", async () => {
     await expectKept(
       'gitGraph\naccTitle:\n%%{%%{x}%%y z %% c}%% commit id: "a"\ncommit   id: "b"\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
-      'gitGraph\n  accTitle:\n  %%{%%{x}%%y z %% c}%% commit id: "a"\n  commit   id: "b"\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n',
+      'gitGraph\n  accTitle:\n%%{%%{x}%%y z %% c}%% commit id: "a"\ncommit   id: "b"\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
+    )
+  })
+
+  it("gitgraph: a statement the second removal takes over a line feed", async () => {
+    await expectKept(
+      'gitGraph\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\ncommit id: "a" %% \u2028\ncommit   id: "b"\ncommit   id: "c"\n',
+      'gitGraph\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\ncommit id: "a" %% \u2028\ncommit   id: "b"\ncommit   id: "c"\n',
     )
   })
 })
