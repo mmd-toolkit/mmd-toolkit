@@ -15855,7 +15855,11 @@ mermaid.js が、コロンのない `gitGraph LR` と `gitGraph TB` を拒否す
 `options` の外のアクセシビリティ文とコメントを除きます。
 `options` の中では、文字列内も含め空白をすべて除きます。
 その外では、文字列の外の空白を除きます。
-比較した値が変わる場合は、コロンを含めて図全体を書かれたまま残します。
+ブロック以降の文字列の中身も比べます。
+表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+現れないものがあれば、違いに数えます。
+gitGraph の commit のメッセージは比べません。
+比較に違いがあれば、コロンを含めて図全体を書かれたまま残します。
 
 [fixture: gitgraph/header/header-yaml-open-id-colon-kept]
 [fixture: gitgraph/header/header-yaml-open-tag-colon-kept]
@@ -15864,8 +15868,12 @@ mermaid.js が、コロンのない `gitGraph LR` と `gitGraph TB` を拒否す
 [fixture: gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
 [fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
 [fixture: gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-colon-open-yaml-later-string-switch-kept]
+[fixture: pie/accessibility-lines/open-yaml-string-becomes-another-kept]
+[fixture: gitgraph/title-and-common-values/open-yaml-later-message-switch]
+[fixture: gitgraph/title-and-common-values/open-yaml-later-bare-message-switch]
 
-比較した値が同じなら、方向のない見出しのコロンを除きます。
+どの比較にも違いがなければ、方向のない見出しのコロンを除きます。
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed]
 [fixture: gitgraph/header/header-yaml-options-string-spaces-colon-removed]
@@ -18822,6 +18830,43 @@ mermaid.js は、その行を全体を取る direction の行として読むた�
 [fixture: class/multi-line-statements/title-colon-on-own-line-after-a-directive-joined]
 [fixture: state/composite-states/brace-after-a-directive-before-a-direction-joined]
 
+この読みでは、整形器がそこで行を分けるとき、
+`accDescr` ブロックの `{` がある行は `}` で終わります。
+そのため flowchart で `accDescr %%{x}%%` の次の行に `{a} direction TB`
+がある書き方は、`accDescr %%{x}%%: a` と印字し、
+`direction TB` を別の行にします。
+空のブロックの波かっこも、同じようにつなぎます。
+
+[fixture: flowchart/direction/block-after-a-directive-before-a-direction-line]
+[fixture: flowchart/direction/empty-block-after-a-directive-before-a-direction-line]
+[fixture: flowchart/direction/braced-directive-before-a-direction-line]
+[fixture: flowchart/direction/swimlane-block-after-a-directive-before-a-direction-line]
+[fixture: flowchart/direction/block-before-a-directive-and-a-direction-line]
+[fixture: flowchart/direction/block-before-a-direction-line-with-a-semicolon]
+[fixture: er/direction/block-after-a-directive-before-a-direction-line]
+[fixture: requirement/direction/block-after-a-directive-before-a-direction-line]
+[fixture: state/multi-line-statements/block-after-a-directive-before-a-direction-line]
+[test: U+2028 between a flowchart description block after a directive and its direction line]
+[test: U+2028 before the brace of an empty flowchart description block before a direction line]
+
+整形器がそこで行を分けないときは、行全体を読みます。
+そのため、その行に `direction` と向きがあれば、
+ディレクティブの後の改行が残ります。
+`{a}; direction TB` の前と、class 図の `{} direction LR` の前がその例です。
+flowchart では、
+`%% direction TB` のように `%%` で始まる direction の行の前は分けません。
+分けた行は、コメントになるためです。
+`%%{ }%%` で始まる行はコメントにならないので、
+`{a}` とその後の `%%{ }%% direction TB` は 2 行に印字します。
+
+[fixture: flowchart/direction/block-before-a-semicolon-and-a-direction-line-kept]
+[fixture: class/direction-lines/empty-block-after-a-directive-before-a-direction-line-kept]
+[fixture: class/direction-lines/empty-block-after-a-directive-before-a-class-joined]
+[fixture: flowchart/direction/block-before-a-percent-direction-line-kept]
+[fixture: flowchart/direction/block-before-a-directive-and-a-percent-direction-line-kept]
+[fixture: flowchart/direction/block-before-braced-percents-and-a-direction]
+[fixture: er/direction/block-before-braced-percents-and-a-direction]
+
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]
 [fixture: c4/boundary-bodies/brace-comment-after-directive-line-kept]
@@ -19487,12 +19532,16 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 [fixture: venn/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 [fixture: usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
-文に `#` がない ER では、最後のスタイルとの間に注釈類がない場合と、
-スタイルと互いに接するディレクティブだけがある場合に、
+文に `#` がない ER では、最後のスタイルとの間にディレクティブがない場合と、
+スタイルと互いに接するディレクティブだけがあってコメントがない場合に、
 終端の `;` の単位も削除します。
+ほかに残る場合は
+[Semicolons at the end of a style statement](./er.ja.md#スタイル文の末尾のセミコロン)
+で述べます。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture: er/semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
+[fixture: er/semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon]
 
 treemap の `classDef` 文は、style があるとき、行末にある終端の `;` の単位を、
 `#` の有無にかかわらず削除します。
@@ -20250,6 +20299,13 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/header/header-yaml-options-colon-removed]
     [fixture: gitgraph/header/header-yaml-closed-title-colon-removed]
 
+    - pie で描く題は、最後の `title` 行です。
+      表記を書き換える前の、書かれたテキストを比べます。
+      両端の空白を除き、空白の連続を空白 1 つにします。
+
+      [fixture: pie/accessibility-lines/open-yaml-drawn-title-number-kept]
+      [fixture: pie/accessibility-lines/open-yaml-drawn-title-whitespace-formatted]
+
     - アクセシビリティの題と説明。
       題は最後の `accTitle`、説明はテキストのある最後の `accDescr` で、
       図に出るのはこの 2 つです。
@@ -20283,6 +20339,7 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-spaced]
       [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
       [fixture: gitgraph/title-and-common-values/open-yaml-description-branch-respelled]
+      [fixture: gitgraph/title-and-common-values/open-yaml-options-description-runs-formatted]
       [fixture: gitgraph/title-and-common-values/open-yaml-options-later-end-kept]
       [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
       [fixture: gitgraph/title-and-common-values/open-yaml-options-end-in-string-spaced]
@@ -20296,6 +20353,19 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
 
       [fixture: pie/accessibility-lines/quoted-yaml-kept]
       [fixture: gitgraph/title-and-common-values/quoted-yaml-kept]
+
+    - そのブロック以降で読む文字列の中身。
+      後で開く文字列も含みます。
+      表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+      現れないものがあれば、違いに数えます。
+      gitGraph の commit のメッセージと、
+      書かれた文で前の値と同じ pie の項目名は描かれないので、比べません。
+      表記の書き換えで前の項目名と同じになる場合は、違いに数えます。
+
+      [fixture: pie/accessibility-lines/open-yaml-later-string-number-kept]
+      [fixture: gitgraph/title-and-common-values/open-yaml-later-string-switch-kept]
+      [fixture: pie/accessibility-lines/open-yaml-repeated-label-respelled]
+      [fixture: pie/accessibility-lines/open-yaml-label-made-equal-kept]
 
     この規則は、比較した値が同じなら何も残しません。
     比較を始めるブロックがない場合も同じです。

@@ -33,8 +33,10 @@ import {
 import { flowchartLayouts } from "./flowchart.ts"
 import {
   findSeparatorsAfterWords,
+  isFlowchartStyleStatement,
   isStyleStatement,
 } from "./graph-kept-lines.ts"
+import { agentflowStyleListUse, flowchartStyleListUse } from "./graph-layout.ts"
 import {
   includesLineSeparator,
   isDroppedBeforeComment,
@@ -83,10 +85,12 @@ import {
   isWhitespace,
   isWordCharacter,
   previousRead,
+  skipBlanks,
   skipRemoved,
   startsMark,
   textRead,
 } from "./source.ts"
+import { styleListEdits } from "./statement-rules.ts"
 import { collapseRuns } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
@@ -1675,7 +1679,8 @@ export function isDroppedSemicolon(
     return (
       kind === "separators" ||
       (kind === "text" &&
-        (endsStyleStatement(source, offset) || closesBlock(source, offset)))
+        (endsStyleStatement(source, offset) ||
+          closesBlock(source, offset, reading)))
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
@@ -1696,18 +1701,23 @@ function accDescrBlocksOf(source: Source): readonly Node[] {
 }
 
 /**
- * Whether the `;` at `offset`, which the line rule ignores, is the only `;`
- * token of its line and follows the `}` or the `end` that closes a block, so
- * that dropping it makes the line rule ignore no other `;` (docs/state.md,
- * Composite states; docs/er.md, Statements one per line). The `}` of an
- * `accDescr` block closes no block: the `;` after it stays.
+ * Whether the `;` at `offset`, which the line rule ignores, follows the `}` or
+ * the `end` that closes a block and is the only `;` token from the start of its
+ * line to where the printed line ends, so that dropping it makes the line rule
+ * ignore no other `;` (docs/state.md, Composite states; docs/er.md, Statements
+ * one per line). A `;` of a directive counts too: it keeps that line as it is.
+ * The `}` of an `accDescr` block closes no block: the `;` after it stays.
  */
-function closesBlock(source: Source, offset: number): boolean {
+function closesBlock(
+  source: Source,
+  offset: number,
+  reading: LineReading,
+): boolean {
   const line = lineStartOf(source, offset)
   const semicolons = findTokensBetween(
     source,
     line,
-    lineEndOf(source, offset),
+    reading.endOf(offset),
   ).filter((token) => token.value.includes(";"))
   if (semicolons.length !== 1) return false
   const closer = findTokenEndingBefore(source, offset)
@@ -1782,9 +1792,10 @@ export function holdsKeptSemicolon(
 export function keepsLineSemicolons(
   source: Source,
   offset: number,
-  start: number = lineStartOf(source, offset),
+  splitClosings?: readonly number[],
+  start: number = printedLineStartOf(source, offset, splitClosings),
 ): boolean {
-  const end = printedLineEndOf(source, offset)
+  const end = printedLineEndOf(source, offset, splitClosings)
   return start > lineStartOf(source, offset) &&
     !isFollowedByTriviaInGap(source, offset)
     ? holdsOwnSemicolonIn(source, start, end)
@@ -1792,15 +1803,42 @@ export function keepsLineSemicolons(
 }
 
 /**
- * Whether a comment or a directive stands after `offset` on its line before
- * the next token that is neither a `;` nor a directive.
+ * Whether the printed line of `offset` is a part of its written line, after a
+ * closing or a divider that goes to a line of its own, that holds no `;` that
+ * keeps a line: a second formatting reads it as any other line.
+ */
+export function isPlainPartOfLine(
+  source: Source,
+  offset: number,
+  splitClosings?: readonly number[],
+): boolean {
+  const start = printedLineStartOf(source, offset, splitClosings)
+  return (
+    start > lineStartOf(source, offset) &&
+    !holdsOwnSemicolonIn(
+      source,
+      start,
+      printedLineEndOf(source, offset, splitClosings),
+    )
+  )
+}
+
+/**
+ * Whether a comment or a directive stands after the first `;` from `offset` on,
+ * before the next token of the line that is neither a `;` nor a directive.
  */
 function isFollowedByTriviaInGap(source: Source, offset: number): boolean {
   const end = lineEndOf(source, offset)
-  const next = findTokensBetween(source, offset, end).find(
+  const tokens = findTokensBetween(source, offset, end)
+  const semicolon = tokens.find((token) => token.value === ";")
+  if (semicolon === undefined) return false
+  const next = tokens.find(
     (token) => token.value !== ";" && token.type !== "Directive",
   )
-  return findTriviaBetween(source, offset, next?.range[0] ?? end).length > 0
+  return (
+    findTriviaBetween(source, semicolon.range[1], next?.range[0] ?? end)
+      .length > 0
+  )
 }
 
 /**
@@ -3411,16 +3449,55 @@ function findSemicolonsIgnoredOnCutLines(
 ): ReadonlyMap<number, ReturnType<typeof readSegments>> {
   const cuts = findMovedClosingStarts(source)
   const found = new Map<number, ReturnType<typeof readSegments>>()
-  for (const first of new Set(cuts.map((cut) => lineStartOf(source, cut)))) {
-    const segments = readSegments(source, first, lineEndOf(source, first)).map(
-      (segment) =>
-        withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
+  const lines = new Set(cuts.map((cut) => lineStartOf(source, cut)))
+  const edits = findStyleEditsOnCutLines(source, lines)
+  for (const first of lines) {
+    const segments = readSegments(source, first, lineEndOf(source, first), {
+      edits: edits.slice(
+        findFirstIndex(edits, ({ range }) => range[0] >= first),
+      ),
+    }).map((segment) =>
+      withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
     )
     for (const offset of ignoredSemicolonsIn(cutSegments(segments, cuts))) {
       if (offset >= 0) found.set(offset, segments)
     }
   }
   return found
+}
+
+/**
+ * The edits that the printer makes in the styles of a flowchart or an agentflow
+ * diagram on `lines`, which start at those offsets, in source order: the line
+ * rule matches `fill:#f00 ;` and not the printed `fill: #f00 ;`, whose `;` ends
+ * the statement (docs/flowchart.md, Semicolons).
+ */
+function findStyleEditsOnCutLines(
+  source: Source,
+  lines: ReadonlySet<number>,
+): readonly TextEdit[] {
+  const statements = findNodes(source.root.body, isStyleStatement).filter(
+    (statement) => lines.has(lineStartOf(source, statement.range[0])),
+  )
+  if (statements.length === 0) return []
+  // The `;` that the rule ignores on the printed lines follow from these edits,
+  // so the lines are read with those that it ignores as written.
+  const ownLines = findLinesWithOwnSemicolons(source, {
+    ignored: source.ignoredSemicolons,
+    endOf: (offset) => printedLineEndOf(source, offset),
+  })
+  return statements
+    .flatMap((statement) =>
+      styleListEdits(
+        source,
+        statement,
+        isFlowchartStyleStatement(statement)
+          ? flowchartStyleListUse(source, statement)
+          : agentflowStyleListUse(statement),
+        ownLines,
+      ),
+    )
+    .sort(compareEdits)
 }
 
 /**
@@ -3518,6 +3595,29 @@ export function isIgnoredOnPrintedLineEndingAt(
   const segments = readSegments(source, first, lineEndOf(source, first))
   const cuts = [...findMovedClosingStarts(source), end].sort((a, b) => a - b)
   return ignoredSemicolonsIn(cutSegments(segments, cuts)).includes(offset)
+}
+
+/**
+ * Whether the line rule ignores a `;` that stands after `printed`, the printed
+ * text of a line without its directives. For a line that the printer ends where
+ * the written line goes on, since the written text does not say how the printer
+ * spaces it: `fill:#f00` printed as `fill: #f00` keeps the `;`.
+ */
+export function isIgnoredAfterPrintedText(printed: string): boolean {
+  const text = `${printed};`
+  const offsets = Array.from({ length: text.length }, (_, index) => index)
+  // The rule reads one line, and the printed text can hold earlier lines, of a
+  // string or of a nested block.
+  const start =
+    Math.max(
+      text.lastIndexOf("\n"),
+      text.lastIndexOf("\r"),
+      text.lastIndexOf("\u2028"),
+      text.lastIndexOf("\u2029"),
+    ) + 1
+  return ignoredSemicolonsIn([
+    { text: text.slice(start), offsets: offsets.slice(start) },
+  ]).includes(printed.length)
 }
 
 /**
@@ -4041,11 +4141,37 @@ function separatorsAfterWordsOf(source: Source): ReadonlySet<number> {
   return found
 }
 
-/** Where the printed line of `offset` ends (see `findMovedStartsOfLine`). */
-function printedLineEndOf(source: Source, offset: number): number {
-  const starts = findMovedStartsOfLine(source, offset)
-  const next = findFirstIndex(starts, (start) => start > offset)
-  return starts[next] ?? lineEndOf(source, offset)
+/**
+ * Where the printed line of `offset` starts: at the start of its line, or at
+ * the last closing or divider up to it that goes to a line of its own.
+ * `splitClosings` are those that the block printer puts there, where they are
+ * decided (see `KeptLines.splitClosings`): a graph diagram keeps some on their
+ * line for the members of its subgraphs and flows. Without them,
+ * `findMovedStartsOfLine` answers.
+ */
+function printedLineStartOf(
+  source: Source,
+  offset: number,
+  splitClosings = findMovedStartsOfLine(source, offset),
+): number {
+  const line = lineStartOf(source, offset)
+  const next = findFirstIndex(splitClosings, (start) => start > offset)
+  const start = Math.max(line, splitClosings[next - 1] ?? 0)
+  // A closing with only its indentation before it already starts the line.
+  return skipBlanks(source, line, start, isWhitespace) === start ? line : start
+}
+
+/** Where the printed line of `offset` ends (see `printedLineStartOf`). */
+function printedLineEndOf(
+  source: Source,
+  offset: number,
+  splitClosings = findMovedStartsOfLine(source, offset),
+): number {
+  const next = findFirstIndex(splitClosings, (start) => start > offset)
+  return Math.min(
+    lineEndOf(source, offset),
+    splitClosings[next] ?? source.text.length,
+  )
 }
 
 /**
@@ -4873,11 +4999,13 @@ function joinSegments(
 function withoutDroppedSemicolons(
   source: Source,
   { first, end, semicolons }: PrintedLine,
+  edits: readonly TextEdit[] = [],
 ): readonly ReadableSegment[] {
-  const segments = readSegments(source, first, end)
+  const segments = readSegments(source, first, end, { edits })
   const dropsEach =
     semicolons === "separate" ||
-    (semicolons === "joined" && !keepsLineSemicolons(source, first, first))
+    (semicolons === "joined" &&
+      !keepsLineSemicolons(source, first, undefined, first))
   const dropped = new Set<number>()
   for (const { offsets } of segments) {
     for (const offset of offsets) {
@@ -5400,7 +5528,11 @@ function startsWithPercents(
     | StateDirectionStatement,
 ): boolean {
   if (textBefore === null) return false
-  const text = textRead(source, ...textBefore.range).trimStart()
+  return startsAsComment(textRead(source, ...textBefore.range).trimStart())
+}
+
+/** Whether a line that starts with `text` is a comment: `%%` and no directive. */
+function startsAsComment(text: string): boolean {
   return text.startsWith("%%") && !text.startsWith("%%{")
 }
 
@@ -5629,17 +5761,20 @@ export function joinsIntoUnreadDirectionLine(
  * (docs/compatibility.md, Line breaks after a directive). The printer joins
  * other line breaks of a statement too, such as the one after a `:` on a line
  * of its own, so every line of the statement is read (see
- * `findJoinableRange`), with the lines around that closed directives end.
+ * `findJoinableRange`), with the lines around that closed directives end. The
+ * last of these lines ends at a description block whose follower moves to a
+ * line of its own (see `findBreakAfterStatement`).
  */
 function joinsIntoDirectionLine(source: Source, lineFeed: number): boolean {
   const rule = directionLineRules.get(source.root.body.type)
   if (rule === undefined) return false
   const [from, to] = findJoinableRange(source, lineFeed)
+  const breaksAt = findBreakAfterStatement(source, lineFeed)
   let line = lineStartOf(source, from)
   while (line > 0 && endsWithClosedDirective(source, line - 1))
     line = lineStartOf(source, line - 1)
   for (;;) {
-    const end = lineEndOf(source, line)
+    const end = Math.min(lineEndOf(source, line), breaksAt)
     for (const { text, offsets } of readSegments(source, line, end)) {
       const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
       for (
@@ -5653,6 +5788,7 @@ function joinsIntoDirectionLine(source: Source, lineFeed: number): boolean {
       }
     }
     if (
+      end === breaksAt ||
       end >= source.text.length ||
       (end >= to && !endsWithClosedDirective(source, end))
     )
@@ -5675,6 +5811,28 @@ function findJoinableRange(source: Source, lineFeed: number): Range {
     (token) => token.type === "Punctuator" && token.value === "{",
   )
   return [found[0], opening?.range[0] ?? found[1]]
+}
+
+/**
+ * Where the printer breaks the line after the statement at `offset`: at the end
+ * of a description block that another statement follows on its line, and
+ * nowhere (`Infinity`) otherwise. The statements stay together on a line that
+ * holds a `;`, in a C4 diagram, and in a class diagram, where only an empty
+ * block has a follower on its line. A follower that starts with `%%`, as
+ * `%% direction TB`, stays too: on a line of its own it would be a comment.
+ */
+function findBreakAfterStatement(source: Source, offset: number): number {
+  const block = findHoldingStatement(source, offset)
+  if (
+    !block?.type.endsWith("AccDescrBlockStatement") ||
+    source.root.body.type === "C4Diagram" ||
+    source.root.body.type === "ClassDiagram" ||
+    findSemicolonLines(source).has(lineStartOf(source, block.range[1] - 1))
+  )
+    return Infinity
+  const [, end] = block.range
+  const follower = textRead(source, end, lineEndOf(source, end)).trim()
+  return follower === "" || startsAsComment(follower) ? Infinity : end
 }
 
 /**
@@ -6551,6 +6709,37 @@ function isInsideDescriptionBlock(source: Source, offset: number): boolean {
   return next > 0 && offset < blocks[next - 1][1]
 }
 
+/** The line rules of the separators of `source`. */
+function cachedSeparatorLineRules(source: Source): SeparatorLineRules {
+  let rules = separatorLineRulesBySource.get(source)
+  if (rules === undefined) {
+    rules = separatorLineRulesOf(source)
+    separatorLineRulesBySource.set(source, rules)
+  }
+  return rules
+}
+
+/**
+ * Whether spaces in place of the U+2028 and U+2029 in `gaps` change which `;`
+ * the line rule ignores in the text from `start` to `end`, which is printed as
+ * one line (common.md, The `style` and `classDef` lines).
+ */
+export function spacesChangeIgnoredSemicolons(
+  source: Source,
+  start: number,
+  end: number,
+  gaps: readonly Range[],
+): boolean {
+  const rules = cachedSeparatorLineRules(source)
+  const { semicolons } = printedLineOf(source, start, rules)
+  const line = { first: start, end, semicolons }
+  const spaces = gaps.map((range) => ({ range, replacement: " " }))
+  return (
+    ignoredSemicolonsIn(withoutDroppedSemicolons(source, line)).join() !==
+    ignoredSemicolonsIn(withoutDroppedSemicolons(source, line, spaces)).join()
+  )
+}
+
 /**
  * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
  * `style` and `classDef` lines). In flowchart, swimlane, and agentflow
@@ -6568,11 +6757,7 @@ export function separatorsDecideLineRule(
   source: Source,
   offset: number,
 ): boolean {
-  let rules = separatorLineRulesBySource.get(source)
-  if (rules === undefined) {
-    rules = separatorLineRulesOf(source)
-    separatorLineRulesBySource.set(source, rules)
-  }
+  const rules = cachedSeparatorLineRules(source)
   return readsSegmentsForLineRule(source, offset, rules)
 }
 

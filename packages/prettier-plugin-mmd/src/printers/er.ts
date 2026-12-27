@@ -488,6 +488,7 @@ function attributeBlockRules(
         new Set(),
         opening.range[1],
       ),
+    keepsNoSeparatorForDirection: true,
     printedEnd: (item) => item.range[1],
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,

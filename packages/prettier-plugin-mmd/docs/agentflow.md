@@ -875,8 +875,15 @@ without the whitespace at its end:
 `A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` followed by two spaces is
 printed `A[style:#x]; connector I %%{x}%% end; %%{y}%%` at once, and
 `A[style:#x]; connector x  ; %%{y}%%` so followed is printed
-`A[style:#x]; connector x; %%{y}%%`.
+`A[style:#x]; connector x; %%{y}%%`. So it is where such directives touch the
+`;` and the text of the name holds no directive or comment:
+`A[style:#x]; connector x  ;%%{y}%%` so followed is printed
+`A[style:#x]; connector x;%%{y}%%`.
 
+[test: agentflow: spaces before an ignored semicolon that a directive closing
+the line touches] [test: agentflow: spaces before an ignored semicolon that two
+touching directives closing the line touch] [test: agentflow: spaces before an
+ignored semicolon that a directive closing the line touches, after a flow name]
 [test: agentflow: spaces before an ignored semicolon that a directive ending the
 line follows] [test: agentflow: spaces before an ignored semicolon after a
 directive and end that a directive ending the line follows] [test: agentflow:
@@ -2285,6 +2292,21 @@ between the two, does not keep the line, as in
 [Statements one per line](./flowchart.md#statements-one-per-line).
 
 [fixture: semicolons/direction-semicolon-before-three-moved-ends]
+
+A `;` that ends a line before an `end` that leaves it is spaced as
+[Semicolons](./flowchart.md#semicolons) of flowchart says. It keeps its space
+after `linkStyle default style:#f00`, which is printed `style: #f00`, and where
+mermaid.js needs the space after a name or a click id, as in `connector "" ;`,
+`flow "" ;`, and `connector click F ;`, but not after `connector c ;` or
+`connector "  " ;`.
+
+[fixture: semicolons/before-split-closing-link-style-color-space-kept] [fixture:
+semicolons/before-split-closing-empty-connector-name-ignored-semicolon-space-kept]
+[fixture:
+semicolons/before-split-closing-empty-flow-name-ignored-semicolon-space-kept]
+[fixture: semicolons/before-split-closing-click-id-space-kept] [fixture:
+semicolons/before-split-closing-connector-name-without-space] [fixture:
+semicolons/before-split-closing-blank-connector-name-without-space]
 
 A `;` after an empty description block on the line of the header of a `global`,
 or of a `flow` that has a title or a data block, is not printed where only
