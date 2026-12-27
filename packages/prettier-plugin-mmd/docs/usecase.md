@@ -1761,6 +1761,38 @@ interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`.
 The source retention rules for protected common comment regions and semicolon
 prefixes still take priority.
 
+A directive that touches the colon stands before the text. One space is printed
+after the colon and after each such directive, whatever whitespace stands there,
+a no-break space too, since mermaid.js removes the directive and trims the value
+of every whitespace character. `accTitle:%%{x}%%T` and `accTitle:%%{x}%% T` are
+printed `accTitle: %%{x}%% T`, and `accTitle:%%{x}%%%%{y}%% T` is printed
+`accTitle: %%{x}%% %%{y}%% T`. A U+2028 or U+2029 there stays, with no space
+before it. A directive that is all the line holds stays touching the colon:
+`accTitle:%%{x}%%`.
+
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-space-before-text]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-and-text]
+[fixture:
+direction-and-accessibility/accdescr-directive-touching-colon-space-before-text]
+[fixture: direction-and-accessibility/acctitle-two-directives-touching-colon]
+[fixture: direction-and-accessibility/acctitle-directives-apart-touching-colon]
+[fixture:
+direction-and-accessibility/acctitle-directive-over-lines-touching-colon]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-and-end-directive]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-ignored-semicolon]
+[fixture:
+direction-and-accessibility/acctitle-directive-alone-touching-colon-kept] [test:
+U+00A0 after a directive that touches the colon of an accDescr line of a use
+case diagram] [test: U+2028 after a directive that touches the colon of an
+accTitle line of a use case diagram] [test: U+2029 after a directive that
+touches the colon of an accTitle line of a use case diagram] [test: U+2028
+inside a directive that touches the colon of an accTitle line of a use case
+diagram]
+
 The directives that end the value of an `accTitle` or an `accDescr` are printed
 as those that end a title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):

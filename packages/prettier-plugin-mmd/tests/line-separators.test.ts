@@ -55707,3 +55707,30 @@ describe("accessibility lines after an unparsed removal", () => {
     )
   })
 })
+
+describe("a directive that touches the colon of an accessibility line of a use case diagram", () => {
+  it.each([
+    [
+      "U+00A0 after a directive that touches the colon of an accDescr line of a use case diagram",
+      "usecase-beta\naccDescr:%%{x}%%\u00a0T\nactor A\n",
+      "usecase-beta\n  accDescr: %%{x}%% T\n  actor A\n",
+    ],
+    [
+      "U+2028 after a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u2028T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u2028T\n  actor A\n",
+    ],
+    [
+      "U+2029 after a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u2029T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u2029T\n  actor A\n",
+    ],
+    [
+      "U+2028 inside a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x\u2028y}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x\u2028y}%% T\n  actor A\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})

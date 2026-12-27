@@ -14,7 +14,7 @@ import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import { gapEditsOnLine } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
-import { includesLineSeparator } from "./gap.ts"
+import { holdsLineSeparatorBesideItems, includesLineSeparator } from "./gap.ts"
 import {
   editsChangeSemicolons,
   isInsideStyleRuleStretch,
@@ -740,11 +740,30 @@ function layoutUsecaseAccessibility(
     // the other texts (docs/compatibility.md, Lines that hold a `;`). The edits
     // of the end of the line come first.
     const edits = [...(lineEnd ?? [])]
+    // A directive that touches the `:` stands in the gap before the value of
+    // the tree, whose spaces the rule of that gap prints, so the edits of the
+    // directives that start the text change nothing up to the value. Where the
+    // gap stays as written for a line separator, they put the space after the
+    // `:`.
+    const gapStays = holdsLineSeparatorBesideItems(
+      source,
+      separator.range[1],
+      valueRange[0],
+      findTriviaBetween(source, separator.range[1], valueRange[0]).map(
+        (item) => ({
+          range: item.range,
+          isUnclosed: item.type === "Directive" && !item.closed,
+        }),
+      ),
+    )
     appendItems(
       edits,
       editsBesides(
         edits,
-        trimmedTextDirectiveEdits(source, [separator.range[1], valueRange[1]]),
+        trimmedTextDirectiveEdits(source, [
+          separator.range[1],
+          valueRange[1],
+        ]).filter((edit) => gapStays || edit.range[0] > valueRange[0]),
       ),
     )
     if (statement.type === "UsecaseAccDescrStatement")

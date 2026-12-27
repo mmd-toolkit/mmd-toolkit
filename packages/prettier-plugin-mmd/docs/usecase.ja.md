@@ -1914,6 +1914,30 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じで、
 
 書かれた原文を保つ共有コメント領域とセミコロンの規則は、そのまま優先します。
 
+コロンに接するディレクティブは、テキストの前にあります。
+コロンの後と、そのディレクティブそれぞれの後に、どの空白文字があっても、
+改行なし空白でも、空白を 1 つ印字します。
+mermaid.js はディレクティブを取り除き、値の両端の空白文字をすべて除くからです。
+`accTitle:%%{x}%%T` と `accTitle:%%{x}%% T` は `accTitle: %%{x}%% T`、
+`accTitle:%%{x}%%%%{y}%% T` は `accTitle: %%{x}%% %%{y}%% T` と印字します。
+そこにある U+2028 と U+2029 は残し、その前に空白は置きません。
+行の中身がディレクティブだけなら、
+コロンに接したままにします（`accTitle:%%{x}%%`）。
+
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-space-before-text]
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-text]
+[fixture: direction-and-accessibility/accdescr-directive-touching-colon-space-before-text]
+[fixture: direction-and-accessibility/acctitle-two-directives-touching-colon]
+[fixture: direction-and-accessibility/acctitle-directives-apart-touching-colon]
+[fixture: direction-and-accessibility/acctitle-directive-over-lines-touching-colon]
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-end-directive]
+[fixture: direction-and-accessibility/acctitle-directive-touching-colon-ignored-semicolon]
+[fixture: direction-and-accessibility/acctitle-directive-alone-touching-colon-kept]
+[test: U+00A0 after a directive that touches the colon of an accDescr line of a use case diagram]
+[test: U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2029 after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2028 inside a directive that touches the colon of an accTitle line of a use case diagram]
+
 `accTitle` か `accDescr` の値の最後にあるディレクティブは、
 タイトルの最後にあるディレクティブと同じに印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
