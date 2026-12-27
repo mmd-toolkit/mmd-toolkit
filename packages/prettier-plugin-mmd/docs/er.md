@@ -2135,6 +2135,76 @@ direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
 [fixture: direction/case-bt-rl-kept]
 
+A U+2028 or U+2029 in a direction line whose value is taken stays where the text
+after it, up to the next U+2028, U+2029, or line break, holds `direction` and
+then a value that mermaid.js tries before the value of the line, also where the
+whitespace between the two holds a line break, a U+2028, or a U+2029. Directives
+are left out. mermaid.js tries `TB`, `BT`, `RL`, and `LR` in this order, in any
+case, and the first of them that the line holds gives the direction. With a
+space in place of the character, `direction LR`, U+2028, and `[direction TB]`
+would give the direction `TB`.
+
+[test: U+2028 in a direction line before a value that is tried first, in an ER
+diagram] [test: U+2029 in a direction line before a value that is tried first,
+in an ER diagram] [test: U+2028 in a direction line before `BT`, in an ER
+diagram] [test: U+2028 in a direction line before `RL`, in an ER diagram] [test:
+U+2028 in a direction line before a value in lower case, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after
+another U+2028, in an ER diagram] [test: U+2028 in a direction line before a
+`direction` that holds a directive, in an ER diagram] [test: U+2028 in a
+direction line before a value that is tried later, in an ER diagram] [test:
+U+2028 in a direction line before the same value, in an ER diagram] [test:
+U+2028 in a direction line before a value past the next U+2028, in an ER
+diagram] [test: U+2028 in a direction line before a `direction` whose value
+stands after a U+2029, in an ER diagram] [test: U+2028 in a direction line
+before a value past the next U+2029, in an ER diagram] [test: U+2028 in a
+direction line before a value past the next line break, in an ER diagram] [test:
+U+2028 in a direction line of a subgraph before a value that is tried first, in
+an ER diagram] [test: U+2028 in a direction line before a `direction` whose
+value stands after a line break, in an ER diagram]
+
+The value of a direction line is taken where no other direction line follows it
+among the statements of the diagram, or of the subgraph that holds it, not
+counting those of nested subgraphs. A direction line that starts with `%%` and
+is printed on a line of its own, where it is a comment (see
+[Statements one per line](#statements-one-per-line)), is not counted. Elsewhere
+this does not apply.
+
+[test: U+2028 in a direction line that another follows, in an ER diagram] [test:
+U+2028 in a direction line that follows another, in an ER diagram] [test: two
+direction lines with a U+2028 that a third follows, in an ER diagram] [test:
+U+2028 in a direction line that another with a U+2028 follows, in an ER diagram]
+[test: U+2028 in a direction line that another follows in its subgraph, in an ER
+diagram] [test: U+2028 in a direction line of a subgraph that one outside it
+follows, in an ER diagram] [test: U+2028 in a direction line that only one in a
+subgraph follows, in an ER diagram] [test: U+2028 in a direction line of a
+subgraph that only one in a nested subgraph follows, in an ER diagram] [test:
+U+2028 in a direction line of a subgraph before one with the same id, in an ER
+diagram] [test: U+2028 in a direction line before a `%%` line that is printed as
+a comment, in an ER diagram] [test: U+2028 in a direction line before a `%%`
+line that stays on its line, in an ER diagram]
+
+It does not apply either where the gap between `direction` and the value is not
+printed on one line, as where a comment line stands there, or a directive with a
+line break beside it, or where a U+2028 or U+2029 stays there: what starts at
+the first `direction` cannot reach the later one across it. A line break inside
+a directive does not count, since mermaid.js removes the directive before it
+reads the line. A line break there that is printed as a space, with the U+2028
+and U+2029 beside it, does not stop the line.
+
+[test: U+2028 in a direction line after a kept U+2028 before its value, in an ER
+diagram] [test: U+2028 in a direction line after a comment line before its
+value, in an ER diagram] [test: U+2028 in a direction line after a U+2028 and a
+line break before its value, in an ER diagram] [test: U+2028 in a direction line
+after a line break before its value, in an ER diagram] [test: U+2028 in a
+direction line after a directive and a line break before its value, in an ER
+diagram] [test: U+2028 in a direction line after a U+2029, a directive, and a
+line break before its value, in an ER diagram] [test: U+2028 in a direction line
+after a directive before its value, in an ER diagram] [test: U+2028 in a
+direction line after a directive that holds a line break before its value, in an
+ER diagram] [test: U+2029 in a direction line after a line break that a
+semicolon keeps before its value, in an ER diagram]
+
 A value written on a later line is printed after `direction` on one line. Rules
 1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
