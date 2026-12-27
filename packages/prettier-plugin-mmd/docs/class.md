@@ -3018,22 +3018,30 @@ direction-lines/comment-mark-after-value-kept] [corpus fixture:
 class/lex-direction-in-namespace] [corpus fixture:
 class/lex-direction-in-member-body]
 
+No line of the body of a namespace is a direction line, so a U+2028 or U+2029
+there is printed as in any other line.
+
+[test: U+2028 before the bracket of a class label with a direction in a
+namespace body] [test: U+2028 before the bracket of a class label with a
+direction in a namespace body on one line] [test: U+2028 before the string of a
+note with a direction in a namespace body] [test: U+2028 before the label of a
+namespace with a direction in a namespace body]
+
 A U+2028 or U+2029 before a mark can stay as written beside a `direction` line,
 as [Line separators](./sequence.md#line-separators) says.
 
-[test: U+2028 before the bracket of a class label with a direction in a
-namespace stays] [test: U+2028 before the bracket of a class label with a
-direction that an ignored semicolon splits stays] [test: U+2028 before the
-bracket of a class label with a direction that a classDef semicolon splits
-stays] [test: U+2028 before the bracket of a class label whose semicolon the
-line rule would then ignore stays] [test: U+2028 before the label of a class
-namespace with a direction stays] [test: U+2028 before the bracket of a class
-label with a direction stays] [test: U+2028 before the bracket of a class label
-that is a direction stays] [test: U+2028 before the bracket of a class label
-with a direction that a directive splits stays] [test: U+2028 before the colon
-of a class accTitle line with a direction stays] [test: U+2029 before the colon
-of a class accDescr line with a direction stays] [test: U+2028 before the
-bracket of a class label with a lower-case direction value]
+[test: U+2028 before the bracket of a class label with a direction that an
+ignored semicolon splits stays] [test: U+2028 before the bracket of a class
+label with a direction that a classDef semicolon splits stays] [test: U+2028
+before the bracket of a class label whose semicolon the line rule would then
+ignore stays] [test: U+2028 before the label of a class namespace with a
+direction stays] [test: U+2028 before the bracket of a class label with a
+direction stays] [test: U+2028 before the bracket of a class label that is a
+direction stays] [test: U+2028 before the bracket of a class label with a
+direction that a directive splits stays] [test: U+2028 before the colon of a
+class accTitle line with a direction stays] [test: U+2029 before the colon of a
+class accDescr line with a direction stays] [test: U+2028 before the bracket of
+a class label with a lower-case direction value]
 
 A word that starts with `direction` and touches its value, such as
 `directionLR`, is the name of a class and not a direction line, and stays as
