@@ -18692,19 +18692,25 @@ state/multi-line-statements/block-after-a-directive-before-a-direction-line]
 direction line] [test: U+2028 before the brace of an empty flowchart description
 block before a direction line]
 
-Where the formatter does not break the line there, the whole line is read, and
-the line break after the directive stays, as before `{a}; direction TB` and
-after the `{}` of a class diagram, which keeps what follows it on its line. In a
-flowchart it does not break the line before a direction line that starts with
-`%%`, as `%% direction TB`, which would be a comment on a line of its own.
+Where the formatter does not break the line there, the whole line is read. So
+the line break after the directive stays where that line holds `direction` and a
+direction, as before `{a}; direction TB` and, in a class diagram, before
+`{} direction LR`. In a flowchart the formatter does not break the line before a
+direction line that starts with `%%`, as `%% direction TB`, which would be a
+comment on a line of its own. `%%{ }%%` starts no comment, so `{a}` and
+`%%{ }%% direction TB` after it are printed on two lines.
 
 [fixture:
 flowchart/direction/block-before-a-semicolon-and-a-direction-line-kept]
 [fixture:
 class/direction-lines/empty-block-after-a-directive-before-a-direction-line-kept]
+[fixture:
+class/direction-lines/empty-block-after-a-directive-before-a-class-joined]
 [fixture: flowchart/direction/block-before-a-percent-direction-line-kept]
 [fixture:
 flowchart/direction/block-before-a-directive-and-a-percent-direction-line-kept]
+[fixture: flowchart/direction/block-before-braced-percents-and-a-direction]
+[fixture: er/direction/block-before-braced-percents-and-a-direction]
 
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]

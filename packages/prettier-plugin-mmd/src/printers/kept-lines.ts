@@ -5242,7 +5242,11 @@ function startsWithPercents(
     | StateDirectionStatement,
 ): boolean {
   if (textBefore === null) return false
-  const text = textRead(source, ...textBefore.range).trimStart()
+  return startsAsComment(textRead(source, ...textBefore.range).trimStart())
+}
+
+/** Whether a line that starts with `text` is a comment: `%%` and no directive. */
+function startsAsComment(text: string): boolean {
   return text.startsWith("%%") && !text.startsWith("%%{")
 }
 
@@ -5540,14 +5544,9 @@ function findBreakAfterStatement(source: Source, offset: number): number {
     findSemicolonLines(source).has(lineStartOf(source, block.range[1] - 1))
   )
     return Infinity
-  const next = findTokensBetween(
-    source,
-    block.range[1],
-    lineEndOf(source, block.range[1]),
-  ).find((token) => token.type !== "Directive")
-  return next === undefined || source.text.startsWith("%%", next.range[0])
-    ? Infinity
-    : block.range[1]
+  const [, end] = block.range
+  const follower = textRead(source, end, lineEndOf(source, end)).trim()
+  return follower === "" || startsAsComment(follower) ? Infinity : end
 }
 
 /**

@@ -18814,17 +18814,23 @@ mermaid.js は、その行を全体を取る direction の行として読むた�
 [test: U+2028 between a flowchart description block after a directive and its direction line]
 [test: U+2028 before the brace of an empty flowchart description block before a direction line]
 
-整形器がそこで行を分けないときは行全体を読むので、`{a}; direction TB` の前や、
-後ろの文を同じ行に残す class 図の `{}` の後のように、
+整形器がそこで行を分けないときは、行全体を読みます。
+そのため、その行に `direction` と向きがあれば、
 ディレクティブの後の改行が残ります。
+`{a}; direction TB` の前と、class 図の `{} direction LR` の前がその例です。
 flowchart では、
 `%% direction TB` のように `%%` で始まる direction の行の前は分けません。
 分けた行は、コメントになるためです。
+`%%{ }%%` で始まる行はコメントにならないので、
+`{a}` とその後の `%%{ }%% direction TB` は 2 行に印字します。
 
 [fixture: flowchart/direction/block-before-a-semicolon-and-a-direction-line-kept]
 [fixture: class/direction-lines/empty-block-after-a-directive-before-a-direction-line-kept]
+[fixture: class/direction-lines/empty-block-after-a-directive-before-a-class-joined]
 [fixture: flowchart/direction/block-before-a-percent-direction-line-kept]
 [fixture: flowchart/direction/block-before-a-directive-and-a-percent-direction-line-kept]
+[fixture: flowchart/direction/block-before-braced-percents-and-a-direction]
+[fixture: er/direction/block-before-braced-percents-and-a-direction]
 
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]
