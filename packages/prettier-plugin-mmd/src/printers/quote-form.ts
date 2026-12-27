@@ -1417,6 +1417,7 @@ function isCutOffFromDirectionLine(
     // A member line is kept as written.
     if (
       statement?.type === "ClassMemberStatement" &&
+      statement.member !== null &&
       from >= statement.member.range[0]
     )
       return hasSeparator
