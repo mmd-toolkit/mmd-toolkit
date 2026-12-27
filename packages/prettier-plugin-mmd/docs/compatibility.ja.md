@@ -20318,7 +20318,8 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
       現れないものがあれば、違いに数えます。
       表記を書き換えた後の、描かれる文字列の一覧全体も印字後のものと比べます。
-      その中の配置の空白も違いに数えます。
+      空白のない所に配置が足す空白は、違いに数えます。
+      空白の並びの長さだけの違いは、空白 1 つとして描かれるので、数えません。
       gitGraph の commit のメッセージと、
       書かれた文で前の値と同じ pie の項目名は描かれないので、比べません。
       表記の書き換えで前の項目名と同じになる場合は、違いに数えます。
@@ -20327,6 +20328,7 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       [fixture: gitgraph/title-and-common-values/open-yaml-later-string-switch-kept]
       [fixture: pie/accessibility-lines/open-yaml-repeated-label-respelled]
       [fixture: pie/accessibility-lines/open-yaml-later-string-layout-kept]
+      [fixture: pie/accessibility-lines/open-yaml-later-string-indentation-changed]
       [fixture: pie/accessibility-lines/open-yaml-label-made-equal-kept]
 
     この規則は、比較した値が同じなら何も残しません。

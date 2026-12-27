@@ -598,14 +598,17 @@ supplies a value or which statement a removal takes:
     After respelling, the contents must be found among the original ones in the
     same order. Otherwise it counts as a difference. The whole list of drawn
     strings after respelling is also compared with that of the printed text.
-    Layout whitespace inside them counts as a difference. A label that an
-    earlier value has in the written text is not drawn, so it is not compared. A
-    spelling that makes a label equal to an earlier one counts as a difference.
+    Whitespace that the layout adds where they have none counts as a difference.
+    A run of whitespace that gets longer or shorter does not, since it is drawn
+    as one space. A label that an earlier value has in the written text is not
+    drawn, so it is not compared. A spelling that makes a label equal to an
+    earlier one counts as a difference.
 
     [fixture: accessibility-lines/open-yaml-later-string-number-kept] [fixture:
     accessibility-lines/open-yaml-string-becomes-another-kept] [fixture:
     accessibility-lines/open-yaml-repeated-label-respelled] [fixture:
     accessibility-lines/open-yaml-later-string-layout-kept] [fixture:
+    accessibility-lines/open-yaml-later-string-indentation-changed] [fixture:
     accessibility-lines/open-yaml-label-made-equal-kept]
 
   This rule keeps no text if these compared values agree. It also keeps none if

@@ -420,7 +420,10 @@ export function readOpenYaml(source: Source): string | undefined {
     heading,
     strings,
     read?.ends,
-    read?.quoted,
+    // Each run of whitespace is drawn as one space, but two labels that differ
+    // in such a run are two sectors.
+    read?.quoted.map(collapseWhitespace),
+    read?.firstLabels,
     changesString === true || changesLabels,
   ])
 }
