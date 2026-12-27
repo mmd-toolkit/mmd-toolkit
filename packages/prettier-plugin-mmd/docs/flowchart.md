@@ -6678,10 +6678,11 @@ subgraph-header/name-whitespace-before-directive-kept] [fixture:
 subgraph-header/name-whitespace-after-directive-kept] [fixture:
 subgraph-header/long-markdown-title-runs-kept]
 
-In such a name, a `;` that the line rule ignores and that only spaces and tabs
-follow on the line is left out with them, and with those before it: without them
-the name ends before the `;`, so `subgraph style:#x y ;  ` is printed
-`subgraph style:#x y`. It stays where a directive follows it.
+Where such a name ends in one `;` that the line rule ignores, and only spaces
+and tabs follow it on the line, the `;` is left out with them, and with those
+before it: without them the name ends before the `;`, so
+`subgraph style:#x y ;  ` is printed `subgraph style:#x y`. It stays where a
+directive follows it.
 
 [fixture:
 subgraph-header/name-several-words-ignored-semicolon-and-blanks-dropped]
@@ -6695,9 +6696,23 @@ subgraph-header/name-several-words-tab-after-ignored-semicolon-dropped]
 [fixture:
 subgraph-header/name-several-words-ignored-semicolon-before-directive-kept]
 
-A `;` that the line rule ignores at the end of a one-word name without a title
-(see [Semicolons](#semicolons)) is not read, so the spaces and tabs after it end
-the name too: `subgraph style:#x; ` has a generated id, while
+Where a name without a title is followed by two or more `;`, with only spaces,
+tabs, and directives between them, and the line rule ignores the last one, the
+line is not split and every `;` stays. The first `;` ends the header, and
+without the last one the rule would ignore the one before it (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). A one-word
+name would then take the spaces after it: in `A["style:#p"];subgraph S;;  `, the
+id would change from `S` to `subGraph0`. The spaces and tabs at the end of such
+a line stay too.
+
+[fixture: subgraph-header/name-two-semicolons-and-blanks-kept] [fixture:
+subgraph-header/name-blank-between-two-semicolons-kept] [fixture:
+subgraph-header/name-directive-between-two-semicolons-kept] [fixture:
+subgraph-header/name-several-words-two-semicolons-and-blanks-kept]
+
+Where a one-word name without a title ends in one `;` that the line rule ignores
+(see [Semicolons](#semicolons)), the `;` is not read, so the spaces and tabs
+after it end the name too: `subgraph style:#x; ` has a generated id, while
 `subgraph style:#x;` has the id `style:#x`. Where nothing else follows them on
 the line, one space stays for them, and the `;` is dropped, as a `;` at the end
 of a statement is. On a line that keeps its statements together (see
