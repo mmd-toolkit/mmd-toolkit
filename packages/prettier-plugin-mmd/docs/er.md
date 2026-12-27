@@ -562,13 +562,15 @@ er/gram-attribute-split-lines] [corpus fixture: er/gram-name-then-key-next-line]
 An attribute with a comment line, or a directive that starts a line, between its
 parts keeps its line breaks; a line break after a directive that ends a line is
 joined (see
-[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
-Later structural parts and standalone trivia stand one level inside the
-attribute, also in a subgraph; type, name and quoted-comment interiors stay as
-written. [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
-gives the reason for the column of the later parts. An attribute that holds a
-comment region that joins two of its lines stays as written whole (see below).
-The line breaks next to the comment line or the directive stay, as
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+except where a `~` word would run on over it (see
+[Multi-line statements](#multi-line-statements)). Later structural parts and
+standalone trivia stand one level inside the attribute, also in a subgraph;
+type, name and quoted-comment interiors stay as written.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for the column of the later parts. An attribute that holds a comment
+region that joins two of its lines stays as written whole (see below). The line
+breaks next to the comment line or the directive stay, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
@@ -4285,7 +4287,8 @@ own that holds `~`]
 
 A statement with a comment, or a directive that starts a line, keeps its line
 breaks, and a line break after a directive that ends a line is joined, except on
-a direction line (see [Direction](#direction) and
+a direction line and where a `~` word would run on over it, as said above (see
+[Direction](#direction) and
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
 structural continuations and intervening trivia stand one level deeper. The
 whitespace before the first line break of each gap stays unchanged, and the
