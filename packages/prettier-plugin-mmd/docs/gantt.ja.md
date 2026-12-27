@@ -186,6 +186,7 @@ mermaid.js が必要とする空白 2 文字は、
 [test: U+3000 after the two whitespace characters of a blank list before a task at a hash]
 [test: U+2028 as the second whitespace of a blank list before a task at a hash]
 [test: U+00A0 after a directive after a blank list before a task at a hash]
+[test: a directive after U+00A0 after a blank list before a task at a hash]
 
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 のとおりに書かれたまま残る行では、その行の上にある文は、同じ行に残ります。
@@ -1208,10 +1209,10 @@ Prettier が `return  x` を `return x;` と印字するのと同じく、
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
 
-空白だけのリストの行が、そのようなディレクティブか、
-U+0020 とタブ以外の空白で終わるときは、`includes` や `excludes` の文から後ろを、
-書かれたまま残します。
-`#` で始まる文が後ろに続くディレクティブは、その文の行に移します。
+空白だけのリストの後ろに、`#` で始まる文が同じ行で続かず、
+残す空白 2 文字の後ろにディレクティブか、U+0020 とタブ以外の空白があるか、
+その 2 文字のどちらかが U+2028 か U+2029 であるときは、
+`includes` や `excludes` の文から後ろを、書かれたまま残します。
 `includes` や `excludes` の文より前にある文は、
 ほかの所と同じく自分の行に移します（[1 行に 1 文](#1-行に-1-文)を参照）。
 ただし、`;` が行を残すときは別です。
@@ -1235,6 +1236,7 @@ U+0020 とタブ以外の空白で終わるときは、`includes` や `excludes`
 [fixture: statements-one-per-line/blank-list-then-blank-task-with-directive-kept]
 [test: a gantt statement before a blank list on a joined line stays]
 [test: U+00A0 at the end of a blank list at the end of its line stays]
+[test: U+2028 and a space at the end of a blank list at the end of its line stay]
 
 mermaid.js が `includes` や `excludes` の後の改行を区切りとして読むときは、
 空白だけのリストでは、その改行とリストの最初の空白 1 文字を残します。

@@ -7148,6 +7148,16 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
       "gantt\n  dateFormat YYYY-MM-DD\n  includes  \n  %%{init: {}}%% #a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
     ],
     [
+      "a directive after U+00A0 after a blank list before a task at a hash",
+      "gantt\ndateFormat YYYY-MM-DD\nincludes  \u00a0%%{init: {}}%%#a : 2024-01-01, 1d\nT :2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes  \n  %%{init: {}}%%#a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
+    ],
+    [
+      "U+2028 and a space at the end of a blank list at the end of its line stay",
+      "gantt\ndateFormat YYYY-MM-DD\nincludes \u2028 \nT :2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes \u2028 \n  T : 2024-01-01, 1d\n",
+    ],
+    [
       "U+00A0 before a list with U+FEFF between its items",
       "gantt\nincludes\u00a0a\ufeffb\n",
       "gantt\n  includes\u00a0a\ufeffb\n",

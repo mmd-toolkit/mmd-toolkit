@@ -171,11 +171,11 @@ statements-one-per-line/today-marker-then-task-at-semicolon-line-kept]
 A list of whitespace only ends at a `#` too. The two whitespace characters that
 mermaid.js needs stay after the keyword (see [Lists](#lists)), with the
 directives before and between them, and the next statement goes to a line of its
-own. So do the directives after those two characters. Other whitespace before
-the `#`, such as a no-break space or a U+2028, is part of the list and does not
-keep the next statement on the line. Where a directive before or between the two
-characters holds a line break, the line is printed as written from the
-`includes` or `excludes` statement on.
+own. The directives after those two characters go to the line of that statement.
+Other whitespace before the `#`, such as a no-break space or a U+2028, is part
+of the list and does not keep the next statement on the line. Where a directive
+before or between the two characters holds a line break, the line is printed as
+written from the `includes` or `excludes` statement on.
 
 [fixture: statements-one-per-line/blank-list-then-task-at-hash] [fixture:
 statements-one-per-line/blank-excludes-list-with-spaces-then-task-at-hash]
@@ -192,6 +192,7 @@ statements-one-per-line/blank-excludes-list-with-directive-before-the-whitespace
 at a hash] [test: U+3000 after the two whitespace characters of a blank list
 before a task at a hash] [test: U+2028 as the second whitespace of a blank list
 before a task at a hash] [test: U+00A0 after a directive after a blank list
+before a task at a hash] [test: a directive after U+00A0 after a blank list
 before a task at a hash]
 
 A line that is kept as written, as
@@ -1164,14 +1165,14 @@ as `return x;`; the rejected one-space form is why these two spaces stay.
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
 
-Where the line of a list of whitespace only ends in such a directive, or in
-whitespace other than spaces and tabs, the line is kept as written from the
-`includes` or `excludes` statement on. A directive that a statement starting
-with `#` follows goes to the line of that statement instead. The statements
-before the `includes` or `excludes` statement go to lines of their own, as
-anywhere else (see [Statements one per line](#statements-one-per-line)), unless
-a `;` keeps the line, a task on the line does (see [Task data](#task-data)), or
-mermaid.js reads the line with the next one, as
+Where no statement that starts with `#` follows a list of whitespace only on its
+line, the line is kept as written from the `includes` or `excludes` statement on
+if a directive or whitespace other than spaces and tabs stands after the two
+whitespace characters, or if one of the two is a U+2028 or a U+2029. The
+statements before the `includes` or `excludes` statement go to lines of their
+own, as anywhere else (see [Statements one per line](#statements-one-per-line)),
+unless a `;` keeps the line, a task on the line does (see
+[Task data](#task-data)), or mermaid.js reads the line with the next one, as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 says.
 
@@ -1192,7 +1193,8 @@ statements-one-per-line/comment-and-empty-line-around-blank-list-with-directive]
 U+2028 before a blank Gantt list with a directive] [fixture:
 statements-one-per-line/blank-list-then-blank-task-with-directive-kept] [test: a
 gantt statement before a blank list on a joined line stays] [test: U+00A0 at the
-end of a blank list at the end of its line stays]
+end of a blank list at the end of its line stays] [test: U+2028 and a space at
+the end of a blank list at the end of its line stay]
 
 When mermaid.js reads a line break as the separator after `includes` or
 `excludes`, a list of whitespace only keeps that line break and the first
