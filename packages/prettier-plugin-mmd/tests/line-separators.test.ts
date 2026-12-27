@@ -55059,6 +55059,11 @@ describe("an ER style `;` that is dropped on a line that keeps its styles as wri
       'erDiagram\n"A;B" classDef c fill:red\u2029\nB\n',
       'erDiagram\n  "A;B" classDef c fill:red\u2029\n  B\n',
     ],
+    [
+      "ER: keeps U+2029 at the end of a comment line before the `;` that a style statement drops",
+      "erDiagram\nstyle A x:y \n%% c\u2029\n;\nLR\n",
+      "erDiagram\n  style A x: y\n  %% c\u2029\n  LR\n",
+    ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
   })

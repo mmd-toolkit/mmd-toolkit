@@ -2487,6 +2487,15 @@ written or with each U+2028 and U+2029 replaced by a space (see
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
 agentflow: keeps U+2028 when only a space would hide a `;`]
 
+As in the [flowchart](./flowchart.md#semicolons), no space is written before an
+`end` of a `flow` or of `global` that stays on its line where mermaid.js would
+read the line otherwise with one, as in `B["style:"];end;C[#x;]`. A gap before
+the `style` of such a line, as beside an arrow, is printed as on any other line.
+
+[fixture: semicolons/end-of-a-flow-before-an-entity-kept-against-text] [fixture:
+semicolons/end-of-a-global-before-an-entity-kept-against-text] [fixture:
+semicolons/arrow-spaced-on-a-line-with-a-glued-end]
+
 Input (escaped): `"agentflow-beta TB\nA;B;; ;"`.
 
 [fixture: semicolons/semicolons-top]
