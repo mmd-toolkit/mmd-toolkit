@@ -6925,12 +6925,14 @@ markdown 文字列や swimlane 図でも同じで、
 [fixture: subgraph-header/name-whitespace-after-directive-kept]
 [fixture: subgraph-header/long-markdown-title-runs-kept]
 
-そのような名前が行の規則の無視する `;` 1 つで終わり、
+複数の語からなる名前が行の規則の無視する `;` 1 つで終わり、
 行の後ろに空白とタブしかないときは、`;` を、その空白とタブ、
 手前の空白とタブと一緒に除きます。
 空白がなければ名前は `;` の手前で終わるためで、
 `subgraph style:#x y ;  ` は `subgraph style:#x y` と印字します。
 ディレクティブが続くときは残します。
+`A["x;"];subgraph style:#x y ;` のように、
+文をまとめて保つ行（[1 行に 1 文](#1-行に-1-文)を参照）でも残します。
 
 [fixture: subgraph-header/name-several-words-ignored-semicolon-and-blanks-dropped]
 [fixture: subgraph-header/name-several-words-blanks-around-ignored-semicolon-dropped]
@@ -6939,15 +6941,16 @@ markdown 文字列や swimlane 図でも同じで、
 [fixture: subgraph-header/name-markdown-ignored-semicolon-and-blanks-dropped]
 [fixture: subgraph-header/name-swimlane-ignored-semicolon-and-blanks-dropped]
 [fixture: subgraph-header/name-several-words-ignored-semicolon-before-directive-kept]
+[fixture: subgraph-header/name-several-words-ignored-semicolon-on-a-kept-line-kept]
 
 タイトルのない名前の後ろに `;` が 2 つ以上あり、その間が空白、タブ、
 ディレクティブだけで、行の規則が最後の `;` を無視するときは、行を分けず、
-`;` をすべて残します。
+`;` をすべて、行の末尾の空白とタブと一緒に残します。
 最初の `;` はヘッダーを終わらせていて、最後の `;` がないと、
 規則はその手前の `;` を無視するためです。
-そうなると 1 語の名前は後ろの空白まで取り込み、
-`A["style:#p"];subgraph S;;  ` の id は `S` から `subGraph0` に変わります。
-そのような行の末尾の空白とタブも残します。
+`;` が 2 つの 1 語の名前では、それが名前を終わらせる `;` です。
+`A["style:#p"];subgraph S;;  ` の id は `S` で、
+`;` が 1 つなら `subGraph0` になります。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
 
@@ -6955,6 +6958,9 @@ markdown 文字列や swimlane 図でも同じで、
 [fixture: subgraph-header/name-blank-between-two-semicolons-kept]
 [fixture: subgraph-header/name-directive-between-two-semicolons-kept]
 [fixture: subgraph-header/name-several-words-two-semicolons-and-blanks-kept]
+[fixture: subgraph-header/name-three-semicolons-and-blanks-kept]
+[fixture: subgraph-header/name-tab-between-two-semicolons-kept]
+[fixture: subgraph-header/name-two-semicolons-and-tab-kept]
 
 タイトルのない 1 語の名前が、行の規則の無視する `;` 1 つで終わるときは、
 その `;` は読まれないので、
