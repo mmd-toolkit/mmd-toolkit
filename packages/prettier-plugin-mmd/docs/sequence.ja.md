@@ -2547,9 +2547,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ` direction TB]` は、空白に替えると、対象の版すべてで描きが変わります。
   C4 の `title`、U+2028、` direction LR` は、空白に替えると、
   対象のどの版も拒否します。
-  `direction` が隙間より前にある方向の行は、
-  そこの空白を U+2028 や U+2029 と同じに読むので、`direction`、U+2028、
-  `LR` は `direction LR` に印字します。
+  `direction` が隙間より前にある方向の行は、後ろに別の `direction` がなければ、
+  そこの空白を U+2028 や U+2029 と同じに読みます。
+  そのため、`direction`、U+2028、`LR` は `direction LR` に、`direction LR`、
+  U+2028、`x` は `direction LR x` に印字します。
   class、ER、flowchart、requirement の図の `accDescr` ブロックの中の隙間では、
   印字する行だけを数えます。
   そのため ER、flowchart、requirement の図では、`accDescr {`、U+2028、
@@ -2818,9 +2819,13 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: block: U+2028 in a classDef line, before a declaration]
   [test: class: U+2028 on a line that holds direction]
   [test: flowchart: U+2028 before a text that holds direction]
-  [test: er: U+2028 on a line that holds direction]
+  [test: er: U+2028 between direction and its value]
   [test: requirement: U+2028 before the brace of a requirement]
-  [test: requirement: U+2028 on a line that holds direction]
+  [test: requirement: U+2028 between direction and its value]
+  [test: U+2028 between the value of direction and a text in a class diagram]
+  [test: U+2028 between the value of direction and a text in a flowchart subgraph]
+  [test: U+2028 between the value of direction and a text in an ER diagram]
+  [test: U+2028 between the value of direction and a text in a requirement diagram]
   [test: c4: U+2028 before a title that holds direction]
   [test: state: U+2028 before a string that holds direction]
   [test: state: U+2028 before a word]

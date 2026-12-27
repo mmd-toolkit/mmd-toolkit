@@ -12208,6 +12208,26 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "requirementDiagram\n  direction LR\n",
   ],
   [
+    "U+2028 between the value of direction and a text in a class diagram",
+    "classDiagram\ndirection LR\u2028x\n",
+    "classDiagram\n  direction LR x\n",
+  ],
+  [
+    "U+2028 between the value of direction and a text in a flowchart subgraph",
+    "flowchart TD\nsubgraph S\ndirection LR\u2028A-->B\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR A-->B\n  end\n",
+  ],
+  [
+    "U+2028 between the value of direction and a text in an ER diagram",
+    "erDiagram\ndirection LR\u2028x\n",
+    "erDiagram\n  direction LR x\n",
+  ],
+  [
+    "U+2028 between the value of direction and a text in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028x\n",
+    "requirementDiagram\n  direction LR x\n",
+  ],
+  [
     "U+2028 before the colon of a C4 accTitle line with a direction past another separator",
     "C4Context\naccTitle\u2028: x\u2028direction LR\n",
     "C4Context\n  accTitle: x\u2028direction LR\n",

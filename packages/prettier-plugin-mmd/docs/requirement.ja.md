@@ -1145,7 +1145,8 @@ requirementDiagram
 [fixture: direction/text-both-sides-inner-whitespace-kept]
 [fixture: direction/case-one-form]
 
-`direction` と値の間の U+2028 と U+2029 も、下の段落が残す所を除いて、
+`direction` と値の間の U+2028 と U+2029 も、
+[行区切り](./sequence.ja.md#行区切り)の節が残す所を除いて、
 その 1 つの空白として印字します。
 [4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、
 単位の間の空白文字にこの形を与えます。

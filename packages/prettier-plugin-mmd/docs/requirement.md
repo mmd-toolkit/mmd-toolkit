@@ -1071,9 +1071,10 @@ direction/text-both-sides-inner-whitespace-kept] [fixture:
 direction/case-one-form]
 
 A U+2028 or U+2029 between `direction` and the value is printed as that one
-space too, except where the next paragraph keeps it, as
+space too, as
 [section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
-whitespace character between two units.
+whitespace character between two units, except where
+[Line separators](./sequence.md#line-separators) keeps it.
 
 [test: U+2028 between direction and its value in a requirement diagram] [test:
 U+2029 between direction and its value in a requirement diagram]

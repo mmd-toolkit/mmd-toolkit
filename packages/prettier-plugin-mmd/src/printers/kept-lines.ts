@@ -6670,10 +6670,9 @@ function staysBeforeValue(
     return isGraph || keepsLineBreakOf(source, statement, from, to)
   }
   // The value is a word. On a direction line of an ER and a requirement diagram,
-  // a separator before it stays where a `direction` follows later on the line,
-  // the only place where the callers ask about it. An agentflow diagram, whose
-  // direction line the other separator rules do not read, can print one as a
-  // space.
+  // a separator before it stays where a `direction` follows later on the line.
+  // An agentflow diagram, whose direction line the other separator rules do not
+  // read, can print one as a space.
   return (
     includesLineSeparator(textRead(source, from, to)) &&
     !(isGraph && printsSeparatorGapAsSpaces(source, from, to))
