@@ -555,6 +555,13 @@ function findDirectionSetters(source: Source): ReadonlySet<Node> {
   const found = new Set<Node>()
   // The ids whose first body is read; an empty id names no state.
   const ids = new Set<string>([""])
+  // mermaid.js names the region before a divider by the number of the divider
+  // in the text.
+  const regionIds = new Map<Node, string>()
+  walk(source.root.body, (node) => {
+    if (node.type === "StateDividerStatement")
+      regionIds.set(node, `divider-id-${regionIds.size + 1}`)
+  })
 
   /** Adds the last direction statement of `statements`. */
   function addLast(statements: readonly StateStatement[]): void {
@@ -564,31 +571,52 @@ function findDirectionSetters(source: Source): ReadonlySet<Node> {
     if (last !== undefined) found.add(last)
   }
 
-  addLast((source.root.body as StateDiagram).body)
-  // In source order, so that the first body of an id is met first.
-  walk(source.root.body, (node) => {
-    if (
-      node.type !== "StateCompositeStatement" &&
-      node.type !== "StateAliasDefinitionStatement"
-    )
-      return
-    const { id: name, body } = node
-    if (body === null) return
-    const id = name === null ? "" : textRead(source, ...name.range)
-    const dividers = body.flatMap((item, index) =>
-      item.type === "StateDividerStatement" ? [index] : [],
-    )
-    if (dividers.length > 0 && dividers.at(-1) !== body.length - 1) {
-      const starts = [0, ...dividers.map((index) => index + 1)]
-      for (const [region, start] of starts.entries())
-        addLast(body.slice(start, dividers[region] ?? body.length))
-    } else if (!ids.has(id)) {
-      addLast(body)
-    }
-    // A `[*]` names another state in each body.
-    if (id !== "[*]") ids.add(id)
-  })
+  /** Reads an undivided body, or a region, of the id `id`. */
+  function readBody(id: string, body: readonly StateStatement[]): void {
+    if (!ids.has(id)) addLast(body)
+    ids.add(id)
+    readBodiesIn(body, id)
+  }
 
+  /** Reads the bodies in `statements`, which stand in the state `parent`. */
+  function readBodiesIn(
+    statements: readonly StateStatement[],
+    parent: string,
+  ): void {
+    for (const statement of statements) {
+      if (
+        statement.type !== "StateCompositeStatement" &&
+        statement.type !== "StateAliasDefinitionStatement"
+      )
+        continue
+      const { id: written, body } = statement
+      if (body === null) continue
+      const name = written === null ? "" : textRead(source, ...written.range)
+      // `[*]` names one state for each parent.
+      const id = name === "[*]" ? `${parent}_start` : name
+      const last = body.findLast(
+        (item) => item.type === "StateDividerStatement",
+      )
+      if (last === undefined || last === body.at(-1)) {
+        readBody(id, body)
+        continue
+      }
+      ids.add(id)
+      let start = 0
+      for (const [index, item] of body.entries()) {
+        const regionId = regionIds.get(item)
+        if (regionId === undefined) continue
+        readBody(regionId, body.slice(start, index))
+        start = index + 1
+      }
+      // The last region has an id that no text can write: no id holds a space.
+      readBody(`after ${regionIds.get(last)!}`, body.slice(start))
+    }
+  }
+
+  const { body } = source.root.body as StateDiagram
+  addLast(body)
+  readBodiesIn(body, "root")
   directionSettersBySource.set(source, found)
   return found
 }

@@ -3196,6 +3196,13 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字
 [fixture: multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-in-a-composite-state-joined]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-second-body-joined]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-region-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-second-body-of-a-start-state-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-start-state-of-another-state-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-state-with-the-name-of-a-region-joined]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-later-direction-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-an-empty-line-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-directive-line-kept]
 [test: state: keeps the line break after direction where U+2028 ends the line of the value and the next line starts with one]
 
 引用符の中の改行は、そこにあるディレクティブの中のものを除き、印字でも残ります。
