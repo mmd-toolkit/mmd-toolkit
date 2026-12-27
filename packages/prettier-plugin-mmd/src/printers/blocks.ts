@@ -6,6 +6,7 @@ import type { MermaidAst } from "../parser.ts"
 import type { Gap, ItemLine, ItemRun } from "./gap.ts"
 import {
   printAccessibilityLine,
+  findSemicolonBeforeMovedClosing,
   printDescriptionBeforeSemicolon,
 } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
@@ -23,6 +24,7 @@ import {
   readGapElement,
   beforeLineBreak,
 } from "./gap.ts"
+import { separatorEndsTildeWord } from "./er-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
@@ -1707,6 +1709,37 @@ export function printBlock<Statement extends Positioned>(
       : undefined
   }
 
+  /**
+   * The part of the printed line of `stretch`, whose last statement is `last`,
+   * that the line rule is read on. The line ends with the stretch where the
+   * closing of the block moves off it. On the opening line of a container it
+   * is read from the first statement: the spacing of the header is not planned
+   * here, and the rule that ignores a `;` of this part ignores it on the whole
+   * line.
+   */
+  function lineRuleRangeOf(stretch: Stretch, last: Statement): Range {
+    const opensBlock = !bounds.isTopLevel && stretch.start === bounds.start
+    return [
+      opensBlock ? stretch.start : lineStartOf(source, last.range[0]),
+      movesClosingOff(stretch) ? stretch.end : lineEndOf(source, last.range[0]),
+    ]
+  }
+
+  /** Whether the closing of the block, where the stretch ends, leaves its line. */
+  function movesClosingOff(stretch: Stretch): boolean {
+    return (
+      !bounds.isTopLevel &&
+      stretch.end === bounds.end &&
+      splitsClosing(
+        source,
+        kept,
+        bounds.end,
+        rules.keptClosingJoin,
+        stretch.end,
+      )
+    )
+  }
+
   /** A gap that `keptGapEnd` keeps: as written, but for `keptGapEdits`. */
   function printKeptGap(start: number, end: number): Doc {
     return printWithEdits(
@@ -1820,8 +1853,9 @@ export function printBlock<Statement extends Positioned>(
    * The statements of a stretch before which the whitespace with a U+2028 or
    * U+2029 stays as written, since a space there would change the reading:
    * those that a `direction` follows with no other separator between, which a
-   * direction line would read from the statement before; and those on a line
-   * where a space can change which `;` the line rule ignores.
+   * direction line would read from the statement before; those where a `~` word
+   * of an ER diagram would run on; and those on a line where a space can change
+   * which `;` the line rule ignores.
    * Nothing is printed at the start of a line, so no separator stays there.
    * The other gaps are printed as any gap is (`printInlineGap`).
    */
@@ -1838,6 +1872,7 @@ export function printBlock<Statement extends Positioned>(
       const to = printedStartOf(statement)
       if (!keepsTrailingLineSeparators(source, from, to)) continue
       if (
+        separatorEndsTildeWord(source, from, to) ||
         (rules.keepsNoSeparatorForDirection !== true &&
           directionStretchesOf(source, to).some(
             ([start, end]) => start <= to && to <= end,
@@ -1979,19 +2014,23 @@ export function printBlock<Statement extends Positioned>(
             start: Math.max(stretch.start, lineStartOf(source, last.range[0])),
             keepsFollowing: staysAfterStretch(stretch, last),
           })
-    // Leave a container's opening line to the ordinary block layout. Its
-    // spacing can change when the closing `end` moves to its own line.
     // An ignored final `;` stands against the text or its last directive.
     const beforeSemicolon =
-      rules.editsBefore === undefined ||
-      (!bounds.isTopLevel && stretch.start === bounds.start)
+      rules.editsBefore === undefined || last === undefined
         ? undefined
         : printDescriptionBeforeSemicolon(
             source,
             covered.at(-2),
             last,
             rules.editsBefore,
+            lineRuleRangeOf(stretch, last),
           )
+    const leftSemicolon =
+      rules.editsBefore !== undefined &&
+      last !== undefined &&
+      movesClosingOff(stretch)
+        ? findSemicolonBeforeMovedClosing(source, last, stretch.end)
+        : undefined
     for (const [index, statement] of isWrittenBeforeBlock
       ? []
       : covered.entries()) {
@@ -2023,7 +2062,7 @@ export function printBlock<Statement extends Positioned>(
         (index === covered.length - 1
           ? descriptionLine
           : index === covered.length - 2
-            ? beforeSemicolon
+            ? beforeSemicolon?.colonForm
             : undefined) ?? docs[stretch.first + index],
       )
       position = rules.printedEnd(statement)
@@ -2079,7 +2118,9 @@ export function printBlock<Statement extends Positioned>(
         },
         keptInlineGapEnd,
         undefined,
-        rules.omittedRanges,
+        leftSemicolon === undefined
+          ? rules.omittedRanges
+          : [...(rules.omittedRanges ?? []), leftSemicolon],
         rules.relocatedWhitespace,
       )
     }

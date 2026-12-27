@@ -16624,6 +16624,48 @@ agentflow/kept-lines/style-before-global-description-block] [fixture:
 agentflow/kept-lines/description-before-flow-end] [fixture:
 agentflow/kept-lines/description-before-global-end]
 
+A block over several lines can stand before the `end` of its `subgraph`, `flow`
+or `global` on one line, as in `a style:#x };end`. Where its text is on one line
+and no directive stands before it, it takes the colon in the same formatting
+that moves `end` to the next line. A block that keeps its braces, with a
+directive before its text or with text on two lines, loses the `;`, which then
+ends the line, as where `end` is written on a later line. That `;` stays where a
+directive follows it, and where its line holds another `;`. Where that one
+stands after `style:#`, the line rule would ignore it instead.
+
+[fixture:
+flowchart/statements-one-per-line/multiline-description-before-subgraph-end-takes-colon]
+[fixture:
+agentflow/kept-lines/global-header-multiline-description-before-end-takes-colon]
+[fixture:
+agentflow/kept-lines/global-body-multiline-description-before-end-takes-colon]
+[fixture:
+agentflow/kept-lines/flow-header-multiline-description-before-end-takes-colon]
+[fixture:
+flowchart/statements-one-per-line/multiline-directive-description-before-subgraph-end]
+[fixture:
+flowchart/statements-one-per-line/multiline-two-line-description-before-later-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-directive-description-before-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-directive-before-brace-before-end]
+[fixture:
+agentflow/kept-lines/flow-header-multiline-two-line-description-before-end]
+[fixture:
+agentflow/kept-lines/global-body-multiline-directive-description-before-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-directive-description-spaces-before-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-description-semicolon-in-directive-before-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-description-directive-before-semicolon-before-end]
+[fixture:
+agentflow/kept-lines/global-header-multiline-description-directive-after-semicolon-kept]
+[fixture:
+agentflow/kept-lines/global-header-multiline-description-second-semicolon-kept]
+[fixture:
+flowchart/statements-one-per-line/multiline-description-semicolon-before-style-kept]
+
 With two [flowchart](./flowchart.md#statements-one-per-line) description blocks
 on one line, printing the first with a colon ends the line after its text. The
 line rule applies to each resulting line. After `A-->click;B["style:"];`, the
@@ -20358,10 +20400,14 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
 
     - The contents of strings read from the block on, including later strings.
       After respelling, the contents must be found among the original ones in
-      the same order. Otherwise it counts as a difference. The message of a
-      gitGraph commit and a pie label that an earlier value has in the written
-      text are not drawn, so they are not compared. A spelling that makes a pie
-      label equal to an earlier one counts as a difference.
+      the same order. Otherwise it counts as a difference. The whole list of
+      drawn strings after respelling is also compared with that of the printed
+      text. Whitespace that the layout adds where they have none counts as a
+      difference. A run of whitespace that gets longer or shorter does not,
+      since it is drawn as one space. The message of a gitGraph commit and a pie
+      label that an earlier value has in the written text are not drawn, so they
+      are not compared. A spelling that makes a pie label equal to an earlier
+      one counts as a difference.
 
       [fixture: pie/accessibility-lines/open-yaml-later-string-number-kept]
       [fixture:
@@ -20372,6 +20418,9 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
       [fixture: gitgraph/title-and-common-values/open-yaml-later-message-switch]
       [fixture:
       gitgraph/title-and-common-values/open-yaml-later-bare-message-switch]
+      [fixture: pie/accessibility-lines/open-yaml-later-string-layout-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-later-string-indentation-changed]
 
     This rule keeps no text if these compared values agree. It also keeps none
     if no block starts a comparison.
