@@ -4,6 +4,8 @@ import type {
   C4ElementStatement,
   C4RelationshipStatement,
   C4UpdateStatement,
+  ClassName,
+  ClassNamespaceStatement,
   Node,
   FlowchartSubgraphStatement,
   Range,
@@ -49,6 +51,7 @@ import {
   isLineSeparator,
   isStructural,
   isSpaceOrTab,
+  findStructuralTokenEndingBefore,
   isWordCharacter,
   isWhitespace,
   previousRead,
@@ -1135,33 +1138,42 @@ function hasArrow(node: Node): boolean {
 }
 
 /**
+ * The words of `classNameReserved` that only a statement starts with: after
+ * `class` and after `namespace` the lexer reads them as names, except
+ * `namespace` after `namespace` (diagrams/class.md, The class context and The
+ * namespace context).
+ */
+const classStatementWords: ReadonlySet<string> = new Set([
+  "accDescr",
+  "accTitle",
+  "call",
+  "class",
+  "classDef",
+  "classDiagram",
+  "namespace",
+  "style",
+])
+
+/**
  * The words that the lexer of a class diagram reads as a unit of its own where
- * they stand as a name, which a name between backquotes is not: the keywords of
- * the statements, the header word `classDiagram`, the targets of a link, `o` of
- * the aggregation, and the words that start a line of accessibility. A name of
- * one of them is rejected, or is read as another statement, without the
- * backquotes.
+ * they stand as a name, which a name between backquotes is not: those of
+ * `classStatementWords`, the other keywords, the targets of a link, and `o` of
+ * the aggregation. A name of one of them is rejected, or is read as another
+ * statement, without the backquotes.
  */
 const classNameReserved: ReadonlySet<string> = new Set([
+  ...classStatementWords,
   "_blank",
   "_parent",
   "_self",
   "_top",
-  "accDescr",
-  "accTitle",
-  "call",
   "callback",
-  "class",
-  "classDef",
-  "classDiagram",
   "click",
   "cssClass",
   "href",
   "link",
-  "namespace",
   "note",
   "o",
-  "style",
 ])
 
 /**
@@ -1179,6 +1191,33 @@ function className(text: string): string | undefined {
     !joinsDirectionLine(text)
     ? text
     : undefined
+}
+
+/**
+ * Whether a name between backquotes that follows letters, digits, or `_` of
+ * the name before it would make with them, without the backquotes, a word that
+ * is not read as a name where it stands (docs/class.md, Quotes).
+ */
+function joinsClassWord(
+  _before: string,
+  _after: string,
+  source: Source,
+  start: number,
+  _end: number,
+  node: Node,
+): boolean {
+  const { prefix, name } = node as ClassName | ClassNamespaceStatement
+  if (prefix === null || name.type !== "StringLiteral") return false
+  const head = textRead(source, prefix.range[0], start)
+  let from = head.length
+  while (isWordCharacter(head[from - 1])) from--
+  if (from === head.length) return false
+  const word = head.slice(from) + name.value
+  if (className(word) !== undefined) return false
+  if (!classStatementWords.has(word)) return true
+  if (node.type === "ClassNamespaceStatement") return word === "namespace"
+  const keyword = findStructuralTokenEndingBefore(source, node.range[0])
+  return keyword?.type !== "Keyword" || keyword.value !== "class"
 }
 
 /**
@@ -1581,8 +1620,10 @@ const quoteRules: Readonly<
     }),
   },
   C4BoundaryStatement: { arguments: c4Arguments },
-  ClassName: { name: bare(className) },
-  ClassNamespaceStatement: { name: bare(className) },
+  ClassName: { name: bare(className, { joins: joinsClassWord }) },
+  ClassNamespaceStatement: {
+    name: bare(className, { joins: joinsClassWord }),
+  },
   C4ElementStatement: { arguments: c4Arguments },
   C4RelationshipStatement: { arguments: c4Arguments },
   C4UpdateStatement: { arguments: c4Arguments },

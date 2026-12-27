@@ -2086,6 +2086,18 @@ in backquotes] [test: U+2028, a directive, and a comment after a name in
 backquotes] [test: U+2028, a directive, and a body with a comment after a name
 in backquotes]
 
+A backquote may open in the middle of a word, as in ``c`lass` ``. The ASCII
+letters, digits, and `_` that touch it make one word with the name, and the name
+keeps its backquotes also where that word is one of the words above, ends with
+`direction`, or starts with `TB`, `BT`, `RL`, or `LR`: ``A --> c`lass` `` stays,
+as do ``n`ote` : a`` and ``A.n`ote` : a``. After `class` and `namespace`
+mermaid.js reads `accDescr`, `accTitle`, `call`, `class`, `classDef`,
+`classDiagram`, and `style` as names, and after `class` also `namespace`, so
+there ``class c`lass` `` is printed `class class`.
+
+[fixture: quotes/names-that-complete-a-reserved-word-kept] [fixture:
+quotes/names-that-complete-a-word-read-as-a-name]
+
 The printer adds no quotes. Where the grammar needs a string, mermaid.js rejects
 the text without quotes: `class A["Label"]` is read and `class A[Label]` is
 rejected, and so are `note for B Text` and a cardinality without quotes

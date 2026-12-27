@@ -2317,6 +2317,20 @@ printer が別の行に置くので、その行の名前は数えません。
 [test: U+2028, a directive, and a comment after a name in backquotes]
 [test: U+2028, a directive, and a body with a comment after a name in backquotes]
 
+バッククォートは、``c`lass` `` のように語の途中で開くこともできます。
+開きのバッククォートに接する ASCII の英字、数字、`_` は、
+名前とつながって 1 語になります。
+その語が上に挙げた語の 1 つか、`direction` で終わるか、`TB`、`BT`、`RL`、
+`LR` で始まるときも、名前はバッククォートを残します。
+``A --> c`lass` `` はそのままで、``n`ote` : a`` と ``A.n`ote` : a`` も同じです。
+`class` と `namespace` の後では、mermaid.js は `accDescr`、`accTitle`、`call`、
+`class`、`classDef`、`classDiagram`、`style` と、
+`class` の後では `namespace` も名前として読むので、
+そこでは ``class c`lass` `` を `class class` と印字します。
+
+[fixture: quotes/names-that-complete-a-reserved-word-kept]
+[fixture: quotes/names-that-complete-a-word-read-as-a-name]
+
 printer は引用符を付けません。
 文法が文字列を要求する箇所では、mermaid.js は引用符のないテキストを拒否します。
 `class A["Label"]` は読まれ、`class A[Label]` は拒否されます。
