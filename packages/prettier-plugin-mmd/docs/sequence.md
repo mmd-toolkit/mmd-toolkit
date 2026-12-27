@@ -1673,8 +1673,11 @@ does not keep a `#` touching the `:` on the new line (see
 `participant A;participant B as style:#x` is printed as `participant A` and
 `participant B as style: #x`. A `;` inside a statement, as in the data block of
 `participant style@{;} as x:#59;`, starts no line, so the `style` before it
-counts and `x:#59;` is kept. A directive that stands between the `;` and the
-statement is printed on the line of the statement, so
+counts and `x:#59;` is kept. A `}` of a data block that goes from its row to a
+line of its own starts a line too: `participant A@{`, `style} as x:# y;` is
+printed with `} as x: # y;`. Where the [data block](#multi-line-values) stays as
+written, the `style` on the row of its `}` counts. A directive that stands
+between the `;` and the statement is printed on the line of the statement, so
 `participant A;%%{a;}%% participant B as style:#x` keeps `style:#x`. Statements
 that stay on one line are read together:
 `A->>B: style#59;;participant C as y:#z` keeps `y:#z`. A line break ends the
@@ -1693,7 +1696,12 @@ comments/hash-after-colon-after-directive-with-semicolon-kept] [fixture:
 comments/hash-after-colon-on-kept-line-kept] [fixture:
 comments/hash-after-colon-after-directive-before-separator-spaced] [fixture:
 comments/hash-after-colon-before-directive-over-lines-spaced] [test: sequence: a
-hash comment after a colon, after a separator and U+2028]
+hash comment after a colon, after a separator and U+2028] [fixture:
+comments/hash-after-colon-after-data-block-closing-spaced] [fixture:
+comments/hash-after-colon-before-data-block-closing-with-tab-width-zero-kept]
+[fixture:
+comments/hash-after-colon-before-data-block-closing-with-use-tabs-kept]
+[fixture: comments/hash-after-colon-after-data-block-below-directive-kept]
 
 In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
@@ -3191,12 +3199,18 @@ indenting them can make the YAML fail; blocks with multiple text lines keep
 their columns. The shared conditions also keep inline-opening blocks, directives
 inside a block, kept lines and `tabWidth: 0` unchanged. They avoid changing the
 first line's relative margin or a directive's text and preserve whole kept
-lines.
+lines. A block also stays as written where its `}`, moved to a line of its own,
+would leave a `#` comment after it to be read as an entity: in
+`participant A@{`, `style} as x:#59;`, mermaid.js drops the `;` while `style`
+stands on the line, and reads `#59;` once it does not. A `#59;` inside a longer
+comment, as in `x # a#59;`, stays a part of that comment, and the block moves.
 
 [fixture: multi-line-values/data-multiple-lines-kept] [fixture:
 multi-line-values/data-inline-and-directive-kept] [fixture:
 multi-line-values/data-kept-body-line] [fixture:
-multi-line-values/data-zero-width-kept]
+multi-line-values/data-zero-width-kept] [fixture:
+multi-line-values/data-closing-before-entity-comment-kept] [fixture:
+multi-line-values/data-closing-before-entity-inside-comment]
 
 Comments, directives, blank lines and empty description blocks around the data
 keep their own rules. CRLF and CR follow `endOfLine`; Unicode separators inside

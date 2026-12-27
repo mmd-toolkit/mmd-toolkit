@@ -7,7 +7,11 @@ import { findNodes, minOf } from "./collections.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGap, readRunOnItsLine } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import { lineEndOf, lineStartOf } from "./kept-lines.ts"
+import {
+  lineEndOf,
+  lineStartOf,
+  readsCommentAsEntityFrom,
+} from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import { isNameLikeDataBlock } from "./sequence-name-blocks.ts"
@@ -386,16 +390,15 @@ export function formatDataBlocks(
     const padded = isOneLine(source.text.slice(...block.range))
       ? padDataBlock(source, all, index, placement.kept)
       : undefined
+    const plan = planDataBlockMove(source, all, index, placement, brace)
     const column =
-      isOneLine(source.text.slice(...block.range)) ||
-      !movesLines(placement) ||
-      touchesBlock(source, all, index)
+      plan === undefined
         ? undefined
         : columnOfOpeningLine(source, layout, block, placement, closed)
     const moved =
-      column === undefined
+      plan === undefined || column === undefined
         ? undefined
-        : moveDataBlock(source, block, column, placement, brace)
+        : moveDataBlock(plan, column, placement.tabWidth)
     const doc =
       (padded === undefined
         ? moved?.doc
@@ -674,7 +677,7 @@ function blockScalarIndicators(rows: readonly string[]): string[] {
  * `tabWidth`, and a statement that can be printed as written never gets here
  * (see `printStatementAsWritten`; docs/flowchart.md, Data blocks).
  */
-function movesLines(placement: DataBlockPlacement): boolean {
+function movesLines(placement: Pick<DataBlockPlacement, "tabWidth">): boolean {
   return placement.tabWidth !== 0
 }
 
@@ -1002,14 +1005,32 @@ function trimSpacesAndTabs(text: string): string {
   return text.slice(start, end)
 }
 
+/** How a block of several lines moves (see `planDataBlockMove`). */
+interface DataBlockMove {
+  /** The line of the `{`. */
+  readonly opening: string
+  /** The lines between the lines of the `{` and of a `}` alone on its line. */
+  readonly body: readonly string[]
+  /** The count of spaces at the start of each line of `body`. */
+  readonly margins: readonly number[]
+  /** The indices of the lines of `body` that hold text and not spaces only. */
+  readonly textLines: readonly number[]
+  /** The smallest margin of the lines that hold text. */
+  readonly shallowest: number
+  /** Whether the printed `}` is alone on its line. */
+  readonly closesAlone: boolean
+  /** Whether the `}` follows text as written and goes to a line of its own. */
+  readonly leavesRow: boolean
+}
+
 /**
- * The block printed with every line moved by the same number of spaces, so
- * that the shallowest line that holds text stands one level inside the
- * statement, and its closing `}`, where it stands on a line of its own, at
- * the column of the statement, in spaces; undefined where the block stays as
- * written. The lines stay literal lines: a literal block scalar reads their
- * trailing whitespace. A block moves only if
+ * How the block at `blockIndex` moves, or undefined where it stays as written.
+ * It is decided without the column that the lines move to, so that the offset
+ * where a printed line starts can be told before the statement is laid out (see
+ * `findMovedClosing`). A block moves only if
  *
+ * - it is written on several lines, the lines of a block can move (see
+ *   `movesLines`), and it touches no other block (see `touchesBlock`);
  * - a line break follows the `{`: the first line counts its columns from the
  *   `{`, the later lines from the start of the line, so moving the later lines
  *   alone changes the reading of the first;
@@ -1026,27 +1047,29 @@ function trimSpacesAndTabs(text: string): string {
  *   than the shallowest line that holds text: the whitespace before it is a
  *   line of the text, and a deeper one would be lost when the `}` moves;
  * - no line of the block, nor the line that the block starts on, is a kept
- *   line (see `KeptLines`).
- *
- * `column` is that of the line of the `{`, where the `}` goes; the lines go one
- * level inside it.
+ *   line (see `KeptLines`);
+ * - a `}` that goes to a line of its own leaves no comment after it to be read
+ *   as an entity (see `readsCommentAsEntityFrom`).
  *
  * A `}` after text is printed on a line of its own, without the spaces and tabs
  * before it, which stay where the block holds a literal or folded scalar, since
  * they can be a part of it. Where the block holds `|+` or `>+`, which keeps
  * every line break at its end, the `}` stays: a line break before it would be a
- * part of the value. `closesAlone` says whether the printed `}` is alone on its
- * line.
+ * part of the value.
  */
-function moveDataBlock(
+function planDataBlockMove(
   source: Source,
-  block: Node,
-  column: number,
-  placement: DataBlockPlacement,
+  blocks: readonly Node[],
+  blockIndex: number,
+  placement: Pick<DataBlockPlacement, "kept" | "tabWidth">,
   brace: number | null,
-): { readonly doc: Doc; readonly closesAlone: boolean } | undefined {
+): DataBlockMove | undefined {
+  const block = blocks[blockIndex]
   const text = source.text.slice(...block.range)
   if (
+    isOneLine(text) ||
+    !movesLines(placement) ||
+    touchesBlock(source, blocks, blockIndex) ||
     text.includes("%%{") ||
     holdsKeptLine(source, block.range, placement.kept)
   )
@@ -1071,6 +1094,9 @@ function moveDataBlock(
   const scalars = blockScalarIndicators(body)
   const closesAlone =
     alone || !scalars.some((indicator) => indicator.includes("+"))
+  const leavesRow = !alone && closesAlone
+  if (leavesRow && readsCommentAsEntityFrom(source, block.range[1] - 1))
+    return undefined
   // A tab or another whitespace character before the `}` is a character of its
   // line, which the checks of the rows below read.
   const afterText = !alone && !isWhitespace(last[closing])
@@ -1112,12 +1138,39 @@ function moveDataBlock(
     // the shallowest line, and a line with spaces of its own where it is wider.
     if (closing > shallowest) return undefined
   }
-  const shift = column + placement.tabWidth - shallowest
+  return {
+    opening,
+    body,
+    margins,
+    textLines,
+    shallowest,
+    closesAlone,
+    leavesRow,
+  }
+}
+
+/**
+ * The block printed with every line moved by the same number of spaces, so
+ * that the shallowest line that holds text stands one level inside the
+ * statement, and its closing `}`, where it stands on a line of its own, at
+ * the column of the statement, in spaces. The lines stay literal lines: a
+ * literal block scalar reads their trailing whitespace. `column` is that of the
+ * line of the `{`, where the `}` goes; the lines go one level inside it.
+ * `closesAlone` says whether the printed `}` is alone on its line.
+ */
+function moveDataBlock(
+  plan: DataBlockMove,
+  column: number,
+  tabWidth: number,
+): { readonly doc: Doc; readonly closesAlone: boolean } {
+  const { opening, body, margins, textLines, shallowest, closesAlone } = plan
+  const holdsText = new Set(textLines)
+  const shift = column + tabWidth - shallowest
   // A line of only spaces is moved too, so that it keeps its width beyond the
   // indentation of a literal block scalar; one that the shift leaves without
   // width becomes empty, as does an empty line.
   const moved = body.map((row, index) =>
-    holdsText(index)
+    holdsText.has(index)
       ? " ".repeat(margins[index] + shift) + row.slice(margins[index])
       : " ".repeat(Math.max(0, row.length === 0 ? 0 : row.length + shift)),
   )
@@ -1133,6 +1186,49 @@ function moveDataBlock(
     docs.push(literalline, " ".repeat(column), "}")
   }
   return { doc: docs, closesAlone }
+}
+
+/**
+ * The offset of the `}` that goes from the row it follows to a line of its own,
+ * where that row is the line of `offset` and the `}` stands before it, or
+ * undefined. It answers for a diagram in which no line break of a statement
+ * before its block is in a name or a keyword, as a sequence diagram: there only
+ * a directive leaves the column of the line of the `{` unknown (see
+ * `columnOfOpeningLine`).
+ */
+export function findMovedClosing(
+  source: Source,
+  offset: number,
+  placement: Pick<
+    DataBlockPlacement,
+    "kept" | "tabWidth" | "useTabs" | "diagramStatements"
+  >,
+): number | undefined {
+  const all = dataBlocksOf(source)
+  const line = lineStartOf(source, offset)
+  const index = findFirstIndex(all, (block) => block.range[1] > line)
+  const block = all[index]
+  if (block === undefined || block.range[1] > offset) return undefined
+  if (
+    planDataBlockMove(source, all, index, placement, null)?.leavesRow !== true
+  )
+    return undefined
+  const { starts } = statementStretchesOf(source, placement.diagramStatements)
+  const statement =
+    starts[findFirstIndex(starts, (start) => start > block.range[0]) - 1]
+  const lineFeed = source.text.lastIndexOf("\n", block.range[0])
+  if (
+    (lineFeed >= statement &&
+      findDirectiveRangeAt(source, lineFeed) !== undefined) ||
+    keepsStatementAsWritten(
+      source,
+      [statement, block.range[1]],
+      placement.useTabs,
+      placement.diagramStatements,
+    )
+  )
+    return undefined
+  return block.range[1] - 1
 }
 
 /** Whether the line of a range's start or one of its lines is a kept line. */
