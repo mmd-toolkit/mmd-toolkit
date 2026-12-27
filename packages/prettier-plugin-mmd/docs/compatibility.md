@@ -18702,6 +18702,48 @@ class/multi-line-statements/title-colon-on-own-line-after-a-directive-joined]
 [fixture:
 state/composite-states/brace-after-a-directive-before-a-direction-joined]
 
+The line that holds the `{` of an `accDescr` block ends for this at the `}`
+where the formatter breaks the line there. So in a flowchart, `accDescr %%{x}%%`
+with `{a} direction TB` on the next line is printed `accDescr %%{x}%%: a`, with
+`direction TB` on a line of its own. The braces of an empty block are joined the
+same way.
+
+[fixture: flowchart/direction/block-after-a-directive-before-a-direction-line]
+[fixture:
+flowchart/direction/empty-block-after-a-directive-before-a-direction-line]
+[fixture: flowchart/direction/braced-directive-before-a-direction-line]
+[fixture:
+flowchart/direction/swimlane-block-after-a-directive-before-a-direction-line]
+[fixture: flowchart/direction/block-before-a-directive-and-a-direction-line]
+[fixture: flowchart/direction/block-before-a-direction-line-with-a-semicolon]
+[fixture: er/direction/block-after-a-directive-before-a-direction-line]
+[fixture: requirement/direction/block-after-a-directive-before-a-direction-line]
+[fixture:
+state/multi-line-statements/block-after-a-directive-before-a-direction-line]
+[test: U+2028 between a flowchart description block after a directive and its
+direction line] [test: U+2028 before the brace of an empty flowchart description
+block before a direction line]
+
+Where the formatter does not break the line there, the whole line is read. So
+the line break after the directive stays where that line holds `direction` and a
+direction, as before `{a}; direction TB` and, in a class diagram, before
+`{} direction LR`. In a flowchart the formatter does not break the line before a
+direction line that starts with `%%`, as `%% direction TB`, which would be a
+comment on a line of its own. `%%{ }%%` starts no comment, so `{a}` and
+`%%{ }%% direction TB` after it are printed on two lines.
+
+[fixture:
+flowchart/direction/block-before-a-semicolon-and-a-direction-line-kept]
+[fixture:
+class/direction-lines/empty-block-after-a-directive-before-a-direction-line-kept]
+[fixture:
+class/direction-lines/empty-block-after-a-directive-before-a-class-joined]
+[fixture: flowchart/direction/block-before-a-percent-direction-line-kept]
+[fixture:
+flowchart/direction/block-before-a-directive-and-a-percent-direction-line-kept]
+[fixture: flowchart/direction/block-before-braced-percents-and-a-direction]
+[fixture: er/direction/block-before-braced-percents-and-a-direction]
+
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]
 [fixture: c4/boundary-bodies/brace-comment-after-directive-line-kept] [fixture:

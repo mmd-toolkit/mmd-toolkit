@@ -13305,6 +13305,20 @@ describe("a flowchart with a line separator", () => {
   it.each(flowchartExamples)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
+
+  it("U+2028 between a flowchart description block after a directive and its direction line", async () => {
+    await expectKept(
+      "flowchart LR\nsubgraph S\naccDescr %%{b}%%\n{style:#x}\u2028direction TB\nend\n",
+      "flowchart LR\n  subgraph S\n    accDescr %%{b}%%: style:#x\n    direction TB\n  end\n",
+    )
+  })
+
+  it("U+2028 before the brace of an empty flowchart description block before a direction line", async () => {
+    await expectKept(
+      "flowchart LR\nsubgraph S\naccDescr %%{b}%%\n\u2028{} direction TB\nend\n",
+      "flowchart LR\n  subgraph S\n    accDescr %%{b}%% {}\n    direction TB\n  end\n",
+    )
+  })
 })
 
 describe("a block that ends with a line separator after its closing word", () => {
