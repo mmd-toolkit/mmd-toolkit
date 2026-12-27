@@ -19037,6 +19037,12 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: class/labels/semicolon-line-kept]
 [fixture: state/descriptions-and-labels/semicolon-line-kept]
 
+行の `;` がすべて閉じたディレクティブの中にあるとき、その行の文は、
+`;` のない行の文と同じように別の行に分けます。
+mermaid.js は、行を読む前にディレクティブを取り除くためです。
+
+[fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
+
 行の規則が無視する `;` の後ろに、行末まで何があっても、
 その前のテキストをどう印字するかは、変わりません。
 後ろにあるのが空白でも、閉じたディレクティブでも、行をまたぐディレクティブでも、

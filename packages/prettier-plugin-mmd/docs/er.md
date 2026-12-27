@@ -4737,6 +4737,8 @@ the two.
 [test: ER: U+2028 between two entities] [test: ER: a space and U+2028 between
 two entities] [test: ER: U+2028 and a space between two entities] [test: ER:
 U+2028 and a line break between two entities] [test: ER: U+2029 between two
+entities] [test: ER: U+2028 and a tab between two entities] [test: ER: a tab and
+U+2028 between two entities] [test: ER: a line break and U+2028 between two
 entities]
 
 A U+2028 inside the name of an entity of an ER diagram stays as written: leaving

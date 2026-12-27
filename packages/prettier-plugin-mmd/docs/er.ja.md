@@ -4562,6 +4562,9 @@ ER 図では、空白そのものを読む規則を除き、これらは名前�
 [test: ER: U+2028 and a space between two entities]
 [test: ER: U+2028 and a line break between two entities]
 [test: ER: U+2029 between two entities]
+[test: ER: U+2028 and a tab between two entities]
+[test: ER: a tab and U+2028 between two entities]
+[test: ER: a line break and U+2028 between two entities]
 
 ER 図のエンティティの名前の中の U+2028 は、書かれたまま残します。
 U+2028 を消すと、

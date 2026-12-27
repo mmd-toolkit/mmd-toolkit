@@ -18899,6 +18899,12 @@ flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
 
+Where every `;` of a line stands in a closed directive, its statements are split
+as those of a line without a `;` are, since mermaid.js removes a directive
+before it reads the line.
+
+[fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
+
 What follows a `;` that the line rule ignores, up to the end of its line, does
 not decide how the text before it is printed, whether it is whitespace, a closed
 directive, a directive that holds a line break, or a comment. A `%%` after the

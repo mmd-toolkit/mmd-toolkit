@@ -13021,6 +13021,21 @@ const betweenStatementsExamples: readonly (readonly [
     "erDiagram\n  A {}\n  \u2028\n  B {}\n",
   ],
   [
+    "ER: U+2028 and a tab between two entities",
+    "erDiagram\nA {\n}\u2028\tB {\n}\n",
+    "erDiagram\n  A {}\n  \u2028\n  B {}\n",
+  ],
+  [
+    "ER: a tab and U+2028 between two entities",
+    "erDiagram\nA {\n}\t\u2028B {\n}\n",
+    "erDiagram\n  A {}\n  \u2028B {}\n",
+  ],
+  [
+    "ER: a line break and U+2028 between two entities",
+    "erDiagram\nA {\n}\n\u2028B {\n}\n",
+    "erDiagram\n  A {}\n  \u2028B {}\n",
+  ],
+  [
     "gantt: U+2028 between statements of a line printed as written",
     "gantt\naccDescr {style:#x;}\u2028section s\n",
     "gantt\n  accDescr {style:#x;}\u2028section s\n",
