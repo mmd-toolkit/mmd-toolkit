@@ -72,6 +72,7 @@ import {
   findFirstIndex,
   findSeparatorGapAround,
   findTokensBetween,
+  findCommentEndingAt,
   findTriviaAt,
   isSeparatorGapBeforeMark,
 } from "./source.ts"
@@ -439,8 +440,9 @@ function readNameAroundIgnoredSemicolons(
 /**
  * The directives, touching one another, that end the range of `name` where
  * only spaces and tabs follow them up to the end of the line, and a space or
- * tab stands before them. The range takes them and that whitespace in only
- * because of the whitespace at the end of the line, so the name is read as
+ * tab stands before them, or an ignored `;` after a name that holds no
+ * directive or comment before it. The range takes them and that whitespace in
+ * only because of the whitespace at the end of the line, so the name is read as
  * without them (docs/agentflow.md, Names and headings).
  */
 function findDirectivesClosingLine(
@@ -461,7 +463,10 @@ function findDirectivesClosingLine(
     first--
   const closing = directives.slice(first)
   const position = closing.at(0)?.start
-  return position !== undefined && isSpaceOrTab(source.text[position - 1])
+  if (position === undefined) return []
+  return isSpaceOrTab(source.text[position - 1]) ||
+    (source.ignoredSemicolons.has(position - 1) &&
+      findTriviaBetween(source, start, position).length === 0)
     ? closing
     : []
 }
@@ -667,6 +672,28 @@ export function endsWithBlankName(
     isBlankName(source, statement.name) &&
     endsWithSpaceOrTab(source.text.slice(...statement.name.range))
   )
+}
+
+/**
+ * Whether the name that ends a statement has no text of its own, so that the
+ * space after it is its text, or ends a click id, and stays before a `;` that
+ * the line rule ignores (docs/agentflow.md, Names and headings).
+ */
+export function needsSpaceAfterName(
+  source: Source,
+  statement: AgentflowStatement,
+): boolean {
+  if (
+    (statement.type !== "AgentflowConnectorStatement" &&
+      statement.type !== "AgentflowFlowStatement") ||
+    statement.name === null ||
+    statement.title !== null ||
+    statement.data.length > 0
+  )
+    return false
+  const textEnd = findNameTextEnd(source, ...statement.name.range)
+  const needs = readNameNeeds(source, statement.name, textEnd)
+  return needs.needsText || needs.endsInClick
 }
 
 /** `findHeadingNameEnd` before the rule for a name of whitespace alone. */
@@ -1317,16 +1344,23 @@ export function isReadOnSplitLine(source: Source, offset: number): boolean {
   return !isIgnoredByLineRule(source, offset, from)
 }
 
+/** Where the text before `offset` ends, without spaces and tabs. */
+function endOfTextBefore(source: Source, offset: number): number {
+  let end = offset
+  while (isSpaceOrTab(source.text[end - 1])) end--
+  return end
+}
+
 /**
  * The `;` from `start` to `end` that the line rule ignores as written and reads
  * where the printed line runs from `from` to `lineEnd`, as where a statement
  * moves to a line of its own or a line is split after a description block, and
- * that then change what the text before them is: one that ends
- * an entity (common.md, Entities), or that a name ending in a click reads as
- * its own text (diagrams/agentflow.md, Names, strings, and click text). A `;`
- * of a comment is not among them, since a comment holds it either way. Only the
- * line of `from` is printed otherwise than as written, so none of a later line
- * is among them.
+ * that then change what the text before them is: one that ends an entity, also
+ * across spaces and tabs, which are not printed (common.md, Entities), or that a
+ * name ending in a click reads as its own text (diagrams/agentflow.md, Names,
+ * strings, and click text). A `;` of a comment, or one right after a comment, is
+ * not among them, since the comment holds it. Only the line of `from` is printed
+ * otherwise than as written, so none of a later line is among them.
  */
 export function findSemicolonsReadFrom(
   source: Source,
@@ -1340,8 +1374,10 @@ export function findSemicolonsReadFrom(
     (offset) =>
       start <= offset &&
       offset < last &&
-      (endsEntityName(source, offset) || joinsClickName(source, offset)) &&
+      (endsEntityName(source, endOfTextBefore(source, offset)) ||
+        joinsClickName(source, offset)) &&
       findTriviaAt(source, offset)?.type !== "Comment" &&
+      findCommentEndingAt(source, offset + 1) === undefined &&
       !isIgnoredByLineRule(source, offset, from, lineEnd),
   )
 }

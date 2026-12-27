@@ -8,7 +8,6 @@ import type {
   ErStatement,
   ErSubgraphStatement,
   Range,
-  Token,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printedToken } from "./spelling.ts"
@@ -23,21 +22,21 @@ import {
 } from "./blocks.ts"
 import {
   erStatementLines,
+  erStretchRules,
   findErClassNameGaps,
   findErKeptLines,
   isDirectionBroughtToTheColon,
-  isNameWhitespace,
+  printedErEnd,
+  startsBlockAfterJoinedLine,
   followsSplitKeyword,
 } from "./er-kept-lines.ts"
 import {
   classifyErStatement,
   findAttributeBraces,
-  endBeforeTriviaAfterSeparators,
-  findDroppedSeparator,
   findEmptyBlockClosingGap,
+  findSubgraphEnd,
   findSubgraphHeaderEnd,
   hasAttributeBlock,
-  isBlockAfterJoinedLine,
   keepsEmptyBlockLines,
   isEmptyAttributeBlock,
   touchesKeywordWithDash,
@@ -47,23 +46,17 @@ import {
   layoutErStatement,
   layoutSubgraphOpening,
 } from "./er-layout.ts"
-import { expectToken, layoutKeywordHeader, toAsciiLowerCase } from "./layout.ts"
+import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import {
-  findCommentAfter,
   isDroppedSemicolon,
-  isFirstOnItsLine,
   joinsIntoUnreadDirectionLine,
-  lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import { narrowPath } from "./paths.ts"
 import type { Source } from "./source.ts"
 import {
-  findTokenEndingBefore,
   findTokenStartingAt,
-  findTriviaAt,
-  findTriviaBetween,
   isSpaceOrTab,
   isLineSeparator,
   isWhitespace,
@@ -252,7 +245,7 @@ function printSubgraph(
       printAfterErEnd(
         source,
         closing.range[1],
-        printedErEnd(source, statement),
+        printedErEnd(source, statement, findErKeptLines(source)),
       ),
     ],
     depth,
@@ -276,69 +269,6 @@ function printAfterErEnd(source: Source, from: number, end: number): Doc {
     }
   }
   return printAsWritten(source, from, end)
-}
-
-/**
- * The end of the printed statement, including the whitespace characters that
- * are no space or tab (`isNameWhitespace`: a U+2028, a U+2029, a U+00A0, and
- * the others) after the `end` of a subgraph, through the last of them before a
- * comment or a directive, or no extension where another statement follows on
- * the line. The block consumes exactly what the closing prints, so a following
- * written gap cannot print them again. `end` followed by a U+2028 is the
- * keyword to the pinned lexer, and one name to a version that counts
- * (docs/er.md, Line separators). A `classDef` or `style` statement ends right
- * before the comment or the directive that follows it on its line, where the
- * gap between them holds a U+2028 or a U+2029 (see
- * `endBeforeTriviaAfterSeparators`), and at the end of its last style where a
- * comment line stands between that and a `;` that is dropped: the block then
- * prints the comment lines as between two statements (docs/er.md, Semicolons
- * at the end of a style statement).
- */
-function printedErEnd(source: Source, statement: ErStatement): number {
-  const from = statement.range[1]
-  if (
-    statement.type === "ErStyleStatement" ||
-    statement.type === "ErClassDefStatement"
-  ) {
-    const last = statement.styles.at(-1)
-    // A line that is printed as written keeps the character, so the statement
-    // does not end before it (docs/er.md, Semicolons at the end of a style
-    // statement).
-    const kept = findErKeptLines(source)
-    const line = lineStartOf(source, statement.range[0])
-    const separator =
-      last === undefined || kept.joined.has(line) || kept.verbatim.has(line)
-        ? -1
-        : findDroppedSeparator(source, last, from)
-    if (separator >= 0 && findCommentAfter(source, separator) !== undefined)
-      return separator
-    const semicolon = findTokenEndingBefore(source, from)
-    if (
-      last !== undefined &&
-      semicolon?.value === ";" &&
-      isDroppedSemicolon(source, semicolon.range[0]) &&
-      findTriviaBetween(source, last.range[1], semicolon.range[0]).some(
-        (item) => item.type === "Comment",
-      )
-    )
-      return last.range[1]
-    return endBeforeTriviaAfterSeparators(source, statement)
-  }
-  if (statement.type !== "ErSubgraphStatement") return from
-  const lineEnd = lineEndOf(source, from)
-  let end = from
-  for (let position = from; position < lineEnd; position++) {
-    position = skipRemoved(source, position)
-    if (
-      position >= lineEnd ||
-      findTriviaAt(source, position)?.type === "Comment"
-    )
-      break
-    const character = source.text.charAt(position)
-    if (!isWhitespace(character)) return from
-    if (isNameWhitespace(character)) end = position + 1
-  }
-  return end
 }
 
 /**
@@ -440,41 +370,6 @@ function printEmptyBlockOverLines(
   ]
 }
 
-/** The `end` that closes a subgraph: its last token. */
-function findSubgraphEnd(
-  source: Source,
-  statement: ErSubgraphStatement,
-): Token {
-  const closing = expectToken(
-    findTokenEndingBefore(source, statement.range[1]),
-    "the `end` of a subgraph",
-  )
-  if (toAsciiLowerCase(closing.value) !== "end") {
-    throw new Error(
-      `prettier-plugin-mmd: expected the \`end\` of a subgraph, found ${JSON.stringify(closing.value)} at offset ${closing.range[0]}`,
-    )
-  }
-  return closing
-}
-
-/**
- * Whether a statement is an entity whose attribute block lies outside the line
- * that a joining region joins, and that stands after another statement on that
- * line: the line up to it is printed as written, and it is printed after the
- * gap before it as written, with its block as any entity does (see
- * `isBlockAfterJoinedLine`).
- */
-function startsBlockAfterJoinedLine(
-  source: Source,
-  statement: ErStatement,
-): boolean {
-  return (
-    statement.type === "ErEntityStatement" &&
-    isBlockAfterJoinedLine(source, statement) &&
-    !isFirstOnItsLine(source, statement.range[0])
-  )
-}
-
 /**
  * The block rules of the statements of an ER diagram and of a subgraph (see
  * `BlockRules`): a subgraph and an entity statement with an attribute block
@@ -494,7 +389,7 @@ function statementBlockRules(
 ): BlockRules<ErStatement> {
   return {
     ...erStatementLines(source),
-    printedEnd: (statement) => printedErEnd(source, statement),
+    ...erStretchRules(source, findErKeptLines(source)),
     writtenReplacements: (statement) => {
       if (statement.type === "ErSubgraphStatement") {
         return subgraphEmptyBlockReplacements(source, statement)
@@ -507,8 +402,6 @@ function statementBlockRules(
       touchesKeywordWithDash(source, statement.range[0]) ||
       followsSplitKeyword(source, statement.range[0]) ||
       findErClassNameGaps(source).has(statement.range[0]) ||
-      startsBlockAfterJoinedLine(source, statement),
-    endsStretchBefore: (statement) =>
       startsBlockAfterJoinedLine(source, statement),
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
@@ -595,6 +488,7 @@ function attributeBlockRules(
         new Set(),
         opening.range[1],
       ),
+    keepsNoSeparatorForDirection: true,
     printedEnd: (item) => item.range[1],
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,

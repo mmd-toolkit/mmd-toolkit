@@ -54,17 +54,48 @@ mermaid.js はコロンのない `gitGraph LR` を拒否するためです。
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
-隠れた YAML ブロックが前にあるコロンは、ほかのコロンと同じく除きます。
-対象にする版は、コロンの有無にかかわらず見出しを同じに読むか、
-どちらも拒否するためです。
+隠れた YAML ブロックが前にあるコロンは、通常は除きます。
 `gitGraph ---`、ブロック、`--- :` は、
 `---` のままコロンなしで印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+この形では、対象の版はコロンの有無で同じに読むか、両方を拒否します。
 見出しの綴りは、[規則 3](./printed-form.ja.md#3-綴り)が与える形です。
 mermaid.js の文書の例は、コロンなしで 30 回、コロンつきで 2 回書いています。
 
 [fixture: gitgraph/header/header-yaml-before-colon]
+
+10.9.8 は、コロン前の隠れた YAML を図のテキストとして読む場合があります。
+アクセシビリティの題と説明の最後の値を比べます。
+ブロックの中で開き、その中で閉じない文字列も比べます。
+開いたままの節ごとに、その終わりより後の本文も比べます。
+最初の文の前では、何も開いていなくてもブロックからの本文すべてを比べます。
+後の 2 つの比較には、整形の表記の書き換えを先に適用します。
+`options` の外のアクセシビリティ文とコメントを除きます。
+`options` の中では、文字列内も含め空白をすべて除きます。
+その外では、文字列の外の空白を除きます。
+ブロック以降の文字列の中身も比べます。
+表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+現れないものがあれば、違いに数えます。
+gitGraph の commit のメッセージは比べません。
+比較に違いがあれば、コロンを含めて図全体を書かれたまま残します。
+
+[fixture: gitgraph/header/header-yaml-open-id-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-tag-colon-kept]
+[fixture: gitgraph/header/header-yaml-empty-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-empty-title-before-first-commit-kept]
+[fixture: gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
+[fixture: gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-colon-open-yaml-later-string-switch-kept]
+[fixture: title-and-common-values/open-yaml-later-message-switch]
+[fixture: title-and-common-values/open-yaml-later-bare-message-switch]
+
+どの比較にも違いがなければ、方向のない見出しのコロンを除きます。
+
+[fixture: gitgraph/header/header-yaml-options-colon-removed]
+[fixture: gitgraph/header/header-yaml-options-string-spaces-colon-removed]
+[fixture: gitgraph/header/header-yaml-closed-title-colon-removed]
 
 ブロックの後の、単独の行にあるコロンは、その前の改行と一緒に除くので、
 空の行は残りません。
@@ -88,6 +119,7 @@ Prettier はブロックの先頭に空行を残さないので、
 [fixture: gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end]
 [fixture: gitgraph/header/header-yaml-colon-on-its-own-line]
 [corpus fixture: gitgraph/header-hidden-before-colon]
+[fixture: gitgraph/header/header-yaml-read-as-text-colon-on-its-own-line]
 
 隠れた形の隙間と保護された見出し・本文の境界は保持します。
 そのような形がヘッダーの行に残す最初の文に、除くコロンが接していたときは、
@@ -898,9 +930,9 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
 
   ブロックは、最初に本文として読むものから一続きに読みます。
   後のブロックの先頭から読み直しません。
-  文字列や区間が開いたままなら、10.9.8 が読む本文の次の 3 つが、
-  通常の配置でも入力と同じときだけ、通常の配置を印字します。
-  1 つでも変わると、その版の図が変わりうるためです。
+  文字列や区間が開いたままなら、次の比較で違いがないときだけ、
+  通常の配置を印字します。
+  違いがあれば、その版の図が変わりうるためです。
   同じでなければ、何かが開いたままの最初のブロックから末尾まで残します。
   その範囲の説明ブロックは、`accDescr:` に書き換えません。
 
@@ -933,6 +965,14 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   - ブロックの中で開き、その中で閉じない文字列。
 
     [fixture: title-and-common-values/quoted-yaml-kept]
+
+  - そのブロック以降で読む文字列の中身。
+    後で開く文字列も含みます。
+    表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+    現れないものがあれば、違いに数えます。
+    gitGraph の commit のメッセージは描かれないので、比べません。
+
+    [fixture: title-and-common-values/open-yaml-later-string-switch-kept]
 
 - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
   ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。

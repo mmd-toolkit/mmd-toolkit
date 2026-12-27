@@ -583,6 +583,52 @@ statements-one-per-line/description-before-member-after-directive] [fixture:
 statements-one-per-line/description-gap-before-member] [fixture:
 statements-one-per-line/style-before-empty-description-member]
 
+Elsewhere, where writing a block as `accDescr:`, or ending the line after it,
+would change which `;` the line rule ignores, the block keeps its braces, unless
+the only such `;` is one that is left out where the line is split, as described
+below. Where the statements of the line stay on one line, as after a `click`,
+and no `end` moves from it, the rest of the line is spaced as other lines are,
+except where the spacing would change which `;` the rule ignores; a line that
+would be split stays as written.
+`A-->click;accDescr {%%{b}%%style:#x} subgraph #x%%{d}%%;` is printed with the
+arrow spaced and the block as written.
+
+[fixture: statements-one-per-line/arrows-spaced-beside-description-in-braces]
+
+The blocks of such a line that have a directive before their `{` or their text
+are decided together. In
+`A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};`, the line end after
+the first description would let mermaid.js read the last `;`, which the second,
+written as `accDescr:`, would then take into its text. Both blocks keep their
+braces, and the arrow is spaced, also where a statement such as `C-->D;` stands
+between them.
+
+[fixture: statements-one-per-line/two-blocks-beside-arrow-kept-in-braces]
+[fixture:
+statements-one-per-line/swimlane-two-blocks-beside-arrow-kept-in-braces]
+[fixture: statements-one-per-line/statement-between-blocks-kept-in-braces]
+
+Where a line is split after a block that is written as `accDescr:`, a `;` that
+the rule ignored as written and would read on the split line is left out if
+spaces or tabs stand between the name of an entity and the `;`: without them, it
+would end the entity. After `A-->click;`, `accDescr {%%{b}%%style:#x} #x ;` is
+printed with `#x` on a line of its own. Where the `;` touches the name, as in
+`#x;`, the block keeps its braces and the line stays on one line.
+
+[fixture: statements-one-per-line/spaced-semicolon-after-entity-name-left-out]
+[fixture:
+statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
+[fixture:
+statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
+
+Where a subgraph title ends in one `;` that the line rule ignores, and only
+spaces and tabs follow it on its line, the line is decided as it is without
+them, since they are not printed. After a name of one word they decide the id of
+the subgraph, so they are not left out there (see
+[Subgraph header](#subgraph-header)).
+
+[fixture: statements-one-per-line/title-spaces-after-ignored-semicolon]
+
 A `;` can also become a member only once the text is printed. A `;` right after
 empty description blocks that follow the header of a subgraph ends that header.
 Where the printer breaks the line before one of those blocks and the `;` stays
@@ -1082,9 +1128,11 @@ statements-one-per-line/directive-between-descriptions-before-end] [fixture:
 statements-one-per-line/two-descriptions-after-label-before-end] [fixture:
 statements-one-per-line/two-semicolons-between-descriptions-before-end]
 
-A line also stays as written where the split would let an `accTitle:` or
+A block also keeps its braces where the split would let an `accTitle:` or
 `accDescr:` line, with or without a directive before its `:`, take a `;` that
-the rule had ignored, as in `accDescr %%{x}%%{style:#x}accTitle: label;`.
+the rule had ignored. After `A-->click;`,
+`accDescr %%{x}%%{style:#x}accTitle: label;` is printed
+`accDescr %%{x}%% { style:#x }accTitle: label;` on the line of `A --> click`.
 
 [fixture: statements-one-per-line/description-before-accessibility-title]
 [fixture:
@@ -1124,18 +1172,20 @@ With `accDescr %%{x}%%{a};accDescr {d};` after the same style, the directive
 before the opening brace would put the first description in the colon form and
 end the line after `a`. The last `;` on that line would then be the one after
 `stroke:red`. Ignoring it would make the description part of the style, so the
-line stays as written. With `accDescr %%{x}%%{d};` second, the split would also
-give the second description the text `d;`. Splitting after `a` would also lose
-the `;` after `stroke:red` in a subgraph with
-`accDescr {%%{init: {}}%%a};accDescr {d};end` after the style. The line stays as
-written with `end` on it.
+first block keeps its braces, and the formatter prints
+`accDescr %%{x}%% { a };accDescr: d;` on that line. With `accDescr %%{x}%%{d};`
+second, the split would also give the second description the text `d;`, so both
+blocks keep their braces. Splitting after `a` would also lose the `;` after
+`stroke:red` in a subgraph with `accDescr {%%{init: {}}%%a};accDescr {d};end`
+after the style. That line stays as written with `end` on it.
 
 [fixture: statements-one-per-line/two-descriptions-before-brace] [fixture:
 statements-one-per-line/two-descriptions-with-directives] [fixture:
 statements-one-per-line/two-descriptions-before-end]
 
-The line also stays as written where a statement follows the first block, as
-`B;` does in `accDescr %%{x}%%{a};B;` after the same style.
+The first block also keeps its braces where a statement follows it, as `B;` does
+in `accDescr %%{x}%%{a};B;` after the same style. The formatter prints
+`accDescr %%{x}%% { a };B;` on that line and keeps the styles as written.
 
 [fixture: statements-one-per-line/description-before-statement-after-style]
 
@@ -1290,9 +1340,11 @@ printed with `a-click` and `end` on lines of their own, without the `;`.
 moves after them. With an earlier `;` of the line that stays, one in a value or
 one after a word that reads the line break, as in
 `x["style:#x;"]-->accDescr; end;`, the line stays joined. Without one, as in
-`B["style:#x"]-->accDescr;end;`, the statements go to lines of their own. After
-a number, as in `B["style:#x"]-->1accDescr;end;`, mermaid.js reads no word
-there, and `end` moves as well.
+`B["style:#x"]-->accDescr;end;`, the statements go to lines of their own. A
+directive after that `;` on the line keeps it, so only `end` moves, as in
+`x["style:#y"]-->accDescr; %%{a}%% end;`. After a number, as in
+`B["style:#x"]-->1accDescr;end;`, mermaid.js reads no word there, and `end`
+moves as well.
 
 [fixture: statements-one-per-line/end-kept-after-word] [fixture:
 statements-one-per-line/end-kept-after-number-and-word] [fixture:
@@ -1306,6 +1358,11 @@ statements-one-per-line/end-moves-after-id-ending-with-word-behind-word]
 statements-one-per-line/end-moves-after-id-ending-with-word-without-staying-semicolon]
 [fixture:
 statements-one-per-line/end-moves-after-accessibility-word-without-staying-semicolon]
+[fixture: statements-one-per-line/end-moved-past-semicolon-before-directive]
+[fixture:
+statements-one-per-line/swimlane-end-moved-past-semicolon-before-directive]
+[fixture:
+statements-one-per-line/end-moved-past-accessibility-title-semicolon-before-directive]
 [fixture:
 statements-one-per-line/end-moves-after-digits-and-accessibility-word-without-staying-semicolon]
 [fixture:
@@ -1879,20 +1936,24 @@ What is printed as written can end before its line does, as where a `%%`
 statement keeps the lines of a subgraph up to the `end` of an inner one. A line
 break at that point, or a `;` left out after it, ends the line for the line rule
 too, so the rest of the line stays with it where a subgraph would then lack a
-member. So after `subgraph O` and `A;%%x;subgraph I`, the line
-`B["style:#x"];;end end;` stays as written, and so does `B["style:#x"];;end;`
-before a line of `end`. The line is split as usual where no member is lost:
-where the rule ignores no `;` that gives one, as in `B;;end end;`, or where
-another `;` that mermaid.js reads gives the member, as one of another subgraph
-or one that formatting a header adds. A `;` right after such a part that the
-rule ignores as written goes with the line break, so it does not keep the line
-either: `B;accDescr {style:#x}end ;` is printed without it. Nor does one after a
-description block that is printed without it:
-`B;accDescr {style:#x}end accDescr {a} ;` is split after the `end`. Where such a
-part lies inside another one, the outer part is printed as written as a whole,
-so no line breaks at the end of the inner one: in a `subgraph P`, after
-`A;%%outer;subgraph O` and `C;%%inner;subgraph I`, the line
-`B["style:#x"];;end; end end;` is split after the `end` of `subgraph O`.
+member, or where the rule would then ignore a `;` of that part that keeps two
+statements apart. So after `subgraph O` and `A;%%x;subgraph I`, the lines
+`B["style:#x"];;end end;` and `B["style:#x"];end;; end;` stay as written, and so
+do `B["style:#x"];;end;` and `B["style:#x"];end;` before a line of `end`. The
+line is split as usual where nothing of this is lost: where the rule ignores no
+`;` of that part that mermaid.js reads, as in `B;;end end;`, or where the `;`
+that the rule ignores only gives a member that another `;` that mermaid.js reads
+gives too, as one of another subgraph or one that formatting a header adds. A
+`;` right after such a part that the rule ignores as written goes with the line
+break, so it does not keep the line either: `B;accDescr {style:#x}end ;` is
+printed without it. Nor does one after a description block that is printed
+without it: `B;accDescr {style:#x}end accDescr {a} ;` is split after the `end`.
+A `;` after the `end` of a subgraph keeps nothing apart where whitespace still
+parts that `end` from what follows, directives aside: `end; end` can lose it,
+and `end;end` cannot. Where such a part lies inside another one, the outer part
+is printed as written as a whole, so no line breaks at the end of the inner one:
+in a `subgraph P`, after `A;%%outer;subgraph O` and `C;%%inner;subgraph I`, the
+line `B["style:#x"];;end; end end;` is split after the `end` of `subgraph O`.
 
 [fixture: semicolons/end-kept-after-a-written-member] [fixture:
 semicolons/end-kept-after-a-written-member-in-swimlane] [fixture:
@@ -1910,6 +1971,18 @@ semicolons/line-split-where-an-ignored-semicolon-follows-a-directive-after-what-
 semicolons/line-split-where-an-ignored-semicolon-follows-an-empty-block-after-what-is-written]
 [fixture: semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
 semicolons/line-split-after-the-outer-of-two-written-parts-under-a-description]
+[fixture: semicolons/line-kept-for-a-separator-that-is-written] [fixture:
+semicolons/end-kept-after-a-written-separator] [fixture:
+semicolons/end-kept-after-a-written-separator-and-a-directive] [fixture:
+semicolons/line-kept-for-a-written-separator-where-the-outer-has-the-member]
+[fixture:
+semicolons/line-kept-for-a-separator-that-is-written-before-a-line-of-end]
+[fixture:
+semicolons/line-kept-for-a-written-end-without-a-space-after-its-semicolon]
+[fixture:
+semicolons/line-split-where-a-directive-follows-the-semicolon-of-an-end]
+[fixture: semicolons/line-kept-for-a-written-end-before-a-directive] [fixture:
+semicolons/line-split-where-only-a-dropped-semicolon-is-read]
 
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the
@@ -1932,7 +2005,13 @@ whitespace beside it is printed as around any ignored `;`, as in
 `x["style:#y"]; w; %%{init: {}}%% end;` the statements go to lines of their own,
 so the `;` after `w` only separates statements. Where the ignored `;` stays
 before the `end`, no other `;` is taken for ignored in its place, as in
-`accDescr {};accDescr {};end`.
+`accDescr {};accDescr {};end`. The rule reads the styles of the line as they are
+printed. In `A-->click;style A fill:#f00 ; accDescr {} end;` it ignores no `;`
+of the printed `style A fill: #f00 ; accDescr {}`, and the space before the `;`
+stays, since `#f00;` would read as an entity. A style that stays as written, on
+a line with a `;` in a label or with a directive in its statement, is read so:
+`A[";"]-->click;style A fill:#f00 ; accDescr {} end;` ends its line with
+`style A fill:#f00; accDescr {}`.
 
 [fixture: semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
 semicolons/moved-end-ignored-semicolon-at-end-of-kept-line-kept] [fixture:
@@ -1946,7 +2025,46 @@ semicolons/moved-end-separator-after-style-statement-before-directive] [fixture:
 semicolons/moved-end-separator-swimlane-before-directive] [fixture:
 semicolons/moved-end-separator-style-statement-last] [fixture:
 semicolons/moved-end-separator-style-statement-first] [fixture:
-semicolons/moved-end-ignored-semicolon-on-line-kept-by-value]
+semicolons/moved-end-ignored-semicolon-on-line-kept-by-value] [fixture:
+semicolons/moved-end-style-color-before-empty-block-space-kept] [fixture:
+semicolons/moved-end-style-as-written-beside-label-semicolon] [fixture:
+semicolons/moved-end-style-as-written-around-directive]
+
+A `;` ends the printed line where only whitespace that ends no line, such as a
+space, a tab, or a form feed, and such an `end` follow it on its line, and only
+such whitespace and directives stand between the statement and it. The line rule
+is then read on the last line of the printed text, without its directives, with
+the opening of the block where it shares the line, since a style written as
+`fill:#f00` is printed `fill: #f00`. Where the rule ignores the `;` there, and
+mermaid.js needs no space before it, it stands with no space before it, as at
+the end of a written line: `x["style:#x;"]-->b@{ shape: rect } ; end;` ends its
+line with `b@{ shape: rect };`. Otherwise a space written before it stays. The
+space stays in `A-->click;style A fill:#f00 ; end;`, where the rule ignores no
+`;` of the printed line and `#f00;` would read as an entity. So it does in
+`B#35 ;`, after an earlier line that holds the only `style:#x` or `classDef:#x`,
+as of a string that runs over lines or of a nested subgraph, in
+`x["style: #x;"]-->b@{ shape: rect } ;`, and after a directive, as in
+`b@{ shape: rect } %%{x}%% ;`. A space that a statement ends with, as in
+`style B fill:red, ;`, is part of the statement. In an agentflow diagram,
+`connector ""`, `flow ""`, and `connector click F` keep the space that
+mermaid.js needs after the name or the click id.
+
+[fixture: semicolons/before-split-closing-without-space] [fixture:
+semicolons/before-split-closing-entity-name-space-kept] [fixture:
+semicolons/before-split-closing-spaced-label-space-kept] [fixture:
+semicolons/before-split-closing-after-directive-space-kept] [fixture:
+semicolons/before-split-closing-swimlane-without-space] [fixture:
+semicolons/before-split-closing-style-color-space-kept] [fixture:
+semicolons/before-split-closing-swimlane-classdef-color-space-kept] [fixture:
+semicolons/before-split-closing-empty-style-value-space-kept] [fixture:
+semicolons/before-split-closing-after-header-without-space] [fixture:
+semicolons/before-split-closing-after-header-directive-space-kept] [fixture:
+semicolons/before-split-closing-link-style-number-color-space-kept] [fixture:
+semicolons/before-split-closing-string-over-lines-space-kept] [fixture:
+semicolons/before-split-closing-string-last-line-without-space] [fixture:
+semicolons/before-split-closing-after-nested-block-space-kept] [test: a form
+feed after the `;` before an `end` that leaves its line, in a flowchart] [test:
+a form feed before the `;` before an `end` that leaves its line, in a flowchart]
 
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does
@@ -2499,6 +2617,34 @@ semicolons/end-after-an-empty-description-block-kept-against-it] [fixture:
 semicolons/end-before-a-directive-kept-against-text] [fixture:
 semicolons/swimlane-end-before-an-entity-kept-against-text] [fixture:
 semicolons/end-spaced-on-a-line-the-rule-does-not-read]
+
+Where a line is printed as written up to an `end` that stays on it, the
+whitespace written before that `end` stays and no space is added to it: after
+`subgraph P` and `A;%%outer;subgraph O;subgraph I`, the line
+`B["style:#x"];;end; end; subgraph Q` keeps its one space. Where nothing is
+written there and the line is read the same with a space, one is added:
+`B["style:#x"];;end;end; subgraph Q` is printed
+`B["style:#x"];;end; end; subgraph Q`. None is added on a line that keeps its
+tokens as written because a text starts with `%%` on it (see
+[Statements one per line](#statements-one-per-line)): `A;%%x;end;B` stays.
+
+[fixture: semicolons/no-space-added-to-a-written-space-before-end] [fixture:
+semicolons/written-spaces-before-end-kept] [fixture:
+semicolons/space-added-where-a-written-end-has-none] [fixture:
+semicolons/no-space-added-after-a-written-directive-space-before-end] [fixture:
+semicolons/space-added-after-a-written-directive-before-end] [fixture:
+semicolons/no-space-added-after-a-written-empty-description-block] [fixture:
+semicolons/swimlane-no-space-added-to-a-written-space-before-end] [fixture:
+semicolons/no-space-added-on-a-line-with-a-percent-text]
+
+After a `;` that the rule ignores, the spaces and tabs before that `end` become
+one space where the text kept as written before it holds a `style`, `classDef`,
+or `linkStyle` statement of the subgraph that the `end` closes: after
+`subgraph P` and `A;%%outer;subgraph O;style Z fill:red;subgraph I`, the line
+`B["style:#x"];;end;  end subgraph Q` is printed
+`B["style:#x"];;end; end subgraph Q`.
+
+[fixture: semicolons/spaces-before-end-after-a-written-style-become-one]
 
 A `;` that the rule ignores at the end of the line is dropped, and the line that
 is printed has no `;` for the rule to read, so its whitespace is formatted as
@@ -5975,7 +6121,17 @@ a subgraph without a title (see
 [fixture: directives/line-end-touching-spaced] [fixture:
 directives/line-end-swimlane-touching-spaced] [fixture:
 directives/line-end-semicolon-touching-kept] [fixture:
-directives/line-end-subgraph-touching-kept]
+directives/line-end-subgraph-touching-kept] [fixture:
+directives/line-end-after-a-closing-on-its-own-line-before-a-semicolon-spaced]
+[fixture:
+directives/line-end-after-a-closing-on-its-own-line-before-a-semicolon-and-a-directive-spaced]
+
+A `;` that the line rule ignores after such a directive is dropped, and the
+directive has the space all the same: after the `end` that goes to a line of its
+own, `end%%{x}%%;` is printed `end %%{x}%%`.
+
+[fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
+directives/line-end-before-ignored-semicolon-swimlane-spaced]
 
 A directive at the start of a printed line keeps whether its gap with the unit
 after it holds whitespace, a run becoming one space: no unit stands before it,
@@ -6565,6 +6721,35 @@ subgraph-header/name-several-words-before-block-kept] [fixture:
 subgraph-header/name-whitespace-before-directive-kept] [fixture:
 subgraph-header/name-whitespace-after-directive-kept] [fixture:
 subgraph-header/long-markdown-title-runs-kept]
+
+A `;` that the line rule ignores at the end of a one-word name without a title
+(see [Semicolons](#semicolons)) is not read, so the spaces and tabs after it end
+the name too: `subgraph style:#x; ` has a generated id, while
+`subgraph style:#x;` has the id `style:#x`. Where nothing else follows them on
+the line, one space stays for them, and the `;` is dropped, as a `;` at the end
+of a statement is. On a line that keeps its statements together (see
+[Statements one per line](#statements-one-per-line)) the `;` stays before the
+space. It stays also where directives follow it on the line. Spaces or tabs
+between the `;` and the last directive are printed as one space, which ends the
+name, and those after the last directive are left out:
+`subgraph style:#x;  %%{init: {}}%% ` is printed
+`subgraph style:#x; %%{init: {}}%%`. Where none stand there, those after the
+last directive become one space.
+
+[fixture: subgraph-header/name-whitespace-after-ignored-semicolon-kept]
+[fixture: subgraph-header/name-tab-after-ignored-semicolon-kept] [fixture:
+subgraph-header/name-blank-before-ignored-semicolon-kept] [fixture:
+subgraph-header/name-ignored-semicolon-before-comment-line-kept] [fixture:
+subgraph-header/name-ignored-semicolon-before-directive-line-kept] [fixture:
+subgraph-header/name-ignored-semicolon-before-empty-line-kept] [fixture:
+subgraph-header/name-ignored-semicolon-before-empty-description-block-kept]
+[fixture: subgraph-header/name-directive-after-ignored-semicolon-kept] [fixture:
+subgraph-header/name-blank-between-ignored-semicolon-and-directive-kept]
+[fixture:
+subgraph-header/name-blank-between-directives-after-ignored-semicolon-kept]
+[fixture: subgraph-header/name-ignored-semicolon-swimlane-kept] [fixture:
+subgraph-header/name-ignored-semicolon-on-joined-line-kept] [fixture:
+subgraph-header/name-ignored-semicolon-on-accessibility-line-kept]
 
 So does the whitespace around the empty description blocks written on the line
 of the header: before a block, between two blocks, and between the last block

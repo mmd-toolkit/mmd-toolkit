@@ -3013,7 +3013,8 @@ export function endsWithSpaceOrTab(text: string): boolean {
  * A `;` that the line rule ignores (`ignoredSemicolons`) is not the
  * separator: `style A fill:red,; ` is accepted, its last style being the
  * space after the `;`. The scan passes it, and what it passes is printed as
- * written.
+ * written. A `;` that the rule ignores only once its line is split (see
+ * `printedIgnoredSemicolonsOf`) is the separator in the written text.
  *
  * The text is read as the gaps read it (`readGapElement`): the scan passes
  * whitespace and the items other than comments.
@@ -3028,7 +3029,11 @@ export function findWrittenWhitespaceEnd(
     const { element, end: elementEnd } = readGapElement(source, position)
     if (element.kind === "whitespace") {
       end = elementEnd
-    } else if (element.kind !== "item" || element.item.type === "Comment") {
+    } else if (
+      element.kind !== "item" ||
+      element.item.type === "Comment" ||
+      (source.text[position] === ";" && !source.ignoredSemicolons.has(position))
+    ) {
       break
     }
     position = elementEnd

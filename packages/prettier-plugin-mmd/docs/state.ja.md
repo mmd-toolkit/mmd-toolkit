@@ -181,12 +181,22 @@ U+2028 か U+2029 だけの行が間にあっても、`{` の行を名前の行�
 [fixture: composite-states/divider-on-own-line]
 [fixture: composite-states/split-directive-in-body]
 
-`}` の直後の、行の規則が無視する `;` がその行で唯一の `;` であれば、
-その `;` を消し、`}` は単独の行に置きます。
+`}` の直後の、行の規則が無視する `;` は、その行にほかの `;` がなければ消し、
+`}` は単独の行に置きます。
 `state "style:#x" as S { B --> C };` は `;` なしで印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
+ディレクティブの中の `;` も数えます。
+その `;` が行をまとめて残すためです。
+詳しくは[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
+`state "style:#x" as S { B --> C %%{a;}%% };` は `;` を残します。
+後に続く閉じが自分の行に移るときは、
+その閉じより後の `;` は別の行にあるので数えません。
+`}; } %%{a;}%%` では、1 つ目の `;` を消します。
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-state]
+[fixture: composite-states/closing-braces-before-a-directive-with-a-semicolon]
 
 入力
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
@@ -660,15 +670,17 @@ stateDiagram-v2
 行の先頭ではコメントになり、mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
-1 つは語の間にコメント行があるときで、値がその行の後に取り残されるからです。
+1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
+そこにあるディレクティブの横の改行がその例です。
+このとき 1 行目がコメントになると、後の文字が取り残されます。
+ディレクティブの中の改行は数えません。
+mermaid.js がディレクティブをコメント行より先に取り除くためです。
 もう 1 つは、図で最後の方向の文であり、それがないと方向が変わるときです。
 複合状態の本体にそのような文はありません。
 mermaid.js は、そこの `%%` をコメントの始まりと読むからです。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 描きは変わりません。
-語の間のディレクティブは、改行があってもなくても、何も変えません。
-mermaid.js がディレクティブをコメント行より先に取り除くからです。
 mermaid.js は `%%{` で始まるコメント行を取り除きません。
 そのため `%%{ }%%` のように、ディレクティブを除いてもそう始まる文字は、
 何もまとめて残しません。
@@ -677,6 +689,7 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [fixture: statements-one-per-line/percent-direction-after-block-text-kept]
 [fixture: statements-one-per-line/percent-direction-after-note-kept]
 [fixture: statements-one-per-line/percent-direction-over-lines-kept]
+[fixture: statements-one-per-line/percent-direction-line-break-beside-a-directive-kept]
 [fixture: statements-one-per-line/percent-direction-last-of-two-kept]
 [fixture: statements-one-per-line/percent-direction-already-given-split]
 [fixture: statements-one-per-line/percent-direction-default-split]

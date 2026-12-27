@@ -182,12 +182,14 @@ function findTakenMarker(
 }
 
 /**
- * What 10.9.8 reads where a hidden yaml block leaves a string, an `accDescr {`
- * block or an `options` section open at its end: the title and the description
- * that are drawn, the strings left open, and what follows the end of each
- * section; with the start of the first such block. Or undefined. That version
- * reads the diagram as text, in one reading, from the first block whose `---`
- * it does not read as the marker.
+ * What 10.9.8 reads where a comparison starts: at a hidden yaml block that
+ * leaves a string, an `accDescr {` block or an `options` section open at its
+ * end, or at one before the first statement, also where nothing is open. It is
+ * the title and the description that are drawn, the strings left open, and what
+ * follows the end of each section, or all of the text from a block before the
+ * first statement; with the start of the first such block. Or undefined. That
+ * version reads the diagram as text, in one reading, from the first block whose
+ * `---` it does not read as the marker.
  */
 function findOpenYaml(
   source: Source,
@@ -197,8 +199,14 @@ function findOpenYaml(
       readonly start: number
       readonly title: string | undefined
       readonly description: string | undefined
+      /** The last `title` line of a pie chart, which is drawn. */
+      readonly heading: string | undefined
       readonly strings: readonly string[]
       readonly ends: readonly string[]
+      /** The content of each string that is drawn, from `start` on, in order. */
+      readonly quoted: readonly string[]
+      /** Which of the labels of a pie chart are the first with their content. */
+      readonly firstLabels: readonly boolean[]
     }
   | undefined {
   if (from === Infinity) return undefined
@@ -234,15 +242,40 @@ function findOpenYaml(
       )
     }
   }
+  // Before the first statement, `from` also starts a reading of the header `:`
+  // of a gitGraph and of what follows it, which formatting removes or moves
+  // (docs/gitgraph.md, Header). The rest of that reading is compared too: a
+  // later title can overwrite the one that took a statement.
+  if (isBeforeStatements(source, from)) {
+    first ??= from
+    ends.set(-1, readStatements(text, isGitgraph).others)
+  }
   if (first === undefined) return undefined
-  const { title, description } = readStatements(text, isGitgraph)
+  const { title, description, heading } = readStatements(text, isGitgraph)
+  const contents = strings
+    .filter(([opening]) => !(isGitgraph && isMessage(text, opening)))
+    .map(([opening, closing]) =>
+      text.slice(opening + 1, closing === -1 ? text.length : closing),
+    )
   return {
     start: first,
     title,
     description,
+    heading,
     strings: [...open.values()],
     ends: [...ends.values()],
+    // A pie chart draws the first of the values with one label.
+    quoted: isGitgraph ? contents : [...new Set(contents)],
+    firstLabels: isGitgraph ? [] : findFirstOfEach(contents),
   }
+}
+
+/** Whether no statement of the diagram starts before `offset`. */
+function isBeforeStatements(source: Source, offset: number): boolean {
+  const { body } = source.root
+  const items = "body" in body ? (body.body as readonly BodyStatement[]) : []
+  const first = items.find(({ type }) => !type.endsWith("IgnoredText"))
+  return first === undefined || offset < first.range[0]
 }
 
 /**
@@ -257,9 +290,12 @@ function readStatements(
 ): {
   readonly title: string | undefined
   readonly description: string | undefined
+  readonly heading: string | undefined
   readonly others: string
 } {
-  let title: string | undefined, description: string | undefined
+  let title: string | undefined,
+    description: string | undefined,
+    heading: string | undefined
   let others = ""
   let index = 0
   while (index < text.length) {
@@ -271,6 +307,15 @@ function readStatements(
       index = end
       continue
     }
+    // The `:` and the number of a pie value are one token, so no comment
+    // starts at its last digit, as of `:1%%`.
+    const valueEnd = isGitgraph ? index : endOfPieValue(text, index)
+    if (valueEnd > index) {
+      for (const character of text.slice(index, valueEnd))
+        if (!isWhitespace(character)) others += character
+      index = valueEnd
+      continue
+    }
     const past = endOfQuoteless(text, index, isGitgraph)
     if (past > index) {
       const statement = text.slice(index, past)
@@ -279,8 +324,10 @@ function readStatements(
       // A block with only whitespace sets no description.
       else if (word === "accdescr")
         description = readAccValue(statement) || description
-      else if (word.startsWith("title"))
-        others += collapseWhitespace(statement.trim())
+      else if (word.startsWith("title")) {
+        heading = collapseWhitespace(statement.trim())
+        others += heading
+      }
       index = past
     } else if (text[index] === '"') {
       const close = text.indexOf('"', index + 1)
@@ -293,7 +340,7 @@ function readStatements(
       index++
     }
   }
-  return { title, description, others }
+  return { title, description, heading, others }
 }
 
 /**
@@ -341,13 +388,60 @@ export function readOpenYaml(source: Source): string | undefined {
     source.quoteMarks === undefined
       ? marked
       : removeQuoteMarks(marked, source.quoteMarks)
-  let ends: readonly string[] | undefined = written.ends
+  let read: typeof written | undefined = written
   if (text !== source.text) {
     const respelled = createSource(text, parse(text))
-    ends = findOpenYaml(respelled, joinedOf(respelled).markerTaken)?.ends
+    read = findOpenYaml(respelled, joinedOf(respelled).markerTaken)
   }
-  const { title, description, strings } = written
-  return JSON.stringify([title, description, strings, ends])
+  // A spelling that changes what that version reads inside a string is a
+  // difference: it is compared with the written text, the rest with the text
+  // that has the spellings changed. A string whose quotes a spelling removes is
+  // no string there, so the others are looked for in order.
+  let next = 0
+  const changesString = read?.quoted.some((content) => {
+    const at = written.quoted.indexOf(content, next)
+    next = at + 1
+    return at === -1
+  })
+  // The labels that a pie chart draws are the ones at the same places: a
+  // spelling that makes a label equal to an earlier one removes its sector.
+  const changesLabels =
+    read !== undefined &&
+    String(read.firstLabels) !== String(written.firstLabels)
+  // The titles and the description are drawn as written, also where a spelling
+  // would change a number in them.
+  const { title, description, heading, strings } = written
+  return JSON.stringify([
+    title,
+    description,
+    heading,
+    strings,
+    read?.ends,
+    changesString === true || changesLabels,
+  ])
+}
+
+/** Whether each of the `contents` differs from all that stand before it. */
+function findFirstOfEach(contents: readonly string[]): boolean[] {
+  const seen = new Set<string>()
+  return contents.map((content) => {
+    const first = !seen.has(content)
+    seen.add(content)
+    return first
+  })
+}
+
+/**
+ * Whether the string that opens at `opening` is the message of a commit, which
+ * 10.9.8 does not draw.
+ */
+function isMessage(text: string, opening: number): boolean {
+  let end = opening
+  while (end > 0 && isWhitespace(text.charAt(end - 1))) end--
+  // Only as many characters as the words have are read, so that the strings cost
+  // their own length: no string follows a longer word that ends so.
+  const before = text.slice(Math.max(0, end - 6), end).toLowerCase()
+  return before.endsWith("msg:") || before === "commit"
 }
 
 /** The ranges of the hidden yaml blocks of a pie or gitGraph, in order. */
@@ -593,6 +687,21 @@ function readAfterValue(text: string): string | undefined {
   return number.slice(end).split("\n", 1)[0]
 }
 
+/**
+ * The end of the `:` and the number that 10.9.8 reads from `index` of a pie
+ * chart, with the whitespace and the line breaks between them, or `index`.
+ */
+function endOfPieValue(text: string, index: number): number {
+  if (text[index] !== ":") return index
+  let start = index + 1
+  while (start < text.length && isWhitespace(text.charAt(start))) start++
+  let end = skipDigits(text, start)
+  if (end === start) return index
+  if (text[end] === "." && skipDigits(text, end + 1) > end + 1)
+    end = skipDigits(text, end + 1)
+  return end
+}
+
 /** The index of the first character from `index` that is no ASCII digit. */
 function skipDigits(text: string, index: number): number {
   let end = index
@@ -715,7 +824,10 @@ function joinedOf(source: Source) {
       /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
       valueFrom: number | undefined
     /** The first hidden yaml block whose `---` 10.9.8 takes into a statement. */
-    let markerTaken = Infinity
+    let markerTaken =
+      body.type === "GitgraphDiagram"
+        ? findTakenMarker(source, body.textBeforeColon, undefined)
+        : Infinity
     for (const item of items) {
       // Only a statement that starts on the first line that 10.9.8 reads after
       // an empty one is its value: a line with no statement can be the value

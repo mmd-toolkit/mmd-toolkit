@@ -775,6 +775,7 @@ railroad、swimlane、agentflow、use case。
 | [cynefin](./compatibility.ja.md#ヘッダーの後のコロン)                                                                    | `cynefin-beta:%%{x y` と、次の行の文                                                                                                                                                                                                                                                                                             | `cynefin-beta%%{x y`                                                               | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 11.16.1、11.17.2、12.0.0、12.3.0 は `:` のない形を拒否します                                                                                               | [fixture: cynefin/header/colon-unclosed-directive-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [radar](./compatibility.ja.md#ヘッダーの後のコロン)                                                                      | `radar-beta:%%{x y` と、次の行の文                                                                                                                                                                                                                                                                                               | `radar-beta%%{x y`                                                                 | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 11.7.0、11.17.2、12.0.0、12.3.0 は `:` のない形を拒否します                                                                                                | [fixture: radar/header/colon-unclosed-directive-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [gitGraph](./compatibility.ja.md#ヘッダーの後のコロン)                                                                   | `gitGraph:%%{x y` と、次の行の `commit`                                                                                                                                                                                                                                                                                          | `gitGraph%%{x y`                                                                   | [3](./printed-form.ja.md#3-綴り)                                             | 対象の一部の版: 11.7.0、11.17.2、12.0.0、12.3.0 は `:` のない形を拒否します                                                                                            | [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| [gitGraph](./compatibility.ja.md#ヘッダーの後のコロン)                                                                   | 図のテキストとして読む隠れた YAML の後のヘッダーの `:`                                                                                                                                                                                                                                                                           | ヘッダーの `:` を除いて整形した図                                                  | [3](./printed-form.ja.md#3-綴り)                                             | 10.9.8 がブロックから読む文が、整形で変わる場合                                                                                                                        | [fixture: gitgraph/header/header-yaml-open-id-colon-kept] [fixture: gitgraph/header/header-yaml-empty-title-inline-commit-colon-kept] [fixture: gitgraph/header/header-yaml-open-description-block-colon-kept] [fixture: gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [gitGraph](./compatibility.ja.md#ヘッダーの後のコロン)                                                                   | 隠れた YAML ブロックの前の `gitGraph:%%{init: {}}%%---`                                                                                                                                                                                                                                                                          | `gitGraph%%{init: {}}%%---`                                                        | [3](./printed-form.ja.md#3-綴り)                                             | 対象の一部の版: 11.7.0、11.17.2、12.0.0、12.3.0 は `:` のない形を拒否します                                                                                            | [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [radar](./radar.ja.md#multi-line-statements)                                                                             | `curve c["style:#a"]` の項目の改行と `} title tail;`                                                                                                                                                                                                                                                                             | `curve c["style:#a"]{1}` と `title tail` を別々の行に置いた形                      | [1, 2](./printed-form.ja.md#形を決めるもの)                                  | 対象の全版: 11.7.0、11.17.2、12.0.0、12.3.0 は題を違って描き、12.3.0 は Db の `.title` も変えます                                                                      | [fixture: radar/multi-line-statements/semicolon-terminal-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [radar](./radar.ja.md#hidden-boundaries)                                                                                 | `accTitle: T%%{!s}%%` の後の空白、改行、次の文                                                                                                                                                                                                                                                                                   | `accTitle: T %%{!s}%%` と次の文で、その空白のない形                                | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.7.0、11.17.2、12.0.0、12.3.0 が空白のない形を拒否する                                                                                                   | [fixture: radar/hidden-boundaries/hidden-acctitle-space]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -15837,13 +15838,46 @@ mermaid.js が、コロンのない `gitGraph LR` と `gitGraph TB` を拒否す
 
 [fixture: gitgraph/header/header-hidden-before-colon]
 
-隠れた YAML ブロックが間にある場合は、コロンを残しません。
+隠れた YAML ブロックが間にある場合は、通常はコロンを残しません。
 `gitGraph ---`、ブロック、`--- :` と文が続く形を、gitGraph で対象にする版で、
 コロンのある形とない形に描き、ブロックを読まない版はどちらも拒否したので、
 コロンを除きます（詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照）。
 
 [fixture: gitgraph/header/header-yaml-before-colon]
+
+10.9.8 は、コロン前の隠れた YAML を図のテキストとして読む場合があります。
+アクセシビリティの題と説明の最後の値を比べます。
+ブロックの中で開き、その中で閉じない文字列も比べます。
+開いたままの節ごとに、その終わりより後の本文も比べます。
+最初の文の前では、何も開いていなくてもブロックからの本文すべてを比べます。
+後の 2 つの比較には、整形の表記の書き換えを先に適用します。
+`options` の外のアクセシビリティ文とコメントを除きます。
+`options` の中では、文字列内も含め空白をすべて除きます。
+その外では、文字列の外の空白を除きます。
+ブロック以降の文字列の中身も比べます。
+表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+現れないものがあれば、違いに数えます。
+gitGraph の commit のメッセージは比べません。
+比較に違いがあれば、コロンを含めて図全体を書かれたまま残します。
+
+[fixture: gitgraph/header/header-yaml-open-id-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-tag-colon-kept]
+[fixture: gitgraph/header/header-yaml-empty-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-empty-title-before-first-commit-kept]
+[fixture: gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
+[fixture: gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-colon-open-yaml-later-string-switch-kept]
+[fixture: pie/accessibility-lines/open-yaml-string-becomes-another-kept]
+[fixture: gitgraph/title-and-common-values/open-yaml-later-message-switch]
+[fixture: gitgraph/title-and-common-values/open-yaml-later-bare-message-switch]
+
+どの比較にも違いがなければ、方向のない見出しのコロンを除きます。
+
+[fixture: gitgraph/header/header-yaml-options-colon-removed]
+[fixture: gitgraph/header/header-yaml-options-string-spaces-colon-removed]
+[fixture: gitgraph/header/header-yaml-closed-title-colon-removed]
 
 ブロックの後の、単独の行にあるコロンは、空行が残らないよう、
 その前の改行と一緒に除きます。
@@ -15853,6 +15887,7 @@ Prettier は JavaScript の `if (a) {\n\nx();\n}` を、
 
 [fixture: gitgraph/header/header-yaml-colon-on-its-own-line]
 [corpus fixture: gitgraph/header-hidden-before-colon]
+[fixture: gitgraph/header/header-yaml-read-as-text-colon-on-its-own-line]
 
 コロンの後にディレクティブ、コメント、隠れた形があっても、コロンは残しません。
 `gitGraph:%%{}%% commit%%{}%%`、`gitGraph: %% note`、
@@ -19508,12 +19543,16 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 [fixture: venn/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 [fixture: usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
-文に `#` がない ER では、最後のスタイルとの間に注釈類がない場合と、
-スタイルと互いに接するディレクティブだけがある場合に、
+文に `#` がない ER では、最後のスタイルとの間にディレクティブがない場合と、
+スタイルと互いに接するディレクティブだけがあってコメントがない場合に、
 終端の `;` の単位も削除します。
+ほかに残る場合は
+[Semicolons at the end of a style statement](./er.ja.md#スタイル文の末尾のセミコロン)
+で述べます。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture: er/semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
+[fixture: er/semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon]
 
 treemap の `classDef` 文は、style があるとき、行末にある終端の `;` の単位を、
 `#` の有無にかかわらず削除します。
@@ -20257,11 +20296,26 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
 
     ブロックは、最初に本文として読むものから一続きに読みます。
     後のブロックの先頭から読み直しません。
-    文字列や区間が開いたままなら、10.9.8 が読む本文の次の 3 つが、
-    通常の配置でも入力と同じときだけ、通常の配置を印字します。
-    1 つでも変わると、その版の図が変わりうるためです。
-    同じでなければ、何かが開いたままの最初のブロックから末尾まで残します。
+    文字列や区間が開いたままのブロックから比べます。
+    最初の文の前では、何も開いていないブロックからも比べます。
+    次の比較で違いがないときだけ、通常の配置を印字します。
+    同じでなければ、そのブロックから末尾まで書かれたまま残します。
     その範囲の説明ブロックは、`accDescr:` に書き換えません。
+    最初の文の前のブロックなら、ヘッダーのコロンも含めて図全体を残します。
+
+    [fixture: pie/accessibility-lines/hidden-yaml-before-value-comment]
+    [fixture: pie/accessibility-lines/hidden-yaml-before-spaced-title]
+    [fixture: gitgraph/header/header-yaml-empty-title-before-first-commit-kept]
+    [fixture: gitgraph/header/header-yaml-open-id-colon-kept]
+    [fixture: gitgraph/header/header-yaml-options-colon-removed]
+    [fixture: gitgraph/header/header-yaml-closed-title-colon-removed]
+
+    - pie で描く題は、最後の `title` 行です。
+      表記を書き換える前の、書かれたテキストを比べます。
+      両端の空白を除き、空白の連続を空白 1 つにします。
+
+      [fixture: pie/accessibility-lines/open-yaml-drawn-title-number-kept]
+      [fixture: pie/accessibility-lines/open-yaml-drawn-title-whitespace-formatted]
 
     - アクセシビリティの題と説明。
       題は最後の `accTitle`、説明はテキストのある最後の `accDescr` で、
@@ -20278,8 +20332,12 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       [fixture: gitgraph/title-and-common-values/open-yaml-description-before-later-description-spaced]
 
     - 開いたままの区間ごとの、区間の終わりより後の部分。
-      アクセシビリティの文、コメント、文字列の外の空白は除いて比べます。
-      数やブランチ名のように、整形が変える表記は違いに数えません。
+      最初の文の前のブロックでは、そのブロックからの本文すべてを比べます。
+      整形の表記の書き換えを先に適用します。
+      `options` は gitGraph の節を指します。
+      その外のアクセシビリティ文とコメントを除きます。
+      pie の題の前後の空白を除き、残りの連続空白は 1 個にします。
+      それ以外の文字列外の空白と、`options` 内の空白すべてを除きます。
 
       [fixture: pie/accessibility-lines/open-yaml-description-later-block-kept]
       [fixture: pie/accessibility-lines/open-yaml-description-later-directed-block-kept]
@@ -20292,6 +20350,7 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-spaced]
       [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
       [fixture: gitgraph/title-and-common-values/open-yaml-description-branch-respelled]
+      [fixture: gitgraph/title-and-common-values/open-yaml-options-description-runs-formatted]
       [fixture: gitgraph/title-and-common-values/open-yaml-options-later-end-kept]
       [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
       [fixture: gitgraph/title-and-common-values/open-yaml-options-end-in-string-spaced]
@@ -20306,7 +20365,21 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       [fixture: pie/accessibility-lines/quoted-yaml-kept]
       [fixture: gitgraph/title-and-common-values/quoted-yaml-kept]
 
-    読みが同じか、本文として読まないブロックは、この規則では何も残しません。
+    - そのブロック以降で読む文字列の中身。
+      後で開く文字列も含みます。
+      表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+      現れないものがあれば、違いに数えます。
+      gitGraph の commit のメッセージと、
+      書かれた文で前の値と同じ pie の項目名は描かれないので、比べません。
+      表記の書き換えで前の項目名と同じになる場合は、違いに数えます。
+
+      [fixture: pie/accessibility-lines/open-yaml-later-string-number-kept]
+      [fixture: gitgraph/title-and-common-values/open-yaml-later-string-switch-kept]
+      [fixture: pie/accessibility-lines/open-yaml-repeated-label-respelled]
+      [fixture: pie/accessibility-lines/open-yaml-label-made-equal-kept]
+
+    この規則は、比較した値が同じなら何も残しません。
+    比較を始めるブロックがない場合も同じです。
 
     [fixture: pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
     [fixture: pie/accessibility-lines/quoted-yaml-below-title-with-text-spaced]

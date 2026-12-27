@@ -45,16 +45,46 @@ as they are.
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
-A colon that a hidden YAML block precedes is left out like any other, since the
-versions that count read the header the same with it and without it, or reject
-both: `gitGraph ---`, the block, and `--- :` are printed with `---` and no colon
-(see
+A colon that a hidden YAML block precedes is normally left out: `gitGraph ---`,
+the block, and `--- :` are printed with `---` and no colon (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The header has the spelling that [rule 3](./printed-form.md#3-a-spelling) gives:
-the examples in the documentation of mermaid.js write it without the colon 30
-times and with it twice.
+For this form, the versions that count read the header the same with and without
+the colon, or reject both. The header has the spelling that
+[rule 3](./printed-form.md#3-a-spelling) gives: the examples in the
+documentation of mermaid.js write it without the colon 30 times and with it
+twice.
 
 [fixture: gitgraph/header/header-yaml-before-colon]
+
+10.9.8 can read a hidden YAML block before the colon as diagram text. The
+comparison covers the final accessibility title and description. It also covers
+strings opened in a block that do not close inside it. It covers the text after
+each section left open too. Before the first statement, it covers all text from
+the block, even if nothing is open. These last two comparisons apply the
+formatter's spelling changes first. They omit accessibility statements and
+comments outside `options` sections. They omit all whitespace in `options`
+sections. Elsewhere, they omit whitespace outside strings. String contents from
+the block on are compared too. A spelling change counts as a difference if a
+string's new content matches none of the contents before the change. If these
+comparisons find a difference, the whole diagram stays as written, including the
+colon.
+
+[fixture: gitgraph/header/header-yaml-open-id-colon-kept] [fixture:
+gitgraph/header/header-yaml-open-tag-colon-kept] [fixture:
+gitgraph/header/header-yaml-empty-title-inline-commit-colon-kept] [fixture:
+gitgraph/header/header-yaml-empty-title-before-first-commit-kept] [fixture:
+gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
+[fixture:
+gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-colon-open-yaml-later-string-switch-kept]
+
+If none of these comparisons finds a difference, a header without a direction
+loses the colon.
+
+[fixture: gitgraph/header/header-yaml-options-colon-removed] [fixture:
+gitgraph/header/header-yaml-options-string-spaces-colon-removed] [fixture:
+gitgraph/header/header-yaml-closed-title-colon-removed]
 
 A colon on a line of its own after the block is left out with the line break
 before it, so that no empty line stays. Removing only the colon would leave an
@@ -76,7 +106,8 @@ gitgraph/header/yaml-colon-after-unclosed-directive] [fixture:
 gitgraph/header/yaml-colon-after-unclosed-directive-and-argument] [fixture:
 gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end]
 [fixture: gitgraph/header/header-yaml-colon-on-its-own-line] [corpus fixture:
-gitgraph/header-hidden-before-colon]
+gitgraph/header-hidden-before-colon] [fixture:
+gitgraph/header/header-yaml-read-as-text-colon-on-its-own-line]
 
 Hidden gaps and protected header/body groups retain their source boundaries.
 Where such a form keeps a first statement on the line of the header and the
@@ -841,11 +872,10 @@ value or which statement a removal takes:
 
   The blocks are read in one reading from the first such block, without
   restarting at a later block. Where a block leaves a string or a section open,
-  the normal layout is printed only if three parts of the text that 10.9.8 reads
-  are the same in it as in the written text, since a change of one of them can
-  change what that version draws. Otherwise the text stays as written from the
-  first block that leaves something open, and a description block in that text
-  stays a block.
+  the normal layout is printed only if the following comparisons find no
+  difference, since a change can change what that version draws. Otherwise the
+  text stays as written from the first block that leaves something open, and a
+  description block in that text stays a block.
 
   - The title and the description for accessibility: the last `accTitle`, and
     the last `accDescr` with a text, which are the ones drawn. They are compared
@@ -883,6 +913,15 @@ value or which statement a removal takes:
   - Each string that opens inside a block and does not close in it.
 
     [fixture: title-and-common-values/quoted-yaml-kept]
+
+  - The contents of strings read from the block on, including later strings.
+    After respelling, the contents must be found among the original ones in the
+    same order. Otherwise it counts as a difference. The message of a gitGraph
+    commit is not drawn, so it is not compared.
+
+    [fixture: title-and-common-values/open-yaml-later-string-switch-kept]
+    [fixture: title-and-common-values/open-yaml-later-message-switch] [fixture:
+    title-and-common-values/open-yaml-later-bare-message-switch]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement that runs over several lines once the directives are removed, as a
