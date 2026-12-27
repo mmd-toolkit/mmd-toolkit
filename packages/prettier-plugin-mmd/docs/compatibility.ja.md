@@ -21247,22 +21247,24 @@ pie/comments/percent-line-spaces-kept-after-restored-semicolon]
 | Venn 図で、印字した行が、集合名、和集合の最後の集合名、`text` の id、`style` の値の最後の識別子 (`1title` など) としての `title` で終わり、その行の直後に空行が残らない場合                                                                                                                                                                                                        | mermaid.js は改行を題の前の空白、次の行にあるものを題の本文として読みます。対象の版の一部は拒否するか、別の図として読みます                                                                                    | [fixture: venn/comments/percent-line-spaces-kept-after-title-set] [fixture: venn/comments/percent-line-spaces-kept-after-title-union] [fixture: venn/comments/percent-line-spaces-kept-after-title-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-implicit-text] [fixture: venn/comments/percent-line-spaces-kept-after-title-style]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | state 図の末尾で、id のない `state "Review" as` の後                                                                                                                                                                                                                                                                                                                               | 空白がないと、対象の版の一部は別の図を描きます                                                                                                                                                                 | [fixture: state/comments/percent-line-spaces-kept-after-alias-without-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
-pie と gitGraph の図で、値のない `accTitle:` か `accDescr:` の後の、
-空白のある `%%` は、前の行が値になるときも、空白を残すことがあります。
-残すのは、その行が `%%` だけの行か、
-`%%{! x` のように閉じていない `%%{` で始まる行で、その行と `%%` の間に、
-コメント行、ディレクティブ、空行しかないときです。
-後ろに、コメント行、ディレクティブ、空行だけを挟んで `%%` だけの行があり、
-その `accTitle:` か `accDescr:` に `;` がなく、`%%` より前の行を値として取らず、
-それ自体が前の行の値でもないときも、空白を残します。
+pie と gitGraph の図で、前の行が `accTitle:` か `accDescr:` の値になるときは、
+`%%` の後の空白を落とします。
+`%%` だけの行や、`%%{! x` のように閉じていない `%%{` で始まる行がそうです。
+このとき 10.9.8 は、後の `%%` を値として読みません。
 
-[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-line]
-[fixture: gitgraph/comments/percent-line-spaces-kept-after-bare-percent-line]
-[fixture: pie/comments/percent-line-spaces-kept-after-unclosed-directive-line]
-[fixture: gitgraph/comments/percent-line-spaces-kept-after-unclosed-directive-line]
-[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-and-comment-line]
-[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-and-directive]
-[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-and-blank-line]
+[fixture: pie/comments/percent-line-spaces-dropped-after-bare-percent-line]
+[fixture: gitgraph/comments/percent-line-spaces-dropped-after-bare-percent-line]
+[fixture: pie/comments/percent-line-spaces-dropped-after-unclosed-directive-line]
+[fixture: gitgraph/comments/percent-line-spaces-dropped-after-unclosed-directive-line]
+[fixture: pie/comments/percent-line-spaces-dropped-after-bare-percent-and-comment-line]
+[fixture: pie/comments/percent-line-spaces-dropped-after-bare-percent-and-directive]
+[fixture: pie/comments/percent-line-spaces-dropped-after-bare-percent-and-blank-line]
+
+値のない `accTitle:` か `accDescr:` の後の、空白のある `%%` は、後ろに、
+コメント行、ディレクティブ、空行だけを挟んで `%%` だけの行があり、
+その `accTitle:` か `accDescr:` に `;` がなく、`%%` より前の行を値として取らず、
+それ自体が前の行の値でもないときは、空白を残します。
+
 [fixture: pie/comments/percent-line-spaces-kept-before-percent-line]
 [fixture: gitgraph/comments/percent-line-spaces-kept-before-percent-line]
 [fixture: pie/comments/percent-line-spaces-kept-before-comment-and-percent-line]
