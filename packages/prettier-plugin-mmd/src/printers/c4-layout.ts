@@ -267,6 +267,29 @@ export function c4BoundaryBraces(
 }
 
 /**
+ * Whether the printer writes the `{` of a boundary at `offset` after its call,
+ * from a line below it, so that what follows the `{` starts a printed line of
+ * its own even where the line of the source is kept.
+ */
+export function movesC4BoundaryBrace(source: Source, offset: number): boolean {
+  /** Asks the boundaries of `statements` for the one that the `{` opens. */
+  function visit(statements: readonly C4Statement[]): boolean {
+    return statements.some((statement) => {
+      if (statement.type !== "C4BoundaryStatement") return false
+      const { opening } = c4BoundaryBraces(source, statement)
+      return opening.range[0] === offset
+        ? layoutC4Call(source, statement, opening.range[1]).joinedBefore?.has(
+            offset,
+          ) === true
+        : visit(statement.body)
+    })
+  }
+
+  const diagram = source.root.body
+  return diagram.type === "C4Diagram" && visit(diagram.body)
+}
+
+/**
  * Whether a comment follows `offset`, the end of the `{` of a boundary, on its
  * line. mermaid.js reads the comment with the line break after it, which the
  * grammar requires after a `{` on the line of its call and not after one on a

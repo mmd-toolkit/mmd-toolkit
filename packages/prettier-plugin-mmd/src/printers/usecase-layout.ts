@@ -14,7 +14,11 @@ import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import { gapEditsOnLine } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
-import { includesLineSeparator } from "./gap.ts"
+import {
+  holdsLineSeparatorBesideItems,
+  includesLineSeparator,
+  isUnclosedDirective,
+} from "./gap.ts"
 import {
   editsChangeSemicolons,
   isInsideStyleRuleStretch,
@@ -695,9 +699,13 @@ function layoutUsecaseAccessibility(
     findStructuralToken(source, keyword.range[1]),
     "the accessibility colon",
   )
-  const valueRange = rangeUpToIgnoredSemicolon(
+  const valueRange = textFromDirectiveAtColon(
     source,
-    trimmedLiteralRange(source, statement.value),
+    separator.range[1],
+    rangeUpToIgnoredSemicolon(
+      source,
+      trimmedLiteralRange(source, statement.value),
+    ),
   )
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()
@@ -740,11 +748,17 @@ function layoutUsecaseAccessibility(
     // the other texts (docs/compatibility.md, Lines that hold a `;`). The edits
     // of the end of the line come first.
     const edits = [...(lineEnd ?? [])]
+    // A directive that touches the `:` stands in the gap before the value of
+    // the tree, whose spaces the rule of that gap prints, so the edits of the
+    // directives that start the text change nothing up to the value.
     appendItems(
       edits,
       editsBesides(
         edits,
-        trimmedTextDirectiveEdits(source, [separator.range[1], valueRange[1]]),
+        trimmedTextDirectiveEdits(source, [
+          separator.range[1],
+          valueRange[1],
+        ]).filter((edit) => edit.range[0] > valueRange[0]),
       ),
     )
     if (statement.type === "UsecaseAccDescrStatement")
@@ -770,6 +784,32 @@ function layoutUsecaseAccessibility(
     lineBreaks: "kept",
     keepsJoinedLinesFlush: true,
   }
+}
+
+/**
+ * `value`, the range of the text, or the range from the directive that touches
+ * the `:`, which ends at `colonEnd`, where the gap before the text stays as
+ * written for a line separator: the edits of the directives in that gap would
+ * be lost, and the next format, which finds a space after the `:`, would make
+ * them.
+ */
+function textFromDirectiveAtColon(
+  source: Source,
+  colonEnd: number,
+  value: Range | null,
+): Range | null {
+  if (
+    value === null ||
+    findDirectiveRangeStartingAt(source, colonEnd) === undefined
+  )
+    return value
+  const items = findTriviaBetween(source, colonEnd, value[0]).map((item) => ({
+    range: item.range,
+    isUnclosed: isUnclosedDirective(item),
+  }))
+  return holdsLineSeparatorBesideItems(source, colonEnd, value[0], items)
+    ? [colonEnd, value[1]]
+    : value
 }
 
 /**

@@ -7,8 +7,10 @@
  * runs of them between a block comment and a line comment, and between a
  * statement and a block comment, as one space in every parser of JavaScript.
  * Each example formats to the text with one space, formatting again changes
- * nothing, and the Db that the tree denotes is the same. The characters are
- * written as escapes, and no file holds them.
+ * nothing, and the Db that the tree denotes is the same. A name in backquotes
+ * before such a directive and the closing of a namespace is judged without the
+ * directive, which is printed on a line of its own (docs/class.md, Quotes). The
+ * characters are written as escapes, and no file holds them.
  */
 import { describe, expect, it } from "vitest"
 import * as prettier from "prettier"
@@ -696,6 +698,14 @@ describe("whitespace before a comment or a directive after a directive", () => {
  * next line (docs/compatibility.md, A line that a directive that is not closed
  * joins). After free text, only a U+2028 or U+2029 lets the closing follow.
  */
+describe("a directive before the closing of a namespace", () => {
+  it("a no-break space between a directive and the closing of a namespace", () =>
+    expectKept(
+      "classDiagram\nnamespace N { class `A` %%{init: {}}%%\u00a0}\n",
+      "classDiagram\n  namespace N {\n    class A\n    %%{init: {}}%%\n  }\n",
+    ))
+})
+
 describe("a directive that is not closed before a closing on its line", () => {
   /** A subgraph whose `end` stands on the line of an unclosed directive. */
   function written(rest: string): string {

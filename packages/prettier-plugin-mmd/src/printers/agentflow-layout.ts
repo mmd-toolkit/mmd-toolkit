@@ -72,9 +72,9 @@ import {
   findFirstIndex,
   findSeparatorGapAround,
   findTokensBetween,
-  findCommentEndingAt,
   findTriviaAt,
   isSeparatorGapBeforeMark,
+  isHeldByComment,
 } from "./source.ts"
 import type { Source } from "./source.ts"
 import {
@@ -1376,18 +1376,24 @@ export function findSemicolonsReadFrom(
       offset < last &&
       (endsEntityName(source, endOfTextBefore(source, offset)) ||
         joinsClickName(source, offset)) &&
-      findTriviaAt(source, offset)?.type !== "Comment" &&
-      findCommentEndingAt(source, offset + 1) === undefined &&
+      !isHeldByComment(source, offset) &&
       !isIgnoredByLineRule(source, offset, from, lineEnd),
   )
 }
 
 /**
  * Whether the `;` at `offset` touches the text of a name that ends in a click,
- * which then reads it as part of itself.
+ * which then reads it as part of itself. Only whitespace after the `;` makes
+ * the name's range hold it, so the name is found by what stands before it.
  */
 function joinsClickName(source: Source, offset: number): boolean {
-  const name = nodesAt(source, offset).find(
+  let end = offset
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, end)
+    if (directive === undefined) break
+    end = directive.range[0]
+  }
+  const name = nodesAt(source, end - 1).find(
     (node) => node.type === "AgentflowName",
   )
   if (name === undefined) return false

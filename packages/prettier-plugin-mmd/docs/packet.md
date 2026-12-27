@@ -83,6 +83,12 @@ accessible text; do not split that text. Semicolons are not packet separators.
 Invalid adjacent blocks or block/common forms follow the shared failure path
 rather than being repaired.
 
+A statement written on the line of the header stays there where the line holds a
+`;`, such as one in a string (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: packet/statements-one-per-line/inline-title]
 
 [fixture: packet/statements-one-per-line/beta-title]
