@@ -26,6 +26,9 @@ GWT は閉じ記号を作らず、範囲で終わる子の本文を 2 つ使い�
 普通の最初の文を次の行に置きます。
 隠れた形、保持する前置部分、保護行は共有の規則に従い、
 見出しの行が保つ行なら最初の文もその行に残します。
+ヘッダーの行に `;` があることだけでは、文はその行に残りません。
+文字列の中の `;` も同じです（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 最初の共通文は接続を保ちます。
 行頭へ移すと識別子が優先され、拒否される場合があるためです。
 対象にする版の mermaid.js のすべてが、`eventmodeling title Heading`、
@@ -2022,7 +2025,8 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 ([semicolons/selected-external-semicolon-preserved-output.mmd](../tests/fixtures/eventmodeling/semicolons/selected-external-semicolon-preserved-output.mmd)):
 
 ```mmd
-eventmodeling tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
+eventmodeling
+tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
 ```
 
 ### Blank lines

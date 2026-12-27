@@ -15541,8 +15541,7 @@ directive printed on the next line also leaves a line break between the words:
 `cynefin-beta%%{x y:%%{init: {"label":"style:#x;"}}%%complex "A"` loses its
 colon. Where the colon is left out, the whitespace that the line rule may read
 is judged on the line without it: after `%%{%%{wrap}%%style}%%`,
-`cynefin-beta:%%{wrap}%%complex "#x;"` is printed
-`cynefin-beta %%{wrap}%% complex "#x;"`.
+`cynefin-beta:%%{wrap}%%complex "#x;"` loses its colon.
 
 In a cynefin diagram, where a space is printed before a directive between the
 header colon and a `;`, the `;` does not stop the colon from being removed:
@@ -19058,12 +19057,7 @@ whitespace stands between the `:` and the `#`, though not how much of it, and
 where lines break, so no text of a line with a `;` that stays moves to another
 line and two lines are not joined. The rule reads no other whitespace, so the
 rest is printed by the ordinary rules, also where the line holds two `;`, or
-text after the one that the rule ignores. The line of the header is an
-exception: a node of a mindmap, kanban, or ishikawa diagram written after the
-keyword can go to a line of its own, since the keyword holds nothing that the
-rule reads (see [Root on header line](./mindmap.md#root-on-header-line),
-[Header](./kanban.md#header), and
-[Root on header line](./ishikawa.md#root-on-header-line)).
+text after the one that the rule ignores.
 
 [fixture: architecture/semicolons/title-text-after-ignored-semicolon] [fixture:
 architecture/semicolons/accdescr-text-after-ignored-semicolon] [fixture:
@@ -19090,6 +19084,55 @@ flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 [fixture: sequence/comments/semicolon-after-comment-kept] [fixture:
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
+
+The header word holds nothing that the rule reads, so the line of the header is
+an exception. A statement written on the line of the header of an architecture,
+cynefin, eventmodeling, gitGraph, info, packet, pie, radar, railroad, or Wardley
+diagram goes to a line of its own, as on a line without a `;`: `packet title a;`
+is printed as `packet` and `title a;` on the next line. The closed directives
+between the header and the statement stand on a line of their own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) say:
+`packet %%{init: {}}%% title a;` is printed as the three lines `packet`,
+`%%{init: {}}%%`, and `title a;`. So can a node of a mindmap, kanban, or
+ishikawa diagram written after the keyword go to a line of its own (see
+[Root on header line](./mindmap.md#root-on-header-line),
+[Header](./kanban.md#header), and
+[Root on header line](./ishikawa.md#root-on-header-line)).
+
+[fixture: architecture/semicolons/header-first-statement-moved] [fixture:
+cynefin/semicolons/header-colon-before-kept-items] [fixture:
+eventmodeling/semicolons/native-frame-value] [fixture:
+gitgraph/semicolons/semicolon-header-moved] [fixture:
+gitgraph/header/semicolon-line-direction-moved] [fixture:
+info/semicolons/semicolon-style-classdef] [fixture:
+packet/semicolons/semicolons-header-statement-moved] [fixture:
+packet/header/semicolon-line-directive-moved] [fixture:
+pie/directives-and-semicolons/selected-header-statement-moved] [fixture:
+pie/header/semicolon-line-show-data-moved] [fixture:
+radar/semicolons/semicolon-header-moved] [fixture:
+railroad/header/semicolon-line-statement-moved] [fixture:
+wardley/statements-one-per-line/semicolon-line-kept]
+
+The statement stays on the line of the header in these cases:
+
+- The line break would change which `;` the rule ignores, as where what
+  mermaid.js leaves of a directive before the header holds `style` and `:#`:
+  `%%{%%{wrap}%%style:#k}%% radar-beta axis b["#x;;"]` is not changed.
+- A hidden form keeps the line (see
+  [Hidden boundaries](./cynefin.md#hidden-boundaries)).
+- A directive that is not closed stands between the header word and the
+  statement. Such a directive takes the line break after it.
+- A rule of the diagram type keeps the line, as for the first `title`,
+  `accTitle`, or `accDescr` of an eventmodeling diagram (see
+  [Header](./eventmodeling.md#header)), and for a pie statement after a
+  `showData` that such a directive as `%%{!x}%%` precedes (see
+  [Header](./pie.md#header)).
+
+[fixture: radar/header/semicolon-line-trigger-before-header-kept] [fixture:
+cynefin/hidden-boundaries/semicolon-hidden-header-directive] [fixture:
+packet/header/semicolon-line-unclosed-directive-kept] [fixture:
+eventmodeling/header/semicolon-line-first-title-kept] [fixture:
+pie/header/semicolon-line-flag-comment-directive-kept]
 
 Flowchart, agentflow, sequence, quadrant, and xychart diagrams separate
 statements with `;`. In the other diagram types, an ignored `;` after a closing
@@ -24883,8 +24926,8 @@ YAML cannot become effective frontmatter. Safe real YAML uses the shared
 formatter and positive indentation minimum at tabWidth zero. YAML keeps at least
 one space of indentation where the configured unit of indentation would be zero,
 for the reason that [Frontmatter](#frontmatter) gives. Global trivia, comments
-and semicolon-protected groups use the shared preservation rules; a protected
-header/first statement stays together.
+and semicolon-protected groups use the shared preservation rules, and
+[Lines that hold a `;`](#lines-that-hold-a-) decides the line of the header.
 
 [corpus fixture: gitgraph/lex-hidden-yaml-before-option-value] [corpus fixture:
 gitgraph/lex-hidden-yaml-commit-closing-space] [corpus fixture:
@@ -24969,16 +25012,16 @@ info/retained-prefix/prefix-leading-lf-kept] [fixture:
 info/frontmatter-yaml/frontmatter-zero-minimum]
 
 All semicolons remain because deleting selected semicolons changes the drawing;
-crossing values/trivia and protected header/body groups stay whole, and their
-triggers stay in place because moving them changes the drawing. Global directive
-source remains, placed in its gap as under
-[Directives](./flowchart.md#directives), since removing init can change
-configuration despite the empty Db. Physical EOL and EOF-reaching global endings
-use the shared path. Prettier removes/restores a leading BOM; inside the plugin,
-an opening-fence BOM can therefore make hidden YAML read as real frontmatter. A
-BOM repeated before the closer instead causes the shared standalone syntax-error
-limitation. Markdown trims final payload padding; interior hidden boundaries
-remain.
+crossing values/trivia stay whole, and their triggers stay in place because
+moving them changes the drawing; [Lines that hold a `;`](#lines-that-hold-a-)
+decides the line of the header. Global directive source remains, placed in its
+gap as under [Directives](./flowchart.md#directives), since removing init can
+change configuration despite the empty Db. Physical EOL and EOF-reaching global
+endings use the shared path. Prettier removes/restores a leading BOM; inside the
+plugin, an opening-fence BOM can therefore make hidden YAML read as real
+frontmatter. A BOM repeated before the closer instead causes the shared
+standalone syntax-error limitation. Markdown trims final payload padding;
+interior hidden boundaries remain.
 
 [fixture: info/semicolons/semicolon-style-classdef] [fixture:
 info/global-directives/global-config-align] [fixture:
@@ -25055,11 +25098,12 @@ description-body prefixes follow
 [Description block indentation](#description-block-indentation). Other literal
 and hidden-form continuation columns stay authored. Global directives keep
 opaque content and attachment; removing init can change row configuration. All
-semicolons remain, using shared segment protection for crossing values/trivia
-and header/body groups: removing selected semicolons changes the drawing. Their
-triggers stay in place. Physical EOL, BOM, final-newline and Markdown handling
-are shared. Markdown trims final payload-line padding; spaces and tabs after a
-hidden form inside the payload stay only where a statement needs them (see
+semicolons remain, using shared segment protection for crossing values/trivia:
+removing selected semicolons changes the drawing. Their triggers stay in place,
+and [Lines that hold a `;`](#lines-that-hold-a-) decides the line of the header.
+Physical EOL, BOM, final-newline and Markdown handling are shared. Markdown
+trims final payload-line padding; spaces and tabs after a hidden form inside the
+payload stay only where a statement needs them (see
 [Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: packet/title/title-no-next] [fixture:

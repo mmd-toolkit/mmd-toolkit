@@ -16,8 +16,9 @@ it, as [sequence](./sequence.md#statements-one-per-line) and
 line of their header;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the first statement its line. A header at column one is easier to find than an
-indented one. Keep empty bodies. Hidden boundaries and protected header/body
-segments take precedence; never invent a glued keyword.
+indented one. Keep empty bodies. Hidden boundaries and the lines that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps take
+precedence; never invent a glued keyword.
 
 [fixture: architecture/hidden-boundaries/header-and-statement]
 
@@ -102,8 +103,8 @@ this form. A common line value owns apparent keywords through physical EOL, so
 do not split it. Semicolons are not statement separators; invalid adjacent
 statements and empty descriptions used as component gaps remain failures.
 
-A statement written on the line of the header stays there where the line holds a
-`;`, such as one in a string (see
+A `;` on the line of the header, such as one in a string, does not by itself
+keep a statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -124,7 +125,8 @@ Output
 ([statements-one-per-line/line-value-owns-keywords-output.mmd](../tests/fixtures/architecture/statements-one-per-line/line-value-owns-keywords-output.mmd)):
 
 ```mmd
-architecture-beta title t service a; junction j
+architecture-beta
+  title t service a; junction j
 ```
 
 ### Declaration spacing
@@ -4800,7 +4802,8 @@ spaces and tabs before a comment after something on its line, as Prettier prints
 architecture diagram] [test: spaces before and after a semicolon that the line
 rule ignores, a comment after them, in a title of an architecture diagram]
 
-Protected header/first-statement groups stay together. Keep selected semicolons,
+The header and the first statement stay on one line where a line break between
+them would change which `;` the line rule ignores. Keep selected semicolons,
 both passes, style/classDef triggers, nontriggers and entities: deleting a
 selected semicolon or moving a trigger changes the drawing. Physical value lines
 stay as written; global-rejoined triggers stay because moving them changes the
@@ -4812,7 +4815,7 @@ drawing.
 
 [fixture: architecture/semicolons/global-rejoin]
 
-[fixture: architecture/semicolons/protected-header-first-statement]
+[fixture: architecture/semicolons/header-first-statement-moved]
 
 [fixture: architecture/semicolons/selection]
 

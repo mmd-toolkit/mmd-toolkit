@@ -225,7 +225,7 @@ radar-beta
 カンマのない隣接 option は別の文です。
 `ticks 7max 8` も 2 文になります。
 共通の行値は物理 EOL までのキーワードに見える文字も所有します。
-空の説明ブロックも文として残し、保護された見出しと本文の群を優先します。
+空の説明ブロックも文として残します。
 
 [fixture: radar/statements-one-per-line/all-inline-kinds]
 [fixture: radar/statements-one-per-line/line-rule-semicolon-keeps-statements-together]
@@ -3483,7 +3483,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of a radar chart]
 [test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of a radar chart]
 
-保護された見出しと最初の文の群はまとめて残します。
+ヘッダーと最初の文の間で改行すると、行の規則が無視する `;` が変わる場合は、
+2 つを 1 行に残します。
 style・classDef の選択、2 回の除去、大小文字・コロン・ハッシュ記号の非該当形、
 Unicode の区間境界、ディレクティブ除去後の接合を保ちます。
 選択されたセミコロンの削除でも別のものが選択され、値が変わりえます。
@@ -3497,7 +3498,7 @@ radar に普通のセミコロン区切りはありません。
 
 [fixture: radar/semicolons/released-output-not-stated-semicolon-selected-kept]
 
-[fixture: radar/semicolons/semicolon-header-protected]
+[fixture: radar/semicolons/semicolon-header-moved]
 
 [fixture: radar/semicolons/semicolon-component-protected]
 

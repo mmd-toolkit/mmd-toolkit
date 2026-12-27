@@ -23,7 +23,9 @@ the first statement its line: [wardley](./wardley.md#header),
 [cynefin](./cynefin.md#header), [architecture](./architecture.md#header), and
 [packet](./packet.md#header) print an ordinary first statement on the next line.
 Hidden forms, retained prefixes and protected lines use their shared rules: when
-the header line is kept, its first statement stays on that line. A first common
+the header line is kept, its first statement stays on that line. A `;` on the
+line of the header does not by itself keep a statement there (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A first common
 statement retains its original connection: moving it to line start can make
 identifier win and reject the input. Every version of mermaid.js that counts
 rejects `eventmodeling title Heading`, `eventmodeling accTitle: Heading`, and
@@ -1925,7 +1927,8 @@ Output
 ([semicolons/selected-external-semicolon-preserved-output.mmd](../tests/fixtures/eventmodeling/semicolons/selected-external-semicolon-preserved-output.mmd)):
 
 ```mmd
-eventmodeling tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
+eventmodeling
+tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
 ```
 
 ### Blank lines

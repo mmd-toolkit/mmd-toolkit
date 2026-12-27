@@ -206,8 +206,7 @@ with no space before it and one after it (`class A,B c` is printed
 one line, and splitting it would replace each comma by a line break and a
 repeated keyword. Adjacent options without a comma are separate statements,
 including `ticks 7max 8`. A common line owns apparent keywords through physical
-EOL. Empty descriptions remain statements; protected header/body groups take
-precedence.
+EOL. Empty descriptions remain statements.
 
 [fixture: radar/statements-one-per-line/all-inline-kinds] [fixture:
 radar/statements-one-per-line/line-rule-semicolon-keeps-statements-together]
@@ -4203,7 +4202,8 @@ directive and spaces after them, in an accTitle line of a radar chart] [test:
 spaces before and after a semicolon that the line rule ignores, a directive and
 spaces after them, in an accDescr line of a radar chart]
 
-Protected header/first-statement groups remain together. Preserve style/classDef
+The header and the first statement stay on one line where a line break between
+them would change which `;` the line rule ignores. Preserve style/classDef
 selection, both removal passes, case/colon/hash nontriggers, Unicode segment
 boundaries and directive-rejoined triggers. Removing even a selected semicolon
 can select another and change a value; radar has no ordinary semicolon
@@ -4217,7 +4217,7 @@ separators.
 
 [fixture: radar/semicolons/released-output-not-stated-semicolon-selected-kept]
 
-[fixture: radar/semicolons/semicolon-header-protected]
+[fixture: radar/semicolons/semicolon-header-moved]
 
 [fixture: radar/semicolons/semicolon-component-protected]
 
