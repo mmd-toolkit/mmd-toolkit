@@ -1,4 +1,12 @@
-import type { RequirementDiagram, RequirementStatement } from "@mmd-toolkit/ast"
+import type {
+  Range,
+  RequirementDiagram,
+  RequirementStatement,
+} from "@mmd-toolkit/ast"
+import type { BlockRules } from "./blocks.ts"
+import { findWrittenStretches } from "./blocks.ts"
+import { expectToken } from "./layout.ts"
+import { classifyRequirementStatement } from "./requirement-layout.ts"
 import {
   holdsDirection,
   holdsDirectionOnlyWhenJoined,
@@ -18,10 +26,23 @@ import {
   lineStartOf,
   spansKeptBreaks,
 } from "./kept-lines.ts"
-import type { Source } from "./source.ts"
+import { findTokenStartingAt, type Source } from "./source.ts"
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/**
+ * The rules of a requirement diagram that say where a statement ends and which
+ * statements hold others.
+ */
+export const requirementStretchRules: Pick<
+  BlockRules<RequirementStatement>,
+  "printedEnd" | "holdsStatements"
+> = {
+  printedEnd: (statement) => statement.range[1],
+  holdsStatements: (statement) =>
+    classifyRequirementStatement(statement).kind === "block",
+}
 
 /**
  * Finds the kept lines of a requirement diagram, whose statements stay
@@ -38,18 +59,32 @@ const keptLinesBySource = new WeakMap<Source, KeptLines>()
 export function findRequirementKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
+  const kept = requirementKeptLinesWith(
+    source,
+    findRequirementPercentDirectionLines(source),
+  )
+  keptLinesBySource.set(source, kept)
+  return kept
+}
+
+/**
+ * The kept lines of a requirement diagram where the `%%` direction statements
+ * of `percentLines` stay on their lines.
+ */
+function requirementKeptLinesWith(
+  source: Source,
+  percentLines: Iterable<number>,
+): KeptLines {
   const { body } = diagramOf(source)
-  const percentLines = findRequirementPercentDirectionLines(source)
-  const kept: KeptLines = {
-    joined: new Set([...findRequirementJoinedLines(source), ...percentLines]),
+  const lines = new Set(percentLines)
+  return {
+    joined: new Set([...findRequirementJoinedLines(source), ...lines]),
     verbatim: new Set([
       ...findRequirementVerbatimLines(source),
-      ...findPercentLinesAfterContinuedClass(source, body, percentLines),
+      ...findPercentLinesAfterContinuedClass(source, body, lines),
     ]),
     ownIndentation: new Set(findAccessibilityLines(source, body)),
   }
-  keptLinesBySource.set(source, kept)
-  return kept
 }
 
 /** The joined lines, without those of the direction statements. */
@@ -74,20 +109,38 @@ export function findRequirementPercentDirectionLines(
   source: Source,
   split: ReadonlySet<number> = new Set(),
 ): ReadonlySet<number> {
-  // The lines that stay whatever the direction statements say, with those
-  // that a comment joins to them (see `completeKeptLines`).
-  const { joined, verbatim } = completeKeptLines(source, {
-    joined: findRequirementJoinedLines(source),
-    verbatim: findRequirementVerbatimLines(source),
-    ownIndentation: new Set(),
-  })
   return new Set(
     findPercentDirectionLines(
       source,
       diagramOf(source).body,
-      new Set([...joined, ...verbatim].filter((line) => !split.has(line))),
+      (percentLines) => ({
+        rules: { kept: requirementKeptLinesWith(source, percentLines) },
+        writtenStretches: (kept) =>
+          findRequirementWrittenStretches(source, kept),
+      }),
+      split,
     ),
   )
+}
+
+/**
+ * The stretches of the diagram that are printed as written with the lines of
+ * `kept`: a direction statement stands in no body.
+ */
+function findRequirementWrittenStretches(
+  source: Source,
+  kept: KeptLines,
+): Range[] {
+  const diagram = diagramOf(source)
+  const keyword = expectToken(
+    findTokenStartingAt(source, diagram.range[0]),
+    "the header keyword",
+  )
+  return findWrittenStretches(source, kept, requirementStretchRules, {
+    statements: diagram.body,
+    start: keyword.range[1],
+    end: source.text.length,
+  })
 }
 
 /** The body of the requirement diagram of a source. */
