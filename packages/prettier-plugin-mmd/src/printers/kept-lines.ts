@@ -4726,7 +4726,8 @@ export function linesHoldKeptSemicolon(
  * (docs/compatibility.md, Line breaks after a directive). Undefined for every
  * other gap: a directive on a line of its own, a `%%` comment, a `;`, or a
  * U+2028 or a U+2029, which is printed as written (but see
- * `spaceSeparatorsBeforeJoins`). Undefined too where mermaid.js would not read
+ * `spaceSeparatorsBeforeJoins`, and `findLineFeedAfterDirectionSemicolon` for a
+ * `;` of a direction statement). Undefined too where mermaid.js would not read
  * the joined line the same (see `joinsIntoDirectionLine` and
  * `joinsTimelineComment`). `isBlank` says whether the character at `offset`,
  * beside the line feed and the directives, leaves the line joined;
@@ -4746,6 +4747,8 @@ export function findLineFeedAfterDirective(
   let lineFeed: number | undefined
   let position = from
   const trivia = findTriviaBetween(source, from, to)
+  const afterSemicolon = findLineFeedAfterDirectionSemicolon(source, from, to)
+  if (afterSemicolon !== undefined) return afterSemicolon
   for (let index = 0; index <= trivia.length; index++) {
     const item = trivia.at(index)
     const itemStart = item?.range[0] ?? to
@@ -4776,6 +4779,61 @@ export function findLineFeedAfterDirective(
     joinsTimelineComment(source, lineFeed)
     ? undefined
     : lineFeed
+}
+
+/**
+ * The first line feed of a gap between `direction` and the value of a direction
+ * statement of a class, an ER, a requirement, or a state diagram, where closed
+ * directives on the line of `direction` are followed by a `;` that the line rule
+ * ignores. The layouts of these statements hold the rest of that line with
+ * `direction` where its line break stays (`keepFirstGapLineTails`), and the
+ * break alone would then be joined, so the gap is joined whole, as on one line
+ * (docs/class.md, Multi-line statements).
+ */
+export function findLineFeedAfterDirectionSemicolon(
+  source: Source,
+  from: number,
+  to: number,
+): number | undefined {
+  const trivia = findTriviaBetween(source, from, to)
+  const last = trivia.at(-1)
+  if (last === undefined || !trivia.every(isClosedDirective)) return undefined
+  const statement = nodesAt(source, from).find(
+    (node) =>
+      node.type === "ClassDirectionStatement" ||
+      node.type === "ErDirectionStatement" ||
+      node.type === "RequirementDirectionStatement" ||
+      node.type === "StateDirectionStatement",
+  )
+  if (statement === undefined) return undefined
+  const [gapStart, gapEnd] = directionValueGap(source, statement)
+  if (from < gapStart || to > gapEnd) return undefined
+  let lineFeed: number | undefined
+  let ignored = false
+  let position = from
+  for (const item of [...trivia, undefined]) {
+    for (let offset = position; offset < (item?.range[0] ?? to); offset++) {
+      const character = source.text[offset]
+      if (character === "\n") lineFeed ??= offset
+      else if (
+        lineFeed === undefined &&
+        offset >= last.range[1] &&
+        source.ignoredSemicolons.has(offset)
+      )
+        ignored = true
+      else if (
+        lineFeed === undefined
+          ? !isInlineWhitespace(character) && character !== "\r"
+          : !isWhitespace(character)
+      )
+        return undefined
+    }
+    if (item === undefined) break
+    // A directive after the line feed stands on a line of its own.
+    if (lineFeed !== undefined) return undefined
+    position = item.range[1]
+  }
+  return ignored ? lineFeed : undefined
 }
 
 /**

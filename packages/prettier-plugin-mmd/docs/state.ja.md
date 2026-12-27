@@ -3249,6 +3249,31 @@ mermaid.js が方向の行として読まないためです。
 
 [fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-spaced]
 
+`direction` とその `;` の間に閉じたディレクティブがある所では、
+`;` の後の改行を空白と同じようにつなぎ、1 行に書いたときと同じ形で印字します。
+`style:#a direction %%{x}%%;`、改行、
+`LR` は `style:#a direction %%{x}%%;LR` となり、
+mermaid.js は `direction LR` と読みます。
+改行の前の U+00A0 と、値の行の字下げにある U+2028、U+2029、U+00A0 は、
+改行とともになくなります。
+改行の前に U+2028 か U+2029 がある所では、書いたとおりに残します。
+`;` がディレクティブの前にある所では、ディレクティブが行の終わりになり、
+改行は残ります。
+
+[fixture: multi-line-statements/direction-value-after-a-directive-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-a-touching-directive-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-two-directives-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-an-empty-line-joined]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-directive-that-starts-its-line-kept]
+[fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-and-a-directive-kept]
+[test: U+2028 in the indentation of the value after a directive and an ignored `;`, in a state diagram]
+[test: U+2029 in the indentation of the value after a directive and an ignored `;`, in a state diagram]
+[test: U+00A0 in the indentation of the value after a directive and an ignored `;`, in a state diagram]
+[test: U+00A0 before the line break after a directive and an ignored `;` of a direction line, in a state diagram]
+[test: U+2028 before the line break after a directive and an ignored `;` of a direction line, in a state diagram]
+[test: U+2029 before the line break after a directive and an ignored `;` of a direction line, in a state diagram]
+
 引用符の中の改行は、そこにあるディレクティブの中のものを除き、印字でも残ります。
 そのため、その後の `direction` は、引用符の中でも閉じ引用符の後でも、
 方向の文を作らず、改行を残す理由になりません。

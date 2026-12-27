@@ -1215,6 +1215,30 @@ Prettier は `return  x` を `return x;` と印字します。
 
 [fixture: direction/value-on-next-line-joined]
 
+`direction` と行の規則が無視する `;` の間に閉じたディレクティブがある所でも、
+`;` の後の改行を空白と同じようにつなぎます。
+`style:#a direction %%{x}%%;`、改行、`LR` は、
+そこに空白を書いたときと同じ `style:#a direction %%{x}%%; LR` となります。
+改行の前の U+00A0 と、値の行の字下げにある U+2028、U+2029、U+00A0 は、
+改行とともになくなります。
+改行の前に U+2028 か U+2029 がある所では、書いたとおりに残します。
+`;` がディレクティブの前にある所では、ディレクティブが行の終わりになり、
+改行は残ります。
+
+[fixture: direction/value-after-a-directive-and-an-ignored-semicolon-joined]
+[fixture: direction/value-after-a-touching-directive-and-an-ignored-semicolon-joined]
+[fixture: direction/value-after-two-directives-and-an-ignored-semicolon-joined]
+[fixture: direction/value-after-a-directive-an-ignored-semicolon-and-an-empty-line-joined]
+[fixture: direction/value-after-a-directive-an-ignored-semicolon-and-a-comment-line-kept]
+[fixture: direction/value-after-a-directive-an-ignored-semicolon-and-a-directive-that-starts-its-line-kept]
+[fixture: direction/value-after-an-ignored-semicolon-and-a-directive-kept]
+[test: U+2028 in the indentation of the value after a directive and an ignored `;`, in a requirement diagram]
+[test: U+2029 in the indentation of the value after a directive and an ignored `;`, in a requirement diagram]
+[test: U+00A0 in the indentation of the value after a directive and an ignored `;`, in a requirement diagram]
+[test: U+00A0 before the line break after a directive and an ignored `;` of a direction line, in a requirement diagram]
+[test: U+2028 before the line break after a directive and an ignored `;` of a direction line, in a requirement diagram]
+[test: U+2029 before the line break after a directive and an ignored `;` of a direction line, in a requirement diagram]
+
 `direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
 値から次の U+2028、U+2029、改行までの文字列に、`direction` と、
 その行の値より先に mermaid.js が試す値が続いている所です。
