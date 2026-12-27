@@ -246,6 +246,27 @@ direction 行はそれより前へは届きません。
 [fixture: statements-one-per-line/compat-empty-description-block-before-statement]
 [fixture: statements-one-per-line/compat-empty-description-block-after-data-block]
 
+`%%` で始まるテキストは、自分の行に置くとコメントになります。
+そのため、`}` の行にある次のものが自分の行へ移ることになるときは、
+`accDescr` のブロックを `:` で印字しません。
+
+- `%%b` のようなノード。
+- 複数の行にわたる `%% direction` の行。
+- 向きを mermaid.js が subgraph の向きとして取る `%% direction` の行。
+  ただし、subgraph の中のそれより前の `%%` で始まらない direction の行のうち、
+  最後のものが同じ向きのときは除きます。
+
+ほかの `%% direction` の行は自分の行に移り、描画は変わりません。
+
+[fixture: statements-one-per-line/percent-direction-after-a-description-block-kept]
+[fixture: statements-one-per-line/swimlane-percent-direction-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-name-after-a-description-block-kept]
+[fixture: statements-one-per-line/split-percent-direction-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-direction-given-before-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-before-a-later-direction-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-after-two-directions-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-direction-after-a-percent-direction-after-a-description-block-kept]
+
 1 行に書かれ `;` で区切られた文は、行に分けます。
 `;` は文を区切るだけなので、分けるときに取り除きます。
 

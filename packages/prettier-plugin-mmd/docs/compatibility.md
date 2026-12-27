@@ -18670,11 +18670,13 @@ class/multi-line-statements/title-colon-on-own-line-after-a-directive-joined]
 [fixture:
 state/composite-states/brace-after-a-directive-before-a-direction-joined]
 
-The line that holds the `{` of an `accDescr` block ends for this at the `}`
-where the formatter breaks the line there. So in a flowchart, `accDescr %%{x}%%`
-with `{a} direction TB` on the next line is printed `accDescr %%{x}%%: a`, with
-`direction TB` on a line of its own. The braces of an empty block are joined the
-same way.
+The line that holds the `{` of an `accDescr` block, or of an attribute block of
+an ER diagram, ends for this at the `}` where the formatter breaks the line
+there. So in a flowchart, `accDescr %%{x}%%` with `{a} direction TB` on the next
+line is printed `accDescr %%{x}%%: a`, with `direction TB` on a line of its own.
+The braces of an empty block are joined the same way, and so are those of an
+empty attribute block: `A {%%{x}%%` with `} direction TB` on the next line is
+printed `A {%%{x}%%}`.
 
 [fixture: flowchart/direction/block-after-a-directive-before-a-direction-line]
 [fixture:
@@ -18685,6 +18687,13 @@ flowchart/direction/swimlane-block-after-a-directive-before-a-direction-line]
 [fixture: flowchart/direction/block-before-a-directive-and-a-direction-line]
 [fixture: flowchart/direction/block-before-a-direction-line-with-a-semicolon]
 [fixture: er/direction/block-after-a-directive-before-a-direction-line]
+[fixture:
+er/direction/attribute-block-after-a-directive-before-a-direction-line]
+[fixture: er/direction/block-after-a-directive-before-a-percent-direction-line]
+[fixture:
+requirement/direction/block-after-a-directive-before-a-percent-direction-line]
+[fixture:
+state/multi-line-statements/block-after-a-directive-before-a-percent-direction-line]
 [fixture: requirement/direction/block-after-a-directive-before-a-direction-line]
 [fixture:
 state/multi-line-statements/block-after-a-directive-before-a-direction-line]
@@ -18695,10 +18704,13 @@ block before a direction line]
 Where the formatter does not break the line there, the whole line is read. So
 the line break after the directive stays where that line holds `direction` and a
 direction, as before `{a}; direction TB` and, in a class diagram, before
-`{} direction LR`. In a flowchart the formatter does not break the line before a
-direction line that starts with `%%`, as `%% direction TB`, which would be a
-comment on a line of its own. `%%{ }%%` starts no comment, so `{a}` and
-`%%{ }%% direction TB` after it are printed on two lines.
+`{} direction LR`. Nor does the formatter break the line before text that starts
+with `%%` and stays on the line of the block, since on a line of its own it
+would be a comment, as `%% direction TB` in a subgraph of a flowchart, or
+`%% direction RL` as the only direction line of an ER diagram (see
+[Statements one per line](./flowchart.md#statements-one-per-line) and
+[Statements one per line](./er.md#statements-one-per-line)). `%%{ }%%` starts no
+comment, so `{a}` and `%%{ }%% direction TB` after it are printed on two lines.
 
 [fixture:
 flowchart/direction/block-before-a-semicolon-and-a-direction-line-kept]
@@ -18710,7 +18722,8 @@ class/direction-lines/empty-block-after-a-directive-before-a-class-joined]
 [fixture:
 flowchart/direction/block-before-a-directive-and-a-percent-direction-line-kept]
 [fixture: flowchart/direction/block-before-braced-percents-and-a-direction]
-[fixture: er/direction/block-before-braced-percents-and-a-direction]
+[fixture: er/direction/block-before-braced-percents-and-a-direction] [fixture:
+er/direction/block-after-a-directive-before-a-kept-percent-direction-line]
 
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]

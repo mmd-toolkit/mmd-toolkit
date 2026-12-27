@@ -18796,11 +18796,14 @@ mermaid.js は、その行を全体を取る direction の行として読むた�
 [fixture: state/composite-states/brace-after-a-directive-before-a-direction-joined]
 
 この読みでは、整形器がそこで行を分けるとき、
-`accDescr` ブロックの `{` がある行は `}` で終わります。
+`accDescr` ブロックや ER 図の属性ブロックの `{` がある行は `}` で終わります。
 そのため flowchart で `accDescr %%{x}%%` の次の行に `{a} direction TB`
 がある書き方は、`accDescr %%{x}%%: a` と印字し、
 `direction TB` を別の行にします。
 空のブロックの波かっこも、同じようにつなぎます。
+空の属性ブロックも同じで、
+`A {%%{x}%%` の次の行に `} direction TB` がある書き方は、
+`A {%%{x}%%}` と印字します。
 
 [fixture: flowchart/direction/block-after-a-directive-before-a-direction-line]
 [fixture: flowchart/direction/empty-block-after-a-directive-before-a-direction-line]
@@ -18809,6 +18812,10 @@ mermaid.js は、その行を全体を取る direction の行として読むた�
 [fixture: flowchart/direction/block-before-a-directive-and-a-direction-line]
 [fixture: flowchart/direction/block-before-a-direction-line-with-a-semicolon]
 [fixture: er/direction/block-after-a-directive-before-a-direction-line]
+[fixture: er/direction/attribute-block-after-a-directive-before-a-direction-line]
+[fixture: er/direction/block-after-a-directive-before-a-percent-direction-line]
+[fixture: requirement/direction/block-after-a-directive-before-a-percent-direction-line]
+[fixture: state/multi-line-statements/block-after-a-directive-before-a-percent-direction-line]
 [fixture: requirement/direction/block-after-a-directive-before-a-direction-line]
 [fixture: state/multi-line-statements/block-after-a-directive-before-a-direction-line]
 [test: U+2028 between a flowchart description block after a directive and its direction line]
@@ -18818,9 +18825,12 @@ mermaid.js は、その行を全体を取る direction の行として読むた�
 そのため、その行に `direction` と向きがあれば、
 ディレクティブの後の改行が残ります。
 `{a}; direction TB` の前と、class 図の `{} direction LR` の前がその例です。
-flowchart では、
-`%% direction TB` のように `%%` で始まる direction の行の前は分けません。
-分けた行は、コメントになるためです。
+`%%` で始まるテキストがブロックの行に残るときも、その前は分けません。
+自分の行に置くと、コメントになるためです。
+flowchart の subgraph の中の `%% direction TB` や、
+ER 図のただ 1 つの direction の行の `%% direction RL` がそうです
+([1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
+[1 行に 1 文](./er.ja.md#1-行に-1-文)を参照してください)。
 `%%{ }%%` で始まる行はコメントにならないので、
 `{a}` とその後の `%%{ }%% direction TB` は 2 行に印字します。
 
@@ -18831,6 +18841,7 @@ flowchart では、
 [fixture: flowchart/direction/block-before-a-directive-and-a-percent-direction-line-kept]
 [fixture: flowchart/direction/block-before-braced-percents-and-a-direction]
 [fixture: er/direction/block-before-braced-percents-and-a-direction]
+[fixture: er/direction/block-after-a-directive-before-a-kept-percent-direction-line]
 
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]

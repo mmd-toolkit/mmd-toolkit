@@ -2,6 +2,7 @@ import { findSemicolonsLeftByContainerBlocks } from "./agentflow-kept-lines.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import type {
   FlowchartAccDescrBlockStatement,
+  FlowchartDirectionStatement,
   FlowchartStatement,
   FlowchartSubgraphStatement,
   Range,
@@ -9,6 +10,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import {
+  directionsTaken,
   hasSpaceBeforeOneWordName,
   namesObjectProperty,
   namesSubgraphId,
@@ -22,6 +24,7 @@ import {
   lineEndOf,
   lineStartOf,
   findSemicolonsIgnoredBeforeMovedClosings,
+  startsWithPercents,
 } from "./kept-lines.ts"
 import {
   findGraphEndKeyword,
@@ -618,6 +621,44 @@ function findLinesOfPercentStatements(
     if (first?.type !== "Directive" && first?.value.startsWith("%%") === true) {
       lines.add(lineStartOf(source, statement.range[0]))
     }
+  }
+  return lines
+}
+
+/**
+ * The lines of the `%% direction` statements of a flowchart or a swimlane
+ * diagram that stay as written. Moved to a line of its own, such a statement is
+ * a comment, so the one whose direction mermaid.js takes stays, unless the last
+ * direction statement before it in the subgraph that does not start with `%%`
+ * gives the same direction.
+ */
+export function findFlowchartPercentDirectionLines(
+  source: Source,
+): ReadonlySet<number> {
+  const taken = directionsTaken(source)
+  const lines = new Set<number>()
+  for (const subgraph of findNodes(
+    source.root.body,
+    (node): node is FlowchartSubgraphStatement =>
+      node.type === "FlowchartSubgraphStatement",
+  )) {
+    const directions = subgraph.body.filter(
+      (statement): statement is FlowchartDirectionStatement =>
+        statement.type === "FlowchartDirectionStatement",
+    )
+    const last = directions.at(-1)
+    if (
+      last === undefined ||
+      !startsWithPercents(source, last) ||
+      !taken.has(last.range[0])
+    )
+      continue
+    const given = directions.findLast(
+      (statement) =>
+        statement !== last && !startsWithPercents(source, statement),
+    )
+    if (given?.direction !== last.direction)
+      lines.add(lineStartOf(source, last.range[0]))
   }
   return lines
 }

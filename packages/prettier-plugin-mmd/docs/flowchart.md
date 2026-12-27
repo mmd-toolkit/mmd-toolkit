@@ -240,6 +240,34 @@ statements-one-per-line/compat-empty-description-block-before-statement]
 [fixture:
 statements-one-per-line/compat-empty-description-block-after-data-block]
 
+Text that starts with `%%` on a line of its own is a comment. So an `accDescr`
+block is not printed with the `:` where that would move one of these from the
+line of its `}` to a line of its own:
+
+- A node such as `%%b`.
+- A `%% direction` line over several lines.
+- A `%% direction` line whose direction mermaid.js takes for its subgraph,
+  unless the last direction line before it in the subgraph that does not start
+  with `%%` gives the same direction.
+
+Any other `%% direction` line goes to a line of its own, which draws the same.
+
+[fixture:
+statements-one-per-line/percent-direction-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/swimlane-percent-direction-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-name-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/split-percent-direction-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-given-before-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-before-a-later-direction-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-after-two-directions-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-after-a-percent-direction-after-a-description-block-kept]
+
 Statements written on one line and separated by `;` are split into lines, and
 the `;` goes with the split, since it only separates them.
 
