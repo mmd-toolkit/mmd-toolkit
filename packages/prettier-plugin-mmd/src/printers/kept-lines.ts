@@ -21,7 +21,7 @@ import { agentflowStatements, keepsNameTerminator } from "./agentflow-layout.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
-import { followingOf } from "./accessibility-form.ts"
+import { followingOf, holdsLineBreak } from "./accessibility-form.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
@@ -63,6 +63,7 @@ import {
   findFirstIndex,
   findTextEndBefore,
   findTriviaAt,
+  findStructuralToken,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
   findTokenStartingAt,
@@ -5166,15 +5167,15 @@ const directionStretchesBySource = new WeakMap<Source, Map<number, Range[]>>()
  * The lines of the direction statements among `statements`, and in their ER
  * subgraphs, that the printer keeps as written because the text before them
  * starts with `%%`: moved to a line of its own, such a statement is a comment.
- * A statement over several lines is kept, since only its first line would be
- * the comment, and so is the last direction statement of a diagram or subgraph
- * where the direction would change without it (docs/er.md, Statements one per
- * line, docs/requirement.md, Statements one per line, and docs/state.md,
- * Statements one per line). The body of a composite state holds no such
- * statement, since mermaid.js reads a `%%` there as a comment before the
- * direction line. Without a direction statement the direction is `unset`, and
- * `kept` holds the lines that stay whatever these statements say. A `%%{`
- * starts a directive.
+ * A statement one of whose line breaks stays (see `keepsDirectionBreak`) is
+ * kept, since only its first line would be the comment, and so is the last
+ * direction statement of a diagram or subgraph where the direction would change
+ * without it (docs/er.md, Statements one per line, docs/requirement.md,
+ * Statements one per line, and docs/state.md, Statements one per line). The
+ * body of a composite state holds no such statement, since mermaid.js reads a
+ * `%%` there as a comment before the direction line. Without a direction
+ * statement the direction is `unset`, and `kept` holds the lines that stay
+ * whatever these statements say. A `%%{` starts a directive.
  */
 export function findPercentDirectionLines(
   source: Source,
@@ -5202,29 +5203,23 @@ export function findPercentDirectionLines(
 
   /**
    * Whether the value would stay behind where the first line of the printed
-   * statement is a comment. A line break between the words is printed as a
-   * space, and mermaid.js removes a directive before the comment lines, so
-   * only a comment line between the words leaves the value behind.
+   * statement is a comment.
    */
-  function isSplitByItsComment(
-    direction: (typeof directions)[number],
-  ): boolean {
+  function leavesItsValue(direction: (typeof directions)[number]): boolean {
     return (
       startsWithPercents(source, direction) &&
-      findTriviaBetween(source, ...direction.range).some(
-        (item) => item.type === "Comment",
-      )
+      keepsDirectionBreak(source, direction)
     )
   }
 
-  appendItems(lines, directions.filter(isSplitByItsComment).map(lineOf))
+  appendItems(lines, directions.filter(leavesItsValue).map(lineOf))
   const last = directions.at(-1)
   if (last !== undefined && startsWithPercents(source, last)) {
     const others = directions.findLast(
       (statement) =>
         statement !== last &&
         (!startsWithPercents(source, statement) ||
-          isSplitByItsComment(statement) ||
+          leavesItsValue(statement) ||
           kept.has(lineOf(statement))),
     )
     if (last.direction !== (others?.direction ?? unset)) {
@@ -5232,6 +5227,46 @@ export function findPercentDirectionLines(
     }
   }
   return lines
+}
+
+/**
+ * The text between `direction` and the value of a direction line of an ER, a
+ * requirement, or a state diagram.
+ */
+export function directionValueGap(
+  source: Source,
+  {
+    textBefore,
+    range,
+  }:
+    | ErDirectionStatement
+    | RequirementDirectionStatement
+    | StateDirectionStatement,
+): [number, number] {
+  const keyword = findStructuralToken(source, textBefore?.range[1] ?? range[0])!
+  const value = findStructuralToken(source, keyword.range[1])!
+  return [keyword.range[1], value.range[0]]
+}
+
+/**
+ * Whether a line break between `direction` and the value stays in the printed
+ * line of an ER, a requirement, or a state diagram: one beside a directive or a
+ * comment, where no line is joined. The printer prints every other one as a
+ * space. mermaid.js removes directives before it reads the lines, so a line
+ * break inside one is none.
+ */
+export function keepsDirectionBreak(
+  source: Source,
+  statement:
+    | ErDirectionStatement
+    | RequirementDirectionStatement
+    | StateDirectionStatement,
+): boolean {
+  const gap = directionValueGap(source, statement)
+  return (
+    holdsLineBreak(textRead(source, ...gap)) &&
+    findTriviaBetween(source, ...gap).length > 0
+  )
 }
 
 /** Whether the text before `direction` starts with `%%` and no directive. */

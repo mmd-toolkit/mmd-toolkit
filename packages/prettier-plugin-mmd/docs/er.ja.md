@@ -171,6 +171,10 @@ mermaid.js が拒否します。
 引用符の名前やディレクティブの中の `~` は、行を離したままにせず、
 行をつなぎます。
 `A["x;~y"] B {`、改行、`}` は、`A["x;~y"] B {}` です。
+`}` の後の方向の行がその行に残るときも、行を離したままにします。
+向きを決める `%% direction RL` がその例です。
+方向の行は、置かれた行の全体を取るので、
+つないだ行では実体が消えます。
 行を離したままにするとき、波括弧の間に空白とタブと改行だけがあれば、
 文は `{` までを書かれたまま印字し、改行を 1 つ置き、
 実体の字下げに `}` を置きます。
@@ -228,6 +232,9 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/written-line-empty-block-whitespace-only-line-dropped]
 [fixture: attribute-blocks/written-line-empty-block-tilde-whitespace-and-empty-line-dropped]
 [fixture: attribute-blocks/written-line-empty-block-in-subgraph-whitespace-dropped]
+[fixture: attribute-blocks/written-line-empty-block-before-a-kept-direction-line]
+[fixture: attribute-blocks/written-line-empty-block-with-a-name-and-a-class-before-a-kept-direction-line]
+[fixture: attribute-blocks/empty-block-joined-before-a-direction-line-that-moves]
 [test: an empty ER attribute block that stays over several lines with U+00A0 after its opening brace]
 [test: an empty ER attribute block that stays over several lines with U+2028 after its opening brace]
 [test: an empty ER attribute block that stays over several lines with a U+00A0 line between its braces]
@@ -1292,14 +1299,19 @@ erDiagram
 mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
-1 つは語の間にコメント行があるときで、値がその行の後に取り残されるからです。
+1 つは `direction` と値の間の改行が、
+ディレクティブかコメントの横にあって、印字する行に残るときで、
+値がその行の後に取り残されるからです。
 もう 1 つは図や subgraph の最後の方向の文で、それがないと方向が変わるときです。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 その文の前で、ディレクティブを含む説明ブロックを `:` で印字する場合を除き、
 描きは変わりません。
-語の間のディレクティブは、改行があってもなくても、何も変えません。
-mermaid.js がディレクティブをコメント行より先に取り除くからです。
+`direction` と値の間の改行は、横にディレクティブもコメントもなければ、
+文を単独の行に移すときも、空白で印字します。
+語の間のディレクティブは、横に改行がなければ、
+中に改行があるものも含めて、何も変えません。
+mermaid.js がディレクティブを行を読む前に取り除くからです。
 コメントやディレクティブでほかの行とつながる行の方向の文は、そこに残るので、
 この判断に数えます。
 `:` で印字する説明ブロックに続く方向の文は、そうではなく単独の行に移り、
@@ -1327,6 +1339,11 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: ER: keeps a direction line over lines that starts with %% before a later direction]
 [test: ER: keeps the last direction line where an earlier one stays at the first column]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-an-attribute-block]
+[fixture: statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
 
 ### 空行
 

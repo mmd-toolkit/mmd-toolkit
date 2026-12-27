@@ -660,15 +660,20 @@ stateDiagram-v2
 行の先頭ではコメントになり、mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
-1 つは語の間にコメント行があるときで、値がその行の後に取り残されるからです。
+1 つは `direction` と値の間の改行が、
+ディレクティブかコメントの横にあって、印字する行に残るときで、
+値がその行の後に取り残されるからです。
 もう 1 つは、図で最後の方向の文であり、それがないと方向が変わるときです。
 複合状態の本体にそのような文はありません。
 mermaid.js は、そこの `%%` をコメントの始まりと読むからです。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 描きは変わりません。
-語の間のディレクティブは、改行があってもなくても、何も変えません。
-mermaid.js がディレクティブをコメント行より先に取り除くからです。
+`direction` と値の間の改行は、横にディレクティブもコメントもなければ、
+文を単独の行に移すときも、空白で印字します。
+語の間のディレクティブは、横に改行がなければ、
+中に改行があるものも含めて、何も変えません。
+mermaid.js がディレクティブを行を読む前に取り除くからです。
 mermaid.js は `%%{` で始まるコメント行を取り除きません。
 そのため `%%{ }%%` のように、ディレクティブを除いてもそう始まる文字は、
 何もまとめて残しません。
@@ -682,6 +687,8 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [fixture: statements-one-per-line/percent-direction-default-split]
 [fixture: statements-one-per-line/percent-direction-before-later-direction-split]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-brace-direction-split]
 [test: state: keeps a direction line that starts with %% on the line of an empty block with U+2028]
 

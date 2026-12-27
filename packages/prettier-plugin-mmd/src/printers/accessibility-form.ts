@@ -1,4 +1,11 @@
-import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import type {
+  ErDirectionStatement,
+  Node,
+  Range,
+  RequirementDirectionStatement,
+  StateDirectionStatement,
+  Token,
+} from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import {
   type KeptLines,
@@ -22,6 +29,8 @@ import {
   compareEdits,
   joiningChangesIgnoredSemicolon,
   startsAsComment,
+  directionValueGap,
+  keepsDirectionBreak,
 } from "./kept-lines.ts"
 import { findErPercentDirectionLines } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
@@ -497,25 +506,62 @@ export function followingOf(
 }
 
 /**
- * Whether the text that follows `offset` on its line starts with `%%` and no
- * line of its own can take it: it is no direction statement, such as a node
- * `%%a`, which would be a comment there, or it is one over several lines, of
- * which only the first would be the comment.
+ * The text that follows `offset` on its line and starts with `%%`: the
+ * direction statement that it is, `null` where it is none, such as a node
+ * `%%a`, or `undefined` where no such text follows.
  */
-function isFollowedByBoundPercentText(source: Source, offset: number): boolean {
+function percentFollowerOf(
+  source: Source,
+  offset: number,
+): Node | null | undefined {
   const next = findTokensBetween(
     source,
     offset,
     lineEndOf(source, offset),
   ).find((token) => token.type !== "Directive")
   const follower = textRead(source, offset, lineEndOf(source, offset)).trim()
-  if (next === undefined || !startsAsComment(follower)) return false
-  const direction = nodesAt(source, next.range[0]).find((node) =>
-    node.type.endsWith("DirectionStatement"),
-  )
+  if (next === undefined || !startsAsComment(follower)) return undefined
   return (
-    direction === undefined ||
-    holdsLineBreak(textRead(source, ...direction.range))
+    nodesAt(source, next.range[0]).find((node) =>
+      node.type.endsWith("DirectionStatement"),
+    ) ?? null
+  )
+}
+
+/**
+ * `statement` where it is a direction statement of an ER, a requirement, or a
+ * state diagram whose lines the printer joins.
+ */
+function joinedDirection(
+  source: Source,
+  statement: Node,
+):
+  | ErDirectionStatement
+  | RequirementDirectionStatement
+  | StateDirectionStatement
+  | undefined {
+  if (
+    statement.type !== "ErDirectionStatement" &&
+    statement.type !== "RequirementDirectionStatement" &&
+    statement.type !== "StateDirectionStatement"
+  )
+    return undefined
+  return keepsDirectionBreak(source, statement) ? undefined : statement
+}
+
+/**
+ * Whether the text that follows `offset` on its line starts with `%%` and no
+ * line of its own can take it: it is no direction statement, such as a node
+ * `%%a`, which would be a comment there, or it is one whose lines are not
+ * joined, of which only the first would be the comment.
+ */
+function isFollowedByBoundPercentText(source: Source, offset: number): boolean {
+  const follower = percentFollowerOf(source, offset)
+  if (follower === undefined) return false
+  return (
+    follower === null ||
+    (holdsLineBreak(textRead(source, ...follower.range)) &&
+      joinedDirection(source, follower) === undefined)
   )
 }
 
@@ -943,6 +989,15 @@ export function descriptionFormOf(
     if (following === "trivia")
       return { edits, print: directive ? "rewrite" : "joined", semicolon }
     edits.push({ range: [following, following], replacement: "\n" })
+    // A `%% direction` line over several lines is joined here: read again from
+    // a line of its own, only its first line would be the comment.
+    const follower = percentFollowerOf(source, following)
+    const direction = follower && joinedDirection(source, follower)
+    if (direction) {
+      const gap = directionValueGap(source, direction)
+      if (holdsLineBreak(textRead(source, ...gap)))
+        edits.push({ range: gap, replacement: " " })
+    }
     return { edits, print: "rewrite", split: following, semicolon }
   }
   if (
@@ -1447,6 +1502,6 @@ function keepsLineTerminator(
  * Whether a text holds a line break (LF or CR) that the form with the `:`
  * would end its text at.
  */
-function holdsLineBreak(text: string): boolean {
+export function holdsLineBreak(text: string): boolean {
   return [...text].some((character) => lineBreakCharacters.includes(character))
 }
