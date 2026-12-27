@@ -6292,6 +6292,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
     "erDiagram\n  accDescr%%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
   ],
+  [
+    "ER: moves a %% direction statement with a directive and U+2028 before its line break off the line of an empty attribute block",
+    "erDiagram\nA {\n} %% direction %%{c}%%\u2028\nTB\n",
+    "erDiagram\n  A {}\n  %% direction %%{c}%%\u2028 TB\n",
+  ],
 ]
 
 /**

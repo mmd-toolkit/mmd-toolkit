@@ -1370,6 +1370,7 @@ statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-wi
 [fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
 [test: ER: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
+[test: ER: moves a %% direction statement with a directive and U+2028 before its line break off the line of an empty attribute block]
 [fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 
 ### 空行
