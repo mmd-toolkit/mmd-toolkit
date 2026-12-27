@@ -6403,6 +6403,10 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 その subgraph 自身の id への接続と、id からの接続は、
 その subgraph を外につなぎません。
 ラベル、id、コメントにある `subgraph` は subgraph ではありません。
+タイトルも引用符もない 1 語の subgraph の名前を、
+空白文字 2 つ以上の後に書くと ([subgraph のヘッダー](#subgraph-のヘッダー))、
+この決まりでは生成される id になります。
+2 つのヘッダーを違って描く版が、そう読むからです。
 ほかの対象にする版は、2 つで同じに描きます。
 各版の既定の配置と、
 配置が 2 つある版ではもう一方の配置で確かめました（詳しくは
@@ -6426,6 +6430,9 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 [fixture: direction/header-tb-link-to-subgraph-id-kept]
 [fixture: direction/header-tb-link-to-nested-subgraph-id]
 [fixture: direction/header-tb-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-tb-link-from-inside-to-spaced-name]
+[fixture: direction/header-tb-link-from-inside-to-spaced-titled-name]
+[fixture: direction/header-tb-link-from-inside-to-spaced-quoted-name]
 [fixture: direction/header-graph-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-tb-nested-inner-unlinked-kept]
 [fixture: direction/header-tb-nested-inner-linked]
@@ -6478,9 +6485,21 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 その subgraph を外につなぐものとして数えます。
 `A` を持つ `subgraph I` に対する `A --> I` がその例です。
 その `TD` を受け付ける対象の版はすべて、`TB` と同じに描きます。
+タイトルも引用符もない 1 語の subgraph の名前を、
+空白文字 2 つ以上の後に書くと ([subgraph のヘッダー](#subgraph-のヘッダー))、
+対象にする版の一部では生成される id で、12.x では名前そのものが id です。
+そのため、どちらかの id で上の条件が成り立てば、`TD` のまま残します。
+`subgraph P` が `subgraph  S` と `direction TD` を持ち、
+後に `subGraph0 --> Z` があるとき、
+この接続が `P` を外につなぐのは id が生成される場合だけで、
+対象にする配置の一部は、`TD` があると `S` を違って並べます。
 ほかの値と、mermaid.js が読まないテキストは、書かれたまま残します。
 
+[fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
+[fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
 [fixture: direction/statement-td-holding-subgraph-linked-to-its-id]
+[fixture: direction/statement-td-holding-spaced-name-generated-id-edge-kept]
+[fixture: direction/statement-td-holding-spaced-name-linked-inside-kept]
 [fixture: direction/statement-td-printed-tb]
 [fixture: direction/swimlane-statement-td-printed-tb]
 [fixture: direction/statement-td-holding-empty-subgraph]
@@ -6750,6 +6769,12 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 これらの行は、図全体で 1 度、まとめて決めます。
 ほかの文が、いずれかの行の名前か、`subGraph` に数字だけが続く id を挙げるか、
 いずれかの行の名前自体がその形のときは、これらのヘッダーを書かれたまま残します。
+flowchart では、いずれかの行の名前が、
+`constructor` や `hasOwnProperty` のような、
+JavaScript のどのオブジェクトも持つプロパティの名前であるときも、
+書かれたまま残します。
+その名前が id になると、対象にする版の一部は図を描けないからです。
+swimlane を描く版は、その id でも同じ図を描きます。
 id を挙げるのは、頂点、辺の id、`style`、`class`、`click`、`:::`、`@{ }`、
 ほかの subgraph の名前で、書かれた位置は問いません。
 subgraph の中のアクセシビリティ文の値も、その subgraph のメンバーになるので、
@@ -6760,7 +6785,7 @@ id を挙げます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-そのような id を何も挙げなければ、すべて整形します。
+これらのどれにも当たらなければ、すべて整形します。
 この決まりは、図がどの id を挙げるかを読み、
 mermaid.js が文を取る順は読みません。
 そのため、subgraph より前の `click` だけが id を挙げる行のように、
@@ -6791,6 +6816,10 @@ mermaid.js が文を取る順は読みません。
 [fixture: subgraph-header/blanks-after-block-and-before-name-dropped]
 [fixture: subgraph-header/blanks-after-block-swimlane-dropped]
 [fixture: subgraph-header/blanks-after-block-two-words-dropped]
+[fixture: subgraph-header/blanks-after-block-object-property-kept]
+[fixture: subgraph-header/name-leading-space-object-property-kept]
+[fixture: subgraph-header/name-leading-space-object-property-nested-kept]
+[fixture: subgraph-header/name-leading-space-object-property-swimlane-collapsed]
 [test: blanks after the blocks of a subgraph line that a click names]
 
 `style A fill:#f00,stroke:red;subgraph "S"accDescr {} ;` では、
@@ -7354,6 +7383,10 @@ mermaid.js はどちらの形も同じ名前として読みます。
 タイトルのあるサブグラフでは、空白 2 文字だけからなる名前も引用符を保ちます。
 そこでは名前が id であり、空白の連なりが異なる 2 つの id は別の id だからです。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+このようなブロックに接する名前は、その行を書かれたまま印字する所でも、
+引用符を保ちます。
+ブロックがその行に残るためで、
+`subgraph "S"accDescr {` の後に `};;B` と `end;%%z` が続く形がその例です。
 先頭の部分が引用符の中にあり、その後に空白かタブがある名前は、
 その部分と後の語が上の名前の語であるか、
 後ろが `%%` で始まる場合に引用符を外します。
@@ -7369,6 +7402,13 @@ mermaid.js は引用符がなくても同じ名前を読むためで、
 引用符を保つ名前は、そこでも保ちます。
 `subgraph "f.g"%%{init: {}}%%` は書かれたままです。
 
+[fixture: subgraph-header/name-before-kept-block-line-quotes-kept]
+[fixture: subgraph-header/name-before-kept-end-line-quotes-kept]
+[fixture: subgraph-header/name-inside-kept-subgraph-quotes-kept]
+[fixture: subgraph-header/name-before-joined-end-line-quotes-kept]
+[fixture: subgraph-header/name-before-joined-end-line-quotes-dropped]
+[fixture: subgraph-header/name-inside-header-only-subgraph-quotes-dropped]
+[fixture: subgraph-header/name-beside-header-only-subgraph-quotes-dropped]
 [fixture: quotes/subgraph-names-without-quotes]
 [fixture: quotes/subgraph-names-with-hyphens]
 [fixture: quotes/swimlane-lane-names-without-quotes]
