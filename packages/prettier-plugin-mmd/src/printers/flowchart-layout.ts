@@ -97,7 +97,7 @@ function startsInside(kept: readonly Atom[], atom: Atom): boolean {
  * name as its id or a generated id, while a name of several words has a
  * generated id either way (docs/flowchart.md, Subgraph header).
  */
-function isOneWord(name: FlowchartLabel): boolean {
+export function isOneWord(name: FlowchartLabel): boolean {
   return ![...name.value.trimEnd()].some((character) => character.trim() === "")
 }
 

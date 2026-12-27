@@ -540,7 +540,8 @@ statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
 
 Where a subgraph title holds a `;` that the line rule ignores, and only spaces
 and tabs follow it on its line, the line is decided as it is without them, since
-they are not printed.
+they are not printed. After a name of one word they decide the id of the
+subgraph, so one space stays there (see [Subgraph header](#subgraph-header)).
 
 [fixture: statements-one-per-line/title-spaces-after-ignored-semicolon]
 

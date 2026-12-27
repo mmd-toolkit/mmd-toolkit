@@ -543,6 +543,8 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 サブグラフの題が行の規則の無視する `;` を持ち、
 その行でその後ろに空白とタブだけがあるときは、それらを印字しないので、
 ない場合と同じように行を決めます。
+1 語の名前の後では、それらがサブグラフの ID を決めるので、空白を 1 つ残します。
+詳しくは [subgraph のヘッダー](#subgraph-のヘッダー) を参照してください。
 
 [fixture: statements-one-per-line/title-spaces-after-ignored-semicolon]
 
