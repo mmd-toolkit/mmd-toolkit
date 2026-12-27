@@ -8558,15 +8558,18 @@ draws it in the title that the browser shows as a tooltip (see
 The seven rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`,
 `T\u2028`, `T  \u2028`, `T\u2029`, and `T\u2028  ` of that table are for a line
 that a statement follows directly or after which the text ends, as the same rows
-of the first table are. A line of directives only is not in the table: the
-Langium types print it as written. In a Gantt chart, a user journey, a timeline,
-a quadrant chart, a sequence diagram, and a C4 diagram, the next line that holds
-text is its value, and where no such line follows, mermaid.js rejects it in all
-of them but a sequence diagram. The formatter puts that next line on the line of
-the keyword, after the directives (see
-[Line breaks after a directive](#line-breaks-after-a-directive)), and where an
-empty line, a comment line, or a line of directives stands between the two, it
-keeps the lines apart and prints the value one level deeper. In a C4 diagram,
+of the first table are. A line of directives only is not in the table. The
+Langium types leave out the spaces and tabs at its end and print one space after
+the keyword: `title    %%{x}%%` is printed `title %%{x}%%`. Where spaces or tabs
+stand between two directives, or between the last one and a comment, they keep
+the rest of the line as written (see [Title](./radar.md#title)). In a Gantt
+chart, a user journey, a timeline, a quadrant chart, a sequence diagram, and a
+C4 diagram, the next line that holds text is its value, and where no such line
+follows, mermaid.js rejects it in all of them but a sequence diagram. The
+formatter puts that next line on the line of the keyword, after the directives
+(see [Line breaks after a directive](#line-breaks-after-a-directive)), and where
+an empty line, a comment line, or a line of directives stands between the two,
+it keeps the lines apart and prints the value one level deeper. In a C4 diagram,
 that value of an `accTitle:` line is the title of the diagram. A line of a
 directive and a `%%` with no other text is in the last rows of the table: the
 types of the last column print `%%{x}%%%% c`, and the Langium types keep the

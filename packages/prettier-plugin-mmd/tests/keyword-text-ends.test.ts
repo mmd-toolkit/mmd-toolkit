@@ -2849,6 +2849,49 @@ describe("a whitespace character that is no space or tab beside the text of a ti
   })
 })
 
+/**
+ * The text of a title or accessibility line with directives that holds a
+ * character that no fixture file holds, as written after the keyword and as
+ * printed (docs/radar.md, docs/architecture.md, and docs/wardley.md, Title).
+ */
+const directiveLineExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a U+2028 inside a title or accessibility line that one directive ends",
+    "    A\u2028B   %%{x}%%  ",
+    " A\u2028B %%{x}%%",
+  ],
+  [
+    "a U+2028 inside a title or accessibility line that two spaced directives end",
+    "    A\u2028B   %%{x}%%  %%{y}%%  ",
+    "    A\u2028B   %%{x}%%  %%{y}%%",
+  ],
+  [
+    "U+2028 before two spaced directives of a title or accessibility line",
+    "    \u2028%%{x}%%  %%{y}%%  ",
+    "    \u2028%%{x}%%  %%{y}%%",
+  ],
+  [
+    "a no-break space before two spaced directives of a title or accessibility line",
+    "    \u00a0%%{x}%%  %%{y}%%  ",
+    "    \u00a0%%{x}%%  %%{y}%%",
+  ],
+]
+
+describe("a title or accessibility line with directives in a radar chart, an architecture diagram, and a Wardley map", () => {
+  it.each(directiveLineExamples)("%s", async (_name, written, printed) => {
+    for (const [header, statement] of [
+      ["radar-beta", "axis a"],
+      ["architecture-beta", "service a(server)[A]"],
+      ["wardley-beta", "component A [0.5, 0.5]"],
+    ])
+      for (const keyword of ["title", "accTitle:", "accDescr:"])
+        await expectKept(
+          `${header}\n${keyword}${written}\n${statement}\n`,
+          `${header}\n  ${keyword}${printed}\n  ${statement}\n`,
+        )
+  })
+})
+
 describe("an accessibility line of directives only", () => {
   it("an accessibility line of directives only loses the blanks at its end in each type of the Langium grammar", async () => {
     for (const type of accessibilityLineTypes.filter(

@@ -940,12 +940,20 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 at the end of the line (item 1), as Prettier ends no line with whitespace.
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
-only, and the line meets the conditions above for directive layouts, the line
-stays as written if spaces or tabs follow the last directive, whether the end of
-the line or a comment comes after them, or if spaces or tabs stand between two
-directives, and item 3 does not apply to it; otherwise the other items print it
-as they print a line of any other text, so each run of spaces and tabs before a
-directive, the one after the keyword included, is one space.
+only with no wide space after the first one, and the line meets the conditions
+above for directive layouts, the spaces and tabs at the end of the line are left
+out first, and the line that is left decides how it is printed. Unless item 6
+splits it, it stays as written if spaces or tabs stand between its last
+directive and a comment, or between two directives, and items 3 and 5 do not
+apply to it. Otherwise the other items print it as they print a line of any
+other text, so each run of spaces and tabs before a directive, the one after the
+keyword included, is one space.
+
+[fixture: title/title-of-directives-only] [test: a U+2028 inside a title or
+accessibility line that one directive ends] [test: a U+2028 inside a title or
+accessibility line that two spaced directives end] [test: U+2028 before two
+spaced directives of a title or accessibility line] [test: a no-break space
+before two spaced directives of a title or accessibility line]
 
 A line with directives and a `;` inside a comment stays as written.
 
@@ -2746,12 +2754,20 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 at the end of the line (item 1), as Prettier ends no line with whitespace.
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
-only, and the line meets those conditions, the line stays as written if spaces
-or tabs follow the last directive, whether the end of the line or a comment
-comes after them, or if spaces or tabs stand between two directives, and item 3
-does not apply to it; otherwise the other items print it as they print a line of
-any other text, so each run of spaces and tabs before a directive, the one after
-the keyword included, is one space.
+only with no wide space after the first one, and the line meets those
+conditions, the spaces and tabs at the end of the line are left out first, and
+the line that is left decides how it is printed. Unless item 6 of the title list
+splits it, it stays as written if spaces or tabs stand between its last
+directive and a comment, or between two directives, and items 3 and 4 do not
+apply to it. Otherwise the other items print it as they print a line of any
+other text, so each run of spaces and tabs before a directive, the one after the
+keyword included, is one space.
+
+[fixture: accessibility/acc-of-directives-only] [test: a U+2028 inside a title
+or accessibility line that one directive ends] [test: a U+2028 inside a title or
+accessibility line that two spaced directives end] [test: U+2028 before two
+spaced directives of a title or accessibility line] [test: a no-break space
+before two spaced directives of a title or accessibility line]
 
 A line with directives and a `;` inside a comment stays as written.
 

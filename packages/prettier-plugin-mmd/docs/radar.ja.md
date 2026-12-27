@@ -801,15 +801,23 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末に空白を残さないのと同じく、行末の空白を除きます（項目 1）。
 
-テキストの中に U+2028 か U+2029 があるとき、または値がディレクティブだけで、
-上で除いたどの場合にも当たらないときは、
-最後のディレクティブの後に空白かタブが続けば（その後が行末でもコメントでも）、
-またはディレクティブの間に空白かタブがあれば、行を書かれたままにし、
-項目 3 は適用しません。
+テキストの中に U+2028 か U+2029 がある行と、
+値がディレクティブだけで最初のディレクティブより後に幅のある空白がない行では、
+上で除いたどの場合にも当たらないとき、まず行末の空白とタブを除き、
+残った行で印字の仕方を決めます。
+項目 6 が行を分ける場合を除き、最後のディレクティブとコメントの間か、
+2 つのディレクティブの間に空白かタブがあれば、行を書かれたままにし、
+項目 3 と 5 は適用しません。
 どちらでもなければ、ほかの項目が、
 ほかのテキストの行を印字するのと同じに印字するので、
 ディレクティブの前の空白とタブの連なり（キーワードの後のものも）はそれぞれ空白 1
 つになります。
+
+[fixture: title/title-of-directives-only]
+[test: a U+2028 inside a title or accessibility line that one directive ends]
+[test: a U+2028 inside a title or accessibility line that two spaced directives end]
+[test: U+2028 before two spaced directives of a title or accessibility line]
+[test: a no-break space before two spaced directives of a title or accessibility line]
 
 行に U+2028 も U+2029 もないとき、
 行そのもののコメントの中の `;` は行を変えないので、`;` がそこだけにある行は、
@@ -2021,15 +2029,23 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末に空白を残さないのと同じく、行末の空白を除きます（項目 1）。
 
-テキストの中に U+2028 か U+2029 があるとき、または値がディレクティブだけで、
-題の一覧で除いたどの場合にも当たらないときは、
-最後のディレクティブの後に空白かタブが続けば（その後が行末でもコメントでも）、
-またはディレクティブの間に空白かタブがあれば、行を書かれたままにし、
-項目 3 は適用しません。
+テキストの中に U+2028 か U+2029 がある行と、
+値がディレクティブだけで最初のディレクティブより後に幅のある空白がない行では、
+題の一覧で除いたどの場合にも当たらないとき、まず行末の空白とタブを除き、
+残った行で印字の仕方を決めます。
+題の一覧の項目 6 が行を分ける場合を除き、最後のディレクティブとコメントの間か、
+2 つのディレクティブの間に空白かタブがあれば、行を書かれたままにし、
+項目 3 と 4 は適用しません。
 どちらでもなければ、ほかの項目が、
 ほかのテキストの行を印字するのと同じに印字するので、
 ディレクティブの前の空白とタブの連なり（キーワードの後のものも）はそれぞれ空白 1
 つになります。
+
+[fixture: accessibility-lines/acc-of-directives-only]
+[test: a U+2028 inside a title or accessibility line that one directive ends]
+[test: a U+2028 inside a title or accessibility line that two spaced directives end]
+[test: U+2028 before two spaced directives of a title or accessibility line]
+[test: a no-break space before two spaced directives of a title or accessibility line]
 
 行に U+2028 も U+2029 もないとき、
 行そのもののコメントの中の `;` は行を変えないので、`;` がそこだけにある行は、
