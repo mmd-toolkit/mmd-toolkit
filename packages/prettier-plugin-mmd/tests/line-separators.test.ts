@@ -54206,6 +54206,26 @@ describe("a direction line that printing a statement on one line would make", ()
       'erDiagram\n  A { int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028\n  }\n',
     ],
     [
+      "ER: drops the U+2028 of two attribute lines where a space leaves the line rule the same `;`",
+      'erDiagram\nA {\u2028int id "direction LR;"\u2028int b "style:#x;a;" }\n',
+      'erDiagram\n  A {\n    int id "direction LR;" int b "style:#x;a;"\n  }\n',
+    ],
+    [
+      "ER: keeps U+2028 between attributes that the line rule needs, and none at the start of their line",
+      'erDiagram\nA {\u2028int id "direction LR"\u2028int b "style:#x"\u2028int c "d;" }\n',
+      'erDiagram\n  A {\n    int id "direction LR"\u2028int b "style:#x"\u2028int c "d;"\n  }\n',
+    ],
+    [
+      "ER: puts a space between two attributes after the line of `{` where the second starts with `*`",
+      'erDiagram\nA {\u2028int a "x;"\u2028*int b "direction LR"\u2028}\n',
+      'erDiagram\n  A {\n    int a "x;" *int b "direction LR"\u2028\n  }\n',
+    ],
+    [
+      "requirement: keeps U+2028 between a relationship with a `;` and a direction line",
+      'requirementDiagram\na - satisfies -> "b;"\u2028direction LR\n',
+      'requirementDiagram\n  a - satisfies -> "b;"\u2028direction LR\n',
+    ],
+    [
       "ER: joins a style where U+2028 after a directive stays before the style with the direction",
       "erDiagram\nstyle A x:y,%%{init: {}}%%\u2028\n:direction LR\n",
       "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction LR\n",
@@ -55036,6 +55056,16 @@ describe("a line separator between two statements of a block line", () => {
       "block: adds no space after a U+2029 before an `end`",
       'block\nblock\nA["style: #z;"];\u2029end;B\n',
       'block\n  block\n    A["style: #z;"] ;\u2029end;B\n',
+    ],
+    [
+      "requirement: puts a space where the line rule ignores the same `;` with it",
+      'requirementDiagram\na - satisfies -> "b"\u2028c - satisfies -> "style:#x;a;"\n',
+      'requirementDiagram\n  a - satisfies -> "b" c - satisfies -> "style:#x;a;"\n',
+    ],
+    [
+      "ER: puts a space between two attributes where the line rule ignores the same `;` with it",
+      'erDiagram\nA {\nint id "x"\u2028int b "style:#x;a;"\n}\n',
+      'erDiagram\n  A {\n    int id "x" int b "style:#x;a;"\n  }\n',
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)

@@ -37,7 +37,8 @@ import {
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
-  printsSeparatorGapAsSpaces,
+  spacesChangeIgnoredSemicolons,
+  directionStretchesOf,
   isIgnoredOnPrintedLineEndingAt,
 } from "./kept-lines.ts"
 import {
@@ -303,6 +304,13 @@ export interface BlockRules<Statement extends Positioned> {
    * that ends on the same line can still be formatted.
    */
   readonly keepsOpeningLine?: boolean | "verbatim"
+  /**
+   * Whether no direction line keeps a U+2028 or U+2029 between the statements,
+   * as between the attributes of an ER entity: mermaid.js reads none inside
+   * the block, and `keepsOpeningLine` takes the attributes off the line of the
+   * `{` where printing them on it would make one.
+   */
+  readonly keepsNoSeparatorForDirection?: boolean
   /**
    * For a diagram with statements that keep their own line and not the lines
    * around it, such as a subgraph whose empty description blocks stay on the
@@ -1774,6 +1782,55 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * The statements of a stretch before which the whitespace with a U+2028 or
+   * U+2029 stays as written, since a space there would change the reading:
+   * those that a `direction` follows with no other separator between, which a
+   * direction line would read from the statement before; and all the others
+   * together where spaces there would have the line rule ignore another `;`.
+   * Nothing is printed at the start of a line, so no separator stays there.
+   * The other gaps are printed as any gap is (`printInlineGap`).
+   */
+  function findSeparatedStatements(
+    stretch: Stretch,
+    covered: readonly Statement[],
+    followsOpening: boolean,
+  ): ReadonlySet<Statement> {
+    const separated = new Set<Statement>()
+    // The other gaps with a separator, for each written line.
+    const gapsByLine = new Map<number, { statement: Statement; gap: Range }[]>()
+    for (const [index, statement] of covered.entries()) {
+      if (index === 0 && !followsOpening) continue
+      const from =
+        index === 0 ? stretch.start : rules.printedEnd(covered[index - 1])
+      const to = printedStartOf(statement)
+      if (!keepsTrailingLineSeparators(source, from, to)) continue
+      if (
+        rules.keepsNoSeparatorForDirection !== true &&
+        directionStretchesOf(source, to).some(
+          ([start, end]) => start <= to && to <= end,
+        )
+      ) {
+        separated.add(statement)
+        continue
+      }
+      const line = lineStartOf(source, to)
+      const gaps = gapsByLine.get(line) ?? []
+      gaps.push({ statement, gap: [from, to] })
+      gapsByLine.set(line, gaps)
+    }
+    for (const [line, gaps] of gapsByLine) {
+      const changes = spacesChangeIgnoredSemicolons(
+        source,
+        followsOpening ? line : Math.max(line, stretch.start),
+        Math.min(lineEndOf(source, gaps[0].gap[1]), stretch.end),
+        gaps.map(({ gap }) => gap),
+      )
+      if (changes) for (const { statement } of gaps) separated.add(statement)
+    }
+    return separated
+  }
+
+  /**
    * Prints a stretch: as written, with the spellings that are printed in one
    * form (see `writtenWithRespellings`), when one of its lines is verbatim or
    * it holds a statement that holds statements, and otherwise its statements
@@ -1869,6 +1926,7 @@ export function printBlock<Statement extends Positioned>(
       }
     }
     const parts: Doc[] = []
+    const separated = findSeparatedStatements(stretch, covered, followsOpening)
     let position = stretch.start
     // The block prints its own opening line. A description can also need
     // the statements and gaps before the opening to stay as written
@@ -1918,7 +1976,7 @@ export function printBlock<Statement extends Positioned>(
         rules.writtenGapBefore?.(statement) === true
           ? printAsWritten(source, position, printedStartOf(statement))
           : (textGap ??
-              (keepsSeparatorsOfGap(source, position, printedStartOf(statement))
+              (separated.has(statement)
                 ? printAsWritten(source, position, printedStartOf(statement))
                 : printInlineGap(
                     source,
@@ -2593,21 +2651,6 @@ export function printOpenBlock(
         ]),
     block.writtenEnd ?? "",
   ]
-}
-
-/**
- * Whether the gap between two statements of a kept line is whitespace with a
- * U+2028 or U+2029 that cannot be a space, so that it stays as written.
- */
-function keepsSeparatorsOfGap(
-  source: Source,
-  start: number,
-  end: number,
-): boolean {
-  return (
-    keepsTrailingLineSeparators(source, start, end) &&
-    !printsSeparatorGapAsSpaces(source, start, end)
-  )
 }
 
 /** Where a gap within a kept line lies on the line. */

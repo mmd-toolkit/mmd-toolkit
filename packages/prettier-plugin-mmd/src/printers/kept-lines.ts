@@ -4693,8 +4693,9 @@ function joinSegments(
 function withoutDroppedSemicolons(
   source: Source,
   { first, end, semicolons }: PrintedLine,
+  edits: readonly TextEdit[] = [],
 ): readonly ReadableSegment[] {
-  const segments = readSegments(source, first, end)
+  const segments = readSegments(source, first, end, { edits })
   const dropsEach =
     semicolons === "separate" ||
     (semicolons === "joined" &&
@@ -6112,6 +6113,37 @@ function isInsideDescriptionBlock(source: Source, offset: number): boolean {
   return next > 0 && offset < blocks[next - 1][1]
 }
 
+/** The line rules of the separators of `source`, with the decisions made. */
+function cachedSeparatorLineRules(source: Source) {
+  let found = separatorLineRulesBySource.get(source)
+  if (found === undefined) {
+    found = { rules: separatorLineRulesOf(source), decisions: new Map() }
+    separatorLineRulesBySource.set(source, found)
+  }
+  return found
+}
+
+/**
+ * Whether spaces in place of the U+2028 and U+2029 in `gaps` change which `;`
+ * the line rule ignores in the text from `start` to `end`, which is printed as
+ * one line (common.md, The `style` and `classDef` lines).
+ */
+export function spacesChangeIgnoredSemicolons(
+  source: Source,
+  start: number,
+  end: number,
+  gaps: readonly Range[],
+): boolean {
+  const { rules } = cachedSeparatorLineRules(source)
+  const { semicolons } = printedLineOf(source, start, rules)
+  const line = { first: start, end, semicolons }
+  const spaces = gaps.map((range) => ({ range, replacement: " " }))
+  return (
+    ignoredSemicolonsIn(withoutDroppedSemicolons(source, line)).join() !==
+    ignoredSemicolonsIn(withoutDroppedSemicolons(source, line, spaces)).join()
+  )
+}
+
 /**
  * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
  * `style` and `classDef` lines). In flowchart, swimlane, and agentflow
@@ -6129,11 +6161,7 @@ export function separatorsDecideLineRule(
   source: Source,
   offset: number,
 ): boolean {
-  let found = separatorLineRulesBySource.get(source)
-  if (found === undefined) {
-    found = { rules: separatorLineRulesOf(source), decisions: new Map() }
-    separatorLineRulesBySource.set(source, found)
-  }
+  const found = cachedSeparatorLineRules(source)
   const { kept, statements } = found.rules
   const line = printedLineOf(source, offset, found.rules)
   const isGraph = statements === undefined && kept?.splitClosings !== undefined
