@@ -2608,20 +2608,23 @@ agentflow が受け付ける行の途中の `%%` コメントのテキストを�
 
 [fixture: semicolons/line-rule-comment-read]
 
-文が同じ行に残るとき、文の中と文の間、
-その行に残る `end` の前にある U+2028 と U+2029 には、
+文が同じ行に残るとき、
+U+2028 と U+2029 には
 [フローチャートの規則](./flowchart.ja.md#セミコロン)を当てます。
-その行に `style` か `classDef`、`:`、`#`、`;` がこの順にあれば、
-U+2028 と U+2029 を残します。
+文の中では、その行に `style` か `classDef`、`:`、`#`、
+`;` がこの順にあれば残します。
+文と文の間、`;` の前後、その行に残る `end` の前では、
+空白を置くと行の規則が無視する `;` が変わりうる所だけ残します。
 `B["style"];` と `C[":#x;"]` の間の U+2028 を空白に替えると、
-行の規則が `C` のラベルの `;` を無視するからです。
-`B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
+規則が `C` のラベルの `;` を無視するからです。
+どちらも、`B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
 4 つの順序だけを見ます。
 自分の行に移る `end` の手前で、その行は終わります。
 `accDescr: テキスト` の形で印字する説明ブロックでは、
 波かっこの横の空白の中のものを、その空白と一緒に除きます。
 
 [test: agentflow: keeps U+2028 between statements to keep a label's `;`]
+[test: agentflow: keeps U+2028 between two statements where a comment holds a U+2028 between `style` and `:#`]
 [test: agentflow: keeps U+2028 before an `end` of a flow that stays on its line]
 [test: agentflow: keeps U+2028 before an `end` of `global` that stays on its line]
 [test: agentflow: drops U+2029 at the start of a description that loses its braces]
@@ -2681,7 +2684,7 @@ id は、`#x;` のような実体参照を変換せず、書かれたとおり�
 agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
 行の規則が `;` を無視する場合も、
-区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
+文の中の区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
 
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 [test: agentflow: keeps U+2028 when only a space would hide a `;`]
@@ -3282,6 +3285,26 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [fixture: kept-lines/titled-flow-description-kept]
 [fixture: kept-lines/flow-description-after-data-kept]
 [fixture: kept-lines/flow-description-with-directive]
+
+`global` の行では、前の文の空白を整えることや、`end` が行を離れることで、
+行の規則がブロックの後ろの `;` を無視するようになることがあります。
+テキストの前にディレクティブがないブロックは、
+そのときは 1 回でコロン形にします。
+`global;A-->click;B[style];C:[ #x];accDescr{d};end` は
+`global;A --> click;B[style];C:[#x];accDescr: d;` と印字し、
+`end` は次の行に置きます。
+`;` の後ろにディレクティブがあるときや、本体の行でも同じです。
+空のブロックは波括弧のままにし、その `;` の前の空白を除きます。
+`accDescr {} ;end` の行は `accDescr {};` で終わります。
+ブロックのテキストの前にディレクティブがあるときは、
+`;` が読まれるままになるように、`#x` の前の空白を残します。
+
+[fixture: kept-lines/global-header-description-before-end-takes-colon]
+[fixture: kept-lines/global-header-description-directive-after-semicolon-takes-colon]
+[fixture: kept-lines/global-body-description-before-end-takes-colon]
+[fixture: kept-lines/global-header-empty-description-space-before-semicolon-dropped]
+[fixture: kept-lines/global-header-description-directive-before-brace-kept-spacing]
+[fixture: kept-lines/global-header-description-directive-in-braces-kept-spacing]
 
 `A-->click;flow f` でフローが始まるときも、本文を字下げし、
 `X-->Y` を `X --> Y` と印字します。

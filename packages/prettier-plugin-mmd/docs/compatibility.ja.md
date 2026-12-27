@@ -8729,7 +8729,18 @@ quadrant 図では、mermaid.js は `%%` とその後ろを、
 `T\u2028`、`T  \u2028`、`T\u2029`、`T\u2028  `）は、その行のすぐ後に文が続くか、
 そこでテキストが終わるときについてのもので、最初の表の同じ行と同じです。
 ディレクティブだけの行は表にありません。
-Langium の型は書かれたまま印字します。
+Langium の型は、そのような行の行末の空白とタブを除きます。
+そのうえで、コロンの後に空白かタブがあれば、
+そこを空白 1 つにします（`accTitle:    %%{x}%%  ` は `accTitle: %%{x}%%`
+と印字します）。
+ただし、書かれたままにする行と、U+2028 か U+2029 の後にコメントがある行は、
+この限りではありません。
+書かれたままにする行は、例えば `accTitle:    %%{x}%%  %%{y}%%` で、
+レーダーチャートについては
+[Accessibility lines](./radar.ja.md#accessibility-lines) に挙げます。
+U+2028 か U+2029 の後のコメントは、
+[U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行)
+を参照してください。
 Gantt、user journey、timeline、quadrant、sequence、C4 では、
 テキストのある次の行がその値になります。
 そのような行が後ろにないとき、mermaid.js は sequence だけで受け入れ、
@@ -13088,6 +13099,18 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 [test: rejects a tab, a vertical tab, and a form feed after a directive at the start of the left label of the y axis of a quadrant chart, as mermaid.js does]
 [test: rejects a tab, a vertical tab, and a form feed after a directive at the start of the right label of the y axis of a quadrant chart, as mermaid.js does]
 
+表の中の use case 図の `accDescr:` の行は、
+`:` の後の空白かタブに続くディレクティブの場合を示します。
+`:` に接するディレクティブは
+[Direction and accessibility](./usecase.ja.md#direction-and-accessibility)
+のとおりに印字します。
+それとテキストの間の改行なし空白は、
+そこに U+2028 も U+2029 もなければ残りません。
+そのディレクティブが改行を含むときも、テキストの中の連なりは空白 1 つにします。
+
+[fixture: usecase/direction-and-accessibility/accdescr-directive-over-lines-touching-colon]
+[test: U+00A0 after a directive that touches the colon of an accDescr line of a use case diagram]
+
 class 図のメンバーが、`;` を含むディレクティブの後にあるときは、
 class の本体の中でも単独の行でも、テキストの中の連なりを残します。
 対象にする版の一部は、長いメンバーを連なりがある形で、
@@ -16638,6 +16661,34 @@ C4 では、コメントの前の U+2028 や U+2029 を改行として印字す�
 [fixture: agentflow/kept-lines/description-before-flow-end]
 [fixture: agentflow/kept-lines/description-before-global-end]
 
+何行にもわたるブロックは、`a style:#x };end` のように、`subgraph`、`flow`、
+`global` の `end` と同じ行に書けます。
+本文が 1 行で、その前にディレクティブがないブロックは、
+`end` を次の行に移すのと同じ整形でコロンの形になります。
+本文の前にディレクティブがあるか、本文が 2 行あって波括弧のままのブロックでは、
+その `;` を印字しません。
+`end` が後の行に書かれている場合と同じく、`;` が行の終わりになるからです。
+その `;` は、後ろにディレクティブが続くときと、
+同じ行にほかの `;` があるときは残します。
+ほかの `;` が `style:#` の後ろにあると、行の規則は代わりにそちらを無視します。
+
+[fixture: flowchart/statements-one-per-line/multiline-description-before-subgraph-end-takes-colon]
+[fixture: agentflow/kept-lines/global-header-multiline-description-before-end-takes-colon]
+[fixture: agentflow/kept-lines/global-body-multiline-description-before-end-takes-colon]
+[fixture: agentflow/kept-lines/flow-header-multiline-description-before-end-takes-colon]
+[fixture: flowchart/statements-one-per-line/multiline-directive-description-before-subgraph-end]
+[fixture: flowchart/statements-one-per-line/multiline-two-line-description-before-later-end]
+[fixture: agentflow/kept-lines/global-header-multiline-directive-description-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-directive-before-brace-before-end]
+[fixture: agentflow/kept-lines/flow-header-multiline-two-line-description-before-end]
+[fixture: agentflow/kept-lines/global-body-multiline-directive-description-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-directive-description-spaces-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-description-semicolon-in-directive-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-description-directive-before-semicolon-before-end]
+[fixture: agentflow/kept-lines/global-header-multiline-description-directive-after-semicolon-kept]
+[fixture: agentflow/kept-lines/global-header-multiline-description-second-semicolon-kept]
+[fixture: flowchart/statements-one-per-line/multiline-description-semicolon-before-style-kept]
+
 [フローチャート](./flowchart.ja.md#1-行に-1-文)で説明ブロックが 1 行に 2
 つあるときは、前のブロックをコロンの形にすると、前の説明の後で行が分かれます。
 行の規則は分かれた後の行ごとに働きます。
@@ -18050,6 +18101,33 @@ mermaid.js の行の規則がそのような行を読むためです。
 [fixture: quadrant/quotes/texts-before-a-directive]
 [fixture: quadrant/quotes/texts-before-a-semicolon]
 
+architecture 図、gitGraph、Wardley マップで、
+ヘッダーに続く最初の文を printer が別の行に印字するときは、
+書かれた行でその文の前にある `;` や `%%` は、引用符を残しません。
+`gitGraph %%{init: {}}%% branch "a"` は、
+ディレクティブと文をそれぞれの行に印字し、ブランチは `branch a` と印字します。
+文の後ろに同じ行で続く `%%` のコメントがあると、引用符を残します。
+隠れた YAML ブロックの開きなど、ヘッダーの行にある隠れた形は、文をその行に残し、
+そのときは文の前の `;` や `%%` が引用符を残します。
+`gitGraph %%{init: {}}%% branch "a" ---` のブランチは `branch "a"` のままで、
+`gitGraph branch "a" ---` のブランチは `branch a` と印字します。
+
+[fixture: architecture/quotes/label-after-header-directive]
+[fixture: architecture/quotes/label-after-header-directive-over-lines]
+[fixture: architecture/quotes/label-after-header-directive-before-a-comment-kept]
+[fixture: gitgraph/quotes/reference-after-header-directive]
+[fixture: gitgraph/quotes/reference-after-header-directive-with-semicolon]
+[fixture: wardley/names-and-quotes/name-after-header-directive]
+[fixture: wardley/names-and-quotes/stage-names-after-header-directive]
+[fixture: gitgraph/quotes/reference-on-a-header-line-before-a-hidden-yaml-kept]
+[fixture: gitgraph/quotes/reference-on-a-header-line-before-a-hidden-yaml]
+[fixture: architecture/quotes/label-on-a-header-line-before-a-hidden-yaml-kept]
+[fixture: wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-kept]
+[fixture:
+wardley/names-and-quotes/stage-names-on-a-header-line-before-a-hidden-yaml-kept]
+[fixture:
+wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-after-a-pipeline-brace-kept]
+
 各図種で数える適合性コーパスの入力は、mermaid.js が受理し、
 宣言された相違によって仕様と異なる読みにならず、
 `src/printers/quote-form.ts` の表 `quoteRules` を空にすると、
@@ -18642,6 +18720,9 @@ state 図では、次の所です。
 空の複合状態の、`}` がある行です。
 [行区切り文字](./state.ja.md#行区切り文字)が、
 スペースやタブと同じに印字する所です。
+ER 図では、`~` の語が改行を越えて伸びる所で、
+ディレクティブの後の改行を残します。
+詳しくは [複数行の文](./er.ja.md#複数行の文) を参照してください。
 
 [fixture: sequence/multi-line-statements/breaks-decided-one-by-one]
 [fixture: state/multi-line-statements/brace-after-directive-joined]
@@ -19067,7 +19148,8 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [test: runs before the `;` that the line rule ignores and U+2028 after it, in a title of a radar chart]
 
 どちらも受理されるので、変化は図にしか現れません。
-そのため、文を区切る `;` と文の終わりの `;` 以外の `;` を含む行は、
+そのため、閉じたディレクティブの外に、
+文を区切る `;` と文の終わりの `;` 以外の `;` を含む行は、
 規則が当てはまるかどうかにかかわらず、文を行に残し、`;` をその位置に残します。
 規則はほかのトークンの間の空白を読まないので、そこは通常どおり整形します。
 セミコロンの行の規則は、リンクの両側の隙間を読まないので、
@@ -19081,6 +19163,25 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: sequence/comments/semicolon-after-comment-kept]
 [fixture: class/labels/semicolon-line-kept]
 [fixture: state/descriptions-and-labels/semicolon-line-kept]
+
+行に U+2028 も U+2029 もなく、`;` が閉じたディレクティブの中にしかないときは、
+文を、`;` のない行と同じように分けます。
+mermaid.js が、行を読む前にディレクティブを取り除くためです。
+行にほかの `;` もあるときや、U+2028 か U+2029 があるときは、
+閉じたディレクティブの中の `;` のために、文と `;` が行に残ることがあります。
+`style A fill:#f00; %%{a;}%%`、
+block 図の `a %%{a;}%% classDef k fill:#f00; %%{b}%%`、
+flowchart 図で `accDescr {x} A[b] %%{a;}%%`、U+2028、
+`%% c` がある行の後ろに空行と文が続く場合がそうです。
+
+[fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
+[fixture: flowchart/semicolons/ignored-semicolon-before-a-directive-with-a-semicolon-kept]
+[fixture: state/composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture: treemap/semicolons/ignored-semicolon-after-a-directive-with-a-semicolon-kept]
+[fixture: block/semicolons-at-the-end-of-a-style-statement/directive-semicolon-before-a-class-definition-kept]
+[test: flowchart: two statements before a comment line that an empty line follows stay on their line]
+[test: flowchart: two statements before a U+2029 and a comment line that an empty line follows stay on their line]
+[test: flowchart: a description block and a style statement that a directive holding U+2028 ends stay on their line]
 
 行の規則が無視する `;` の後ろに、行末まで何があっても、
 その前のテキストをどう印字するかは、変わりません。
@@ -20358,6 +20459,9 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       後で開く文字列も含みます。
       表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
       現れないものがあれば、違いに数えます。
+      表記を書き換えた後の、描かれる文字列の一覧全体も印字後のものと比べます。
+      空白のない所に配置が足す空白は、違いに数えます。
+      空白の並びの長さだけの違いは、空白 1 つとして描かれるので、数えません。
       gitGraph の commit のメッセージと、
       書かれた文で前の値と同じ pie の項目名は描かれないので、比べません。
       表記の書き換えで前の項目名と同じになる場合は、違いに数えます。
@@ -20365,6 +20469,8 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       [fixture: pie/accessibility-lines/open-yaml-later-string-number-kept]
       [fixture: gitgraph/title-and-common-values/open-yaml-later-string-switch-kept]
       [fixture: pie/accessibility-lines/open-yaml-repeated-label-respelled]
+      [fixture: pie/accessibility-lines/open-yaml-later-string-layout-kept]
+      [fixture: pie/accessibility-lines/open-yaml-later-string-indentation-changed]
       [fixture: pie/accessibility-lines/open-yaml-label-made-equal-kept]
 
     この規則は、比較した値が同じなら何も残しません。
@@ -21981,6 +22087,7 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
 
 - `;` を含む行。
   その行の文を行に残します。
+  詳しくは [`;` を含む行](#-を含む行)を参照してください。
 
   [fixture: gantt/statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -22060,7 +22167,7 @@ mermaid.js は、journey の一部の値の空白を持ち、一部の行を、
 
 - `;` を含む行。
   文を別の行に移すと、対象にするどの版でも拒否されるため、
-  その行の文を行に残します。
+  その行の文を行に残します（[`;` を含む行](#-を含む行)を参照）。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
@@ -22157,7 +22264,7 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 
 - `;` を含む行。
   文を別の行に移すと、対象にする版の一部で図が変わるため、
-  その行の文を行に残します。
+  その行の文を行に残します（[`;` を含む行](#-を含む行)を参照）。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
@@ -22284,7 +22391,8 @@ event の先頭のディレクティブの後ろに空白を足し、それら�
   アクセシビリティ行は、
   [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえ、
   継続行を文より 1 段深く置きます。
-  `;` を含む行は、その行の文をまとめて残します。
+  `;` を含む行は、
+  その行の文をまとめて残します（[`;` を含む行](#-を含む行)を参照）。
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept]
   [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]

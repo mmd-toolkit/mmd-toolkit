@@ -23,7 +23,12 @@ import { classStatementLines } from "./class-kept-lines.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
-import { erStatementLines, isErLineKept } from "./er-kept-lines.ts"
+import {
+  erStatementLines,
+  isErLineKept,
+  findErTildeBreaks,
+  separatorEndsTildeWord,
+} from "./er-kept-lines.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
 import {
   findFlowchartKeptLines,
@@ -160,6 +165,13 @@ export interface KeptLines {
    * diagram that decides every closing from its source line.
    */
   readonly closingsAfterMoved?: ReadonlySet<number>
+  /**
+   * Whether nothing keeps the printed line of `position`, although its line of
+   * the source is joined or verbatim, in a diagram type whose printer splits
+   * such a line (see `findMindmapKeptLines`). Absent for a diagram that keeps a
+   * line of the source whole.
+   */
+  readonly releases?: (position: number) => boolean
 }
 
 /** Grammatical punctuation and whether statement semicolons are optional. */
@@ -3656,6 +3668,7 @@ function withoutOffsets(
     removed.has(offset) ? [] : [index],
   )
   return {
+    ...segment,
     text: kept.map((index) => segment.text[index]).join(""),
     offsets: kept.map((index) => segment.offsets[index]),
   }
@@ -4509,14 +4522,17 @@ function findBreaksBesideTrivia(
  *   `findLineFeedAfterDirective`).
  * - The line break before the `{` of a body of a state diagram stays where a
  *   comment touches the `{` (see `isBraceReadWithComment`).
+ *
+ * These are the line breaks of `findKeptBreaks` without those that a `~` word
+ * of an ER diagram keeps, which are decided after these.
  */
-export function findKeptBreaks(
+function findKeptBreaksWithoutTildeWords(
   source: Source,
   start: number,
   end: number,
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
-): ReadonlySet<number> {
+): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
   const kept = findBreaksBesideTrivia(source, start, end, dropsEmptyLinesBefore)
   const lines = readStatementLines(source, start, end)
@@ -4559,6 +4575,29 @@ export function findKeptBreaks(
     const last = lines.at(-1)!.breakBefore
     if (last !== null) kept.add(last)
   }
+  return kept
+}
+
+/**
+ * The line feeds of the statement from `start` to `end` that a printer cannot
+ * turn into whitespace: those of `findKeptBreaksWithoutTildeWords`, and in an
+ * ER diagram those that a `~` word would run on over (see `findErTildeBreaks`).
+ */
+export function findKeptBreaks(
+  source: Source,
+  start: number,
+  end: number,
+  printsColonsSpaced = false,
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
+): ReadonlySet<number> {
+  const kept = findKeptBreaksWithoutTildeWords(
+    source,
+    start,
+    end,
+    printsColonsSpaced,
+    dropsEmptyLinesBefore,
+  )
+  for (const at of findErTildeBreaks(source, start, end)) kept.add(at)
   return kept
 }
 
@@ -4994,14 +5033,15 @@ function joinSegments(
  * U+2028 or U+2029, and without the others that the printer drops where it
  * drops each `;` on its own, which a joined line does not where it keeps them
  * all (`keepsLineSemicolons`), except the `;` that is part of a `classDef` or
- * `style` statement and ends it (docs/sequence.md, Line separators).
+ * `style` statement and ends it (docs/sequence.md, Line separators). With
+ * `asLineRule`, the segments are those that the line rule reads.
  */
 function withoutDroppedSemicolons(
   source: Source,
   { first, end, semicolons }: PrintedLine,
-  edits: readonly TextEdit[] = [],
+  asLineRule = false,
 ): readonly ReadableSegment[] {
-  const segments = readSegments(source, first, end, { edits })
+  const segments = readSegments(source, first, end, { asLineRule })
   const dropsEach =
     semicolons === "separate" ||
     (semicolons === "joined" &&
@@ -5028,6 +5068,8 @@ function withoutDroppedSemicolons(
 interface ReadableSegment {
   readonly text: string
   readonly offsets: readonly number[]
+  /** The U+2028 or U+2029 that ends the segment, where one does. */
+  readonly separator?: number
 }
 
 /**
@@ -5077,8 +5119,8 @@ function readSegments(
   let nextEdit = 0
 
   /** A line break or a line separator ends the reach of both rules. */
-  function endSegment(): void {
-    segments.push({ text, offsets })
+  function endSegment(separator?: number): void {
+    segments.push({ text, offsets, separator })
     text = ""
     offsets = []
   }
@@ -5121,7 +5163,7 @@ function readSegments(
         : isLineSeparator(character) &&
           (item === undefined || item.range[0] > offset)
     ) {
-      endSegment()
+      endSegment(isLineSeparator(character) ? offset : undefined)
       continue
     }
     text += character
@@ -5442,7 +5484,9 @@ function keywordAndValueOf(source: Source, statement: Node): Token[] {
 /**
  * Whether the line break of the gap from `from` to `to`, which holds one,
  * inside the ER, requirement, or state statement at `statement`, stays where
- * the statement is printed.
+ * the statement is printed on a line of its own, which no `~` word of an
+ * earlier line reaches. The kept lines ask this, so the breaks that a `~` word
+ * keeps, which ask the kept lines, are not asked for.
  */
 function keepsLineBreakOf(
   source: Source,
@@ -5452,7 +5496,7 @@ function keepsLineBreakOf(
 ): boolean {
   return gapKeepsLineBreak(
     source,
-    findKeptBreaks(source, ...statement),
+    findKeptBreaksWithoutTildeWords(source, ...statement),
     from,
     to,
   )
@@ -5494,7 +5538,7 @@ function spacedDirection(
   // A gap without such a character is printed as no space, and the diagram is
   // not read for it.
   if (!isSeparatorGapReadAsSpaces(source, from, to)) return direction
-  const { rules, written, closings } = printed()
+  const { rules, kept, written, closings } = printed()
   if (
     !printsSeparatorGapOnLine(
       source,
@@ -5502,6 +5546,7 @@ function spacedDirection(
       to,
       source.text.charAt(to),
       (_, offset) => readsSegmentsForLineRule(source, offset, rules, closings),
+      kept,
     ) ||
     written().some(([start, end]) => start <= from && to <= end) ||
     staysBeforeValue(source, range, keyword.range[1], value.range[0], false)
@@ -6262,6 +6307,16 @@ function findPrintedLine(source: Source, block: Node, offset: number): Range {
 const stayingLinesBySource = new WeakMap<Source, KeptLines | null>()
 
 /**
+ * Whether the diagram printer keeps the statements of the line that starts at
+ * `line` together, so that the line is not split into printed lines of its
+ * own (see `findStayingLines`).
+ */
+export function staysOnOneLine(source: Source, line: number): boolean {
+  const kept = findStayingLines(source)
+  return kept !== null && (kept.joined.has(line) || kept.verbatim.has(line))
+}
+
+/**
  * The kept lines of a diagram that reads a direction line in a description
  * block, as its printer passes them to `printBlock`. Null for a diagram type
  * that `separatorLineRulesOf` gives none, such as a state diagram, which prints
@@ -6720,24 +6775,100 @@ function cachedSeparatorLineRules(source: Source): SeparatorLineRules {
 }
 
 /**
- * Whether spaces in place of the U+2028 and U+2029 in `gaps` change which `;`
- * the line rule ignores in the text from `start` to `end`, which is printed as
- * one line (common.md, The `style` and `classDef` lines).
+ * Whether a space in place of some of the U+2028 and U+2029 of the printed line
+ * of `offset` can change which `;` the line rule ignores, wherever those
+ * characters stand on the line. A graph diagram can print a `:` and a `#` with
+ * less whitespace between them, so there any of them counts (docs/flowchart.md,
+ * Semicolons).
  */
-export function spacesChangeIgnoredSemicolons(
+export function spacesCanChangeLineRule(
   source: Source,
-  start: number,
-  end: number,
-  gaps: readonly Range[],
+  offset: number,
 ): boolean {
   const rules = cachedSeparatorLineRules(source)
-  const { semicolons } = printedLineOf(source, start, rules)
-  const line = { first: start, end, semicolons }
-  const spaces = gaps.map((range) => ({ range, replacement: " " }))
+  const decisions = decisionsOf(rules)
+  const line = printedLineOf(source, offset, rules)
+  const key = `spaces:${line.first}:${line.end}`
+  let canChange = decisions.get(key)
+  if (canChange === undefined) {
+    const { type } = source.root.body
+    const canTake: (text: string, word: string) => boolean =
+      type === "FlowchartDiagram" || type === "AgentflowDiagram"
+        ? canTakeSemicolonByWord
+        : (text, word) => findSemicolonIgnoredByWord(text, word) !== -1
+    // The line rule splits the line at each U+2028 and U+2029, also inside a
+    // comment, and at each line break. Only the segments beside a U+2028 or a
+    // U+2029 between tokens can join.
+    const runs: string[][] = [[]]
+    for (const segment of withoutDroppedSemicolons(source, line, true)) {
+      runs[runs.length - 1].push(segment.text)
+      if (
+        segment.separator === undefined ||
+        !standsBetweenTokens(source, segment.separator)
+      )
+        runs.push([])
+    }
+    canChange = runs.some((texts) => joiningChangesLineRule(texts, canTake))
+    decisions.set(key, canChange)
+  }
+  return canChange
+}
+
+/**
+ * Whether the U+2028 or U+2029 at `offset` stands between tokens. The line rule
+ * question takes only such a character as one that a space can replace, and
+ * counts one inside a token or a comment as staying.
+ */
+function standsBetweenTokens(source: Source, offset: number): boolean {
+  const { tokens } = source.root
+  const token = tokens[findFirstIndex(tokens, (at) => at.range[1] > offset)]
   return (
-    ignoredSemicolonsIn(withoutDroppedSemicolons(source, line)).join() !==
-    ignoredSemicolonsIn(withoutDroppedSemicolons(source, line, spaces)).join()
+    (token === undefined || token.range[0] > offset) &&
+    findTriviaAt(source, offset) === undefined
   )
+}
+
+/**
+ * Whether joining some neighbors of the segments can change which `;` the line
+ * rule ignores. The words of the rule are tried one after the other, each on
+ * what the one before leaves. For a word, the joined segments differ where the
+ * ones before the segment with the last `;` can match the rule together, or
+ * where all up to that segment can and it does not on its own. `canTake` tells
+ * whether the rule can take a `;` of joined segments.
+ */
+function joiningChangesLineRule(
+  segments: readonly string[],
+  canTake: (text: string, word: string) => boolean,
+): boolean {
+  let texts = segments
+  for (const word of ["style", "classDef"]) {
+    const last = texts.findLastIndex((text) => text.includes(";"))
+    if (last === -1) return false
+    if (
+      canTake(texts.slice(0, last).join(" "), word) ||
+      (canTake(texts.slice(0, last + 1).join(" "), word) &&
+        findSemicolonIgnoredByWord(texts[last], word) === -1)
+    )
+      return true
+    texts = texts.map((text) => {
+      const semicolon = findSemicolonIgnoredByWord(text, word)
+      return semicolon === -1
+        ? text
+        : text.slice(0, semicolon) + text.slice(semicolon + 1)
+    })
+  }
+  return false
+}
+
+/**
+ * Whether the text holds `word`, later a `:`, later a `#`, and later a `;`,
+ * whatever whitespace stands between them.
+ */
+function canTakeSemicolonByWord(text: string, word: string): boolean {
+  const first = text.indexOf(word)
+  if (first === -1) return false
+  const colon = text.indexOf(":", first + word.length)
+  return colon !== -1 && colon < text.lastIndexOf("#", text.lastIndexOf(";"))
 }
 
 /**
@@ -6761,6 +6892,16 @@ export function separatorsDecideLineRule(
   return readsSegmentsForLineRule(source, offset, rules)
 }
 
+/** The decisions made so far by the lines and statements of `rules`. */
+function decisionsOf(rules: SeparatorLineRules): Map<string, boolean> {
+  let decisions = lineRuleDecisions.get(rules)
+  if (decisions === undefined) {
+    decisions = new Map()
+    lineRuleDecisions.set(rules, decisions)
+  }
+  return decisions
+}
+
 /** `separatorsDecideLineRule` with the lines and statements of `rules`. */
 function readsSegmentsForLineRule(
   source: Source,
@@ -6768,11 +6909,7 @@ function readsSegmentsForLineRule(
   rules: SeparatorLineRules,
   closings?: WeakMap<Source, readonly number[]>,
 ): boolean {
-  let decisions = lineRuleDecisions.get(rules)
-  if (decisions === undefined) {
-    decisions = new Map()
-    lineRuleDecisions.set(rules, decisions)
-  }
+  const decisions = decisionsOf(rules)
   const { kept, statements } = rules
   const line = printedLineOf(source, offset, rules, closings)
   const isGraph = statements === undefined && kept?.splitClosings !== undefined
@@ -6782,10 +6919,13 @@ function readsSegmentsForLineRule(
   if (decides === undefined) {
     const segments = withoutDroppedSemicolons(source, line)
     const text = segments.map((segment) => segment.text).join(" ")
+    // The printed line can start at a closing inside a written line that is
+    // kept.
+    const written = lineStartOf(source, line.first)
     decides =
       segments.length > 1 &&
       (((isGraph || source.root.body.type === "AgentflowDiagram") &&
-        (kept?.joined.has(line.first) || kept?.verbatim.has(line.first)) &&
+        (kept?.joined.has(written) || kept?.verbatim.has(written)) &&
         styleRuleStretch(text, text.lastIndexOf(";")) !== undefined) ||
         (readsLineWhole &&
           (ignoredSemicolonsIn(segments).length > 0 ||
@@ -6813,6 +6953,8 @@ function readsSegmentsForLineRule(
  *   change the direction that is taken (`changesDirectionValue`).
  * - The line rule must not read the line segment by segment
  *   (`separatorsDecideLineRule`).
+ * - No `~` word of an ER diagram may run over the gap
+ *   (`separatorEndsTildeWord`).
  */
 export function printsSeparatorGapAsSpaces(
   source: Source,
@@ -6833,7 +6975,8 @@ export function printsSeparatorGapAsSpaces(
 
 /**
  * `printsSeparatorGapAsSpaces` without the direction that is taken, where
- * `decidesLineRule` answers for the line rule.
+ * `decidesLineRule` answers for the line rule, and `kept`, if given, holds the
+ * completed kept lines of the diagram.
  */
 function printsSeparatorGapOnLine(
   source: Source,
@@ -6841,11 +6984,13 @@ function printsSeparatorGapOnLine(
   to: number,
   printedFirst: string,
   decidesLineRule: (source: Source, offset: number) => boolean,
+  kept?: KeptLines,
 ): boolean {
   return (
     isSeparatorGapReadAsSpaces(source, from, to, printedFirst) &&
     !isInsideStyleRuleStretch(source, from, to) &&
     !decidesLineRule(source, to) &&
+    !separatorEndsTildeWord(source, from, to, kept) &&
     !joinsDescriptionIntoDirectionLine(source, from, to) &&
     (!(startsMark(printedFirst)
       ? holdsDirectionLine(source, to)

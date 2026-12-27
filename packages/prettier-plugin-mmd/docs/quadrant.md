@@ -106,6 +106,14 @@ block to its own line changes the drawing.
 statements-one-per-line/semicolon-in-an-accessibility-text-is-text] [fixture:
 statements-one-per-line/empty-description-block-in-a-title-stays]
 
+A line that holds a `;` outside closed directives that stays and separates no
+statements, such as one in a string, keeps its statements and its `;`, as
+`x-axis "a;"; y-axis b` does (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept] [fixture:
+statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
+
 A statement is not moved when a `;` of its line is read by the line rule of
 mermaid.js: it removes the last `;` of a line that holds `style` or `classDef`,
 a later `:`, a `#` after that with no whitespace between them, and a later `;`.

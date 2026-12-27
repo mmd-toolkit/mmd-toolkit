@@ -250,12 +250,15 @@ A line that holds a `;` other than one that separates statements, such as the
 `;` in `A[x;]`, in `accTitle: a;b`, or in a comment, keeps its statements and
 its `;` instead: they are not split into lines of their own, and its `;` stay
 where they are, keeping whether whitespace was written on each side of them, a
-run of whitespace becoming one space.
+run of whitespace becoming one space. This is about a `;` outside closed
+directives; for one inside them, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed] [fixture:
 statements-one-per-line/compat-semicolon-in-label-without-style-kept] [fixture:
 statements-one-per-line/inner-semicolon-kept] [fixture:
-statements-one-per-line/comment-semicolon-not-separator]
+statements-one-per-line/comment-semicolon-not-separator] [fixture:
+statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 
 The statements are formatted as anywhere else. The whitespace beside a kept `;`
 is not made the same everywhere, because on such a line the `;` may be one that
@@ -2131,51 +2134,101 @@ specification's
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)).
 A space in its place lets the line rule read both sides as one text: in
 `B["style"];`, U+2028, and `C[":#x;"]`, the label would lose its `;`. So on a
-line whose statements stay together, a U+2028 or U+2029 between two statements,
-around a `;`, or before a mark or a word stays where the line holds `style` or
-`classDef`, then `:`, then `#`, then `;`, in that order, whatever stands between
-them.
+line whose statements stay together, a U+2028 or U+2029 before a mark or a word
+within a statement stays where the line holds `style` or `classDef`, then `:`,
+then `#`, then `;`, in that order, whatever stands between them.
+
+Between two statements, and beside a `;`, the character stays only where a space
+can change which `;` the rule ignores. The rule looks for `style` first, and
+then for `classDef` in what is left. The character stays where, for one of the
+two words, the segments before the one with the last `;` left hold the word,
+`:`, `#`, and `;` in this order, or the segments up to that one do and that one
+does not match the rule for the word by itself. A `;` that printing drops does
+not count. A U+2028 or U+2029 inside a text, such as a quoted string or the text
+of an `accDescr` block, or inside a `%%` comment, is printed as is, so this
+holds for each part of the line between two such characters on its own. A
+directive that is not closed takes the whitespace after its argument, U+2028 and
+U+2029 included, so the line is not split there. Elsewhere a space changes no
+`;` that the rule ignores: `A;`, U+2028, and `B["style:#x;"]` are printed
+`A; B["style:#x;"]`, and after the `end` of a subgraph, U+2028 and
+`B["style:#x;a;"]` are printed `end B["style:#x;a;"]`.
+
+[test: U+2028 after a `:` and a `#` that no `style` or `classDef` stands before]
+[test: U+2028 before a directive, before a statement that holds `style:#`
+itself] [test: U+2028 before a statement with `style:#` and two `;`, after a
+statement without `style`] [test: U+2028 before a statement with `style:#` on a
+line before an empty line] [test: U+2029 after the `end` of a subgraph, before a
+label that holds `style:#`] [test: U+2028 after an empty description block,
+before a statement with `style:#`] [test: U+2028 before a statement with
+`style:#` at the end of a text without a final line break] [test: U+2028 before
+a statement that holds both `classDef` and `style:#` before two `;`] [test:
+U+2028 after the word `style` before a statement that holds `style:#` itself,
+after an indented `end`] [test: U+2028 before a comment line, before a statement
+that holds `style:#` itself] [test: U+2028 before a `style` statement whose `;`
+printing drops before the next U+2028] [test: U+2028 before a label that holds
+U+2029 between two `;` after `style:#`] [test: U+2028 after a label whose `;`
+the line rule ignores, before a second label with `style:#`] [test: U+2028 after
+the word `classDef` in a label, before a statement with two `;` after `style:#`]
+[test: U+2028 before a statement where the `classDef` pattern reaches a `;` that
+the `style` pattern leaves, after a label that holds `classDef`] [test: U+2028
+before a statement with a space after the colon of its `style:#`, after a label
+that holds `style`] [test: U+2028 before a statement whose colon and hash after
+`style` stand only after its `;`, after a label that holds `style`] [test:
+U+2028 before a statement with a U+2028 at the end of an edge label, after a
+label that holds `style`] [test: U+2028 before a statement, where a directive
+that is not closed takes a U+2028 after it] [test: U+2029 before a statement,
+where a directive that is not closed takes a U+2029 after it] [test: U+2028
+between two statements after a string where a U+2028 parts `style` from `:#`, in
+a flowchart] [test: U+2028 between two statements after an accessibility
+description block where a U+2028 parts `style` from `:#`, in a flowchart] [test:
+U+2028 after the `end` of a subgraph before a `;` that the line rule ignores
+also with a space, in a flowchart] [test: U+2028 after the `end;` of a subgraph
+before a `;` that the line rule ignores also with a space, in a swimlane
+diagram] [test: U+2028 after the `end` of a flow before a `;` that the line rule
+ignores also with a space, in an agentflow diagram] [test: U+2028 before a
+flowchart style on a kept line whose `;` is ignored] [test: U+2028 after a `;`
+on a line where the line rule ignores the same `;` also with a space, in a
+flowchart] [test: U+2028 before a `;` on a line where the line rule ignores the
+same `;` also with a space, in a flowchart] [test: U+2028 before the `;` after
+an empty description block on a line where the line rule ignores the same `;`
+also with a space, in a flowchart] [test: U+2029 before a label containing
+classDef in flowchart-elk] [test: U+2028 before a subgraph whose title moves
+next to a colon, on a line that starts with an indented `end`]
 
 [test: U+2028 after a `;` between two statements where a space would make the
 line rule ignore another `;`, in a flowchart] [test: U+2029 before a `;` in a
 subgraph where a space would make the line rule ignore another `;`, in a
-swimlane diagram] [test: U+2028 after a `;` on a line where the line rule
-ignores the same `;` also with a space, in a flowchart] [test: U+2028 before a
-`;` on a line where the line rule ignores the same `;` also with a space, in a
-flowchart] [test: U+2028 before the `;` after an empty description block on a
-line where the line rule ignores the same `;` also with a space, in a flowchart]
-[test: U+2028 before the `;` after an empty description block that touches a
-subgraph name, on a line where the line rule ignores no `;`, in a flowchart]
-[test: U+2029 on a line where only the `;` before `end` would be ignored with a
-space, in a swimlane diagram] [test: U+2028 on a line where only the `;` at its
-end would be ignored with a space, in a flowchart] [test: U+2028 on a line where
-only the `;` before a directive at its end would be ignored with a space, in a
-flowchart] [test: U+2028 on a line where only the `;` before two `end`s would be
-ignored with a space, in a flowchart] [test: U+2028 on a line where only the `;`
-of a subgraph header before `end` would be ignored with a space, in a flowchart]
-[test: U+2028 on a line where a `;` that a statement follows after `end` would
-be ignored with a space, in a flowchart] [test: U+2028 between a statement and a
-`;` that would be ignored with a space, in a flowchart] [test: U+2028 on a line
-where a `;` with a space before it would be ignored with a space, in a
-flowchart] [test: U+2028 on a line where the `;` that ends an `accTitle` text
-would be ignored with a space, in a flowchart] [test: U+2028 on a line where a
-`;` that is a member of a subgraph would be ignored with a space, in a
-flowchart] [test: U+2028 on a line where the `;` after a description block that
-is a member of a subgraph would be ignored with a space, in a flowchart] [test:
-U+2028 before the `;` after an empty description block and a directive in a
-subgraph header holding `style:#`, in a flowchart] [test: U+2028 before a label
-and an accTitle of one semicolon] [test: U+2028 before a label and an accDescr
-of one semicolon] [test: U+2028 before an accTitle of one semicolon in a
-subgraph] [test: U+2028 before a subgraph name ending in end] [test: U+2028
-before a quoted subgraph name followed by a directive] [test: U+2028 before a
-subgraph title with U+2029 between two semicolons] [test: U+2028 before classDef
-with end and a directive on the same line] [test: U+2028 before a title with
-U+2029 after style] [test: U+2028 on a flowchart line ending in two spaced
-semicolons] [test: U+2028 before a titled subgraph with an empty description
-block] [test: U+2028 before a label and an empty description in a subgraph]
-[test: U+2028 after an empty description under a name with classDef] [test:
-U+2029 after end on its own line and U+2028 on the preceding line] [test: U+2029
-before a label containing classDef in flowchart-elk]
+swimlane diagram] [test: U+2028 before the `;` after an empty description block
+that touches a subgraph name, on a line where the line rule ignores no `;`, in a
+flowchart] [test: U+2029 on a line where only the `;` before `end` would be
+ignored with a space, in a swimlane diagram] [test: U+2028 on a line where only
+the `;` at its end would be ignored with a space, in a flowchart] [test: U+2028
+on a line where only the `;` before a directive at its end would be ignored with
+a space, in a flowchart] [test: U+2028 on a line where only the `;` before two
+`end`s would be ignored with a space, in a flowchart] [test: U+2028 on a line
+where only the `;` of a subgraph header before `end` would be ignored with a
+space, in a flowchart] [test: U+2028 on a line where a `;` that a statement
+follows after `end` would be ignored with a space, in a flowchart] [test: U+2028
+between a statement and a `;` that would be ignored with a space, in a
+flowchart] [test: U+2028 on a line where a `;` with a space before it would be
+ignored with a space, in a flowchart] [test: U+2028 on a line where the `;` that
+ends an `accTitle` text would be ignored with a space, in a flowchart] [test:
+U+2028 on a line where a `;` that is a member of a subgraph would be ignored
+with a space, in a flowchart] [test: U+2028 on a line where the `;` after a
+description block that is a member of a subgraph would be ignored with a space,
+in a flowchart] [test: U+2028 before the `;` after an empty description block
+and a directive in a subgraph header holding `style:#`, in a flowchart] [test:
+U+2028 before a label and an accTitle of one semicolon] [test: U+2028 before a
+label and an accDescr of one semicolon] [test: U+2028 before an accTitle of one
+semicolon in a subgraph] [test: U+2028 before a subgraph name ending in end]
+[test: U+2028 before a quoted subgraph name followed by a directive] [test:
+U+2028 before a subgraph title with U+2029 between two semicolons] [test: U+2028
+before classDef with end and a directive on the same line] [test: U+2028 before
+a title with U+2029 after style] [test: U+2028 on a flowchart line ending in two
+spaced semicolons] [test: U+2028 before a titled subgraph with an empty
+description block] [test: U+2028 before a label and an empty description in a
+subgraph] [test: U+2028 after an empty description under a name with classDef]
+[test: U+2029 after end on its own line and U+2028 on the preceding line]
 
 A U+2028 or U+2029 between two statements of such a line, or before an `end`
 that stays on it, also stays where the text after it, up to the next U+2028,
@@ -2317,8 +2370,7 @@ they print as `accTitle: style: #abc;z`. In `B["style"];accTitle`, U+2028, and
 Only the order of the four is read, since formatting changes what stands between
 them. In `A["style"];`, U+2028, and `B[x:]-->C[#z;y]`, the arrow gains a space
 on each side, and in `A["style"];`, U+2028, and `subgraph a: [#x;]`, the `[`
-moves next to the colon: the U+2028 stays in both. It also stays in `A;`,
-U+2028, and `B["style:#x;"]`, where the rule ignores the same `;` with a space.
+moves next to the colon: the U+2028 stays in both.
 
 [test: U+2028 before a link with a colon and a hash on opposite sides] [test:
 U+2028 before a subgraph whose title moves next to a colon]
@@ -6722,9 +6774,49 @@ subgraph-header/name-whitespace-before-directive-kept] [fixture:
 subgraph-header/name-whitespace-after-directive-kept] [fixture:
 subgraph-header/long-markdown-title-runs-kept]
 
-A `;` that the line rule ignores at the end of a one-word name without a title
-(see [Semicolons](#semicolons)) is not read, so the spaces and tabs after it end
-the name too: `subgraph style:#x; ` has a generated id, while
+Where a name of several words ends in one `;` that the line rule ignores, and
+only spaces and tabs follow it on the line, the `;` is left out with them, and
+with those before it: without them the name ends before the `;`, so
+`subgraph style:#x y ;  ` is printed `subgraph style:#x y`. It stays where a
+directive follows it, and on a line that keeps its statements together (see
+[Statements one per line](#statements-one-per-line)), as in
+`A["x;"];subgraph style:#x y ;`.
+
+[fixture:
+subgraph-header/name-several-words-ignored-semicolon-and-blanks-dropped]
+[fixture:
+subgraph-header/name-several-words-blanks-around-ignored-semicolon-dropped]
+[fixture:
+subgraph-header/name-several-words-tab-after-ignored-semicolon-dropped]
+[fixture: subgraph-header/name-quoted-ignored-semicolon-and-blanks-dropped]
+[fixture: subgraph-header/name-markdown-ignored-semicolon-and-blanks-dropped]
+[fixture: subgraph-header/name-swimlane-ignored-semicolon-and-blanks-dropped]
+[fixture:
+subgraph-header/name-several-words-ignored-semicolon-before-directive-kept]
+[fixture:
+subgraph-header/name-several-words-ignored-semicolon-on-a-kept-line-kept]
+
+Where a name without a title is followed by two or more `;`, with only spaces,
+tabs, and directives between them, and the line rule ignores the last one, the
+line is not split, and every `;` stays, with the spaces and tabs at the end of
+the line. The first `;` ends the header, and without the last one the rule would
+ignore the one before it (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). After a
+one-word name with two `;`, that is the one that ends the name:
+`A["style:#p"];subgraph S;;  ` has the id `S`, and with one `;` it would have
+the id `subGraph0`.
+
+[fixture: subgraph-header/name-two-semicolons-and-blanks-kept] [fixture:
+subgraph-header/name-blank-between-two-semicolons-kept] [fixture:
+subgraph-header/name-directive-between-two-semicolons-kept] [fixture:
+subgraph-header/name-several-words-two-semicolons-and-blanks-kept] [fixture:
+subgraph-header/name-three-semicolons-and-blanks-kept] [fixture:
+subgraph-header/name-tab-between-two-semicolons-kept] [fixture:
+subgraph-header/name-two-semicolons-and-tab-kept]
+
+Where a one-word name without a title ends in one `;` that the line rule ignores
+(see [Semicolons](#semicolons)), the `;` is not read, so the spaces and tabs
+after it end the name too: `subgraph style:#x; ` has a generated id, while
 `subgraph style:#x;` has the id `style:#x`. Where nothing else follows them on
 the line, one space stays for them, and the `;` is dropped, as a `;` at the end
 of a statement is. On a line that keeps its statements together (see

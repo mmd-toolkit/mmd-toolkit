@@ -151,10 +151,14 @@ mermaid.js は `;` を改行と同じに読むからです。
 
 [fixture: statements-one-per-line/split]
 
-mermaid.js の行単位の規則が無視する `;` を含む行は、flowchart と同じく、
-その行の文と、
-`;` を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)を参照）。
+説明ブロックの中の `;` や、mermaid.js の行単位の規則が無視する `;` のように、
+閉じたディレクティブの外にあって残り、文を区切らない `;` がある行は、
+flowchart と同じく、その行の文と、
+`;` を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
+[fixture: statements-one-per-line/semicolon-line-kept]
+[fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-message-id]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]

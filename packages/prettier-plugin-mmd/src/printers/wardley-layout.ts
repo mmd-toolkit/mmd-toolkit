@@ -1,5 +1,8 @@
 import type {
+  ArchitectureBodyItem,
+  GitgraphBodyItem,
   Node,
+  Token,
   WardleyBodyItem,
   WardleyPipelineBodyItem,
   WardleyDiagram,
@@ -38,6 +41,10 @@ export const wardleyValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 ])
 
 type WardleyStatement = WardleyBodyItem | WardleyPipelineBodyItem
+
+/** A statement of one of the diagrams whose hidden forms are collected alike. */
+export type FlatHiddenStatement =
+  WardleyStatement | GitgraphBodyItem | ArchitectureBodyItem
 
 /** The shared header contract starts at the authored keyword after any prefix. */
 export function layoutWardleyHeader(
@@ -198,6 +205,41 @@ function layoutComponents(
   return { atoms, rules, outdented: new Set(), lineBreaks: "kept" }
 }
 
+/** The `{` of a pipeline: the first after the name of its parent. */
+export function findPipelineOpening(
+  source: Source,
+  statement: WardleyPipelineStatement,
+): Token {
+  return expectToken(
+    findTokensBetween(
+      source,
+      statement.parent.range[1],
+      statement.range[1],
+    ).find((token) => isStructural(source, token) && token.value === "{"),
+    "the pipeline opener",
+  )
+}
+
+/** The items between the braces of a pipeline, as its body is printed. */
+export function wardleyPipelineBody(
+  statement: WardleyPipelineStatement,
+): WardleyPipelineStatement["body"][number][] {
+  return [...statement.textAfterOpen, ...statement.body]
+}
+
+/**
+ * The hidden forms after a statement that keep their lines: its `textAfter`,
+ * which an evolution has on its last stage. The statements of a gitGraph and
+ * of an architecture diagram have theirs in `textAfter` too.
+ */
+export function wardleySuffixes(
+  statement: FlatHiddenStatement,
+): readonly Node[] {
+  if (statement.type === "WardleyEvolutionStatement")
+    return statement.stages.at(-1)!.textAfter
+  return "textAfter" in statement ? statement.textAfter : []
+}
+
 /**
  * Pipeline edge layouts use the same body printer as the diagram. Forms after
  * { enter that body's opening edge so consumed LF still needs a visible LF
@@ -213,10 +255,7 @@ function layoutPipeline(
     statement.parent.range[1],
     after,
   ).filter((token) => isStructural(source, token))
-  const open = expectToken(
-    tokens.find((token) => token.value === "{"),
-    "the pipeline opener",
-  )
+  const open = findPipelineOpening(source, statement)
   const close = expectToken(
     tokens.findLast((token) => token.value === "}"),
     "the pipeline closer",
@@ -243,7 +282,7 @@ function layoutPipeline(
       },
       hidden,
     ),
-    body: [...statement.textAfterOpen, ...statement.body],
+    body: wardleyPipelineBody(statement),
     closing: protectHiddenGaps(
       source,
       {

@@ -42,7 +42,7 @@ Db は、ノードごとに、セクションかどうかと、どのセクシ�
   既知の差異
   [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.ja.md)
   が両方を定義しています。
-- **保つ行**は、`;` を持つ行です。
+- **保つ行**は、閉じたディレクティブの外に `;` を持つ行です。
   ノードのテキストは書かれたまま残します（[行の規則と保つ行](#行の規則と保つ行)
   を参照）。
 
@@ -1324,12 +1324,15 @@ kanban の文ではありません。
 [fixture: line-rule-and-kept-lines/line-rule-classdef-and-style]
 [fixture: line-rule-and-kept-lines/line-rule-two-semicolons]
 
-そのため、`;` を持つ行は保つ行です。
+そのため、閉じたディレクティブの外に `;` を持つ行は保つ行です。
 ノードのテキストと、行の中のコメントやディレクティブは、それらの間の隙間と、
 `:` と `#` の間の空白も含めて、書かれたまま残します。
-`;` が id（`astyle:#x;y`）、ラベル、アイコン（`::icon(style:#x;y)`）、クラス、
-データブロック、コメント、ディレクティブのどこにあっても同じで、
+その `;` が id（`astyle:#x;y`）、ラベル、アイコン（`::icon(style:#x;y)`）、
+クラス、データブロック、コメントのどこにあっても同じで、
 規則が行に当てはまるかどうかにも関係しません。
+閉じたディレクティブの中の `;` は、保つ行を作りません。
+mermaid.js が、行を読む前にディレクティブを取り除くためです。
+`a[x]    %%{a;}%%` の隙間は、空白 1 つになります。
 大文字の `style`（`aStyle`）、空白をはさむ `:` と `#`（`style: #x;`）、
 `#` がない行、複数行のラベルの別の行にある `;` は、規則を当てはめませんが、
 テキストは同じように保ちます。
@@ -1341,6 +1344,7 @@ kanban の文ではありません。
 詳しくは[アイコンとクラス](#アイコンとクラス)を参照してください。
 
 [fixture: line-rule-and-kept-lines/style-segment]
+[fixture: line-rule-and-kept-lines/directive-semicolon-gap-not-kept]
 [fixture: line-rule-and-kept-lines/line-rule-kept]
 [fixture: line-rule-and-kept-lines/line-rule-wrap]
 [fixture: line-rule-and-kept-lines/line-rule-colon-space]
@@ -1704,7 +1708,6 @@ mermaid.js は、その改行とともにコメントを取り除きます。
 を参照してください。
 その文字の後ろに `;` を含むディレクティブがあるときも、
 列やカードの行に書かれたまま残します。
-詳しくは、[行の規則と保つ行](#行の規則と保つ行)を参照してください。
 コメントがあるときは、テキストの終わりと、後ろの行がテキストに続くときで、
 コメントがないときは、テキストの終わりと、後ろにカードが続くときです。
 

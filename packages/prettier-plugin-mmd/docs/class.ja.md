@@ -770,6 +770,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 保つ `;` のある行は、書かれたまま残します。
 `style A fill:#f00;color:white;` を規則 1 の空白にした
 `style A fill: #f00; color: white;` は、対象にするどの版も拒否するからです。
+[`;` を含む行](./compatibility.ja.md#-を含む行)も参照してください。
 
 [fixture: whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-percent-text-spaced]
@@ -2316,6 +2317,31 @@ printer が別の行に置くので、その行の名前は数えません。
 
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted]
 [fixture: quotes/name-in-a-body-line-with-a-comment-mark-as-written]
+
+ここでの行は、書かれた行を、整形器が別の行を始める所で切ったものです。
+整形器は、行自身の `;`、空の説明ブロック、
+または `{` の後の `%%` で始まるメンバーがある行の文を同じ行に保ち、
+その行は全体で判断します。
+``accDescr %%{init: {}}%% {} class `A` `` はバッククォートを残します。
+ほかの行では、本体の `{` の後の名前はその `{` から判断します。
+``namespace `A` { %%{init: {}}%% class `B` }`` は、
+namespace の中に `%%{init: {}}%% class B` と印字します。
+`{` の前の名前はその `{` まで判断します。
+``class `A` { %%{init: {}}%% }`` は `class A { %%{init: {}}%%}` と印字します。
+本体の中の名前と、その本体の `}` の間のディレクティブは別の行に印字するので、
+その名前のバッククォートを残しません。
+型引数の `}` のように本体を閉じない `}` は、行を終えません。
+``class `A`~}~ %%{init: {}}%%`` はバッククォートを残します。
+
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
+[fixture: quotes/name-after-a-namespace-brace-and-a-directive]
+[fixture: quotes/name-before-a-body-with-only-a-directive]
+[fixture: quotes/name-before-a-type-argument-brace-kept]
+[fixture: quotes/name-before-a-namespace-brace-with-a-directive]
+[fixture: quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
+quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
+quotes/name-before-a-namespace-brace-on-a-kept-line-kept] [test: a no-break
+space between a directive and the closing of a namespace]
 
 `direction` で終わる名前と、`TB`、`BT`、`RL`、`LR` で始まる名前も、
 バッククォートを保ちます。
