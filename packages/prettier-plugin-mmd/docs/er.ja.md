@@ -4484,6 +4484,46 @@ U+2028 を空白に置き換えると、
 [test: U+2028 inside an attribute name]
 [test: ER: a U+2028 inside the name of an entity]
 
+U+2028 や U+2029 を含む空白は、空白に置き換えるか取り除くと、
+属性ブロックの `~` の語が先まで伸びる所でも、書かれたまま残します。
+mermaid.js は、この語を、改行、U+2028、U+2029 の手前にある最後の `~` まで、
+空白も含めて 1 つに読みます。
+そのため、`erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n` は、
+行が `;` のために 1 行に残るので（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）、
+空白にすると 2 つの属性が 1 つになります。
+
+[test: U+2028 between two ER attributes whose types hold `~` on a line with a `;`]
+[test: U+2029 between two ER attributes whose types hold `~` on a line with a `;`]
+[test: U+2028 between two ER attributes of a block over several lines whose types hold `~`]
+
+残すのは、その空白の前でこの語が始まり、後ろに `~` があって、
+両方が 1 つの属性の中か、1 行に残る行にある場合です。
+`{` の後、`accTitle` 文のコロンの前後、
+空の `accDescr` ブロックの中の隙間も同じです。
+
+[test: U+2028 before an ER attribute comment that is one `~` after a type with `~`]
+[test: U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches]
+[test: U+2028 after an ER attribute type with `~` on a line that is not kept]
+[test: U+2028 before the colon of an accTitle that a `~` word of an ER block reaches]
+[test: U+2028 after the colon of an accTitle that a `~` word of an ER block reaches]
+[test: U+2028 in an empty accDescr block that a `~` word of an ER block reaches]
+
+次の場合は、ほかの同じ空白と同じに印字します。
+後ろに `~` がない場合、語と空白の間で整形が改行する場合、
+前の `~` で語が始まらない場合（ブロックの外の名前の中の `~` と、
+コメントの中で空白より後の `~`）、
+名前や文字列の中の U+2028 や U+2029 がすでに語を終わらせる場合です。
+mermaid.js が読む前に取り除くディレクティブの中の `~` は、数えません。
+
+[test: U+2028 after an ER type with `~` that no `~` follows]
+[test: U+2028 before an ER statement that the printer moves off the line of a `~` word]
+[test: U+2028 before an ER attribute whose only later `~` is in a directive]
+[test: U+2028 after an ER entity name in quotes with `~` outside a block]
+[test: U+2028 after an ER attribute comment with `~` after a space]
+[test: U+2028 after a U+2028 in an ER attribute name that ends a `~` word]
+[test: U+2028 after a U+2028 in an ER attribute comment that ends a `~` word]
+
 実体のヘッダー、subgraph のヘッダー、クラス定義で、
 U+2028 や U+2029 の後にコメント行がある範囲は、
 空白と改行を書かれたまま残します。

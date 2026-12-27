@@ -4649,6 +4649,46 @@ before the colon of a role] [test: U+2028 between direction and its value]
 [test: U+2028 in the text after a direction] [test: U+2028 inside an attribute
 name] [test: ER: a U+2028 inside the name of an entity]
 
+Whitespace that holds U+2028 or U+2029 is also kept where it ends a `~` word of
+an attribute block that would run on where a space, or nothing, stood in its
+place. mermaid.js reads such a word through the last `~` before a line break,
+U+2028, or U+2029, spaces included, so in
+`erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n`, whose line stays
+together for the `;` (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), a space would
+make one attribute of the two.
+
+[test: U+2028 between two ER attributes whose types hold `~` on a line with a
+`;`] [test: U+2029 between two ER attributes whose types hold `~` on a line with
+a `;`] [test: U+2028 between two ER attributes of a block over several lines
+whose types hold `~`]
+
+It is kept where such a word starts before it and a `~` follows it, in one
+attribute or in a line that stays together, also where the gap is after a `{`,
+beside the colon of an `accTitle` statement, or in an empty `accDescr` block.
+
+[test: U+2028 before an ER attribute comment that is one `~` after a type with
+`~`] [test: U+2028 after the `{` of an ER block that a `~` word of an earlier
+block reaches] [test: U+2028 after an ER attribute type with `~` on a line that
+is not kept] [test: U+2028 before the colon of an accTitle that a `~` word of an
+ER block reaches] [test: U+2028 after the colon of an accTitle that a `~` word
+of an ER block reaches] [test: U+2028 in an empty accDescr block that a `~` word
+of an ER block reaches]
+
+It is printed as other such whitespace is where no `~` follows it, where the
+printer breaks the line between the word and it, where no word starts at the `~`
+before it (one in a name outside a block, or after a space in a comment), or
+where a U+2028 or U+2029 inside a name or a string already ends the word. A `~`
+in a directive, which mermaid.js removes before it reads the text, is none.
+
+[test: U+2028 after an ER type with `~` that no `~` follows] [test: U+2028
+before an ER statement that the printer moves off the line of a `~` word] [test:
+U+2028 before an ER attribute whose only later `~` is in a directive] [test:
+U+2028 after an ER entity name in quotes with `~` outside a block] [test: U+2028
+after an ER attribute comment with `~` after a space] [test: U+2028 after a
+U+2028 in an ER attribute name that ends a `~` word] [test: U+2028 after a
+U+2028 in an ER attribute comment that ends a `~` word]
+
 An entity header, a subgraph header, or a class definition with a comment line
 after U+2028 or U+2029 keeps the whitespace and the line breaks of that span as
 written: mermaid.js removes the comment line and its preceding whitespace,

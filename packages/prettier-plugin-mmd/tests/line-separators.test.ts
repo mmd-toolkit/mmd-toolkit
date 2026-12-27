@@ -3053,6 +3053,86 @@ const classLineSeparatorExamples: readonly (readonly [
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 between two ER attributes whose types hold `~` on a line with a `;`",
+    'erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n',
+    'erDiagram\n  A { List~int~ a "x;"\u2028List~str~ b\n  }\n',
+  ],
+  [
+    "U+2029 between two ER attributes whose types hold `~` on a line with a `;`",
+    'erDiagram\nA { List~int~ a "x;"\u2029List~str~ b }\n',
+    'erDiagram\n  A { List~int~ a "x;"\u2029List~str~ b\n  }\n',
+  ],
+  [
+    "U+2028 between two ER attributes of a block over several lines whose types hold `~`",
+    'erDiagram\nA {\nList~int~ a "x;"\u2028List~str~ b\n}\n',
+    'erDiagram\n  A {\n    List~int~ a "x;"\u2028List~str~ b\n  }\n',
+  ],
+  [
+    "U+2028 before an ER attribute comment that is one `~` after a type with `~`",
+    'erDiagram\nA { List~int~ a "x;"\u2028string b "~" }\n',
+    'erDiagram\n  A { List~int~ a "x;"\u2028string b "~"\n  }\n',
+  ],
+  [
+    "U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches",
+    'erDiagram\nA { List~int~ a "x;" } B {\u2028List~str~ b }\n',
+    'erDiagram\n  A { List~int~ a "x;" } B {\u2028List~str~ b\n  }\n',
+  ],
+  [
+    "U+2028 after an ER attribute type with `~` on a line that is not kept",
+    'erDiagram\nA { List~int~\u2028a "~" }\n',
+    'erDiagram\n  A {\n    List~int~\u2028a "~"\n  }\n',
+  ],
+  [
+    "U+2028 before the colon of an accTitle that a `~` word of an ER block reaches",
+    'erDiagram\nA { List~int~ a "x;" } accTitle\u2028: x~ b }\n',
+    'erDiagram\n  A { List~int~ a "x;" } accTitle\u2028: x~ b }\n',
+  ],
+  [
+    "U+2028 after the colon of an accTitle that a `~` word of an ER block reaches",
+    'erDiagram\nA { List~int~ a "x;" } accTitle:\u2028x~ b }\n',
+    'erDiagram\n  A { List~int~ a "x;" } accTitle:\u2028x~ b }\n',
+  ],
+  [
+    "U+2028 in an empty accDescr block that a `~` word of an ER block reaches",
+    'erDiagram\nA { List~int~ a "x;" } accDescr {\u2028} B { List~str~ b }\n',
+    'erDiagram\n  A { List~int~ a "x;" } accDescr {\u2028} B { List~str~ b\n  }\n',
+  ],
+  [
+    "U+2028 after an ER type with `~` that no `~` follows",
+    'erDiagram\nA { List~int~ a "x;"\u2028string b }\n',
+    'erDiagram\n  A { List~int~ a "x;" string b\n  }\n',
+  ],
+  [
+    "U+2028 before an ER statement that the printer moves off the line of a `~` word",
+    "erDiagram\nA { List~int~ a } accTitle:\u2028x~\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accTitle: x~\n",
+  ],
+  [
+    "U+2028 before an ER attribute whose only later `~` is in a directive",
+    'erDiagram\nA { List~int~ a "x;"\u2028string b %%{x~}%% }\n',
+    'erDiagram\n  A { List~int~ a "x;" string b %%{x~}%%\n  }\n',
+  ],
+  [
+    "U+2028 after an ER entity name in quotes with `~` outside a block",
+    'erDiagram\n"left~" {\u2028List~str~ b "x;" }\n',
+    'erDiagram\n  "left~" { List~str~ b "x;"\n  }\n',
+  ],
+  [
+    "U+2028 after an ER attribute comment with `~` after a space",
+    'erDiagram\nA { int a "left ~;" } B {\u2028List~str~ b }\n',
+    'erDiagram\n  A { int a "left ~;" } B { List~str~ b\n  }\n',
+  ],
+  [
+    "U+2028 after a U+2028 in an ER attribute name that ends a `~` word",
+    'erDiagram\nA { List~int~ a\u2028c "x;"\u2028string b "~" }\n',
+    'erDiagram\n  A { List~int~ a\u2028c "x;" string b "~"\n  }\n',
+  ],
+  [
+    "U+2028 after a U+2028 in an ER attribute comment that ends a `~` word",
+    'erDiagram\nA { List~int~ a "x\u2028;"\u2028string b "~" }\n',
+    'erDiagram\n  A { List~int~ a "x\u2028;" string b "~"\n  }\n',
+  ],
+  [
     "U+2028 between a directive and the colon of an accessibility title before a direction in an ER diagram",
     "erDiagram\nA\naccTitle%%{x}%%\u2028:\ndirection LR\n",
     "erDiagram\n  A\naccTitle%%{x}%%\u2028: direction LR\n",

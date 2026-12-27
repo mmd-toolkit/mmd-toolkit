@@ -23,7 +23,11 @@ import { classStatementLines } from "./class-kept-lines.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
-import { erStatementLines, isErLineKept } from "./er-kept-lines.ts"
+import {
+  erStatementLines,
+  isErLineKept,
+  separatorEndsTildeWord,
+} from "./er-kept-lines.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
 import {
   findFlowchartKeptLines,
@@ -6510,6 +6514,8 @@ export function separatorsDecideLineRule(
  *   change the direction that is taken (`changesDirectionValue`).
  * - The line rule must not read the line segment by segment
  *   (`separatorsDecideLineRule`).
+ * - No `~` word of an ER diagram may run over the gap
+ *   (`separatorEndsTildeWord`).
  */
 export function printsSeparatorGapAsSpaces(
   source: Source,
@@ -6521,6 +6527,7 @@ export function printsSeparatorGapAsSpaces(
     isSeparatorGapReadAsSpaces(source, from, to, printedFirst) &&
     !isInsideStyleRuleStretch(source, from, to) &&
     !separatorsDecideLineRule(source, to) &&
+    !separatorEndsTildeWord(source, from, to) &&
     !joinsDescriptionIntoDirectionLine(source, from, to) &&
     !changesDirectionValue(source, from, to) &&
     (!(startsMark(printedFirst)

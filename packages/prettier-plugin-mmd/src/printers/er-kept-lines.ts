@@ -22,8 +22,11 @@ import {
 } from "./accessibility-lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findCoveringRange,
+  findFirstIndex,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
+  isLineSeparator,
   isWhitespace,
   isWordCharacter,
   skipRemoved,
@@ -120,6 +123,118 @@ export function findErClassNameGaps(source: Source): ReadonlySet<number> {
   visit(diagramOf(source).body)
   classNameGapsBySource.set(source, gaps)
   return gaps
+}
+
+/** What decides where the `~` words of an ER diagram end, in source order. */
+interface TildeWords {
+  /**
+   * The units of the attributes where a `~` word can start, as a `~` stands
+   * before their first whitespace: where each starts, and where its attribute
+   * ends.
+   */
+  readonly starts: readonly {
+    readonly start: number
+    readonly attributeEnd: number
+  }[]
+  /**
+   * Where a word ends however the printer prints the gaps: at the line breaks
+   * and at the U+2028 and U+2029 inside names and strings. Those that
+   * mermaid.js removes with a comment or a directive end none.
+   */
+  readonly ends: readonly number[]
+  /** The `~` that mermaid.js reads. */
+  readonly tildes: readonly number[]
+}
+
+/** The `~` words of each source, found once per source. */
+const tildeWordsBySource = new WeakMap<Source, TildeWords>()
+
+/** Whether a token of the tree covers the character at `offset`. */
+function isInsideToken(source: Source, offset: number): boolean {
+  const { tokens } = source.root
+  const token = tokens[findFirstIndex(tokens, ({ range }) => range[1] > offset)]
+  return token !== undefined && token.range[0] <= offset
+}
+
+/**
+ * The first of the sorted `offsets` at or after `offset`, or the length of the
+ * text where none is.
+ */
+function findOffsetFrom(
+  source: Source,
+  offsets: readonly number[],
+  offset: number,
+): number {
+  const index = findFirstIndex(offsets, (item) => item >= offset)
+  return offsets[index] ?? source.text.length
+}
+
+/** The `~` words of `source`, found once. */
+function findTildeWords(source: Source): TildeWords {
+  let words = tildeWordsBySource.get(source)
+  if (words !== undefined) return words
+  const ends: number[] = []
+  const tildes: number[] = []
+  for (let offset = 0; offset < source.text.length; offset++) {
+    const character = source.text.charAt(offset)
+    if (findCoveringRange(source.removed, offset) !== undefined) continue
+    if (character === "~") tildes.push(offset)
+    else if (
+      character === "\n" ||
+      (isLineSeparator(character) && isInsideToken(source, offset))
+    ) {
+      ends.push(offset)
+    }
+  }
+  const starts: { start: number; attributeEnd: number }[] = []
+  for (const node of findNodes(
+    source.root,
+    (item) => item.type === "ErAttribute",
+  )) {
+    if (node.type !== "ErAttribute") continue
+    const { dataType, name, keys, comment } = node
+    for (const unit of [dataType, name, ...keys, comment]) {
+      if (unit === null) continue
+      for (
+        let offset = unit.range[0];
+        offset < unit.range[1] && !isWhitespace(source.text.charAt(offset));
+        offset = skipRemoved(source, offset + 1)
+      ) {
+        if (source.text.charAt(offset) !== "~") continue
+        starts.push({ start: unit.range[0], attributeEnd: node.range[1] })
+        break
+      }
+    }
+  }
+  words = { starts, ends, tildes }
+  tildeWordsBySource.set(source, words)
+  return words
+}
+
+/**
+ * Whether the U+2028 or U+2029 between `from` and `to` ends a `~` word of an
+ * attribute block of an ER diagram that would run on where a space, or nothing,
+ * stands in its place. The lexer reads such a word through the last `~` before
+ * a line break, U+2028, or U+2029 (diagrams/er.md, The cardinalities, numbers,
+ * and relationship lines), so a word that can start before the gap would take a
+ * `~` that follows it on the printed line (docs/er.md, Line separators). The
+ * word reaches the gap where both stand in one attribute, or in one line that
+ * is kept: elsewhere the printer breaks the line between them.
+ */
+export function separatorEndsTildeWord(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  if (source.root.body.type !== "ErDiagram") return false
+  const { starts, ends, tildes } = findTildeWords(source)
+  const word = starts[findFirstIndex(starts, ({ start }) => start >= from) - 1]
+  return (
+    word !== undefined &&
+    findOffsetFrom(source, ends, word.start) >= from &&
+    findOffsetFrom(source, tildes, to) < findOffsetFrom(source, ends, to) &&
+    (to <= word.attributeEnd || isErLineKept(source, from))
+  )
 }
 
 /**
