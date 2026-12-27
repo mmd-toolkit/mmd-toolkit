@@ -1869,7 +1869,10 @@ before the `end`, no other `;` is taken for ignored in its place, as in
 `accDescr {};accDescr {};end`. The rule reads the styles of the line as they are
 printed. In `A-->click;style A fill:#f00 ; accDescr {} end;` it ignores no `;`
 of the printed `style A fill: #f00 ; accDescr {}`, and the space before the `;`
-stays, since `#f00;` would read as an entity.
+stays, since `#f00;` would read as an entity. A style that stays as written, on
+a line with a `;` in a label or with a directive in its statement, is read so:
+`A[";"]-->click;style A fill:#f00 ; accDescr {} end;` ends its line with
+`style A fill:#f00; accDescr {}`.
 
 [fixture: semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
 semicolons/moved-end-ignored-semicolon-at-end-of-kept-line-kept] [fixture:
@@ -1884,7 +1887,9 @@ semicolons/moved-end-separator-swimlane-before-directive] [fixture:
 semicolons/moved-end-separator-style-statement-last] [fixture:
 semicolons/moved-end-separator-style-statement-first] [fixture:
 semicolons/moved-end-ignored-semicolon-on-line-kept-by-value] [fixture:
-semicolons/moved-end-style-color-before-empty-block-space-kept]
+semicolons/moved-end-style-color-before-empty-block-space-kept] [fixture:
+semicolons/moved-end-style-as-written-beside-label-semicolon] [fixture:
+semicolons/moved-end-style-as-written-around-directive]
 
 A `;` ends the printed line where only whitespace that ends no line, such as a
 space, a tab, or a form feed, and such an `end` follow it on its line, and only

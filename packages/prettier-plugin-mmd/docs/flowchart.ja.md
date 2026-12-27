@@ -1846,6 +1846,10 @@ subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の
 印字した `style A fill: #f00 ; accDescr {}` の `;` を規則は無視せず、
 `;` の前の空白は残ります。
 `#f00;` は文字参照として読まれるからです。
+ラベルに `;` がある行のスタイルと、文の中にディレクティブがあるスタイルは、
+書かれたまま印字するので、書かれたまま読みます。
+`A[";"]-->click;style A fill:#f00 ; accDescr {} end;` の行は、
+`style A fill:#f00; accDescr {}` で終わります。
 
 [fixture:
 semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
@@ -1862,6 +1866,8 @@ semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped]
 [fixture: semicolons/moved-end-separator-style-statement-first]
 [fixture: semicolons/moved-end-ignored-semicolon-on-line-kept-by-value]
 [fixture: semicolons/moved-end-style-color-before-empty-block-space-kept]
+[fixture: semicolons/moved-end-style-as-written-beside-label-semicolon]
+[fixture: semicolons/moved-end-style-as-written-around-directive]
 
 `;` の後ろに、行で改行にならない空白文字 (空白、タブ、
 改ページなど) とそのような `end` だけが続き、

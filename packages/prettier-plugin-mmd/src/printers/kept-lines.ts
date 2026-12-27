@@ -33,8 +33,10 @@ import {
 import { flowchartLayouts } from "./flowchart.ts"
 import {
   findSeparatorsAfterWords,
+  isFlowchartStyleStatement,
   isStyleStatement,
 } from "./graph-kept-lines.ts"
+import { agentflowStyleListUse, flowchartStyleListUse } from "./graph-layout.ts"
 import {
   includesLineSeparator,
   isDroppedBeforeComment,
@@ -86,7 +88,7 @@ import {
   startsMark,
   textRead,
 } from "./source.ts"
-import { findStyleColon } from "./style-text.ts"
+import { styleListEdits } from "./statement-rules.ts"
 import { collapseRuns } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
@@ -3395,11 +3397,12 @@ function findSemicolonsIgnoredOnCutLines(
 ): ReadonlyMap<number, ReturnType<typeof readSegments>> {
   const cuts = findMovedClosingStarts(source)
   const found = new Map<number, ReturnType<typeof readSegments>>()
-  const spaces = cuts.length === 0 ? [] : findStyleColonSpaces(source)
-  for (const first of new Set(cuts.map((cut) => lineStartOf(source, cut)))) {
+  const lines = new Set(cuts.map((cut) => lineStartOf(source, cut)))
+  const edits = findStyleEditsOnCutLines(source, lines)
+  for (const first of lines) {
     const segments = readSegments(source, first, lineEndOf(source, first), {
-      edits: spaces.slice(
-        findFirstIndex(spaces, ({ range }) => range[0] >= first),
+      edits: edits.slice(
+        findFirstIndex(edits, ({ range }) => range[0] >= first),
       ),
     }).map((segment) =>
       withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
@@ -3412,21 +3415,37 @@ function findSemicolonsIgnoredOnCutLines(
 }
 
 /**
- * The spaces that the printer puts after the colons of the styles of a flowchart
- * or an agentflow diagram, in source order: the line rule matches `fill:#f00 ;`
- * and not the printed `fill: #f00 ;`, whose `;` ends the statement
- * (docs/flowchart.md, Semicolons).
+ * The edits that the printer makes in the styles of a flowchart or an agentflow
+ * diagram on `lines`, which start at those offsets, in source order: the line
+ * rule matches `fill:#f00 ;` and not the printed `fill: #f00 ;`, whose `;` ends
+ * the statement (docs/flowchart.md, Semicolons).
  */
-function findStyleColonSpaces(source: Source): readonly TextEdit[] {
-  return findNodes(source.root.body, isStyleStatement).flatMap(({ styles }) =>
-    styles.flatMap((style) => {
-      if (style === null) return []
-      const after = findStyleColon(source, ...style.range) + 1
-      return after === 0 || isWhitespace(source.text[after])
-        ? []
-        : [{ range: [after, after] as const, replacement: " " }]
-    }),
+function findStyleEditsOnCutLines(
+  source: Source,
+  lines: ReadonlySet<number>,
+): readonly TextEdit[] {
+  const statements = findNodes(source.root.body, isStyleStatement).filter(
+    (statement) => lines.has(lineStartOf(source, statement.range[0])),
   )
+  if (statements.length === 0) return []
+  // The `;` that the rule ignores on the printed lines follow from these edits,
+  // so the lines are read with those that it ignores as written.
+  const ownLines = findLinesWithOwnSemicolons(source, {
+    ignored: source.ignoredSemicolons,
+    endOf: (offset) => printedLineEndOf(source, offset),
+  })
+  return statements
+    .flatMap((statement) =>
+      styleListEdits(
+        source,
+        statement,
+        isFlowchartStyleStatement(statement)
+          ? flowchartStyleListUse(source, statement)
+          : agentflowStyleListUse(statement),
+        ownLines,
+      ),
+    )
+    .sort(compareEdits)
 }
 
 /**
