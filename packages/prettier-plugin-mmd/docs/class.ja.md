@@ -2343,6 +2343,15 @@ space between a directive and the closing of a namespace]
 [test: U+2028, a directive, and a comment after a name in backquotes]
 [test: U+2028, a directive, and a body with a comment after a name in backquotes]
 
+空の説明ブロックの `accDescr` か、click の文の `href` が名前に接する場合も、
+名前はバッククォートを残します。
+残さないとその語が名前の一部になり、mermaid.js が拒否するためです。
+printer は間に空白を足さず、
+``A --> `B`accDescr{}`` は ``A --> `B`accDescr {}`` と印字します。
+
+[fixture: quotes/names-that-a-word-touches-kept]
+[test: U+2028 between a name in backquotes and an empty description block]
+
 バッククォートは、``c`lass` `` のように語の途中で開くこともできます。
 開きのバッククォートに接する ASCII の英字、数字、`_` は、
 名前とつながって 1 語になります。

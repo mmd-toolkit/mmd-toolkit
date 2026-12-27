@@ -3085,6 +3085,11 @@ const classLineSeparatorExamples: readonly (readonly [
     "classDiagram\n  A : x\u2028y\n  direction\n  T`B` --> C\n",
   ],
   [
+    "U+2028 between a name in backquotes and an empty description block",
+    "classDiagram\nA --> `B`\u2028accDescr{}\n",
+    "classDiagram\n  A --> B accDescr {}\n",
+  ],
+  [
     "U+2028 between a class relation end and its line",
     "classDiagram\nA <|\u2028-- B\n",
     "classDiagram\n  A <|\u2028-- B\n",
