@@ -1702,6 +1702,8 @@ comments/hash-after-colon-before-data-block-closing-with-tab-width-zero-kept]
 [fixture:
 comments/hash-after-colon-before-data-block-closing-with-use-tabs-kept]
 [fixture: comments/hash-after-colon-after-data-block-below-directive-kept]
+[test: sequence: a hash comment after a data block kept for a comment after
+U+2028]
 
 In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
@@ -3221,15 +3223,17 @@ first line's relative margin or a directive's text and preserve whole kept
 lines. A block also stays as written where its `}`, moved to a line of its own,
 would leave a `#` comment after it to be read as an entity: in
 `participant A@{`, `style} as x:#59;`, mermaid.js drops the `;` while `style`
-stands on the line, and reads `#59;` once it does not. A `#59;` inside a longer
-comment, as in `x # a#59;`, stays a part of that comment, and the block moves.
+stands on the line, and reads `#59;` once it does not, also with more text after
+it, as in `x:#59;x`. A `#59;` that does not start the comment, as in
+`x # a#59;`, stays a part of that comment, and the block moves.
 
 [fixture: multi-line-values/data-multiple-lines-kept] [fixture:
 multi-line-values/data-inline-and-directive-kept] [fixture:
 multi-line-values/data-kept-body-line] [fixture:
 multi-line-values/data-zero-width-kept] [fixture:
 multi-line-values/data-closing-before-entity-comment-kept] [fixture:
-multi-line-values/data-closing-before-entity-inside-comment]
+multi-line-values/data-closing-before-entity-inside-comment] [fixture:
+multi-line-values/data-closing-before-entity-starting-longer-comment-kept]
 
 Comments, directives, blank lines and empty description blocks around the data
 keep their own rules. CRLF and CR follow `endOfLine`; Unicode separators inside

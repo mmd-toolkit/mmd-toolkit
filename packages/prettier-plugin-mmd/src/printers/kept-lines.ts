@@ -59,6 +59,7 @@ import {
   isRequirementLineKept,
 } from "./requirement-kept-lines.ts"
 import { findSequenceKeptLines } from "./sequence-kept-lines.ts"
+import { layoutParticipantAt } from "./sequence.ts"
 import {
   classifySequenceStatement,
   sequenceStatements,
@@ -6360,11 +6361,16 @@ export function findPrintedStatementLineStart(
   const { blockIndentation } = source
   const first =
     (blockIndentation &&
-      findMovedClosing(source, offset, {
-        ...blockIndentation,
-        kept: findSequenceKeptLines(source),
-        diagramStatements: sequenceStatements,
-      })) ??
+      findMovedClosing(
+        source,
+        offset,
+        {
+          ...blockIndentation,
+          kept: findSequenceKeptLines(source),
+          diagramStatements: sequenceStatements,
+        },
+        (at) => layoutParticipantAt(source, at),
+      )) ??
     line
   const starts = staysOnOneLine(source, line)
     ? findPrintedLineCuts(source)

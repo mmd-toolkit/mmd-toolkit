@@ -1793,6 +1793,7 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [fixture: comments/hash-after-colon-before-data-block-closing-with-tab-width-zero-kept]
 [fixture: comments/hash-after-colon-before-data-block-closing-with-use-tabs-kept]
 [fixture: comments/hash-after-colon-after-data-block-below-directive-kept]
+[test: sequence: a hash comment after a data block kept for a comment after U+2028]
 
 メッセージ、ノート、`title`、`accTitle:` と `accDescr:` の行、
 ブロックのラベル（`loop`、`alt`、`else`、`opt`、`par`、`and`、`critical`、
@@ -3315,8 +3316,9 @@ Mermaid はデータブロック全体の両端の空白を除くので、最初
 `participant A@{`、`style} as x:#59;` では、
 mermaid.js は `style` が行にある間は `;` を落とし、
 行になくなると `#59;` を読むためです。
-`x # a#59;` のように長いコメントの中にある `#59;` は、
-コメントの一部のままなので、ブロックを移します。
+`x:#59;x` のように、後ろに文字が続いても同じです。
+`x # a#59;` のようにコメントの先頭にない `#59;` は、コメントの一部のままなので、
+ブロックを移します。
 
 [fixture: multi-line-values/data-multiple-lines-kept]
 [fixture: multi-line-values/data-inline-and-directive-kept]
@@ -3324,6 +3326,7 @@ mermaid.js は `style` が行にある間は `;` を落とし、
 [fixture: multi-line-values/data-zero-width-kept]
 [fixture: multi-line-values/data-closing-before-entity-comment-kept]
 [fixture: multi-line-values/data-closing-before-entity-inside-comment]
+[fixture: multi-line-values/data-closing-before-entity-starting-longer-comment-kept]
 
 前後のコメント、ディレクティブ、空行、
 空の説明ブロックはそれぞれの規則に従います。

@@ -56875,6 +56875,15 @@ describe("a directive that touches the colon of an accessibility line of a use c
   })
 })
 
+describe("a data block of a statement kept whole for a comment after a line separator", () => {
+  it("sequence: a hash comment after a data block kept for a comment after U+2028", async () => {
+    await expectKept(
+      "sequenceDiagram\nparticipant\u2028%% e\n A@{\nstyle} as x:# y;\n",
+      "sequenceDiagram\n  participant\u2028%% e\n A@{\nstyle} as x:# y;\n",
+    )
+  })
+})
+
 describe("a line separator before a statement with a hash comment", () => {
   it("sequence: a hash comment after a colon, after a separator and U+2028", async () => {
     await expectKept(

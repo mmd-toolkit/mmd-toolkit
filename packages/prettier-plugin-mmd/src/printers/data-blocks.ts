@@ -357,8 +357,8 @@ export interface DataBlockPlacement {
  * `padDataBlock`), and, where the lines can move (see `movesLines`), a block of
  * several lines that touches no other printed one level inside the statement,
  * with its closing `}` on a line of its own at the column of the statement, in
- * spaces (see `moveDataBlock`). A block moves only where the column of the
- * line of its `{` is known (see `columnOfOpeningLine`). The `{` of a JSON table
+ * spaces (see `moveDataBlock`; which blocks move is decided by
+ * `planDataBlockMove`). The `{` of a JSON table
  * of a use case diagram is printed right after its `@` (see
  * `findJsonTableBrace`). Where the printer indents with tabs, a statement that
  * holds a block of several lines is printed as written (see
@@ -390,11 +390,19 @@ export function formatDataBlocks(
     const padded = isOneLine(source.text.slice(...block.range))
       ? padDataBlock(source, all, index, placement.kept)
       : undefined
-    const plan = planDataBlockMove(source, all, index, placement, brace)
+    const plan = planDataBlockMove(
+      source,
+      layout,
+      all,
+      index,
+      placement,
+      brace,
+      closed.end,
+    )
     const column =
       plan === undefined
         ? undefined
-        : columnOfOpeningLine(source, layout, block, placement, closed)
+        : columnOfOpeningLine(source, block, placement, closed)
     const moved =
       plan === undefined || column === undefined
         ? undefined
@@ -414,18 +422,9 @@ export function formatDataBlocks(
         ? undefined
         : ["@", printAsWritten(source, brace, block.range[1])])
     if (doc === undefined) continue
-    // The atoms are in source order and do not overlap, so the first one that
-    // ends at or after the block is the one that holds it, if any does.
-    const at = findFirstIndex(atoms, (atom) => atom.end >= block.range[1])
+    const at = findUnitOfBlock(atoms, block, placement.wholeLine)
+    if (at === undefined) continue
     const atom = atoms[at]
-    if (
-      atom === undefined ||
-      atom.doc !== undefined ||
-      atom.writtenIndentation !== undefined ||
-      atom.start > block.range[0] ||
-      (placement.wholeLine !== true && atom.end !== block.range[1])
-    )
-      continue
     // An atom that holds several blocks is a kanban node, whose blocks touch,
     // and so none of them is formatted.
     atoms[at] = {
@@ -444,35 +443,73 @@ export function formatDataBlocks(
 }
 
 /**
- * The column of the printed line that the `{` of a block stands on, or
- * undefined where it is not known: that of the line of the last `}` that moved
- * (`closed`) where no line break follows it, or one level inside the statement
- * on a later line of the statement, which starts in the whitespace between two
- * units of the statement. A line break in a unit, as in a label, or in a
- * directive starts a line whose column is as written.
+ * The column of the printed line that the `{` of a block stands on, where it is
+ * known (see `knowsColumnOfOpeningLine`): that of the line of the last `}` that
+ * moved (`closed`) where no line break follows it, or one level inside the
+ * statement on a later line of the statement.
  */
 function columnOfOpeningLine(
   source: Source,
-  layout: AtomLayout,
   block: Node,
   placement: DataBlockPlacement,
   closed: { readonly end: number; readonly column: number },
-): number | undefined {
-  const lineFeed = source.text.lastIndexOf("\n", block.range[0])
-  if (lineFeed < closed.end) return closed.column
-  const atom =
-    layout.atoms[
-      findFirstIndex(layout.atoms, (candidate) => candidate.end > lineFeed)
-    ]
-  if (
-    (atom !== undefined && atom.start <= lineFeed) ||
-    findDirectiveRangeAt(source, lineFeed) !== undefined
-  )
-    return undefined
+): number {
+  if (source.text.lastIndexOf("\n", block.range[0]) < closed.end)
+    return closed.column
   return (
     util.getAlignmentSize(placement.statement, placement.tabWidth) +
     placement.tabWidth
   )
+}
+
+/**
+ * Whether the column of the printed line that the `{` of a block stands on is
+ * known: no line break stands after `from`, where the statement starts or the
+ * last `}` that moved ends, or the last one before the `{` stands in the
+ * whitespace between two units of the statement. A line break in a unit, as in
+ * a label or in a statement that the layout keeps as one unit, or in a
+ * directive starts a line whose column is as written.
+ */
+function knowsColumnOfOpeningLine(
+  source: Source,
+  layout: AtomLayout,
+  block: Node,
+  from: number,
+): boolean {
+  const lineFeed = source.text.lastIndexOf("\n", block.range[0])
+  if (lineFeed < from) return true
+  const atom =
+    layout.atoms[
+      findFirstIndex(layout.atoms, (candidate) => candidate.end > lineFeed)
+    ]
+  return (
+    (atom === undefined || atom.start > lineFeed) &&
+    findDirectiveRangeAt(source, lineFeed) === undefined
+  )
+}
+
+/**
+ * The index of the unit that a block is printed in, or undefined where none
+ * can print it moved: the unit is already given a printed form or written
+ * indentation, or does not end with the block in a diagram type that prints
+ * only the end of a unit.
+ */
+function findUnitOfBlock(
+  atoms: AtomLayout["atoms"],
+  block: Node,
+  wholeLine: boolean | undefined,
+): number | undefined {
+  // The atoms are in source order and do not overlap, so the first one that
+  // ends at or after the block is the one that holds it, if any does.
+  const at = findFirstIndex(atoms, (atom) => atom.end >= block.range[1])
+  const atom = atoms[at]
+  return atom === undefined ||
+    atom.doc !== undefined ||
+    atom.writtenIndentation !== undefined ||
+    atom.start > block.range[0] ||
+    (wholeLine !== true && atom.end !== block.range[1])
+    ? undefined
+    : at
 }
 
 /**
@@ -777,7 +814,10 @@ function printStatementAsWritten(
   source: Source,
   layout: AtomLayout,
   range: Range,
-  placement: DataBlockPlacement,
+  placement: Pick<
+    DataBlockPlacement,
+    "decidesIndentation" | "useTabs" | "diagramStatements"
+  >,
 ): AtomLayout | undefined {
   const first = layout.atoms.at(0)
   const last = layout.atoms.at(-1)
@@ -1025,10 +1065,14 @@ interface DataBlockMove {
 
 /**
  * How the block at `blockIndex` moves, or undefined where it stays as written.
- * It is decided without the column that the lines move to, so that the offset
- * where a printed line starts can be told before the statement is laid out (see
- * `findMovedClosing`). A block moves only if
+ * `layout` is that of its statement, and `from` the offset where the statement
+ * starts or the last `}` that moved ends. It is decided without the column that
+ * the lines move to, so that the block printer and the search for the start of
+ * a printed line (see `findMovedClosing`) both ask it. A block moves only if
  *
+ * - the column of the line of its `{` is known (see
+ *   `knowsColumnOfOpeningLine`), and a unit of the layout can print it (see
+ *   `findUnitOfBlock`);
  * - it is written on several lines, the lines of a block can move (see
  *   `movesLines`), and it touches no other block (see `touchesBlock`);
  * - a line break follows the `{`: the first line counts its columns from the
@@ -1059,10 +1103,12 @@ interface DataBlockMove {
  */
 function planDataBlockMove(
   source: Source,
+  layout: AtomLayout,
   blocks: readonly Node[],
   blockIndex: number,
-  placement: Pick<DataBlockPlacement, "kept" | "tabWidth">,
+  placement: Pick<DataBlockPlacement, "kept" | "tabWidth" | "wholeLine">,
   brace: number | null,
+  from: number,
 ): DataBlockMove | undefined {
   const block = blocks[blockIndex]
   const text = source.text.slice(...block.range)
@@ -1071,7 +1117,9 @@ function planDataBlockMove(
     !movesLines(placement) ||
     touchesBlock(source, blocks, blockIndex) ||
     text.includes("%%{") ||
-    holdsKeptLine(source, block.range, placement.kept)
+    holdsKeptLine(source, block.range, placement.kept) ||
+    findUnitOfBlock(layout.atoms, block, placement.wholeLine) === undefined ||
+    !knowsColumnOfOpeningLine(source, layout, block, from)
   )
     return undefined
   const rows = text.split("\n")
@@ -1191,10 +1239,10 @@ function moveDataBlock(
 /**
  * The offset of the `}` that goes from the row it follows to a line of its own,
  * where that row is the line of `offset` and the `}` stands before it, or
- * undefined. It answers for a diagram in which no line break of a statement
- * before its block is in a name or a keyword, as a sequence diagram: there only
- * a directive leaves the column of the line of the `{` unknown (see
- * `columnOfOpeningLine`).
+ * undefined. It asks what the block printer asks, on the layout of the
+ * statement that `layoutAt` gives, and does not know the column, which the
+ * answer does not depend on. It answers for a diagram type that prints one data
+ * block in a statement and only the end of a unit, as a sequence diagram.
  */
 export function findMovedClosing(
   source: Source,
@@ -1203,29 +1251,21 @@ export function findMovedClosing(
     DataBlockPlacement,
     "kept" | "tabWidth" | "useTabs" | "diagramStatements"
   >,
+  layoutAt: (offset: number) => {
+    readonly range: Range
+    readonly layout: AtomLayout
+  },
 ): number | undefined {
   const all = dataBlocksOf(source)
   const line = lineStartOf(source, offset)
   const index = findFirstIndex(all, (block) => block.range[1] > line)
   const block = all[index]
   if (block === undefined || block.range[1] > offset) return undefined
+  const { range, layout } = layoutAt(block.range[0])
   if (
-    planDataBlockMove(source, all, index, placement, null)?.leavesRow !== true
-  )
-    return undefined
-  const { starts } = statementStretchesOf(source, placement.diagramStatements)
-  const statement =
-    starts[findFirstIndex(starts, (start) => start > block.range[0]) - 1]
-  const lineFeed = source.text.lastIndexOf("\n", block.range[0])
-  if (
-    (lineFeed >= statement &&
-      findDirectiveRangeAt(source, lineFeed) !== undefined) ||
-    keepsStatementAsWritten(
-      source,
-      [statement, block.range[1]],
-      placement.useTabs,
-      placement.diagramStatements,
-    )
+    printStatementAsWritten(source, layout, range, placement) !== undefined ||
+    planDataBlockMove(source, layout, all, index, placement, null, range[0])
+      ?.leavesRow !== true
   )
     return undefined
   return block.range[1] - 1
