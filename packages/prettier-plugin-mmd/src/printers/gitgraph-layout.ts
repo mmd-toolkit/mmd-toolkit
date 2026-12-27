@@ -121,7 +121,7 @@ export function layoutGitgraphStatement(
   const [start, end] = statement.range
   const isValue = isReadAsAccValueByOlderVersions(source, statement)
   const values = collectValueNodes(statement, gitgraphValueNodeTypes)
-  if (isValue && isKeptToItsEnd(source, statement, values)) {
+  if (isValue && isKeptToItsEnd(source, statement)) {
     return keptAsWritten(start, end)
   }
   const percentLineEnd = findPercentLineReadByOlderVersions(source, statement)

@@ -1274,16 +1274,20 @@ export function printBlock<Statement extends Positioned>(
     const printedPrevious = printedBefore(nextIndex)
     const readsWhitespace = readsWhitespaceAfter(printedPrevious)
     const rejectsLineRightAfterIt = endsRejectingStatement(gap, nextIndex)
+    // The line ends after what stands after the header or a statement on its
+    // line, and after each line of only items.
+    const gapTrailing =
+      gap.trailing === null ? null : beforeLineBreak(gap.trailing)
     if (lines.length === 0)
-      headerTrailing = spaced(gap.trailing, bounds.start, {
+      headerTrailing = spaced(gapTrailing, bounds.start, {
         statement: rules.openingStatement,
         opensBlock: true,
       })
     else {
       const trailing =
         previous === undefined
-          ? gap.trailing
-          : spacedAfterStatement(gap.trailing, previous)
+          ? gapTrailing
+          : spacedAfterStatement(gapTrailing, previous)
       appendTrailing(lines, trailing)
       // A trailing that mermaid.js reads nothing of leaves the line ending with
       // the word.
@@ -1321,6 +1325,7 @@ export function printBlock<Statement extends Positioned>(
     stretchEndsWithComment = false
     let afterBareMarker = false
     for (const [index, line] of gap.lines.entries()) {
+      const run = beforeLineBreak(line.run)
       const unindented: boolean =
         rules.keepsDirectiveLinesUnindented &&
         afterBareMarker &&
@@ -1353,12 +1358,12 @@ export function printBlock<Statement extends Positioned>(
           kept.verbatim.has(lineStartOf(source, line.run.range[0])) &&
           findContentStart(source, line.run.range[0]) === line.run.range[0]
             ? printRunAsWritten(source, line.run)
-            : line.run.doc,
+            : run.doc,
         ...(triviaBreakBefore(line.run.range[0]) === undefined
           ? {}
           : { writtenBreakBefore: triviaBreakBefore(line.run.range[0]) }),
         blankBefore: hasBodyLines() && line.blankBefore,
-        endsWithWhitespace: line.run.endsWithWhitespace,
+        endsWithWhitespace: run.endsWithWhitespace,
         ...itemLineFacts(line.run, line.printsCommentLine, line.directivesOnly),
         ...(breaksAfterTitle && readsWhitespace && line.directivesOnly
           ? { firstColumnAfterTitle: true }
@@ -2056,7 +2061,7 @@ export function printBlock<Statement extends Positioned>(
         (hasBodyLines() && gap.blankAfter)
       if (directiveLine !== null) {
         pushLine({
-          doc: directiveLine.doc,
+          doc: beforeLineBreak(directiveLine).doc,
           ...writtenBreak,
           blankBefore,
           endsWithWhitespace: false,
@@ -2270,10 +2275,7 @@ export function printBlock<Statement extends Positioned>(
     continuesOpeningLine,
     openingStretchAsWrittenEnd,
     lines,
-    endLeading:
-      movesEndLeading(closingJoin) && gap.leading !== null
-        ? beforeLineBreak(gap.leading)
-        : gap.leading,
+    endLeading: gap.leading,
     movesEndLeading: movesEndLeading(closingJoin),
     endLeadingIndentation: movedToFirstColumn.has(lines.length)
       ? ""
@@ -2355,12 +2357,13 @@ export function printDiagramBlock(
 /** The lines of a block, with the items before what closes it as a line. */
 function linesWithEndLeading(block: PrintedBlock): readonly Line[] {
   if (block.endLeading === null) return block.lines
+  const run = beforeLineBreak(block.endLeading)
   return [
     ...block.lines,
     {
-      doc: block.endLeading.doc,
+      doc: run.doc,
       blankBefore: block.lines.length > 0 && block.endBlank,
-      endsWithWhitespace: block.endLeading.endsWithWhitespace,
+      endsWithWhitespace: run.endsWithWhitespace,
       ...(block.endLeadingIndentation === undefined
         ? block.endExtraIndentation === ""
           ? {}
