@@ -1301,11 +1301,12 @@ mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
 1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
-そこにあるディレクティブの横の改行がその例です。
+そこにあるディレクティブのすぐ後か、空白とタブを挟んだ後の改行がその例です。
 このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
-残らない改行は、文を単独の行に移すときも、空白で印字します。
+残らない改行は、文を単独の行に移すときも、空白で印字し、
+そこにあるディレクティブは書かれたまま残します。
 もう 1 つは図や subgraph の最後の方向の文で、それがないと方向が変わるときです。
 方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
 書いたままで同じ値になる場合か、
@@ -1368,6 +1369,9 @@ statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-wi
 [fixture: statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
+[test: ER: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
+[test: ER: moves a %% direction statement with a directive and U+2028 before its line break off the line of an empty attribute block]
+[fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 
 ### 空行
 

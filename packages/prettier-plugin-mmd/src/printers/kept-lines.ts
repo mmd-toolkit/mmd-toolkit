@@ -8,6 +8,7 @@ import type {
   RequirementStatement,
   Root,
   Token,
+  StateDiagram,
   StateDirectionStatement,
   StateStatement,
 } from "@mmd-toolkit/ast"
@@ -18,7 +19,9 @@ import {
 } from "./agentflow-kept-lines.ts"
 import { agentflowLayouts } from "./agentflow.ts"
 import { agentflowStatements, keepsNameTerminator } from "./agentflow-layout.ts"
+import { keepsLineBreakBefore, type AtomLayout } from "./atoms.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
+import { holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
 import { followingOf } from "./accessibility-form.ts"
@@ -26,6 +29,7 @@ import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
 import { erStatementLines, isErLineKept } from "./er-kept-lines.ts"
+import { layoutErStatement } from "./er-layout.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
 import {
   findFlowchartKeptLines,
@@ -51,12 +55,19 @@ import {
   findRequirementKeptLines,
   isRequirementLineKept,
 } from "./requirement-kept-lines.ts"
+import { layoutRequirementStatement } from "./requirement-layout.ts"
 import { findSequenceKeptLines } from "./sequence-kept-lines.ts"
 import {
   classifySequenceStatement,
   sequenceStatements,
 } from "./sequence-statements.ts"
 import { findRespellings } from "./spelling.ts"
+import { findStateVerbatimLines } from "./state-kept-lines.ts"
+import {
+  findStatePrintedEnd,
+  isStateNameStatement,
+  layoutStateStatement,
+} from "./state-layout.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
@@ -5431,9 +5442,10 @@ export function findPercentDirectionLines(
 
 /**
  * Whether a direction statement is printed over several lines: a comment line
- * stands in it, or a line break between `direction` and the value stays. A line
- * break inside a directive is none, since mermaid.js removes the directive
- * before it reads the lines.
+ * stands in it, or a line break between `direction` and the value stays, on a
+ * line that is printed as written or where the printer of the statement keeps
+ * it. A line break inside a directive is none, since mermaid.js removes the
+ * directive before it reads the lines.
  */
 export function isDirectionPrintedOverLines(
   source: Source,
@@ -5448,7 +5460,62 @@ export function isDirectionPrintedOverLines(
   const [from, to] = directionValueGap(source, statement)
   return (
     holdsLineBreakReadAsOne(source, from, to) &&
-    keepsLineBreakOf(source, statement.range, from, to)
+    (holdsLinePrintedAsWritten(source, statement) ||
+      keepsLineBreakBefore(
+        source,
+        layoutDirectionStatement(source, statement),
+        to,
+      ))
+  )
+}
+
+/**
+ * Whether a line of a direction statement is printed as written, whichever
+ * direction statements stay on their lines (see `findPercentDirectionLines`,
+ * which asks while it finds those). In ER and requirement diagrams only the
+ * lines whose end a `;` decides are read: finding the other lines that they
+ * print as written asks how the statements on them are printed, which asks
+ * this again.
+ */
+function holdsLinePrintedAsWritten(
+  source: Source,
+  statement: PercentDirectionStatement,
+): boolean {
+  const verbatim =
+    statement.type === "StateDirectionStatement"
+      ? findStateVerbatimLines(source)
+      : findLinesEndedBySemicolon(source)
+  const kept = completeKeptLines(source, {
+    joined: new Set(),
+    verbatim,
+    ownIndentation: new Set(),
+  })
+  return holdsVerbatimLine(source, kept, ...statement.range)
+}
+
+/**
+ * The layout by which the printer of the diagram prints the statement. It
+ * reads no kept line of the diagram: the kept lines ask this.
+ */
+function layoutDirectionStatement(
+  source: Source,
+  statement: PercentDirectionStatement,
+): AtomLayout {
+  const [, end] = statement.range
+  if (statement.type === "ErDirectionStatement")
+    return layoutErStatement(source, statement, end, false)
+  if (statement.type === "RequirementDirectionStatement")
+    return layoutRequirementStatement(source, statement, end)
+  // The body of a composite state holds no direction statement that starts
+  // with `%%`, so the statement is one of the diagram.
+  const { body } = source.root.body as StateDiagram
+  return layoutStateStatement(
+    source,
+    statement,
+    findStatePrintedEnd(source, statement),
+    isStateNameStatement(body[body.indexOf(statement) - 1] ?? null),
+    "",
+    false,
   )
 }
 

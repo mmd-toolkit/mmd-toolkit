@@ -1379,23 +1379,24 @@ A direction statement whose text before `direction` starts with `%%`, as the
 line, which mermaid.js removes. Such a statement stays on the line of the
 statement before it, and that line keeps its statements together, in two cases:
 where a comment line stands in it, or a line break between `direction` and the
-value stays, as beside a directive there, since what follows would stay behind
-where the first line is a comment, and where it is the last direction statement
-of a diagram or a subgraph and the direction would change without it. A line
-break inside a directive does not count for the first case, since mermaid.js
-removes the directive before the comment line. A line break between `direction`
-and the value that does not stay is printed as a space, also where the statement
-goes to a line of its own. The direction does not change where the direction
-statement before it that stays a statement has the same value as written, or has
-it once a U+2028 or U+2029 after its value is printed as a space, where the
-other rules print it so; in the second case the space is printed (see
-[Direction](#direction)). Elsewhere this rule keeps nothing, and a statement
-that no other rule keeps goes to a line of its own, which draws the same. A
-direction statement on a line that a comment or a directive joins to another
-line stays there, and counts for that question. A direction statement that
-follows a description block that is printed with the `:` goes to a line of its
-own instead, and does not count for it. mermaid.js removes no comment line that
-starts with `%%{`, so a text that still starts so once its directives are
+value stays, as one that follows a directive there, directly or after spaces and
+tabs, since what follows would stay behind where the first line is a comment,
+and where it is the last direction statement of a diagram or a subgraph and the
+direction would change without it. A line break inside a directive does not
+count for the first case, since mermaid.js removes the directive before the
+comment line. A line break between `direction` and the value that does not stay
+is printed as a space, with the directives there as written, also where the
+statement goes to a line of its own. The direction does not change where the
+direction statement before it that stays a statement has the same value as
+written, or has it once a U+2028 or U+2029 after its value is printed as a
+space, where the other rules print it so; in the second case the space is
+printed (see [Direction](#direction)). Elsewhere this rule keeps nothing, and a
+statement that no other rule keeps goes to a line of its own, which draws the
+same. A direction statement on a line that a comment or a directive joins to
+another line stays there, and counts for that question. A direction statement
+that follows a description block that is printed with the `:` goes to a line of
+its own instead, and does not count for it. mermaid.js removes no comment line
+that starts with `%%{`, so a text that still starts so once its directives are
 removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
 way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
 written where `{}` would join the line with a direction line (see
@@ -1458,6 +1459,11 @@ statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-af
 statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture:
 statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
+[test: ER: prints the line break after a directive and U+2028 in a %% direction
+statement as a space, with the directive] [test: ER: moves a %% direction
+statement with a directive and U+2028 before its line break off the line of an
+empty attribute block] [fixture:
+statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 
 ### Blank lines
 

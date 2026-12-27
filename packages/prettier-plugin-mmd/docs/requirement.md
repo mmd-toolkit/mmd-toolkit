@@ -1440,13 +1440,14 @@ A direction statement whose text before `direction` starts with `%%`, as the
 line, which mermaid.js removes. Such a statement stays on the line of the
 statement before it, and that line keeps its statements together, in two cases:
 where a comment line stands in it, or a line break between `direction` and the
-value stays, as beside a directive there, since what follows would stay behind
-where the first line is a comment, and where it is the last direction statement
-of the diagram and the direction would change without it. A line break inside a
-directive does not count for the first case, since mermaid.js removes the
-directive before the comment line. A line break between `direction` and the
-value that does not stay is printed as a space, also where the statement goes to
-a line of its own. The direction does not change where the direction statement
+value stays, as one that follows a directive there, directly or after spaces and
+tabs, since what follows would stay behind where the first line is a comment,
+and where it is the last direction statement of the diagram and the direction
+would change without it. A line break inside a directive does not count for the
+first case, since mermaid.js removes the directive before the comment line. A
+line break between `direction` and the value that does not stay is printed as a
+space, with the directives there as written, also where the statement goes to a
+line of its own. The direction does not change where the direction statement
 before it that stays a statement has the same value as written, or has it once a
 U+2028 or U+2029 after its value is printed as a space, where the other rules
 print it so; in the second case the space is printed (see
@@ -1503,6 +1504,9 @@ statements-one-per-line/percent-direction-over-lines-after-a-description-block]
 statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-on-the-line-where-a-class-statement-ends]
+[test: requirement: prints the line break after a directive and U+2028 in a %%
+direction statement as a space, with the directive] [fixture:
+statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 
 Where a `class` statement that starts on an earlier line ends on such a line,
 the lines are printed as written: joined into one line, mermaid.js rejects the

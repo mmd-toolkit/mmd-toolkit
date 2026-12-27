@@ -6287,6 +6287,16 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\ndirection LR\u2028[direction TB]\naccDescr {a} %% direction LR\nA ||--o{ B : x\n",
     "erDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  A ||--o{ B : x\n",
   ],
+  [
+    "ER: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive",
+    "erDiagram\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
+    "erDiagram\n  accDescr%%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
+  ],
+  [
+    "ER: moves a %% direction statement with a directive and U+2028 before its line break off the line of an empty attribute block",
+    "erDiagram\nA {\n} %% direction %%{c}%%\u2028\nTB\n",
+    "erDiagram\n  A {}\n  %% direction %%{c}%%\u2028 TB\n",
+  ],
 ]
 
 /**
@@ -7333,6 +7343,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirement: U+2028 in a direction line before a `%%` line that stays on its line, in a requirement diagram",
     "requirementDiagram\ndirection LR\u2028[direction TB]\naccDescr {a} %% direction LR\nelement a {\n}\n",
     "requirementDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive",
+    "requirementDiagram\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
+    "requirementDiagram\n  accDescr%%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
   ],
   [
     "U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram",
@@ -55621,6 +55636,16 @@ const blockOpenings: readonly (readonly [string, string, string])[] = [
     "class: a block opening before a comment region",
     "classDiagram\nclass   A {\u2028%% c\n   +x\n}\n",
     "classDiagram\n  class A {\u2028%% c\n   +x\n  }\n",
+  ],
+  [
+    "state: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive",
+    "stateDiagram-v2\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
+    "stateDiagram-v2\n  accDescr%%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
+  ],
+  [
+    "state: keeps a %% direction statement over lines on a line with U+2028 after a description block",
+    "stateDiagram-v2\ndirection LR\naccDescr %%{b}%%\n{} %% direction\nLR\u2028direction TB\n",
+    "stateDiagram-v2\n  direction LR\n  accDescr %%{b}%%\n{} %% direction\nLR\u2028direction TB\n",
   ],
   [
     "class: a namespace opening before a comment region",
