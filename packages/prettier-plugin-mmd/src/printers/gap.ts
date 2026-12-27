@@ -13,6 +13,7 @@ import {
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
+  findSemicolonLines,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
@@ -70,6 +71,7 @@ import {
   isSeparatorGapCharacter,
   findTokenStartingAt,
   findTokenEndingBefore,
+  findTokensBetween,
   findTriviaBetween,
   isInlineWhitespace,
   isSpaceOrTab,
@@ -2136,23 +2138,38 @@ function runKindOf(character: string): "digit" | "ascii" | "other" | undefined {
 }
 
 /**
- * Whether the `#` at `offset` follows `:` in a line that holds `style` or
- * `classDef`, that `:`, the `#`, and a `;` in this order: mermaid.js drops the
- * last `;` of such a line only while no whitespace stands before the `#`
- * (common.md, `style` and `classDef` lines).
+ * Whether the `#` at `offset` follows `:` in a printed line that holds `style`
+ * or `classDef` and a `;`: mermaid.js drops the last `;` of a line that holds
+ * `style` or `classDef`, `:`, `#`, and that `;` in this order only while no
+ * whitespace stands before the `#` (common.md, `style` and `classDef` lines).
  */
 function isHashThatFreesSemicolon(source: Source, offset: number): boolean {
   if (source.text[offset] !== "#" || source.text[offset - 1] !== ":") {
     return false
   }
-  const end = source.text.indexOf("\n", offset)
   const line = source.text.slice(
-    lineStartOf(source, offset),
-    end === -1 ? source.text.length : end,
+    findPrintedStatementLineStart(source, offset),
+    lineEndOf(source, offset),
   )
   return (
     (line.includes("style") || line.includes("classDef")) && line.includes(";")
   )
+}
+
+/**
+ * Where the printed line of `offset` starts: the line of the source, or, where
+ * the line holds no `;` that keeps its statements together (see
+ * `findSemicolonLines`), after the last `;` before `offset` that ends a
+ * statement, since the next statement goes to a line of its own.
+ */
+function findPrintedStatementLineStart(source: Source, offset: number): number {
+  const start = lineStartOf(source, offset)
+  if (findSemicolonLines(source).has(start)) return start
+  const separator = findTokensBetween(source, start, offset).findLast(
+    (token) =>
+      token.value === ";" && !source.ignoredSemicolons.has(token.range[0]),
+  )
+  return separator === undefined ? start : separator.range[1]
 }
 
 /**

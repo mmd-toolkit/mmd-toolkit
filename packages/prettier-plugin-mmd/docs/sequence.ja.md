@@ -1755,6 +1755,16 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [fixture: comments/after-last-statement-without-line-break]
 [fixture: comments/block-end-comment-without-line-break]
 
+文が自分の行に移るときは、前の文に `style`、`classDef`、`;` があっても、
+`:` に付いた `#` を付けたままにはしません。
+（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）
+`participant A;participant B as style:#x` は、
+`participant A` と `participant B as style: #x` に印字します。
+
+[fixture: comments/hash-after-colon-after-separator-spaced]
+[fixture: comments/hash-after-colon-after-separator-before-semicolon-kept]
+[test: sequence: a hash comment after a colon, after a separator and U+2028]
+
 メッセージ、ノート、`title`、`accTitle:` と `accDescr:` の行、
 ブロックのラベル（`loop`、`alt`、`else`、`opt`、`par`、`and`、`critical`、
 `option`、`break`）、`box` のテキスト、`as` の後の説明の中の `%%` は、

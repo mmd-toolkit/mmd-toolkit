@@ -1666,6 +1666,16 @@ comments/kept] [corpus fixture: sequence/lex-percent-comment-takes-number]
 comments/after-last-statement-without-line-break] [fixture:
 comments/block-end-comment-without-line-break]
 
+Where a statement moves to a line of its own, a `style`, a `classDef`, or a `;`
+of a statement before it does not keep a `#` touching the `:` before it (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
+`participant A;participant B as style:#x` is printed as `participant A` and
+`participant B as style: #x`.
+
+[fixture: comments/hash-after-colon-after-separator-spaced] [fixture:
+comments/hash-after-colon-after-separator-before-semicolon-kept] [test:
+sequence: a hash comment after a colon, after a separator and U+2028]
+
 In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
 `option`, `break`), the text of a `box`, and the description after `as`, `%%` is
