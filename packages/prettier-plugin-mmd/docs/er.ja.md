@@ -4587,14 +4587,14 @@ mermaid.js は、この語を、改行、U+2028、U+2029 の手前にある最�
 [test: U+2029 between two ER attributes whose types hold `~` on a line with a `;`]
 [test: U+2028 between two ER attributes of a block over several lines whose types hold `~`]
 
-残すのは、その空白の前でこの語が始まり、
-語が印字される行の後ろに `~` がある場合です。
+残すのは、その空白の前でこの語が始まり、語が印字される行で、
+語より後ろに `~` がある場合です。
 その行には、語が始まる属性の残りが、整形が属性の中に残す改行まで入ります。
 属性より後ろがその行に入るのは、属性が終わる行が 1 行に残り、
 `~` を印字し始める行も 1 行に残る場合だけです。
 `~` を含む属性や文は、それが始まる行から印字します。
-`{` の後、`accTitle` 文のコロンの前後、
-空の `accDescr` ブロックの中の隙間も同じです。
+`{` の後、`accTitle` 文のコロンの前後、空の `accDescr` ブロックの中の隙間も、
+同じ場合に残します。
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with `~`]
 [test: U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches]

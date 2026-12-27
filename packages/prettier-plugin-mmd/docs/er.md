@@ -4765,9 +4765,9 @@ that the word is printed on. That line holds the rest of the attribute that the
 word starts in, up to a line break that the printer keeps in the attribute. What
 follows the attribute is on it only where the line that the attribute ends on
 stays together, and the line that the `~` is printed from too: an attribute or a
-statement that holds the `~` is printed from the line that it starts on. The
-same holds where the gap is after a `{`, beside the colon of an `accTitle`
-statement, or in an empty `accDescr` block.
+statement that holds the `~` is printed from the line that it starts on. After a
+`{`, beside the colon of an `accTitle` statement, and in an empty `accDescr`
+block, it is kept in the same case.
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with
 `~`] [test: U+2028 after the `{` of an ER block that a `~` word of an earlier
