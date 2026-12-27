@@ -2380,10 +2380,11 @@ space between a directive and the closing of a namespace]
   `direction` を含むテキストがそれより前で始まり、印字でその間に U+2028、
   U+2029、改行のどれかがある場合は、そうした行になりません。
   テキストの始まりは、題では `accTitle`、説明では `accDescr`、
-  direction の行では行の先頭、ラベルと member では `:`、
+  クラスの文では `class`、direction の行では行の先頭、
+  文の後のコメントでは `%%`、ラベルと member では `:`、
   `style` と `classDef` では `direction` より前の最後の `:` です。
-  名前や、前に `:` のない style の語のような、
-  ほかの `direction` はそうした行になります。
+  関係の中の名前や、前に `:` のない style の語のような、ほかの `direction` は、
+  そこからテキストが始まるので、そうした行になります。
   ``A --> direc`tion` `` の次に行 ``T`B` --> C`` が続くと `A --> direction` と
   ``T`B` --> C`` を印字し、
   ``TB`x` --> C`` が続くと ``A --> direc`tion` `` と `TBx --> C` を印字します。
@@ -2419,6 +2420,14 @@ space between a directive and the closing of a namespace]
 [test: U+2028 before a line break that stays on a direction line before a partly backquoted class name]
 [test: U+2028 in a title before a `:` that directives part from it before a partly backquoted class name]
 [test: U+2028 between `accTitle` and its `:` before a partly backquoted class name]
+[test: U+2028 before `direction` in a `class` statement before a partly backquoted class name]
+[test: U+2028 and a directive before `direction` in a `class` statement before a partly backquoted class name]
+[test: U+2028 that is printed as a space after `class` before a partly backquoted class name]
+[test: U+2028 before `direction` in a comment after a statement before a partly backquoted class name]
+[test: U+2029 before `direction` in a comment after a statement before a partly backquoted class name]
+[test: U+2028 before the last `:` of a `style` value before a partly backquoted class name]
+[fixture: quotes/name-after-a-direction-in-a-class-statement-kept]
+[fixture: quotes/name-after-a-direction-in-a-comment-kept]
 
 printer は引用符を付けません。
 文法が文字列を要求する箇所では、mermaid.js は引用符のないテキストを拒否します。

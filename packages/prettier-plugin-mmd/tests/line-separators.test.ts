@@ -3285,6 +3285,36 @@ const classLineSeparatorExamples: readonly (readonly [
     "classDiagram\n  accTitle\u2028%%{init: {}}%%: direction\n  TBX --> Z\n",
   ],
   [
+    "U+2028 before `direction` in a `class` statement before a partly backquoted class name",
+    "classDiagram\nclass A\u2028direction\nTB`x` --> C\n",
+    "classDiagram\n  class A\u2028direction\n  TBx --> C\n",
+  ],
+  [
+    "U+2028 and a directive before `direction` in a `class` statement before a partly backquoted class name",
+    "classDiagram\nclass A\u2028%%{init: {}}%%direction\nT`B` --> C\n",
+    "classDiagram\n  class A\u2028%%{init: {}}%%direction\n  TB --> C\n",
+  ],
+  [
+    "U+2028 that is printed as a space after `class` before a partly backquoted class name",
+    "classDiagram\nclass\u2028direction\nT`B` --> C\n",
+    "classDiagram\n  class direction\n  T`B` --> C\n",
+  ],
+  [
+    "U+2028 before `direction` in a comment after a statement before a partly backquoted class name",
+    "classDiagram\nA %% q\u2028direction\n \nT`B` --> C\n",
+    "classDiagram\n  A %% q\u2028direction\n \n  TB --> C\n",
+  ],
+  [
+    "U+2029 before `direction` in a comment after a statement before a partly backquoted class name",
+    "classDiagram\nA %% q\u2029direction\n \nT`B` --> C\n",
+    "classDiagram\n  A %% q\u2029direction\n \n  TB --> C\n",
+  ],
+  [
+    "U+2028 before the last `:` of a `style` value before a partly backquoted class name",
+    "classDiagram\nstyle A fill:x\u2028other:direction\nT`B` --> C\n",
+    "classDiagram\n  style A fill:x\u2028other:direction\n  T`B` --> C\n",
+  ],
+  [
     "U+2028 between a class relation end and its line",
     "classDiagram\nA <|\u2028-- B\n",
     "classDiagram\n  A <|\u2028-- B\n",

@@ -2143,10 +2143,11 @@ without them:
   `direction`, since the two are then read as one direction line. A `direction`
   makes no such line where the text that it is a part of starts before it and
   the printed text holds a U+2028, a U+2029, or a line break between the two.
-  That text starts at `accTitle`, at `accDescr`, at the start of a direction
-  line, at the `:` of a label or a member, and at the last `:` before
-  `direction` in a `style` or a `classDef`. Any other `direction`, such as a
-  name or a word of a style with no `:` before it, makes the line.
+  That text starts at `accTitle`, at `accDescr`, at `class`, at the start of a
+  direction line, at the `%%` of a comment after a statement, at the `:` of a
+  label or a member, and at the last `:` before `direction` in a `style` or a
+  `classDef`. Any other `direction`, such as a name in a relation or a word of a
+  style with no `:` before it, starts a text of its own and makes the line.
   ``A --> direc`tion` `` followed by a line ``T`B` --> C`` is printed
   `A --> direction` and ``T`B` --> C``, and followed by ``TB`x` --> C`` it is
   printed ``A --> direc`tion` `` and `TBx --> C`.
@@ -2187,6 +2188,16 @@ class name] [test: U+2028 before a line break that stays on a direction line
 before a partly backquoted class name] [test: U+2028 in a title before a `:`
 that directives part from it before a partly backquoted class name] [test:
 U+2028 between `accTitle` and its `:` before a partly backquoted class name]
+[test: U+2028 before `direction` in a `class` statement before a partly
+backquoted class name] [test: U+2028 and a directive before `direction` in a
+`class` statement before a partly backquoted class name] [test: U+2028 that is
+printed as a space after `class` before a partly backquoted class name] [test:
+U+2028 before `direction` in a comment after a statement before a partly
+backquoted class name] [test: U+2029 before `direction` in a comment after a
+statement before a partly backquoted class name] [test: U+2028 before the last
+`:` of a `style` value before a partly backquoted class name] [fixture:
+quotes/name-after-a-direction-in-a-class-statement-kept] [fixture:
+quotes/name-after-a-direction-in-a-comment-kept]
 
 The printer adds no quotes. Where the grammar needs a string, mermaid.js rejects
 the text without quotes: `class A["Label"]` is read and `class A[Label]` is
