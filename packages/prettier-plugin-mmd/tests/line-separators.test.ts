@@ -1513,6 +1513,21 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "a form feed after the `;` before an `end` that leaves its line, in a flowchart",
+    'flowchart TD\nsubgraph S\nx["style:#x;"]-->b@{ shape: rect } ;\fend;\n',
+    'flowchart TD\n  subgraph S\n    x["style:#x;"] --> b@{ shape: rect };\n  end\n',
+  ],
+  [
+    "a form feed after the `;` that keeps the space after a color, before an `end`",
+    "flowchart TD\nsubgraph S\nA-->click;style A fill:#f00 ;\fend;\n",
+    "flowchart TD\n  subgraph S\n    A --> click;style A fill: #f00 ;\n  end\n",
+  ],
+  [
+    "a form feed before the `;` before an `end` that leaves its line, in a flowchart",
+    'flowchart TD\nsubgraph S\nx["style:#x;"]-->b@{ shape: rect }\f; end;\n',
+    'flowchart TD\n  subgraph S\n    x["style:#x;"] --> b@{ shape: rect };\n  end\n',
+  ],
+  [
     "a no-break space at the end of a line after a word argument",
     "flowchart TD\n%%{x y\u00a0\nA-->B\n",
     "flowchart TD\n  %%{x y\nA-->B\n",
@@ -54952,6 +54967,11 @@ describe("a `;` that keeps a direction and its value apart", () => {
       "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction\n  LR\n",
     ],
     [
+      "ER: drops U+2028 after a directive with the `;` on a later line",
+      "erDiagram\nA\nstyle A fill:red%%{init: {}}%% \u2028\n;\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  B\n",
+    ],
+    [
       "ER: keeps the `;` of a style where the statement before it holds U+2028",
       "erDiagram\nA\u2028\nstyle B x:y,:direction;\nLR\n",
       "erDiagram\n  A\u2028\n  style B x:y,:direction;\n  LR\n",
@@ -55171,6 +55191,16 @@ describe("whitespace before the `;` that ends an ER style", () => {
       "ER: drops a no-break space after a space before the dropped `;`",
       "erDiagram\nstyle A fill:red \u00a0;\nA\n",
       "erDiagram\n  style A fill: red\n  A\n",
+    ],
+    [
+      "ER: keeps a no-break space after a directive and the `;` of a style",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u00a0;\nB\n",
+      "erDiagram\n  A\n  style A fill:red%%{a}%%\u00a0;\n  B\n",
+    ],
+    [
+      "ER: keeps U+2028 after a directive and the `;` of a style on the same line",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u2028;\nB\n",
+      "erDiagram\n  A\n  style A fill:red%%{a}%%\u2028;\n  B\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
