@@ -28,14 +28,10 @@ import {
   lineStartOf,
   findKeptBreaks,
 } from "./kept-lines.ts"
-import { findNodeLineEnd, findNodeLineStart } from "./indentation-lines.ts"
 import { shortestNumber } from "./number-form.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
-import {
-  findDirectiveNodeLines,
-  findMindmapKeptLines,
-} from "./mindmap-kept-lines.ts"
+import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
 import {
   findRequirementKeptLines,
   findRequirementPercentDirectionLines,
@@ -44,7 +40,6 @@ import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
-  findFirstIndex,
   findTokenStartingAt,
   findTokensBetween,
   findTriviaAt,
@@ -59,6 +54,8 @@ import {
   skipBlanksAndRemoved,
   skipRemoved,
   textRead,
+  withoutClosedDirectives,
+  closedDirectivesBetween,
 } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
 import { c4ArgumentFields, c4NameFields } from "./text-slots.ts"
@@ -73,42 +70,6 @@ const styleStatementTypes: ReadonlySet<string> = new Set([
   "RequirementClassStatement",
   "RequirementStyleStatement",
 ])
-
-/**
- * The closed directives that lie between `from` and `to`, which mermaid.js
- * removes before it reads the text.
- */
-function closedDirectivesBetween(
-  source: Source,
-  from: number,
-  to: number,
-): readonly Range[] {
-  const { directives } = source.root
-  const ranges: Range[] = []
-  for (
-    let index = findFirstIndex(directives, (item) => item.range[0] >= from);
-    index < directives.length && directives[index].range[1] <= to;
-    index++
-  ) {
-    if (directives[index].closed) ranges.push(directives[index].range)
-  }
-  return ranges
-}
-
-/** The text from `from` to `to` without the closed directives in it. */
-function withoutClosedDirectives(
-  source: Source,
-  from: number,
-  to: number,
-): string {
-  let text = ""
-  let position = from
-  for (const [start, end] of closedDirectivesBetween(source, from, to)) {
-    text += source.text.slice(position, start)
-    position = end
-  }
-  return text + source.text.slice(position, to)
-}
 
 /**
  * The text from `from` to `to`, which follows the string of an agentflow name,
@@ -1799,36 +1760,17 @@ function keptLinesOfSource(source: Source): KeptLines | null {
  */
 function isKept(source: Source, offset: number): boolean {
   const kept = keptLinesOfSource(source)
+  if (kept?.releases?.(offset) === true) return false
   const line = lineStartOf(source, offset)
   return (
     (kept === null
       ? holdsSemicolonOrPercents(source, findUnkeptPrintedLine(source, offset))
-      : ((kept.joined.has(line) &&
+      : (kept.joined.has(line) &&
           !(
             kept.ownIndentation?.has(line) !== true &&
             keptForDirectiveSemicolons(source, line, offset)
           )) ||
-          kept.verbatim.has(line)) &&
-        !isSplitFromKeptLine(source, offset)) || joinsNextLine(source, offset)
-  )
-}
-
-/**
- * Whether the printed line of `offset` is a part of a kept line of the source
- * that holds nothing to keep it: a mindmap prints the text after a separator
- * that ends a comment on a line of its own, also where the line of the source is
- * kept (docs/mindmap.md, Line separators). A `;` outside a closed directive
- * keeps such a part, and so does a directive at its start.
- */
-function isSplitFromKeptLine(source: Source, offset: number): boolean {
-  if (source.root.diagramType !== "mindmap") return false
-  const start = findNodeLineStart(source, offset)
-  const end = findNodeLineEnd(source, offset)
-  return (
-    (start !== lineStartOf(source, offset) ||
-      end !== lineEndOf(source, offset)) &&
-    !findDirectiveNodeLines(source).has(start) &&
-    !withoutClosedDirectives(source, start, end).includes(";")
+        kept.verbatim.has(line)) || joinsNextLine(source, offset)
   )
 }
 

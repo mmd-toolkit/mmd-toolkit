@@ -1312,11 +1312,13 @@ mermaid.js が読まないのもほかの文字と同じです。
 [test: mindmap: selected-comment-ps-wide]
 [test: mindmap: selected-comment-ls-zero] [test: mindmap: icon-comment-ls-tabs]
 
-区切りの前後のノードの引用符は、そのノードを印字した行で判断します。
-印字した行に閉じたディレクティブの外の `;` がなく、
-ディレクティブで始まらなければ、元の行のほかの所の `;` やディレクティブは、
-引用符を残しません。
-`mindmap` に続く `R[x] %% style:#x;`、U+2028、` a["y"]` は、
+区切りの前後のノードは、そのノードを印字した行だけで決めて印字します。
+その行に閉じたディレクティブの外の `;` がなく、ディレクティブで始まらず、
+コメント領域やディレクティブが取り除く改行もなければ、
+元の行のほかの所の `;` やディレクティブは、何も書いたまま残しません。
+引用符を除き、テキストの前後の詰め物を除き、コメントの前の空白は 1 つにし、
+U+2028 と U+2029 を含む行末の空白を除きます。
+`mindmap` に続く `R[x] %% style:#x;`、U+2028、` a["y"]` と U+2028 は、
 コメントの次の行に `a[y]` と印字します。
 
 [test: mindmap: quoted-text-after-ignored-semicolon-ls] [test: mindmap:
@@ -1325,6 +1327,15 @@ quoted-text-after-directive-line-ls] [test: mindmap:
 quoted-text-beside-closed-directive-semicolon] [test: mindmap:
 quoted-text-kept-by-semicolon-after-ls] [test: mindmap:
 quoted-text-kept-by-directive-after-ls]
+[test: mindmap: line-end-ls-after-a-split] [test: mindmap:
+line-end-ps-after-a-split] [test: mindmap:
+quoted-text-line-end-after-a-split] [test: mindmap:
+icon-line-end-after-a-split] [test: mindmap:
+line-end-kept-by-semicolon-after-a-split] [test: mindmap:
+shape-padding-after-a-directive-line] [test: mindmap:
+quoted-text-before-a-joining-region] [test: mindmap:
+icon-words-before-a-directive-line] [test: mindmap:
+comment-space-before-a-directive-line]
 
 区切り文字の後ろの行頭にあるディレクティブは、
 他の行と同じ行頭のディレクティブです（[ディレクティブ](#ディレクティブ)

@@ -1259,18 +1259,29 @@ comment-ps-semicolon-after] [test: mindmap: comment-ls-semicolon-both] [test:
 mindmap: icon-comment-ps-kept] [test: mindmap: selected-comment-ps-wide] [test:
 mindmap: selected-comment-ls-zero] [test: mindmap: icon-comment-ls-tabs]
 
-The quotes of a node on either side of the separator are judged on its printed
-line. A `;` or a directive elsewhere on the line of the source keeps none of
-them where the printed line holds no `;` outside a closed directive and starts
-with no directive: `mindmap`, then `R[x] %% style:#x;`, U+2028, and ` a["y"]`,
-prints `a[y]` on a line after the comment.
+A node on either side of the separator is printed as its printed line alone
+decides. A `;` or a directive elsewhere on the line of the source keeps nothing
+of it as written where the printed line holds no `;` outside a closed directive,
+starts with no directive, and holds no line feed that a comment region or a
+directive removes: its quotes are left out, and so are the padding of its texts,
+the spaces before a comment on it beyond one, and the whitespace at its end,
+U+2028 and U+2029 included. `mindmap`, then `R[x] %% style:#x;`, U+2028, and
+` a["y"]` with U+2028 after it, prints `a[y]` on a line after the comment.
 
 [test: mindmap: quoted-text-after-ignored-semicolon-ls] [test: mindmap:
 quoted-text-before-ps-and-semicolon-line] [test: mindmap:
 quoted-text-after-directive-line-ls] [test: mindmap:
 quoted-text-beside-closed-directive-semicolon] [test: mindmap:
 quoted-text-kept-by-semicolon-after-ls] [test: mindmap:
-quoted-text-kept-by-directive-after-ls]
+quoted-text-kept-by-directive-after-ls] [test: mindmap:
+line-end-ls-after-a-split] [test: mindmap: line-end-ps-after-a-split] [test:
+mindmap: quoted-text-line-end-after-a-split] [test: mindmap:
+icon-line-end-after-a-split] [test: mindmap:
+line-end-kept-by-semicolon-after-a-split] [test: mindmap:
+shape-padding-after-a-directive-line] [test: mindmap:
+quoted-text-before-a-joining-region] [test: mindmap:
+icon-words-before-a-directive-line] [test: mindmap:
+comment-space-before-a-directive-line]
 
 A directive at the start of the line after the separator is the directive of a
 line like any other (see [Directives](#directives)): the line is printed as

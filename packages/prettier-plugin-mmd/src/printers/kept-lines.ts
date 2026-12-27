@@ -158,6 +158,13 @@ export interface KeptLines {
    * diagram that decides every closing from its source line.
    */
   readonly closingsAfterMoved?: ReadonlySet<number>
+  /**
+   * Whether nothing keeps the printed line of `position`, although its line of
+   * the source is joined or verbatim, in a diagram type whose printer splits
+   * such a line (see `findMindmapKeptLines`). Absent for a diagram that keeps a
+   * line of the source whole.
+   */
+  readonly releases?: (position: number) => boolean
 }
 
 /** Grammatical punctuation and whether statement semicolons are optional. */

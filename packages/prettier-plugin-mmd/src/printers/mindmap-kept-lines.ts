@@ -2,11 +2,12 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  lineEndOf,
+  lineStartOf,
 } from "./kept-lines.ts"
-import { findNodeLineStart } from "./indentation-lines.ts"
+import { findNodeLineEnd, findNodeLineStart } from "./indentation-lines.ts"
 import { findLeadingDirectiveRuns } from "./mindmap-layout.ts"
-import type { Source } from "./source.ts"
-import { lineStartOf } from "./kept-lines.ts"
+import { withoutClosedDirectives, type Source } from "./source.ts"
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
@@ -31,29 +32,10 @@ export function findMindmapKeptLines(source: Source): KeptLines {
       ...directiveLines,
     ]),
     ownIndentation: directiveLines,
+    releases: findReleasedParts(source),
   }
   keptLinesBySource.set(source, kept)
   return kept
-}
-
-/** The node lines of each source that start with a directive. */
-const directiveNodeLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
-
-/**
- * Where the lines of the nodes that start with a directive begin: at a line feed,
- * or at a separator that ends a diagram comment (see `findNodeLineStart`).
- */
-export function findDirectiveNodeLines(source: Source): ReadonlySet<number> {
-  let lines = directiveNodeLinesBySource.get(source)
-  if (lines === undefined) {
-    lines = new Set(
-      [...findLeadingDirectiveRuns(source).values()].map((run) =>
-        findNodeLineStart(source, run.start),
-      ),
-    )
-    directiveNodeLinesBySource.set(source, lines)
-  }
-  return lines
 }
 
 /**
@@ -68,4 +50,32 @@ function findLinesStartingWithDirective(source: Source): ReadonlySet<number> {
       lineStartOf(source, run.start),
     ),
   )
+}
+
+/**
+ * Whether the printed line of a position is a part of a kept line of the source
+ * that holds nothing to keep it: the printer writes the text after a separator
+ * that ends a diagram comment on a line of its own, also where the line of the
+ * source is kept (docs/mindmap.md, Line separators). A `;` outside a closed
+ * directive keeps such a part, and so does a directive at its start, and a line
+ * feed that mermaid.js removes in it (see `joinsNextLine`).
+ */
+function findReleasedParts(source: Source): (position: number) => boolean {
+  const directiveParts = new Set(
+    [...findLeadingDirectiveRuns(source).values()].map((run) =>
+      findNodeLineStart(source, run.start),
+    ),
+  )
+  const removedLineFeeds = [...source.removedLineFeeds]
+  return (position) => {
+    const start = findNodeLineStart(source, position)
+    const end = findNodeLineEnd(source, position)
+    return (
+      (start !== lineStartOf(source, position) ||
+        end !== lineEndOf(source, position)) &&
+      !directiveParts.has(start) &&
+      !withoutClosedDirectives(source, start, end).includes(";") &&
+      !removedLineFeeds.some((lineFeed) => start <= lineFeed && lineFeed < end)
+    )
+  }
 }
