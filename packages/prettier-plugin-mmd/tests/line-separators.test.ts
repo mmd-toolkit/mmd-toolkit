@@ -56675,6 +56675,71 @@ describe("a directive that follows whitespace after the colon of an accessibilit
       "usecase-beta\naccTitle:\u2028%%{x}%% %% c\nT\nactor A\n",
       "usecase-beta\n  accTitle: \u2028%%{x}%% %% c\nT\n  actor A\n",
     ],
+    [
+      "U+00A0 between a directive over lines at the colon and one that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{init: {\n}}%%\u00a0%%{y}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{init: {\n}}%% %%{y}%% T\n  actor A\n",
+    ],
+    [
+      "U+2029 between a directive at the colon and one that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u2029%%{y}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u2029%%{y}%%T\n  actor A\n",
+    ],
+    [
+      "U+2028 that a comment line starts after stays in an accTitle line of a use case diagram that holds no directive",
+      "usecase-beta\naccTitle:\u2028%% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: \u2028%% c\nT\n  actor A\n",
+    ],
+    [
+      "U+2029 that a comment line starts after stays before a directive of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u2029%%{x}%% %% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: \u2029%%{x}%% %% c\nT\n  actor A\n",
+    ],
+    [
+      "a line break before two directives after the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\n%%{x}%%%%{y}%%T\nactor A\n",
+      "usecase-beta\n  accTitle:\n  %%{x}%%%%{y}%%T\n  actor A\n",
+    ],
+    [
+      "a line break before a directive after the colon of an accDescr line of a use case diagram",
+      "usecase-beta\naccDescr:\n%%{x}%%T\nactor A\n",
+      "usecase-beta\n  accDescr:\n  %%{x}%%T\n  actor A\n",
+    ],
+    [
+      "U+2028, a line break, a directive, and a comment that nothing follows after the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u2028\n%%{x}%% %% c\n",
+      "usecase-beta\n  accTitle:\n  %%{x}%% %% c\n",
+    ],
+    [
+      "U+2028 and a comment that nothing follows after a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u2028%% c\n",
+      "usecase-beta\n  accTitle:%%{x}%%\n  %% c\n",
+    ],
+    [
+      "U+2028 between two directives that are all an accTitle line of a use case diagram holds",
+      "usecase-beta\naccTitle:%%{x}%%\u2028%%{y}%%\nactor A\n",
+      "usecase-beta\n  accTitle:%%{x}%% %%{y}%%\n  actor A\n",
+    ],
+    [
+      "a space and U+2028 that a comment line starts after following a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%% \u2028%% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u2028%% c\nT\n  actor A\n",
+    ],
+    [
+      "a no-break space, U+2028, and a line break that a comment line removes after a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u00a0\u2028\n%% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u00a0\u2028\n%% c\nT\n  actor A\n",
+    ],
+    [
+      "two U+2028 that a comment line starts after following a space and a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%% \u2028 \u2028%% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% \u2028 \u2028%% c\nT\n  actor A\n",
+    ],
+    [
+      "a space after two directives that stand apart and are all an accTitle line of a use case diagram holds",
+      "usecase-beta\naccTitle:%%{x}%% %%{y}%% \nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% %%{y}%%\n  actor A\n",
+    ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })

@@ -752,12 +752,16 @@ function layoutUsecaseAccessibility(
     const edits = [...(lineEnd ?? [])]
     // The directives are read from the start of the value: the gap before it is
     // printed by its rule, whatever whitespace it holds, so a line is spaced the
-    // same as the line that the printer makes of it. A line break stays in that
-    // gap only where a comment line removes it; the gap is then printed as
-    // written, and the directives after it are not spaced.
+    // same as the line that the printer makes of it. A comment line can remove a
+    // line break of that gap; the gap is then printed as written, and the
+    // directives after it are not spaced. A line break inside a directive of the
+    // gap is not removed.
     const textStart = findTextStart(source, valueRange, isSpaceOrTab)
+    let offset = separator.range[1]
+    while (offset < valueRange[0] && !source.removedLineFeeds.has(offset))
+      offset++
     if (
-      !source.text.slice(separator.range[1], valueRange[0]).includes("\n") &&
+      offset >= valueRange[0] &&
       textStart.skipsDirective &&
       textStart.start < valueRange[1]
     )
