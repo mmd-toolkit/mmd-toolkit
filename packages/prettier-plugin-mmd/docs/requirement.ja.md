@@ -1215,7 +1215,7 @@ Prettier は `return  x` を `return x;` と印字します。
 [fixture: direction/value-on-next-line-joined]
 
 `direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
-値から次の U+2028、U+2029、改行までの文に、`direction` と、
+値から次の U+2028、U+2029、改行までの文字列に、`direction` と、
 その行の値より先に mermaid.js が試す値が続いている所です。
 2 つの間の空白に改行、U+2028、U+2029 があっても同じです。
 ディレクティブは除いて読みます。
@@ -1236,16 +1236,15 @@ Prettier は `return  x` を `return x;` と印字します。
 
 後の方向の行が向きを決める所では、改行をつなぎます。
 図の文の中で、`%%` で始まらない方向の行が後に続く所です。
-後に続くのが `%%` で始まる行だけのときは、最後の行の値が、
-この行の値でも 1 行にしたときの値でもない所でつなぎます。
-その行は文のまま残り、向きを決めるからです。
-最後の行がこの行と同じ値なら、その行をコメントとして印字することがあります。
-1 行にしたときの値なら、その行は 2 回目の整形で初めてコメントになります。
-そのため、どちらの場合も改行を残します。
+後に続くのが `%%` で始まる行だけのときは、
+最後の行の値がこの行の値と違う所でつなぎます。
+同じ値なら、改行を残します。
+最後の行をコメントとして印字することがあり、
+そのときはこの行が向きを決めるからです。
 
 [fixture: direction/value-that-a-later-direction-follows-joined]
 [fixture: direction/value-before-a-percent-line-with-its-value-kept]
-[fixture: direction/value-before-a-percent-line-with-the-joined-value-kept]
+[fixture: direction/value-before-a-percent-line-with-the-joined-value-joined]
 [fixture: direction/value-before-a-percent-line-with-a-third-value-joined]
 
 コメントか、
@@ -1544,8 +1543,8 @@ mermaid.js がディレクティブをコメント行より先に取り除くた
 そこにあるディレクティブは書かれたまま残します。
 もう 1 つは図の最後の方向の文で、それがないと方向が変わるときです。
 方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
-書いたままで同じ値になる場合か、
-値の後の U+2028 か U+2029 をほかの決まりが空白で印字して、同じ値になる場合です。
+書いたままで同じ値になる場合か、値の前の改行か、値の後の U+2028 か U+2029 を、
+ほかの決まりが空白で印字して、同じ値になる場合です。
 後の場合は、空白を印字します（[方向](#方向)）。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。

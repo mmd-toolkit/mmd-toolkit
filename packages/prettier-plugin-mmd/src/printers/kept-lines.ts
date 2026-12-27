@@ -5369,7 +5369,7 @@ interface ReadPrinting {
  * subgraph where the direction would change without it (docs/er.md, Statements
  * one per line, docs/requirement.md, Statements one per line, and
  * docs/state.md, Statements one per line): the other direction statements give
- * its value neither as written nor as printed with spaces (`spacedDirection`).
+ * its value neither as written nor as printed (`directionWhereFree`).
  * The body of a composite state holds no such statement, since mermaid.js reads
  * a `%%` there as a comment before the direction line. Without a direction
  * statement the direction of the diagram is `TB`, and a subgraph has none. The
@@ -5469,7 +5469,7 @@ export function findPercentDirectionLines(
         ? [unset]
         : [
             others.direction,
-            spacedDirection(source, others, printedWithoutLasts),
+            directionWhereFree(source, others, printedWithoutLasts),
           ]
     if (!given.includes(last.direction)) lines.push(lineOf(last))
   }
@@ -5607,8 +5607,49 @@ function holdsLineBreakReadAsOne(
 }
 
 /**
- * The value that mermaid.js takes from a direction statement that is printed
- * where its value need not stay (`lastDirections`): a space in place of the
+ * The value that mermaid.js takes from a direction statement as it is printed
+ * where its value need not stay: a line break before the value
+ * (`keepsDirectionBreak`) and a U+2028 or U+2029 after it (`lastDirections`)
+ * can be printed as a space then, and the lexer takes the first of the values
+ * that these spaces bring to it.
+ */
+function directionWhereFree(
+  source: Source,
+  statement: PercentDirectionStatement,
+  printed: () => ReadPrinting,
+): string {
+  const given = [
+    statement.direction,
+    spacedDirection(source, statement, printed),
+    isDirectionPrintedOverLines(source, statement)
+      ? undefined
+      : directionOnOneLine(source, statement),
+  ]
+  return directionRuleOf(source)!.values.find((value) => given.includes(value))!
+}
+
+/**
+ * The value that mermaid.js would take from a direction statement whose value
+ * stands on a later line, if both were on one line: that of another `direction`
+ * on the line of the value, where the lexer tries it before the value that is
+ * written. `undefined` where the value stays the same.
+ */
+function directionOnOneLine(
+  source: Source,
+  statement: PercentDirectionStatement,
+): string | undefined {
+  const [, to] = directionValueGap(source, statement)
+  const { values } = directionRuleOf(source)!
+  return values
+    .slice(0, values.indexOf(statement.direction))
+    .find((value) =>
+      startsDirectionSegment(source, to, lineEndOf(source, to), [value]),
+    )
+}
+
+/**
+ * The value that mermaid.js takes from a direction statement where a space is
+ * printed after its value (`lastDirections`): a space in place of the
  * U+2028 or U+2029 after the value lets a value that the lexer tries before it
  * take the line. In an ER or a requirement diagram the space is printed where
  * the printer prints the gap as spaces by all that it reads of the line, the
@@ -6238,27 +6279,14 @@ const lastDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
  * db-from-tree/requirement.md). Which statements become comment lines is decided
  * first (`findPercentDirectionLines`). Where the last statement becomes one and
  * has another value than the one found here, it was moved for the value that a
- * space gives the one found here (`spacedDirection`), which need not stay as
+ * space gives the one found here (`directionWhereFree`), which need not stay as
  * written then.
  */
 function lastDirections(source: Source): ReadonlySet<number> {
   const cached = lastDirectionsBySource.get(source)
   if (cached !== undefined) return cached
   const found = new Set<number>()
-  for (const node of findNodes(source.root.body, () => true)) {
-    if (
-      node.type !== "ErDiagram" &&
-      node.type !== "RequirementDiagram" &&
-      node.type !== "ErSubgraphStatement"
-    )
-      continue
-    const statements: readonly (ErStatement | RequirementStatement)[] =
-      node.body
-    const directions = statements.filter(
-      (statement) =>
-        statement.type === "ErDirectionStatement" ||
-        statement.type === "RequirementDirectionStatement",
-    )
+  for (const directions of directionLists(source)) {
     const kept = directions.findLast(
       (statement) => !isPrintedAsComment(source, statement),
     )
@@ -6268,6 +6296,35 @@ function lastDirections(source: Source): ReadonlySet<number> {
   }
   lastDirectionsBySource.set(source, found)
   return found
+}
+
+/**
+ * The direction statements of an ER or a requirement diagram, those of the
+ * diagram and those of each subgraph of an ER diagram apart: mermaid.js takes
+ * the last value of each.
+ */
+function directionLists(
+  source: Source,
+): readonly (readonly (
+  ErDirectionStatement | RequirementDirectionStatement
+)[])[] {
+  return findNodes(source.root.body, () => true).flatMap((node) => {
+    if (
+      node.type !== "ErDiagram" &&
+      node.type !== "RequirementDiagram" &&
+      node.type !== "ErSubgraphStatement"
+    )
+      return []
+    const statements: readonly (ErStatement | RequirementStatement)[] =
+      node.body
+    return [
+      statements.filter(
+        (statement) =>
+          statement.type === "ErDirectionStatement" ||
+          statement.type === "RequirementDirectionStatement",
+      ),
+    ]
+  })
 }
 
 /**
@@ -6289,54 +6346,48 @@ function isPrintedAsComment(
   )
 }
 
+const keptDirectionBreaksBySource = new WeakMap<Source, ReadonlySet<number>>()
+
 /**
  * Whether the line breaks between `direction` and the value stay in the
  * direction statement at `start`, of an ER or a requirement diagram, since one
- * line would give another direction: the line of the value holds a `direction`
- * with a value that the lexer tries before it, and no later direction statement
- * of the same list takes the value instead (docs/er.md and docs/requirement.md,
- * Direction). Of the later ones that start with `%%`, only the last one counts,
- * and only with a third value: whether it stays a statement is decided with the
- * kept lines, which ask the layout, and so this. It does where its value is not
- * that of this statement, and with the value that one line would give it could
- * go to a comment line in a second formatting.
+ * line would give the diagram another direction (docs/er.md and
+ * docs/requirement.md, Direction).
  */
 export function keepsDirectionBreak(source: Source, start: number): boolean {
-  const holders = nodesAt(source, start)
-  const statement = holders.find(
-    (node) =>
-      node.type === "ErDirectionStatement" ||
-      node.type === "RequirementDirectionStatement",
-  )
-  if (statement === undefined) return false
-  const [, to] = directionValueGap(source, statement)
-  const { values } = directionRuleOf(source)!
-  const joinedValue = values
-    .slice(0, values.indexOf(statement.direction))
-    .find((value) =>
-      startsDirectionSegment(source, to, lineEndOf(source, to), [value]),
+  let found = keptDirectionBreaksBySource.get(source)
+  if (found === undefined) {
+    found = findKeptDirectionBreaks(source)
+    keptDirectionBreaksBySource.set(source, found)
+  }
+  return found.has(start)
+}
+
+/**
+ * The offsets of the direction statements whose line breaks before the value
+ * stay (`keepsDirectionBreak`): one line would give another value
+ * (`directionOnOneLine`), only direction statements that start with `%%` follow
+ * in the same list, and the last of the list has the value that is written. A
+ * later one that starts with `%%` can be printed as a comment line, and the
+ * statement gives the direction then. With another value, the last one either
+ * stays a statement or repeats the value that one line gives.
+ */
+function findKeptDirectionBreaks(source: Source): ReadonlySet<number> {
+  const found = new Set<number>()
+  for (const directions of directionLists(source)) {
+    const from = directions.findLastIndex(
+      (statement) => !startsWithPercents(source, statement),
     )
-  if (joinedValue === undefined) return false
-  const list = holders.find(
-    (node) =>
-      node.type === "ErDiagram" ||
-      node.type === "RequirementDiagram" ||
-      node.type === "ErSubgraphStatement",
-  )!
-  const statements: readonly (ErStatement | RequirementStatement)[] = list.body
-  const directions = statements.filter(
-    (other) =>
-      other.type === "ErDirectionStatement" ||
-      other.type === "RequirementDirectionStatement",
-  )
-  return (
-    directions.every(
-      (other) =>
-        other.range[0] <= statement.range[0] ||
-        startsWithPercents(source, other),
-    ) &&
-    [statement.direction, joinedValue].includes(directions.at(-1)!.direction)
-  )
+    const last = directions.at(-1)
+    for (const statement of directions.slice(Math.max(from, 0))) {
+      if (
+        statement.direction === last?.direction &&
+        directionOnOneLine(source, statement) !== undefined
+      )
+        found.add(statement.range[0])
+    }
+  }
+  return found
 }
 
 /**

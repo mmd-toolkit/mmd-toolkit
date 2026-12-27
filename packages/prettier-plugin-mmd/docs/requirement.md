@@ -1174,16 +1174,14 @@ a requirement diagram]
 
 They are joined where a later direction line gives the direction instead: where
 one that does not start with `%%` follows among the statements of the diagram.
-Where only lines that start with `%%` follow, they are joined where the last of
-them has a value that is neither that of this line nor the one that one line
-would give, since it stays a statement and gives the direction. With the value
-of this line it can be printed as a comment, and with the value that one line
-would give it would become one only in a second formatting, so the line breaks
-stay.
+They are joined too where only lines that start with `%%` follow and the last of
+them has another value than this line. Where it has the value of this line, the
+line breaks stay, since it can be printed as a comment, and this line then gives
+the direction.
 
 [fixture: direction/value-that-a-later-direction-follows-joined] [fixture:
 direction/value-before-a-percent-line-with-its-value-kept] [fixture:
-direction/value-before-a-percent-line-with-the-joined-value-kept] [fixture:
+direction/value-before-a-percent-line-with-the-joined-value-joined] [fixture:
 direction/value-before-a-percent-line-with-a-third-value-joined]
 
 A direction line with a comment, or a directive that starts a line after the
@@ -1487,15 +1485,15 @@ line break between `direction` and the value that does not stay is printed as a
 space, with the directives there as written, also where the statement goes to a
 line of its own. The direction does not change where the direction statement
 before it that stays a statement has the same value as written, or has it once a
-U+2028 or U+2029 after its value is printed as a space, where the other rules
-print it so; in the second case the space is printed (see
-[Direction](#direction)). Elsewhere this rule keeps nothing, and a statement
-that no other rule keeps goes to a line of its own, which draws the same. A
-direction statement on a line that a comment or a directive joins to another
-line stays there, and counts for that question. A direction statement that
-follows a description block that is printed with the `:` goes to a line of its
-own instead, and does not count for it. mermaid.js removes no comment line that
-starts with `%%{`, so a text that still starts so once its directives are
+line break before its value, or a U+2028 or U+2029 after it, is printed as a
+space, where the other rules print it so; in the second case the space is
+printed (see [Direction](#direction)). Elsewhere this rule keeps nothing, and a
+statement that no other rule keeps goes to a line of its own, which draws the
+same. A direction statement on a line that a comment or a directive joins to
+another line stays there, and counts for that question. A direction statement
+that follows a description block that is printed with the `:` goes to a line of
+its own instead, and does not count for it. mermaid.js removes no comment line
+that starts with `%%{`, so a text that still starts so once its directives are
 removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
 way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
 written where `{}` would join the line with a direction line (see
