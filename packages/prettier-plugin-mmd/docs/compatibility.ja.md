@@ -20009,6 +20009,37 @@ flowchart/directives/unclosed-word-argument-line-end-before-indented-line]
 [test: a no-break space before a treeView node that moves to the next line]
 [test: a no-break space before the closing of a railroad call that breaks]
 
+`end` か、文の並びや説明を閉じる `}` がディレクティブの行に残るとき、
+ディレクティブが取る空白は書かれたままで、その後に空白を足さない。
+`B["style:#x"]; %%{x y end;C[#p;]` の `end` の前の空白は 1 つのままになる。
+ディレクティブだけが入った波括弧の中で、
+次のディレクティブの前にある空白も同じである。
+`A {%%{x y %%{z w }` の 2 つのディレクティブの間の空白は 1 つのままになる。
+mermaid.js はその空白をすべてディレクティブと一緒に取り除くので、
+そこに足した空白もディレクティブに取られ、整形のたびに 1 つ増える。
+
+[fixture: flowchart/directives/unclosed-directive-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directive-tab-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directives-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directive-before-end-on-the-header-line]
+[fixture:
+flowchart/directives/swimlane-unclosed-directive-before-end-on-its-line]
+[fixture: agentflow/directives/unclosed-directive-before-end-on-its-line]
+[fixture:
+state/directives/unclosed-directive-before-closing-brace-on-its-line] [fixture:
+er/directives/unclosed-directive-before-end-on-its-line] [fixture:
+block/directives/unclosed-directive-before-end-on-its-line] [test: a no-break
+space that a directive takes before an end on its line] [test: a U+2028 that a
+directive takes before an end on its line]
+[test: a U+2029 that ends free text of a directive before an end on its line]
+[fixture: er/directives/unclosed-directive-before-directive-in-braces]
+[fixture: er/directives/unclosed-directive-against-directive-in-braces]
+[fixture: pie/accessibility-lines/unclosed-directive-before-directive-in-block]
+[fixture: state/directives/unclosed-directive-before-directive-in-braces]
+[fixture: usecase/directives/unclosed-directive-before-directive-in-braces]
+[test: a U+2028 that a directive takes before a directive in braces]
+[test: a U+2028 that ends free text of a directive before a directive in braces]
+
 ## 行の規則が文の値の前で無視する `;`
 
 mermaid.js の行の規則は、規則の条件となる部分と `;` がそれぞれどの文にあっても、
@@ -20131,9 +20162,10 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
     [fixture: pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
 
-  - 10.9.8 が隠れた YAML のブロックを図の本文として読み、
-    読み終えた所で文字列が開いたままになる場合。
-    そのブロックから残します。
+  - 10.9.8 が隠れた YAML のブロックを図の本文として読む場合。
+    その中で文字列が開いたままになることがあります。
+    `accDescr {` がブロックの終わりでも開いていることもあります。
+    `options` の区間も同じです。
     コメントの中の `"` と、題やアクセシビリティの文の値の中の `"` は、
     文字列を開きません。
     `options` から `end` までの中の `"` も開きません。
@@ -20171,18 +20203,58 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
     [fixture: gitgraph/title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-    ブロックは、そのようなブロックの最初のものから続けて読むほかに、
-    それ自身の先頭からも読みます。
-    どちらかで文字列が開いたままなら数えます。
-    前のブロックが開いた`accDescr {` のブロックや `options` の区間の中では、
-    続けて読むと文字列は開きませんが、
-    整形がその終わりを動かすことがあるためです。
-    そのため、必要より多く残すことがあります。
+    ブロックは、最初に本文として読むものから一続きに読みます。
+    後のブロックの先頭から読み直しません。
+    文字列や区間が開いたままなら、10.9.8 が読む本文の次の 3 つが、
+    通常の配置でも入力と同じときだけ、通常の配置を印字します。
+    1 つでも変わると、その版の図が変わりうるためです。
+    同じでなければ、何かが開いたままの最初のブロックから末尾まで残します。
+    その範囲の説明ブロックは、`accDescr:` に書き換えません。
 
-    [fixture: pie/accessibility-lines/quoted-yaml-after-open-description-block-kept]
-    [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-options-kept]
+    - アクセシビリティの題と説明。
+      題は最後の `accTitle`、説明はテキストのある最後の `accDescr` で、
+      図に出るのはこの 2 つです。
+      両端の空白を除き、空白の連続を空白 1 つにして比べます。
 
-    ほかの隠れた YAML のブロックは、何も残しません。
+      [fixture: pie/accessibility-lines/open-yaml-description-later-value-in-comment-kept]
+      [fixture: pie/accessibility-lines/open-yaml-description-later-multiline-block-spaced]
+      [fixture: pie/accessibility-lines/open-yaml-description-end-space-only-spaced]
+      [fixture: pie/accessibility-lines/open-yaml-description-before-later-description-spaced]
+      [fixture: pie/accessibility-lines/open-yaml-description-before-later-description-block-spaced]
+      [fixture: pie/accessibility-lines/open-yaml-description-before-later-empty-block-kept]
+      [fixture: gitgraph/title-and-common-values/open-yaml-drawn-common-values-formatted]
+      [fixture: gitgraph/title-and-common-values/open-yaml-description-before-later-description-spaced]
+
+    - 開いたままの区間ごとの、区間の終わりより後の部分。
+      アクセシビリティの文、コメント、文字列の外の空白は除いて比べます。
+      数やブランチ名のように、整形が変える表記は違いに数えません。
+
+      [fixture: pie/accessibility-lines/open-yaml-description-later-block-kept]
+      [fixture: pie/accessibility-lines/open-yaml-description-later-directed-block-kept]
+      [fixture: pie/accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
+      [fixture: pie/accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+      [fixture: pie/accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
+      [fixture: pie/accessibility-lines/open-yaml-description-number-respelled]
+      [fixture: gitgraph/title-and-common-values/open-yaml-description-later-block-kept]
+      [fixture: gitgraph/title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
+      [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-spaced]
+      [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
+      [fixture: gitgraph/title-and-common-values/open-yaml-description-branch-respelled]
+      [fixture: gitgraph/title-and-common-values/open-yaml-options-later-end-kept]
+      [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
+      [fixture: gitgraph/title-and-common-values/open-yaml-options-end-in-string-spaced]
+      [fixture: gitgraph/title-and-common-values/open-yaml-options-end-inside-value-spaced]
+      [fixture: gitgraph/title-and-common-values/open-yaml-options-end-before-present-end-spaced]
+      [fixture: gitgraph/title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
+      [fixture: gitgraph/title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+      [fixture: gitgraph/title-and-common-values/open-yaml-options-end-in-description-kept]
+
+    - ブロックの中で開き、その中で閉じない文字列。
+
+      [fixture: pie/accessibility-lines/quoted-yaml-kept]
+      [fixture: gitgraph/title-and-common-values/quoted-yaml-kept]
+
+    読みが同じか、本文として読まないブロックは、この規則では何も残しません。
 
     [fixture: pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
     [fixture: pie/accessibility-lines/quoted-yaml-below-title-with-text-spaced]
