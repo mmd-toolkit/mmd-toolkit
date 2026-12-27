@@ -9,6 +9,7 @@ import {
   readGapElement,
 } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
+import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findSemicolonLines,
@@ -374,21 +375,26 @@ export function layoutCompactEmptyDescriptionBlock(
   // braces stays where a space, or nothing, in its place would make a direction
   // line of the printed line (docs/sequence.md, Line separators). In a state
   // diagram it stays so where the block follows text on a line that a `;`
-  // keeps together: the direction line would take that text.
+  // keeps together: the direction line would take that text. In an ER diagram
+  // it also stays where it ends a `~` word (docs/er.md, Line separators).
   const [openingBrace, closingBrace] = layout.atoms.slice(-2)
   const type = source.root.body.type
   if (
-    (type === "ErDiagram" ||
-      type === "RequirementDiagram" ||
-      (type === "StateDiagram" && followsTextOnSemicolonLine(source, start))) &&
-    includesLineSeparator(
+    findErTildeBreaks(source, openingBrace.end, closingBrace.start).length >
+      0 ||
+    (includesLineSeparator(
       source.text.slice(openingBrace.end, closingBrace.start),
     ) &&
-    joinsDescriptionIntoDirectionLine(
-      source,
-      openingBrace.end,
-      closingBrace.start,
-    )
+      (separatorEndsTildeWord(source, openingBrace.end, closingBrace.start) ||
+        ((type === "ErDiagram" ||
+          type === "RequirementDiagram" ||
+          (type === "StateDiagram" &&
+            followsTextOnSemicolonLine(source, start))) &&
+          joinsDescriptionIntoDirectionLine(
+            source,
+            openingBrace.end,
+            closingBrace.start,
+          ))))
   )
     return null
   return {

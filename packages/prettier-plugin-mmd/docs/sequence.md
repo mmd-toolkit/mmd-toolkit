@@ -151,10 +151,14 @@ an [ER diagram](./er.md#statements-one-per-line).
 
 [fixture: statements-one-per-line/split]
 
-A line that holds a `;` that the line rule of mermaid.js ignores keeps its
-statements and its `;`, as in a flowchart (see
-[Statements one per line](./flowchart.md#statements-one-per-line)).
+A line that holds a `;` outside closed directives that stays and separates no
+statements, such as one in a description block or one that the line rule of
+mermaid.js ignores, keeps its statements and its `;`, as in a flowchart (see
+[Statements one per line](./flowchart.md#statements-one-per-line) and
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
+[fixture: statements-one-per-line/semicolon-line-kept] [fixture:
+statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id] [corpus
 fixture: sequence/tokens-ignored-semicolon-in-message-id] [fixture:
 statements-one-per-line/line-with-ignored-semicolon-kept]

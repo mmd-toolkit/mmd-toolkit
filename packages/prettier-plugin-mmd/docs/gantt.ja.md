@@ -199,6 +199,8 @@ mermaid.js が 2 つの文を読んだ所では、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 そのため、`accDescr { style:#x } a : 1d;` はそのまま印字し、
 空白が 2 つある `accDescr { style:#x }  a : 1d;` は、空白 1 つで印字します。
+閉じたディレクティブの中の `;` については、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
@@ -2643,6 +2645,27 @@ U+2028 と U+2029 は、Gantt 図の単位の間の空白であり、
 [flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
 各文にそれぞれの行を与えます。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように文が 1 行に残る所では、
+2 つの文の間の隙間を空白 1 つとして印字し、
+空白にすると行の規則が無視する `;` が変わる所と、ディレクティブを含む所では、
+書かれたまま残します。
+書かれたまま印字する行では、隙間もそのまま残します。
+`accDescr {style:#x;}` の後に U+2028 と `section s` が続く行は、
+書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+その行は書かれたまま残します（詳しくは、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
+
+[test: gantt: U+2028 between statements on lines of their own]
+[test: gantt: U+2028 between statements of a line that holds a `;`]
+[test: gantt: U+2028 between statements where a space would change the ignored `;`]
+[test: gantt: U+2028 between statements after a directive on a line that holds a `;`]
+[test: gantt: U+2028 between statements of a line that a comment line joins to the next]
+[test: gantt: U+2028 between statements of a line printed as written]
+[test: gantt: U+2029 between statements of a line that holds a `;`]
+
 文の中で、これを含む間隔は、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、説明、タイトル、
 セクション名、アクセシビリティのテキストの中のものも書かれたまま残します。

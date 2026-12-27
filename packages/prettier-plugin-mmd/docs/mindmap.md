@@ -1259,6 +1259,32 @@ comment-ps-semicolon-after] [test: mindmap: comment-ls-semicolon-both] [test:
 mindmap: icon-comment-ps-kept] [test: mindmap: selected-comment-ps-wide] [test:
 mindmap: selected-comment-ls-zero] [test: mindmap: icon-comment-ls-tabs]
 
+A node on either side of the separator is printed as its printed line alone
+decides. A `;` or a directive elsewhere on the line of the source keeps nothing
+of it as written where the printed line holds no `;` outside a closed directive,
+starts with no directive, and holds no line feed that a comment region or a
+directive removes. The other rules then say which of its quotes, spaces, and
+line separators are left out and which stay. `mindmap`, then
+`R[x] %% style:#x;`, U+2028, and ` a["y"]` with U+2028 after it, prints `a[y]`
+on a line after the comment.
+
+[test: mindmap: quoted-text-after-ignored-semicolon-ls] [test: mindmap:
+quoted-text-before-ps-and-semicolon-line] [test: mindmap:
+quoted-text-after-directive-line-ls] [test: mindmap:
+quoted-text-beside-closed-directive-semicolon] [test: mindmap:
+quoted-text-kept-by-semicolon-after-ls] [test: mindmap:
+quoted-text-kept-by-directive-after-ls] [test: mindmap:
+line-end-ls-after-a-split] [test: mindmap: line-end-ps-after-a-split] [test:
+mindmap: quoted-text-line-end-after-a-split] [test: mindmap:
+icon-line-end-after-a-split] [test: mindmap:
+line-end-kept-by-semicolon-after-a-split] [test: mindmap:
+shape-padding-after-a-directive-line] [test: mindmap:
+quoted-text-before-a-joining-region] [test: mindmap:
+icon-words-before-a-directive-line] [test: mindmap:
+comment-space-before-a-directive-line] [test: mindmap:
+padded-quoted-text-after-a-split] [test: mindmap:
+shapeless-text-separator-after-a-split]
+
 A directive at the start of the line after the separator is the directive of a
 line like any other (see [Directives](#directives)): the line is printed as
 written from the directive, and the printer decides the whitespace before it.

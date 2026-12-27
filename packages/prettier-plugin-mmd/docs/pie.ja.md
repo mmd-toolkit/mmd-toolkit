@@ -108,6 +108,12 @@ accDescr: direction TB
 pie のセミコロンは文の区切りではなく、ラベルや共通値の文字です。
 不正に並ぶ文は修復せず、コーパスの失敗経路で扱います。
 
+ヘッダーの行に書かれた文は、文字列の中の `;` のように、
+その行に `;` があるときは、その行に残ります（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: pie/statements-one-per-line/body-lines]
 [fixture: pie/statements-one-per-line/semicolon-values]
 [fixture: pie/statements-one-per-line/statement-interleaving]
@@ -619,12 +625,17 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
     後で開く文字列も含みます。
     表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
     現れないものがあれば、違いに数えます。
+    表記を書き換えた後の、描かれる文字列の一覧全体も印字後のものと比べます。
+    空白のない所に配置が足す空白は、違いに数えます。
+    空白の並びの長さだけの違いは、空白 1 つとして描かれるので、数えません。
     書かれた文で前の値と同じ項目名は描かれないので、比べません。
     表記の書き換えで前の項目名と同じになる場合は、違いに数えます。
 
     [fixture: accessibility-lines/open-yaml-later-string-number-kept]
     [fixture: accessibility-lines/open-yaml-string-becomes-another-kept]
     [fixture: accessibility-lines/open-yaml-repeated-label-respelled]
+    [fixture: accessibility-lines/open-yaml-later-string-layout-kept]
+    [fixture: accessibility-lines/open-yaml-later-string-indentation-changed]
     [fixture: accessibility-lines/open-yaml-label-made-equal-kept]
 
   この規則は、比較した値が同じなら何も残しません。

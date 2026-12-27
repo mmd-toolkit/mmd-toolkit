@@ -99,6 +99,12 @@ changes the accessible text. Pie has no separator semicolon: semicolons in
 labels and common values stay text. Invalid adjacent statements are handled by
 the corpus failure path rather than repaired.
 
+A statement written on the line of the header stays there where the line holds a
+`;`, such as one in a string (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+
 [fixture: pie/statements-one-per-line/body-lines] [fixture:
 pie/statements-one-per-line/semicolon-values] [fixture:
 pie/statements-one-per-line/statement-interleaving]
@@ -596,13 +602,19 @@ supplies a value or which statement a removal takes:
 
   - The contents of strings read from the block on, including later strings.
     After respelling, the contents must be found among the original ones in the
-    same order. Otherwise it counts as a difference. A label that an earlier
-    value has in the written text is not drawn, so it is not compared. A
-    spelling that makes a label equal to an earlier one counts as a difference.
+    same order. Otherwise it counts as a difference. The whole list of drawn
+    strings after respelling is also compared with that of the printed text.
+    Whitespace that the layout adds where they have none counts as a difference.
+    A run of whitespace that gets longer or shorter does not, since it is drawn
+    as one space. A label that an earlier value has in the written text is not
+    drawn, so it is not compared. A spelling that makes a label equal to an
+    earlier one counts as a difference.
 
     [fixture: accessibility-lines/open-yaml-later-string-number-kept] [fixture:
     accessibility-lines/open-yaml-string-becomes-another-kept] [fixture:
     accessibility-lines/open-yaml-repeated-label-respelled] [fixture:
+    accessibility-lines/open-yaml-later-string-layout-kept] [fixture:
+    accessibility-lines/open-yaml-later-string-indentation-changed] [fixture:
     accessibility-lines/open-yaml-label-made-equal-kept]
 
   This rule keeps no text if these compared values agree. It also keeps none if
