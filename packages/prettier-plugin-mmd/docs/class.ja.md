@@ -2174,7 +2174,7 @@ U+2028 か U+2029 で先に止まらない限り、テキストの終わりま�
 詳しくは
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
-それが連れていく行は、書かれたまま印字します。
+それが連れていく行は、ブロックを開かなければ、書かれたまま印字します。
 
 [fixture: directives/semicolon-after-unclosed-directive-kept]
 [fixture: directives/semicolon-on-next-line-after-unclosed-directive-kept]
