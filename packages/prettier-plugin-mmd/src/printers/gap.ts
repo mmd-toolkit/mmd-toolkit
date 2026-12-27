@@ -61,6 +61,7 @@ import {
   findFirstIndex,
   findStructuralTokenEndingBefore,
   findReadStart,
+  findTextEndBefore,
   findTriviaAt,
   commentWithoutDirectives,
   isCommentLine,
@@ -2863,19 +2864,11 @@ const findStatementEdges = readOnce((diagram) => {
  * even when the printer keeps it (common.md, `style` and `classDef` lines).
  */
 function findReadEnd(source: Source, offset: number): number {
-  let end = offset
-  while (end > 0) {
-    const trivia = findTriviaAt(source, end - 1)
-    if (trivia !== undefined) end = trivia.range[0]
-    else if (
-      isWhitespace(source.text[end - 1]) ||
-      source.ignoredSemicolons.has(end - 1) ||
-      isDroppedSemicolon(source, end - 1)
-    )
-      end--
-    else break
-  }
-  return end
+  return findTextEndBefore(
+    source,
+    offset,
+    (at) => source.ignoredSemicolons.has(at) || isDroppedSemicolon(source, at),
+  )
 }
 
 /**
