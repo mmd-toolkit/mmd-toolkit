@@ -13301,6 +13301,28 @@ with other pixels and another SVG by every version that counts, since the
 no-break space is a character of the title that mermaid.js draws (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
+In a `title`, `accTitle:`, or `accDescr:` line of a pie chart, a radar chart, a
+packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a
+treemap, a Wardley map, a treeView, an info diagram, and a railroad diagram, a
+`%%` comment can touch a directive that stands after a no-break space or another
+such character, as in `title %%{x}%%%%{y}%%\u00a0%%{z}%%%% d`. Where formatting
+puts a space before that comment, the character and the directive are a part of
+the text in the printed line, so the directives that start it are printed as
+before any other text: `title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d`. Without the
+comment, `title %%{x}%%%%{y}%%\u00a0%%{z}%%` is not changed.
+
+[test: a no-break space before a directive that a comment touches] [test: an
+ideographic space before a directive that a comment touches] [test: a no-break
+space before two directives that a comment touches] [test: several spaces before
+a title whose comment touches a directive] [test: a `;` before a comment that
+follows a directive after a no-break space] [test: an accTitle whose comment
+touches a directive after a no-break space] [test: an accDescr whose comment
+touches a directive after a no-break space] [test: one directive before a
+no-break space and a directive that a comment touches] [test: a comment that has
+its space after a directive after a no-break space] [test: a no-break space
+before a directive and no comment] [test: a comment that touches a no-break
+space after two directives]
+
 A member in the body of a class diagram stands in that table for the space after
 the directive: the line printed there has one space after it, and the line of
 the text without the directive has none after its indentation;
