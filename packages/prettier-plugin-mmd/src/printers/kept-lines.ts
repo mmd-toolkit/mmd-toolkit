@@ -5609,9 +5609,10 @@ function holdsLineBreakReadAsOne(
 /**
  * The value that mermaid.js takes from a direction statement that is not the
  * last of its list, as it is printed: its line breaks are joined where nothing
- * else keeps them (`withDirectionBreaks`), such as a line that is printed as
- * written or a `~` word of an ER diagram. Both depend on the kept lines, which
- * ask this, so the lines are given.
+ * else keeps them (`withDirectionBreaks`), such as a stretch that is printed as
+ * written, which can start at a statement before it, or a `~` word of an ER
+ * diagram. Both depend on the kept lines, which ask this, so the lines are
+ * given.
  */
 function directionAsPrinted(
   source: Source,
@@ -5621,10 +5622,10 @@ function directionAsPrinted(
   const joined = directionOnOneLine(source, statement)
   if (joined === undefined || isDirectionPrintedOverLines(source, statement))
     return statement.direction
-  const { kept } = printed()
-  return holdsVerbatimLine(source, kept, ...statement.range) ||
-    findErTildeBreaks(source, ...directionValueGap(source, statement), kept)
-      .length > 0
+  const { kept, written } = printed()
+  const [from, to] = directionValueGap(source, statement)
+  return written().some(([start, end]) => start <= from && to <= end) ||
+    findErTildeBreaks(source, from, to, kept).length > 0
     ? statement.direction
     : joined
 }
