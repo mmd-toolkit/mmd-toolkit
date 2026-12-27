@@ -198,14 +198,6 @@ interface TildeWords {
 /** The `~` words of each source, found once per source. */
 const tildeWordsBySource = new WeakMap<Source, TildeWords>()
 
-/**
- * The copies of the sources on which no `~` word is found. Finding the words
- * asks what the printer does where no word keeps anything, and it asks the
- * printer itself, on such a copy. What the printer caches for the copy is not
- * what it prints, which is cached for the source.
- */
-const undecidedCopies = new WeakSet<Source>()
-
 /** Whether a token of the tree covers the character at `offset`. */
 function isInsideToken(source: Source, offset: number): boolean {
   const { tokens } = source.root
@@ -288,11 +280,11 @@ function printsDescriptionOnOneLine(
  * order: those that it takes out of an attribute, of a statement that holds no
  * statement or attribute block, between the braces of an empty attribute block
  * that is printed as `{}`, and before the text of a description block that is
- * printed on one line. `source` is a copy of `undecidedCopies`, so the printer
- * answers as it prints where no word keeps anything. An attribute block with
- * attributes and a description over lines that stays a block keep a line break,
- * and what follows a description that takes one line goes to a line of its own,
- * so the break before its `}` stays one in effect.
+ * printed on one line. `source` is a copy on which no word is read, so the
+ * printer answers as it prints where no word keeps anything. An attribute block
+ * with attributes and a description over lines that stays a block keep a line
+ * break, and what follows a description that takes one line goes to a line of
+ * its own, so the break before its `}` stays one in effect.
  */
 function findJoinableBreaks(source: Source, items: readonly Node[]): number[] {
   const breaks: number[] = []
@@ -351,7 +343,11 @@ function findJoinableBreaks(source: Source, items: readonly Node[]): number[] {
   return breaks.sort((a, b) => a - b)
 }
 
-/** The `~` words of `source`, found once. */
+/**
+ * The `~` words of `source`, found once. Finding them asks what the printer
+ * does where no word keeps anything, and it asks the printer itself, on a copy
+ * of the source on which it reads none (`Source.readsNoTildeWords`).
+ */
 function findTildeWords(source: Source): TildeWords {
   let words = tildeWordsBySource.get(source)
   if (words !== undefined) return words
@@ -359,9 +355,10 @@ function findTildeWords(source: Source): TildeWords {
     source.root,
     (node) => node.type === "ErAttribute" || classifyErStatement(node) !== null,
   )
-  const undecided = { ...source }
-  undecidedCopies.add(undecided)
-  const joinable = findJoinableBreaks(undecided, items)
+  const joinable = findJoinableBreaks(
+    { ...source, readsNoTildeWords: true },
+    items,
+  )
   const joined = new Set(joinable)
   const ends: number[] = []
   const tildes: number[] = []
@@ -464,7 +461,10 @@ export function separatorEndsTildeWord(
   to: number,
   kept?: KeptLines,
 ): boolean {
-  if (source.root.body.type !== "ErDiagram" || undecidedCopies.has(source)) {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    source.readsNoTildeWords === true
+  ) {
     return false
   }
   const words = findTildeWords(source)
@@ -510,7 +510,10 @@ export function findErTildeBreaks(
   start: number,
   end: number,
 ): readonly number[] {
-  if (source.root.body.type !== "ErDiagram" || undecidedCopies.has(source)) {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    source.readsNoTildeWords === true
+  ) {
     return []
   }
   let breaks = tildeBreaksBySource.get(source)
