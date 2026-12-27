@@ -90,10 +90,15 @@ export function breakRailroadCallLines(
   const written = withWrittenSpellings(source)
   const unit = options === undefined ? "  " : indentationOf(options, 1)
   const broken: { start: number; end: number; text: string }[] = []
+  /**
+   * Where the closing of the last call broken so far starts a line. The rules
+   * after it on its written line are read from there.
+   */
+  let lineFrom = 0
   for (const statement of body.body) {
     if (
       statement.type !== "RailroadRule" ||
-      !railroadRuleLines(written, statement).wrapsCalls
+      !railroadRuleLines(written, statement, lineFrom).wrapsCalls
     )
       continue
     const hidden = collectValueNodes(statement, railroadValueNodeTypes)
@@ -108,7 +113,7 @@ export function breakRailroadCallLines(
       indent(
         printAtoms(
           written,
-          layoutRailroadStatement(written, statement, false),
+          layoutRailroadStatement(written, statement, false, lineFrom),
           { statement: unit, continuation: unit + unit },
         ).doc,
       ),
@@ -121,6 +126,13 @@ export function breakRailroadCallLines(
     const [start, end] = statement.range
     if (printed !== source.text.slice(start, end))
       broken.push({ start, end, text: printed })
+    if (
+      printed
+        .slice(printed.lastIndexOf("\n") + 1)
+        .trimStart()
+        .startsWith(")")
+    )
+      lineFrom = statement.definition.range[1] - 1
   }
   if (broken.length === 0) return undefined
 
@@ -174,6 +186,7 @@ export function layoutRailroadStatement(
   source: Source,
   statement: RailroadBodyItem,
   asWritten: boolean,
+  lineFrom = 0,
 ): AtomLayout {
   const [start, end] = statement.range
   const values = collectValueNodes(statement, railroadValueNodeTypes)
@@ -216,7 +229,7 @@ export function layoutRailroadStatement(
         layout = keptAsWritten(start, end)
         break
       }
-      const lines = railroadRuleLines(source, statement)
+      const lines = railroadRuleLines(source, statement, lineFrom)
       wrapsCalls = lines.wrapsCalls
       layout = layoutRule(source, statement, values, hidden, lines)
       break
@@ -260,15 +273,18 @@ interface RuleLines {
  * How the lines of a rule are laid out (docs/railroad.md, Semicolons and Long
  * lines). A rule kept as written also keeps the gap after its assignment when
  * counting the quotes of HTML attributes (common.md, HTML attribute quotes).
+ * `lineFrom` is as for `touchesStyleRuleStretch`.
  */
 export function railroadRuleLines(
   source: Source,
   statement: RailroadRule,
+  lineFrom = 0,
 ): RuleLines {
   const [start, end] = statement.range
   // Ordinary IR values can contain semicolons without freezing their calls.
   // The line rule reads whole lines, with what is printed on the same line.
   const printedRange = printedLineRange(source, start, end)
+  printedRange[0] = Math.max(printedRange[0], lineFrom)
   const separatedComments = findTriviaBetween(source, ...printedRange)
     .map((item) => item.range[0])
     .filter((offset) => isSeparatedComment(source, offset))
@@ -296,7 +312,7 @@ export function railroadRuleLines(
   // breaks that decide which `;` the line rule ignores.
   const wrapsCalls =
     !joiningChanges &&
-    !touchesStyleRuleStretch(source, start, end) &&
+    !touchesStyleRuleStretch(source, start, end, lineFrom) &&
     source.root.diagramType === "railroad" &&
     !findTokensBetween(source, start, end).some((token) =>
       source.ignoredSemicolons.has(token.range[0]),

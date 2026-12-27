@@ -41,7 +41,12 @@ import {
   printsSeparatorGapAsSpaces,
   isIgnoredOnPrintedLineEndingAt,
 } from "./kept-lines.ts"
-import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
+import {
+  isLineBreak,
+  printWithEdits,
+  type TextEdit,
+  toAsciiLowerCase,
+} from "./layout.ts"
 import type { Line } from "./lines.ts"
 import {
   breakAfter,
@@ -59,6 +64,7 @@ import type { JoiningRegion, Source } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
   findCoveringRange,
+  findDirectiveEndingAt,
   findFirstIndex,
   findTokenEndingBefore,
   findTokenStartingAt,
@@ -776,16 +782,73 @@ export function printBlock<Statement extends Positioned>(
       : undefined
   }
 
+  const unreadSemicolons = findUnreadSemicolons()
+
   /**
    * Whether a statement of a `;` of its own is dropped: at the top level, and
-   * where it does not start a stretch (see `BlockRules.isDroppedAtTopLevel`).
+   * where it does not start a stretch or the printed text reads no statement of
+   * it (see `BlockRules.isDroppedAtTopLevel`).
    */
   function isDropped(statement: Statement): boolean {
     return (
       bounds.isTopLevel &&
-      !startsStretchAt(statement) &&
-      rules.isDroppedAtTopLevel(statement)
+      rules.isDroppedAtTopLevel(statement) &&
+      (!startsStretchAt(statement) || unreadSemicolons.has(statement))
     )
+  }
+
+  /**
+   * The `;` of which the printed text reads no statement: each would start the
+   * line right after a statement that rejects what follows it, at the first
+   * column, so the whitespace at the end of that statement's line goes, and
+   * without it mermaid.js reads nothing of a `;` there. A `;` comes to that line
+   * where only line breaks, whitespace, and other `;`, which are dropped too,
+   * stand between the two, with no empty line (docs/agentflow.md, Click
+   * statements).
+   */
+  function findUnreadSemicolons(): Set<Statement> {
+    const unread = new Set<Statement>()
+    if (!bounds.isTopLevel) return unread
+    for (const [index, statement] of statements.entries()) {
+      if (!rejectsLineRightAfter(statement)) continue
+      // Directives that touch the statement stay on its line.
+      let position = skipTouchingDirectives(source, rules.printedEnd(statement))
+      let lineBreaks = 0
+      let lineIsEmpty = false
+      let lineEnd = 0
+      for (
+        let later = index + 1;
+        later < statements.length &&
+        rules.isDroppedAtTopLevel(statements[later]);
+        later++
+      ) {
+        const start = statements[later].range[0]
+        // One after another on its line stays with it.
+        if (start < lineEnd) continue
+        lineEnd = lineEndOf(source, start)
+        const line = findContentStart(source, start)
+        for (; position < line; position++) {
+          const character = source.text[position]
+          if (character === "\n") {
+            if (lineIsEmpty) break
+            lineIsEmpty = true
+            lineBreaks++
+          } else if (character === ";") lineIsEmpty = false
+          else if (!isWhitespace(character)) break
+        }
+        if (position < line) break
+        // Only a `;` that would stand at the first column takes the whitespace
+        // with it (see `startsAtFirstColumnRightAfter`), after directives that
+        // touch it or none.
+        if (
+          lineBreaks > 0 &&
+          skipTouchingDirectives(source, line) === start &&
+          startsWithKeptSemicolon(start)
+        )
+          unread.add(statements[later])
+      }
+    }
+    return unread
   }
 
   /**
@@ -914,7 +977,17 @@ export function printBlock<Statement extends Positioned>(
           !gap.leading.spaceWithin))
     )
       return true
-    return startsStretch && startsWithKeptSemicolon(start)
+    if (!startsStretch || !startsWithKeptSemicolon(start)) return false
+    // A `;` statement of a container is an element of it where whitespace ends
+    // the line of the statement before it. That whitespace goes at the first
+    // column, and the element with it.
+    let before = lineStartOf(source, start) - 1
+    while (isLineBreak(source.text[before])) before--
+    return (
+      bounds.isTopLevel ||
+      !rules.isDroppedAtTopLevel(statement) ||
+      !isWhitespace(source.text[before])
+    )
   }
 
   /**
@@ -1338,6 +1411,9 @@ export function printBlock<Statement extends Positioned>(
         rules.keepsDirectiveLinesUnindented &&
         afterBareMarker &&
         line.directivesOnly
+      // Right after a statement that rejects what follows it, a line of
+      // touching directives, and a line kept as written that starts with a `;`
+      // once they are removed, stand at the first column.
       const indentation =
         percentCommentIndentation(gap, index) ??
         (rules.indentsOnlyCommentLines === true && !line.startsWithCommentLine
@@ -1349,7 +1425,9 @@ export function printBlock<Statement extends Positioned>(
             (rejectsLineRightAfterIt &&
               index === 0 &&
               !line.blankBefore &&
-              holdsTouchingDirectivesOnly(line)),
+              (holdsTouchingDirectivesOnly(line) ||
+                (kept.verbatim.has(lineStartOf(source, line.run.range[0])) &&
+                  startsWithKeptSemicolon(line.run.range[0])))),
           keepsWhitespaceLines && line.directivesOnly,
           line.indentation,
         )
@@ -2024,7 +2102,14 @@ export function printBlock<Statement extends Positioned>(
       gapStart < bounds.end &&
       (keptInlineGapEnd(gapStart, bounds.end) >= bounds.end ||
         keepsWrittenTail(gapStart, bounds.end))
-    return keepsGap || kept.verbatim.has(lineStartOf(source, bounds.end))
+    // A directive that is not closed holds the whitespace that it takes.
+    const directive = findDirectiveEndingAt(source, bounds.end)
+    const directiveHoldsSpace =
+      directive !== undefined &&
+      isWhitespace(source.text.charAt(bounds.end - 1))
+    return keepsGap ||
+      directiveHoldsSpace ||
+      kept.verbatim.has(lineStartOf(source, bounds.end))
       ? ""
       : (rules.keptClosingJoin ?? " ")
   }
@@ -2845,7 +2930,17 @@ function extendStretch<Statement extends Positioned>(
       following === undefined ||
       (rules.printedStart?.(following) ?? following.range[0]) >= lineEnd
     ) {
-      return { start, end: Math.max(stretchEnd, lineEnd), first, after }
+      // A closing that moves with the closing before it starts its line, so the
+      // stretch ends with its last statement, and what follows it goes to lines
+      // of their own as before any such closing.
+      const endsBeforeClosing =
+        lineEnd === bounds.end && kept.closingsAfterMoved?.has(bounds.end)
+      return {
+        start,
+        end: endsBeforeClosing ? stretchEnd : Math.max(stretchEnd, lineEnd),
+        first,
+        after,
+      }
     }
     if (
       rules.endsStretchBefore?.(following) === true &&

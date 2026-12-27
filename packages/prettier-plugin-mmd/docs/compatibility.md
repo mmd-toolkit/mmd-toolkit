@@ -19989,6 +19989,35 @@ no-break space before a statement after directives on the header line] [test: a
 no-break space before a treeView node that moves to the next line] [test: a
 no-break space before the closing of a railroad call that breaks]
 
+Where an `end`, or a `}` that closes statements or a description, stays on the
+line of the directive, the whitespace that the directive takes stays as written,
+and no space is added after it: the `end` of `B["style:#x"]; %%{x y end;C[#p;]`
+keeps one space before it. The same holds before another directive inside braces
+that hold nothing but directives: `A {%%{x y %%{z w }` keeps one space between
+the two. mermaid.js removes all of that whitespace with the directive, so a
+space added there would be taken too, and each formatting would add another one.
+
+[fixture: flowchart/directives/unclosed-directive-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directive-tab-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directives-before-end-on-its-line]
+[fixture: flowchart/directives/unclosed-directive-before-end-on-the-header-line]
+[fixture:
+flowchart/directives/swimlane-unclosed-directive-before-end-on-its-line]
+[fixture: agentflow/directives/unclosed-directive-before-end-on-its-line]
+[fixture: state/directives/unclosed-directive-before-closing-brace-on-its-line]
+[fixture: er/directives/unclosed-directive-before-end-on-its-line] [fixture:
+block/directives/unclosed-directive-before-end-on-its-line] [test: a no-break
+space that a directive takes before an end on its line] [test: a U+2028 that a
+directive takes before an end on its line] [test: a U+2029 that ends free text
+of a directive before an end on its line] [fixture:
+er/directives/unclosed-directive-before-directive-in-braces] [fixture:
+er/directives/unclosed-directive-against-directive-in-braces] [fixture:
+pie/accessibility-lines/unclosed-directive-before-directive-in-block] [fixture:
+state/directives/unclosed-directive-before-directive-in-braces] [fixture:
+usecase/directives/unclosed-directive-before-directive-in-braces] [test: a
+U+2028 that a directive takes before a directive in braces] [test: a U+2028 that
+ends free text of a directive before a directive in braces]
+
 ## A `;` that the line rule ignores before the value of its statement
 
 The line rule of mermaid.js (the specification's
@@ -20106,17 +20135,17 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     [fixture:
     pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
 
-  - 10.9.8 reads a hidden yaml block as text of the diagram and has a string
-    open at its end: the text stays from that block. A `"` in a comment, or in
-    the value of a title or of an accessibility statement, opens no string. Nor
-    does a `"` in an `options` section of a gitGraph, up to its `end`. That
-    version reads a block so where it does not read the opening `---` of the
-    block, or of a block above, as the marker: the `---` stands on the first
-    line that it reads after the `:` of an `accTitle:` or `accDescr:` with no
-    value, which can be the line of the `:` itself, as `accTitle:%%{}%% ---`, or
-    on the line of a pie `title` that no `%%` precedes there, as `title---`. It
-    also reads the `---` as a comment where a `%%` stays before it on its line,
-    as `%%{}%% ---`.
+  - 10.9.8 reads a hidden yaml block as text of the diagram. Such a block can
+    leave a string opened inside it, an `accDescr {` block, or an `options`
+    section open at its end. A `"` in a comment, or in the value of a title or
+    of an accessibility statement, opens no string. Nor does a `"` in an
+    `options` section of a gitGraph, up to its `end`. That version reads a block
+    so where it does not read the opening `---` of the block, or of a block
+    above, as the marker: the `---` stands on the first line that it reads after
+    the `:` of an `accTitle:` or `accDescr:` with no value, which can be the
+    line of the `:` itself, as `accTitle:%%{}%% ---`, or on the line of a pie
+    `title` that no `%%` precedes there, as `title---`. It also reads the `---`
+    as a comment where a `%%` stays before it on its line, as `%%{}%% ---`.
 
     [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
     pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
@@ -20148,18 +20177,85 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     [fixture:
     gitgraph/title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-    A block is read both in one reading from the first such block and from its
-    own start, and counts where either leaves a string open: inside an
-    `accDescr {` block or an `options` section that an earlier block opens, the
-    one reading has no string, but formatting can move where it ends, so more
-    can be kept than needed.
+    The blocks are read in one reading from the first such block, without
+    restarting at a later block. Where a block leaves a string or a section
+    open, the normal layout is printed only if three parts of the text that
+    10.9.8 reads are the same in it as in the written text, since a change of
+    one of them can change what that version draws. Otherwise the text stays as
+    written from the first block that leaves something open, and a description
+    block in that text stays a block.
 
-    [fixture:
-    pie/accessibility-lines/quoted-yaml-after-open-description-block-kept]
-    [fixture:
-    gitgraph/title-and-common-values/quoted-yaml-after-open-options-kept]
+    - The title and the description for accessibility: the last `accTitle`, and
+      the last `accDescr` with a text, which are the ones drawn. They are
+      compared without the whitespace at their ends and with each run of
+      whitespace as one space.
 
-    Any other hidden yaml block keeps nothing.
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-later-value-in-comment-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-later-multiline-block-spaced]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-end-space-only-spaced]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-before-later-description-spaced]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-before-later-description-block-spaced]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-before-later-empty-block-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-drawn-common-values-formatted]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-description-before-later-description-spaced]
+
+    - What follows the end of each section left open, without the statements for
+      accessibility, the comments, and the whitespace outside strings. A
+      spelling that the formatter changes, as that of a number or of a branch
+      name, is no difference.
+
+      [fixture: pie/accessibility-lines/open-yaml-description-later-block-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-later-directed-block-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
+      [fixture:
+      pie/accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+      [fixture:
+      pie/accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
+      [fixture: pie/accessibility-lines/open-yaml-description-number-respelled]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-description-later-block-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-description-branch-respelled]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-later-end-kept]
+      [fixture:
+      gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-in-string-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-inside-value-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-before-present-end-spaced]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-end-in-description-kept]
+
+    - Each string that opens inside a block and does not close in it.
+
+      [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
+      gitgraph/title-and-common-values/quoted-yaml-kept]
+
+    A block whose readings agree, or that is not read this way, keeps nothing
+    for this rule.
 
     [fixture:
     pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
