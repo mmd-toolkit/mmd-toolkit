@@ -3574,6 +3574,7 @@ function withoutOffsets(
     removed.has(offset) ? [] : [index],
   )
   return {
+    ...segment,
     text: kept.map((index) => segment.text[index]).join(""),
     offsets: kept.map((index) => segment.offsets[index]),
   }
@@ -4917,9 +4918,8 @@ function joinSegments(
 function withoutDroppedSemicolons(
   source: Source,
   { first, end, semicolons }: PrintedLine,
-  edits: readonly TextEdit[] = [],
 ): readonly ReadableSegment[] {
-  const segments = readSegments(source, first, end, { edits })
+  const segments = readSegments(source, first, end)
   const dropsEach =
     semicolons === "separate" ||
     (semicolons === "joined" &&
@@ -4946,6 +4946,8 @@ function withoutDroppedSemicolons(
 interface ReadableSegment {
   readonly text: string
   readonly offsets: readonly number[]
+  /** The U+2028 or U+2029 that ends the segment, where one does. */
+  readonly separator?: number
 }
 
 /**
@@ -4995,8 +4997,8 @@ function readSegments(
   let nextEdit = 0
 
   /** A line break or a line separator ends the reach of both rules. */
-  function endSegment(): void {
-    segments.push({ text, offsets })
+  function endSegment(separator?: number): void {
+    segments.push({ text, offsets, separator })
     text = ""
     offsets = []
   }
@@ -5039,7 +5041,7 @@ function readSegments(
         : isLineSeparator(character) &&
           (item === undefined || item.range[0] > offset)
     ) {
-      endSegment()
+      endSegment(isLineSeparator(character) ? offset : undefined)
       continue
     }
     text += character
@@ -6432,24 +6434,91 @@ function cachedSeparatorLineRules(source: Source) {
 }
 
 /**
- * Whether spaces in place of the U+2028 and U+2029 in `gaps` change which `;`
- * the line rule ignores in the text from `start` to `end`, which is printed as
- * one line (common.md, The `style` and `classDef` lines).
+ * Whether a space in place of some of the U+2028 and U+2029 of the printed line
+ * of `offset` can change which `;` the line rule ignores, wherever those
+ * characters stand on the line. A graph diagram can print a `:` and a `#` with
+ * less whitespace between them, so there any of them counts (docs/flowchart.md,
+ * Semicolons).
  */
-export function spacesChangeIgnoredSemicolons(
+export function spacesCanChangeLineRule(
   source: Source,
-  start: number,
-  end: number,
-  gaps: readonly Range[],
+  offset: number,
 ): boolean {
-  const { rules } = cachedSeparatorLineRules(source)
-  const { semicolons } = printedLineOf(source, start, rules)
-  const line = { first: start, end, semicolons }
-  const spaces = gaps.map((range) => ({ range, replacement: " " }))
-  return (
-    ignoredSemicolonsIn(withoutDroppedSemicolons(source, line)).join() !==
-    ignoredSemicolonsIn(withoutDroppedSemicolons(source, line, spaces)).join()
-  )
+  const found = cachedSeparatorLineRules(source)
+  const line = printedLineOf(source, offset, found.rules)
+  const key = `spaces:${line.first}:${line.end}`
+  let canChange = found.decisions.get(key)
+  if (canChange === undefined) {
+    const { type } = source.root.body
+    const canTake: (text: string, word: string) => boolean =
+      type === "FlowchartDiagram" || type === "AgentflowDiagram"
+        ? canTakeSemicolonByWord
+        : (text, word) => findSemicolonIgnoredByWord(text, word) !== -1
+    // The segments beside a separator that printing keeps never join.
+    const runs: string[][] = [[]]
+    for (const segment of withoutDroppedSemicolons(source, line)) {
+      runs[runs.length - 1].push(segment.text)
+      if (
+        segment.separator !== undefined &&
+        isInString(source, segment.separator)
+      )
+        runs.push([])
+    }
+    canChange = runs.some((texts) => joiningChangesLineRule(texts, canTake))
+    found.decisions.set(key, canChange)
+  }
+  return canChange
+}
+
+/** Whether a quoted string holds the character at `offset`: printed as is. */
+function isInString(source: Source, offset: number): boolean {
+  const { tokens } = source.root
+  const next = findFirstIndex(tokens, (token) => token.range[0] > offset)
+  const token = next > 0 ? tokens[next - 1] : undefined
+  return token?.type === "String" && offset < token.range[1]
+}
+
+/**
+ * Whether joining some neighbors of the segments can change which `;` the line
+ * rule ignores. The words of the rule are tried one after the other, each on
+ * what the one before leaves. For a word, the joined segments differ where the
+ * ones before the segment with the last `;` can match the rule together, or
+ * where all up to that segment can and it does not on its own. `canTake` tells
+ * whether the rule can take a `;` of joined segments.
+ */
+function joiningChangesLineRule(
+  segments: readonly string[],
+  canTake: (text: string, word: string) => boolean,
+): boolean {
+  let texts = segments
+  for (const word of ["style", "classDef"]) {
+    const last = texts.findLastIndex((text) => text.includes(";"))
+    if (last === -1) return false
+    if (
+      canTake(texts.slice(0, last).join(" "), word) ||
+      (canTake(texts.slice(0, last + 1).join(" "), word) &&
+        findSemicolonIgnoredByWord(texts[last], word) === -1)
+    )
+      return true
+    texts = texts.map((text) => {
+      const semicolon = findSemicolonIgnoredByWord(text, word)
+      return semicolon === -1
+        ? text
+        : text.slice(0, semicolon) + text.slice(semicolon + 1)
+    })
+  }
+  return false
+}
+
+/**
+ * Whether the text holds `word`, later a `:`, later a `#`, and later a `;`,
+ * whatever whitespace stands between them.
+ */
+function canTakeSemicolonByWord(text: string, word: string): boolean {
+  const first = text.indexOf(word)
+  if (first === -1) return false
+  const colon = text.indexOf(":", first + word.length)
+  return colon !== -1 && colon < text.lastIndexOf("#", text.lastIndexOf(";"))
 }
 
 /**
@@ -6479,10 +6548,13 @@ export function separatorsDecideLineRule(
   if (decides === undefined) {
     const segments = withoutDroppedSemicolons(source, line)
     const text = segments.map((segment) => segment.text).join(" ")
+    // The printed line can start at a closing inside a written line that is
+    // kept.
+    const written = lineStartOf(source, line.first)
     decides =
       segments.length > 1 &&
       (((isGraph || source.root.body.type === "AgentflowDiagram") &&
-        (kept?.joined.has(line.first) || kept?.verbatim.has(line.first)) &&
+        (kept?.joined.has(written) || kept?.verbatim.has(written)) &&
         styleRuleStretch(text, text.lastIndexOf(";")) !== undefined) ||
         (readsLineWhole &&
           (ignoredSemicolonsIn(segments).length > 0 ||

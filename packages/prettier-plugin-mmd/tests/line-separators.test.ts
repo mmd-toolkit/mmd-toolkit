@@ -1578,11 +1578,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  A-->click;style A fill:#f00\u2028\n",
   ],
   [
-    "U+2028 before a flowchart style on a kept line whose `;` is ignored",
-    "flowchart TD\nA-->click;\u2028style A fill:#f00;\n",
-    "flowchart TD\n  A --> click;\u2028style A fill:#f00;\n",
-  ],
-  [
     "flowchart LS semicolon inside block",
     "flowchart LR\naccDescr {style:#x}; accDescr {\nd;e\u2028f\n} Z\n",
     "flowchart LR\n  accDescr {style:#x}; accDescr {\n    d;e\u2028f\n  }\n  Z\n",
@@ -2213,11 +2208,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\n  A["style"];\u2028B[x:] --> C[#z;y]\n',
   ],
   [
-    "U+2028 before a title with U+2029 after style",
-    'flowchart TD\nA;\u2028subgraph S["style\u2029:#x;"]\nB\nend\n',
-    'flowchart TD\n  A;\u2028subgraph S["style\u2029:#x;"]\n    B\n  end\n',
-  ],
-  [
     "U+2028 on a flowchart line ending in two spaced semicolons",
     'flowchart TD\nB["style"];\u2028C[":#x;"]; ;\n',
     'flowchart TD\n  B["style"];\u2028C[":#x;"]; ;\n',
@@ -2226,6 +2216,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before a titled subgraph with an empty description block",
     'flowchart TD\nA["style;"];\u2028subgraph S[":#x"]accDescr {};\nB\nend\n',
     'flowchart TD\n  A["style;"];\u2028subgraph S[":#x"]accDescr {};\n    B\n  end\n',
+  ],
+  [
+    "U+2028 before a subgraph whose title moves next to a colon, on a line that starts with an indented `end`",
+    'flowchart TD\nsubgraph S\nZ\n  end;A["style"];\u2028subgraph a: [#x;]\nB\nend\n',
+    'flowchart TD\n  subgraph S\n    Z\n  end;A["style"];\u2028subgraph a:[#x;]\n    B\n  end\n',
   ],
   [
     "U+2028 before a subgraph whose title moves next to a colon",
@@ -2243,11 +2238,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart LR\n  subgraph "classDef:#x"accDescr {}\u2028;\n  end\n',
   ],
   [
-    "U+2029 before a label containing classDef in flowchart-elk",
-    'flowchart-elk LR\nA;\u2029B["classDef:#x;"]\n',
-    'flowchart-elk LR\n  A;\u2029B["classDef:#x;"]\n',
-  ],
-  [
     "U+2028 before a flowchart label when style moves to another line",
     "flowchart TB\n  A --\u2028a --> B;style A fill:#f00;\n",
     "flowchart TD\n  A -- a --> B\n  style A fill: #f00\n",
@@ -2261,21 +2251,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before a style statement that moves to another line",
     "flowchart TB\n  A-->B;\u2028style A fill:#f00;\n",
     "flowchart TD\n  A --> B\n  style A fill: #f00\n",
-  ],
-  [
-    "U+2028 after a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart",
-    'flowchart TD\nA;\u2028B["style:#x;"]\n',
-    'flowchart TD\n  A;\u2028B["style:#x;"]\n',
-  ],
-  [
-    "U+2028 before a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart",
-    'flowchart TD\nA\u2028;B["style:#x;"]\n',
-    'flowchart TD\n  A\u2028;B["style:#x;"]\n',
-  ],
-  [
-    "U+2028 before the `;` after an empty description block on a line where the line rule ignores the same `;` also with a space, in a flowchart",
-    'flowchart TD\nsubgraph "x"accDescr {}\u2028;B["style:#x;"]\nend\n',
-    'flowchart TD\n  subgraph "x"accDescr {}\u2028;B["style:#x;"]\n  end\n',
   ],
   [
     "U+2028 between an empty description block and a `;` that would be a new member, in a flowchart",
@@ -2921,6 +2896,51 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 in a direction statement outside a flow, in an agentflow diagram",
     "agentflow-beta TB\ndirection LR\u2028[direction TB]\nA\n",
     "agentflow-beta TB\n  direction LR [direction TB]\n  A\n",
+  ],
+  [
+    "U+2028 before a comment line, before a statement that holds `style:#` itself",
+    'flowchart TD\nA;\u2028%% c\nB["style:#x;"]\n',
+    'flowchart TD\n  A;\u2028%% c\nB["style:#x;"]\n',
+  ],
+  [
+    "U+2028 before a `style` statement whose `;` printing drops before the next U+2028",
+    "flowchart TD\nA-->click;\u2028style A fill:#f00;\u2028\n",
+    "flowchart TD\n  A-->click;\u2028style A fill:#f00\u2028\n",
+  ],
+  [
+    "U+2028 before a label that holds U+2029 between two `;` after `style:#`",
+    'flowchart TD\nA;\u2028B["style:#x;a;\u2029classDef:#y;b;"]\n',
+    'flowchart TD\n  A;\u2028B["style:#x;a;\u2029classDef:#y;b;"]\n',
+  ],
+  [
+    "U+2028 after a label whose `;` the line rule ignores, before a second label with `style:#`",
+    'flowchart TD\nA["style:#z;"]\u2028;B["style:#x;"]\n',
+    'flowchart TD\n  A["style:#z;"]\u2028;B["style:#x;"]\n',
+  ],
+  [
+    "U+2028 after the word `classDef` in a label, before a statement with two `;` after `style:#`",
+    'flowchart TD\nA["classDef"];\u2028B["style:#x;;"]\n',
+    'flowchart TD\n  A["classDef"];\u2028B["style:#x;;"]\n',
+  ],
+  [
+    "U+2028 before a statement where the `classDef` pattern reaches a `;` that the `style` pattern leaves, after a label that holds `classDef`",
+    'flowchart TD\nA["classDef"];\u2028B["style:#x;classDef:#y;"]\n',
+    'flowchart TD\n  A["classDef"];\u2028B["style:#x;classDef:#y;"]\n',
+  ],
+  [
+    "U+2028 before a statement with a space after the colon of its `style:#`, after a label that holds `style`",
+    'flowchart TD\nA["style"];\u2028B["a:#x"] --- C["style: #y;"]\n',
+    'flowchart TD\n  A["style"];\u2028B["a:#x"] --- C["style: #y;"]\n',
+  ],
+  [
+    "U+2028 before a statement whose colon and hash after `style` stand only after its `;`, after a label that holds `style`",
+    'flowchart TD\nA["style"];\u2028B[":#"] --- D["style;"] --- E[":#"]\n',
+    'flowchart TD\n  A["style"];\u2028B[":#"] --- D["style;"] --- E[":#"]\n',
+  ],
+  [
+    "U+2028 before a statement with a U+2028 at the end of an edge label, after a label that holds `style`",
+    'flowchart TD\nA["style"];\u2028B -->|x\u2028| C[":#y;"]\n',
+    'flowchart TD\n  A["style"];\u2028B -->|x\u2028| C[":#y;"]\n',
   ],
 ]
 
@@ -6262,6 +6282,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\ndirection LR\u2028[direction TB]\naccDescr {a} %% direction LR\nA ||--o{ B : x\n",
     "erDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  A ||--o{ B : x\n",
   ],
+  [
+    "U+2028 between two attributes, before a `;` after the closing brace that a space would have the line rule ignore",
+    'erDiagram\nA { int a "style:#x"\u2028int b } "B;"\n',
+    'erDiagram\n  A { int a "style:#x"\u2028int b } "B;"\n',
+  ],
 ]
 
 /**
@@ -7358,6 +7383,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "U+2028 between an empty accessibility description over lines and a direction statement, after a relationship in a requirement diagram",
     'requirementDiagram\na - satisfies -> "b;" accDescr {\n}\u2028direction LR;\n',
     'requirementDiagram\n  a - satisfies -> "b;" accDescr {}\u2028direction LR;\n',
+  ],
+  [
+    "U+2028 between two relationships after a string where a U+2028 parts `style` from `:#`, in a requirement diagram",
+    'requirementDiagram\na - satisfies -> "style\u2028:#x;a;"\u2028c - satisfies -> "d"\n',
+    'requirementDiagram\n  a - satisfies -> "style\u2028:#x;a;" c - satisfies -> "d"\n',
   ],
 ]
 
@@ -10719,6 +10749,21 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\na\ncolumns%% x\u2028%% c\n",
     "block-beta\n  a\n  columns%% x\n  %% c\n",
   ],
+  [
+    "U+2028 before and after the opening line of a block where spaces for both would have the line rule ignore a `;`",
+    'block\nx["style:#x"]\u2028block:b\u2028y["a;b"]\nend\n',
+    'block\n  x["style:#x"]\u2028block: b\u2028y["a;b"]\n  end\n',
+  ],
+  [
+    "U+2028 after the `end` of a block and after the opening line of the next, where spaces for both would have the line rule ignore a `;`",
+    'block\nblock:a\nx["style:#x"] end\u2028block:c\u2028z["a;b"]\nend\n',
+    'block\n  block: a\n    x["style:#x"] end\u2028block: c\u2028z["a;b"]\n  end\n',
+  ],
+  [
+    "U+2028 on a block diagram line with a space after the colon of `style:#`, where a space leaves the `;`",
+    'block\nx["style: #x"]\u2028y["a;b"]\n',
+    'block\n  x["style: #x"] y["a;b"]\n',
+  ],
 ]
 
 /**
@@ -11816,6 +11861,96 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before a word that starts like direction in a C4 accTitle line",
     "C4Context\naccTitle:\u2028directionless\n",
     "C4Context\n  accTitle: directionless\n",
+  ],
+  [
+    "U+2028 before a flowchart style on a kept line whose `;` is ignored",
+    "flowchart TD\nA-->click;\u2028style A fill:#f00;\n",
+    "flowchart TD\n  A --> click; style A fill:#f00;\n",
+  ],
+  [
+    "U+2028 after a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart",
+    'flowchart TD\nA;\u2028B["style:#x;"]\n',
+    'flowchart TD\n  A; B["style:#x;"]\n',
+  ],
+  [
+    "U+2028 before a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart",
+    'flowchart TD\nA\u2028;B["style:#x;"]\n',
+    'flowchart TD\n  A ;B["style:#x;"]\n',
+  ],
+  [
+    "U+2028 before the `;` after an empty description block on a line where the line rule ignores the same `;` also with a space, in a flowchart",
+    'flowchart TD\nsubgraph "x"accDescr {}\u2028;B["style:#x;"]\nend\n',
+    'flowchart TD\n  subgraph "x"accDescr {} ;B["style:#x;"]\n  end\n',
+  ],
+  [
+    "U+2029 before a label containing classDef in flowchart-elk",
+    'flowchart-elk LR\nA;\u2029B["classDef:#x;"]\n',
+    'flowchart-elk LR\n  A; B["classDef:#x;"]\n',
+  ],
+  [
+    "U+2028 after the `end` of a subgraph before a `;` that the line rule ignores also with a space, in a flowchart",
+    'flowchart TB\nsubgraph G\nA\nend\u2028B["style:#x;a;"]\n',
+    'flowchart TB\n  subgraph G\n    A\n  end B["style:#x;a;"]\n',
+  ],
+  [
+    "U+2028 after the `end;` of a subgraph before a `;` that the line rule ignores also with a space, in a swimlane diagram",
+    'swimlane-beta TB\nsubgraph G\nA\nend;\u2028B["style:#x;a;"]\n',
+    'swimlane-beta TB\n  subgraph G\n    A\n  end; B["style:#x;a;"]\n',
+  ],
+  [
+    "U+2028 after the `end` of a flow before a `;` that the line rule ignores also with a space, in an agentflow diagram",
+    'agentflow-beta TB\nflow G\nA\nend\u2028B["style:#x;a;"]\n',
+    'agentflow-beta TB\n  flow G\n    A\n  end B["style:#x;a;"]\n',
+  ],
+  [
+    "U+2028 after a `:` and a `#` that no `style` or `classDef` stands before",
+    'flowchart TD\nA[":#x"];\u2028B["style:#y;"]\n',
+    'flowchart TD\n  A[":#x"]; B["style:#y;"]\n',
+  ],
+  [
+    "U+2028 before a directive, before a statement that holds `style:#` itself",
+    'flowchart TD\nA;\u2028%%{init: {}}%%B["style:#x;"]\n',
+    'flowchart TD\n  A; %%{init: {}}%%B["style:#x;"]\n',
+  ],
+  [
+    "U+2028 before a statement with `style:#` and two `;`, after a statement without `style`",
+    'flowchart TD\nA;\u2028B["style:#x;"];\n',
+    'flowchart TD\n  A; B["style:#x;"];\n',
+  ],
+  [
+    "U+2028 before a statement with `style:#` on a line before an empty line",
+    'flowchart TD\nA;\u2028B["style:#x;"]\n\nC\n',
+    'flowchart TD\n  A; B["style:#x;"]\n\n  C\n',
+  ],
+  [
+    "U+2029 after the `end` of a subgraph, before a label that holds `style:#`",
+    'flowchart TB\nsubgraph G\nA\nend\u2029B["style:#x;a;"]\n',
+    'flowchart TB\n  subgraph G\n    A\n  end B["style:#x;a;"]\n',
+  ],
+  [
+    "U+2028 after an empty description block, before a statement with `style:#`",
+    'flowchart TD\nA accDescr {\n}\u2028;B["style:#x;"]\n',
+    'flowchart TD\n  A\n  accDescr {} ;B["style:#x;"]\n',
+  ],
+  [
+    "U+2028 before a statement with `style:#` at the end of a text without a final line break",
+    'flowchart TD\nA;\u2028B["style:#x;"]',
+    'flowchart TD\n  A; B["style:#x;"]\n',
+  ],
+  [
+    "U+2028 before a statement that holds both `classDef` and `style:#` before two `;`",
+    'flowchart TD\nA;\u2028B["classDef style:#x;a;b;"]\n',
+    'flowchart TD\n  A; B["classDef style:#x;a;b;"]\n',
+  ],
+  [
+    "U+2028 after the word `style` before a statement that holds `style:#` itself, after an indented `end`",
+    'flowchart TD\nsubgraph G\nA\n  end;B["style"];\u2028C["style:#x;a;"]\n',
+    'flowchart TD\n  subgraph G\n    A\n  end;B["style"]; C["style:#x;a;"]\n',
+  ],
+  [
+    "U+2028 before a title with U+2029 after style",
+    'flowchart TD\nA;\u2028subgraph S["style\u2029:#x;"]\nB\nend\n',
+    'flowchart TD\n  A; subgraph S["style\u2029:#x;"]\n    B\n  end\n',
   ],
 ]
 

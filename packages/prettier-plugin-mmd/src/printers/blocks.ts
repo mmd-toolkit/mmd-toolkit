@@ -37,7 +37,7 @@ import {
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
-  spacesChangeIgnoredSemicolons,
+  spacesCanChangeLineRule,
   directionStretchesOf,
   isIgnoredOnPrintedLineEndingAt,
 } from "./kept-lines.ts"
@@ -1795,8 +1795,8 @@ export function printBlock<Statement extends Positioned>(
    * The statements of a stretch before which the whitespace with a U+2028 or
    * U+2029 stays as written, since a space there would change the reading:
    * those that a `direction` follows with no other separator between, which a
-   * direction line would read from the statement before; and all the others
-   * together where spaces there would have the line rule ignore another `;`.
+   * direction line would read from the statement before; and those on a line
+   * where a space can change which `;` the line rule ignores.
    * Nothing is printed at the start of a line, so no separator stays there.
    * The other gaps are printed as any gap is (`printInlineGap`).
    */
@@ -1806,8 +1806,6 @@ export function printBlock<Statement extends Positioned>(
     followsOpening: boolean,
   ): ReadonlySet<Statement> {
     const separated = new Set<Statement>()
-    // The other gaps with a separator, for each written line.
-    const gapsByLine = new Map<number, { statement: Statement; gap: Range }[]>()
     for (const [index, statement] of covered.entries()) {
       if (index === 0 && !followsOpening) continue
       const from =
@@ -1815,31 +1813,20 @@ export function printBlock<Statement extends Positioned>(
       const to = printedStartOf(statement)
       if (!keepsTrailingLineSeparators(source, from, to)) continue
       if (
-        rules.keepsNoSeparatorForDirection !== true &&
-        directionStretchesOf(source, to).some(
-          ([start, end]) => start <= to && to <= end,
-        ) &&
-        !(
-          !followsOpening &&
-          rules.spacesBeforeDirectionLine?.(covered.slice(0, index), statement)
-        )
-      ) {
-        separated.add(statement)
-        continue
-      }
-      const line = lineStartOf(source, to)
-      const gaps = gapsByLine.get(line) ?? []
-      gaps.push({ statement, gap: [from, to] })
-      gapsByLine.set(line, gaps)
-    }
-    for (const [line, gaps] of gapsByLine) {
-      const changes = spacesChangeIgnoredSemicolons(
-        source,
-        followsOpening ? line : Math.max(line, stretch.start),
-        Math.min(lineEndOf(source, gaps[0].gap[1]), stretch.end),
-        gaps.map(({ gap }) => gap),
+        (rules.keepsNoSeparatorForDirection !== true &&
+          directionStretchesOf(source, to).some(
+            ([start, end]) => start <= to && to <= end,
+          ) &&
+          !(
+            !followsOpening &&
+            rules.spacesBeforeDirectionLine?.(
+              covered.slice(0, index),
+              statement,
+            )
+          )) ||
+        spacesCanChangeLineRule(source, to)
       )
-      if (changes) for (const { statement } of gaps) separated.add(statement)
+        separated.add(statement)
     }
     return separated
   }

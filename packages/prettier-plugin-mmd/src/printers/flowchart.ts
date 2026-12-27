@@ -10,6 +10,7 @@ import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import {
   separatorsDecideLineRule,
+  spacesCanChangeLineRule,
   startsDirectionSegment,
 } from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
@@ -230,11 +231,13 @@ function flowchartBlockRules(
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     dropsTrailingLineSeparators: true,
-    // Use the same rules as for gaps within a statement (docs/flowchart.md,
+    // As for gaps within a statement, but the line rule keeps a separator only
+    // where spaces can change which `;` it ignores (docs/flowchart.md,
     // Semicolons).
     keptInlineGapEnd: (start, end) =>
       includesLineSeparator(source.text.slice(start, end)) &&
-      (separatorsDecideLineRule(source, start) ||
+      ((separatorsDecideLineRule(source, start) &&
+        spacesCanChangeLineRule(source, start)) ||
         startsDirectionSegment(source, end))
         ? end
         : start,

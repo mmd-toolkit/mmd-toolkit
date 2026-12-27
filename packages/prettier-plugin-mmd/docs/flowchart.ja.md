@@ -1916,14 +1916,55 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 行の規則は両側を一続きのテキストとして読みます。
 `B["style"];`、U+2028、`C[":#x;"]` では、ラベルの `;` が消えます。
 そのため、文が同じ行に残る行に `style` か `classDef`、`:`、`#`、
-`;` がこの順にあれば、間に何があっても、文と文の間、`;` の前後、
+`;` がこの順にあれば、間に何があっても、
 記号や語の前にある U+2028 と U+2029 を残します。
 
-[test: U+2028 after a `;` between two statements where a space would make the line rule ignore another `;`, in a flowchart]
-[test: U+2029 before a `;` in a subgraph where a space would make the line rule ignore another `;`, in a swimlane diagram]
+文と文の間と、`;` の前後で残すのは、
+空白を置くと規則が無視する `;` が変わりうる所だけです。
+規則はまず `style` を探し、次に残りの中で `classDef` を探します。
+文字を残すのは、2 つの語のどちらかについて、
+残っている最後の `;` を含む部分より前の部分に、語、`:`、`#`、
+`;` がこの順にあるか、その部分までを合わせるとそうなるのに、
+その部分だけではその語の規則に一致しない場合です。
+印字で落とす `;` は数えません。
+引用符で囲んだ文字列の中の U+2028 と U+2029 は残るので、上の条件は、
+そうした文字で区切った行の部分ごとに当てはめます。
+ほかの所では、空白を置いても、規則が無視する `;` は変わりません。
+`A;`、U+2028、`B["style:#x;"]` は `A; B["style:#x;"]` と印字します。
+subgraph の `end` の後の U+2028 と `B["style:#x;a;"]` は、
+`end B["style:#x;a;"]` と印字します。
+
+[test: U+2028 after a `:` and a `#` that no `style` or `classDef` stands before]
+[test: U+2028 before a directive, before a statement that holds `style:#` itself]
+[test: U+2028 before a statement with `style:#` and two `;`, after a statement without `style`]
+[test: U+2028 before a statement with `style:#` on a line before an empty line]
+[test: U+2029 after the `end` of a subgraph, before a label that holds `style:#`]
+[test: U+2028 after an empty description block, before a statement with `style:#`]
+[test: U+2028 before a statement with `style:#` at the end of a text without a final line break]
+[test: U+2028 before a statement that holds both `classDef` and `style:#` before two `;`]
+[test: U+2028 after the word `style` before a statement that holds `style:#` itself, after an indented `end`]
+[test: U+2028 before a comment line, before a statement that holds `style:#` itself]
+[test: U+2028 before a `style` statement whose `;` printing drops before the next U+2028]
+[test: U+2028 before a label that holds U+2029 between two `;` after `style:#`]
+[test: U+2028 after a label whose `;` the line rule ignores, before a second label with `style:#`]
+[test: U+2028 after the word `classDef` in a label, before a statement with two `;` after `style:#`]
+[test: U+2028 before a statement where the `classDef` pattern reaches a `;` that the `style` pattern leaves, after a label that holds `classDef`]
+[test: U+2028 before a statement with a space after the colon of its `style:#`, after a label that holds `style`]
+[test: U+2028 before a statement whose colon and hash after `style` stand only after its `;`, after a label that holds `style`]
+[test: U+2028 before a statement with a U+2028 at the end of an edge label, after a label that holds `style`]
+[test: U+2028 between two relationships after a string where a U+2028 parts `style` from `:#`, in a requirement diagram]
+[test: U+2028 after the `end` of a subgraph before a `;` that the line rule ignores also with a space, in a flowchart]
+[test: U+2028 after the `end;` of a subgraph before a `;` that the line rule ignores also with a space, in a swimlane diagram]
+[test: U+2028 after the `end` of a flow before a `;` that the line rule ignores also with a space, in an agentflow diagram]
+[test: U+2028 before a flowchart style on a kept line whose `;` is ignored]
 [test: U+2028 after a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart]
 [test: U+2028 before a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart]
 [test: U+2028 before the `;` after an empty description block on a line where the line rule ignores the same `;` also with a space, in a flowchart]
+[test: U+2029 before a label containing classDef in flowchart-elk]
+[test: U+2028 before a subgraph whose title moves next to a colon, on a line that starts with an indented `end`]
+
+[test: U+2028 after a `;` between two statements where a space would make the line rule ignore another `;`, in a flowchart]
+[test: U+2029 before a `;` in a subgraph where a space would make the line rule ignore another `;`, in a swimlane diagram]
 [test: U+2028 before the `;` after an empty description block that touches a subgraph name, on a line where the line rule ignores no `;`, in a flowchart]
 [test: U+2029 on a line where only the `;` before `end` would be ignored with a space, in a swimlane diagram]
 [test: U+2028 on a line where only the `;` at its end would be ignored with a space, in a flowchart]
@@ -1950,7 +1991,6 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 [test: U+2028 before a label and an empty description in a subgraph]
 [test: U+2028 after an empty description under a name with classDef]
 [test: U+2029 after end on its own line and U+2028 on the preceding line]
-[test: U+2029 before a label containing classDef in flowchart-elk]
 
 このような行で、2 つの文の間か、行に残る `end` の前にある U+2028 か U+2029 は、
 後ろの文字列に `direction` があり、その後に空白と向きの値が続く場合も残ります。
@@ -2081,8 +2121,6 @@ U+2028 も残します。
 `A["style"];`、U+2028、`B[x:]-->C[#z;y]` では矢印の両側に空白が入り、
 `A["style"];`、U+2028、`subgraph a: [#x;]` では `[` がコロンに接します。
 どちらも U+2028 を残します。
-`A;`、U+2028、`B["style:#x;"]` は、
-空白を置いても規則が無視する `;` が同じですが、この形も残します。
 
 [test: U+2028 before a link with a colon and a hash on opposite sides]
 [test: U+2028 before a subgraph whose title moves next to a colon]
