@@ -205,6 +205,26 @@ word. The ignored statement-ending `;` is dropped, a form decided under
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
 
+The same holds for a `;` after `accTitle`, `accDescr`, or `direction`, at the
+end of a statement or of a subgraph name, that the rule ignores only once an
+`end` after it goes to a line of its own, with only whitespace between the two:
+in `x["style:#y"]; w-->direction; end;` in a subgraph, the line is split at the
+first formatting. Where a directive or an empty description block stands between
+them, the line keeps its statements together.
+
+[fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-before-three-moved-ends]
+[fixture:
+statements-one-per-line/direction-semicolon-of-a-subgraph-name-before-a-moved-end]
+[fixture:
+statements-one-per-line/direction-semicolon-kept-before-a-directive-and-a-moved-end]
+[fixture:
+statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-a-moved-end]
+[test: flowchart: a `;` after `direction` before moved ends goes with the U+2028
+line]
+
 Each statement stands on a line of its own, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
@@ -1169,21 +1189,19 @@ moves where a unit still starts at `accDescr`, as after `C-->1`, `C-->D:`,
 `C-->default*`, or `click B href "u"`. `end` moves after `a-click; accDescr {}`,
 where the block takes a line of its own, and after `accDescr; accDescr {}`, also
 with no `;` of a value before it, since a second formatting keeps the `;` before
-an empty block. The `;` is also kept, and `end` stays on its line, where a
-second formatting would space the line another way. Once `end` moves, the `;` is
-ignored, and formatting prints an ignored `;` against the statement, or against
-a directive before it, with the directives beside it touching. So `end` stays in
+an empty block. Once `end` moves, a `;` that ends its line before such a block
+is ignored, and formatting prints it at once as any ignored `;`:
 `C-->D ; accDescr {} end;` and `C-->D;%%{init: {}}%% accDescr {} end;` after
-`B["style:#x"]-->click;`, and moves in `C-->D; %%{init: {}}%%accDescr {} end;`.
+`B["style:#x"]-->click;` are split too.
 
 [fixture:
-statements-one-per-line/end-kept-before-empty-description-after-spaced-semicolon]
+statements-one-per-line/end-moves-before-empty-description-after-spaced-semicolon]
 [fixture:
-statements-one-per-line/end-kept-before-empty-description-after-semicolon-and-spaced-directive]
+statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-spaced-directive]
 [fixture:
-statements-one-per-line/end-kept-before-empty-description-after-directive-and-spaced-semicolon]
+statements-one-per-line/end-moves-before-empty-description-after-directive-and-spaced-semicolon]
 [fixture:
-statements-one-per-line/end-kept-before-empty-description-after-spaced-directives]
+statements-one-per-line/end-moves-before-empty-description-after-spaced-directives]
 [fixture:
 statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-touching-directive]
 [fixture:
@@ -1250,15 +1268,15 @@ or a keyword and a `*`, as in `v*click`, `default*click`, and the subgraph name
 `graph*click`. mermaid.js reads no such word in `a-click`, `a*click`, or
 `fill:x-click`, so `end` moves after them: `B["style:#x"]-->a-click;end;` is
 printed with `a-click` and `end` on lines of their own, without the `;`.
-`accTitle` and `accDescr` read a line break only before a `:` or `{`. `end`
-moves after them if an earlier `;` of the line stays, one in a value or one
-after a word that reads the line break, as in `x["style:#x;"]-->accDescr; end;`,
-and the line stays joined. Without one, as in `B["style:#x"]-->accDescr;end;`,
-the line stays as written: moving `end` would leave a `;` after `accDescr` that
-a second formatting drops. A directive after that `;` on the line keeps it
-there, so `end` then moves, as in `x["style:#y"]-->accDescr; %%{a}%% end;`.
-After a number, as in `B["style:#x"]-->1accDescr;end;`, `end` moves also without
-such a `;`, since mermaid.js reads no word there.
+`accTitle` and `accDescr` read a line break only before a `:` or `{`, so `end`
+moves after them. With an earlier `;` of the line that stays, one in a value or
+one after a word that reads the line break, as in
+`x["style:#x;"]-->accDescr; end;`, the line stays joined. Without one, as in
+`B["style:#x"]-->accDescr;end;`, the statements go to lines of their own. A
+directive after that `;` on the line keeps it, so only `end` moves, as in
+`x["style:#y"]-->accDescr; %%{a}%% end;`. After a number, as in
+`B["style:#x"]-->1accDescr;end;`, mermaid.js reads no word there, and `end`
+moves as well.
 
 [fixture: statements-one-per-line/end-kept-after-word] [fixture:
 statements-one-per-line/end-kept-after-number-and-word] [fixture:
@@ -1271,7 +1289,7 @@ statements-one-per-line/end-moves-after-id-ending-with-word-behind-word]
 [fixture:
 statements-one-per-line/end-moves-after-id-ending-with-word-without-staying-semicolon]
 [fixture:
-statements-one-per-line/end-kept-after-accessibility-word-without-staying-semicolon]
+statements-one-per-line/end-moves-after-accessibility-word-without-staying-semicolon]
 [fixture: statements-one-per-line/end-moved-past-semicolon-before-directive]
 [fixture:
 statements-one-per-line/swimlane-end-moved-past-semicolon-before-directive]
@@ -1888,6 +1906,36 @@ line of the first `end` to keep it for: `x["style:#x"]; end; end` is printed
 with each `end` on a line of its own and without a `;`.
 
 [fixture: semicolons/closing-semicolon-between-subgraph-ends-dropped]
+
+The line rule reads an `end` that goes to a line of its own and the text before
+it as two lines. Where the `;` that the rule ignores goes to the other line with
+the `end`, a `;` before the `end` can be the one that it ignores on the line
+that is left. It is taken for ignored where the statements of that line stay
+together, as they do for a `;` in a value or a word such as `click`, or where
+the `;` ends its line and the rule matches from the statement before it. At the
+end of that line, it stays where the statements stay together, as in
+`x["style:#y"]; c["a;b"]; w; end;`, and is dropped elsewhere, as in
+`x["style:#x"]-->direction; end; end`. Before the end of the line, the
+whitespace beside it is printed as around any ignored `;`, as in
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`. In
+`x["style:#y"]; w; %%{init: {}}%% end;` the statements go to lines of their own,
+so the `;` after `w` only separates statements. Where the ignored `;` stays
+before the `end`, no other `;` is taken for ignored in its place, as in
+`accDescr {};accDescr {};end`.
+
+[fixture: semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-at-end-of-kept-line-kept] [fixture:
+semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
+semicolons/moved-end-ignored-semicolon-stays-before-end] [fixture:
+semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped] [fixture:
+semicolons/moved-end-separator-before-directive] [fixture:
+semicolons/moved-end-separator-before-empty-block] [fixture:
+semicolons/moved-end-separator-before-directive-without-space] [fixture:
+semicolons/moved-end-separator-after-style-statement-before-directive] [fixture:
+semicolons/moved-end-separator-swimlane-before-directive] [fixture:
+semicolons/moved-end-separator-style-statement-last] [fixture:
+semicolons/moved-end-separator-style-statement-first] [fixture:
+semicolons/moved-end-ignored-semicolon-on-line-kept-by-value]
 
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does

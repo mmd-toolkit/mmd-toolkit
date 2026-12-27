@@ -217,6 +217,23 @@ direction 行はそれより前へは届きません。
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
 
+文やサブグラフの名前の終わりの `accTitle`、`accDescr`、
+`direction` の後の `;` で、
+その後の `end` が自分の行に移って初めて規則が無視するものも、
+`;` と `end` の間が空白だけなら同じです。
+サブグラフの中の `x["style:#y"]; w-->direction; end;` では、
+1 回目の整形で行を分けます。
+間にディレクティブか空の説明ブロックがある所では、行はまとめたままにします。
+
+[fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-before-three-moved-ends]
+[fixture: statements-one-per-line/direction-semicolon-of-a-subgraph-name-before-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-kept-before-a-directive-and-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-a-moved-end]
+[test: flowchart: a `;` after `direction` before moved ends goes with the U+2028 line]
+
 文はそれぞれ 1 行に置きます。
 この形は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
@@ -1200,21 +1217,15 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 ブロックが別の行になる `a-click; accDescr {}` の後では、`end` を移します。
 `accDescr; accDescr {}` の後でも、その前に値の `;` がなくても `end` を移します。
 空のブロックの前の `;` は、2 回目の整形でも残るからです。
-`end` を移すと行の間隔が 2 回目の整形で変わるときも、`;` を残し、
-`end` はその行に置きます。
-`end` を移すと `;` は無視されるようになり、
-整形は無視される `;` を直前の文に付けて印字します。
-`;` の前にディレクティブがあれば、そのディレクティブに付けます。
-`;` のそばのディレクティブは、互いに接して印字します。
-そのため、
+`end` を移すと、そのようなブロックの前で行を終える `;` は無視されるようになり、
+整形は無視されるほかの `;` と同じ形で、1 回目に印字します。
 `B["style:#x"]-->click;` の後の `C-->D ; accDescr {} end;` と
-`C-->D;%%{init: {}}%% accDescr {} end;` の `end` は残し、
-`C-->D; %%{init: {}}%%accDescr {} end;` の `end` は移します。
+`C-->D;%%{init: {}}%% accDescr {} end;` も行を分けます。
 
-[fixture: statements-one-per-line/end-kept-before-empty-description-after-spaced-semicolon]
-[fixture: statements-one-per-line/end-kept-before-empty-description-after-semicolon-and-spaced-directive]
-[fixture: statements-one-per-line/end-kept-before-empty-description-after-directive-and-spaced-semicolon]
-[fixture: statements-one-per-line/end-kept-before-empty-description-after-spaced-directives]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-spaced-semicolon]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-spaced-directive]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-directive-and-spaced-semicolon]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-spaced-directives]
 [fixture: statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-touching-directive]
 [fixture: statements-one-per-line/end-moves-before-empty-description-after-touching-directive]
 [fixture: statements-one-per-line/end-moves-before-empty-description-after-style-and-directive]
@@ -1259,18 +1270,16 @@ mermaid.js は `a-click`、`a*click`、
 `fill:x-click` の中にそのような語を読まないので、その後の `end` を移します。
 `B["style:#x"]-->a-click;end;` は、`;` を除いて、
 `a-click` と `end` を別の行に印字します。
-`accTitle` と `accDescr` が改行を読み取るのは、`:` か `{` の前だけです。
-行の中の前の `;` が残るなら、これらの後の `end` を移し、
-行はまとめたままにします。
+`accTitle` と `accDescr` が改行を読み取るのは、`:` か `{` の前だけなので、
+これらの後の `end` は移します。
+行の中の前の `;` が残るなら、行はまとめたままにします。
 残る `;` は、値の中のものか、改行を読み取る語の後のものです。
 `x["style:#x;"]-->accDescr; end;` がその例です。
-残る `;` がない `B["style:#x"]-->accDescr;end;` では、行を書かれたままにします。
-`end` を移すと、`accDescr` の後に、2 回目の整形で落ちる `;` が残るからです。
-同じ行のその `;` の後にディレクティブがあれば `;` は残るので、`end` を移します。
+残る `;` がない `B["style:#x"]-->accDescr;end;` では、文ごとに行を分けます。
+その `;` の後にディレクティブがあれば、`;` は残り、`end` だけを移します。
 `x["style:#y"]-->accDescr; %%{a}%% end;` がその例です。
 数の後の `B["style:#x"]-->1accDescr;end;` では、
-残る `;` がなくても `end` を移します。
-そこでは語として読まれないからです。
+mermaid.js はそこで語を読まないので、同じく `end` を移します。
 
 [fixture: statements-one-per-line/end-kept-after-word]
 [fixture: statements-one-per-line/end-kept-after-number-and-word]
@@ -1281,7 +1290,7 @@ mermaid.js は `a-click`、`a*click`、
 [fixture: statements-one-per-line/end-moves-after-id-holding-mark]
 [fixture: statements-one-per-line/end-moves-after-id-ending-with-word-behind-word]
 [fixture: statements-one-per-line/end-moves-after-id-ending-with-word-without-staying-semicolon]
-[fixture: statements-one-per-line/end-kept-after-accessibility-word-without-staying-semicolon]
+[fixture: statements-one-per-line/end-moves-after-accessibility-word-without-staying-semicolon]
 [fixture: statements-one-per-line/end-moved-past-semicolon-before-directive]
 [fixture: statements-one-per-line/swimlane-end-moved-past-semicolon-before-directive]
 [fixture: statements-one-per-line/end-moved-past-accessibility-title-semicolon-before-directive]
@@ -1868,6 +1877,39 @@ subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の
 `;` なしで印字します。
 
 [fixture: semicolons/closing-semicolon-between-subgraph-ends-dropped]
+
+行の規則は、独立した行に移る `end` とその前の文字列を 2 つの行として読みます。
+規則が無視する `;` が `end` と一緒にもう一方の行へ移るときは、
+残る行では `end` の前の `;` が無視されるものになることがあります。
+無視されるものと扱うのは、値の中の `;` や `click` のような語があるときなど、
+その行の文がまとまって残るときと、`;` が行を終えていて、
+前の文から読んで規則が当たるときです。
+その `;` が行末になるときは、
+`x["style:#y"]; c["a;b"]; w; end;` のように文がまとまって残る行では残し、
+`x["style:#x"]-->direction; end; end` のようなほかの行では取り除きます。
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`
+のように行末にならないときは、
+その周りの空白をほかの無視される `;` の周りと同じように印字します。
+`x["style:#y"]; w; %%{init: {}}%% end;` では文がそれぞれの行に移るので、
+`w` の後ろの `;` は文を区切るだけです。
+`accDescr {};accDescr {};end` のように、
+無視される `;` が `end` の前に残るときは、
+代わりにほかの `;` を無視されるものとは扱いません。
+
+[fixture:
+semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-at-end-of-kept-line-kept] [fixture:
+semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
+semicolons/moved-end-ignored-semicolon-stays-before-end] [fixture:
+semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped]
+[fixture: semicolons/moved-end-separator-before-directive]
+[fixture: semicolons/moved-end-separator-before-empty-block]
+[fixture: semicolons/moved-end-separator-before-directive-without-space]
+[fixture: semicolons/moved-end-separator-after-style-statement-before-directive]
+[fixture: semicolons/moved-end-separator-swimlane-before-directive]
+[fixture: semicolons/moved-end-separator-style-statement-last]
+[fixture: semicolons/moved-end-separator-style-statement-first]
+[fixture: semicolons/moved-end-ignored-semicolon-on-line-kept-by-value]
 
 subgraph の `end` の後ろに、同じ行で、
 外側の subgraph の `end` だけが続くときは、内側の `end` も自分の行に移ります。
