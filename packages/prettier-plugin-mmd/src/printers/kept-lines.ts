@@ -1721,7 +1721,7 @@ function closesBlock(source: Source, offset: number): boolean {
 }
 
 /** Whether the token is written as the closing of a block. */
-function isClosingToken(token: Token): boolean {
+export function isClosingToken(token: Token): boolean {
   return (
     (token.type === "Punctuator" && token.value === "}") ||
     (token.type === "Keyword" && token.value.toLowerCase() === "end")
@@ -3790,7 +3790,7 @@ function readingCutAt(
  * the spacing can change which `;` the line rule ignores (see
  * `changesGraphSemicolons` in graph-kept-lines.ts).
  */
-function breaksChangeSemicolons(
+export function breaksChangeSemicolons(
   source: Source,
   line: number,
   starts: readonly number[],

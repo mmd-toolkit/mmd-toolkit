@@ -42,6 +42,7 @@ import {
   lineEndOf,
   findSemicolonsIgnoredAfterEdits,
   isKeptTogetherAfterBreaks,
+  isClosingToken,
   isJudgedCopy,
   isStartReadAfter,
   judgedCopyOf,
@@ -215,6 +216,35 @@ export function findSemicolonLeftByBlock(
       return undefined
   }
   return tokens[index].range[0]
+}
+
+/**
+ * Whether a break at `end` makes the line rule ignore no other `;` than one
+ * that follows the `end` of a block which whitespace still parts from what
+ * comes after. Such a `;` separates nothing: mermaid.js reads `end end` as it
+ * reads `end; end`.
+ */
+function losesOnlyClosingSeparators(
+  source: Source,
+  line: number,
+  end: number,
+): boolean {
+  const lost = findSemicolonsIgnoredAfterEdits(source, line, [], [end]).filter(
+    (offset) => offset < end && !source.ignoredSemicolons.has(offset),
+  )
+
+  /** Whether the `;` at `offset` follows such an `end`. */
+  function followsBlockEnd(offset: number): boolean {
+    const before = findTokenEndingBefore(source, offset)
+    if (before?.type !== "Keyword" || !isClosingToken(before)) return false
+    // What mermaid.js reads after the `end` once the `;` is gone.
+    const rest =
+      textRead(source, before.range[1], offset) +
+      textRead(source, offset + 1, lineEndOf(source, offset))
+    return isWhitespace(rest.charAt(0))
+  }
+
+  return lost.every(followsBlockEnd)
 }
 
 /**
@@ -1310,7 +1340,7 @@ interface JoinedGraphLines {
   readonly splitClosings: readonly number[]
   /** See `KeptLines.protectedGaps`. */
   readonly protectedGaps: ReadonlySet<number>
-  /** The lines whose statements the members keep together. */
+  /** The lines whose statements stay together for their `;`. */
   readonly together: ReadonlySet<number>
   readonly spacing: Map<number, MemberSpacing>
 }
@@ -1401,10 +1431,22 @@ export function graphStatementLayout<
     }
     // So is a line that goes on after what is printed as written.
     const goingOn = new Set<number>()
+    // A break there can also lose a `;` that ends a statement of that part.
+    const separated = new Set<number>()
     for (const end of kept.writtenEnds) {
       const line = lineStartOf(source, end)
       if (joined.has(line)) continue
       goingOn.add(line)
+      if (
+        changesGraphSemicolons(
+          source,
+          line,
+          [{ range: [end, end], replacement: "\n" }],
+          kept,
+        ) &&
+        !losesOnlyClosingSeparators(source, line, end)
+      )
+        separated.add(line)
       if (!lines.has(line)) lines.set(line, [])
     }
     const spacing = new Map<number, MemberSpacing>()
@@ -1427,9 +1469,25 @@ export function graphStatementLayout<
         )
       }
 
-      const decision = decide(kept)
+      /** The kept lines without the closings of the line. */
+      function unsplit(): GraphKeptLines<GraphStatement> {
+        const splitClosings = kept.splitClosings.filter(
+          (offset) => lineStartOf(source, offset) !== line,
+        )
+        return { ...kept, splitClosings }
+      }
+
+      /** Keeps the statements of the line together. */
+      function keepTogether(): LineDecision {
+        staying.add(line)
+        together.add(line)
+        return decide({ ...unsplit(), joined: new Set(joined).add(line) })
+      }
+
       staying.delete(line)
       together.delete(line)
+      if (separated.has(line)) return keepTogether()
+      const decision = decide(kept)
       const canStay = closing.has(line) || goingOn.has(line)
       if (
         !canStay ||
@@ -1446,22 +1504,11 @@ export function graphStatementLayout<
         return decision
       // The closings of the line stay on it, and the rest is decided again.
       staying.add(line)
-      const unsplit = {
-        ...kept,
-        splitClosings: kept.splitClosings.filter(
-          (offset) => lineStartOf(source, offset) !== line,
-        ),
-      }
-      const rest = decide(unsplit)
+      const rest = decide(unsplit())
       if (!rest.movesChangeMembers || !goingOn.has(line))
         return { ...rest, blocked: decision.movesChangeMembers }
-      // A `;` after what is printed as written would still be left out, so the
-      // statements of the line stay together.
-      together.add(line)
-      return {
-        ...decide({ ...unsplit, joined: new Set(joined).add(line) }),
-        blocked: true,
-      }
+      // A `;` after what is printed as written would still be left out.
+      return { ...keepTogether(), blocked: true }
     })
     const splitClosings = kept.splitClosings.filter(
       (offset) => !staying.has(lineStartOf(source, offset)),
@@ -1534,7 +1581,8 @@ export function graphStatementLayout<
   function blockKeptLines(source: Source): GraphKeptLines<Statement> {
     const { splitClosings, protectedGaps, together } = joinedLines(source)
     const kept = keptLinesOf(source)
-    // A `;` after a closing is kept where the statements stay together.
+    // A `;` after a closing is kept, and no statement starts a line, where the
+    // statements stay together.
     const joined = new Set([...kept.joined, ...together])
     return { ...kept, joined, splitClosings, protectedGaps }
   }

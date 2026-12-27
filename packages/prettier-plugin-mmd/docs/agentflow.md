@@ -3190,17 +3190,20 @@ next line before `};A-->click;`.
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
 So does the rest of a line that goes on after what is printed as written, where
-a line break there, or a `;` left out after it, would lose a member (see
+a line break there, or a `;` left out after it, would lose a member or a `;`
+that separates two statements (see
 [Statements one per line](./flowchart.md#statements-one-per-line)): after
-`flow O` and `A["style:#x"];;flow I`, the line `B["style:#x"];;end end;` stays
-as written, and so it does after `global`. The end of such a part inside another
-one breaks no line there either: in a `flow P`, after `A["style:#x"];;flow O`
-and `C["style:#x"];;flow I`, the line `B["style:#x"];;end; end end;` is split
-after the `end` of `flow O`.
+`flow O` and `A["style:#x"];;flow I`, the lines `B["style:#x"];;end end;` and
+`B["style:#x"];end;; end;` stay as written, and so they do after `global`. The
+end of such a part inside another one breaks no line there either: in a
+`flow P`, after `A["style:#x"];;flow O` and `C["style:#x"];;flow I`, the line
+`B["style:#x"];;end; end end;` is split after the `end` of `flow O`.
 
 [fixture: semicolons/end-kept-after-a-written-member] [fixture:
 semicolons/end-kept-after-a-written-member-of-a-global] [fixture:
-semicolons/line-split-after-the-outer-of-two-written-parts]
+semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
+semicolons/line-kept-for-a-separator-that-is-written] [fixture:
+semicolons/line-kept-for-a-separator-that-is-written-in-a-global]
 
 As there, a `;` that formatting does not print gives no member: the `end` in
 `B["style:#x"]; end accDescr {x} ;` goes to a line of its own.
