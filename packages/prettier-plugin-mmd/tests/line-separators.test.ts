@@ -57207,3 +57207,130 @@ describe("a line separator before a statement with a hash comment", () => {
     )
   })
 })
+
+describe("a line break after a directive and an ignored `;` before the value of `direction`, beside U+00A0 or a line separator", () => {
+  it.each([
+    [
+      "U+2028 in the indentation of the value after a directive and an ignored `;`, in a class diagram",
+      "classDiagram\nstyle:#a direction %%{x}%%;\n\u2028LR\nA --> B\n",
+      "classDiagram\n  style:#a direction %%{x}%%;LR\n  A --> B\n",
+    ],
+    [
+      "U+2029 in the indentation of the value after a directive and an ignored `;`, in a class diagram",
+      "classDiagram\nstyle:#a direction %%{x}%%;\n\u2029LR\nA --> B\n",
+      "classDiagram\n  style:#a direction %%{x}%%;LR\n  A --> B\n",
+    ],
+    [
+      "U+00A0 before the line break after a directive and an ignored `;` of a direction line, in a class diagram",
+      "classDiagram\nstyle:#a direction %%{x}%%;\u00a0\nLR\nA --> B\n",
+      "classDiagram\n  style:#a direction %%{x}%%;LR\n  A --> B\n",
+    ],
+    [
+      "U+00A0 in the indentation of the value after a directive and an ignored `;`, in a class diagram",
+      "classDiagram\nstyle:#a direction %%{x}%%;\n\u00a0LR\nA --> B\n",
+      "classDiagram\n  style:#a direction %%{x}%%;LR\n  A --> B\n",
+    ],
+    [
+      "U+2028 before the line break after a directive and an ignored `;` of a direction line, in a class diagram",
+      "classDiagram\nstyle:#a direction %%{x}%%;\u2028\nLR\nA --> B\n",
+      "classDiagram\n  style:#a direction %%{x}%%;\u2028\nLR\n  A --> B\n",
+    ],
+    [
+      "U+2029 before the line break after a directive and an ignored `;` of a direction line, in a class diagram",
+      "classDiagram\nstyle:#a direction %%{x}%%;\u2029\nLR\nA --> B\n",
+      "classDiagram\n  style:#a direction %%{x}%%;\u2029\nLR\n  A --> B\n",
+    ],
+    [
+      "U+2028 in the indentation of the value after a directive and an ignored `;`, in a state diagram",
+      "stateDiagram-v2\nstyle:#a direction %%{x}%%;\n\u2028LR\nA --> B\n",
+      "stateDiagram-v2\n  style:#a direction %%{x}%%;LR\n  A --> B\n",
+    ],
+    [
+      "U+2029 in the indentation of the value after a directive and an ignored `;`, in a state diagram",
+      "stateDiagram-v2\nstyle:#a direction %%{x}%%;\n\u2029LR\nA --> B\n",
+      "stateDiagram-v2\n  style:#a direction %%{x}%%;LR\n  A --> B\n",
+    ],
+    [
+      "U+00A0 before the line break after a directive and an ignored `;` of a direction line, in a state diagram",
+      "stateDiagram-v2\nstyle:#a direction %%{x}%%;\u00a0\nLR\nA --> B\n",
+      "stateDiagram-v2\n  style:#a direction %%{x}%%;LR\n  A --> B\n",
+    ],
+    [
+      "U+00A0 in the indentation of the value after a directive and an ignored `;`, in a state diagram",
+      "stateDiagram-v2\nstyle:#a direction %%{x}%%;\n\u00a0LR\nA --> B\n",
+      "stateDiagram-v2\n  style:#a direction %%{x}%%;LR\n  A --> B\n",
+    ],
+    [
+      "U+2028 before the line break after a directive and an ignored `;` of a direction line, in a state diagram",
+      "stateDiagram-v2\nstyle:#a direction %%{x}%%;\u2028\nLR\nA --> B\n",
+      "stateDiagram-v2\n  style:#a direction %%{x}%%;\u2028\nLR\n  A --> B\n",
+    ],
+    [
+      "U+2029 before the line break after a directive and an ignored `;` of a direction line, in a state diagram",
+      "stateDiagram-v2\nstyle:#a direction %%{x}%%;\u2029\nLR\nA --> B\n",
+      "stateDiagram-v2\n  style:#a direction %%{x}%%;\u2029\nLR\n  A --> B\n",
+    ],
+    [
+      "U+2028 in the indentation of the value after a directive and an ignored `;`, in an ER diagram",
+      "erDiagram\nstyle:#a direction %%{x}%%;\n\u2028LR\nA ||--o{ B : x\n",
+      "erDiagram\n  style:#a direction %%{x}%%; LR\n  A ||--o{ B : x\n",
+    ],
+    [
+      "U+2029 in the indentation of the value after a directive and an ignored `;`, in an ER diagram",
+      "erDiagram\nstyle:#a direction %%{x}%%;\n\u2029LR\nA ||--o{ B : x\n",
+      "erDiagram\n  style:#a direction %%{x}%%; LR\n  A ||--o{ B : x\n",
+    ],
+    [
+      "U+00A0 before the line break after a directive and an ignored `;` of a direction line, in an ER diagram",
+      "erDiagram\nstyle:#a direction %%{x}%%;\u00a0\nLR\nA ||--o{ B : x\n",
+      "erDiagram\n  style:#a direction %%{x}%%; LR\n  A ||--o{ B : x\n",
+    ],
+    [
+      "U+00A0 in the indentation of the value after a directive and an ignored `;`, in an ER diagram",
+      "erDiagram\nstyle:#a direction %%{x}%%;\n\u00a0LR\nA ||--o{ B : x\n",
+      "erDiagram\n  style:#a direction %%{x}%%; LR\n  A ||--o{ B : x\n",
+    ],
+    [
+      "U+2028 before the line break after a directive and an ignored `;` of a direction line, in an ER diagram",
+      "erDiagram\nstyle:#a direction %%{x}%%;\u2028\nLR\nA ||--o{ B : x\n",
+      "erDiagram\n  style:#a direction %%{x}%%;\u2028\nLR\n  A ||--o{ B : x\n",
+    ],
+    [
+      "U+2029 before the line break after a directive and an ignored `;` of a direction line, in an ER diagram",
+      "erDiagram\nstyle:#a direction %%{x}%%;\u2029\nLR\nA ||--o{ B : x\n",
+      "erDiagram\n  style:#a direction %%{x}%%;\u2029\nLR\n  A ||--o{ B : x\n",
+    ],
+    [
+      "U+2028 in the indentation of the value after a directive and an ignored `;`, in a requirement diagram",
+      "requirementDiagram\nstyle:#a direction %%{x}%%;\n\u2028LR\nelement A {\n}\n",
+      "requirementDiagram\n  style:#a direction %%{x}%%; LR\n  element A {\n  }\n",
+    ],
+    [
+      "U+2029 in the indentation of the value after a directive and an ignored `;`, in a requirement diagram",
+      "requirementDiagram\nstyle:#a direction %%{x}%%;\n\u2029LR\nelement A {\n}\n",
+      "requirementDiagram\n  style:#a direction %%{x}%%; LR\n  element A {\n  }\n",
+    ],
+    [
+      "U+00A0 before the line break after a directive and an ignored `;` of a direction line, in a requirement diagram",
+      "requirementDiagram\nstyle:#a direction %%{x}%%;\u00a0\nLR\nelement A {\n}\n",
+      "requirementDiagram\n  style:#a direction %%{x}%%; LR\n  element A {\n  }\n",
+    ],
+    [
+      "U+00A0 in the indentation of the value after a directive and an ignored `;`, in a requirement diagram",
+      "requirementDiagram\nstyle:#a direction %%{x}%%;\n\u00a0LR\nelement A {\n}\n",
+      "requirementDiagram\n  style:#a direction %%{x}%%; LR\n  element A {\n  }\n",
+    ],
+    [
+      "U+2028 before the line break after a directive and an ignored `;` of a direction line, in a requirement diagram",
+      "requirementDiagram\nstyle:#a direction %%{x}%%;\u2028\nLR\nelement A {\n}\n",
+      "requirementDiagram\n  style:#a direction %%{x}%%;\u2028\nLR\n  element A {\n  }\n",
+    ],
+    [
+      "U+2029 before the line break after a directive and an ignored `;` of a direction line, in a requirement diagram",
+      "requirementDiagram\nstyle:#a direction %%{x}%%;\u2029\nLR\nelement A {\n}\n",
+      "requirementDiagram\n  style:#a direction %%{x}%%;\u2029\nLR\n  element A {\n  }\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})

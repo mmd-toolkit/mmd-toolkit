@@ -2695,6 +2695,39 @@ same `;` in the joined line: mermaid.js reads `direction;LR` without that `;` as
 [fixture:
 multi-line-statements/direction-value-after-an-ignored-semicolon-spaced]
 
+Where closed directives stand between `direction` and that `;`, the line breaks
+after the `;` are joined as a space is, so the statement is printed as it is
+written on one line: `style:#a direction %%{x}%%;`, a line break, and `LR` is
+printed `style:#a direction %%{x}%%;LR`, which mermaid.js reads as
+`direction LR`. A U+00A0 before the line break, and a U+2028, a U+2029, or a
+U+00A0 in the indentation of the value, go with the line break, while a U+2028
+or a U+2029 before it keeps the text as written. Where the `;` stands before the
+directives, they end the line, and the line break stays.
+
+[fixture:
+multi-line-statements/direction-value-after-a-directive-and-an-ignored-semicolon-joined]
+[fixture:
+multi-line-statements/direction-value-after-a-touching-directive-and-an-ignored-semicolon-joined]
+[fixture:
+multi-line-statements/direction-value-after-two-directives-and-an-ignored-semicolon-joined]
+[fixture:
+multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-an-empty-line-joined]
+[fixture:
+multi-line-statements/direction-value-after-an-ignored-semicolon-and-a-directive-kept]
+[fixture:
+multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-comment-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-another-direction-after-a-directive-and-an-ignored-semicolon-kept]
+[test: U+2028 in the indentation of the value after a directive and an ignored
+`;`, in a class diagram] [test: U+2029 in the indentation of the value after a
+directive and an ignored `;`, in a class diagram] [test: U+00A0 in the
+indentation of the value after a directive and an ignored `;`, in a class
+diagram] [test: U+00A0 before the line break after a directive and an ignored
+`;` of a direction line, in a class diagram] [test: U+2028 before the line break
+after a directive and an ignored `;` of a direction line, in a class diagram]
+[test: U+2029 before the line break after a directive and an ignored `;` of a
+direction line, in a class diagram]
+
 The line breaks between `direction` and the value stay where one line would give
 another direction: where the text from the value up to the next U+2028, U+2029,
 or line break holds `direction` and then a value that mermaid.js tries before

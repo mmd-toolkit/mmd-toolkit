@@ -17,6 +17,7 @@ import {
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
+  findLineFeedAfterDirectionSemicolon,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
@@ -2351,12 +2352,14 @@ export function holdsLineSeparatorBesideItems(
  * its whitespace (see `isInsideStyleRuleStretch`; null), and where it holds a
  * U+2028 or U+2029, which ends the segment that the line rule reads, so that
  * replacing it would change which `;` the rule ignores (the gap itself, if it
- * holds directives only; null, if it holds a `;`). A gap that holds a `;` right
- * after the keyword of the diagram stays as written too (null), since diagram
- * detection reads the `;` (docs/cynefin.md, Semicolons). `place` says that
- * nothing is printed before or after the gap on its line, where the gap prints
- * no space after it and the whitespace of the source there is not that of the
- * gap; a run with a directive there stays as written (null).
+ * holds directives only; null, if it holds a `;`). A separator in the
+ * indentation of a value that `findLineFeedAfterDirectionSemicolon` joins does
+ * not count. A gap that holds a `;` right after the keyword of the diagram
+ * stays as written too (null), since diagram detection reads the `;`
+ * (docs/cynefin.md, Semicolons). `place` says that nothing is printed before or
+ * after the gap on its line, where the gap prints no space after it and the
+ * whitespace of the source there is not that of the gap; a run with a directive
+ * there stays as written (null).
  */
 export function printAbsentItems(
   source: Source,
@@ -2382,10 +2385,11 @@ export function printAbsentItems(
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
     return { doc: printBracedDirectives(source, start, end, items) }
   const written = source.text.slice(start, end)
+  // A separator in the indentation after a line feed that is joined goes with it.
   const holdsLineSeparator = holdsLineSeparatorBesideItems(
     source,
     start,
-    end,
+    findLineFeedAfterDirectionSemicolon(source, start, end) ?? end,
     items,
   )
   if (items.some((item) => item.isSemicolon)) {

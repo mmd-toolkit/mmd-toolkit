@@ -2317,6 +2317,32 @@ break no form, and
 [fixture: direction/value-on-next-line-joined] [corpus fixture:
 er/lex-direction-value-next-line]
 
+Where closed directives stand between `direction` and a `;` that the line rule
+ignores, the line breaks after the `;` are joined too, as a space is:
+`style:#a direction %%{x}%%;`, a line break, and `LR` is printed
+`style:#a direction %%{x}%%; LR`, as the statement is when written with a space
+there. A U+00A0 before the line break, and a U+2028, a U+2029, or a U+00A0 in
+the indentation of the value, go with the line break, while a U+2028 or a U+2029
+before it keeps the text as written. Where the `;` stands before the directives,
+they end the line, and the line break stays.
+
+[fixture: direction/value-after-a-directive-and-an-ignored-semicolon-joined]
+[fixture:
+direction/value-after-a-touching-directive-and-an-ignored-semicolon-joined]
+[fixture: direction/value-after-two-directives-and-an-ignored-semicolon-joined]
+[fixture:
+direction/value-after-a-directive-an-ignored-semicolon-and-an-empty-line-joined]
+[fixture: direction/value-after-an-ignored-semicolon-and-a-directive-kept]
+[test: U+2028 in the indentation of the value after a directive and an ignored
+`;`, in an ER diagram] [test: U+2029 in the indentation of the value after a
+directive and an ignored `;`, in an ER diagram] [test: U+00A0 in the indentation
+of the value after a directive and an ignored `;`, in an ER diagram] [test:
+U+00A0 before the line break after a directive and an ignored `;` of a direction
+line, in an ER diagram] [test: U+2028 before the line break after a directive
+and an ignored `;` of a direction line, in an ER diagram] [test: U+2029 before
+the line break after a directive and an ignored `;` of a direction line, in an
+ER diagram]
+
 The line breaks between `direction` and the value stay where one line would give
 another direction: where the text from the value up to the next U+2028, U+2029,
 or line break holds `direction` and then a value that mermaid.js tries before

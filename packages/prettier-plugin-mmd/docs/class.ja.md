@@ -2924,6 +2924,31 @@ mermaid.js が方向の行として読まないためです。
 
 [fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-spaced]
 
+`direction` とその `;` の間に閉じたディレクティブがある所では、
+`;` の後の改行を空白と同じようにつなぎ、1 行に書いたときと同じ形で印字します。
+`style:#a direction %%{x}%%;`、改行、
+`LR` は `style:#a direction %%{x}%%;LR` となり、
+mermaid.js は `direction LR` と読みます。
+改行の前の U+00A0 と、値の行の字下げにある U+2028、U+2029、U+00A0 は、
+改行とともになくなります。
+改行の前に U+2028 か U+2029 がある所では、書いたとおりに残します。
+`;` がディレクティブの前にある所では、ディレクティブが行の終わりになり、
+改行は残ります。
+
+[fixture: multi-line-statements/direction-value-after-a-directive-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-a-touching-directive-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-two-directives-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-an-empty-line-joined]
+[fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-and-a-directive-kept]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-before-another-direction-after-a-directive-and-an-ignored-semicolon-kept]
+[test: U+2028 in the indentation of the value after a directive and an ignored `;`, in a class diagram]
+[test: U+2029 in the indentation of the value after a directive and an ignored `;`, in a class diagram]
+[test: U+00A0 in the indentation of the value after a directive and an ignored `;`, in a class diagram]
+[test: U+00A0 before the line break after a directive and an ignored `;` of a direction line, in a class diagram]
+[test: U+2028 before the line break after a directive and an ignored `;` of a direction line, in a class diagram]
+[test: U+2029 before the line break after a directive and an ignored `;` of a direction line, in a class diagram]
+
 `direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
 値から次の U+2028、U+2029、改行までの文字列に、`direction` と、
 その行の値より先に mermaid.js が試す値が続いている所です。
