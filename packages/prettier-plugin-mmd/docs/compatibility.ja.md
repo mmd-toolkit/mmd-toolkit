@@ -21259,7 +21259,7 @@ pie と gitGraph の図で、前の行が `accTitle:` か `accDescr:` の値に�
 値のない `accTitle:` か `accDescr:` の後の、空白のある `%%` は、後ろに、
 コメント行、ディレクティブ、空行だけを挟んで `%%` だけの行があり、
 その `accTitle:` か `accDescr:` に `;` がなく、`%%` より前の行を値として取らず、
-それ自体が前の行の値でもないときも、空白を残します。
+それ自体が前の行の値でもないときは、空白を残します。
 
 [fixture: pie/comments/percent-line-spaces-kept-before-percent-line]
 [fixture: gitgraph/comments/percent-line-spaces-kept-before-percent-line]

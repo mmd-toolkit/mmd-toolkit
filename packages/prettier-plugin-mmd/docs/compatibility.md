@@ -21314,7 +21314,7 @@ pie/comments/percent-line-spaces-dropped-after-bare-percent-and-directive]
 pie/comments/percent-line-spaces-dropped-after-bare-percent-and-blank-line]
 
 A `%%` with a space after an `accTitle:` or `accDescr:` without a value keeps
-its space too where a line of `%%` alone follows it, with only comment lines,
+its space where a line of `%%` alone follows it, with only comment lines,
 directives, and empty lines between, and the `accTitle:` or `accDescr:` has no
 `;`, takes no line before the `%%` as its value, and is not itself the value of
 the line before it.
