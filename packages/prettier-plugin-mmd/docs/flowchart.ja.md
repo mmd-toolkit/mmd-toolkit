@@ -1111,6 +1111,18 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/end-moves-where-spacing-ends-style-match-after-click]
 [fixture: statements-one-per-line/end-moves-where-spacing-ends-arrow-match]
 
+行の中で前にディレクティブしかない `end` は、前の行につなぎません。
+文がその `end` の後に残る行でも同じです。
+`B` の行の次が `%%{x}%% end;C[#p;]` なら、ディレクティブを 1 行に置き、
+次の行を `end;C[#p;]` にします。
+
+[fixture: statements-one-per-line/end-after-directive-before-kept-statement]
+[fixture: statements-one-per-line/end-after-directive-with-line-break-before-kept-statement]
+[fixture: statements-one-per-line/end-after-empty-line-and-directive-before-kept-statement]
+[fixture: statements-one-per-line/nested-ends-after-directive-before-kept-statement]
+[fixture: statements-one-per-line/swimlane-end-after-directive-before-kept-statement]
+[test: U+2028 between a directive and an `end` that starts a kept line, in a flowchart]
+
 空の説明ブロックは何も読まれないので、ほとんどの場所で、
 その前の `;` は要りません。
 `A-->click;B["style:#x"];accDescr {} end;` の `end` は移します。

@@ -3085,6 +3085,11 @@ kept-lines/end-kept-before-empty-description-after-connector-title] [fixture:
 kept-lines/end-kept-before-empty-description-after-flow-title] [fixture:
 kept-lines/end-kept-before-empty-description-after-id]
 
+An `end` that only directives stand before on its line does not join the line
+before it there either.
+
+[fixture: kept-lines/end-after-directive-before-kept-statement]
+
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
 space after the comma would separate even the second `:` from the `#`. In

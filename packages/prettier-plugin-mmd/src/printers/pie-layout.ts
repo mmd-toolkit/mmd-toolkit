@@ -113,7 +113,7 @@ export function layoutPieStatement(
   const [start, end] = statement.range
   const isValue = isReadAsAccValueByOlderVersions(source, statement)
   const values = collectValueNodes(statement, pieValueNodeTypes)
-  if (isValue && isKeptToItsEnd(source, statement, values)) {
+  if (isValue && isKeptToItsEnd(source, statement)) {
     return keptAsWritten(start, end)
   }
   const commentEnd = findPercentLineReadByOlderVersions(source, statement)
