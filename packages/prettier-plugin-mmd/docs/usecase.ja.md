@@ -1916,67 +1916,141 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じで、
 
 `:` には、ディレクティブが接していることがあります。
 1 つ目が `:` に接し、残りがそれぞれ前のディレクティブに接するものです。
-この行のテキストは、これらのディレクティブと、その後の空白に続くものです。
-そのため、`accTitle:%%{x}%% %%{y}%% T` の `%%{y}%%` のように、
-離れて立つディレクティブはテキストの中にあり、その後の改行なし空白は残ります。
-`:` の後、`:` に接するディレクティブの間、その最後のものとテキストの間には、
-空白を 1 つ印字します。
+その後に、空白をはさんでさらにディレクティブが続くこともあります。
+mermaid.js は行からディレクティブをすべて取り除き、
+残ったものの両端から空白文字をすべて除きます。
+この行のテキストは、これらのディレクティブと空白の後にあるものです。
+ディレクティブの後にテキストがある行では、`:` の後、これらのディレクティブの間、
+テキストの前に、そこに何が書かれていても、空白を 1 つ印字します。
 `accTitle:%%{x}%%T` と `accTitle:%%{x}%% T` は `accTitle: %%{x}%% T`、
 `accTitle:%%{x}%%%%{y}%% T` は `accTitle: %%{x}%% %%{y}%% T` と印字します。
 空白 1 つは[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
 Prettier は、ブロックコメントが 2 つのものの間にあれば、
 その両側に空白を置きます（`x = a/* c */+b` は `x = a /* c */ + b;`
 と印字します）。
-mermaid.js はディレクティブを取り除き、値の両端の空白文字をすべて除くので、
-この形にしても読むテキストは同じです。
+この形にしても、mermaid.js が読むテキストは同じです。
+`:` の後の改行は行を終えます。
+ディレクティブの中の改行と、コメント行が取り除く改行は別です。
+行が終わった後のディレクティブは、テキストの中にはありません。
+このような行と、テキストのないディレクティブだけの行で、
+印字が違うところを次の表に示します。
 
-[fixture: direction-and-accessibility/acctitle-directive-touching-colon-space-before-text]
-[fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-text]
-[fixture: direction-and-accessibility/accdescr-directive-touching-colon-space-before-text]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-space-before-text]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-and-text]
+[fixture:
+direction-and-accessibility/accdescr-directive-touching-colon-space-before-text]
 [fixture: direction-and-accessibility/acctitle-two-directives-touching-colon]
 [fixture: direction-and-accessibility/acctitle-directives-apart-touching-colon]
-[fixture: direction-and-accessibility/acctitle-directive-over-lines-touching-colon]
-[fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-end-directive]
-[fixture: direction-and-accessibility/acctitle-directive-touching-colon-ignored-semicolon]
-[fixture: direction-and-accessibility/acctitle-directive-touching-colon-tab-before-text]
-[test: U+00A0 after a directive that touches the colon of an accDescr line of a use case diagram]
-[test: a no-break space after a directive apart from the colon of an accTitle line of a use case diagram]
-[test: a no-break space between a directive that touches the colon and one apart from it in an accTitle line of a use case diagram]
+[fixture:
+direction-and-accessibility/acctitle-directive-over-lines-touching-colon]
+[fixture:
+direction-and-accessibility/acctitle-directive-over-lines-touching-colon-before-apart-directive]
+[fixture:
+direction-and-accessibility/accdescr-directive-over-lines-touching-colon-before-touching-directives]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-and-end-directive]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-ignored-semicolon]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-tab-before-text]
+[fixture: direction-and-accessibility/directive-touching-text-space-added]
+[test: a line break before two directives after the colon of an accTitle line of
+a use case diagram] [test: a line break before a directive after the colon of an
+accDescr line of a use case diagram] [test: U+00A0 after a directive that
+touches the colon of an accDescr line of a use case diagram] [test: U+2028
+inside a directive that touches the colon of an accTitle line of a use case
+diagram] [test: a no-break space between a directive that touches the colon and
+one apart from it in an accTitle line of a use case diagram] [test: U+00A0
+before a directive that touches the text of an accTitle line of a use case
+diagram] [test: U+00A0 before a directive that touches the text of an accDescr
+line of a use case diagram] [test: U+2028 before a directive that touches the
+text of an accTitle line of a use case diagram] [test: U+2028 before a directive
+that touches the text of an accDescr line of a use case diagram] [test: U+2029
+before a directive that touches the text of an accTitle line of a use case
+diagram] [test: a space and U+00A0 before a directive that touches the text of
+an accTitle line of a use case diagram] [test: a tab before a directive that
+touches the text of an accTitle line of a use case diagram] [test: U+00A0 before
+two directives that touch the text of an accTitle line of a use case diagram]
+[test: U+00A0 between a directive at the colon and one that touches the text of
+an accTitle line of a use case diagram] [test: a tab after a directive apart
+from the colon of an accTitle line of a use case diagram] [test: U+00A0 between
+a directive over lines at the colon and one that touches the text of an accTitle
+line of a use case diagram]
 
-テキストの前の空白 1 つは、そこにどの空白文字が書かれていても、
-改行なし空白でも、印字します。
-例外は 2 つあります。
-その空白の中に U+2028 か U+2029 があるときは、それを残します。
-その前のディレクティブに接する空白とタブは空白 1 つにし、なければ足しません。
-そこにあるほかの文字は残します。
-U+2028 も U+2029 もなく、テキストが `;` か、
-ディレクティブを開かない `%%` で始まるときは、テキストの前に何も印字しません。
-テキストが `%% c` の `accTitle:%%{x}%% %% c` は、
-`accTitle: %%{x}%%%% c` と印字します。
+| 行にあるもの                                                                                                | 印字                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 例                                                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ディレクティブの後のテキストの最初の文字が、`;` か、`{` が続かない `%%` で、次の 3 行のどれにも当たらない   | その前に空白を足しません。`:` に接するディレクティブとそれの間にあるのが空白だけで、U+2028 も U+2029 もないときは、その空白を取り除きます。それらから離れたディレクティブの後では、書かれたものが残り、空白とタブの連なりは空白 1 つになります。                                                                                                                                                                                                                                                                                                                                | `accTitle:%%{x}%% %% c` は `accTitle: %%{x}%%%% c` と印字する                                                                                      |
+| `:` に接するものから離れたディレクティブの後の、空白とタブ以外の空白文字で、後にテキストがある              | その空白文字は残り、その後には空白を足しません。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `accTitle: %%{x}%% %%{y}%%`、U+00A0、`T` は書かれたまま残る                                                                                        |
+| `:` に接するディレクティブの後の空白にある U+2028 か U+2029 で、後にテキストがあり、コメント行はない        | その空白は残ります。ただし、`:` に接するディレクティブのうち最後のものに接する空白とタブは空白 1 つにし、なければ足しません。その後には空白を足しません。                                                                                                                                                                                                                                                                                                                                                                                                                       | `accTitle: %%{x}%%`、U+2028、`%%{y}%%T` は書かれたまま残る                                                                                         |
+| U+2028 か U+2029 の後の、空白、改行、ディレクティブだけを挟んだコメント行で、コメント行の後にテキストがある | コメント行の前にある最後のその区切りから、テキストまでは書かれたまま残ります（[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行) を参照）。`:` の後には空白を 1 つ印字します。ただし、`:` と最初のディレクティブかコメントの間に改行があるときは、その空白が残ります。`:` に接するディレクティブとその最後の区切りの間にあるのが、U+2028 や U+2029 を含まない空白だけで、区切りとコメントの間に改行がないときは、その空白を取り除きます。そうでないとき、`:` に接するディレクティブとその区切りの間の空白は、上の行と同じに印字します。 | `accTitle:%%{x}%%`、空白、U+2028、`%% c`、改行、`T` は、`accTitle: %%{x}%%`、U+2028、`%% c`、改行、`T` と印字する                                  |
+| そのようなコメント行で、後が入力の終わりか空行                                                              | コメント行を、区切りとの間のディレクティブと一緒に、独立した行として印字します。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `accTitle:`、U+2028、`%% c` は、`accTitle:` と、次の行の `%% c` に分けて印字する                                                                   |
+| ディレクティブと空白だけ                                                                                    | `:` の後と 2 つのディレクティブの間の空白は空白 1 つにし、最後のディレクティブの後の空白は取り除きます。接しているディレクティブは接したままで、最初のものは `:` に接したままです。ただし、いずれか 2 つのディレクティブの間と、最後のディレクティブの後の両方に空白があるときは、`:` の後と、`:` に接するディレクティブの間に、空白を 1 つ印字します。                                                                                                                                                                                                                         | `accTitle:%%{x}%% %%{y}%%` は書かれたまま残り、後に空白があると `accTitle: %%{x}%% %%{y}%%` と印字する                                             |
+| 閉じていないディレクティブ                                                                                  | 引数の後の空白はディレクティブの一部です。そのため、同じ行で後にテキストがあるときは、その空白は書かれたまま残り、空白 1 つにはしません。次の行をつなぐときは、行にほかに何があっても、この行の印字は [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行) のとおりです。                                                                                                                                                                                                                                                         | `accTitle:%%{wrap foo`、空白 2 つ、`T` は `accTitle: %%{wrap foo`、空白 2 つ、`T` と印字する。`accTitle:%%{wrap foo`、改行、`T` は書かれたまま残る |
 
-[fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-percent-text]
-[fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-semicolon-text]
-[fixture: direction-and-accessibility/acctitle-directives-apart-touching-colon-and-percent-text]
-[test: U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: U+2029 after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: U+2028 inside a directive that touches the colon of an accTitle line of a use case diagram]
-[test: two directives that touch the colon of an accTitle line of a use case diagram before U+2028]
-[test: a tab and U+2029 after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: a no-break space and U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: two spaces and U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: U+2028 before a space and a tab after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: a no-break space before a percent text after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: a no-break space before a semicolon text after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: U+2028 and a comment after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: U+2028 before a semicolon text after a directive that touches the colon of an accTitle line of a use case diagram]
-
-行の中身がディレクティブだけなら、
-`:` に接したままにします（`accTitle:%%{x}%%` と `accTitle:%%{x}%% %%{y}%%`）。
-
-[fixture: direction-and-accessibility/acctitle-directive-alone-touching-colon-kept]
-[fixture: direction-and-accessibility/acctitle-two-directives-alone-touching-colon-kept]
-[fixture: direction-and-accessibility/acctitle-directives-apart-alone-touching-colon-kept]
-[test: U+2028 after a directive that is all an accTitle line of a use case diagram holds]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-and-percent-text]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-and-semicolon-text]
+[fixture:
+direction-and-accessibility/acctitle-directives-apart-touching-colon-and-percent-text]
+[fixture: direction-and-accessibility/acctitle-directive-unclosed-argument-space-kept]
+[test: a no-break space before a percent text after a directive that touches the
+colon of an accTitle line of a use case diagram] [test: a no-break space before
+a semicolon text after a directive that touches the colon of an accTitle line of
+a use case diagram] [test: U+00A0 before a directive that a `%%` text follows in
+an accTitle line of a use case diagram] [test: U+00A0 before a directive that a
+`;` text follows in an accTitle line of a use case diagram] [test: a no-break
+space after a directive apart from the colon of an accTitle line of a use case
+diagram] [test: U+00A0 on both sides of a directive apart from the colon of an
+accTitle line of a use case diagram] [test: U+2028 after a directive apart from
+the colon of an accTitle line of a use case diagram] [test: U+2029 after a
+directive apart from the colon of an accDescr line of a use case diagram] [test:
+U+2028 after a directive that touches the colon of an accTitle line of a use
+case diagram] [test: U+2029 after a directive that touches the colon of an
+accTitle line of a use case diagram] [test: two directives that touch the colon
+of an accTitle line of a use case diagram before U+2028] [test: a tab and U+2029
+after a directive that touches the colon of an accTitle line of a use case
+diagram] [test: a no-break space and U+2028 after a directive that touches the
+colon of an accTitle line of a use case diagram] [test: two spaces and U+2028
+after a directive that touches the colon of an accTitle line of a use case
+diagram] [test: U+2028 before a space and a tab after a directive that touches
+the colon of an accTitle line of a use case diagram] [test: U+2028 before a
+semicolon text after a directive that touches the colon of an accTitle line of a
+use case diagram] [test: U+2028 between a directive at the colon and one that
+touches the text of an accTitle line of a use case diagram] [test: U+2029
+between a directive at the colon and one that touches the text of an accTitle
+line of a use case diagram] [test: U+2028 and a comment after a directive that
+touches the colon of an accTitle line of a use case diagram] [test: U+2028 that
+a comment line starts after stays before a directive of an accTitle line of a
+use case diagram] [test: a space and U+2028 that a comment line starts after
+following a directive that touches the colon of an accTitle line of a use case
+diagram] [test: a no-break space, U+2028, and a line break that a comment line
+removes after a directive that touches the colon of an accTitle line of a use
+case diagram] [test: two U+2028 that a comment line starts after following a
+space and a directive that touches the colon of an accTitle line of a use case
+diagram] [test: U+2028 that a comment line starts after stays in an accTitle
+line of a use case diagram that holds no directive] [test: U+2029 that a comment
+line starts after stays before a directive of an accTitle line of a use case
+diagram] [test: a line break that a comment line removes before two directives
+that start the text of an accTitle line of a use case diagram] [test: a line
+break that a comment line removes before two directives that start the text of
+an accDescr line of a use case diagram] [test: U+2028, a line break, a
+directive, and a comment that nothing follows after the colon of an accTitle
+line of a use case diagram] [test: U+2028 and a comment that nothing follows
+after a directive that touches the colon of an accTitle line of a use case
+diagram] [fixture:
+direction-and-accessibility/acctitle-directive-alone-touching-colon-kept]
+[fixture:
+direction-and-accessibility/acctitle-two-directives-alone-touching-colon-kept]
+[fixture:
+direction-and-accessibility/acctitle-directives-apart-alone-touching-colon-kept]
+[test: U+2028 after a directive that is all an accTitle line of a use case
+diagram holds] [test: U+2028 between two directives that are all an accTitle
+line of a use case diagram holds] [test: a space after two directives that stand
+apart and are all an accTitle line of a use case diagram holds] [test: U+00A0
+before two directives that are all an accTitle line of a use case diagram holds]
 
 `accTitle` か `accDescr` の値の最後にあるディレクティブは、
 タイトルの最後にあるディレクティブと同じに印字します。
