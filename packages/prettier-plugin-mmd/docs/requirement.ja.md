@@ -1145,6 +1145,14 @@ requirementDiagram
 [fixture: direction/text-both-sides-inner-whitespace-kept]
 [fixture: direction/case-one-form]
 
+`direction` と値の間の U+2028 と U+2029 も、下の段落が残す所を除いて、
+その 1 つの空白として印字します。
+[4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、
+単位の間の空白文字にこの形を与えます。
+
+[test: U+2028 between direction and its value in a requirement diagram]
+[test: U+2029 between direction and its value in a requirement diagram]
+
 値が使われる向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
 後ろの文字列が、次の U+2028、U+2029、改行までに `direction` を持ち、
 その後の値を mermaid.js が行の値より先に試す場合です。
@@ -3213,7 +3221,6 @@ U+2028 か U+2029 の後のコメント行は、その行を次の行とつな�
 [test: U+2028 before the colon of a field]
 [test: U+2028 before the arrow of a relationship]
 [test: U+2028 after the name of a relationship]
-[test: U+2028 between direction and its value]
 [test: U+2028 after the colon of accTitle]
 [test: U+2028 inside an accessibility text]
 

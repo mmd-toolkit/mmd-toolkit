@@ -2503,8 +2503,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ER 図は `style` 文と `classDef` 文の記号を方向の行より後に読むので、
   `style A x:y,`、U+2028、`:direction LR` は、
   空白に替えると方向の行として読まれます。
-  class の namespace の本体と、class 図か C4 図で手前の方向の行が勝つ所も、
-  書かれたまま残します。
+  class 図か C4 図で手前の方向の行が勝つ所も、書かれたまま残します。
+  class の namespace の本体の行は方向の行にならないので、
+  そこの隙間はほかの隙間と同じに印字します。
   state 図の方向の行は、U+2028 や U+2029 で区切られていなければ行の全体を取り、
   `TB`、`BT`、`RL`、`LR` の順に試されます。
   そのため、方向の行の後ろの隙間は、
@@ -2538,13 +2539,17 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   flowchart は、そのようなテキストを含み、方向の文でない行を、
   丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
   語の前の隙間は、C4、class、ER、flowchart、requirement の図では、
-  方向の行があるどの行でも、書かれたまま残します。
-  方向の行は、`direction`、空白、その図種の方向の値の並びです。
+  方向の行の `direction` が同じ行で隙間より後ろにあるときに、
+  書かれたまま残します。
+  方向の行は、`direction`、空白、その図種の方向の値の並びで、
   語の中にある場合と、ディレクティブが `direction` を分ける場合も含みます。
   `class A`、U+2028、` direction LR` と、flowchart の `A[`、U+2028、
   ` direction TB]` は、空白に替えると、対象の版すべてで描きが変わります。
   C4 の `title`、U+2028、` direction LR` は、空白に替えると、
   対象のどの版も拒否します。
+  `direction` が隙間より前にある方向の行は、
+  そこの空白を U+2028 や U+2029 と同じに読むので、`direction`、U+2028、
+  `LR` は `direction LR` に印字します。
   class、ER、flowchart、requirement の図の `accDescr` ブロックの中の隙間では、
   印字する行だけを数えます。
   そのため ER、flowchart、requirement の図では、`accDescr {`、U+2028、
@@ -2685,7 +2690,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before a style that starts with a colon in a swimlane style stays]
   [test: U+2028 before a style that starts with a colon in an agentflow classDef stays]
   [test: state multiline Unicode interior]
-  [test: U+2028 before the bracket of a class label with a direction in a namespace stays]
+  [test: U+2028 before the bracket of a class label with a direction in a namespace body]
+  [test: U+2028 between direction and its value in a class diagram]
+  [test: U+2028 between direction and its value in a flowchart subgraph]
   [test: U+2028 before the string of a state statement with a direction in a composite state is a space]
   [test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
   [test: U+2028 before the string of a flowchart accTitle line with a direction stays]
@@ -2845,6 +2852,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: accessibility blocks: flowchart ls-before-a-word-on-a-line-kept-after-a-word]
   [test: accessibility blocks: er ls-before-a-word-after-a-direction-statement-that-moves-converted]
   [test: accessibility blocks: er ls-before-a-string-before-a-direction-on-the-next-line-converted]
+  [test: U+2029 before a class label with a direction in a namespace body]
+  [test: U+2029 between direction and its value in a class diagram]
+  [test: U+2029 between direction and its value in an ER diagram]
+  [test: U+2028 after the title word of a C4 diagram before a direction stays]
 
   [test: quadrant drops U+2028 at the start of a title before a point]
   [test: quadrant drops U+2029 at the start of a title before a point]

@@ -2255,6 +2255,13 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/text-both-sides-inner-whitespace-kept]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
+`direction` と値の間の U+2028 と U+2029 も、下の段落が残す所を除いて、
+その 1 つの空白として印字します。
+[4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、
+単位の間の空白文字にこの形を与えます。
+
+[test: U+2028 between direction and its value in an ER diagram]
+
 値が使われる向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
 後ろの文字列が、次の U+2028、U+2029、改行までに `direction` を持ち、
 その後の値を mermaid.js が行の値より先に試す場合です。
@@ -4889,7 +4896,6 @@ U+2028 を空白に置き換えると、
 [test: U+2028 before the comment of an ER attribute that holds direction and a value]
 [test: U+2028 inside an entity name] [test: U+2029 inside a role name]
 [test: U+2028 before the colon of a role]
-[test: U+2028 between direction and its value]
 [test: U+2028 in the text after a direction]
 [test: U+2028 inside an attribute name]
 [test: ER: a U+2028 inside the name of an entity]

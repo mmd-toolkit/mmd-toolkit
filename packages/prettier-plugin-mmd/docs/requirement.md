@@ -1070,6 +1070,14 @@ direction/text-kept] [fixture: direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture:
 direction/case-one-form]
 
+A U+2028 or U+2029 between `direction` and the value is printed as that one
+space too, except where the next paragraph keeps it, as
+[section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
+whitespace character between two units.
+
+[test: U+2028 between direction and its value in a requirement diagram] [test:
+U+2029 between direction and its value in a requirement diagram]
+
 A U+2028 or U+2029 in a direction line whose value is taken stays where the text
 after it, up to the next U+2028, U+2029, or line break, holds `direction` and
 then a value that mermaid.js tries before the value of the line, also where the
@@ -3125,8 +3133,8 @@ brace of a body] [test: U+2028 inside a name] [test: U+2028 inside a class]
 [test: U+2028 after the keyword of a requirement] [test: U+2028 inside a value]
 [test: U+2029 inside a string] [test: U+2028 before the colon of a field] [test:
 U+2028 before the arrow of a relationship] [test: U+2028 after the name of a
-relationship] [test: U+2028 between direction and its value] [test: U+2028 after
-the colon of accTitle] [test: U+2028 inside an accessibility text]
+relationship] [test: U+2028 after the colon of accTitle] [test: U+2028 inside an
+accessibility text]
 
 A string that a U+2028 or U+2029 follows right away keeps its quotes where a
 comment after the character removes the line feed that ends the line, so that

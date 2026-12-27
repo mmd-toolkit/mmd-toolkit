@@ -2313,6 +2313,13 @@ direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
 [fixture: direction/case-bt-rl-kept]
 
+A U+2028 or U+2029 between `direction` and the value is printed as that one
+space too, except where the next paragraph keeps it, as
+[section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
+whitespace character between two units.
+
+[test: U+2028 between direction and its value in an ER diagram]
+
 A U+2028 or U+2029 in a direction line whose value is taken stays where the text
 after it, up to the next U+2028, U+2029, or line break, holds `direction` and
 then a value that mermaid.js tries before the value of the line, also where the
@@ -5123,9 +5130,9 @@ U+2028 before the comment of an ER attribute] [test: U+2028 before the colon of
 an accTitle line of an ER diagram with direction and a value] [test: U+2028
 before the comment of an ER attribute that holds direction and a value] [test:
 U+2028 inside an entity name] [test: U+2029 inside a role name] [test: U+2028
-before the colon of a role] [test: U+2028 between direction and its value]
-[test: U+2028 in the text after a direction] [test: U+2028 inside an attribute
-name] [test: ER: a U+2028 inside the name of an entity]
+before the colon of a role] [test: U+2028 in the text after a direction] [test:
+U+2028 inside an attribute name] [test: ER: a U+2028 inside the name of an
+entity]
 
 Whitespace that holds U+2028 or U+2029 is also kept where it ends a `~` word of
 an attribute block that would run on where a space, or nothing, stood in its
