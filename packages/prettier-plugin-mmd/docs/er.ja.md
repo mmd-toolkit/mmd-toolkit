@@ -4597,6 +4597,70 @@ U+2028 を空白に置き換えると、
 [test: U+2028 inside an attribute name]
 [test: ER: a U+2028 inside the name of an entity]
 
+U+2028 や U+2029 を含む空白は、空白に置き換えるか取り除くと、
+属性ブロックの `~` の語が先まで伸びる所でも、書かれたまま残します。
+mermaid.js は、この語を、改行、U+2028、U+2029 の手前にある最後の `~` まで、
+空白も含めて 1 つに読みます。
+そのため、`erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n` は、
+行が `;` のために 1 行に残るので（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）、
+空白にすると 2 つの属性が 1 つになります。
+
+[test: U+2028 between two ER attributes whose types hold `~` on a line with a `;`]
+[test: U+2029 between two ER attributes whose types hold `~` on a line with a `;`]
+[test: U+2028 between two ER attributes of a block over several lines whose types hold `~`]
+
+残すのは、その空白の前でこの語が始まり、語が印字される行で、
+語より後ろに `~` がある場合です。
+その行には、語が始まる属性の残りが、整形が属性の中に残す改行まで入ります。
+属性より後ろがその行に入るのは、属性が終わる行が 1 行に残り、
+`~` を印字し始める行も 1 行に残る場合だけです。
+`~` を含む属性や文は、それが始まる行から印字します。
+`{` の後、`accTitle` 文のコロンの前後、空の `accDescr` ブロックの中の隙間も、
+同じ場合に残します。
+
+[test: U+2028 before an ER attribute comment that is one `~` after a type with `~`]
+[test: U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches]
+[test: U+2028 after an ER attribute type with `~` on a line that is not kept]
+[test: U+2028 before the colon of an accTitle that a `~` word of an ER block reaches]
+[test: U+2028 after the colon of an accTitle that a `~` word of an ER block reaches]
+[test: U+2028 in an empty accDescr block that a `~` word of an ER block reaches]
+[test: U+2028 in an ER attribute over lines whose comment holds `~`]
+[test: U+2028 before an empty accDescr block over lines that a `~` word of an ER block reaches]
+[test: U+2028 in an ER attribute over lines whose last line holds a `;` and a later `~`]
+[test: U+2028 in an ER attribute over lines before an accTitle with `~` on its last line]
+[test: U+2028 in an ER attribute before a later attribute over lines that holds `~`]
+[test: U+2028 in an ER attribute before a directive that ends a line and a `~`]
+[test: U+2028 in an ER attribute before a directive line and a `~`]
+[test: U+2028 before a line break that the printer keeps in an ER attribute]
+
+本文のある `accDescr` ブロックは、この語が本文まで伸びる所では、
+波かっこの形のまま残します。
+ほかの所で書き換える `:` の行は、本文の前に改行、U+2028、
+U+2029 を持たないからです。
+
+[test: U+2028 around the text of an accDescr block that a `~` word of an ER block reaches]
+[fixture: er/accessibility-statements/block-after-a-tilde-type-on-its-line-kept]
+[fixture: er/accessibility-statements/block-before-a-tilde-on-the-next-line-written-as-a-line]
+[fixture: er/accessibility-statements/block-before-a-tilde-label-on-its-closing-line-written-as-a-line]
+
+次の場合は、ほかの同じ空白と同じに印字します。
+後ろに `~` がない場合、語と、空白か後ろの `~` との間で整形が改行する場合、
+前の `~` で語が始まらない場合（ブロックの外の名前の中の `~` と、
+コメントの中で空白より後の `~`）、
+名前や文字列の中の U+2028 や U+2029 がすでに語を終わらせる場合です。
+mermaid.js が読む前に取り除くディレクティブの中の `~` は、数えません。
+
+[test: U+2028 after an ER type with `~` that no `~` follows]
+[test: U+2028 before an ER attribute name whose next attribute holds `~`]
+[test: U+2028 in the last ER attribute of a block before an accTitle that holds `~`]
+[test: U+2028 before an ER statement that the printer moves off the line of a `~` word]
+[test: U+2028 before an ER attribute whose only later `~` is in a directive]
+[test: U+2028 after an ER entity name in quotes with `~` outside a block]
+[test: U+2028 after an ER attribute comment with `~` after a space]
+[test: U+2028 after a U+2028 in an ER attribute name that ends a `~` word]
+[test: U+2028 after a U+2028 in an ER attribute comment that ends a `~` word]
+
 実体のヘッダー、subgraph のヘッダー、クラス定義で、
 U+2028 や U+2029 の後にコメント行がある範囲は、
 空白と改行を書かれたまま残します。

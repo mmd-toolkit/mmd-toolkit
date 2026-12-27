@@ -24,6 +24,7 @@ import {
   readGapElement,
   beforeLineBreak,
 } from "./gap.ts"
+import { separatorEndsTildeWord } from "./er-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
@@ -1852,8 +1853,9 @@ export function printBlock<Statement extends Positioned>(
    * The statements of a stretch before which the whitespace with a U+2028 or
    * U+2029 stays as written, since a space there would change the reading:
    * those that a `direction` follows with no other separator between, which a
-   * direction line would read from the statement before; and all the others
-   * together where spaces there would have the line rule ignore another `;`.
+   * direction line would read from the statement before; those where a `~` word
+   * of an ER diagram would run on; and all the others together where spaces
+   * there would have the line rule ignore another `;`.
    * Nothing is printed at the start of a line, so no separator stays there.
    * The other gaps are printed as any gap is (`printInlineGap`).
    */
@@ -1872,14 +1874,18 @@ export function printBlock<Statement extends Positioned>(
       const to = printedStartOf(statement)
       if (!keepsTrailingLineSeparators(source, from, to)) continue
       if (
-        rules.keepsNoSeparatorForDirection !== true &&
-        directionStretchesOf(source, to).some(
-          ([start, end]) => start <= to && to <= end,
-        ) &&
-        !(
-          !followsOpening &&
-          rules.spacesBeforeDirectionLine?.(covered.slice(0, index), statement)
-        )
+        separatorEndsTildeWord(source, from, to) ||
+        (rules.keepsNoSeparatorForDirection !== true &&
+          directionStretchesOf(source, to).some(
+            ([start, end]) => start <= to && to <= end,
+          ) &&
+          !(
+            !followsOpening &&
+            rules.spacesBeforeDirectionLine?.(
+              covered.slice(0, index),
+              statement,
+            )
+          ))
       ) {
         separated.add(statement)
         continue
