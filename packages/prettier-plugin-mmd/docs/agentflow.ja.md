@@ -3150,8 +3150,8 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [fixture: kept-lines/block-opening-gap-before-brace-directive]
 
 [flowchart](./flowchart.ja.md#1-行に-1-文) と同じく、
-そのような行で `{` の前か文の前にディレクティブのあるブロックは、
-まとめて判定します。
+`click` の後のように文が 1 行にまとまったままの行では、
+`{` の前か文の前にディレクティブのあるブロックをまとめて判定します。
 `A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` は、
 2 つのブロックとも波かっこを残し、矢印の前後には空白を入れます。
 
