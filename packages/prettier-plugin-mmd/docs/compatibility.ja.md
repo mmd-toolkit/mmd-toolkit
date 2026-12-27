@@ -18708,6 +18708,9 @@ state 図では、次の所です。
 空の複合状態の、`}` がある行です。
 [行区切り文字](./state.ja.md#行区切り文字)が、
 スペースやタブと同じに印字する所です。
+ER 図では、`~` の語が改行を越えて伸びる所で、
+ディレクティブの後の改行を残します。
+詳しくは [複数行の文](./er.ja.md#複数行の文) を参照してください。
 
 [fixture: sequence/multi-line-statements/breaks-decided-one-by-one]
 [fixture: state/multi-line-statements/brace-after-directive-joined]

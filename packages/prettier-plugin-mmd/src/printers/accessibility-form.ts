@@ -24,7 +24,7 @@ import {
 } from "./kept-lines.ts"
 import {
   findErPercentDirectionLines,
-  separatorEndsTildeWord,
+  gapEndsTildeWord,
 } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
@@ -195,6 +195,10 @@ interface DescriptionBlockParts {
  * that a comment line follows (see `precedesSeparatorOfCommentLine`). The
  * characters in the `omitted` ranges are not printed (the drawing of a box in a
  * treeView), and count as whitespace.
+ *
+ * In an ER diagram it also stays where a `~` word would run on over what the
+ * form with the `:` takes away (docs/er.md, Multi-line statements and Line
+ * separators).
  */
 export function readDescriptionBlock(
   source: Source,
@@ -218,7 +222,16 @@ export function readDescriptionBlock(
   ) {
     return undefined
   }
-  return readBlockText(source, statement, omitted)
+  const block = readBlockText(source, statement, omitted)
+  // The form with the `:` takes away all that stands between the keyword and
+  // the text in one piece, so a `~` word ends there or nowhere, also where each
+  // of the two gaps beside the `{` alone holds what ends it. After the text it
+  // takes no line break away: what follows the block goes to a line of its own.
+  return block !== undefined &&
+    (gapEndsTildeWord(source, block.keyword.range[1], block.value[0]) ||
+      gapEndsTildeWord(source, block.value[1], block.close.range[0]))
+    ? undefined
+    : block
 }
 
 /**
@@ -375,7 +388,6 @@ function readBlockText(
   if (
     holdsLineBreak(spelled) ||
     holdsUnclosedDirective ||
-    gaps.some(([from, to]) => separatorEndsTildeWord(source, from, to)) ||
     (apart &&
       bodiesReadingDirectionLines.has(source.root.body.type) &&
       spelled.toLowerCase().includes("direction")) ||

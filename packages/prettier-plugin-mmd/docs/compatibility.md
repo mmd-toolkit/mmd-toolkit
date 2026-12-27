@@ -18577,7 +18577,9 @@ title and its accessibility statements, and in a state diagram before the `{` of
 a composite state whose opening line is not kept as written (see
 [Composite states](./state.md#composite-states)), on the line of the `}` of an
 empty one, and where [Line separators](./state.md#line-separators) prints it as
-spaces and tabs are. There the line break is joined too.
+spaces and tabs are. There the line break is joined too. In an ER diagram a line
+break after a directive stays where a `~` word would run on over it (see
+[Multi-line statements](./er.md#multi-line-statements)).
 
 [fixture: sequence/multi-line-statements/breaks-decided-one-by-one] [fixture:
 state/multi-line-statements/brace-after-directive-joined] [fixture:

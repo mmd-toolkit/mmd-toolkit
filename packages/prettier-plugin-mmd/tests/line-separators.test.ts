@@ -3213,9 +3213,49 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  A {\n    List~int~ style\n      ":#q~;"\n  }\n',
   ],
   [
+    "U+2028 after a line break of an ER attribute whose comment holds `~`",
+    'erDiagram\nB {\nList~int~ a\n\u2028"x~"\n}\n',
+    'erDiagram\n  B {\n    List~int~ a\n      "x~"\n  }\n',
+  ],
+  [
+    "U+2028 ending an ER attribute name before a line break and a `~`",
+    'erDiagram\nB {\nList~int~ a\u2028\n"x~"\n}\n',
+    'erDiagram\n  B {\n    List~int~ a\u2028 "x~"\n  }\n',
+  ],
+  [
+    "U+2028 before the colon of an accTitle whose value on the next line holds `~`",
+    'erDiagram\nA { List~int~ a "x;" } accTitle\u2028:\nx~\n',
+    'erDiagram\n  A { List~int~ a "x;" } accTitle\u2028: x~\n',
+  ],
+  [
+    "U+2029 inside an empty attribute block before a `~` on its closing line",
+    'erDiagram\nAC {\nVec~c~ a\n"p;" } BC {\u2029\n} accTitle: tail~;\n',
+    'erDiagram\n  AC {\n    Vec~c~ a "p;" } BC {\u2029\n  } accTitle: tail~;\n',
+  ],
+  [
+    "U+2029 in an ER attribute before a direction line that takes `~`",
+    'erDiagram\nZ {\nSet~item~\u2029name\n"k;" } direction\nLR ignored~\n',
+    'erDiagram\n  Z {\n    Set~item~\u2029name "k;" } direction LR ignored~\n',
+  ],
+  [
+    "U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`",
+    'erDiagram\nYY { Vec~z~\u2028a "p;" } accDescr\n{\nbody~\n}\n',
+    'erDiagram\n  YY { Vec~z~\u2028a "p;" } accDescr: body~\n',
+  ],
+  [
     "U+2028 around the text of an accDescr block that a `~` word of an ER block reaches",
     'erDiagram\nA { List~int~ a "x;" } accDescr {\u2028b~\u2028}\n',
     'erDiagram\n  A { List~int~ a "x;" } accDescr {\u2028b~\u2028}\n',
+  ],
+  [
+    "U+2028 after the brace of an ER accDescr block with a text over two lines",
+    "erDiagram\naccDescr {\u2028  x\ny}\nA\n",
+    "erDiagram\n  accDescr { x\n    y}\n  A\n",
+  ],
+  [
+    "U+2028 after the brace of an ER accDescr block with a direction line in its text",
+    'erDiagram\naccDescr {\u2028"heading"\ndirection LR}\nA\n',
+    'erDiagram\n  accDescr { "heading"\n    direction LR}\n  A\n',
   ],
   [
     "U+2028 after an ER type with `~` that no `~` follows",

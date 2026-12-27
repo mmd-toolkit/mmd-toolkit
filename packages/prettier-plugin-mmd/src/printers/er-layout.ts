@@ -48,6 +48,7 @@ import {
   holdsAttributeTildeBefore,
   isDirectionBroughtToTheColon,
   isErLineKept,
+  gapEndsTildeWord,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import type { Source } from "./source.ts"
@@ -174,6 +175,8 @@ export function hasAttributeBlock(
  *   block with a rule that takes the longer, the longer the line is, so a line
  *   that stays as written and holds such a `~` before the `{` could become one
  *   that they do not draw (`holdsAttributeTildeBefore`).
+ * - A `~` word of an attribute before the block can run on to a `~` after the
+ *   `}` (`gapEndsTildeWord`).
  *
  * The statement is then printed as written (docs/er.md, Attribute blocks).
  */
@@ -186,6 +189,7 @@ export function keepsEmptyBlockLines(
   const { opening, closing } = findAttributeBraces(source, statement)
   return (
     spansLinesThatCannotJoin(source, opening.range[0], closing.range[1]) ||
+    gapEndsTildeWord(source, opening.range[1], closing.range[0]) ||
     (isErLineKept(source, opening.range[0]) &&
       holdsAttributeTildeBefore(source, opening.range[0]))
   )

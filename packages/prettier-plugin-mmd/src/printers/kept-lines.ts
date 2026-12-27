@@ -26,6 +26,7 @@ import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
 import {
   erStatementLines,
   isErLineKept,
+  findErTildeBreaks,
   separatorEndsTildeWord,
 } from "./er-kept-lines.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
@@ -4521,14 +4522,17 @@ function findBreaksBesideTrivia(
  *   `findLineFeedAfterDirective`).
  * - The line break before the `{` of a body of a state diagram stays where a
  *   comment touches the `{` (see `isBraceReadWithComment`).
+ *
+ * These are the line breaks of `findKeptBreaks` without those that a `~` word
+ * of an ER diagram keeps, which are decided after these.
  */
-export function findKeptBreaks(
+function findKeptBreaksWithoutTildeWords(
   source: Source,
   start: number,
   end: number,
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
-): ReadonlySet<number> {
+): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
   const kept = findBreaksBesideTrivia(source, start, end, dropsEmptyLinesBefore)
   const lines = readStatementLines(source, start, end)
@@ -4571,6 +4575,29 @@ export function findKeptBreaks(
     const last = lines.at(-1)!.breakBefore
     if (last !== null) kept.add(last)
   }
+  return kept
+}
+
+/**
+ * The line feeds of the statement from `start` to `end` that a printer cannot
+ * turn into whitespace: those of `findKeptBreaksWithoutTildeWords`, and in an
+ * ER diagram those that a `~` word would run on over (see `findErTildeBreaks`).
+ */
+export function findKeptBreaks(
+  source: Source,
+  start: number,
+  end: number,
+  printsColonsSpaced = false,
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
+): ReadonlySet<number> {
+  const kept = findKeptBreaksWithoutTildeWords(
+    source,
+    start,
+    end,
+    printsColonsSpaced,
+    dropsEmptyLinesBefore,
+  )
+  for (const at of findErTildeBreaks(source, start, end)) kept.add(at)
   return kept
 }
 
@@ -5457,7 +5484,9 @@ function keywordAndValueOf(source: Source, statement: Node): Token[] {
 /**
  * Whether the line break of the gap from `from` to `to`, which holds one,
  * inside the ER, requirement, or state statement at `statement`, stays where
- * the statement is printed.
+ * the statement is printed on a line of its own, which no `~` word of an
+ * earlier line reaches. The kept lines ask this, so the breaks that a `~` word
+ * keeps, which ask the kept lines, are not asked for.
  */
 function keepsLineBreakOf(
   source: Source,
@@ -5467,7 +5496,7 @@ function keepsLineBreakOf(
 ): boolean {
   return gapKeepsLineBreak(
     source,
-    findKeptBreaks(source, ...statement),
+    findKeptBreaksWithoutTildeWords(source, ...statement),
     from,
     to,
   )
