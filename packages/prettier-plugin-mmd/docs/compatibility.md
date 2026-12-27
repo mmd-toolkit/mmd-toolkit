@@ -8558,12 +8558,19 @@ draws it in the title that the browser shows as a tooltip (see
 The seven rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`,
 `T\u2028`, `T  \u2028`, `T\u2029`, and `T\u2028  ` of that table are for a line
 that a statement follows directly or after which the text ends, as the same rows
-of the first table are. A line of directives only is not in the table: the
-Langium types print it as written. In a Gantt chart, a user journey, a timeline,
-a quadrant chart, a sequence diagram, and a C4 diagram, the next line that holds
-text is its value, and where no such line follows, mermaid.js rejects it in all
-of them but a sequence diagram. The formatter puts that next line on the line of
-the keyword, after the directives (see
+of the first table are. A line of directives only is not in the table. The
+Langium types leave out the spaces and tabs at the end of such a line. They then
+print one space after a colon that a space or a tab follows, as in
+`accTitle:    %%{x}%%  ` printed `accTitle: %%{x}%%`, except in the lines that
+they keep as written, such as `accTitle:    %%{x}%%  %%{y}%%` (see
+[Accessibility lines](./radar.md#accessibility-lines) for a radar chart), and in
+a line with a comment after a U+2028 or U+2029 (see
+[A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
+In a Gantt chart, a user journey, a timeline, a quadrant chart, a sequence
+diagram, and a C4 diagram, the next line that holds text is its value, and where
+no such line follows, mermaid.js rejects it in all of them but a sequence
+diagram. The formatter puts that next line on the line of the keyword, after the
+directives (see
 [Line breaks after a directive](#line-breaks-after-a-directive)), and where an
 empty line, a comment line, or a line of directives stands between the two, it
 keeps the lines apart and prints the value one level deeper. In a C4 diagram,

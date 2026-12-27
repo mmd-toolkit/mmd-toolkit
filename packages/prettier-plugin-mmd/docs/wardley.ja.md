@@ -929,11 +929,9 @@ title の中の引用符は、閉じていなくてもテキストの文字で�
 題にテキストがあり、そのテキストの前にも中にもディレクティブがなく、
 テキストの中に U+2028 も U+2029 もないとき、題の終わりのディレクティブは、
 その前と後に何があるかで、次のように印字します。
-これらのディレクティブの配置は、行に `;`（コメントの中のものも含み、
-ディレクティブの中のものは除きます）がなく、最初のディレクティブより後では、
-`}%%` が閉じるディレクティブの外にも、
-閉じていないディレクティブの中にも U+2028 と U+2029 がなく、
-次の文までの間の行にも、コメントの中の `;` がないときに限ります。
+これらのディレクティブの配置は、ディレクティブとコメントの外に `;` がなく、
+最初のディレクティブより後では、`}%%` が閉じるディレクティブの外にも、
+閉じていないディレクティブの中にも U+2028 と U+2029 がない行に限ります。
 幅のある空白は、U+000B、U+000C、U+00A0、U+1680、U+2000 から U+200A、U+202F、
 U+205F、U+3000、U+FEFF のどれかです。
 項目 6 が行を分けるときは、ほかの項目はその行に当たりません。
@@ -1010,17 +1008,67 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末に空白を残さないのと同じく、行末の空白を除きます（項目 1）。
 
-テキストの中に U+2028 か U+2029 があるとき、または値がディレクティブだけで、
-行が上のディレクティブの配置の条件を満たすときは、
-最後のディレクティブの後に空白かタブが続けば（その後が行末でもコメントでも）、
-またはディレクティブの間に空白かタブがあれば、行を書かれたままにし、
-項目 3 は適用しません。
-どちらでもなければ、ほかの項目が、
+テキストの前にも中にもディレクティブがない題で、
+テキストの中に U+2028 か U+2029 があるものと、値がディレクティブだけの行では、
+行が上のディレクティブの配置の条件を満たすとき、まず行末の空白とタブを除き、
+残った行で印字の仕方を決めます。
+項目 6 が分けると述べる行は分けます。
+それ以外で次の行は、
+ディレクティブに接するコメントの前に空白を 1 つ置くほかは書かれたままにし、
+項目 3 と 5 は適用しません。
+
+[fixture: title/title-of-directives-only]
+[test: a U+2028 inside a title or accessibility line that one directive ends]
+
+- テキストの中に U+2028 か U+2029 がある行と、
+  最初のディレクティブの前に幅のある空白か U+2028 か U+2029 がある、
+  ディレクティブだけの行のうち、最初のディレクティブより後の、
+  ディレクティブとコメントの外に、空白かタブか幅のある空白があるもの。
+
+  [test: a U+2028 inside a title or accessibility line that two spaced directives end]
+  [test: U+2028 before two spaced directives of a title or accessibility line]
+  [test: a no-break space before two spaced directives of a title or accessibility line]
+  [test: wide spaces after the first directive that ends a title or accessibility text with a U+2028]
+  [test: wide spaces before and after a directive of a title or accessibility line of directives only]
+  [test: a comment that touches the second of two spaced directives of a title or accessibility line]
+
+- それ以外のディレクティブだけの行のうち、2 つのディレクティブの間か、
+  最後のディレクティブとコメントの間に空白かタブがあり、
+  最初のディレクティブより後の、ディレクティブとコメントの外に、
+  幅のある空白がないもの。
+
+  [fixture: title/title-of-directives-only]
+  [test: a wide space in the comment of a title or accessibility line of directives only]
+
+最初のディレクティブの前に幅のある空白も U+2028 も U+2029 もなく、それより後の、
+ディレクティブとコメントの外に幅のある空白がある、ディレクティブだけの行は、
+その幅のある空白から後を、
+ディレクティブに接するコメントの前に空白を 1 つ置くほかは、
+書かれたままにします。
+そのような行で `title` の後に空白かタブが 2 つ以上あれば、
+その幅のある空白より前にある各ディレクティブの前に、
+前のディレクティブに接して書かれていても、空白を 1 つ置き、
+そのうち最後のディレクティブと幅のある空白の間の空白とタブは空白 1 つにします。
+
+[test: touching directives before a wide space of a title or accessibility line]
+[test: spaces before a wide space after the directives of a title or accessibility line]
+[test: spaces after a wide space between the directives of a title or accessibility line]
+[test: a comment that touches a directive after a wide space of a title or accessibility line]
+[test: one space after the keyword before a wide space between the directives of a title or accessibility line]
+
+それ以外の行は、ほかの項目が、
 ほかのテキストの行を印字するのと同じに印字するので、
 ディレクティブの前の空白とタブの連なり（キーワードの後のものも）はそれぞれ空白 1
 つになります。
 
-ディレクティブがあり、コメントの中に `;` がある行は、書かれたままにします。
+[fixture: title/title-of-directives-only]
+
+行に U+2028 も U+2029 もないとき、
+行そのもののコメントの中の `;` は行を変えないので、`;` がそこだけにある行は、
+上の項目どおりに印字します。
+
+[fixture: title/title-directive-then-comment-with-semicolon]
+[fixture: title/title-directives-with-semicolon-inside-and-in-the-next-comment]
 
 `;` のある題は、ほかの図種の題と同じに印字します。
 詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
@@ -2271,17 +2319,66 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末に空白を残さないのと同じく、行末の空白を除きます（項目 1）。
 
-テキストの中に U+2028 か U+2029 があるとき、または値がディレクティブだけで、
-行がそれらの条件を満たすときは、
-最後のディレクティブの後に空白かタブが続けば（その後が行末でもコメントでも）、
-またはディレクティブの間に空白かタブがあれば、行を書かれたままにし、
-項目 3 は適用しません。
-どちらでもなければ、ほかの項目が、
+テキストの前にも中にもディレクティブがない accessibility の行で、
+テキストの中に U+2028 か U+2029 があるものと、値がディレクティブだけの行では、
+行がそれらの条件を満たすとき、まず行末の空白とタブを除き、
+残った行で印字の仕方を決めます。
+題の一覧の項目 6 が分けると述べる行は分けます。
+それ以外で次の行は、
+ディレクティブに接するコメントの前に空白を 1 つ置くほかは書かれたままにし、
+項目 3 と 4 は適用しません。
+
+[fixture: accessibility/acc-of-directives-only]
+[test: a U+2028 inside a title or accessibility line that one directive ends]
+
+- テキストの中に U+2028 か U+2029 がある行と、
+  最初のディレクティブの前に幅のある空白か U+2028 か U+2029 がある、
+  ディレクティブだけの行のうち、最初のディレクティブより後の、
+  ディレクティブとコメントの外に、空白かタブか幅のある空白があるもの。
+
+  [test: a U+2028 inside a title or accessibility line that two spaced directives end]
+  [test: U+2028 before two spaced directives of a title or accessibility line]
+  [test: a no-break space before two spaced directives of a title or accessibility line]
+  [test: wide spaces after the first directive that ends a title or accessibility text with a U+2028]
+  [test: wide spaces before and after a directive of a title or accessibility line of directives only]
+  [test: a comment that touches the second of two spaced directives of a title or accessibility line]
+
+- それ以外のディレクティブだけの行のうち、2 つのディレクティブの間か、
+  最後のディレクティブとコメントの間に空白かタブがあり、
+  最初のディレクティブより後の、ディレクティブとコメントの外に、
+  幅のある空白がないもの。
+
+  [fixture: accessibility/acc-of-directives-only]
+  [test: a wide space in the comment of a title or accessibility line of directives only]
+
+最初のディレクティブの前に幅のある空白も U+2028 も U+2029 もなく、それより後の、
+ディレクティブとコメントの外に幅のある空白がある、ディレクティブだけの行は、
+その幅のある空白から後を、
+ディレクティブに接するコメントの前に空白を 1 つ置くほかは、
+書かれたままにします。
+そのような行でコロンの後に空白かタブがあれば、
+その幅のある空白より前にある各ディレクティブの前に、
+前のディレクティブに接して書かれていても、空白を 1 つ置き、
+そのうち最後のディレクティブと幅のある空白の間の空白とタブは空白 1 つにします。
+
+[test: touching directives before a wide space of a title or accessibility line]
+[test: spaces before a wide space after the directives of a title or accessibility line]
+[test: spaces after a wide space between the directives of a title or accessibility line]
+[test: a comment that touches a directive after a wide space of a title or accessibility line]
+[test: one space after the keyword before a wide space between the directives of a title or accessibility line]
+
+それ以外の行は、ほかの項目が、
 ほかのテキストの行を印字するのと同じに印字するので、
 ディレクティブの前の空白とタブの連なり（キーワードの後のものも）はそれぞれ空白 1
 つになります。
 
-ディレクティブがあり、コメントの中に `;` がある行は、書かれたままにします。
+[fixture: accessibility/acc-of-directives-only]
+
+行に U+2028 も U+2029 もないとき、
+行そのもののコメントの中の `;` は行を変えないので、`;` がそこだけにある行は、
+上の項目どおりに印字します。
+
+[fixture: accessibility/acc-directive-then-comment-with-semicolon]
 
 `;` のある `accTitle:` と `accDescr:` の行は、
 ほかの図種のアクセシビリティの行と同じに印字します。
