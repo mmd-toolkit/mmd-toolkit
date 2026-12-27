@@ -2665,6 +2665,17 @@ U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 [test: agentflow: keeps U+2028 when only a space would hide a `;`]
 
+[flowchart](./flowchart.ja.md#セミコロン) と同じく、
+行に残る `flow` と `global` の `end` の前には、
+空白を足すと mermaid.js が行を違う形で読む所では、空白を書きません。
+`B["style:"];end;C[#x;]` がその例です。
+そのような行でも、矢印の横のような `style` より前の隙間は、
+ほかの行と同じに印字します。
+
+[fixture: semicolons/end-of-a-flow-before-an-entity-kept-against-text]
+[fixture: semicolons/end-of-a-global-before-an-entity-kept-against-text]
+[fixture: semicolons/arrow-spaced-on-a-line-with-a-glued-end]
+
 入力（エスケープ表記）: `"agentflow-beta TB\nA;B;; ;"`。
 
 [fixture: semicolons/semicolons-top]
