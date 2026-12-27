@@ -13151,6 +13151,19 @@ mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
 directive at the start of the right label of the y axis of a quadrant chart, as
 mermaid.js does]
 
+The row of the `accDescr:` line of a use case diagram is for a directive that
+follows a space or a tab after the `:`. A directive that touches the `:` is
+printed as
+[Direction and accessibility](./usecase.md#direction-and-accessibility) says, so
+a no-break space between it and the text does not stay where no U+2028 or U+2029
+stands there, and the runs of the text are printed as one space also where that
+directive holds a line break.
+
+[fixture:
+usecase/direction-and-accessibility/accdescr-directive-over-lines-touching-colon]
+[test: U+00A0 after a directive that touches the colon of an accDescr line of a
+use case diagram]
+
 A member of a class diagram that stands after a directive that holds a `;`, in
 the body of a class and in a line of its own, keeps the runs inside its text:
 some of the versions that count draw a long member with a run otherwise than
