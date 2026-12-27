@@ -602,14 +602,10 @@ export function layoutCommonLine(
     delimiter.range[1] < textEnd &&
     findTriviaBetween(source, delimiter.range[1], textEnd).length > 0
   ) {
-    layout = {
-      ...layout,
-      atoms: [
-        ...layout.atoms,
-        { start: delimiter.range[1], end: textEnd },
-      ].sort((a, b) => a.start - b.start),
-      rules: new Map([...lineRules, [delimiter.range[1], "none"]]),
-    }
+    const atomsWithGap: Atom[] = [
+      ...layout.atoms,
+      { start: delimiter.range[1], end: textEnd },
+    ].sort((a, b) => a.start - b.start)
     // One space is printed before a comment that a directive touches, and the
     // value of that printed line holds the directive, with the whitespace
     // before it as the text. So the directives before that whitespace are
@@ -617,9 +613,14 @@ export function layoutCommonLine(
     if (commentStart !== null && isSeparatedComment(source, commentStart))
       replaceInAtoms(
         source,
-        layout.atoms,
+        atomsWithGap,
         trimmedTextDirectiveEdits(source, [delimiter.range[1], textEnd]),
       )
+    layout = {
+      ...layout,
+      atoms: atomsWithGap,
+      rules: new Map([...lineRules, [delimiter.range[1], "none"]]),
+    }
   }
 
   return layout
