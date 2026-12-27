@@ -1,6 +1,7 @@
 import type { GitgraphDiagram, GitgraphBodyItem } from "@mmd-toolkit/ast"
 import type { FlatHiddenPrinter } from "./flat-hidden-diagram.ts"
 import { createFlatHiddenDiagramPrinter } from "./flat-hidden-diagram.ts"
+import { findKeptTailStart } from "./acc-value-join.ts"
 import {
   layoutGitgraphHeader,
   layoutGitgraphStatement,
@@ -12,5 +13,6 @@ export const gitgraphPrinter: FlatHiddenPrinter =
     type: "GitgraphDiagram",
     ignoredType: "GitgraphIgnoredText",
     header: layoutGitgraphHeader,
+    keptTailStart: findKeptTailStart,
     statement: layoutGitgraphStatement,
   })

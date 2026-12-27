@@ -2168,6 +2168,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\n  subgraph S\n    A["style: #z;"];\u2028 end;B\n',
   ],
   [
+    "U+2028 between a directive and an `end` that starts a kept line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB\n%%{x}%%\u2028end;C[#p;]\n",
+    "flowchart TB\n  subgraph S\n    B\n    %%{x}%%\n  end;C[#p;]\n",
+  ],
+  [
     "the line rule at U+2028 before accDescr with a semicolon after a moved flowchart end",
     'flowchart TD\nsubgraph S;A["style;"];\u2028accDescr {:#x}end;\n',
     'flowchart TD\n  subgraph S;A["style;"]; accDescr: :#x\n  end\n',
@@ -55022,21 +55027,28 @@ describe("accessibility lines after an unparsed removal", () => {
   it("gitgraph: unparsed removal after an empty accessibility line", async () => {
     await expectKept(
       'gitGraph\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\n',
-      'gitGraph\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  commit id: "a"\n',
+      'gitGraph\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\n',
     )
   })
 
   it("gitgraph: later statements after an unparsed removal", async () => {
     await expectKept(
       'gitGraph\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\nbranch   dev\ncommit   id: "b"\n',
-      'gitGraph\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  commit id: "a"\n  branch dev\n  commit id: "b"\n',
+      'gitGraph\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\nbranch   dev\ncommit   id: "b"\n',
     )
   })
 
   it("gitgraph: a statement the second removal takes", async () => {
     await expectKept(
       'gitGraph\naccTitle:\n%%{%%{x}%%y z %% c}%% commit id: "a"\ncommit   id: "b"\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
-      'gitGraph\n  accTitle:\n  %%{%%{x}%%y z %% c}%% commit id: "a"\n  commit   id: "b"\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n',
+      'gitGraph\n  accTitle:\n%%{%%{x}%%y z %% c}%% commit id: "a"\ncommit   id: "b"\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
+    )
+  })
+
+  it("gitgraph: a statement the second removal takes over a line feed", async () => {
+    await expectKept(
+      'gitGraph\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\ncommit id: "a" %% \u2028\ncommit   id: "b"\ncommit   id: "c"\n',
+      'gitGraph\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\ncommit id: "a" %% \u2028\ncommit   id: "b"\ncommit   id: "c"\n',
     )
   })
 })
