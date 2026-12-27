@@ -3414,6 +3414,21 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
+書かれたまま印字する部分の後ろに続く行の残りも、
+そこで改行するか後ろの `;` を落とすとメンバーが欠ける所では、
+同じように残ります ([1 行に 1 文](./flowchart.ja.md#1-行に-1-文) を参照)。
+`flow O` と `A["style:#x"];;flow I` の後の `B["style:#x"];;end end;` の行は、
+書かれたまま残り、`global` の後でも同じです。
+そのような部分が別のそのような部分の内側にあるときは、
+そこでも内側の部分の終わりで行を分けません。
+`flow P` の中の、
+`A["style:#x"];;flow O` と `C["style:#x"];;flow I` の後の
+`B["style:#x"];;end; end end;` の行は、`flow O` の `end` の後で分けます。
+
+[fixture: semicolons/end-kept-after-a-written-member]
+[fixture: semicolons/end-kept-after-a-written-member-of-a-global]
+[fixture: semicolons/line-split-after-the-outer-of-two-written-parts]
+
 そこと同じく、整形が印字しない `;` は、member を与えません。
 `B["style:#x"]; end accDescr {x} ;` の `end` は、自分の行に移ります。
 
