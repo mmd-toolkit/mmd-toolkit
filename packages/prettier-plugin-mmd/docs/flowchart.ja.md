@@ -554,6 +554,28 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
 [fixture: statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
 
+2 行以上にわたるブロックの最後の行で後に続くものを別の行に印字するときは、
+そこにある無視される `;` のうち、その行で読まれるようになるものを印字しません。
+エンティティの名前に接した `;` も、残すとエンティティを閉じるので印字しません。
+`accDescr %%{b}%%`、改行、`{style:#x} subgraph #x;` では、
+ブロックを `accDescr %%{b}%%:` の形に書き、
+`subgraph #x` を `;` なしで印字します。
+`click` があって最後の行の文が 1 行に残るときは、`;` を残します。
+
+[fixture: statements-one-per-line/subgraph-after-block-over-lines]
+[fixture: statements-one-per-line/swimlane-subgraph-after-block-over-lines]
+[fixture: statements-one-per-line/statements-after-block-over-lines]
+[fixture: statements-one-per-line/spaced-semicolon-after-block-over-lines]
+[fixture: statements-one-per-line/title-after-block-over-lines]
+[fixture: statements-one-per-line/second-block-after-block-over-lines]
+[fixture: statements-one-per-line/end-after-second-block-after-block-over-lines]
+[fixture: statements-one-per-line/empty-block-after-block-over-lines]
+[fixture: statements-one-per-line/directive-before-semicolon-after-block-over-lines]
+[fixture: statements-one-per-line/text-end-after-block-over-lines]
+[fixture: statements-one-per-line/statement-after-block-over-three-lines]
+[fixture: statements-one-per-line/joined-line-after-block-over-lines]
+[fixture: statements-one-per-line/joined-statements-after-block-over-lines]
+
 サブグラフの題が行の規則の無視する `;` 1 つで終わり、
 その行でその後ろに空白とタブだけがあるときは、それらを印字しないので、
 ない場合と同じように行を決めます。

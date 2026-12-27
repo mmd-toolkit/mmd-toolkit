@@ -38,7 +38,9 @@ import { changesMemberLists } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findCommentEndingAt,
   findTokensBetween,
+  findTriviaAt,
   findTriviaBetween,
   isInlineWhitespace,
   isLineSeparator,
@@ -1068,6 +1070,41 @@ export function addBlockRewrite(
 }
 
 /**
+ * Where a block written over lines is split after it, the rest of its last
+ * line, up to `end`, is printed on a line of its own, as the layouts print it
+ * also where the block keeps its braces. An ignored `;` that the printed line
+ * would read is left out, as they leave it out: after `subgraph #x`, it would
+ * end an entity, and after a block, it would be a member (docs/flowchart.md,
+ * Statements one per line).
+ */
+function leaveOutSemicolonAfterSplit(
+  source: Source,
+  changes: DescriptionLine,
+  end: number,
+): void {
+  for (const offset of source.ignoredSemicolons) {
+    if (
+      offset < changes.start ||
+      offset >= end ||
+      isIgnoredByLineRule(source, offset, changes.start, end) ||
+      findTriviaAt(source, offset)?.type === "Comment" ||
+      findCommentEndingAt(source, offset + 1) !== undefined
+    )
+      continue
+    if (
+      !changes.rewrites.some(
+        ({ range }) => range[0] <= offset && offset < range[1],
+      )
+    ) {
+      changes.rewrites.push({ range: [offset, offset + 1], replacement: "" })
+      changes.rewrites.sort(compareEdits)
+    }
+    // A `;` that is left out cannot become a part of a block.
+    if (changes.semicolon?.offset === offset) delete changes.semicolon
+  }
+}
+
+/**
  * Only the body of a hidden form can take a `;` without changing its extent.
  * Read through common removals, which can split the marks themselves. A YAML
  * opener ends with a line break and its closer starts a line
@@ -1128,8 +1165,16 @@ export function prepareDescriptionBlocksAndCynefinLines(
   const lines = new Map<number, DescriptionLine>()
   let kept: KeptLines | undefined
 
+  /**
+   * The line that each source line is decided with: a block written over lines
+   * joins them, so what follows it on its last line stands on the printed line
+   * that the block splits.
+   */
+  const joinedTo = new Map<number, number>()
+
   /** Several blocks can share a line. Keep or rewrite them together. */
-  function changesOn(line: number): DescriptionLine {
+  function changesOn(sourceLine: number): DescriptionLine {
+    const line = joinedTo.get(sourceLine) ?? sourceLine
     let changes = lines.get(line)
     if (changes === undefined) {
       changes = { spacing: [], rewrites: [], start: line, decided: line }
@@ -1155,6 +1200,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
       ...graph.keptLines(source),
       splitClosings: graph.blockKeptLines(source).splitClosings,
     }
+    const first = joinedTo.get(line) ?? line
     const changes = changesOn(line)
     const form = descriptionFormOf(source, node, changes.start, kept)
     if (form === undefined) return
@@ -1163,18 +1209,29 @@ export function prepareDescriptionBlocksAndCynefinLines(
       print === "rewrite" ||
       (semicolon !== undefined &&
         print !== "defer" &&
-        !kept?.verbatim.has(line))
+        !kept?.verbatim.has(first))
     ) {
       // After a break, the earlier spacing belongs to another line.
-      if (semicolon !== undefined && changes.start === line && graph)
+      if (semicolon !== undefined && changes.start === first && graph)
         appendItems(changes.spacing, graph.editsBefore(source, node.range[0]))
       appendItems(changes.spacing, form.edits)
     }
-    addBlockRewrite(source, line, changes, node, form, graph?.editsOnSplitLine)
+    addBlockRewrite(source, first, changes, node, form, graph?.editsOnSplitLine)
+    const splitLine = lineStartOf(source, changes.start)
+    if (
+      graph !== undefined &&
+      splitLine !== first &&
+      !kept?.joined.has(splitLine) &&
+      !kept?.verbatim.has(splitLine)
+    )
+      joinedTo.set(splitLine, first)
   })
   for (const [line, changes] of lines) {
-    const end = lineEndOf(source, line)
+    const splitLine = lineStartOf(source, changes.start)
+    const split = joinedTo.get(splitLine) === line
+    const end = lineEndOf(source, split ? splitLine : line)
     decideSemicolons(source, changes, end, end, graph?.editsOnSplitLine)
+    if (split) leaveOutSemicolonAfterSplit(source, changes, end)
   }
 
   /**
@@ -1218,7 +1275,9 @@ export function prepareDescriptionBlocksAndCynefinLines(
   // A line of its own for an `end` also ends the line for the line rule. Only
   // the closings that the layouts move do so.
   const closings = kept?.splitClosings?.some((start) =>
-    lines.has(lineStartOf(source, start)),
+    lines.has(
+      joinedTo.get(lineStartOf(source, start)) ?? lineStartOf(source, start),
+    ),
   )
     ? graph?.blockKeptLines(source)
     : undefined
@@ -1296,7 +1355,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
     ? (graph?.addedBreaks(source) ?? [])
     : []
   for (const at of breaks) {
-    const changes = lines.get(lineStartOf(source, at))!
+    const changes = changesOn(lineStartOf(source, at))
     if (changes.rewrites.some(({ range }) => range[0] <= at && at <= range[1]))
       continue
     changes.rewrites.push({ range: [at, at], replacement: "\n" })

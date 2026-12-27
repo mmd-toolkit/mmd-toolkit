@@ -553,6 +553,28 @@ statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
 [fixture:
 statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
 
+Where what follows a block written over more than one line on its last line is
+printed on lines of its own, an ignored `;` there that would be read on those
+lines is left out, also one that touches the name of an entity and would end it.
+In `accDescr %%{b}%%`, a line break, and `{style:#x} subgraph #x;`, the block is
+written as `accDescr %%{b}%%:`, and `subgraph #x` is printed without the `;`.
+Where a `click` keeps the statements of that last line on one line, the `;`
+stays.
+
+[fixture: statements-one-per-line/subgraph-after-block-over-lines] [fixture:
+statements-one-per-line/swimlane-subgraph-after-block-over-lines] [fixture:
+statements-one-per-line/statements-after-block-over-lines] [fixture:
+statements-one-per-line/spaced-semicolon-after-block-over-lines] [fixture:
+statements-one-per-line/title-after-block-over-lines] [fixture:
+statements-one-per-line/second-block-after-block-over-lines] [fixture:
+statements-one-per-line/end-after-second-block-after-block-over-lines] [fixture:
+statements-one-per-line/empty-block-after-block-over-lines] [fixture:
+statements-one-per-line/directive-before-semicolon-after-block-over-lines]
+[fixture: statements-one-per-line/text-end-after-block-over-lines] [fixture:
+statements-one-per-line/statement-after-block-over-three-lines] [fixture:
+statements-one-per-line/joined-line-after-block-over-lines] [fixture:
+statements-one-per-line/joined-statements-after-block-over-lines]
+
 Where a subgraph title ends in one `;` that the line rule ignores, and only
 spaces and tabs follow it on its line, the line is decided as it is without
 them, since they are not printed.
