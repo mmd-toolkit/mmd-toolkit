@@ -2070,17 +2070,18 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 `B["style"];`、U+2028、`C[":#x;"]` では、ラベルの `;` が消えます。
 そのため、文が同じ行に残る行に `style` か `classDef`、`:`、`#`、
 `;` がこの順にあれば、間に何があっても、
-記号や語の前にある U+2028 と U+2029 を残します。
+文の中で記号や語の前にある U+2028 と U+2029 を残します。
 
 文と文の間と、`;` の前後で残すのは、
 空白を置くと規則が無視する `;` が変わりうる所だけです。
 規則はまず `style` を探し、次に残りの中で `classDef` を探します。
 文字を残すのは、2 つの語のどちらかについて、
-残っている最後の `;` を含む部分より前の部分に、語、`:`、`#`、
+残っている最後の `;` を含む部分より前の部分を合わせた所に、語、`:`、`#`、
 `;` がこの順にあるか、その部分までを合わせるとそうなるのに、
 その部分だけではその語の規則に一致しない場合です。
 印字で落とす `;` は数えません。
-引用符で囲んだ文字列の中の U+2028 と U+2029 は残るので、上の条件は、
+引用符で囲んだ文字列や `accDescr` ブロックの本文などのテキストの中と、
+`%%` コメントの中の U+2028 と U+2029 はそのまま印字するので、上の条件は、
 そうした文字で区切った行の部分ごとに当てはめます。
 ほかの所では、空白を置いても、規則が無視する `;` は変わりません。
 `A;`、U+2028、`B["style:#x;"]` は `A; B["style:#x;"]` と印字します。
@@ -2105,7 +2106,8 @@ subgraph の `end` の後の U+2028 と `B["style:#x;a;"]` は、
 [test: U+2028 before a statement with a space after the colon of its `style:#`, after a label that holds `style`]
 [test: U+2028 before a statement whose colon and hash after `style` stand only after its `;`, after a label that holds `style`]
 [test: U+2028 before a statement with a U+2028 at the end of an edge label, after a label that holds `style`]
-[test: U+2028 between two relationships after a string where a U+2028 parts `style` from `:#`, in a requirement diagram]
+[test: U+2028 between two statements after a string where a U+2028 parts `style` from `:#`, in a flowchart]
+[test: U+2028 between two statements after an accessibility description block where a U+2028 parts `style` from `:#`, in a flowchart]
 [test: U+2028 after the `end` of a subgraph before a `;` that the line rule ignores also with a space, in a flowchart]
 [test: U+2028 after the `end;` of a subgraph before a `;` that the line rule ignores also with a space, in a swimlane diagram]
 [test: U+2028 after the `end` of a flow before a `;` that the line rule ignores also with a space, in an agentflow diagram]

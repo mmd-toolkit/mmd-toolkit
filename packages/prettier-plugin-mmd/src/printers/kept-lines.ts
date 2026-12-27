@@ -5007,8 +5007,9 @@ function joinSegments(
 function withoutDroppedSemicolons(
   source: Source,
   { first, end, semicolons }: PrintedLine,
+  splitsComments = false,
 ): readonly ReadableSegment[] {
-  const segments = readSegments(source, first, end)
+  const segments = readSegments(source, first, end, { splitsComments })
   const dropsEach =
     semicolons === "separate" ||
     (semicolons === "joined" &&
@@ -5053,7 +5054,9 @@ interface ReadableSegment {
  * offset for the gaps it can reach. The replacement whitespace has no source
  * offset and is marked with -1. With `asLineRule`, split also at line breaks
  * and separators inside comments and omit all comment regions, so the
- * comparison sees each line as the line rule does.
+ * comparison sees each line as the line rule does. With `splitsComments`, split
+ * also at the separators inside comments, where the line rule splits a line
+ * that is printed with its comments as written.
  */
 function readSegments(
   source: Source,
@@ -5063,10 +5066,12 @@ function readSegments(
     edits = [],
     omitted,
     asLineRule = false,
+    splitsComments = false,
   }: {
     edits?: readonly TextEdit[]
     omitted?: ReadonlySet<number>
     asLineRule?: boolean
+    splitsComments?: boolean
   } = {},
 ): ReadableSegment[] {
   const trivia = findTriviaBetween(source, start, end)
@@ -5128,7 +5133,7 @@ function readSegments(
       asLineRule
         ? character === "\n" || isLineSeparator(character)
         : isLineSeparator(character) &&
-          (item === undefined || item.range[0] > offset)
+          (splitsComments || item === undefined || item.range[0] > offset)
     ) {
       endSegment(isLineSeparator(character) ? offset : undefined)
       continue
@@ -6720,13 +6725,14 @@ export function spacesCanChangeLineRule(
       type === "FlowchartDiagram" || type === "AgentflowDiagram"
         ? canTakeSemicolonByWord
         : (text, word) => findSemicolonIgnoredByWord(text, word) !== -1
-    // The segments beside a separator that printing keeps never join.
+    // The line rule splits the line at each U+2028 and U+2029, also inside a
+    // comment. Only the segments beside one between tokens can join.
     const runs: string[][] = [[]]
-    for (const segment of withoutDroppedSemicolons(source, line)) {
+    for (const segment of withoutDroppedSemicolons(source, line, true)) {
       runs[runs.length - 1].push(segment.text)
       if (
         segment.separator !== undefined &&
-        isInString(source, segment.separator)
+        !standsBetweenTokens(source, segment.separator)
       )
         runs.push([])
     }
@@ -6736,12 +6742,18 @@ export function spacesCanChangeLineRule(
   return canChange
 }
 
-/** Whether a quoted string holds the character at `offset`: printed as is. */
-function isInString(source: Source, offset: number): boolean {
+/**
+ * Whether the U+2028 or U+2029 at `offset` stands between tokens. The line rule
+ * question takes only such a character as one that a space can replace, and
+ * counts one inside a token or a comment as staying.
+ */
+function standsBetweenTokens(source: Source, offset: number): boolean {
   const { tokens } = source.root
-  const next = findFirstIndex(tokens, (token) => token.range[0] > offset)
-  const token = next > 0 ? tokens[next - 1] : undefined
-  return token?.type === "String" && offset < token.range[1]
+  const token = tokens[findFirstIndex(tokens, (at) => at.range[1] > offset)]
+  return (
+    (token === undefined || token.range[0] > offset) &&
+    findTriviaAt(source, offset) === undefined
+  )
 }
 
 /**

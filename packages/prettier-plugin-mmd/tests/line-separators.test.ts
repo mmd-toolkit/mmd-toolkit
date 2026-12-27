@@ -2957,6 +2957,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\nA["style"];\u2028B -->|x\u2028| C[":#y;"]\n',
     'flowchart TD\n  A["style"];\u2028B -->|x\u2028| C[":#y;"]\n',
   ],
+  [
+    "U+2028 between two statements after a string where a U+2028 parts `style` from `:#`, in a flowchart",
+    'flowchart TD\nA["style\u2028:#x;a;"];\u2028C["d"]\n',
+    'flowchart TD\n  A["style\u2028:#x;a;"]; C["d"]\n',
+  ],
+  [
+    "U+2028 between two statements after an accessibility description block where a U+2028 parts `style` from `:#`, in a flowchart",
+    'flowchart TD\naccDescr {style\u2028:#x;a;}\u2028C["d"]\n',
+    'flowchart TD\n  accDescr {style\u2028:#x;a;} C["d"]\n',
+  ],
 ]
 
 /**
@@ -7403,6 +7413,16 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "U+2028 between two relationships after a string where a U+2028 parts `style` from `:#`, in a requirement diagram",
     'requirementDiagram\na - satisfies -> "style\u2028:#x;a;"\u2028c - satisfies -> "d"\n',
     'requirementDiagram\n  a - satisfies -> "style\u2028:#x;a;" c - satisfies -> "d"\n',
+  ],
+  [
+    "U+2028 between two relationships where a comment holds a U+2028 between `style` and `:#`, in a requirement diagram",
+    'requirementDiagram\na - satisfies -> "style"\u2028b - satisfies -> ":#x;a;" %% style\u2028:#x;a\n',
+    'requirementDiagram\n  a - satisfies -> "style"\u2028b - satisfies -> ":#x;a;" %% style\u2028:#x;a\n',
+  ],
+  [
+    "U+2028 between an accessibility description block where a U+2028 parts `style` from `:#` and a relationship, in a requirement diagram",
+    "requirementDiagram\naccDescr {style\u2028:#x;a;}\u2028a - satisfies -> b\n",
+    "requirementDiagram\n  accDescr {style\u2028:#x;a;} a - satisfies -> b\n",
   ],
 ]
 
@@ -55649,6 +55669,11 @@ describe("a line separator on an agentflow line with semicolons", () => {
       "agentflow: keeps U+2028 between statements to keep a label's `;`",
       'agentflow-beta TB\nB["style"];\u2028C[":#x;"]\n',
       'agentflow-beta TB\n  B["style"];\u2028C[":#x;"]\n',
+    ],
+    [
+      "agentflow: keeps U+2028 between two statements where a comment holds a U+2028 between `style` and `:#`",
+      'agentflow-beta TB\nA["style"];\u2028B[":#x;a;"] %% style\u2028:#x;a\n',
+      'agentflow-beta TB\n  A["style"];\u2028B[":#x;a;"] %% style\u2028:#x;a\n',
     ],
     [
       "agentflow: keeps U+2028 before an `end` of a flow that stays on its line",
