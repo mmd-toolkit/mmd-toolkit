@@ -2428,6 +2428,8 @@ space between a directive and the closing of a namespace]
 [test: U+2028 before the last `:` of a `style` value before a partly backquoted class name]
 [fixture: quotes/name-after-a-direction-in-a-class-statement-kept]
 [fixture: quotes/name-after-a-direction-in-a-comment-kept]
+[fixture: quotes/name-after-a-direction-line-break-that-stays-unquoted]
+[fixture: quotes/name-after-a-direction-line-break-that-stays-before-a-directive-unquoted]
 
 printer は引用符を付けません。
 文法が文字列を要求する箇所では、mermaid.js は引用符のないテキストを拒否します。

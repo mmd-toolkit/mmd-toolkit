@@ -6425,11 +6425,29 @@ function endsDirectionList(source: Source, statement: Node): boolean {
 }
 
 /**
+ * Whether the statement is a direction statement whose line breaks stay, since
+ * it would give another direction on one line (docs/class.md, Multi-line
+ * statements; docs/er.md and docs/requirement.md, Direction). Only the last
+ * statement of a list gives the direction, and only where it is not printed as a
+ * comment.
+ */
+export function keepsDirectionBreaks(
+  source: Source,
+  statement: ClassStatement | ErStatement | RequirementStatement,
+): boolean {
+  return (
+    (statement.type === "ClassDirectionStatement" ||
+      statement.type === "ErDirectionStatement" ||
+      statement.type === "RequirementDirectionStatement") &&
+    endsDirectionList(source, statement) &&
+    directionOnOneLine(source, statement) !== undefined &&
+    !isPrintedAsComment(source, statement)
+  )
+}
+
+/**
  * The layout of a class, an ER, or a requirement statement as it is printed:
- * `layout`, with the line breaks as written in a direction statement that would
- * give another direction on one line (docs/class.md, Multi-line statements;
- * docs/er.md and docs/requirement.md, Direction). Only the last statement of a
- * list gives the direction, and only where it is not printed as a comment. The
+ * `layout`, with the line breaks that `keepsDirectionBreaks` keeps. The
  * functions that lay a statement out do not ask this, since the kept lines ask
  * them (`layoutDirectionStatement`), and which statements are printed as comments
  * depends on the kept lines.
@@ -6439,15 +6457,7 @@ export function withDirectionBreaks(
   statement: ClassStatement | ErStatement | RequirementStatement,
   layout: AtomLayout,
 ): AtomLayout {
-  if (
-    statement.type !== "ClassDirectionStatement" &&
-    statement.type !== "ErDirectionStatement" &&
-    statement.type !== "RequirementDirectionStatement"
-  )
-    return layout
-  return endsDirectionList(source, statement) &&
-    directionOnOneLine(source, statement) !== undefined &&
-    !isPrintedAsComment(source, statement)
+  return keepsDirectionBreaks(source, statement)
     ? { ...layout, lineBreaks: "kept" }
     : layout
 }

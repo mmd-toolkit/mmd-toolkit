@@ -2197,7 +2197,9 @@ backquoted class name] [test: U+2029 before `direction` in a comment after a
 statement before a partly backquoted class name] [test: U+2028 before the last
 `:` of a `style` value before a partly backquoted class name] [fixture:
 quotes/name-after-a-direction-in-a-class-statement-kept] [fixture:
-quotes/name-after-a-direction-in-a-comment-kept]
+quotes/name-after-a-direction-in-a-comment-kept] [fixture:
+quotes/name-after-a-direction-line-break-that-stays-unquoted] [fixture:
+quotes/name-after-a-direction-line-break-that-stays-before-a-directive-unquoted]
 
 The printer adds no quotes. Where the grammar needs a string, mermaid.js rejects
 the text without quotes: `class A["Label"]` is read and `class A[Label]` is
