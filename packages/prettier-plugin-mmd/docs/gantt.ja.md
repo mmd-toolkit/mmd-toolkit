@@ -1168,9 +1168,13 @@ Db はどの区切りでも同じで、区切りの種類は書かれたまま�
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
 
-項目の大文字小文字は残します（mermaid.js が小文字にします）。
+項目の `weekends`、`monday`、`friday` は小文字で印字します。
+mermaid.js はリストを小文字にしてから読み、
+ドキュメントの例はこれらの語を小文字でしか書いていないからです。
+この形は[規則 3](./printed-form.ja.md#3-綴り)が与えます。
+ほかの項目は、例に綴りがないので、大文字小文字を残します。
 
-[fixture: lists/items-case-kept]
+[fixture: lists/items-case-one-form]
 
 キーワードと最初の項目の間と、項目の間のディレクティブは、その位置に残し、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
@@ -1178,9 +1182,15 @@ Db はどの区切りでも同じで、区切りの種類は書かれたまま�
 [fixture: lists/directive-after-keyword]
 [fixture: lists/directive-between-items] [fixture: lists/directive-in-list-runs]
 
-項目のない `,` はそのまま残します。
+空の項目の `,` は、
+何も区切らないので除きます（詳しくは
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照）。
+`includes ,a,` は `includes a`、`excludes a,,b` は `excludes a, b` になります。
+`,` だけのリストは、文にリストが要るので 1 つ残します。
+その `,` の横のディレクティブは、その位置に残ります。
 
-[fixture: lists/empty-items-kept]
+[fixture: lists/empty-items-left-out]
+[fixture: lists/empty-items-beside-directives]
 
 リスト全体が空白だけの場合を除き、リストの末尾の空白は落とします。
 Prettier は、行末の空白とタブを落とすので、

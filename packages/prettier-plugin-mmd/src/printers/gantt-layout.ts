@@ -34,6 +34,7 @@ import {
   trimTextAfterKeyword,
   titleGapRule,
 } from "./statement-rules.ts"
+import { respellingsOf } from "./spelling.ts"
 import type { Source } from "./source.ts"
 import {
   appendSemicolonTail,
@@ -512,10 +513,11 @@ function taskRules(
 }
 
 /**
- * The rules of a list of `includes` or `excludes`: the first item stands
- * after one space, a `,` touches what is before it, and an item stands after
- * one space, also after a `,` (docs/gantt.md, Lists). A list of whitespace
- * only keeps its separator and one character (see `findBlankRemainder`).
+ * The rules of a list of `includes` or `excludes`: the first item stands after
+ * one space, a `,` touches what is before it, and an item stands after one
+ * space, also after a `,` (docs/gantt.md, Lists). Nothing stands before the
+ * place of a `,` that is left out. A list of whitespace only keeps its
+ * separator and one character (see `findBlankRemainder`).
  */
 function listRules(
   source: Source,
@@ -525,9 +527,22 @@ function listRules(
 ): Map<number, GapRule> {
   const rules = new Map<number, GapRule>()
   const itemStarts = new Set(statement.items.map((item) => item.range[0]))
+  // A `,` that is left out prints nothing, so one gap on its two sides holds
+  // the space. Where a directive stands before it, the gap before it does (see
+  // `findGanttListRespellings`).
+  let afterDirective = false
   for (const [index, atom] of atoms.slice(1).entries()) {
+    const holdsDirective = source.text
+      .slice(atoms[index].end, atom.start)
+      .includes("%%")
     if (remainder !== null && atom.start === remainder.start) {
       rules.set(atom.start, "none")
+    } else if (respellingsOf(source).byStart.get(atom.start)?.text === "") {
+      rules.set(atom.start, holdsDirective ? "space" : "none")
+      afterDirective ||= holdsDirective
+      continue
+    } else if (afterDirective) {
+      rules.set(atom.start, holdsDirective ? "after" : "none")
     } else if (itemStarts.has(atom.start) || index === 0) {
       rules.set(atom.start, "space")
     } else {
@@ -538,6 +553,7 @@ function listRules(
       expectValue(token, ",")
       rules.set(atom.start, "none")
     }
+    afterDirective = false
   }
   return rules
 }

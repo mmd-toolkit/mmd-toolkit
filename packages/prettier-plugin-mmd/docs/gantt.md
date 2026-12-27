@@ -1129,9 +1129,13 @@ separator, and the kind of separator is kept as written.
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
 
-The case of the items is kept: mermaid.js lowers it.
+The items `weekends`, `monday`, and `friday` are printed in lower case:
+mermaid.js lowers the list before it reads it, and the examples of its
+documentation write these words only so
+([rule 3](./printed-form.md#3-a-spelling)). Every other item keeps its case,
+since the examples give it no spelling.
 
-[fixture: lists/items-case-kept]
+[fixture: lists/items-case-one-form]
 
 A directive between the keyword and the first item, or between two items, stays
 where it is and is placed as under [Directives](#directives).
@@ -1139,9 +1143,14 @@ where it is and is placed as under [Directives](#directives).
 [fixture: lists/directive-after-keyword] [fixture:
 lists/directive-between-items] [fixture: lists/directive-in-list-runs]
 
-Commas with no item between them stay as written.
+The `,` of an empty item is left out, since it separates nothing (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)):
+`includes ,a,` is `includes a`, and `excludes a,,b` is `excludes a, b`. A list
+of commas alone keeps one, since the statement needs a list. A directive beside
+such a `,` stays where it is.
 
-[fixture: lists/empty-items-kept]
+[fixture: lists/empty-items-left-out] [fixture:
+lists/empty-items-beside-directives]
 
 The whitespace at the end of a list is dropped unless it is the whole list text.
 Prettier removes the spaces and tabs at the end of a line.

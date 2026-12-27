@@ -9,7 +9,7 @@ import { findKeptTailStart } from "./acc-value-join.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
-import { findNodes } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import {
   isDirectionRespelledAsTB,
@@ -558,6 +558,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findFrameNumberRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    findGanttListRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)
@@ -575,6 +576,69 @@ export function respellingsOf(source: Source): SourceRespellings {
     respellingsOfSource.set(source, found)
   }
   return found
+}
+
+/** The items of a list of a Gantt chart that the printer writes in lower case. */
+const ganttListWords: ReadonlySet<string> = new Set([
+  "friday",
+  "monday",
+  "weekends",
+])
+
+/**
+ * Records the respellings of the lists of `includes` and `excludes`: the case
+ * of a word that the examples write, and nothing for the `,` of an empty item,
+ * which separates nothing (docs/gantt.md, Lists). A list of commas alone keeps
+ * one, since the statement needs a list.
+ */
+function findGanttListRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "GanttDiagram") return
+  for (const statement of body.body) {
+    if (
+      statement.type !== "GanttIncludesStatement" &&
+      statement.type !== "GanttExcludesStatement"
+    )
+      continue
+    for (const item of statement.items) {
+      const text = source.text.slice(...item.range)
+      const lower = text.toLowerCase()
+      if (text !== lower && ganttListWords.has(lower))
+        found.set(item.range[0], {
+          end: item.range[1],
+          text: lower,
+        })
+    }
+    const commas: Range[] = []
+    for (
+      let token = findStructuralToken(source, statement.range[0]);
+      token !== undefined && token.range[0] < statement.range[1];
+      token = findStructuralToken(source, token.range[1])
+    ) {
+      if (token.value === ",") commas.push(token.range)
+    }
+    // A comma separates something where an item follows it and one stands
+    // before it, after the comma that was kept last.
+    let itemIndex = 0
+    let separated = 0
+    const kept = commas.filter(([start]) => {
+      const { items } = statement
+      while (itemIndex < items.length && items[itemIndex].range[0] < start)
+        itemIndex++
+      const separates = itemIndex > separated && itemIndex < items.length
+      if (separates) separated = itemIndex
+      return separates
+    })
+    if (statement.items.length === 0) appendItems(kept, commas.slice(0, 1))
+    const keptStarts = new Set(kept.map(([start]) => start))
+    for (const [start, end] of commas) {
+      if (!keptStarts.has(start))
+        found.set(start, { end, text: "", formattedOnly: true })
+    }
+  }
 }
 
 /**
