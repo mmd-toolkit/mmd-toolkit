@@ -1841,6 +1841,11 @@ subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の
 `accDescr {};accDescr {};end` のように、
 無視される `;` が `end` の前に残るときは、
 代わりにほかの `;` を無視されるものとは扱いません。
+その行のスタイルは、印字した形で読みます。
+`A-->click;style A fill:#f00 ; accDescr {} end;` では、
+印字した `style A fill: #f00 ; accDescr {}` の `;` を規則は無視せず、
+`;` の前の空白は残ります。
+`#f00;` は文字参照として読まれるからです。
 
 [fixture:
 semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
@@ -1856,9 +1861,12 @@ semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped]
 [fixture: semicolons/moved-end-separator-style-statement-last]
 [fixture: semicolons/moved-end-separator-style-statement-first]
 [fixture: semicolons/moved-end-ignored-semicolon-on-line-kept-by-value]
+[fixture: semicolons/moved-end-style-color-before-empty-block-space-kept]
 
-`;` の後ろに、行で空白、タブ、そのような `end` だけが続き、文と `;` の間に空白、
-タブ、ディレクティブしかないとき、`;` は印字した行を終えます。
+`;` の後ろに、行で改行にならない空白文字 (空白、タブ、
+改ページなど) とそのような `end` だけが続き、
+文と `;` の間にそのような空白文字とディレクティブしかないとき、
+`;` は印字した行を終えます。
 行の規則は、印字した文字の最後の行から、ディレクティブを除いたものに当てます。
 `fill:#f00` と書いたスタイルは `fill: #f00` と印字するからです。
 ブロックを開く部分が同じ行にあるときは、それも含めます。
@@ -1892,6 +1900,8 @@ semicolons/before-split-closing-swimlane-without-space]
 [fixture: semicolons/before-split-closing-string-over-lines-space-kept]
 [fixture: semicolons/before-split-closing-string-last-line-without-space]
 [fixture: semicolons/before-split-closing-after-nested-block-space-kept]
+[test: a form feed after the `;` before an `end` that leaves its line, in a flowchart]
+[test: a form feed before the `;` before an `end` that leaves its line, in a flowchart]
 
 subgraph の `end` の後ろに、同じ行で、
 外側の subgraph の `end` だけが続くときは、内側の `end` も自分の行に移ります。

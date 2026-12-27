@@ -1866,7 +1866,10 @@ whitespace beside it is printed as around any ignored `;`, as in
 `x["style:#y"]; w; %%{init: {}}%% end;` the statements go to lines of their own,
 so the `;` after `w` only separates statements. Where the ignored `;` stays
 before the `end`, no other `;` is taken for ignored in its place, as in
-`accDescr {};accDescr {};end`.
+`accDescr {};accDescr {};end`. The rule reads the styles of the line as they are
+printed. In `A-->click;style A fill:#f00 ; accDescr {} end;` it ignores no `;`
+of the printed `style A fill: #f00 ; accDescr {}`, and the space before the `;`
+stays, since `#f00;` would read as an entity.
 
 [fixture: semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
 semicolons/moved-end-ignored-semicolon-at-end-of-kept-line-kept] [fixture:
@@ -1880,21 +1883,22 @@ semicolons/moved-end-separator-after-style-statement-before-directive] [fixture:
 semicolons/moved-end-separator-swimlane-before-directive] [fixture:
 semicolons/moved-end-separator-style-statement-last] [fixture:
 semicolons/moved-end-separator-style-statement-first] [fixture:
-semicolons/moved-end-ignored-semicolon-on-line-kept-by-value]
+semicolons/moved-end-ignored-semicolon-on-line-kept-by-value] [fixture:
+semicolons/moved-end-style-color-before-empty-block-space-kept]
 
-A `;` ends the printed line where only spaces, tabs, and such an `end` follow it
-on its line, and only spaces, tabs, and directives stand between the statement
-and it. The line rule is then read on the last line of the printed text, without
-its directives, with the opening of the block where it shares the line, since a
-style written as `fill:#f00` is printed `fill: #f00`. Where the rule ignores the
-`;` there, and mermaid.js needs no space before it, it stands with no space
-before it, as at the end of a written line:
-`x["style:#x;"]-->b@{ shape: rect } ; end;` ends its line with
-`b@{ shape: rect };`. Otherwise a space written before it stays. The space stays
-in `A-->click;style A fill:#f00 ; end;`, where the rule ignores no `;` of the
-printed line and `#f00;` would read as an entity. So it does in `B#35 ;`, after
-an earlier line that holds the only `style:#x` or `classDef:#x`, as of a string
-that runs over lines or of a nested subgraph, in
+A `;` ends the printed line where only whitespace that ends no line, such as a
+space, a tab, or a form feed, and such an `end` follow it on its line, and only
+such whitespace and directives stand between the statement and it. The line rule
+is then read on the last line of the printed text, without its directives, with
+the opening of the block where it shares the line, since a style written as
+`fill:#f00` is printed `fill: #f00`. Where the rule ignores the `;` there, and
+mermaid.js needs no space before it, it stands with no space before it, as at
+the end of a written line: `x["style:#x;"]-->b@{ shape: rect } ; end;` ends its
+line with `b@{ shape: rect };`. Otherwise a space written before it stays. The
+space stays in `A-->click;style A fill:#f00 ; end;`, where the rule ignores no
+`;` of the printed line and `#f00;` would read as an entity. So it does in
+`B#35 ;`, after an earlier line that holds the only `style:#x` or `classDef:#x`,
+as of a string that runs over lines or of a nested subgraph, in
 `x["style: #x;"]-->b@{ shape: rect } ;`, and after a directive, as in
 `b@{ shape: rect } %%{x}%% ;`. A space that a statement ends with, as in
 `style B fill:red, ;`, is part of the statement. In an agentflow diagram,
@@ -1914,7 +1918,9 @@ semicolons/before-split-closing-after-header-directive-space-kept] [fixture:
 semicolons/before-split-closing-link-style-number-color-space-kept] [fixture:
 semicolons/before-split-closing-string-over-lines-space-kept] [fixture:
 semicolons/before-split-closing-string-last-line-without-space] [fixture:
-semicolons/before-split-closing-after-nested-block-space-kept]
+semicolons/before-split-closing-after-nested-block-space-kept] [test: a form
+feed after the `;` before an `end` that leaves its line, in a flowchart] [test:
+a form feed before the `;` before an `end` that leaves its line, in a flowchart]
 
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does

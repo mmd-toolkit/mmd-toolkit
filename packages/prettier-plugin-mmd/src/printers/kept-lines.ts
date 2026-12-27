@@ -86,6 +86,7 @@ import {
   startsMark,
   textRead,
 } from "./source.ts"
+import { findStyleColon } from "./style-text.ts"
 import { collapseRuns } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
@@ -3394,16 +3395,38 @@ function findSemicolonsIgnoredOnCutLines(
 ): ReadonlyMap<number, ReturnType<typeof readSegments>> {
   const cuts = findMovedClosingStarts(source)
   const found = new Map<number, ReturnType<typeof readSegments>>()
+  const spaces = cuts.length === 0 ? [] : findStyleColonSpaces(source)
   for (const first of new Set(cuts.map((cut) => lineStartOf(source, cut)))) {
-    const segments = readSegments(source, first, lineEndOf(source, first)).map(
-      (segment) =>
-        withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
+    const segments = readSegments(source, first, lineEndOf(source, first), {
+      edits: spaces.slice(
+        findFirstIndex(spaces, ({ range }) => range[0] >= first),
+      ),
+    }).map((segment) =>
+      withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
     )
     for (const offset of ignoredSemicolonsIn(cutSegments(segments, cuts))) {
       if (offset >= 0) found.set(offset, segments)
     }
   }
   return found
+}
+
+/**
+ * The spaces that the printer puts after the colons of the styles of a flowchart
+ * or an agentflow diagram, in source order: the line rule matches `fill:#f00 ;`
+ * and not the printed `fill: #f00 ;`, whose `;` ends the statement
+ * (docs/flowchart.md, Semicolons).
+ */
+function findStyleColonSpaces(source: Source): readonly TextEdit[] {
+  return findNodes(source.root.body, isStyleStatement).flatMap(({ styles }) =>
+    styles.flatMap((style) => {
+      if (style === null) return []
+      const after = findStyleColon(source, ...style.range) + 1
+      return after === 0 || isWhitespace(source.text[after])
+        ? []
+        : [{ range: [after, after] as const, replacement: " " }]
+    }),
+  )
 }
 
 /**
