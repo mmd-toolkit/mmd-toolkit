@@ -180,7 +180,9 @@ its own is rejected, since the `;` ends the task text and is taken by no rule.
 So the statements of such a line stay on it, with the whitespace between them
 formatted as anywhere else, and the `;` stays as written; one space separates a
 description block from the following task because the closing `}` already shows
-where the task starts, and a wider gap adds no boundary.
+where the task starts, and a wider gap adds no boundary. For a `;` inside a
+closed directive, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 statements-one-per-line/protected-description-task-gap]
@@ -1620,8 +1622,25 @@ journey
 
 U+2028 and U+2029 are whitespace between the units of a user journey and
 characters of a text. Between statements they are a line break like any
-whitespace: the statements go to lines of their own. A gap inside a statement
-that holds one is printed as written, except where
+whitespace: the statements go to lines of their own. Where the statements of a
+line stay on it instead, as on a
+[line that holds a `;`](./compatibility.md#lines-that-hold-a-), the gap between
+two of them is printed as one space, and stays as written where a space would
+change which `;` the line rule ignores or where it holds a directive. A line
+that is printed as written keeps its gaps too: `accDescr {style:#x;}` followed
+by U+2028 and `section s` stays as it is. A comment line after U+2028 or U+2029
+can join its line to the next, and those lines are kept as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+
+[test: journey: U+2028 between statements on lines of their own] [test: journey:
+U+2028 between statements of a line that holds a `;`] [test: journey: U+2028
+between statements where a space would change the ignored `;`] [test: journey:
+U+2028 between statements after a directive on a line that holds a `;`] [test:
+journey: U+2028 between statements of a line that a comment line joins to the
+next] [test: journey: U+2028 between statements of a line printed as written]
+[test: journey: U+2029 between statements of a line that holds a `;`]
+
+A gap inside a statement that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
 are, and so is a text: a description, a title, a section name, the ignored data,
 and an accessibility text keep them. The examples are written as strings, in

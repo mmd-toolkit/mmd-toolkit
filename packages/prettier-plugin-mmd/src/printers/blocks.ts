@@ -39,7 +39,7 @@ import {
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
-  spacesChangeIgnoredSemicolons,
+  spacesCanChangeLineRule,
   directionStretchesOf,
   isIgnoredAfterPrintedText,
   isIgnoredOnPrintedLineEndingAt,
@@ -1854,8 +1854,8 @@ export function printBlock<Statement extends Positioned>(
    * U+2029 stays as written, since a space there would change the reading:
    * those that a `direction` follows with no other separator between, which a
    * direction line would read from the statement before; those where a `~` word
-   * of an ER diagram would run on; and all the others together where spaces
-   * there would have the line rule ignore another `;`.
+   * of an ER diagram would run on; and those on a line where a space can change
+   * which `;` the line rule ignores.
    * Nothing is printed at the start of a line, so no separator stays there.
    * The other gaps are printed as any gap is (`printInlineGap`).
    */
@@ -1865,8 +1865,6 @@ export function printBlock<Statement extends Positioned>(
     followsOpening: boolean,
   ): ReadonlySet<Statement> {
     const separated = new Set<Statement>()
-    // The other gaps with a separator, for each written line.
-    const gapsByLine = new Map<number, { statement: Statement; gap: Range }[]>()
     for (const [index, statement] of covered.entries()) {
       if (index === 0 && !followsOpening) continue
       const from =
@@ -1885,24 +1883,10 @@ export function printBlock<Statement extends Positioned>(
               covered.slice(0, index),
               statement,
             )
-          ))
-      ) {
-        separated.add(statement)
-        continue
-      }
-      const line = lineStartOf(source, to)
-      const gaps = gapsByLine.get(line) ?? []
-      gaps.push({ statement, gap: [from, to] })
-      gapsByLine.set(line, gaps)
-    }
-    for (const [line, gaps] of gapsByLine) {
-      const changes = spacesChangeIgnoredSemicolons(
-        source,
-        followsOpening ? line : Math.max(line, stretch.start),
-        Math.min(lineEndOf(source, gaps[0].gap[1]), stretch.end),
-        gaps.map(({ gap }) => gap),
+          )) ||
+        spacesCanChangeLineRule(source, to)
       )
-      if (changes) for (const { statement } of gaps) separated.add(statement)
+        separated.add(statement)
     }
     return separated
   }
@@ -2419,10 +2403,13 @@ export function printBlock<Statement extends Positioned>(
     // A kept line takes its indentation when it starts the stretch, including
     // a new diagram line after a comment-ending separator on the same LF line
     // (docs/kanban.md, Indentation; docs/mindmap.md and docs/ishikawa.md, Line
-    // separators).
+    // separators). The stretch before it ends at that separator, or before it
+    // where nothing keeps the part of the line that it is on.
     const keepsIndentation =
       kept.ownIndentation.has(lineStart) &&
-      (offset <= lineStart || rules.diagramLineEnd?.(offset) === offset) &&
+      (offset <= lineStart ||
+        rules.diagramLineEnd?.(offset) === offset ||
+        kept.releases?.(offset) === true) &&
       gap.leading === null
     pushLine({
       ...line,
@@ -2946,6 +2933,7 @@ export function holdsVerbatimLine(
   while (line < end) {
     if (
       kept.verbatim.has(line) &&
+      kept.releases?.(Math.max(start, line)) !== true &&
       !(exceptClosers && isCloserLine(source, line))
     ) {
       return true
@@ -3236,7 +3224,10 @@ function isOnKeptLine(
   position: number,
 ): boolean {
   const line = lineStartOf(source, position)
-  return kept.joined.has(line) || kept.verbatim.has(line)
+  return (
+    (kept.joined.has(line) || kept.verbatim.has(line)) &&
+    kept.releases?.(position) !== true
+  )
 }
 
 /**

@@ -8558,12 +8558,19 @@ draws it in the title that the browser shows as a tooltip (see
 The seven rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`,
 `T\u2028`, `T  \u2028`, `T\u2029`, and `T\u2028  ` of that table are for a line
 that a statement follows directly or after which the text ends, as the same rows
-of the first table are. A line of directives only is not in the table: the
-Langium types print it as written. In a Gantt chart, a user journey, a timeline,
-a quadrant chart, a sequence diagram, and a C4 diagram, the next line that holds
-text is its value, and where no such line follows, mermaid.js rejects it in all
-of them but a sequence diagram. The formatter puts that next line on the line of
-the keyword, after the directives (see
+of the first table are. A line of directives only is not in the table. The
+Langium types leave out the spaces and tabs at the end of such a line. They then
+print one space after a colon that a space or a tab follows, as in
+`accTitle:    %%{x}%%  ` printed `accTitle: %%{x}%%`, except in the lines that
+they keep as written, such as `accTitle:    %%{x}%%  %%{y}%%` (see
+[Accessibility lines](./radar.md#accessibility-lines) for a radar chart), and in
+a line with a comment after a U+2028 or U+2029 (see
+[A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
+In a Gantt chart, a user journey, a timeline, a quadrant chart, a sequence
+diagram, and a C4 diagram, the next line that holds text is its value, and where
+no such line follows, mermaid.js rejects it in all of them but a sequence
+diagram. The formatter puts that next line on the line of the keyword, after the
+directives (see
 [Line breaks after a directive](#line-breaks-after-a-directive)), and where an
 empty line, a comment line, or a line of directives stands between the two, it
 keeps the lines apart and prints the value one level deeper. In a C4 diagram,
@@ -13143,6 +13150,19 @@ directive at the start of the left label of the y axis of a quadrant chart, as
 mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
 directive at the start of the right label of the y axis of a quadrant chart, as
 mermaid.js does]
+
+The row of the `accDescr:` line of a use case diagram is for a directive that
+follows a space or a tab after the `:`. A directive that touches the `:` is
+printed as
+[Direction and accessibility](./usecase.md#direction-and-accessibility) says, so
+a no-break space between it and the text does not stay where no U+2028 or U+2029
+stands there, and the runs of the text are printed as one space also where that
+directive holds a line break.
+
+[fixture:
+usecase/direction-and-accessibility/accdescr-directive-over-lines-touching-colon]
+[test: U+00A0 after a directive that touches the colon of an accDescr line of a
+use case diagram]
 
 A member of a class diagram that stands after a directive that holds a `;`, in
 the body of a class and in a line of its own, keeps the runs inside its text:
@@ -18017,6 +18037,33 @@ quadrant/quotes/texts-that-need-quotes] [fixture:
 quadrant/quotes/texts-before-a-directive] [fixture:
 quadrant/quotes/texts-before-a-semicolon]
 
+In an architecture diagram, a gitGraph, and a Wardley map, where the printer
+puts a first statement that follows the header on a line of its own, a `;` or a
+`%%` before it on the written line keeps none of its quotes: in
+`gitGraph %%{init: {}}%% branch "a"`, where the directive and the statement are
+printed on lines of their own, the branch is printed `branch a`. A `%%` comment
+after the statement on its line keeps them. A hidden form on the line of the
+header, such as the opening of a hidden YAML block, keeps the statement there,
+and then a `;` or a `%%` before it keeps its quotes: the branch of
+`gitGraph %%{init: {}}%% branch "a" ---` stays `branch "a"`, and that of
+`gitGraph branch "a" ---` is printed `branch a`.
+
+[fixture: architecture/quotes/label-after-header-directive] [fixture:
+architecture/quotes/label-after-header-directive-over-lines] [fixture:
+architecture/quotes/label-after-header-directive-before-a-comment-kept]
+[fixture: gitgraph/quotes/reference-after-header-directive] [fixture:
+gitgraph/quotes/reference-after-header-directive-with-semicolon] [fixture:
+wardley/names-and-quotes/name-after-header-directive] [fixture:
+wardley/names-and-quotes/stage-names-after-header-directive] [fixture:
+gitgraph/quotes/reference-on-a-header-line-before-a-hidden-yaml-kept] [fixture:
+gitgraph/quotes/reference-on-a-header-line-before-a-hidden-yaml] [fixture:
+architecture/quotes/label-on-a-header-line-before-a-hidden-yaml-kept] [fixture:
+wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-kept]
+[fixture:
+wardley/names-and-quotes/stage-names-on-a-header-line-before-a-hidden-yaml-kept]
+[fixture:
+wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-after-a-pipeline-brace-kept]
+
 The inputs of the conformance corpus that are counted for a diagram type are
 those that mermaid.js accepts, that no declared divergence makes it read
 otherwise than the specification does, and whose formatted text changes when the
@@ -18543,7 +18590,9 @@ title and its accessibility statements, and in a state diagram before the `{` of
 a composite state whose opening line is not kept as written (see
 [Composite states](./state.md#composite-states)), on the line of the `}` of an
 empty one, and where [Line separators](./state.md#line-separators) prints it as
-spaces and tabs are. There the line break is joined too.
+spaces and tabs are. There the line break is joined too. In an ER diagram a line
+break after a directive stays where a `~` word would run on over it (see
+[Multi-line statements](./er.md#multi-line-statements)).
 
 [fixture: sequence/multi-line-statements/breaks-decided-one-by-one] [fixture:
 state/multi-line-statements/brace-after-directive-joined] [fixture:
@@ -18987,19 +19036,45 @@ diagram] [test: runs before the `;` that the line rule ignores and U+2028 after
 it, in a title of a radar chart]
 
 Both are accepted, so only the diagram shows the change. A line that holds a `;`
-other than one that separates statements or ends a statement therefore keeps its
-statements on it and its `;` where they are, whether the rule applies to it or
-not; the rule does not read the whitespace between other tokens, so that is
-formatted as usual. The semicolon line rule does not read the gaps beside a
-link, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-link one space on each side for spaces and tabs while the semicolons stay in
-place. See [Statements one per line](./flowchart.md#statements-one-per-line).
+outside closed directives, other than one that separates statements or ends a
+statement therefore keeps its statements on it and its `;` where they are,
+whether the rule applies to it or not; the rule does not read the whitespace
+between other tokens, so that is formatted as usual. The semicolon line rule
+does not read the gaps beside a link, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the link one
+space on each side for spaces and tabs while the semicolons stay in place. See
+[Statements one per line](./flowchart.md#statements-one-per-line).
 
 [fixture: flowchart/statements-one-per-line/line-with-semicolon-kept] [fixture:
 flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 [fixture: sequence/comments/semicolon-after-comment-kept] [fixture:
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
+
+Where a line holds no U+2028 or U+2029 and its `;` all stand inside closed
+directives, its statements are split as those of a line without a `;` are, since
+mermaid.js removes the directive before it reads the line. Where the line holds
+another `;` too, or a U+2028 or U+2029, a `;` inside a closed directive can make
+the line keep its statements and its `;`. It does in
+`style A fill:#f00; %%{a;}%%`, in `a %%{a;}%% classDef k fill:#f00; %%{b}%%` in
+a block diagram, and in a flowchart where the line that holds
+`accDescr {x} A[b] %%{a;}%%`, U+2028, and `%% c` stands before an empty line and
+a statement after it.
+
+[fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
+[fixture:
+flowchart/semicolons/ignored-semicolon-before-a-directive-with-a-semicolon-kept]
+[fixture:
+state/composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture:
+treemap/semicolons/ignored-semicolon-after-a-directive-with-a-semicolon-kept]
+[fixture:
+block/semicolons-at-the-end-of-a-style-statement/directive-semicolon-before-a-class-definition-kept]
+[test: flowchart: two statements before a comment line that an empty line
+follows stay on their line] [test: flowchart: two statements before a U+2029 and
+a comment line that an empty line follows stay on their line] [test: flowchart:
+a description block and a style statement that a directive holding U+2028 ends
+stay on their line]
 
 What follows a `;` that the line rule ignores, up to the end of its line, does
 not decide how the text before it is printed, whether it is whitespace, a closed
@@ -22030,7 +22105,8 @@ directive before the first item of a list]
 
 [fixture: gantt/click-statements/call-name-kept-arguments-spaced]
 
-- A line that holds a kept `;`: its statements stay on it.
+- A line that holds a kept `;`: its statements stay on it (see
+  [Lines that hold a `;`](#lines-that-hold-a-)).
 
   [fixture: gantt/statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -22105,7 +22181,8 @@ See [Task data](./journey.md#task-data) and
 
 - A line that holds a kept `;`: its statements stay on it, because splitting the
   statements into lines is rejected in every version that counts (see
-  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
+  and [Lines that hold a `;`](#lines-that-hold-a-)).
 
   [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -22192,10 +22269,11 @@ them as they are written. See [Names](./requirement.md#names),
 
 - A line that holds a kept `;`: its statements stay on it because splitting them
   into lines changes the drawing in some of the versions that count (see
-  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-  A statement written over lines whose last line holds a `;` of the statement
-  after it stays as written too, because joining the lines changes the drawing
-  in some of the versions that count (see
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
+  and [Lines that hold a `;`](#lines-that-hold-a-)). A statement written over
+  lines whose last line holds a `;` of the statement after it stays as written
+  too, because joining the lines changes the drawing in some of the versions
+  that count (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [fixture: requirement/statements-one-per-line/semicolon-line-kept] [fixture:
@@ -22310,7 +22388,8 @@ directive at the start of an event gets after it. See
   [Directives](./flowchart.md#directives). Accessibility lines instead follow
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
   the continuations stand one level deeper than the statement. A line that holds
-  a `;` keeps its statements together.
+  a `;` keeps its statements together (see
+  [Lines that hold a `;`](#lines-that-hold-a-)).
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept] [fixture:
   timeline/statements-one-per-line/ignored-semicolon-line-kept] [fixture:

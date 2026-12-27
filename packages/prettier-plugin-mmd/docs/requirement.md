@@ -1321,7 +1321,8 @@ target of the second relationship is `fg`, while on a line of its own `f;g` is
 the target `f;g`. So the statements of such a line stay on it, with the
 whitespace between them formatted as anywhere else, and the kept `;` stays as
 written. A dropped style terminator lets a preceding block closer and the style
-move to separate lines.
+move to separate lines. For a `;` inside a closed directive, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/dropped-style-terminator-splits-line]
@@ -2911,8 +2912,51 @@ requirementDiagram
 U+2028 and U+2029 are whitespace between the units of a requirement diagram and
 characters of a name, a value, and a string. Between statements they are printed
 as a line break, putting the statements on lines of their own (see
-[Statements one per line](#statements-one-per-line)). A gap inside a statement
-that holds one is printed as written, except where
+[Statements one per line](#statements-one-per-line)). Where the statements of a
+line stay on it instead, as on a
+[line that holds a `;`](./compatibility.md#lines-that-hold-a-), the gap between
+two of them is printed as one space. It stays as written where a space would
+change which `;` the line rule ignores, where it holds a directive, and where
+`direction` follows it on its line, before any other U+2028 or U+2029, and a
+direction value follows that `direction` after whitespace, on the same line or a
+later one, also inside a string: with a space there, mermaid.js can read a
+direction line that takes the statement before the gap too. That last condition
+does not apply between an `accDescr { }` block and a `direction` statement in
+two cases. No direction line takes a block that is printed at the first column
+or that runs over lines as printed, where a line break inside a directive does
+not count. And where only blocks without a text stand before the statement on
+its line, the direction line takes nothing that is read. A line that is printed
+as written keeps its gaps too: `a - satisfies -> "style:#x;"` followed by U+2028
+and `c - satisfies -> "d"` stays as it is. A comment line after U+2028 or U+2029
+can join its line to the next, and those lines are kept as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+
+[test: requirement: U+2028 between relationships on lines of their own] [test:
+requirement: U+2028 between relationships of a line that holds a `;`] [test:
+requirement: U+2028 between relationships where a space would change the ignored
+`;`] [test: requirement: U+2028 between relationships after a directive on a
+line that holds a `;`] [test: requirement: U+2028 before a direction on a line
+that holds a `;`] [test: requirement: U+2028 before a string that holds a
+direction] [test: requirement: U+2028 before another U+2028 and a direction]
+[test: requirement: U+2028 between relationships of a line that a comment line
+joins to the next] [test: requirement: U+2028 between relationships of a line
+printed as written] [test: U+2028 between an accessibility description that
+holds `direction` at the first column and a direction statement in a requirement
+diagram] [test: U+2028 between an accessibility description over lines that
+holds `direction` and a direction statement in a requirement diagram] [test:
+U+2028 between an accessibility description with a U+2028 that becomes a space
+and a direction statement in a requirement diagram] [test: U+2028 between an
+accessibility description with a line break in a directive and a direction
+statement in a requirement diagram] [test: U+2028 between an empty accessibility
+description that starts its line and a direction statement in a requirement
+diagram] [test: U+2028 between an empty accessibility description over lines and
+a direction statement, after a relationship in a requirement diagram] [test:
+U+2028 between an empty accessibility description with a directive over lines
+and a direction statement, after a relationship in a requirement diagram] [test:
+requirement: U+2028 before a direction whose value is on the next line] [test:
+requirement: U+2029 between relationships of a line that holds a `;`]
+
+A gap inside a statement that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
 are, and so is a text: a name, a class, a value, and an accessibility text keep
 them. Rule 1 names no mark for a gap that holds one, so

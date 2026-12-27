@@ -572,7 +572,8 @@ drawn as a state by every version that counts (see
 [fixture: statements-one-per-line/state-names-kept]
 
 A line that holds a kept `;` keeps its statements, as in a flowchart (see
-[Statements one per line](./flowchart.md#statements-one-per-line)); in a state
+[Statements one per line](./flowchart.md#statements-one-per-line) and
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)); in a state
 diagram, a `;` is a character of an id.
 
 [fixture: statements-one-per-line/line-with-semicolon-kept] [fixture:

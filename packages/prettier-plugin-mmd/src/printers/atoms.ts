@@ -1,6 +1,7 @@
 import type { Doc } from "prettier"
 import type { Range } from "@mmd-toolkit/ast"
 import { builders } from "prettier/doc"
+import { findErTildeBreaks } from "./er-kept-lines.ts"
 import type { Gap, InlineGap } from "./gap.ts"
 import {
   endsWithSpaceOrTab,
@@ -481,16 +482,22 @@ export function printAtoms(
             layout.statementEndingGapsBefore,
           )
         : undefined
+      // A line break that a `~` word of an ER diagram would run on over stays
+      // in every layout, also in one that joins the break before an atom.
+      const endsTildeWord =
+        findErTildeBreaks(source, previous.end, atom.start).length > 0
       const gap = readGap(source, previous.end, atom.start, true, {
         omitted: layout.omittedRanges,
         joinedLineFeed:
           lineFeed !== undefined &&
+          !endsTildeWord &&
           !gapHasKeptBreak(keptBreaks, previous.end, atom.start)
             ? lineFeed
             : undefined,
       })
       if (
         gap.breaksLine &&
+        !endsTildeWord &&
         joinsGapBreak(source, layout, keptBreaks, previous.end, atom.start)
       ) {
         if (
