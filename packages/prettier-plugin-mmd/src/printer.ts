@@ -1,6 +1,7 @@
 import type { AstPath, Doc, Options, ParserOptions, Printer } from "prettier"
 import { printer, utils } from "prettier/doc"
 import { visitorKeys } from "@mmd-toolkit/parser"
+import { readPrintedOpenYaml } from "./parser.ts"
 import type { FormattedDocument, MermaidAst } from "./parser.ts"
 import { breakGroups } from "./printers/directive-interior.ts"
 import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
@@ -36,7 +37,11 @@ function documentOf(path: AstPath<MermaidAst>): FormattedDocument {
 function getVisitorKeys(node: MermaidAst): string[] {
   switch (node.type) {
     case "FormattedDocument":
-      return node.keptQuotes === undefined ? ["root"] : ["root", "keptQuotes"]
+      return [
+        "root",
+        ...(node.keptQuotes === undefined ? [] : ["keptQuotes"]),
+        ...(node.keptOpenYaml === undefined ? [] : ["keptOpenYaml"]),
+      ]
     default:
       return [...visitorKeys[node.type]]
   }
@@ -91,8 +96,15 @@ export const mermaidPrinter: Printer<MermaidAst> = {
     if (isPathOfType(path, "FormattedDocument")) {
       const { source } = document
       const { quoteMarks } = source
-      // The layout with the written quotes is printed from a child document.
-      if (quoteMarks === undefined || !path.isRoot) return print("root")
+
+      /** The text of `layout` with the options of this document. */
+      function formattedText(layout: Doc): string {
+        return printer.printDocToString(breakGroups(layout), {
+          printWidth: options.printWidth,
+          tabWidth: options.tabWidth,
+          useTabs: options.useTabs,
+        }).formatted
+      }
 
       /**
        * The layout without its marks, where mermaid.js reads its `"` as in
@@ -100,27 +112,31 @@ export const mermaidPrinter: Printer<MermaidAst> = {
        * printed as written.
        */
       function acceptLayout(layout: Doc, marks: QuoteMarks): Doc | undefined {
-        const { formatted } = printer.printDocToString(breakGroups(layout), {
-          printWidth: options.printWidth,
-          tabWidth: options.tabWidth,
-          useTabs: options.useTabs,
-        })
-        return keepsQuoteReading(source, formatted, marks)
+        return keepsQuoteReading(source, formattedText(layout), marks)
           ? utils.mapDoc(layout, (part) =>
               typeof part === "string" ? removeQuoteMarks(part, marks) : part,
             )
           : undefined
       }
 
-      // The first of the normal layout, the one that keeps the written quotes,
-      // and the written text (docs/compatibility.md, Strings between `"`).
-      return (
-        acceptLayout(print("root"), quoteMarks) ??
-        (document.keptQuotes === undefined
-          ? undefined
-          : acceptLayout(print("keptQuotes"), quoteMarks)) ??
-        utils.replaceEndOfLine(options.originalText)
-      )
+      // The layout with the written quotes is printed from a child document.
+      // Of the others, the first of the normal layout, the one that keeps the
+      // written quotes, and the written text is taken (docs/compatibility.md,
+      // Strings between `"`).
+      const layout =
+        quoteMarks === undefined || path.key === "keptQuotes"
+          ? print("root")
+          : (acceptLayout(print("root"), quoteMarks) ??
+            (document.keptQuotes === undefined
+              ? undefined
+              : acceptLayout(print("keptQuotes"), quoteMarks)) ??
+            utils.replaceEndOfLine(options.originalText))
+      // The layout that keeps what a hidden yaml block leaves open is taken
+      // where 10.9.8 reads that in another way in the normal one.
+      return document.openYaml === undefined ||
+        readPrintedOpenYaml(formattedText(layout)) === document.openYaml
+        ? layout
+        : print("keptOpenYaml")
     }
     // What stands before the diagram body is the same for every diagram
     // type; the body and the nodes below it go to the diagram printer.

@@ -471,15 +471,16 @@ export function writtenTextKeptUpToSeparators(
     diagramTextRules[beforeRoot.body.type]?.keepsCommentLines,
   )
   // The printer selects one set of spellings for the entire diagram. A mix
-  // of the two sets does not count as keeping the written text.
-  if (matchesRespellings(source, after, afterRoot)) return true
-  return (
-    respellingsOf(source).movesOrRemovesQuotes &&
-    matchesRespellings(
-      { ...source, keepsWrittenQuotes: true },
-      after,
-      afterRoot,
-    )
+  // of the sets of two layouts does not count as keeping the written text.
+  return [source, { ...source, keepsOpenYaml: true }].some(
+    (layout) =>
+      matchesRespellings(layout, after, afterRoot) ||
+      (respellingsOf(layout).movesOrRemovesQuotes &&
+        matchesRespellings(
+          { ...layout, keepsWrittenQuotes: true },
+          after,
+          afterRoot,
+        )),
   )
 }
 
