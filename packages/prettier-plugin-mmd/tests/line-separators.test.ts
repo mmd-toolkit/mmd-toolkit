@@ -55416,6 +55416,16 @@ describe("a direction line that starts with %% after another statement on its li
       "erDiagram\n  direction LR\u2028[direction TB]\u2028%% c\nX\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
+      "ER: keeps a direction line that starts with %% where the direction line before stands on a line that starts with U+2028",
+      "erDiagram\n\u2028A direction\nLR direction TB\nB {\n} %% direction TB\n",
+      "erDiagram\n  \u2028A direction\nLR direction TB\n  B {\n  } %% direction TB\n",
+    ],
+    [
+      "ER: puts a direction line that starts with %% on a line of its own where it gives the value of a direction line on a line that starts with U+2028",
+      "erDiagram\n\u2028A direction\nLR direction TB\nB {\n} %% direction LR\n",
+      "erDiagram\n  \u2028A direction\nLR direction TB\n  B {}\n  %% direction LR\n",
+    ],
+    [
       "requirement: keeps a direction line that starts with %% where the line before is printed as written",
       'requirementDiagram\nclass r\n"c;\u2028d" %% direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nelement r {\n}\n',
       'requirementDiagram\n  class r\n"c;\u2028d" %% direction LR\u2028[direction TB]\n  accDescr {\n    a} %% direction TB\n  element r {\n  }\n',

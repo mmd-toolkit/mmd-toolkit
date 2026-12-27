@@ -514,20 +514,25 @@ export function gapEndsTildeWord(
   )
 }
 
-/** The line breaks that stay for a `~` word, of each source, found once. */
-const tildeBreaksBySource = new WeakMap<Source, readonly number[]>()
+/**
+ * The line breaks that stay for a `~` word, found once for the kept lines that
+ * they are read by.
+ */
+const tildeBreaksByKeptLines = new WeakMap<KeptLines, readonly number[]>()
 
 /**
  * The line breaks from `start` to `end` of an ER diagram that stay because a `~`
  * word would run on over them, among those that the printer would take out. Each
  * is decided in turn from the first, against the line after it: a word that a
  * line break kept before, or a U+2028 or U+2029 (see `separatorEndsTildeWord`),
- * ends cannot run on (docs/er.md, Multi-line statements).
+ * ends cannot run on (docs/er.md, Multi-line statements). `given` gives the kept
+ * lines where they are still being found.
  */
 export function findErTildeBreaks(
   source: Source,
   start: number,
   end: number,
+  given?: KeptLines,
 ): readonly number[] {
   if (
     source.root.body.type !== "ErDiagram" ||
@@ -535,10 +540,11 @@ export function findErTildeBreaks(
   ) {
     return []
   }
-  let breaks = tildeBreaksBySource.get(source)
+  const kept = given ?? completeErKeptLines(source)
+  let breaks = tildeBreaksByKeptLines.get(kept)
   if (breaks === undefined) {
-    breaks = decideTildeBreaks(source)
-    tildeBreaksBySource.set(source, breaks)
+    breaks = decideTildeBreaks(source, kept)
+    tildeBreaksByKeptLines.set(kept, breaks)
   }
   return breaks.slice(
     findFirstIndex(breaks, (at) => at >= start),
@@ -547,7 +553,7 @@ export function findErTildeBreaks(
 }
 
 /** The line breaks of `findErTildeBreaks`, in order. */
-function decideTildeBreaks(source: Source): readonly number[] {
+function decideTildeBreaks(source: Source, kept: KeptLines): readonly number[] {
   const words = findTildeWords(source)
   const separators: number[] = []
   const lineEnds: number[] = []
@@ -588,8 +594,8 @@ function decideTildeBreaks(source: Source): readonly number[] {
     const tilde = findOffsetFrom(source, words.tildes, to)
     if (
       tilde < findOffsetFrom(source, lineEnds, to) &&
-      isOnLineOfWord(source, words, word, tilde) &&
-      !startsLineBetween(source, words, word.attributeEnd, at)
+      isOnLineOfWord(source, words, word, tilde, kept) &&
+      !startsLineBetween(source, words, word.attributeEnd, at, kept)
     ) {
       breaks.push(at)
     }
@@ -609,13 +615,14 @@ function startsLineBetween(
   { items }: TildeWords,
   from: number,
   offset: number,
+  kept: KeptLines,
 ): boolean {
   for (
     let index = findFirstIndex(items, (range) => range[0] >= from);
     index < items.length && items[index][0] < offset;
     index++
   ) {
-    if (!isErLineKept(source, items[index][0])) return true
+    if (!isErLineKept(source, items[index][0], kept)) return true
   }
   return false
 }

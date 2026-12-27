@@ -1549,6 +1549,9 @@ mermaid.js がディレクティブをコメント行より先に取り除くた
 印字した形で同じ値になる場合か、値の後の U+2028 か U+2029 を、
 ほかの決まりが空白で印字して、同じ値になる場合です。
 後の場合は、空白を印字します（[方向](#方向)）。
+その文の `direction` と値の間の改行は、印字した形で数えます。
+無視される `;` のそばのように、ほかの決まりで改行が残る所では残り、
+ほかの所では 1 行につなぎます。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 描きは変わりません。
@@ -1596,6 +1599,8 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 statements-one-per-line/percent-direction-after-a-description-block-on-the-line-where-a-class-statement-ends]
 [test: requirement: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
 [fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
+[fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-kept]
+[fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-with-its-value-kept]
 
 前の行で始まる `class` 文がそのような行で終わるときは、
 行を書かれたまま印字します。
