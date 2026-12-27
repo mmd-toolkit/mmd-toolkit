@@ -52,6 +52,7 @@ import {
 } from "./accessibility-lines.ts"
 import {
   diagramTypesWithJisonAccessibilityLines,
+  findKeptTailStart,
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
 import { type TextEdit, spansLinesThatCannotJoin } from "./layout.ts"
@@ -202,6 +203,8 @@ export function readDescriptionBlock(
 ): DescriptionBlockParts | undefined {
   if (
     !isDescriptionBlock(statement) ||
+    // A rewrite before layout would change what the kept text holds.
+    statement.range[0] >= (findKeptTailStart(source) ?? Infinity) ||
     source.verbatimDescriptionLines?.has(
       lineStartOf(source, statement.range[0]),
     ) ||
