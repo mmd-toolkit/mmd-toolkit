@@ -214,9 +214,7 @@ export function layoutContainerHeader(
       // U+2029 are characters of the text there.
       // An ignored `;` goes with the spaces and tabs around it, unless it
       // stays. The spaces and tabs before an unclosed directive stay where no
-      // such `;` is among them: the line of the directive is printed as written
-      // (docs/compatibility.md, A line that a directive that is not closed
-      // joins).
+      // such `;` is among them (docs/agentflow.md, Names and headings).
       const before = readNameBeforeIgnoredSemicolons(source, nameStart, nameEnd)
       const staysAsWritten =
         !source.text.slice(before.end, name.range[1]).includes(";") &&
