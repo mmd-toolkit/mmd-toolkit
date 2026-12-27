@@ -6398,10 +6398,11 @@ function directionRuleOf(source: Source): DirectionLineRule | undefined {
  * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
  * `to` makes a direction line of a line of an `accDescr` block: the gap stands
  * in the block, and a direction line follows `to` on the printed line with no
- * other such character between. The block is printed on an indented line, where
- * the lexer tries the direction line first, also in the diagram types whose
- * marks it reads before a direction line elsewhere. A line terminator before the
- * `{` stays, so a direction line that starts before it does not reach the gap.
+ * other such character between. On an indented line the lexer tries the
+ * direction line first, also in the diagram types whose marks it reads before a
+ * direction line elsewhere; a block that is printed at the first column is read
+ * before any direction line. A line terminator before the `{` stays, so a
+ * direction line that starts before it does not reach the gap.
  */
 export function joinsDescriptionIntoDirectionLine(
   source: Source,
@@ -6413,6 +6414,7 @@ export function joinsDescriptionIntoDirectionLine(
   const read = textRead(source, block.range[0], from)
   const brace = read.indexOf("{")
   if (brace !== -1 && holdsLineTerminator(read.slice(0, brace))) return false
+  if (printsBlockAtFirstColumn(source, block.range[0], false)) return false
   const [, end] = findPrintedLine(source, block, to)
   return startsDirectionSegment(source, to, end)
 }

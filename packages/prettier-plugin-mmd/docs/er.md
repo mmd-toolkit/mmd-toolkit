@@ -1415,7 +1415,9 @@ removes no comment line that starts with `%%{`, so a text that still starts so
 once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
 line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
 U+2029 is printed as written where `{}` would join the line with a direction
-line (see [Line separators](./sequence.md#line-separators)).
+line (see [Line separators](./sequence.md#line-separators)). A block that is
+printed at the first column is printed `{}` there too, since mermaid.js reads it
+before any direction line.
 
 [test: ER: keeps the second of two direction lines where the first block is
 written with the `:`] [test: ER: puts a direction line that starts with %%{ on a
@@ -1424,12 +1426,15 @@ splits on its line] [test: ER: puts a direction line on a line of its own where
 a line that a comment joins gives the same direction] [test: ER: keeps U+2028
 inside an empty description block before a direction line on its line] [test:
 ER: prints {} for an empty description block with U+2028 where the direction
-line leaves its line] [test: ER: keeps a direction line that starts with %% on
-the line of a description block] [test: ER: keeps a direction line that starts
-with %% after an attribute block] [test: ER: keeps a direction line that starts
-with %% after a name with U+2028] [test: ER: keeps a direction line that starts
-with %% on its line in a subgraph] [test: ER: puts a direction line that starts
-with %% on a line of its own where a later direction follows] [test: ER: puts a
+line leaves its line] [test: ER: prints {} for an empty description block with
+U+2028 at the first column before a title that holds a direction] [test: ER:
+keeps U+2028 inside an indented empty description block before a title that
+holds a direction] [test: ER: keeps a direction line that starts with %% on the
+line of a description block] [test: ER: keeps a direction line that starts with
+%% after an attribute block] [test: ER: keeps a direction line that starts with
+%% after a name with U+2028] [test: ER: keeps a direction line that starts with
+%% on its line in a subgraph] [test: ER: puts a direction line that starts with
+%% on a line of its own where a later direction follows] [test: ER: puts a
 direction line that starts with %% on a line of its own where it gives the
 direction that the diagram has] [test: ER: keeps a direction line with TB that
 starts with %% on its line in a subgraph] [test: ER: keeps a direction line over

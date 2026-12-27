@@ -1573,7 +1573,9 @@ starts so once its directives are removed, as `%%{ }%%` does, keeps nothing
 together. On a line that stays in this way, an empty `accDescr` block that holds
 a U+2028 or a U+2029 is printed as written where `{}` would join the line with a
 direction line (see [Line separators](./sequence.md#line-separators)), and a
-name keeps its quotes, as on every line that is kept.
+name keeps its quotes, as on every line that is kept. A block that is printed at
+the first column is printed `{}` there too, since mermaid.js reads it before any
+direction line.
 
 [test: requirement: keeps the second of two direction lines after blocks with a
 directive] [test: requirement: keeps a direction line that a directive with a
@@ -1582,27 +1584,30 @@ lines that starts with %% on a line of its own where it gives the direction that
 the diagram has] [test: requirement: keeps a direction line where a line that a
 comment joins gives another direction] [test: requirement: keeps U+2029 inside
 an empty description block after a closing brace before a direction line] [test:
-requirement: keeps the quotes of a name on the line of a direction line that
-stays] [test: requirement: keeps a direction line that starts with %% on the
-line of a description block] [test: requirement: keeps a direction line that
-starts with %% after a description block over lines] [test: requirement: keeps a
-direction line that starts with %% after a relationship] [test: requirement:
-keeps a direction line with a directive before %% on its line] [test:
-requirement: keeps a direction line that starts with %% after a description
-block with a directive] [test: requirement: puts a direction line that starts
-with %%{ on a line of its own] [test: requirement: puts a direction line with a
-word before it on a line of its own] [test: requirement: puts a direction line
-that starts with %% on a line of its own where a later direction follows] [test:
-requirement: puts a direction line that starts with %% on a line of its own
-where it gives the direction that the diagram has] [test: requirement: keeps
-only the last of two direction lines that start with %% on its line] [test:
-requirement: keeps a direction line over lines that starts with %%] [test:
-requirement: keeps the last direction line where an earlier one stays by a `;`]
-[test: requirement: puts a direction line on a line of its own where an earlier
-one that stays gives the same direction] [test: requirement: puts a direction
-line that starts with %% on a line of its own where a space gives its value to
-the line before] [test: requirement: keeps a direction line that starts with %%
-that a line break beside a directive splits] [test: requirement: puts a
+requirement: prints {} for an empty description block with U+2029 at the first
+column before a title that holds a direction] [test: requirement: keeps U+2029
+inside an indented empty description block before a title that holds a
+direction] [test: requirement: keeps the quotes of a name on the line of a
+direction line that stays] [test: requirement: keeps a direction line that
+starts with %% on the line of a description block] [test: requirement: keeps a
+direction line that starts with %% after a description block over lines] [test:
+requirement: keeps a direction line that starts with %% after a relationship]
+[test: requirement: keeps a direction line with a directive before %% on its
+line] [test: requirement: keeps a direction line that starts with %% after a
+description block with a directive] [test: requirement: puts a direction line
+that starts with %%{ on a line of its own] [test: requirement: puts a direction
+line with a word before it on a line of its own] [test: requirement: puts a
+direction line that starts with %% on a line of its own where a later direction
+follows] [test: requirement: puts a direction line that starts with %% on a line
+of its own where it gives the direction that the diagram has] [test:
+requirement: keeps only the last of two direction lines that start with %% on
+its line] [test: requirement: keeps a direction line over lines that starts with
+%%] [test: requirement: keeps the last direction line where an earlier one stays
+by a `;`] [test: requirement: puts a direction line on a line of its own where
+an earlier one that stays gives the same direction] [test: requirement: puts a
+direction line that starts with %% on a line of its own where a space gives its
+value to the line before] [test: requirement: keeps a direction line that starts
+with %% that a line break beside a directive splits] [test: requirement: puts a
 direction line that starts with %% and holds a directive with a line break on a
 line of its own] [test: requirement: keeps a direction line that starts with %%
 where the line before is printed as written] [test: requirement: keeps a

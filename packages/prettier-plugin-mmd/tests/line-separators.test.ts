@@ -56581,6 +56581,26 @@ describe("a direction line that the printed line must keep reading", () => {
       "erDiagram\n  A\n  accDescr {}\n  %% direction TB\n",
     ],
     [
+      "ER: prints {} for an empty description block with U+2028 at the first column before a title that holds a direction",
+      "erDiagram\naccDescr {\u2028}accTitle: style:#a direc;tion LR\n",
+      "erDiagram\naccDescr {}accTitle: style:#a direc;tion LR\n",
+    ],
+    [
+      "ER: keeps U+2028 inside an indented empty description block before a title that holds a direction",
+      "erDiagram\n  accDescr {\u2028}accTitle: style:#a direc;tion LR\n",
+      "erDiagram\n  accDescr {\u2028}accTitle: style:#a direc;tion LR\n",
+    ],
+    [
+      "requirement: prints {} for an empty description block with U+2029 at the first column before a title that holds a direction",
+      "requirementDiagram\naccDescr {\u2029}accTitle: direction LR\n",
+      "requirementDiagram\naccDescr {}accTitle: direction LR\n",
+    ],
+    [
+      "requirement: keeps U+2029 inside an indented empty description block before a title that holds a direction",
+      "requirementDiagram\n  accDescr {\u2029}accTitle: direction LR\n",
+      "requirementDiagram\n  accDescr {\u2029}accTitle: direction LR\n",
+    ],
+    [
       "class: prints {} for an empty description block with U+2028 before a direction line",
       "classDiagram\naccDescr {\u2028} direction LR\nclass A\n",
       "classDiagram\n  accDescr {} direction LR\n  class A\n",

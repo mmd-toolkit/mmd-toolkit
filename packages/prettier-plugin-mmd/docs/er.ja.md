@@ -1340,6 +1340,8 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 このように残る行では、U+2028 や U+2029 を持つ空の `accDescr` ブロックは、
 `{}` にすると行が方向の行とつながる場合、
 書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)）。
+1 列目に印字するブロックは、mermaid.js が方向の行より先に読むので、
+そこでも `{}` と印字します。
 
 [test: ER: keeps the second of two direction lines where the first block is written with the `:`]
 [test: ER: puts a direction line that starts with %%{ on a line of its own]
@@ -1347,6 +1349,8 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: ER: puts a direction line on a line of its own where a line that a comment joins gives the same direction]
 [test: ER: keeps U+2028 inside an empty description block before a direction line on its line]
 [test: ER: prints {} for an empty description block with U+2028 where the direction line leaves its line]
+[test: ER: prints {} for an empty description block with U+2028 at the first column before a title that holds a direction]
+[test: ER: keeps U+2028 inside an indented empty description block before a title that holds a direction]
 [test: ER: keeps a direction line that starts with %% on the line of a description block]
 [test: ER: keeps a direction line that starts with %% after an attribute block]
 [test: ER: keeps a direction line that starts with %% after a name with U+2028]

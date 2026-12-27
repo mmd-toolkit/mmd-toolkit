@@ -2688,8 +2688,9 @@ class/lex-direction-line-value-next-line]
 
 A line of `direction` that ends with a `;` that the line rule ignores, as
 `style:#a direction;` does, is joined with one space before the value where no
-directive stands between `direction` and the value: mermaid.js reads
-`direction;LR` without that `;` as `directionLR`, which is no direction line.
+directive stands between `direction` and the value and the line rule ignores the
+same `;` in the joined line: mermaid.js reads `direction;LR` without that `;` as
+`directionLR`, which is no direction line.
 
 [fixture:
 multi-line-statements/direction-value-after-an-ignored-semicolon-spaced]
@@ -2827,17 +2828,22 @@ whitespace before the first line break of each gap is retained; joining regions
 keep the whole statement as written, apart from the part of a block's opening
 line up to its `{` where
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
-formats it. A `;` does not keep a statement over several lines from being
-joined: no `;` separates statements in a class diagram, and the first line of
-such a statement holds only its keyword, so joining its lines cannot change
-which `;` the line rule ignores. The colon after `accTitle` or `accDescr` gives
-a key its value, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-joins an ordinary next-line value with one space after that colon. A `;` inside
-the value remains part of it.
+formats it. No `;` separates statements in a class diagram, and the first line
+of a statement other than a direction statement holds only its keyword, so
+joining its lines cannot change which `;` the line rule ignores: a `;` does not
+keep them from being joined. The first line of a direction statement can hold a
+`;` before its end, as said above, so its line break stays where one line would
+change which `;` the line rule ignores: `style:#a direction;`, a line break, and
+`LR style:#b x;` stays on two lines. The colon after `accTitle` or `accDescr`
+gives a key its value, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins an ordinary
+next-line value with one space after that colon. A `;` inside the value remains
+part of it.
 
 [test: class: a block opening before a comment region] [fixture:
 multi-line-statements/semicolon-value-joined] [fixture:
-multi-line-statements/comment-inside-kept] [fixture:
+multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
+[fixture: multi-line-statements/comment-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/comment-inside-title-kept] [corpus fixture:
 class/lex-directive-in-string-spaces]

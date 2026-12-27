@@ -2917,8 +2917,8 @@ class 図では、改行は文を終えます。
 [corpus fixture: class/lex-direction-line-value-next-line]
 
 `style:#a direction;` のように、`direction` の行が、
-無視される `;` で終わるときは、`direction` と値の間にディレクティブがなければ、
-値の前に空白を 1 つ置いてつなぎます。
+無視される `;` で終わるときは、`direction` と値の間にディレクティブがなく、
+つないだ行でも同じ `;` が無視されるなら、値の前に空白を 1 つ置いてつなぎます。
 `;` を除いた `direction;LR` は `directionLR` となり、
 mermaid.js が方向の行として読まないためです。
 
@@ -3033,10 +3033,12 @@ mermaid.js が行の最後の `direction` を取るからです。
 ブロックの開始行の `{` までの部分を
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 が整形する場合は除きます。
-`;` があるだけでは、複数行に書かれた文をつなぐ妨げにはなりません。
-class では文の区切りに `;` を使えず、
-そのような文の最初の行にはキーワードしかないので、行をつないでも、
-行の規則が無視する `;` は変わりません。
+class では文の区切りに `;` を使えません。
+向きの指定のほかの文は、最初の行にキーワードしかないので、行をつないでも、
+行の規則が無視する `;` は変わらず、`;` があってもつなぎます。
+向きの指定の文は、上で述べたとおり、最初の行に `;` を持つことがあります。
+1 行にすると行の規則が無視する `;` が変わる所では、改行を残します。
+`style:#a direction;`、改行、`LR style:#b x;` は 2 行のままです。
 `accTitle` と `accDescr` の `:` は、キーに値を与えるコロンなので、
 通常の次行の値を同じ行につなげ、`:` の後に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -3044,6 +3046,7 @@ class では文の区切りに `;` を使えず、
 
 [test: class: a block opening before a comment region]
 [fixture: multi-line-statements/semicolon-value-joined]
+[fixture: multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: multi-line-statements/comment-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
 [fixture: multi-line-statements/comment-inside-title-kept]
