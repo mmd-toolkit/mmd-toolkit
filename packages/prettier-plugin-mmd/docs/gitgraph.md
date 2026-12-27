@@ -73,7 +73,9 @@ gitgraph/header/yaml-colon-after-inline-directive] [fixture:
 gitgraph/header/yaml-colon-after-directive] [fixture:
 gitgraph/header/yaml-colon-after-nested-directive] [fixture:
 gitgraph/header/yaml-colon-after-unclosed-directive] [fixture:
-gitgraph/header/header-yaml-colon-on-its-own-line] [corpus fixture:
+gitgraph/header/yaml-colon-after-unclosed-directive-and-argument] [fixture:
+gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end]
+[fixture: gitgraph/header/header-yaml-colon-on-its-own-line] [corpus fixture:
 gitgraph/header-hidden-before-colon]
 
 Hidden gaps and protected header/body groups retain their source boundaries.

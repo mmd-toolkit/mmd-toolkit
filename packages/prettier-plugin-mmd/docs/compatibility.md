@@ -19936,12 +19936,24 @@ followed by a no-break space on a kanban column] [test: a colon and no argument
 followed by U+3000 on a kanban card] [test: a spaced colon and no argument
 followed by a form feed on a kanban card]
 
-The formatter leaves it out too where it ends the line itself, before something
-that follows the directive on its line: an `end` or a `}` that closes a block,
-an `else`, `and`, or `option` line of a `sequence` diagram, and the `}` of an
-`accDescr` block where that `}` moves to a line of its own (see
-[Description block indentation](#description-block-indentation)). So
-`%%{wrap x end` is printed `%%{wrap x` and, on the next line, `end`.
+The formatter leaves it out too where it ends the line itself although the
+source has something after the directive on its line:
+
+- an `end` or a `}` that closes a block;
+- an `else`, `and`, or `option` line of a `sequence` diagram;
+- the `}` of an `accDescr` block, where that `}` moves to a line of its own (see
+  [Description block indentation](#description-block-indentation));
+- the statement that stands on the header line of a `treemap` or `venn` diagram;
+- a statement after directives that are printed on a line of their own, as in
+  `pie %%{wrap}%% %%{wrap x "A": 1`;
+- the second of two statements on one line of a `venn` diagram;
+- a `;` that is left out, on a line that is otherwise printed as written;
+- the `:` after a hidden YAML block of a `gitGraph` diagram, which is left out
+  (see [Header](./gitgraph.md#header));
+- a node of a `treeView` diagram that moves to a line of its own;
+- the `)` of a `railroad` call that is printed over several lines.
+
+So `%%{wrap x end` is printed `%%{wrap x` and, on the next line, `end`.
 
 [fixture: flowchart/directives/unclosed-directive-before-end] [fixture:
 flowchart/directives/swimlane-unclosed-directive-before-end] [fixture:
@@ -19961,11 +19973,21 @@ flowchart/directives/unclosed-directive-before-description-closing-brace]
 flowchart/directives/unclosed-directive-alone-before-description-closing-brace]
 [fixture:
 sequence/directives/unclosed-directive-before-description-closing-brace]
-[fixture: sequence/directives/unclosed-directive-before-separator] [test: a
+[fixture: sequence/directives/unclosed-directive-before-separator] [fixture:
+treemap/directives/unclosed-directive-before-node-after-header] [fixture:
+venn/directives/unclosed-directive-before-statement-after-header] [fixture:
+venn/directives/unclosed-directive-before-second-statement-on-line] [fixture:
+gitgraph/header/yaml-colon-after-unclosed-directive-and-argument] [test: a
 no-break space that a directive takes before an end] [test: a form feed that a
 directive takes before an end] [test: a U+2028 that a directive takes before an
 end] [test: a U+2028 after free text before an end] [test: a U+2029 that a
 directive takes before an end] [test: a U+2029 after free text before an end]
+[fixture:
+gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end] [test:
+a no-break space before a semicolon that is left out on a kept line] [test: a
+no-break space before a statement after directives on the header line] [test: a
+no-break space before a treeView node that moves to the next line] [test: a
+no-break space before the closing of a railroad call that breaks]
 
 ## A `;` that the line rule ignores before the value of its statement
 
