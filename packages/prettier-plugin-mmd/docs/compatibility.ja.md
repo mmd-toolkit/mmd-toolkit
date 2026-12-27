@@ -19091,7 +19091,7 @@ mermaid.js が、行を読む前にディレクティブを取り除くためで
 `style A fill:#f00; %%{a;}%%`、
 block 図の `a %%{a;}%% classDef k fill:#f00; %%{b}%%`、
 flowchart 図で `accDescr {x} A[b] %%{a;}%%`、U+2028、
-`%% c` がある行の後ろに空行が続く場合がそうです。
+`%% c` がある行の後ろに空行と文が続く場合がそうです。
 
 [fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
 [fixture: flowchart/semicolons/ignored-semicolon-before-a-directive-with-a-semicolon-kept]

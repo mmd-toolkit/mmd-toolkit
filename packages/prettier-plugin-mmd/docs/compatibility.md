@@ -18954,7 +18954,8 @@ another `;` too, or a U+2028 or U+2029, a `;` inside a closed directive can make
 the line keep its statements and its `;`. It does in
 `style A fill:#f00; %%{a;}%%`, in `a %%{a;}%% classDef k fill:#f00; %%{b}%%` in
 a block diagram, and in a flowchart where the line that holds
-`accDescr {x} A[b] %%{a;}%%`, U+2028, and `%% c` stands before an empty line.
+`accDescr {x} A[b] %%{a;}%%`, U+2028, and `%% c` stands before an empty line and
+a statement after it.
 
 [fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
 [fixture:
