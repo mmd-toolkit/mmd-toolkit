@@ -198,14 +198,6 @@ interface TildeWords {
 /** The `~` words of each source, found once per source. */
 const tildeWordsBySource = new WeakMap<Source, TildeWords>()
 
-/**
- * The copies of the sources on which no `~` word is found. Finding the words
- * asks what the printer does where no word keeps anything, and it asks the
- * printer itself, on such a copy. What the printer caches for the copy is not
- * what it prints, which is cached for the source.
- */
-const undecidedCopies = new WeakSet<Source>()
-
 /** Whether a token of the tree covers the character at `offset`. */
 function isInsideToken(source: Source, offset: number): boolean {
   const { tokens } = source.root
@@ -288,11 +280,11 @@ function printsDescriptionOnOneLine(
  * order: those that it takes out of an attribute, of a statement that holds no
  * statement or attribute block, between the braces of an empty attribute block
  * that is printed as `{}`, and before the text of a description block that is
- * printed on one line. `source` is a copy of `undecidedCopies`, so the printer
- * answers as it prints where no word keeps anything. An attribute block with
- * attributes and a description over lines that stays a block keep a line break,
- * and what follows a description that takes one line goes to a line of its own,
- * so the break before its `}` stays one in effect.
+ * printed on one line. `source` is a copy on which no word is read, so the
+ * printer answers as it prints where no word keeps anything. An attribute block
+ * with attributes and a description over lines that stays a block keep a line
+ * break, and what follows a description that takes one line goes to a line of
+ * its own, so the break before its `}` stays one in effect.
  */
 function findJoinableBreaks(source: Source, items: readonly Node[]): number[] {
   const breaks: number[] = []
@@ -351,7 +343,33 @@ function findJoinableBreaks(source: Source, items: readonly Node[]): number[] {
   return breaks.sort((a, b) => a - b)
 }
 
-/** The `~` words of `source`, found once. */
+const wordlessCopies = new WeakMap<Source, Source>()
+
+/**
+ * The copy of an ER diagram on which no `~` word keeps anything
+ * (`Source.readsNoTildeWords`), made once, for the questions about the printer
+ * that finding the words asks itself, directly or for the kept lines. The words
+ * are read in ER diagrams only, so any other diagram is returned itself.
+ */
+export function withoutTildeWords(source: Source): Source {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    source.readsNoTildeWords === true
+  ) {
+    return source
+  }
+  let copy = wordlessCopies.get(source)
+  if (copy === undefined) {
+    copy = { ...source, readsNoTildeWords: true }
+    wordlessCopies.set(source, copy)
+  }
+  return copy
+}
+
+/**
+ * The `~` words of `source`, found once. Finding them asks what the printer
+ * does where no word keeps anything (`withoutTildeWords`).
+ */
 function findTildeWords(source: Source): TildeWords {
   let words = tildeWordsBySource.get(source)
   if (words !== undefined) return words
@@ -359,9 +377,7 @@ function findTildeWords(source: Source): TildeWords {
     source.root,
     (node) => node.type === "ErAttribute" || classifyErStatement(node) !== null,
   )
-  const undecided = { ...source }
-  undecidedCopies.add(undecided)
-  const joinable = findJoinableBreaks(undecided, items)
+  const joinable = findJoinableBreaks(withoutTildeWords(source), items)
   const joined = new Set(joinable)
   const ends: number[] = []
   const tildes: number[] = []
@@ -464,7 +480,10 @@ export function separatorEndsTildeWord(
   to: number,
   kept?: KeptLines,
 ): boolean {
-  if (source.root.body.type !== "ErDiagram" || undecidedCopies.has(source)) {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    source.readsNoTildeWords === true
+  ) {
     return false
   }
   const words = findTildeWords(source)
@@ -495,28 +514,37 @@ export function gapEndsTildeWord(
   )
 }
 
-/** The line breaks that stay for a `~` word, of each source, found once. */
-const tildeBreaksBySource = new WeakMap<Source, readonly number[]>()
+/**
+ * The line breaks that stay for a `~` word, found once for the kept lines that
+ * they are read by.
+ */
+const tildeBreaksByKeptLines = new WeakMap<KeptLines, readonly number[]>()
 
 /**
  * The line breaks from `start` to `end` of an ER diagram that stay because a `~`
  * word would run on over them, among those that the printer would take out. Each
  * is decided in turn from the first, against the line after it: a word that a
  * line break kept before, or a U+2028 or U+2029 (see `separatorEndsTildeWord`),
- * ends cannot run on (docs/er.md, Multi-line statements).
+ * ends cannot run on (docs/er.md, Multi-line statements). `given` gives the kept
+ * lines where they are still being found.
  */
 export function findErTildeBreaks(
   source: Source,
   start: number,
   end: number,
+  given?: KeptLines,
 ): readonly number[] {
-  if (source.root.body.type !== "ErDiagram" || undecidedCopies.has(source)) {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    source.readsNoTildeWords === true
+  ) {
     return []
   }
-  let breaks = tildeBreaksBySource.get(source)
+  const kept = given ?? completeErKeptLines(source)
+  let breaks = tildeBreaksByKeptLines.get(kept)
   if (breaks === undefined) {
-    breaks = decideTildeBreaks(source)
-    tildeBreaksBySource.set(source, breaks)
+    breaks = decideTildeBreaks(source, kept)
+    tildeBreaksByKeptLines.set(kept, breaks)
   }
   return breaks.slice(
     findFirstIndex(breaks, (at) => at >= start),
@@ -525,7 +553,7 @@ export function findErTildeBreaks(
 }
 
 /** The line breaks of `findErTildeBreaks`, in order. */
-function decideTildeBreaks(source: Source): readonly number[] {
+function decideTildeBreaks(source: Source, kept: KeptLines): readonly number[] {
   const words = findTildeWords(source)
   const separators: number[] = []
   const lineEnds: number[] = []
@@ -566,8 +594,8 @@ function decideTildeBreaks(source: Source): readonly number[] {
     const tilde = findOffsetFrom(source, words.tildes, to)
     if (
       tilde < findOffsetFrom(source, lineEnds, to) &&
-      isOnLineOfWord(source, words, word, tilde) &&
-      !startsLineBetween(source, words, word.attributeEnd, at)
+      isOnLineOfWord(source, words, word, tilde, kept) &&
+      !startsLineBetween(source, words, word.attributeEnd, at, kept)
     ) {
       breaks.push(at)
     }
@@ -587,13 +615,14 @@ function startsLineBetween(
   { items }: TildeWords,
   from: number,
   offset: number,
+  kept: KeptLines,
 ): boolean {
   for (
     let index = findFirstIndex(items, (range) => range[0] >= from);
     index < items.length && items[index][0] < offset;
     index++
   ) {
-    if (!isErLineKept(source, items[index][0])) return true
+    if (!isErLineKept(source, items[index][0], kept)) return true
   }
   return false
 }

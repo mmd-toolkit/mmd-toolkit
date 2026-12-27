@@ -21,6 +21,10 @@ import {
   editsChangeIgnoredSemicolons,
   compareEdits,
   joiningChangesIgnoredSemicolon,
+  startsAsComment,
+  type PercentDirectionStatement,
+  directionValueGap,
+  isDirectionPrintedOverLines,
 } from "./kept-lines.ts"
 import {
   findErPercentDirectionLines,
@@ -29,6 +33,7 @@ import {
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
 import { findStatePercentDirectionLines } from "./state-kept-lines.ts"
+import { findFlowchartPercentDirectionLines } from "./flowchart-kept-lines.ts"
 import { appendItems, readOnce } from "./collections.ts"
 import {
   type GraphLayouts,
@@ -42,6 +47,7 @@ import { changesMemberLists } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findDirectiveRangesBetween,
   findTokensBetween,
   isHeldByComment,
   findTriviaBetween,
@@ -467,9 +473,10 @@ function losesSeparatorBefore(
  * if nothing else is read on the line, or undefined to leave it for layout.
  * Where the closing `end` moves, the ignored `;` stays with the description
  * (docs/flowchart.md, Statements one per line, and docs/agentflow.md,
- * Kept lines).
+ * Kept lines). `findBreakAfterStatement` asks it too, also for an ER attribute
+ * block, whether text that starts with `%%` leaves the line.
  */
-function followingOf(
+export function followingOf(
   source: Source,
   statement: Node,
   kept: KeptLines | undefined,
@@ -483,6 +490,7 @@ function followingOf(
   }
   // A C4 diagram keeps the statements next to an empty block on their line.
   if (source.root.diagramType === "c4") return undefined
+  if (isFollowedByBoundPercentText(source, end)) return undefined
   const { first: start, end: limit } = printedLineOf(source, end - 1, { kept })
   const closingMoves = limit < lineEndOf(source, end)
   if (kept?.joined.has(line) && semicolon !== undefined) {
@@ -500,7 +508,7 @@ function followingOf(
   // A direction statement that stays on its line would be a comment on the
   // next one (docs/er.md, docs/requirement.md, and docs/state.md, Statements
   // one per line).
-  if ((percentLines ?? findPercentLines(source)).has(line)) return undefined
+  if ((percentLines ?? percentLinesOf(source)).has(line)) return undefined
   if (!findSemicolonLines(source).has(line)) return end
   // Propose a break if the part before the closing can split on its own.
   // rewriteDescriptionBlocks checks the line rule on the resulting lines.
@@ -509,9 +517,113 @@ function followingOf(
     : undefined
 }
 
-/** The lines of the direction statements of the diagram that stay as written. */
+/**
+ * One space in place of the whitespace that holds a line break, from `from` to
+ * `to`, where nothing but whitespace and directives stands: the directives, and
+ * the line breaks inside them, stay as written.
+ */
+function lineBreakSpaceEdits(source: Source, [from, to]: Range): TextEdit[] {
+  const edits: TextEdit[] = []
+  let start = from
+  for (const [end, next] of [
+    ...findDirectiveRangesBetween(source, from, to),
+    [to, to],
+  ]) {
+    if (holdsLineBreak(source.text.slice(start, end)))
+      edits.push({ range: [start, end], replacement: " " })
+    start = next
+  }
+  return edits
+}
+
+/**
+ * The text that follows `offset` on its line and starts with `%%`: the
+ * direction statement that it is, `null` where it is none, such as a node
+ * `%%a`, or `undefined` where no such text follows.
+ */
+function percentFollowerOf(
+  source: Source,
+  offset: number,
+): Node | null | undefined {
+  const next = findTokensBetween(
+    source,
+    offset,
+    lineEndOf(source, offset),
+  ).find((token) => token.type !== "Directive")
+  const follower = textRead(source, offset, lineEndOf(source, offset)).trim()
+  if (next === undefined || !startsAsComment(follower)) return undefined
+  return (
+    nodesAt(source, next.range[0]).find((node) =>
+      node.type.endsWith("DirectionStatement"),
+    ) ?? null
+  )
+}
+
+/**
+ * `statement` where it is a direction statement of an ER, a requirement, or a
+ * state diagram whose lines the printer joins.
+ */
+function joinedDirection(
+  source: Source,
+  statement: Node,
+): PercentDirectionStatement | undefined {
+  if (
+    statement.type !== "ErDirectionStatement" &&
+    statement.type !== "RequirementDirectionStatement" &&
+    statement.type !== "StateDirectionStatement"
+  )
+    return undefined
+  return isDirectionPrintedOverLines(source, statement) ? undefined : statement
+}
+
+/**
+ * Whether the text that follows `offset` on its line starts with `%%` and no
+ * line of its own can take it: it is no direction statement, such as a node
+ * `%%a`, which would be a comment there, or it is one whose lines are not
+ * joined, of which only the first would be the comment.
+ */
+function isFollowedByBoundPercentText(source: Source, offset: number): boolean {
+  const follower = percentFollowerOf(source, offset)
+  if (follower === undefined) return false
+  return (
+    follower === null ||
+    (holdsLineBreak(textRead(source, ...follower.range)) &&
+      joinedDirection(source, follower) === undefined)
+  )
+}
+
+/** The `%%` lines of each diagram that stay as written, found once. */
+const percentLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The lines of the direction statements of the diagram that stay as written.
+ * Finding them asks questions that depend on them, such as whether an empty ER
+ * attribute block stays over several lines, also through the line rules that
+ * every diagram type shares. So an ER, a requirement, and a state diagram find
+ * them on a copy of the source, where no line is held yet
+ * (`Source.holdsNoPercentLines`): what is cached for the source itself reads
+ * only the lines that are found. A flowchart finds its own without asking for
+ * them.
+ */
+function percentLinesOf(source: Source): ReadonlySet<number> {
+  if (source.holdsNoPercentLines === true) return new Set()
+  let lines = percentLinesBySource.get(source)
+  if (lines === undefined) {
+    lines = findPercentLines(
+      source.root.body.type === "FlowchartDiagram"
+        ? source
+        : { ...source, holdsNoPercentLines: true },
+    )
+    percentLinesBySource.set(source, lines)
+  }
+  return lines
+}
+
+/** `percentLinesOf`, read off the diagram. */
 function findPercentLines(source: Source): ReadonlySet<number> {
   switch (source.root.body.type) {
+    case "FlowchartDiagram":
+      return findFlowchartPercentDirectionLines(source)
     case "ErDiagram":
       return findErPercentDirectionLines(
         source,
@@ -887,7 +999,7 @@ export function descriptionFormOf(
   const directive = block.beforeBrace.length > 0 || block.beforeText.length > 0
   const semicolon = ignoredAfterBlock(source, statement.range[1])
   const overLines = holdsLineBreak(
-    readOnOneLine(source, block, statement.range),
+    readOnOneLine(source, block, statement.range, percentLines),
   )
   const endsBare =
     semicolon !== undefined &&
@@ -957,6 +1069,15 @@ export function descriptionFormOf(
     if (following === "trivia")
       return { edits, print: directive ? "rewrite" : "joined", semicolon }
     edits.push({ range: [following, following], replacement: "\n" })
+    // A `%% direction` line over several lines is joined here: read again from
+    // a line of its own, only its first line would be the comment.
+    const follower = percentFollowerOf(source, following)
+    const direction = follower && joinedDirection(source, follower)
+    if (direction)
+      appendItems(
+        edits,
+        lineBreakSpaceEdits(source, directionValueGap(source, direction)),
+      )
     return { edits, print: "rewrite", split: following, semicolon }
   }
   if (
@@ -1524,11 +1645,15 @@ export function writeMemberSpacing(
 function findJoinedLineFeed(
   source: Source,
   block: DescriptionBlockParts,
+  percentLines?: ReadonlySet<number>,
 ): number | undefined {
   return findLineFeedAfterDirective(
     source,
     block.keyword.range[1],
     block.open.range[0],
+    undefined,
+    undefined,
+    percentLines,
   )
 }
 
@@ -1540,8 +1665,9 @@ function readOnOneLine(
   source: Source,
   block: DescriptionBlockParts,
   [start, end]: Range,
+  percentLines: ReadonlySet<number> | undefined,
 ): string {
-  const lineFeed = findJoinedLineFeed(source, block)
+  const lineFeed = findJoinedLineFeed(source, block, percentLines)
   return lineFeed === undefined
     ? textRead(source, start, end)
     : textRead(source, start, lineFeed) + textRead(source, lineFeed + 1, end)

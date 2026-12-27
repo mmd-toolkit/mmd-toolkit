@@ -1,16 +1,19 @@
 import type {
   AgentflowDiagram,
+  AgentflowDirectionStatement,
   AgentflowFlowStatement,
   AgentflowGlobalStatement,
   AgentflowName,
   AgentflowStatement,
   FlowchartDiagram,
+  FlowchartDirectionStatement,
   FlowchartStatement,
   FlowchartSubgraphStatement,
   FlowchartVertexGroup,
 } from "@mmd-toolkit/ast"
 import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
+import { startsWithPercents } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
@@ -104,15 +107,54 @@ export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
   keptDirectionsBySource.set(source, found)
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return found
+  // A `%% direction` statement whose value no version that counts takes gives
+  // its subgraph no direction: on a line of its own, it is a comment.
+  const taken = directionsTaken(source)
+  const ignored = new Set(
+    findNodes(
+      body,
+      (node): node is FlowchartDirectionStatement =>
+        node.type === "FlowchartDirectionStatement",
+    )
+      .filter(
+        (statement) =>
+          startsWithPercents(source, statement) &&
+          !taken.has(statement.range[0]),
+      )
+      .map((statement) => statement.range[0]),
+  )
   // 12.x reads a name after spaces as the id, and the other versions a
   // generated one: keep what either reading needs.
-  addDirectionsKeptAsTD(factsOf(source, body, "generated"), found)
-  addDirectionsKeptAsTD(factsOf(source, body, "name"), found)
+  for (const spacedNameId of ["generated", "name"] as const) {
+    const facts = factsOf(source, body, spacedNameId)
+    addDirectionsKeptAsTD(facts, ignored, found)
+  }
   return found
 }
 
-/** Adds the offsets that `directionsKeptAsTD` finds with the ids of `facts`. */
-function addDirectionsKeptAsTD(facts: Facts, found: Set<number>): void {
+/**
+ * Whether the `TD` of the direction statement `statement` is printed as `TB`
+ * (docs/flowchart.md, Direction).
+ */
+export function isDirectionRespelledAsTB(
+  source: Source,
+  statement: FlowchartDirectionStatement | AgentflowDirectionStatement,
+): boolean {
+  return (
+    statement.direction === "TD" &&
+    !directionsKeptAsTD(source).has(statement.range[0])
+  )
+}
+
+/**
+ * Adds the offsets that `directionsKeptAsTD` finds with the ids of `facts`.
+ * The statements at `ignored` give their subgraph no direction.
+ */
+function addDirectionsKeptAsTD(
+  facts: Facts,
+  ignored: ReadonlySet<number>,
+  found: Set<number>,
+): void {
   const clusters = figureClusters(facts)
   const children = new Map(clusters.map((item) => [item.id, item.members]))
   const insides = new Map(
@@ -132,7 +174,7 @@ function addDirectionsKeptAsTD(facts: Facts, found: Set<number>): void {
       .filter(
         (item) =>
           item.members.length > 0 &&
-          item.directions.length === 0 &&
+          item.directions.every((offset) => ignored.has(offset)) &&
           isUnlinked(item.id),
       )
       .map((item) => item.id),

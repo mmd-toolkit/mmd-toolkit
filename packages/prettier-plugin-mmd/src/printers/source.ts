@@ -76,6 +76,20 @@ export interface Source {
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**
+   * On a copy of the source, on which the lines of the `%%` direction
+   * statements are being found: no line is held for one (see
+   * `percentLinesOf`). A copy of such a copy is one too, so that this question
+   * and the one of `readsNoTildeWords` come to an end where each asks the
+   * other. What the printer caches for a copy is not what it prints, which is
+   * cached for the source.
+   */
+  readonly holdsNoPercentLines?: boolean
+  /**
+   * On a copy of an ER diagram, for what is asked before its `~` words are
+   * found: no word keeps anything (see `withoutTildeWords`).
+   */
+  readonly readsNoTildeWords?: boolean
+  /**
    * The ranges that mermaid.js removes before the lexer of the diagram reads
    * the text, in source order and disjoint: the directives, with the
    * whitespace that a directive that is not closed takes, the comment

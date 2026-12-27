@@ -1205,6 +1205,7 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 [test: requirement: U+2029 in a direction line after a line break that a semicolon keeps before its value, in a requirement diagram]
 
 次の行に書かれた値は、`direction` の後ろに寄せて 1 行にします。
+ただし、下で述べるとおり、1 行にすると別の向きになる所では改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `direction` とその値の間の空白とタブに、空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字します。
@@ -1212,6 +1213,42 @@ Prettier は `return  x` を `return x;` と印字します。
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: direction/value-on-next-line-joined]
+
+`direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
+値から次の U+2028、U+2029、改行までの文字列に、`direction` と、
+その行の値より先に mermaid.js が試す値が続いている所です。
+2 つの間の空白に改行、U+2028、U+2029 があっても同じです。
+ディレクティブは除いて読みます。
+残した行は通常の継続の字下げにし、行末の空白とタブは付けません。
+`direction`、改行、`LR direction TB` は 2 行で印字します。
+`direction LR direction TB` の向きが `TB` になるからです。
+後の行が `TB direction LR` なら 1 行につなぎます。
+
+[fixture: direction/value-before-one-tried-first-kept]
+[fixture: direction/value-before-one-tried-later-joined]
+[fixture: direction/value-before-one-tried-first-on-a-later-line-kept]
+[fixture: direction/value-before-one-tried-first-after-an-empty-line-kept]
+[fixture: direction/value-before-one-tried-first-with-a-directive-kept]
+[fixture: direction/value-before-one-tried-first-with-a-semicolon-kept]
+[fixture: direction/value-before-one-tried-first-after-a-description-block-kept]
+[test: requirement: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in a requirement diagram]
+[test: requirement: U+2029 past a `direction` with a value that is tried first on the line of the value, in a requirement diagram]
+
+この行が向きを決めない所では、改行をつなぎます。
+図の文の中で別の方向の行が後に続く所と、この行が `%%` で始まり、
+コメントとして印字される所です。
+最後の方向の行は、`%%` で始まるときも向きを決めます。
+それがないと向きが変わる所では、前の文の行に残るからです。
+詳しくは [1 行に 1 文](#1-行に-1-文) にあります。
+
+[fixture: direction/value-that-a-later-direction-follows-joined]
+[fixture: direction/value-before-a-percent-line-with-its-value-joined]
+[fixture: direction/value-before-a-percent-line-with-the-joined-value-joined]
+[fixture: direction/value-before-a-percent-line-with-a-third-value-joined]
+[fixture: direction/value-before-a-percent-line-on-a-semicolon-line-joined]
+[fixture: direction/percent-value-before-one-tried-first-that-is-a-comment-joined]
+[fixture: direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
+[fixture: direction/percent-value-before-one-tried-first-after-a-description-block-kept]
 
 コメントか、
 `direction` の行より後の行の始めに立つディレクティブを含む方向の行は、
@@ -1501,15 +1538,20 @@ mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
 1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
-そこにあるディレクティブの横の改行がその例です。
+そこにあるディレクティブのすぐ後か、空白とタブを挟んだ後の改行がその例です。
 このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
+残らない改行は、文を単独の行に移すときも、空白で印字し、
+そこにあるディレクティブは書かれたまま残します。
 もう 1 つは図の最後の方向の文で、それがないと方向が変わるときです。
 方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
-書いたままで同じ値になる場合か、
-値の後の U+2028 か U+2029 をほかの決まりが空白で印字して、同じ値になる場合です。
+印字した形で同じ値になる場合か、値の後の U+2028 か U+2029 を、
+ほかの決まりが空白で印字して、同じ値になる場合です。
 後の場合は、空白を印字します（[方向](#方向)）。
+その文の `direction` と値の間の改行は、印字した形で数えます。
+無視される `;` のそばのように、ほかの決まりで改行が残る所では残り、
+ほかの所では 1 行につなぎます。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 描きは変わりません。
@@ -1551,6 +1593,14 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: requirement: keeps a direction line that starts with %% that a comment line after its value splits]
 [test: requirement: keeps a direction line that starts with %% where a comment joins the line of the value before]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-after-a-description-block-on-the-line-where-a-class-statement-ends]
+[test: requirement: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
+[fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
+[fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-kept]
+[fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-with-its-value-kept]
 
 前の行で始まる `class` 文がそのような行で終わるときは、
 行を書かれたまま印字します。
@@ -2253,6 +2303,11 @@ style の文脈の改行の後で続きます。
 [fixture: multi-line-statements/direction-value-joined]
 [fixture: multi-line-statements/accessibility-joined]
 [fixture: multi-line-statements/string-continued-joined]
+
+`direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
+詳しくは [方向](#方向) にあります。
+
+[fixture: direction/value-before-one-tried-first-kept]
 
 コメントか、行の始めのディレクティブがあれば改行を保ち、
 構造の続きの行と間の注釈を 1 段深く置きます。

@@ -646,17 +646,19 @@ A direction statement whose text before `direction` starts with `%%`, as the
 does, is a comment at the start of a line, which mermaid.js removes. Such a
 statement stays on the line of the statement before it, and that line keeps its
 statements together, in two cases: where a comment line stands in it, or a line
-break between `direction` and the value stays, as beside a directive there,
-since what follows would stay behind where the first line is a comment, and
-where it is the last direction statement of the diagram and the direction would
-change without it. A line break inside a directive does not count for the first
-case, since mermaid.js removes the directive before the comment line. The body
-of a composite state holds no such statement, since mermaid.js reads `%%` there
-as the start of a comment. Elsewhere this rule keeps nothing, and a statement
-that no other rule keeps goes to a line of its own, which draws the same.
-mermaid.js removes no comment line that starts with `%%{`, so a text that still
-starts so once its directives are removed, as `%%{ }%%` does, keeps nothing
-together.
+break between `direction` and the value stays, as one that follows a directive
+there, directly or after spaces and tabs, since what follows would stay behind
+where the first line is a comment, and where it is the last direction statement
+of the diagram and the direction would change without it. A line break inside a
+directive does not count for the first case, since mermaid.js removes the
+directive before the comment line. A line break between `direction` and the
+value that does not stay is printed as a space, with the directives there as
+written, also where the statement goes to a line of its own. The body of a
+composite state holds no such statement, since mermaid.js reads `%%` there as
+the start of a comment. Elsewhere this rule keeps nothing, and a statement that
+no other rule keeps goes to a line of its own, which draws the same. mermaid.js
+removes no comment line that starts with `%%{`, so a text that still starts so
+once its directives are removed, as `%%{ }%%` does, keeps nothing together.
 
 [fixture: statements-one-per-line/percent-direction-after-empty-block-kept]
 [fixture: statements-one-per-line/percent-direction-after-block-text-kept]
@@ -668,9 +670,19 @@ statements-one-per-line/percent-direction-already-given-split] [fixture:
 statements-one-per-line/percent-direction-default-split] [fixture:
 statements-one-per-line/percent-direction-before-later-direction-split]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-brace-direction-split] [test: state:
 keeps a direction line that starts with %% on the line of an empty block with
-U+2028]
+U+2028] [test: state: prints the line break after a directive and U+2028 in a %%
+direction statement as a space, with the directive] [test: state: keeps a %%
+direction statement over lines on a line with U+2028 after a description block]
+[fixture:
+statements-one-per-line/percent-direction-before-a-direction-after-an-empty-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-before-a-direction-after-block-text-kept]
 
 ### Blank lines
 
