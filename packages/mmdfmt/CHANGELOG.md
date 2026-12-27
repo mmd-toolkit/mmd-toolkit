@@ -1,5 +1,12 @@
 # mmdfmt
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies:
+  - [prettier-plugin-mmd@0.11.1](https://github.com/mmd-toolkit/mmd-toolkit/releases/tag/prettier-plugin-mmd%400.11.1)
+
 ## 0.3.1
 
 ### Patch Changes
