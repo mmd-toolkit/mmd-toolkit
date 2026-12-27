@@ -77,6 +77,7 @@ import {
   isWhitespace,
   isWordCharacter,
   previousRead,
+  skipBlanks,
   skipRemoved,
   startsMark,
   textRead,
@@ -3851,8 +3852,11 @@ function printedLineStartOf(
   offset: number,
   splitClosings = findMovedStartsOfLine(source, offset),
 ): number {
+  const line = lineStartOf(source, offset)
   const next = findFirstIndex(splitClosings, (start) => start > offset)
-  return Math.max(lineStartOf(source, offset), splitClosings[next - 1] ?? 0)
+  const start = Math.max(line, splitClosings[next - 1] ?? 0)
+  // A closing with only its indentation before it already starts the line.
+  return skipBlanks(source, line, start, isWhitespace) === start ? line : start
 }
 
 /** Where the printed line of `offset` ends (see `printedLineStartOf`). */
