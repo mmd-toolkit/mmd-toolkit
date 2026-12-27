@@ -1386,8 +1386,28 @@ xychart
 
 U+2028 and U+2029 are whitespace between the units of an XY chart and characters
 of a string and of an accessibility text. Between statements they are a line
-break like any whitespace: the statements go to lines of their own. A gap inside
-a statement that holds one is printed as written, except where
+break like any whitespace: the statements go to lines of their own. Where the
+statements of a line stay on it instead, as on a
+[line that holds a `;`](./compatibility.md#lines-that-hold-a-) that separates no
+statements, such as one in a string, the gap between two of them is printed as
+one space, and stays as written where a space would change which `;` the line
+rule ignores or where it holds a directive. A line that is printed as written
+keeps its gaps too: `title "style:#x;"` followed by U+2028 and `bar [1]` stays
+as it is. A comment line after U+2028 or U+2029 can join its line to the next,
+and those lines are kept as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+
+[test: xychart: U+2028 between statements on lines of their own] [test: xychart:
+U+2028 after a `;` that separates statements] [test: xychart: U+2028 between
+statements of a line that holds a `;` in a string] [test: xychart: U+2028
+between statements where a space would change the ignored `;`] [test: xychart:
+U+2028 between statements after a directive on a line that holds a `;`] [test:
+xychart: U+2028 between statements of a line that a comment line joins to the
+next] [test: xychart: U+2028 between statements of a line printed as written]
+[test: xychart: U+2029 between statements of a line that holds a `;` in a
+string]
+
+A gap inside a statement that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
 are, since mermaid.js does not read them as whitespace in every rule (see
 [Line separators](./journey.md#line-separators)), and a string and a text keep

@@ -2992,6 +2992,42 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 文字列の文字でもあります。
 文の間では文をそれぞれの行に移す改行として印字します。
 [1 行に 1 文](#1-行に-1-文)を参照してください。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように文が 1 行に残る所では、
+2 つの文の間の隙間を空白 1 つとして印字します。
+次の所では書かれたまま残します。
+空白にすると行の規則が無視する `;` が変わる所、ディレクティブを含む所、そして、
+同じ行の後ろの、ほかの U+2028 や U+2029 より前に `direction` があり、
+その `direction` の後に空白をはさんで方向の値が続く所です。
+方向の値は同じ行でも後の行でもよく、文字列の中の `direction` も含みます。
+そこを空白にすると、
+mermaid.js が隙間の前の文も含めて方向の行として読むことがあります。
+最後の条件は、隙間の前が行頭に印字する `accDescr { }` ブロックか、
+本文が複数行にわたる `accDescr { }` ブロックで、
+後が `direction` の文であるときには当てはまりません。
+方向の行はそのようなブロックを取り込まないからです。
+書かれたまま印字する行では、隙間もそのまま残します。
+`a - satisfies -> "style:#x;"` の後に U+2028 と `c - satisfies -> "d"`
+が続く行は、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+その行は書かれたまま残します（詳しくは、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
+
+[test: requirement: U+2028 between relationships on lines of their own]
+[test: requirement: U+2028 between relationships of a line that holds a `;`]
+[test: requirement: U+2028 between relationships where a space would change the ignored `;`]
+[test: requirement: U+2028 between relationships after a directive on a line that holds a `;`]
+[test: requirement: U+2028 before a direction on a line that holds a `;`]
+[test: requirement: U+2028 before a string that holds a direction]
+[test: requirement: U+2028 before another U+2028 and a direction]
+[test: requirement: U+2028 between relationships of a line that a comment line joins to the next]
+[test: requirement: U+2028 between relationships of a line printed as written]
+[test: U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram]
+[test: U+2028 between an accessibility description over lines that holds `direction` and a direction statement in a requirement diagram]
+[test: requirement: U+2028 before a direction whose value is on the next line]
+[test: requirement: U+2029 between relationships of a line that holds a `;`]
+
 文の中で、これを含む間隔は、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、名前、クラス、値、
 アクセシビリティのテキストの中のものも書かれたまま残します。

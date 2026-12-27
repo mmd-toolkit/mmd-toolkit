@@ -2268,6 +2268,31 @@ timeline
 
 U+2028 と U+2029 は、timeline の単位の間では空白で、テキストの中では文字です。
 文の間では、ほかの空白と同じく改行として扱い、文を自分の行に移します。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように文が 1 行に残る所では、
+2 つの文の間の隙間を空白 1 つとして印字し、
+空白にすると行の規則が無視する `;` が変わる所と、ディレクティブを含む所では、
+書かれたまま残します。
+書かれたまま印字する行では、隙間もそのまま残します。
+`accDescr {style:#x;}` の後に U+2028 と `section s` が続く行は、
+書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+その行は書かれたまま残します（詳しくは、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
+方向を持つヘッダーの行は例外で、文はその位置に残り、
+U+2028 と U+2029 もそこに書かれたまま残します（詳しくは、
+[ヘッダーと方向](#ヘッダーと方向)を参照）。
+
+[test: timeline: U+2028 between statements on lines of their own]
+[test: timeline: U+2028 between statements of a line that holds a `;`]
+[test: timeline: U+2028 between statements where a space would change the ignored `;`]
+[test: timeline: U+2028 between statements after a directive on a line that holds a `;`]
+[test: timeline: U+2028 between statements of a line that a comment line joins to the next]
+[test: timeline: U+2028 between statements of a line printed as written]
+[test: timeline: U+2028 between statements on the line of a header with a direction]
+[test: timeline: U+2029 between statements of a line that holds a `;`]
+
 文の中の隙間にあるものは、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、テキストも同じです。
 period、event、title、section の名前、アクセシビリティのテキストは、

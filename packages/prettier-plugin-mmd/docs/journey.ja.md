@@ -1685,6 +1685,27 @@ journey
 U+2028 と U+2029 は、journey の単位の間の空白であり、
 テキストの文字でもあります。
 文の間では、どの空白とも同じ改行として扱い、文はそれぞれの行に移ります。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように文が 1 行に残る所では、
+2 つの文の間の隙間を空白 1 つとして印字し、
+空白にすると行の規則が無視する `;` が変わる所と、ディレクティブを含む所では、
+書かれたまま残します。
+書かれたまま印字する行では、隙間もそのまま残します。
+`accDescr {style:#x;}` の後に U+2028 と `section s` が続く行は、
+書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+その行は書かれたまま残します（詳しくは、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
+
+[test: journey: U+2028 between statements on lines of their own]
+[test: journey: U+2028 between statements of a line that holds a `;`]
+[test: journey: U+2028 between statements where a space would change the ignored `;`]
+[test: journey: U+2028 between statements after a directive on a line that holds a `;`]
+[test: journey: U+2028 between statements of a line that a comment line joins to the next]
+[test: journey: U+2028 between statements of a line printed as written]
+[test: journey: U+2029 between statements of a line that holds a `;`]
+
 文の中で、これを含む間隔は、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、説明、タイトル、
 セクション名、無視されるデータ、

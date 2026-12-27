@@ -4630,9 +4630,20 @@ erDiagram
 Whitespace that holds U+2028 or U+2029 is kept as written between tokens, except
 where [Line separators](./sequence.md#line-separators) prints it as spaces and
 tabs are, and so is a name that holds one: in an ER diagram they are characters
-of a name, except where a rule reads whitespace itself. A U+2028 inside the name
-of an entity of an ER diagram stays as written: leaving it out changes the
-drawing in every version that counts (see
+of a name, except where a rule reads whitespace itself. Between two statements
+that go to lines of their own, with no directive or comment between them, the
+spaces, tabs, and line breaks are not kept, and the U+2028 or U+2029 is: it
+starts the line of the second statement, after the indentation, and where a
+space, a tab, or a line break follows it, it stands on a line of its own between
+the two.
+
+[test: ER: U+2028 between two entities] [test: ER: a space and U+2028 between
+two entities] [test: ER: U+2028 and a space between two entities] [test: ER:
+U+2028 and a line break between two entities] [test: ER: U+2029 between two
+entities]
+
+A U+2028 inside the name of an entity of an ER diagram stays as written: leaving
+it out changes the drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Replacing it with a space changes the drawing in some of the versions that count
 (see

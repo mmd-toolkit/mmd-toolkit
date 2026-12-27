@@ -1464,6 +1464,29 @@ xychart
 U+2028 と U+2029 は、XY チャートの単位の間の空白で、
 文字列とアクセシビリティのテキストの文字です。
 文と文の間では、ほかの空白と同じ改行として扱い、文はそれぞれ自分の行に置きます。
+ただし、文が 1 行に残る所では、2 つの文の間の隙間を空白 1 つとして印字し、
+空白にすると行の規則が無視する `;` が変わる所と、ディレクティブを含む所では、
+書かれたまま残します。
+文が 1 行に残るのは、
+文字列の中の `;` のように文を区切らない `;` を持つ行などです（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+書かれたまま印字する行では、隙間もそのまま残します。
+`title "style:#x;"` の後に U+2028 と `bar [1]` が続く行は、
+書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+その行は書かれたまま残します（詳しくは、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
+
+[test: xychart: U+2028 between statements on lines of their own]
+[test: xychart: U+2028 after a `;` that separates statements]
+[test: xychart: U+2028 between statements of a line that holds a `;` in a string]
+[test: xychart: U+2028 between statements where a space would change the ignored `;`]
+[test: xychart: U+2028 between statements after a directive on a line that holds a `;`]
+[test: xychart: U+2028 between statements of a line that a comment line joins to the next]
+[test: xychart: U+2028 between statements of a line printed as written]
+[test: xychart: U+2029 between statements of a line that holds a `;` in a string]
+
 文の中の隙間にあるものは、
 [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
 書かれたまま印字します。

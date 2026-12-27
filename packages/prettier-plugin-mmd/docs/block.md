@@ -2260,11 +2260,29 @@ block-beta
 ### Line separators
 
 U+2028 and U+2029 are whitespace between the units of a block diagram, as a
-space is, and a gap that holds one on a line is printed as written, except where
+space is. A gap that holds one inside a statement, or between two nodes or
+`space` blocks of a [row](#rows), is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
-are. Where the printer puts a line break instead of the gap, or the gap ends a
-line, they are dropped with it. A comment line after one of them joins the lines
-of the source that mermaid.js reads as one (see
+are. Between two other statements that stay on one line, as on a
+[line that holds a `;`](./compatibility.md#lines-that-hold-a-), it is printed as
+one space, and stays as written where a space would change which `;` the line
+rule ignores or where it holds a directive. A line that is printed as written
+keeps its gaps too: `x["style:#x;"]` followed by U+2028 and `columns 2` stays as
+it is. Where the printer puts a line break instead of the gap, or the gap ends a
+line, they are dropped with it.
+
+[test: block: U+2028 between two nodes of a row] [test: block: U+2028 between
+two nodes of a row before a `*`] [test: block: U+2028 between statements of a
+line that holds a `;`] [test: block: U+2028 between statements where a space
+would change the ignored `;`] [test: block: U+2028 between statements after a
+directive on a line that holds a `;`] [test: block: U+2028 between statements on
+lines of their own] [test: block: U+2028 between statements of a line printed as
+written] [test: block: U+2028 between two `space` blocks of a row] [test: block:
+U+2028 at the end of a line] [test: block: U+2029 between statements of a line
+that holds a `;`]
+
+A comment line after one of them joins the lines of the source that mermaid.js
+reads as one (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 where text follows it, and the whitespace and the line breaks of the statements
 on those lines are kept as written. What follows the comment line decides the
