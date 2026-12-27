@@ -3072,6 +3072,20 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/joined-accdescr]
 [fixture: multi-line-statements/empty-line-inside-joined]
 
+文の行をつなぐ所で、つないだ文字列に方向の文があるかを読むときは、
+無視される `;` を除きます。
+mermaid.js が読み飛ばすからです。
+そのため、`accTitle:` か `accDescr:`、改行、
+`x style:#a direc;tion TB` は改行を残します。
+`classDef`、`style`、`state` の文で、
+次の行にそのような文字列があるときも改行を残します。
+
+[fixture: multi-line-statements/next-line-split-direction-title]
+[fixture: multi-line-statements/next-line-split-direction-description]
+[fixture: multi-line-statements/next-line-split-direction-classdef]
+[fixture: multi-line-statements/next-line-split-direction-style]
+[fixture: multi-line-statements/next-line-split-direction-state]
+
 `accTitle:` や `accDescr:` の次行の値は、結合すると方向文になる場合、
 改行と通常の継続行の字下げを保ちます。
 この列の理由は、
@@ -3171,13 +3185,14 @@ mermaid.js はその `state` を、方向の文を探した後に読むからで
 [fixture: multi-line-statements/next-line-direction-body-opening-after-brace-joined]
 [test: state: joins a classDef after a directive and a state inside a composite state]
 
-方向の文では、1 行にすると図か、文の立つ複合状態や領域が別の方向になる所と、
-次の行を取り込む所で、`direction` と値の間の改行を残し、
+方向の文では、1 行にすると図か、文の立つ複合状態や領域が別の方向になる所、
+次の行を取り込む所、方向の行が分かれる所で、`direction` と値の間の改行を残し、
 通常の継続の字下げで印字します。
 `direction`、改行、`LR direction TB` は 2 行で印字します。
 mermaid.js が `direction LR direction TB` を方向 `TB` として読むためです。
 mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字を区別せず、
 行のどの `direction` の後にも探します。
+無視される `;` は除いて読みます。
 値の行が `LR direction` のように `direction` で終わり、
 次の行が `LR --> C` のときは、1 行にすると、
 `LR --> C` が方向の文のテキストとして取り込まれ、遷移が失われます。
@@ -3204,6 +3219,35 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字
 [fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-comment-line-kept]
 [fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-directive-line-kept]
 [test: state: keeps the line break after direction where U+2028 ends the line of the value and the next line starts with one]
+[fixture: multi-line-statements/direction-value-before-a-split-one-tried-first-kept]
+
+1 行にすると、無視される `;` が `direction` か値を分ける所でも、
+`direction` と値の間の改行は残します。
+`style:#a` を含む行の `direc;tion` がその形です。
+mermaid.js はその `;` を読み飛ばしますが、
+整形ツールはそのような行を構文エラーにするので、
+整形した結果をもう一度整形できなくなります。
+どの方向の文も同じです。
+`direction`、改行、`LR style:#a direc;tion LR` は改行を残します。
+後の行が `TB style:#a direc;tion LR` なら 1 行につなぎます。
+mermaid.js が `TB` を先に取るからです。
+`LR style:#a direc;tion LR direction LR` もつなぎます。
+mermaid.js が行の最後の `direction` を取るからです。
+
+[fixture: multi-line-statements/direction-value-before-a-split-same-one-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-one-with-a-split-value-kept]
+[fixture: multi-line-statements/direction-value-before-a-split-one-before-a-later-direction-statement-kept]
+[fixture: multi-line-statements/direction-value-before-a-split-one-tried-later-joined]
+[fixture: multi-line-statements/direction-value-before-a-split-one-before-a-whole-one-joined]
+[fixture: multi-line-statements/percent-direction-value-before-a-split-one-kept]
+
+`style:#a direction;` のように、`direction` の行が、
+無視される `;` で終わるときは、`direction` と値の間にディレクティブがなければ、
+値の前に空白を 1 つ置いてつなぎます。
+`;` を除いた `direction;LR` は `directionLR` となり、
+mermaid.js が方向の行として読まないためです。
+
+[fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-spaced]
 
 引用符の中の改行は、そこにあるディレクティブの中のものを除き、印字でも残ります。
 そのため、その後の `direction` は、引用符の中でも閉じ引用符の後でも、

@@ -1142,11 +1142,11 @@ in a requirement diagram] [test: requirement: U+2029 in a direction line after a
 line break that a semicolon keeps before its value, in a requirement diagram]
 
 A value written on a later line is printed after `direction` on one line, save
-where one line would give another direction or let the statement take a later
-line, as said below. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space for spaces and tabs between `direction` and its value, as
-Prettier prints `return  x` as `return x;`. Rules 1 to 3 give a line break there
-no form, and
+where one line would give another direction, let the statement take a later
+line, or split its direction line, as said below.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `direction` and its value, as Prettier prints
+`return  x` as `return x;`. Rules 1 to 3 give a line break there no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: direction/value-on-next-line-joined]
@@ -1155,11 +1155,11 @@ The line breaks between `direction` and the value stay where one line would give
 another direction: where the text from the value up to the next U+2028, U+2029,
 or line break holds `direction` and then a value that mermaid.js tries before
 the value of the line, also where the whitespace between the two holds a line
-break, a U+2028, or a U+2029. Directives are left out. The lines that stay take
-the usual continuation indentation, without spaces or tabs at their ends. So
-`direction`, a line break, and `LR direction TB` is printed on two lines, since
-`direction LR direction TB` gives the direction `TB`, while `TB direction LR` on
-the later line is joined.
+break, a U+2028, or a U+2029. Directives and a `;` that the line rule ignores
+are left out. The lines that stay take the usual continuation indentation,
+without spaces or tabs at their ends. So `direction`, a line break, and
+`LR direction TB` is printed on two lines, since `direction LR direction TB`
+gives the direction `TB`, while `TB direction LR` on the later line is joined.
 
 [fixture: direction/value-before-one-tried-first-kept] [fixture:
 direction/value-before-one-tried-later-joined] [fixture:
@@ -1171,7 +1171,8 @@ direction/value-before-one-tried-first-after-a-description-block-kept] [test:
 requirement: U+2028 after the value on a later line, before a `direction` with a
 value that is tried first, in a requirement diagram] [test: requirement: U+2029
 past a `direction` with a value that is tried first on the line of the value, in
-a requirement diagram]
+a requirement diagram] [fixture:
+direction/value-before-a-split-one-tried-first-kept]
 
 They are not kept for the direction where the line does not give it: where
 another direction line follows among the statements of the diagram and where the
@@ -1236,6 +1237,24 @@ U+2028 before the `direction` that ends the line of the value, before a later
 line with that value, in a requirement diagram] [test: requirement: U+2029
 before the `direction` that ends the line of the value, before a later line with
 that value, in a requirement diagram]
+
+The line breaks between `direction` and the value also stay where one line would
+split its `direction` or its value by a `;` that the line rule ignores, as
+`direc;tion` is split in a line that holds `style:#a`. mermaid.js reads through
+that `;`, but the formatter reads such a line as a syntax error, so the
+formatted text could not be formatted again. This holds for every direction
+statement. So `direction`, a line break, and `LR style:#a direc;tion LR` keeps
+its line breaks, while `TB style:#a direc;tion LR` on the later line is joined,
+since mermaid.js takes `TB` first, and so is
+`LR style:#a direc;tion LR direction LR`, since mermaid.js takes the last
+`direction` of the line.
+
+[fixture: direction/value-before-a-split-same-one-kept] [fixture:
+direction/value-before-the-same-one-with-a-split-value-kept] [fixture:
+direction/value-before-a-split-one-before-a-later-direction-statement-kept]
+[fixture: direction/value-before-a-split-one-tried-later-joined] [fixture:
+direction/value-before-a-split-one-before-a-whole-one-joined] [fixture:
+direction/percent-value-before-a-split-one-kept]
 
 A direction line with a comment, or a directive that starts a line after the
 line of `direction`, keeps its line breaks and indents structural continuations
@@ -1542,19 +1561,19 @@ it once a U+2028 or U+2029 after its value is printed as a space, where the
 other rules print it so; in the second case the space is printed (see
 [Direction](#direction)). The line break between `direction` and the value of
 that statement counts as it is printed: it stays where another rule keeps it, as
-beside an ignored `;`, and where one line would take a later line (see
-[Direction](#direction)), and is joined in the other cases. Elsewhere this rule
-keeps nothing, and a statement that no other rule keeps goes to a line of its
-own, which draws the same. A direction statement on a line that a comment or a
-directive joins to another line stays there, and counts for that question. A
-direction statement that follows a description block that is printed with the
-`:` goes to a line of its own instead, and does not count for it. mermaid.js
-removes no comment line that starts with `%%{`, so a text that still starts so
-once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
-line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
-U+2029 is printed as written where `{}` would join the line with a direction
-line (see [Line separators](./sequence.md#line-separators)), and a name keeps
-its quotes, as on every line that is kept.
+beside an ignored `;`, and where one line would take a later line or split its
+direction line (see [Direction](#direction)), and is joined in the other cases.
+Elsewhere this rule keeps nothing, and a statement that no other rule keeps goes
+to a line of its own, which draws the same. A direction statement on a line that
+a comment or a directive joins to another line stays there, and counts for that
+question. A direction statement that follows a description block that is printed
+with the `:` goes to a line of its own instead, and does not count for it.
+mermaid.js removes no comment line that starts with `%%{`, so a text that still
+starts so once its directives are removed, as `%%{ }%%` does, keeps nothing
+together. On a line that stays in this way, an empty `accDescr` block that holds
+a U+2028 or a U+2029 is printed as written where `{}` would join the line with a
+direction line (see [Line separators](./sequence.md#line-separators)), and a
+name keeps its quotes, as on every line that is kept.
 
 [test: requirement: keeps the second of two direction lines after blocks with a
 directive] [test: requirement: keeps a direction line that a directive with a
@@ -2279,8 +2298,8 @@ multi-line-statements/accessibility-joined] [fixture:
 multi-line-statements/string-continued-joined]
 
 The line breaks between `direction` and the value stay where one line would give
-another direction or let the statement take a later line (see
-[Direction](#direction)).
+another direction, let the statement take a later line, or split its direction
+line (see [Direction](#direction)).
 
 [fixture: direction/value-before-one-tried-first-kept]
 

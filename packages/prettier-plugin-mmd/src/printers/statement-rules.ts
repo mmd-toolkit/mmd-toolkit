@@ -2268,6 +2268,33 @@ export function directionRules(
 }
 
 /**
+ * The rules of a direction line of a class or a state diagram: where only
+ * whitespace and a `;` that the line rule ignores stand between `direction` and
+ * the value, those of `directionRules`, since mermaid.js reads a value that
+ * touches that `;`, as in `direction;LR`, as part of the word (docs/class.md and
+ * docs/state.md, Multi-line statements). Elsewhere they give no rule, so the
+ * whitespace around a directive there stays as it is written.
+ */
+export function ignoredSemicolonDirectionRules(
+  source: Source,
+  statement: { readonly range: Range; readonly textBefore: Node | null },
+): Map<number, GapRule> {
+  const rules = directionRules(source, statement)
+  let ignored = false
+  for (const value of rules.keys()) {
+    const keyword = expectToken(
+      findStructuralTokenEndingBefore(source, value),
+      "`direction`",
+    )
+    for (let offset = keyword.range[1]; offset < value; offset++) {
+      if (source.ignoredSemicolons.has(offset)) ignored = true
+      else if (!isWhitespace(source.text[offset])) return new Map()
+    }
+  }
+  return ignored ? rules : new Map()
+}
+
+/**
  * The rules of an `accTitle` or `accDescr` line: the `:` touches the keyword
  * and the text stands after one space.
  */

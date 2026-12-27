@@ -1325,8 +1325,8 @@ mermaid.js がディレクティブをコメント行より先に取り除くた
 その文の `direction` と値の間の改行は、印字した形で数えます。
 書かれたまま印字するテキストの中、`~` の語の前、コメント行のそばのように、
 ほかの決まりで改行が残る所（[複数行の文](#複数行の文)）と、
-1 行にすると後の行を取り込む所（[方向](#方向)）では残り、
-ほかの所では 1 行につなぎます。
+1 行にすると後の行を取り込む所か、
+向きの行が分かれる所（[方向](#方向)）では残り、ほかの所では 1 行につなぎます。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 描きは変わりません。
@@ -2256,8 +2256,8 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 [test: U+2029 in a direction line after a line break that a semicolon keeps before its value, in an ER diagram]
 
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
-ただし、下で述べるとおり、1 行にすると別の向きになる所と、
-文が後の行を取り込む所では改行を残します。
+ただし、下で述べるとおり、1 行にすると別の向きになる所、文が後の行を取り込む所、
+向きの行が分かれる所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -2268,7 +2268,7 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 値から次の U+2028、U+2029、改行までの文字列に、`direction` と、
 その行の値より先に mermaid.js が試す値が続いている所です。
 2 つの間の空白に改行、U+2028、U+2029 があっても同じです。
-ディレクティブは除いて読みます。
+ディレクティブと、無視される `;` は除いて読みます。
 残した行は通常の継続の字下げにし、行末の空白とタブは付けません。
 `direction`、改行、`LR direction TB` は 2 行で印字します。
 `direction LR direction TB` の向きが `TB` になるからです。
@@ -2286,6 +2286,7 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 [fixture: direction/percent-value-before-one-tried-first-after-an-attribute-block-kept]
 [test: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in an ER diagram]
 [test: U+2029 past a `direction` with a value that is tried first on the line of the value, in an ER diagram]
+[fixture: direction/value-before-a-split-one-tried-first-kept]
 
 この行が向きを決めない所では、向きのためには改行を残しません。
 図の文、またはその行を持つ subgraph の文の中で、別の方向の行が後に続く所と、
@@ -2337,6 +2338,26 @@ direction/value-before-the-same-value-after-a-direction-that-an-ignored-semicolo
 [test: U+2029 past the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
 [test: U+2028 before the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
 [test: U+2029 before the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
+
+1 行にすると、無視される `;` が `direction` か値を分ける所でも、
+`direction` と値の間の改行は残します。
+`style:#a` を含む行の `direc;tion` がその形です。
+mermaid.js はその `;` を読み飛ばしますが、
+整形ツールはそのような行を構文エラーにするので、
+整形した結果をもう一度整形できなくなります。
+どの向きの指定の文も同じです。
+`direction`、改行、`LR style:#a direc;tion LR` は改行を残します。
+後の行が `TB style:#a direc;tion LR` なら 1 行につなぎます。
+mermaid.js が `TB` を先に取るからです。
+`LR style:#a direc;tion LR direction LR` もつなぎます。
+mermaid.js が行の最後の `direction` を取るからです。
+
+[fixture: direction/value-before-a-split-same-one-kept]
+[fixture: direction/value-before-the-same-one-with-a-split-value-kept]
+[fixture: direction/value-before-a-split-one-before-a-later-direction-statement-kept]
+[fixture: direction/value-before-a-split-one-tried-later-joined]
+[fixture: direction/value-before-a-split-one-before-a-whole-one-joined]
+[fixture: direction/percent-value-before-a-split-one-kept]
 
 コメントか、行の始めのディレクティブがある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
@@ -4265,8 +4286,8 @@ mermaid.js が複数行にわたって読む文は、改行が、
 [fixture: multi-line-statements/direction-value-joined]
 [fixture: multi-line-statements/style-over-lines-joined]
 
-`direction` と値の間の改行は、1 行にすると別の向きになる所と、
-文が後の行を取り込む所では残します。
+`direction` と値の間の改行は、1 行にすると別の向きになる所、
+文が後の行を取り込む所、向きの行が分かれる所では残します。
 詳しくは [方向](#方向) にあります。
 
 [fixture: direction/value-before-one-tried-first-kept]
