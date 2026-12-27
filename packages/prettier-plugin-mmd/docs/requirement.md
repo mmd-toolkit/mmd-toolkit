@@ -1322,6 +1322,8 @@ the target `f;g`. So the statements of such a line stay on it, with the
 whitespace between them formatted as anywhere else, and the kept `;` stays as
 written. A dropped style terminator lets a preceding block closer and the style
 move to separate lines.
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) defines which `;`
+keeps the statements of a line together.
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/dropped-style-terminator-splits-line]

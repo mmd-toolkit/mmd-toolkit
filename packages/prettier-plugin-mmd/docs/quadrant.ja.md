@@ -108,12 +108,13 @@ title の一部で、title と一緒に残ります。
 [fixture: statements-one-per-line/semicolon-in-an-accessibility-text-is-text]
 [fixture: statements-one-per-line/empty-description-block-in-a-title-stays]
 
-文字列の中の `;` のように、残っていて文を区切らない `;` がある行は、
-文と `;` をそのままその行に残します。
+文字列の中の `;` のように、閉じたディレクティブの外にあって残り、
+文を区切らない `;` がある行は、文と `;` をそのままその行に残します。
 `x-axis "a;"; y-axis b` がそうです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
+[fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 
 mermaid.js の行の規則が読む `;` がある行では、文を動かしません。
 行の規則は、`style` か `classDef`、その後の `:`、その後の、

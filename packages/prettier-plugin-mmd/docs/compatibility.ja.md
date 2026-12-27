@@ -19067,7 +19067,8 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [test: runs before the `;` that the line rule ignores and U+2028 after it, in a title of a radar chart]
 
 どちらも受理されるので、変化は図にしか現れません。
-そのため、文を区切る `;` と文の終わりの `;` 以外の `;` を含む行は、
+そのため、閉じたディレクティブの外に、
+文を区切る `;` と文の終わりの `;` 以外の `;` を含む行は、
 規則が当てはまるかどうかにかかわらず、文を行に残し、`;` をその位置に残します。
 規則はほかのトークンの間の空白を読まないので、そこは通常どおり整形します。
 セミコロンの行の規則は、リンクの両側の隙間を読まないので、
@@ -19082,11 +19083,27 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: class/labels/semicolon-line-kept]
 [fixture: state/descriptions-and-labels/semicolon-line-kept]
 
-行の `;` がすべて閉じたディレクティブの中にあるとき、その行の文は、
-`;` のない行の文と同じように別の行に分けます。
-mermaid.js は、行を読む前にディレクティブを取り除くためです。
+閉じたディレクティブの中の `;` は、そのような `;` ではありません。
+mermaid.js が、行を読む前にディレクティブを取り除くためです。
+行のほかの `;` が文を区切ったり終わらせたりするときも、
+この `;` だけで文が行に残ることはありません。
+ただし、行の規則が無視する `;` も行にあるときは、数えることがあります。
+次の場合、その無視される `;` は残り、行も残ります。
+1 つ目は、`classDef` か `style` の文を終わらせる `;` で、
+後ろに `;` を含むディレクティブが続くときです。
+`style A fill:#f00; %%{a;}%%` がそうです。
+2 つ目は、`;` が文を区切らない図の種類で、
+`;` がブロックを閉じる `}` か `end` の後ろにあり、
+同じ行のディレクティブが `;` を含むときです。
+`state "style:#x" as S { B --> C %%{a;}%% };` がそうです。
+3 つ目は、treemap で、`;` を含むディレクティブが同じ行の前にあるときです。
+`"s" %%{a;}%% classDef zz color:#f00;` がそうです。
 
 [fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
+[fixture: quadrant/statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
+[fixture: flowchart/semicolons/ignored-semicolon-before-a-directive-with-a-semicolon-kept]
+[fixture: state/composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture: treemap/semicolons/ignored-semicolon-after-a-directive-with-a-semicolon-kept]
 
 行の規則が無視する `;` の後ろに、行末まで何があっても、
 その前のテキストをどう印字するかは、変わりません。
@@ -21987,6 +22004,7 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
 
 - `;` を含む行。
   その行の文を行に残します。
+  詳しくは [`;` を含む行](#-を含む行)を参照してください。
 
   [fixture: gantt/statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -22066,7 +22084,7 @@ mermaid.js は、journey の一部の値の空白を持ち、一部の行を、
 
 - `;` を含む行。
   文を別の行に移すと、対象にするどの版でも拒否されるため、
-  その行の文を行に残します。
+  その行の文を行に残します（[`;` を含む行](#-を含む行)を参照）。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
@@ -22163,7 +22181,7 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 
 - `;` を含む行。
   文を別の行に移すと、対象にする版の一部で図が変わるため、
-  その行の文を行に残します。
+  その行の文を行に残します（[`;` を含む行](#-を含む行)を参照）。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
@@ -22290,7 +22308,8 @@ event の先頭のディレクティブの後ろに空白を足し、それら�
   アクセシビリティ行は、
   [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえ、
   継続行を文より 1 段深く置きます。
-  `;` を含む行は、その行の文をまとめて残します。
+  `;` を含む行は、
+  その行の文をまとめて残します（[`;` を含む行](#-を含む行)を参照）。
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept]
   [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]

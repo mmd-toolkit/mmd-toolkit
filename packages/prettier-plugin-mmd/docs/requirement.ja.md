@@ -1380,6 +1380,8 @@ mermaid.js の行の規則は `#` の後の最後の `;` を取り除きます�
 保持する `;` は書かれたまま残します。
 スタイルの終端を削除した行では、
 前のブロックの閉じ括弧とスタイルを別の行にします。
+どの `;` が行の文をまとめて残すかは、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めます。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/dropped-style-terminator-splits-line]

@@ -214,12 +214,16 @@ mermaid.js の行の規則は、`style` と、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+どの `;` が行の文をまとめて残すかは、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めます。
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
 複数行の `accDescr` ブロックのテキストの最後の行に `;` があると、
 その `}` の後ろに続く文も、その行に残ります。
 `accDescr {`、改行、`alpha;}` は、`Phase : done` と同じ行に残ります。
+どの `;` が行の文をまとめて残すかは、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めます。
 
 [fixture: statements-one-per-line/description-block-end-line-keeps-next-statement]
 

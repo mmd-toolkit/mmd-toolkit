@@ -183,6 +183,8 @@ mermaid.js の行の規則は、`style` と、
 そのため、そのような行の文はその行に残し、文の間の空白はほかと同じに整形し、
 `;` は書かれたまま残し、説明ブロックと後続のタスクの間は空白 1 つにします。
 閉じる `}` がすでにタスクの始まりを示すので、隙間を広げても境界は増えません。
+どの `;` が行の文をまとめて残すかは、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めます。
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 [fixture: statements-one-per-line/protected-description-task-gap]

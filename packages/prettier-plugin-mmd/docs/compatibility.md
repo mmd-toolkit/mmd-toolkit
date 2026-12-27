@@ -18932,13 +18932,14 @@ diagram] [test: runs before the `;` that the line rule ignores and U+2028 after
 it, in a title of a radar chart]
 
 Both are accepted, so only the diagram shows the change. A line that holds a `;`
-other than one that separates statements or ends a statement therefore keeps its
-statements on it and its `;` where they are, whether the rule applies to it or
-not; the rule does not read the whitespace between other tokens, so that is
-formatted as usual. The semicolon line rule does not read the gaps beside a
-link, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-link one space on each side for spaces and tabs while the semicolons stay in
-place. See [Statements one per line](./flowchart.md#statements-one-per-line).
+outside closed directives, other than one that separates statements or ends a
+statement therefore keeps its statements on it and its `;` where they are,
+whether the rule applies to it or not; the rule does not read the whitespace
+between other tokens, so that is formatted as usual. The semicolon line rule
+does not read the gaps beside a link, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the link one
+space on each side for spaces and tabs while the semicolons stay in place. See
+[Statements one per line](./flowchart.md#statements-one-per-line).
 
 [fixture: flowchart/statements-one-per-line/line-with-semicolon-kept] [fixture:
 flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
@@ -18946,11 +18947,27 @@ flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
 
-Where every `;` of a line stands in a closed directive, its statements are split
-as those of a line without a `;` are, since mermaid.js removes a directive
-before it reads the line.
+A `;` inside a closed directive is not such a `;`, since mermaid.js removes the
+directive before it reads the line: it keeps no statements on the line by
+itself, also where another `;` of the line separates or ends statements. It does
+count where the line also holds a `;` that the line rule ignores. Such a `;`
+stays, and its line with it, in these cases: it ends a `classDef` or `style`
+statement and a directive with a `;` follows it, as in
+`style A fill:#f00; %%{a;}%%`; it follows the `}` or the `end` that closes a
+block, in a diagram type where no `;` separates statements, and a directive of
+its line holds a `;`, as in `state "style:#x" as S { B --> C %%{a;}%% };`; or,
+in a treemap, it follows a directive of its line that holds a `;`, as in
+`"s" %%{a;}%% classDef zz color:#f00;`.
 
 [fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
+[fixture:
+quadrant/statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
+[fixture:
+flowchart/semicolons/ignored-semicolon-before-a-directive-with-a-semicolon-kept]
+[fixture:
+state/composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture:
+treemap/semicolons/ignored-semicolon-after-a-directive-with-a-semicolon-kept]
 
 What follows a `;` that the line rule ignores, up to the end of its line, does
 not decide how the text before it is printed, whether it is whitespace, a closed
@@ -21974,7 +21991,8 @@ directive before the first item of a list]
 
 [fixture: gantt/click-statements/call-name-kept-arguments-spaced]
 
-- A line that holds a kept `;`: its statements stay on it.
+- A line that holds a kept `;`: its statements stay on it (see
+  [Lines that hold a `;`](#lines-that-hold-a-)).
 
   [fixture: gantt/statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -22049,7 +22067,8 @@ See [Task data](./journey.md#task-data) and
 
 - A line that holds a kept `;`: its statements stay on it, because splitting the
   statements into lines is rejected in every version that counts (see
-  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
+  and [Lines that hold a `;`](#lines-that-hold-a-)).
 
   [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -22136,10 +22155,11 @@ them as they are written. See [Names](./requirement.md#names),
 
 - A line that holds a kept `;`: its statements stay on it because splitting them
   into lines changes the drawing in some of the versions that count (see
-  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-  A statement written over lines whose last line holds a `;` of the statement
-  after it stays as written too, because joining the lines changes the drawing
-  in some of the versions that count (see
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
+  and [Lines that hold a `;`](#lines-that-hold-a-)). A statement written over
+  lines whose last line holds a `;` of the statement after it stays as written
+  too, because joining the lines changes the drawing in some of the versions
+  that count (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [fixture: requirement/statements-one-per-line/semicolon-line-kept] [fixture:
@@ -22254,7 +22274,8 @@ directive at the start of an event gets after it. See
   [Directives](./flowchart.md#directives). Accessibility lines instead follow
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
   the continuations stand one level deeper than the statement. A line that holds
-  a `;` keeps its statements together.
+  a `;` keeps its statements together (see
+  [Lines that hold a `;`](#lines-that-hold-a-)).
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept] [fixture:
   timeline/statements-one-per-line/ignored-semicolon-line-kept] [fixture:

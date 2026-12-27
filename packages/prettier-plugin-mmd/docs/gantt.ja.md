@@ -199,6 +199,8 @@ mermaid.js が 2 つの文を読んだ所では、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 そのため、`accDescr { style:#x } a : 1d;` はそのまま印字し、
 空白が 2 つある `accDescr { style:#x }  a : 1d;` は、空白 1 つで印字します。
+どの `;` が行の文をまとめて残すかは、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めます。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]

@@ -246,16 +246,18 @@ the `;` goes with the split, since it only separates them.
 [fixture: statements-one-per-line/separated-by-semicolons-meets-others]
 [fixture: statements-one-per-line/separated-by-semicolons-after-data-block]
 
-A line that holds a `;` other than one that separates statements, such as the
-`;` in `A[x;]`, in `accTitle: a;b`, or in a comment, keeps its statements and
-its `;` instead: they are not split into lines of their own, and its `;` stay
-where they are, keeping whether whitespace was written on each side of them, a
-run of whitespace becoming one space.
+A line that holds a `;` outside closed directives, other than one that separates
+statements, such as the `;` in `A[x;]`, in `accTitle: a;b`, or in a comment,
+keeps its statements and its `;` instead: they are not split into lines of their
+own, and its `;` stay where they are, keeping whether whitespace was written on
+each side of them, a run of whitespace becoming one space. See
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed] [fixture:
 statements-one-per-line/compat-semicolon-in-label-without-style-kept] [fixture:
 statements-one-per-line/inner-semicolon-kept] [fixture:
-statements-one-per-line/comment-semicolon-not-separator]
+statements-one-per-line/comment-semicolon-not-separator] [fixture:
+statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 
 The statements are formatted as anywhere else. The whitespace beside a kept `;`
 is not made the same everywhere, because on such a line the `;` may be one that
