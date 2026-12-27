@@ -19129,7 +19129,8 @@ Prettier が、文の部分の間にあるコメント行を独立した行に�
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 [fixture: eventmodeling/declarations-and-notes/header-opener-comment]
 [fixture: eventmodeling/declarations-and-notes/header-directive-continuation]
-[fixture: eventmodeling/declarations-and-notes/header-continuation-unsafe-body]
+[fixture: eventmodeling/declarations-and-notes/header-continuation-unsafe-body] [fixture:
+eventmodeling/declarations-and-notes/header-continuation-unread-body]
 
 GWT には開始波括弧がありません。
 継続する参照元フレームの行と、その間のコメントやディレクティブは、

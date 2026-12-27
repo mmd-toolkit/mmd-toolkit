@@ -155,6 +155,26 @@ describe("eventmodeling's permitted data margins", () => {
     ).toEqual([after])
   })
 
+  it("accepts another form of a block that no frame of the Db holds", () => {
+    const before = "{\nx  \n\n\n  <b>\n}"
+    const after = "{\n  x\n\n    <b>\n}"
+    expect(
+      eventmodelingEmbeddedForFormattingComparison([before], [after], {
+        frames: [],
+      }),
+    ).toEqual([before])
+  })
+
+  it("keeps the same change of a block that a frame holds visible", () => {
+    const before = "{\nx  \n\n\n  <b>\n}"
+    const after = "{\n  x\n\n    <b>\n}"
+    expect(
+      eventmodelingEmbeddedForFormattingComparison([before], [after], {
+        frames: [{ data: { kind: "block", value: before } }],
+      }),
+    ).toEqual([after])
+  })
+
   it("checks every block while retaining directives, order and extra entries", () => {
     const before = ["%%{init: {}}%%", "{\nunused\n}", "{\nnote\n}"]
     const after = [

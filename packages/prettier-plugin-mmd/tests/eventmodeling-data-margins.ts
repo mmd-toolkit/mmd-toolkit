@@ -37,18 +37,66 @@ export function eventmodelingDbForFormattingComparison(
 
 /**
  * Compares every authored block, including unused declarations and notes.
- * Directives and all changes beyond the permitted margin remain observable.
+ * Directives and all changes beyond the permitted margin remain observable,
+ * but in a block whose text no frame of `db`, the Db of the written text,
+ * holds: that one draws nothing and can change as `isUndrawnBodyChange` says.
+ * Without the frames, every block is compared as one that is drawn.
  */
 export function eventmodelingEmbeddedForFormattingComparison(
   before: readonly string[],
   after: readonly string[],
+  db?: DbSummary | null,
 ): readonly string[] {
+  const frames: readonly JsonValue[] | undefined = Array.isArray(db?.frames)
+    ? db.frames
+    : undefined
+  const drawn = frames?.map((frame) => objectOf(objectOf(frame)?.data)?.value)
   return after.map((value, index) => {
     const previous = before[index]
-    return previous !== undefined && isAllowedMarginChange(previous, value)
+    return previous !== undefined &&
+      (isAllowedMarginChange(previous, value) ||
+        (drawn !== undefined &&
+          !drawn.includes(previous) &&
+          !drawn.includes(`${previous}\n`) &&
+          isUndrawnBodyChange(previous, value)))
       ? previous
       : value
   })
+}
+
+/**
+ * Whether a block changed only as a body that draws nothing may: its nonblank
+ * rows keep their words and their depth beside one another, while the margin
+ * they share, the spaces and tabs at the ends of the rows, and blank rows can
+ * change. Which block draws nothing is not known here; the Db comparison stays
+ * strict for the data that a frame reads.
+ */
+function isUndrawnBodyChange(before: string, after: string): boolean {
+  const [rowsBefore, rowsAfter] = [before, after].map((value) => {
+    if (!value.startsWith("{\n") || value.includes("%%{")) return undefined
+    const close = value.lastIndexOf("\n}")
+    const rows = value
+      .slice(2, close)
+      .split("\n")
+      .map((row) => row.trimEnd())
+      .filter((row) => row !== "")
+    const margins = rows.map((row) => row.slice(0, -row.trimStart().length))
+    const shared = margins.reduce(sharedStart, margins.at(0) ?? "")
+    return [value.slice(close), ...rows.map((row) => row.slice(shared.length))]
+  })
+  return (
+    rowsBefore !== undefined &&
+    rowsAfter !== undefined &&
+    rowsBefore.length === rowsAfter.length &&
+    rowsBefore.every((row, index) => row === rowsAfter[index])
+  )
+}
+
+/** The start that two margins share. */
+function sharedStart(margin: string, other: string): string {
+  let length = 0
+  while (length < margin.length && margin[length] === other[length]) length++
+  return margin.slice(0, length)
 }
 
 /**

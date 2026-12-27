@@ -19010,7 +19010,8 @@ Prettier keeps a comment line on its own line between the parts of a statement.
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 [fixture: eventmodeling/declarations-and-notes/header-opener-comment] [fixture:
 eventmodeling/declarations-and-notes/header-directive-continuation] [fixture:
-eventmodeling/declarations-and-notes/header-continuation-unsafe-body]
+eventmodeling/declarations-and-notes/header-continuation-unsafe-body] [fixture:
+eventmodeling/declarations-and-notes/header-continuation-unread-body]
 
 GWT has no opening brace. Its continued source-frame line and intervening
 comments or directives use one ordinary continuation level inside `gwt`, keeping

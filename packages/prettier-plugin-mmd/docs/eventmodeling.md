@@ -589,6 +589,7 @@ version of mermaid.js that counts rejects it indented (see
 [fixture: eventmodeling/declarations-and-notes/header-continuation-tabs]
 
 [fixture: eventmodeling/declarations-and-notes/header-continuation-unsafe-body]
+[fixture: eventmodeling/declarations-and-notes/header-continuation-unread-body]
 
 Output
 ([declarations-and-notes/header-completion-comments-output.mmd](../tests/fixtures/eventmodeling/declarations-and-notes/header-completion-comments-output.mmd)):
@@ -770,32 +771,26 @@ that counts in the recorded pairs that change the margin of both lines of a JSON
 body and of both lines of a plain-text body (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body one
-level deeper than the line that opens the block. The body of a note, and of a
-`data` block that no frame reads, is in no field of the Db, and mermaid.js draws
-nothing of it, so rule 1 puts it at the same depth, as
-[pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
-[cynefin](./cynefin.md#description-blocks) put the lines of a description block.
-The formatter moves the body of a `data` block that a frame reads, a change of
-the Db of the kind that the exception below defines, and keeps the body of a
-note or of a `data` block that no frame reads as written where the rules below
-keep a body. Use `2 * tabWidth` spaces when an ordinary header continuation
-remains, putting the body one further step inside its opening line, as
-[sequence](./sequence.md#indentation) and [state](./state.md#indentation) stand
-the body of a block one level deeper than the line that opens it, and the
-continued line is that line. An authored LF that joins into the header, or an LF
-inside an inline directive, does not add this step: the step stands for a
-continuation line that the printer indents, a joined LF leaves none, and the
-lines of a directive stay as written. Native hidden header forms retain their
-boundary columns and use the ordinary one-step body rule. Use spaces even with
-`useTabs`: mermaid.js splits the body at spaces alone (see below), so a tab in
-the margin stays in the text that it measures, and every version that counts
-draws the box of a frame that reads the block at another width (see
+level deeper than the line that opens the block. The formatter moves the body of
+a `data` block that a frame reads, a change of the Db of the kind that the
+exception below defines. The body of a note, and of a `data` block that no frame
+reads, is described further down in this section. Use `2 * tabWidth` spaces when
+an ordinary header continuation remains, putting the body one further step
+inside its opening line, as [sequence](./sequence.md#indentation) and
+[state](./state.md#indentation) stand the body of a block one level deeper than
+the line that opens it, and the continued line is that line. An authored LF that
+joins into the header, or an LF inside an inline directive, does not add this
+step: the step stands for a continuation line that the printer indents, a joined
+LF leaves none, and the lines of a directive stay as written. Native hidden
+header forms retain their boundary columns and use the ordinary one-step body
+rule. Use spaces even with `useTabs`: mermaid.js splits the body at spaces alone
+(see below), so a tab in the margin stays in the text that it measures, and
+every version that counts draws the box of a frame that reads the block at
+another width (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A note and a `data` block that no frame reads draw nothing; they take spaces
-too, so that a body is printed alike whether a frame reads it or not. At
-`tabWidth: 0`, keep the body as written, since the margin there is none, and
-removing the margin of a later line draws a different diagram in every version
-that counts (see
+At `tabWidth: 0`, keep the body that a frame reads as written, since the margin
+there is none, and removing the margin of a later line draws a different diagram
+in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
 a later line at column one against two spaces in). A body of one line, and a
 body none of whose later lines has a margin, is kept as written. This does not
@@ -842,23 +837,48 @@ margin on every line would add the first space to a later line, which can change
 the rendered label: every version that counts draws different text and geometry
 for it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A note and a `data` block that no frame reads draw nothing, so this reason does
-not hold for them (above). A leading empty line does not make the next line the
-first physical line.
+A leading empty line does not make the next line the first physical line.
 
 [fixture: eventmodeling/data-blocks/body-first-line-zero-margin]
 
 [fixture: eventmodeling/data-blocks/body-later-zero-margin-kept] [fixture:
 eventmodeling/data-blocks/body-later-zero-margin-plain-kept]
 
-[fixture: eventmodeling/data-blocks/body-later-zero-margin-unread-kept]
-[fixture: eventmodeling/data-blocks/note-later-zero-margin-kept]
-
 [fixture: eventmodeling/data-blocks/body-after-empty-first-row-kept]
 
-Keep blank and whitespace-only lines, line breaks, trailing spaces and tabs, and
-every character after each line's leading margin. In a `data` block that a frame
-reads, they are characters of the value that the Db holds for the frame, which
+Bodies that draw nothing are those of a note and of a `data` block that no frame
+reads: no field of the Db holds them, and mermaid.js draws nothing of them.
+Their nonblank lines move together, so that the margin of spaces and tabs that
+they share becomes one level, also where a later line has no margin and where
+the body holds `<`, `&`, or `;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that depth, as
+[pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
+[cynefin](./cynefin.md#description-blocks) put the lines of a description block.
+It also drops the spaces and tabs at the ends of the lines and the blank lines
+after `{` and before `}`, and keeps one blank line of a run between two lines,
+as Prettier does in a block. A body of blank lines alone keeps one empty line,
+since a body stands on lines of its own between `{` and `}`.
+
+[fixture: eventmodeling/data-blocks/body-later-zero-margin-unread-kept]
+[fixture: eventmodeling/data-blocks/note-later-zero-margin-kept] [fixture:
+eventmodeling/data-blocks/data-unread-markup] [fixture:
+eventmodeling/data-blocks/data-later-declaration-unread] [fixture:
+eventmodeling/data-blocks/note-semicolon-indented] [fixture:
+eventmodeling/data-blocks/note-blank-lines-collapsed] [fixture:
+eventmodeling/data-blocks/note-tab-margin] [fixture:
+eventmodeling/data-blocks/note-blank-body] [fixture:
+eventmodeling/data-blocks/note-zero-width]
+
+Such a body stays as written where it holds `%%{`, since mermaid.js reads a
+directive wherever it stands, and where moving the lines would bring a `}` to
+column one, which closes the body there.
+
+[fixture: eventmodeling/data-blocks/note-directive-kept] [fixture:
+eventmodeling/data-blocks/note-zero-width-closer-kept]
+
+In a `data` block that a frame reads, keep blank and whitespace-only lines, line
+breaks, trailing spaces and tabs, and every character after each line's leading
+margin: they are characters of the value that the Db holds for the frame, which
 the margin exception below alone changes. The closing brace stays at column one.
 `eventmodeling tf 01 evt Alpha [[D]] data D {`, `x` and `}` stay, since every
 version of mermaid.js that counts rejects `}` indented by two spaces (see
@@ -879,11 +899,12 @@ eventmodeling/data-blocks/block-closer-indent-unsafe]
 
 [fixture: eventmodeling/data-blocks/block-nested-text]
 
-Keep the entire body as written if the opener has padding before LF, the body
-contains `<`, `&` or `%%{`, or a nonblank line starts with a tab or other
-whitespace after its ASCII-space prefix. HTML, entities and directive-looking
-text can make indentation affect rendering. A body that holds a `;` stays as
-written too: Mermaid's native entity spellings, such as `#amp;`, end in a `;`.
+Keep the entire body of a `data` block that a frame reads as written if the
+opener has padding before LF, the body contains `<`, `&` or `%%{`, or a nonblank
+line starts with a tab or other whitespace after its ASCII-space prefix. HTML,
+entities and directive-looking text can make indentation affect rendering. A
+body that holds a `;` stays as written too: Mermaid's native entity spellings,
+such as `#amp;`, end in a `;`.
 
 [fixture: eventmodeling/data-blocks/block-interior-unchanged]
 
@@ -1540,10 +1561,11 @@ block-body margin adjustment in [Data blocks](#data-blocks): in a `data` block
 that a frame reads, changing the indentation of a column-one comment-looking
 line changes the drawing in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Its columns in a note stay as written; its columns in an `accDescr` block stay
-as written; its columns in a slash block comment or a hidden form stay as
-written. Boundaries needed for metadata or a required `title` take precedence:
-in `entity/*anchor*/title`, the form that
+In a note, and in a `data` block that no frame reads, its column moves with the
+lines around it (see [Data blocks](#data-blocks)); its columns in an `accDescr`
+block stay as written; its columns in a slash block comment or a hidden form
+stay as written. Boundaries needed for metadata or a required `title` take
+precedence: in `entity/*anchor*/title`, the form that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs, one space on each side of the comment (`entity /*anchor*/ title`), is
 rejected in every version that counts, so the comment stays touching the `title`

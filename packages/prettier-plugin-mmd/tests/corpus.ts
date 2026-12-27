@@ -99,6 +99,7 @@ export async function testCorpus(diagram: DiagramType): Promise<void> {
           ? eventmodelingEmbeddedForFormattingComparison(
               writtenBefore,
               writtenAfter,
+              (fixture.specified ?? fixture.expected).db,
             )
           : dataBlockEmbeddedForFormattingComparison(
               writtenBefore,

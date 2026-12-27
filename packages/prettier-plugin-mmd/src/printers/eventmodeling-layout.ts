@@ -19,6 +19,7 @@ import type {
   EventmodelingIgnoredText,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
+import { readOnce } from "./collections.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { HiddenOpenBlockLayout } from "./flat-hidden-diagram.ts"
 import { readGap } from "./gap.ts"
@@ -48,6 +49,28 @@ import {
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
+
+/**
+ * Where the `data` declarations start that a frame reads: the first one of the
+ * name that the frame refers to. mermaid.js draws nothing of any other `data`
+ * block, nor of a note.
+ */
+const findReadData = readOnce((diagram) => {
+  const declarations = new Map<string, number>()
+  const names: string[] = []
+  for (const statement of (diagram as EventmodelingDiagram).body) {
+    if (statement.type === "EventmodelingDataEntityStatement") {
+      const { name } = statement.name
+      if (!declarations.has(name)) declarations.set(name, statement.range[0])
+    } else if (
+      (statement.type === "EventmodelingTimeFrameStatement" ||
+        statement.type === "EventmodelingResetFrameStatement") &&
+      statement.dataReference !== null
+    )
+      names.push(statement.dataReference.name.name)
+  }
+  return new Set(names.map((name) => declarations.get(name)))
+})
 
 /** Values retain their written spelling, including leading zeroes and quotes. */
 export const eventmodelingValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -378,7 +401,16 @@ function layoutComponents(
     ]),
   }
   return classifyEventmodelingStatement(statement).kind === "data"
-    ? layoutDataBody(source, layout, values, blockOpening, end, tabWidth)
+    ? layoutDataBody(
+        source,
+        layout,
+        values,
+        blockOpening,
+        end,
+        tabWidth,
+        statement.type === "EventmodelingDataEntityStatement" &&
+          findReadData(source.root.body).has(statement.range[0]),
+      )
     : layout
 }
 
@@ -393,6 +425,7 @@ function layoutDataBody(
   blockOpening: number | undefined,
   end: number,
   tabWidth: number,
+  isRead: boolean,
 ): AtomLayout {
   const body = layout.atoms.at(-1)!
   // Ordinary retained header breaks use continuation indentation. Keep a
@@ -416,7 +449,7 @@ function layoutDataBody(
   // complete source; only the unprotected brace-body atom can be indented.
   const bodyDoc =
     body.start === blockOpening && body.writtenIndentation === undefined
-      ? indentedDataBlock(
+      ? (isRead ? indentedDataBlock : indentedUndrawnBlock)(
           source.text.slice(body.start, body.end),
           tabWidth * (continuedHeader ? 2 : 1),
         )
@@ -484,4 +517,59 @@ function indentedDataBlock(text: string, tabWidth: number): Doc | undefined {
     row.trim() === "" ? row : indentation + row.slice(shallowest),
   )
   return utils.replaceEndOfLine(`{\n${indented.join("\n")}\n}`)
+}
+
+/**
+ * Prints a body that draws nothing one level in: the margin that its nonblank
+ * lines share becomes the indentation, the spaces and tabs at the ends of the
+ * lines are dropped, a run of blank lines between two lines is one, and a body
+ * of blank lines is one empty line. A body that holds a directive, which
+ * mermaid.js reads wherever it stands, stays as written (docs/eventmodeling.md,
+ * Data blocks).
+ */
+function indentedUndrawnBlock(text: string, tabWidth: number): Doc | undefined {
+  // `{` and `}` with one line break between them hold no line.
+  if (
+    text === "{\n}" ||
+    !text.startsWith("{\n") ||
+    !text.endsWith("\n}") ||
+    text.includes("%%{")
+  )
+    return undefined
+
+  const rows: string[] = []
+  let blankBefore = false
+  for (const written of text.slice(2, -2).split("\n")) {
+    let end = written.length
+    while (end > 0 && isSpaceOrTab(written[end - 1])) end--
+    const row = written.slice(0, end)
+    if (row === "") {
+      blankBefore = rows.length > 0
+      continue
+    }
+    if (blankBefore) rows.push("")
+    blankBefore = false
+    rows.push(row)
+  }
+  const shared = countSharedMargin(rows.filter((row) => row !== ""))
+  const indentation = " ".repeat(tabWidth)
+  const indented = rows.map((row) =>
+    row === "" ? row : indentation + row.slice(shared),
+  )
+  // A `}` at column one would close the body there.
+  if (indented.some((row) => row.startsWith("}"))) return undefined
+  return utils.replaceEndOfLine(`{\n${indented.join("\n")}\n}`)
+}
+
+/** How many spaces and tabs at the start of the rows are the same in every one. */
+function countSharedMargin(rows: readonly string[]): number {
+  const [first = "", ...others] = rows
+  let length = 0
+  while (isSpaceOrTab(first[length])) length++
+  for (const row of others) {
+    let shared = 0
+    while (shared < length && row[shared] === first[shared]) shared++
+    length = shared
+  }
+  return length
 }
