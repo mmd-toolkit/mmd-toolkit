@@ -607,16 +607,16 @@ export function printAtoms(
           gap.lines.length === closedStretch
             ? 0
             : stretchLimit(blankLimit, gap.lines.length, stretches)
-        // The `{` on a line of its own after a comment or a directive stands
-        // where that comment or directive stands, and the `}` stands under it.
+        // The `{` on a line of its own stands where a comment or a directive
+        // line of the statement stands, also where a directive starts its line,
+        // and the `}` stands under it.
         let lineIndentation = atom.atFirstColumn
           ? ""
           : (atom.writtenIndentation ?? alignedIndentation)
         if (
           lineIndentation === undefined &&
           atom.start === braces?.opening &&
-          openingOutdented === false &&
-          (gap.trailing !== null || gap.lines.length > 0)
+          openingOutdented === false
         ) {
           lineIndentation = indentation.trivia
           openingIndentation = lineIndentation

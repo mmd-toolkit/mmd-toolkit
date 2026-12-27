@@ -1074,6 +1074,21 @@ export function hasNoValue(item: BodyItem): boolean {
 }
 
 /**
+ * Whether 10.9.8 reads a line with text between the empty `accTitle:` or
+ * `accDescr:` statement and `offset`, which is then its value, so that the line
+ * of `offset` is not (docs/compatibility.md, A line of `%%` alone).
+ */
+export function readsAccValueBefore(
+  source: Source,
+  statement: BodyItem,
+  offset: number,
+): boolean {
+  return readByOldestVersion(source, findColonEnd(source, statement), offset)
+    .trimStart()
+    .includes("\n")
+}
+
+/**
  * Where a `%%` ends that the oldest version that counts reads as part of the
  * value of a title, an `accTitle:`, or an `accDescr:` line, or undefined. A
  * value that ends at a U+2028 or U+2029 is followed by a comment region, which

@@ -2355,13 +2355,15 @@ export function printBlock<Statement extends Positioned>(
     extra = rules.extraIndentationOf?.(statement) ?? ""
     // A kept line starts where its content starts, so that a `;` or a
     // directive before its first statement stays on it, unless the line of
-    // the diagram starts later on the line of the source.
+    // the diagram starts later on the line of the source, or nothing keeps
+    // what stands there (`KeptLines.releases`).
     const contentStart = findContentStart(source, printedStartOf(statement))
     const contentEnd = rules.diagramLineEnd?.(contentStart)
     const start =
       (contentEnd === undefined || printedStartOf(statement) <= contentEnd) &&
       startsStretch &&
       isKept(printedStartOf(statement)) &&
+      kept.releases?.(Math.max(offset, contentStart)) !== true &&
       (rules.diagramLineEnd === undefined || contentStart >= offset)
         ? Math.max(offset, contentStart)
         : printedStartOf(statement)

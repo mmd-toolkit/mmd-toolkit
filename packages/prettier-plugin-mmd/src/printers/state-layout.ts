@@ -37,6 +37,7 @@ import {
   directionOnOneLine,
   directionValueGap,
   findDirectionValueEnd,
+  splitsDirectionOnOneLine,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -86,6 +87,7 @@ import {
   findEndOfStylesBefore,
   printStylesTail,
   trimmedTextDirectiveEdits,
+  ignoredSemicolonDirectionRules,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { readsStyleAsDescription } from "./style-text.ts"
@@ -511,6 +513,7 @@ function keepsDirectionStatementBreak(
   const other = directionOnOneLine(source, statement)
   return (
     readsIntoNextLine(source, statement, other ?? statement.direction) ||
+    splitsDirectionOnOneLine(source, statement) ||
     (other !== undefined && findDirectionSetters(source).has(statement))
   )
 }
@@ -1651,6 +1654,8 @@ function statementRules(
     }
   })
   switch (statement.type) {
+    case "StateDirectionStatement":
+      return ignoredSemicolonDirectionRules(source, statement)
     case "StateTransitionStatement": {
       const arrow = expectToken(
         findStructuralToken(source, statement.from.range[1]),

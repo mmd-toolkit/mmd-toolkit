@@ -2174,7 +2174,7 @@ U+2028 か U+2029 で先に止まらない限り、テキストの終わりま�
 詳しくは
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
-それが連れていく行は、書かれたまま印字します。
+それが連れていく行は、ブロックを開かなければ、書かれたまま印字します。
 
 [fixture: directives/semicolon-after-unclosed-directive-kept]
 [fixture: directives/semicolon-on-next-line-after-unclosed-directive-kept]
@@ -2906,8 +2906,8 @@ class 図では、改行は文を終えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白、タブ、改行について、
 その後に空白を 1 つ置き、通常の次行の値をコロンの行につなげます。
 `direction` は値の前のキーワードで、その次行の値も、キーワードの行につなげます。
-ただし、下で述べるとおり、1 行にすると別の向きになる所と、
-文が後の行を取り込む所では改行を残します。
+ただし、下で述べるとおり、1 行にすると別の向きになる所、文が後の行を取り込む所、
+向きの行が分かれる所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -2916,11 +2916,19 @@ class 図では、改行は文を終えます。
 [fixture: multi-line-statements/empty-line-inside-joined]
 [corpus fixture: class/lex-direction-line-value-next-line]
 
+`style:#a direction;` のように、`direction` の行が、
+無視される `;` で終わるときは、`direction` と値の間にディレクティブがなく、
+つないだ行でも同じ `;` が無視されるなら、値の前に空白を 1 つ置いてつなぎます。
+`;` を除いた `direction;LR` は `directionLR` となり、
+mermaid.js が方向の行として読まないためです。
+
+[fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-spaced]
+
 `direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
 値から次の U+2028、U+2029、改行までの文字列に、`direction` と、
 その行の値より先に mermaid.js が試す値が続いている所です。
 2 つの間の空白に改行、U+2028、U+2029 があっても同じです。
-ディレクティブは除いて読みます。
+ディレクティブと、無視される `;` は除いて読みます。
 mermaid.js は `TB`、`BT`、`RL`、`LR` の順に大文字だけを試し、
 図の向きは最後の向きの指定の文が決めるので、
 この理由で改行を残すのはその文だけです。
@@ -2948,6 +2956,7 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` の順に大文字だけを試し、
 [test: U+2028 past a `direction` with a value that is tried first on the line of the value, in a class diagram]
 [test: U+2029 past a `direction` with a value that is tried first on the line of the value, in a class diagram]
 [test: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in a class diagram]
+[fixture: multi-line-statements/direction-value-before-a-split-one-tried-first-kept]
 
 1 行にすると値の行の `direction` が後の行を取り込む所でも、
 `direction` と値の間の改行は残します。
@@ -2982,6 +2991,26 @@ multi-line-statements/direction-value-before-the-same-value-after-a-direction-th
 [test: U+2028 before the `direction` that ends the line of the value, before a later line with that value, in a class diagram]
 [test: U+2029 before the `direction` that ends the line of the value, before a later line with that value, in a class diagram]
 
+1 行にすると、無視される `;` が `direction` か値を分ける所でも、
+`direction` と値の間の改行は残します。
+`style:#a` を含む行の `direc;tion` がその形です。
+mermaid.js はその `;` を読み飛ばしますが、
+整形ツールはそのような行を構文エラーにするので、
+整形した結果をもう一度整形できなくなります。
+どの向きの指定の文も同じです。
+`direction`、改行、`LR style:#a direc;tion LR` は改行を残します。
+後の行が `TB style:#a direc;tion LR` なら 1 行につなぎます。
+mermaid.js が `TB` を先に取るからです。
+`LR style:#a direc;tion LR direction LR` もつなぎます。
+mermaid.js が行の最後の `direction` を取るからです。
+
+[fixture: multi-line-statements/direction-value-before-a-split-same-one-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-one-with-a-split-value-kept]
+[fixture: multi-line-statements/direction-value-before-a-split-one-before-a-later-direction-statement-kept]
+[fixture: multi-line-statements/direction-value-before-a-split-one-tried-later-joined]
+[fixture: multi-line-statements/direction-value-before-a-split-one-before-a-whole-one-joined]
+[fixture: multi-line-statements/percent-direction-value-before-a-split-one-kept]
+
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
 ただし、行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
@@ -3004,10 +3033,12 @@ multi-line-statements/direction-value-before-the-same-value-after-a-direction-th
 ブロックの開始行の `{` までの部分を
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 が整形する場合は除きます。
-`;` があるだけでは、複数行に書かれた文をつなぐ妨げにはなりません。
-class では文の区切りに `;` を使えず、
-そのような文の最初の行にはキーワードしかないので、行をつないでも、
-行の規則が無視する `;` は変わりません。
+class では文の区切りに `;` を使えません。
+向きの指定のほかの文は、最初の行にキーワードしかないので、行をつないでも、
+行の規則が無視する `;` は変わらず、`;` があってもつなぎます。
+向きの指定の文は、上で述べたとおり、最初の行に `;` を持つことがあります。
+1 行にすると行の規則が無視する `;` が変わる所では、改行を残します。
+`style:#a direction;`、改行、`LR style:#b x;` は 2 行のままです。
 `accTitle` と `accDescr` の `:` は、キーに値を与えるコロンなので、
 通常の次行の値を同じ行につなげ、`:` の後に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -3015,6 +3046,7 @@ class では文の区切りに `;` を使えず、
 
 [test: class: a block opening before a comment region]
 [fixture: multi-line-statements/semicolon-value-joined]
+[fixture: multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: multi-line-statements/comment-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
 [fixture: multi-line-statements/comment-inside-title-kept]

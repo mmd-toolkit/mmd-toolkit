@@ -51,6 +51,7 @@ import {
   normalizeCallArguments,
   normalizeStyleList,
   styleStatementRules,
+  ignoredSemicolonDirectionRules,
 } from "./statement-rules.ts"
 import {
   findStructuralToken,
@@ -955,6 +956,8 @@ function statementRules(
         rules.set(target.range[0], "space")
       }
       break
+    case "ClassDirectionStatement":
+      return ignoredSemicolonDirectionRules(source, statement)
     case "ClassCssClassStatement":
       rules.set(statement.idList.range[0], "space")
       rules.set(statement.cssClass.range[0], "space")
