@@ -3030,6 +3030,19 @@ click で終わる名前が名前の文字として読むことになる所で�
 click で終わる名前が読むことになる所では印字しません。
 `end;C[style:#z];;` の前の `A[style:#x]; accDescr {d} flow #x;` は、
 `A["style:#x"]`、`accDescr: d`、`flow #x`、`end;C[style:#z];;` と印字します。
+このような `;` の前の空白とタブは印字しないので、
+実体参照の名前と `;` の間に空白やタブがあるときも印字しません。
+`A-->click;` の後の `accDescr {%%{b}%%style:#x} flow #x ;` は、
+`flow #x` を 1 行に印字します。
+
+[fixture: kept-lines/spaced-semicolon-after-entity-name-left-out]
+
+そこでもコメントの `;` は残ります。
+`accDescr {%%{b}%%style:#x} B %% #x ;` でも `#x;` と書いた場合でも、
+コメントは書かれたまま印字します。
+
+[fixture: kept-lines/semicolon-after-comment-kept-after-description]
+[fixture: kept-lines/spaced-semicolon-after-comment-kept-after-description]
 
 [test: agentflow: a connector name that would read its semicolon after a description block takes the colon]
 [test: agentflow: a flow name that would read its semicolon after a description block takes the colon]
@@ -3302,6 +3315,7 @@ agentflow の `graph*click` は、ただの ID です。
 [fixture: kept-lines/end-moves-after-flowchart-header-word]
 [fixture: kept-lines/end-moves-where-spacing-ends-style-match]
 [fixture: kept-lines/end-moves-after-id-ending-with-word]
+[fixture: kept-lines/end-moved-past-semicolon-before-directive]
 [fixture: kept-lines/end-moves-where-spacing-ends-style-match-for-flow]
 [fixture: kept-lines/end-kept-before-empty-description-after-data]
 [fixture: kept-lines/end-kept-before-empty-description-after-connector-title]

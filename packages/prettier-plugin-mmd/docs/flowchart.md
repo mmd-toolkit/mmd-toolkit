@@ -515,6 +515,35 @@ statements-one-per-line/description-before-member-after-directive] [fixture:
 statements-one-per-line/description-gap-before-member] [fixture:
 statements-one-per-line/style-before-empty-description-member]
 
+Elsewhere, where writing a block as `accDescr:`, or ending the line after it,
+would change which `;` the line rule ignores, the block keeps its braces. Where
+the statements of the line stay on one line, as after a `click`, and no `end`
+moves from it, the rest of the line is spaced as other lines are, except where
+the spacing would change which `;` the rule ignores; a line that would be split
+stays as written. `A-->click;accDescr {%%{b}%%style:#x} subgraph #x%%{d}%%;` is
+printed with the arrow spaced and the block as written.
+
+[fixture: statements-one-per-line/arrows-spaced-beside-description-in-braces]
+
+Where a line is split after such a block, a `;` that the rule ignored as written
+and would read on the split line is left out if spaces or tabs stand between the
+name of an entity and the `;`: without them, it would end the entity. After
+`A-->click;`, `accDescr {%%{b}%%style:#x} #x ;` is printed with `#x` on a line
+of its own. Where the `;` touches the name, as in `#x;`, the block keeps its
+braces and the line stays on one line.
+
+[fixture: statements-one-per-line/spaced-semicolon-after-entity-name-left-out]
+[fixture:
+statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
+[fixture:
+statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
+
+Where a subgraph title holds a `;` that the line rule ignores, and only spaces
+and tabs follow it on its line, the line is decided as it is without them, since
+they are not printed.
+
+[fixture: statements-one-per-line/title-spaces-after-ignored-semicolon]
+
 A `;` can also become a member only once the text is printed. A `;` right after
 empty description blocks that follow the header of a subgraph ends that header.
 Where the printer breaks the line before one of those blocks and the `;` stays
@@ -996,9 +1025,11 @@ statements-one-per-line/directive-between-descriptions-before-end] [fixture:
 statements-one-per-line/two-descriptions-after-label-before-end] [fixture:
 statements-one-per-line/two-semicolons-between-descriptions-before-end]
 
-A line also stays as written where the split would let an `accTitle:` or
+A block also keeps its braces where the split would let an `accTitle:` or
 `accDescr:` line, with or without a directive before its `:`, take a `;` that
-the rule had ignored, as in `accDescr %%{x}%%{style:#x}accTitle: label;`.
+the rule had ignored. After `A-->click;`,
+`accDescr %%{x}%%{style:#x}accTitle: label;` is printed
+`accDescr %%{x}%% { style:#x }accTitle: label;` on the line of `A --> click`.
 
 [fixture: statements-one-per-line/description-before-accessibility-title]
 [fixture:
@@ -1038,18 +1069,20 @@ With `accDescr %%{x}%%{a};accDescr {d};` after the same style, the directive
 before the opening brace would put the first description in the colon form and
 end the line after `a`. The last `;` on that line would then be the one after
 `stroke:red`. Ignoring it would make the description part of the style, so the
-line stays as written. With `accDescr %%{x}%%{d};` second, the split would also
-give the second description the text `d;`. Splitting after `a` would also lose
-the `;` after `stroke:red` in a subgraph with
-`accDescr {%%{init: {}}%%a};accDescr {d};end` after the style. The line stays as
-written with `end` on it.
+first block keeps its braces, and the formatter prints
+`accDescr %%{x}%% { a };accDescr: d;` on that line. With `accDescr %%{x}%%{d};`
+second, the split would also give the second description the text `d;`, so both
+blocks keep their braces. Splitting after `a` would also lose the `;` after
+`stroke:red` in a subgraph with `accDescr {%%{init: {}}%%a};accDescr {d};end`
+after the style. That line stays as written with `end` on it.
 
 [fixture: statements-one-per-line/two-descriptions-before-brace] [fixture:
 statements-one-per-line/two-descriptions-with-directives] [fixture:
 statements-one-per-line/two-descriptions-before-end]
 
-The line also stays as written where a statement follows the first block, as
-`B;` does in `accDescr %%{x}%%{a};B;` after the same style.
+The first block also keeps its braces where a statement follows it, as `B;` does
+in `accDescr %%{x}%%{a};B;` after the same style. The formatter prints
+`accDescr %%{x}%% { a };B;` on that line and keeps the styles as written.
 
 [fixture: statements-one-per-line/description-before-statement-after-style]
 
@@ -1190,9 +1223,10 @@ moves after them if an earlier `;` of the line stays, one in a value or one
 after a word that reads the line break, as in `x["style:#x;"]-->accDescr; end;`,
 and the line stays joined. Without one, as in `B["style:#x"]-->accDescr;end;`,
 the line stays as written: moving `end` would leave a `;` after `accDescr` that
-a second formatting drops. After a number, as in
-`B["style:#x"]-->1accDescr;end;`, `end` moves also without such a `;`, since
-mermaid.js reads no word there.
+a second formatting drops. A directive after that `;` on the line keeps it
+there, so `end` then moves, as in `x["style:#y"]-->accDescr; %%{a}%% end;`.
+After a number, as in `B["style:#x"]-->1accDescr;end;`, `end` moves also without
+such a `;`, since mermaid.js reads no word there.
 
 [fixture: statements-one-per-line/end-kept-after-word] [fixture:
 statements-one-per-line/end-kept-after-number-and-word] [fixture:
@@ -1206,6 +1240,11 @@ statements-one-per-line/end-moves-after-id-ending-with-word-behind-word]
 statements-one-per-line/end-moves-after-id-ending-with-word-without-staying-semicolon]
 [fixture:
 statements-one-per-line/end-kept-after-accessibility-word-without-staying-semicolon]
+[fixture: statements-one-per-line/end-moved-past-semicolon-before-directive]
+[fixture:
+statements-one-per-line/swimlane-end-moved-past-semicolon-before-directive]
+[fixture:
+statements-one-per-line/end-moved-past-accessibility-title-semicolon-before-directive]
 [fixture:
 statements-one-per-line/end-moves-after-digits-and-accessibility-word-without-staying-semicolon]
 [fixture:
