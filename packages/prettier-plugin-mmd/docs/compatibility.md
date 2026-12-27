@@ -15256,16 +15256,16 @@ value of a treemap leaf, in the forms digits, digits with a `.` with or without
 a fraction, and a fraction alone (a leaf with a sign or with a `,` or a `_` in
 it stays as written); the `max`, `min`, `ticks`, and curve values of a radar
 chart; the value of a link of a sankey diagram, not a value in quotes or
-followed by text; the size after the `:` of a Venn set, not the numbers of a
-`text` or of a style; and the two coordinates of a point of a quadrant chart and
-the number of its `radius` style, where only the zeros at the start are left
-out. The Db holds a coordinate as text, so a change of its spelling changes the
-Db and not the drawing. Of the 300 numbers in these places in the examples, 297
-are in this form and 3 (all in xychart: `49.0`, `103.0`, and `177.0`) have a
-zero at the end of the fraction. No number that the examples write in these
-places has a zero at the start of its integer part, is a negative zero, ends
-with a `.`, or has an exponent, so [rule 3](./printed-form.md#3-a-spelling)
-gives the form without them.
+followed by text; the score of a task of a user journey; the size after the `:`
+of a Venn set, not the numbers of a `text` or of a style; and the two
+coordinates of a point of a quadrant chart and the number of its `radius` style,
+where only the zeros at the start are left out. The Db holds a coordinate as
+text, so a change of its spelling changes the Db and not the drawing. Of the 305
+numbers in these places in the examples, 302 are in this form and 3 (all in
+xychart: `49.0`, `103.0`, and `177.0`) have a zero at the end of the fraction.
+No number that the examples write in these places has a zero at the start of its
+integer part, is a negative zero, ends with a `.`, or has an exponent, so
+[rule 3](./printed-form.md#3-a-spelling) gives the form without them.
 
 [fixture: pie/numbers/shortest-form] [fixture:
 xychart/numbers/range-numbers-one-form] [fixture:
@@ -15310,11 +15310,10 @@ xychart/numbers/category-trailing-zero-kept] [fixture: sankey/values/forms-kept]
 packet/numbers/number-precision]
 
 The formatter prints these spellings as written: a zero at the start of the
-integer part (`007`) in the score of a task of a user journey and in the counts
-of a railroad ABNF repeat.
+integer part (`007`) in the counts of a railroad ABNF repeat.
 
-[fixture: journey/task-data/score-forms-kept] [fixture:
-railroad/repeats/abnf-spellings] [fixture: quadrant/styles/style-colon-padding]
+[fixture: railroad/repeats/abnf-spellings] [fixture:
+quadrant/styles/style-colon-padding]
 
 ### The direction of a header or a `direction` statement
 

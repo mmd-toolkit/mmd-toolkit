@@ -449,7 +449,12 @@ Prettier は JavaScript の配列 `[a,,b]` を `[a, , b]` と印字するので�
 [fixture: task-data/no-people-no-score]
 [fixture: task-data/empty-people-before-people]
 
-score は書かれたまま印字します。
+score は mermaid.js が数として読むので、
+[規則 3](./printed-form.ja.md#3-綴り)が最短の形を与えます（詳しくは
+[最短の形の数](./compatibility.ja.md#最短の形の数)を参照）。
+`05` は `5`、`3.50` は `3.5` になります。
+`1e2` のようにゼロでない指数を持つ score と、`0x10`、
+`abc` のように 10 進数でない score は、書かれたままです。
 人の名前の中の空白は、変えると図が変わるため、残します。
 名前が空白の連なりだけ違う 2 人は 2 人で、
 連なりを空白 1 つにすると 1 人になります。
@@ -460,7 +465,7 @@ score は書かれたまま印字します。
 
 [fixture: task-data/people-inner-whitespace-kept]
 [fixture: task-data/people-differing-by-a-run-kept]
-[fixture: task-data/score-forms-kept]
+[fixture: task-data/score-number-forms]
 
 データの末尾の空白は落とします。
 データの末尾の空白とタブは、
