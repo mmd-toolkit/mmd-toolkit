@@ -3215,6 +3215,11 @@ const classLineSeparatorExamples: readonly (readonly [
     "classDiagram\n  A : x\u2028y\n  direction\n  T`B` --> C\n",
   ],
   [
+    "U+2028 between a name in backquotes and an empty description block",
+    "classDiagram\nA --> `B`\u2028accDescr{}\n",
+    "classDiagram\n  A --> B accDescr {}\n",
+  ],
+  [
     "U+2028 in a title that a line break after a directive starts before a partly backquoted class name",
     "classDiagram\naccTitle: %%{init: {}}%%\nq\u2028direction\nL`R` --> Z\n",
     "classDiagram\n  accTitle: %%{init: {}}%% q\u2028direction\n  LR --> Z\n",
