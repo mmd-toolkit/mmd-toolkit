@@ -15711,8 +15711,11 @@ each section left open too. Before the first statement, it covers all text from
 the block, even if nothing is open. These last two comparisons apply the
 formatter's spelling changes first. They omit accessibility statements and
 comments outside `options` sections. They omit all whitespace in `options`
-sections. Elsewhere, they omit whitespace outside strings. If these compared
-values differ, the whole diagram stays as written, including the colon.
+sections. Elsewhere, they omit whitespace outside strings. String contents from
+the block on are compared too. A spelling change counts as a difference if a
+string's new content matches none of the contents before the change. If these
+comparisons find a difference, the whole diagram stays as written, including the
+colon.
 
 [fixture: gitgraph/header/header-yaml-open-id-colon-kept] [fixture:
 gitgraph/header/header-yaml-open-tag-colon-kept] [fixture:
@@ -15722,8 +15725,10 @@ gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
 [fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
 [fixture:
 gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-colon-open-yaml-later-string-switch-kept]
 
-If the compared values agree, a header without a direction loses the colon.
+If none of these comparisons finds a difference, a header without a direction
+loses the colon.
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed] [fixture:
 gitgraph/header/header-yaml-options-string-spaces-colon-removed] [fixture:
@@ -20261,6 +20266,19 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
 
       [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
       gitgraph/title-and-common-values/quoted-yaml-kept]
+
+    - The contents of strings read from the block on, including later strings.
+      After respelling, the contents must be found among the original ones in
+      the same order. Otherwise it counts as a difference. The message of a
+      gitGraph commit is not drawn, so it is not compared.
+
+      [fixture: pie/accessibility-lines/open-yaml-later-string-number-kept]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-later-string-switch-kept]
+      [fixture: pie/accessibility-lines/open-yaml-string-becomes-another-kept]
+      [fixture: gitgraph/title-and-common-values/open-yaml-later-message-switch]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-later-bare-message-switch]
 
     This rule keeps no text if these compared values agree. It also keeps none
     if no block starts a comparison.

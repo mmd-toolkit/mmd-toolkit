@@ -587,6 +587,13 @@ supplies a value or which statement a removal takes:
 
     [fixture: accessibility-lines/quoted-yaml-kept]
 
+  - The contents of strings read from the block on, including later strings.
+    After respelling, the contents must be found among the original ones in the
+    same order. Otherwise it counts as a difference.
+
+    [fixture: accessibility-lines/open-yaml-later-string-number-kept] [fixture:
+    accessibility-lines/open-yaml-string-becomes-another-kept]
+
   This rule keeps no text if these compared values agree. It also keeps none if
   no block starts a comparison.
 

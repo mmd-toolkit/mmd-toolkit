@@ -201,6 +201,8 @@ function findOpenYaml(
       readonly description: string | undefined
       readonly strings: readonly string[]
       readonly ends: readonly string[]
+      /** The content of every string that is drawn, from `start` on, in order. */
+      readonly quoted: readonly string[]
     }
   | undefined {
   if (from === Infinity) return undefined
@@ -252,6 +254,11 @@ function findOpenYaml(
     description,
     strings: [...open.values()],
     ends: [...ends.values()],
+    quoted: strings
+      .filter(([opening]) => !(isGitgraph && isMessage(text, opening)))
+      .map(([opening, closing]) =>
+        text.slice(opening + 1, closing === -1 ? text.length : closing),
+      ),
   }
 }
 
@@ -368,13 +375,41 @@ export function readOpenYaml(source: Source): string | undefined {
     source.quoteMarks === undefined
       ? marked
       : removeQuoteMarks(marked, source.quoteMarks)
-  let ends: readonly string[] | undefined = written.ends
+  let read: typeof written | undefined = written
   if (text !== source.text) {
     const respelled = createSource(text, parse(text))
-    ends = findOpenYaml(respelled, joinedOf(respelled).markerTaken)?.ends
+    read = findOpenYaml(respelled, joinedOf(respelled).markerTaken)
   }
+  // A spelling that changes what that version reads inside a string is a
+  // difference: it is compared with the written text, the rest with the text
+  // that has the spellings changed. A string whose quotes a spelling removes is
+  // no string there, so the others are looked for in order.
+  let next = 0
+  const changesString = read?.quoted.some((content) => {
+    const at = written.quoted.indexOf(content, next)
+    next = at + 1
+    return at === -1
+  })
   const { title, description, strings } = written
-  return JSON.stringify([title, description, strings, ends])
+  return JSON.stringify([
+    title,
+    description,
+    strings,
+    read?.ends,
+    changesString === true,
+  ])
+}
+
+/**
+ * Whether the string that opens at `opening` is the message of a commit, which
+ * 10.9.8 does not draw.
+ */
+function isMessage(text: string, opening: number): boolean {
+  let end = opening
+  while (end > 0 && isWhitespace(text.charAt(end - 1))) end--
+  // Only the last word is read, so that the strings cost their own length.
+  const before = text.slice(Math.max(0, end - 6), end).toLowerCase()
+  return before.endsWith("msg:") || before === "commit"
 }
 
 /** The ranges of the hidden yaml blocks of a pie or gitGraph, in order. */

@@ -608,6 +608,14 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
 
     [fixture: accessibility-lines/quoted-yaml-kept]
 
+  - そのブロック以降で読む文字列の中身。
+    後で開く文字列も含みます。
+    表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+    現れないものがあれば、違いに数えます。
+
+    [fixture: accessibility-lines/open-yaml-later-string-number-kept]
+    [fixture: accessibility-lines/open-yaml-string-becomes-another-kept]
+
   この規則は、比較した値が同じなら何も残しません。
   比較を始めるブロックがない場合も同じです。
 

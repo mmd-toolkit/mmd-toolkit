@@ -15851,7 +15851,11 @@ mermaid.js が、コロンのない `gitGraph LR` と `gitGraph TB` を拒否す
 `options` の外のアクセシビリティ文とコメントを除きます。
 `options` の中では、文字列内も含め空白をすべて除きます。
 その外では、文字列の外の空白を除きます。
-比較した値が変わる場合は、コロンを含めて図全体を書かれたまま残します。
+ブロック以降の文字列の中身も比べます。
+表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+現れないものがあれば、違いに数えます。
+gitGraph の commit のメッセージは比べません。
+比較に違いがあれば、コロンを含めて図全体を書かれたまま残します。
 
 [fixture: gitgraph/header/header-yaml-open-id-colon-kept]
 [fixture: gitgraph/header/header-yaml-open-tag-colon-kept]
@@ -15860,8 +15864,12 @@ mermaid.js が、コロンのない `gitGraph LR` と `gitGraph TB` を拒否す
 [fixture: gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
 [fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
 [fixture: gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-colon-open-yaml-later-string-switch-kept]
+[fixture: pie/accessibility-lines/open-yaml-string-becomes-another-kept]
+[fixture: gitgraph/title-and-common-values/open-yaml-later-message-switch]
+[fixture: gitgraph/title-and-common-values/open-yaml-later-bare-message-switch]
 
-比較した値が同じなら、方向のない見出しのコロンを除きます。
+どの比較にも違いがなければ、方向のない見出しのコロンを除きます。
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed]
 [fixture: gitgraph/header/header-yaml-options-string-spaces-colon-removed]
@@ -20261,6 +20269,15 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
 
       [fixture: pie/accessibility-lines/quoted-yaml-kept]
       [fixture: gitgraph/title-and-common-values/quoted-yaml-kept]
+
+    - そのブロック以降で読む文字列の中身。
+      後で開く文字列も含みます。
+      表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+      現れないものがあれば、違いに数えます。
+      gitGraph の commit のメッセージは描かれないので、比べません。
+
+      [fixture: pie/accessibility-lines/open-yaml-later-string-number-kept]
+      [fixture: gitgraph/title-and-common-values/open-yaml-later-string-switch-kept]
 
     この規則は、比較した値が同じなら何も残しません。
     比較を始めるブロックがない場合も同じです。
