@@ -62,27 +62,8 @@ import {
 import type { Source } from "./source.ts"
 
 /** A flow or global contributes its header to the layout of a joined line. */
-export const agentflowLayouts: GraphLayouts<AgentflowStatement> = {
-  // The text with the `:` must parse as the printed lines do. A `;` that the
-  // line rule would ignore once the line ends after the block separates its
-  // statements by a line break, and one that it ignored as written and reads
-  // on the split line is left out (docs/agentflow.md, Names and headings).
-  editsOnSplitLine: (source, lineStart, from, to, lineEnd) =>
-    [
-      ...findSemicolonsIgnoredUpTo(source, lineStart, from, to, lineEnd).map(
-        (offset): TextEdit => ({
-          range: [offset, offset + 1],
-          replacement: "\n",
-        }),
-      ),
-      ...findSemicolonsReadFrom(source, lineStart, from, to, lineEnd).map(
-        (offset): TextEdit => ({
-          range: [offset, offset + 1],
-          replacement: "",
-        }),
-      ),
-    ].toSorted((a, b) => a.range[0] - b.range[0]),
-  ...graphStatementLayout<AgentflowStatement>(
+export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
+  graphStatementLayout<AgentflowStatement>(
     findAgentflowKeptLines,
     (source, statement, nested, read) => {
       const classified = classifyAgentflowStatement(statement)
@@ -107,8 +88,26 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> = {
       }
       return layoutStatement(source, classified.statement, end, nested, read)
     },
-  ),
-}
+    // The text with the `:` must parse as the printed lines do. A `;` that the
+    // line rule would ignore once the line ends after the block separates its
+    // statements by a line break, and one that it ignored as written and reads
+    // on the split line is left out (docs/agentflow.md, Names and headings).
+    (source, lineStart, from, to, lineEnd) =>
+      [
+        ...findSemicolonsIgnoredUpTo(source, lineStart, from, to, lineEnd).map(
+          (offset): TextEdit => ({
+            range: [offset, offset + 1],
+            replacement: "\n",
+          }),
+        ),
+        ...findSemicolonsReadFrom(source, lineStart, from, to, lineEnd).map(
+          (offset): TextEdit => ({
+            range: [offset, offset + 1],
+            replacement: "",
+          }),
+        ),
+      ].toSorted((a, b) => a.range[0] - b.range[0]),
+  )
 
 /**
  * Prints the body of an agentflow and the nodes below it, to the end of the

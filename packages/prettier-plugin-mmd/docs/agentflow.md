@@ -2836,7 +2836,19 @@ statements, and that the line rule would ignore on the first line, becomes a
 line break. A `;` of the second line that the line rule reads there is left out
 where it would end an entity, or where a name that ends in a click would read
 it: `A[style:#x]; accDescr {d} flow #x;`, before `end;C[style:#z];;`, is printed
-as `A["style:#x"]`, `accDescr: d`, `flow #x`, and `end;C[style:#z];;`.
+as `A["style:#x"]`, `accDescr: d`, `flow #x`, and `end;C[style:#z];;`. Spaces
+and tabs before such a `;` are not printed, so it is left out also where they
+stand between the entity name and the `;`: after `A-->click;`,
+`accDescr {%%{b}%%style:#x} flow #x ;` is printed with `flow #x` on a line of
+its own.
+
+[fixture: kept-lines/spaced-semicolon-after-entity-name-left-out]
+
+A `;` of a comment stays there too: in `accDescr {%%{b}%%style:#x} B %% #x ;`,
+and with `#x;`, the comment is printed as written.
+
+[fixture: kept-lines/semicolon-after-comment-kept-after-description] [fixture:
+kept-lines/spaced-semicolon-after-comment-kept-after-description]
 
 [test: agentflow: a connector name that would read its semicolon after a
 description block takes the colon] [test: agentflow: a flow name that would read
@@ -2927,6 +2939,14 @@ written, also with a directive before the opening brace.
 [fixture: kept-lines/style-before-description-block] [fixture:
 kept-lines/block-opening-gap] [fixture:
 kept-lines/block-opening-gap-before-brace-directive]
+
+As in [a flowchart](./flowchart.md#statements-one-per-line), where the
+statements of a line stay on one line, as after a `click`, the blocks that have
+a directive before their `{` or their text are decided together.
+`A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` keeps the braces of
+both blocks, and the arrow is spaced.
+
+[fixture: kept-lines/two-blocks-beside-arrow-kept-in-braces]
 
 When `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` stands on a line
 below the `global` header, printing `B:[#z]` makes the line rule ignore the last
@@ -3095,6 +3115,7 @@ kept-lines/end-kept-after-container-word-in-name] [fixture:
 kept-lines/end-moves-after-flowchart-header-word] [fixture:
 kept-lines/end-moves-where-spacing-ends-style-match] [fixture:
 kept-lines/end-moves-after-id-ending-with-word] [fixture:
+kept-lines/end-moved-past-semicolon-before-directive] [fixture:
 kept-lines/end-moves-where-spacing-ends-style-match-for-flow] [fixture:
 kept-lines/end-kept-before-empty-description-after-data] [fixture:
 kept-lines/end-kept-before-empty-description-after-connector-title] [fixture:

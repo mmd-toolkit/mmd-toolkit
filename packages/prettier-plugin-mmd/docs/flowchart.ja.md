@@ -542,6 +542,51 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/description-gap-before-member]
 [fixture: statements-one-per-line/style-before-empty-description-member]
 
+そのほかの場合でも、ブロックを `accDescr:` の形に書くことや、
+ブロックの後で行を終えることで、行の規則が無視する `;` が変わるときは、
+波かっこを残します。
+ただし、そうして変わる `;` が、下で述べる、
+行を分けるときに印字しないものだけなら除きます。
+`click` の後のように行の文が 1 行にまとまったままで、
+その行から `end` を移さないときは、
+行の残りはほかの行と同じように空白を整えます。
+ただし、整えると規則が無視する `;` が変わる所は整えません。
+行を分けることになる行は、書かれたままです。
+`A-->click;accDescr {%%{b}%%style:#x} subgraph #x%%{d}%%;` は、
+矢印の前後に空白を入れ、ブロックは書かれたまま印字します。
+
+[fixture: statements-one-per-line/arrows-spaced-beside-description-in-braces]
+
+そのような行で、`{` の前か文の前にディレクティブのあるブロックは、
+まとめて判定します。
+`A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` では、
+1 つ目の説明の後で行を終えると、mermaid.js が最後の `;` を読むようになり、
+`accDescr:` の形にした 2 つ目の説明がそれを文に取り込みます。
+そのため両方とも波かっこを残し、矢印の前後には空白を入れます。
+間に `C-->D;` のような文があっても同じです。
+
+[fixture: statements-one-per-line/two-blocks-beside-arrow-kept-in-braces]
+[fixture: statements-one-per-line/swimlane-two-blocks-beside-arrow-kept-in-braces]
+[fixture: statements-one-per-line/statement-between-blocks-kept-in-braces]
+
+`accDescr:` の形に書くブロックの後で行を分けるとき、書かれた行で規則が無視し、
+分けた行では読まれる `;` は、エンティティの名前との間に空白かタブがあれば、
+印字しません。
+その空白がなくなると、`;` がエンティティを終えるからです。
+`A-->click;` の後の `accDescr {%%{b}%%style:#x} #x ;` は、
+`#x` を別の行に印字します。
+`#x;` のように `;` が名前に付くときは、波かっこを残し、行は 1 行のままです。
+
+[fixture: statements-one-per-line/spaced-semicolon-after-entity-name-left-out]
+[fixture: statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
+[fixture: statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
+
+サブグラフの題が行の規則の無視する `;` 1 つで終わり、
+その行でその後ろに空白とタブだけがあるときは、それらを印字しないので、
+ない場合と同じように行を決めます。
+
+[fixture: statements-one-per-line/title-spaces-after-ignored-semicolon]
+
 印字した後で初めて `;` がメンバーになることもあります。
 サブグラフの見出しに続く空の説明ブロックの直後の `;` は、見出しを終えます。
 印字がそのブロックの前で改行し、
@@ -1069,9 +1114,11 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 
 分けると、
 規則が無視していた `;` が `accTitle:` や `accDescr:` の行に取り込まれる場合も、
-行を書かれたままにします。
+ブロックの波かっこを残します。
 その行の `:` の前にディレクティブがあってもなくても同じです。
-`accDescr %%{x}%%{style:#x}accTitle: label;` がその例です。
+`A-->click;` の後の `accDescr %%{x}%%{style:#x}accTitle: label;` は、
+`A --> click` の行に `accDescr %%{x}%% { style:#x }accTitle: label;`
+と印字します。
 
 [fixture: statements-one-per-line/description-before-accessibility-title]
 [fixture: statements-one-per-line/description-before-accessibility-title-after-directive]
@@ -1111,19 +1158,21 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 開き波かっこの前にディレクティブがあるので、
 前の説明をコロンの形にすると `a` の後で行が分かれます。
 すると、最初の行の最後の `;` は `stroke:red` の後のものになります。
-これを無視すると説明がスタイルに入るので、行を書かれたままにします。
+これを無視すると説明がスタイルに入るので、前のブロックの波かっこを残し、
+`accDescr %%{x}%% { a };accDescr: d;` を同じ行に印字します。
 後のブロックが `accDescr %%{x}%%{d};` のときは、
-行を分けると後の説明も `d;` に変わります。
+行を分けると後の説明も `d;` に変わるので、両方の波かっこを残します。
 サブグラフの中でスタイルに `accDescr {%%{init: {}}%%a};accDescr {d};end`
 が続くときも、`a` の後で行を分けると `stroke:red` の後の `;` が無視されます。
-そこで、`end` も含めて行を書かれたままにします。
+この行は、`end` も含めて書かれたままにします。
 
 [fixture: statements-one-per-line/two-descriptions-before-brace]
 [fixture: statements-one-per-line/two-descriptions-with-directives]
 [fixture: statements-one-per-line/two-descriptions-before-end]
 
-前のブロックの後に文が続くときも、行を書かれたままにします。
+前のブロックの後に文が続くときも、波かっこを残します。
 同じスタイルの後の `accDescr %%{x}%%{a};B;` の `B;` がその例です。
+その行に `accDescr %%{x}%% { a };B;` と印字し、スタイルは書かれたままです。
 
 [fixture: statements-one-per-line/description-before-statement-after-style]
 
@@ -1254,6 +1303,8 @@ mermaid.js は `a-click`、`a*click`、
 残る `;` は、値の中のものか、改行を読み取る語の後のものです。
 `x["style:#x;"]-->accDescr; end;` がその例です。
 残る `;` がない `B["style:#x"]-->accDescr;end;` では、文ごとに行を分けます。
+その `;` の後にディレクティブがあれば、`;` は残り、`end` だけを移します。
+`x["style:#y"]-->accDescr; %%{a}%% end;` がその例です。
 数の後の `B["style:#x"]-->1accDescr;end;` では、
 mermaid.js はそこで語を読まないので、同じく `end` を移します。
 
@@ -1267,6 +1318,9 @@ mermaid.js はそこで語を読まないので、同じく `end` を移しま�
 [fixture: statements-one-per-line/end-moves-after-id-ending-with-word-behind-word]
 [fixture: statements-one-per-line/end-moves-after-id-ending-with-word-without-staying-semicolon]
 [fixture: statements-one-per-line/end-moves-after-accessibility-word-without-staying-semicolon]
+[fixture: statements-one-per-line/end-moved-past-semicolon-before-directive]
+[fixture: statements-one-per-line/swimlane-end-moved-past-semicolon-before-directive]
+[fixture: statements-one-per-line/end-moved-past-accessibility-title-semicolon-before-directive]
 [fixture: statements-one-per-line/end-moves-after-digits-and-accessibility-word-without-staying-semicolon]
 [fixture: statements-one-per-line/end-kept-after-digits-and-word-without-value-semicolon]
 [fixture: statements-one-per-line/end-kept-after-digits-and-call]

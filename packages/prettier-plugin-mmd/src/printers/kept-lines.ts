@@ -2678,10 +2678,7 @@ export function findSemicolonsIgnoredAfterEdits(
  * Whether a token is in an empty description block, of which mermaid.js reads
  * nothing.
  */
-export function isInEmptyDescriptionBlock(
-  source: Source,
-  token: Token,
-): boolean {
+function isInEmptyDescriptionBlock(source: Source, token: Token): boolean {
   return nodesAt(source, token.range[0]).some(isEmptyDescriptionBlock)
 }
 
