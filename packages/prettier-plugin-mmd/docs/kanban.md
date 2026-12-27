@@ -1578,10 +1578,12 @@ card-paragraph-separator-then-semicolon-directive-and-comment-then-next-line]
 A `;` is a character of text in a kanban board: no `;` separates statements.
 `S;T` is one node with the id `S;T`, `A["x;y"]` has a `;` in the label, `;`
 alone is a node, and `:::c;d` has a `;` in the class. The printer keeps every
-`;` (see [Line rule and kept lines](#line-rule-and-kept-lines)): dropping one
-from text, from a label or from a node of its own changes the drawing; a `;` in
-a class stays as written, since it is a character of the name of the class, and
-the characters of a name are no spelling (see
+`;` but the one after a `}` that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) drops (see
+[Line rule and kept lines](#line-rule-and-kept-lines)): dropping one from text,
+from a label or from a node of its own changes the drawing; a `;` in a class
+stays as written, since it is a character of the name of the class, and the
+characters of a name are no spelling (see
 [A spelling](./printed-form.md#3-a-spelling)). Lines are not split at a text
 `;`, because doing so changes the drawing. The `;` that the rule ignores between
 the text of a card or a column and its shape stays with the whitespace before it

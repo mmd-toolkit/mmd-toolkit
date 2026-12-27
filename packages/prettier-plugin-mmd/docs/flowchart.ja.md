@@ -253,7 +253,10 @@ direction 行はそれより前へは届きません。
 [fixture: statements-one-per-line/separated-by-semicolons-after-data-block]
 
 ただし、文を区切る `;` 以外の `;` を含む行は、文と `;` を行に残します。
+文の終わりの `;` は、文を区切る `;` と同じに扱います。
 `A[x;]`、`accTitle: a;b`、コメントの中の `;` などがそうした `;` です。
+こうした行でも、subgraph を閉じる `end` は単独の行に移り、
+その後ろの `;` が消えることがあります（[セミコロン](#セミコロン)を参照）。
 文を別の行に分けず、`;` はその位置に残し、両側に空白があるかどうかは変えず、
 空白の連なりは空白 1 つにします。
 ここまでは、閉じたディレクティブの外の `;` についてのことです。
@@ -265,6 +268,8 @@ direction 行はそれより前へは届きません。
 [fixture: statements-one-per-line/inner-semicolon-kept]
 [fixture: statements-one-per-line/comment-semicolon-not-separator]
 [fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
+[fixture: semicolons/ignored-removed]
+[fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 
 文そのものは、ほかと同じように整形します。
 残す `;` の両側の空白は揃えません。

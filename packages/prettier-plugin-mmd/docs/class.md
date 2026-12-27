@@ -185,15 +185,17 @@ version that counts (see
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
-A `;` that the line rule ignores right after the `}` of a body or of a
-namespace, where no other `;` stands on its line, is dropped, and the `}` goes
-to a line of its own: `class Alpha { +style:#x };` is printed without the `;`.
-Every version that counts draws both texts the same. A `}` stays on the line of
-the member before it where that line holds another `;` as well, also one of a
-directive: `class Alpha { +style:#x %%{a;}%% };` is printed as one line with its
-`;`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each
-closing `}` a line of its own, as Prettier prints the closing lines of nested
-blocks.
+A `;` that the line rule ignores right after the `}` of a body or of a namespace
+is dropped, and the `}` goes to a line of its own, where no other `;` stands on
+its line and nothing follows the `;` there but whitespace other than U+2028 and
+U+2029: `class Alpha { +style:#x };` is printed without the `;`. Every version
+that counts draws both texts the same. Where a directive, U+2028, or U+2029
+follows the `;` on its line, as in `class Alpha { +style:#x }; %%{a}%%`, the `}`
+and the `;` stay on the line. A `}` stays on the line of the member before it
+where that line holds another `;` as well, also one of a directive:
+`class Alpha { +style:#x %%{a;}%% };` is printed as one line with its `;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each closing
+`}` a line of its own, as Prettier prints the closing lines of nested blocks.
 
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-dropped]
 [fixture:
@@ -204,6 +206,16 @@ member-bodies/closing-brace-before-ignored-semicolon-kept-beside-a-directive-wit
 member-bodies/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-class]
 [fixture:
 member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive-with-a-semicolon]
+[fixture:
+member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[fixture:
+member-bodies/namespace-closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[test: a form feed after the `;` that follows the `}` of a class body] [test:
+U+2028 after the `;` that follows the `}` of a class body] [test: U+2029 after
+the `;` that follows the `}` of a namespace] [test: a form feed after the `;`
+that follows the `}` of a namespace] [test: U+2028 after the `;` that follows
+the `}` of a namespace] [test: U+2029 after the `;` that follows the `}` of a
+class body]
 
 The `;` is dropped in the same way where the `}` of the namespace around it
 follows it, with only whitespace between the two, and goes to a line of its own:

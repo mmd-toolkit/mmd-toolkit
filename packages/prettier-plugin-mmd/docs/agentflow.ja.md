@@ -4041,6 +4041,19 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 
 [fixture: direction/statement-td-holding-flow-linked-to-its-id]
 
+`flow` のメンバーは、仕様が定めるものです。
+`accTitle` と `accDescr` の文の値もそれに入ります。
+図に node `A` があるとき、`flow` の中の `accTitle: A` は、
+文 `A` と同じようにその node を `flow` に与え、`global` の中では、
+その node をすべての `flow` から外します。
+図の何も指さない値は、図に何も加えません。
+
+[fixture: direction/statement-td-holding-flow-with-title-member] [fixture:
+direction/statement-td-holding-flow-with-description-member] [fixture:
+direction/statement-td-holding-flow-with-description-block-member] [fixture:
+direction/statement-td-holding-flow-with-title-naming-no-node] [fixture:
+direction/statement-td-member-released-by-global-title]
+
 字下げでは、アクセシビリティより先に方向文を読めます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)

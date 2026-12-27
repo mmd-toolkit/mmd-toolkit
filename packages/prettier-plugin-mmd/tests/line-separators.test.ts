@@ -845,6 +845,36 @@ const stateSeparatorsAsSpaces: readonly (readonly [string, string, string])[] =
  */
 const semicolonExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 after the `;` that follows the `}` of a namespace",
+    'classDiagram\n  namespace N {\n    class A["style:#x"] };\u2028\n',
+    'classDiagram\n  namespace N {\n    class A["style:#x"] };\u2028\n',
+  ],
+  [
+    "U+2029 after the `;` that follows the `}` of a class body",
+    "classDiagram\nclass Alpha { +style:#x };\u2029\n",
+    "classDiagram\n  class Alpha { +style:#x };\u2029\n",
+  ],
+  [
+    "U+2028 after the `;` that follows the `}` of a composite state",
+    'stateDiagram-v2\nstate "style:#x" as S { B --> C };\u2028\n',
+    'stateDiagram-v2\n  state "style:#x" as S { B --> C };\u2028\n',
+  ],
+  [
+    "U+2029 after the `;` that follows the `}` of a composite state",
+    'stateDiagram-v2\nstate "style:#x" as S { B --> C };\u2029\n',
+    'stateDiagram-v2\n  state "style:#x" as S { B --> C };\u2029\n',
+  ],
+  [
+    "U+2028 after the `;` that follows the `}` of a class body",
+    "classDiagram\nclass Alpha { +style:#x };\u2028\n",
+    "classDiagram\n  class Alpha { +style:#x };\u2028\n",
+  ],
+  [
+    "U+2029 after the `;` that follows the `}` of a namespace",
+    'classDiagram\n  namespace N {\n    class A["style:#x"] };\u2029\n',
+    'classDiagram\n  namespace N {\n    class A["style:#x"] };\u2029\n',
+  ],
+  [
     "a semicolon after a directive that is not closed",
     "stateDiagram-v2\nA   -->   B   %%{wrap foo;\nC   -->   D\n",
     "stateDiagram-v2\n  A   -->   B   %%{wrap foo;\n  C --> D\n",
@@ -1205,6 +1235,56 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "a `;` that the line rule ignores after a no-break space",
     'sequenceDiagram\nparticipant A@{ "alias": "style:#x" };participant B\u00a0;as C\n',
     'sequenceDiagram\n  participant A@{ "alias": "style:#x" };participant B; as C\n',
+  ],
+  [
+    "U+2028 after the `;` that follows an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\u2028\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "U+2029 after the `;` that follows an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\u2029\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "U+2028 between two `;` after an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\u2028;\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "U+2028 after a directive that touches an `end`",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end%%{a}%%\u2028\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end %%{a}%%\n",
+  ],
+  [
+    "U+2028 after a directive that touches the `end` of a subgraph",
+    'flowchart TD\nsubgraph G\nB["#35;"]; end%%{a}%%\u2028\n',
+    'flowchart TD\n  subgraph G\n    B["#35;"];\n  end %%{a}%%\n',
+  ],
+  [
+    "a form feed after the `;` that follows an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\f\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "a no-break space after the `;` that follows an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\u00a0\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "a form feed between two `;` after an `end` and a directive",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end; %%{a}%%;\f;\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end; %%{a}%%\n",
+  ],
+  [
+    "a form feed after a directive that touches an `end`",
+    "sequenceDiagram\nloop x\nA->>B: #35;; end%%{a}%%\f\n",
+    "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end %%{a}%%\n",
+  ],
+  [
+    "a form feed after a directive that touches the `end` of a subgraph",
+    'flowchart TD\nsubgraph G\nB["#35;"]; end%%{a}%%\f\n',
+    'flowchart TD\n  subgraph G\n    B["#35;"];\n  end %%{a}%%\n',
   ],
   [
     "a `;` that the line rule ignores after a form feed",
@@ -1916,6 +1996,41 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "a comment line after U+2029 in a flowchart statement",
     "flowchart LR\nA   -->   B\u2029%% c\n   -->   C\n",
     "flowchart LR\n  A   -->   B\u2029%% c\n   -->   C\n",
+  ],
+  [
+    "flowchart: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
+    "flowchart\nA\u2028%% c\n%%{a;}%%\n;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;}%%\n",
+  ],
+  [
+    "flowchart: a comment line after U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
+    "flowchart\nA\u2029%% c\n%%{a;}%%\n;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;}%%\n",
+  ],
+  [
+    "flowchart: a comment line after U+2028, two directives, and a line of a semicolon: the `;` is dropped",
+    "flowchart\nA\u2028%% c\n%%{a;}%%\n%%{b}%%\n;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;}%%\n  %%{b}%%\n",
+  ],
+  [
+    "flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a line of a semicolon: the `;` is dropped",
+    "flowchart\nA\u2028%% c\n%%{a;\n}%%\n;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;\n  }%%\n",
+  ],
+  [
+    "flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a `;` after its close: the `;` is dropped",
+    "flowchart\nA\u2028%% c\n%%{a;\n}%% ;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;\n  }%%\n",
+  ],
+  [
+    "swimlane: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
+    "swimlane-beta\nA\u2028%% c\n%%{a;}%%\n;\n",
+    "swimlane-beta\n  A\n  %% c\n  %%{a;}%%\n",
+  ],
+  [
+    "flowchart: a comment line after U+2028, then a directive with a `;` and a semicolon on one line: the line stays",
+    "flowchart\nA\u2028%% c\n%%{a;}%% ;\n",
+    "flowchart\n  A\u2028%% c\n%%{a;}%% ;\n",
   ],
   [
     "a `classDef` line with a `;`, U+2028, and a `;`",
@@ -2996,6 +3111,21 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
  * diagram type but a state diagram.
  */
 const droppedExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a form feed after the `;` that follows the `}` of a namespace",
+    'classDiagram\nnamespace N {\nclass A["style:#x"] };\f\n',
+    'classDiagram\n  namespace N {\n    class A["style:#x"]\n  }\n',
+  ],
+  [
+    "a form feed after the `;` that follows the `}` of a composite state",
+    'stateDiagram-v2\nstate "style:#x" as S { B --> C };\f\n',
+    'stateDiagram-v2\n  state "style:#x" as S {\n    B --> C\n  }\n',
+  ],
+  [
+    "a form feed after the `;` that follows the `}` of a class body",
+    "classDiagram\nclass Alpha { +style:#x };\f\n",
+    "classDiagram\n  class Alpha {\n    +style:#x\n  }\n",
+  ],
   [
     "U+2028 after the `end` of a subgraph",
     "flowchart LR\nsubgraph S\nA\nend\u2028\nB\n",
@@ -56483,6 +56613,178 @@ describe("accessibility lines after an unparsed removal", () => {
       'gitGraph\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\ncommit id: "a" %% \u2028\ncommit   id: "b"\ncommit   id: "c"\n',
       'gitGraph\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\ncommit id: "a" %% \u2028\ncommit   id: "b"\ncommit   id: "c"\n',
     )
+  })
+})
+
+describe("a directive that follows whitespace after the colon of an accessibility line of a use case diagram", () => {
+  it.each([
+    [
+      "U+00A0 before a directive that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u00a0%%{x}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% T\n  actor A\n",
+    ],
+    [
+      "U+00A0 before a directive that touches the text of an accDescr line of a use case diagram",
+      "usecase-beta\naccDescr:\u00a0%%{x}%%T\nactor A\n",
+      "usecase-beta\n  accDescr: %%{x}%% T\n  actor A\n",
+    ],
+    [
+      "U+2028 before a directive that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u2028%%{x}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% T\n  actor A\n",
+    ],
+    [
+      "U+2028 before a directive that touches the text of an accDescr line of a use case diagram",
+      "usecase-beta\naccDescr:\u2028%%{x}%%T\nactor A\n",
+      "usecase-beta\n  accDescr: %%{x}%% T\n  actor A\n",
+    ],
+    [
+      "U+2029 before a directive that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u2029%%{x}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% T\n  actor A\n",
+    ],
+    [
+      "a space and U+00A0 before a directive that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle: \u00a0%%{x}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% T\n  actor A\n",
+    ],
+    [
+      "U+00A0 before two directives that touch the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u00a0%%{x}%%%%{y}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% %%{y}%% T\n  actor A\n",
+    ],
+    [
+      "U+00A0 between a directive at the colon and one that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u00a0%%{y}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% %%{y}%% T\n  actor A\n",
+    ],
+    [
+      "U+00A0 on both sides of a directive apart from the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u00a0%%{x}%%\u00a0T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u00a0T\n  actor A\n",
+    ],
+    [
+      "U+2028 after a directive apart from the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u00a0%%{x}%%\u2028T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u2028T\n  actor A\n",
+    ],
+    [
+      "U+00A0 before a directive that a `%%` text follows in an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u00a0%%{x}%%%% c\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%%% c\n  actor A\n",
+    ],
+    [
+      "U+00A0 before a directive that a `;` text follows in an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u00a0%%{x}%%;T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%;T\n  actor A\n",
+    ],
+    [
+      "U+00A0 before two directives that are all an accTitle line of a use case diagram holds",
+      "usecase-beta\naccTitle:\u00a0%%{x}%%%%{y}%%\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%%%{y}%%\n  actor A\n",
+    ],
+    [
+      "a tab before a directive that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\t%%{x}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% T\n  actor A\n",
+    ],
+    [
+      "a tab after a directive apart from the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle: %%{x}%%\tT\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% T\n  actor A\n",
+    ],
+    [
+      "U+2029 after a directive apart from the colon of an accDescr line of a use case diagram",
+      "usecase-beta\naccDescr: %%{x}%%\u2029T\nactor A\n",
+      "usecase-beta\n  accDescr: %%{x}%%\u2029T\n  actor A\n",
+    ],
+    [
+      "U+2028 between a directive at the colon and one that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u2028%%{y}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u2028%%{y}%%T\n  actor A\n",
+    ],
+    [
+      "a line break that a comment line removes before two directives that start the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u2028\n%%{x}%%  %%{y}%% %% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle:\u2028\n%%{x}%%  %%{y}%% %% c\nT\n  actor A\n",
+    ],
+    [
+      "a line break that a comment line removes before two directives that start the text of an accDescr line of a use case diagram",
+      "usecase-beta\naccDescr:\u2028\n%%{x}%%  %%{y}%% %% c\nT\nactor A\n",
+      "usecase-beta\n  accDescr:\u2028\n%%{x}%%  %%{y}%% %% c\nT\n  actor A\n",
+    ],
+    [
+      "U+2028 that a comment line starts after stays before a directive of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u2028%%{x}%% %% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: \u2028%%{x}%% %% c\nT\n  actor A\n",
+    ],
+    [
+      "U+00A0 between a directive over lines at the colon and one that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{init: {\n}}%%\u00a0%%{y}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{init: {\n}}%% %%{y}%% T\n  actor A\n",
+    ],
+    [
+      "U+2029 between a directive at the colon and one that touches the text of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u2029%%{y}%%T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u2029%%{y}%%T\n  actor A\n",
+    ],
+    [
+      "U+2028 that a comment line starts after stays in an accTitle line of a use case diagram that holds no directive",
+      "usecase-beta\naccTitle:\u2028%% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: \u2028%% c\nT\n  actor A\n",
+    ],
+    [
+      "U+2029 that a comment line starts after stays before a directive of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u2029%%{x}%% %% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: \u2029%%{x}%% %% c\nT\n  actor A\n",
+    ],
+    [
+      "a line break before two directives after the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\n%%{x}%%%%{y}%%T\nactor A\n",
+      "usecase-beta\n  accTitle:\n  %%{x}%%%%{y}%%T\n  actor A\n",
+    ],
+    [
+      "a line break before a directive after the colon of an accDescr line of a use case diagram",
+      "usecase-beta\naccDescr:\n%%{x}%%T\nactor A\n",
+      "usecase-beta\n  accDescr:\n  %%{x}%%T\n  actor A\n",
+    ],
+    [
+      "U+2028, a line break, a directive, and a comment that nothing follows after the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:\u2028\n%%{x}%% %% c\n",
+      "usecase-beta\n  accTitle:\n  %%{x}%% %% c\n",
+    ],
+    [
+      "U+2028 and a comment that nothing follows after a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u2028%% c\n",
+      "usecase-beta\n  accTitle:%%{x}%%\n  %% c\n",
+    ],
+    [
+      "U+2028 between two directives that are all an accTitle line of a use case diagram holds",
+      "usecase-beta\naccTitle:%%{x}%%\u2028%%{y}%%\nactor A\n",
+      "usecase-beta\n  accTitle:%%{x}%% %%{y}%%\n  actor A\n",
+    ],
+    [
+      "a space and U+2028 that a comment line starts after following a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%% \u2028%% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u2028%% c\nT\n  actor A\n",
+    ],
+    [
+      "a no-break space, U+2028, and a line break that a comment line removes after a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u00a0\u2028\n%% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u00a0\u2028\n%% c\nT\n  actor A\n",
+    ],
+    [
+      "two U+2028 that a comment line starts after following a space and a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%% \u2028 \u2028%% c\nT\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% \u2028 \u2028%% c\nT\n  actor A\n",
+    ],
+    [
+      "a space after two directives that stand apart and are all an accTitle line of a use case diagram holds",
+      "usecase-beta\naccTitle:%%{x}%% %%{y}%% \nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% %%{y}%%\n  actor A\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    await expectKept(input, output)
   })
 })
 
