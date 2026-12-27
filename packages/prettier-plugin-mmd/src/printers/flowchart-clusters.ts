@@ -472,6 +472,20 @@ function hasOwnSemicolon(
   )
 }
 
+/**
+ * Whether 10.9.8 draws a diagram by which `subgraph` statement of an id gives
+ * its `;` member. It does where a subgraph has the id `;`; without one, 10.9.8
+ * rejects a diagram with such a member. 10.9.8 has no swimlane.
+ */
+function drawsSemicolonByStatement(source: Source): boolean {
+  const { body, diagramType } = source.root
+  return (
+    body.type === "FlowchartDiagram" &&
+    diagramType !== "swimlane" &&
+    factsOf(source, body, "name").clusters.some(({ id }) => id === ";")
+  )
+}
+
 /** The statements whose statements give members to a subgraph or a flow. */
 type MemberBlock =
   FlowchartSubgraphStatement | AgentflowFlowStatement | AgentflowGlobalStatement
@@ -551,13 +565,14 @@ function writtenMembersOf(source: Source): WrittenMembers {
 const noEffect: MemberEffect = { lost: [], gained: [] }
 
 /**
- * Whether mermaid.js lists other members in the subgraphs or the flows once the
- * `;` of all `effects` are lost and gained together (docs/flowchart.md,
- * Semicolons, and docs/agentflow.md, Kept lines). One `;` can hide or show
- * another, as a `;` of a `global` takes the `;` from every flow, so they are
- * compared at once. `unavoidable` is what the printed text changes whatever is
- * decided: the lists with it alone are then what is compared with, so that a
- * second formatting, which reads it as written, decides alike.
+ * Whether the subgraphs or the flows are drawn with other members once the `;`
+ * of all `effects` are lost and gained together: mermaid.js lists other members
+ * in them, or, where 10.9.8 draws by it, another statement gives a `;` member
+ * (docs/flowchart.md, Semicolons, and docs/agentflow.md, Kept lines). One `;`
+ * can hide or show another, as a `;` of a `global` takes the `;` from every
+ * flow, so they are compared at once. `unavoidable` is what the printed text
+ * changes whatever is decided: the lists with it alone are then what is compared
+ * with, so that a second formatting, which reads it as written, decides alike.
  */
 export function changesMemberLists(
   source: Source,
@@ -585,8 +600,9 @@ export function changesMemberLists(
  * give their members to one subgraph or flow (db-from-tree/flowchart.md and
  * db-from-tree/agentflow.md, Building the summary from the tree). It rejects a
  * diagram with a member after `hasOwnProperty`, which the text says in place of
- * the members. The ids are those of the pinned version, which reads a name
- * after spaces as the id (`SpacedNameId`).
+ * the members. Where 10.9.8 draws by it (`drawsSemicolonByStatement`), the text
+ * also says which statements give a `;` member. The ids are those of the pinned
+ * version, which reads a name after spaces as the id (`SpacedNameId`).
  */
 function writeMemberLists(
   source: Source,
@@ -646,6 +662,8 @@ function writeMemberLists(
       .flatMap(membersOf),
   )
   const lists = new Map<string, string[]>()
+  const isDrawnByStatement = drawsSemicolonByStatement(source)
+  const semicolonStatements: number[] = []
   for (const { id, end } of factsOf(source, body, "name").clusters) {
     const block = blocksByEnd.get(end)!
     const members = membersOf(block)
@@ -673,11 +691,14 @@ function writeMemberLists(
       )
     })
     for (const member of kept) if (member !== id) taken.add(member)
+    if (isDrawnByStatement && kept.includes(";")) semicolonStatements.push(end)
     const earlier = lists.get(id)
     if (earlier === undefined) lists.set(id, kept)
     else appendItems(earlier, kept)
   }
-  return rejected ? "rejected" : JSON.stringify([...lists])
+  return rejected
+    ? "rejected"
+    : JSON.stringify([[...lists], semicolonStatements])
 }
 
 /**

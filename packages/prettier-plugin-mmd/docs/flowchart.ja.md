@@ -374,6 +374,13 @@ mermaid.js は先の subgraph が持つメンバーを後の subgraph から外�
 その `;` は空白があってもなくても同じ位置になります。
 後に書いた同じ id の `subgraph` の文も、並びより後の文に数えます。
 mermaid.js はそのメンバーを同じ subgraph に足すからです。
+ただし、`;` という id の subgraph がある `flowchart` では、
+その `;` が後に書いた同じ id の `subgraph` から来る並びは、
+空白を書かれたままにします。
+どちらの文がそのメンバーを与えるかで、
+対象にする版の一部が図を違う形に描くからです
+([対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照)。
 subgraph がすでに持つメンバーと、
 自身の id や先に閉じた subgraph のメンバーのように mermaid.js が subgraph
 から外すメンバーは、新しいメンバーではありません。
@@ -453,6 +460,9 @@ statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [test: U+2028 before a `;` that follows the styles of a line in a subgraph, in a flowchart]
 [test: U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart]
 [test: U+2029 before a `;` that follows the styles of a line in a subgraph, in a flowchart]
+[fixture: statements-one-per-line/ignored-semicolon-before-later-semicolon-subgraph]
+[fixture: statements-one-per-line/ignored-semicolon-with-semicolon-subgraph-elsewhere]
+[fixture: statements-one-per-line/ignored-semicolon-before-later-semicolon-subgraph-swimlane]
 
 印字でメンバーから外れる `;` と、メンバーに増える `;` は、
 図全体でまとめて判断します。
@@ -637,6 +647,23 @@ subgraph の中の `A accDescr {};%%{init: {}}%%` は 1 行のままにします
 subgraph がすでに `;` を並べるときも、ブロックは行に残します。
 
 [fixture: statements-one-per-line/empty-description-before-member-semicolon-after-has-own-property-kept]
+
+`;` という id の subgraph がある `flowchart` では、
+同じ id のどの `subgraph` の文が `;` のメンバーを与えるかも、
+上の並びと同じように比べます。
+そのため、`d` の下に `A[style:#x];; accDescr {%%{b}%%d} d;` がある subgraph で、
+同じ id の後の `subgraph` が `;` を持つ場合、この行は書かれたままにします。
+分けると後の文がそのメンバーを与えることになり、
+対象にする版の一部が図を違う形に描くからです
+([対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照)。
+`;` という id の subgraph がない場合、swimlane の図の場合、
+そのメンバーを与えるのが先の文の場合は、分けます。
+
+[fixture: statements-one-per-line/split-after-block-before-later-semicolon-subgraph-kept]
+[fixture: statements-one-per-line/split-after-block-before-later-semicolon]
+[fixture: statements-one-per-line/swimlane-split-after-block-before-later-semicolon-subgraph]
+[fixture: statements-one-per-line/split-after-block-after-earlier-semicolon-subgraph]
 
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。
