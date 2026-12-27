@@ -1666,6 +1666,35 @@ comments/kept] [corpus fixture: sequence/lex-percent-comment-takes-number]
 comments/after-last-statement-without-line-break] [fixture:
 comments/block-end-comment-without-line-break]
 
+Where a statement, an `else`, an `and`, an `option`, or an `end` moves to a line
+of its own, a `style`, a `classDef`, or a `;` that stays on a line before it
+does not keep a `#` touching the `:` on the new line (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
+`participant A;participant B as style:#x` is printed as `participant A` and
+`participant B as style: #x`. A `;` inside a statement, as in the data block of
+`participant style@{;} as x:#59;`, starts no line, so the `style` before it
+counts and `x:#59;` is kept. A directive that stands between the `;` and the
+statement is printed on the line of the statement, so
+`participant A;%%{a;}%% participant B as style:#x` keeps `style:#x`. Statements
+that stay on one line are read together:
+`A->>B: style#59;;participant C as y:#z` keeps `y:#z`. A line break ends the
+line also inside a directive: `participant A as x:#y %%{a:`, a line break, and
+`"style;"}%%` is printed with `x: #y`.
+
+[fixture: comments/hash-after-colon-after-separator-spaced] [fixture:
+comments/hash-after-colon-after-separator-before-semicolon-kept] [fixture:
+comments/hash-after-colon-after-classdef-statement-spaced] [fixture:
+comments/hash-after-colon-after-description-block-spaced] [fixture:
+comments/hash-after-colon-after-end-that-moves-spaced] [fixture:
+comments/hash-after-colon-before-section-keyword-spaced] [fixture:
+comments/hash-after-colon-after-directive-spaced] [fixture:
+comments/hash-after-colon-semicolon-in-data-block-kept] [fixture:
+comments/hash-after-colon-after-directive-with-semicolon-kept] [fixture:
+comments/hash-after-colon-on-kept-line-kept] [fixture:
+comments/hash-after-colon-after-directive-before-separator-spaced] [fixture:
+comments/hash-after-colon-before-directive-over-lines-spaced] [test: sequence: a
+hash comment after a colon, after a separator and U+2028]
+
 In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
 `option`, `break`), the text of a `box`, and the description after `as`, `%%` is
@@ -1854,10 +1883,21 @@ text before it, also where whitespace follows the `;`, and also where a
 directive splits the name (`end #a%%{init: {}}%%;`). An `accDescr {…}` block
 before the `end` is printed as `accDescr: …` where the `end` goes to a line of
 its own, also in a block that stands before the `else` or `and` of the block
-around it, and it stays as written where the `end` stays on its line.
-`accDescr {style:#x} end #a;` with two trailing spaces at the end of the text
-stays on one line.
+around it, and it stays as written where the `end` stays on its line. It also
+stays as written where a `;` that the line rule reads follows it on the line
+before the `end`, as in
+`A->>B: style:#x;;accDescr {x}; %%{init: {}}%%; end %% c;`, since the form with
+the `:` would take that `;` into the description. `accDescr {style:#x} end #a;`
+with two trailing spaces at the end of the text stays on one line.
 
+[fixture:
+statements-one-per-line/description-block-before-a-semicolon-and-a-moved-end-takes-the-colon]
+[fixture:
+statements-one-per-line/description-block-before-a-directive-and-a-moved-end-takes-the-colon]
+[fixture:
+statements-one-per-line/description-block-before-a-semicolon-after-a-directive-takes-the-colon]
+[fixture:
+statements-one-per-line/description-block-before-a-read-semicolon-keeps-its-braces]
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
 [fixture: statements-one-per-line/end-comment-two-spaces-after-separator]
@@ -2048,6 +2088,12 @@ statements-one-per-line/separator-semicolon-after-an-and-after-a-style-line-drop
 statements-one-per-line/separator-semicolon-after-an-option-after-a-style-line-dropped]
 [fixture:
 statements-one-per-line/separator-semicolon-after-a-kept-semicolon-before-a-directive-dropped]
+[test: a form feed after the `;` that follows an `end` and a directive] [test: a
+no-break space after the `;` that follows an `end` and a directive] [test: a
+form feed between two `;` after an `end` and a directive] [test: U+2028 after
+the `;` that follows an `end` and a directive] [test: U+2029 after the `;` that
+follows an `end` and a directive] [test: U+2028 between two `;` after an `end`
+and a directive]
 
 A divider that goes to a line of its own does not keep the `end` before it on
 its line, with only `;` and whitespace between the two: `A->>B: #35;; end; else`
@@ -2842,6 +2888,8 @@ space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 [fixture: directives/line-end-touching-spaced] [fixture:
 directives/line-end-after-a-divider-on-its-own-line-spaced] [fixture:
 directives/line-end-after-a-divider-on-its-own-line-before-a-semicolon-spaced]
+[test: a form feed after a directive that touches an `end`] [test: U+2028 after
+a directive that touches an `end`]
 
 A `;` that the line rule ignores after such a directive is dropped, unless the
 line is printed as written, and the directive has the space all the same: after

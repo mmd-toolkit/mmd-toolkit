@@ -209,9 +209,14 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
 本体か namespace の `}` の直後の、行の規則が無視する `;` は、
-その行にほかの `;` がなければ消し、`}` は単独の行に置きます。
+その行にほかの `;` がなく、
+`;` の後ろに U+2028 と U+2029 以外の空白しかなければ消し、
+`}` は単独の行に置きます。
 `class Alpha { +style:#x };` は `;` なしで印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
+`class Alpha { +style:#x }; %%{a}%%` のように、
+`;` の後ろに同じ行でディレクティブ、U+2028、U+2029 が続くところでは、
+`}` と `;` を行に残します。
 その行に別の `;` もあるときは、ディレクティブの中のものでも、
 `}` はその前のメンバーの行に残します。
 `class Alpha { +style:#x %%{a;}%% };` は、`;` を付けたまま 1 行に印字します。
@@ -225,6 +230,14 @@ Prettier は、入れ子のブロックの閉じる行をそう印字します�
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-class]
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive-with-a-semicolon]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[fixture: member-bodies/namespace-closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[test: a form feed after the `;` that follows the `}` of a class body]
+[test: U+2028 after the `;` that follows the `}` of a class body]
+[test: U+2029 after the `;` that follows the `}` of a namespace]
+[test: a form feed after the `;` that follows the `}` of a namespace]
+[test: U+2028 after the `;` that follows the `}` of a namespace]
+[test: U+2029 after the `;` that follows the `}` of a class body]
 
 その `;` の後に、空白だけを挟んで外側の namespace の `}` が続き、
 その `}` が自分の行に移るときも、同じに落とします。
@@ -2367,14 +2380,19 @@ printer は間に空白を足さず、
 - `accTitle` と `accDescr` は `:` の前で、
   `call` は印字した名前に `~` が接しない所で残します。
   除く所は `style` と同じです。
-  printer は総称型の `~` の前には空白を置かず、
-  間に何もない 2 つの `~` の前は書いたとおりに残します。
+  printer は総称型の `~` の前には空白を置かず、間に何もない 2 つの `~` の前は、
+  空白の有無を書いたとおりに残します。
 - namespace の本体の外で、`direction` で終わる語は、
   次のテキストが書いたとおりの `TB`、`BT`、`RL`、`LR` で始まる所。
   これらで始まる語は、前の印字したテキストが `direction` で終わる所。
   2 つが 1 つの direction の行として読まれるためです。
-  印字したラベル、題、説明、member の中で、
-  U+2028 か U+2029 より後にある `direction` は、そうした行になりません。
+  `direction` を含むテキストがそれより前で始まり、印字でその間に U+2028、
+  U+2029、改行のどれかがある場合は、そうした行になりません。
+  テキストの始まりは、題では `accTitle`、説明では `accDescr`、
+  direction の行では行の先頭、ラベルと member では `:`、
+  `style` と `classDef` では `direction` より前の最後の `:` です。
+  名前や、前に `:` のない style の語のような、
+  ほかの `direction` はそうした行になります。
   ``A --> direc`tion` `` の次に行 ``T`B` --> C`` が続くと `A --> direction` と
   ``T`B` --> C`` を印字し、
   ``TB`x` --> C`` が続くと ``A --> direc`tion` `` と `TBx --> C` を印字します。
@@ -2396,6 +2414,20 @@ printer は間に空白を足さず、
 [test: U+2028 and a directive before `direction` in a label before a partly backquoted class name]
 [test: U+2028 and a directive after a label's `:` before `direction` before a partly backquoted class name]
 [test: U+2028 in a member on the line before `direction` before a partly backquoted class name]
+[test: U+2028 in a title that a line break after a directive starts before a partly backquoted class name]
+[test: U+2029 on the line of a description that a line break after a directive starts before a partly backquoted class name]
+[test: U+2028 before `direction` in a `style` value before a partly backquoted class name]
+[test: U+2028 before `direction` in a `classDef` value before a partly backquoted class name]
+[test: U+2028 before `direction` in a member with a visibility before a partly backquoted class name]
+[test: U+2029 before `direction` in a member after a method before a partly backquoted class name]
+[test: U+2028 after a label's `:` on a line that holds `;` before a partly backquoted class name]
+[test: U+2028 before `direction` on a direction line before a partly backquoted class name]
+[test: U+2028 and a directive after a title's `:` before `direction` on the next line before a partly backquoted class name]
+[test: U+2028 before a `direction` that is a word of a `style` with no `:` before a partly backquoted class name]
+[test: U+2028 and a line break that is joined on a direction line before a partly backquoted class name]
+[test: U+2028 before a line break that stays on a direction line before a partly backquoted class name]
+[test: U+2028 in a title before a `:` that directives part from it before a partly backquoted class name]
+[test: U+2028 between `accTitle` and its `:` before a partly backquoted class name]
 
 printer は引用符を付けません。
 文法が文字列を要求する箇所では、mermaid.js は引用符のないテキストを拒否します。

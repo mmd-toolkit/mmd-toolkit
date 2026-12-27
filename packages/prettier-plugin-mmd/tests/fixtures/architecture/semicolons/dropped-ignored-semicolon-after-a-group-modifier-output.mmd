@@ -1,0 +1,6 @@
+architecture-beta
+  group g(cloud)[G]
+  group h(cloud)[H]
+  service a(server)[A] in g
+  service b(server)[B] in h
+  a{group}:R -["style:#x"]- L:b{group}
