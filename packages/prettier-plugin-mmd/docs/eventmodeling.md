@@ -1840,21 +1840,23 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 
 ### Semicolons
 
-Keep every authored semicolon. A segment that holds a kept `;` is formatted as
-anywhere else, except where formatting could change which `;` the line rule
-ignores. The rule reads a segment from the first `:` after `style` or `classDef`
-to the last `#` before its last kept `;`, with no whitespace between the `:` and
-the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps and the
-padding inside that stretch keep whether they hold whitespace, a run becoming
-one space, and the rest of the segment follows the ordinary rules of this
-diagram. Text that no part of the layout holds stays as written. A statement
-over several lines whose lines, joined with one space or with nothing, could
-change which `;` the line rule ignores keeps the text of each segment, up to its
-last kept `;`, as written; any other statement over several lines is formatted
-like one on a single line. A `;` that the line rule ignores is removed by
-mermaid.js, so the tokens on both sides of it are one token where they touch:
-the gap after it keeps whether it holds whitespace, and `/*style:#x*/;title`
-stays as it is, since `/*style:#x*/ title` is rejected.
+Keep every authored semicolon. The one exception is a `;` after a `}` that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) drops. A segment
+that holds a kept `;` is formatted as anywhere else, except where formatting
+could change which `;` the line rule ignores. The rule reads a segment from the
+first `:` after `style` or `classDef` to the last `#` before its last kept `;`,
+with no whitespace between the `:` and the `#` (see
+[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
+that stretch keep whether they hold whitespace, a run becoming one space, and
+the rest of the segment follows the ordinary rules of this diagram. Text that no
+part of the layout holds stays as written. A statement over several lines whose
+lines, joined with one space or with nothing, could change which `;` the line
+rule ignores keeps the text of each segment, up to its last kept `;`, as
+written; any other statement over several lines is formatted like one on a
+single line. A `;` that the line rule ignores is removed by mermaid.js, so the
+tokens on both sides of it are one token where they touch: the gap after it
+keeps whether it holds whitespace, and `/*style:#x*/;title` stays as it is,
+since `/*style:#x*/ title` is rejected.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/ignored-semicolon-touches-next-atom] [fixture:
@@ -1877,13 +1879,17 @@ formatting cannot split it differently. This grammar has no grammatical
 semicolon, so `verbatimStyleLines` is false: a `style` or `classDef` word alone
 does not freeze the whole line.
 
-A line that holds a `;` keeps its statements together, also where the `;` stands
-in the last line of a description block over several lines and a statement
-follows its `}`: `accDescr {x`, a line break, and `y;}` stay with
-`tf 17 evt End` on one line.
+A line that holds a `;` outside closed directives that stays keeps its
+statements together, also where the `;` stands in the last line of a description
+block over several lines and a statement follows its `}`: `accDescr {x`, a line
+break, and `y;}` stay with `tf 17 evt End` on one line. For a `;` inside a
+closed directive, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture:
 eventmodeling/semicolons/description-block-end-line-keeps-next-statement]
+[fixture:
+eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
 [fixture: eventmodeling/semicolons/native-gwt-value]
 
 [fixture: eventmodeling/semicolons/native-frame-value]

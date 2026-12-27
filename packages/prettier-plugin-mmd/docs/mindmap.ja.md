@@ -1312,6 +1312,33 @@ mermaid.js が読まないのもほかの文字と同じです。
 [test: mindmap: selected-comment-ps-wide]
 [test: mindmap: selected-comment-ls-zero] [test: mindmap: icon-comment-ls-tabs]
 
+区切りの前後のノードは、そのノードを印字した行だけで決めて印字します。
+その行に閉じたディレクティブの外の `;` がなく、ディレクティブで始まらず、
+コメント領域やディレクティブが取り除く改行もなければ、
+元の行のほかの所の `;` やディレクティブは、何も書いたまま残しません。
+そのノードの引用符、空白、行区切りのうち、どれを除いてどれを残すかは、
+ほかの決まりが定めます。
+`mindmap` に続く `R[x] %% style:#x;`、U+2028、` a["y"]` と U+2028 は、
+コメントの次の行に `a[y]` と印字します。
+
+[test: mindmap: quoted-text-after-ignored-semicolon-ls] [test: mindmap:
+quoted-text-before-ps-and-semicolon-line] [test: mindmap:
+quoted-text-after-directive-line-ls] [test: mindmap:
+quoted-text-beside-closed-directive-semicolon] [test: mindmap:
+quoted-text-kept-by-semicolon-after-ls] [test: mindmap:
+quoted-text-kept-by-directive-after-ls]
+[test: mindmap: line-end-ls-after-a-split] [test: mindmap:
+line-end-ps-after-a-split] [test: mindmap:
+quoted-text-line-end-after-a-split] [test: mindmap:
+icon-line-end-after-a-split] [test: mindmap:
+line-end-kept-by-semicolon-after-a-split] [test: mindmap:
+shape-padding-after-a-directive-line] [test: mindmap:
+quoted-text-before-a-joining-region] [test: mindmap:
+icon-words-before-a-directive-line] [test: mindmap:
+comment-space-before-a-directive-line]
+[test: mindmap: padded-quoted-text-after-a-split]
+[test: mindmap: shapeless-text-separator-after-a-split]
+
 区切り文字の後ろの行頭にあるディレクティブは、
 他の行と同じ行頭のディレクティブです（[ディレクティブ](#ディレクティブ)
 を参照）。
@@ -1393,3 +1420,34 @@ mindmap のノードのテキストの中の NBSP（U+00A0）は、書かれた�
 [test: U+00A0 and U+3000 after a shape]
 [test: U+00A0 before a comment after a shape]
 [test: mindmap: a no-break space inside the text of a node]
+
+形やアイコンの後ろに、その行で空白しか続かないときは、
+U+2028 や U+2029 を含めてその空白を落とし、それがない行と同じように整形します。
+`a (x)` の後ろに U+2028 か no-break space があるものは `a(x)` に、
+`::icon( fa )` の後ろにあるものは `::icon(fa)` になります。
+クラスの後ろの U+2028 と U+2029 も同じように落とします。
+空白とタブは[飾り行](#飾り行)の規則に従います。
+no-break space などのほかの空白文字はクラス名の一部なので、残します。
+U+2028 か U+2029 の後ろから始まるコメント行は次の行に印字し、その前の行は、
+コメント行がないときと同じように整形します。
+`a (x)`、U+2028、`%% c` は、`a(x)` と、次の行の `%% c` になります。
+
+[test: U+2028 after a shape with a space before it]
+[test: U+2029 after a shape with a space before it]
+[test: U+00A0 after a shape with a space before it]
+[test: U+2028 after a shape at the end of the text]
+[test: U+2028 after a shape of an icon node] [test: U+2028 after a padded icon]
+[test: U+2028 after a padded class] [test: U+2028 after a blank shape]
+[test: U+2028 after a directive after a shape]
+[test: U+2028 after an ignored semicolon after a shape]
+[test: U+00A0 at the end of a mindmap class name]
+[test: U+3000 at the end of a mindmap class name]
+[test: U+2028 between a shape and a comment]
+[test: U+2029 between a shape and a comment]
+[test: U+2028 and spaces between a shape and a comment]
+[test: U+2028 between a blank shape and a comment]
+[test: U+2028 between an icon and a comment]
+[test: U+2028 between a class and a comment]
+[test: U+2028 between a shape and a comment that starts with a directive]
+[test: U+2028 between a shape and a directive]
+[test: a shape and a comment without a separator]

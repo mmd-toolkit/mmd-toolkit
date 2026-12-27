@@ -423,4 +423,203 @@ export const pieCases: readonly PieCase[] = [
     output: "pie\n  accDescr: D\n  %%{x}%% %% c\n",
     options: {},
   },
+  {
+    name: "pie: a row after a nested directive whose remainder does not parse",
+    input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\naccDescr:\n"a":1\n',
+    output: 'pie\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\naccDescr:\n"a":1\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-p5-kept",
+    input:
+      'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n%%{%%{x}%%y}%% accDescr:\n%% \n"a":1\n',
+    output:
+      'pie\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n%%{%%{x}%%y}%% accDescr:\n%% \n"a":1\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-p6-kept",
+    input:
+      'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\naccDescr:\n"a%%{%%{x}%%y\n}%%":1\n',
+    output:
+      'pie\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\naccDescr:\n"a%%{%%{x}%%y\n}%%":1\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-whitespace-kept",
+    input:
+      'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n \t%% note  \n \t\n \t"a" :  1 \t\n',
+    output:
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n \t%% note  \n \t\n \t"a" :  1 \t\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-nonempty-spaced",
+    input: 'pie\naccTitle: T\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\n',
+    output: 'pie\n  accTitle: T\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-next-line-row-kept",
+    input:
+      'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\n"a":1 %% \u2028\n"b":2\n"c":3\n',
+    output:
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\n"a":1 %% \u2028\n"b":2\n"c":3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-partly-taken-row",
+    input:
+      'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\n"a\u2028b": 1\n"c":2\n"d":3\n',
+    output:
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y: !\n"a\u2028b": 1\n"c":2\n"d":3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-removed-row-kept",
+    input:
+      'pie\naccTitle:\n%%{%%{x}%%y z %% c}%% "a":1\n"b":2\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
+    output:
+      'pie\n  accTitle:\n%%{%%{x}%%y z %% c}%% "a":1\n"b":2\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-consecutive-empty-kept",
+    input:
+      'pie\naccTitle:\n%%{%%{x}%%y z %% c}%% accDescr:\n"a":1\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
+    output:
+      'pie\n  accTitle:\n%%{%%{x}%%y z %% c}%% accDescr:\n"a":1\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept",
+    input: 'pie\n"a":1\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n%%  \n',
+    output: 'pie\n  "a": 1\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n%%  \n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-later-rows-kept",
+    input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\n"b":2\n"c" :  3\n',
+    output:
+      'pie\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\n"b":2\n"c" :  3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-later-title-kept",
+    input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\ntitle   T\n',
+    output: 'pie\n  accTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\ntitle   T\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-comment-line-takes-row",
+    input:
+      'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y}%% %% c %%{%%{x}%%z w\n"a":1\n"b":2\n"c":3\n',
+    output:
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n%%{%%{x}%%y}%% %% c %%{%%{x}%%z w\n"a":1\n"b":2\n"c":3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-range-from-mid-row",
+    input:
+      'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n"a%%{%%{x}%%y: !":1 %% \u2028\n"b":2\n"c":3\n',
+    output:
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n"a%%{%%{x}%%y: !":1 %% \u2028\n"b":2\n"c":3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-label-makes-empty-line",
+    input:
+      'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n"opening\naccTitle:\n%%{%%{x}%%y: !\n":1 %% \u2028\n"b":2\n"c":3\n',
+    output:
+      'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n"opening\naccTitle:\n%%{%%{x}%%y: !\n":1 %% \u2028\n"b":2\n"c":3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/left-directive-joins-a-label",
+    input:
+      'pie\n"first%%{%%{x}%%y: !":1 %% c\u2028\naccTitle    :\n" :2 %%":3\n',
+    output:
+      'pie\n"first%%{%%{x}%%y: !":1 %% c\u2028\naccTitle    :\n" :2 %%":3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/left-directive-before-a-later-title",
+    input:
+      'pie\n"first%%{%%{x}%%y: !":1 %% c\u2028\naccTitle    :\n" :2 %%\nACCTITLE: x":3\n',
+    output:
+      'pie\n"first%%{%%{x}%%y: !":1 %% c\u2028\naccTitle    :\n" :2 %%\nACCTITLE: x":3\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-before-percents-and-nbsp",
+    input: 'pie\n"a":1%%{!x}%% \n%%\u00a0\n"b":2',
+    output: 'pie\n  "a": 1 %%{!x}%% \n  %%\u00a0\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-percents-and-nbsp",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%%\u00a0\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %%\u00a0\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-percents-nbsp-and-space",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%%\u00a0 \n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %%\u00a0\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-final-nbsp-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%% c\n\u00a0%% c',
+    output: 'pie\n  "a": 1%%{! style:#x}%%;\n  %% c\n  %% c\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-final-ideographic-space-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%% c\n\u3000%% c',
+    output: 'pie\n  "a": 1%%{! style:#x}%%;\n  %% c\n  %% c\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-after-nbsp-comment",
+    input: 'pie\n"a":1\n\u00a0%% c\n%%{! style:#x}%%; \n"b":2',
+    output: 'pie\n  "a": 1\n  %% c\n  %%{! style:#x}%%;\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-final-line-separator-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%% c\n\u2028%% c',
+    output: 'pie\n  "a": 1%%{! style:#x}%%;\n  %% c\n  %% c\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-before-final-paragraph-separator-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n%% c\n\u2029%% c',
+    output: 'pie\n  "a": 1%%{! style:#x}%%;\n  %% c\n  %% c\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-after-line-separator-comment",
+    input: 'pie\n"a":1\n\u2028%% c\n%%{! style:#x}%%; \n"b":2',
+    output: 'pie\n  "a": 1\n  %% c\n  %%{! style:#x}%%;\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-and-space-before-nbsp-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n\u00a0%% c\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %% c\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-and-space-before-line-separator-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n\u2028%% c\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %% c\n  "b": 2\n',
+    options: {},
+  },
+  {
+    name: "pie/blank-lines/hidden-semicolon-and-space-before-paragraph-separator-comment",
+    input: 'pie\n"a":1%%{! style:#x}%%; \n\u2029%% c\n"b":2',
+    output: 'pie\n  "a": 1%%{! style:#x}%%; \n  %% c\n  "b": 2\n',
+    options: {},
+  },
 ]

@@ -33,7 +33,7 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 入力に書かれたインデントは残しません。
-行頭の空白は mermaid.js にとって無だからです。
+文の行頭の空白は mermaid.js にとって無だからです。
 字下げは構造だけで決められるので、段ごとに 1 つの規則で、
 入力の字下げによらず同じテキストになります。
 
@@ -50,8 +50,11 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 
 [fixture: indentation/description-block-lines-kept]
 
-例外は、方向を含む `accTitle` と `accDescr` の文で、
+例外は 2 つあります。
+方向を含む `accTitle` と `accDescr` の文は、
 1 桁目を保ちます（[アクセシビリティの文](#アクセシビリティの文)を参照）。
+名前か値の `title` の後のディレクティブの行も、
+1 桁目に置きます（[ディレクティブ](#ディレクティブ)を参照）。
 
 入力
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -136,10 +139,21 @@ Prettier は、CSS の `a{\ncolor:red;\n}` を、
 
 [fixture: multi-line-statements/header-directive-continuation]
 
-`{` の前の空白 1 つは、引用符のない名前でもどのみち要るので、
-文の形は 1 つになります。
+`{` の前の空白 1 つは、引用符のない名前の後にも置きます。
+ただし、`title` は除きます。
 
 [fixture: bodies/opening-brace-after-one-space]
+
+引用符のない `title`（大文字小文字は問いません）には `{` を接して置きます。
+`element title{` や `requirement title{` のように名前が `title` の場合も、
+`element e:::abc, TITLE{` のように最後のクラスが `title` の場合も同じです。
+空白を置くと、mermaid.js は `title` と空白と `{` を題として読み、
+文法がこれを拒否するためです
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: bodies/title-as-element-name]
+[fixture: bodies/title-as-requirement-name]
+[fixture: bodies/title-as-last-class]
 
 requirement の種類のキーワードは 6 つあり、
 mermaid.js の文書の例が使う大文字小文字で印字します。
@@ -166,7 +180,9 @@ Prettier は、ブロックの先頭と末尾の空行を落とします。
 
 [fixture: bodies/empty-body-on-two-lines]
 
-本体の先頭と末尾の空行も落とします（[空行](#空行)を参照）。
+本体の先頭と末尾の空行も落とします。
+ただし、`title` で終わる行の後に、
+次の行が題と読まれないように置く空行は落としません ([空行](#空行)を参照)。
 Prettier は、ブロックの先頭と末尾の空行を落とします。
 本体の開始と終了の波括弧のすぐ内側に空行を置かない形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -444,8 +460,8 @@ keeps its quotes]
 を見てください。
 空白とタブについて、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 requirement と element のヘッダーのキーワードと名前の間に空白 1 つを与えます。
-Prettier は `return  x` を `return x;` と印字し、
-開始波括弧の前の空白とタブにも、同じ規則が空白 1 つを与えます。
+Prettier は `return  x` を `return x;` と印字します。
+開始波括弧の前の空白については、[本体](#本体)を参照してください。
 
 [fixture: names/inner-whitespace-kept] [fixture: names/outer-whitespace-dropped]
 
@@ -506,7 +522,7 @@ requirementDiagram
 ### 関係文の空白
 
 関係文は、左の名前、`-` または `<-`、関係、`->` または `-`、右の名前の間を、
-書かれ方によらず空白 1 つにします。
+引用符のない `title` の後を除いて、空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 2 つのものの間に置く、ほかの記号の両側の空白とタブを、空白 1 つずつにします。
@@ -516,6 +532,16 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 [fixture: relationship-spacing/spaces-and-touching]
 [fixture: relationship-spacing/one-space-between-units]
 [fixture: relationship-spacing/string-names]
+
+左の名前が引用符のない `title` なら、
+`title- satisfies -> b` や `title<- copies - a` のように、
+最初の記号を名前に接して置きます。
+空白を置くと、mermaid.js は関係文を題として読み、
+拒否するためです
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: relationship-spacing/title-as-left-name]
+[fixture: relationship-spacing/title-as-left-name-reverse]
 
 矢印の向きは書かれたまま残します。
 `b <- copies - a` は `a - copies -> b` と印字しません。
@@ -1110,15 +1136,77 @@ requirementDiagram
 2 つのものの間のキーワードの両側と、
 キーワードとそれが取るものの間に空白 1 つを与えるためです。
 値の `lr` は `LR` と印字します。
-例が `LR` だけを使うので、ほかの値は書かれた大文字小文字のまま残します。
-（[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
+ほかの値は書かれた大文字小文字のまま残します。
+詳しくは [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
+を参照してください。
 
 [fixture: direction/spacing] [fixture: direction/spaces-around]
 [fixture: direction/text-kept] [fixture: direction/text-inner-whitespace-kept]
 [fixture: direction/text-both-sides-inner-whitespace-kept]
 [fixture: direction/case-one-form]
 
+値が使われる向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
+後ろの文字列が、次の U+2028、U+2029、改行までに `direction` を持ち、
+その後の値を mermaid.js が行の値より先に試す場合です。
+`direction` と値の間の空白が改行、U+2028、U+2029 を含んでいても同じです。
+ディレクティブは除いて読みます。
+mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の順に試し、
+行にあるもののうち最初の値が向きになります。
+この文字を空白に替えると、`direction LR`、U+2028、
+`[direction TB]` は向きが `TB` になります。
+
+[test: requirement: U+2028 in a direction line before a value that is tried first, in a requirement diagram]
+[test: requirement: U+2029 in a direction line before a value that is tried first, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before `BT`, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before `RL`, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a value in lower case, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a `direction` whose value stands after another U+2028, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a `direction` that holds a directive, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a value that is tried later, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before the same value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a value past the next U+2028, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a `direction` whose value stands after a U+2029, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a value past the next U+2029, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a value past the next line break, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a `direction` whose value stands after a line break, in a requirement diagram]
+
+向きの指定の行の値が使われるのは、図の中で後に別の向きの指定の行がない場合です。
+`%%` で始まり、それだけの行に印字してコメントになる向きの指定の行も、
+数えません（[1 行に 1 文](#1-行に-1-文)を参照）。
+そのように印字するのが、空白を印字すると前の行がその値になるためである場合、
+前の行は空白で印字します。
+ほかの行には当たりません。
+
+[test: requirement: U+2028 in a direction line that another follows, in a requirement diagram]
+[test: requirement: U+2028 in a direction line that follows another, in a requirement diagram]
+[test: requirement: two direction lines with a U+2028 that a third follows, in a requirement diagram]
+[test: requirement: U+2028 in a direction line that another with a U+2028 follows, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a `%%` line that is printed as a comment, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a `%%` line that stays on its line, in a requirement diagram]
+[test: requirement: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before]
+
+`direction` と値の間が 1 行に印字されない場合も当たりません。
+コメント行がある場合や、ディレクティブの横に改行がある場合です。
+残る U+2028 か U+2029 がある場合も当たりません。
+最初の `direction` から読む行は、
+それを越えて後の `direction` に届かないためです。
+ディレクティブの中の改行は数えません。
+mermaid.js は行を読む前にディレクティブを取り除くためです。
+横の U+2028、U+2029 とともに空白で印字する改行は、行を止めません。
+
+[test: requirement: U+2028 in a direction line after a kept U+2028 before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a comment line before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a U+2028 and a line break before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a line break before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a directive and a line break before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a U+2029, a directive, and a line break before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a directive before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a directive that holds a line break before its value, in a requirement diagram]
+[test: requirement: U+2029 in a direction line after a line break that a semicolon keeps before its value, in a requirement diagram]
+
 次の行に書かれた値は、`direction` の後ろに寄せて 1 行にします。
+ただし、下で述べるとおり、1 行にすると別の向きになる所と、
+文が後の行を取り込む所では改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `direction` とその値の間の空白とタブに、空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字します。
@@ -1127,17 +1215,101 @@ Prettier は `return  x` を `return x;` と印字します。
 
 [fixture: direction/value-on-next-line-joined]
 
-コメント行か、行の始めのディレクティブを含む方向の行は改行を残し、
-構造の続きの行を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
+`direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
+値から次の U+2028、U+2029、改行までの文字列に、`direction` と、
+その行の値より先に mermaid.js が試す値が続いている所です。
+2 つの間の空白に改行、U+2028、U+2029 があっても同じです。
+ディレクティブは除いて読みます。
+残した行は通常の継続の字下げにし、行末の空白とタブは付けません。
+`direction`、改行、`LR direction TB` は 2 行で印字します。
+`direction LR direction TB` の向きが `TB` になるからです。
+後の行が `TB direction LR` なら 1 行につなぎます。
+
+[fixture: direction/value-before-one-tried-first-kept]
+[fixture: direction/value-before-one-tried-later-joined]
+[fixture: direction/value-before-one-tried-first-on-a-later-line-kept]
+[fixture: direction/value-before-one-tried-first-after-an-empty-line-kept]
+[fixture: direction/value-before-one-tried-first-with-a-directive-kept]
+[fixture: direction/value-before-one-tried-first-with-a-semicolon-kept]
+[fixture: direction/value-before-one-tried-first-after-a-description-block-kept]
+[test: requirement: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in a requirement diagram]
+[test: requirement: U+2029 past a `direction` with a value that is tried first on the line of the value, in a requirement diagram]
+
+この行が向きを決めない所では、向きのためには改行を残しません。
+図の文の中で別の方向の行が後に続く所と、この行が `%%` で始まり、
+コメントとして印字される所です。
+最後の方向の行は、`%%` で始まるときも向きを決めます。
+それがないと向きが変わる所では、前の文の行に残るからです。
+詳しくは [1 行に 1 文](#1-行に-1-文) にあります。
+
+[fixture: direction/value-that-a-later-direction-follows-joined]
+[fixture: direction/value-before-a-percent-line-with-its-value-joined]
+[fixture: direction/value-before-a-percent-line-with-the-joined-value-joined]
+[fixture: direction/value-before-a-percent-line-with-a-third-value-joined]
+[fixture: direction/value-before-a-percent-line-on-a-semicolon-line-joined]
+[fixture: direction/percent-value-before-one-tried-first-that-is-a-comment-joined]
+[fixture: direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
+[fixture: direction/percent-value-before-one-tried-first-after-a-description-block-kept]
+
+1 行にすると値の行の `direction` が後の行を取り込む所でも、
+`direction` と値の間の改行は残します。
+その `direction` と後の行の値との間が空白とコメント行だけで、その値が、
+大文字小文字を問わず、文の値と同じか、mermaid.js が先に試す値であり、
+文の値とその `direction` の間に U+2028 も U+2029 もない所です。
+ディレクティブと、無視される `;` は除いて読みます。
+1 行にすると、mermaid.js は後の行の値を向きとして読み、
+その行の残りも一緒に取り込むので、その行が述べる内容が失われるか、
+向きが変わります。
+最後でない文も含め、どの向きの指定の文も同じです。
+`%%` で始まり、コメントとして印字される行は、後の行を取り込まないので、
+つなぎます。
+`direction`、改行、`LR direction`、改行、`LR` で始まる関係なら改行を残します。
+`LR direction` の所が `TB direction` なら 1 行につなぎます。
+mermaid.js が `TB` を先に試すからです。
+
+[fixture: direction/value-before-a-later-line-with-the-same-value-kept]
+[fixture: direction/value-before-a-later-line-with-the-same-value-in-lower-case-kept]
+[fixture: direction/value-before-a-later-line-with-one-tried-first-that-a-direction-follows-kept]
+[fixture: direction/value-before-a-later-line-with-one-tried-later-joined]
+[fixture: direction/value-before-the-same-value-after-an-empty-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-comment-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-directive-line-kept]
+[fixture: direction/value-before-the-same-value-after-an-ignored-semicolon-kept]
+[fixture:
+direction/value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture: direction/value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
+[fixture: direction/value-before-text-and-a-later-line-with-the-same-value-joined]
+[fixture: direction/value-before-a-direction-at-the-end-of-the-text-joined]
+[fixture: direction/percent-value-before-a-later-line-with-the-same-value-kept]
+[fixture: direction/percent-value-before-a-later-line-before-a-percent-line-kept]
+[fixture: direction/percent-value-before-a-later-line-with-the-same-value-that-is-a-comment-joined]
+[test: requirement: U+2028 past the `direction` that ends the line of the value, before a later line with that value, in a requirement diagram]
+[test: requirement: U+2029 past the `direction` that ends the line of the value, before a later line with that value, in a requirement diagram]
+[test: requirement: U+2028 before the `direction` that ends the line of the value, before a later line with that value, in a requirement diagram]
+[test: requirement: U+2029 before the `direction` that ends the line of the value, before a later line with that value, in a requirement diagram]
+
+コメントか、
+`direction` の行より後の行の始めに立つディレクティブを含む方向の行は、
+改行を残し、構造の続きの行を 1 段深く置きます。
+行の終わりのディレクティブの後の改行も残します。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたまま残します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
 二つの単位の間のディレクティブは、通常の隙間に空白があるとき、
 その両側に空白 1 つずつを置きます。
 [flowchart](./flowchart.ja.md#ディレクティブ)と同じです。
 
 [fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/value-on-next-line-after-directive-before-direction-joined]
+[fixture: direction/directive-at-line-end-kept]
+[fixture: direction/value-on-next-line-before-directive-joined]
+[fixture: direction/directive-at-the-start-of-the-value-line-kept]
+[test: U+2028 and a comment line between direction and its value]
+[test: U+2029 and a comment line between direction and its value]
 
 字句解析器の方向の行の規則は行全体を取るので、`direction LR` で終わる関係文は、
 前にテキストを持つ方向の行です。
@@ -1229,7 +1401,17 @@ mermaid.js は同じ行に続く文を読みます。
 
 [fixture: statements-one-per-line/continued-with-comment-line-kept]
 [fixture: statements-one-per-line/continued-with-directive-at-line-start-kept]
-[fixture: statements-one-per-line/continued-on-semicolon-line-kept]
+[fixture: statements-one-per-line/continued-on-semicolon-line-kept] [fixture:
+statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+
+`style r fill:#f00;"r"` では、`#` をコロンに接したまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)のとおりに、
+コロンの後に空白を 1 つ置くと、`;` が取り除かれなくなり、
+対象にする版の一部が `style r fill: #f00;"r"` を拒否します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)、
+[mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+を参照）。
+
 [fixture: statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 
 そのような文の行の終わりに立つディレクティブは、その改行を残しません。
@@ -1263,15 +1445,18 @@ mermaid.js は同じ行に続く文を読みます。
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
 保持する `;` を含む行は、その行の文をそのまま一緒に残します。
-mermaid.js の行の規則は、`style`、その後の `:`、
-その後の `#` を含む行の最後の `;` を取り除くので、文を別の行に移すと、
-規則が `;` を無視しなくなったり、別の `;` を無視したりするからです。
+`style`、`:`、`#` がこの順に現れ、`:` と `#` の間に空白がないとき、
+mermaid.js の行の規則は `#` の後の最後の `;` を取り除きます。
+そのため、文を別の行に移すと、規則が `;` を無視しなくなったり、
+別の `;` を無視したりします。
 `a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g` では、
 2 つ目の関係の右は `fg` ですが、`f;g` が単独の行にあると、右は `f;g` です。
 そのため、そのような行の文は同じ行に残し、文の間の空白はほかと同じに整形し、
 保持する `;` は書かれたまま残します。
 スタイルの終端を削除した行では、
 前のブロックの閉じ括弧とスタイルを別の行にします。
+閉じたディレクティブの中の `;` については、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/dropped-style-terminator-splits-line]
@@ -1385,9 +1570,87 @@ requirementDiagram
   a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g
 ```
 
+`direction` の前の文字が `%%` で始まる方向の文は、
+説明ブロックの後の `%% direction LR` がその例で、行の先頭ではコメントになり、
+mermaid.js が取り除きます。
+そのような文は、次の 2 つのときに前の文の行に残し、
+その行の文はまとめて残します。
+1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
+そこにあるディレクティブのすぐ後か、空白とタブを挟んだ後の改行がその例です。
+このとき 1 行目がコメントになると、後の文字が取り残されます。
+ディレクティブの中の改行は数えません。
+mermaid.js がディレクティブをコメント行より先に取り除くためです。
+残らない改行は、文を単独の行に移すときも、空白で印字し、
+そこにあるディレクティブは書かれたまま残します。
+もう 1 つは図の最後の方向の文で、それがないと方向が変わるときです。
+方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
+印字した形で同じ値になる場合か、値の後の U+2028 か U+2029 を、
+ほかの決まりが空白で印字して、同じ値になる場合です。
+後の場合は、空白を印字します（[方向](#方向)）。
+その文の `direction` と値の間の改行は、印字した形で数えます。
+無視される `;` のそばのように、ほかの決まりで改行が残る所と、
+1 行にすると後の行を取り込む所（[方向](#方向)）では残り、
+ほかの所では 1 行につなぎます。
+ほかの所では、この決まりは何も残さず、
+ほかの決まりで残らない文は 1 行に分けます。
+描きは変わりません。
+コメントやディレクティブでほかの行とつながる行の方向の文は、そこに残るので、
+この判断に数えます。
+`:` で印字する説明ブロックに続く方向の文は、そうではなく単独の行に移り、
+この判断に数えません。
+mermaid.js は `%%{` で始まるコメント行を取り除きません。
+そのため `%%{ }%%` のように、ディレクティブを除いてもそう始まる文字は、
+何もまとめて残しません。
+このように残る行では、U+2028 や U+2029 を持つ空の `accDescr` ブロックは、
+`{}` にすると行が方向の行とつながる場合、
+書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)）。
+名前の引用符も、残すほかの行と同じく残します。
+
+[test: requirement: keeps the second of two direction lines after blocks with a directive]
+[test: requirement: keeps a direction line that a directive with a line break splits on its line]
+[test: requirement: puts a direction line over lines that starts with %% on a line of its own where it gives the direction that the diagram has]
+[test: requirement: keeps a direction line where a line that a comment joins gives another direction]
+[test: requirement: keeps U+2029 inside an empty description block after a closing brace before a direction line]
+[test: requirement: keeps the quotes of a name on the line of a direction line that stays]
+[test: requirement: keeps a direction line that starts with %% on the line of a description block]
+[test: requirement: keeps a direction line that starts with %% after a description block over lines]
+[test: requirement: keeps a direction line that starts with %% after a relationship]
+[test: requirement: keeps a direction line with a directive before %% on its line]
+[test: requirement: keeps a direction line that starts with %% after a description block with a directive]
+[test: requirement: puts a direction line that starts with %%{ on a line of its own]
+[test: requirement: puts a direction line with a word before it on a line of its own]
+[test: requirement: puts a direction line that starts with %% on a line of its own where a later direction follows]
+[test: requirement: puts a direction line that starts with %% on a line of its own where it gives the direction that the diagram has]
+[test: requirement: keeps only the last of two direction lines that start with %% on its line]
+[test: requirement: keeps a direction line over lines that starts with %%]
+[test: requirement: keeps the last direction line where an earlier one stays by a `;`]
+[test: requirement: puts a direction line on a line of its own where an earlier one that stays gives the same direction]
+[test: requirement: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before]
+[test: requirement: keeps a direction line that starts with %% that a line break beside a directive splits]
+[test: requirement: puts a direction line that starts with %% and holds a directive with a line break on a line of its own]
+[test: requirement: keeps a direction line that starts with %% where the line before is printed as written]
+[test: requirement: keeps a direction line that starts with %% that a comment line after its value splits]
+[test: requirement: keeps a direction line that starts with %% where a comment joins the line of the value before]
+[fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-after-a-description-block-on-the-line-where-a-class-statement-ends]
+[test: requirement: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
+[fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
+[fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-kept]
+[fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-with-its-value-kept]
+
+前の行で始まる `class` 文がそのような行で終わるときは、
+行を書かれたまま印字します。
+1 行につなぐと、mermaid.js はそのテキストを拒否するからです。
+
+[test: requirement: keeps as written a class statement over lines that a direction line starting with %% follows]
+
 ### 空行
 
 連続する空行は 1 つにし、図の先頭と末尾、本体の先頭と末尾の空行は落とします。
+ただし、次の段落で述べる空行は除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は空行の連なりを 1 つにし、
 ファイルやブロックの初めと終わりの空行を落とします。
@@ -1412,6 +1675,57 @@ Prettier は、空白とタブだけの行を空行として印字するので�
 [test: requirement whitespace-only line of U+3000]
 [test: requirement whitespace-only line of U+2028]
 [test: requirement whitespace-only line of U+2029]
+
+mermaid.js が引用符のない
+`title`（大文字小文字は問いません）で終わると読む行の後は、
+そのままでは次の行が題と読まれ、図が拒否される所で、空行を 1 つ印字します。
+この語は、関係文の右の名前、`:::` の後の最後のクラス、
+残る改行より後にある `class` 文の最後のクラス、`id`、`text`、`type`、
+`docRef` の値のどれかです。
+mermaid.js は、`title`、空白文字 1 つ（改行も含みます）、`#`、`;`、
+改行のどれでもない文字（1 文字以上）を、
+題として読みます
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)の規則 1)。
+空行があると、最初の改行の次の文字は改行になります。
+次の行は、文、フィールド、`#` コメント、ディレクティブの行、
+本体の `}` のどれでもかまいません。
+
+[fixture: comments/title-as-target-before-hash]
+[fixture: accessibility-statements/title-after-class-and-space]
+[fixture: directives/class-kept-on-lines-title-before-hash]
+[fixture: blank-lines/title-as-id-value]
+[fixture: blank-lines/title-as-text-value]
+[fixture: blank-lines/title-as-final-value]
+[fixture: blank-lines/title-as-docref-value]
+[fixture: blank-lines/title-in-mixed-case]
+[fixture: directives/title-before-ignored-semicolon-and-space]
+[fixture: blank-lines/title-before-directive-line]
+
+mermaid.js は `%% c` のようなコメント行を、
+直前の空行やディレクティブだけの行と一緒に取り除きます。
+こうしたコメント行が続くときは、必要な空行を最後のコメント行の後に置きます。
+`%%` だけの行は mermaid.js が取り除かないので、その前に空行を置きます。
+
+[fixture: blank-lines/title-as-final-value-before-comment]
+[fixture: directives/directive-after-title-before-comment]
+[fixture: directives/spaced-directives-after-title-and-comment]
+[fixture: blank-lines/title-before-bare-percents]
+
+空行がなくても mermaid.js が題と読まない所には、空行を足しません。
+`title` の後の同じ行に空白が残る所、次の行が 1 桁目から `#` コメントで始まる所、
+次の行が 1 桁目から始まる、空白を挟まないディレクティブだけの行である所、
+そして図の末尾です。
+引用符で囲んだ名前と値、`class`、`classDef`、
+`style` のキーワードと同じ行の名前は、別の文脈で読まれます。
+
+[fixture: directives/after-spaced-directive-after-title]
+[fixture: blank-lines/title-before-hash-at-first-column-zero-width]
+[fixture: directives/comment-line-after-relationship-to-title]
+[fixture: blank-lines/title-at-end-of-diagram]
+[fixture: directives/after-quoted-title]
+[fixture: comments/title-in-class-before-hash]
+[fixture: directives/after-class-definition-value-title]
+[fixture: directives/after-style-value-title]
 
 コメント行とディレクティブの行の前後の空行も、同じに扱います。
 
@@ -1659,15 +1973,42 @@ Prettier が関数本体の文を印字する形です。
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-整形器はそれを落とします。
-ほかの行の行末では、no-break space と U+3000 は、
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
+最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
-最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
+最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -1676,6 +2017,14 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
+[test: accessibility blocks: requirement runs before an ignored semicolon that text follows]
+[test: accessibility blocks: requirement runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: requirement runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: requirement no-break space before a comment line stays]
+[test: accessibility blocks: requirement no-break space before a directive line after text stays]
+[test: accessibility blocks: requirement no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: requirement no-break space on the line of the brace before a comment line]
+[fixture: accessibility-statements/block-run-before-ignored-semicolon]
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: accessibility-statements/block-trailing-whitespace]
@@ -1687,8 +2036,14 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-trailing-semicolon]
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: requirement no-break-space-at-line-ends]
+[test: accessibility blocks: requirement no-break-space-before-brace-one-space]
+[test: accessibility blocks: requirement line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: requirement line-separator-after-the-opening-brace]
 [test: accessibility blocks: requirement whitespace-before-line-separators-kept]
 [fixture: accessibility-statements/blank-line-run-collapsed]
+[test: accessibility blocks: requirement whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: requirement line joined by a comment line keeps its spaces]
+[test: accessibility blocks: requirement line joined by a comment line before the brace]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
@@ -1988,10 +2343,16 @@ style の文脈の改行の後で続きます。
 [fixture: multi-line-statements/accessibility-joined]
 [fixture: multi-line-statements/string-continued-joined]
 
+`direction` と値の間の改行は、1 行にすると別の向きになる所と、
+文が後の行を取り込む所では残します。
+詳しくは [方向](#方向) にあります。
+
+[fixture: direction/value-before-one-tried-first-kept]
+
 コメントか、行の始めのディレクティブがあれば改行を保ち、
 構造の続きの行と間の注釈を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
+行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
+詳しくは [方向](#方向) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 ブロックのヘッダー、フィールド、関係文、ほかの文も同じです。
@@ -2356,6 +2717,7 @@ requirementDiagram
 
 単独の行のディレクティブは、周りの文と同じ段に置き、
 本体の中ではフィールドと同じ段に置きます。
+ただし、名前か値の `title` の後は除きます (下を参照)。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、
 そのブロックを開く行より 1 段深く置きます。
@@ -2368,6 +2730,62 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/after-statement-at-end-of-line]
+
+空白を挟まないディレクティブだけの行の前の行が、
+引用符のない名前か値の `title` (大文字小文字は問いません) と、
+それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
+そのディレクティブの行を 1 桁目に置きます。
+関係の後の名前、`:::` の後のクラス、`id`、`text`、`type`、
+`docRef` の値が当たります。
+mermaid.js はテキストを読む前にディレクティブとコメント行を除くので、
+`title` と改行とディレクティブの行の字下げが題として読まれ、
+拒否されます
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: directives/after-relationship-to-title]
+[fixture: directives/after-class-shorthand-to-title]
+[fixture: directives/after-field-value-title]
+[fixture: directives/after-id-value-title]
+[fixture: directives/after-type-value-title]
+[fixture: directives/after-docref-value-title]
+[fixture: directives/comment-line-after-relationship-to-title]
+[fixture: directives/after-relationship-to-title-at-end]
+[fixture: directives/after-title-with-trailing-space]
+[fixture: directives/after-title-directive-and-trailing-space]
+
+`title` の行のディレクティブの前に空白がある場合と、
+mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
+字下げは `title` と一緒には読まれないので、
+ほかのディレクティブの行と同じく字下げします。
+mermaid.js が取り除くコメント行 (`%% c` など) の前では、
+ディレクティブの行もコメントと一緒に取り除かれるので字下げします。
+`title` の後の同じ行に空白が残らず、mermaid.js が次に読む行で、
+ディレクティブの間に空白がある場合は、
+その行の前に空行を置き ([空行](#空行)を参照)、字下げします。
+1 桁目に置いたディレクティブの行の下では、ディレクティブだけの行は、
+間に空白があっても 1 桁目に置き、段をそろえます。
+引用符で囲んだ `title` の後と、`class`、`classDef`、
+`style` のキーワードの行にある `title` の後も字下げします。
+どちらの場合も、mermaid.js は次の行を続けて読みません。
+
+[fixture: directives/after-spaced-directive-after-title]
+[fixture: directives/empty-line-after-relationship-to-title]
+[fixture: directives/after-relationship-to-title-before-end-comment]
+[fixture: directives/spaced-directives-after-title-before-brace]
+[fixture: directives/spaced-directives-after-title-before-relationship]
+[fixture: directives/directive-after-title-before-comment]
+[fixture: directives/directives-after-title-around-comment]
+[fixture: directives/directive-after-title-before-hash-comment]
+[fixture: directives/spaced-directives-below-first-column]
+[fixture: directives/spaced-directives-after-title-and-comment]
+[fixture: directives/title-blank-and-directive-before-brace]
+[fixture: directives/title-blank-and-directive-at-end]
+[fixture: directives/title-comment-blank-and-directive-before-brace]
+[fixture: directives/title-directive-comment-blank-and-directive-at-end]
+[fixture: directives/after-quoted-title]
+[fixture: directives/after-class-statement-with-title]
+[fixture: directives/after-class-definition-value-title]
+[fixture: directives/after-style-value-title]
 
 文の 2 つの単位の間のディレクティブは、その場に残し、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
@@ -2541,6 +2959,12 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
 
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 色の後ろに空白を挟んで文字が続くと、色は書かれたまま残します。
 `style r fill:#F9F ab` は `style r fill: #F9F ab` と印字します。
 mermaid.js は requirement 図のスタイルを空白なしで読むので、
@@ -2679,6 +3103,49 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 文字列の文字でもあります。
 文の間では文をそれぞれの行に移す改行として印字します。
 [1 行に 1 文](#1-行に-1-文)を参照してください。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように文が 1 行に残る所では、
+2 つの文の間の隙間を空白 1 つとして印字します。
+次の所では書かれたまま残します。
+空白にすると行の規則が無視する `;` が変わる所、ディレクティブを含む所、そして、
+同じ行の後ろの、ほかの U+2028 や U+2029 より前に `direction` があり、
+その `direction` の後に空白をはさんで方向の値が続く所です。
+方向の値は同じ行でも後の行でもよく、文字列の中の `direction` も含みます。
+そこを空白にすると、
+mermaid.js が隙間の前の文も含めて方向の行として読むことがあります。
+最後の条件は、`accDescr { }` ブロックと `direction` の文の間では、
+次の 2 つの場合に当てはまりません。
+行頭に印字するブロックと、印字した後に複数行にわたるブロックは、
+方向の行に取り込まれません（ディレクティブの中の改行は数えません）。
+また、同じ行の `direction` の文より前に、本文のないブロックしかなければ、
+取り込まれても、読まれるものは失われません。
+書かれたまま印字する行では、隙間もそのまま残します。
+`a - satisfies -> "style:#x;"` の後に U+2028 と `c - satisfies -> "d"`
+が続く行は、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+その行は書かれたまま残します（詳しくは、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
+
+[test: requirement: U+2028 between relationships on lines of their own]
+[test: requirement: U+2028 between relationships of a line that holds a `;`]
+[test: requirement: U+2028 between relationships where a space would change the ignored `;`]
+[test: requirement: U+2028 between relationships after a directive on a line that holds a `;`]
+[test: requirement: U+2028 before a direction on a line that holds a `;`]
+[test: requirement: U+2028 before a string that holds a direction]
+[test: requirement: U+2028 before another U+2028 and a direction]
+[test: requirement: U+2028 between relationships of a line that a comment line joins to the next]
+[test: requirement: U+2028 between relationships of a line printed as written]
+[test: U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram]
+[test: U+2028 between an accessibility description over lines that holds `direction` and a direction statement in a requirement diagram]
+[test: U+2028 between an accessibility description with a U+2028 that becomes a space and a direction statement in a requirement diagram]
+[test: U+2028 between an accessibility description with a line break in a directive and a direction statement in a requirement diagram]
+[test: U+2028 between an empty accessibility description that starts its line and a direction statement in a requirement diagram]
+[test: U+2028 between an empty accessibility description over lines and a direction statement, after a relationship in a requirement diagram]
+[test: U+2028 between an empty accessibility description with a directive over lines and a direction statement, after a relationship in a requirement diagram]
+[test: requirement: U+2028 before a direction whose value is on the next line]
+[test: requirement: U+2029 between relationships of a line that holds a `;`]
+
 文の中で、これを含む間隔は、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、名前、クラス、値、
 アクセシビリティのテキストの中のものも書かれたまま残します。

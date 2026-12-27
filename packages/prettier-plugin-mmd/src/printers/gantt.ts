@@ -2,7 +2,11 @@ import type { AstPath, Doc, ParserOptions } from "prettier"
 import type { MermaidAst } from "../parser.ts"
 import { findColonSpaces } from "./gantt-alignment.ts"
 import { findGanttKeptLines } from "./gantt-kept-lines.ts"
-import { findGanttPrintedEnd, layoutGanttStatement } from "./gantt-layout.ts"
+import {
+  findBlankRemainder,
+  findGanttPrintedEnd,
+  layoutGanttStatement,
+} from "./gantt-layout.ts"
 import { layoutKeywordHeader } from "./layout.ts"
 import type { SectionedDiagram } from "./sectioned.ts"
 import { printSectionedDiagram } from "./sectioned.ts"
@@ -38,6 +42,8 @@ const ganttDiagram: SectionedDiagram<GanttStatement> = {
   layoutUnaligned: (source, statement) =>
     layoutGanttStatement(source, statement, statement.range[1], new Map()),
   readsCommentsByWhitespaceBefore: true,
+  indentsLikeNext: (source, statement) =>
+    (findBlankRemainder(source, statement)?.start ?? 0) > statement.range[1],
 }
 
 /**

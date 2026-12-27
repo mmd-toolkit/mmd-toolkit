@@ -295,7 +295,8 @@ Prettier は、
 名前に値を与える `=` の両側に空白を 1 つずつ置き（`function f(a=1) {}` は
 `function f(a = 1) {}` と印字します）、2 つのものの間にある別の記号、
 たとえば PEG の `<-` も同じに印字します。
-IR と ABNF の `=`、PEG の `<-` を保ち、EBNF の `::=` は `=` と印字します。
+IR と ABNF の `=`、PEG の `<-` を保ちます。
+EBNF の `::=` は通常 `=` と印字します。
 mermaid.js の文書の例は `=` を 35 回使い、`::=` は使わないためです。
 （[キーワードや記号の別の綴り](./compatibility.ja.md#キーワードや記号の別の綴り)
 を参照）。
@@ -309,6 +310,80 @@ mermaid.js の文書の例は `=` を 35 回使い、`::=` は使わないため
 [fixture: railroad/assignment/ir-spaces]
 
 [fixture: railroad/assignment/peg-spaces]
+
+行の `::=` をすべて `=` にすると、
+[行の規則](#セミコロン)が無視する `;` が変わり、テキストの読みも変わる場合は、
+その行の `::=` をすべて保ちます。
+数える `;` は、印字した行を調べるときと同じです。
+`style::='z#';;` では、`:` は `::=` の 2 つだけです。
+これを取り除くと、mermaid.js は 2 つ目の `;` を読み、図を拒否します。
+`style::=':z#';;` では、文字列の中の `:` によって、
+mermaid.js は 2 つ目の `;` を無視するので、`style=':z#';;` と印字します。
+
+[fixture: railroad/assignment/ebnf-colons-needed]
+[fixture: railroad/assignment/ebnf-colon-in-string]
+[fixture: railroad/assignment/ebnf-colons-needed-two-rules]
+
+`style::='x#'; (* ; *)` の最後の `;` は、
+mermaid.js が無視しなくなってもコメントの中に残るので、
+`style = 'x#'; (* ; *)` と印字します。
+
+[fixture: railroad/assignment/ebnf-semicolon-in-comment]
+
+行の規則は、ブロックコメントの中でも改行や U+2028、U+2029 で行を分けます。
+ディレクティブが取り込む文字では分けません。
+`/*style:#` の次の行に `*/style::="#";;` があると、
+コメントの `:` は前の行にあります。
+mermaid.js が最後の `;` を無視するには `::=` の `:` が必要なので、
+`::=` を保ちます。
+
+[fixture: railroad/semicolons/ebnf-assignment-after-multiline-c]
+[fixture: railroad/semicolons/ebnf-assignment-after-multiline-iso]
+[fixture: railroad/semicolons/ebnf-classdef-after-multiline-comment]
+[fixture: railroad/semicolons/ebnf-semicolon-on-next-comment-line]
+[fixture: railroad/semicolons/ebnf-directive-break-in-comment]
+[fixture: railroad/semicolons/ebnf-gaps-after-multiline-comment]
+[test: railroad/semicolons/ebnf-assignment-after-ls-in-c-comment]
+[test: railroad/semicolons/ebnf-assignment-after-ps-in-iso-comment]
+[test: railroad/semicolons/ebnf-directive-takes-ls-in-comment]
+[fixture: railroad/semicolons/ebnf-colons-kept-on-one-line-of-comment]
+
+`style::="a#"(;*c*)` の次の行に `;` がある場合に `:` を取り除くと、
+mermaid.js は `(` と `*` の間の `;` を読み、コメントが始まりません。
+`style::="a#" (*x*;)` の次の行に `"z" (*end*);` がある場合は、
+`"z"` がコメントに取り込まれます。
+どちらも `::=` を保ちます。
+
+[fixture: railroad/semicolons/ebnf-colons-keep-comment-opened]
+[fixture: railroad/semicolons/ebnf-colons-keep-comment-closed]
+[fixture: railroad/semicolons/ebnf-colons-keep-comment-closed-before-rule]
+
+EBNF では、
+`=` または `::=` に接して書かれた `"` が
+[HTML 属性値](../../spec/docs/common.ja.md#html-属性の引用符) の始まりなら、
+`=` の後に空白を置きません。
+ただし、その 2 つの `"` が、`=` で終わらない 1 つの文字列の両端である場合は、
+空白を置きます。
+`title <a` の後の `s ="x', 'b;', "z>';` で `=` の後に空白を置くと、
+mermaid.js は 2 つの `"` を `'` と読まなくなり、
+[railroad 図で対象にするどの版](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+もその形を拒否します。
+`=` で終わる文字列は、閉じる `"` が `=` の直後にあります。
+そのため、先の `=` の後に空白を置くと、その `"` が次の値を開くことがあります。
+`title <a` の後、`t="c>";` の前の `s="b=";` でその空白を置くと、
+mermaid.js は 2 つの規則を 1 つに読み、
+[railroad 図で対象にするどの版](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+も別の図を描きます。
+そのため `s ="b=";` と印字します。
+
+[fixture: railroad/assignment/ebnf-tag-string-ending-equals]
+[fixture: railroad/assignment/ebnf-tag-string-ending-equals-colons]
+[fixture: railroad/assignment/ebnf-tag-across-strings]
+[fixture: railroad/assignment/ebnf-tag-across-strings-equals]
+[fixture: railroad/assignment/ebnf-tag-one-string]
+[fixture: railroad/assignment/ebnf-tag-string-with-directive]
+[fixture: railroad/assignment/ebnf-tag-string-with-comment-line]
+[fixture: railroad/assignment/ebnf-tag-space]
 
 入力（エスケープ表記）:
 `"railroad-beta\nlongName\t=\tterminal(\"assignment\");s=terminal(\"short\");"`。
@@ -773,6 +848,9 @@ IR、EBNF、PEG は両方の引用符とバックスラッシュエスケープ�
 `singleQuote` は読みません。
 ABNF は二重引用符だけを認め、バックスラッシュを普通の文字として読みます。
 ABNF のバックスラッシュをエスケープとして扱うと、mermaid.js は別の図を描きます。
+IR、EBNF、PEG の文字列は、
+HTML の属性について [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+が挙げる場合も、`'` のまま残します。
 
 [fixture: railroad/quotes/ir-single-quote-sensitive-kept]
 [fixture: railroad/quotes/ebnf-single-quote-sensitive-kept]
@@ -905,7 +983,7 @@ railroad-peg-beta
 値の中のセミコロンは、この配置を妨げません。
 注釈類の内容は[コメント](#コメント)、[共有ディレクティブ](#共有-directive)、
 [隠れた形の保持](#hidden-form-の保持)の規則で保ちます。
-無視されるセミコロンは、保護した配置を使います。
+無視される `;` のために、呼び出しを 1 行に保つことがあります。
 EBNF、ABNF、PEG では、最外周の選択の代入直後と、
 `|` や `/` の前に作者が書いた改行を保ち、続きは 1 段深く置きます。
 区切り記号は後の選択肢とまとめるため、その直後の通常の改行はつなげます。
@@ -1017,6 +1095,21 @@ Prettier が、複数行に書かれた `x = f("a");` を 1 行に印字する�
 コメントの改行は、つなぐとmermaid.js は変更後の形を拒否するため、保ちます。
 ディレクティブ、隠れた形の境界、保護されたセミコロンの改行は、
 書かれたまま保ちます。
+
+改行をつなぐと行規則が無視する `;` が変わるかは、
+EBNF・ABNF・PEG の並びの要素間と選択の区切りの両側、EBNF の除外の区切りの両側、
+IR の呼出しのコンマの後に印字する空白を含めて決めます。
+EBNF の要素間に共有ディレクティブがあっても、要素を区切る空白はなくなりません。
+
+[fixture: railroad/component-newlines/ebnf-style-sequence-closing-line]
+[fixture: railroad/component-newlines/ir-style-call-closing-line]
+[fixture: railroad/component-newlines/ebnf-style-directive-closing-line]
+[fixture: railroad/component-newlines/ebnf-style-choice-closing-line]
+[fixture: railroad/component-newlines/ebnf-style-exception-closing-line]
+[fixture: railroad/component-newlines/abnf-style-sequence-closing-line]
+[fixture: railroad/component-newlines/abnf-style-choice-closing-line]
+[fixture: railroad/component-newlines/peg-style-sequence-closing-line]
+[fixture: railroad/component-newlines/peg-style-choice-closing-line]
 
 [fixture: railroad/component-newlines/abnf-components]
 
@@ -1399,6 +1492,10 @@ railroad-peg-beta
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 波括弧を保つブロックでは、`accDescr` と `{` の間に空白 1 つを置きます。
 キーワードと開始括弧の間が空白だけなら、同じ行にまとめます。
+ただし、まとめた印字を読めないか、書かれたテキストと違う読みになる場合は、
+隙間を書かれたままにし、両側の規則とコメントを読み取れる形に保ちます。
+無視される `;` の変化がコメントや隠れたディレクティブの中だけなら、
+隙間をまとめます。
 空白だけの内部は、囲む内容がないため `{}` にします。
 規則 1 も、空白とタブの内部については、
 何も入れない波括弧を `{}` と印字します（`x = { }` は `x = {};` です）。
@@ -1411,6 +1508,25 @@ railroad-peg-beta
 [fixture: railroad/description-blocks/ebnf-edges]
 [fixture: railroad/description-blocks/ir-edges]
 [fixture: railroad/description-blocks/peg-edges]
+
+[fixture: railroad/description-blocks/ir-opening-gap-before-comment]
+[fixture: railroad/description-blocks/ir-opening-gap-before-rule]
+[test: railroad/description-blocks/abnf-opening-gap-ls]
+[test: railroad/description-blocks/ebnf-opening-gap-ls]
+[fixture: railroad/description-blocks/ir-inline-opening-multiline-style]
+
+[fixture: railroad/description-blocks/ir-opening-gap-comment-semicolon]
+[fixture: railroad/description-blocks/ir-opening-gap-hidden-directive-semicolon]
+[fixture: railroad/description-blocks/ir-opening-gap-before-shortened-description]
+[fixture: railroad/description-blocks/ir-opening-gap-comment-after-shortened-description]
+
+本文の前の U+2028 と U+2029 を空白にするかは、
+ブロックの印字される行で判断します。
+先行する説明ブロックが別の行へ移る場合、その `style` は、
+次のブロックの行規則には含めません。
+
+[test: railroad/description-blocks/ir-separated-style-description]
+[test: railroad/description-blocks/ir-separated-style-description-ps]
 
 本文が複数行のブロックでは、
 通常の説明本文と独立したコメント行を`{` のある行より 1 段深くします。
@@ -1437,19 +1553,50 @@ Db で LF 後の字下げが取り除かれるためです。
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
-ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
-整形器はそれを書かれたまま残し、最後の行の行末では落とします。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときと、
+その `;` の後に U+2028 か U+2029 があるときと、
+`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
+ブロックを書かれたまま残します。
+また、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときも、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 規則 1 は、テキストの行の間の改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
+最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 独立した行の `}` は `{` のある行と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この深さを与えます。
@@ -1461,9 +1608,19 @@ Prettier がブロックを閉じる行を印字する形です。
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 
+[test: accessibility blocks: railroad runs before an ignored semicolon that text follows]
+[test: accessibility blocks: railroad runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: railroad runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: railroad no-break space before a comment line stays]
+[test: accessibility blocks: railroad no-break space before a directive line after text stays]
+[test: accessibility blocks: railroad no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: railroad no-break space on the line of the brace before a comment line]
+[fixture: railroad/description-blocks/block-run-before-ignored-semicolon]
 [fixture: railroad/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: railroad/description-blocks/blank-line-run-collapsed]
 [fixture: railroad/description-blocks/brace-on-a-later-line]
+[test: accessibility blocks: railroad line joined by a comment line keeps its spaces]
+[test: accessibility blocks: railroad line joined by a comment line before the brace]
 
 [fixture: railroad/description-blocks/abnf-lines]
 [fixture: railroad/description-blocks/ebnf-lines]
@@ -1478,7 +1635,11 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: description-blocks/block-trailing-semicolon]
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: railroad no-break-space-at-line-ends]
+[test: accessibility blocks: railroad line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: railroad line-separator-after-the-opening-brace]
+[test: accessibility blocks: railroad no-break-space-before-brace-one-space]
 [test: accessibility blocks: railroad whitespace-before-line-separators-kept]
+[test: accessibility blocks: railroad whitespace-at-the-end-of-the-text]
 
 同じ行の後ろにその図種固有のコメントが続くブロックは、
 ブロックのまま残します（ABNF 図では `accDescr { d } ; c`、
@@ -1614,6 +1775,18 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 コメント行の末尾の空白とタブは落とします。
 ただし、後に何もない `%%` の後の空白は、
 [`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
+
+IR の `(` の後ろにある行内の引数コメントは、前に空白が書かれておらず、
+後ろに空白を印字する場合は、`(` に接したままにします。
+行をつないで呼出しが行の規則の区間に入る場合も同じです。
+行の規則のために呼出しの配置を保つ場合は、コメントの前に書かれた空白を保ちます。
+
+[fixture: railroad/comments/ir-comment-gap-joined-rules] [fixture:
+railroad/comments/ir-comment-gap-joined-assignment] [fixture:
+railroad/comments/ir-comment-gap-without-style] [fixture:
+railroad/comments/ir-comment-gap-written-space]
+[fixture: railroad/comments/ir-comment-gap-unclosed-directive]
+[fixture: railroad/comments/ir-comment-gap-comment-before-assignment]
 
 通常の IR 呼出しの中では、引数前のブロックコメントを引数の行へ一緒に移します。
 コンマや閉じ括弧の前のコメントは引数の後ろに残します。
@@ -2336,14 +2509,34 @@ railroad-peg-beta
 
 [fixture: railroad/long-lines/ir-semicolon-kept]
 
+コメントや見出しを規則と同じ行に保つかは、
+IR の呼出しを引数の行へ配置した後の行で決めます。
+1 行に残る葉呼出しは、その行の保護を保ちます。
+分けた呼出しの後の、同じ行に書かれた規則も同じように決めます。
+分けた呼出しの閉じ `)` が自分の行になる場合、その規則は、その `)` から読みます。
+
+[fixture: railroad/semicolons/ir-rule-after-expanded-call]
+[fixture: railroad/semicolons/ir-rule-after-expanded-and-leaf-calls]
+[fixture: railroad/semicolons/ir-rule-after-call-that-keeps-its-closing]
+
+引数の行に分けると読みが変わる規則は、この判断では分けず、ほかの規則は分けます。
+文字列の引用符は、ほかの呼出しと同じように決めます。
+
+[fixture: railroad/semicolons/ir-expanded-call-single-quote]
+[fixture: railroad/semicolons/ir-expanded-call-kept-neighbor]
+[fixture: railroad/semicolons/ir-expanded-call-comment-line] [fixture:
+railroad/semicolons/ir-expanded-call-header-line] [fixture:
+railroad/semicolons/ir-leaf-call-comment-line]
+
 `;` を含む行は、
 [`;` を含む行](./compatibility.ja.md#-を含む行)のとおりに印字します。
 mermaid.js は、`style` か `classDef` を含む行で、
 `:` の後に空白なしで `#` が続くと、行の最後の `;` を無視することがあります。
-railroad では、この `;` が必須の規則終端や ABNF のコメント印になりうるので、
-整形しても、無視される `;` を変えません。
+railroad では、この `;` が必須の規則終端や ABNF のコメント印になりえます。
+コメントの本文や図固有の隠れたディレクティブの外にある `;` は、整形しても、
+mermaid.js が無視するかどうかを変えません。
 そのような `:` と `#` の間の隙間は、空白の有無を保ちます。
-結合すると無視される `;` が変わる行は、結合しません。
+結合するとそのような `;` の読みが変わる行は、結合しません。
 コメントの前の空白（[コメント](#コメント)を参照）も、間の空白に数えます。
 `/*style*/ r = (":"`、改行、`)/*#*/;` は、
 1 行の `/*style*/ r = (":") /*#*/;` に印字します。
@@ -2360,6 +2553,197 @@ PEG では、`r<-("sty%%{wrap}%%le:"` と `)%%{!#}%% ;` の間の改行を保ち
 [fixture: railroad/semicolons/ir-style-call-not-broken]
 [fixture: railroad/semicolons/ebnf-leading-c]
 [fixture: railroad/semicolons/ebnf-style-group-close]
+
+隙間の空白と行の結合は、規則と同じ行に印字するものを合わせて読みます。
+EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
+`::=` の 2 つの `:` は数えません。
+そのため、`style::='x', 'z> #';` は `style = "x", 'z> #';` と印字し、
+`style::='z#',` と `'y';` の 2 行は、1 行の `style = 'z#', "y";` に印字します。
+
+[fixture: railroad/semicolons/ebnf-assignment-gap]
+[fixture: railroad/semicolons/ebnf-comma-gap]
+[fixture: railroad/semicolons/ebnf-style-in-comment]
+[fixture: railroad/semicolons/ebnf-join-after-assignment]
+[fixture: railroad/semicolons/ebnf-join-after-directive]
+
+[別の行](#規則ごとの行)に印字する規則は、前の規則とは分けて読まれます。
+`r='style:';s='z #';` では、`:` と `#` が別々の行に分かれるので、
+2 つ目の規則は通常の空白を置いて `s = 'z #';` と印字します。
+規則の前のコメントは、間にディレクティブがあっても、規則と同じ行に移り、
+その行で読まれます。
+`a='x';(*style*)b=':' , 'z #';` の 2 行目には、`style`、`:`、`#` があるので、
+カンマの前の隙間は残ります。
+
+[fixture: railroad/semicolons/ebnf-style-in-string]
+[fixture: railroad/semicolons/ebnf-split-rules]
+[fixture: railroad/semicolons/ir-split-rules]
+[fixture: railroad/semicolons/peg-split-rules]
+[fixture: railroad/semicolons/ebnf-comment-before-split-rule]
+[fixture: railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
+
+結合すると無視される `;` が変わる場合は、
+行を分けるのに必要な改行を持つ規則が改行を保ち、ほかの規則は結合します。
+`a=`、`"style";%%{!}%% b=`、`":#";` は、
+`a = "style";%%{!}%% b =` と `":#";` に印字し、`style=`、`":#";%%{!}%% b=`、
+`a;` は、`style =` と `":#";%%{!}%% b = a;` に印字します。
+そのような規則は、改行をすべて保ちます。
+`style=`、`"x",`、`":#";` は、`style =`、`"x",`、`":#";` に印字します。
+無視されていた `;` が読まれるようになる場合も、同じように扱います。
+
+[fixture: railroad/semicolons/ebnf-join-reaches-next-rule-terminator]
+[fixture: railroad/semicolons/ebnf-later-rule-keeps-break]
+[fixture: railroad/semicolons/ir-later-rule-keeps-break]
+[fixture: railroad/semicolons/ebnf-break-before-style-word-joins]
+[fixture: railroad/semicolons/ebnf-only-parting-breaks-stay]
+[fixture: railroad/semicolons/ebnf-rule-keeps-all-its-breaks]
+[fixture: railroad/semicolons/ir-semicolon-read-again-keeps-break]
+[fixture: railroad/semicolons/ebnf-kept-break-parts-mark-and-hash]
+[fixture: railroad/semicolons/ir-kept-break-parts-mark-and-hash]
+[fixture: railroad/semicolons/ebnf-comment-on-next-line]
+[fixture: railroad/semicolons/ebnf-hidden-on-next-line]
+[fixture: railroad/semicolons/ebnf-outer-choice-on-next-line]
+[fixture: railroad/semicolons/ebnf-line-break-in-string]
+[fixture: railroad/semicolons/ir-line-end-comment-before-call]
+[fixture: railroad/semicolons/ir-directive-line-before-call]
+[fixture: railroad/semicolons/ir-relayout-reaches-third-rule]
+[fixture: railroad/semicolons/ir-relayout-reaches-third-rule-through-directive]
+[fixture: railroad/semicolons/ir-relayout-keeps-string-semicolon]
+[fixture: railroad/semicolons/ir-value-call-with-comment-in-stretch]
+
+空白と改行を決めた後、印字したテキストを読み直し、
+書かれたテキストの読みと比べます。
+行の規則が無視する `;`、コメント、
+[図固有の隠れたディレクティブ](#hidden-form-の保持)の中身、引用符の種類、
+`::=` と `=` の違いは比べません。
+テキストは通常の空白の形で、説明のブロックの形とコロンの形は、
+アクセシビリティのテキストで比べます。
+印字したテキストが読めないか、読みが違えば、`style` か `classDef`、
+その後に `:`、その後に `#`、その後に `;` がある行の、
+規則と[説明ブロックの開始前の隙間](#説明ブロック)を、書かれたままにします。
+行の規則が `;` を無視しうるのは、そのような行だけだからです。
+その後、これらの規則と隙間を木の順番で 1 つずつ取り、
+それを印字してもテキストが書かれたとおりに読める場合は、印字します。
+1 つを印字した後は、次の 2 つ、その次の 4 つと、まとめて試し、
+読みが違う場合は 1 つずつに戻します。
+たとえば `style=sequence(terminal("v"),terminal("w"));/*:#*/;` は、
+`style=sequence(terminal("v"),terminal("w")); /*:#*/;` と印字します。
+`);` を独立した行に置くと、mermaid.js が最後の `;` を読み、図を拒否します。
+`::=` を[短くする](#代入)かどうかも同じ比べ方で決めます。
+コロンを除いたテキストの読みが違う場合は、
+そのような `;` がある行の `::=` を残し、その後、同じ順番で `=` にします。
+
+[fixture: railroad/semicolons/ir-call-after-shortened-description]
+[fixture: railroad/semicolons/ir-kept-rule-before-printed-rules]
+[fixture: railroad/description-blocks/block-trailing-semicolon]
+[fixture: railroad/semicolons/block-ignored-semicolon-line-kept]
+[fixture: railroad/semicolons/word-line-text-runs-collapsed]
+[fixture: railroad/semicolons/text-runs-collapsed-on-a-line-with-hash]
+[fixture: railroad/semicolons/rules-with-respelled-quotes-spaced]
+[fixture: railroad/semicolons/description-gap-with-respelled-quotes]
+
+[fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break]
+[fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
+[fixture: railroad/semicolons/ir-choice-keeps-trailing-semicolon-ignored]
+[fixture: railroad/semicolons/ir-call-comment-gap-kept]
+[fixture: railroad/semicolons/ir-gap-kept-before-value-comment]
+[fixture: railroad/semicolons/ebnf-removed-gap-keeps-break]
+[fixture: railroad/semicolons/ebnf-removed-gap-before-directive-keeps-break]
+[fixture: railroad/semicolons/ebnf-removed-gap-before-other-rule-keeps-break]
+[fixture: railroad/semicolons/peg-removed-gap-keeps-break]
+[fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
+
+印字した行を読み直しても、どの行の読みも変わらない場合は、
+結合も引数の行に分けた呼び出しも、印字した形のままです。
+
+[fixture: railroad/semicolons/ebnf-sequence-joins-with-space]
+[fixture: railroad/semicolons/ebnf-space-inside-removed-directive]
+[fixture: railroad/semicolons/ebnf-directive-before-shortened-assignment]
+[fixture: railroad/semicolons/ir-comment-before-argument]
+[fixture: railroad/semicolons/ir-comment-after-argument]
+[fixture: railroad/semicolons/ir-comment-before-comma]
+[fixture: railroad/semicolons/ir-comment-after-comma]
+[fixture: railroad/semicolons/ir-comment-after-call-name]
+[fixture: railroad/semicolons/ir-space-added-after-value-comment]
+[fixture: railroad/semicolons/ir-nested-call-opening-break]
+[fixture: railroad/semicolons/ir-nested-call-closing-break]
+[fixture: railroad/semicolons/ir-nested-call-semicolon-in-value]
+[fixture: railroad/semicolons/ir-hidden-before-value]
+[fixture: railroad/semicolons/ir-directive-after-value]
+[fixture: railroad/semicolons/ir-broken-call-with-semicolon-in-value]
+[fixture: railroad/semicolons/ir-broken-call-with-semicolon-in-value-one-line]
+[fixture: railroad/semicolons/ir-broken-call-with-comment-semicolon-before-stretch]
+[fixture: railroad/semicolons/ir-broken-call-before-value-with-mark-and-hash]
+
+行を結合するかどうかを決めるときは、コメントの中の `;` も数えます。
+読み直したトークンの比較は、
+コメントやディレクティブの記号を分ける `;` も扱います。
+そのような `;` を無視すると、
+コメントやディレクティブが開いたり閉じたりするためです。
+`%%{!:#};%%` では、`;` を無視するとディレクティブが閉じます。
+呼び出しを複数行に分けて mermaid.js が `;` を読むようになると、
+次の `}%%` までの規則がディレクティブに取り込まれることがあります。
+読みが何も変わらない `;` のためには、規則を残しません。
+
+[fixture: railroad/semicolons/ir-line-comment-semicolon-read-alike]
+[fixture: railroad/semicolons/ir-hidden-directive-semicolon-read-alike]
+[fixture: railroad/semicolons/ebnf-comment-semicolon-read-alike]
+
+[fixture: railroad/semicolons/ir-comment-opener-needs-ignored-semicolon]
+[fixture: railroad/semicolons/ebnf-colons-keep-comment-opened]
+[fixture: railroad/semicolons/ir-comment-opens-directive-by-ignored-semicolon]
+[fixture: railroad/semicolons/ir-comment-closes-directive-by-ignored-semicolon]
+[fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
+[fixture: railroad/semicolons/ir-comment-closer-needs-ignored-semicolon]
+[fixture: railroad/semicolons/ebnf-colons-keep-comment-closed]
+[fixture: railroad/semicolons/ir-closer-across-directive]
+[fixture: railroad/semicolons/ir-comment-closer-kept-where-call-would-break]
+[fixture: railroad/semicolons/ir-comment-closed-by-two-removed-semicolons]
+[fixture: railroad/semicolons/ir-comment-opener-inside-open-comment]
+[fixture: railroad/semicolons/ir-comment-semicolon-before-unused-closer]
+[fixture: railroad/semicolons/ir-directive-closer-in-block-comment]
+[fixture: railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon]
+[fixture: railroad/semicolons/ir-after-directive-closer-in-block-comment]
+[fixture: railroad/semicolons/ir-closer-before-space]
+[fixture: railroad/semicolons/ir-closer-before-letter]
+[fixture: railroad/semicolons/ir-closer-at-end]
+[fixture: railroad/semicolons/ir-comment-parted-by-comment-line]
+[fixture: railroad/semicolons/ir-cut-comment-closed-by-ignored-semicolon]
+[fixture: railroad/semicolons/ebnf-colons-kept-before-semicolon-after-cut-comment]
+[fixture: railroad/semicolons/ir-comment-semicolon-split-at-line-of-comment]
+[fixture: railroad/semicolons/ir-call-after-multiline-comment]
+[fixture: railroad/semicolons/ir-comment-semicolon-before-written-rule]
+[fixture: railroad/semicolons/ir-comment-semicolon-keeps-call-broken]
+[fixture: railroad/semicolons/ir-semicolon-after-line-comment]
+[fixture: railroad/semicolons/ir-hidden-directive-semicolon-allows-join]
+[fixture: railroad/semicolons/ir-hidden-directive-closed-by-ignored-semicolon]
+
+次の例では、`};%%` の `;` のために、最初の呼び出しを 1 行に保ちます。
+2 つ目の呼び出しにも扱いが変わる `;` がありますが、
+分けても書かれたとおりに読めるので、引数の行に分けます。
+同じように、`style::="x#";%%{!x};%%` の次の行の `classDef::="y#";(*;*)` は、
+`classDef = "y#"; (*;*)` と印字します。
+
+[fixture: railroad/semicolons/ir-call-after-unrelated-directive]
+[fixture: railroad/semicolons/ebnf-assignment-after-unrelated-directive]
+
+入力（エスケープ表記）:
+`"railroad-beta\nstyle=optional(terminal(\"x\")); %%{!:#};%%\nclassDef=optional(terminal(\"y\"));%% :#;\n"`。
+
+出力
+([semicolons/ir-call-after-unrelated-directive-output.mmd](../tests/fixtures/railroad/semicolons/ir-call-after-unrelated-directive-output.mmd)):
+
+```mmd
+railroad-beta
+  style=optional(terminal("x")); %%{!:#};%%
+  classDef = optional(
+    terminal("y")
+  ); %% :#;
+```
+
+[hidden form](#hidden-の境界) が行を 1 行に保つ場合は、
+その形と後続の規則は 1 行として読まれます。
+
+[fixture: railroad/semicolons/abnf-comment-marker-leading-hidden]
 
 [fixture: railroad/semicolons/native-terminal-value]
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines]
@@ -2457,8 +2841,6 @@ PEG では、`r<-("sty%%{wrap}%%le:"` と `)%%{!#}%% ;` の間の改行を保ち
 [fixture: railroad/semicolons/abnf-word-middle-line]
 
 [fixture: railroad/semicolons/peg-word-middle-line]
-
-[fixture: railroad/semicolons/abnf-comment-marker-leading-hidden]
 
 [fixture: railroad/semicolons/abnf-comment-marker-value]
 

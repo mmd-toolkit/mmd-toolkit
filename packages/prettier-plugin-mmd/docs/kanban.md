@@ -36,8 +36,9 @@ Some words are used in the rules below:
   or a data block, as in `S[x] %% note`. The known divergence
   [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.md)
   defines both.
-- A **kept line** is a line that holds a `;`. The text of its node stays as
-  written (see [Line rule and kept lines](#line-rule-and-kept-lines)).
+- A **kept line** is a line that holds a `;` outside closed directives. The text
+  of its node stays as written (see
+  [Line rule and kept lines](#line-rule-and-kept-lines)).
 
 The parser rejects some boards, and the plugin then reports a syntax error and
 leaves the text as it is; the printer repairs nothing (see
@@ -1205,21 +1206,24 @@ line-rule-and-kept-lines/line-rule-comment-move] [fixture:
 line-rule-and-kept-lines/line-rule-classdef-and-style] [fixture:
 line-rule-and-kept-lines/line-rule-two-semicolons]
 
-So a line that holds a `;` is a kept line: the text of its node, and the comment
-or the directive on the line, stay as written, with the gaps between them and
-the whitespace between a `:` and a `#`. This holds wherever the `;` stands: in
-an id (`astyle:#x;y`), a label, an icon (`::icon(style:#x;y)`), a class, a data
-block, a comment, or a directive, and it holds whether the rule applies to the
-line or not. A `style` that is in upper case (`aStyle`), a `:` and a `#` with
-whitespace between them (`style: #x;`), no `#`, or a `;` on another line of a
-multi-line label do not make the rule apply, and the text is kept all the same.
-The `;` changes none of what stays: the text of a node stays as written on a
-line with no `;` too (see [Shapes](#shapes), [Labels](#labels), and
-[Quotes](#quotes)), and so does the text after a node on its line, such as
-`A ::icon(x)`, which is part of one node (see
-[Icons and classes](#icons-and-classes)).
+So a line that holds a `;` outside closed directives is a kept line: the text of
+its node, and the comment or the directive on the line, stay as written, with
+the gaps between them and the whitespace between a `:` and a `#`. This holds
+wherever that `;` stands: in an id (`astyle:#x;y`), a label, an icon
+(`::icon(style:#x;y)`), a class, a data block, or a comment, and it holds
+whether the rule applies to the line or not. A `;` inside a closed directive
+makes no kept line, since mermaid.js removes the directive before it reads the
+line: in `a[x]    %%{a;}%%`, the gap becomes one space. A `style` that is in
+upper case (`aStyle`), a `:` and a `#` with whitespace between them
+(`style: #x;`), no `#`, or a `;` on another line of a multi-line label do not
+make the rule apply, and the text is kept all the same. The `;` changes none of
+what stays: the text of a node stays as written on a line with no `;` too (see
+[Shapes](#shapes), [Labels](#labels), and [Quotes](#quotes)), and so does the
+text after a node on its line, such as `A ::icon(x)`, which is part of one node
+(see [Icons and classes](#icons-and-classes)).
 
 [fixture: line-rule-and-kept-lines/style-segment] [fixture:
+line-rule-and-kept-lines/directive-semicolon-gap-not-kept] [fixture:
 line-rule-and-kept-lines/line-rule-kept] [fixture:
 line-rule-and-kept-lines/line-rule-wrap] [fixture:
 line-rule-and-kept-lines/line-rule-colon-space] [fixture:
@@ -1443,6 +1447,26 @@ kanban/lex-nbsp-bare-value] [test: kanban: a no-break space inside the value of
 a data block] [test: kanban: a U+2028 inside the quoted value of a data block]
 [test: kanban: a U+2028 inside the text of a card]
 
+Where only whitespace follows the label of a column or a card, or an icon, on
+its line, that whitespace is dropped, U+2028 and U+2029 among it, and the line
+is formatted as the line without it. For a label of spaces after an id, `a[   ]`
+followed by a U+2028 or a no-break space is printed `a[ ]`. An icon
+`::icon( fa )` followed by one is printed `::icon(fa)`. Unless the line is kept
+as written, a comment line that starts after the U+2028 or U+2029 is printed on
+a line of its own, and the line before it is formatted as without it.
+
+[test: kanban: U+2028 after a blank label] [test: kanban: U+00A0 after a blank
+label] [test: kanban: U+2028 after a padded icon] [test: kanban: U+2028 between
+a blank label and a comment] [test: kanban: U+2028 between an icon and a
+comment]
+
+For example, `S[   ]`, a U+2028, and `%%{x}%% %% c` stay as written, and so do
+`S[x;]`, a U+2028, and `%% c`.
+
+[test: kanban: U+2028 before a directive and a comment after a blank label]
+[test: kanban: a section with a `;` in its text, U+2028, and a comment at the
+end of the text]
+
 [test: kanban: whitespace-values] [test: kanban: nel-is-text] [test: kanban:
 ls-is-value] [test: kanban: ps-is-value] [test: kanban: ls-bare-value] [test:
 kanban: ls-data-value] [test: kanban: ps-icon-value] [test: kanban: leading-bom]
@@ -1518,10 +1542,9 @@ label that is drawn differs, and another width of it draws the same (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A directive that holds a `;` after the character stays as written on the line of
-the column or of the card too (see
-[Line rule and kept lines](#line-rule-and-kept-lines)): with a comment after it,
-at the end of the text and before a line that goes on in the text, and without
-the comment, at the end of the text and before a card.
+the column or of the card too: with a comment after it, at the end of the text
+and before a line that goes on in the text, and without the comment, at the end
+of the text and before a card.
 
 [test: kanban: separator-then-comment-at-end-of-text] [test: kanban:
 paragraph-separator-then-comment-at-end-of-text] [test: kanban:
@@ -1555,10 +1578,12 @@ card-paragraph-separator-then-semicolon-directive-and-comment-then-next-line]
 A `;` is a character of text in a kanban board: no `;` separates statements.
 `S;T` is one node with the id `S;T`, `A["x;y"]` has a `;` in the label, `;`
 alone is a node, and `:::c;d` has a `;` in the class. The printer keeps every
-`;` (see [Line rule and kept lines](#line-rule-and-kept-lines)): dropping one
-from text, from a label or from a node of its own changes the drawing; a `;` in
-a class stays as written, since it is a character of the name of the class, and
-the characters of a name are no spelling (see
+`;` but the one after a `}` that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) drops (see
+[Line rule and kept lines](#line-rule-and-kept-lines)): dropping one from text,
+from a label or from a node of its own changes the drawing; a `;` in a class
+stays as written, since it is a character of the name of the class, and the
+characters of a name are no spelling (see
 [A spelling](./printed-form.md#3-a-spelling)). Lines are not split at a text
 `;`, because doing so changes the drawing. The `;` that the rule ignores between
 the text of a card or a column and its shape stays with the whitespace before it

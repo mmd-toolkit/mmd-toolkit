@@ -53,6 +53,50 @@ treemap
     "HeadingChild": 3
 ```
 
+`;` があると、
+ヘッダーの行は 1 行のまま残ることがあります（[Semicolons](#semicolons)
+を参照）。
+その行にあるセクションの字下げは、そこでセクションの前に印字される空白を、
+ディレクティブを除いて数えたものです。
+名前とクラス（`:::aa`）の行か、
+それに続けて印字される文の行が書かれたまま残るときは、
+書かれたスペースとタブのすべてです。
+それ以外では 1 つで、セクションがヘッダーに接するときはありません。
+続けて印字される文は、名前とクラスの最後の行で始まり、その行に残る文です。
+そのような文の最後の行で始まり、同じように残る文も含みます。
+mermaid.js は、それより深く字下げした行をセクションの子として読み、
+ほかの行を横に並ぶ行として読みます。
+直前のクラス定義に接する行には、字下げがありません。
+そのため、後の行が木の通りに読まれなくなる場合は、
+セクションを自分の行へ移します。
+移した行は自分の深さに字下げし、前に書かれた空白は印字しません。
+したがって `treemap-beta "A;"`、改行、`"B": 1` は、`treemap` の次に、
+`"A;"` と `"B": 1` を 1 段下げて印字します。
+移すセクションの前のディレクティブは行の先頭に来ます。
+その後ろの空白は、
+字下げより広くなる分を詰めます（[Directives](#directives) を参照）。
+
+[fixture: treemap/header/section-moved-before-a-root]
+[fixture: treemap/header/touching-section-moved]
+[fixture: treemap/header/section-moved-before-a-title]
+[fixture: treemap/header/section-moved-before-comment-and-empty-lines]
+[fixture: treemap/header/verbatim-section-moved]
+[fixture: treemap/header/section-moved-with-tab-indentation]
+[fixture: treemap/header/two-line-section-moved-with-tab-indentation]
+[fixture: treemap/header/directive-before-a-moved-section]
+[fixture: treemap/header/directive-before-a-moved-verbatim-section]
+[fixture: treemap/header/section-kept-with-its-children]
+[fixture: treemap/header/section-kept-with-a-one-column-step]
+[fixture: treemap/header/section-kept-with-written-spaces]
+[fixture: treemap/header/two-line-section-kept-with-written-spaces]
+[fixture: treemap/header/section-kept-before-a-kept-description]
+[fixture: treemap/header/section-kept-before-a-kept-description-after-its-class]
+[fixture: treemap/header/two-line-section-kept-before-a-kept-description]
+[fixture: treemap/header/two-line-section-kept-before-a-later-kept-description]
+[fixture: treemap/header/directive-before-a-kept-verbatim-section]
+[fixture: treemap/header/section-kept-before-a-touching-class]
+[fixture: treemap/header/leaf-kept]
+
 ### Indentation
 
 AST の `children` から、書かれた順に親を読みます。
@@ -213,6 +257,14 @@ ER 図では属性ブロックの `}` の後の文も次の行に置きます。
 これらの leaf とコロンの空白をそろえます。
 タイトルやクラスのスタイルが既に所有する文字は、1 つの値であり、
 別文にはしません。
+
+残る `;` がある行に、section か leaf と、ほかの文が並ぶときは、
+本体は書かれたまま残ります。
+`"a;": 1 "b": 2` がそうです。
+すでにコロンの形に変えた説明ブロックは別です（詳しくは、
+[セミコロン](#semicolons)を参照）。
+
+[fixture: semicolons/body-kept]
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -429,6 +481,10 @@ mermaid.js のドキュメントの例は、
 文字列を `'` でも `"` でも書ける図種の 409 個の文字列のうち 408 個を、
 `"` で囲んで書いています。
 数えたのは、[`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)です。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 バックスラッシュは引用符をエスケープせず、`\n` も復号しません。
 これらの書き方は名前や受理を変えうるためです。
 
@@ -838,11 +894,15 @@ mermaid.js はその前後の空白をそのままスタイルシートに入れ
 `classDef kk fill:url(a,b)` は、`classDef kk fill: url(a,b)` と、
 `classDef kk fill:red /* a ,  b */` は、
 `classDef kk fill: red /* a ,  b */` と印字します。
-コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-括弧の両端の空白とタブは取り除きます。
+コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`url(` の括弧の両端の空白とタブは取り除きます。
+たとえば、
 `classDef kk fill:url( a,b )` は `classDef kk fill: url(a,b)`
 と印字します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
+ただし、設定のセレクターがその空白の入る属性の値を比べるときは、
+空白とタブを残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -1064,8 +1124,8 @@ treemap
 例の中の文字を含む 16 進数の色は、小文字が 64 個で、ほかの形はありません。
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照してください。
 `classDef zz fill:#ABCDEF` は `classDef zz fill: #abcdef` と印字します。
-対象にする版は、
-`#ABCDEF` と `#abcdef` を同じに描きます（詳しくは
+設定のセレクターがその属性を比べないかぎり、
+対象にする版は `#ABCDEF` と `#abcdef` を同じに描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 `url(#ABC)` の `#ABC` は要素を指すもので、
@@ -1077,6 +1137,13 @@ treemap
 を参照してください。
 
 [fixture: colors/colors-in-lower-case]
+
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-style]
+[fixture: colors/colors-in-lower-case-where-css-reads-fill-and-stroke]
 
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/treemap/colors/colors-in-lower-case-input.mmd)):
@@ -1117,6 +1184,18 @@ mermaid.js は `;` がなくても同じ文として読むからです。
 [fixture: semicolons/class-terminator-dropped]
 [fixture: semicolons/class-terminator-hash-dropped]
 [fixture: semicolons/class-terminator-after-unit-dropped]
+
+行の規則が無視する `;` は、style のない `classDef` の後でも、
+テキストの終わりにあるか、コメントが接するときは消します。
+`"style:#x" classDef zz;%% c` は、`"style:#x"` と `classDef zz%% c` を、
+それぞれの行に印字します。
+style のある `classDef` の後では、後ろに続くディレクティブの前でも消します。
+`classDef zz color:#f00;%%{x}%%` は `classDef zz color: #f00%%{x}%%`
+と印字します。
+
+[fixture: semicolons/class-terminator-styleless-hash-dropped]
+[fixture: semicolons/class-terminator-styleless-hash-comment-dropped]
+[fixture: semicolons/class-terminator-hash-directive-after-dropped]
 
 消す `;` の直前の空白、タブ、改ページも、一緒に消します。
 [フローチャート](./flowchart.ja.md#セミコロン) と
@@ -1205,7 +1284,6 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 [fixture: semicolons/terminator]
 [fixture: semicolons/class-terminator-before-row-kept]
-[fixture: semicolons/class-terminator-styleless-hash-dropped]
 
 文の単位である `;` は、同じ行にコメントが続くときも残します。
 `;` を消すと、対象にするどの版でも、
@@ -1216,12 +1294,10 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 [fixture: semicolons/class-terminator-beside-hash-kept] [fixture:
 semicolons/class-terminator-comment-kept]
-[fixture: semicolons/class-terminator-styleless-hash-comment-dropped]
 
 文の単位である `;` は、同じ行にディレクティブが続くときも残します。
 
 [fixture: semicolons/class-terminator-directive-run-moved]
-[fixture: semicolons/class-terminator-hash-directive-after-dropped]
 
 文の単位である `;` の直前にディレクティブがあるときも残します。
 間に空白があっても同じです。
@@ -1377,10 +1453,10 @@ style のない `classDef` でも同じです。
 [fixture: semicolons/style-gap-joined]
 
 複数行にわたる文の保護区間は元の列を保ち、内部の行に字下げを足しません。
-保持する行が行の境界を拘束する場合は、本文を原文保持します。
-一部の行の字下げだけを固定して残りをそろえません。
+そのまま残す行で行の境界が決まるときは、本文を書かれたままにします。
+先にコロンの形にする説明ブロックだけは、その形で印字します。
 子の原文の桁を保ったまま節を字下げすると、mermaid.js は別の図を描くため、
-本文の保持を、普通の改行や空白の選択より優先します。
+その字下げを保つことを、普通の改行や空白の選択より優先します。
 
 [fixture: treemap/semicolons/terminator]
 
@@ -1401,6 +1477,25 @@ style のない `classDef` でも同じです。
 [fixture: treemap/semicolons/protected-class-tabs]
 
 [test: treemap/semicolons/protected-later-atom]
+
+`accDescr {style:}accDescr{# d};  %% c` の `%% c` の前の空白 2 つが、
+次の行の字下げになるときは、その字下げを保ちます。
+このときも、前の行の `accDescr {%%{init: {}}%%first}` は、
+[コロンの形](./compatibility.ja.md#1-行の説明ブロック)で
+`accDescr: %%{init: {}}%% first` と印字します。
+[ディレクティブの両側に空白を 1 つずつ](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+置きます。
+
+[fixture: treemap/description-blocks/directive-before-text-in-kept-body]
+
+同じコロンの形で、開き波かっこの前のディレクティブはキーワードに付けます。
+`accDescr %%{init: {}}%% {c}` は `accDescr%%{init: {}}%%: c` と印字します。
+`accDescr {%%{init: {}}%%first  word   %%{x}%%}` では、
+単語の間と最後のディレクティブの前の空白をそれぞれ 1 つにして、
+`accDescr: %%{init: {}}%% first word %%{x}%%` と印字します。
+
+[fixture: treemap/description-blocks/directive-before-brace-in-kept-body]
+[fixture: treemap/description-blocks/text-runs-in-kept-body]
 
 入力（エスケープ表記）: `"treemap\nclassDef zz\n   color:#navy;;"`
 
@@ -1868,13 +1963,52 @@ accDescr {
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
-整形器は、テキストの行末にある、ほかの空白（たとえば no-break space）を、
-書かれたまま残し、最後の行の行末では落とします。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときと、
+その `;` の後に U+2028 か U+2029 があるときと、
+`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
+ブロックを書かれたまま残します。
+また、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときも、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 
+[test: accessibility blocks: treemap runs before an ignored semicolon that text follows]
+[test: accessibility blocks: treemap runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: treemap runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: treemap no-break space before a comment line stays]
+[test: accessibility blocks: treemap no-break space before a directive line after text stays]
+[test: accessibility blocks: treemap no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: treemap no-break space on the line of the brace before a comment line]
+[fixture: description-blocks/block-run-before-ignored-semicolon]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-tab]
 [fixture: description-blocks/block-trailing-before-comment-line]
@@ -1883,7 +2017,13 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: description-blocks/block-trailing-semicolon]
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: treemap no-break-space-at-line-ends]
+[test: accessibility blocks: treemap line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: treemap line-separator-after-the-opening-brace]
+[test: accessibility blocks: treemap no-break-space-before-brace-one-space]
 [test: accessibility blocks: treemap whitespace-before-line-separators-kept]
+[test: accessibility blocks: treemap whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: treemap line joined by a comment line keeps its spaces]
+[test: accessibility blocks: treemap line joined by a comment line before the brace]
 
 ### Long lines
 

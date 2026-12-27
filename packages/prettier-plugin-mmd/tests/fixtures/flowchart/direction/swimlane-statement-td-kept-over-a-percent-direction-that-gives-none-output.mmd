@@ -1,0 +1,13 @@
+swimlane-beta LR
+  subgraph T
+    A
+  end
+  subgraph S
+    direction TD
+    subgraph T
+      B
+      accDescr %%{b}%%: x
+      %% direction TB
+    end
+accDescr %%{c}%%{y} %% direction TB
+  end

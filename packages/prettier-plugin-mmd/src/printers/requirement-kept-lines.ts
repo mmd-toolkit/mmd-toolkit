@@ -1,4 +1,12 @@
-import type { RequirementDiagram, RequirementStatement } from "@mmd-toolkit/ast"
+import type {
+  Range,
+  RequirementDiagram,
+  RequirementStatement,
+} from "@mmd-toolkit/ast"
+import type { BlockRules } from "./blocks.ts"
+import { findWrittenStretches } from "./blocks.ts"
+import { expectToken } from "./layout.ts"
+import { classifyRequirementStatement } from "./requirement-layout.ts"
 import {
   holdsDirection,
   holdsDirectionOnlyWhenJoined,
@@ -10,16 +18,31 @@ import {
   findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  completeKeptLines,
+  findPercentDirectionLines,
   findSemicolonLines,
   holdsJoiningRegion,
   lineEndOf,
   lineStartOf,
   spansKeptBreaks,
 } from "./kept-lines.ts"
-import type { Source } from "./source.ts"
+import { findTokenStartingAt, type Source } from "./source.ts"
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/**
+ * The rules of a requirement diagram that say where a statement ends and which
+ * statements hold others.
+ */
+export const requirementStretchRules: Pick<
+  BlockRules<RequirementStatement>,
+  "printedEnd" | "holdsStatements"
+> = {
+  printedEnd: (statement) => statement.range[1],
+  holdsStatements: (statement) =>
+    classifyRequirementStatement(statement).kind === "block",
+}
 
 /**
  * Finds the kept lines of a requirement diagram, whose statements stay
@@ -36,20 +59,88 @@ const keptLinesBySource = new WeakMap<Source, KeptLines>()
 export function findRequirementKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
+  const kept = requirementKeptLinesWith(
+    source,
+    findRequirementPercentDirectionLines(source),
+  )
+  keptLinesBySource.set(source, kept)
+  return kept
+}
+
+/**
+ * The kept lines of a requirement diagram where the `%%` direction statements
+ * of `percentLines` stay on their lines.
+ */
+function requirementKeptLinesWith(
+  source: Source,
+  percentLines: Iterable<number>,
+): KeptLines {
   const { body } = diagramOf(source)
-  const kept: KeptLines = {
-    joined: new Set([
-      ...findLinesWithOwnSemicolons(source),
-      ...findAccessibilityLines(source, body),
-    ]),
+  const lines = new Set(percentLines)
+  return {
+    joined: new Set([...findRequirementJoinedLines(source), ...lines]),
     verbatim: new Set([
-      ...findLinesEndedBySemicolon(source),
-      ...findLinesOfContinuedStatements(source, body),
+      ...findRequirementVerbatimLines(source),
+      ...findPercentLinesAfterContinuedClass(source, body, lines),
     ]),
     ownIndentation: new Set(findAccessibilityLines(source, body)),
   }
-  keptLinesBySource.set(source, kept)
-  return kept
+}
+
+/** The joined lines, without those of the direction statements. */
+function findRequirementJoinedLines(source: Source): ReadonlySet<number> {
+  const { body } = diagramOf(source)
+  return new Set([
+    ...findLinesWithOwnSemicolons(source),
+    ...findAccessibilityLines(source, body),
+  ])
+}
+
+/** The lines printed as written, without those after a continued `class`. */
+function findRequirementVerbatimLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesOfContinuedStatements(source, diagramOf(source).body),
+  ])
+}
+
+/** `findPercentDirectionLines` of a requirement diagram. */
+export function findRequirementPercentDirectionLines(
+  source: Source,
+  split: ReadonlySet<number> = new Set(),
+): ReadonlySet<number> {
+  return new Set(
+    findPercentDirectionLines(
+      source,
+      diagramOf(source).body,
+      (percentLines) => ({
+        rules: { kept: requirementKeptLinesWith(source, percentLines) },
+        writtenStretches: (kept) =>
+          findRequirementWrittenStretches(source, kept),
+      }),
+      split,
+    ),
+  )
+}
+
+/**
+ * The stretches of the diagram that are printed as written with the lines of
+ * `kept`: a direction statement stands in no body.
+ */
+function findRequirementWrittenStretches(
+  source: Source,
+  kept: KeptLines,
+): Range[] {
+  const diagram = diagramOf(source)
+  const keyword = expectToken(
+    findTokenStartingAt(source, diagram.range[0]),
+    "the header keyword",
+  )
+  return findWrittenStretches(source, kept, requirementStretchRules, {
+    statements: diagram.body,
+    start: keyword.range[1],
+    end: source.text.length,
+  })
 }
 
 /** The body of the requirement diagram of a source. */
@@ -162,6 +253,28 @@ function holdsRegionJoiningText(
   )
 }
 
+/**
+ * The lines of `percentLines` (see `findPercentDirectionLines`) on which a
+ * `class` statement ends that starts on an earlier line: joined into one line,
+ * the statement would be followed by `%%`, which mermaid.js rejects there, so
+ * the lines are printed as written (docs/requirement.md, Statements one per
+ * line).
+ */
+function findPercentLinesAfterContinuedClass(
+  source: Source,
+  statements: readonly RequirementStatement[],
+  percentLines: ReadonlySet<number>,
+): number[] {
+  return statements.flatMap((statement) => {
+    if (statement.type !== "RequirementClassStatement") return []
+    const end = lineStartOf(source, statement.range[1] - 1)
+    return end !== lineStartOf(source, statement.range[0]) &&
+      percentLines.has(end)
+      ? [end]
+      : []
+  })
+}
+
 /** Whether the lexer is in the style context after a statement, on its last line. */
 function endsInStyleContext(statement: RequirementStatement): boolean {
   return (
@@ -267,4 +380,21 @@ export function isDirectionBroughtToTheColon(
       directionStatementOf(source, statement),
     )
   )
+}
+
+/** The kept lines of each source as `printBlock` takes them, found once. */
+const completeKeptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/**
+ * Whether the line that holds `offset` is a kept line of the requirement
+ * diagram.
+ */
+export function isRequirementLineKept(source: Source, offset: number): boolean {
+  let kept = completeKeptLinesBySource.get(source)
+  if (kept === undefined) {
+    kept = completeKeptLines(source, findRequirementKeptLines(source))
+    completeKeptLinesBySource.set(source, kept)
+  }
+  const line = lineStartOf(source, offset)
+  return kept.joined.has(line) || kept.verbatim.has(line)
 }

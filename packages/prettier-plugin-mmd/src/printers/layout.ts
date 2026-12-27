@@ -1,27 +1,36 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
+import { keepsSeparatorGap } from "./atoms.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
-import { keepsEndWhitespace, readGapElement } from "./gap.ts"
+import {
+  includesLineSeparator,
+  keepsEndWhitespace,
+  readGapElement,
+} from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
+import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findSemicolonLines,
   isDroppedSemicolon,
   isInsideStyleRuleStretch,
   joiningChangesIgnoredSemicolon,
+  joinsDescriptionIntoDirectionLine,
   lineStartOf,
   semicolonSegmentEnd,
   spansLines,
   findLineFeedAfterDirective,
   findKeptBreaks,
   gapKeepsLineBreak,
+  findLinesWithOwnSemicolons,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  findCoveringRange,
   findDirectiveRangeAt,
   findDirectiveRangesBetween,
   findFirstIndex,
@@ -36,6 +45,7 @@ import {
   isStructural,
   isWhitespace,
   skipRemoved,
+  textRead,
 } from "./source.ts"
 
 /**
@@ -361,11 +371,46 @@ export function layoutCompactEmptyDescriptionBlock(
   )
   expectValue(closing, "}")
   const layout = layoutEmptyDescriptionBlock(source, start, end, false, opening)
+  // In an ER and a requirement diagram, a separator of the gap between the
+  // braces stays where a space, or nothing, in its place would make a direction
+  // line of the printed line (docs/sequence.md, Line separators). In a state
+  // diagram it stays so where the block follows text on a line that a `;`
+  // keeps together: the direction line would take that text. In an ER diagram
+  // it also stays where it ends a `~` word (docs/er.md, Line separators).
+  const [openingBrace, closingBrace] = layout.atoms.slice(-2)
+  const type = source.root.body.type
+  if (
+    findErTildeBreaks(source, openingBrace.end, closingBrace.start).length >
+      0 ||
+    (includesLineSeparator(
+      source.text.slice(openingBrace.end, closingBrace.start),
+    ) &&
+      (separatorEndsTildeWord(source, openingBrace.end, closingBrace.start) ||
+        ((type === "ErDiagram" ||
+          type === "RequirementDiagram" ||
+          (type === "StateDiagram" &&
+            followsTextOnSemicolonLine(source, start))) &&
+          joinsDescriptionIntoDirectionLine(
+            source,
+            openingBrace.end,
+            closingBrace.start,
+          ))))
+  )
+    return null
   return {
     ...layout,
     rules: new Map([...layout.rules, [closing.range[0], "none"]]),
     joinedBefore: new Set([closing.range[0]]),
   }
+}
+
+/** Whether text stands before `offset` on a line that holds a `;`. */
+function followsTextOnSemicolonLine(source: Source, offset: number): boolean {
+  const line = lineStartOf(source, offset)
+  return (
+    textRead(source, line, offset).trim() !== "" &&
+    findLinesWithOwnSemicolons(source).has(line)
+  )
 }
 
 /**
@@ -706,7 +751,8 @@ export function isLineBreak(character: string): boolean {
  * and the layout holds its text as one atom between the braces, with
  * nothing but whitespace on one line around it: a comment or a directive in
  * the block (a `%%{` in the text, whose `}` would be read as the closing
- * brace), a line break, a line that keeps its `;` (see
+ * brace), a line break (a U+2028 or U+2029 before the text that is printed
+ * as spaces is none), a line that keeps its `;` (see
  * `findLinesWithOwnSemicolons`: the line rule of mermaid.js reads its whole
  * text), or a layout that holds the text
  * in a longer stretch (a kept line, a hidden form) leaves it as it is.
@@ -737,9 +783,21 @@ function padOneLineDescription(
     return layout
   const [text] = inside
   const between = source.text.slice(opening.range[1], closing)
+  const leading = source.text.slice(opening.range[1], text.start)
+  // A U+2028 or U+2029 before the text that is printed as spaces leaves the
+  // text on the line of the `{`.
+  const printsLeadingAsSpaces =
+    includesLineSeparator(leading) &&
+    !leading.includes("\n") &&
+    !keepsSeparatorGap(source, layout, opening.range[1], text)
   if (
     text.doc !== undefined ||
-    [...between].some(isLineBreak) ||
+    [
+      ...source.text.slice(
+        printsLeadingAsSpaces ? text.start : opening.range[1],
+        closing,
+      ),
+    ].some(isLineBreak) ||
     between.includes("%%{") ||
     findSemicolonLines(source).has(lineStartOf(source, closing)) ||
     findTriviaBetween(source, opening.range[1], closing).length > 0
@@ -820,9 +878,20 @@ function breakBeforeClosingAfterDirectives(
   const followsDirectivesOnly =
     source.text[position - 1] === "\n" &&
     directives.some(([start, end]) => start >= position && end <= closing)
-  return followsDirectivesOnly
-    ? { ...layout, breaksBefore: new Set([closing]) }
-    : layout
+  if (!followsDirectivesOnly) return layout
+  // The line of the directives ends before the `}` now, so it is printed up to
+  // the end of the last one: the whitespace after it, which a directive that
+  // is not closed takes, would end the line.
+  const [, written] = directives.at(-1)!
+  return {
+    ...layout,
+    atoms: layout.atoms.map((atom) =>
+      atom.end === closing && written < closing
+        ? { ...atom, end: written }
+        : atom,
+    ),
+    breaksBefore: new Set([closing]),
+  }
 }
 
 /**
@@ -1393,6 +1462,64 @@ export function toAsciiLowerCase(text: string): string {
 }
 
 /**
+ * The line feed that ends the line of `name`, which ends at `end`, where the
+ * name is `title` in any letter case and at most directives, each touching what
+ * precedes it, and then spaces and tabs, which are not printed there, stand
+ * after it.
+ */
+export function findEndOfTitleLine(
+  source: Source,
+  name: string,
+  end: number,
+): number | undefined {
+  if (toAsciiLowerCase(name) !== "title") return undefined
+  let offset = end
+  for (;;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, offset)
+    if (directive === undefined) break
+    offset = directive[1]
+  }
+  while (isSpaceOrTab(source.text[offset] ?? "")) offset++
+  return source.text[offset] === "\n" ? offset : undefined
+}
+
+/**
+ * Whether mermaid.js reads the whitespace before a directive on a later line as
+ * what follows the name `title` at `end`: the name ends its line (see
+ * `findEndOfTitleLine`), and the line that mermaid.js then reads is not empty.
+ * A comment region takes the empty lines and the lines of directives before its
+ * comment with it (common.md, Comment lines).
+ */
+export function readsIndentationAfterTitle(
+  source: Source,
+  name: string,
+  end: number,
+): boolean {
+  // mermaid.js removes the `;` that the line rule ignores after the name, also
+  // after a directive there, and they are not printed.
+  let after = end
+  for (;;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, after)
+    if (directive !== undefined) after = directive[1]
+    else if (
+      isSpaceOrTab(source.text[after] ?? "") ||
+      source.ignoredSemicolons.has(after)
+    )
+      after++
+    else break
+  }
+  const lineFeed = findEndOfTitleLine(source, name, after)
+  if (lineFeed === undefined) return false
+  let position = lineFeed + 1
+  for (;;) {
+    const region = findCoveringRange(source.commentRegions, position)
+    if (region === undefined) break
+    position = region[1]
+  }
+  return position < source.text.length && source.text[position] !== "\n"
+}
+
+/**
  * Keeps as written the text of a segment with a kept `;` where formatting it
  * could change which `;` the line rule of mermaid.js ignores (common.md, The
  * `style` and `classDef` lines).
@@ -1573,6 +1700,8 @@ function findUncoveredText(
  * mermaid.js trims, so `[ API ]` and `["x" ]` read as `[API]` and `["x"]`
  * (docs/architecture.md, Label content). A text of only whitespace, one that
  * holds a comment or a directive, and one with no such space stay as written.
+ * `keepsLeading` keeps the whitespace after the `[`, for a text that would be
+ * read otherwise without it.
  * The whitespace is dropped wherever an atom holds it, also inside a protected
  * `;` prefix (see `protectSemicolonPrefixes` and `dropPaddings`).
  */
@@ -1580,6 +1709,7 @@ export function trimBracketedText(
   source: Source,
   atoms: Atom[],
   range: Range,
+  { keepsLeading = false }: { readonly keepsLeading?: boolean } = {},
 ): void {
   let from = range[0] + 1
   let to = range[1] - 1
@@ -1587,10 +1717,12 @@ export function trimBracketedText(
   while (to > from && isBracketPadding(source.text[to - 1])) to--
   if (from === to || findTriviaBetween(source, range[0], range[1]).length > 0)
     return
-  dropPaddings(source, atoms, [
-    [range[0] + 1, from],
-    [to, range[1] - 1],
-  ])
+  const trailing: Range = [to, range[1] - 1]
+  dropPaddings(
+    source,
+    atoms,
+    keepsLeading ? [trailing] : [[range[0] + 1, from], trailing],
+  )
 }
 
 /**

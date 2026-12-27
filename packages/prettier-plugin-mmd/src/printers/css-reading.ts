@@ -9,7 +9,7 @@
  *   whitespace in a text that are drawn the same);
  * - where the selectors of its rules hold a `[`, which can compare the text of a
  *   class (docs/compatibility.md, Class texts that CSS can read; see
- *   `class-attribute.ts`).
+ *   `attribute-selectors.ts`).
  */
 import { appendItems } from "./collections.ts"
 import { isWordCharacter } from "./source.ts"

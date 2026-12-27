@@ -123,6 +123,25 @@ composites/composite-between-rows] [fixture:
 composites/end-on-a-line-of-its-own] [fixture:
 composites/head-over-lines-joined]
 
+A `;` that the line rule ignores after an `end`, with only whitespace between
+the two, is dropped where the `end` of the composite around it follows it, with
+only whitespace between the two, and goes to a line of its own, and where no
+other `;` stands on its line before that `end`: `x["style:#x"] end; end` is
+printed with each `end` on a line of its own and without the `;`, while
+`x["style:#x;z"] end; end` and `%%{a;}%% x["style:#x"] end; end` keep it. A `;`
+after that `end`, as in `end; end %%{a;}%%`, is on another line and does not
+count.
+
+[fixture:
+composites/ignored-semicolon-before-the-end-of-the-composite-around-dropped]
+[fixture:
+composites/ignored-semicolon-before-the-end-after-a-percent-id-dropped]
+[fixture: composites/ignored-semicolon-before-the-end-beside-another-kept]
+[fixture:
+composites/ignored-semicolon-before-an-end-and-a-directive-with-a-semicolon-dropped]
+[fixture:
+composites/ignored-semicolon-before-the-end-after-a-directive-with-a-semicolon-kept]
+
 Input
 ([composites/space-after-the-colon-input.mmd](../tests/fixtures/block/composites/space-after-the-colon-input.mmd)):
 
@@ -211,6 +230,12 @@ rows/class-definition-on-a-line-of-its-own] [fixture:
 rows/style-on-a-line-of-its-own] [fixture: rows/class-on-a-line-of-its-own]
 [fixture: rows/empty-description-block-on-a-line-of-its-own] [fixture:
 rows/composite-on-lines-of-its-own] [fixture: rows/row-in-a-composite]
+
+A line that holds a `;` that stays is an exception: its statements stay on it,
+as `b; columns 2` does (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: rows/semicolon-line-kept]
 
 A statement that starts with `%%` is not moved to the start of a line:
 mermaid.js reads `%%x` after a node as an id, and a line that starts with `%%x`
@@ -736,17 +761,18 @@ block-beta
 
 The arrow of an edge has one space before it and one after it, and so has the
 label of a link with one (`A --> B`, `A -- "x" --> B`), also where it was
-written touching (`A-->B`, `I--xJ`) or with more whitespace. mermaid.js reads
-the same edge with or without the whitespace around an arrow, so the form is a
-choice: it is how its documentation writes edges, and a space between an arrow
-and the id after it shows where a marker ends and the id starts (`I --x J`,
-where `I--xJ` hides it); an id that ends in `x` or `o` stays apart from the
-arrow after it in the same way (`A x --x B`, `Ao --> B`). The line of an arrow
-is printed in its shortest form, also after the label of a link: `--->` is
-`-->`, `-----` is `---`, `<--->` is `<-->`, `-..->` is `-.->`, and `====>` is
-`==>`. The length of the line is not in the Db, and the versions that count draw
-the same figure from the shorter line (the versions that do not read a thick
-line reject both; see
+written touching (`A-->B`, `I--xJ`) or with more whitespace. No space is printed
+after a thick line where the `"` immediately after it opens a quoted HTML
+attribute value. Elsewhere, mermaid.js reads the same edge with or without the
+whitespace around an arrow, so the form is a choice. The documentation of
+mermaid.js writes edges this way, and a space between an arrow and the id after
+it shows where a marker ends and the id starts (`I --x J`, where `I--xJ` hides
+it). An id that ends in `x` or `o` stays apart from the arrow after it in the
+same way (`A x --x B`, `Ao --> B`). The line of an arrow is printed in its
+shortest form, also after the label of a link: `--->` is `-->`, `-----` is
+`---`, `<--->` is `<-->`, `-..->` is `-.->`, and `====>` is `==>`. The length of
+the line is not in the Db, and the versions that count draw the same figure from
+the shorter line (the versions that do not read a thick line reject both; see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The documentation of mermaid.js writes the arrow `-->` nine times and `--` once
 (the opening of the label of a link, `A-- "X" -->B`), and never a longer line of
@@ -777,6 +803,16 @@ edges/arrow-length-kept-where-drawn-differently] [fixture: edges/line-kinds]
 [fixture: edges/label-with-other-opening-arrow] [fixture:
 edges/edge-over-lines-joined] [fixture: edges/width-before-the-arrow] [fixture:
 edges/edge-with-shapes]
+
+A `"` written against the last `=` of a thick line stays against it where
+mermaid.js reads the two as the start of a quoted
+[HTML attribute value](../../spec/docs/common.md#html-attribute-quotes): after
+`A["<a"]`, in a tag that a later `>` closes, the block after the arrow of
+`B ==="C"` is `'C'`, and with a space the `"` would start a string, which every
+version of mermaid.js that counts rejects there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: edges/thick-line-tag-id] [fixture: edges/thick-line-tag-shortened]
 
 A chain of links, `A --> B --> C`, is one statement and is printed on one line:
 splitting it into `A --> B` and `B --> C` changes the drawing. The printer does
@@ -1249,12 +1285,16 @@ the whitespace around it, in a `style` and in a `classDef`:
 `style A fill:url(a ,  b)` is printed `style A fill: url(a ,  b)`,
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
-`,` after the comment or after the closing parenthesis is printed as around any
-other `,`, the spaces and tabs at the ends of its parentheses are dropped
-(`style A fill:url( a,b )` is printed `style A fill: url(a,b)`; see
-[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
-and a `%%` after the style, which is part of the last style, or a directive
-inside the parentheses is read as in any other style.
+`,` after the comment or the closing parenthesis is printed like any other `,`.
+The formatter drops the spaces and tabs just inside the parentheses of `url(`.
+For example, it prints `style A fill:url( a,b )` as `style A fill: url(a,b)`
+(see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+It keeps those spaces and tabs where a selector in the settings compares by
+value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+A `%%` after the style, which is part of the last style, or a directive inside
+the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -2139,6 +2179,12 @@ it is never shortened, and a text that is no color stays as written (see
 colors/words-that-are-not-colors-as-written] [fixture:
 block/colors/color-directive-in-url-name-kept]
 
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/block/colors/colors-in-lower-case-input.mmd)):
 
@@ -2220,11 +2266,29 @@ block-beta
 ### Line separators
 
 U+2028 and U+2029 are whitespace between the units of a block diagram, as a
-space is, and a gap that holds one on a line is printed as written, except where
+space is. A gap that holds one inside a statement, or between two nodes or
+`space` blocks of a [row](#rows), is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
-are. Where the printer puts a line break instead of the gap, or the gap ends a
-line, they are dropped with it. A comment line after one of them joins the lines
-of the source that mermaid.js reads as one (see
+are. Between two other statements that stay on one line, as on a
+[line that holds a `;`](./compatibility.md#lines-that-hold-a-), it is printed as
+one space, and stays as written where a space would change which `;` the line
+rule ignores or where it holds a directive. A line that is printed as written
+keeps its gaps too: `x["style:#x;"]` followed by U+2028 and `columns 2` stays as
+it is. Where the printer puts a line break instead of the gap, or the gap ends a
+line, they are dropped with it.
+
+[test: block: U+2028 between two nodes of a row] [test: block: U+2028 between
+two nodes of a row before a `*`] [test: block: U+2028 between statements of a
+line that holds a `;`] [test: block: U+2028 between statements where a space
+would change the ignored `;`] [test: block: U+2028 between statements after a
+directive on a line that holds a `;`] [test: block: U+2028 between statements on
+lines of their own] [test: block: U+2028 between statements of a line printed as
+written] [test: block: U+2028 between two `space` blocks of a row] [test: block:
+U+2028 at the end of a line] [test: block: U+2029 between statements of a line
+that holds a `;`]
+
+A comment line after one of them joins the lines of the source that mermaid.js
+reads as one (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 where text follows it, and the whitespace and the line breaks of the statements
 on those lines are kept as written. What follows the comment line decides the

@@ -21,8 +21,35 @@ import {
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
+  isBracketPadding,
   isStructural,
 } from "./source.ts"
+import { findQuotesReadAsSingle } from "./tag-attributes.ts"
+
+/**
+ * Whether the label in the brackets of `range` starts, after its padding, with
+ * a quote that mermaid.js finds no partner of inside the brackets. Without the
+ * padding it would open a label in quotes, which can run on to a later `"]` or
+ * `']`, also on another line (docs/architecture.md, Label content).
+ */
+function opensQuoteThatStaysOpen(source: Source, range: Range): boolean {
+  const single = findQuotesReadAsSingle(source)
+
+  /** The character that mermaid.js reads at the offset. */
+  function read(offset: number): string {
+    return single.has(offset) ? "'" : source.text[offset]
+  }
+
+  let offset = range[0] + 1
+  while (isBracketPadding(source.text[offset])) offset++
+  const quote = read(offset)
+  if (quote !== '"' && quote !== "'") return false
+  for (offset++; offset < range[1] - 1; offset++) {
+    if (source.text[offset] === "\\") offset++
+    else if (read(offset) === quote) return false
+  }
+  return true
+}
 
 /** Written leaves retain quotes, digits and hidden source (docs/architecture.md). */
 export const architectureValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -170,6 +197,8 @@ export function layoutArchitectureStatement(
     titleRange !== null &&
     findRespellings(source).get(titleRange[0]) === undefined
   )
-    trimBracketedText(source, atoms, titleRange)
+    trimBracketedText(source, atoms, titleRange, {
+      keepsLeading: opensQuoteThatStaysOpen(source, titleRange),
+    })
   return protectHiddenGaps(source, { ...layout, atoms }, hidden)
 }

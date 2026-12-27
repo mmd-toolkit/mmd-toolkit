@@ -8,7 +8,7 @@ import type {
   Range,
 } from "@mmd-toolkit/ast"
 import type { AtomLayout } from "./atoms.ts"
-import { holdsReadableClassText } from "./class-attribute.ts"
+import { holdsReadableClassText } from "./attribute-selectors.ts"
 import {
   findLeadingDirectives,
   findNodeLineTextStart,
@@ -165,8 +165,8 @@ export function layoutMindmapLine(
  * the node text and its shape, which goes with the node text. The text of the
  * shape stays as written except for a text of nothing but whitespace (see
  * `printShapeText`). Undefined where the line stays as written: a line over
- * lines, one with a comment or a directive in it or after it, and the texts
- * that `printDecoration` leaves.
+ * lines, one with a comment or a directive on the same printed line, and the
+ * texts that `printDecoration` leaves.
  */
 function printMindmapText(
   source: Source,

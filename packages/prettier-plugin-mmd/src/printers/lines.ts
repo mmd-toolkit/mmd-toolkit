@@ -6,7 +6,11 @@ import type { ItemRun } from "./gap.ts"
 import { readGapElement } from "./gap.ts"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab, isWhitespace } from "./source.ts"
+import {
+  endBeforeTakenWhitespace,
+  isSpaceOrTab,
+  isWhitespace,
+} from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 
 const { align, hardline, literalline } = builders
@@ -27,6 +31,12 @@ export interface Line {
    * the space of the comment `%% `.
    */
   readonly endsWithWhitespace: boolean
+  /**
+   * Whether the items that follow on the line take one space before them: the
+   * first of them is a directive that ends a line split after a closing (see
+   * `findSplitLineEndDirective` in blocks.ts).
+   */
+  readonly spacesTrailing?: boolean
   /**
    * The indentation that the line keeps as written, or undefined when it is
    * indented as its block (see `findDirectionTextLines`).
@@ -49,6 +59,30 @@ export interface Line {
    * written indentation has none.
    */
   readonly extraIndentation?: string
+  /**
+   * Whether the printed line ends with a word after which mermaid.js reads a
+   * title (see `endsWithTitleWord`), with nothing after it that mermaid.js
+   * reads.
+   */
+  readonly endsAtTitleWord?: boolean
+  /**
+   * What a line of items is: a comment line, which mermaid.js removes with the
+   * empty lines and the lines of directives before it, or a line of
+   * directives.
+   */
+  readonly itemLine?: "comment" | "directives"
+  /**
+   * Whether the line holds only directives and takes the first column where it
+   * is the line that mermaid.js reads after a word that starts a title (see
+   * `findBreaksAfterTitle` in blocks.ts).
+   */
+  readonly firstColumnAfterTitle?: boolean
+  /**
+   * Whether the line, at the first column, is not read as the title of a word
+   * on the line before it: it starts with a `#` comment or a `;`, or holds
+   * only directives that touch each other.
+   */
+  readonly stopsTitle?: boolean
 }
 
 /**
@@ -260,10 +294,17 @@ export function printTextGap(
 
 /**
  * Prints the items of a run as written, with the whitespace that stays after
- * them (`ItemRun.tail`): for a line that is kept as written.
+ * them (`ItemRun.tail`): for a line that is kept as written. The line ends
+ * after them, so a last directive that is not closed is printed without the
+ * whitespace that it takes (see `ItemRun.docBeforeLineBreak`).
  */
 export function printRunAsWritten(source: Source, run: ItemRun): Doc {
-  return [printAsWritten(source, run.range[0], run.range[1]), run.tail]
+  const last = run.printedParts.at(-1)!.item
+  const end =
+    last.type === "Directive"
+      ? endBeforeTakenWhitespace(source.root, last.range)
+      : run.range[1]
+  return [printAsWritten(source, run.range[0], end), run.tail]
 }
 
 /** Prints items that stand after `doc` on its line. */

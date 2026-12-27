@@ -136,6 +136,22 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 [fixture: composites/end-on-a-line-of-its-own]
 [fixture: composites/head-over-lines-joined]
 
+`end` の後の、間が空白だけの、行の規則が無視する `;` は、
+空白だけを挟んで外側の複合の `end` が続き、その `end` が自分の行に移り、
+その `end` より前の行内にほかの `;` がないときは落とします。
+`x["style:#x"] end; end` は、`end` をそれぞれ単独の行に置いて、
+`;` なしで印字します。
+`x["style:#x;z"] end; end` と、
+`%%{a;}%% x["style:#x"] end; end` は `;` を残します。
+`end; end %%{a;}%%` のように、
+その `end` より後の `;` は別の行にあるので数えません。
+
+[fixture: composites/ignored-semicolon-before-the-end-of-the-composite-around-dropped]
+[fixture: composites/ignored-semicolon-before-the-end-after-a-percent-id-dropped]
+[fixture: composites/ignored-semicolon-before-the-end-beside-another-kept]
+[fixture: composites/ignored-semicolon-before-an-end-and-a-directive-with-a-semicolon-dropped]
+[fixture: composites/ignored-semicolon-before-the-end-after-a-directive-with-a-semicolon-kept]
+
 入力
 ([composites/space-after-the-colon-input.mmd](../tests/fixtures/block/composites/space-after-the-colon-input.mmd)):
 
@@ -226,6 +242,12 @@ mermaid.js の文書もそう書いているためです（`a b c`、`a["A label
 [fixture: rows/class-on-a-line-of-its-own]
 [fixture: rows/empty-description-block-on-a-line-of-its-own]
 [fixture: rows/composite-on-lines-of-its-own] [fixture: rows/row-in-a-composite]
+
+残る `;` がある行は例外で、その行の文は同じ行に残ります。
+`b; columns 2` がそうです（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: rows/semicolon-line-kept]
 
 `%%` で始まる文は、行頭に動かしません。
 mermaid.js はノードの後の `%%x` を id として読みますが、
@@ -793,8 +815,9 @@ block-beta
 辺の矢印は、前に空白 1 つ、後ろに空白 1 つを置きます。
 ラベルつきの辺のラベルも同じです（`A --> B`、`A -- "x" --> B`）。
 接して書かれていても（`A-->B`、`I--xJ`）、空白がもっと多くても同じです。
-mermaid.js は、矢印の周りの空白があってもなくても同じ辺として読むので、
-この形は選択です。
+ただし、太線の直後の `"` が HTML 属性値の始まりになる場合は除きます。
+それ以外では、矢印の周りに空白があってもなくても、
+mermaid.js は同じ辺として読むので、この形は選択です。
 mermaid.js の文書の辺の書き方で、矢印と後ろの id の間の空白は、
 印がどこで終わり id がどこで始まるかを示します（`I --x J`。
 `I--xJ` では見えません）。
@@ -843,6 +866,22 @@ Db が保つその id のテキストだからです。
 [fixture: edges/line-kinds] [fixture: edges/label-with-other-opening-arrow]
 [fixture: edges/edge-over-lines-joined] [fixture: edges/width-before-the-arrow]
 [fixture: edges/edge-with-shapes]
+
+太線の最後の `=` に接して書かれた `"` は、
+mermaid.js がこの 2 文字を引用符で囲んだ属性値の始まりと読むところでは、
+接したままにします。
+読み方については、
+[HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)
+を参照してください。
+`A["<a"]` の後ろで、後の `>` がタグを閉じるとき、
+`B ==="C"` の矢印の後ろのブロックは `'C'` です。
+空白を置くと `"` は文字列の始まりになります。
+この位置の文字列は、対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: edges/thick-line-tag-id] [fixture: edges/thick-line-tag-shortened]
 
 辺の連鎖 `A --> B --> C` は 1 つの文で、1 行に印字します。
 `A --> B` と `B --> C` に分けると、図が変わるためです。
@@ -1379,10 +1418,14 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `classDef k fill:url(a,b)` は、`classDef k fill: url(a,b)` と、
 `style A fill:red /* a ,  b */` は、
 `style A fill: red /* a ,  b */` と印字します。
-コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-括弧の両端の空白とタブは取り除きます。
+コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`url(` の括弧の両端の空白とタブは取り除きます。
+たとえば、
 `style A fill:url( a,b )` は `style A fill: url(a,b)` と印字します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
+ただし、設定のセレクターがその空白の入る属性の値を比べるときは、
+空白とタブを残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -2264,6 +2307,12 @@ block 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/words-that-are-not-colors-as-written]
 [fixture: block/colors/color-directive-in-url-name-kept]
 
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/block/colors/colors-in-lower-case-input.mmd)):
 
@@ -2346,10 +2395,29 @@ block-beta
 ### 行区切り文字
 
 U+2028 と U+2029 は、ブロック図の単位の間の空白で、空白と同じです。
-それを含む、行の中の隙間は、
+それを含む隙間のうち、文の中と、
+[行](#行)の 2 つのノードや `space` ブロックの間にあるものは、
 [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
 書かれたまま印字します。
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように 1 行に残る、
+そのほかの 2 つの文の間では、空白 1 つとして印字し、
+空白にすると行の規則が無視する `;` が変わる所と、ディレクティブを含む所では、
+書かれたまま残します。
+書かれたまま印字する行では、隙間もそのまま残します。
+`x["style:#x;"]` の後に U+2028 と `columns 2` が続く行は、書かれたまま残ります。
 隙間の代わりに印字が改行を置く所と、行末の隙間では、一緒に落とします。
+
+[test: block: U+2028 between two nodes of a row]
+[test: block: U+2028 between two nodes of a row before a `*`]
+[test: block: U+2028 between statements of a line that holds a `;`]
+[test: block: U+2028 between statements where a space would change the ignored `;`]
+[test: block: U+2028 between statements after a directive on a line that holds a `;`]
+[test: block: U+2028 between statements on lines of their own]
+[test: block: U+2028 between statements of a line printed as written]
+[test: block: U+2028 between two `space` blocks of a row]
+[test: block: U+2028 at the end of a line]
+[test: block: U+2029 between statements of a line that holds a `;`]
+
 それらの後のコメント行は、mermaid.js が 1 行として読む行をつなぎ（詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）、コメント行の後にテキストが続くときは、

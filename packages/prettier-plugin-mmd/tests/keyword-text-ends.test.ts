@@ -2849,6 +2849,94 @@ describe("a whitespace character that is no space or tab beside the text of a ti
   })
 })
 
+/**
+ * The text of a title or accessibility line with directives that holds a
+ * character that no fixture file holds, as written after the keyword and as
+ * printed (docs/radar.md, docs/architecture.md, and docs/wardley.md, Title).
+ */
+const directiveLineExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a U+2028 inside a title or accessibility line that one directive ends",
+    "    A\u2028B   %%{x}%%  ",
+    " A\u2028B %%{x}%%",
+  ],
+  [
+    "a U+2028 inside a title or accessibility line that two spaced directives end",
+    "    A\u2028B   %%{x}%%  %%{y}%%  ",
+    "    A\u2028B   %%{x}%%  %%{y}%%",
+  ],
+  [
+    "U+2028 before two spaced directives of a title or accessibility line",
+    "    \u2028%%{x}%%  %%{y}%%  ",
+    "    \u2028%%{x}%%  %%{y}%%",
+  ],
+  [
+    "a no-break space before two spaced directives of a title or accessibility line",
+    "    \u00a0%%{x}%%  %%{y}%%  ",
+    "    \u00a0%%{x}%%  %%{y}%%",
+  ],
+  [
+    "wide spaces after the first directive that ends a title or accessibility text with a U+2028",
+    "    A\u2028B   %%{x}%%\u00a0%%{y}%%  ",
+    "    A\u2028B   %%{x}%%\u00a0%%{y}%%",
+  ],
+  [
+    "wide spaces before and after a directive of a title or accessibility line of directives only",
+    "    \u00a0%%{x}%%\u00a0  ",
+    "    \u00a0%%{x}%%\u00a0",
+  ],
+  [
+    "a wide space in the comment of a title or accessibility line of directives only",
+    "    %%{x}%% %% a\u00a0b  ",
+    "    %%{x}%% %% a\u00a0b",
+  ],
+  [
+    "a comment that touches the second of two spaced directives of a title or accessibility line",
+    "    %%{x}%%  %%{y}%%%% c",
+    "    %%{x}%%  %%{y}%% %% c",
+  ],
+  [
+    "touching directives before a wide space of a title or accessibility line",
+    "    %%{x}%%%%{y}%%\u00a0",
+    " %%{x}%% %%{y}%%\u00a0",
+  ],
+  [
+    "spaces before a wide space after the directives of a title or accessibility line",
+    "    %%{x}%%  %%{y}%%  \u00a0",
+    " %%{x}%% %%{y}%% \u00a0",
+  ],
+  [
+    "spaces after a wide space between the directives of a title or accessibility line",
+    "    %%{x}%%\u00a0  %%{y}%%",
+    " %%{x}%%\u00a0  %%{y}%%",
+  ],
+  [
+    "a comment that touches a directive after a wide space of a title or accessibility line",
+    "    %%{x}%%\u00a0%%{y}%%%% c",
+    " %%{x}%%\u00a0%%{y}%% %% c",
+  ],
+  [
+    "one space after the keyword before a wide space between the directives of a title or accessibility line",
+    " %%{x}%%\u00a0  %%{y}%%",
+    " %%{x}%%\u00a0  %%{y}%%",
+  ],
+]
+
+describe("a title or accessibility line with directives in a radar chart, an architecture diagram, and a Wardley map", () => {
+  it.each(directiveLineExamples)("%s", async (_name, written, printed) => {
+    for (const [header, statement] of [
+      ["radar-beta", "axis a"],
+      ["architecture-beta", "service a(server)[A]"],
+      ["wardley-beta", "component A [0.5, 0.5]"],
+    ])
+      for (const keyword of ["title", "accTitle:", "accDescr:"])
+        await expectKept(
+          `${header}\n${keyword}${written}\n${statement}\n`,
+          `${header}\n  ${keyword}${printed}\n  ${statement}\n`,
+        )
+  })
+})
+
 describe("an accessibility line of directives only", () => {
   it("an accessibility line of directives only loses the blanks at its end in each type of the Langium grammar", async () => {
     for (const type of accessibilityLineTypes.filter(
@@ -6362,4 +6450,179 @@ describe.each([
   ])("prints %s", async (_name, written, printed) => {
     await expectKept(`${header}\n${written}\n`, `${header}\n  ${printed}\n`)
   })
+})
+
+/** The wide spaces and line separators, which no fixture file holds. */
+const spacedLeadingDirectiveExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  ["a no-break space before a `;`", "%%{x}%% \u00a0;", "%%{x}%%;"],
+  ["an ideographic space before a `;`", "%%{x}%%\u3000 ;", "%%{x}%%;"],
+  ["a no-break space after a `;`", "%%{x}%% ;\u00a0", "%%{x}%%;"],
+  ["U+2028 after a `;`", "%%{x}%% ;\u2028a", "%%{x}%%;\u2028a"],
+  [
+    "a no-break space between a `;` and a directive",
+    "%%{x}%% ;\u00a0%%{y}%%",
+    "%%{x}%%; %%{y}%%",
+  ],
+  ["a no-break space before the text", "%%{x}%%\u00a0T", "%%{x}%% T"],
+  ["an ideographic space after the text", "%%{x}%% T\u3000", "%%{x}%% T"],
+  [
+    "a wide space between the text and a directive",
+    "%%{x}%% T\u00a0 %%{y}%%",
+    "%%{x}%% T %%{y}%%",
+  ],
+  [
+    "U+2028 in the text and a directive at the end",
+    "%%{x}%%  A\u2028B  %%{y}%%",
+    "%%{x}%% A\u2028B %%{y}%%",
+  ],
+  ["U+2028 before the text", "%%{x}%%\u2028T", "%%{x}%%\u2028T"],
+]
+
+/** The header and a statement of each diagram type with this title line. */
+const commonTitleDiagrams: readonly (readonly [string, string])[] = [
+  ["architecture-beta", "service a(server)[A]"],
+  ["cynefin-beta", ""],
+  ["gitGraph", 'commit id:"a"'],
+  ["info", ""],
+  ["packet-beta", '0: "a"'],
+  ["pie", '"a": 1'],
+  ["radar-beta", "axis a"],
+  ["railroad-beta", ""],
+  ["treemap-beta", '"a": 1'],
+  ["treeView-beta", '"a"'],
+  ["wardley-beta", "component A [0.5, 0.5]"],
+]
+
+describe("a title whose first directive follows several spaces", () => {
+  it.each(spacedLeadingDirectiveExamples)(
+    "settles in one formatting with %s",
+    async (_name, written, printed) => {
+      await expectKept(
+        `radar-beta\ntitle    ${written}\naxis a\n`,
+        `radar-beta\n  title ${printed}\n  axis a\n`,
+      )
+    },
+  )
+
+  it.each(commonTitleDiagrams)(
+    "settles in one formatting in %s",
+    async (header, statement) => {
+      const out = await formatMermaid(
+        `${header}\ntitle    %%{x}%%  A\u2028B  %%{y}%%\n${statement}\n`,
+      )
+      expect(out).toContain("title %%{x}%% A\u2028B %%{y}%%")
+      expect(await formatMermaid(out)).toBe(out)
+    },
+  )
+})
+
+/**
+ * A title or accessibility line with a wide space between its first directives
+ * and a later one, which no fixture file holds, as written and as printed.
+ */
+const commentAfterDirectiveExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "a no-break space before a directive that a comment touches",
+    "title %%{x}%%%%{y}%%\u00a0%%{z}%%%% d",
+    "title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d",
+  ],
+  [
+    "an ideographic space before a directive that a comment touches",
+    "title %%{x}%%%%{y}%%\u3000%%{z}%%%% d",
+    "title %%{x}%% %%{y}%%\u3000%%{z}%% %% d",
+  ],
+  [
+    "a no-break space before two directives that a comment touches",
+    "title %%{x}%%%%{y}%%\u00a0%%{z}%%%%{w}%%%% d",
+    "title %%{x}%% %%{y}%%\u00a0%%{z}%%%%{w}%% %% d",
+  ],
+  [
+    "several spaces before a title whose comment touches a directive",
+    "title    %%{x}%%%%{y}%%\u00a0%%{z}%%%% d",
+    "title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d",
+  ],
+  [
+    "a `;` before a comment that follows a directive after a no-break space",
+    "title %%{x}%%%%{y}%%\u00a0%%{z}%%;%% d",
+    "title %%{x}%% %%{y}%%\u00a0%%{z}%%; %% d",
+  ],
+  [
+    "an accTitle whose comment touches a directive after a no-break space",
+    "accTitle:%%{x}%%%%{y}%%\u00a0%%{z}%%%% d",
+    "accTitle: %%{x}%% %%{y}%%\u00a0%%{z}%% %% d",
+  ],
+  [
+    "an accDescr whose comment touches a directive after a no-break space",
+    "accDescr:%%{x}%%%%{y}%%\u00a0%%{z}%%%% d",
+    "accDescr: %%{x}%% %%{y}%%\u00a0%%{z}%% %% d",
+  ],
+  [
+    "one directive before a no-break space and a directive that a comment touches",
+    "title %%{x}%%\u00a0%%{z}%%%% d",
+    "title %%{x}%%\u00a0%%{z}%% %% d",
+  ],
+  [
+    "a comment that has its space after a directive after a no-break space",
+    "title %%{x}%%%%{y}%%\u00a0%%{z}%% %% d",
+    "title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d",
+  ],
+  [
+    "a no-break space before a directive and no comment",
+    "title %%{x}%%%%{y}%%\u00a0%%{z}%%",
+    "title %%{x}%%%%{y}%%\u00a0%%{z}%%",
+  ],
+  [
+    "a comment that touches a no-break space after two directives",
+    "title %%{x}%%%%{y}%%\u00a0%% d",
+    "title %%{x}%%%%{y}%%\u00a0%% d",
+  ],
+]
+
+describe("a comment after a directive that a wide space precedes", () => {
+  it.each(commentAfterDirectiveExamples)(
+    "settles in one formatting with %s",
+    async (_name, written, printed) => {
+      await expectKept(
+        `radar-beta\n${written}\naxis a\n`,
+        `radar-beta\n  ${printed}\n  axis a\n`,
+      )
+    },
+  )
+
+  it.each(commonTitleDiagrams)(
+    "settles in one formatting in %s",
+    async (header, statement) => {
+      const out = await formatMermaid(
+        `${header}\ntitle %%{x}%%%%{y}%%\u00a0%%{z}%%%% d\n${statement}\n`,
+      )
+      expect(out).toContain("title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d")
+      expect(await formatMermaid(out)).toBe(out)
+    },
+  )
+
+  it("spaces the directives of an accTitle of a pie chart", async () => {
+    await expectKept(
+      `pie\naccTitle:%%{x}%%%%{y}%%\u00a0%%{z}%%%% d\n"a": 1\n`,
+      `pie\n  accTitle: %%{x}%% %%{y}%%\u00a0%%{z}%% %% d\n  "a": 1\n`,
+    )
+  })
+
+  it.each(["accTitle", "accDescr"])(
+    "keeps an %s of a gitGraph whose comment stays against the directive",
+    async (keyword) => {
+      const line = `${keyword}:%%{x}%%%%{y}%%\u00a0%%{z}%%%% d`
+      await expectKept(
+        `gitGraph\n${line}\ncommit id:"a"\n`,
+        `gitGraph\n  ${line}\n  commit id:"a"\n`,
+      )
+    },
+  )
 })

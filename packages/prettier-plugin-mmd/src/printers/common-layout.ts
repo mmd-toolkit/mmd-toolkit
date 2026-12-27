@@ -78,7 +78,7 @@ import {
 } from "./text-runs.ts"
 import { gapKeepsLineBreak } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { takesSpaceAtLineEnd } from "./gap.ts"
+import { isSeparatedComment, takesSpaceAtLineEnd } from "./gap.ts"
 import {
   findDirectiveEndingAt,
   findStructuralToken,
@@ -330,6 +330,35 @@ function spaceBeforeEndDirectives(
 }
 
 /**
+ * The value of the title whose keyword ends at `keywordEnd`, as the printed
+ * line holds it. The tree holds a directive that two or more spaces or tabs
+ * lead to in the value, and one that a single one leads to before it. Where
+ * text follows that directive, the keyword is printed with one space after it,
+ * so the value starts after the directive here too: what stands beside the text
+ * is then decided as on the printed line, and a second formatting changes
+ * nothing. A line of directives and comments only keeps the blanks as written,
+ * and a U+2028 or U+2029 before the text keeps what stands before it as written.
+ */
+function titleValue(
+  source: Source,
+  keywordEnd: number,
+  value: NonNullable<CommonStatement["value"]>,
+): NonNullable<CommonStatement["value"]> {
+  const [start, end] = value.range
+  let position = keywordEnd
+  while (isSpaceOrTab(source.text.charAt(position))) position++
+  const directive = findTriviaBetween(source, position, end).at(0)
+  if (start >= position || directive?.range[0] !== position) return value
+  let text = directive.range[1]
+  while (text < end && isInlineWhitespace(source.text[text])) text++
+  return text < end &&
+    !startsPercent(source, text) &&
+    !isLineSeparator(source.text[text])
+    ? { ...value, range: [directive.range[1], end] }
+    : value
+}
+
+/**
  * Shared compact line forms never read the next physical line (docs/pie.md,
  * Accessibility lines; docs/gitgraph.md, Title and common values).
  */
@@ -349,7 +378,10 @@ export function layoutCommonLine(
         findStructuralToken(source, keyword.range[1]),
         "the accessibility colon",
       )
-  const value = statement.value
+  const value =
+    isTitle && statement.value !== null
+      ? titleValue(source, delimiter.range[1], statement.value)
+      : statement.value
   const hasTrivia = value !== null && valueHoldsTrivia(source, value)
   const diagramType = source.root.diagramType
   const commentStart =
@@ -570,12 +602,23 @@ export function layoutCommonLine(
     delimiter.range[1] < textEnd &&
     findTriviaBetween(source, delimiter.range[1], textEnd).length > 0
   ) {
+    const atomsWithGap: Atom[] = [
+      ...layout.atoms,
+      { start: delimiter.range[1], end: textEnd },
+    ].sort((a, b) => a.start - b.start)
+    // One space is printed before a comment that a directive touches, and the
+    // value of that printed line holds the directive, with the whitespace
+    // before it as the text. So the directives before that whitespace are
+    // spaced as before any other text.
+    if (commentStart !== null && isSeparatedComment(source, commentStart))
+      replaceInAtoms(
+        source,
+        atomsWithGap,
+        trimmedTextDirectiveEdits(source, [delimiter.range[1], textEnd]),
+      )
     layout = {
       ...layout,
-      atoms: [
-        ...layout.atoms,
-        { start: delimiter.range[1], end: textEnd },
-      ].sort((a, b) => a.start - b.start),
+      atoms: atomsWithGap,
       rules: new Map([...lineRules, [delimiter.range[1], "none"]]),
     }
   }
@@ -681,6 +724,8 @@ export function layoutCommonDescription(
     readonly keepsFirstLineColumn?: boolean
     /** The `{` stays at the column of the statement, as box syntax needs. */
     readonly keepsOpeningAtStatement?: boolean
+    /** Keep the gap where joining it changes the reading of the diagram. */
+    readonly keepsOpeningGap?: boolean
   } = {},
 ): AtomLayout {
   const [start, end] = statement.range
@@ -732,8 +777,11 @@ export function layoutCommonDescription(
     ),
     joinedBefore: new Set([
       ...(layout.joinedBefore ?? []),
-      ...(gapKeepsBreak ? [] : [brace.range[0]]),
+      ...(gapKeepsBreak || options.keepsOpeningGap ? [] : [brace.range[0]]),
     ]),
+    ...(options.keepsOpeningGap
+      ? { writtenGapsBefore: new Set([brace.range[0]]) }
+      : {}),
     atoms: [
       ...layout.atoms,
       ...(statement.textAfter ?? []).map((item) => ({

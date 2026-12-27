@@ -1259,6 +1259,32 @@ comment-ps-semicolon-after] [test: mindmap: comment-ls-semicolon-both] [test:
 mindmap: icon-comment-ps-kept] [test: mindmap: selected-comment-ps-wide] [test:
 mindmap: selected-comment-ls-zero] [test: mindmap: icon-comment-ls-tabs]
 
+A node on either side of the separator is printed as its printed line alone
+decides. A `;` or a directive elsewhere on the line of the source keeps nothing
+of it as written where the printed line holds no `;` outside a closed directive,
+starts with no directive, and holds no line feed that a comment region or a
+directive removes. The other rules then say which of its quotes, spaces, and
+line separators are left out and which stay. `mindmap`, then
+`R[x] %% style:#x;`, U+2028, and ` a["y"]` with U+2028 after it, prints `a[y]`
+on a line after the comment.
+
+[test: mindmap: quoted-text-after-ignored-semicolon-ls] [test: mindmap:
+quoted-text-before-ps-and-semicolon-line] [test: mindmap:
+quoted-text-after-directive-line-ls] [test: mindmap:
+quoted-text-beside-closed-directive-semicolon] [test: mindmap:
+quoted-text-kept-by-semicolon-after-ls] [test: mindmap:
+quoted-text-kept-by-directive-after-ls] [test: mindmap:
+line-end-ls-after-a-split] [test: mindmap: line-end-ps-after-a-split] [test:
+mindmap: quoted-text-line-end-after-a-split] [test: mindmap:
+icon-line-end-after-a-split] [test: mindmap:
+line-end-kept-by-semicolon-after-a-split] [test: mindmap:
+shape-padding-after-a-directive-line] [test: mindmap:
+quoted-text-before-a-joining-region] [test: mindmap:
+icon-words-before-a-directive-line] [test: mindmap:
+comment-space-before-a-directive-line] [test: mindmap:
+padded-quoted-text-after-a-split] [test: mindmap:
+shapeless-text-separator-after-a-split]
+
 A directive at the start of the line after the separator is the directive of a
 line like any other (see [Directives](#directives)): the line is printed as
 written from the directive, and the printer decides the whitespace before it.
@@ -1329,3 +1355,28 @@ U+FEFF in the indentation] [test: U+00A0 after the header] [test: U+00A0 inside
 a node text] [test: U+00A0 inside a shape text] [test: U+00A0 and U+3000 after a
 shape] [test: U+00A0 before a comment after a shape] [test: mindmap: a no-break
 space inside the text of a node]
+
+Where only whitespace follows the shape of a node or an icon on its line, that
+whitespace is dropped, U+2028 and U+2029 among it, and the line is formatted as
+the line without it: `a (x)` followed by a U+2028 or a no-break space is printed
+`a(x)`, and `::icon( fa )` followed by one is printed `::icon(fa)`. After a
+class, U+2028 and U+2029 are dropped too. Spaces and tabs follow the rules for
+[Decorations](#decorations). Other whitespace characters, such as a no-break
+space, are part of the class name and stay. A comment line that starts after the
+U+2028 or the U+2029 is printed on a line of its own, and the line before it is
+formatted as without it: `a (x)`, a U+2028, and `%% c` print `a(x)` and, on the
+next line, `%% c`.
+
+[test: U+2028 after a shape with a space before it] [test: U+2029 after a shape
+with a space before it] [test: U+00A0 after a shape with a space before it]
+[test: U+2028 after a shape at the end of the text] [test: U+2028 after a shape
+of an icon node] [test: U+2028 after a padded icon] [test: U+2028 after a padded
+class] [test: U+2028 after a blank shape] [test: U+2028 after a directive after
+a shape] [test: U+2028 after an ignored semicolon after a shape] [test: U+00A0
+at the end of a mindmap class name] [test: U+3000 at the end of a mindmap class
+name] [test: U+2028 between a shape and a comment] [test: U+2029 between a shape
+and a comment] [test: U+2028 and spaces between a shape and a comment] [test:
+U+2028 between a blank shape and a comment] [test: U+2028 between an icon and a
+comment] [test: U+2028 between a class and a comment] [test: U+2028 between a
+shape and a comment that starts with a directive] [test: U+2028 between a shape
+and a directive] [test: a shape and a comment without a separator]

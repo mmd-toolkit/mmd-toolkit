@@ -42,7 +42,7 @@ Db は、ノードごとに、セクションかどうかと、どのセクシ�
   既知の差異
   [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.ja.md)
   が両方を定義しています。
-- **保つ行**は、`;` を持つ行です。
+- **保つ行**は、閉じたディレクティブの外に `;` を持つ行です。
   ノードのテキストは書かれたまま残します（[行の規則と保つ行](#行の規則と保つ行)
   を参照）。
 
@@ -1324,12 +1324,15 @@ kanban の文ではありません。
 [fixture: line-rule-and-kept-lines/line-rule-classdef-and-style]
 [fixture: line-rule-and-kept-lines/line-rule-two-semicolons]
 
-そのため、`;` を持つ行は保つ行です。
+そのため、閉じたディレクティブの外に `;` を持つ行は保つ行です。
 ノードのテキストと、行の中のコメントやディレクティブは、それらの間の隙間と、
 `:` と `#` の間の空白も含めて、書かれたまま残します。
-`;` が id（`astyle:#x;y`）、ラベル、アイコン（`::icon(style:#x;y)`）、クラス、
-データブロック、コメント、ディレクティブのどこにあっても同じで、
+その `;` が id（`astyle:#x;y`）、ラベル、アイコン（`::icon(style:#x;y)`）、
+クラス、データブロック、コメントのどこにあっても同じで、
 規則が行に当てはまるかどうかにも関係しません。
+閉じたディレクティブの中の `;` は、保つ行を作りません。
+mermaid.js が、行を読む前にディレクティブを取り除くためです。
+`a[x]    %%{a;}%%` の隙間は、空白 1 つになります。
 大文字の `style`（`aStyle`）、空白をはさむ `:` と `#`（`style: #x;`）、
 `#` がない行、複数行のラベルの別の行にある `;` は、規則を当てはめませんが、
 テキストは同じように保ちます。
@@ -1341,6 +1344,7 @@ kanban の文ではありません。
 詳しくは[アイコンとクラス](#アイコンとクラス)を参照してください。
 
 [fixture: line-rule-and-kept-lines/style-segment]
+[fixture: line-rule-and-kept-lines/directive-semicolon-gap-not-kept]
 [fixture: line-rule-and-kept-lines/line-rule-kept]
 [fixture: line-rule-and-kept-lines/line-rule-wrap]
 [fixture: line-rule-and-kept-lines/line-rule-colon-space]
@@ -1593,6 +1597,27 @@ Prettier がプラグインより前に扱うからです。
 [test: kanban: a U+2028 inside the quoted value of a data block]
 [test: kanban: a U+2028 inside the text of a card]
 
+列とカードのラベル、またはアイコンの後ろに、その行で空白しか続かないときは、
+U+2028 や U+2029 を含めてその空白を落とし、それがない行と同じように整形します。
+id の後に空白だけのラベルがある `a[   ]` に U+2028 か no-break space が続くと、
+`a[ ]` と印字します。
+`::icon( fa )` にそのどちらかが続くと、`::icon(fa)` と印字します。
+行を書かれたまま残す場合を除き、
+U+2028 か U+2029 の後ろから始まるコメント行は次の行に印字し、その前の行は、
+コメント行がないときと同じように整形します。
+
+[test: kanban: U+2028 after a blank label]
+[test: kanban: U+00A0 after a blank label]
+[test: kanban: U+2028 after a padded icon]
+[test: kanban: U+2028 between a blank label and a comment]
+[test: kanban: U+2028 between an icon and a comment]
+
+たとえば、`S[   ]` と `%%{x}%% %% c` の間に U+2028 がある行も、
+`S[x;]` と `%% c` の間に U+2028 がある行も、U+2028 ごと書かれたまま残します。
+
+[test: kanban: U+2028 before a directive and a comment after a blank label]
+[test: kanban: a section with a `;` in its text, U+2028, and a comment at the end of the text]
+
 [test: kanban: whitespace-values] [test: kanban: nel-is-text]
 [test: kanban: ls-is-value] [test: kanban: ps-is-value]
 [test: kanban: ls-bare-value] [test: kanban: ls-data-value]
@@ -1683,7 +1708,6 @@ mermaid.js は、その改行とともにコメントを取り除きます。
 を参照してください。
 その文字の後ろに `;` を含むディレクティブがあるときも、
 列やカードの行に書かれたまま残します。
-詳しくは、[行の規則と保つ行](#行の規則と保つ行)を参照してください。
 コメントがあるときは、テキストの終わりと、後ろの行がテキストに続くときで、
 コメントがないときは、テキストの終わりと、後ろにカードが続くときです。
 
@@ -1717,7 +1741,10 @@ mermaid.js は、その改行とともにコメントを取り除きます。
 kanban のボードでは、`;` はテキストの文字で、文を区切る `;` はありません。
 `S;T` は id `S;T` の 1 つのノードで、`A["x;y"]` のラベルには `;` があり、
 `;` だけの行もノードで、`:::c;d` のクラスにも `;` があります。
-印字は、すべての `;` を残します（[行の規則と保つ行](#行の規則と保つ行)を参照）。
+印字は、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べる `}`
+の後ろのものを除いて、
+すべての `;` を残します（[行の規則と保つ行](#行の規則と保つ行)を参照）。
 テキスト、ラベル、単独のノードから落とすと、図が変わります。
 クラスの `;` は、クラスの名前の文字で、名前の文字は綴りではないので、
 書かれたまま残します（[綴り](./printed-form.ja.md#3-綴り)）。

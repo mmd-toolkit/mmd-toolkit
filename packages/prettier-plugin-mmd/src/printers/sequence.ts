@@ -1,14 +1,16 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
 import type {
   Node,
+  Range,
   SequenceDiagram,
+  SequenceParticipantStatement,
   SequenceStatement,
   Token,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printedToken } from "./spelling.ts"
+import type { AtomLayout } from "./atoms.ts"
 import { printAtoms } from "./atoms.ts"
-import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import type { BlockRules, PrintedBlock } from "./blocks.ts"
 import {
@@ -17,6 +19,7 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
+import { nodesAt } from "./kept-lines.ts"
 import { expectToken } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import type { Line } from "./lines.ts"
@@ -28,8 +31,13 @@ import {
 import type {
   SequenceBodyBlockStatement,
   SequenceSectionBlockStatement,
+  SequenceSimpleStatement,
 } from "./sequence-statements.ts"
-import { classifySequenceStatement } from "./sequence-statements.ts"
+import {
+  classifySequenceStatement,
+  sequenceStatements,
+  statementListsOf,
+} from "./sequence-statements.ts"
 import {
   findColonWhitespaceEnd,
   findEndOfCommentAfterNameBlock,
@@ -42,15 +50,6 @@ import type { Source } from "./source.ts"
 import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
 
 /**
- * The statements of a sequence diagram (see `DiagramStatements`): no
- * statement is dropped.
- */
-const sequenceStatements: DiagramStatements = {
-  listsOf: statementListsOf,
-  isDroppedAtTopLevel: () => false,
-}
-
-/**
  * Prints the body of a sequence diagram and the nodes below it, to the end
  * of the text (docs/sequence.md).
  *
@@ -60,7 +59,8 @@ const sequenceStatements: DiagramStatements = {
  * flowchart: the `;` that separate statements are dropped, comments and
  * directives on lines of their own stand at the level of the statements
  * around them, runs of empty lines become one, and empty lines at the start
- * and the end of a block are dropped (see `printBlock`).
+ * and the end of a block are dropped, except where mermaid.js would read a
+ * title without one (see `printBlock`).
  */
 export function printSequence(
   path: AstPath<MermaidAst>,
@@ -96,11 +96,7 @@ export function printSequence(
         source,
         formatDataBlocks(
           source,
-          layoutSequenceStatement(
-            source,
-            statement,
-            findSequencePrintedEnd(source, statement),
-          ),
+          layoutSimpleStatement(source, statement),
           statement.range,
           {
             kept: findSequenceKeptLines(source),
@@ -148,7 +144,7 @@ function printDiagram(
       end: source.text.length,
       isTopLevel: true,
     },
-    sequenceBlockRules(source, options),
+    sequenceBlockRules(source, options, 1),
   )
   const header = openingLine(
     printAtoms(source, layoutSequenceHeader(source, keyword), {
@@ -265,7 +261,7 @@ function openBlock(
     docs,
     source,
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
-    sequenceBlockRules(source, options),
+    sequenceBlockRules(source, options, depth + 1),
   )
   const header = openingLine(
     printAtoms(
@@ -282,25 +278,6 @@ function openBlock(
   return { header, block }
 }
 
-/** The lists of statements that the node holds, the diagram included. */
-function statementListsOf(node: MermaidAst): ReturnType<StatementListsOf> {
-  if (node.type === "SequenceDiagram") {
-    return [{ head: node.range[0], statements: node.body }]
-  }
-  const classified = classifySequenceStatement(node)
-  switch (classified?.kind) {
-    case "body":
-      return [{ head: node.range[0], statements: classified.statement.body }]
-    case "sections":
-      return classified.statement.sections.map((section) => ({
-        head: section.range[0],
-        statements: section.body,
-      }))
-    default:
-      return []
-  }
-}
-
 /** Whether the node holds statements of its own. */
 function holdsStatements(node: MermaidAst): boolean {
   return statementListsOf(node).length > 0
@@ -313,8 +290,10 @@ function holdsStatements(node: MermaidAst): boolean {
 function sequenceBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  depth: number,
 ): BlockRules<SequenceStatement> {
   return {
+    indentationAfterTitle: indentationOf(options, depth),
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),
@@ -328,6 +307,43 @@ function sequenceBlockRules(
     dropsTrailingLineSeparators: true,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
+  }
+}
+
+/** The layout of a statement that holds no other, before its data block. */
+function layoutSimpleStatement(
+  source: Source,
+  statement: SequenceSimpleStatement,
+): AtomLayout {
+  return layoutSequenceStatement(
+    source,
+    statement,
+    findSequencePrintedEnd(source, statement),
+  )
+}
+
+/**
+ * The participant statement that holds `offset`, and its layout as the printer
+ * builds it, for what is asked before the statement is printed (see
+ * `findMovedClosing`). Building a layout prints no gap, so it asks for the start
+ * of no printed line.
+ */
+export function layoutParticipantAt(
+  source: Source,
+  offset: number,
+): { readonly range: Range; readonly layout: AtomLayout } {
+  const statement = nodesAt(source, offset).find(
+    (node): node is SequenceParticipantStatement =>
+      node.type === "SequenceParticipantStatement",
+  )
+  if (statement === undefined) {
+    throw new Error(
+      `prettier-plugin-mmd: no participant statement holds offset ${offset}`,
+    )
+  }
+  return {
+    range: statement.range,
+    layout: layoutSimpleStatement(source, statement),
   }
 }
 

@@ -45,6 +45,44 @@ treemap
     "HeadingChild": 3
 ```
 
+A `;` can keep the line of the header one line (see [Semicolons](#semicolons)).
+The section on that line is indented by the whitespace printed before it there,
+counted without the directives: every space and tab that was written where a
+line of its name or its class (`:::aa`), or of a statement printed on with them,
+is kept as written, and otherwise one space, or nothing where the section
+touches the header. A statement is printed on with them where it starts on the
+last line of the name and the class and stays on that line, and so is one that
+starts on the last line of such a statement and stays there. mermaid.js reads a
+row indented more than that as its child and any other row as beside it, and a
+row that touches the class definition before it has no indentation. Where a row
+after the section would then not be read as the tree has it, the section moves
+to a line of its own, at its own indentation and without the whitespace written
+before it. Thus `treemap-beta "A;"`, a line break, and `"B": 1` is printed
+`treemap`, then `"A;"` and `"B": 1` one step in. Directives before a moved
+section start its line, and the whitespace after them is shortened where it is
+wider than that indentation (see [Directives](#directives)).
+
+[fixture: treemap/header/section-moved-before-a-root] [fixture:
+treemap/header/touching-section-moved] [fixture:
+treemap/header/section-moved-before-a-title] [fixture:
+treemap/header/section-moved-before-comment-and-empty-lines] [fixture:
+treemap/header/verbatim-section-moved] [fixture:
+treemap/header/section-moved-with-tab-indentation] [fixture:
+treemap/header/two-line-section-moved-with-tab-indentation] [fixture:
+treemap/header/directive-before-a-moved-section] [fixture:
+treemap/header/directive-before-a-moved-verbatim-section] [fixture:
+treemap/header/section-kept-with-its-children] [fixture:
+treemap/header/section-kept-with-a-one-column-step] [fixture:
+treemap/header/section-kept-with-written-spaces] [fixture:
+treemap/header/two-line-section-kept-with-written-spaces] [fixture:
+treemap/header/section-kept-before-a-kept-description] [fixture:
+treemap/header/section-kept-before-a-kept-description-after-its-class] [fixture:
+treemap/header/two-line-section-kept-before-a-kept-description] [fixture:
+treemap/header/two-line-section-kept-before-a-later-kept-description] [fixture:
+treemap/header/directive-before-a-kept-verbatim-section] [fixture:
+treemap/header/section-kept-before-a-touching-class] [fixture:
+treemap/header/leaf-kept]
+
 ### Indentation
 
 Read parents from AST children in source order. Only sections have children; a
@@ -201,6 +239,12 @@ leaf's colon to `"style:#red;": 2` in a body that it keeps would give the same
 kind of separator two forms beside `"Following":3` and `"Child":4`. Its colon
 spacing stays consistent with those leaves. Text already owned by a title or
 class style is one value, not a new statement.
+
+Where a line that holds a `;` that stays has a row and another statement, such
+as `"a;": 1 "b": 2`, the body stays as written apart from description blocks
+already converted to the colon form (see [Semicolons](#semicolons)).
+
+[fixture: semicolons/body-kept]
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -394,9 +438,12 @@ holds a `'`, a `"`, a backslash, a line break, a backquote, `&`, `#`, or `<`
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 the `"`: the examples in the documentation of mermaid.js write 408 of the 409
 strings of the diagram types that read a string between `'` as well as between
-`"`, as counted in [Strings between `"`](./compatibility.md#strings-between-).
-Backslashes do not escape quotes or decode `\n`; these authored choices can
-affect the name or acceptance.
+`"`, as counted in [Strings between `"`](./compatibility.md#strings-between-). A
+string also stays between `'` where mermaid.js would read the added `"` as part
+of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). Backslashes do not
+escape quotes or decode `\n`; these authored choices can affect the name or
+acceptance.
 
 [corpus fixture: treemap/db-empty-names] [corpus fixture:
 treemap/space-name-values] [corpus fixture: treemap/html-fields] [corpus
@@ -782,13 +829,16 @@ A `,` that a comment or the parentheses of `url(` holds stays as written, with
 the whitespace around it: `classDef kk fill:url(a ,  b)` is printed
 `classDef kk fill: url(a ,  b)`, `classDef kk fill:url(a,b)` is printed
 `classDef kk fill: url(a,b)`, and `classDef kk fill:red /* a ,  b */` is printed
-`classDef kk fill: red /* a ,  b */`. A `,` after the comment or after the
-closing parenthesis is printed as around any other `,`, the spaces and tabs at
-the ends of its parentheses are dropped (`classDef kk fill:url( a,b )` is
-printed `classDef kk fill: url(a,b)`; see
-[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
-and a `%%` after the style, which is part of the last style, or a directive
-inside the parentheses is read as in any other style.
+`classDef kk fill: red /* a ,  b */`. A `,` after the comment or the closing
+parenthesis is printed like any other `,`. The formatter drops the spaces and
+tabs just inside the parentheses of `url(`. For example, it prints
+`classDef kk fill:url( a,b )` as `classDef kk fill: url(a,b)` (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+It keeps those spaces and tabs where a selector in the settings compares by
+value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+A `%%` after the style, which is part of the last style, or a directive inside
+the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -977,8 +1027,9 @@ A color in the style of a `classDef` is printed in lower case under
 documentation examples use at least twice as often as any other: the examples
 write 64 hexadecimal colors with letters in lower case and none otherwise (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
-`classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. The versions
-that count draw `#ABCDEF` and `#abcdef` the same (see
+`classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. Where no
+selector of the settings compares their attribute, the versions that count draw
+`#ABCDEF` and `#abcdef` the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
 element, stays as written. Lowercasing the fragment of `url(#ABC)` changes the
@@ -986,6 +1037,13 @@ SVG in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: colors/colors-in-lower-case]
+
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-style] [fixture:
+colors/colors-in-lower-case-where-css-reads-fill-and-stroke]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/treemap/colors/colors-in-lower-case-input.mmd)):
@@ -1025,6 +1083,17 @@ stays with it.
 [fixture: semicolons/class-terminator-dropped] [fixture:
 semicolons/class-terminator-hash-dropped] [fixture:
 semicolons/class-terminator-after-unit-dropped]
+
+A `;` that the line rule ignores is dropped after a `classDef` without a style
+too, where it ends the text or a comment touches it:
+`"style:#x" classDef zz;%% c` is printed `"style:#x"` and `classDef zz%% c`,
+each on its line. After a `classDef` with a style, it is also dropped before a
+directive that follows it: `classDef zz color:#f00;%%{x}%%` is printed
+`classDef zz color: #f00%%{x}%%`.
+
+[fixture: semicolons/class-terminator-styleless-hash-dropped] [fixture:
+semicolons/class-terminator-styleless-hash-comment-dropped] [fixture:
+semicolons/class-terminator-hash-directive-after-dropped]
 
 Spaces, tabs, and form feeds immediately before the dropped `;` are dropped with
 it. [Flowchart](./flowchart.md#semicolons) and
@@ -1105,8 +1174,7 @@ every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons/terminator] [fixture:
-semicolons/class-terminator-before-row-kept] [fixture:
-semicolons/class-terminator-styleless-hash-dropped]
+semicolons/class-terminator-before-row-kept]
 
 A `;` that is a unit of the statement also stays when a comment follows it on
 its line: without the `;`, the `<style>` of the SVG holds no rule of the class
@@ -1132,9 +1200,7 @@ semicolons/class-terminator-directive-kept] [fixture:
 semicolons/class-terminator-entity-kept] [fixture:
 semicolons/class-terminator-beside-semicolon-kept] [fixture:
 semicolons/class-terminator-beside-semicolon-directive-kept] [fixture:
-semicolons/class-terminator-touching-directive-kept] [fixture:
-semicolons/class-terminator-hash-directive-after-dropped] [fixture:
-semicolons/class-terminator-styleless-hash-comment-dropped]
+semicolons/class-terminator-touching-directive-kept]
 
 It stays too after a U+2028 or U+2029 and then a comment line. The character is
 no whitespace of the line rule and the comment line is removed, so the character
@@ -1249,10 +1315,10 @@ semicolons/style-gap-joined]
 
 Protected segments of a statement over several lines retain their source
 columns, with no extra indentation on their inner lines. If a kept line
-constrains a row boundary, preserve the body as written rather than fixing some
-row indents and normalizing others. Indenting a section while keeping its
-child's source column makes mermaid.js draw another figure, so preserving the
-body takes precedence over ordinary line and spacing choices.
+constrains a row boundary, the body stays as written apart from description
+blocks already converted to the colon form. Indenting a section while keeping
+its child's source column makes mermaid.js draw another figure, so preserving
+the body's indentation takes precedence over ordinary line and spacing choices.
 
 [fixture: treemap/semicolons/terminator]
 
@@ -1273,6 +1339,24 @@ body takes precedence over ordinary line and spacing choices.
 [fixture: treemap/semicolons/protected-class-tabs]
 
 [test: treemap/semicolons/protected-later-atom]
+
+When the two spaces before `%% c` in `accDescr {style:}accDescr{# d};  %% c`
+indent the next row, the body keeps that indentation. The preceding line
+`accDescr {%%{init: {}}%%first}` still takes the
+[colon form](./compatibility.md#a-description-block-on-one-line),
+`accDescr: %%{init: {}}%% first`, with
+[one space on each side of the directive](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
+
+[fixture: treemap/description-blocks/directive-before-text-in-kept-body]
+
+The same colon form puts a directive before the opening brace against the
+keyword. It prints `accDescr %%{init: {}}%% {c}` as `accDescr%%{init: {}}%%: c`.
+In `accDescr {%%{init: {}}%%first  word   %%{x}%%}`, the spaces between the
+words and those before the last directive each become one space, giving
+`accDescr: %%{init: {}}%% first word %%{x}%%`.
+
+[fixture: treemap/description-blocks/directive-before-brace-in-kept-body]
+[fixture: treemap/description-blocks/text-runs-in-kept-body]
 
 Input (escaped): `"treemap\nclassDef zz\n   color:#navy;;"`.
 
@@ -1743,14 +1827,48 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter keeps the other
-whitespace at the end of a line of text, such as a no-break space, as written,
-and drops it at the end of the last line of text.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace and directives follow such a `;` up to a `}` on
+its line, the whitespace before the `;` is not printed. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
+other than a space or a tab stands between the `;` and a directive after it. The
+block also stays as written where the line of the `}` holds a `;` that the line
+rule ignores after another `;` with only whitespace and directives between them.
+Where the block does not stay as written and no U+2028 or U+2029 stands in the
+whitespace before the `}`, one space stands before the `}` where whitespace
+stood before it, and none where none did. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere it prints it as it prints spaces and tabs there.
 
-[fixture: description-blocks/block-trailing-whitespace] [fixture:
+[test: accessibility blocks: treemap runs before an ignored semicolon that text
+follows] [test: accessibility blocks: treemap runs before an ignored semicolon
+in a text of two lines] [test: accessibility blocks: treemap runs before an
+ignored semicolon that only a directive follows] [test: accessibility blocks:
+treemap no-break space before a comment line stays] [test: accessibility blocks:
+treemap no-break space before a directive line after text stays] [test:
+accessibility blocks: treemap no-break space in a block printed with the colon
+is left out] [test: accessibility blocks: treemap no-break space on the line of
+the brace before a comment line] [fixture:
+description-blocks/block-run-before-ignored-semicolon] [fixture:
+description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:
 description-blocks/block-trailing-before-comment-line] [fixture:
 description-blocks/block-trailing-before-directive-line] [fixture:
@@ -1758,7 +1876,13 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: treemap no-break-space-at-line-ends] [test: accessibility blocks:
-treemap whitespace-before-line-separators-kept]
+treemap line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: treemap line-separator-after-the-opening-brace] [test: accessibility
+blocks: treemap no-break-space-before-brace-one-space] [test: accessibility
+blocks: treemap whitespace-before-line-separators-kept] [test: accessibility
+blocks: treemap whitespace-at-the-end-of-the-text] [test: accessibility blocks:
+treemap line joined by a comment line keeps its spaces] [test: accessibility
+blocks: treemap line joined by a comment line before the brace]
 
 ### Long lines
 

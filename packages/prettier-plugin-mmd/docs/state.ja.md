@@ -95,6 +95,8 @@ Prettier がブロックの中の行をそう印字するためです。
 
 複合状態と、本体を持つ別名の定義の `{` は、空白 1 つの後に、名前の行に置きます。
 次の行に書かれた `{` は、その行に移します。
+見出しの改行を残す場合（[複数行の文](#複数行の文)を参照）は、
+後の行の `{` はその行に残します。
 名前と `{` の間にコメントがあれば、改行を残します。
 行の始めのディレクティブがあるときも、
 ディレクティブで終わる行に `{` の行をつなぐ場合（詳しくは
@@ -179,12 +181,32 @@ U+2028 か U+2029 だけの行が間にあっても、`{` の行を名前の行�
 [fixture: composite-states/divider-on-own-line]
 [fixture: composite-states/split-directive-in-body]
 
-`}` の直後の、行の規則が無視する `;` がその行で唯一の `;` であれば、
-その `;` を消し、`}` は単独の行に置きます。
+`}` の直後の、行の規則が無視する `;` は、その行にほかの `;` がなく、
+`;` の後ろに U+2028 と U+2029 以外の空白しかなければ消し、
+`}` は単独の行に置きます。
 `state "style:#x" as S { B --> C };` は `;` なしで印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
+`state "style:#x" as S { B --> C }; %%{a}%%` のように、
+`;` の後ろに同じ行でディレクティブ、コメント、文、U+2028、
+U+2029 が続くところでは、`}` と `;` を行に残します。
+ディレクティブの中の `;` もほかの `;` です。
+その `;` が行をまとめて残すためです。
+詳しくは[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
+`state "style:#x" as S { B --> C %%{a;}%% };` は `;` を残します。
+後に続く閉じが自分の行に移るときは、そこで行が終わるので、
+その閉じより後ろにあるものは数えません。
+`}; } %%{a;}%%` では、1 つ目の `;` を消します。
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-state]
+[fixture: composite-states/closing-braces-before-a-directive-with-a-semicolon]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-comment]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-statement]
+[test: a form feed after the `;` that follows the `}` of a composite state]
+[test: U+2028 after the `;` that follows the `}` of a composite state]
+[test: U+2029 after the `;` that follows the `}` of a composite state]
 
 入力
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
@@ -597,7 +619,8 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 [fixture: statements-one-per-line/state-names-kept]
 
 保持する `;` を含む行は、flowchart と同じく、
-その行の文を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)を参照）。
+その行の文を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 state 図では、`;` は id の文字です。
 
 [fixture: statements-one-per-line/line-with-semicolon-kept]
@@ -652,6 +675,47 @@ stateDiagram-v2
   state x "" y
   state z ""
 ```
+
+`direction` の前の文字が `%%` で始まる方向の文は、
+説明ブロックの後やノートの `end note` の後の `%% direction LR` がその例で、
+行の先頭ではコメントになり、mermaid.js が取り除きます。
+そのような文は、次の 2 つのときに前の文の行に残し、
+その行の文はまとめて残します。
+1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
+そこにあるディレクティブのすぐ後か、空白とタブを挟んだ後の改行がその例です。
+このとき 1 行目がコメントになると、後の文字が取り残されます。
+ディレクティブの中の改行は数えません。
+mermaid.js がディレクティブをコメント行より先に取り除くためです。
+残らない改行は、文を単独の行に移すときも、空白で印字し、
+そこにあるディレクティブは書かれたまま残します。
+もう 1 つは、図で最後の方向の文であり、それがないと方向が変わるときです。
+複合状態の本体にそのような文はありません。
+mermaid.js は、そこの `%%` をコメントの始まりと読むからです。
+ほかの所では、この決まりは何も残さず、
+ほかの決まりで残らない文は 1 行に分けます。
+描きは変わりません。
+mermaid.js は `%%{` で始まるコメント行を取り除きません。
+そのため `%%{ }%%` のように、ディレクティブを除いてもそう始まる文字は、
+何もまとめて残しません。
+
+[fixture: statements-one-per-line/percent-direction-after-empty-block-kept]
+[fixture: statements-one-per-line/percent-direction-after-block-text-kept]
+[fixture: statements-one-per-line/percent-direction-after-note-kept]
+[fixture: statements-one-per-line/percent-direction-over-lines-kept]
+[fixture: statements-one-per-line/percent-direction-line-break-beside-a-directive-kept]
+[fixture: statements-one-per-line/percent-direction-last-of-two-kept]
+[fixture: statements-one-per-line/percent-direction-already-given-split]
+[fixture: statements-one-per-line/percent-direction-default-split]
+[fixture: statements-one-per-line/percent-direction-before-later-direction-split]
+[fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-brace-direction-split]
+[test: state: keeps a direction line that starts with %% on the line of an empty block with U+2028]
+[test: state: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
+[test: state: keeps a %% direction statement over lines on a line with U+2028 after a description block]
+[fixture: statements-one-per-line/percent-direction-before-a-direction-after-an-empty-block-kept]
+[fixture: statements-one-per-line/percent-direction-before-a-direction-after-block-text-kept]
 
 ### 空行
 
@@ -1175,6 +1239,9 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `style A fill:url( a,b ),stroke:red` は `style A fill: url(a,b), stroke: red`
 と印字します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
+ただし、設定の中の値を比べるセレクターが括弧の中の空白の入る属性を指すときは、
+その空白を残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -2421,6 +2488,12 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/words-that-are-not-colors-as-written]
 [fixture: state/colors/color-directive-in-url-name-kept]
 
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 スタイルに 2 つ目の `:` がない `style` 文は、
 色を書かれたままにします（`style A fill:#ABC` は `style A fill: #ABC`
 と印字します）。
@@ -2646,15 +2719,50 @@ stateDiagram-v2
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
-テキストの最後の行の行末にあるほかの空白（たとえば no-break space）は、
-落とします。
-ほかの行の行末では、no-break space と U+3000 は、
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
+最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[test: accessibility blocks: state runs before an ignored semicolon that text follows]
+[test: accessibility blocks: state runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: state runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: state no-break space before a comment line stays]
+[test: accessibility blocks: state no-break space before a directive line after text stays]
+[test: accessibility blocks: state no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: state no-break space on the line of the brace before a comment line]
+[fixture: multi-line-values/block-run-before-ignored-semicolon]
 [fixture: multi-line-values/block-trailing-whitespace]
 [fixture: multi-line-values/block-trailing-tab]
 [fixture: multi-line-values/block-trailing-before-comment-line]
@@ -2663,7 +2771,11 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: multi-line-values/block-trailing-semicolon]
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: state no-break-space-at-line-ends]
+[test: accessibility blocks: state line-separator-after-the-opening-brace]
 [test: accessibility blocks: state whitespace-before-line-separators-kept]
+[test: accessibility blocks: state whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: state line joined by a comment line keeps its spaces]
+[test: accessibility blocks: state line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -2706,6 +2818,16 @@ Prettier が関数本体の文を印字する形です。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
+
+ただし、`;` だけが行の終わりの `direction` と後の行の `TB`、`BT`、`RL`、
+`LR`（大文字小文字を区別しません）を 1 つの方向の行にしないでいる所では、
+`classDef` の `;` を残します。
+mermaid.js は `classDef c x:y,:direction;`、改行、
+`LR` をクラス定義と次の状態として読み、`;` がないと方向の指定として読んで、
+クラスが失われます。
+
+[test: state: keeps the `;` of a classDef between a direction and its value]
+[test: state: keeps the `;` of a classDef before a lower case direction value]
 
 削除する `;` の直前の空白も一緒に削除します。
 スタイルの終端を削除すると、直前の空白とタブは行末に残るので、
@@ -2992,6 +3114,121 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [test: accessibility revisions: state next-line-direction-crlf]
 [test: accessibility revisions: state next-line-direction-nbsp]
 
+次の行へ続くほかの文も同じです。
+`classDef`、`style`、`state` の文の行をつなぐと、
+文の始まる行が方向の文になるときは、通常の継続の字下げで改行を残します。
+`classDef c`、改行、`direction LR` はそのまま印字します。
+mermaid.js が `classDef c direction LR` を方向の文として読み、
+クラスが失われるためです。
+複合状態と、本体を持つ別名の定義の見出しの行も同じです。
+`state`、改行、`"x direction LR" as A {` はそのまま残り、`state "x"`、改行、
+`as direction LR {` も同じです。
+複合状態の本体は、この段落の fixture の後に書くとおり異なります。
+
+[test: state: keeps the line break of a classDef before a direction line]
+[test: state: keeps the line break of a style before a direction line]
+[test: state: keeps the line break after classDef before a direction line]
+[test: state: keeps the line break after style before a direction line]
+[test: state: keeps the line break after state before a direction line]
+[test: state: keeps the line break after as before a direction line]
+[test: state: keeps the line break before as where it would end a direction line]
+[test: state: keeps the line break before a lower case direction line]
+[test: state: keeps the line break before a direction whose value stands on the next line]
+[fixture: multi-line-statements/next-line-direction-body-opening]
+[fixture: multi-line-statements/next-line-direction-as-body-opening]
+[fixture: multi-line-statements/next-line-direction-body-opening-brace-kept]
+
+複合状態の本体では、mermaid.js は方向の文を探す前に `classDef`、`class`、
+`style`、`state` を読むので、そこではこれらの文の行をつなぎます。
+`classDef c`、改行、`direction LR` は `classDef c direction LR` と印字します。
+`A; classDef c` のように、文をまとめて印字する行で前に別の文があるときは、
+mermaid.js がその行を先頭から読むので改行を残します。
+`note` は方向の文を探した後に読まれるので、同じく改行を残します。
+本体の中にある `state` で始まる行では、その行の本体の `{` は別の文に数えません。
+`state Parent {` の中の `state Child; { classDef c` の行と `direction LR`
+の行は結合します。
+どの本体の中にもない `state A; { classDef c` では、改行を残します。
+mermaid.js はその `state` を、方向の文を探した後に読むからです。
+複合状態の `{` までのヘッダーは、その本体の中ではありません。
+どの本体の中にもない `state A ""` に続く、
+`state { state B; { classDef c` の行と `direction LR` の行は、改行を残します。
+
+[test: state: joins a classDef of a composite state on the line that opens its body with a `;`]
+[test: state: joins a classDef of a composite state whose next line starts with direction]
+[test: state: joins a class statement of a composite state whose next line starts with direction]
+[test: state: joins a style of a composite state whose next line starts with direction]
+[test: state: joins a state statement of a composite state whose next line starts with as]
+[test: state: joins a classDef of a composite state after a transition on its line]
+[test: state: keeps the line break of a classDef after a statement on a kept line]
+[test: state: keeps the line break of a note before a direction line in a composite state]
+[test: state: keeps the line break of a classDef after a state outside every body]
+[test: state: keeps the line break of a style after a state outside every body]
+[test: state: keeps the line break of a state statement after a state outside every body]
+[test: state: keeps the line break of a classDef after a state in the header of a composite state]
+[test: state: joins a classDef after a state in a header inside a composite state]
+[fixture: multi-line-statements/next-line-direction-body-opening-in-body-joined]
+[fixture: multi-line-statements/next-line-direction-body-opening-after-kept-line]
+[fixture: multi-line-statements/next-line-direction-body-opening-after-brace-joined]
+[test: state: joins a classDef after a directive and a state inside a composite state]
+
+方向の文では、1 行にすると図か、文の立つ複合状態や領域が別の方向になる所と、
+次の行を取り込む所で、`direction` と値の間の改行を残し、
+通常の継続の字下げで印字します。
+`direction`、改行、`LR direction TB` は 2 行で印字します。
+mermaid.js が `direction LR direction TB` を方向 `TB` として読むためです。
+mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字を区別せず、
+行のどの `direction` の後にも探します。
+値の行が `LR direction` のように `direction` で終わり、
+次の行が `LR --> C` のときは、1 行にすると、
+`LR --> C` が方向の文のテキストとして取り込まれ、遷移が失われます。
+`TD` は state の方向ではないので、後の行が `LR direction TD` なら結合します。
+
+[fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
+[fixture: multi-line-statements/direction-value-before-direction-bt-kept]
+[fixture: multi-line-statements/direction-value-before-direction-rl-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-composite-state-kept]
+[fixture: multi-line-statements/direction-value-before-a-lower-case-one-after-text-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-kept]
+[fixture: multi-line-statements/direction-value-before-direction-td-joined]
+[fixture: multi-line-statements/direction-value-tried-first-before-another-joined]
+[fixture: multi-line-statements/direction-value-before-the-same-one-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-in-a-composite-state-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-second-body-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-region-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-second-body-of-a-start-state-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-start-state-of-another-state-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-state-with-the-name-of-a-region-joined]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-later-direction-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-an-empty-line-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-directive-line-kept]
+[test: state: keeps the line break after direction where U+2028 ends the line of the value and the next line starts with one]
+
+引用符の中の改行は、そこにあるディレクティブの中のものを除き、印字でも残ります。
+そのため、その後の `direction` は、引用符の中でも閉じ引用符の後でも、
+方向の文を作らず、改行を残す理由になりません。
+`state`、改行、`"review`、改行、`direction LR" as N` は、
+最初の行に `state "review` を置いて印字します。
+どの本体の中にもない文では、
+引用符の中の 1 行目に `direction` とその値があるとき、
+または値の前の `direction` でその行が終わるときは、引用符の前の改行を残します。
+複合状態の本体の中では、`state`、改行、`"x direction LR" as N` は、
+上と同じく結合します。
+引用符の中のディレクティブの改行は、
+mermaid.js が行を読む前にディレクティブを取り除くので、数えません。
+`state`、改行、`"review%%{init: {`、改行、`}}%% direction LR" as N` は、
+`state` の後の改行を残します。
+
+[test: state: joins a state before a quoted text whose second line holds a direction]
+[test: state: keeps the line break before a quoted text whose first line holds a direction]
+[test: state: keeps the line break before a quoted direction whose value stands on the next line]
+[test: state: prints {} after a quoted text whose second line holds a direction]
+[test: state: joins a floating note whose second line holds a direction]
+[test: state: keeps the line break before a quoted text whose directive holds its line break]
+[fixture: multi-line-statements/next-line-direction-quoted-body-opening]
+[test: state: joins a state before a quoted direction inside a composite state]
+
 `classDef c` の次の行の `fill:red` は、最初のスタイルの前に、
 [flowchart](./flowchart.ja.md#トークンの間の空白) と
 [treemap](./treemap.ja.md#style-gaps) の図と同じ空白 1 つを
@@ -3005,7 +3242,7 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 コメントか、行の始めのディレクティブを含む文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
+行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
@@ -3054,7 +3291,12 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 各隙間の最初の行末は保ちます。
 コメントで結合される領域と前述の複合状態の例外では、文全体を原文のまま残します。
+ただし、
+複合状態の開始行の `{` までの部分を
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+が整形する場合は除きます。
 
+[test: state: a composite state opening before a comment region]
 [fixture: multi-line-statements/declaration-trivia-continuations]
 [fixture: multi-line-statements/comment-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
@@ -3303,10 +3545,18 @@ U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力し
 [test: state: U+2028 at the end of a last comment line after U+2028]
 
 ただし、空白だけの説明ブロックの内側は保護する本文がないので縮めます。
+そのようなブロックでも、1 つは書かれたまま残します。
+自分の `;` を持つ行の文の後で、ブロックの中の U+2028 か U+2029 だけが、
+`{}` にした行が方向の行とつながるのを止めている場合です。
+`A : x; accDescr {`、U+2028、`} direction LR` がその例です。
 
 [test: state Unicode and tab interiors] [test: state multiline Unicode interior]
 [test: state exterior separator before a word]
 [test: state separator with comment stays written]
+[test: state: keeps U+2028 inside an empty description block after a statement on a line with a `;`]
+[test: state: keeps U+2028 inside an empty description block before a %% direction line on a `;` line]
+[test: state: prints {} for an empty description block with U+2028 on a `;` line without a direction]
+[test: state: prints {} for an empty description block with U+2028 after a transition]
 
 `:`、`:::`、`[`、`"`、語の前に立つか、行末にある U+2028 と U+2029 は、
 空白とタブと同じに印字します。
@@ -3587,7 +3837,7 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   ラベル、ノート、`as` の後の id、擬似状態の名前、
   スタイル（キーのコロンと `,` の前後の空白と、文字列、コメント、`url(` の外で、
   バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
-  `class` 文の CSS クラス、`accTitle` のテキスト。
+  `accTitle` のテキスト。
 
   [fixture: whitespace-between-tokens/style-string-runs-kept]
   [fixture: descriptions-and-labels/acc-text-runs-collapsed]
@@ -3616,6 +3866,10 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   詳しくは[行区切り文字](#行区切り文字)を参照してください。
 
 - セミコロン行かコメントで結合される領域の保護対象の文。
+  ただし、
+  ブロックの開始行のうち
+  [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+  が整形する部分は除きます。
 
   [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
@@ -3631,6 +3885,11 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
   [corpus fixture: state/header-v1]
   [fixture: indentation/header-without-v2-kept] [fixture: header/spellings-kept]
+
+`class` 文の CSS クラスも書かれたまま残します。
+`class A alpha  beta` の 2 つの空白は残ります。
+
+[fixture: whitespace-between-tokens/class-statement-class-run-kept]
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。

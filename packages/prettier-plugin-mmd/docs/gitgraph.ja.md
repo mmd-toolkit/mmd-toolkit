@@ -54,17 +54,48 @@ mermaid.js はコロンのない `gitGraph LR` を拒否するためです。
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
-隠れた YAML ブロックが前にあるコロンは、ほかのコロンと同じく除きます。
-対象にする版は、コロンの有無にかかわらず見出しを同じに読むか、
-どちらも拒否するためです。
+隠れた YAML ブロックが前にあるコロンは、通常は除きます。
 `gitGraph ---`、ブロック、`--- :` は、
 `---` のままコロンなしで印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+この形では、対象の版はコロンの有無で同じに読むか、両方を拒否します。
 見出しの綴りは、[規則 3](./printed-form.ja.md#3-綴り)が与える形です。
 mermaid.js の文書の例は、コロンなしで 30 回、コロンつきで 2 回書いています。
 
 [fixture: gitgraph/header/header-yaml-before-colon]
+
+10.9.8 は、コロン前の隠れた YAML を図のテキストとして読む場合があります。
+アクセシビリティの題と説明の最後の値を比べます。
+ブロックの中で開き、その中で閉じない文字列も比べます。
+開いたままの節ごとに、その終わりより後の本文も比べます。
+最初の文の前では、何も開いていなくてもブロックからの本文すべてを比べます。
+後の 2 つの比較には、整形の表記の書き換えを先に適用します。
+`options` の外のアクセシビリティ文とコメントを除きます。
+`options` の中では、文字列内も含め空白をすべて除きます。
+その外では、文字列の外の空白を除きます。
+ブロック以降の文字列の中身も比べます。
+表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+現れないものがあれば、違いに数えます。
+gitGraph の commit のメッセージは比べません。
+比較に違いがあれば、コロンを含めて図全体を書かれたまま残します。
+
+[fixture: gitgraph/header/header-yaml-open-id-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-tag-colon-kept]
+[fixture: gitgraph/header/header-yaml-empty-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-empty-title-before-first-commit-kept]
+[fixture: gitgraph/header/header-yaml-empty-description-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-yaml-open-description-block-colon-kept]
+[fixture: gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
+[fixture: gitgraph/header/header-colon-open-yaml-later-string-switch-kept]
+[fixture: title-and-common-values/open-yaml-later-message-switch]
+[fixture: title-and-common-values/open-yaml-later-bare-message-switch]
+
+どの比較にも違いがなければ、方向のない見出しのコロンを除きます。
+
+[fixture: gitgraph/header/header-yaml-options-colon-removed]
+[fixture: gitgraph/header/header-yaml-options-string-spaces-colon-removed]
+[fixture: gitgraph/header/header-yaml-closed-title-colon-removed]
 
 ブロックの後の、単独の行にあるコロンは、その前の改行と一緒に除くので、
 空の行は残りません。
@@ -84,8 +115,11 @@ Prettier はブロックの先頭に空行を残さないので、
 [fixture: gitgraph/header/yaml-colon-after-directive]
 [fixture: gitgraph/header/yaml-colon-after-nested-directive]
 [fixture: gitgraph/header/yaml-colon-after-unclosed-directive]
+[fixture: gitgraph/header/yaml-colon-after-unclosed-directive-and-argument]
+[fixture: gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end]
 [fixture: gitgraph/header/header-yaml-colon-on-its-own-line]
 [corpus fixture: gitgraph/header-hidden-before-colon]
+[fixture: gitgraph/header/header-yaml-read-as-text-colon-on-its-own-line]
 
 隠れた形の隙間と保護された見出し・本文の境界は保持します。
 そのような形がヘッダーの行に残す最初の文に、除くコロンが接していたときは、
@@ -173,6 +207,12 @@ flowchart と [ER 図](./er.ja.md#1-行に-1-文) と同じく、それぞれの
 引用符内のセミコロンも文字です。
 gitgraph に区切りのセミコロンはありません。
 不正な隣接文やブロック後のセミコロンはコーパスで拒否を検査し、修復しません。
+
+ヘッダーの行に書かれた文は、文字列の中の `;` のように、
+その行に `;` があるときは、その行に残ります（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: statements-one-per-line/semicolon-line-kept]
 
 [fixture: gitgraph/statements-one-per-line/eol-header-inline]
 [fixture: gitgraph/statements-one-per-line/eol-title-owns-text]
@@ -381,6 +421,10 @@ gitGraph
 バッククォート、`&`、`#`、`<` がない限り、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 それ以外の再エンコードは行いません。
 
 [fixture: gitgraph/quotes/quotes-one-form]
@@ -695,13 +739,43 @@ Db で LF 後の字下げが取り除かれるためです。
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
-整形器は、
-テキストの行末のほかの空白（たとえば no-break space）を書かれたまま残し、
-最後の行の行末では落とします。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときと、
+その `;` の後に U+2028 か U+2029 があるときと、
+`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
+ブロックを書かれたまま残します。
+また、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときも、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 最後でない行の行末の no-break space を空白に替えると、
 対象にする版の一部は図の説明を別のものにして描くので、
 その文字を残します（詳しくは
@@ -714,7 +788,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
+最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 空白だけの内側は、囲む空白を要する本文がないため `{}` と印字します。
@@ -727,9 +801,19 @@ Prettier は、何も入っていない波括弧を、
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
+[test: accessibility blocks: gitgraph runs before an ignored semicolon that text follows]
+[test: accessibility blocks: gitgraph runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: gitgraph runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: gitgraph no-break space before a comment line stays]
+[test: accessibility blocks: gitgraph no-break space before a directive line after text stays]
+[test: accessibility blocks: gitgraph no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: gitgraph no-break space on the line of the brace before a comment line]
+[fixture: gitgraph/title-and-common-values/block-run-before-ignored-semicolon]
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
 [fixture: gitgraph/title-and-common-values/description-opener-directive]
+[test: accessibility blocks: gitgraph line joined by a comment line keeps its spaces]
+[test: accessibility blocks: gitgraph line joined by a comment line before the brace]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed]
 [fixture: title-and-common-values/empty-whitespace-interiors]
@@ -743,19 +827,23 @@ Prettier は、何も入っていない波括弧を、
 [fixture: title-and-common-values/block-trailing-semicolon]
 [fixture: title-and-common-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: gitgraph no-break-space-at-line-ends]
+[test: accessibility blocks: gitgraph line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: gitgraph line-separator-after-the-opening-brace]
+[test: accessibility blocks: gitgraph no-break-space-before-brace-one-space]
 [test: accessibility blocks: gitgraph whitespace-before-line-separators-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-run-collapsed]
+[test: accessibility blocks: gitgraph whitespace-at-the-end-of-the-text]
 
 コメントやディレクティブだけのブロックも注釈類を残します。
 フロントマターの代替の扱いを含む反復・空値・出現位置を保持します。
 固定した文法では、空行・コメント・ディレクティブを挟んでも、
 行形式は次の物理行を取り込みません。
-対象にする版のうち最も古い版は、
-空の `accTitle:` または `accDescr:` の後の文を値として読みます。
-そのため、その文と、`accTitle` の値の後の `%%` か `%%{}%%` の前の空白、
-そうした `%%` が続くときの、値の終わりの、
-行の規則が無視する `;` の両側の空白は、書かれたまま残します。
+対象にする版のうち最も古い版は、空の `accTitle:` または `accDescr:` の後の、
+空行・コメント行・ディレクティブを除いた次の行を値として読みます。
+そのため、文のその行の部分と、
+`accTitle` の値の後の `%%` か `%%{}%%` の前の空白、そうした `%%` が続くときの、
+値の終わりの、行の規則が無視する `;` の両側の空白は、書かれたまま残します。
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 と
@@ -766,6 +854,7 @@ Prettier は、何も入っていない波括弧を、
 
 [fixture: gitgraph/title-and-common-values/title-trim]
 [fixture: gitgraph/title-and-common-values/acc-value-on-next-line-kept]
+[fixture: gitgraph/option-colons/statement-after-unread-acc-descr-and-space-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-percent-gap-kept]
 [fixture: gitgraph/title-and-common-values/block-then-comment-kept]
 [corpus fixture: gitgraph/title-next-line]
@@ -799,6 +888,116 @@ Prettier は、何も入っていない波括弧を、
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-directive-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
+
+10.9.8 は `accTitle:%% note` の `%% note` を題として読みます。
+そのため次の行の `accDescr:` は説明を始めます。
+その次の `commit  id:"c"` は行全体が説明になるので、`id` の前の空白 2 つを残し、
+引用符をコロンに接したままにします。
+
+[fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
+[fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
+
+gitGraph は、次の 3 つの場所のうち最初のものから、その前の文との間にある空行、
+コメント、ディレクティブも含めて、テキストの末尾までを書かれたまま残します。
+そこでは、どの後続行が値になるか、除去でどの文が消えるかは判断しません。
+
+- ディレクティブを取り除いた後にディレクティブが残る場合。
+  `%%{%%{x}%%y}%%` の `%%{y}%%` がその例です。
+  それがある行から残します。
+  `%%{}%%` はディレクティブではないので、何も残しません。
+
+  [test: gitgraph: unparsed removal after an empty accessibility line]
+  [test: gitgraph: later statements after an unparsed removal]
+  [test: gitgraph: a statement the second removal takes]
+  [test: gitgraph: a statement the second removal takes over a line feed]
+
+- 10.9.8 が隠れた YAML のブロックを図の本文として読む場合。
+  その中で文字列が開いたままになることがあります。
+  `accDescr {` がブロックの終わりでも開いていることもあります。
+  `options` の区間も同じです。
+  コメントの中の `"` と、アクセシビリティの文の値の中の `"` は、
+  文字列を開きません。
+  `options` から `end` までの中の `"` も開きません。
+  その版がそう読むのは、そのブロックか上のブロックの開きの `---` を、
+  目印として読まない場合です。
+  値のない `accTitle:` か `accDescr:` の `:` の後で、
+  その版が最初に読む行に `---` がある場合で、
+  `accTitle:%%{}%% ---` のように `:` と同じ行も含みます。
+  `%%{}%% ---` のように行の `---` の前に `%%` が残る場合も、
+  その版はコメントとして読みます。
+
+  [fixture: title-and-common-values/quoted-yaml-kept]
+  [fixture: title-and-common-values/quoted-yaml-on-a-directive-line-kept]
+  [fixture: title-and-common-values/quoted-yaml-quote-in-a-comment-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-options-string-kept]
+  [fixture: title-and-common-values/quoted-yaml-quote-in-options-spaced]
+  [fixture: title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
+
+  ブロックは、最初に本文として読むものから一続きに読みます。
+  後のブロックの先頭から読み直しません。
+  文字列や区間が開いたままなら、次の比較で違いがないときだけ、
+  通常の配置を印字します。
+  違いがあれば、その版の図が変わりうるためです。
+  同じでなければ、何かが開いたままの最初のブロックから末尾まで残します。
+  その範囲の説明ブロックは、`accDescr:` に書き換えません。
+
+  - アクセシビリティの題と説明。
+    題は最後の `accTitle`、説明はテキストのある最後の `accDescr` で、
+    図に出るのはこの 2 つです。
+    両端の空白を除き、空白の連続を空白 1 つにして比べます。
+
+    [fixture: title-and-common-values/open-yaml-drawn-common-values-formatted]
+    [fixture: title-and-common-values/open-yaml-description-before-later-description-spaced]
+
+  - 開いたままの区間ごとの、区間の終わりより後の部分。
+    アクセシビリティの文、コメント、文字列の外の空白は除いて比べます。
+    ブランチ名のように、整形が変える表記は違いに数えません。
+
+    [fixture: title-and-common-values/open-yaml-description-later-block-kept]
+    [fixture: title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
+    [fixture: title-and-common-values/quoted-yaml-after-open-description-block-spaced]
+    [fixture: title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
+    [fixture: title-and-common-values/open-yaml-description-branch-respelled]
+    [fixture: title-and-common-values/open-yaml-options-later-end-kept]
+    [fixture: title-and-common-values/quoted-yaml-after-open-options-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-in-string-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-inside-value-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-before-present-end-spaced]
+    [fixture: title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
+    [fixture: title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+    [fixture: title-and-common-values/open-yaml-options-end-in-description-kept]
+
+  - ブロックの中で開き、その中で閉じない文字列。
+
+    [fixture: title-and-common-values/quoted-yaml-kept]
+
+  - そのブロック以降で読む文字列の中身。
+    後で開く文字列も含みます。
+    表記を書き換えた後の中身が、元の文字列の中に同じ順で現れるかを比べます。
+    現れないものがあれば、違いに数えます。
+    gitGraph の commit のメッセージは描かれないので、比べません。
+
+    [fixture: title-and-common-values/open-yaml-later-string-switch-kept]
+
+- 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
+  ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。
+  その行の後から残します。
+  10.9.8 はその後を別の区切りで読むので、閉じの引用符が文字列を開いたり、
+  行の途中で `accTitle:` が始まったりします。
+
+  [fixture: title-and-common-values/string-acc-title-continuation-kept]
+  [fixture: title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
+  [fixture: title-and-common-values/string-acc-descr-continuation-kept]
+  [fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
+  [fixture: title-and-common-values/string-acc-descr-line-continuation-kept]
+  [fixture: title-and-common-values/string-acc-title-in-mid-line-kept]
+  [fixture: title-and-common-values/switch-in-kept-rest-as-written]
+
+詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
+を参照してください。
 
 `accTitle:` か `accDescr:` の行で、値が U+2028 か U+2029 で終わり、
 コメントの領域が続き、その後に `%%` だけの行があるものは、
@@ -843,6 +1042,73 @@ gitGraph の title はそう読まれません。
 ```mmd
 gitGraph
   title A B C
+```
+
+### Escaped quotes
+
+10.9.8 は文字列の中の逃がしを読みません。
+10.9.8 は、逃がした `"` も含めて最初の `"` で文字列を閉じます。
+後ろは別の区切りで読みます。
+そこで空白を変えると、描くものが変わることがあります。
+10.9.8 が開き、逃がした引用符で閉じる最初の文字列を探します。
+その後が行の終わり、コメント、項目の名前なら、後ろを書かれたまま残します。
+残す範囲は、10.9.8 がその文字列を開く文からです。
+項目名は `id:`、`msg:`、`tag:`、`type:`、`parent:`、`order:` です。
+大文字小文字は問いません。
+引用符は、隠れた YAML とディレクティブとコメント行を除いた本文で探します。
+
+[fixture: gitgraph/escaped-quotes/line-end-kept]
+[fixture: gitgraph/escaped-quotes/comment-after-kept]
+[fixture: gitgraph/escaped-quotes/comment-then-escaped-quote-kept]
+[fixture: gitgraph/escaped-quotes/option-after-kept]
+[fixture: gitgraph/escaped-quotes/option-in-capitals-kept]
+[fixture: gitgraph/escaped-quotes/quote-joined-by-a-removal-kept]
+[fixture: gitgraph/escaped-quotes/name-with-options-kept]
+[fixture: gitgraph/escaped-quotes/quote-opened-in-an-earlier-statement-kept]
+
+次の場合、この文字列は飛ばします。
+後の行で 2 つの読みが一致するためです。
+引用符の後で 10.9.8 がコメントを読み、木の文字列が同じ行の 1 つの `"` で閉じて、
+後にコメントしかない場合。
+引用符の後の同じ行に何もないか、`"` のないコメントだけが続き、
+木の文字列が後の行の 1 つの `"` で閉じて、その行の `"` の後に何もなく、
+そこまでを 10.9.8 がアクセシビリティの文とコメントだけとして読む場合。
+どちらも、`"` は逃がしがなく、前に `%%` がないものに限ります。
+
+[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-quote-spaced]
+[fixture: gitgraph/escaped-quotes/percent-comment-before-accessibility-line-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-empty-line-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-another-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-block-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-statement-kept]
+
+`"` の前に `%%` がある場合は、整形後も同じ図でも残します。
+
+[fixture: gitgraph/escaped-quotes/comment-mark-before-quote-kept]
+
+10.9.8 がその先を拒否する場合は、必要より多く残します。
+
+その引用符の後の同じ行にほかのものが続く場合もあります。
+その場合、10.9.8 は整形の前も後も図を拒否します。
+どの文字列も何も残しません。
+
+[fixture: gitgraph/escaped-quotes/word-after-spaced]
+
+入力（エスケープ表記）:
+`"gitGraph\ncommit   id:\"a\"\ncommit   id:\"F\\\"\ncommit   id:\"\ncheckout main\ncommit   id:\"\naccDescr: \"\n"`。
+
+出力
+([escaped-quotes/line-end-kept-output.mmd](../tests/fixtures/gitgraph/escaped-quotes/line-end-kept-output.mmd)):
+
+```mmd
+gitGraph
+  commit id: "a"
+commit   id:"F\"
+commit   id:"
+checkout main
+commit   id:"
+accDescr: "
 ```
 
 ### Multiline values

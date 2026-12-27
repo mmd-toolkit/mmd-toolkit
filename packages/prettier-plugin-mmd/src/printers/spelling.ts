@@ -5,19 +5,26 @@ import type {
   Range,
   Token,
 } from "@mmd-toolkit/ast"
+import { findKeptTailStart } from "./acc-value-join.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
 import { findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import {
-  directionsKeptAsTD,
+  isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
 } from "./flowchart-clusters.ts"
 import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
-import { isAfterUnclosedDirective, joinsNextLine } from "./kept-lines.ts"
+import {
+  editsChangeSemicolons,
+  isAfterUnclosedDirective,
+  joinsNextLine,
+  lineStartOf,
+  omittedEbnfColonsOf,
+} from "./kept-lines.ts"
 import {
   erClassKeywordSpellings,
   erStyleKeywordSpellings,
@@ -27,6 +34,7 @@ import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
+import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
@@ -36,6 +44,7 @@ import {
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
+  previousRead,
   skipRemovedBeforeLineRule,
   textRead,
   textReadBeforeLineRule,
@@ -48,6 +57,13 @@ import {
 export interface Respelling {
   readonly end: number
   readonly text: string
+  /**
+   * Whether it applies only where the text is formatted, not where it is
+   * printed as written, which keeps the whitespace around it: it is applied to
+   * a text of exactly its own range, as an atom of a formatted line is, and not
+   * inside a longer text.
+   */
+  readonly formattedOnly?: boolean
 }
 
 /**
@@ -284,6 +300,8 @@ interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
   /** The offsets of `byStart` in source order. */
   readonly starts: readonly number[]
+  /** Whether a text with a tag needs a second layout with its written quotes. */
+  readonly movesOrRemovesQuotes: boolean
 }
 
 const respellingsOfSource = new WeakMap<Source, SourceRespellings>()
@@ -501,8 +519,23 @@ export function findRespellings(
   return respellingsOf(source).byStart
 }
 
+/**
+ * A copy of the source whose layout writes every spelling as written, for a
+ * step before layout that changes only where lines end. The spelling of the
+ * text it writes is then decided once, when that text is printed.
+ */
+export function withWrittenSpellings(source: Source): Source {
+  const written = { ...source }
+  respellingsOfSource.set(written, {
+    byStart: new Map(),
+    starts: [],
+    movesOrRemovesQuotes: false,
+  })
+  return written
+}
+
 /** The respellings of a source, found once, with their offsets in order. */
-function respellingsOf(source: Source): SourceRespellings {
+export function respellingsOf(source: Source): SourceRespellings {
   let found = respellingsOfSource.get(source)
   if (found === undefined) {
     const map = new Map<number, Respelling>()
@@ -525,7 +558,20 @@ function respellingsOf(source: Source): SourceRespellings {
     findFrameNumberRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
-    found = { byStart: map, starts: [...map.keys()].sort((a, b) => a - b) }
+    // No spelling is replaced in the text that is kept to its end (see
+    // `findKeptTailStart`).
+    const tailStart = findKeptTailStart(source)
+    if (tailStart !== undefined)
+      for (const start of map.keys()) if (start >= tailStart) map.delete(start)
+    // Decide added quotes with all the other respellings in place.
+    const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
+    if (source.quoteMarks !== undefined)
+      markRespelledQuotes(source, map, source.quoteMarks)
+    found = {
+      byStart: map,
+      starts: [...map.keys()].sort((a, b) => a - b),
+      movesOrRemovesQuotes,
+    }
     respellingsOfSource.set(source, found)
   }
   return found
@@ -547,13 +593,11 @@ function findDirectionStatementRespellings(
       node.type === "AgentflowDirectionStatement",
   )
   if (statements.length === 0) return
-  const kept = directionsKeptAsTD(source)
   for (const statement of statements) {
     if (
       (statement.type !== "FlowchartDirectionStatement" &&
         statement.type !== "AgentflowDirectionStatement") ||
-      statement.direction !== "TD" ||
-      kept.has(statement.range[0])
+      !isDirectionRespelledAsTB(source, statement)
     )
       continue
     // The value is the first token `TD` after the text that mermaid.js does
@@ -600,6 +644,7 @@ function findTokenRespellings(
     subgraphs,
   )
   const tokens = source.root.tokens
+  const omittedColons = omittedEbnfColonsOf(source)
   const headerIndex = tokens.findIndex((token) => token.type === "Keyword")
   // The direction of a header is the keyword that follows it.
   const headerEnd = tokens[headerIndex]?.range[1]
@@ -625,7 +670,8 @@ function findTokenRespellings(
   // (docs/compatibility.md, The colon after a header; Forms kept for versions
   // of mermaid.js that count). A hidden YAML block between them does not keep
   // it: the versions that count read the header the same with the colon and
-  // without it, or reject both.
+  // without it, or reject both. Where 10.9.8 reads the block as text, the text
+  // is compared as a whole (see `readOpenYaml`).
   const afterHeader = tokens.findIndex(
     (token, index) =>
       index > headerIndex &&
@@ -690,9 +736,15 @@ function findTokenRespellings(
         text === ":" &&
         !isTouchedAfter(source, token.range[1]) &&
         (type === "gitGraph" ||
-          !keepsColonAfterUnclosedDirective(source, token.range[0]))
+          !(
+            keepsColonAfterUnclosedDirective(source, token.range[0]) ||
+            keepsColonOnKeptLine(source, token.range[0])
+          ))
           ? ""
-          : punctuationAliases[type]?.[text]
+          : // A `::=` whose colons the line rule needs stays as written.
+            text === "::=" && !omittedColons.has(token.range[0])
+            ? undefined
+            : punctuationAliases[type]?.[text]
     } else if (
       token.type === "String" &&
       singleQuoteTypes.has(type) &&
@@ -722,11 +774,27 @@ function findTokenRespellings(
 function isTouchedAfter(source: Source, offset: number): boolean {
   const position = skipRemovedBeforeLineRule(source, offset)
   return (
-    source.text[position] === ";" ||
+    source.keepsHeaderColon === true ||
+    (source.text[position] === ";" &&
+      !isDecidedAfterPrinting(source, offset)) ||
     source.text[position] === "-" ||
     // A directive that is not closed takes the line break, so the next
     // statement follows the colon directly, and the line cannot be split.
     joinsNextLine(source, offset)
+  )
+}
+
+/**
+ * Whether the printed text decides a header colon that a directive parts from
+ * the `;` after it: in a cynefin diagram a space may be printed before the
+ * directive. The header printer keeps the colon where the `;` still follows
+ * the header word (`keepsHeaderColon`, docs/compatibility.md, The colon after
+ * a header).
+ */
+function isDecidedAfterPrinting(source: Source, offset: number): boolean {
+  return (
+    source.root.body.type === "CynefinDiagram" &&
+    source.text.startsWith("%%{", offset)
   )
 }
 
@@ -754,6 +822,36 @@ function findRightOfRespellings(
       }
     }
   }
+}
+
+/**
+ * Whether the colon of a radar or cynefin header at `offset` stays because its
+ * line would read otherwise without it: the line rule would read a `;` that it
+ * ignores (common.md, The `style` and `classDef` lines), which neither diagram
+ * type accepts, or a statement could join the header where a directive that is
+ * not closed stands before the colon, with at most whitespace and other
+ * directives between them, on a line kept as written
+ * (docs/compatibility.md, The colon after a header).
+ */
+function keepsColonOnKeptLine(source: Source, offset: number): boolean {
+  const line = lineStartOf(source, offset)
+  let previous = previousRead(source, offset)
+  while (isWhitespace(source.text[previous]))
+    previous = previousRead(source, previous)
+  return (
+    (source.verbatimDescriptionLines?.has(line) === true &&
+      source.root.directives.some(
+        ({ range, closed }) =>
+          !closed && range[0] > previous && range[1] <= offset,
+      )) ||
+    editsChangeSemicolons(
+      source,
+      line,
+      [{ range: [offset, offset + 1], replacement: "" }],
+      () => true,
+      () => false,
+    )
+  )
 }
 
 /**
@@ -972,6 +1070,13 @@ export function writtenWithRespellings(
   let at = start
   for (let index = low; index < starts.length && starts[index] < end; index++) {
     const respelling = byStart.get(starts[index])!
+    if (respelling.formattedOnly === true) {
+      // A label printed as an atom of its own gets the spaces of the
+      // formatted link. Inside a larger stretch it keeps its written gaps.
+      if (starts[index] === start && respelling.end === end)
+        return respelling.text
+      continue
+    }
     if (respelling.end > end) break
     text += source.text.slice(at, starts[index]) + respelling.text
     at = respelling.end

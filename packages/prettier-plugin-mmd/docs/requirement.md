@@ -35,9 +35,9 @@ default.
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 The indentation written in the input is not kept. Whitespace at the start of a
-line is nothing to mermaid.js, so the printer chooses the indentation from the
-structure alone, and one rule per level prints the same text whatever the input
-was indented with.
+line of a statement is nothing to mermaid.js, so the printer chooses the
+indentation from the structure alone, and one rule per level prints the same
+text whatever the input was indented with.
 
 [fixture: indentation/written-indentation-dropped]
 
@@ -52,9 +52,10 @@ states.
 
 [fixture: indentation/description-block-lines-kept]
 
-The one exception is an `accTitle` or `accDescr` statement that holds a
-direction, which keeps the first column (see
-[Accessibility statements](#accessibility-statements)).
+The exceptions are an `accTitle` or `accDescr` statement that holds a direction,
+which keeps the first column (see
+[Accessibility statements](#accessibility-statements)), and a directive line
+after a name or value `title` (see [Directives](#directives)).
 
 Input
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -136,10 +137,18 @@ and indents other structural continuations one level inside the keyword.
 
 [fixture: multi-line-statements/header-directive-continuation]
 
-The `{` stands after one space also where the name is unquoted, since a space is
-needed there anyway, so the statement has one form.
+The space before `{` also stands after an unquoted name, except for `title`.
 
 [fixture: bodies/opening-brace-after-one-space]
+
+The `{` touches an unquoted `title` in any letter case, whether it is the name,
+as in `element title{` and `requirement title{`, or the last class, as in
+`element e:::abc, TITLE{`. With a space, mermaid.js reads `title`, the space and
+the `{` as a title, which the grammar rejects (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: bodies/title-as-element-name] [fixture:
+bodies/title-as-requirement-name] [fixture: bodies/title-as-last-class]
 
 The keyword of a requirement is one of six kinds, printed in the case that the
 examples in the documentation of mermaid.js use (`FUNCTIONALREQUIREMENT` is
@@ -166,7 +175,8 @@ no blank lines between its required opening and closing brace lines.
 
 [fixture: bodies/empty-body-on-two-lines]
 
-Empty lines at the start and the end of a body are dropped too (see
+Empty lines at the start and the end of a body are dropped too, except the one
+that keeps the line after a `title` from being read as a title (see
 [Blank lines](#blank-lines)). Prettier removes blank lines at block edges under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); the same rule
 removes blank lines immediately inside a body's opening and closing braces.
@@ -419,8 +429,8 @@ every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, one space between a keyword and its name in requirement and element
-headers, as Prettier prints `return  x` as `return x;`, and the space before
-their opening brace.
+headers, as Prettier prints `return  x` as `return x;`. For the space before the
+opening brace, see [Bodies](#bodies).
 
 [fixture: names/inner-whitespace-kept] [fixture: names/outer-whitespace-dropped]
 
@@ -481,16 +491,24 @@ requirementDiagram
 ### Relationship spacing
 
 A relationship has one space between its units: the left name, the `-` or `<-`,
-the relation, the `->` or `-`, and the right name, however it was written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs on each side of another mark between two things, as Prettier
-prints `x = a+b` as `x = a + b;`. The documentation of mermaid.js writes the
-units apart, and an unquoted name ends before the `-`, so the space does not
-change the name.
+the relation, the `->` or `-`, and the right name, except after an unquoted
+`title`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space for spaces and tabs on each side of another mark between two things, as
+Prettier prints `x = a+b` as `x = a + b;`. The documentation of mermaid.js
+writes the units apart, and an unquoted name ends before the `-`, so the space
+does not change the name.
 
 [fixture: relationship-spacing/spaces-and-touching] [fixture:
 relationship-spacing/one-space-between-units] [fixture:
 relationship-spacing/string-names]
+
+The first mark touches the left name when it is an unquoted `title`, as in
+`title- satisfies -> b` and `title<- copies - a`. With a space there, mermaid.js
+reads the relationship as a title and rejects it (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: relationship-spacing/title-as-left-name] [fixture:
+relationship-spacing/title-as-left-name-reverse]
 
 The direction of the arrow is kept: `b <- copies - a` is not printed as
 `a - copies -> b`, the same relationship with the two names in the other order.
@@ -1044,7 +1062,7 @@ between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs on each side of a keyword between two things and between a
 keyword and what it takes; the value `lr` is printed `LR`; the other values keep
-the case in which they are written, since the examples use only `LR` (see
+the case in which they are written (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: direction/spacing] [fixture: direction/spaces-around] [fixture:
@@ -1052,22 +1070,189 @@ direction/text-kept] [fixture: direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture:
 direction/case-one-form]
 
-A value written on a later line is printed after `direction` on one line.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs between `direction` and its value, as Prettier prints
-`return  x` as `return x;`. Rules 1 to 3 give a line break there no form, and
+A U+2028 or U+2029 in a direction line whose value is taken stays where the text
+after it, up to the next U+2028, U+2029, or line break, holds `direction` and
+then a value that mermaid.js tries before the value of the line, also where the
+whitespace between the two holds a line break, a U+2028, or a U+2029. Directives
+are left out. mermaid.js tries `TB`, `BT`, `RL`, and `LR` in this order, in any
+case, and the first of them that the line holds gives the direction. With a
+space in place of the character, `direction LR`, U+2028, and `[direction TB]`
+would give the direction `TB`.
+
+[test: requirement: U+2028 in a direction line before a value that is tried
+first, in a requirement diagram] [test: requirement: U+2029 in a direction line
+before a value that is tried first, in a requirement diagram] [test:
+requirement: U+2028 in a direction line before `BT`, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before `RL`, in a requirement
+diagram] [test: requirement: U+2028 in a direction line before a value in lower
+case, in a requirement diagram] [test: requirement: U+2028 in a direction line
+before a `direction` whose value stands after another U+2028, in a requirement
+diagram] [test: requirement: U+2028 in a direction line before a `direction`
+that holds a directive, in a requirement diagram] [test: requirement: U+2028 in
+a direction line before a value that is tried later, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before the same value, in a
+requirement diagram] [test: requirement: U+2028 in a direction line before a
+value past the next U+2028, in a requirement diagram] [test: requirement: U+2028
+in a direction line before a `direction` whose value stands after a U+2029, in a
+requirement diagram] [test: requirement: U+2028 in a direction line before a
+value past the next U+2029, in a requirement diagram] [test: requirement: U+2028
+in a direction line before a value past the next line break, in a requirement
+diagram] [test: requirement: U+2028 in a direction line before a `direction`
+whose value stands after a line break, in a requirement diagram]
+
+The value of a direction line is taken where no other direction line follows it
+in the diagram. A direction line that starts with `%%` and is printed on a line
+of its own, where it is a comment (see
+[Statements one per line](#statements-one-per-line)), is not counted. Where it
+is printed so because the space gives the line before it its value, that line is
+printed with the space. Elsewhere this does not apply.
+
+[test: requirement: U+2028 in a direction line that another follows, in a
+requirement diagram] [test: requirement: U+2028 in a direction line that follows
+another, in a requirement diagram] [test: requirement: two direction lines with
+a U+2028 that a third follows, in a requirement diagram] [test: requirement:
+U+2028 in a direction line that another with a U+2028 follows, in a requirement
+diagram] [test: requirement: U+2028 in a direction line before a `%%` line that
+is printed as a comment, in a requirement diagram] [test: requirement: U+2028 in
+a direction line before a `%%` line that stays on its line, in a requirement
+diagram] [test: requirement: puts a direction line that starts with %% on a line
+of its own where a space gives its value to the line before]
+
+It does not apply either where the gap between `direction` and the value is not
+printed on one line, as where a comment line stands there, or a directive with a
+line break beside it, or where a U+2028 or U+2029 stays there: what starts at
+the first `direction` cannot reach the later one across it. A line break inside
+a directive does not count, since mermaid.js removes the directive before it
+reads the line. A line break there that is printed as a space, with the U+2028
+and U+2029 beside it, does not stop the line.
+
+[test: requirement: U+2028 in a direction line after a kept U+2028 before its
+value, in a requirement diagram] [test: requirement: U+2028 in a direction line
+after a comment line before its value, in a requirement diagram] [test:
+requirement: U+2028 in a direction line after a U+2028 and a line break before
+its value, in a requirement diagram] [test: requirement: U+2028 in a direction
+line after a line break before its value, in a requirement diagram] [test:
+requirement: U+2028 in a direction line after a directive and a line break
+before its value, in a requirement diagram] [test: requirement: U+2028 in a
+direction line after a U+2029, a directive, and a line break before its value,
+in a requirement diagram] [test: requirement: U+2028 in a direction line after a
+directive before its value, in a requirement diagram] [test: requirement: U+2028
+in a direction line after a directive that holds a line break before its value,
+in a requirement diagram] [test: requirement: U+2029 in a direction line after a
+line break that a semicolon keeps before its value, in a requirement diagram]
+
+A value written on a later line is printed after `direction` on one line, save
+where one line would give another direction or let the statement take a later
+line, as said below. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space for spaces and tabs between `direction` and its value, as
+Prettier prints `return  x` as `return x;`. Rules 1 to 3 give a line break there
+no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: direction/value-on-next-line-joined]
 
-A direction line with a comment, or a directive that starts a line, keeps its
-line breaks and indents structural continuations one level deeper; a line break
-after a directive that ends a line is joined (see
+The line breaks between `direction` and the value stay where one line would give
+another direction: where the text from the value up to the next U+2028, U+2029,
+or line break holds `direction` and then a value that mermaid.js tries before
+the value of the line, also where the whitespace between the two holds a line
+break, a U+2028, or a U+2029. Directives are left out. The lines that stay take
+the usual continuation indentation, without spaces or tabs at their ends. So
+`direction`, a line break, and `LR direction TB` is printed on two lines, since
+`direction LR direction TB` gives the direction `TB`, while `TB direction LR` on
+the later line is joined.
+
+[fixture: direction/value-before-one-tried-first-kept] [fixture:
+direction/value-before-one-tried-later-joined] [fixture:
+direction/value-before-one-tried-first-on-a-later-line-kept] [fixture:
+direction/value-before-one-tried-first-after-an-empty-line-kept] [fixture:
+direction/value-before-one-tried-first-with-a-directive-kept] [fixture:
+direction/value-before-one-tried-first-with-a-semicolon-kept] [fixture:
+direction/value-before-one-tried-first-after-a-description-block-kept] [test:
+requirement: U+2028 after the value on a later line, before a `direction` with a
+value that is tried first, in a requirement diagram] [test: requirement: U+2029
+past a `direction` with a value that is tried first on the line of the value, in
+a requirement diagram]
+
+They are not kept for the direction where the line does not give it: where
+another direction line follows among the statements of the diagram and where the
+line starts with `%%` and is printed as a comment. The last direction line gives
+the direction, also one that starts with `%%`: it stays on its line where the
+direction would change without it (see
+[Statements one per line](#statements-one-per-line)).
+
+[fixture: direction/value-that-a-later-direction-follows-joined] [fixture:
+direction/value-before-a-percent-line-with-its-value-joined] [fixture:
+direction/value-before-a-percent-line-with-the-joined-value-joined] [fixture:
+direction/value-before-a-percent-line-with-a-third-value-joined] [fixture:
+direction/value-before-a-percent-line-on-a-semicolon-line-joined] [fixture:
+direction/percent-value-before-one-tried-first-that-is-a-comment-joined]
+[fixture:
+direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
+[fixture:
+direction/percent-value-before-one-tried-first-after-a-description-block-kept]
+
+The line breaks between `direction` and the value also stay where one line would
+let a `direction` on the line of the value take a later line: where only
+whitespace and comment lines stand between that `direction` and a value on a
+later line that is, in any case, the value of the statement or one that
+mermaid.js tries before it, and no U+2028 or U+2029 stands between the value of
+the statement and that `direction`. Directives and a `;` that the line rule
+ignores are left out. On one line, mermaid.js would read the value on the later
+line as the direction, together with the rest of its line, so what that line
+states would be lost or the direction would change. This holds for every
+direction statement, also one that is not the last. A line that starts with `%%`
+and is printed as a comment takes no later line, so it is joined. So
+`direction`, a line break, `LR direction`, a line break, and a relationship that
+starts with `LR` keeps its line breaks, while `TB direction` in the place of
+`LR direction` is joined, since mermaid.js tries `TB` first.
+
+[fixture: direction/value-before-a-later-line-with-the-same-value-kept]
+[fixture:
+direction/value-before-a-later-line-with-the-same-value-in-lower-case-kept]
+[fixture:
+direction/value-before-a-later-line-with-one-tried-first-that-a-direction-follows-kept]
+[fixture: direction/value-before-a-later-line-with-one-tried-later-joined]
+[fixture: direction/value-before-the-same-value-after-an-empty-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-comment-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-directive-line-kept]
+[fixture: direction/value-before-the-same-value-after-an-ignored-semicolon-kept]
+[fixture:
+direction/value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture:
+direction/value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
+[fixture:
+direction/value-before-text-and-a-later-line-with-the-same-value-joined]
+[fixture: direction/value-before-a-direction-at-the-end-of-the-text-joined]
+[fixture: direction/percent-value-before-a-later-line-with-the-same-value-kept]
+[fixture:
+direction/percent-value-before-a-later-line-before-a-percent-line-kept]
+[fixture:
+direction/percent-value-before-a-later-line-with-the-same-value-that-is-a-comment-joined]
+[test: requirement: U+2028 past the `direction` that ends the line of the value,
+before a later line with that value, in a requirement diagram] [test:
+requirement: U+2029 past the `direction` that ends the line of the value, before
+a later line with that value, in a requirement diagram] [test: requirement:
+U+2028 before the `direction` that ends the line of the value, before a later
+line with that value, in a requirement diagram] [test: requirement: U+2029
+before the `direction` that ends the line of the value, before a later line with
+that value, in a requirement diagram]
+
+A direction line with a comment, or a directive that starts a line after the
+line of `direction`, keeps its line breaks and indents structural continuations
+one level deeper; a line break after a directive that ends a line stays too (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+Lines that a comment line after U+2028 or U+2029 joins stay as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A directive between two units has a space on each side where the ordinary gap
 has a space, as under [flowchart](./flowchart.md#directives).
 
-[fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/directive-and-comment-line-kept] [fixture:
+direction/value-on-next-line-after-directive-before-direction-joined] [fixture:
+direction/directive-at-line-end-kept] [fixture:
+direction/value-on-next-line-before-directive-joined] [fixture:
+direction/directive-at-the-start-of-the-value-line-kept] [test: U+2028 and a
+comment line between direction and its value] [test: U+2029 and a comment line
+between direction and its value]
 
 The rule of the lexer for a direction line takes the whole line, so a
 relationship that ends with `direction LR` is a direction line with the text
@@ -1164,6 +1349,16 @@ statements-one-per-line/continued-with-directive-at-line-start-kept] [fixture:
 statements-one-per-line/continued-on-semicolon-line-kept] [fixture:
 statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 
+In `style r fill:#f00;"r"`, the `#` stays next to the colon. With the space that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts after the colon,
+the
+[line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines) no
+longer removes the `;`, and some of the versions that count reject
+`style r fill: #f00;"r"` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+
 A directive that ends a line of such a statement does not keep that line break
 (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
@@ -1205,16 +1400,17 @@ requirement/statements-one-per-line/continued-semicolon-class-with-percent-then-
 [test:
 requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
-A line that holds a kept `;` keeps its statements together: the line rule of
-mermaid.js removes the last `;` of a line that holds `style`, a `:` after it,
-and a `#` after that, and moving a statement to a line of its own makes the rule
-stop ignoring a `;`, or ignore another. In
-`a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g`, the target of
-the second relationship is `fg`, while on a line of its own `f;g` is the target
-`f;g`. So the statements of such a line stay on it, with the whitespace between
-them formatted as anywhere else, and the kept `;` stays as written. A dropped
-style terminator lets a preceding block closer and the style move to separate
-lines.
+A line that holds a kept `;` keeps its statements together. Where `style`, `:`,
+and `#` occur in that order with no whitespace between the `:` and the `#`, the
+line rule of mermaid.js removes the last `;` after the `#`. Moving a statement
+to a line of its own can therefore make the rule stop ignoring a `;` or ignore
+another. In `a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g`, the
+target of the second relationship is `fg`, while on a line of its own `f;g` is
+the target `f;g`. So the statements of such a line stay on it, with the
+whitespace between them formatted as anywhere else, and the kept `;` stays as
+written. A dropped style terminator lets a preceding block closer and the style
+move to separate lines. For a `;` inside a closed directive, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/dropped-style-terminator-splits-line]
@@ -1328,10 +1524,96 @@ requirementDiagram
   a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g
 ```
 
+A direction statement whose text before `direction` starts with `%%`, as the
+`%% direction LR` after a description block does, is a comment at the start of a
+line, which mermaid.js removes. Such a statement stays on the line of the
+statement before it, and that line keeps its statements together, in two cases:
+where a comment line stands in it, or a line break between `direction` and the
+value stays, as one that follows a directive there, directly or after spaces and
+tabs, since what follows would stay behind where the first line is a comment,
+and where it is the last direction statement of the diagram and the direction
+would change without it. A line break inside a directive does not count for the
+first case, since mermaid.js removes the directive before the comment line. A
+line break between `direction` and the value that does not stay is printed as a
+space, with the directives there as written, also where the statement goes to a
+line of its own. The direction does not change where the direction statement
+before it that stays a statement gives the same value as it is printed, or gives
+it once a U+2028 or U+2029 after its value is printed as a space, where the
+other rules print it so; in the second case the space is printed (see
+[Direction](#direction)). The line break between `direction` and the value of
+that statement counts as it is printed: it stays where another rule keeps it, as
+beside an ignored `;`, and where one line would take a later line (see
+[Direction](#direction)), and is joined in the other cases. Elsewhere this rule
+keeps nothing, and a statement that no other rule keeps goes to a line of its
+own, which draws the same. A direction statement on a line that a comment or a
+directive joins to another line stays there, and counts for that question. A
+direction statement that follows a description block that is printed with the
+`:` goes to a line of its own instead, and does not count for it. mermaid.js
+removes no comment line that starts with `%%{`, so a text that still starts so
+once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
+line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
+U+2029 is printed as written where `{}` would join the line with a direction
+line (see [Line separators](./sequence.md#line-separators)), and a name keeps
+its quotes, as on every line that is kept.
+
+[test: requirement: keeps the second of two direction lines after blocks with a
+directive] [test: requirement: keeps a direction line that a directive with a
+line break splits on its line] [test: requirement: puts a direction line over
+lines that starts with %% on a line of its own where it gives the direction that
+the diagram has] [test: requirement: keeps a direction line where a line that a
+comment joins gives another direction] [test: requirement: keeps U+2029 inside
+an empty description block after a closing brace before a direction line] [test:
+requirement: keeps the quotes of a name on the line of a direction line that
+stays] [test: requirement: keeps a direction line that starts with %% on the
+line of a description block] [test: requirement: keeps a direction line that
+starts with %% after a description block over lines] [test: requirement: keeps a
+direction line that starts with %% after a relationship] [test: requirement:
+keeps a direction line with a directive before %% on its line] [test:
+requirement: keeps a direction line that starts with %% after a description
+block with a directive] [test: requirement: puts a direction line that starts
+with %%{ on a line of its own] [test: requirement: puts a direction line with a
+word before it on a line of its own] [test: requirement: puts a direction line
+that starts with %% on a line of its own where a later direction follows] [test:
+requirement: puts a direction line that starts with %% on a line of its own
+where it gives the direction that the diagram has] [test: requirement: keeps
+only the last of two direction lines that start with %% on its line] [test:
+requirement: keeps a direction line over lines that starts with %%] [test:
+requirement: keeps the last direction line where an earlier one stays by a `;`]
+[test: requirement: puts a direction line on a line of its own where an earlier
+one that stays gives the same direction] [test: requirement: puts a direction
+line that starts with %% on a line of its own where a space gives its value to
+the line before] [test: requirement: keeps a direction line that starts with %%
+that a line break beside a directive splits] [test: requirement: puts a
+direction line that starts with %% and holds a directive with a line break on a
+line of its own] [test: requirement: keeps a direction line that starts with %%
+where the line before is printed as written] [test: requirement: keeps a
+direction line that starts with %% that a comment line after its value splits]
+[test: requirement: keeps a direction line that starts with %% where a comment
+joins the line of the value before] [fixture:
+statements-one-per-line/percent-direction-directive-over-lines-split] [fixture:
+statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-after-a-description-block-on-the-line-where-a-class-statement-ends]
+[test: requirement: prints the line break after a directive and U+2028 in a %%
+direction statement as a space, with the directive] [fixture:
+statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
+[fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-kept]
+[fixture:
+direction/value-on-a-line-with-a-semicolon-before-a-percent-line-with-its-value-kept]
+
+Where a `class` statement that starts on an earlier line ends on such a line,
+the lines are printed as written: joined into one line, mermaid.js rejects the
+text.
+
+[test: requirement: keeps as written a class statement over lines that a
+direction line starting with %% follows]
+
 ### Blank lines
 
 Runs of empty lines become one empty line, and empty lines at the start and the
-end of the diagram and of a body are dropped.
+end of the diagram and of a body are dropped, except as the next paragraphs say.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
 prints a run of empty lines as one and drops the empty lines at the start and
 the end of a file or of a block. A line of spaces and tabs only is an empty line
@@ -1352,6 +1634,52 @@ line of a form feed] [test: requirement whitespace-only line of a vertical tab]
 [test: requirement whitespace-only line of U+00A0] [test: requirement
 whitespace-only line of U+3000] [test: requirement whitespace-only line of
 U+2028] [test: requirement whitespace-only line of U+2029]
+
+An empty line is printed after a line that mermaid.js reads as ending with an
+unquoted `title`, in any letter case, where it would otherwise read the next
+line as a title and reject the diagram. The word can be the right name of a
+relationship, the last class after `:::` or of a `class` statement after a line
+break that stays, or an `id`, `text`, `type`, or `docRef` value. mermaid.js
+reads `title`, one whitespace character, a line feed included, and a character
+other than `#`, `;`, or a line feed as a title (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context),
+rule 1); with the empty line, the character after the first line feed is a line
+feed. The line that follows may be a statement, a field, a `#` comment, a line
+of directives, or the `}` of a body.
+
+[fixture: comments/title-as-target-before-hash] [fixture:
+accessibility-statements/title-after-class-and-space] [fixture:
+directives/class-kept-on-lines-title-before-hash] [fixture:
+blank-lines/title-as-id-value] [fixture: blank-lines/title-as-text-value]
+[fixture: blank-lines/title-as-final-value] [fixture:
+blank-lines/title-as-docref-value] [fixture: blank-lines/title-in-mixed-case]
+[fixture: directives/title-before-ignored-semicolon-and-space] [fixture:
+blank-lines/title-before-directive-line]
+
+mermaid.js removes a comment line such as `%% c` together with any empty lines
+and lines of directives immediately before it. When an empty line is needed, the
+printer puts it after the last such comment line. A line containing only `%%`
+stays in the text that mermaid.js reads, so the empty line goes before it.
+
+[fixture: blank-lines/title-as-final-value-before-comment] [fixture:
+directives/directive-after-title-before-comment] [fixture:
+directives/spaced-directives-after-title-and-comment] [fixture:
+blank-lines/title-before-bare-percents]
+
+No empty line is added where mermaid.js reads no title without one: where
+whitespace stays after `title` on its line, where the line that would follow
+starts at the first column with a `#` comment, where that line starts at the
+first column and holds only directives with no whitespace between them, and at
+the end of the diagram. A quoted name or value, and a name on the line of a
+`class`, `classDef`, or `style` keyword, are read in other contexts.
+
+[fixture: directives/after-spaced-directive-after-title] [fixture:
+blank-lines/title-before-hash-at-first-column-zero-width] [fixture:
+directives/comment-line-after-relationship-to-title] [fixture:
+blank-lines/title-at-end-of-diagram] [fixture: directives/after-quoted-title]
+[fixture: comments/title-in-class-before-hash] [fixture:
+directives/after-class-definition-value-title] [fixture:
+directives/after-style-value-title]
 
 The empty lines around comment lines and directive lines are handled in the same
 way.
@@ -1580,15 +1908,38 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written. The whitespace at the end of the last line of
-text is dropped where the closer stands on a line of its own, and is printed as
-one space where the closer follows it on that line. A separate `}` stands at the
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. At the end of a line of text
+other than the last, a no-break space and a U+3000 change the accessible text,
+so they stay as written. The spaces and tabs at the end of the last line of text
+are dropped where the closer stands on a line of its own and printed as one
+space where the closer follows on that same line. A separate `}` stands at the
 level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the opening line, as Prettier prints the
@@ -1596,7 +1947,17 @@ closing line of a block. A directive whose lines after the first start with `*`
 is the exception: the spaces at the start of those lines change, as
 [Directives](./flowchart.md#directives) says.
 
-[fixture: accessibility-statements/block-lines-kept] [fixture:
+[test: accessibility blocks: requirement runs before an ignored semicolon that
+text follows] [test: accessibility blocks: requirement runs before an ignored
+semicolon in a text of two lines] [test: accessibility blocks: requirement runs
+before an ignored semicolon that only a directive follows] [test: accessibility
+blocks: requirement no-break space before a comment line stays] [test:
+accessibility blocks: requirement no-break space before a directive line after
+text stays] [test: accessibility blocks: requirement no-break space in a block
+printed with the colon is left out] [test: accessibility blocks: requirement
+no-break space on the line of the brace before a comment line] [fixture:
+accessibility-statements/block-run-before-ignored-semicolon] [fixture:
+accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
@@ -1607,8 +1968,15 @@ accessibility-statements/block-trailing-before-closed-directive] [fixture:
 accessibility-statements/block-trailing-semicolon] [fixture:
 accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: requirement no-break-space-at-line-ends] [test: accessibility blocks:
-requirement whitespace-before-line-separators-kept] [fixture:
-accessibility-statements/blank-line-run-collapsed]
+requirement no-break-space-before-brace-one-space] [test: accessibility blocks:
+requirement line-separator-at-the-end-of-a-block-on-one-line] [test:
+accessibility blocks: requirement line-separator-after-the-opening-brace] [test:
+accessibility blocks: requirement whitespace-before-line-separators-kept]
+[fixture: accessibility-statements/blank-line-run-collapsed] [test:
+accessibility blocks: requirement whitespace-at-the-end-of-the-text] [test:
+accessibility blocks: requirement line joined by a comment line keeps its
+spaces] [test: accessibility blocks: requirement line joined by a comment line
+before the brace]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -1910,8 +2278,15 @@ multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/accessibility-joined] [fixture:
 multi-line-statements/string-continued-joined]
 
+The line breaks between `direction` and the value stay where one line would give
+another direction or let the statement take a later line (see
+[Direction](#direction)).
+
+[fixture: direction/value-before-one-tried-first-kept]
+
 Comments, and directives that start a line, keep line breaks (a line break after
-a directive that ends a line is joined, see
+a directive that ends a line is joined, except on a direction line, see
+[Direction](#direction) and
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive))
 without freezing structural columns: continuations and intervening trivia stand
 one level deeper. This applies to block headers, fields, relationships and other
@@ -2266,17 +2641,71 @@ requirementDiagram
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
-it, in a body at the level of the fields.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-directive line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block. A directive on the line of a statement
-is placed as in a flowchart: the gap is printed as without the directive, and
-the directive has a space on each side where the gap has a space.
+it, in a body at the level of the fields, except after a name or value `title`
+(below). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line inside a block one level deeper than the line that
+opens it, as Prettier prints the lines inside a block. A directive on the line
+of a statement is placed as in a flowchart: the gap is printed as without the
+directive, and the directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/in-body] [fixture:
 directives/before-header] [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides] [fixture:
 directives/after-statement-at-end-of-line]
+
+A line that holds only directives, with no whitespace between them, stands at
+the first column where a line before it ends with the unquoted name or value
+`title`, in any letter case, with nothing after it but directives that touch it
+and then spaces and tabs: the name after a relationship, a class after `:::`, or
+an `id`, `text`, `type`, or `docRef` value. mermaid.js removes the directives
+and the comment lines before it reads the text, and reads `title`, the line
+feed, and the indentation of the directive line as a title, which it rejects
+(see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: directives/after-relationship-to-title] [fixture:
+directives/after-class-shorthand-to-title] [fixture:
+directives/after-field-value-title] [fixture: directives/after-id-value-title]
+[fixture: directives/after-type-value-title] [fixture:
+directives/after-docref-value-title] [fixture:
+directives/comment-line-after-relationship-to-title] [fixture:
+directives/after-relationship-to-title-at-end] [fixture:
+directives/after-title-with-trailing-space] [fixture:
+directives/after-title-directive-and-trailing-space]
+
+Such a line is indented as any other directive line where a directive on the
+line of `title` has whitespace before it, or where the line that mermaid.js then
+reads is empty, also after a comment at the end of the text, since the
+indentation is not read with `title` there. A line of directives before a
+comment line that mermaid.js removes, such as `%% c`, is indented too, as it
+goes with the comment. Where no whitespace stays after `title` on its line and
+the first line that mermaid.js reads after it holds directives with whitespace
+between them, an empty line is printed before it (see
+[Blank lines](#blank-lines)) and it is indented. Below a line of directives at
+the first column, a line that holds only directives stands there too, also with
+whitespace between them, so that the directives keep one level. A line of
+directives is also indented after `title` in quotes, and after a `title` on the
+line of a `class`, `classDef`, or `style` keyword: mermaid.js does not read the
+next line with either.
+
+[fixture: directives/after-spaced-directive-after-title] [fixture:
+directives/empty-line-after-relationship-to-title] [fixture:
+directives/after-relationship-to-title-before-end-comment] [fixture:
+directives/spaced-directives-after-title-before-brace] [fixture:
+directives/spaced-directives-after-title-before-relationship] [fixture:
+directives/directive-after-title-before-comment] [fixture:
+directives/directives-after-title-around-comment] [fixture:
+directives/directive-after-title-before-hash-comment] [fixture:
+directives/spaced-directives-below-first-column] [fixture:
+directives/spaced-directives-after-title-and-comment] [fixture:
+directives/title-blank-and-directive-before-brace] [fixture:
+directives/title-blank-and-directive-at-end] [fixture:
+directives/title-comment-blank-and-directive-before-brace] [fixture:
+directives/title-directive-comment-blank-and-directive-at-end] [fixture:
+directives/after-quoted-title] [fixture:
+directives/after-class-statement-with-title] [fixture:
+directives/after-class-definition-value-title] [fixture:
+directives/after-style-value-title]
 
 A directive between two units of a statement stays where it is and is placed as
 under [Directives](#directives), and a directive inside a text is part of the
@@ -2440,6 +2869,12 @@ word such as `#ABCDE`, which is no color, keeps its case.
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 A color that characters follow after a space stays as written:
 `style r fill:#F9F ab` is printed `style r fill: #F9F ab`. mermaid.js reads the
 style of a requirement diagram without its spaces, so the color is then part of
@@ -2577,8 +3012,51 @@ requirementDiagram
 U+2028 and U+2029 are whitespace between the units of a requirement diagram and
 characters of a name, a value, and a string. Between statements they are printed
 as a line break, putting the statements on lines of their own (see
-[Statements one per line](#statements-one-per-line)). A gap inside a statement
-that holds one is printed as written, except where
+[Statements one per line](#statements-one-per-line)). Where the statements of a
+line stay on it instead, as on a
+[line that holds a `;`](./compatibility.md#lines-that-hold-a-), the gap between
+two of them is printed as one space. It stays as written where a space would
+change which `;` the line rule ignores, where it holds a directive, and where
+`direction` follows it on its line, before any other U+2028 or U+2029, and a
+direction value follows that `direction` after whitespace, on the same line or a
+later one, also inside a string: with a space there, mermaid.js can read a
+direction line that takes the statement before the gap too. That last condition
+does not apply between an `accDescr { }` block and a `direction` statement in
+two cases. No direction line takes a block that is printed at the first column
+or that runs over lines as printed, where a line break inside a directive does
+not count. And where only blocks without a text stand before the statement on
+its line, the direction line takes nothing that is read. A line that is printed
+as written keeps its gaps too: `a - satisfies -> "style:#x;"` followed by U+2028
+and `c - satisfies -> "d"` stays as it is. A comment line after U+2028 or U+2029
+can join its line to the next, and those lines are kept as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+
+[test: requirement: U+2028 between relationships on lines of their own] [test:
+requirement: U+2028 between relationships of a line that holds a `;`] [test:
+requirement: U+2028 between relationships where a space would change the ignored
+`;`] [test: requirement: U+2028 between relationships after a directive on a
+line that holds a `;`] [test: requirement: U+2028 before a direction on a line
+that holds a `;`] [test: requirement: U+2028 before a string that holds a
+direction] [test: requirement: U+2028 before another U+2028 and a direction]
+[test: requirement: U+2028 between relationships of a line that a comment line
+joins to the next] [test: requirement: U+2028 between relationships of a line
+printed as written] [test: U+2028 between an accessibility description that
+holds `direction` at the first column and a direction statement in a requirement
+diagram] [test: U+2028 between an accessibility description over lines that
+holds `direction` and a direction statement in a requirement diagram] [test:
+U+2028 between an accessibility description with a U+2028 that becomes a space
+and a direction statement in a requirement diagram] [test: U+2028 between an
+accessibility description with a line break in a directive and a direction
+statement in a requirement diagram] [test: U+2028 between an empty accessibility
+description that starts its line and a direction statement in a requirement
+diagram] [test: U+2028 between an empty accessibility description over lines and
+a direction statement, after a relationship in a requirement diagram] [test:
+U+2028 between an empty accessibility description with a directive over lines
+and a direction statement, after a relationship in a requirement diagram] [test:
+requirement: U+2028 before a direction whose value is on the next line] [test:
+requirement: U+2029 between relationships of a line that holds a `;`]
+
+A gap inside a statement that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
 are, and so is a text: a name, a class, a value, and an accessibility text keep
 them. Rule 1 names no mark for a gap that holds one, so

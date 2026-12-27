@@ -1,5 +1,4 @@
 import type {
-  Comment,
   Node,
   Range,
   StateTransitionStatement,
@@ -14,11 +13,18 @@ import {
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
+  findPrintedStatementLineStart,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
+import {
+  hasNoValue,
+  isReadAsAccValueByOlderVersions,
+  leavesOnlyWhitespace,
+  takesNoLaterAccValue,
+} from "./acc-value-join.ts"
 import {
   findHeadingNameStart,
   isUnreadBeforeComment,
@@ -26,12 +32,23 @@ import {
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { readOnce } from "./collections.ts"
+import { classContinuesOnNextLine } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
-import { childrenOf, collectValueNodes, toAsciiLowerCase } from "./layout.ts"
+import { isKeywordWord } from "./timeline-layout.ts"
+import {
+  childrenOf,
+  collectValueNodes,
+  toAsciiLowerCase,
+  walk,
+} from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
-import type { Source, Trivia, TriviaDirective } from "./source.ts"
+import type {
+  Source,
+  Trivia,
+  TriviaComment,
+  TriviaDirective,
+} from "./source.ts"
 import { findRespellings } from "./spelling.ts"
-import { timelineKeywordWords } from "./keyword-spellings.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
@@ -43,14 +60,21 @@ import {
   findHiddenFormEndingAt,
   findHiddenFormStartingAt,
   findFirstIndex,
+  findStructuralTokenEndingBefore,
+  findReadStart,
+  findTextEndBefore,
   findTriviaAt,
+  commentWithoutDirectives,
   isCommentLine,
   isDiagramKeywordEnd,
   isLineSeparator,
+  isSeparatorGapCharacter,
   findTokenStartingAt,
   findTokenEndingBefore,
   findTriviaBetween,
+  isInlineWhitespace,
   isSpaceOrTab,
+  endBeforeTakenWhitespace,
   isWhitespace,
   previousRead,
   skipRemoved,
@@ -85,9 +109,20 @@ export type GapItem = Trivia | Token | Node
  * they touch.
  */
 export interface ItemRun {
+  /** The items that remain on the line, with the spaces between them. */
+  readonly printedParts: readonly Part[]
   /** Source extent of the printed items, excluding exterior whitespace. */
   readonly range: readonly [number, number]
   readonly doc: Doc
+  /**
+   * `doc` as it is printed where a line break follows the run and the source
+   * has the next thing on its line: without the whitespace that a last
+   * directive, one that is not closed, takes after a word argument, which
+   * would end the line there and which a second formatting leaves out
+   * (docs/compatibility.md, A line that a directive that is not closed
+   * joins).
+   */
+  readonly docBeforeLineBreak: Doc
   /**
    * `doc` with no space before a `;` that the line rule ignores: the `;` stands
    * against the item before it, as it stands against the text of a title or
@@ -137,6 +172,16 @@ export interface ItemRun {
    * adds it to the text of the items (`printRunAsWritten`).
    */
   readonly tail: string
+}
+
+/**
+ * `run` as it is printed where a line break follows it (see
+ * `ItemRun.docBeforeLineBreak`).
+ */
+export function beforeLineBreak(run: ItemRun): ItemRun {
+  return run.docBeforeLineBreak === run.doc
+    ? run
+    : { ...run, doc: run.docBeforeLineBreak, endsWithWhitespace: false }
 }
 
 /** An item that mermaid.js reads as not there. */
@@ -198,6 +243,12 @@ export interface ItemLine {
    */
   readonly commentLinesOnly: boolean
   /**
+   * Whether mermaid.js removes the printed line as a comment line: as
+   * `commentLinesOnly`, also where the source has a `;` on the line that the
+   * printer drops.
+   */
+  readonly printsCommentLine: boolean
+  /**
    * Whether the first item of the line is a comment that mermaid.js reads as a
    * comment line (see `isCommentLine`), the one kind of line that it reads
    * after the whitespace of any indentation (see
@@ -221,6 +272,8 @@ export interface Gap {
   readonly leading: ItemRun | null
   /** Whether `leading` prints nothing but directives (see `ItemLine.directivesOnly`). */
   readonly leadingDirectivesOnly: boolean
+  /** Whether `leading` is printed as a comment line (see `ItemLine.printsCommentLine`). */
+  readonly leadingPrintsCommentLine: boolean
   /** Whether the first item of `leading` is a comment line (see `ItemLine.startsWithCommentLine`). */
   readonly leadingStartsWithCommentLine: boolean
   /** The `percentBraceGaps` of the line of `leading`. */
@@ -278,6 +331,8 @@ export interface Gap {
 interface Part {
   readonly item: GapItem
   readonly spaceBefore: boolean
+  /** The first item after a break in the gap or at the start of the text. */
+  readonly startsLine: boolean
   /** Whether the part is a `;` that separates statements (see `toRun`). */
   readonly separates: boolean
 }
@@ -341,6 +396,10 @@ export function readGap(
     readonly omitted?: readonly Range[]
     /** Complete, disjoint opaque nodes sorted by source range start. */
     readonly opaqueNodes?: readonly Node[]
+    /** The indentation of directive lines if a title word ends the printed line. */
+    readonly indentationAfterTitle?: (
+      trailing: ItemRun | null,
+    ) => string | undefined
     /** A line feed that is read as a space of its line. */
     readonly joinedLineFeed?: number
   } = {},
@@ -374,37 +433,79 @@ export function readGap(
   const lineRightAfter =
     lines.find((line, index) => index > 0 && !isLineOfOnlySeparators(line)) ??
     last
+  const trailing = toRun(source, first.parts, first.spaceAfter, {
+    keepsSeparatorsBeforeItems: true,
+    dropsSeparatorsBeforeComments,
+  })
   const ownLines: ItemLine[] = []
-  let ownLineRightAfter: ItemLine | undefined
+  let ownLineRightAfter: ItemLine | undefined,
+    firstDirectiveLine: ItemLine | undefined
   let emptyLineSeen = false
   let whitespaceLineSeen = false
+  // A removed comment line takes all preceding blank and directive lines
+  // with it. Otherwise only the first line left after the title word matters
+  // (common.md, Comment lines; docs/compatibility.md, A line of `%%` alone).
+  let canFollowTitle = true
+
+  /** Whether dropping the spaces and tabs would expose a line of title text. */
+  function readsPercentAsTitle(line: ScannedLine): boolean {
+    // The `;` of the line are not printed (`toRun`).
+    const item = line.parts.find((part) => !part.separates)?.item
+    if (
+      !canFollowTitle ||
+      item?.type !== "Comment" ||
+      item.mark !== "%%" ||
+      !endsWithSpaceOrTab(source.text.slice(...item.range)) ||
+      !trimsToBarePercents(source, item, isSpaceOrTab)
+    )
+      return false
+    const indentation = options.indentationAfterTitle?.(trailing)
+    if (indentation === undefined) return false
+    if (firstDirectiveLine === undefined) return !emptyLineSeen
+    return (
+      !firstDirectiveLine.blankBefore &&
+      (indentation !== "" || firstDirectiveLine.run.spaceWithin)
+    )
+  }
+
+  /** The items of a line after the first, including a final line without LF. */
+  function readLine(line: ScannedLine): ItemRun | null {
+    return toRun(source, line.parts, line.spaceAfter, {
+      keepEndWhitespace: readsPercentAsTitle(line),
+    })
+  }
+
   for (const line of rest) {
-    const run = toRun(source, line.parts, line.spaceAfter, false)
+    const run = readLine(line)
     if (run === null) {
       if (line.canBeEmpty) emptyLineSeen = true
       if (line.canBeEmpty && line.spaceAfter) whitespaceLineSeen = true
       continue
     }
-    ownLines.push(
-      toItemLine(source, line, run, emptyLineSeen, whitespaceLineSeen),
+    const printed = toItemLine(
+      source,
+      line,
+      run,
+      emptyLineSeen,
+      whitespaceLineSeen,
     )
-    if (line === lineRightAfter) ownLineRightAfter = ownLines.at(-1)
+    ownLines.push(printed)
+    if (line === lineRightAfter) ownLineRightAfter = printed
+    if (printed.commentLinesOnly) firstDirectiveLine = undefined
+    else if (printed.directivesOnly) firstDirectiveLine ??= printed
+    else canFollowTitle = false
     emptyLineSeen = false
     whitespaceLineSeen = false
   }
+  const leading = readLine(last)
   const gap: Gap = {
-    trailing: toRun(
-      source,
-      first.parts,
-      first.spaceAfter,
-      true,
-      dropsSeparatorsBeforeComments,
-    ),
+    trailing,
     lines: ownLines,
-    leading: toRun(source, last.parts, last.spaceAfter, false),
+    leading,
     leadingDirectivesOnly: printsOnlyDirectives(last.parts),
     leadingIndentation: indentationBefore(source, last),
     leadingStartsWithCommentLine: startsWithCommentLine(source, last.parts),
+    leadingPrintsCommentLine: printsAsCommentLine(source, last.parts, leading),
     leadingPercentBraceGaps: countGapsBeforePercentBrace(source, last.parts),
     blankAfter: emptyLineSeen,
     breaksLine: true,
@@ -420,7 +521,7 @@ export function readGap(
   if (afterDirectives <= 0 || !lineRightAfter.parts[afterDirectives].separates)
     return gap
   const directiveParts = lineRightAfter.parts.slice(0, afterDirectives)
-  const directivesRun = toRun(source, directiveParts, false, false)
+  const directivesRun = toRun(source, directiveParts, false)
   if (directivesRun === null) return gap
   const afterSemicolon = lineRightAfter.parts.slice(afterDirectives + 1)
   const directiveLine = toItemLine(
@@ -431,17 +532,23 @@ export function readGap(
     false,
   )
   if (lineRightAfter === last) {
+    const leadingAfterSemicolon = toRun(source, afterSemicolon, last.spaceAfter)
     return {
       ...gap,
       withDirectivesAsLine: {
         ...gap,
         lines: [...ownLines, directiveLine],
-        leading: toRun(source, afterSemicolon, last.spaceAfter, false),
+        leading: leadingAfterSemicolon,
         leadingDirectivesOnly: printsOnlyDirectives(afterSemicolon),
         leadingIndentation: "",
         leadingStartsWithCommentLine: startsWithCommentLine(
           source,
           afterSemicolon,
+        ),
+        leadingPrintsCommentLine: printsAsCommentLine(
+          source,
+          afterSemicolon,
+          leadingAfterSemicolon,
         ),
         leadingPercentBraceGaps: countGapsBeforePercentBrace(
           source,
@@ -460,7 +567,7 @@ export function readGap(
     directivesRun.spaceWithin
   )
     return gap
-  const run = toRun(source, afterSemicolon, lineRightAfter.spaceAfter, false)
+  const run = toRun(source, afterSemicolon, lineRightAfter.spaceAfter)
   if (run === null) return gap
   return {
     ...gap,
@@ -521,6 +628,18 @@ export function readRunOnItsLine(
   offset: number,
   options: { readonly dropsSeparatorsBeforeComments?: boolean } = {},
 ): ItemRun | null | undefined {
+  const end = findGapLineEnd(source, offset)
+  return end === undefined
+    ? undefined
+    : readGap(source, offset, end, false, { ...options, endsText: true })
+        .trailing
+}
+
+/**
+ * The end of the gap from `offset` to the end of its line, with the line
+ * terminator; undefined where the line holds other text.
+ */
+function findGapLineEnd(source: Source, offset: number): number | undefined {
   let end = offset
   while (end < source.text.length) {
     const element = readGapElement(source, end)
@@ -528,8 +647,63 @@ export function readRunOnItsLine(
     end = element.end
     if (element.element.kind === "lineTerminator") break
   }
-  return readGap(source, offset, end, false, { ...options, endsText: true })
-    .trailing
+  return end
+}
+
+/**
+ * Whether the printer prints the `;` at `offset` in the gap from `start`, where
+ * an item ends, on the line of that item, on a line that is split; `next` is
+ * the first offset on the line where the printer starts a line. It reads what
+ * `readPrintedRunAfter` reads, without the spacing, which asks for the kept
+ * lines, so that the kept lines can ask while they are found.
+ */
+export function printsSeparator(
+  source: Source,
+  start: number,
+  offset: number,
+  next: number | undefined,
+  dropsSeparatorsBeforeComments = false,
+): boolean {
+  const end = next ?? findGapLineEnd(source, start)
+  if (end === undefined) return false
+  const [line] = scanLines(source, start, end, false, [], [], [], undefined)
+  // Before a line that starts, what follows the last `;` goes with it.
+  const run =
+    next === undefined
+      ? line.parts
+      : line.parts.slice(0, line.afterLastSeparator)
+  const index = run.findIndex((part) => part.item.range[0] === offset)
+  return (
+    index >= 0 && isPrintedPart(run, index, true, dropsSeparatorsBeforeComments)
+  )
+}
+
+/**
+ * Whether a run prints the part at `index`: each one but a `;` that separates
+ * statements, which stays only in a run that keeps a `;` before items, where an
+ * item follows it, and not only comments where the diagram drops a `;` before
+ * them.
+ */
+function isPrintedPart(
+  parts: readonly Part[],
+  index: number,
+  keepsSeparatorsBeforeItems: boolean,
+  dropsSeparatorsBeforeComments: boolean,
+): boolean {
+  const { item, separates } = parts[index]
+  if (!separates) return true
+  return (
+    keepsSeparatorsBeforeItems &&
+    // mermaid.js reads the text without a `;` that the line rule ignores.
+    item.type !== "IgnoredSemicolon" &&
+    parts
+      .slice(index + 1)
+      .some(
+        (following) =>
+          !following.separates &&
+          !(dropsSeparatorsBeforeComments && following.item.type === "Comment"),
+      )
+  )
 }
 
 /**
@@ -553,17 +727,80 @@ function countGapsBeforePercentBrace(
 }
 
 /**
+ * Whether the printer leaves out the spaces and tabs after a `%%` with nothing
+ * else, directives aside, which mermaid.js then does not remove: not where the
+ * diagram type keeps them (`keepsEnd`).
+ */
+function isPrintedAsBarePercents(
+  source: Source,
+  comment: { readonly type: string; readonly range: Range },
+  keepsEnd: boolean,
+): boolean {
+  return !keepsEnd && trimsToBarePercents(source, comment, isSpaceOrTab)
+}
+
+/**
+ * Whether the gap from `start` to `end` is printed with a `%%` comment that
+ * mermaid.js reads: one on a line of its own that is no comment line once
+ * printed (`ItemLine.bareMarker`), or one after the thing before the gap that
+ * is printed as `%%` alone.
+ */
+export function printsBarePercentsBetween(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const { trailing, lines } = readGap(source, start, end, false)
+  return (
+    lines.some((line) => line.bareMarker) ||
+    (trailing !== null &&
+      findTriviaBetween(source, ...trailing.range).some(
+        (item) =>
+          item.type === "Comment" &&
+          isPrintedAsBarePercents(source, item, trailing.endsWithWhitespace),
+      ))
+  )
+}
+
+/**
  * Whether the printed comment is a comment line that mermaid.js removes (see
  * `isCommentLine`): not where the printer leaves out the whitespace after a
- * `%%` with nothing else, which makes it a line of `%%` alone.
+ * `%%` with nothing else, which makes it a line of `%%` alone. For the comment
+ * that ends a printed run, `toRun` has decided that with the `;` it drops.
  */
 function isPrintedAsCommentLine(
   source: Source,
-  comment: Pick<Comment, "type" | "mark" | "range">,
+  part: Part,
+  run?: ItemRun,
 ): boolean {
-  if (!isCommentLine(source.text, source.root, comment)) return false
-  const written = source.text.slice(comment.range[0], comment.range[1])
-  return written.trimEnd() !== "%%" || keepsEndWhitespace(source, comment)
+  const { item } = part
+  if (item.type !== "Comment") return false
+  // When following a title through removed comment lines, use the actual
+  // end of the printed run.
+  if (run?.range[1] === item.range[1])
+    return isPrintedCommentLineAtEnd(source, item, run.endsWithWhitespace)
+  return (
+    isCommentLine(source.text, source.root, item) &&
+    (!trimsToBarePercents(source, item) ||
+      keepsEndWhitespace(source, item, item.range[0], part.startsLine))
+  )
+}
+
+/**
+ * Whether a comment that ends its printed line is printed as a comment line
+ * that mermaid.js removes. `endsWithWhitespace` says whether the spaces and
+ * tabs at its end are printed. Only they can be left out, so that a no-break
+ * space after the `%%` still makes a comment line.
+ */
+export function isPrintedCommentLineAtEnd(
+  source: Source,
+  comment: TriviaComment,
+  endsWithWhitespace: boolean = keepsEndWhitespace(source, comment),
+): boolean {
+  return (
+    isCommentLine(source.text, source.root, comment) &&
+    !isPrintedAsBarePercents(source, comment, endsWithWhitespace)
+  )
 }
 
 /** The line of the gap that holds the parts of `line`, printed as `run`. */
@@ -584,22 +821,47 @@ function toItemLine(
       (part) =>
         part.item.type === "Comment" &&
         part.item.mark === "%%" &&
-        !isPrintedAsCommentLine(source, part.item),
+        !isPrintedAsCommentLine(source, part, run),
     ),
     percentBraceGaps: countGapsBeforePercentBrace(source, line.parts),
     singlePercent: line.parts.some(
       (part) => part.item.type === "Comment" && part.item.mark === "%",
     ),
     startsWithCommentLine: startsWithCommentLine(source, line.parts),
-    commentLinesOnly:
-      line.parts.some((part) => part.item.type === "Comment") &&
-      line.parts.every(
-        (part) =>
-          part.item.type === "Directive" ||
-          (part.item.type === "Comment" &&
-            isPrintedAsCommentLine(source, part.item)),
-      ),
+    commentLinesOnly: holdsCommentLinesOnly(source, line.parts, run),
+    printsCommentLine: printsAsCommentLine(source, line.parts, run),
   }
+}
+
+/** Whether the printed `run` of `parts` is a comment line (see `ItemLine.printsCommentLine`). */
+function printsAsCommentLine(
+  source: Source,
+  parts: readonly Part[],
+  run: ItemRun | null,
+): boolean {
+  if (run === null) return false
+  // mermaid.js removes the line from the comment to its end, also an ignored
+  // `;` that stays after it.
+  const first = parts.find(
+    (part) => !part.separates && part.item.type !== "Directive",
+  )
+  return first !== undefined && isPrintedAsCommentLine(source, first, run)
+}
+
+/** Whether `parts` are comment lines and, besides them, only directives. */
+function holdsCommentLinesOnly(
+  source: Source,
+  parts: readonly Part[],
+  run: ItemRun,
+): boolean {
+  return (
+    parts.some((part) => part.item.type === "Comment") &&
+    parts.every(
+      (part) =>
+        part.item.type === "Directive" ||
+        isPrintedAsCommentLine(source, part, run),
+    )
+  )
 }
 
 /** The spaces and tabs before the first item of a line, as written. */
@@ -637,17 +899,15 @@ function readSingleLine(
   const before = line.parts.slice(0, split)
   const after = line.parts.slice(split)
   return {
-    trailing: toRun(
-      source,
-      before,
-      after.length > 0 || line.spaceAfter,
-      true,
+    trailing: toRun(source, before, after.length > 0 || line.spaceAfter, {
+      keepsSeparatorsBeforeItems: true,
       dropsSeparatorsBeforeComments,
-    ),
+    }),
     lines: [],
-    leading: toRun(source, after, line.spaceAfter, false),
+    leading: toRun(source, after, line.spaceAfter),
     leadingDirectivesOnly: false,
     leadingStartsWithCommentLine: false,
+    leadingPrintsCommentLine: false,
     leadingPercentBraceGaps: null,
     leadingIndentation: "",
     blankAfter: false,
@@ -779,6 +1039,52 @@ function isAfterKeptLineSeparator(
 }
 
 /**
+ * Whether the `;` at `offset`, which separates statements and stands in the gap
+ * that starts at `gapStart`, stays with what stands before it wherever it is in
+ * the gap: after a U+2028 or U+2029 of the gap, where it ends a style, or where
+ * the name before it needs it.
+ */
+function staysWithPrevious(
+  source: Source,
+  gapStart: number,
+  offset: number,
+): boolean {
+  return (
+    isAfterKeptLineSeparator(source, gapStart, offset) ||
+    keepsStyleTerminator(source, offset) ||
+    keepsNameTerminator(source, offset)
+  )
+}
+
+/**
+ * Whether the printer drops the `;` at `offset`, which separates statements,
+ * before the comment that follows it on its line, in an agentflow diagram.
+ */
+export function isDroppedBeforeComment(
+  source: Source,
+  offset: number,
+): boolean {
+  if (source.text[offset] !== ";" || source.ignoredSemicolons.has(offset))
+    return false
+  let position = offset + 1
+  while (
+    isInlineWhitespace(source.text[position]) ||
+    source.text[position] === ";"
+  )
+    position++
+  if (
+    findTriviaBetween(source, position, position + 1).at(0)?.type !== "Comment"
+  )
+    return false
+  const gapStart =
+    findStatementBefore(source.root.body, offset)?.range[1] ?? offset
+  return (
+    isUnreadBeforeComment(source, offset, false) &&
+    !staysWithPrevious(source, gapStart, offset)
+  )
+}
+
+/**
  * Splits the gap into lines, keeping the items of each line.
  */
 function scanLines(
@@ -798,7 +1104,13 @@ function scanLines(
 
   /** Adds a part to the current line. */
   function addPart(item: GapItem, separates: boolean): void {
-    current.parts.push({ item, spaceBefore: spacePending, separates })
+    current.parts.push({
+      item,
+      spaceBefore: spacePending,
+      startsLine:
+        current.parts.length === 0 && (start === 0 || lines.length > 1),
+      separates,
+    })
     current.canBeEmpty = false
     spacePending = false
   }
@@ -837,12 +1149,9 @@ function scanLines(
         }
         break
       case "separator": {
-        const staysWithPrevious =
-          !keepsSeparators &&
-          (isAfterKeptLineSeparator(source, start, offset) ||
-            keepsStyleTerminator(source, offset) ||
-            keepsNameTerminator(source, offset))
-        addPart(element.token, !(keepsSeparators || staysWithPrevious))
+        const stays =
+          !keepsSeparators && staysWithPrevious(source, start, offset)
+        addPart(element.token, !(keepsSeparators || stays))
         // A `;` that stays after a U+2028 or U+2029 ends what stands with
         // the thing before the gap, as a `;` that is dropped does.
         if (!keepsSeparators) {
@@ -942,8 +1251,7 @@ function startsWithCommentLine(
   source: Source,
   parts: readonly Part[],
 ): boolean {
-  const first = parts.at(0)?.item
-  return first?.type === "Comment" && isPrintedAsCommentLine(source, first)
+  return parts.length > 0 && isPrintedAsCommentLine(source, parts[0])
 }
 
 /** Makes an empty scanned line. */
@@ -982,13 +1290,16 @@ function toRun(
   source: Source,
   parts: readonly Part[],
   spaceAfter: boolean,
-  keepsSeparatorsBeforeItems: boolean,
-  dropsSeparatorsBeforeComments = false,
+  options: {
+    readonly keepsSeparatorsBeforeItems?: boolean
+    readonly dropsSeparatorsBeforeComments?: boolean
+    readonly keepEndWhitespace?: boolean
+  } = {},
 ): ItemRun | null {
-  let lastItem = -1
-  for (const [index, part] of parts.entries()) {
-    if (!part.separates) lastItem = index
-  }
+  const {
+    keepsSeparatorsBeforeItems = false,
+    dropsSeparatorsBeforeComments = false,
+  } = options
   const doc: Doc[] = []
   const docWithSemicolonsAgainstItems: Doc[] = []
   const separators: number[] = []
@@ -1003,20 +1314,12 @@ function toRun(
       part.spaceBefore ||
       isTouchingComment(source, part.item) ||
       isTouchingDirective(source, part.item)
-    const beforeComment =
-      dropsSeparatorsBeforeComments &&
-      parts
-        .slice(index + 1)
-        .filter((following) => !following.separates)
-        .every((following) => following.item.type === "Comment")
     if (
-      part.separates &&
-      !(
-        keepsSeparatorsBeforeItems &&
-        index < lastItem &&
-        !beforeComment &&
-        // mermaid.js reads the text without a `;` that the line rule ignores.
-        part.item.type !== "IgnoredSemicolon"
+      !isPrintedPart(
+        parts,
+        index,
+        keepsSeparatorsBeforeItems,
+        dropsSeparatorsBeforeComments,
       )
     ) {
       // A dropped `;` that the line rule ignores is no whitespace: what touches
@@ -1037,11 +1340,33 @@ function toRun(
     doc.push(printItem(source, part.item))
     docWithSemicolonsAgainstItems.push(printItem(source, part.item))
     printed = part
-    printedParts.push(part)
+    printedParts.push({ ...part, spaceBefore: space })
     spacePending = false
   }
   if (printed === undefined) return null
   const tail = bareSemicolonTail(source, printed.item)
+  let docBeforeLineBreak: Doc = doc
+  if (tail === "" && printed.item.type === "Directive") {
+    const [start, end] = printed.item.range
+    const written = endBeforeTakenWhitespace(source.root, printed.item.range)
+    if (written < end)
+      docBeforeLineBreak = [
+        ...doc.slice(0, -1),
+        replaceEndOfLine(source.text.slice(start, written)),
+      ]
+  }
+  // Where nothing is printed before the item on its line, the `;` that are
+  // dropped before it are no text that stands before it.
+  const first = firstPrinted === printed ? parts[0] : printed
+  const endsWithWhitespace =
+    tail !== "" ||
+    options.keepEndWhitespace === true ||
+    keepsEndWhitespace(
+      source,
+      printed.item,
+      first.item.range[0],
+      first.startsLine,
+    )
   if (tail !== "") {
     doc.push(tail)
     docWithSemicolonsAgainstItems.push(tail)
@@ -1052,17 +1377,16 @@ function toRun(
       printed.item.range[0],
       printed.item.range[1],
     )
-    if (
-      endsWithSpaceOrTab(written) &&
-      !keepsEndWhitespace(source, printed.item)
-    ) {
+    if (endsWithSpaceOrTab(written) && !endsWithWhitespace) {
       doc.push(trim)
       docWithSemicolonsAgainstItems.push(trim)
     }
   }
   return {
+    printedParts,
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
     doc,
+    docBeforeLineBreak,
     docWithSemicolonsAgainstItems,
     spaceBefore,
     startsWithIgnoredSemicolon:
@@ -1075,15 +1399,12 @@ function toRun(
           range: part.item.range,
           doc: printItem(source, part.item),
           isSemicolon: part.item.type === "IgnoredSemicolon",
-          isUnclosed:
-            part.item.type === "Directive" &&
-            "closed" in part.item &&
-            !part.item.closed,
+          isUnclosed: isUnclosedDirective(part.item),
         }))
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
-    endsWithWhitespace: tail !== "" || keepsEndWhitespace(source, printed.item),
+    endsWithWhitespace,
   }
 }
 
@@ -1403,7 +1724,10 @@ function isFollowedByComment(source: Source, offset: number): boolean {
       findDirectiveRangeStartingAt(source, position) ??
       findHiddenFormStartingAt(source, position)?.range
     if (range === undefined)
-      return findTriviaAt(source, position)?.type === "Comment"
+      return (
+        findTriviaAt(source, position)?.type === "Comment" &&
+        !source.text.startsWith("%%{", position)
+      )
     position = range[1]
   }
 }
@@ -1540,13 +1864,7 @@ function printsDescriptionLine(source: Source, statement: Node): boolean {
       : { statement, omitted: undefined }
   return (
     read !== undefined &&
-    printAccessibilityLine(
-      source,
-      read.statement,
-      statement.range[0],
-      false,
-      read.omitted,
-    ) !== undefined
+    printAccessibilityLine(source, read.statement, read.omitted) !== undefined
   )
 }
 
@@ -1716,7 +2034,10 @@ function followsSpaceTakingWord(source: Source, offset: number): boolean {
     case "AgentflowDiagram":
       return followsSpaceTakingName(source, offset)
     case "TimelineDiagram":
-      return followsKeywordWord(source, offset, timelineKeywordWords)
+      return (
+        statementTakingValueAt(source, offset)?.type ===
+        "TimelinePeriodStatement"
+      )
     case "VennDiagram":
       return followsKeywordWord(source, offset, ["title"])
     default:
@@ -1816,18 +2137,19 @@ function runKindOf(character: string): "digit" | "ascii" | "other" | undefined {
 }
 
 /**
- * Whether the `#` at `offset` follows `:` in a line that holds `style` or
- * `classDef`, that `:`, the `#`, and a `;` in this order: mermaid.js drops the
- * last `;` of such a line only while no whitespace stands before the `#`
- * (common.md, `style` and `classDef` lines).
+ * Whether the `#` at `offset` follows `:` in a printed line that holds `style`
+ * or `classDef` and a `;`: mermaid.js drops the last `;` of a line that holds
+ * `style` or `classDef`, `:`, `#`, and that `;` in this order only while no
+ * whitespace stands before the `#` (common.md, `style` and `classDef` lines).
  */
 function isHashThatFreesSemicolon(source: Source, offset: number): boolean {
   if (source.text[offset] !== "#" || source.text[offset - 1] !== ":") {
     return false
   }
+  // The line ends at its line break, also inside a directive.
   const end = source.text.indexOf("\n", offset)
   const line = source.text.slice(
-    lineStartOf(source, offset),
+    findPrintedStatementLineStart(source, offset),
     end === -1 ? source.text.length : end,
   )
   return (
@@ -1882,7 +2204,10 @@ function isKeptInEventModel(source: Source, offset: number): boolean {
 }
 
 /** The innermost statement that starts last before `offset`. */
-function findStatementBefore(parent: Node, offset: number): Node | undefined {
+export function findStatementBefore(
+  parent: Node,
+  offset: number,
+): Node | undefined {
   if (!("body" in parent) || !Array.isArray(parent.body)) return undefined
   const statements = parent.body as readonly Node[]
   const statement =
@@ -1961,6 +2286,46 @@ function bareSemicolonTail(source: Source, item: GapItem): string {
   return end > item.range[1] ? source.text.slice(item.range[1], end) : " "
 }
 
+/** A gap on one line, as printed and as read by the line rule. */
+export interface InlineGap {
+  readonly doc: Doc
+  /** Whether ordinary spacing leaves any whitespace outside the directives. */
+  readonly spaced?: boolean
+}
+
+/** Whether `item` is a directive that no `}%%` closes (`AbsentItem.isUnclosed`). */
+export function isUnclosedDirective(item: GapItem): boolean {
+  return item.type === "Directive" && "closed" in item && !item.closed
+}
+
+/**
+ * Whether a line separator stands in the gap from `start` to `end`, which holds
+ * `items`, outside its closed directives, which mermaid.js removes before it
+ * reads the text. Such a gap is not printed by the rule of the gap.
+ */
+export function holdsLineSeparatorBesideItems(
+  source: Source,
+  start: number,
+  end: number,
+  items: readonly Pick<AbsentItem, "range" | "isUnclosed">[],
+): boolean {
+  return (
+    [...items, { range: [end, end] as const }].some((item, index) =>
+      includesLineSeparator(
+        source.text.slice(
+          index === 0 ? start : items[index - 1].range[1],
+          item.range[0],
+        ),
+      ),
+    ) ||
+    items.some(
+      (item) =>
+        item.isUnclosed &&
+        includesLineSeparator(source.text.slice(...item.range)),
+    )
+  )
+}
+
 /**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
@@ -2008,34 +2373,24 @@ export function printAbsentItems(
     atLineStart: false,
     atLineEnd: false,
   },
-): Doc | null {
+): InlineGap | null {
   const { absentItems: items } = run
   if (items === null) return null
   const hasDirective = items.some((item) => !item.isSemicolon)
   if (hasDirective && (place.atLineStart || place.atLineEnd)) return null
   if (isInsideStyleRuleStretch(source, start, end)) return null
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
-    return printBracedDirectives(source, start, end, items)
+    return { doc: printBracedDirectives(source, start, end, items) }
   const written = source.text.slice(start, end)
-  // mermaid.js removes a closed directive before it reads the text, so only a
-  // separator outside those counts.
-  const holdsLineSeparator =
-    [...items, { range: [end, end] as const }].some((item, index) =>
-      includesLineSeparator(
-        source.text.slice(
-          index === 0 ? start : items[index - 1].range[1],
-          item.range[0],
-        ),
-      ),
-    ) ||
-    items.some(
-      (item) =>
-        item.isUnclosed &&
-        includesLineSeparator(source.text.slice(...item.range)),
-    )
+  const holdsLineSeparator = holdsLineSeparatorBesideItems(
+    source,
+    start,
+    end,
+    items,
+  )
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator) return replaceEndOfLine(written)
+  } else if (holdsLineSeparator) return { doc: replaceEndOfLine(written) }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except before a directive that
@@ -2047,8 +2402,9 @@ export function printAbsentItems(
   const beforeLeftOutColon = isLeftOutColon(source, end)
   const apart = beforeLeftOutColon
     ? run.spaceBefore ||
-      (items.find((item) => !item.isSemicolon)?.isUnclosed !== true &&
-        !isFollowedByComment(source, end + 1))
+      (!isFollowedByComment(source, end + 1) &&
+        (rule === "space" ||
+          items.find((item) => !item.isSemicolon)?.isUnclosed !== true))
     : rule === undefined
       ? (run.spaceBefore && !place.atLineStart) ||
         (run.spaceAfter && !place.atLineEnd) ||
@@ -2058,15 +2414,21 @@ export function printAbsentItems(
   const spacesEach = rule === "space"
   let spaced = false
   let printedDirective = false
+  // A directive that is not closed takes the whitespace after it, which is
+  // printed with it, so that whitespace is what stands before the next one.
+  let endsWithTaken = false
   for (const item of items) {
     if (
       !item.isSemicolon &&
+      !endsWithTaken &&
       (rule === "after" ? printedDirective : apart && (spacesEach || !spaced))
     ) {
       doc.push(" ")
       spaced = true
     }
     if (!item.isSemicolon) printedDirective = true
+    endsWithTaken =
+      item.isUnclosed && isWhitespace(source.text.charAt(item.range[1] - 1))
     doc.push(item.doc)
   }
   // A text that starts with whitespace has its own after the directives: a
@@ -2091,9 +2453,11 @@ export function printAbsentItems(
           !isWhitespace(source.text.charAt(textStart)) &&
           !standsAgainst(source, textStart)
         : apart && !spaced)
-  )
+  ) {
     doc.push(" ")
-  return doc
+    spaced = true
+  }
+  return { doc, spaced }
 }
 
 /** Where the first node of the diagram starts, or infinity without one. */
@@ -2137,6 +2501,19 @@ const findReadingBraces = readOnce((diagram) => {
 })
 
 /**
+ * The class definitions in source order, including those in `statementsBefore`
+ * of a section or leaf. A name or style can start on a later line, so a bare
+ * `%%` there can take its place (diagrams/treemap.md, Class definitions).
+ */
+const findTreemapClassDefs = readOnce((diagram) => {
+  const definitions: Range[] = []
+  walk(diagram, (node) => {
+    if (node.type === "TreemapClassDefStatement") definitions.push(node.range)
+  })
+  return definitions
+})
+
+/**
  * Whether the spaces and tabs at the end of an item stay at the end of its line.
  * The hardline that ends the line removes the whitespace after a comment
  * (docs/printed-form.md, rule 1). A `;` with nothing but whitespace after it
@@ -2146,29 +2523,65 @@ const findReadingBraces = readOnce((diagram) => {
 export function keepsEndWhitespace(
   source: Source,
   item: { readonly type: string; readonly range: Range },
+  runStart: number = item.range[0],
+  startsLine = false,
 ): boolean {
   const written = source.text.slice(item.range[0], item.range[1])
   if (!endsWithSpaceOrTab(written)) return false
-  const text = written.trimEnd()
   return (
     item.type !== "Comment" ||
-    text === ";" ||
-    (text === "%%" && keepsWhitespaceAfterPercent(source, item.range[0]))
+    written.trimEnd() === ";" ||
+    (trimsToBarePercents(source, item) &&
+      keepsWhitespaceAfterPercent(source, item.range[0], runStart, startsLine))
   )
 }
 
 /**
- * Whether the whitespace after a `%%` with nothing else after it, which starts
- * at the offset, is read, or is kept for a `%%` that stands after something on
- * its line. mermaid.js removes a comment line only where something follows the
- * `%%`, so a line of `%%` alone goes to the grammar of the diagram, which in the
- * cases below rejects it or draws something else, in a version that counts or in
- * the parser (docs/compatibility.md, A line of `%%` alone).
+ * Whether the comment without the whitespace at its end is `%%` alone once
+ * directives are removed, as mermaid.js removes them before it reads comment
+ * lines (common.md, Comment lines): `%%%%{x}%%` is such a comment. With
+ * `isTrimmed`, only the characters it accepts are left out at the end: a
+ * no-break space that the printer keeps after the `%%` still makes a comment.
  */
-function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
-  let before = offset
-  while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
-  if (before > 0 && source.text[before - 1] !== "\n") return true
+function trimsToBarePercents(
+  source: Source,
+  comment: { readonly range: Range },
+  isTrimmed: (character: string) => boolean = isWhitespace,
+): boolean {
+  const [start] = comment.range
+  let end = comment.range[1]
+  while (end > start && isTrimmed(source.text[end - 1])) end--
+  return (
+    commentWithoutDirectives(source.text, source.root, {
+      range: [start, end],
+    }) === "%%"
+  )
+}
+
+/**
+ * Whether the `%%` at the offset keeps the whitespace that ends its line.
+ * The whitespace stays when other text precedes the `%%` on its printed
+ * line. `runStart` is the start of the `%%`, or of the `;` dropped before it.
+ * mermaid.js removes a comment line only where something follows the `%%`.
+ * A bare `%%` can cause an error or become part of a statement
+ * (docs/compatibility.md, A line of `%%` alone). Where only a statement can
+ * make it read, one question is asked: does a statement before the line read
+ * it, because it goes on past the line or takes a value from it? The block
+ * decides separately whether the printed line before it ends in `title`.
+ */
+function keepsWhitespaceAfterPercent(
+  source: Source,
+  offset: number,
+  runStart: number,
+  startsLine: boolean,
+): boolean {
+  let before = runStart
+  // Skip all indentation. Any line whitespace can indent a comment, including
+  // U+2028 and U+2029 (common.md, Comment lines).
+  while (isSeparatorGapCharacter(source.text[before - 1])) before--
+  // Only the gap scan knows which U+2028 and U+2029 become breaks
+  // (`startsLine`). In text kept as written, only a line feed starts a line.
+  if (!startsLine && before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
   switch (body.type) {
@@ -2179,12 +2592,6 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
     case "InfoDiagram":
     case "SankeyDiagram":
       return true
-    case "GanttDiagram":
-    case "JourneyDiagram":
-    case "RequirementDiagram":
-    case "TimelineDiagram":
-    case "UsecaseDiagram":
-      return offset < body.range[0]
     case "IshikawaDiagram":
     case "KanbanDiagram":
     case "MindmapDiagram":
@@ -2194,8 +2601,327 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
         isFollowedByBlankLineAndText(source, offset)
       )
     default:
+      if (offset < body.range[0]) {
+        return (
+          body.type === "GanttDiagram" ||
+          body.type === "JourneyDiagram" ||
+          body.type === "RequirementDiagram" ||
+          body.type === "TimelineDiagram" ||
+          body.type === "UsecaseDiagram"
+        )
+      }
+      return (
+        statementContinuesAcrossLine(source, offset) ||
+        statementTakingValueAt(source, before) !== undefined
+      )
+  }
+}
+
+/**
+ * Whether the printed statement ends with `title` or `title:` where the
+ * lexer tries the title rule (diagrams/sequence.md and diagrams/requirement.md,
+ * The statement context, and diagrams/venn.md, Units and contexts).
+ */
+export function endsWithTitleWord(
+  source: Source,
+  end: number,
+  asWritten = false,
+): boolean {
+  const word = titleCandidateBefore(source, end, asWritten)
+  return word !== undefined && toAsciiLowerCase(word) === "title"
+}
+
+/** The last word, if it stands where a title can start. */
+function titleCandidateBefore(
+  source: Source,
+  printedEnd: number,
+  asWritten: boolean,
+): string | undefined {
+  const { body } = source.root
+  const last = findStructuralTokenEndingBefore(source, printedEnd)
+  if (last === undefined || last.range[1] !== printedEnd) return undefined
+
+  // A participant declaration reads its id in the id context. Only the
+  // id before the colon of an empty text can end the line with `title:`.
+  // A space that stays after the colon belongs to the printed statement
+  // (docs/sequence.md, Colons).
+  if (body.type === "SequenceDiagram") {
+    if (last.type !== "Punctuator" || last.value !== ":") return undefined
+    let idEnd = findReadEnd(source, last.range[0])
+    // A `;` that the line rule ignores can stand between the id and the colon.
+    while (printedIgnoredSemicolonsOf(source).has(idEnd - 1))
+      idEnd = findReadEnd(source, idEnd - 1)
+    const id = findTextNodeAt(source, idEnd - 1)
+    return id?.type === "SequenceIdentifier" ? id.name : undefined
+  }
+
+  // Each identifier of a bare style value is a token of its own, even
+  // after another atom as in `1title` (tokens/venn.md, Tokens).
+  if (body.type === "VennDiagram")
+    return last.type === "Identifier" ? last.value : undefined
+
+  if (body.type !== "RequirementDiagram") return undefined
+  const statement = findStatementBefore(body, printedEnd)
+  const word = findTextNodeAt(source, last.range[0])
+  if (
+    statement?.type === "RequirementValueField" ||
+    statement?.type === "RequirementElementField"
+  )
+    return word?.type === "RequirementLiteral" ? word.value : undefined
+  if (word?.type !== "RequirementIdentifier") return undefined
+  // A name joined to the line of `class` is read as a style word
+  // (diagrams/requirement.md, The style context).
+  if (
+    statement?.type === "RequirementClassStatement" &&
+    !classContinuesOnNextLine(source, statement, asWritten)
+  )
+    return undefined
+  return word.name
+}
+
+/** Whether a statement that starts before the `%%` reads across its line. */
+function statementContinuesAcrossLine(source: Source, offset: number): boolean {
+  const { body } = source.root
+  switch (body.type) {
+    case "ClassDiagram":
+    case "GanttDiagram":
+    case "JourneyDiagram":
+    case "QuadrantDiagram":
+    case "RequirementDiagram":
+    case "SequenceDiagram":
+    case "StateDiagram":
+    case "TimelineDiagram":
+    case "UsecaseDiagram":
+    case "XychartDiagram":
+      return isInsideStatement(source, offset)
+    case "TreemapDiagram":
+      return findCoveringRange(findTreemapClassDefs(body), offset) !== undefined
+    case "RailroadDiagram": {
+      // In EBNF a bare `%%` between two `?` marks makes a special sequence.
+      // Only a postfix can open it: the closing `?` of a special sequence is
+      // part of its RawText (diagrams/railroad.md, EBNF units).
+      const end = findReadEnd(source, offset)
+      const before = findTokenStartingAt(source, end - 1)
+      return (
+        before?.type === "Punctuator" &&
+        before.value === "?" &&
+        source.text[findReadStart(source, offset + "%%".length)] === "?"
+      )
+    }
+    default:
       return false
   }
+}
+
+/**
+ * The lexers that read past the line break after an empty accessibility
+ * value. For gitGraph and pie this is the lexer of 10.9.8. C4, ER and
+ * flowchart keep the whitespace everywhere (see `keepsWhitespaceAfterPercent`).
+ */
+const bodiesReadingLaterAccValues: ReadonlySet<Node["type"]> = new Set([
+  "ClassDiagram",
+  "GanttDiagram",
+  "GitgraphDiagram",
+  "JourneyDiagram",
+  "PieDiagram",
+  "QuadrantDiagram",
+  "RequirementDiagram",
+  "SequenceDiagram",
+  "StateDiagram",
+  "TimelineDiagram",
+  "XychartDiagram",
+])
+
+/**
+ * Whether a statement can take a bare `%%` on a later line as its value
+ * (docs/compatibility.md, A line of `%%` alone).
+ */
+function takesValueFromLaterLine(source: Source, node: Node): boolean {
+  switch (node.type) {
+    case "TimelinePeriodStatement":
+      // A space after the word makes the next line the text of a title or
+      // section (diagrams/timeline.md, The statement context).
+      return isKeywordWord(node.period.value)
+    case "TreemapClassDefStatement":
+      // A terminating `;` extends the range beyond the name
+      // (ast/treemap.md, TreemapClassDefStatement).
+      return node.style === null && node.range[1] === node.name.range[1]
+    case "StateClassDefStatement":
+      return node.styles.length === 0
+    case "StateStyleStatement":
+      return node.styles.length === 1 && node.styles[0] === null
+    case "StateAliasDefinitionStatement":
+      // An alias can also have an empty id before a body or a second
+      // description. Only a final `as` takes the line break with it
+      // (diagrams/state.md, The state context).
+      return (
+        node.id === null &&
+        findTokenEndingBefore(source, node.range[1])?.type === "Keyword"
+      )
+    case "StateFloatingNoteStatement":
+      return node.id === null
+    default:
+      // An accessibility line that 10.9.8 takes as a value cannot start
+      // another one (docs/pie.md, Accessibility lines).
+      return (
+        (node.type.endsWith("AccTitleStatement") ||
+          node.type.endsWith("AccDescrStatement")) &&
+        bodiesReadingLaterAccValues.has(source.root.body.type) &&
+        hasNoValue(node) &&
+        !isReadAsAccValueByOlderVersions(source, node, {
+          onlyReadLines: true,
+        }) &&
+        !takesNoLaterAccValue(source, node)
+      )
+  }
+}
+
+/** Statements that take a value from a later line, by the end of their text. */
+const statementsTakingValues = new WeakMap<Source, ReadonlyMap<number, Node>>()
+
+/**
+ * The statement that would take the `%%` itself as a value. Look back with
+ * `findReadEnd` from both offsets because a whitespace-only value can lie
+ * inside the statement's range and a `;` that the line rule ignores just
+ * outside it (docs/compatibility.md, A line of `%%` alone).
+ */
+function statementTakingValueAt(
+  source: Source,
+  offset: number,
+): Node | undefined {
+  const { body } = source.root
+  let statements = statementsTakingValues.get(source)
+  if (statements === undefined) {
+    const found = new Map<number, Node>()
+    walk(body, (node) => {
+      if (!takesValueFromLaterLine(source, node)) return
+      // A timeline period takes its value after the word, before any events.
+      const part = node.type === "TimelinePeriodStatement" ? node.period : node
+      found.set(findReadEnd(source, part.range[1]), node)
+    })
+    statements = found
+    statementsTakingValues.set(source, found)
+  }
+  const statement =
+    statements.get(findReadEnd(source, offset)) ??
+    findAccStatementBeforeSecondRemoval(source, statements, offset)
+  // A diagram comment, unlike a removed comment line, ends an alias id
+  // even when the id is empty (diagrams/state.md, The alias id context).
+  if (
+    statement?.type === "StateAliasDefinitionStatement" &&
+    textRead(source, statement.range[1], offset).trim() !== ""
+  )
+    return undefined
+  return statement
+}
+
+/**
+ * The accessibility statement before `offset` that takes a value from there
+ * once 10.9.8 has removed what one removal leaves (see
+ * `leavesOnlyWhitespace`).
+ */
+function findAccStatementBeforeSecondRemoval(
+  source: Source,
+  statements: ReadonlyMap<number, Node>,
+  offset: number,
+): Node | undefined {
+  let found: Node | undefined
+  for (const statement of statements.values()) {
+    if (statement.range[1] > offset) break
+    found = statement
+  }
+  return found !== undefined &&
+    (found.type.endsWith("AccTitleStatement") ||
+      found.type.endsWith("AccDescrStatement")) &&
+    leavesOnlyWhitespace(source, found.range[1], offset)
+    ? found
+    : undefined
+}
+
+/** The statement list of a diagram, block, or section, even when empty. */
+function statementListOf(node: Node): readonly Node[] | null {
+  if ("body" in node && Array.isArray(node.body)) return node.body
+  if ("sections" in node) return node.sections
+  return null
+}
+
+/**
+ * The starts of statements and timeline events, the ranges of statements
+ * that hold no statements or events, and the ends of blocks.
+ */
+const findStatementEdges = readOnce((diagram) => {
+  const starts = new Set<number>()
+  const simpleStatements: Range[] = []
+  const blockEnds = new Set<number>()
+  const eventStarts = new Set<number>()
+  traverseNodes(diagram, {
+    enterNode(node) {
+      const statements = statementListOf(node)
+      for (const statement of statements ?? []) {
+        starts.add(statement.range[0])
+        if (statementListOf(statement) === null && !("events" in statement))
+          simpleStatements.push(statement.range)
+      }
+      // The diagram is no block that a `}` or an `end` closes.
+      if (statements !== null && node !== diagram) blockEnds.add(node.range[1])
+      if ("headers" in node) {
+        for (const header of node.headers) starts.add(header.range[0])
+      }
+      if ("events" in node) {
+        for (const event of node.events) eventStarts.add(event.range[0])
+      }
+    },
+    leaveNode() {
+      // Only the way down is read.
+    },
+  })
+  // A list is visited before the lists of the blocks it holds.
+  simpleStatements.sort((a, b) => a[0] - b[0])
+  return { starts, simpleStatements, blockEnds, eventStarts }
+})
+
+/**
+ * Skips whitespace, comments, directives and dropped `;` backward from `offset`.
+ * A `;` that the line rule ignores is absent from the text mermaid.js reads
+ * even when the printer keeps it (common.md, `style` and `classDef` lines).
+ */
+function findReadEnd(source: Source, offset: number): number {
+  return findTextEndBefore(
+    source,
+    offset,
+    (at) => source.ignoredSemicolons.has(at) || isDroppedSemicolon(source, at),
+  )
+}
+
+/**
+ * Whether mermaid.js reads the line of the `%%` at the offset as part of a
+ * statement. Inside a statement that holds no statements or events, even
+ * `end`, `}`, or `;` can be a value. Elsewhere, pass over each `;` that starts no
+ * statement, and check whether what follows starts a statement or an event of
+ * a timeline or closes a block (docs/compatibility.md, A line of `%%` alone).
+ */
+function isInsideStatement(source: Source, offset: number): boolean {
+  const { text, root } = source
+  const { starts, simpleStatements, blockEnds, eventStarts } =
+    findStatementEdges(root.body)
+  if (findCoveringRange(simpleStatements, offset) !== undefined) return true
+  let next = findReadStart(source, offset + "%%".length)
+  while (text[next] === ";" && !starts.has(next))
+    next = findReadStart(source, next + 1)
+  if (next === text.length || starts.has(next)) return false
+  if (text[next] === ":") {
+    // An event starts with its `:`; its node starts with its text, which can
+    // start with whitespace.
+    const textStart = findReadStart(source, next + 1)
+    for (let start = next + 1; start <= textStart; start++) {
+      if (eventStarts.has(start)) return false
+    }
+  }
+  return !["}", "end"].some(
+    (closing) =>
+      blockEnds.has(next + closing.length) &&
+      text.slice(next, next + closing.length).toLowerCase() === closing,
+  )
 }
 
 /**
@@ -2208,7 +2934,9 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
 function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
   const { text } = source
   let lineFeeds = 0
-  for (let at = offset + "%%".length; at < text.length; at++) {
+  // The comment at the offset can hold directives after its `%%`.
+  const first = findTriviaAt(source, offset)?.range[1] ?? offset + "%%".length
+  for (let at = first; at < text.length; at++) {
     if (text[at] === "\n") {
       lineFeeds++
       continue
@@ -2221,7 +2949,9 @@ function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
       trivia?.type === "Comment" &&
       trivia.range[0] === at &&
       (isCommentLine(text, source.root, trivia) ||
-        (lineFeeds === 1 && text[at + "%%".length] === "\n"))
+        (lineFeeds === 1 &&
+          text[trivia.range[1]] === "\n" &&
+          commentWithoutDirectives(text, source.root, trivia) === "%%"))
     ) {
       at = trivia.range[1]
       lineFeeds = 1
@@ -2245,7 +2975,8 @@ function isInReadingBraces(diagram: Node, offset: number): boolean {
 /**
  * The directives of braces that hold nothing else: no space inside the braces
  * and one between two directives. Whitespace that holds a U+2028 or a U+2029
- * stays as written.
+ * stays as written, and so does the whitespace that a directive that is not
+ * closed takes: a space after it would be taken too.
  */
 function printBracedDirectives(
   source: Source,
@@ -2258,7 +2989,8 @@ function printBracedDirectives(
   for (const item of items) {
     const before = source.text.slice(previousEnd, item.range[0])
     if (includesLineSeparator(before)) doc.push(before)
-    else if (doc.length > 0) doc.push(" ")
+    else if (doc.length > 0 && !isWhitespace(source.text[previousEnd - 1]))
+      doc.push(" ")
     doc.push(item.doc)
     previousEnd = item.range[1]
   }
@@ -2303,7 +3035,8 @@ export function endsWithSpaceOrTab(text: string): boolean {
  * A `;` that the line rule ignores (`ignoredSemicolons`) is not the
  * separator: `style A fill:red,; ` is accepted, its last style being the
  * space after the `;`. The scan passes it, and what it passes is printed as
- * written.
+ * written. A `;` that the rule ignores only once its line is split (see
+ * `printedIgnoredSemicolonsOf`) is the separator in the written text.
  *
  * The text is read as the gaps read it (`readGapElement`): the scan passes
  * whitespace and the items other than comments.
@@ -2318,7 +3051,11 @@ export function findWrittenWhitespaceEnd(
     const { element, end: elementEnd } = readGapElement(source, position)
     if (element.kind === "whitespace") {
       end = elementEnd
-    } else if (element.kind !== "item" || element.item.type === "Comment") {
+    } else if (
+      element.kind !== "item" ||
+      element.item.type === "Comment" ||
+      (source.text[position] === ";" && !source.ignoredSemicolons.has(position))
+    ) {
       break
     }
     position = elementEnd

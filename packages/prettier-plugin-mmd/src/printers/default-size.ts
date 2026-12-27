@@ -4,6 +4,7 @@ import type { MermaidAst } from "../parser.ts"
 import { printAsWritten } from "./lines.ts"
 import type { RootTextPlan } from "./root.ts"
 import type { Source } from "./source.ts"
+import { removeQuoteMarks } from "./tag-attributes.ts"
 
 const DEFAULT_MAX_TEXT_SIZE = 50000
 
@@ -31,13 +32,17 @@ export function defaultSizeTextPlan(
     directives,
   )
 
-  /** Render with the same resolved widths used by ordinary layout. */
+  /**
+   * Render with the same resolved widths used by ordinary layout, without the
+   * marks of the quotes, which are no characters of the diagram.
+   */
   function render(doc: Doc): string {
-    return printer.printDocToString(doc, {
+    const { formatted } = printer.printDocToString(doc, {
       printWidth: options.printWidth,
       tabWidth: options.tabWidth,
       useTabs: options.useTabs,
-    }).formatted
+    })
+    return removeQuoteMarks(formatted, source.quoteMarks)
   }
 
   return (print, frontmatterEnd, frontmatterDoc) => {

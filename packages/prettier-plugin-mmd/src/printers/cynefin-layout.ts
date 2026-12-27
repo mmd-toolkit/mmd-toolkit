@@ -8,6 +8,7 @@ import type {
 import type { AtomLayout, GapRule } from "./atoms.ts"
 import type { HiddenOpenBlockLayout } from "./flat-hidden-diagram.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
+import { printAbsentItems, readGap } from "./gap.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
 import {
   collectAtoms,
@@ -18,7 +19,7 @@ import {
   protectSemicolonPrefixes,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { findStructuralToken } from "./source.ts"
+import { findStructuralToken, isWhitespace, previousRead } from "./source.ts"
 
 /** Strings, common values and native forms retain their authored spelling. */
 export const cynefinValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -28,6 +29,36 @@ export const cynefinValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 ])
 
 type CynefinStatement = CynefinBodyItem | CynefinDomainItem
+
+/** The spaces between statements and between items of a domain on one line. */
+export function cynefinInlineGapBefore(item: Node): GapRule | undefined {
+  if (item.type === "CynefinDomainItem")
+    return item.textBefore.length === 0 ? "space" : undefined
+  return item.type.endsWith("Statement") ? "space" : undefined
+}
+
+/**
+ * Whether printing the gap inserts whitespace that the line rule reads.
+ * A directive between touching items can keep them touching even where the
+ * ordinary rule calls for a space (docs/compatibility.md, A description
+ * block on one line).
+ */
+export function addsCynefinSpaceBefore(source: Source, item: Node): boolean {
+  const rule = cynefinInlineGapBefore(item)
+  if (rule !== "space") return false
+  const end = item.range[0]
+  const before = previousRead(source, end)
+  if (before < 0 || isWhitespace(source.text[before])) return false
+  const start = before + 1
+  if (start === end) return true
+  const gap = readGap(source, start, end, true)
+  const run = gap.leading ?? gap.trailing
+  return (
+    !gap.breaksLine &&
+    run !== null &&
+    printAbsentItems(source, start, end, run, rule)?.spaced === true
+  )
+}
 
 /** Keep the optional authored header colon (docs/cynefin.md, Header). */
 export function layoutCynefinHeader(

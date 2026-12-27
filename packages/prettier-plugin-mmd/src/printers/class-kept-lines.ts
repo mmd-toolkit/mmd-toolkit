@@ -1,5 +1,7 @@
 import { appendItems } from "./collections.ts"
-import type { ClassStatement } from "@mmd-toolkit/ast"
+import type { ClassStatement, Node } from "@mmd-toolkit/ast"
+import type { BlockRules } from "./blocks.ts"
+import { classifyClassStatement, hasMemberBlock } from "./class-layout.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -14,6 +16,23 @@ const semicolonLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/** The lines and blocks that the block printer and the separator rule share. */
+export function classStatementLines(
+  source: Source,
+): Pick<BlockRules<Node>, "kept" | "holdsStatements"> {
+  return {
+    kept: findClassKeptLines(source),
+    holdsStatements: (node) => {
+      const classified = classifyClassStatement(node)
+      return (
+        classified?.kind === "namespace" ||
+        (classified?.kind === "declaration" &&
+          hasMemberBlock(source, classified.statement))
+      )
+    },
+  }
+}
 
 /**
  * The lines of a class diagram that hold a `;` (see

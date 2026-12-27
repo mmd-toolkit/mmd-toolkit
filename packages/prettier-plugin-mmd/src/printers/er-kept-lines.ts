@@ -1,14 +1,46 @@
 import { appendItems } from "./collections.ts"
-import type { ErStatement } from "@mmd-toolkit/ast"
+import type {
+  ErAccDescrBlockStatement,
+  ErStatement,
+  ErSubgraphStatement,
+  Node,
+  Range,
+} from "@mmd-toolkit/ast"
+import type { BlockRules } from "./blocks.ts"
+import { findWrittenStretches } from "./blocks.ts"
+import { findNodes } from "./collections.ts"
+import {
+  classifyErStatement,
+  decideAttributeBreaks,
+  endBeforeTriviaAfterSeparators,
+  findAttributeBraces,
+  findDroppedSeparator,
+  findSubgraphEnd,
+  findSubgraphHeaderEnd,
+  hasAttributeBlock,
+  isBlockAfterJoinedLine,
+  isEmptyAttributeBlock,
+  keepsEmptyBlockLines,
+} from "./er-layout.ts"
+import {
+  descriptionFormOf,
+  printAccessibilityLine,
+} from "./accessibility-form.ts"
+import { includesLineSeparator } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   completeKeptLines,
+  findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  findPercentDirectionLines,
   becomesCommentLineOnItsOwnLine,
+  findCommentAfter,
+  isDroppedSemicolon,
   isFirstOnItsLine,
   lineEndOf,
   lineStartOf,
+  splitsClosing,
 } from "./kept-lines.ts"
 import {
   holdsDirection,
@@ -18,19 +50,57 @@ import {
 } from "./accessibility-lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findCoveringRange,
+  findFirstIndex,
   findStructuralTokenEndingBefore,
+  findTokenEndingBefore,
+  findTokensBetween,
+  findTokenStartingAt,
+  findTriviaAt,
+  findTriviaBetween,
+  isLineSeparator,
   isWhitespace,
   isWordCharacter,
   skipRemoved,
   textRead,
 } from "./source.ts"
-import { toAsciiLowerCase } from "./layout.ts"
+import { expectToken, toAsciiLowerCase } from "./layout.ts"
 
 /** The lines that hold a `;`, of each source, found once per source. */
 const semicolonLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/** The lines and blocks that the block printer and the separator rule share. */
+export function erStatementLines(
+  source: Source,
+  kept: KeptLines = findErKeptLines(source),
+): Pick<BlockRules<Node>, "holdsStatements" | "keptClosingJoin"> & {
+  readonly kept: KeptLines
+} {
+  return {
+    kept,
+    // An ignored `;` after `end` still needs the line's `style` and `:#`
+    // trigger (diagrams/er.md, The statement context; docs/er.md,
+    // Statements one per line).
+    keptClosingJoin: " ",
+    holdsStatements: (node) => holdsErStatements(source, node),
+  }
+}
+
+/**
+ * Whether a node holds statements or attributes on lines of their own: a
+ * subgraph, or an entity statement with an attribute block.
+ */
+function holdsErStatements(source: Source, node: Node): boolean {
+  const classified = classifyErStatement(node)
+  return (
+    classified?.kind === "subgraph" ||
+    (classified?.kind === "entity" &&
+      hasAttributeBlock(source, classified.statement))
+  )
+}
 
 /** The starts of names that keep their gap after an older `class` keyword. */
 const classNameGapsBySource = new WeakMap<Source, ReadonlySet<number>>()
@@ -93,6 +163,470 @@ export function findErClassNameGaps(source: Source): ReadonlySet<number> {
   return gaps
 }
 
+/** What decides where the `~` words of an ER diagram end, in source order. */
+interface TildeWords {
+  /**
+   * The units of the attributes where a `~` word can start, as a `~` stands
+   * before their first whitespace: where each starts, and where its attribute
+   * ends.
+   */
+  readonly starts: readonly {
+    readonly start: number
+    readonly attributeEnd: number
+  }[]
+  /**
+   * Where each attribute and each statement stands, in the order of their
+   * starts.
+   */
+  readonly items: readonly Range[]
+  /**
+   * Where a word ends however the printer prints the gaps: at the line breaks,
+   * except those of `joinable`, and at the U+2028 and U+2029 inside names and
+   * strings. Those that mermaid.js removes with a comment or a directive end
+   * none.
+   */
+  readonly ends: readonly number[]
+  /**
+   * The line breaks that the printer takes out unless a `~` word keeps them,
+   * in order (see `findJoinableBreaks`).
+   */
+  readonly joinable: readonly number[]
+  /** The `~` that mermaid.js reads. */
+  readonly tildes: readonly number[]
+}
+
+/** The `~` words of each source, found once per source. */
+const tildeWordsBySource = new WeakMap<Source, TildeWords>()
+
+/** Whether a token of the tree covers the character at `offset`. */
+function isInsideToken(source: Source, offset: number): boolean {
+  const { tokens } = source.root
+  const token = tokens[findFirstIndex(tokens, ({ range }) => range[1] > offset)]
+  return token !== undefined && token.range[0] <= offset
+}
+
+/**
+ * The first of the sorted `offsets` at or after `offset`, or the length of the
+ * text where none is.
+ */
+function findOffsetFrom(
+  source: Source,
+  offsets: readonly number[],
+  offset: number,
+): number {
+  const index = findFirstIndex(offsets, (item) => item >= offset)
+  return offsets[index] ?? source.text.length
+}
+
+/**
+ * The gaps between the tokens of an attribute whose line breaks the printer
+ * takes out unless a `~` word keeps them, sorted (see
+ * `decideAttributeBreaks`).
+ */
+function findJoinedGaps(source: Source, attribute: Range): Range[] {
+  const breaks = decideAttributeBreaks(source, attribute)
+  if (breaks.asWritten) return []
+  const tokens = findTokensBetween(source, ...attribute).filter(
+    (token) => token.type !== "Directive",
+  )
+  return tokens
+    .slice(1)
+    .map((token, index): Range => [tokens[index].range[1], token.range[0]])
+    .filter(([from, to]) => !breaks.keeps(from, to))
+}
+
+/**
+ * Whether the description block holds a text and a line break. Printed as a
+ * block it keeps a line break.
+ */
+function holdsDescriptionOverLines(
+  source: Source,
+  statement: ErAccDescrBlockStatement,
+): boolean {
+  const [start, end] = statement.range
+  const opening = findTokensBetween(source, start, end).find(
+    (token) => source.text.charAt(token.range[0]) === "{",
+  )!
+  return (
+    textRead(source, start, end).includes("\n") &&
+    textRead(source, opening.range[1], end - 1).trim() !== ""
+  )
+}
+
+/**
+ * Whether the printer prints the description block at `statement` on one line:
+ * the rewriting before layout (`descriptionFormOf`) or layout
+ * (`printAccessibilityLine`) prints it with the `:`. A statement stays after the
+ * block on its printed line where the line that the block ends on is kept.
+ */
+function printsDescriptionOnOneLine(
+  source: Source,
+  statement: ErAccDescrBlockStatement,
+): boolean {
+  const [start, end] = statement.range
+  const lineStart = lineStartOf(source, start)
+  const rewritten = descriptionFormOf(source, statement, lineStart, undefined)
+  if (rewritten !== undefined && rewritten.print !== "defer") return true
+  return (
+    printAccessibilityLine(source, statement, [], {
+      start: isErLineKept(source, start) ? lineStart : start,
+      keepsFollowing: isErLineKept(source, end - 1),
+    }) !== undefined
+  )
+}
+
+/**
+ * The line breaks that the printer takes out unless a `~` word keeps them, in
+ * order: those that it takes out of an attribute, of a statement that holds no
+ * statement or attribute block, between the braces of an empty attribute block
+ * that is printed as `{}`, and before the text of a description block that is
+ * printed on one line. `source` is a copy on which no word is read, so the
+ * printer answers as it prints where no word keeps anything. An attribute block
+ * with attributes and a description over lines that stays a block keep a line
+ * break, and what follows a description that takes one line goes to a line of
+ * its own, so the break before its `}` stays one in effect.
+ */
+function findJoinableBreaks(source: Source, items: readonly Node[]): number[] {
+  const breaks: number[] = []
+
+  /** Adds the line breaks from `start` to `end` that `takesOut` answers for. */
+  function add(
+    [start, end]: Range,
+    takesOut: (offset: number) => boolean = () => true,
+  ): void {
+    for (let offset = start; offset < end; offset++) {
+      if (
+        source.text.charAt(offset) === "\n" &&
+        takesOut(offset) &&
+        findCoveringRange(source.removed, offset) === undefined &&
+        !isInsideToken(source, offset)
+      ) {
+        breaks.push(offset)
+      }
+    }
+  }
+
+  for (const node of items) {
+    if (node.type === "ErAttribute") {
+      for (const gap of findJoinedGaps(source, node.range)) add(gap)
+      continue
+    }
+    const classified = classifyErStatement(node)!
+    if (classified.kind === "subgraph") continue
+    if (
+      classified.kind === "entity" &&
+      hasAttributeBlock(source, classified.statement)
+    ) {
+      const { statement } = classified
+      if (
+        isEmptyAttributeBlock(source, statement) &&
+        !keepsEmptyBlockLines(source, statement)
+      ) {
+        const { opening, closing } = findAttributeBraces(source, statement)
+        add([opening.range[1], closing.range[0]])
+      }
+      continue
+    }
+    if (
+      node.type === "ErAccDescrBlockStatement" &&
+      holdsDescriptionOverLines(source, node)
+    ) {
+      if (printsDescriptionOnOneLine(source, node)) {
+        // A block with a text has a value.
+        add([node.range[0], node.value!.range[0]])
+      }
+      continue
+    }
+    const keptBreaks = findKeptBreaks(source, ...node.range)
+    add(node.range, (offset) => !keptBreaks.has(offset))
+  }
+  return breaks.sort((a, b) => a - b)
+}
+
+const wordlessCopies = new WeakMap<Source, Source>()
+
+/**
+ * The copy of an ER diagram on which no `~` word keeps anything
+ * (`Source.readsNoTildeWords`), made once, for the questions about the printer
+ * that finding the words asks itself, directly or for the kept lines. The words
+ * are read in ER diagrams only, so any other diagram is returned itself.
+ */
+export function withoutTildeWords(source: Source): Source {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    source.readsNoTildeWords === true
+  ) {
+    return source
+  }
+  let copy = wordlessCopies.get(source)
+  if (copy === undefined) {
+    copy = { ...source, readsNoTildeWords: true }
+    wordlessCopies.set(source, copy)
+  }
+  return copy
+}
+
+/**
+ * The `~` words of `source`, found once. Finding them asks what the printer
+ * does where no word keeps anything (`withoutTildeWords`).
+ */
+function findTildeWords(source: Source): TildeWords {
+  let words = tildeWordsBySource.get(source)
+  if (words !== undefined) return words
+  const items = findNodes(
+    source.root,
+    (node) => node.type === "ErAttribute" || classifyErStatement(node) !== null,
+  )
+  const joinable = findJoinableBreaks(withoutTildeWords(source), items)
+  const joined = new Set(joinable)
+  const ends: number[] = []
+  const tildes: number[] = []
+  for (let offset = 0; offset < source.text.length; offset++) {
+    const character = source.text.charAt(offset)
+    if (findCoveringRange(source.removed, offset) !== undefined) continue
+    if (character === "~") tildes.push(offset)
+    else if (
+      (character === "\n" && !joined.has(offset)) ||
+      (isLineSeparator(character) && isInsideToken(source, offset))
+    ) {
+      ends.push(offset)
+    }
+  }
+  const starts: { start: number; attributeEnd: number }[] = []
+  for (const node of items) {
+    if (node.type !== "ErAttribute") continue
+    const { dataType, name, keys, comment } = node
+    for (const unit of [dataType, name, ...keys, comment]) {
+      if (unit === null) continue
+      for (
+        let offset = unit.range[0];
+        offset < unit.range[1] && !isWhitespace(source.text.charAt(offset));
+        offset = skipRemoved(source, offset + 1)
+      ) {
+        if (source.text.charAt(offset) !== "~") continue
+        starts.push({ start: unit.range[0], attributeEnd: node.range[1] })
+        break
+      }
+    }
+  }
+  words = {
+    starts,
+    items: items.map(({ range }) => range),
+    ends,
+    joinable,
+    tildes,
+  }
+  tildeWordsBySource.set(source, words)
+  return words
+}
+
+/** A unit where a `~` word can start (see `TildeWords`). */
+type TildeStart = TildeWords["starts"][number]
+
+/**
+ * The unit before `from` whose `~` word can run on past it: the last one that
+ * starts before `from`, unless the word ends before `from` however the gaps
+ * are printed.
+ */
+function findTildeWordBefore(
+  source: Source,
+  { starts, ends }: TildeWords,
+  from: number,
+): TildeStart | undefined {
+  const word = starts[findFirstIndex(starts, ({ start }) => start >= from) - 1]
+  return word === undefined || findOffsetFrom(source, ends, word.start) < from
+    ? undefined
+    : word
+}
+
+/**
+ * Whether the `~` at `tilde`, which follows the `~` word of `word` with no end
+ * of the word between, is on the line that the word is printed on. The lexer
+ * reads such a word through the last `~` before a line break, U+2028, or U+2029
+ * (diagrams/er.md, The attribute block context). The printed line ends with the
+ * attribute that the word starts in. What follows the attribute is on it only
+ * where the line that the attribute ends on is kept, and so is the line that
+ * the `~` is printed from: that of the start of the attribute or the statement
+ * that holds it, whose lines the printer can join.
+ */
+function isOnLineOfWord(
+  source: Source,
+  { items }: TildeWords,
+  word: TildeStart,
+  tilde: number,
+  kept?: KeptLines,
+): boolean {
+  if (tilde < word.attributeEnd) return true
+  const item = items[findFirstIndex(items, (range) => range[0] > tilde) - 1]
+  const printedFrom = item !== undefined && tilde < item[1] ? item[0] : tilde
+  return (
+    isErLineKept(source, word.attributeEnd, kept) &&
+    isErLineKept(source, printedFrom, kept)
+  )
+}
+
+/**
+ * Whether what stands between `from` and `to`, such as a U+2028 or a U+2029,
+ * ends a `~` word of an attribute block of an ER diagram that would run on
+ * where a space, or nothing, stands in its place, and so take a `~` that follows
+ * it on the printed line (see `isOnLineOfWord`; docs/er.md, Line separators). A
+ * line break that the printer takes out does not end the printed line here:
+ * whether a `~` word keeps it is asked after this (see `findErTildeBreaks`).
+ * `kept` gives the kept lines where they are still being found.
+ */
+export function separatorEndsTildeWord(
+  source: Source,
+  from: number,
+  to: number,
+  kept?: KeptLines,
+): boolean {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    source.readsNoTildeWords === true
+  ) {
+    return false
+  }
+  const words = findTildeWords(source)
+  const word = findTildeWordBefore(source, words, from)
+  if (word === undefined) return false
+  const tilde = findOffsetFrom(source, words.tildes, to)
+  return (
+    tilde < findOffsetFrom(source, words.ends, to) &&
+    isOnLineOfWord(source, words, word, tilde, kept)
+  )
+}
+
+/**
+ * Whether the gap from `from` to `to`, which the printer takes out, stays for a
+ * `~` word of an ER diagram: a line break of it stays (see
+ * `findErTildeBreaks`), or a U+2028 or a U+2029 of it ends a word (see
+ * `separatorEndsTildeWord`).
+ */
+export function gapEndsTildeWord(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  return (
+    findErTildeBreaks(source, from, to).length > 0 ||
+    (includesLineSeparator(source.text.slice(from, to)) &&
+      separatorEndsTildeWord(source, from, to))
+  )
+}
+
+/**
+ * The line breaks that stay for a `~` word, found once for the kept lines that
+ * they are read by.
+ */
+const tildeBreaksByKeptLines = new WeakMap<KeptLines, readonly number[]>()
+
+/**
+ * The line breaks from `start` to `end` of an ER diagram that stay because a `~`
+ * word would run on over them, among those that the printer would take out. Each
+ * is decided in turn from the first, against the line after it: a word that a
+ * line break kept before, or a U+2028 or U+2029 (see `separatorEndsTildeWord`),
+ * ends cannot run on (docs/er.md, Multi-line statements). `given` gives the kept
+ * lines where they are still being found.
+ */
+export function findErTildeBreaks(
+  source: Source,
+  start: number,
+  end: number,
+  given?: KeptLines,
+): readonly number[] {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    source.readsNoTildeWords === true
+  ) {
+    return []
+  }
+  const kept = given ?? completeErKeptLines(source)
+  let breaks = tildeBreaksByKeptLines.get(kept)
+  if (breaks === undefined) {
+    breaks = decideTildeBreaks(source, kept)
+    tildeBreaksByKeptLines.set(kept, breaks)
+  }
+  return breaks.slice(
+    findFirstIndex(breaks, (at) => at >= start),
+    findFirstIndex(breaks, (at) => at >= end),
+  )
+}
+
+/** The line breaks of `findErTildeBreaks`, in order. */
+function decideTildeBreaks(source: Source, kept: KeptLines): readonly number[] {
+  const words = findTildeWords(source)
+  const separators: number[] = []
+  const lineEnds: number[] = []
+  for (let offset = 0; offset < source.text.length; offset++) {
+    const character = source.text.charAt(offset)
+    if (findCoveringRange(source.removed, offset) !== undefined) continue
+    if (isLineSeparator(character)) separators.push(offset)
+    if (character === "\n" || isLineSeparator(character)) {
+      lineEnds.push(offset)
+    }
+  }
+
+  /** Whether the character at `offset` is whitespace between tokens. */
+  function isGapWhitespace(offset: number): boolean {
+    return (
+      isWhitespace(source.text.charAt(offset)) && !isInsideToken(source, offset)
+    )
+  }
+
+  const breaks: number[] = []
+  // Where the whitespace around the last line break ends.
+  let decided = 0
+  for (const at of words.joinable) {
+    if (at < decided) continue
+    let from = at
+    while (isGapWhitespace(from - 1)) from--
+    let to = at + 1
+    while (to < source.text.length && isGapWhitespace(to)) to++
+    decided = to
+    const word = findTildeWordBefore(source, words, from)
+    if (
+      word === undefined ||
+      word.start <= (breaks.at(-1) ?? -1) ||
+      findOffsetFrom(source, separators, word.start) < from
+    ) {
+      continue
+    }
+    const tilde = findOffsetFrom(source, words.tildes, to)
+    if (
+      tilde < findOffsetFrom(source, lineEnds, to) &&
+      isOnLineOfWord(source, words, word, tilde, kept) &&
+      !startsLineBetween(source, words, word.attributeEnd, at, kept)
+    ) {
+      breaks.push(at)
+    }
+  }
+  return breaks
+}
+
+/**
+ * Whether the printer starts a line between the attribute that a `~` word
+ * starts in, which ends at `from`, and the line break at `offset`: an attribute
+ * or a statement that starts there on a line that is not kept goes to a line of
+ * its own. The word then cannot run on to the break, even over the lines of an
+ * empty block or of a description that are taken out before it.
+ */
+function startsLineBetween(
+  source: Source,
+  { items }: TildeWords,
+  from: number,
+  offset: number,
+  kept: KeptLines,
+): boolean {
+  for (
+    let index = findFirstIndex(items, (range) => range[0] >= from);
+    index < items.length && items[index][0] < offset;
+    index++
+  ) {
+    if (!isErLineKept(source, items[index][0], kept)) return true
+  }
+  return false
+}
+
 /**
  * The lines of an ER diagram that hold a `;` (see
  * `findLinesWithOwnSemicolons`), by line start offset. No `;` separates
@@ -123,37 +657,285 @@ export function findErSemicolonLines(source: Source): ReadonlySet<number> {
 export function findErKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
-  const kept: KeptLines = {
-    joined: new Set([
-      ...findErSemicolonLines(source),
-      ...findSubgraphHeaderLines(source, diagramOf(source).body),
-      ...findAccessibilityLines(source, diagramOf(source).body),
-    ]),
-    verbatim: new Set([
-      ...findLinesEndedBySemicolon(source),
-      ...findLinesReadByTheirPlace(source, diagramOf(source).body),
-      ...findAttributeLinesWithTildes(source, diagramOf(source).body),
-    ]),
-    ownIndentation: new Set(
-      findAccessibilityLines(source, diagramOf(source).body),
-    ),
-  }
+  const kept = erKeptLinesWith(source, findErPercentDirectionLines(source))
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/**
+ * The kept lines of an ER diagram where the `%%` direction statements of
+ * `percentLines` stay on their lines.
+ */
+function erKeptLinesWith(
+  source: Source,
+  percentLines: Iterable<number>,
+): KeptLines {
+  const lines: KeptLines = {
+    joined: new Set([...findErJoinedLines(source), ...percentLines]),
+    verbatim: findErVerbatimLines(source),
+    ownIndentation: new Set(
+      findAccessibilityLines(
+        source,
+        diagramOf(source).body,
+        sharesLinesWithSemicolonOrPercents,
+      ),
+    ),
+  }
+  return {
+    ...lines,
+    closingsAfterMoved: findClosingsAfterMoved(
+      source,
+      completeKeptLines(source, lines),
+    ),
+  }
+}
+
+/**
+ * The closings that go on lines of their own because the closing right before
+ * them moves to one: the line that the moved closing starts holds no `;`, so
+ * the closing after it goes to a line of its own as on any such line, and a
+ * second formatting changes nothing (docs/er.md, Statements one per line). A
+ * closing that the source already puts at the start of its line does not move.
+ */
+function findClosingsAfterMoved(
+  source: Source,
+  kept: KeptLines,
+): ReadonlySet<number> {
+  // By the start of each closing of a block, whether a `}` or an `end` closes it.
+  const blocks = new Map(
+    findNodes(source.root, (node) => holdsErStatements(source, node)).flatMap(
+      (node) => {
+        const closing = findTokenEndingBefore(source, node.range[1])
+        return closing === undefined
+          ? []
+          : [[closing.range[0], node.type === "ErSubgraphStatement"] as const]
+      },
+    ),
+  )
+  const moved = new Set<number>()
+  const found = { ...kept, closingsAfterMoved: moved }
+  for (const start of [...blocks.keys()].sort((a, b) => a - b)) {
+    const before = findStructuralTokenEndingBefore(source, start)
+    if (before === undefined) continue
+    const previous = before.range[0]
+    const endsBlock = blocks.get(previous)
+    if (endsBlock === undefined) continue
+    if (
+      !isFirstOnItsLine(source, previous) &&
+      splitsClosing(source, found, previous, endsBlock ? " " : undefined)
+    )
+      moved.add(start)
+  }
+  return moved
+}
+
+/** The joined lines, without those of the direction statements. */
+function findErJoinedLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findErSemicolonLines(source),
+    ...findSubgraphHeaderLines(source, diagramOf(source).body),
+    ...findAccessibilityLines(
+      source,
+      diagramOf(source).body,
+      sharesLinesWithSemicolonOrPercents,
+    ),
+  ])
+}
+
+/** The lines of an ER diagram that are printed as written. */
+function findErVerbatimLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesReadByTheirPlace(source, diagramOf(source).body),
+    ...findAttributeLinesWithTildes(source, diagramOf(source).body),
+  ])
+}
+
+/** `findPercentDirectionLines` of an ER diagram. */
+export function findErPercentDirectionLines(
+  source: Source,
+  split: ReadonlySet<number> = new Set(),
+): ReadonlySet<number> {
+  return new Set(
+    findPercentDirectionLines(
+      source,
+      diagramOf(source).body,
+      (percentLines) => {
+        const kept = erKeptLinesWith(source, percentLines)
+        return {
+          rules: erStatementLines(source, kept),
+          writtenStretches: (completed) =>
+            findErWrittenStretches(
+              source,
+              completed,
+              erStretchRules(source, kept),
+            ),
+        }
+      },
+      split,
+    ),
+  )
+}
+
+/**
+ * The stretches of the diagram and of its subgraphs that are printed as
+ * written with the lines of `kept`.
+ */
+function findErWrittenStretches(
+  source: Source,
+  kept: KeptLines,
+  rules: ReturnType<typeof erStretchRules>,
+): Range[] {
+  const diagram = diagramOf(source)
+  const keyword = expectToken(
+    findTokenStartingAt(source, diagram.range[0]),
+    "the header keyword",
+  )
+  const stretches = findWrittenStretches(source, kept, rules, {
+    statements: diagram.body,
+    start: keyword.range[1],
+    end: source.text.length,
+  })
+  for (const subgraph of findNodes(
+    diagram,
+    (node): node is ErSubgraphStatement => node.type === "ErSubgraphStatement",
+  )) {
+    appendItems(
+      stretches,
+      findWrittenStretches(source, kept, rules, {
+        statements: subgraph.body,
+        start: findSubgraphHeaderEnd(source, subgraph),
+        end: findSubgraphEnd(source, subgraph).range[0],
+      }),
+    )
+  }
+  return stretches
+}
+
+/**
+ * The rules of an ER diagram with the lines of `kept` that say where a
+ * statement and a stretch end and which statements hold others.
+ */
+export function erStretchRules(
+  source: Source,
+  kept: KeptLines,
+): Pick<
+  BlockRules<ErStatement>,
+  "printedEnd" | "holdsStatements" | "endsStretchBefore"
+> {
+  return {
+    printedEnd: (statement) => printedErEnd(source, statement, kept),
+    holdsStatements: (statement) => holdsErStatements(source, statement),
+    endsStretchBefore: (statement) =>
+      startsBlockAfterJoinedLine(source, statement),
+  }
+}
+
+/**
+ * The end of the printed statement, including the whitespace characters that
+ * are no space or tab (`isNameWhitespace`: a U+2028, a U+2029, a U+00A0, and
+ * the others) after the `end` of a subgraph, through the last of them before a
+ * comment or a directive, or no extension where another statement follows on
+ * the line. The block consumes exactly what the closing prints, so a following
+ * written gap cannot print them again. `end` followed by a U+2028 is the
+ * keyword to the pinned lexer, and one name to a version that counts
+ * (docs/er.md, Line separators). A `classDef` or `style` statement ends right
+ * before the comment or the directive that follows it on its line, where the
+ * gap between them holds a U+2028 or a U+2029 (see
+ * `endBeforeTriviaAfterSeparators`), and at the end of its last style where a
+ * comment line stands between that and a `;` that is dropped: the block then
+ * prints the comment lines as between two statements (docs/er.md, Semicolons
+ * at the end of a style statement).
+ */
+export function printedErEnd(
+  source: Source,
+  statement: ErStatement,
+  kept: KeptLines,
+): number {
+  const from = statement.range[1]
+  if (
+    statement.type === "ErStyleStatement" ||
+    statement.type === "ErClassDefStatement"
+  ) {
+    const last = statement.styles.at(-1)
+    // A line that is printed as written keeps the character, so the statement
+    // does not end before it (docs/er.md, Semicolons at the end of a style
+    // statement).
+    const line = lineStartOf(source, statement.range[0])
+    const separator =
+      last === undefined || kept.joined.has(line) || kept.verbatim.has(line)
+        ? -1
+        : findDroppedSeparator(source, last, from)
+    if (separator >= 0 && findCommentAfter(source, separator) !== undefined)
+      return separator
+    const semicolon = findTokenEndingBefore(source, from)
+    if (
+      last !== undefined &&
+      semicolon?.value === ";" &&
+      isDroppedSemicolon(source, semicolon.range[0]) &&
+      findTriviaBetween(source, last.range[1], semicolon.range[0]).some(
+        (item) => item.type === "Comment",
+      )
+    )
+      return last.range[1]
+    return endBeforeTriviaAfterSeparators(source, statement)
+  }
+  if (statement.type !== "ErSubgraphStatement") return from
+  const lineEnd = lineEndOf(source, from)
+  let end = from
+  for (let position = from; position < lineEnd; position++) {
+    position = skipRemoved(source, position)
+    if (
+      position >= lineEnd ||
+      findTriviaAt(source, position)?.type === "Comment"
+    )
+      break
+    const character = source.text.charAt(position)
+    if (!isWhitespace(character)) return from
+    if (isNameWhitespace(character)) end = position + 1
+  }
+  return end
+}
+
+/**
+ * Whether a statement is an entity whose attribute block lies outside the line
+ * that a joining region joins, and that stands after another statement on that
+ * line: the line up to it is printed as written, and it is printed after the
+ * gap before it as written, with its block as any entity does (see
+ * `isBlockAfterJoinedLine`).
+ */
+export function startsBlockAfterJoinedLine(
+  source: Source,
+  statement: ErStatement,
+): boolean {
+  return (
+    statement.type === "ErEntityStatement" &&
+    isBlockAfterJoinedLine(source, statement) &&
+    !isFirstOnItsLine(source, statement.range[0])
+  )
 }
 
 /** The kept lines of each source as `printBlock` takes them, found once. */
 const completeKeptLinesBySource = new WeakMap<Source, KeptLines>()
 
 /** Whether the line that holds `offset` is a kept line of the ER diagram. */
-export function isErLineKept(source: Source, offset: number): boolean {
+export function isErLineKept(
+  source: Source,
+  offset: number,
+  kept: KeptLines = completeErKeptLines(source),
+): boolean {
+  const line = lineStartOf(source, offset)
+  return kept.joined.has(line) || kept.verbatim.has(line)
+}
+
+/** The completed kept lines of an ER diagram, found once per source. */
+function completeErKeptLines(source: Source): KeptLines {
   let kept = completeKeptLinesBySource.get(source)
   if (kept === undefined) {
     kept = completeKeptLines(source, findErKeptLines(source))
     completeKeptLinesBySource.set(source, kept)
   }
-  const line = lineStartOf(source, offset)
-  return kept.joined.has(line) || kept.verbatim.has(line)
+  return kept
 }
 
 /** The offsets of the `~` inside the attribute blocks of each source. */
@@ -607,18 +1389,22 @@ function startsLikeRuleEleven(source: Source, offset: number): boolean {
 function findAccessibilityLines(
   source: Source,
   statements: readonly ErStatement[],
+  sharesLines: typeof sharesLinesWithSemicolonOrPercents,
 ): number[] {
   const lines: number[] = []
   for (const statement of statements) {
     if (statement.type === "ErSubgraphStatement") {
-      appendItems(lines, findAccessibilityLines(source, statement.body))
+      appendItems(
+        lines,
+        findAccessibilityLines(source, statement.body, sharesLines),
+      )
     } else if (
       isAccessibilityStatement(statement) &&
       holdsDirection(source, directionStatementOf(source, statement)) &&
       // A statement that the printer brings to its `:` at the first column
       // of a line of its own needs no line kept as written.
       (!isDirectionBroughtToTheColon(source, statement) ||
-        sharesLinesWithSemicolonOrPercents(source, statement))
+        sharesLines(source, statement))
     ) {
       lines.push(lineStartOf(source, statement.range[0]))
     }

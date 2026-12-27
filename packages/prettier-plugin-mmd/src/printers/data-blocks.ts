@@ -4,8 +4,14 @@ import { util } from "prettier"
 import { builders } from "prettier/doc"
 import type { AtomLayout } from "./atoms.ts"
 import { findNodes, minOf } from "./collections.ts"
+import type { ItemRun } from "./gap.ts"
+import { readGap, readRunOnItsLine } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import { lineStartOf } from "./kept-lines.ts"
+import {
+  lineEndOf,
+  lineStartOf,
+  readsCommentAsEntityFrom,
+} from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import { isNameLikeDataBlock } from "./sequence-name-blocks.ts"
@@ -97,8 +103,8 @@ export interface StatementList {
 export type StatementListsOf = (node: Node) => readonly StatementList[]
 
 /**
- * The statements of a diagram type, as the depth of a statement is read from
- * them (see `standsAtDepthOfItsLine`).
+ * The statements of a diagram type and how the block printer separates them
+ * (see `standsAtDepthOfItsLine` and `readPrintedRunAfter`).
  */
 export interface DiagramStatements {
   /** The lists of statements that each node holds. */
@@ -108,6 +114,8 @@ export interface DiagramStatements {
    * as `BlockRules.isDroppedAtTopLevel` says: nothing is printed for it.
    */
   readonly isDroppedAtTopLevel: (statement: Node) => boolean
+  /** Whether a comment alone lets the printer drop a preceding separator. */
+  readonly dropsSeparatorsBeforeComments?: boolean
 }
 
 /** A stretch of the source text: from `start` up to, not including, `end`. */
@@ -147,7 +155,7 @@ const stretchesBySource = new WeakMap<Source, StatementStretches>()
  * and the offsets where things start (see {@link StatementStretches}). One
  * diagram type has one `DiagramStatements`.
  */
-function statementStretchesOf(
+export function statementStretchesOf(
   source: Source,
   diagramStatements: DiagramStatements,
 ): StatementStretches {
@@ -206,6 +214,31 @@ export function findLineStartBetween(
   const { starts } = statementStretchesOf(source, diagramStatements)
   const found = starts.at(findFirstIndex(starts, (offset) => offset >= start))
   return found !== undefined && found < end ? found : undefined
+}
+
+/**
+ * The items printed after `offset` on the same line, or null if none stay.
+ * Before another statement, a section or an `end`, only the trailing part
+ * of the gap stays. Reading the whole line there would take a `;` that is
+ * an empty statement for a separator (docs/agentflow.md, Semicolons).
+ */
+export function readPrintedRunAfter(
+  source: Source,
+  offset: number,
+  statements: DiagramStatements,
+): ItemRun | null {
+  const next = findLineStartBetween(
+    source,
+    statements,
+    offset,
+    lineEndOf(source, offset),
+  )
+  const options = {
+    dropsSeparatorsBeforeComments: statements.dropsSeparatorsBeforeComments,
+  }
+  return next === undefined
+    ? (readRunOnItsLine(source, offset, options) ?? null)
+    : readGap(source, offset, next, false, options).trailing
 }
 
 /**
@@ -324,8 +357,8 @@ export interface DataBlockPlacement {
  * `padDataBlock`), and, where the lines can move (see `movesLines`), a block of
  * several lines that touches no other printed one level inside the statement,
  * with its closing `}` on a line of its own at the column of the statement, in
- * spaces (see `moveDataBlock`). A block moves only where the column of the
- * line of its `{` is known (see `columnOfOpeningLine`). The `{` of a JSON table
+ * spaces (see `moveDataBlock`; which blocks move is decided by
+ * `planDataBlockMove`). The `{` of a JSON table
  * of a use case diagram is printed right after its `@` (see
  * `findJsonTableBrace`). Where the printer indents with tabs, a statement that
  * holds a block of several lines is printed as written (see
@@ -357,16 +390,23 @@ export function formatDataBlocks(
     const padded = isOneLine(source.text.slice(...block.range))
       ? padDataBlock(source, all, index, placement.kept)
       : undefined
+    const plan = planDataBlockMove(
+      source,
+      layout,
+      all,
+      index,
+      placement,
+      brace,
+      closed.end,
+    )
     const column =
-      isOneLine(source.text.slice(...block.range)) ||
-      !movesLines(placement) ||
-      touchesBlock(source, all, index)
+      plan === undefined
         ? undefined
-        : columnOfOpeningLine(source, layout, block, placement, closed)
+        : columnOfOpeningLine(source, block, placement, closed)
     const moved =
-      column === undefined
+      plan === undefined || column === undefined
         ? undefined
-        : moveDataBlock(source, block, column, placement, brace)
+        : moveDataBlock(plan, column, placement.tabWidth)
     const doc =
       (padded === undefined
         ? moved?.doc
@@ -382,18 +422,9 @@ export function formatDataBlocks(
         ? undefined
         : ["@", printAsWritten(source, brace, block.range[1])])
     if (doc === undefined) continue
-    // The atoms are in source order and do not overlap, so the first one that
-    // ends at or after the block is the one that holds it, if any does.
-    const at = findFirstIndex(atoms, (atom) => atom.end >= block.range[1])
+    const at = findUnitOfBlock(atoms, block, placement.wholeLine)
+    if (at === undefined) continue
     const atom = atoms[at]
-    if (
-      atom === undefined ||
-      atom.doc !== undefined ||
-      atom.writtenIndentation !== undefined ||
-      atom.start > block.range[0] ||
-      (placement.wholeLine !== true && atom.end !== block.range[1])
-    )
-      continue
     // An atom that holds several blocks is a kanban node, whose blocks touch,
     // and so none of them is formatted.
     atoms[at] = {
@@ -412,35 +443,73 @@ export function formatDataBlocks(
 }
 
 /**
- * The column of the printed line that the `{` of a block stands on, or
- * undefined where it is not known: that of the line of the last `}` that moved
- * (`closed`) where no line break follows it, or one level inside the statement
- * on a later line of the statement, which starts in the whitespace between two
- * units of the statement. A line break in a unit, as in a label, or in a
- * directive starts a line whose column is as written.
+ * The column of the printed line that the `{` of a block stands on, where it is
+ * known (see `knowsColumnOfOpeningLine`): that of the line of the last `}` that
+ * moved (`closed`) where no line break follows it, or one level inside the
+ * statement on a later line of the statement.
  */
 function columnOfOpeningLine(
   source: Source,
-  layout: AtomLayout,
   block: Node,
   placement: DataBlockPlacement,
   closed: { readonly end: number; readonly column: number },
-): number | undefined {
-  const lineFeed = source.text.lastIndexOf("\n", block.range[0])
-  if (lineFeed < closed.end) return closed.column
-  const atom =
-    layout.atoms[
-      findFirstIndex(layout.atoms, (candidate) => candidate.end > lineFeed)
-    ]
-  if (
-    (atom !== undefined && atom.start <= lineFeed) ||
-    findDirectiveRangeAt(source, lineFeed) !== undefined
-  )
-    return undefined
+): number {
+  if (source.text.lastIndexOf("\n", block.range[0]) < closed.end)
+    return closed.column
   return (
     util.getAlignmentSize(placement.statement, placement.tabWidth) +
     placement.tabWidth
   )
+}
+
+/**
+ * Whether the column of the printed line that the `{` of a block stands on is
+ * known: no line break stands after `from`, where the statement starts or the
+ * last `}` that moved ends, or the last one before the `{` stands in the
+ * whitespace between two units of the statement. A line break in a unit, as in
+ * a label or in a statement that the layout keeps as one unit, or in a
+ * directive starts a line whose column is as written.
+ */
+function knowsColumnOfOpeningLine(
+  source: Source,
+  layout: AtomLayout,
+  block: Node,
+  from: number,
+): boolean {
+  const lineFeed = source.text.lastIndexOf("\n", block.range[0])
+  if (lineFeed < from) return true
+  const atom =
+    layout.atoms[
+      findFirstIndex(layout.atoms, (candidate) => candidate.end > lineFeed)
+    ]
+  return (
+    (atom === undefined || atom.start > lineFeed) &&
+    findDirectiveRangeAt(source, lineFeed) === undefined
+  )
+}
+
+/**
+ * The index of the unit that a block is printed in, or undefined where none
+ * can print it moved: the unit is already given a printed form or written
+ * indentation, or does not end with the block in a diagram type that prints
+ * only the end of a unit.
+ */
+function findUnitOfBlock(
+  atoms: AtomLayout["atoms"],
+  block: Node,
+  wholeLine: boolean | undefined,
+): number | undefined {
+  // The atoms are in source order and do not overlap, so the first one that
+  // ends at or after the block is the one that holds it, if any does.
+  const at = findFirstIndex(atoms, (atom) => atom.end >= block.range[1])
+  const atom = atoms[at]
+  return atom === undefined ||
+    atom.doc !== undefined ||
+    atom.writtenIndentation !== undefined ||
+    atom.start > block.range[0] ||
+    (wholeLine !== true && atom.end !== block.range[1])
+    ? undefined
+    : at
 }
 
 /**
@@ -645,7 +714,7 @@ function blockScalarIndicators(rows: readonly string[]): string[] {
  * `tabWidth`, and a statement that can be printed as written never gets here
  * (see `printStatementAsWritten`; docs/flowchart.md, Data blocks).
  */
-function movesLines(placement: DataBlockPlacement): boolean {
+function movesLines(placement: Pick<DataBlockPlacement, "tabWidth">): boolean {
   return placement.tabWidth !== 0
 }
 
@@ -745,7 +814,10 @@ function printStatementAsWritten(
   source: Source,
   layout: AtomLayout,
   range: Range,
-  placement: DataBlockPlacement,
+  placement: Pick<
+    DataBlockPlacement,
+    "decidesIndentation" | "useTabs" | "diagramStatements"
+  >,
 ): AtomLayout | undefined {
   const first = layout.atoms.at(0)
   const last = layout.atoms.at(-1)
@@ -973,14 +1045,36 @@ function trimSpacesAndTabs(text: string): string {
   return text.slice(start, end)
 }
 
+/** How a block of several lines moves (see `planDataBlockMove`). */
+interface DataBlockMove {
+  /** The line of the `{`. */
+  readonly opening: string
+  /** The lines between the lines of the `{` and of a `}` alone on its line. */
+  readonly body: readonly string[]
+  /** The count of spaces at the start of each line of `body`. */
+  readonly margins: readonly number[]
+  /** The indices of the lines of `body` that hold text and not spaces only. */
+  readonly textLines: readonly number[]
+  /** The smallest margin of the lines that hold text. */
+  readonly shallowest: number
+  /** Whether the printed `}` is alone on its line. */
+  readonly closesAlone: boolean
+  /** Whether the `}` follows text as written and goes to a line of its own. */
+  readonly leavesRow: boolean
+}
+
 /**
- * The block printed with every line moved by the same number of spaces, so
- * that the shallowest line that holds text stands one level inside the
- * statement, and its closing `}`, where it stands on a line of its own, at
- * the column of the statement, in spaces; undefined where the block stays as
- * written. The lines stay literal lines: a literal block scalar reads their
- * trailing whitespace. A block moves only if
+ * How the block at `blockIndex` moves, or undefined where it stays as written.
+ * `layout` is that of its statement, and `from` the offset where the statement
+ * starts or the last `}` that moved ends. It is decided without the column that
+ * the lines move to, so that the block printer and the search for the start of
+ * a printed line (see `findMovedClosing`) both ask it. A block moves only if
  *
+ * - the column of the line of its `{` is known (see
+ *   `knowsColumnOfOpeningLine`), and a unit of the layout can print it (see
+ *   `findUnitOfBlock`);
+ * - it is written on several lines, the lines of a block can move (see
+ *   `movesLines`), and it touches no other block (see `touchesBlock`);
  * - a line break follows the `{`: the first line counts its columns from the
  *   `{`, the later lines from the start of the line, so moving the later lines
  *   alone changes the reading of the first;
@@ -997,29 +1091,35 @@ function trimSpacesAndTabs(text: string): string {
  *   than the shallowest line that holds text: the whitespace before it is a
  *   line of the text, and a deeper one would be lost when the `}` moves;
  * - no line of the block, nor the line that the block starts on, is a kept
- *   line (see `KeptLines`).
- *
- * `column` is that of the line of the `{`, where the `}` goes; the lines go one
- * level inside it.
+ *   line (see `KeptLines`);
+ * - a `}` that goes to a line of its own leaves no comment after it to be read
+ *   as an entity (see `readsCommentAsEntityFrom`).
  *
  * A `}` after text is printed on a line of its own, without the spaces and tabs
  * before it, which stay where the block holds a literal or folded scalar, since
  * they can be a part of it. Where the block holds `|+` or `>+`, which keeps
  * every line break at its end, the `}` stays: a line break before it would be a
- * part of the value. `closesAlone` says whether the printed `}` is alone on its
- * line.
+ * part of the value.
  */
-function moveDataBlock(
+function planDataBlockMove(
   source: Source,
-  block: Node,
-  column: number,
-  placement: DataBlockPlacement,
+  layout: AtomLayout,
+  blocks: readonly Node[],
+  blockIndex: number,
+  placement: Pick<DataBlockPlacement, "kept" | "tabWidth" | "wholeLine">,
   brace: number | null,
-): { readonly doc: Doc; readonly closesAlone: boolean } | undefined {
+  from: number,
+): DataBlockMove | undefined {
+  const block = blocks[blockIndex]
   const text = source.text.slice(...block.range)
   if (
+    isOneLine(text) ||
+    !movesLines(placement) ||
+    touchesBlock(source, blocks, blockIndex) ||
     text.includes("%%{") ||
-    holdsKeptLine(source, block.range, placement.kept)
+    holdsKeptLine(source, block.range, placement.kept) ||
+    findUnitOfBlock(layout.atoms, block, placement.wholeLine) === undefined ||
+    !knowsColumnOfOpeningLine(source, layout, block, from)
   )
     return undefined
   const rows = text.split("\n")
@@ -1042,6 +1142,9 @@ function moveDataBlock(
   const scalars = blockScalarIndicators(body)
   const closesAlone =
     alone || !scalars.some((indicator) => indicator.includes("+"))
+  const leavesRow = !alone && closesAlone
+  if (leavesRow && readsCommentAsEntityFrom(source, block.range[1] - 1))
+    return undefined
   // A tab or another whitespace character before the `}` is a character of its
   // line, which the checks of the rows below read.
   const afterText = !alone && !isWhitespace(last[closing])
@@ -1083,12 +1186,39 @@ function moveDataBlock(
     // the shallowest line, and a line with spaces of its own where it is wider.
     if (closing > shallowest) return undefined
   }
-  const shift = column + placement.tabWidth - shallowest
+  return {
+    opening,
+    body,
+    margins,
+    textLines,
+    shallowest,
+    closesAlone,
+    leavesRow,
+  }
+}
+
+/**
+ * The block printed with every line moved by the same number of spaces, so
+ * that the shallowest line that holds text stands one level inside the
+ * statement, and its closing `}`, where it stands on a line of its own, at
+ * the column of the statement, in spaces. The lines stay literal lines: a
+ * literal block scalar reads their trailing whitespace. `column` is that of the
+ * line of the `{`, where the `}` goes; the lines go one level inside it.
+ * `closesAlone` says whether the printed `}` is alone on its line.
+ */
+function moveDataBlock(
+  plan: DataBlockMove,
+  column: number,
+  tabWidth: number,
+): { readonly doc: Doc; readonly closesAlone: boolean } {
+  const { opening, body, margins, textLines, shallowest, closesAlone } = plan
+  const holdsText = new Set(textLines)
+  const shift = column + tabWidth - shallowest
   // A line of only spaces is moved too, so that it keeps its width beyond the
   // indentation of a literal block scalar; one that the shift leaves without
   // width becomes empty, as does an empty line.
   const moved = body.map((row, index) =>
-    holdsText(index)
+    holdsText.has(index)
       ? " ".repeat(margins[index] + shift) + row.slice(margins[index])
       : " ".repeat(Math.max(0, row.length === 0 ? 0 : row.length + shift)),
   )
@@ -1104,6 +1234,41 @@ function moveDataBlock(
     docs.push(literalline, " ".repeat(column), "}")
   }
   return { doc: docs, closesAlone }
+}
+
+/**
+ * The offset of the `}` that goes from the row it follows to a line of its own,
+ * where that row is the line of `offset` and the `}` stands before it, or
+ * undefined. It asks what the block printer asks, on the layout of the
+ * statement that `layoutAt` gives, and does not know the column, which the
+ * answer does not depend on. It answers for a diagram type that prints one data
+ * block in a statement and only the end of a unit, as a sequence diagram.
+ */
+export function findMovedClosing(
+  source: Source,
+  offset: number,
+  placement: Pick<
+    DataBlockPlacement,
+    "kept" | "tabWidth" | "useTabs" | "diagramStatements"
+  >,
+  layoutAt: (offset: number) => {
+    readonly range: Range
+    readonly layout: AtomLayout
+  },
+): number | undefined {
+  const all = dataBlocksOf(source)
+  const line = lineStartOf(source, offset)
+  const index = findFirstIndex(all, (block) => block.range[1] > line)
+  const block = all[index]
+  if (block === undefined || block.range[1] > offset) return undefined
+  const { range, layout } = layoutAt(block.range[0])
+  if (
+    printStatementAsWritten(source, layout, range, placement) !== undefined ||
+    planDataBlockMove(source, layout, all, index, placement, null, range[0])
+      ?.leavesRow !== true
+  )
+    return undefined
+  return block.range[1] - 1
 }
 
 /** Whether the line of a range's start or one of its lines is a kept line. */

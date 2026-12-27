@@ -156,6 +156,11 @@ click 文の後ろには、同じ行に次の文を続けられます。
 [fixture: statements-one-per-line/today-marker-takes-hash]
 [fixture: statements-one-per-line/today-marker-then-task-at-semicolon-line-kept]
 
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+のとおりに書かれたまま残る行では、その行の上にある文は、同じ行に残ります。
+
+[test: a gantt statement after a list on a joined line]
+
 直前の文に接している文も、mermaid.js は同じに読むので、行を分けます。
 `gantt-x : 1d` のヘッダーの後のタスク `-x `、
 `inclusiveEndDates{ : 1d` の `{` の後、空の説明ブロックの `}` の後、
@@ -194,6 +199,8 @@ mermaid.js が 2 つの文を読んだ所では、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 そのため、`accDescr { style:#x } a : 1d;` はそのまま印字し、
 空白が 2 つある `accDescr { style:#x }  a : 1d;` は、空白 1 つで印字します。
+閉じたディレクティブの中の `;` については、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
@@ -306,6 +313,8 @@ Prettier は、コメントの周りでも、連続する空行を 1 つにし�
 Gantt 図のコメント行の周りにも、同じ空行の上限を与えます。
 
 [fixture: blank-lines/around-comment-lines]
+[fixture: lists/blank-next-line-after-empty-lines-and-comment]
+[fixture: lists/blank-next-line-after-separated-comments]
 
 `section` の周りの空行は、1 つにして残し、空白は入れません。
 Prettier は YAML の `root:\n a: 1\n\n\n b: 2` を空の行 1 つで印字するように、
@@ -1107,6 +1116,9 @@ gantt
 
 `includes` と `excludes` の項目は、キーワードの後に空白 1 つを置いて続けます。
 空白がいくつ書かれていても同じです。
+この節がリストの中と前の空白について述べることは、最初の項目の始まりから、
+最後の項目か `,` の終わりまでの間に U+FEFF があるリストには当てはまりません。
+そのリストは、後で述べるとおり、書かれたまま印字します。
 Prettier は `return    x` を `return x;` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードとリストの間の空白とタブに空白 1 つを与えます。
@@ -1138,16 +1150,17 @@ Db はどの区切りでも同じで、区切りの種類は書かれたまま�
 
 [fixture: lists/empty-items-kept]
 
-リストの末尾の空白は落とします。
+リスト全体が空白だけの場合を除き、リストの末尾の空白は落とします。
 Prettier は、行末の空白とタブを落とすので、
 includes と excludes のリストの末尾にも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 
 [fixture: lists/trailing-whitespace-dropped]
 
-空白だけのリストは項目を持たず、mermaid.js はキーワードの後の空白の後ろに、
-リストのテキストの 1 文字を要求するので、キーワードの後に空白 2 文字を、
-書かれたまま残します。
+空白だけのリストは項目を持ちません。
+mermaid.js はキーワードの後に空白 1 文字、
+リストのテキストにさらに 1 文字以上を必要とします。
+リストがキーワードと同じ行にあるときは、空白 2 文字を書かれたまま残します。
 ディレクティブが空白の後に続く場合も同じです。
 `includes`、空白 2 個、`%%{init: {}}%%` を残すのは、
 mermaid.js がリストを読む前にディレクティブを取り除き、
@@ -1162,16 +1175,91 @@ Prettier が `return  x` を `return x;` と印字するのと同じく、
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
 
+mermaid.js が `includes` や `excludes` の後の改行を区切りとして読むときは、
+空白だけのリストでは、その改行とリストの最初の空白 1 文字を残します。
+
+[fixture: lists/blank-next-line-includes]
+[fixture: lists/blank-next-line-excludes]
+[fixture: lists/blank-next-line-at-end]
+[fixture: lists/blank-next-line-then-empty-lines]
+[fixture: lists/blank-next-line-after-empty-description]
+[fixture: lists/blank-next-line-before-hash]
+[fixture: lists/blank-next-line-before-semicolon]
+[test: a tab as the list on the next line]
+[test: U+00A0 as the list on the next line]
+[test: U+2028 as the list on the next line]
+[test: U+2029 as the list on the next line]
+
+キーワードの行やリストの行にあるディレクティブと、
+キーワードの後で行の規則が無視する `;` は、元の位置に残します。
+mermaid.js は区切りとリストのテキストを読む前にこれらを取り除きます。
+
+[fixture: lists/blank-next-line-after-directive]
+[fixture: lists/blank-next-line-between-directives]
+[fixture: lists/blank-next-line-before-directive]
+[fixture: lists/blank-next-line-after-ignored-semicolon]
+
+改行とリストの最初の 1 文字の間にある[コメント行](#コメント)と、
+[ディレクティブ](#ディレクティブ)だけの行は、次の文と同じ段に置きます。
+連続する[空行](#空行)は 1 つにします。
+mermaid.js はコメント行を、
+その直前の空行やディレクティブだけの行と一緒に取り除きます。
+
+[fixture: lists/blank-next-line-after-comment]
+[fixture: lists/blank-next-line-after-directive-line]
+[fixture: lists/blank-next-line-after-directive-and-comment]
+[fixture: lists/blank-next-line-after-empty-lines-and-comment]
+[fixture: lists/blank-next-line-after-separated-comments]
+[fixture: lists/blank-next-line-before-section]
+[fixture: lists/blank-next-line-comment-at-end]
+
+mermaid.js は、U+2028 か U+2029 の後のコメント行を、
+行の改行も含めて取り除きます
+([U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行))。
+その U+2028 か U+2029 が、キーワードと、
+テキストの終わりにある空白だけのリストを区切るときは、
+末尾に改行があってもなくても、区切りとリストの最初の空白 1 文字を残します。
+
+[test: a blank Gantt list at EOF after U+2029 and a comment]
+[test: a blank Gantt list of a tab and a space at EOF after U+2028 and a comment]
+[test: a blank Gantt list before the final LF after U+2028 and a comment]
+[test: a blank Gantt list after a comment on a line of its own]
+[test: a blank Gantt list after a directive line between comments]
+
+後ろに文があるときは、キーワードからリストまでの行は書かれたまま残ります。
+
+[test: a blank Gantt list between a comment and the next statement]
+
+U+2028 か U+2029 自体がリストの最初の文字なら、
+コメントの後にあるテキスト末尾の空白は落とします。
+
+[test: a blank Gantt list starting with U+2029 before the comment]
+
 mermaid.js はリストのテキスト全体の大文字小文字を、分ける前に小文字にします。
 大文字のシグマは、その前の、変換が無視しない文字が文字で終わり、
 後ろに文字が続かないとき、語末の `ς` になり、U+FEFF は無視されます。
 `ΑΒ`、U+FEFF、`Σ` は `ς` で終わりますが、空白など、
 ほかの空白なら `Σ` は単独で `σ` になります。
-そのため、項目の間に U+FEFF があるリストは書かれたまま印字し、
-ほかの空白は空白 1 つに整形します。
+そのため、項目の間に U+FEFF があるリストは、
+その前の空白とともに書かれたまま印字し、末尾の空白だけを除きます。
+最初の項目の始まりから、最後の項目か `,` の終わりまでの間に U+FEFF があれば、
+リストを終える `,` の前や、その終わりより前のディレクティブの内側でも同じです。
+`includes`、U+00A0、`a`、U+FEFF、`b` は U+00A0 が残り、`includes   a`、U+FEFF、
+`b` は空白 3 つが残ります。
+ほかのリストでは、項目の間のほかの空白は空白 1 つに整形します。
 
 [test: U+FEFF between the items of a list]
 [test: U+00A0 between the items of a list]
+[test: U+00A0 before a list with U+FEFF between its items]
+[test: spaces before a list with U+FEFF between its items]
+[test: a comma list with U+FEFF between its items]
+[test: U+FEFF before a comma that ends a list]
+[test: U+FEFF in a directive inside a list]
+[test: U+FEFF at the end of a list's line]
+[test: U+FEFF before the first item of a list]
+[test: U+FEFF before a directive that follows a list]
+[test: U+FEFF in a directive that follows a list]
+[test: U+FEFF in a directive before the first item of a list]
 
 入力
 ([lists/separators-as-written-input.mmd](../tests/fixtures/gantt/lists/separators-as-written-input.mmd)):
@@ -1579,7 +1667,7 @@ Prettier は `x = {a   :   1}` を `x = { a: 1 };` と印字するので、
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 `}` の後ろの単独の `%` はブロックの後ろに残します。
-`accDescr {d}%c` は `accDescr { d }%c` と印字します。
+`accDescr {d}%c` は `accDescr { d } %c` と印字します。
 コロンの形の `accDescr: d%c` は、`%c` を説明の中に持ち、
 数える版はどれも SVG に別の説明のテキストを書くからです。
 詳しくは
@@ -1768,18 +1856,22 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 取るものの前のキーワードの後の改行と、
 `accTitle` や `accDescr` のコロンの前の改行には、規則 1 から 3 が形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
+ただし、[空白だけのリスト](#リスト)の前の改行は残します。
 
 [fixture: multi-line-statements/value-on-next-line-joined]
 [fixture: multi-line-statements/blank-lines-between-keyword-and-day]
+[fixture: lists/blank-next-line-includes]
+[fixture: lists/blank-next-line-excludes]
 
 click、weekday/weekend、includes/excludes、アクセシビリティの行の文では、
 注釈類の改行を保ちます。
-ただし、行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
+ただし、
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
-を参照してください。
-後続の構造部分と独立したコメント行や指令行は、section の下でも、
+のとおりにつなぐ改行は残しません。
+後続の構造部分と、その前の独立したコメント行や指令行は、section の下でも、
 その文より 1 段深くそろえます。
+空白だけのリストの前にあるコメント行と指令行は、
+[リスト](#リスト)で述べる段に置きます。
 各隙間の最初の行の末尾と指令の内部全体は保ち、引用符付き文字列、呼び出し名、
 引数はひとまとまりのままです。
 ただし、2 行目以降が `*` で始まるディレクティブは例外で、
@@ -1803,7 +1895,9 @@ click 文では、この改行がリンク先を保ちます。
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 最終行の別の文にある `;` も、同じ判定をします。
-物理行を結ぶコメント領域とリスト区切りの U+FEFF も、元の配置を保ちます。
+物理行を結ぶコメント領域も、結んだ行で後ろに本文が続くときは、
+元の配置を保ちます。
+リスト区切りの U+FEFF も、元の配置を保ちます。
 物理行を結ぶコメント領域では、mermaid.js は、`accDescr`、U+2028、`%% c`、改行、
 `{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。
 詳しくは
@@ -1903,7 +1997,8 @@ T
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 説明の内側の行の末尾の空白とタブは落とします。
-詳しくは
+詳しくは、
+それらが残る所も述べる
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
 
@@ -1976,15 +2071,50 @@ gantt
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
-整形器は、
-テキストの最後の行の行末のほかの空白（たとえば no-break space）を落とします。
-ほかの行の行末では、no-break space と U+3000 は、
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
+最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[test: accessibility blocks: gantt runs before an ignored semicolon that text follows]
+[test: accessibility blocks: gantt runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: gantt runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: gantt no-break space before a comment line stays]
+[test: accessibility blocks: gantt no-break space before a directive line after text stays]
+[test: accessibility blocks: gantt no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: gantt no-break space on the line of the brace before a comment line]
+[fixture: multi-line-values/block-run-before-ignored-semicolon]
 [fixture: multi-line-values/description-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab]
 [fixture: multi-line-values/block-trailing-before-comment-line]
@@ -1993,7 +2123,13 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: multi-line-values/block-trailing-semicolon]
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: gantt no-break-space-at-line-ends]
+[test: accessibility blocks: gantt no-break-space-before-brace-one-space]
+[test: accessibility blocks: gantt line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: gantt line-separator-after-the-opening-brace]
 [test: accessibility blocks: gantt whitespace-before-line-separators-kept]
+[test: accessibility blocks: gantt whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: gantt line joined by a comment line keeps its spaces]
+[test: accessibility blocks: gantt line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -2123,6 +2259,16 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 
 [fixture: comments/levels-around-sections]
 [fixture: directives/levels-around-sections]
+[fixture: lists/blank-next-line-after-comment]
+[fixture: lists/blank-next-line-after-empty-lines-and-comment]
+
+書かれたまま残る行の中のコメント行とディレクティブの行は、書かれた桁のままです。
+そういう行は、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+と[リスト](#リスト)で述べます。
+
+[test: a blank Gantt list between a comment and the next statement]
+[test: a gantt directive line in a joined line]
 
 ヘッダーより前のコメント行は 1 桁目に置き、テキストの末尾のコメント行は、
 ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
@@ -2186,6 +2332,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: comments/after-directive-kept]
 [fixture: comments/after-statement-under-a-section]
 [fixture: comments/then-statement-on-next-line]
+[fixture: lists/blank-next-line-after-directive-and-comment]
 
 そのような文の次の文は、次の行に置きます。
 [flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
@@ -2258,6 +2405,7 @@ gantt
 ### ディレクティブ
 
 単独の行のディレクティブは周りの文と同じ段に置きます。
+ただし、書かれたまま残る行の中では動かしません（[コメント](#コメント)を参照）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、
 そのブロックを開く行より 1 段深く置きます。
@@ -2287,10 +2435,9 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 `off` 以外の値の `todayMarker` の行も、同じく書かれたまま残します。
 その行の値にディレクティブが接し、後ろに何もないときは、
 前に空白 1 つを置きます。
-行にテキストのないキーワードは、ディレクティブの後に次の行をつなぎます。
-詳しくは
+行にテキストのないキーワードは、
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
-を参照してください。
+が改行を残さないかぎり、ディレクティブの後に次の行をつなぎます。
 `dateFormat` の `D` では、接したディレクティブは接したままにします。
 詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
@@ -2313,6 +2460,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: directives/touching-one-side]
 [fixture: directives/after-statement-at-end-of-line]
 [fixture: directives/statement-after-directive-line]
+[fixture: lists/blank-next-line-after-directive-line]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
@@ -2497,6 +2645,27 @@ U+2028 と U+2029 は、Gantt 図の単位の間の空白であり、
 [flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
 各文にそれぞれの行を与えます。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように文が 1 行に残る所では、
+2 つの文の間の隙間を空白 1 つとして印字し、
+空白にすると行の規則が無視する `;` が変わる所と、ディレクティブを含む所では、
+書かれたまま残します。
+書かれたまま印字する行では、隙間もそのまま残します。
+`accDescr {style:#x;}` の後に U+2028 と `section s` が続く行は、
+書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+その行は書かれたまま残します（詳しくは、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
+
+[test: gantt: U+2028 between statements on lines of their own]
+[test: gantt: U+2028 between statements of a line that holds a `;`]
+[test: gantt: U+2028 between statements where a space would change the ignored `;`]
+[test: gantt: U+2028 between statements after a directive on a line that holds a `;`]
+[test: gantt: U+2028 between statements of a line that a comment line joins to the next]
+[test: gantt: U+2028 between statements of a line printed as written]
+[test: gantt: U+2029 between statements of a line that holds a `;`]
+
 文の中で、これを含む間隔は、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、説明、タイトル、
 セクション名、アクセシビリティのテキストの中のものも書かれたまま残します。
@@ -2587,7 +2756,10 @@ JavaScript のどのパーサーでも空白 1 つに印字します（スタイ
 U+00A0 と U+FEFF は、字句解析器にとって単位の間の空白であり、
 テキストの文字でもあります。
 字句解析器が空白 1 文字を読む所（キーワードの後の区切りなど）には、
-空白 1 つを置き、タスクのデータの項目の周りでは空白と同じに落とし、
+空白 1 つを置きます。
+ただし、空白だけのリストと、U+FEFF があるため書かれたまま残すリストの前では、
+書かれた文字を残します（[リスト](#リスト)を参照）。
+タスクのデータの項目の周りでは空白と同じに落とし、
 タスクのコロンの前では説明が保ち、
 リストでは項目の間の U+FEFF を書かれたまま残します（[リスト](#リスト)を参照）。
 例は文字列で書かれていて、`\u00a0` は U+00A0、`\ufeff` は U+FEFF です。
@@ -2598,3 +2770,4 @@ U+00A0 と U+FEFF は、字句解析器にとって単位の間の空白であ�
 [test: U+00A0 before the colon of a task]
 [test: U+00A0 between the items of a list] [test: U+FEFF before a task]
 [test: U+FEFF between the items of a list]
+[test: U+00A0 before a list of whitespace only]

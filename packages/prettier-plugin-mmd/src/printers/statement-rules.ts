@@ -1,6 +1,7 @@
 import type { Node, Range } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
+import { canReadStyleColor } from "./attribute-selectors.ts"
 import { appendItems, minOf } from "./collections.ts"
 import type { FillOfLabel } from "./flowchart-link-styles.ts"
 import type { TextEdit } from "./layout.ts"
@@ -45,6 +46,7 @@ import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
+  findFirstIndex,
   findStructuralToken,
   findStructuralTokenEndingBefore,
   findTokensBetween,
@@ -211,7 +213,8 @@ function printWordGaps(source: Source, start: number, end: number): Doc {
  * draws the figure without it (docs/compatibility.md, Styles that are drawn
  * the same). The whitespace next to the first `:` is the business of
  * `addColonEdit`, called before this, and stays as that edit leaves it. The
- * other runs that `styleRunEdits` lists change, also in a style where that edit
+ * runs inside `keptParentheses` stay as written because an attribute selector can
+ * read them. Other runs that `styleRunEdits` lists change, also where that edit
  * leaves the colon as written, as in one that starts with the `:`. Not the
  * whitespace at the ends of `range`, which is the business of the caller, which
  * keeps the whitespace after a backslash that ends a style.
@@ -220,6 +223,7 @@ export function addWordGapEdits(
   source: Source,
   range: Range,
   edits: TextEdit[],
+  keptParentheses: readonly Range[],
   joinsFormFeeds = false,
   reading?: StyleReading,
   keepsPadding = false,
@@ -240,7 +244,8 @@ export function addWordGapEdits(
     source.text[start - 1] === ")"
       ? paddingBeforeParenthesisEdit(source, range[0], start - 1)
       : undefined
-  if (closing !== undefined) edits.push(closing)
+  if (closing !== undefined && !inKeptParentheses(closing.range[0]))
+    edits.push(closing)
   for (const edit of styleRunEdits(
     source,
     start,
@@ -250,9 +255,17 @@ export function addWordGapEdits(
     keepsPadding,
   )) {
     const [from, to] = edit.range
+    if (inKeptParentheses(from)) continue
     if (hasColon && (to === colon || from === colon + 1)) continue
     if (!edits.some((other) => other.range[0] < to && from < other.range[1]))
       edits.push(edit)
+  }
+
+  /** Whether the whitespace at `offset` stands in kept parentheses. */
+  function inKeptParentheses(offset: number): boolean {
+    return keptParentheses.some(
+      ([open, close]) => open < offset && offset < close,
+    )
   }
 }
 
@@ -305,7 +318,8 @@ export function printsEveryColonSpaced(
  * physical/Unicode line boundaries and complete semicolon-sensitive lines (a
  * line that holds a `;` of its own, not one that separates statements and is
  * dropped) on their original path (diagrams/er.md and diagrams/requirement.md,
- * Style context).
+ * Style context). `ownLines` is the lines that hold such a `;`, where the caller
+ * has read them.
  */
 export function styleUnitsCanCompact(
   source: Source,
@@ -314,6 +328,7 @@ export function styleUnitsCanCompact(
   styles: readonly Node[],
   formatsBesideDirectiveOrSemicolon = false,
   readsSeparators = false,
+  ownLines?: ReadonlySet<number>,
 ): boolean {
   // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
   // that the printer keeps matters for the styles of a line that holds a `#`.
@@ -336,7 +351,9 @@ export function styleUnitsCanCompact(
     }) &&
     !(
       keptSemicolonCounts &&
-      findLinesWithOwnSemicolons(source).has(lineStartOf(source, start))
+      (ownLines ?? findLinesWithOwnSemicolons(source)).has(
+        lineStartOf(source, start),
+      )
     ) &&
     findTriviaBetween(
       source,
@@ -471,10 +488,10 @@ export interface StyleListUse {
    * and stay as written whether or not this is set; the text after the end of
    * such a string is outside it, so a run there is printed as one space. A
    * statement that reads no rules (see `readsRules`) is read for its strings,
-   * comments, and `url(` only (see `readWithoutRules`). The whitespace around a
-   * `,` that a comment or the parentheses of `url(` hold stays as written in
-   * every statement, whether or not this is set (docs/class.md, Whitespace
-   * between tokens).
+   * comments, and `url(` (see `readWithoutRules`). The whitespace around a
+   * `,` inside a comment, a `url(`, or parentheses kept for an attribute
+   * stays as written whether or not this is set (docs/class.md, Whitespace
+   * between tokens, and docs/compatibility.md, Colors that are drawn the same).
    */
   readonly keepsStringGaps?: boolean
   /**
@@ -513,6 +530,28 @@ function keepsLabelStyleGap(
   isFirst: boolean,
 ): boolean {
   return gaps === "all" || (gaps === "first" && isFirst)
+}
+
+/**
+ * Reads the styles of a statement, keeping the whitespace in the parentheses
+ * whose text an attribute selector can compare, as it keeps the case of a hex
+ * color there (see `canReadStyleColor`). The `(` belongs to one style of the
+ * tree even when a `,` in the parentheses starts another.
+ */
+export function readStyleList(
+  source: Source,
+  statement: Node["type"],
+  styles: readonly Node[],
+  escapesComma = false,
+): readonly StyleReading[] {
+  const first = styles.at(0)
+  const last = styles.at(-1)
+  if (first === undefined || last === undefined) return []
+  const [from, to] = [first.range[0], last.range[1]]
+  return readStyles(source, from, to, escapesComma, (open) => {
+    const index = findFirstIndex(styles, (style) => style.range[1] > open)
+    return canReadStyleColor(source, statement, styles[index].range[0], open)
+  })
 }
 
 /**
@@ -631,10 +670,35 @@ function keepsLabelStyleGap(
 export function normalizeStyleList(
   source: Source,
   atoms: Atom[],
-  statement: {
-    readonly range: Range
-    readonly styles: readonly (Node | null)[]
-  },
+  statement: StyleListStatement,
+  use: StyleListUse = {},
+): readonly TextEdit[] {
+  // An insertion at the edge of an atom is the business of the gap rules.
+  const applied = styleListEdits(source, statement, use).filter((edit) =>
+    atoms.some((atom) =>
+      edit.range[0] === edit.range[1]
+        ? atom.start < edit.range[0] && edit.range[0] < atom.end
+        : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
+    ),
+  )
+  replaceInAtoms(source, atoms, applied)
+  return applied
+}
+
+/** A statement whose styles `normalizeStyleList` prints. */
+interface StyleListStatement {
+  readonly type: Node["type"]
+  readonly range: Range
+  readonly styles: readonly (Node | null)[]
+}
+
+/**
+ * The edits that `normalizeStyleList` makes in a statement, none where its
+ * styles stay as written. `ownLines` is as for `styleUnitsCanCompact`.
+ */
+export function styleListEdits(
+  source: Source,
+  statement: StyleListStatement,
   {
     keepsSpaceBeforeFill = false,
     isLinkStyle = false,
@@ -655,7 +719,8 @@ export function normalizeStyleList(
     dropsGapBeforeFirstColon = false,
     formatsBesideDirectiveOrSemicolon = false,
     readsSeparators = false,
-  }: StyleListUse = {},
+  }: StyleListUse,
+  ownLines?: ReadonlySet<number>,
 ): readonly TextEdit[] {
   const styles = statement.styles.filter((style) => style !== null)
   const first = styles.at(0)
@@ -671,6 +736,7 @@ export function normalizeStyleList(
       styles,
       formatsBesideDirectiveOrSemicolon,
       readsSeparators,
+      ownLines,
     )
   ) {
     return []
@@ -678,7 +744,9 @@ export function normalizeStyleList(
   // The styles are the text between the commas that no backslash escapes.
   const edits: TextEdit[] = []
   const [from, to] = [first.range[0], last.range[1]]
-  const readings = readStyles(source, from, to, escapesComma)
+  const readings = readStyleList(source, statement.type, styles, escapesComma)
+  // A quoted `\,` can split a reading without ending a style in a treemap.
+  const keptParentheses = readings.flatMap((read) => read.keptParentheses)
   const keepsGapKinds = readsMemberText && holdsOneColon(source, from, to)
   let previousEnd = -1
   let hasFillColonBefore = false
@@ -729,6 +797,7 @@ export function normalizeStyleList(
           source,
           core,
           edits,
+          keptParentheses,
           joinsFormFeeds,
           reading,
           keepsParenthesisPadding,
@@ -780,16 +849,7 @@ export function normalizeStyleList(
     hasFillColonBefore ||= source.text.slice(start, comma).includes("fill:")
     start = comma + 1
   }
-  // An insertion at the edge of an atom is the business of the gap rules.
-  const applied = edits.filter((edit) =>
-    atoms.some((atom) =>
-      edit.range[0] === edit.range[1]
-        ? atom.start < edit.range[0] && edit.range[0] < atom.end
-        : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
-    ),
-  )
-  replaceInAtoms(source, atoms, applied)
-  return applied
+  return edits
 }
 
 /**
@@ -1625,7 +1685,7 @@ export function titleGapRule(source: Source, title: Node): GapRule {
  * or tab stays the first character of the text, and nothing is put before it.
  * `firstBlank` is what the spaces and tabs before the first directive become.
  */
-function leadingBlankEdits(
+export function leadingBlankEdits(
   source: Source,
   { blanks, directiveEnds, followsDirective, end }: TextStart,
   firstBlank = "",

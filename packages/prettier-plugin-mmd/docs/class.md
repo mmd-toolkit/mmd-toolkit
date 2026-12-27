@@ -185,18 +185,51 @@ version that counts (see
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
-A `;` that the line rule ignores right after the `}` of a body or of a
-namespace, where it is the only `;` of its line, is dropped, and the `}` goes to
-a line of its own: `class Alpha { +style:#x };` is printed without the `;`.
-Every version that counts draws both texts the same. A `}` stays on the line of
-the member before it where that line holds another `;` as well.
+A `;` that the line rule ignores right after the `}` of a body or of a namespace
+is dropped, and the `}` goes to a line of its own, where no other `;` stands on
+its line and nothing follows the `;` there but whitespace other than U+2028 and
+U+2029: `class Alpha { +style:#x };` is printed without the `;`. Every version
+that counts draws both texts the same. Where a directive, U+2028, or U+2029
+follows the `;` on its line, as in `class Alpha { +style:#x }; %%{a}%%`, the `}`
+and the `;` stay on the line. A `}` stays on the line of the member before it
+where that line holds another `;` as well, also one of a directive:
+`class Alpha { +style:#x %%{a;}%% };` is printed as one line with its `;`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each closing
 `}` a line of its own, as Prettier prints the closing lines of nested blocks.
 
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-dropped]
 [fixture:
 member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
-[fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
+[fixture: member-bodies/nested-closing-braces-after-ignored-semicolon] [fixture:
+member-bodies/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture:
+member-bodies/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-class]
+[fixture:
+member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive-with-a-semicolon]
+[fixture:
+member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[fixture:
+member-bodies/namespace-closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[test: a form feed after the `;` that follows the `}` of a class body] [test:
+U+2028 after the `;` that follows the `}` of a class body] [test: U+2029 after
+the `;` that follows the `}` of a namespace] [test: a form feed after the `;`
+that follows the `}` of a namespace] [test: U+2028 after the `;` that follows
+the `}` of a namespace] [test: U+2029 after the `;` that follows the `}` of a
+class body]
+
+The `;` is dropped in the same way where the `}` of the namespace around it
+follows it, with only whitespace between the two, and goes to a line of its own:
+`namespace N { namespace M { class A["style:#x"] }; }` is printed with each `}`
+on a line of its own and without the `;`. A `;` after that outer `}` is on
+another line and does not count: in `}; } %%{a;}%%` the first `;` is dropped.
+
+[fixture:
+member-bodies/namespace-closing-braces-before-a-directive-with-a-semicolon]
+[fixture:
+member-bodies/namespace-closing-braces-around-ignored-semicolon-dropped]
+[fixture: member-bodies/namespace-closing-braces-after-a-percent-member]
+[fixture:
+member-bodies/namespace-closing-braces-after-an-empty-description-block]
 
 Input
 ([member-bodies/split-input.mmd](../tests/fixtures/class/member-bodies/split-input.mmd)):
@@ -652,7 +685,8 @@ styles for `style A fill: #f00 %%{x}%%, color: white` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A line that holds a kept `;` stays as written, since
 `style A fill:#f00;color:white;` with the spacing of rule 1,
-`style A fill: #f00; color: white;`, is rejected in every version that counts.
+`style A fill: #f00; color: white;`, is rejected in every version that counts
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: whitespace-between-tokens/style-comma-before-dropped] [fixture:
 whitespace-between-tokens/style-directive-before-the-styles]
@@ -810,8 +844,10 @@ the whitespace around it: `style A fill:url(a ,  b)` is printed
 parenthesis is printed as around any other `,`:
 `style A fill:url(a ,  b:  c) ,  stroke :  blue` is printed
 `style A fill: url(a ,  b:  c), stroke: blue`. The spaces and tabs at the ends
-of the parentheses of `url(` are dropped: `style A fill:url( a,b )` is printed
-`style A fill: url(a,b)` (see
+of the parentheses of `url(` are dropped, except where a selector in the
+settings compares by value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
+`style A fill:url( a,b )` is printed `style A fill: url(a,b)` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 A `%%` after the style is part of the last style, outside the parentheses:
 `style A fill:url(a ,  b) %% c` is printed `style A fill: url(a ,  b) %% c`, and
@@ -1006,11 +1042,13 @@ A `,` that a comment or the parentheses of `url(` holds stays as written in a
 `classDef k fill:url(a ,  b)` is printed `classDef k fill: url(a ,  b)`,
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `classDef k fill:red /* a ,  b */` is printed
-`classDef k fill: red /* a ,  b */`. A `,` after the comment or after the
-closing parenthesis is printed as around any other `,`, the spaces and tabs at
-the ends of its parentheses are dropped (`classDef k fill:url( a,b )` is printed
-`classDef k fill: url(a,b)`), and a `%%` after the style, which is part of the
-last style, or a directive inside the parentheses is read as in a `style`.
+`classDef k fill: red /* a ,  b */`. A `,` after the comment or the closing
+parenthesis is printed like any other `,`. As in a `style`, the formatter drops
+the spaces and tabs just inside the parentheses of `url(` unless a selector in
+the settings compares by value an attribute that holds them (see
+[Colors](#colors)). Without such a selector, `classDef k fill:url( a,b )` is
+printed `classDef k fill: url(a,b)`. A `%%` after the style, which is part of
+the last style, or a directive inside the parentheses is read as in a `style`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`, as for a `style`. The form with one space after
 the `,` is no other way of writing `url(a,b)`: `classDef k fill:url(a,b)` draws
@@ -1833,7 +1871,8 @@ accepted between statements, but a line of only whitespace after it is a unit of
 its own, and the text is rejected (see [Comments](#comments)). A line of
 directives after such a line, or after such a line and comment lines, which
 mermaid.js removes, is not indented, so that it does not become one, and stays
-as written.
+as written. A line such as `%% %%{x}%%`, with a space after its `%%`, is a
+comment line and not a line of only `%%`.
 
 [fixture: directives/bare-marker] [fixture:
 directives/bare-marker-then-comment-line] [fixture:
@@ -1841,7 +1880,8 @@ directives/bare-marker-then-comment-lines-and-directives] [fixture:
 directives/bare-marker-several-directive-lines-unindented] [fixture:
 directives/bare-marker-then-empty-line] [fixture:
 directives/bare-marker-with-braces] [fixture:
-directives/bare-marker-at-end-of-text] [corpus fixture:
+directives/bare-marker-at-end-of-text] [fixture:
+directives/after-comment-of-a-directive] [corpus fixture:
 class/lex-bare-percent-line-between-statements]
 
 A directive is not whitespace, so the line is no line of only whitespace for
@@ -1949,6 +1989,16 @@ written: lowercasing its fragment changes the `fill` that the browser computes.
 
 [corpus fixture: class/db-style-spaces]
 
+In a `style`, a color keeps its case where a selector in the settings compares
+by value an attribute that can hold it. In both a `style` and a `classDef`, the
+whitespace inside parentheses stays as written where a selector compares the
+value of an attribute that can hold that whitespace (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill] [fixture:
+colors/function-padding-kept-where-css-reads-fill] [fixture:
+colors/class-def-function-padding-kept-where-css-reads-style]
+
 [fixture: colors/colors-in-lower-case] [fixture:
 class/colors/class-def-capitals-kept] [fixture:
 class/colors/color-directive-after-digits-kept] [fixture:
@@ -2036,6 +2086,29 @@ keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
+A line here is a written one, cut where the printer starts another line. The
+printer keeps the statements of a written line together where it holds a `;` of
+its own, an empty description block, or a member that starts with `%%` after its
+`{`, and such a line is judged whole: ``accDescr %%{init: {}}%% {} class `A` ``
+keeps its backquotes. On another line, a name after the `{` of a body is judged
+from that `{`: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed with
+`%%{init: {}}%% class B` inside the namespace. A name before a `{` is judged up
+to that `{`: ``class `A` { %%{init: {}}%% }`` is printed
+`class A { %%{init: {}}%%}`. The directives between a name inside a body and the
+`}` of that body are printed on a line of their own, so that name keeps no
+backquotes for them. A `}` that closes no body, such as one of a type argument,
+ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
+
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
+[fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
+quotes/name-before-a-body-with-only-a-directive] [fixture:
+quotes/name-before-a-type-argument-brace-kept] [fixture:
+quotes/name-before-a-namespace-brace-with-a-directive] [fixture:
+quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
+quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
+quotes/name-before-a-namespace-brace-on-a-kept-line-kept] [test: a no-break
+space between a directive and the closing of a namespace]
+
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR` keeps
 its backquotes too, since the lexer reads `direction`, white space (a line break
 too), and the name of a direction as one line, which a name without backquotes
@@ -2048,6 +2121,93 @@ quotes/names-on-a-kept-line-as-written] [test: U+2028 and a comment after a name
 in backquotes] [test: U+2028, a directive, and a comment after a name in
 backquotes] [test: U+2028, a directive, and a body with a comment after a name
 in backquotes]
+
+A name keeps its backquotes too where the `accDescr` of an empty description
+block or the `href` of a click statement touches it, since without them the word
+would be part of the name, which mermaid.js rejects. The printer adds no space
+between them: ``A --> `B`accDescr{}`` is printed ``A --> `B`accDescr {}``.
+
+[fixture: quotes/names-that-a-word-touches-kept] [test: U+2028 between a name in
+backquotes and an empty description block]
+
+A backquote may open in the middle of a word, as in ``c`lass` ``. The ASCII
+letters, digits, and `_` that touch it make one word with the name, and the name
+keeps its backquotes also where mermaid.js would not read that word as a name
+without them:
+
+- `_blank`, `_parent`, `_self`, `_top`, `callback`, `click`, `cssClass`, `href`,
+  `link`, and `note`: everywhere.
+- `class`: except right after `class` or `namespace`.
+- `namespace`: except right after `class`.
+- `classDef`, `classDiagram`, and `style`: except right after `class` or
+  `namespace` and in the body of a namespace.
+- `accTitle` and `accDescr` before a `:`, and `call` where no `~` touches the
+  printed name, with the same exceptions as `style`. The printer puts no space
+  before the `~` of a generic type, and keeps whether whitespace is written
+  before two `~` with nothing between them.
+- Outside the body of a namespace, a word that ends with `direction` where the
+  next text starts with `TB`, `BT`, `RL`, or `LR` as written, and a word that
+  starts with one of these where the printed text before it ends with
+  `direction`, since the two are then read as one direction line. A `direction`
+  makes no such line where the text that it is a part of starts before it and
+  the printed text holds a U+2028, a U+2029, or a line break between the two.
+  That text starts at `accTitle`, at `accDescr`, at `class`, at the start of a
+  direction line, at the `%%` of a comment after a statement, at the `:` of a
+  label or a member, and at the last `:` before `direction` in a `style` or a
+  `classDef`. Any other `direction`, such as a name in a relation or a word of a
+  style with no `:` before it, starts a text of its own and makes the line.
+  ``A --> direc`tion` `` followed by a line ``T`B` --> C`` is printed
+  `A --> direction` and ``T`B` --> C``, and followed by ``TB`x` --> C`` it is
+  printed ``A --> direc`tion` `` and `TBx --> C`.
+
+So ``A --> c`lass` `` stays, as does ``A --> dir`ection` `` followed by a line
+`TB --> C`, while ``class c`lass` `` is printed `class class` and
+``A --> a`ccDescr` `` is printed `A --> accDescr`.
+
+[fixture: quotes/names-that-complete-a-reserved-word-kept] [fixture:
+quotes/names-that-complete-a-word-read-as-a-name] [test: U+2028 between a partly
+backquoted class name and the `:` of its label] [test: U+2029 between
+`direction` and a partly backquoted class name] [test: U+2028 before `direction`
+in a label before a partly backquoted class name] [test: U+2029 before
+`direction` in a title before a partly backquoted class name] [test: U+2028
+before `direction` in a description before a partly backquoted class name]
+[test: U+2028 between a label's `:` and `direction` before a partly backquoted
+class name] [test: U+2028 before `direction` in a member before a partly
+backquoted class name] [test: U+2028 and a directive before `direction` in a
+label before a partly backquoted class name] [test: U+2028 and a directive after
+a label's `:` before `direction` before a partly backquoted class name] [test:
+U+2028 in a member on the line before `direction` before a partly backquoted
+class name] [test: U+2028 in a title that a line break after a directive starts
+before a partly backquoted class name] [test: U+2029 on the line of a
+description that a line break after a directive starts before a partly
+backquoted class name] [test: U+2028 before `direction` in a `style` value
+before a partly backquoted class name] [test: U+2028 before `direction` in a
+`classDef` value before a partly backquoted class name] [test: U+2028 before
+`direction` in a member with a visibility before a partly backquoted class name]
+[test: U+2029 before `direction` in a member after a method before a partly
+backquoted class name] [test: U+2028 after a label's `:` on a line that holds
+`;` before a partly backquoted class name] [test: U+2028 before `direction` on a
+direction line before a partly backquoted class name] [test: U+2028 and a
+directive after a title's `:` before `direction` on the next line before a
+partly backquoted class name] [test: U+2028 before a `direction` that is a word
+of a `style` with no `:` before a partly backquoted class name] [test: U+2028
+and a line break that is joined on a direction line before a partly backquoted
+class name] [test: U+2028 before a line break that stays on a direction line
+before a partly backquoted class name] [test: U+2028 in a title before a `:`
+that directives part from it before a partly backquoted class name] [test:
+U+2028 between `accTitle` and its `:` before a partly backquoted class name]
+[test: U+2028 before `direction` in a `class` statement before a partly
+backquoted class name] [test: U+2028 and a directive before `direction` in a
+`class` statement before a partly backquoted class name] [test: U+2028 that is
+printed as a space after `class` before a partly backquoted class name] [test:
+U+2028 before `direction` in a comment after a statement before a partly
+backquoted class name] [test: U+2029 before `direction` in a comment after a
+statement before a partly backquoted class name] [test: U+2028 before the last
+`:` of a `style` value before a partly backquoted class name] [fixture:
+quotes/name-after-a-direction-in-a-class-statement-kept] [fixture:
+quotes/name-after-a-direction-in-a-comment-kept] [fixture:
+quotes/name-after-a-direction-line-break-that-stays-unquoted] [fixture:
+quotes/name-after-a-direction-line-break-that-stays-before-a-directive-unquoted]
 
 The printer adds no quotes. Where the grammar needs a string, mermaid.js rejects
 the text without quotes: `class A["Label"]` is read and `class A[Label]` is
@@ -2245,15 +2405,49 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops the other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. At the end of a line of text
+other than the last, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
-[fixture: multi-line-values/block-trailing-whitespace] [fixture:
+[test: accessibility blocks: class runs before an ignored semicolon that text
+follows] [test: accessibility blocks: class runs before an ignored semicolon in
+a text of two lines] [test: accessibility blocks: class runs before an ignored
+semicolon that only a directive follows] [test: accessibility blocks: class
+no-break space on the line of the brace before a directive line] [test:
+accessibility blocks: class no-break space before a comment line stays] [test:
+accessibility blocks: class no-break space before a directive line after text
+stays] [test: accessibility blocks: class no-break space in a block printed with
+the colon is left out] [test: accessibility blocks: class no-break space on the
+line of the brace before a comment line] [fixture:
+multi-line-values/block-run-before-ignored-semicolon] [fixture:
+multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
 multi-line-values/block-trailing-before-comment-line] [fixture:
 multi-line-values/block-trailing-before-directive-line] [fixture:
@@ -2261,7 +2455,22 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: class no-break-space-at-line-ends] [test: accessibility blocks: class
-whitespace-before-line-separators-kept]
+line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
+class line-separator-after-the-opening-brace] [test: accessibility blocks: class
+whitespace-before-line-separators-kept] [test: accessibility blocks: class
+whitespace-at-the-end-of-the-text] [test: accessibility blocks: class
+ignored-semicolon-on-the-brace-line-then-U+2028-kept] [test: accessibility
+blocks: class ignored-semicolon-after-another-on-the-brace-line-kept] [test:
+accessibility blocks: class
+ignored-semicolon-after-another-with-the-brace-on-its-own-line] [test:
+accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
+[test: accessibility blocks: class
+directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept] [test:
+accessibility blocks: class
+directive-after-an-ignored-semicolon-with-text-on-the-brace-line] [test:
+accessibility blocks: class line joined by a comment line keeps its spaces]
+[test: accessibility blocks: class line joined by a comment line before the
+brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -2466,8 +2675,9 @@ where the text may be: so `direction`, a line break, and `LR` is printed as
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
 after it for spaces, tabs, and line breaks, joining an ordinary next-line value
 onto the line of the colon. The next-line value of `direction`, a keyword before
-the value it takes, is joined onto the line of the keyword too. Rules 1 to 3
-give that line break no form, and
+the value it takes, is joined onto the line of the keyword too, save where one
+line would give another direction or let the statement take a later line, as
+said below. Rules 1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/joined] [fixture:
@@ -2475,8 +2685,101 @@ multi-line-statements/acc-descr-joined] [fixture:
 multi-line-statements/empty-line-inside-joined] [corpus fixture:
 class/lex-direction-line-value-next-line]
 
+The line breaks between `direction` and the value stay where one line would give
+another direction: where the text from the value up to the next U+2028, U+2029,
+or line break holds `direction` and then a value that mermaid.js tries before
+the value of the line, also where the whitespace between the two holds a line
+break, a U+2028, or a U+2029. Directives are left out. mermaid.js tries `TB`,
+`BT`, `RL`, and `LR` in this order, in upper case only, and the last direction
+statement of the diagram gives the direction, so only that statement keeps its
+line breaks for this. A statement that starts with `%%` counts as any other
+here. The lines that stay take the usual continuation indentation, without
+spaces or tabs at their ends. So `direction`, a line break, and
+`LR direction TB` is printed on two lines, since `direction LR direction TB`
+gives the direction `TB`, while `TB direction LR` on the later line is joined.
+
+[fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-later-joined]
+[fixture: multi-line-statements/direction-value-before-the-same-value-joined]
+[fixture:
+multi-line-statements/direction-value-before-a-lower-case-value-joined]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-on-a-later-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-after-an-empty-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-with-a-directive-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-with-a-directive-in-the-keyword-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-with-a-comment-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-with-a-semicolon-kept]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-with-text-before-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-later-direction-statement-joined]
+[fixture:
+multi-line-statements/direction-value-of-the-last-direction-statement-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-percent-direction-statement-with-its-value-joined]
+[fixture:
+multi-line-statements/percent-direction-value-before-one-tried-first-kept]
+[test: U+2028 past a `direction` with a value that is tried first on the line of
+the value, in a class diagram] [test: U+2029 past a `direction` with a value
+that is tried first on the line of the value, in a class diagram] [test: U+2028
+after the value on a later line, before a `direction` with a value that is tried
+first, in a class diagram]
+
+The line breaks between `direction` and the value also stay where one line would
+let a `direction` on the line of the value take a later line: where only
+whitespace and comment lines stand between that `direction` and a value on a
+later line that is the value of the statement or one that mermaid.js tries
+before it, and no U+2028 or U+2029 stands between the value of the statement and
+that `direction`. Directives and a `;` that the line rule ignores are left out.
+On one line, mermaid.js would read the value on the later line as the direction,
+together with the rest of its line, so what that line states would be lost or
+the direction would change. This holds for every direction statement, also one
+that is not the last. So `direction`, a line break, `LR direction`, a line
+break, and `LR --> C` keeps its line breaks, while `TB direction` in the place
+of `LR direction` is joined, since mermaid.js tries `TB` first.
+
+[fixture:
+multi-line-statements/direction-value-before-a-later-line-with-the-same-value-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-later-line-with-one-tried-first-that-a-direction-follows-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-later-line-with-one-tried-later-joined]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-an-empty-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-a-comment-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-a-directive-line-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-an-ignored-semicolon-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-later-line-with-a-lower-case-value-joined]
+[fixture:
+multi-line-statements/direction-value-before-text-and-a-later-line-with-the-same-value-joined]
+[fixture:
+multi-line-statements/direction-value-before-a-direction-at-the-end-of-the-text-joined]
+[fixture:
+multi-line-statements/direction-value-before-a-later-line-with-the-same-value-in-a-percent-statement-kept]
+[test: U+2028 past the `direction` that ends the line of the value, before a
+later line with that value, in a class diagram] [test: U+2029 past the
+`direction` that ends the line of the value, before a later line with that
+value, in a class diagram] [test: U+2028 before the `direction` that ends the
+line of the value, before a later line with that value, in a class diagram]
+[test: U+2029 before the `direction` that ends the line of the value, before a
+later line with that value, in a class diagram]
+
 A line break next to a comment or a directive stays, except a line break after a
-directive that ends a line (see
+directive that ends a line, other than on a direction line (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
 while structural continuations and intervening trivia stand one level deeper.
 
@@ -2488,16 +2791,19 @@ no directive stands in the text (see [Labels](#labels)). A run inside the text
 of `accTitle` or of a note stays, including the two spaces of a note
 (`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The
 whitespace before the first line break of each gap is retained; joining regions
-keep the whole statement as written. A `;` does not keep a statement over
-several lines from being joined: no `;` separates statements in a class diagram,
-and the first line of such a statement holds only its keyword, so joining its
-lines cannot change which `;` the line rule ignores. The colon after `accTitle`
-or `accDescr` gives a key its value, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins an ordinary
-next-line value with one space after that colon. A `;` inside the value remains
-part of it.
+keep the whole statement as written, apart from the part of a block's opening
+line up to its `{` where
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+formats it. A `;` does not keep a statement over several lines from being
+joined: no `;` separates statements in a class diagram, and the first line of
+such a statement holds only its keyword, so joining its lines cannot change
+which `;` the line rule ignores. The colon after `accTitle` or `accDescr` gives
+a key its value, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+joins an ordinary next-line value with one space after that colon. A `;` inside
+the value remains part of it.
 
-[fixture: multi-line-statements/semicolon-value-joined] [fixture:
+[test: class: a block opening before a comment region] [fixture:
+multi-line-statements/semicolon-value-joined] [fixture:
 multi-line-statements/comment-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/comment-inside-title-kept] [corpus fixture:
@@ -2508,10 +2814,11 @@ region: mermaid.js removes the comment line and reads the text on both sides as
 one line (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 so the statement is kept as written, with the spacing of its parts and the
-indentation of its later lines. With a line break in place of the character,
-every version that counts reads `class A`, U+2028, a comment line, and `B` as
-the class `A` instead of `AB`, and rejects a relation whose label stands on the
-next line (see
+indentation of its later lines, apart from the part of a block's opening line
+that the section linked here formats. With a line break in place of the
+character, every version that counts reads `class A`, U+2028, a comment line,
+and `B` as the class `A` instead of `AB`, and rejects a relation whose label
+stands on the next line (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 With a space in place of the U+2029 in `A --> B`, U+2029, `%% keep`, a line
 break, and `: x`, every version that counts draws the same, but the comment
@@ -2813,9 +3120,11 @@ directive whose lines after the first start with `*` is the exception: the
 spaces at the start of those lines change, as
 [Directives](./flowchart.md#directives) says.
 
-- the text of a value: a string, a backquoted name, the text of a label, a
-  style, apart from the whitespace around its first `:` and its `,`, and the
-  text of `accTitle`;
+- the text of a value: a string other than the label of a namespace, a
+  backquoted name, the text of a label, a style, apart from the whitespace
+  around its first `:` and its `,` and the runs between its words outside
+  comments, `url(`, and the escape after a backslash, and the text of
+  `accTitle`;
 
   [fixture: whitespace-between-tokens/style-colon-and-comma-spaced] [fixture:
   labels/accessibility-text-runs-collapsed]
@@ -2833,7 +3142,10 @@ spaces at the start of those lines change, as
 
 - the text of a direction line before `direction` and after its value;
 
-- a statement protected by a semicolon line or a joining comment region;
+- a statement protected by a semicolon line or a joining comment region, apart
+  from the part of a block's opening line that
+  [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+  formats;
 
 - the whitespace before the first line break of a gap containing trivia;
 
@@ -2845,6 +3157,11 @@ spaces at the start of those lines change, as
   [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [fixture: indentation/header-v2-kept]
+
+The label of a namespace is kept as written too: `namespace N["alpha  beta"]`
+keeps both spaces.
+
+[fixture: whitespace-between-tokens/namespace-label-run-kept]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as

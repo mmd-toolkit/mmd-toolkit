@@ -4,6 +4,8 @@ import type {
   Range,
   StateAliasDefinitionStatement,
   StateCompositeStatement,
+  StateDiagram,
+  StateDirectionStatement,
   StateLiteral,
   StateFloatingNoteStatement,
   StateClassDefStatement,
@@ -17,7 +19,6 @@ import type { MermaidAst } from "../parser.ts"
 import { Marked, type Token as MarkdownToken } from "marked"
 import type { Doc } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { holdsDirection } from "./accessibility-lines.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
 import {
   findKeptBreaks,
@@ -26,11 +27,16 @@ import {
   isDroppedSemicolon,
   lineEndOf,
   lineStartOf,
+  nodesAt,
   printedEndOf,
   linesHoldKeptSemicolon,
   spansKeptBreaks,
   isInsideStyleRuleStretch,
   keepsBreakBetweenBraces,
+  joinsIntoUnreadDirectionLine,
+  directionOnOneLine,
+  directionValueGap,
+  findDirectionValueEnd,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -75,13 +81,14 @@ import {
   addCssClassRules,
   collectTextEndEdits,
   normalizeStyleList,
+  readStyleList,
   printsEveryColonSpaced,
   findEndOfStylesBefore,
   printStylesTail,
   trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
-import { readsStyleAsDescription, readStyles } from "./style-text.ts"
+import { readsStyleAsDescription } from "./style-text.ts"
 import { declaresWhiteSpaceInStateStyles } from "./styled-texts.ts"
 import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
 
@@ -240,6 +247,7 @@ export function layoutBodyOpening(
   statement: StateBodyStatement,
   opening: Token,
   followsStateName: boolean,
+  inBody: boolean,
 ): AtomLayout {
   const start = statement.range[0]
   const end = opening.range[1]
@@ -260,14 +268,24 @@ export function layoutBodyOpening(
     findAliasCommentGapStretches(source, statement),
   )
   const { verbatim } = findStateKeptLines(source)
+  const statementEndingGapsBefore = findOpeningGaps(source, statement)
+  // Joining the lines up to the `{` can expose the direction rule, as in a
+  // statement without a body (see `layoutStateStatement`).
+  const keepsDirectionValue = exposesDirectionLine(
+    source,
+    statement,
+    end,
+    findKeptBreaks(source, start, end, false, statementEndingGapsBefore),
+    inBody,
+  )
   return alignBlockOpeningLine(
     source,
     {
       atoms,
       rules,
       outdented: new Set([opening.range[0]]),
-      lineBreaks: "joined",
-      statementEndingGapsBefore: findOpeningGaps(source, statement),
+      lineBreaks: keepsDirectionValue ? "kept" : "joined",
+      statementEndingGapsBefore,
       keptSeparatorGaps: new Set(
         atoms
           .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))
@@ -390,6 +408,218 @@ function findAliasCommentGapStretches(
   const start = statement.id.range[1]
   const end = findCommentAfterAliasId(source, statement)
   return end === null || end === start ? [] : [{ start, end }]
+}
+
+const wordsBeforeDirectionRule = ["classdef", "class", "style", "state"]
+
+/**
+ * Whether the composite body context reads a statement of a body before it
+ * tries the direction line: it starts with `classDef`, `class`, `style`, or
+ * `state`, and no text that the lexer reads stands before it on its printed
+ * line, which only a kept line leaves there. The `{` of its body does not
+ * count where a `state` that stands in a body starts that line: the composite
+ * body context then reads the line up to the `{` with no direction line
+ * (diagrams/state.md, The composite body context). A `state` outside every
+ * body is read after the direction line is tried.
+ */
+function startsBeforeDirectionRule(
+  source: Source,
+  statement: StateSimpleStatement | StateBodyStatement,
+): boolean {
+  const [start, end] = statement.range
+  if (!startsWithWord(textRead(source, start, end), wordsBeforeDirectionRule))
+    return false
+  const line = lineStartOf(source, start)
+  const before = textRead(source, line, start).trim()
+  const first = findStructuralToken(source, line)
+  return (
+    before === "" ||
+    (before.endsWith("{") &&
+      startsWithWord(before, ["state"]) &&
+      first !== undefined &&
+      standsInBody(source, first.range[0])) ||
+    !findStateKeptLines(source).joined.has(line)
+  )
+}
+
+/**
+ * Whether the text at `offset` stands in the body of a state: from the first
+ * statement of one on, so not in its header, which can go over lines.
+ */
+function standsInBody(source: Source, offset: number): boolean {
+  return nodesAt(source, offset).some((node) => {
+    if (
+      node.type !== "StateCompositeStatement" &&
+      node.type !== "StateAliasDefinitionStatement"
+    )
+      return false
+    const first = node.body?.[0]
+    return first !== undefined && first.range[0] <= offset
+  })
+}
+
+/**
+ * Whether `text`, the text of a statement or its start, starts with one of the
+ * `words`, in any case, and whitespace or its end.
+ */
+function startsWithWord(text: string, words: readonly string[]): boolean {
+  const read = toAsciiLowerCase(text)
+  return words.some(
+    (word) =>
+      read.startsWith(word) &&
+      (read.length === word.length || isWhitespace(read[word.length])),
+  )
+}
+
+/**
+ * Whether joining the lines of a statement, up to `end`, exposes state's
+ * case-insensitive direction rule, so that its continuation layout is kept
+ * (diagrams/state.md, The composite body context and The direction line;
+ * docs/state.md, Multi-line statements).
+ */
+function exposesDirectionLine(
+  source: Source,
+  statement: StateSimpleStatement | StateBodyStatement,
+  end: number,
+  keptBreaks: ReadonlySet<number>,
+  inBody: boolean,
+): boolean {
+  const start = statement.range[0]
+  return (
+    !(inBody && startsBeforeDirectionRule(source, statement)) &&
+    joinsIntoUnreadDirectionLine(
+      source,
+      [start, end],
+      [],
+      keptBreaks,
+      lineEndOf(source, start),
+    )
+  )
+}
+
+/**
+ * Whether a direction statement whose value stands on a later line keeps that
+ * line break: on one line, mermaid.js would take the next line as text of the
+ * statement, or would give the diagram, the composite state, or the region
+ * another direction (docs/state.md, Multi-line statements).
+ */
+function keepsDirectionStatementBreak(
+  source: Source,
+  statement: StateDirectionStatement,
+): boolean {
+  // Another value of the line that the lexer tries before the written one.
+  const other = directionOnOneLine(source, statement)
+  return (
+    readsIntoNextLine(source, statement, other ?? statement.direction) ||
+    (other !== undefined && findDirectionSetters(source).has(statement))
+  )
+}
+
+/**
+ * Whether the line of the value of a direction statement ends with `direction`
+ * and the next text starts with `value`, so that the direction line of one
+ * line reads on to it (diagrams/state.md, The direction line). The run before
+ * that `direction` holds no U+2028 or U+2029.
+ */
+function readsIntoNextLine(
+  source: Source,
+  statement: StateDirectionStatement,
+  value: string,
+): boolean {
+  const [, from] = directionValueGap(source, statement)
+  const end = statement.range[1]
+  const line = textRead(source, from, end).trimEnd()
+  return (
+    toAsciiLowerCase(line).endsWith("direction") &&
+    ![...line].some(isLineSeparator) &&
+    findDirectionValueEnd(source, end, {
+      values: [value],
+      ignoresCase: true,
+    }) !== undefined
+  )
+}
+
+/** The direction statements that give a direction, found once for a source. */
+const directionSettersBySource = new WeakMap<Source, ReadonlySet<Node>>()
+
+/**
+ * The direction statements whose value mermaid.js takes: the last one of the
+ * diagram, of each region of a divided body, and of an undivided body where it
+ * is the first body of its composite state. A body is divided where a divider
+ * stands in it and a statement follows the last one
+ * (docs/db-from-tree/state.md of the tests package).
+ */
+function findDirectionSetters(source: Source): ReadonlySet<Node> {
+  const cached = directionSettersBySource.get(source)
+  if (cached !== undefined) return cached
+  const found = new Set<Node>()
+  // The ids whose first body is read; an empty id names no state.
+  const ids = new Set<string>([""])
+  // mermaid.js names the region before a divider by the number of the divider
+  // in the text.
+  const regionIds = new Map<Node, string>()
+  walk(source.root.body, (node) => {
+    if (node.type === "StateDividerStatement")
+      regionIds.set(node, `divider-id-${regionIds.size + 1}`)
+  })
+
+  /** Adds the last direction statement of `statements`. */
+  function addLast(statements: readonly StateStatement[]): void {
+    const last = statements.findLast(
+      (statement) => statement.type === "StateDirectionStatement",
+    )
+    if (last !== undefined) found.add(last)
+  }
+
+  /** Reads an undivided body, or a region, of the id `id`. */
+  function readBody(id: string, body: readonly StateStatement[]): void {
+    if (!ids.has(id)) addLast(body)
+    ids.add(id)
+    readBodiesIn(body, id)
+  }
+
+  /** Reads the bodies in `statements`, which stand in the state `parent`. */
+  function readBodiesIn(
+    statements: readonly StateStatement[],
+    parent: string,
+  ): void {
+    for (const statement of statements) {
+      if (
+        statement.type !== "StateCompositeStatement" &&
+        statement.type !== "StateAliasDefinitionStatement"
+      )
+        continue
+      const { id: written, body } = statement
+      if (body === null) continue
+      const name = written === null ? "" : textRead(source, ...written.range)
+      // `[*]` names one state for each parent.
+      const id = name === "[*]" ? `${parent}_start` : name
+      const last = body.findLast(
+        (item) => item.type === "StateDividerStatement",
+      )
+      if (last === undefined || last === body.at(-1)) {
+        readBody(id, body)
+        continue
+      }
+      ids.add(id)
+      let start = 0
+      for (const [index, item] of body.entries()) {
+        const regionId = regionIds.get(item)
+        if (regionId === undefined) continue
+        readBody(regionId, body.slice(start, index))
+        start = index + 1
+      }
+      // mermaid.js generates the id of the last region, so it equals none in
+      // the text: no id holds a line break.
+      readBody(`\n${regionIds.get(last)!}`, body.slice(start))
+    }
+  }
+
+  const { body } = source.root.body as StateDiagram
+  addLast(body)
+  readBodiesIn(body, "root")
+  directionSettersBySource.set(source, found)
+  return found
 }
 
 /**
@@ -525,19 +755,10 @@ export function layoutStateStatement(
       ? []
       : [printDroppedSemicolonTail(source, dropped)]),
   ]
-  // Joining a next-line value exposes state's case-insensitive direction
-  // rule. Keep the previous continuation layout instead (diagrams/state.md,
-  // The direction line; docs/state.md, Multi-line statements).
   const keepsDirectionValue =
-    (statement.type === "StateAccTitleStatement" ||
-      statement.type === "StateAccDescrStatement") &&
-    statement.value !== null &&
-    source.text.slice(start, statement.value.range[0]).includes("\n") &&
-    holdsDirection(source, {
-      range: statement.range,
-      text: statement.value.value,
-      valueStart: statement.value.range[0],
-    })
+    statement.type === "StateDirectionStatement"
+      ? keepsDirectionStatementBreak(source, statement)
+      : exposesDirectionLine(source, statement, readEnd, keptBreaks, inBody)
   const atoms = collectAtoms(
     source,
     start,
@@ -1533,11 +1754,10 @@ function statementRules(
 /**
  * Adds the rules of the `,` between the styles of a `classDef` or a `style`
  * statement: none before it and one space after it, as in ER and requirement,
- * except around a `,` that a comment or the parentheses of `url(` holds (see
- * `findCommasInKeptRegions`). mermaid.js reads the whitespace around any other
- * `,` as nothing in a state diagram, so the Db is the same (docs/state.md,
- * Whitespace between tokens). A statement that `printsStyleCommas` refuses stays
- * as written, as in ER.
+ * except around the commas that `findCommasInKeptRegions` finds.
+ * mermaid.js ignores the whitespace around any other `,` in a state diagram,
+ * so the Db is the same (docs/state.md, Whitespace between tokens).
+ * A statement that `printsStyleCommas` refuses stays as written, as in ER.
  */
 function addStyleCommaRules(
   source: Source,
@@ -1569,12 +1789,11 @@ function addStyleCommaRules(
 }
 
 /**
- * The `,` of a `classDef` or `style` statement that a comment or the
- * parentheses of `url(` hold, with the offset where the style after it starts:
- * mermaid.js splits the styles at it, but it is a character of the comment or
- * of the URL, so the whitespace on both sides of it stays as written
- * (docs/state.md, Whitespace between tokens). A gap that holds a line break is
- * no gap of the line, and stays with the rules of the statement.
+ * The commas of a `classDef` or `style` statement inside a comment, a `url(`,
+ * or parentheses kept for an attribute, each with the offset where the
+ * next style starts. The whitespace on both sides stays as written (docs/state.md,
+ * Whitespace between tokens). A gap that holds a line break is no gap of the
+ * line, and stays with the rules of the statement.
  */
 function findCommasInKeptRegions(
   source: Source,
@@ -1588,11 +1807,7 @@ function findCommasInKeptRegions(
   }
   const styles = statement.styles.filter((style) => style !== null)
   if (styles.length !== statement.styles.length || styles.length < 2) return []
-  const readings = readStyles(
-    source,
-    styles[0].range[0],
-    styles[styles.length - 1].range[1],
-  )
+  const readings = readStyleList(source, statement.type, styles)
   if (readings.length !== styles.length) return []
   const found: { comma: Token; styleStart: number }[] = []
   for (let index = 1; index < styles.length; index++) {

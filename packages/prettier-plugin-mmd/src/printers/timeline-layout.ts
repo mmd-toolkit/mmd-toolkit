@@ -53,6 +53,7 @@ import {
 import type { Source } from "./source.ts"
 import {
   isAtLineEnd,
+  findCoveringRange,
   findDirectiveEndingAt,
   findStructuralToken,
   findTriviaBetween,
@@ -95,7 +96,7 @@ export function isBareKeywordPeriod(statement: TimelineStatement): boolean {
  * it: a period of that word touches its `:` (`title: x`), and a space before
  * the `:` would make the line a title with the text `: x`.
  */
-function isKeywordWord(text: string): boolean {
+export function isKeywordWord(text: string): boolean {
   return timelineKeywordWords.includes(toAsciiLowerCase(text))
 }
 
@@ -249,6 +250,16 @@ function layoutTimelineStatementUnits(
     cutNodesAt(collectValueNodes(statement, timelineValueNodeTypes), textEnd),
     [],
   )
+  const rules = textStatementRules(source, statement)
+  // Start the gap after an ignored `;`, so that a directive there gets the same
+  // spacing on a joined line as on one line (docs/timeline.md, Titles and
+  // sections).
+  const keyword = atoms[0]
+  if (!formatsTriviaLines)
+    atoms[0] = {
+      ...keyword,
+      end: skipIgnoredSemicolons(source, keyword.end),
+    }
   trimTextAfterKeyword(
     source,
     atoms,
@@ -270,7 +281,6 @@ function layoutTimelineStatementUnits(
       statement.value.range[0],
       textEnd,
     )
-  const rules = textStatementRules(source, statement)
   if (tail !== null) appendSemicolonTail(source, atoms, rules, tail)
   return {
     atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
@@ -368,6 +378,7 @@ function layoutEvents(
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()
   const alignedColons = new Set<number>()
+  const colons = new Set<number>()
   const lineEnds: Node[] = []
   let statementPadding: string | undefined =
     statement.type === "TimelineEventStatement" ? "" : undefined
@@ -379,6 +390,7 @@ function layoutEvents(
         `prettier-plugin-mmd: no colon before the event at offset ${event.range[0]}`,
       )
     }
+    colons.add(colon.start)
     // The text before the `:` gets one space where it ends without whitespace
     // and nothing stands between them (docs/timeline.md, Periods and events).
     const text = atoms[eventIndex - 2]
@@ -452,15 +464,56 @@ function layoutEvents(
       Math.min(lineEndOf(source, event.range[0]), statement.range[1]),
     )
   }
+  const atFirstColumn =
+    statement.type === "TimelinePeriodStatement" &&
+    isKeywordWord(statement.period.value) &&
+    readsIndentationAfterWord(source, statement.period.range[1])
   return {
-    atoms: atoms.map((atom) =>
-      alignedColons.has(atom.start) ? { ...atom, statementPadding } : atom,
-    ),
+    atoms: atoms.map((atom) => {
+      if (atFirstColumn && colons.has(atom.start)) {
+        return { ...atom, atFirstColumn }
+      }
+      return alignedColons.has(atom.start)
+        ? { ...atom, statementPadding }
+        : atom
+    }),
     rules,
     outdented: new Set(),
     lineBreaks: "kept",
     joinedBefore,
     keepsJoinedLinesFlush: true,
+  }
+}
+
+/**
+ * Whether the lexer would read the indentation of a line after the word `title`
+ * or `section` that ends at `end` as the text of a title or a section: nothing
+ * but directives and `;` that the line rule ignores, which mermaid.js removes,
+ * follows the word on its line, and the line that mermaid.js
+ * reads after it is not empty. That line holds the `:` of an event or a
+ * directive. A comment region takes the empty lines and the lines of
+ * directives before its comment with it, so the line that follows the word is
+ * the one after those regions (diagrams/timeline.md, The statement context,
+ * Keywords and what follows them; common.md, Comment lines).
+ */
+function readsIndentationAfterWord(source: Source, end: number): boolean {
+  const trivia = findTriviaBetween(source, end, lineEndOf(source, end))
+  let offset = end
+  let next = 0
+  for (;;) {
+    const item = trivia.at(next)
+    if (source.ignoredSemicolons.has(offset)) offset++
+    else if (item?.type === "Directive" && item.range[0] === offset) {
+      offset = item.range[1]
+      next++
+    } else break
+  }
+  if (source.text[offset] !== "\n") return false
+  let position = offset + 1
+  for (;;) {
+    const region = findCoveringRange(source.commentRegions, position)
+    if (region === undefined) return source.text[position] !== "\n"
+    position = region[1]
   }
 }
 

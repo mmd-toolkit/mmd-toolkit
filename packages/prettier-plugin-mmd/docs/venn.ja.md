@@ -201,6 +201,35 @@ venn-beta
     text two
 ```
 
+ただし、ディレクティブだけの行の前の行が、
+名前か `style` の値の末尾の `title` (大文字小文字は問いません) と、
+それに接するディレクティブ、mermaid.js が無視する `;`、
+行末の空白とタブだけで終わる場合は、そのディレクティブの行を 1 桁目に置きます。
+mermaid.js はテキストを読む前にディレクティブとコメント行を除くので、
+`title` と改行とディレクティブの行の字下げが題として読まれます
+([規則 12](../../spec/docs/diagrams/venn.ja.md#単位と文脈))。
+mermaid.js はその題を拒否します。
+ただし、`title` の前にテキストのある `style` の値の後では、
+値から `title` を外し、字下げを図の題として読みます。
+
+[fixture: indentation/directive-after-set-named-title]
+[fixture: indentation/directive-after-union-ending-with-title]
+[fixture: indentation/comment-line-after-set-named-title]
+[fixture: indentation/directive-after-set-named-title-with-trailing-space]
+[fixture: indentation/directive-after-set-named-uppercase-title]
+[fixture: indentation/directive-after-text-named-title]
+[fixture: indentation/directive-after-style-value-title]
+[fixture: indentation/directive-after-style-value-of-title-alone]
+[fixture: indentation/directive-after-title-with-directive-and-ignored-semicolon]
+
+`title` の行のディレクティブの前に空白がある場合と、
+mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
+ほかの行と同じく字下げします。
+
+[fixture: indentation/directive-after-spaced-directive-after-title]
+[fixture: indentation/empty-line-after-set-named-title]
+[fixture: indentation/directive-after-set-named-title-before-end-comment]
+
 ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
 書かれた字下げより読みやすい形で、
 その理由は
@@ -225,6 +254,9 @@ venn-beta
 規則は構文に対して局所的で、正規化後の最終状態を探すものではないためです。
 title は行の残りを値として取るので、title の後の文に見える語は分けられません。
 飲み込まれる断片は書かれた行の隣とともに保ちます。
+文字列の中の `;` のように、残る `;` がある行も、
+その行の文を同じ行に残します（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 同じ行に残る文の間に空白があるときは、空白 1 つです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 続くものの間の空白とタブの連なりに、空白 1 つを与えます。
@@ -250,6 +282,8 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: venn/statements-one-per-line/statements-split-control]
 [fixture: venn/statements-one-per-line/statements-split]
 [fixture: venn/statements-one-per-line/title-not-two-statements]
+
+[fixture: venn/statements-one-per-line/semicolon-line-kept]
 
 入力（エスケープ表記）:
 
@@ -300,6 +334,36 @@ Venn 図の空行にもこの形を与えます。
 [fixture: venn/blank-lines/fragment-gaps]
 [fixture: venn/blank-lines/mode-trivia]
 [fixture: venn/blank-lines/whitespace-before-empty-braces]
+
+`title` で終わる行 (大文字小文字は問いません。
+名前か `style` の値の末尾です) の後には、
+mermaid.js が次の行と合わせて題に読む場合に、空行を印字します。
+mermaid.js は `title`、改行を含む空白 1 文字、
+`#` か `;` か改行の前までの文字を題に読みます
+([規則 12](../../spec/docs/diagrams/venn.ja.md#単位と文脈))。
+空行があると、最初の改行の次の文字が改行になります。
+行末に空白を残しても同じになりますが、編集ツールが消すことが多く、
+消えると図が拒否されるか、題が付きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) により、
+同じ隙間にシーケンス図と要求図が印字する空行を使います。
+mermaid.js はコメント行を、その前の空行とディレクティブの行ごと取り除くので、
+空行は後に続く最後のコメント行の後に置きます。
+テキストの末尾には、空行は要りません。
+互いに接するディレクティブだけの行が続き、その後にコメント行がないときも、
+その行を 1 桁目に置くので ([字下げ](#indentation)を参照)、空行は要りません。
+
+[fixture: venn/blank-lines/title-as-set-name]
+[fixture: venn/blank-lines/uppercase-title-as-set-name]
+[fixture: venn/blank-lines/title-as-style-value]
+[fixture: venn/blank-lines/title-before-ignored-semicolon-and-space]
+[fixture: venn/blank-lines/title-before-percent-line]
+[fixture: venn/blank-lines/title-before-comment-after-empty-line]
+[fixture: venn/blank-lines/title-before-unclosed-directive]
+[fixture: venn/blank-lines/title-before-directive-and-percent-line]
+[fixture: venn/blank-lines/title-before-touching-directive-line]
+[fixture: venn/blank-lines/title-before-comment-at-end]
+[fixture: venn/blank-lines/title-before-ignored-semicolon-and-directive-line]
+[fixture: venn/blank-lines/title-before-ignored-semicolon-and-directive-at-end]
 
 入力
 ([blank-lines/blank-runs-input.mmd](../tests/fixtures/venn/blank-lines/blank-runs-input.mmd)):
@@ -531,13 +595,15 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [fixture: venn/labels/labels-empty-kept]
 [fixture: venn/labels/blank-label-run-collapsed]
 
-`text` 文のラベルでは、字下げで選ぶ暗黙の形でも、
+`text` 文のテキスト（引用符つきの id かラベル）では、字下げで選ぶ暗黙の形でも、
 空白とタブの連なりを書かれたまま残します。
 
 [fixture: venn/labels/text-label-runs-kept]
 [fixture: venn/labels/text-label-tabs-kept]
 [fixture: venn/labels/implicit-text-label-runs-kept]
 [fixture: venn/labels/implicit-text-label-tabs-kept]
+[fixture: venn/labels/text-bracket-label-runs-kept]
+[fixture: venn/labels/implicit-text-bracket-label-tabs-kept]
 
 内部の項目はラベル内に保ち、ラベルやサイズの `:` の横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
@@ -581,10 +647,26 @@ venn-beta
 
 ### 色
 
-スタイルの色は、mermaid.js の文書の例と Prettier の CSS 整形と同じく、
+設定のスタイルシートに `stroke` 属性の値を比べるセレクターがあるときは、
+どの `style` でも `stroke` と `fill` の値を書かれたまま残します。
+手描きでは、どちらも輪郭の色になり得ます。
+セレクターは、`#ABC` と `#abc` を区別でき、色関数の空白も読めます。
+CSS は図全体に当たり、整形はセレクターを書かないので、
+書かれた形と印字した形で答えは同じです（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+[引用符](#quotes)と[語の間の空白](#style-properties)の決まりは変わりません。
+
+[fixture: colors/function-kept-where-css-reads-stroke]
+[fixture: colors/function-kept-with-an-entity-in-the-name]
+[fixture: colors/hex-colors-kept-where-css-reads-stroke]
+[fixture: colors/function-spaced-where-css-reads-fill]
+
+上で残す値を除き、
+16 進色は mermaid.js の文書の例と Prettier の CSS 整形と同じく、
 小文字で印字します。
-`style A fill:#F9F` は `style A fill: #f9f` と印字します。
-Venn 図の `style` 文のプロパティの色が対象です。
+`stroke` のセレクターは `color` の印字に影響しません。
+`style A fill:#F9F` は `style A fill: #f9f` と、
+`style A fill: "#ABC"` は `style A fill: #abc` と、最初の整形で印字します。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
@@ -598,9 +680,10 @@ Venn 図の `style` 文のプロパティの色が対象です。
 [corpus fixture: venn/db-style-hex-seven]
 
 [fixture: colors/colors-in-lower-case]
+[fixture: colors/quoted-color-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
 
-プロパティの値として単独で立つ色関数は、
+同じ例外を除き、引用符のないプロパティの値として単独で立つ色関数は、
 小文字の `rgb(`（数 3 個）か `rgba(`（数 4 個）のとき、
 コンマごとの後ろに空白を 1 つ置いて印字します。
 `style A fill:rgb(1,2,3)` は `style A fill: rgb(1, 2, 3)` と印字します。
@@ -624,12 +707,16 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 `style A fill:rgb(1,%%{init: {}}%%2,3)` は、
 `style A fill: rgb(1, %%{init: {}}%% 2, 3)` と印字します。
 大文字の関数（`RGB(1,2,3)`）と、複数行にわたる関数は、書かれたままです。
+引用符つきの値の中の関数も同じです。
+`style A fill:"rgba(0,  0,255,50%)"` は `style A fill: "rgba(0,  0,255,50%)"`
+と印字します。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped]
 [fixture: venn/directives/color-function-gaps]
 [fixture: colors/function-directive-touching-comma]
 [fixture: colors/functions-as-written]
+[fixture: colors/quoted-color-function-as-written]
 
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/venn/colors/colors-in-lower-case-input.mmd)):
@@ -682,6 +769,12 @@ mermaid.js の文書の例がそう書くためです。
 `set "A"` は `set A`、`union "A","B"` は `union A, B`、
 `style A fill:"red"` は `style A fill: red`、
 `set A[Alpha]` は `set A["Alpha"]` になります。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+テキストを引用符で囲みません。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
+
+[fixture: quotes/tag-label-trimmed]
 
 名前は ASCII の英字、数字、`_`、`-` からなり、英字か `_` で始まります。
 字句解析が別のものとして読む場合は引用符を保ちます。
@@ -705,13 +798,19 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 括弧に接する空白、タブ、改行しない空白を除いたものです。
 `set A[ Alpha ]` は `set A["Alpha"]` になり、
 `set D[" Padded "]` は書かれたままです。
-空白だけのラベル（`[ ]`）、`%%` を含むラベル、
-内部にディレクティブかコメントのあるラベルは、書かれたまま保ちます。
+空白だけのラベルは、角括弧の間に空白を残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形は `set A[]` ですが、
+対象にするすべての版がこの形を拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+`%%` を含むラベルや、内部にディレクティブやコメントがあるラベルは、
+書かれたまま残します。
 引用符で囲むと、mermaid.js が読まないディレクティブやコメントが、
 ラベルのテキストの一部に見えます。
 ラベルの範囲は、角括弧がすでに示しています。
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
+[fixture: labels/labels-empty-form-differs]
 
 対象のある text の対象、id、ラベルは、ほかの文の同じ部分と同じ部分なので、
 同じ形で印字します。
@@ -871,6 +970,16 @@ Db はプロパティを対応表として持ち、空白を持ちません。
 コロンの後の隙間は書かれたままにします（`style A fill:#f00;%% c`）。
 mermaid.js の行の規則は、コロンとハッシュの間に空白があるかどうかで、
 `;` を無視するかどうかを決めるからです。
+行は印字した行なので、独立した行に印字する後の文の `;` は数えません。
+`style A fill:#abc title%%{wrap;` に `%%{y}%%` の行と `set After` が続くと、
+タイトルは `;` と一緒に次の行へ移るので、
+プロパティは `fill: #abc` と印字します。
+同じ行の style の前に `set After` があると、タイトルはその行に残るので、
+隙間は書かれたままです。
+
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
+
 裸の値は、書かれた 1 つの `VennLiteral` です。
 単位の間の空白とタブの連続は、rgb・rgba の括弧の外では空白 1 つにします。
 単位と単位の間に空白があるかどうかは、書かれたまま保ちます。
@@ -1015,6 +1124,15 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 文と無視される終端の間にある閉じたディレクティブは残し、`;` は削除します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
+
+`%%` だけの行を含む隙間のように、書かれたまま残す隙間でも、その `;` は除き、
+横の空白は残します。
+その行の前の `style A fill:#abc title; ` では、`title` の後の空白が残ります。
+行末の `title` を、mermaid.js は次の行とともにタイトルとして読むためです。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/before-bare-comment-line]
+[fixture: semicolons-at-the-end-of-a-style-statement/title-value-before-bare-comment-line]
+[fixture: semicolons-at-the-end-of-a-style-statement/before-bare-comment-line-at-end]
 
 出力
 ([semicolons-at-the-end-of-a-style-statement/hash-terminators-output.mmd](../tests/fixtures/venn/semicolons-at-the-end-of-a-style-statement/hash-terminators-output.mmd)):
@@ -1223,6 +1341,48 @@ title に `white-space` が宣言されているときは、
 
 [fixture: venn/title/title-blank-kept]
 
+行の規則が無視する `;` が、その空白とタブの中にある場合も、
+書かれたままにします。
+`style A fill:#abc title ; ` のように、
+同じ行の style の後にタイトルが続く形です。
+`;` の横にディレクティブがあっても、同じです。
+
+[fixture: venn/title/ignored-semicolon-blank-title-kept]
+[fixture: venn/title/ignored-semicolon-blank-title-with-tab-kept]
+[fixture: venn/title/ignored-semicolon-blank-title-with-directive-kept]
+
+そのような `;` が `title` と本文の間にある場合、その中の各隙間は、
+空白とタブがあるかどうかを保ち、連続は空白 1 つにします。
+`title ;x` の `;` の後や、`title; x` の `;` の前に空白を足すと、
+その空白はタイトルの始めになります。
+mermaid.js が `;` を除いた行を読むためです。
+フロントマターかディレクティブが、
+タイトルに `white-space` を宣言している図では、その空白が描かれ、
+整形のたびに 1 つ増えるので、足しません。
+その図では、本文の始めの空白とタブは書かれたままにします。
+
+[fixture: venn/title/ignored-semicolon-touching-text-kept]
+[fixture: venn/title/ignored-semicolon-touching-keyword-kept]
+[fixture: venn/title/ignored-semicolon-text-blanks-one-space]
+[fixture: venn/title/ignored-semicolon-white-space-blanks-kept]
+[fixture: venn/title/ignored-semicolon-white-space-declared-in-directive]
+
+そのようなタイトルにディレクティブがあると、
+これらの隙間の一部が書かれたまま残ることがあります。
+`;` の後にディレクティブがあり、その後に本文がある場合は、
+`title ;  %%{x}%%  T  %%{y}%%  ` のように、行の終わりの空白とタブも含めて、
+その行の `;` の後ろを変えません。
+以下の、タイトルのディレクティブと `%%` のテキストについての段落は、
+その部分には当てはまりません。
+ディレクティブが `title` に接する場合は、`title%%{x}%%  ;T` のように、
+そのディレクティブと `;` の間の隙間を変えません。
+ディレクティブが `;` のすぐ前で終わる場合は、`title %%{x}%%;   T` のように、
+`;` の後の隙間を変えません。
+
+[fixture: venn/title/ignored-semicolon-directive-before-text-kept]
+[fixture: venn/title/ignored-semicolon-directive-touching-keyword-kept]
+[fixture: venn/title/ignored-semicolon-directive-touching-semicolon-kept]
+
 フロントマターもディレクティブも `white-space`
 をタイトルについて宣言しない図では、
 タイトルが 1 つ以上のディレクティブとその後の空白とタブで終わる場合は、
@@ -1276,6 +1436,8 @@ Venn 図のディレクティブか `%%` のテキストのあるタイトルは
 先頭のディレクティブの後の空白は、空白 1 つで印字します。
 `title %%{x}%%  T  ` は `title %%{x}%% T` と印字します。
 最初の表の Venn の列のとおりです。
+上で述べた、行の規則が無視する `;` の横で書かれたまま残る隙間は例外で、
+`title ;%%{x}%%   T` と `title%%{x}%%  ;T` は変えません。
 タイトルを始める閉じていないディレクティブは、
 改行と次の行の最初の語を引数に取ることがあるので（詳しくは
 [ディレクティブ](../../spec/docs/common.ja.md#ディレクティブ)を参照）、
@@ -1362,8 +1524,9 @@ venn-beta
 
 ### Directives
 
-単独のディレクティブは近くの文にそろえます（[Indentation](#indentation)
-を参照）。
+単独のディレクティブは近くの文にそろえます。
+ただし、名前の `title` と、`title` で終わる `style` の値の後では、
+字下げの節が述べる位置に置きます（[Indentation](#indentation)を参照）。
 行内のディレクティブは行、順序、内容を保ち、隙間の中では、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 色関数の隙間も同じです。
@@ -1586,7 +1749,8 @@ text A "x
 または 2 つの `title` 宣言を入れ替えると、図が変わります。
 2 つの `union` 宣言を入れ替えると、SVG が変わります。
 Db にも `sets: ["A"]` と `size: 10` を持つ部分集合が2つあります。
-名前、キーと色の大小文字は保ちます。
+名前とキーの大小文字は保ちます。
+色については、[色](#色)を参照してください。
 文のキーワードと異なり、セミコロンのテキストの印は大小文字を区別します。
 
 [fixture: venn/keyword-case-and-order/keyword-case-one-form]

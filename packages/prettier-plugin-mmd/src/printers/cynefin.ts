@@ -6,6 +6,7 @@ import type {
 import type { FlatHiddenPrinter } from "./flat-hidden-diagram.ts"
 import { createFlatHiddenDiagramPrinter } from "./flat-hidden-diagram.ts"
 import {
+  cynefinInlineGapBefore,
   layoutCynefinHeader,
   layoutCynefinStatement,
 } from "./cynefin-layout.ts"
@@ -19,11 +20,7 @@ export const cynefinPrinter: FlatHiddenPrinter = createFlatHiddenDiagramPrinter<
   ignoredType: "CynefinIgnoredText",
   header: layoutCynefinHeader,
   statement: layoutCynefinStatement,
-  inlineGapBefore: (item) =>
-    item.type === "CynefinIgnoredText" ||
-    (item.type === "CynefinDomainItem" && item.textBefore.length > 0)
-      ? undefined
-      : "space",
+  inlineGapBefore: cynefinInlineGapBefore,
   headerSuffixes: (item) =>
     item.type === "CynefinDomainStatement" ? item.textAfterName : [],
   needsNoLineEnd: (item) =>

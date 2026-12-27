@@ -1,6 +1,6 @@
-import type { Respelling } from "../src/printers/spelling.ts"
-import { findRespellings } from "../src/printers/spelling.ts"
+import { findRespellings, respellingsOf } from "../src/printers/spelling.ts"
 import { diagramTextRules } from "../src/printers/index.ts"
+import type { Source } from "../src/printers/source.ts"
 import { createSource } from "../src/printers/source.ts"
 import { treeviewBoxCharacters } from "../src/printers/treeview-characters.ts"
 /**
@@ -30,9 +30,12 @@ import {
 import * as prettier from "prettier"
 import type { Options } from "prettier"
 import type {
+  AgentflowLink,
   DiagramBody,
   Root,
   EventmodelingDataBlock,
+  FlowchartLink,
+  FlowchartSubgraphStatement,
   Frontmatter,
   MindmapNode,
   Range,
@@ -313,10 +316,17 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   }
   return offsets
 
+  /** Whether the token is written as the closing of a block. */
+  function isClosing({ value }: Root["tokens"][number]): boolean {
+    return value === "}" || value.toLowerCase() === "end"
+  }
+
   /**
    * Whether the `;` at `offset` follows the `}` or the `end` that closes a
-   * block and is the only `;` token of its line (docs/state.md, Composite
-   * states; docs/er.md, Statements one per line).
+   * block and is the only `;` token of its line, leaving out the directives
+   * after a later closing of the line: the formatter prints that closing on a
+   * line of its own (docs/state.md, Composite states; docs/er.md, Statements
+   * one per line).
    */
   function closesBlock(offset: number): boolean {
     const line = text.lastIndexOf("\n", offset) + 1
@@ -325,13 +335,21 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     const onLine = root.tokens.filter(
       (token) => line <= token.range[0] && token.range[0] < lineEnd,
     )
-    if (onLine.filter((token) => token.value.includes(";")).length !== 1)
-      return false
-    const closer = onLine.findLast((token) => token.range[1] <= offset)
-    return (
-      closer !== undefined &&
-      (closer.value === "}" || closer.value.toLowerCase() === "end")
+    const laterClosing = onLine.find(
+      (token) => token.range[0] > offset && isClosing(token),
     )
+    const semicolons = onLine.filter(
+      (token) =>
+        token.value.includes(";") &&
+        !(
+          token.type === "Directive" &&
+          laterClosing !== undefined &&
+          laterClosing.range[0] < token.range[0]
+        ),
+    )
+    if (semicolons.length !== 1) return false
+    const closer = onLine.findLast((token) => token.range[1] <= offset)
+    return closer !== undefined && isClosing(closer)
   }
 }
 
@@ -415,6 +433,80 @@ function convertedAccessibilityBlocksOf(
 }
 
 /**
+ * The respellings that need the text formatted can be skipped in a statement
+ * printed as written. Pair the links and the subgraphs by their order to see
+ * which links took bars and which labels and names lost their quotes.
+ */
+function printedFormattedRespellings(
+  before: Root,
+  after: Root,
+): ReadonlySet<number> {
+  const offsets = new Set<number>()
+  if (
+    before.body.type !== "FlowchartDiagram" &&
+    before.body.type !== "AgentflowDiagram"
+  )
+    return offsets
+  const [written, printed] = [before, after].map((root) => {
+    const links: (FlowchartLink | AgentflowLink)[] = []
+    const subgraphs: FlowchartSubgraphStatement[] = []
+    walk(root.body, (node) => {
+      if (node.type === "FlowchartLink" || node.type === "AgentflowLink")
+        links.push(node as FlowchartLink | AgentflowLink)
+      else if (node.type === "FlowchartSubgraphStatement")
+        subgraphs.push(node as FlowchartSubgraphStatement)
+    })
+    return { links, subgraphs }
+  })
+  if (written.links.length === printed.links.length) {
+    for (const [index, { opening, label }] of written.links.entries()) {
+      const link = printed.links[index]
+      if (opening !== null && link.opening === null && link.label !== null)
+        offsets.add(opening.range[0])
+      if (label?.kind === "string" && link.label?.kind === "text")
+        offsets.add(label.range[0])
+    }
+  }
+  if (written.subgraphs.length === printed.subgraphs.length) {
+    for (const [index, { name }] of written.subgraphs.entries()) {
+      if (
+        name.kind === "string" &&
+        printed.subgraphs[index].name.kind === "text"
+      )
+        offsets.add(name.range[0])
+    }
+  }
+  return offsets
+}
+
+/**
+ * A `%% direction` statement that is printed on a line of its own is a comment
+ * there, and a comment keeps its text: the ranges of the direction statements
+ * of `before` that are comments of `after`, where no respelling applies.
+ */
+function directionsPrintedAsComments(
+  before: string,
+  beforeRoot: Root,
+  after: string,
+  afterRoot: Root,
+): readonly Range[] {
+  const comments = new Set(
+    afterRoot.comments.map(({ range }) => after.slice(...range).trimEnd()),
+  )
+  const found: Range[] = []
+  walk(beforeRoot.body, (node) => {
+    if (
+      node.type !== "FlowchartDirectionStatement" &&
+      node.type !== "AgentflowDirectionStatement"
+    )
+      return
+    const { range } = node as { type: string; range: Range }
+    if (comments.has(before.slice(...range).trimEnd())) found.push(range)
+  })
+  return found
+}
+
+/**
  * Compare authored text while allowing treeview's explicitly redrawn outer
  * box structure. Only the `;` of `droppableSemicolonsOf` and the `,` of
  * `droppableEntryCommasOf` may be removed from the input. Ignore common.md's
@@ -425,27 +517,52 @@ export function writtenTextKeptUpToSeparators(
   before: string,
   after: string,
 ): boolean {
+  // A diagram whose `"` no layout reads as written is printed as written.
+  if (after === before) return true
   const beforeRoot = parse(before)
-  const accessibility = convertedAccessibilityBlocksOf(beforeRoot, parse(after))
+  const afterRoot = parse(after)
+  const source = createSource(
+    before,
+    beforeRoot,
+    diagramTextRules[beforeRoot.body.type]?.keepsCommentLines,
+  )
+  // The printer selects one set of spellings for the entire diagram. A mix
+  // of the sets of two layouts does not count as keeping the written text.
+  return [source, { ...source, keepsOpenYaml: true }].some(
+    (layout) =>
+      matchesRespellings(layout, after, afterRoot) ||
+      (respellingsOf(layout).movesOrRemovesQuotes &&
+        matchesRespellings(
+          { ...layout, keepsWrittenQuotes: true },
+          after,
+          afterRoot,
+        )),
+  )
+}
+
+/** Compare the written text with one layout's spellings applied. */
+function matchesRespellings(
+  source: Source,
+  after: string,
+  afterRoot: Root,
+): boolean {
+  const { text: before, root: beforeRoot } = source
+  const spellings = findRespellings(source)
+  const accessibility = convertedAccessibilityBlocksOf(beforeRoot, afterRoot)
+  const printedFormatted = printedFormattedRespellings(beforeRoot, afterRoot)
+  const commented = directionsPrintedAsComments(
+    before,
+    beforeRoot,
+    after,
+    afterRoot,
+  )
   const droppable = new Set([
     ...droppableSemicolonsOf(before, beforeRoot),
     ...droppableEntryCommasOf(before, beforeRoot, after),
     ...accessibility.closings,
   ])
   const [input, output] = [before, after].map((text, side) => {
-    const root = parse(text)
-    // The spellings that are printed in one form change in the input, not in
-    // the output (docs/compatibility.md, Spellings that are drawn the same).
-    const respellings =
-      side === 0
-        ? findRespellings(
-            createSource(
-              text,
-              root,
-              diagramTextRules[root.body.type]?.keepsCommentLines,
-            ),
-          )
-        : new Map<number, Respelling>()
+    const root = side === 0 ? beforeRoot : afterRoot
     const structural: Range[] = []
     // Only authored outer box forms may be redrawn. Value-owned box text,
     // arbitrary prefix characters, trivia and every semicolon still compare
@@ -468,8 +585,14 @@ export function writtenTextKeptUpToSeparators(
         offsets.push(offset)
         continue
       }
-      const respelling = respellings.get(offset)
-      if (respelling !== undefined) {
+      // Apply spellings only to the input (docs/compatibility.md,
+      // Spellings that are drawn the same).
+      const respelling = side === 0 ? spellings.get(offset) : undefined
+      if (
+        respelling !== undefined &&
+        (respelling.formattedOnly !== true || printedFormatted.has(offset)) &&
+        !commented.some(([from, to]) => from <= offset && offset < to)
+      ) {
         for (const character of respelling.text) {
           if (character.trim() !== "") {
             written += character

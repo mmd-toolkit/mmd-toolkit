@@ -7,6 +7,7 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
+import type { QuoteMarks } from "./tag-attributes.ts"
 
 /**
  * A comment as the printers read it: its kind, its range, and its mark. A
@@ -49,6 +50,12 @@ export type Trivia = TriviaComment | TriviaDirective
 export interface Source {
   readonly text: string
   readonly root: Root
+  /** Print the diagram without moving or removing its written double quotes. */
+  readonly keepsWrittenQuotes: boolean
+  /** Keep the text from a hidden yaml block that leaves something open. */
+  readonly keepsOpenYaml: boolean
+  /** The marks of the printed quotes, where mermaid.js can pair them in a tag. */
+  readonly quoteMarks?: QuoteMarks
   /**
    * `Root.comments` and the `Directive` tokens of `Root.tokens`, merged in
    * source order. The directives are taken from the tokens, not from
@@ -64,6 +71,32 @@ export interface Source {
    * comment.
    */
   readonly ignoredSemicolons: ReadonlySet<number>
+  /**
+   * The indentation that the text is printed with, which decides whether the
+   * lines of a data block move (see `formatDataBlocks`).
+   */
+  readonly blockIndentation?: {
+    readonly tabWidth: number
+    readonly useTabs: boolean | undefined
+  }
+  /** Whether the header colon stays, as the printed line decides. */
+  readonly keepsHeaderColon?: boolean
+  /** Lines whose description would change if the line were formatted. */
+  readonly verbatimDescriptionLines?: ReadonlySet<number>
+  /**
+   * On a copy of the source, on which the lines of the `%%` direction
+   * statements are being found: no line is held for one (see
+   * `percentLinesOf`). A copy of such a copy is one too, so that this question
+   * and the one of `readsNoTildeWords` come to an end where each asks the
+   * other. What the printer caches for a copy is not what it prints, which is
+   * cached for the source.
+   */
+  readonly holdsNoPercentLines?: boolean
+  /**
+   * On a copy of an ER diagram, for what is asked before its `~` words are
+   * found: no word keeps anything (see `withoutTildeWords`).
+   */
+  readonly readsNoTildeWords?: boolean
   /**
    * The ranges that mermaid.js removes before the lexer of the diagram reads
    * the text, in source order and disjoint: the directives, with the
@@ -303,6 +336,11 @@ export function isWordCharacter(character: string | undefined): boolean {
       (character >= "0" && character <= "9") ||
       character === "_")
   )
+}
+
+/** Whether a character is one of the ASCII digits; false past the end. */
+export function isDigit(character: string | undefined): boolean {
+  return character !== undefined && character >= "0" && character <= "9"
 }
 
 /**
@@ -670,6 +708,29 @@ function takesAllWhitespace(directive: Directive): boolean {
 }
 
 /**
+ * Where the directive whose printed range is `range` ends without the
+ * whitespace that it takes after a word argument (see `takesAllWhitespace`),
+ * or the end of `range` where it holds none.
+ */
+export function endBeforeTakenWhitespace(
+  root: Root,
+  range: readonly [number, number],
+): number {
+  const record =
+    root.directives[
+      findFirstIndex(
+        root.directives,
+        (directive) => directive.range[0] >= range[0],
+      )
+    ]
+  return record?.range[0] === range[0] &&
+    !record.closed &&
+    takesAllWhitespace(record)
+    ? record.range[1]
+    : range[1]
+}
+
+/**
  * The text without the whitespace before a line break, and at the end of the
  * text, that a directive that is not closed takes after an argument that is a
  * word, or after its name where it has none, or undefined where there is
@@ -846,6 +907,16 @@ export function isCommentLine(
   comment: Pick<Comment, "mark" | "range">,
 ): boolean {
   if (comment.mark !== "%%") return false
+  const next = commentWithoutDirectives(text, root, comment)[2]
+  return next !== undefined && next !== "{" && next !== "\r" && next !== "\n"
+}
+
+/** The comment, including its mark, after directive removal (common.md, Comment lines). */
+export function commentWithoutDirectives(
+  text: string,
+  root: Root,
+  comment: Pick<Comment, "range">,
+): string {
   const [start, end] = comment.range
   let withoutDirectives = ""
   let position = start
@@ -868,9 +939,7 @@ export function isCommentLine(
       findTakenWhitespace(text, directive)?.end ?? directive.range[1],
     )
   }
-  withoutDirectives += text.slice(position, end)
-  const next = withoutDirectives[2]
-  return next !== undefined && next !== "{" && next !== "\r" && next !== "\n"
+  return withoutDirectives + text.slice(position, end)
 }
 
 /** The comment regions of a text: all of them, and those that join lines. */
@@ -894,12 +963,26 @@ export const diagramBodiesWithSeparatingSemicolons: ReadonlySet<string> =
     "XychartDiagram",
   ])
 
-/** Whether the physical line that starts at `offset` holds a `;`. */
-function holdsSemicolonOnLine(text: string, offset: number): boolean {
-  const lineEnd = text.indexOf("\n", offset)
-  return text
-    .slice(offset, lineEnd === -1 ? text.length : lineEnd)
-    .includes(";")
+/**
+ * Whether the physical line that starts at `offset` holds a `;` outside the
+ * directives. mermaid.js removes a directive before it reads the text, so a `;`
+ * in one is no `;` of the line.
+ */
+function holdsSemicolonOnLine(
+  text: string,
+  offset: number,
+  directiveRanges: readonly Range[],
+): boolean {
+  const lineFeed = text.indexOf("\n", offset)
+  const lineEnd = lineFeed === -1 ? text.length : lineFeed
+  for (
+    let at = text.indexOf(";", offset);
+    at !== -1 && at < lineEnd;
+    at = text.indexOf(";", at + 1)
+  ) {
+    if (findCoveringRange(directiveRanges, at) === undefined) return true
+  }
+  return false
 }
 
 /**
@@ -1110,7 +1193,8 @@ function findCommentRegions(
       : readEnd
     return (region: { readonly end: number }) =>
       region.end < statementEnd ||
-      (region.end < readEnd && holdsSemicolonOnLine(text, region.end))
+      (region.end < readEnd &&
+        holdsSemicolonOnLine(text, region.end, directiveRanges))
   }
 
   // mermaid.js removes the directives too, so directive lines are no text. They
@@ -1303,6 +1387,9 @@ export function createSource(
   text: string,
   root: Root,
   keepsCommentLines = false,
+  keepsWrittenQuotes = false,
+  quoteMarks?: QuoteMarks,
+  keepsOpenYaml = false,
 ): Source {
   const directiveTokens = root.tokens.filter(
     (token) => token.type === "Directive",
@@ -1348,6 +1435,9 @@ export function createSource(
   return {
     text,
     root,
+    keepsWrittenQuotes,
+    keepsOpenYaml,
+    quoteMarks,
     trivia,
     ignoredSemicolons,
     removed: removed.all,
@@ -1774,12 +1864,73 @@ export function findHiddenFormEndingAt(
   return form?.range[1] === offset ? form : undefined
 }
 
+/**
+ * The closed directives that lie between `from` and `to`, which mermaid.js
+ * removes before it reads the text.
+ */
+export function closedDirectivesBetween(
+  source: Source,
+  from: number,
+  to: number,
+): readonly Range[] {
+  const { directives } = source.root
+  const ranges: Range[] = []
+  for (
+    let index = findFirstIndex(directives, (item) => item.range[0] >= from);
+    index < directives.length && directives[index].range[1] <= to;
+    index++
+  ) {
+    if (directives[index].closed) ranges.push(directives[index].range)
+  }
+  return ranges
+}
+
+/** The text from `from` to `to` without the closed directives in it. */
+export function withoutClosedDirectives(
+  source: Source,
+  from: number,
+  to: number,
+): string {
+  let text = ""
+  let position = from
+  for (const [start, end] of closedDirectivesBetween(source, from, to)) {
+    text += source.text.slice(position, start)
+    position = end
+  }
+  return text + source.text.slice(position, to)
+}
+
 /** The directive that ends at `offset`, if there is one. */
 export function findDirectiveEndingAt(
   source: Source,
   offset: number,
 ): Trivia | undefined {
   return findTriviaEndingAt(source, offset, "Directive")
+}
+
+/**
+ * Where the directives that end at `end`, with the whitespace around them,
+ * start.
+ */
+export function findDirectiveRunStart(source: Source, end: number): number {
+  let start = end
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, start)
+    if (directive !== undefined) start = directive.range[0]
+    else if (isWhitespace(source.text[start - 1] ?? "")) start--
+    else return start
+  }
+}
+
+/**
+ * Whether the `;` at `offset` is in a comment or right after one, which holds
+ * it: it then contributes nothing to the diagram (ast.md, Comment).
+ */
+export function isHeldByComment(source: Source, offset: number): boolean {
+  return (
+    findTriviaAt(source, offset)?.type === "Comment" ||
+    findCommentEndingAt(source, offset + 1) !== undefined
+  )
 }
 
 /** The trivia item containing `offset`, including its start but not its end. */
@@ -1790,6 +1941,37 @@ export function findTriviaAt(
   const index = findFirstIndex(source.trivia, (item) => item.range[1] > offset)
   const item = source.trivia[index]
   return item !== undefined && item.range[0] <= offset ? item : undefined
+}
+
+/** Skips whitespace, comments and directives forward from `offset`. */
+export function findReadStart(source: Source, offset: number): number {
+  let start = offset
+  while (start < source.text.length) {
+    const trivia = findTriviaAt(source, start)
+    if (trivia !== undefined) start = trivia.range[1]
+    else if (isWhitespace(source.text[start])) start++
+    else break
+  }
+  return start
+}
+
+/**
+ * Where the text before `offset` ends: skips whitespace, comments, directives,
+ * and the characters that `isSkipped` tells backward from `offset`.
+ */
+export function findTextEndBefore(
+  source: Source,
+  offset: number,
+  isSkipped: (offset: number) => boolean,
+): number {
+  let end = offset
+  while (end > 0) {
+    const trivia = findTriviaAt(source, end - 1)
+    if (trivia !== undefined) end = trivia.range[0]
+    else if (isWhitespace(source.text[end - 1]) || isSkipped(end - 1)) end--
+    else break
+  }
+  return end
 }
 
 /** The first item of the requested kind ending at `offset`. */

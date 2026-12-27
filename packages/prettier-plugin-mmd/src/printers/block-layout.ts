@@ -36,6 +36,7 @@ import {
 } from "./kept-lines.ts"
 import { printAsWritten, printAsWrittenTrimmed } from "./lines.ts"
 import type { Source } from "./source.ts"
+import { gapAfterMark } from "./tag-attributes.ts"
 import {
   endOfJoinedStyle,
   findEndOfStylesBefore,
@@ -343,8 +344,9 @@ export function layoutBlockStatement(
  * The rules of a node statement: a shape and a block arrow touch their id,
  * the `:` of a width touches what is before it, and an arrow, the label
  * between two arrows, and the node after them stand after one space
- * (docs/block.md, Shapes and Edges). The directions of a block arrow are
- * printed as written, and one space stands after each `,` between them.
+ * (docs/block.md, Shapes and Edges), except where a quote of the node id
+ * must touch the arrow (see `gapAfterMark`). The directions of a block arrow
+ * are printed as written, and one space stands after each `,` between them.
  */
 function addNodeStatementRules(
   source: Source,
@@ -369,7 +371,7 @@ function addNodeStatementRules(
       rules.set(link.label.range[0], "space")
       rules.set(link.arrow.range[0], "space")
     }
-    rules.set(link.target.range[0], "space")
+    rules.set(link.target.range[0], gapAfterMark(source, link.arrow))
   }
 }
 
@@ -507,6 +509,7 @@ function addStyledStatementRules(
       atoms,
       dropsSemicolon && lastStyle !== undefined && lastStyle !== null
         ? {
+            type: statement.type,
             range: [statement.range[0], stylesEnd],
             styles: statement.styles.map((style) =>
               style === lastStyle

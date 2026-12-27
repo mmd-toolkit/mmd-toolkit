@@ -183,6 +183,35 @@ venn-beta
     text two
 ```
 
+A line of only directives stands at the first column instead where a line before
+it ends with `title`, in any letter case, as a name or at the end of a `style`
+value, with nothing after it but directives that touch it, a `;` that mermaid.js
+ignores, and spaces and tabs. mermaid.js removes the directives and the comment
+lines before it reads the text, and reads `title`, the line feed, and the
+indentation of the directive line as a title
+([rule 12](../../spec/docs/diagrams/venn.md#units-and-contexts)). It rejects
+that title, except after a `style` value with text before `title`: there it
+takes `title` off the value and reads the indentation as the title of the
+diagram.
+
+[fixture: indentation/directive-after-set-named-title] [fixture:
+indentation/directive-after-union-ending-with-title] [fixture:
+indentation/comment-line-after-set-named-title] [fixture:
+indentation/directive-after-set-named-title-with-trailing-space] [fixture:
+indentation/directive-after-set-named-uppercase-title] [fixture:
+indentation/directive-after-text-named-title] [fixture:
+indentation/directive-after-style-value-title] [fixture:
+indentation/directive-after-style-value-of-title-alone] [fixture:
+indentation/directive-after-title-with-directive-and-ignored-semicolon]
+
+The line is indented as any other where a directive on the line of `title` has
+whitespace before it, or where the line that mermaid.js then reads is empty,
+also after a comment at the end of the text.
+
+[fixture: indentation/directive-after-spaced-directive-after-title] [fixture:
+indentation/empty-line-after-set-named-title] [fixture:
+indentation/directive-after-set-named-title-before-end-comment]
+
 A comment line or a directive line before the header stands at the first column,
 which reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
@@ -205,11 +234,13 @@ later declaration on the same line resets the mode and splitting would be
 harmless: the rule is local to the syntax, not a search for the final normalized
 state. A title takes the rest of its line as its value, so statement-looking
 words after `title` cannot be split out, and swallowed fragments stay with their
-written line neighbours. Where whitespace stands between statements that stay
-together on a line, it is one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space
-between things that follow one another for spaces and tabs, as Prettier prints
-`margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
+written line neighbours. A line that holds a `;` that stays, such as one in a
+string, keeps its statements together too (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where
+whitespace stands between statements that stay together on a line, it is one
+space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one
+space between things that follow one another for spaces and tabs, as Prettier
+prints `margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
 
 [corpus fixture: venn/db-indent-after-same-line-explicit-text] [fixture:
 venn/statements-one-per-line/directive-in-declaration-group] [corpus fixture:
@@ -231,6 +262,8 @@ venn/statements-one-per-line/split-inline-directive] [fixture:
 venn/statements-one-per-line/statements-split-control] [fixture:
 venn/statements-one-per-line/statements-split] [fixture:
 venn/statements-one-per-line/title-not-two-statements]
+
+[fixture: venn/statements-one-per-line/semicolon-line-kept]
 
 Input (escaped):
 
@@ -277,6 +310,36 @@ venn/lex-unindented-blank-followed-comment] [fixture:
 venn/blank-lines/directive-groups] [fixture: venn/blank-lines/fragment-gaps]
 [fixture: venn/blank-lines/mode-trivia] [fixture:
 venn/blank-lines/whitespace-before-empty-braces]
+
+An empty line is printed after a line that ends with `title`, in any letter
+case, as a name or at the end of a `style` value, where mermaid.js would
+otherwise read the next line with it as a title. mermaid.js reads `title`, one
+whitespace character, a line feed included, and the characters after it up to a
+`#`, a `;`, or a line feed as a title
+([rule 12](../../spec/docs/diagrams/venn.md#units-and-contexts)); with the empty
+line, the character after the first line feed is a line feed. A space left at
+the end of the line would do the same, but editors remove it, and without it the
+diagram is rejected or takes a title.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the empty line that sequence and requirement diagrams print for the same gap.
+mermaid.js removes a comment line together with the empty lines and the lines of
+directives before it, so the empty line stands after the last comment line that
+follows. No empty line is needed at the end of the text, or before lines of
+directives that touch each other and that no comment line follows, which stand
+at the first column (see [Indentation](#indentation)).
+
+[fixture: venn/blank-lines/title-as-set-name] [fixture:
+venn/blank-lines/uppercase-title-as-set-name] [fixture:
+venn/blank-lines/title-as-style-value] [fixture:
+venn/blank-lines/title-before-ignored-semicolon-and-space] [fixture:
+venn/blank-lines/title-before-percent-line] [fixture:
+venn/blank-lines/title-before-comment-after-empty-line] [fixture:
+venn/blank-lines/title-before-unclosed-directive] [fixture:
+venn/blank-lines/title-before-directive-and-percent-line] [fixture:
+venn/blank-lines/title-before-touching-directive-line] [fixture:
+venn/blank-lines/title-before-comment-at-end] [fixture:
+venn/blank-lines/title-before-ignored-semicolon-and-directive-line] [fixture:
+venn/blank-lines/title-before-ignored-semicolon-and-directive-at-end]
 
 Input
 ([blank-lines/blank-runs-input.mmd](../tests/fixtures/venn/blank-lines/blank-runs-input.mmd)):
@@ -479,13 +542,16 @@ venn/labels/white-space-theme-css-set-label-runs-collapsed] [fixture:
 venn/labels/white-space-theme-css-union-label-runs-collapsed] [fixture:
 venn/labels/labels-empty-kept] [fixture: venn/labels/blank-label-run-collapsed]
 
-Runs of spaces and tabs inside the label of a `text` statement are kept as
-written, also in the implicit form that an indentation selects.
+Runs of spaces and tabs inside the text of a `text` statement, its id in quotes
+or its label, are kept as written, also in the implicit form that an indentation
+selects.
 
 [fixture: venn/labels/text-label-runs-kept] [fixture:
 venn/labels/text-label-tabs-kept] [fixture:
 venn/labels/implicit-text-label-runs-kept] [fixture:
-venn/labels/implicit-text-label-tabs-kept]
+venn/labels/implicit-text-label-tabs-kept] [fixture:
+venn/labels/text-bracket-label-runs-kept] [fixture:
+venn/labels/implicit-text-bracket-label-tabs-kept]
 
 Embedded trivia stays inside the label, and a directive beside a label or the
 `:` of a size is placed as under [Directives](./flowchart.md#directives).
@@ -525,12 +591,28 @@ venn-beta
 
 ### Colors
 
-A color in a style is printed in lower case, as the examples in the
-documentation of mermaid.js write it and as the CSS formatter of Prettier prints
-it: `style A fill:#F9F` is printed `style A fill: #f9f`. The colors in the
-properties of a `style` statement of a Venn diagram are printed so. A color is a
-`#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a
-style; it is never shortened, and a text that is no color stays as written (see
+If a style sheet in the settings has an attribute selector that compares
+`stroke` by value, every `style` keeps the values of `stroke` and `fill` as
+written. Either can give a hand-drawn outline its color. The selector can
+distinguish `#ABC` from `#abc` and read the spaces in a color function. CSS
+applies to the whole figure. Formatting writes no selectors, so the test for
+such a selector gives the same answer before and after formatting (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+The rules for [quotes](#quotes) and for
+[spaces between words](#style-properties) still apply.
+
+[fixture: colors/function-kept-where-css-reads-stroke] [fixture:
+colors/function-kept-with-an-entity-in-the-name] [fixture:
+colors/hex-colors-kept-where-css-reads-stroke] [fixture:
+colors/function-spaced-where-css-reads-fill]
+
+Except for the values kept above, hexadecimal colors are printed in lower case,
+as in the documentation of mermaid.js and in Prettier's CSS output. A selector
+on `stroke` does not affect `color`. The formatter prints `style A fill:#F9F` as
+`style A fill: #f9f` and `style A fill: "#ABC"` as `style A fill: #abc` on the
+first pass. A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand
+alone in the value of a style; it is never shortened, and a text that is no
+color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 Such a text is not lowercased, since its characters are characters of a text and
 no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)). A
@@ -541,11 +623,13 @@ so its spelling stays as written.
 venn/db-style-hex-seven]
 
 [fixture: colors/colors-in-lower-case] [fixture:
+colors/quoted-color-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
-A color function that stands alone as the value of a property, `rgb(` with three
-numbers or `rgba(` with four, in lower case, is printed with one space after
-each comma: `style A fill:rgb(1,2,3)` is printed `style A fill: rgb(1, 2, 3)`.
+With the same exception, a color function that stands alone as the unquoted
+value of a property, `rgb(` with three numbers or `rgba(` with four, in lower
+case, is printed with one space after each comma: `style A fill:rgb(1,2,3)` is
+printed `style A fill: rgb(1, 2, 3)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`
 (see
@@ -561,12 +645,15 @@ units, and after a comma it stands between two spaces (see
 `style A fill: rgb(1%%{init: {}}%%, 2, 3)`, and
 `style A fill:rgb(1,%%{init: {}}%%2,3)` is printed
 `style A fill: rgb(1, %%{init: {}}%% 2, 3)`. A function in capitals
-(`RGB(1,2,3)`) or one that runs over lines stays as written.
+(`RGB(1,2,3)`) or one that runs over lines stays as written. So does a function
+in a quoted value: `style A fill:"rgba(0,  0,255,50%)"` is printed
+`style A fill: "rgba(0,  0,255,50%)"`.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped] [fixture:
 venn/directives/color-function-gaps] [fixture:
 colors/function-directive-touching-comma] [fixture: colors/functions-as-written]
+[fixture: colors/quoted-color-function-as-written]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/venn/colors/colors-in-lower-case-input.mmd)):
@@ -619,6 +706,11 @@ write them (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)): `set "A"` is
 printed `set A`, `union "A","B"` is printed `union A, B`, `style A fill:"red"`
 is printed `style A fill: red`, and `set A[Alpha]` is printed `set A["Alpha"]`.
+A text also stays without quotes where mermaid.js would read an added `"` as
+part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)).
+
+[fixture: quotes/tag-label-trimmed]
 
 A name is ASCII letters, digits, `_`, and `-` that starts with a letter or a
 `_`. It keeps its quotes where the lexer would read it as something else: a name
@@ -640,12 +732,16 @@ their quotes, and `"1a"`, `"red  blue"`, `" red "`, `"rgb(1,2,3)"`,
 The text of a label is the text between the brackets without the spaces, tabs,
 and no-break spaces next to them, which mermaid.js trims: `set A[ Alpha ]` is
 printed `set A["Alpha"]`, and `set D[" Padded "]` stays as written. A label of
-whitespace only (`[ ]`), a label with a `%%` in it, and a label with a directive
-or a comment inside it stay as written. Between quotes, a directive or a comment
-would read as a part of the text of the label, which mermaid.js leaves out, and
-the brackets already show where the label ends.
+whitespace only keeps whitespace between its brackets.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would remove the
+space in `set A[ ]`, but every version that counts rejects `set A[]` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A label with a `%%`, a directive, or a comment inside stays as written. Between
+quotes, a directive or a comment would read as a part of the text of the label,
+which mermaid.js leaves out, and the brackets already show where the label ends.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
+[fixture: labels/labels-empty-form-differs]
 
 The targets, the id, and the label of a text with targets are the same parts as
 in the other statements and take the same forms: `text "A", B "item"[Note]` is
@@ -791,10 +887,19 @@ the colon of a key (`fill: #f00` in a style), so
 spaces and tabs after it, and the Db holds the properties as a map, without the
 whitespace. On a line with a `;` that the printer keeps, the gap after the colon
 stays as written (`style A fill:#f00;%% c`), since the line rule of mermaid.js
-ignores a `;` by whether whitespace lies between a `:` and a `#`. Each bare
-value is one written `VennLiteral`. A run of spaces and tabs between its atoms,
-outside the parentheses of an rgb/rgba token, is printed as one space, and
-whether whitespace stands between two atoms stays as written.
+ignores a `;` by whether whitespace lies between a `:` and a `#`. The line is
+the printed one, so a `;` of a later statement that is printed on a line of its
+own does not count. In `style A fill:#abc title%%{wrap;`, followed by the lines
+`%%{y}%%` and `set After`, the title goes to the next line with the `;`, and the
+property is printed `fill: #abc`; where `set After` stands before the style on
+its line, the title stays there and the gap stays as written.
+
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
+
+Each bare value is one written `VennLiteral`. A run of spaces and tabs between
+its atoms, outside the parentheses of an rgb/rgba token, is printed as one
+space, and whether whitespace stands between two atoms stays as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, as
 between values that follow one another: Prettier prints `margin: 1px    2px;` in
 CSS as `margin: 1px 2px;`, and prints `1red` and `1 red` each as written, since
@@ -933,6 +1038,18 @@ the `;` is dropped.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
+
+A gap that stays as written, as one that holds a line of `%%` alone, leaves such
+a `;` out too, and keeps the whitespace beside it. In
+`style A fill:#abc title; ` before such a line the space after `title` stays,
+since mermaid.js reads `title` at the end of a line, with the next line, as a
+title.
+
+[fixture: semicolons-at-the-end-of-a-style-statement/before-bare-comment-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/title-value-before-bare-comment-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/before-bare-comment-line-at-end]
 
 Output
 ([semicolons-at-the-end-of-a-style-statement/hash-terminators-output.mmd](../tests/fixtures/venn/semicolons-at-the-end-of-a-style-statement/hash-terminators-output.mmd)):
@@ -1120,6 +1237,41 @@ counts rejects `title` alone on its line (see
 
 [fixture: venn/title/title-blank-kept]
 
+It stays as written too where a `;` that the line rule ignores stands among
+those spaces and tabs, as in `style A fill:#abc title ; `, where the title
+follows a style on its line. A directive beside the `;` does not change this.
+
+[fixture: venn/title/ignored-semicolon-blank-title-kept] [fixture:
+venn/title/ignored-semicolon-blank-title-with-tab-kept] [fixture:
+venn/title/ignored-semicolon-blank-title-with-directive-kept]
+
+Where such a `;` stands between `title` and its text, each gap there keeps
+whether it holds spaces or tabs, a run becoming one space. A space added beside
+the `;`, as after the `;` of `title ;x` or before the `;` of `title; x`, would
+start the title, since mermaid.js reads the line without the `;`. Where the
+frontmatter or directives of the diagram declare `white-space` for the title,
+that space is drawn, and each formatting would add another, so none is added.
+The spaces and tabs that start the text stay as written there.
+
+[fixture: venn/title/ignored-semicolon-touching-text-kept] [fixture:
+venn/title/ignored-semicolon-touching-keyword-kept] [fixture:
+venn/title/ignored-semicolon-text-blanks-one-space] [fixture:
+venn/title/ignored-semicolon-white-space-blanks-kept] [fixture:
+venn/title/ignored-semicolon-white-space-declared-in-directive]
+
+A directive in such a title can keep some of these gaps as written. Where a
+directive stands after the `;` with text after it, nothing after the `;` on its
+line is changed, the spaces and tabs at the end of the line included, as in
+`title ;  %%{x}%%  T  %%{y}%%  `; the paragraphs below on the directives and
+`%%` text of a title do not apply to that part. Where a directive touches
+`title`, the gap between that directive and the `;` is not changed, as in
+`title%%{x}%%  ;T`. Where a directive ends right before the `;`, the gap after
+the `;` is not changed, as in `title %%{x}%%;   T`.
+
+[fixture: venn/title/ignored-semicolon-directive-before-text-kept] [fixture:
+venn/title/ignored-semicolon-directive-touching-keyword-kept] [fixture:
+venn/title/ignored-semicolon-directive-touching-semicolon-kept]
+
 Unless the frontmatter or directives of the diagram declare `white-space` for
 the title, a title that ends with directives and then spaces and tabs is printed
 as the same title with the directives last: `title T  %%{x}%%  ` is printed
@@ -1161,8 +1313,10 @@ U+2003, U+2028, U+2029, or text after the last directive, and a title of
 directives only stay as written (`title T %%{x}%% U` and two spaces is not
 changed). The spaces after a directive that starts the title are printed as one
 space (`title %%{x}%%  T  ` is printed `title %%{x}%% T`), as the Venn column of
-the first table gives. A directive that starts the title and is not closed can
-take line breaks and the first word of the next line as its argument (see
+the first table gives, except in the gaps that stay as written beside a `;` that
+the line rule ignores, as above: `title ;%%{x}%%   T` and `title%%{x}%%  ;T` are
+not changed. A directive that starts the title and is not closed can take line
+breaks and the first word of the next line as its argument (see
 [Directives](../../spec/docs/common.md#directives)), so no space is added after
 it, and a line that the title continues on keeps its column: in `title %%{x`
 followed by a line `set A`, the directive takes `set` and the title is `A`, and
@@ -1239,18 +1393,18 @@ venn-beta
 
 ### Directives
 
-Standalone directives align with nearby statements (see
-[Indentation](#indentation)); inline directives retain their containing line,
-order and contents, and are placed in their gaps as under
-[Directives](./flowchart.md#directives), those of a color function included. In
-a function that stays as written, in capitals (`RGB(`) or over lines, a
-directive stays as written with the function (see [Colors](#colors)). A leading
-directive retains the positive versus zero logical indentation of implicit
-versus explicit text, choosing exterior indentation before the first directive
-while keeping its internal gap relations. Directives inside a label, unclosed
-directives and directives at the end of the text keep their boundaries; no
-embedded data is reformatted. Swapping two inline `init` directives that set the
-same option changes the drawing.
+Standalone directives align with nearby statements, except after a name `title`
+or a `style` value that ends with `title` (see [Indentation](#indentation));
+inline directives retain their containing line, order and contents, and are
+placed in their gaps as under [Directives](./flowchart.md#directives), those of
+a color function included. In a function that stays as written, in capitals
+(`RGB(`) or over lines, a directive stays as written with the function (see
+[Colors](#colors)). A leading directive retains the positive versus zero logical
+indentation of implicit versus explicit text, choosing exterior indentation
+before the first directive while keeping its internal gap relations. Directives
+inside a label, unclosed directives and directives at the end of the text keep
+their boundaries; no embedded data is reformatted. Swapping two inline `init`
+directives that set the same option changes the drawing.
 
 [fixture: venn/directives/unclosed-after-doubled-semicolon] [fixture:
 venn/directives/color-function-gaps] [fixture:
@@ -1445,9 +1599,9 @@ Db-ineffective entries: two `set A` declarations are kept because mermaid.js
 draws a different figure when one is deleted. Swapping two `set` declarations,
 two `text` declarations, or two `title` declarations changes the drawing.
 Swapping two `union` declarations changes the SVG. The Db also has two subsets
-with `sets: ["A"]` and `size: 10`. Names, keys and colors retain case; the
-textual semicolon markers have exact case even though statement keywords are
-case-insensitive.
+with `sets: ["A"]` and `size: 10`. Names and keys retain case. For colors, see
+[Colors](#colors). The textual semicolon markers have exact case even though
+statement keywords are case-insensitive.
 
 [fixture: venn/keyword-case-and-order/keyword-case-one-form] [fixture:
 venn/keyword-case-and-order/identical-set-occurrences] [fixture:

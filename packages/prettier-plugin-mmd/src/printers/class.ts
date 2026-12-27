@@ -18,7 +18,7 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import { findClassKeptLines } from "./class-kept-lines.ts"
+import { classStatementLines, findClassKeptLines } from "./class-kept-lines.ts"
 import {
   classifyClassStatement,
   findClassPrintedEnd,
@@ -28,7 +28,9 @@ import {
   layoutClassHeader,
   layoutClassStatement,
   printClassMember,
+  findNamespaceOpening,
 } from "./class-layout.ts"
+import { withDirectionBreaks } from "./kept-lines.ts"
 import { expectToken, expectValue } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import {
@@ -41,9 +43,7 @@ import type { Source } from "./source.ts"
 import {
   findTokenEndingBefore,
   findTokenStartingAt,
-  findTokensBetween,
   indexOutsideDirectives,
-  isStructural,
 } from "./source.ts"
 
 const { dedent } = builders
@@ -136,10 +136,14 @@ export function printClass(
       const printed = printLine(
         source,
         bodyOptions,
-        layoutClassStatement(
+        withDirectionBreaks(
           source,
           classified.statement,
-          findClassPrintedEnd(source, classified.statement),
+          layoutClassStatement(
+            source,
+            classified.statement,
+            findClassPrintedEnd(source, classified.statement),
+          ),
         ),
         depth,
       )
@@ -284,25 +288,6 @@ function printMemberBlock(
   return printClosedBlock(header, block, closing.value, depth, options)
 }
 
-/**
- * The `{` that opens the body of a namespace: the first after its name, and
- * after the `]` of its label when it has one.
- */
-function findNamespaceOpening(
-  source: Source,
-  statement: ClassNamespaceStatement,
-): Token {
-  const opening = expectToken(
-    findTokensBetween(
-      source,
-      (statement.label ?? statement.name).range[1],
-      statement.range[1],
-    ).find((token) => isStructural(source, token) && token.value === "{"),
-    "the `{` of a namespace",
-  )
-  return opening
-}
-
 /** The `}` that closes a namespace: its last token. */
 function findClosingBrace(
   source: Source,
@@ -324,16 +309,8 @@ function findClosingBrace(
  */
 function classBlockRules(source: Source): BlockRules<ClassStatement> {
   return {
-    kept: findClassKeptLines(source),
+    ...classStatementLines(source),
     printedEnd: (statement) => findClassPrintedEnd(source, statement),
-    holdsStatements: (statement) => {
-      const classified = classifyClassStatement(statement)
-      return (
-        classified.kind === "namespace" ||
-        (classified.kind === "declaration" &&
-          hasMemberBlock(source, classified.statement))
-      )
-    },
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: true,
     keepsDirectiveLinesUnindented: true,

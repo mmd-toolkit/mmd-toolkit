@@ -4,54 +4,85 @@ import type {
   C4ElementStatement,
   C4RelationshipStatement,
   C4UpdateStatement,
+  ClassDiagram,
+  ClassName,
+  ClassNamespaceStatement,
   Node,
   FlowchartSubgraphStatement,
   Range,
+  Token,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
+import { findNodes } from "./collections.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { c4BoundaryBraces, movesC4BoundaryBrace } from "./c4-layout.ts"
+import {
+  findMemberBraces,
+  findNamespaceOpening,
+  keepsDirectionValue,
+} from "./class-layout.ts"
+import { isReadOnSplitLine } from "./agentflow-layout.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
   findFlowchartKeptLines,
   movesHeaderBlocks,
 } from "./flowchart-kept-lines.ts"
 import { isSeparatedComment } from "./gap.ts"
+import { findHiddenKeptLines } from "./hidden-forms.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findCommentAfter,
   holdsJoiningRegion,
   isFollowedByComment,
   printsSeparatorGapAsSpaces,
+  gapKeepsLineBreak,
   joinsNextLine,
+  keepsDirectionBreaks,
   lineEndOf,
   lineStartOf,
   findKeptBreaks,
+  staysOnOneLine,
 } from "./kept-lines.ts"
 import { shortestNumber } from "./number-form.ts"
+import {
+  findPipelineOpening,
+  wardleyPipelineBody,
+  wardleySuffixes,
+} from "./wardley-layout.ts"
+import type { FlatHiddenStatement } from "./wardley-layout.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
-import { findRequirementKeptLines } from "./requirement-kept-lines.ts"
+import {
+  findRequirementKeptLines,
+  findRequirementPercentDirectionLines,
+} from "./requirement-kept-lines.ts"
 import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
+  findDirectiveRunStart,
   findFirstIndex,
   findTokenStartingAt,
   findTokensBetween,
   findTriviaAt,
+  findTriviaBetween,
   isBracketPadding,
   isInlineWhitespace,
   isLineSeparator,
   isStructural,
   isSpaceOrTab,
+  findStructuralTokenEndingBefore,
   isWordCharacter,
   isWhitespace,
   previousRead,
   skipBlanksAndRemoved,
   skipRemoved,
   textRead,
+  withoutClosedDirectives,
+  closedDirectivesBetween,
 } from "./source.ts"
+import type { Respelling } from "./spelling.ts"
 import { c4ArgumentFields, c4NameFields } from "./text-slots.ts"
 import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
@@ -66,39 +97,28 @@ const styleStatementTypes: ReadonlySet<string> = new Set([
 ])
 
 /**
- * The closed directives that lie between `from` and `to`, which mermaid.js
- * removes before it reads the text.
+ * The text from `from` to `to`, which follows the string of an agentflow name,
+ * without what is no part of the printed name: the closed directives, and the
+ * `;` that the printed line reads, which the printer drops (see
+ * `isReadOnSplitLine`).
  */
-function closedDirectivesBetween(
-  source: Source,
-  from: number,
-  to: number,
-): readonly Range[] {
-  const { directives } = source.root
-  const ranges: Range[] = []
-  for (
-    let index = findFirstIndex(directives, (item) => item.range[0] >= from);
-    index < directives.length && directives[index].range[1] <= to;
-    index++
-  ) {
-    if (directives[index].closed) ranges.push(directives[index].range)
-  }
-  return ranges
-}
-
-/** The text from `from` to `to` without the closed directives in it. */
-function withoutClosedDirectives(
-  source: Source,
-  from: number,
-  to: number,
-): string {
+function withoutDroppedTail(source: Source, from: number, to: number): string {
   let text = ""
   let position = from
+
+  /** Appends the source up to `end`, without its dropped `;`. */
+  function append(end: number): void {
+    for (; position < end; position++) {
+      if (!isReadOnSplitLine(source, position)) text += source.text[position]
+    }
+  }
+
   for (const [start, end] of closedDirectivesBetween(source, from, to)) {
-    text += source.text.slice(position, start)
+    append(start)
     position = end
   }
-  return text + source.text.slice(position, to)
+  append(to)
+  return text
 }
 
 /**
@@ -237,7 +257,10 @@ interface QuoteRule {
    * Whether the text before and after the field on its line, which the printer
    * does not separate from it, would join a text without quotes into a longer
    * name, or make the field another unit in the form that it would be given.
-   * `end` is where the field ends.
+   * `end` is where the field ends, and `found` holds the respellings of the
+   * fields before it. `"as-written"` where they would join only
+   * in text that is printed as written, so that the form is given only where
+   * the text is formatted.
    */
   readonly joins?: (
     before: string,
@@ -246,7 +269,8 @@ interface QuoteRule {
     start: number,
     end: number,
     node: Node,
-  ) => boolean
+    found: ReadonlyMap<number, Respelling>,
+  ) => boolean | "as-written"
   /**
    * The characters that stand at the two ends of the range of the field and
    * are no part of its text, such as the brackets of a label. The quotes go
@@ -1103,33 +1127,94 @@ function hasArrow(node: Node): boolean {
 }
 
 /**
+ * Where mermaid.js reads the name of a class or of a namespace: the context of
+ * its lexer (diagrams/class.md, Units and contexts).
+ */
+type ClassNameContext = "statement" | "class" | "namespace" | "namespace-body"
+
+/** A word that is a keyword only in some contexts. */
+interface ClassContextKeyword {
+  readonly contexts: readonly ClassNameContext[]
+  /**
+   * Whether what follows the name makes the word the keyword, where only some
+   * text does: `after` is the rest of the line after the name.
+   */
+  readonly isReadBefore?: (after: string, node: ClassName) => boolean
+}
+
+/** A keyword that only the statement context reads, whatever follows. */
+const statementKeyword: ClassContextKeyword = { contexts: ["statement"] }
+
+/**
+ * The keywords of a class diagram that only some contexts read, each with the
+ * rules of the lexer that read it (diagrams/class.md, The statement context
+ * and The namespace body context).
+ */
+const classContextKeywords: ReadonlyMap<string, ClassContextKeyword> = new Map<
+  string,
+  ClassContextKeyword
+>([
+  // The statement context, rule 3: before a `:`.
+  [
+    "accTitle",
+    {
+      contexts: ["statement"],
+      isReadBefore: (after) => after.trimStart().startsWith(":"),
+    },
+  ],
+  // The statement context, rule 4: before a `:`. Rule 5 reads it before a `{`,
+  // which no accepted input has after a name that this context reads.
+  [
+    "accDescr",
+    {
+      contexts: ["statement"],
+      isReadBefore: (after) => after.trimStart().startsWith(":"),
+    },
+  ],
+  // The statement context, rule 10: before whitespace. The word is taken for
+  // the keyword wherever no `~` touches the printed name: the printer puts no
+  // space before the `~` of a generic type, and keeps what is written before
+  // two `~` with nothing between them (docs/class.md, Generic types).
+  [
+    "call",
+    {
+      contexts: ["statement"],
+      isReadBefore: (after, node) =>
+        node.generic === null && !after.startsWith("~"),
+    },
+  ],
+  // The statement context, rule 8.
+  ["classDiagram", statementKeyword],
+  // The statement context, rule 12.
+  ["classDef", statementKeyword],
+  ["style", statementKeyword],
+  // The statement context, rule 13; the namespace context, rule 2; the
+  // namespace body context, rule 2.
+  ["namespace", { contexts: ["statement", "namespace", "namespace-body"] }],
+  // The statement context, rule 14; the namespace body context, rule 7.
+  ["class", { contexts: ["statement", "namespace-body"] }],
+])
+
+/**
  * The words that the lexer of a class diagram reads as a unit of its own where
- * they stand as a name, which a name between backquotes is not: the keywords of
- * the statements, the header word `classDiagram`, the targets of a link, `o` of
- * the aggregation, and the words that start a line of accessibility. A name of
- * one of them is rejected, or is read as another statement, without the
- * backquotes.
+ * they stand as a name, which a name between backquotes is not: those of
+ * `classContextKeywords`, the other keywords, the targets of a link, and `o` of
+ * the aggregation. A name of one of them is rejected, or is read as another
+ * statement, without the backquotes.
  */
 const classNameReserved: ReadonlySet<string> = new Set([
+  ...classContextKeywords.keys(),
   "_blank",
   "_parent",
   "_self",
   "_top",
-  "accDescr",
-  "accTitle",
-  "call",
   "callback",
-  "class",
-  "classDef",
-  "classDiagram",
   "click",
   "cssClass",
   "href",
   "link",
-  "namespace",
   "note",
   "o",
-  "style",
 ])
 
 /**
@@ -1147,6 +1232,245 @@ function className(text: string): string | undefined {
     !joinsDirectionLine(text)
     ? text
     : undefined
+}
+
+/**
+ * The words that the printer keeps against a name where they touch it as
+ * written: the keyword of an empty description block, and the `href` of a click
+ * statement. Every other word that can follow a name gets a space before it.
+ */
+const wordsKeptAfterName: readonly string[] = ["accDescr", "href"]
+
+/**
+ * Whether a name between backquotes would make, without them, a word with the
+ * letters, digits, or `_` that touch it: one of `wordsKeptAfterName` after it,
+ * or those of the name before it, where mermaid.js does not read the whole as a
+ * name where it stands, between the texts that the printer keeps before and
+ * after it (docs/class.md, Quotes).
+ */
+function joinsClassWord(
+  _before: string,
+  after: string,
+  source: Source,
+  start: number,
+  end: number,
+  node: Node,
+  found: ReadonlyMap<number, Respelling>,
+): boolean {
+  const written = node as ClassName | ClassNamespaceStatement
+  const { prefix, name } = written
+  if (name.type !== "StringLiteral") return false
+  if (wordsKeptAfterName.some((word) => after.startsWith(word))) return true
+  if (prefix === null) return false
+  const head = textRead(source, prefix.range[0], start)
+  let from = head.length
+  while (isWordCharacter(head[from - 1])) from--
+  if (from === head.length) return false
+  const word = head.slice(from) + name.value
+  const keyword = classContextKeywords.get(word)
+  const isKeyword =
+    keyword === undefined
+      ? classNameReserved.has(word)
+      : keyword.contexts.includes(classNameContext(source, written)) &&
+        (keyword.isReadBefore?.(after, node as ClassName) ?? true)
+  // The lexer tries the direction line in the statement context only, which no
+  // line of the body of a namespace starts in (diagrams/class.md, The direction
+  // line).
+  return (
+    isKeyword ||
+    (!isInNamespaceBody(source, written) &&
+      joinsDirectionAround(source, word, start, end, found))
+  )
+}
+
+/**
+ * The context in which mermaid.js reads the name of `node` (diagrams/class.md,
+ * The class context, The namespace context, and The namespace body context).
+ */
+function classNameContext(
+  source: Source,
+  node: ClassName | ClassNamespaceStatement,
+): ClassNameContext {
+  if (node.type === "ClassNamespaceStatement") return "namespace"
+  const keyword = findStructuralTokenEndingBefore(source, node.range[0])
+  if (keyword?.type === "Keyword" && keyword.value === "class") return "class"
+  return isInNamespaceBody(source, node) ? "namespace-body" : "statement"
+}
+
+/** Whether `node` lies in the body of a namespace. */
+function isInNamespaceBody(
+  source: Source,
+  node: ClassName | ClassNamespaceStatement,
+): boolean {
+  // The statements of a diagram do not overlap, so the first one that ends at
+  // or after the node holds it.
+  const { body } = source.root.body as ClassDiagram
+  const statement =
+    body[findFirstIndex(body, (item) => item.range[1] >= node.range[1])]
+  return statement !== node && statement.type === "ClassNamespaceStatement"
+}
+
+/**
+ * Whether a word of which only a part is between backquotes, from `start` to
+ * `end`, is read without them as part of a direction line: it ends with
+ * `direction` and the name of a direction starts the next text, or it starts
+ * with the name of a direction and `direction` ends the text before it
+ * (diagrams/class.md, The direction line). The printer keeps the order of the
+ * texts. The next text is judged as written: where it is a name that would
+ * make the direction line by losing its backquotes, that name keeps them,
+ * since it sees what is printed before it (`found`).
+ */
+function joinsDirectionAround(
+  source: Source,
+  word: string,
+  start: number,
+  end: number,
+  found: ReadonlyMap<number, Respelling>,
+): boolean {
+  if (word.endsWith("direction")) {
+    const next = textAfterWhitespace(source, end)
+    if (directionNames.some((direction) => next.startsWith(direction)))
+      return true
+  }
+  return (
+    directionNames.some((direction) => word.startsWith(direction)) &&
+    followsDirectionKeyword(source, start, found)
+  )
+}
+
+/**
+ * The rest of the line of the first text at or after `offset` that is not
+ * whitespace, as the lexer reads it.
+ */
+function textAfterWhitespace(source: Source, offset: number): string {
+  let position = offset
+  for (;;) {
+    const read = skipRemoved(source, position)
+    if (read !== position) position = read
+    else if (
+      position < source.text.length &&
+      isWhitespace(source.text[position])
+    )
+      position++
+    else break
+  }
+  return textRead(source, position, lineEndOf(source, position))
+}
+
+/**
+ * Whether the text that is printed before the word that the text at `offset`
+ * continues ends with a `direction` that can start a direction line, with
+ * whitespace between. A name there that loses its backquotes (`found`) ends
+ * with its own characters.
+ */
+function followsDirectionKeyword(
+  source: Source,
+  offset: number,
+  found: ReadonlyMap<number, Respelling>,
+): boolean {
+  let position = previousRead(source, offset)
+  while (isWordCharacter(source.text[position]))
+    position = previousRead(source, position)
+  const wordStart = position + 1
+  while (position >= 0 && isWhitespace(source.text[position]))
+    position = previousRead(source, position)
+  const end = position + 1
+  let opening: number | null = null
+  if (source.text[position] === "`") {
+    opening = source.text.lastIndexOf("`", position - 1)
+    if (!found.has(opening)) return false
+    position = previousRead(source, position)
+  }
+  for (const character of [..."direction"].toReversed()) {
+    if (position === opening) position = previousRead(source, position)
+    if (source.text[position] !== character) return false
+    position = previousRead(source, position)
+  }
+  return !isCutOffFromDirectionLine(source, end, wordStart)
+}
+
+/**
+ * Whether the printed text holds a U+2028, a U+2029, or a line break between
+ * the last place before the `direction` that ends at `end` where mermaid.js
+ * tries the direction line and that `direction`, so that no direction line is
+ * read there (diagrams/class.md, The direction line). It tries it where it
+ * starts to read a unit in the statement context: at the keyword of a title, a
+ * description, or a class statement, whose rest it reads in other contexts, at
+ * the start of a direction line, at the `%%` of a comment, at the `:` of a label
+ * or a member, and at the last `:` before `direction` in a style. A `direction`
+ * elsewhere, such as a name in a relation, starts a unit of its own. `before`
+ * is where the word after it starts.
+ */
+function isCutOffFromDirectionLine(
+  source: Source,
+  end: number,
+  before: number,
+): boolean {
+  // A comment is printed as written, but for the whitespace at its end.
+  const comment = findTriviaAt(source, end - 1)
+  if (comment !== undefined)
+    return [...textRead(source, comment.range[0], end)].some(isLineSeparator)
+  const { body } = source.root.body as ClassDiagram
+  const statement = body[
+    findFirstIndex(body, (item) => item.range[1] >= end)
+  ] as ClassDiagram["body"][number] | undefined
+  if (statement === undefined) return false
+  const [start, statementEnd] = statement.range
+  const isTitle =
+    statement.type === "ClassAccTitleStatement" ||
+    statement.type === "ClassAccDescrStatement"
+  const isReadFromStart =
+    isTitle ||
+    statement.type === "ClassDirectionStatement" ||
+    statement.type === "ClassDeclaration"
+  const isStyle =
+    statement.type === "ClassStyleStatement" ||
+    statement.type === "ClassClassDefStatement"
+  const keptBreaks = findKeptBreaks(source, start, statementEnd)
+  const keepsEveryBreak =
+    (isTitle && keepsDirectionValue(source, statement)) ||
+    keepsDirectionBreaks(source, statement)
+
+  /** Whether the printer keeps a line terminator of a gap between tokens. */
+  function keepsTerminator(from: number, to: number): boolean {
+    const gap = textRead(source, from, to)
+    const hasSeparator = [...gap].some(isLineSeparator)
+    // A member line is kept as written.
+    if (
+      statement?.type === "ClassMemberStatement" &&
+      statement.member !== null &&
+      from >= statement.member.range[0]
+    )
+      return hasSeparator
+    // A line break that is joined takes the whole gap with it.
+    if (gap.includes("\n"))
+      return keepsEveryBreak || gapKeepsLineBreak(source, keptBreaks, from, to)
+    // Beside a comment or a directive, the whitespace stays as written.
+    return (
+      hasSeparator &&
+      (findTriviaBetween(source, from, to).length > 0 ||
+        !printsSeparatorGapAsSpaces(source, from, to))
+    )
+  }
+
+  let isCut = false
+  let from = end
+  for (
+    let token = findStructuralTokenEndingBefore(source, before);
+    token !== undefined && token.range[0] >= start;
+    token = findStructuralTokenEndingBefore(source, token.range[0])
+  ) {
+    isCut ||= keepsTerminator(token.range[1], from)
+    from = token.range[0]
+    // The printer keeps the U+2028 and U+2029 inside a token.
+    const text = textRead(source, from, Math.min(token.range[1], end))
+    let colon = -1
+    if (isStyle) colon = text.lastIndexOf(":")
+    else if (!isReadFromStart && token.value === ":") colon = 0
+    isCut ||= [...text.slice(Math.max(colon, 0))].some(isLineSeparator)
+    if (colon !== -1) return isCut
+  }
+  return isReadFromStart && isCut
 }
 
 /**
@@ -1219,7 +1543,7 @@ function joinsHeadingName(
 
 /**
  * `joinsHeadingName` for the name of a subgraph: the description blocks that
- * move to lines of their own join nothing.
+ * move to lines of their own join nothing. Lines printed as written move none.
  */
 function joinsSubgraphName(
   before: string,
@@ -1228,11 +1552,11 @@ function joinsSubgraphName(
   start: number,
   end: number,
   node: Node,
-): boolean {
-  return (
-    joinsHeadingName(before, after, source, start, end) &&
-    !movesHeaderBlocks(source, node as FlowchartSubgraphStatement)
-  )
+): boolean | "as-written" {
+  if (!joinsHeadingName(before, after, source, start, end)) return false
+  return movesHeaderBlocks(source, node as FlowchartSubgraphStatement)
+    ? "as-written"
+    : true
 }
 
 /**
@@ -1549,8 +1873,10 @@ const quoteRules: Readonly<
     }),
   },
   C4BoundaryStatement: { arguments: c4Arguments },
-  ClassName: { name: bare(className) },
-  ClassNamespaceStatement: { name: bare(className) },
+  ClassName: { name: bare(className, { joins: joinsClassWord }) },
+  ClassNamespaceStatement: {
+    name: bare(className, { joins: joinsClassWord }),
+  },
   C4ElementStatement: { arguments: c4Arguments },
   C4RelationshipStatement: { arguments: c4Arguments },
   C4UpdateStatement: { arguments: c4Arguments },
@@ -1754,23 +2080,20 @@ function keptLinesOfSource(source: Source): KeptLines | null {
  * keeps whole, because of a `;` or a number that the lexer reads with what
  * follows: the characters that touch a text stay there, and a text without
  * quotes could join them into one name. A diagram type without a function of
- * its own is told by a `;` or a `%%` on the line. A line that mermaid.js reads
- * together with the next one, because a comment region or a directive that is
- * not closed removes a line feed of it, is one too: it is printed as written,
- * and a quote that comes between a U+2028 and a comment would make the comment
- * text.
+ * its own is told by a `;` or a `%%` on the printed line (see
+ * `findUnkeptPrintedLine`).
+ * A line that mermaid.js reads together with the next one, because a comment
+ * region or a directive that is not closed removes a line feed of it, is one
+ * too: it is printed as written, and a quote that comes between a U+2028 and a
+ * comment would make the comment text.
  */
 function isKept(source: Source, offset: number): boolean {
   const kept = keptLinesOfSource(source)
+  if (kept?.releases?.(offset) === true) return false
   const line = lineStartOf(source, offset)
   return (
     (kept === null
-      ? holdsSemicolonOrPercents(
-          source,
-          line,
-          lineEndOf(source, offset),
-          offset,
-        )
+      ? holdsSemicolonOrPercents(source, findUnkeptPrintedLine(source, offset))
       : (kept.joined.has(line) &&
           !(
             kept.ownIndentation?.has(line) !== true &&
@@ -1780,47 +2103,159 @@ function isKept(source: Source, offset: number): boolean {
   )
 }
 
+const lineStartsOfSources = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The offsets where the printer starts a line inside a line of the source that
+ * it splits: after the `{` that opens a body, after the `}` that closes it, and
+ * after a C4 description block with a text. A `{` or a `}` of a text is neither.
+ * The offsets are found once for a source, since a field asks for them.
+ */
+function findLineStarts(source: Source): ReadonlySet<number> {
+  const found = lineStartsOfSources.get(source)
+  if (found !== undefined) return found
+  const starts = new Set<number>()
+  for (const node of findNodes(source.root.body, () => true)) {
+    let opening: Token | undefined
+    if (node.type === "C4BoundaryStatement")
+      opening = c4BoundaryBraces(source, node).opening
+    else if (node.type === "ClassNamespaceStatement")
+      opening = findNamespaceOpening(source, node)
+    else if (node.type === "ClassDeclaration" && node.members !== null)
+      opening = findMemberBraces(source, node).opening
+    else if (node.type === "WardleyPipelineStatement")
+      opening = findPipelineOpening(source, node)
+    if (opening !== undefined) starts.add(opening.range[1])
+    // What follows an empty description block stays on its line.
+    if (
+      (opening !== undefined ||
+        (node.type === "C4AccDescrBlockStatement" && node.value !== null)) &&
+      source.text[node.range[1] - 1] === "}"
+    )
+      starts.add(node.range[1])
+  }
+  lineStartsOfSources.set(source, starts)
+  return starts
+}
+
+/**
+ * The range of the printed line that holds the text at `offset`, in a diagram
+ * type without a function in `keptLinesOf`. It is the line of the source, cut
+ * where the printer starts or ends another line: at a first statement that
+ * follows the header, which goes on a line after the header and the directives
+ * between them unless its own text or a hidden form (see `keptByHiddenForm`)
+ * keeps it there; where a line starts before the text (see `findLineStarts`);
+ * before a `{` that follows it; and, in a class diagram, before the directives
+ * between the text and the `}` of its body. A line that the printer keeps
+ * together (see `staysOnOneLine`) is cut only at a `{` that is moved up to its
+ * call (see `movesC4BoundaryBrace`).
+ */
+function findUnkeptPrintedLine(source: Source, offset: number): Range {
+  let start = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
+  const stays = staysOnOneLine(source, start)
+  const diagram = source.root.body
+  const first = "body" in diagram ? diagram.body[0] : undefined
+  if (
+    !stays &&
+    first !== undefined &&
+    first.range[0] > start &&
+    first.range[0] <= offset &&
+    !startsItsLine(source, first.range[0]) &&
+    !keptByHiddenForm(source, start)
+  )
+    start = first.range[0]
+  for (const token of findTokensBetween(source, start, end)) {
+    if (!isStructural(source, token)) continue
+    const { value, range } = token
+    if (value !== "{" && value !== "}") continue
+    if (stays && !(value === "{" && movesC4BoundaryBrace(source, range[0])))
+      continue
+    if (range[0] <= offset) {
+      if (findLineStarts(source).has(range[1])) start = range[1]
+    } else if (value === "{") return [start, range[0]]
+    // A `}` of a type argument or of a member text closes no body.
+    else if (
+      diagram.type === "ClassDiagram" &&
+      findLineStarts(source).has(range[1])
+    )
+      return [start, findDirectiveRunStart(source, range[0])]
+  }
+  return [start, end]
+}
+
+/**
+ * Whether a hidden form keeps the line that starts at `line` in a gitGraph, an
+ * architecture diagram, or a Wardley map, so that the printer leaves a first
+ * statement on the line of the header. The forms of the top level are those
+ * that `createFlatHiddenDiagramPrinter` gives `findHiddenKeptLines`.
+ */
+function keptByHiddenForm(source: Source, line: number): boolean {
+  const { body } = source.root
+  if (
+    body.type !== "GitgraphDiagram" &&
+    body.type !== "ArchitectureDiagram" &&
+    body.type !== "WardleyDiagram"
+  )
+    return false
+
+  /** The forms that the printer of these diagrams collects from `items`. */
+  function formsOf(items: readonly FlatHiddenStatement[]): Node[] {
+    return items.flatMap((item) => [
+      ...(item.type.endsWith("IgnoredText") ? [item] : []),
+      ...wardleySuffixes(item),
+      ...(item.type === "WardleyPipelineStatement"
+        ? formsOf(wardleyPipelineBody(item))
+        : []),
+    ])
+  }
+
+  return findHiddenKeptLines(source, formsOf(body.body)).joined.has(line)
+}
+
 /**
  * Whether every `;` of a line of a requirement diagram lies in a closed
  * directive. mermaid.js removes the directive before it reads the line, so
- * such a `;` keeps no text in its quotes (docs/requirement.md, Directives).
+ * such a `;` keeps no text in its quotes (docs/requirement.md, Directives). A
+ * line that is kept for a `%% direction` keeps them: a statement stands after
+ * the name on that line, and a name without quotes would take it in.
  */
 function keptForDirectiveSemicolons(
   source: Source,
   line: number,
   offset: number,
 ): boolean {
-  if (source.root.diagramType !== "requirement") return false
+  if (
+    source.root.diagramType !== "requirement" ||
+    findRequirementPercentDirectionLines(source).has(line)
+  )
+    return false
   const text = withoutClosedDirectives(source, line, lineEndOf(source, offset))
   return !text.includes(";")
 }
 
 /**
- * Whether the line from `start` to `end` holds a `;`, or a `%%` or a directive
- * that does not start a comment line: one after a U+2028 or U+2029, with only
- * whitespace and directives between, stands apart from the text before the
- * character, and the printer puts it on a line of its own. So does the text of
- * a body after its `{`, which the printer puts on lines of its own, for an item
- * that stands before the `{`: the line of the item is the text up to it.
+ * Whether the printed line in `range` holds a `;`, or a `%%` of a comment or a
+ * directive that does not start the line. One also starts a line after a U+2028
+ * or U+2029, with only whitespace and directives between: it stands apart from
+ * the text before the character, and the printer puts it on a line of its own.
  */
 function holdsSemicolonOrPercents(
   source: Source,
-  start: number,
-  end: number,
-  offset: number,
+  [start, end]: Range,
 ): boolean {
-  const brace = findTokensBetween(source, start, end).find(
-    (token) => token.value === "{" && isStructural(source, token),
-  )
-  const limit =
-    brace !== undefined && offset < brace.range[0] ? brace.range[0] : end
-  const text = source.text.slice(start, limit)
+  const text = source.text.slice(start, end)
   if (text.includes(";")) return true
   for (let at = text.indexOf("%%"); at >= 0;) {
     // A directive is read whole: the `%%` that closes it is not a comment.
     const trivia = findTriviaAt(source, start + at)
     const directive = trivia?.type === "Directive" ? trivia : undefined
-    if (!startsItsLine(source, directive?.range[0] ?? start + at)) return true
+    const mark = directive?.range[0] ?? start + at
+    if (
+      !startsItsLine(source, mark) &&
+      textRead(source, start, mark).trim() !== ""
+    )
+      return true
     at = text.indexOf("%%", directive ? directive.range[1] - start : at + 2)
   }
   return false
@@ -1872,7 +2307,7 @@ function endsLikeStyleKeyword(text: string): boolean {
  */
 export function findQuoteFormRespellings(
   source: Source,
-  found: Map<number, { readonly end: number; readonly text: string }>,
+  found: Map<number, Respelling>,
   node: Node = source.root,
 ): void {
   const fields = quoteRules[node.type]
@@ -1996,7 +2431,7 @@ function textBeforeAsPrinted(
  */
 function respell(
   source: Source,
-  found: Map<number, { readonly end: number; readonly text: string }>,
+  found: Map<number, Respelling>,
   node: Node,
   item: Node,
   index: number,
@@ -2069,7 +2504,7 @@ function respell(
         const token = findTokenStartingAt(source, start)
         if (token?.type === "String")
           written =
-            token.value + withoutClosedDirectives(source, token.range[1], end)
+            token.value + withoutDroppedTail(source, token.range[1], end)
       }
       const closing = written.lastIndexOf(written[0])
       const tail = written.slice(closing + 1)
@@ -2177,6 +2612,24 @@ function respell(
     isFollowedByComment(source, textEnd)
   )
     return
+  // Whether the text in its other form would join what stands round it.
+  const joins =
+    printed !== undefined &&
+    (rule.joins?.(
+      textBeforeAsPrinted(
+        source,
+        line,
+        start,
+        isString ? printed.charAt(0) : '"',
+      ),
+      textRead(source, textEnd, lineEndOf(source, textEnd)),
+      source,
+      start,
+      stringEnd,
+      node,
+      found,
+    ) ??
+      false)
   if (
     printed !== undefined &&
     (rule.form === "quoted"
@@ -2191,19 +2644,7 @@ function respell(
               isSeparatedComment(source, next)) &&
             findCommentAfter(source, textEnd) !== undefined)) &&
         !(after === ":" && endsLikeStyleKeyword(printed))) &&
-    rule.joins?.(
-      textBeforeAsPrinted(
-        source,
-        line,
-        start,
-        isString ? printed.charAt(0) : '"',
-      ),
-      textRead(source, textEnd, lineEndOf(source, textEnd)),
-      source,
-      start,
-      stringEnd,
-      node,
-    ) !== true &&
+    joins !== true &&
     !isKept(source, start) &&
     !(
       rule.form === "bare" &&
@@ -2216,6 +2657,16 @@ function respell(
     found.set(item.range[0], {
       end: stringEnd,
       text: `${open}${isString ? printed : `"${printed}"`}${close}`,
+      // A statement printed as written puts no space between a label and
+      // an arrow that touches it. Without the quotes, `box-->` is `bo` and
+      // `x-->` in a flowchart (docs/flowchart.md, Quotes). Nor does it move
+      // the blocks after a name.
+      formattedOnly:
+        joins === "as-written" ||
+        ((node.type === "FlowchartLink" || node.type === "AgentflowLink") &&
+          node.opening !== null &&
+          (skipRemoved(source, node.opening.range[1]) === start ||
+            skipRemoved(source, stringEnd) === node.arrow.range[0])),
     })
   }
 }

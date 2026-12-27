@@ -198,8 +198,8 @@ event を自分の行に移すと、section の行の末尾にその空白が残
 [fixture: statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 `;` を含む行は、その行の文をまとめて残します。
-mermaid.js の行の規則は、`style` と、その後ろの `:`、
-さらに後ろの `#` を含む行の最後の `;` を取り除きます。
+mermaid.js の行の規則は、`style` と、
+その後ろに空白を挟まずに並ぶ `:` と `#` を含む行の最後の `;` を取り除きます。
 文を自分の行に移すと、対象にするどの版でも、
 図が変わるか変更後の形が拒否されます。
 詳しくは
@@ -214,6 +214,8 @@ mermaid.js の行の規則は、`style` と、その後ろの `:`、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+閉じたディレクティブの中の `;` については、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -497,8 +499,8 @@ mermaid.js が読むとおり、どの period のものかが分かるためで�
 そのテキストが印字で表示されるためです。
 最初の `:` の前にある、行の規則が無視する `;` も、そのテキストの一部で、
 周りの空白を書かれたまま含めて、幅に数えます。
-行の規則が `;` を無視するには、行のその前に `style` と `:#` が要るので、
-period の前に別の文があります。
+行の規則が `;` を無視するには、行のその前に `style` と、
+空白を挟まずに並ぶ `:` と `#` が要るので、period の前に別の文があります。
 `style:#x` を入れた説明ブロックがその例です。
 後ろの行の `:` は、period が行の頭にあるとしたときに最初の `:` が立つ桁に、
 文の字下げを加えて立ち、行は全体を保ちます。
@@ -603,6 +605,39 @@ periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
 [fixture: periods-and-events/title-word-with-directive-then-comment-and-directive-lines]
 [fixture: periods-and-events/section-word-with-directive-after-header-block-then-directive-line]
 [fixture: periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
+
+その語の区切りは、後の行に出来事を持てます。
+mermaid.js はテキストを読む前に、`%%` の後に文字があるコメント行を、
+その前の空行、空白だけの行、指令だけの行と一緒に取り除きます。
+そのうえで語の行の次に読む行が空行でなければ、
+その行には出来事の `:` か指令があり、その前の空白も同じように読まれます。
+そのため、区切りの `:` か指令のある行と、その間のコメント行は、
+1 列目に置きます。
+その行が空行なら、ほかの区切りと同じく字下げします。
+語の後の、行の規則が無視する `;` は、mermaid.js が読むテキストにないため、
+そこに `;` があっても同じです。
+
+[fixture: periods-and-events/section-word-then-event-lines]
+[fixture: periods-and-events/title-word-then-directive-line-then-event-line]
+[fixture: periods-and-events/section-word-then-comment-line-then-directive-line-then-event-line]
+[fixture: periods-and-events/section-word-then-directive-on-event-line]
+[fixture: periods-and-events/section-word-with-directive-then-event-line]
+[fixture: periods-and-events/section-word-then-empty-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-comment-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-directive-and-comment-lines-after-empty-line]
+[fixture:
+periods-and-events/section-word-then-comment-lines-around-whitespace-line]
+[fixture:
+periods-and-events/section-word-then-comment-line-then-empty-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-percent-line-then-event-line]
+[fixture: periods-and-events/section-word-and-kept-semicolon-then-event-line]
+[fixture:
+periods-and-events/section-word-kept-semicolon-and-directive-then-event-line]
+[fixture:
+periods-and-events/section-word-directive-and-kept-semicolon-then-event-line]
 
 入力
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
@@ -928,6 +963,38 @@ Prettier は、`return  x` を `return x;` と印字します。
 
 [fixture: titles-and-sections/directive-between-keyword-and-value]
 
+行の規則が `title` や `section` に接する `;` を無視するときは、
+キーワードの後ろの隙間は `;` の後ろから始まります。
+そのため、そこのディレクティブの空白は、1 行で書いたときと同じになります。
+`accDescr {style:#x} title;%%{init: {}}%%` の次の行が `: e` なら、
+ディレクティブの両側に空白を置き、改行は後ろの空白になります。
+このとき題は空白で始まりますが、
+同じに描かれます（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照）。
+section の名前の前と、`white-space` が効く題の前では、
+空白 1 つをディレクティブの前に置きます。
+
+[fixture: titles-and-sections/title-semicolon-directive-before-line-break]
+[fixture: titles-and-sections/title-semicolon-directive-before-colon]
+[fixture: titles-and-sections/title-semicolon-directive-before-comment]
+[fixture: titles-and-sections/title-semicolon-two-directives-before-text]
+[fixture: titles-and-sections/title-semicolon-touching-directives]
+[fixture: titles-and-sections/title-semicolon-directive-before-two-spaces]
+[fixture: titles-and-sections/title-semicolon-space-before-directive]
+[fixture: titles-and-sections/title-white-space-semicolon-before-directive]
+[fixture: titles-and-sections/section-semicolon-directive-before-line-break]
+[fixture: titles-and-sections/section-semicolon-directive-before-space]
+
+ディレクティブがなく、行の規則が `;` を無視するときは、
+`title;` と次の行の `T` を `title; T` とつなぎます。
+`;` がないときは、ディレクティブの両側に空白を置きます。
+無視される `;` がディレクティブの後ろで行を終えるときは、改行を残します。
+
+[fixture: titles-and-sections/title-semicolon-before-line-break]
+[fixture: titles-and-sections/title-directive-before-line-break]
+[fixture: titles-and-sections/title-directive-semicolon-before-line-break]
+
 入力
 ([titles-and-sections/special-characters-in-values-input.mmd](../tests/fixtures/timeline/titles-and-sections/special-characters-in-values-input.mmd)):
 
@@ -1173,7 +1240,21 @@ timeline について対象にする版は、
 `}` の後ろの文は、その行に 1 つずつ残り、その間の隙間も同じ形で印字します。
 閉じ波括弧がブロックの終わりを既に示すので、
 後ろの period までの隙間を広げても新しい境界は示しません。
+ただし、U+2028 か U+2029 の後のコメント行が、見出しの行の文か、
+その中のブロックが終わる行の文をつなぐときは、
+それらの文のブロックはすべて書かれたまま残ります。
+そこにある period は、後の行の event も文に含みます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+これらの文より後の行をつなぐコメント行があっても、ブロックは整形します。
 
+[test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
+[test: accessibility blocks: a timeline block on the header line that a comment line after U+2028 on its closing line joins]
+[test: accessibility blocks: a timeline block on the header line that a comment line after U+2029 on its closing line joins]
+[test: accessibility blocks: a timeline block on the header line before a later line that a comment line joins]
+[test: accessibility blocks: a timeline block on the header line that a comment line joins where a later block ends]
+[test: accessibility blocks: a timeline block on the header line that a comment line joins on an event line after it]
 [fixture: header-and-direction/description-block-over-lines-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-then-period-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-wide-gap-before-period]
@@ -1443,9 +1524,9 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 ブロックコメントの内部を書かれたまま印字します。
 そのときは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
+ディレクティブの後の改行をつなぐ所を除いて、
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
-ただし、行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
+つなぐ所は、
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 その空白は、
@@ -1465,6 +1546,10 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 
 title と section、event テキストの続きでは、
 複数行の注釈を含む配置を元のまま保ちます。
+ただし、ディレクティブの後で行をつなぐ場合を除きます。
+詳しくは [title と section](#title-と-section) と
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
@@ -1617,23 +1702,65 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
-整形器は、テキストの最後の行の行末にある、
-ほかの空白（たとえば no-break space）を落とします。
-ほかの行の行末では、それは書かれたまま残ります。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+方向を持つ timeline で、そうしたコメント行が、見出しの行の文か、
+その中の説明ブロックが終わる行の文をつなぐときは、
+それらの文のブロックはすべて書かれたまま残るので、
+そうした `}` の前のものも残ります。
+詳しくは [ヘッダーと方向](#ヘッダーと方向) を参照してください。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
 規則 1 は、テキストの行の間の改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
+最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 開始行のテキストはその行に残し、テキスト内の空行も空行のまま残します。
 
+[test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
+[test: accessibility blocks: a timeline block on a header line without a direction that a comment line joins before the brace]
+[test: accessibility blocks: a timeline block on its own line after a direction that a comment line joins before the brace]
+[test: accessibility blocks: timeline runs before an ignored semicolon that text follows]
+[test: accessibility blocks: timeline runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: timeline runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: timeline no-break space before a comment line stays]
+[test: accessibility blocks: timeline no-break space before a directive line after text stays]
+[test: accessibility blocks: timeline no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: timeline no-break space on the line of the brace before a comment line]
+[fixture: timeline/multi-line-values/block-run-before-ignored-semicolon]
 [fixture: timeline/multi-line-values/blank-lines-at-the-ends-dropped]
 [fixture: timeline/multi-line-values/blank-line-run-collapsed]
 [fixture: multi-line-values/description-line-ending-whitespace]
@@ -1646,7 +1773,12 @@ Prettier が関数本体の文を印字する形です。
 [fixture: multi-line-values/block-trailing-semicolon]
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: timeline no-break-space-at-line-ends]
+[test: accessibility blocks: timeline line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: timeline line-separator-after-the-opening-brace]
 [test: accessibility blocks: timeline whitespace-before-line-separators-kept]
+[test: accessibility blocks: timeline whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: timeline line joined by a comment line keeps its spaces]
+[test: accessibility blocks: timeline line joined by a comment line before the brace]
 
 ブロック内の `#` コメントはテキストなので、同じ字下げを使います。
 `%%` のコメント行もテキストにそろえます。
@@ -1934,6 +2066,7 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
+例外は [title と section](#title-と-section) を参照してください。
 
 [fixture: directives/kept] [fixture: directives/levels-around-sections]
 [fixture: directives/before-header]
@@ -2137,6 +2270,31 @@ timeline
 
 U+2028 と U+2029 は、timeline の単位の間では空白で、テキストの中では文字です。
 文の間では、ほかの空白と同じく改行として扱い、文を自分の行に移します。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のように文が 1 行に残る所では、
+2 つの文の間の隙間を空白 1 つとして印字し、
+空白にすると行の規則が無視する `;` が変わる所と、ディレクティブを含む所では、
+書かれたまま残します。
+書かれたまま印字する行では、隙間もそのまま残します。
+`accDescr {style:#x;}` の後に U+2028 と `section s` が続く行は、
+書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+その行は書かれたまま残します（詳しくは、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
+方向を持つヘッダーの行は例外で、文はその位置に残り、
+U+2028 と U+2029 もそこに書かれたまま残します（詳しくは、
+[ヘッダーと方向](#ヘッダーと方向)を参照）。
+
+[test: timeline: U+2028 between statements on lines of their own]
+[test: timeline: U+2028 between statements of a line that holds a `;`]
+[test: timeline: U+2028 between statements where a space would change the ignored `;`]
+[test: timeline: U+2028 between statements after a directive on a line that holds a `;`]
+[test: timeline: U+2028 between statements of a line that a comment line joins to the next]
+[test: timeline: U+2028 between statements of a line printed as written]
+[test: timeline: U+2028 between statements on the line of a header with a direction]
+[test: timeline: U+2029 between statements of a line that holds a `;`]
+
 文の中の隙間にあるものは、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、テキストも同じです。
 period、event、title、section の名前、アクセシビリティのテキストは、
@@ -2157,14 +2315,16 @@ period、event、title、section の名前、アクセシビリティのテキ�
 タイトルの末尾と行の最後の event の末尾では、
 U+2028 と U+2029 は空白やタブではなくテキストの文字なので、
 その後の空白はテキスト末尾のほかの空白とタブと一緒に除き、前の空白は残します。
-その文字と前の空白を除くと、アクセシビリティのテキストが変わるためです。
+タイトルでは、その前の空白を除くと、アクセシビリティのテキストが変わるためです。
 Prettier は、行末の空白とタブを落とします。
 U+2028 と U+2029 の後ろでも、
 [テキスト末尾の空白の例外](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 の範囲で、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 
 [test: U+2029 and spaces at the end of a timeline title]
+[test: U+2028 and spaces at the end of a timeline title]
 [test: U+2028 and spaces at the end of the last event of a line]
+[test: U+2029 and spaces at the end of the last event of a line]
 
 U+2028 か U+2029 の後のコメント行は、次の行をその行につなぎ、
 次の行に文があるときは、その行は最後まで書かれたまま残ります。

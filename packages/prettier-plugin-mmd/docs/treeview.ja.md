@@ -1896,6 +1896,10 @@ treeView-beta
 `<` が含まれる場合は書かれたままにします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 余白のある裸のディレクトリを引用すると名前と種類が変わりえます。
 引用符で囲んだ名前は、引用符を残します。
 対象にする版に、引用符で囲んだ名前だけを読むものがあるためです。
@@ -2799,13 +2803,51 @@ treeview/description-blocks/box-directive-and-comment-line-aligned]
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
-整形器は、テキストの行末にある、ほかの空白（たとえば no-break space）を、
-書かれたまま残し、最後の行の行末では落とします。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とします。
+行の規則が無視する `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+行の規則が無視する `;` の行の `}` まで、
+空白とディレクティブしか続かないところでは、`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときと、
+その `;` の後に U+2028 か U+2029 があるときと、
+`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
+ブロックを書かれたまま残します。
+また、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときも、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 
+[test: accessibility blocks: treeview runs before an ignored semicolon that text follows]
+[test: accessibility blocks: treeview runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: treeview runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: treeview no-break space before a comment line stays]
+[test: accessibility blocks: treeview no-break space before a directive line after text stays]
+[test: accessibility blocks: treeview no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: treeview no-break space on the line of the brace before a comment line]
+[fixture: description-blocks/block-run-before-ignored-semicolon]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-tab]
 [fixture: description-blocks/block-trailing-before-comment-line]
@@ -2814,7 +2856,17 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: description-blocks/block-trailing-semicolon]
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: treeview no-break-space-at-line-ends]
+[test: accessibility blocks: treeview line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: treeview line-separator-after-the-opening-brace]
+[test: accessibility blocks: treeview no-break-space-before-brace-one-space]
 [test: accessibility blocks: treeview whitespace-before-line-separators-kept]
+[test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: treeview ignored-semicolon-on-the-brace-line-then-U+2028-kept]
+[test: accessibility blocks: treeview ignored-semicolon-after-another-on-the-brace-line-kept]
+[test: accessibility blocks: treeview ignored-semicolon-after-another-with-the-brace-on-its-own-line]
+[test: accessibility blocks: treeview no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
+[test: accessibility blocks: treeview line joined by a comment line keeps its spaces]
+[test: accessibility blocks: treeview line joined by a comment line before the brace]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。

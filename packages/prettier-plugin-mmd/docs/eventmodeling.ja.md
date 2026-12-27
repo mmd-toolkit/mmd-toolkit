@@ -1934,6 +1934,8 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 ### Semicolons
 
 書かれたセミコロンをすべて残します。
+例外は、[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べる、
+`}` の後ろのセミコロンだけです。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
@@ -1975,12 +1977,16 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 文法上のセミコロンがないため `verbatimStyleLines` は `false` です。
 `style` や `classDef` だけでは行全体を固定しません。
 
-`;` を含む行は、その行の文をまとめて残します。
+閉じたディレクティブの外にあって残る `;` を含む行は、
+その行の文をまとめて残します。
 複数行の description block の最後の行に `;` があり、
 その `}` の後ろに文が続くときも同じです。
 `accDescr {x`、改行、`y;}` は、`tf 17 evt End` と同じ行に残ります。
+閉じたディレクティブの中の `;` については、
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: eventmodeling/semicolons/description-block-end-line-keeps-next-statement]
+[fixture: eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
 [fixture: eventmodeling/semicolons/native-gwt-value]
 
 [fixture: eventmodeling/semicolons/native-frame-value]

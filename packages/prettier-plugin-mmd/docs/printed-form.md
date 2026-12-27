@@ -1051,6 +1051,12 @@ gives a form. An item that names no diagram type was decided for a flowchart and
 a swimlane diagram. The document of the diagram type says where each one applies
 and where it does not.
 
+A `"` that a form here adds to a text is left out where mermaid.js would read it
+as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)).
+
+[fixture: c4/quotes/tag-partner-in-next-tag]
+
 - Each statement stands on a line of its own: statements written on one line and
   separated by `;` are split into lines.
 - A `;` that ends a statement is dropped, and so is a `;` that stands alone at
@@ -1334,8 +1340,7 @@ are:
 - the `labelType` of the labels of flowchart, swimlane, and agentflow diagrams,
   which differs between a label in quotes and a label without them, defined in
   [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same);
-- the case of the hexadecimal digits of a color in a style, which the formatter
-  prints in lower case, and the space after each comma of a color function in
-  the `rect` and `box` of a sequence diagram and in the `style` of a Venn
-  diagram, defined in
+- the case of hexadecimal colors in styles and the spacing of color functions in
+  a sequence `rect` or `box` and a Venn `style`, except for colors kept for
+  attribute selectors, as defined in
   [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same).

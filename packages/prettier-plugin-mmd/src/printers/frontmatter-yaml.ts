@@ -5,6 +5,7 @@ import type { MermaidAst } from "../parser.ts"
 import { significantIndentationWidth } from "./lines.ts"
 import type { Source } from "./source.ts"
 import { isWhitespace, isWordCharacter } from "./source.ts"
+import { findTags } from "./tag-attributes.ts"
 
 const { printDocToString } = printer
 
@@ -129,31 +130,15 @@ function holdsHtmlTagStart(text: string): boolean {
  * the tree can therefore change what mermaid.js reads there, so the plugin
  * keeps the text after the frontmatter as written
  * (docs/compatibility.md, HTML tags that start in the frontmatter).
- *
- * The tags are found as common.md finds them: from left to right, a `<` and a
- * word, then everything up to the first `>`, and the search goes on after that
- * `>`; a tag with no `>` anywhere after it is no tag.
  */
 export function startsTagInFrontmatter(
   source: Source,
   frontmatter: Frontmatter,
 ): boolean {
-  const { text } = source
-  const frontmatterEnd = frontmatter.range[1]
-  let start = text.indexOf("<")
-  while (start !== -1 && start < frontmatterEnd) {
-    let nameEnd = start + 1
-    while (isWordCharacter(text.charAt(nameEnd))) nameEnd++
-    if (nameEnd === start + 1) {
-      start = text.indexOf("<", nameEnd)
-      continue
-    }
-    const end = text.indexOf(">", nameEnd)
-    if (end === -1) return false
-    if (end >= frontmatterEnd) return true
-    start = text.indexOf("<", end + 1)
-  }
-  return false
+  const end = frontmatter.range[1]
+  return findTags(source.text, 0).some(
+    (tag) => tag.start < end && tag.end > end,
+  )
 }
 
 /**

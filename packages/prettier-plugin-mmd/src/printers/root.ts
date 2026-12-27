@@ -61,7 +61,10 @@ export function printRoot(
   let frontmatterDoc: Doc | undefined, laidOut: Doc | undefined
   if (root.frontmatter !== null) {
     const end = findFrontmatterEnd(source, root.frontmatter)
-    frontmatterDoc = printFrontmatter(source, root.frontmatter, yamlDoc)
+    frontmatterDoc = [
+      printFrontmatter(source, root.frontmatter, yamlDoc),
+      source.quoteMarks?.frontmatterEnd ?? "",
+    ]
     lines.push({
       doc: frontmatterDoc,
       blankBefore: false,

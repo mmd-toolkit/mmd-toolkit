@@ -13,6 +13,7 @@ import {
   findXychartPrintedEnd,
   layoutXychartHeader,
   layoutXychartStatement,
+  xychartBlockStatements,
 } from "./xychart-layout.ts"
 
 /**
@@ -40,12 +41,8 @@ export function printXychart(
       `prettier-plugin-mmd: ${diagram.type} is no node of an XY chart that is printed on its own`,
     )
   }
-  const [firstHeader, ...laterHeaders] = diagram.headers
-  const headerLayout = layoutXychartHeader(source, firstHeader)
-  const statements: readonly XychartBlockStatement[] = [
-    ...laterHeaders,
-    ...diagram.body,
-  ]
+  const headerLayout = layoutXychartHeader(source, diagram.headers[0])
+  const statements = xychartBlockStatements(diagram)
   const block = printBlock(
     statements.map((statement) =>
       printLine(

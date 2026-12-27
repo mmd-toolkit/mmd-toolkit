@@ -1,0 +1,11 @@
+---
+config:
+  look: handDrawn
+  themeCSS: '[stroke="#ABC"] { stroke: red }'
+---
+flowchart LR
+  A[a] --> B[b]
+  style A stroke: #ABC, fill: #DEF,color: #fed
+  classDef k stroke: #ABC, fill: #DEF, color: #fed
+  class B k
+  linkStyle 0 stroke: #ABC,fill: #def

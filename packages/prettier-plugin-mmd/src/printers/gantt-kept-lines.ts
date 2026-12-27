@@ -16,9 +16,9 @@ const keptLinesBySource = new WeakMap<Source, KeptLines>()
  * `findLinesWithOwnSemicolons`; no `;` separates statements in a Gantt chart,
  * so every `;` is a character of a text or one that the line rule ignores).
  * A line that a `;` decides the end of is printed as written (see
- * `findLinesEndedBySemicolon`), and so is the line of a statement that ends
- * with a keyword or a colon that needs whitespace after it, when the line
- * goes on with anything but spaces and tabs (see `findBlankRemainder`).
+ * `findLinesEndedBySemicolon`). A line with whitespace-only task data or
+ * list text on the same line as the colon or keyword can also need to stay
+ * as written (see `findLinesReadByTheirWhitespace`).
  */
 export function findGanttKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
@@ -36,11 +36,12 @@ export function findGanttKeptLines(source: Source): KeptLines {
 }
 
 /**
- * The lines of the statements whose keyword or colon needs whitespace after
- * it that nothing but a space or a tab may follow on the line: with a
- * directive, a comment, or another whitespace character there, the
- * whitespace is read with what lies around it, and the line is printed as
- * written.
+ * When whitespace-only data follows the colon or keyword on the same line,
+ * keep that line as written if a directive, a comment, or whitespace other
+ * than spaces and tabs follows the colon or keyword. A line feed can
+ * separate the keyword from the list even after a directive, as in
+ * `includes%%{x}%%` followed by a line of one space. `findBlankRemainder`
+ * handles that list without keeping the keyword line.
  */
 function findLinesReadByTheirWhitespace(source: Source): number[] {
   const body = source.root.body

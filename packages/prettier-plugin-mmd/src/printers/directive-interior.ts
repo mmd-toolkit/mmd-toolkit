@@ -218,10 +218,10 @@ export function placeDirectiveLines(
 }
 
 /**
- * Marks the groups that hold a line break as broken, which Prettier does to the
- * document it prints and `printDocToString` does not.
+ * Marks groups that hold a line break as broken so that a layout rendered
+ * inside the printer breaks the same way as the final document.
  */
-function breakGroups(doc: Doc): Doc {
+export function breakGroups(doc: Doc): Doc {
   return mapDoc(doc, (part) =>
     typeof part !== "string" &&
     !Array.isArray(part) &&

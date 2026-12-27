@@ -3,6 +3,7 @@ import type {
   ErClassDefStatement,
   ErEntityReference,
   ErEntityStatement,
+  ErLiteral,
   ErRelationshipStatement,
   ErStatement,
   ErStyleStatement,
@@ -23,6 +24,7 @@ import {
   holdsJoiningRegion,
   isDroppedSemicolon,
   isFirstOnItsLine,
+  joinsIntoUnreadDirectionLine,
   lineEndOf,
   lineStartOf,
   spansKeptBreaks,
@@ -46,8 +48,10 @@ import {
   holdsAttributeTildeBefore,
   isDirectionBroughtToTheColon,
   isErLineKept,
+  gapEndsTildeWord,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
+import { findNodes, readOnce } from "./collections.ts"
 import type { Source } from "./source.ts"
 import { isWordKeptAfterNumber, printedToken } from "./spelling.ts"
 import {
@@ -61,6 +65,7 @@ import {
   printsEveryColonSpaced,
 } from "./statement-rules.ts"
 import {
+  findFirstIndex,
   findStructuralToken,
   previousRead,
   findTokenEndingBefore,
@@ -168,10 +173,15 @@ export function hasAttributeBlock(
  *   it, so in the joined line it can ignore another `;` than it does in each of
  *   the two lines (`spansLinesThatCannotJoin`, the one decision about joining
  *   lines; common.md, The `style` and `classDef` lines).
+ * - A direction line takes the whole line that it stands on, so one that stays
+ *   on the line of the `}` would take the entity with it once the two lines are
+ *   one (diagrams/er.md, The statement context).
  * - The oldest versions that count read the text after a `~` in an attribute
  *   block with a rule that takes the longer, the longer the line is, so a line
  *   that stays as written and holds such a `~` before the `{` could become one
  *   that they do not draw (`holdsAttributeTildeBefore`).
+ * - A `~` word of an attribute before the block can run on to a `~` after the
+ *   `}` (`gapEndsTildeWord`).
  *
  * The statement is then printed as written (docs/er.md, Attribute blocks).
  */
@@ -184,9 +194,31 @@ export function keepsEmptyBlockLines(
   const { opening, closing } = findAttributeBraces(source, statement)
   return (
     spansLinesThatCannotJoin(source, opening.range[0], closing.range[1]) ||
+    gapEndsTildeWord(source, opening.range[1], closing.range[0]) ||
+    keepsDirectionLineAfter(source, closing) ||
     (isErLineKept(source, opening.range[0]) &&
       holdsAttributeTildeBefore(source, opening.range[0]))
   )
+}
+
+/** Where the direction statements of an ER diagram start, in source order. */
+const findDirectionStarts = readOnce((diagram) =>
+  findNodes(diagram, (node) => node.type === "ErDirectionStatement").map(
+    ({ range }) => range[0],
+  ),
+)
+
+/**
+ * Whether a direction line follows the `}` `closing` on its line and stays
+ * there, the line being one that is kept.
+ */
+function keepsDirectionLineAfter(source: Source, closing: Token): boolean {
+  if (!isErLineKept(source, closing.range[0])) return false
+  const starts = findDirectionStarts(source.root)
+  const next = starts.at(
+    findFirstIndex(starts, (start) => start >= closing.range[1]),
+  )
+  return next !== undefined && next < lineEndOf(source, closing.range[0])
 }
 
 /**
@@ -408,6 +440,23 @@ function ignoredKeywordGaps(
     : new Set()
 }
 
+/** The `end` that closes a subgraph: its last token. */
+export function findSubgraphEnd(
+  source: Source,
+  statement: ErSubgraphStatement,
+): Token {
+  const closing = expectToken(
+    findTokenEndingBefore(source, statement.range[1]),
+    "the `end` of a subgraph",
+  )
+  if (toAsciiLowerCase(closing.value) !== "end") {
+    throw new Error(
+      `prettier-plugin-mmd: expected the \`end\` of a subgraph, found ${JSON.stringify(closing.value)} at offset ${closing.range[0]}`,
+    )
+  }
+  return closing
+}
+
 /**
  * Where the line that opens a subgraph ends: at its title, or at its name.
  * The body of the subgraph starts there.
@@ -507,6 +556,7 @@ export function layoutErStatement(
   // The line breaks after a U+2028 or U+2029 that the printer drops from the
   // end of the last style are no line breaks of the statement: only whitespace
   // and comment lines that mermaid.js removes follow it (`findDroppedSeparator`).
+  // Neither are those that go with a dropped `;` after directives.
   const written =
     statement.type === "ErStyleStatement" ||
     statement.type === "ErClassDefStatement"
@@ -517,7 +567,10 @@ export function layoutErStatement(
     last === undefined
       ? -1
       : findDroppedSeparator(source, last, statement.range[1])
-  const readEnd = separator < 0 ? end : separator
+  const readEnd =
+    separator < 0
+      ? (findDirectivesEndBeforeDroppedSemicolon(source, statement) ?? end)
+      : separator
   const styles = withoutDroppedSeparator(source, written, statement.range[1])
   const printsColonsSpaced = printsEveryColonSpaced(
     source,
@@ -528,6 +581,20 @@ export function layoutErStatement(
   const keptBreaks = findKeptBreaks(source, start, readEnd, printsColonsSpaced)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, readEnd)
   if (keepsLineBreaks && holdsJoiningRegion(source, start, readEnd)) {
+    return keptAsWritten(start, end)
+  }
+  if (
+    (statement.type === "ErStyleStatement" ||
+      statement.type === "ErClassDefStatement") &&
+    joinsIntoUnreadDirectionLine(
+      source,
+      [start, readEnd],
+      styles,
+      keptBreaks,
+      // The styles of the lines after the first are read as styles there.
+      lineEndOf(source, start),
+    )
+  ) {
     return keptAsWritten(start, end)
   }
   // The text of a statement that is brought to its `:` makes a direction line
@@ -570,7 +637,16 @@ export function layoutErStatement(
     source,
     start,
     end,
-    collectValueNodes(statement, erValueNodeTypes),
+    // A U+2028 or a U+2029 that is dropped with the `;` is left out of the last
+    // style also where the styles stay as written.
+    collectValueNodes(
+      !("styles" in statement) ||
+        separator < 0 ||
+        findStyleTerminator(source, statement.range[1]) < 0
+        ? statement
+        : { ...statement, styles },
+      erValueNodeTypes,
+    ),
     kept,
   )
   const rules = statementRules(source, statement, printsStyles)
@@ -673,6 +749,33 @@ function findGapBeforeTriviaStretches(
 }
 
 /**
+ * Where the last of the directives between the last style of `statement` and
+ * its dropped `;` ends, or `undefined` where the `;` is kept or no directive
+ * stands there. What follows it goes with the `;`: left at the end of the
+ * line, whitespace makes the next line a part of the style.
+ */
+function findDirectivesEndBeforeDroppedSemicolon(
+  source: Source,
+  statement: ErSimpleStatement | ErEntityStatement,
+): number | undefined {
+  if (
+    statement.type !== "ErClassDefStatement" &&
+    statement.type !== "ErStyleStatement"
+  )
+    return undefined
+  const from = statement.styles.at(-1)?.range[1]
+  const last = findTokenEndingBefore(source, statement.range[1])
+  if (
+    from === undefined ||
+    last?.value !== ";" ||
+    !isDroppedSemicolon(source, last.range[0]) ||
+    findTriviaAt(source, from)?.type !== "Directive"
+  )
+    return undefined
+  return findTriviaBetween(source, from, last.range[0]).at(-1)?.range[1]
+}
+
+/**
  * The `;` that ends a `classDef` or `style` statement, after the last
  * style, as written: it is in the range of the statement, and no token of
  * the structure of the statement (docs/er.md, Styles and classes). The `;`
@@ -690,10 +793,9 @@ function findEndingSemicolonStretches(
   if (isDroppedSemicolon(source, last.range[0])) {
     // Directives between the last style and a dropped `;` are in the range of
     // the statement, and are printed as written where they stand.
-    const from = statement.styles.at(-1)?.range[1] ?? last.range[0]
-    return findTriviaAt(source, from)?.type !== "Directive"
-      ? []
-      : [{ start: from, end: last.range[0] }]
+    const end = findDirectivesEndBeforeDroppedSemicolon(source, statement)
+    const from = statement.styles.at(-1)?.range[1]
+    return end === undefined || from === undefined ? [] : [{ start: from, end }]
   }
   return [
     {
@@ -736,9 +838,9 @@ export function findDroppedSeparator(
  */
 function withoutDroppedSeparator(
   source: Source,
-  styles: readonly Node[],
+  styles: readonly ErLiteral[],
   statementEnd: number,
-): readonly Node[] {
+): readonly ErLiteral[] {
   const last = styles.at(-1)
   if (last === undefined) return styles
   const separator = findDroppedSeparator(source, last, statementEnd)
@@ -759,13 +861,8 @@ export function layoutAttribute(
   attribute: ErAttribute,
 ): AtomLayout {
   const [start, end] = attribute.range
-  const keptBreaks = findKeptBreaks(source, start, end)
-  if (
-    spansKeptBreaks(source, keptBreaks, start, end) &&
-    holdsJoiningRegion(source, start, end)
-  ) {
-    return keptAsWritten(start, end)
-  }
+  const breaks = decideAttributeBreaks(source, attribute.range)
+  if (breaks.asWritten) return keptAsWritten(start, end)
   const rules = new Map<number, GapRule>([[attribute.name.range[0], "space"]])
   for (const token of findTokensBetween(source, start, end)) {
     if (isStructural(source, token) && token.value === "?") {
@@ -790,11 +887,34 @@ export function layoutAttribute(
         collectValueNodes(attribute, erValueNodeTypes),
         [],
       ),
-      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+      breaks.keeps,
     ),
     rules,
     outdented: new Set(),
     lineBreaks: "joined",
+  }
+}
+
+/**
+ * Which line breaks of an attribute, which is printed on one line where nothing
+ * keeps them, stay: all of them where it is printed as written, and else those
+ * of the gaps that `keeps` answers true for. The attribute is printed by this,
+ * and a `~` word of the diagram ends at a break that stays
+ * (`separatorEndsTildeWord`).
+ */
+export function decideAttributeBreaks(
+  source: Source,
+  [start, end]: Range,
+): {
+  readonly asWritten: boolean
+  readonly keeps: (from: number, to: number) => boolean
+} {
+  const keptBreaks = findKeptBreaks(source, start, end)
+  return {
+    asWritten:
+      spansKeptBreaks(source, keptBreaks, start, end) &&
+      holdsJoiningRegion(source, start, end),
+    keeps: (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
   }
 }
 

@@ -108,6 +108,14 @@ title の一部で、title と一緒に残ります。
 [fixture: statements-one-per-line/semicolon-in-an-accessibility-text-is-text]
 [fixture: statements-one-per-line/empty-description-block-in-a-title-stays]
 
+文字列の中の `;` のように、閉じたディレクティブの外にあって残り、
+文を区切らない `;` がある行は、文と `;` をそのままその行に残します。
+`x-axis "a;"; y-axis b` がそうです（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+[fixture: statements-one-per-line/semicolon-line-kept]
+[fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
+
 mermaid.js の行の規則が読む `;` がある行では、文を動かしません。
 行の規則は、`style` か `classDef`、その後の `:`、その後の、
 `:` との間に空白のない `#`、その後の `;` を持つ行の、最後の `;` を取り除きます。
@@ -658,6 +666,14 @@ quadrantChart
 
 [fixture: colors/colors-in-lower-case]
 
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+[fixture: colors/colors-kept-where-css-reads-stroke]
+[fixture: colors/colors-in-lower-case-where-css-reads-style]
+
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/quadrant/colors/colors-in-lower-case-input.mmd)):
 
@@ -1092,10 +1108,14 @@ Mermaid が LF 後の字下げを除くためです。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
-`accDescr` ブロックの途中の行の行末の空白とタブは落とします。
-詳しくは
+`accDescr` ブロックの途中の行の行末の空白とタブは落とします（詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
+を参照）。
+ただし、U+2028 か U+2029 の後のコメント行が前の行につなげる行は、
+独立した行の `}` まで空白しか続かないところを除き、
+それらを残します（詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/string-with-line-breaks-kept]
@@ -1163,15 +1183,50 @@ quadrantChart
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-整形器はそれを落とします。
-ほかの行の行末では、no-break space と U+3000 は、
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
+最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[test: accessibility blocks: quadrant runs before an ignored semicolon that text follows]
+[test: accessibility blocks: quadrant runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: quadrant runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: quadrant no-break space before a comment line stays]
+[test: accessibility blocks: quadrant no-break space before a directive line after text stays]
+[test: accessibility blocks: quadrant no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: quadrant no-break space on the line of the brace before a comment line]
+[fixture: multi-line-values/block-run-before-ignored-semicolon]
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab]
 [fixture: multi-line-values/block-trailing-before-comment-line]
@@ -1180,7 +1235,13 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: multi-line-values/block-trailing-semicolon]
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: quadrant no-break-space-at-line-ends]
+[test: accessibility blocks: quadrant no-break-space-before-brace-one-space]
+[test: accessibility blocks: quadrant line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: quadrant line-separator-after-the-opening-brace]
 [test: accessibility blocks: quadrant whitespace-before-line-separators-kept]
+[test: accessibility blocks: quadrant whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: quadrant line joined by a comment line keeps its spaces]
+[test: accessibility blocks: quadrant line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -1440,8 +1501,10 @@ quadrantChart
 テキストの途中のものを残すのは、
 [テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)は、
 書かれたまま印字するからです。
-title、アクセシビリティのテキスト、説明ブロックのテキストは、
-それらを両端で落とします。
+title とアクセシビリティのテキストは、それらを両端で落とします。
+説明ブロックのテキストについては、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
 title とアクセシビリティのテキストの先頭にあり、
 後ろにテキストが続く U+2028 と U+2029 は、キーワードの後の隙間にあり、
 空白 1 つに印字します（`title`、空白、U+2028、`T` は `title T` に印字します）。

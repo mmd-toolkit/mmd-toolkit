@@ -4,13 +4,29 @@ import type {
   AgentflowStatement,
   AgentflowFlowStatement,
   AgentflowGlobalStatement,
-  Range,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
+import {
+  type GraphLayouts,
+  graphStatementLayout,
+  holdsCommentDirectionOnLaterLine,
+} from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
-import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
-import { lineEndOf } from "./kept-lines.ts"
+import {
+  findAgentflowCompleteKeptLines,
+  findAgentflowKeptLines,
+  findContainerHeaderEnd,
+  findPrintedEnd,
+  agentflowStretchRules,
+  keepsContainerOpeningLine,
+} from "./agentflow-kept-lines.ts"
+import {
+  lineStartOf,
+  separatorsDecideLineRule,
+  spacesCanChangeLineRule,
+  startsDirectionSegment,
+} from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -22,20 +38,22 @@ import {
   agentflowDropsSeparatorsBeforeComments,
   agentflowStatements,
   classifyAgentflowStatement,
-  findHeadingNameEnd,
+  endsWithBlankName,
+  needsSpaceAfterName,
+  findSemicolonsIgnoredUpTo,
+  findSemicolonsReadFrom,
+  findNeededEndAfterSemicolon,
   isDroppedAtTopLevel,
+  isEmptyDescriptionBlock,
   layoutStatement,
   layoutContainerHeader,
-  statementListsOf,
 } from "./agentflow-layout.ts"
-import { endsWithSpaceOrTab } from "./gap.ts"
-import { expectToken, isLineBreak } from "./layout.ts"
+import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
+import { type TextEdit, keptAsWritten } from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
   findGraphHeaderEnd as findHeaderEnd,
-  findGraphTitleEnd as findTitleEnd,
   findGraphEndKeyword as findEndKeyword,
-  findStyleStatementEnd,
 } from "./graph-layout.ts"
 import { narrowPath } from "./paths.ts"
 import {
@@ -44,11 +62,54 @@ import {
   withSignificantIndentation,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import {
-  findTokenStartingAt,
-  findTriviaBetween,
-  isSpaceOrTab,
-} from "./source.ts"
+
+/** A flow or global contributes its header to the layout of a joined line. */
+export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
+  graphStatementLayout<AgentflowStatement>(
+    findAgentflowKeptLines,
+    (source, statement, nested, read) => {
+      const classified = classifyAgentflowStatement(statement)
+      if (classified.kind === "container") {
+        const container = classified.statement
+        return layoutContainerHeader(
+          source,
+          container,
+          findContainerHeaderEnd(source, container),
+          read,
+        )
+      }
+      const end = findPrintedEnd(source, statement)
+      if (
+        holdsCommentDirectionOnLaterLine(
+          source,
+          [statement.range[0], end],
+          findAgentflowKeptLines(source).verbatim,
+        )
+      ) {
+        return keptAsWritten(statement.range[0], end)
+      }
+      return layoutStatement(source, classified.statement, end, nested, read)
+    },
+    // The text with the `:` must parse as the printed lines do. A `;` that the
+    // line rule would ignore once the line ends after the block separates its
+    // statements by a line break, and one that it ignored as written and reads
+    // on the split line is left out (docs/agentflow.md, Names and headings).
+    (source, lineStart, from, to, lineEnd) =>
+      [
+        ...findSemicolonsIgnoredUpTo(source, lineStart, from, to, lineEnd).map(
+          (offset): TextEdit => ({
+            range: [offset, offset + 1],
+            replacement: "\n",
+          }),
+        ),
+        ...findSemicolonsReadFrom(source, lineStart, from, to, lineEnd).map(
+          (offset): TextEdit => ({
+            range: [offset, offset + 1],
+            replacement: "",
+          }),
+        ),
+      ].toSorted((a, b) => a.range[0] - b.range[0]),
+  )
 
 /**
  * Prints the body of an agentflow and the nodes below it, to the end of the
@@ -111,12 +172,7 @@ export function printAgentflow(
   const depth = depthOf(path)
   const layout = formatDataBlocks(
     source,
-    layoutStatement(
-      source,
-      statement,
-      findPrintedEnd(source, statement),
-      depth > 1,
-    ),
+    agentflowLayouts.layout(source, statement, depth > 1),
     statement.range,
     {
       kept: findAgentflowKeptLines(source),
@@ -167,11 +223,6 @@ function printDiagram(
   return printDiagramBlock(source, header, block, options)
 }
 
-/** Whether the node holds statements of its own. */
-function holdsStatements(node: MermaidAst): boolean {
-  return statementListsOf(node).length > 0
-}
-
 /**
  * Prints a container: the `flow` or `global` line, the statements one level deeper,
  * and the `end` line.
@@ -198,19 +249,14 @@ function printContainer(
     },
     {
       ...agentflowBlockRules(source, options),
-      // Where only whitespace follows the header on its line, nothing is there
-      // to keep, and a kept line of its own would drop the space that the name
-      // of the header needs (docs/agentflow.md, Names and headings).
-      keepsOpeningLine:
-        source.text.slice(headerEnd, lineEndOf(source, headerEnd)).trim() !==
-        "",
+      keepsOpeningLine: keepsContainerOpeningLine(source, headerEnd),
     },
   )
   const headerDoc = printAtoms(
     source,
     formatDataBlocks(
       source,
-      layoutContainerHeader(source, container, headerEnd),
+      agentflowLayouts.layout(source, container, depth > 1),
       [container.range[0], headerEnd],
       {
         kept: findAgentflowKeptLines(source),
@@ -229,7 +275,8 @@ function printContainer(
   const header = openingLine(
     headerDoc,
     block,
-    endsWithSpaceOrTab(source.text.slice(container.range[0], headerEnd)),
+    endsWithSpaceOrTab(source.text.slice(container.range[0], headerEnd)) ||
+      endsWithBlankName(source, container),
   )
   return printClosedBlock(header, block, endKeyword.value, depth, options)
 }
@@ -244,9 +291,12 @@ function agentflowBlockRules(
   options: ParserOptions<MermaidAst>,
 ): BlockRules<AgentflowStatement> {
   return {
-    kept: findAgentflowKeptLines(source),
-    printedEnd: (statement) => findPrintedEnd(source, statement),
-    holdsStatements,
+    kept: agentflowLayouts.blockKeptLines(source),
+    editsBefore: agentflowLayouts.editsBefore,
+    ...agentflowStretchRules(source),
+    endsWithPrintedSpace: (statement) => endsWithBlankName(source, statement),
+    needsSpaceBeforeSemicolon: (statement) =>
+      needsSpaceAfterName(source, statement),
     writtenIndentationOf: writtenIndentationRule(
       source,
       options.useTabs,
@@ -254,6 +304,34 @@ function agentflowBlockRules(
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     dropsTrailingLineSeparators: true,
+    // As for gaps within a statement, but the line rule keeps a separator only
+    // where spaces can change which `;` it ignores (docs/flowchart.md,
+    // Semicolons).
+    keptInlineGapEnd: (start, end) =>
+      includesLineSeparator(source.text.slice(start, end)) &&
+      ((separatorsDecideLineRule(source, start) &&
+        spacesCanChangeLineRule(source, start)) ||
+        startsDirectionSegment(source, end))
+        ? end
+        : start,
+    // The statements before a `flow` or a `global` on a verbatim line stay as
+    // written where spacing them would change which `;` the line rule ignores
+    // (docs/agentflow.md, Kept lines).
+    writtenBeforeBlock: (from, to) =>
+      findAgentflowCompleteKeptLines(source).verbatim.has(
+        lineStartOf(source, from),
+      ) && agentflowLayouts.spacingChangesIgnored(source, from, to),
+    neededEndAfterSemicolon: (statement) =>
+      findNeededEndAfterSemicolon(source, statement),
+    // A statement printed as written can start on a line that is split, whose
+    // `;` mermaid.js then reads (docs/agentflow.md, Names and headings).
+    writtenReplacements: (statement, stretchStart) =>
+      findSemicolonsReadFrom(
+        source,
+        stretchStart,
+        Math.max(stretchStart, statement.range[0]),
+        findPrintedEnd(source, statement),
+      ).map((offset) => ({ range: [offset, offset + 1], text: "" })),
     keepsWhitespaceLineAfterComment: false,
     // A real comment after a separator needs no retained semicolon, unlike
     // flowchart's percent-as-vertex text (docs/agentflow.md, Comments).
@@ -284,97 +362,6 @@ function holdsErasedClick(statement: AgentflowStatement): boolean {
     default:
       return false
   }
-}
-
-/**
- * Whether a statement is a closed description block with no text: mermaid.js
- * removes it before it reads the lines, with the directives and the line
- * breaks that it holds, so the line that holds it is empty where it starts at
- * the first column, and a line of whitespace where it is indented
- * (docs/agentflow.md, Click statements).
- */
-function isEmptyDescriptionBlock(statement: AgentflowStatement): boolean {
-  return (
-    statement.type === "AgentflowAccDescrBlockStatement" &&
-    statement.closed &&
-    statement.value === null
-  )
-}
-
-/**
- * Reuse flowchart's null-style end rule: required whitespace can lie outside
- * the AST range (docs/agentflow.md, Trailing whitespace).
- */
-function findPrintedEnd(source: Source, statement: AgentflowStatement): number {
-  switch (statement.type) {
-    case "AgentflowConnectorStatement":
-      return statement.title === null && statement.data.length === 0
-        ? findHeadingNameEnd(source, statement.name)
-        : statement.range[1]
-    case "AgentflowStyleStatement":
-    case "AgentflowClassDefStatement":
-    case "AgentflowLinkStyleStatement":
-    case "AgentflowDefaultLinkStyleStatement": {
-      return findStyleStatementEnd(source, statement)
-    }
-    case "AgentflowAccDescrBlockStatement":
-      return statement.closed
-        ? statement.range[1]
-        : findOpenDescriptionEnd(source, statement.range)
-    default:
-      return statement.range[1]
-  }
-}
-
-/**
- * Where the printed text of a description block that no `}` closes ends: its
- * range runs to the end of the text, but the spaces, the line ends, the
- * comments, and the directives there are no part of the statement's layout, so the block around
- * the statement prints them, as after such a block of a flowchart.
- */
-function findOpenDescriptionEnd(source: Source, range: Range): number {
-  const triviaByEnd = new Map(
-    findTriviaBetween(source, ...range).map((item) => [item.range[1], item]),
-  )
-  let end = range[1]
-  for (;;) {
-    while (
-      isSpaceOrTab(source.text[end - 1]) ||
-      isLineBreak(source.text[end - 1])
-    )
-      end--
-    const item = triviaByEnd.get(end)
-    if (item === undefined) return end
-    end = item.range[0]
-  }
-}
-
-/**
- * A global or unnamed flow has only its keyword; otherwise the last written
- * data block, title closer, or complete Name ends the heading. Unlike
- * flowchart, end/global never take LF (diagrams/agentflow.md, Shared units;
- * docs/agentflow.md, Containers and Names and headings).
- */
-function findContainerHeaderEnd(
-  source: Source,
-  container: AgentflowFlowStatement | AgentflowGlobalStatement,
-): number {
-  if (
-    container.type === "AgentflowGlobalStatement" ||
-    container.name === null
-  ) {
-    return expectToken(
-      findTokenStartingAt(source, container.range[0]),
-      "the container keyword",
-    ).range[1]
-  }
-  const lastData = container.data.at(-1)
-  if (lastData !== undefined) return lastData.range[1]
-  if (container.title !== null) return findTitleEnd(source, container.title)
-  // Agentflow end/global take ASCII spaces and tabs only, never LF. Names
-  // with erased click/empty parts keep their entire span and continuation
-  // columns (diagrams/agentflow.md, Names; docs/agentflow.md, Names and headings).
-  return findHeadingNameEnd(source, container.name)
 }
 
 /**

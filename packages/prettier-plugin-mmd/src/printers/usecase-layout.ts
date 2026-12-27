@@ -12,8 +12,19 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
+import { gapEditsOnLine } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
-import { semicolonSegmentEnd } from "./kept-lines.ts"
+import {
+  holdsLineSeparatorBesideItems,
+  includesLineSeparator,
+  isUnclosedDirective,
+} from "./gap.ts"
+import {
+  editsChangeSemicolons,
+  isInsideStyleRuleStretch,
+  lineStartOf,
+  semicolonSegmentEnd,
+} from "./kept-lines.ts"
 import {
   emptyBracesRule,
   collectAtoms,
@@ -33,6 +44,9 @@ import {
 } from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
+  findDirectiveRangeEndingAt,
+  findDirectiveRangeStartingAt,
   findDirectiveEndingAt,
   findStructuralToken,
   findStructuralTokenEndingBefore,
@@ -42,8 +56,14 @@ import {
   findTokensBetween,
   isInlineWhitespace,
   isLineSeparator,
+  isSpaceOrTab,
   isStructural,
   isWhitespace,
+  lineTerminatorLengthAt,
+  previousRead,
+  skipBlanks,
+  skipRemoved,
+  textReadBeforeLineRule,
 } from "./source.ts"
 import {
   addClassListRules,
@@ -52,13 +72,16 @@ import {
   addWordGapEdits,
   classStatementRules,
   collectLineEndEdits,
+  readStyleList,
   trimmedTextEnd,
   styleUnitsCanCompact,
-  trimmedTextDirectiveEdits,
+  leadingBlankEdits,
 } from "./statement-rules.ts"
+import { findTags, readAttributeQuotes } from "./tag-attributes.ts"
 import {
   collapseRunEdits,
   editsBesides,
+  findTextStart,
   isTextLine,
   semicolonEndedTextEdits,
 } from "./text-runs.ts"
@@ -77,6 +100,15 @@ export const usecaseValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 interface StereotypeLayout {
   readonly value: UsecaseLiteral
   readonly range: Range
+  /** Where the `>>` starts. */
+  readonly closer: number
+  /** The gaps after the ignored `;` that the next parse leaves outside. */
+  readonly semicolonGaps: readonly Range[]
+  /**
+   * Whether removing the padding puts the end of `range` against `>>`, or
+   * against directives that then touch `>>`.
+   */
+  readonly touchesCloser: boolean
 }
 
 /** What `classifyUsecaseStatement` tells of a statement. */
@@ -350,6 +382,9 @@ export function layoutUsecaseStatement(
   const values = collectValueNodes(statement, usecaseValueNodeTypes).filter(
     (value) => value.range[1] <= end,
   )
+  // Protect the whole value before trimming it. A U+2028 or U+2029 after
+  // an ignored `;` ends the segment that the line rule reads (common.md,
+  // The `style` and `classDef` lines).
   const atoms = protectSemicolonPrefixes(
     source,
     start,
@@ -365,17 +400,55 @@ export function layoutUsecaseStatement(
     statement.type === "UsecaseStyleStatement"
   )
     replaceInAtoms(source, atoms, styleColonEdits(source, statement, end))
-  for (const stereotype of stereotypes) {
-    const index = atoms.findIndex(
+  const semicolonEdits = new Map<number, TextEdit>()
+  // A stereotype that no `;` prefix holds is printed as its trimmed text.
+  for (const { value, range, semicolonGaps, touchesCloser } of stereotypes) {
+    let index = atoms.findIndex(
       (atom) =>
-        atom.start === stereotype.value.range[0] &&
-        atom.end === stereotype.value.range[1],
+        !atom.protectedPrefix &&
+        atom.start === value.range[0] &&
+        atom.end === value.range[1],
     )
     if (index === -1) continue
-    atoms[index] = { start: stereotype.range[0], end: stereotype.range[1] }
+    let [from] = range
+    const to = range[1]
+    atoms[index] = { start: from, end: to }
+    for (const [semicolonEnd, textStart] of semicolonGaps) {
+      atoms.splice(
+        index,
+        1,
+        { start: from, end: semicolonEnd },
+        { start: textStart, end: to },
+      )
+      from = textStart
+      index++
+    }
+    // Trimming puts the final ignored `;` and adjoining closed directives
+    // outside the value on the next parse. Print the gap before the whole
+    // group as one space now (docs/usecase.md, Stereotypes).
+    if (!touchesCloser) continue
+    let first = to
+    let holdsSemicolon = false
+    for (;;) {
+      if (first > from && source.ignoredSemicolons.has(first - 1)) {
+        first--
+        holdsSemicolon = true
+        continue
+      }
+      const directive = findClosedDirectiveRangeEndingAt(source, first)
+      if (directive === undefined || directive[0] < from) break
+      first = directive[0]
+    }
+    if (!holdsSemicolon) continue
+    let before = first
+    while (before > from && isWhitespace(source.text[before - 1])) before--
+    if (before < first)
+      semicolonEdits.set(atoms[index + 1].start, {
+        range: [before, first],
+        replacement: " ",
+      })
   }
-  replaceInAtoms(source, atoms, stereotypeCommentGapEdits(source, statement))
-  return {
+  const layout: AtomLayout = {
     atoms,
     rules,
     outdented,
@@ -385,6 +458,86 @@ export function layoutUsecaseStatement(
     lineBreaks: "kept",
     keepsJoinedLinesFlush: true,
   }
+  if (stereotypes.length === 0) return layout
+  const writtenGapsBefore = keptStereotypeGaps(source, layout, semicolonEdits)
+  for (const { closer } of stereotypes)
+    if (startsLineWithDirectives(source, closer)) writtenGapsBefore.add(closer)
+  // A kept gap leaves the group inside the value. Its preceding whitespace
+  // then stays too. Comment spacing is invisible to the line rule.
+  const edits = stereotypeCommentGapEdits(source, statement)
+  for (const [closer, edit] of semicolonEdits)
+    if (!writtenGapsBefore.has(closer)) edits.push(edit)
+  replaceInAtoms(source, atoms, edits)
+  return { ...layout, writtenGapsBefore }
+}
+
+/**
+ * Whether the `>>` at `closer` ends a line that, after a line feed that a
+ * comment region removes, holds only whitespace and directives before it.
+ * Without that whitespace the `>>` would start the line after the comment
+ * line, which puts the comment outside the value, so the gap stays as written
+ * (docs/usecase.md, Stereotypes).
+ */
+function startsLineWithDirectives(source: Source, closer: number): boolean {
+  let position = closer
+  for (;;) {
+    let end = position
+    while (isWhitespace(source.text[end - 1])) end--
+    const directive = findDirectiveRangeEndingAt(source, end)
+    // Only a directive that is not closed takes the whitespace after it.
+    if (directive === undefined || skipRemoved(source, directive[0]) < position)
+      break
+    position = directive[0]
+  }
+  if (position === closer) return false
+  while (isInlineWhitespace(source.text[position - 1])) position--
+  return source.removedLineFeeds.has(position - 1)
+}
+
+/**
+ * Compare the written line with all its proposed spacing at once. Removing
+ * several separators can join segments, while a space added before an arrow
+ * can prevent a match. Keep the gaps between atoms, never extending a value
+ * over a separate `;` or directive (docs/usecase.md, Stereotypes).
+ */
+function keptStereotypeGaps(
+  source: Source,
+  layout: AtomLayout,
+  semicolonEdits: ReadonlyMap<number, TextEdit>,
+): Set<number> {
+  const kept = new Set<number>()
+  const separators = new Set<number>()
+  const lines = new Set<number>()
+  for (let index = 1; index < layout.atoms.length; index++) {
+    const { start } = layout.atoms[index]
+    if (!layout.joinedBefore?.has(start)) continue
+    const from = layout.atoms[index - 1].end
+    if (!includesLineSeparator(textReadBeforeLineRule(source, from, start)))
+      continue
+    separators.add(start)
+    lines.add(lineStartOf(source, start))
+  }
+  for (const line of lines) {
+    const edits = gapEditsOnLine(source, layout, line, separators)
+    const padding = edits.filter((gap) => separators.has(gap.range[1]))
+    if (padding.length === 0) continue
+    for (const edit of semicolonEdits.values())
+      if (lineStartOf(source, edit.range[0]) === line) edits.push(edit)
+    // Usecase has no statement separators. A newly read `;` matters even
+    // where the written value ends just before it (diagrams/usecase.md,
+    // Whitespace, comments, and directives in every context).
+    const changes = editsChangeSemicolons(
+      source,
+      line,
+      edits,
+      () => true,
+      () => false,
+    )
+    if (changes) {
+      for (const gap of padding) kept.add(gap.range[1])
+    }
+  }
+  return kept
 }
 
 /**
@@ -440,7 +593,14 @@ function styleColonEdits(
   const edits: TextEdit[] = []
   for (const style of styles) {
     addColonEdit(source, style.range, edits, { keepsGapAfterStroke: true })
-    addWordGapEdits(source, style.range, edits)
+    // A quoted comma can split the reading, but the declaration is one atom.
+    const readings = readStyleList(source, statement.type, [style], true)
+    addWordGapEdits(
+      source,
+      style.range,
+      edits,
+      readings.flatMap((read) => read.keptParentheses),
+    )
   }
   return edits
 }
@@ -541,9 +701,13 @@ function layoutUsecaseAccessibility(
     findStructuralToken(source, keyword.range[1]),
     "the accessibility colon",
   )
-  const valueRange = rangeUpToIgnoredSemicolon(
+  const valueRange = textFromDirectiveAtColon(
     source,
-    trimmedLiteralRange(source, statement.value),
+    separator.range[1],
+    rangeUpToIgnoredSemicolon(
+      source,
+      trimmedLiteralRange(source, statement.value),
+    ),
   )
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()
@@ -586,13 +750,25 @@ function layoutUsecaseAccessibility(
     // the other texts (docs/compatibility.md, Lines that hold a `;`). The edits
     // of the end of the line come first.
     const edits = [...(lineEnd ?? [])]
-    appendItems(
-      edits,
-      editsBesides(
-        edits,
-        trimmedTextDirectiveEdits(source, [separator.range[1], valueRange[1]]),
-      ),
+    // The directives are read from the start of the value: the gap before it is
+    // printed by its rule, whatever whitespace it holds, so a line is spaced the
+    // same as the line that the printer makes of it. A comment line can remove a
+    // line break of that gap; the gap is then printed as written, and the
+    // directives after it are not spaced. A line break inside a directive of the
+    // gap is not removed.
+    const textStart = findTextStart(source, valueRange, isSpaceOrTab)
+    let offset = separator.range[1]
+    while (offset < valueRange[0] && !source.removedLineFeeds.has(offset))
+      offset++
+    if (
+      offset >= valueRange[0] &&
+      textStart.skipsDirective &&
+      textStart.start < valueRange[1]
     )
+      appendItems(
+        edits,
+        editsBesides(edits, leadingBlankEdits(source, textStart, " ")),
+      )
     if (statement.type === "UsecaseAccDescrStatement")
       appendItems(
         edits,
@@ -616,6 +792,32 @@ function layoutUsecaseAccessibility(
     lineBreaks: "kept",
     keepsJoinedLinesFlush: true,
   }
+}
+
+/**
+ * `value`, the range of the text, or the range from the directive that touches
+ * the `:`, which ends at `colonEnd`, where the gap before the text stays as
+ * written for a line separator: the edits of the directives in that gap would
+ * be lost, and the next format, which finds a space after the `:`, would make
+ * them.
+ */
+function textFromDirectiveAtColon(
+  source: Source,
+  colonEnd: number,
+  value: Range | null,
+): Range | null {
+  if (
+    value === null ||
+    findDirectiveRangeStartingAt(source, colonEnd) === undefined
+  )
+    return value
+  const items = findTriviaBetween(source, colonEnd, value[0]).map((item) => ({
+    range: item.range,
+    isUnclosed: isUnclosedDirective(item),
+  }))
+  return holdsLineSeparatorBesideItems(source, colonEnd, value[0], items)
+    ? [colonEnd, value[1]]
+    : value
 }
 
 /**
@@ -725,18 +927,79 @@ function trimmedLiteralRange(
 }
 
 /**
- * Whether the character at `offset` is a U+2028 or U+2029 that a comment line
- * of a comment region starts after, with only whitespace between them.
+ * Whether the U+2028 or U+2029 at `offset` must stay with the value. A later
+ * separator on the same line can start the comment region instead. But once
+ * a directive is followed by a line break that the region removes, the region
+ * must start before that line break (common.md, Comment lines). A line break
+ * before the directive leaves the character in the gap, which keeps it.
  */
 function startsCommentLine(source: Source, offset: number): boolean {
   if (!isLineSeparator(source.text[offset])) return false
-  return source.joiningRegions.some((region) => {
-    const comment = region.comment.range[0]
-    if (comment <= offset) return false
-    for (let at = offset + 1; at < comment; at++)
-      if (!isInlineWhitespace(source.text[at])) return false
-    return true
-  })
+  let at = offset + 1
+  while (isInlineWhitespace(source.text[at])) at++
+  for (;;) {
+    const trivia = findTriviaAt(source, at)
+    if (trivia?.type !== "Directive") break
+    at = skipBlanks(
+      source,
+      trivia.range[1],
+      source.text.length,
+      isInlineWhitespace,
+    )
+    if (lineTerminatorLengthAt(source.text, at) > 0) {
+      const lineBreak = at
+      return source.joiningRegions.some(
+        (region) =>
+          region.start <= lineBreak && lineBreak < region.comment.range[0],
+      )
+    }
+  }
+  return source.joiningRegions.some((region) => region.comment.range[0] === at)
+}
+
+/**
+ * Whether removing the padding after `<<` changes which quotes of the
+ * stereotype mermaid.js reads as single quotes (common.md, HTML attribute
+ * quotes; docs/usecase.md, Stereotypes). A tag can already be open at `<<`,
+ * so include the text since the preceding `>`. The first `>` of the closer
+ * can end the tag even where the value ends before the closer.
+ */
+function trimmingChangesStereotypeQuotes(
+  source: Source,
+  [start, closer]: Range,
+  trimmedStart: number,
+): boolean {
+  if (start === trimmedStart) return false
+  const from = Math.max(
+    source.root.frontmatter?.range[1] ?? 0,
+    source.text.lastIndexOf(">", start - 1) + 1,
+  )
+  const prefix = source.text.slice(from, start)
+
+  /**
+   * Find pairs before removing directives and comments, then keep only
+   * the quotes that remain in the stereotype, at their written offsets.
+   */
+  function attributeQuotes(first: number): number[] {
+    const text = prefix + source.text.slice(first, closer + 1)
+    const quotes: number[] = []
+    for (const tag of findTags(text, 0))
+      readAttributeQuotes(text, tag, (opening, closing) => {
+        for (const index of [opening, closing]) {
+          const offset = first + index - prefix.length
+          if (index >= prefix.length && skipRemoved(source, offset) === offset)
+            quotes.push(offset)
+        }
+      })
+    return quotes
+  }
+
+  const written = attributeQuotes(start)
+  const compact = attributeQuotes(trimmedStart)
+  return (
+    written.length !== compact.length ||
+    written.some((offset, index) => offset !== compact[index])
+  )
 }
 
 /** ER's compact shapes/suffixes and class's statement-annotation spacing. */
@@ -760,39 +1023,138 @@ function addElementRules(
     rules.set(element.label.range[0], "none")
     rules.set(closing.range[0], "none")
   }
-  if (element.stereotype !== null) {
-    const range = trimmedLiteralRange(source, element.stereotype)
-    if (range === null)
+  const { stereotype } = element
+  if (stereotype !== null) {
+    const trimmed = trimmedLiteralRange(source, stereotype)
+    if (trimmed === null)
       throw new Error("prettier-plugin-mmd: an empty usecase stereotype")
     const closing = expectToken(
-      findStructuralToken(source, element.stereotype.range[1]),
+      findStructuralToken(source, stereotype.range[1]),
       "the stereotype closer",
     )
     const opening = expectToken(
-      findStructuralTokenEndingBefore(source, element.stereotype.range[0]),
+      findStructuralTokenEndingBefore(source, stereotype.range[0]),
       "the stereotype opener",
     )
-    stereotypes.push({ value: element.stereotype, range })
-    joinedBefore.add(range[0])
-    joinedBefore.add(closing.range[0])
-    // One space stands before the `<<` and nothing inside the delimiters, as
-    // in the annotation of a class (docs/usecase.md, Stereotypes).
+    // One space stands before the `<<` (docs/usecase.md, Stereotypes).
     rules.set(opening.range[0], "space")
     // A directive at an end of the text is part of the text, and the
-    // whitespace beside it keeps its written side. The padding beside a comment
-    // line at an end of the text is removed, as without the comment line
-    // (docs/usecase.md, Stereotypes).
-    const edgeDirective = findTriviaBetween(source, range[0], range[1]).some(
+    // whitespace beside it keeps its written side. A comment line follows
+    // the ordinary padding rule (docs/usecase.md, Stereotypes).
+    const edgeDirective = findTriviaBetween(source, ...trimmed).some(
       (item) =>
         item.type === "Directive" &&
-        (item.range[0] === range[0] || item.range[1] === range[1]),
+        (item.range[0] === trimmed[0] || item.range[1] === trimmed[1]),
     )
-    if (!edgeDirective) {
-      rules.set(range[0], "none")
-      rules.set(closing.range[0], "none")
+    const interior: Range = [stereotype.range[0], closing.range[0]]
+    if (trimmingChangesStereotypeQuotes(source, interior, trimmed[0]))
+      rules.set(trimmed[0], "space")
+    else if (!edgeDirective) rules.set(trimmed[0], "none")
+    const semicolonGaps = gapsAfterLeadingSemicolons(
+      source,
+      stereotype.range[0],
+      trimmed,
+      rules,
+    )
+    for (const [, start] of semicolonGaps) joinedBefore.add(start)
+    // A text that ends in `>` keeps its whitespace before the closer: without
+    // it the first `>>` would start at that `>`, since mermaid.js removes
+    // directives and ignored semicolons first (diagrams/usecase.md, Stereotype
+    // context). The gap's own layout keeps it, also beside one of those.
+    const trimsEnd =
+      !edgeDirective && source.text[previousRead(source, trimmed[1])] !== ">"
+    if (trimsEnd) rules.set(closing.range[0], "none")
+    // Only inline whitespace disappears before a trailing directive
+    // (printAbsentItems). Follow directives only if they will touch the text.
+    let after = stereotype.range[1]
+    if (
+      after < closing.range[0] &&
+      skipBlanks(source, trimmed[1], after, isInlineWhitespace) === after
+    ) {
+      while (
+        after < closing.range[0] &&
+        findDirectiveRangeStartingAt(source, after) !== undefined
+      )
+        after = skipDirective(source, after)
     }
+    stereotypes.push({
+      value: stereotype,
+      range: trimmed,
+      closer: closing.range[0],
+      semicolonGaps,
+      // A `;` already outside the value or a gap that the line rule keeps
+      // still separates the trimmed text from the closer.
+      touchesCloser:
+        trimsEnd &&
+        after === closing.range[0] &&
+        !isInsideStyleRuleStretch(source, trimmed[1], closing.range[0]),
+    })
+    joinedBefore.add(trimmed[0])
+    joinedBefore.add(closing.range[0])
   }
   addClassListRules(source, element.classes, element.range[0], rules)
+}
+
+/**
+ * The whitespace after each ignored `;` that starts the stereotype text, where
+ * the padding before the `;` is removed. The `;` then stands against what comes
+ * before the value, which leaves it outside the value on the next parse, and so
+ * do the `;` and the directives that touch it. The whitespace after them is
+ * then padding (docs/usecase.md, Stereotypes). Sets the rule of each of these
+ * gaps.
+ */
+function gapsAfterLeadingSemicolons(
+  source: Source,
+  valueStart: number,
+  [start, end]: Range,
+  rules: Map<number, GapRule>,
+): Range[] {
+  const gaps: Range[] = []
+  // Padding that the line rule keeps leaves the `;` after it inside the value.
+  if (isInsideStyleRuleStretch(source, valueStart, start)) return gaps
+  let position = start
+  while (
+    rules.get(position) === "none" &&
+    source.ignoredSemicolons.has(position)
+  ) {
+    let after = position
+    let semicolonsEnd = position
+    for (;;) {
+      if (source.ignoredSemicolons.has(after)) semicolonsEnd = ++after
+      else if (findDirectiveRangeStartingAt(source, after) !== undefined)
+        after = skipDirective(source, after)
+      else break
+    }
+    let next = after
+    while (
+      next < end &&
+      isWhitespace(source.text[next]) &&
+      !startsCommentLine(source, next)
+    )
+      next++
+    if (next === after || next === end) break
+    // The gap starts after the last of those `;`, as on the next parse, where
+    // the directives after it are items of the gap.
+    gaps.push([semicolonsEnd, next])
+    // A directive here is the start of the text, whose side keeps its written
+    // whitespace.
+    if (findDirectiveRangeStartingAt(source, next) === undefined)
+      rules.set(next, "none")
+    position = next
+  }
+  return gaps
+}
+
+/**
+ * Where the directive that starts at `offset` ends, after the whitespace that
+ * one that is not closed takes. A `;` that follows is not passed.
+ */
+function skipDirective(source: Source, offset: number): number {
+  const [, directiveEnd] = findDirectiveRangeStartingAt(source, offset)!
+  const removedEnd = skipRemoved(source, offset)
+  let end = directiveEnd
+  while (end < removedEnd && isWhitespace(source.text[end])) end++
+  return end
 }
 
 /**

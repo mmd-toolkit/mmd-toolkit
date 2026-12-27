@@ -16,7 +16,9 @@ import {
 } from "./layout.ts"
 import {
   findPercentLineReadByOlderVersions,
+  isKeptToItsEnd,
   isReadAsAccValueByOlderVersions,
+  keepValueLine,
 } from "./acc-value-join.ts"
 import { layoutCommonLine, layoutCommonDescription } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
@@ -109,12 +111,13 @@ export function layoutPieStatement(
   statement: PieBodyItem,
 ): AtomLayout {
   const [start, end] = statement.range
-  if (isReadAsAccValueByOlderVersions(source, statement)) {
+  const isValue = isReadAsAccValueByOlderVersions(source, statement)
+  const values = collectValueNodes(statement, pieValueNodeTypes)
+  if (isValue && isKeptToItsEnd(source, statement)) {
     return keptAsWritten(start, end)
   }
   const commentEnd = findPercentLineReadByOlderVersions(source, statement)
   if (commentEnd !== undefined) return keptAsWritten(start, commentEnd)
-  const values = collectValueNodes(statement, pieValueNodeTypes)
   const rules = new Map<number, GapRule>()
   let layout: AtomLayout
   switch (statement.type) {
@@ -167,7 +170,7 @@ export function layoutPieStatement(
       : values.filter(
           (value): value is PieIgnoredText => value.type === "PieIgnoredText",
         )
-  return protectHiddenGaps(
+  const printed = protectHiddenGaps(
     source,
     {
       ...layout,
@@ -175,4 +178,5 @@ export function layoutPieStatement(
     },
     hidden,
   )
+  return isValue ? keepValueLine(source, statement.range, printed) : printed
 }

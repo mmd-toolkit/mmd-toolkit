@@ -171,6 +171,11 @@ mermaid.js が拒否します。
 引用符の名前やディレクティブの中の `~` は、行を離したままにせず、
 行をつなぎます。
 `A["x;~y"] B {`、改行、`}` は、`A["x;~y"] B {}` です。
+`}` の後の方向の行がその行に残るときも、行を離したままにします。
+向きを決める `%% direction RL` がその例です。
+方向の行は、置かれた行の全体を取るので、つないだ行では実体が消えます。
+`{}` にすると、ブロックより前の属性の `~` の語が伸びる所でも、
+行を離したままにします（[複数行の文](#複数行の文)を参照）。
 行を離したままにするとき、波括弧の間に空白とタブと改行だけがあれば、
 文は `{` までを書かれたまま印字し、改行を 1 つ置き、
 実体の字下げに `}` を置きます。
@@ -228,6 +233,9 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/written-line-empty-block-whitespace-only-line-dropped]
 [fixture: attribute-blocks/written-line-empty-block-tilde-whitespace-and-empty-line-dropped]
 [fixture: attribute-blocks/written-line-empty-block-in-subgraph-whitespace-dropped]
+[fixture: attribute-blocks/written-line-empty-block-before-a-kept-direction-line]
+[fixture: attribute-blocks/written-line-empty-block-with-a-name-and-a-class-before-a-kept-direction-line]
+[fixture: attribute-blocks/empty-block-joined-before-a-direction-line-that-moves]
 [test: an empty ER attribute block that stays over several lines with U+00A0 after its opening brace]
 [test: an empty ER attribute block that stays over several lines with U+2028 after its opening brace]
 [test: an empty ER attribute block that stays over several lines with a U+00A0 line between its braces]
@@ -254,22 +262,46 @@ mermaid.js が拒否します。
 属性の各部分の間の空白を除き、そのような行に `}` があるブロックの属性と、
 そのような行に `end` がある subgraph は、書かれたまま残します。
 
-`;` を含み、ほかに書かれたまま残る理由がない行は整形します。
+閉じたディレクティブの外にあって残る `;` を含み、
+ほかに書かれたまま残る理由がない行は整形します。
 空の description ブロックがある subgraph の見出しの行も、
 テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行で、
 その行かテキストの行に `;` か `%%` があるものも、同じです。
-そのような行の文は、行に一緒に残ります。
+そのような行の文は、
+行に一緒に残ります（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 その行にあるブロックはブロックとして印字します。
 `{` の行にある属性は、その行が上の行のどれかであれば、そこに残り、
 ソースに空白がなくても、前に空白が 1 つ入ります。
 改行のない波括弧の内側に、
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が与える形です。
 行末にある `{` の後ろの空白とタブは落とします。
-1 行に書かれたブロックは 1 行のままで、
+属性を持つブロックを 1 行に書いたものは 1 行のままで、
 `}` の前に空白が 1 つ入ります（そのような行の `T {int a}` は `T { int a }`
 です）。
-`;` を含む行では `}` が単独の行に移ります。
+閉じたディレクティブの外にあって残る `;` を含む行では、
+行の上で `}` の後ろに文があるか、
+ディレクティブの外の `;` が後ろに残る場合を除いて、
+`}` が単独の行に移ります（[1 行に 1 文](#1-行に-1-文)を参照）。
+ただし、属性を `{` の行に印字するとその行が方向の行になる所では、
+属性をそこに残しません。
+mermaid.js はその行を拒否します。
+属性の前の空白にコメントもディレクティブもないとき、
+そこの U+2028 や U+2029 は印字で落ちますが、
+書かれたテキストではその文字が方向の行の届く範囲を切っています。
+そのため `A {`、U+2028、`int id "direction LR;"`、U+2028、`}` は、
+属性を単独の行に置いて印字します。
+属性のコメントの中やディレクティブのそばのように、
+`direction` の前に残る U+2028 や U+2029 があれば、属性はその行に残ります。
 
+[fixture: statements-one-per-line/semicolon-line-block-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture: statements-one-per-line/dropped-style-semicolon-after-a-block-splits-line]
+[test: ER: keeps an attribute on the line of its `{` where U+2028 after a directive stays]
+[test: ER: keeps an attribute on the line of its `{` where U+2028 before a directive stays]
+[test: ER: keeps two attributes on the line of their `{` where U+2028 before a directive between them stays]
+[test: ER: puts an attribute on a line of its own where the line of its `{` would be a direction line]
+[test: ER: moves two attributes off the line of their `{` where the second would make a direction line]
+[test: ER: keeps an attribute on the line of its `{` where U+2028 in its comment stops the direction line]
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace]
 [fixture: attribute-blocks/directive-after-opening-brace]
 [fixture: attribute-blocks/block-on-one-line-space-before-the-closing-brace]
@@ -313,6 +345,8 @@ mermaid.js が拒否します。
 `A { %%{init: {}}%% }` は `A {%%{init: {}}%%}` と印字します。
 間に空行だけを挟んで `}` が後の行にあっても同じです。
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
+ただし、
+そうすると `~` の語が伸びる所は別です（[複数行の文](#複数行の文)を参照）。
 コメント行や、行に単独で置かれたディレクティブがあるブロックは、
 ブロックとして印字します。
 
@@ -467,10 +501,10 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 空白とタブについては、mermaid.js が一覧を同じに読む所では、
 Prettier がコンマをそう印字するからです。
 詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
-キーは、大文字小文字を変えると図が変わるため、書かれた大文字小文字を保ちます。
-詳しくは
+キーは、大文字小文字を変えると図が変わるため、
+書かれた大文字小文字を保ちます（詳しくは
 [大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)
-を参照してください。
+を参照）。
 
 [fixture: attribute-spacing/keys-comma-space]
 [fixture: attribute-spacing/keys-case-kept]
@@ -495,11 +529,12 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
 名前は、バッククォートで囲んだものも、書かれたまま残します。
+コメントのテキストも、書かれたまま残します。
 バッククォートで囲んだ名前は、内側の連なりも含めて描かれます。
-連なりを空白 1 つにすると、名前を読む対象の版は、別の図を描きます。
-詳しくは次の節を参照してください。
+連なりを空白 1 つにすると、名前を読む対象の版は、
+別の図を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-コメントのテキストは書かれたまま残します。
+を参照）。
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed]
 [fixture: attribute-spacing/backquoted-word-runs-collapsed]
@@ -522,6 +557,7 @@ Prettier は CSS の `margin: 1px`、改行、
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
+例外は、`~` の語が越えて伸びる改行です（[複数行の文](#複数行の文)を参照）。
 後続の構造部分と独立した注釈類行は、subgraph の中でも、
 属性の内側に 1 段字下げします。
 型、名前、引用符付きコメントの内部は、書かれたまま残します。
@@ -539,7 +575,7 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 [fixture: attribute-spacing/comment-continuation-with-multiline-value]
 [fixture: attribute-spacing/directive-continuation-tabs]
 
-`;` は、その行の文をひとまとめに残し、`;` 自体も今の位置に残します。
+閉じたディレクティブの外にあって残る `;` は、その行の文をひとまとめに残します。
 詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 しかし継続行の字下げは残しません。
 文字列の中に `;` がある属性の継続行も、ほかと同じにそろえます。
@@ -762,9 +798,12 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 
 subgraph を閉じる `end` の後の、
 行の規則が無視する `;` がその行で唯一の `;` であれば、大文字でも、
-その `;` を消し、`end` は単独の行に置きます。
+行の上で `;` の後ろに U+2028 と U+2029 以外の空白しかなければ、その `;` を消し、
+`end` は単独の行に置きます。
 `"style:#x" end;` は、`"style:#x"` と、次の行の `end` として印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
+書かれたまま残る行では、`;` も `end` もそのままです。
+no-break space のような、空白でもタブでもない空白は、`end` の後ろに残ります。
 `class` や `subgraph` と最初の名前の間に無視される `;` があるときは、
 隙間全体を書かれたまま残します。
 `class;-A a`、`subgraph;-x`、`subgraph;é` は、
@@ -780,11 +819,24 @@ mermaid.js は、テキストを読む前にその `;` を取り除くので、
 [test: an end; on a line of its own in a subgraph of an ER diagram]
 [fixture: statements-one-per-line/closing-end-ignored-semicolon-dropped]
 [fixture: statements-one-per-line/closing-uppercase-end-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/number-name-before-end-with-semicolon-kept]
 [fixture: statements-one-per-line/class-ignored-semicolon-before-dash-kept]
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept]
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept]
 [test: er/statements-one-per-line/R44-er-subgraph-LS-c-before]
 [test: er/statements-one-per-line/R44-er-subgraph-PS-c-before]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-before-a-directive-kept]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-before-a-statement-kept]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-before-blanks-dropped]
+[test: a dropped semicolon after the end of an ER subgraph that U+00A0 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+3000 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+FEFF follows]
+[test: a dropped semicolon after the end of an ER subgraph that a form feed follows]
+[test: a dropped semicolon after the end of an ER subgraph with U+00A0 on both sides]
+[test: a dropped semicolon after the end of an ER subgraph that U+00A0 follows, after a closing brace that moves]
+[test: a kept semicolon after the end of an ER subgraph that U+00A0 and U+2028 follow]
+[test: a kept semicolon after the end of an ER subgraph that U+2028 follows]
+[test: a kept semicolon after the end of an ER subgraph that U+2029 follows]
 
 いくつかの場合は、文を 1 行に残します。
 実体 `1` の直後に、空白なしで、またはディレクティブだけを挟んで、
@@ -1119,22 +1171,72 @@ mermaid.js が行をどう読むかを決めないかぎり通常どおり整形
 また、保持する `;` がある行は、その文を一緒に残します。
 mermaid.js の行の規則は行のテキストを読み、テキストを別の行に動かすと、
 規則に合う行と、規則が無視する `;` が、
-変わるからです（[スタイルとクラス](#スタイルとクラス)を参照）。
+変わるからです（[スタイルとクラス](#スタイルとクラス)と
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
-そのような行にある属性ブロックの `}` や subgraph の `end` が、
-行の上で後ろに文を従えているときは、`}` や `end` が単独の行に移り、
-文は `;` のない行に残ってしまうので、行に残し、
+そのような行にある、属性を持つ属性ブロックの `}` の後ろに文があるときは、
+`}` が単独の行に移ると、文は `;` のない行に残ってしまうので、行に残し、
 行はトークンの間の空白を通常どおりにして印字します。
-後ろに文がなければ、ほかのブロックと同じく単独の行に置き、その直後の、
-行の規則が無視する `;` がその行で唯一の `;` であれば、
-その `;` は消します（`"Alpha" { int x "style:#x" };`）。
+`"Alpha" { int x "style:#x" }; %%{a}%%` のように、
+ディレクティブの外の `;` が後ろに残るときも、
+`;` が `}` と一緒に別の行へ移らないように、行に残します。
+そのほかは、ほかのブロックと同じく単独の行に移ります。
+`}` の後の、行の規則が無視する `;` は、それがその行で唯一の `;` で、
+`}` との間にあるのが空白とタブだけで、行の上でその後ろに、文、`end`、
+ディレクティブ、U+2028、U+2029 のどれもなければ、
+消します（`"Alpha" { int x "style:#x" };`）。
 
 [fixture: statements-one-per-line/semicolon-line-block-kept]
-[fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
+[fixture: statements-one-per-line/semicolon-line-directive-after-closing-brace]
+[fixture: statements-one-per-line/semicolon-line-directive-with-semicolon-after-closing-brace]
+[fixture: statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-second-on-line-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-dropped]
+[fixture: statements-one-per-line/semicolon-after-block-closing-beside-a-directive-kept]
+[fixture: statements-one-per-line/semicolon-after-an-end-kept-after-a-block-closing-and-a-directive]
+[fixture: statements-one-per-line/semicolon-after-block-closing-and-blanks-dropped]
+[fixture: statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]
+[fixture: statements-one-per-line/semicolon-after-block-closing-on-the-last-attribute-line-kept]
+[test: a kept semicolon after the closing brace of an ER attribute block that U+2028 follows]
+[test: a kept semicolon after the closing brace of an ER attribute block that U+2029 follows]
+[test: a kept semicolon after the closing brace of an ER attribute block and U+00A0]
+
+そのような行の subgraph の `end` は、後ろに何もないときも、文と同じように、
+前にあるものと同じ行に残ります。
+後ろの `;` を消すときは、上の `end;` のとおり、単独の行に移ります。
+行で前にある閉じ（属性ブロックの `}` や別の subgraph の `end`）が、
+単独の行に移るときも、単独の行に移ります。
+移った閉じが始める行には `;` がないので、
+`;` のない行と同じく `end` も単独の行に移り、
+間のディレクティブも単独の行に移ります。
+
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-last-kept]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-class-kept]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-empty-block-kept]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-end-kept]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-directive-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing]
+[fixture: statements-one-per-line/semicolon-line-end-after-end-after-block-closing]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-directive-between]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-directive-after]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-at-end-of-text]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-before-statement-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-closing-brace-that-starts-its-line-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-end-that-starts-its-line-kept]
+[test: the end of an ER subgraph after a closing brace that moves to its own line, that U+2028 follows]
+[test: the end of an ER subgraph after a closing brace that moves to its own line, that U+2029 follows]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):
@@ -1202,6 +1304,101 @@ erDiagram
   B
   12a
 ```
+
+`direction` の前の文字が `%%` で始まる方向の文は、
+説明ブロックの後の `%% direction LR` がその例で、行の先頭ではコメントになり、
+mermaid.js が取り除きます。
+そのような文は、次の 2 つのときに前の文の行に残し、
+その行の文はまとめて残します。
+1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
+そこにあるディレクティブのすぐ後か、空白とタブを挟んだ後の改行がその例です。
+このとき 1 行目がコメントになると、後の文字が取り残されます。
+ディレクティブの中の改行は数えません。
+mermaid.js がディレクティブをコメント行より先に取り除くためです。
+残らない改行は、文を単独の行に移すときも、空白で印字し、
+そこにあるディレクティブは書かれたまま残します。
+もう 1 つは図や subgraph の最後の方向の文で、それがないと方向が変わるときです。
+方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
+印字した形で同じ値になる場合か、値の後の U+2028 か U+2029 を、
+ほかの決まりが空白で印字して、同じ値になる場合です。
+後の場合は、空白を印字します（[方向](#方向)）。
+その文の `direction` と値の間の改行は、印字した形で数えます。
+書かれたまま印字するテキストの中、`~` の語の前、コメント行のそばのように、
+ほかの決まりで改行が残る所（[複数行の文](#複数行の文)）と、
+1 行にすると後の行を取り込む所（[方向](#方向)）では残り、
+ほかの所では 1 行につなぎます。
+ほかの所では、この決まりは何も残さず、
+ほかの決まりで残らない文は 1 行に分けます。
+描きは変わりません。
+コメントやディレクティブでほかの行とつながる行の方向の文は、そこに残るので、
+この判断に数えます。
+`:` で印字する説明ブロックに続く方向の文は、そうではなく単独の行に移り、
+この判断に数えません。
+mermaid.js は `%%{` で始まるコメント行を取り除きません。
+そのため `%%{ }%%` のように、ディレクティブを除いてもそう始まる文字は、
+何もまとめて残しません。
+このように残る行では、U+2028 や U+2029 を持つ空の `accDescr` ブロックは、
+`{}` にすると行が方向の行とつながる場合、
+書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)）。
+
+[test: ER: keeps the second of two direction lines where the first block is written with the `:`]
+[test: ER: puts a direction line that starts with %%{ on a line of its own]
+[test: ER: keeps a direction line with TB that a comment line splits on its line]
+[test: ER: puts a direction line on a line of its own where a line that a comment joins gives the same direction]
+[test: ER: keeps U+2028 inside an empty description block before a direction line on its line]
+[test: ER: prints {} for an empty description block with U+2028 where the direction line leaves its line]
+[test: ER: keeps a direction line that starts with %% on the line of a description block]
+[test: ER: keeps a direction line that starts with %% after an attribute block]
+[test: ER: keeps a direction line that starts with %% after a name with U+2028]
+[test: ER: keeps a direction line that starts with %% on its line in a subgraph]
+[test: ER: puts a direction line that starts with %% on a line of its own where a later direction follows]
+[test: ER: puts a direction line that starts with %% on a line of its own where it gives the direction that the diagram has]
+[test: ER: keeps a direction line with TB that starts with %% on its line in a subgraph]
+[test: ER: keeps a direction line over lines that starts with %% before a later direction]
+[test: ER: keeps the last direction line where an earlier one stays at the first column]
+[test: ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before]
+[test: ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before in a subgraph]
+[test: ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before whose value stands after a line break]
+[test: ER: keeps a direction line that starts with %% where a word follows the U+2028 of the line before]
+[test: ER: keeps a direction line that starts with %% where an ignored `;` keeps the U+2028 of the line before]
+[test: ER: keeps a direction line that starts with %% where the value of the line before stands on another line]
+[test: ER: keeps a direction line that starts with %% where a space gives another value to the line before]
+[test: ER: keeps a direction line that starts with %% that a line break beside a directive splits]
+[test: ER: puts a direction line that starts with %% and holds a directive with a line break on a line of its own]
+[test: ER: keeps a direction line that starts with %% where the line before is printed as written]
+[test: ER: keeps a direction line that starts with %% that a comment line after its value splits]
+[test: ER: keeps a direction line that starts with %% where a comment joins the line of the value before]
+[test: ER: keeps a direction line that starts with %% where a comment in the block before keeps the line before]
+[test: ER: keeps a direction line that starts with %% where the line rule keeps the block before the line before]
+[test: ER: puts a direction line that starts with %% on a line of its own where an ignored `;` stands on a line before]
+[fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-an-attribute-block]
+[fixture:
+statements-one-per-line/percent-direction-after-an-attribute-block-with-a-directive-before-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-with-a-directive-before-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-with-a-directive-before-an-empty-block]
+[test: ER: finds the direction lines where a description with U+2028 follows an empty block with a directive]
+[fixture: statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
+[test: ER: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
+[test: ER: moves a %% direction statement with a directive and U+2028 before its line break off the line of an empty attribute block]
+[fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-in-a-diagram-with-a-tilde-word]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-tilde-word-on-a-line-with-a-semicolon-kept]
+[fixture: direction/value-on-a-line-with-tilde-attributes-before-a-percent-line-kept]
+[fixture: direction/value-on-a-line-with-tilde-attributes-before-a-percent-line-with-its-value-kept]
+[fixture: direction/value-in-text-printed-as-written-before-a-percent-line-kept]
+[fixture: direction/value-in-text-printed-as-written-before-a-percent-line-with-its-value-kept]
+[fixture: direction/value-after-a-comment-line-before-a-percent-line-kept]
+[fixture: direction/value-after-a-directive-before-a-percent-line-kept]
+[fixture: direction/value-that-a-tilde-word-keeps-before-a-percent-line-kept]
+[fixture: direction/value-that-a-tilde-word-keeps-before-a-percent-line-with-its-value-kept]
+[test: ER: keeps a direction line that starts with %% where the direction line before stands on a line that starts with U+2028]
+[test: ER: puts a direction line that starts with %% on a line of its own where it gives the value of a direction line on a line that starts with U+2028]
 
 ### 空行
 
@@ -1991,25 +2188,175 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/text-both-sides-inner-whitespace-kept]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
+値が使われる向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
+後ろの文字列が、次の U+2028、U+2029、改行までに `direction` を持ち、
+その後の値を mermaid.js が行の値より先に試す場合です。
+`direction` と値の間の空白が改行、U+2028、U+2029 を含んでいても同じです。
+ディレクティブは除いて読みます。
+mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の順に試し、
+行にあるもののうち最初の値が向きになります。
+この文字を空白に替えると、`direction LR`、U+2028、
+`[direction TB]` は向きが `TB` になります。
+
+[test: U+2028 in a direction line before a value that is tried first, in an ER diagram]
+[test: U+2029 in a direction line before a value that is tried first, in an ER diagram]
+[test: U+2028 in a direction line before `BT`, in an ER diagram]
+[test: U+2028 in a direction line before `RL`, in an ER diagram]
+[test: U+2028 in a direction line before a value in lower case, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after another U+2028, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` that holds a directive, in an ER diagram]
+[test: U+2028 in a direction line before a value that is tried later, in an ER diagram]
+[test: U+2028 in a direction line before the same value, in an ER diagram]
+[test: U+2028 in a direction line before a value past the next U+2028, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after a U+2029, in an ER diagram]
+[test: U+2028 in a direction line before a value past the next U+2029, in an ER diagram]
+[test: U+2028 in a direction line before a value past the next line break, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph before a value that is tried first, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after a line break, in an ER diagram]
+
+向きの指定の行の値が使われるのは、図の、またはその行がある subgraph の文の中で、
+後に別の向きの指定の行がない場合です。
+入れ子の subgraph の行は数えません。
+`%%` で始まり、それだけの行に印字してコメントになる向きの指定の行も、
+数えません（[1 行に 1 文](#1-行に-1-文)を参照）。
+そのように印字するのが、空白を印字すると前の行がその値になるためである場合、
+前の行は空白で印字します。
+ほかの行には当たりません。
+
+[test: U+2028 in a direction line that another follows, in an ER diagram]
+[test: U+2028 in a direction line that follows another, in an ER diagram]
+[test: two direction lines with a U+2028 that a third follows, in an ER diagram]
+[test: U+2028 in a direction line that another with a U+2028 follows, in an ER diagram]
+[test: U+2028 in a direction line that another follows in its subgraph, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph that one outside it follows, in an ER diagram]
+[test: U+2028 in a direction line that only one in a subgraph follows, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph that only one in a nested subgraph follows, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph before one with the same id, in an ER diagram]
+[test: U+2028 in a direction line before a `%%` line that is printed as a comment, in an ER diagram]
+[test: U+2028 in a direction line before a `%%` line that stays on its line, in an ER diagram]
+[test: ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before]
+
+`direction` と値の間が 1 行に印字されない場合も当たりません。
+コメント行がある場合や、ディレクティブの横に改行がある場合です。
+残る U+2028 か U+2029 がある場合も当たりません。
+最初の `direction` から読む行は、
+それを越えて後の `direction` に届かないためです。
+ディレクティブの中の改行は数えません。
+mermaid.js は行を読む前にディレクティブを取り除くためです。
+横の U+2028、U+2029 とともに空白で印字する改行は、行を止めません。
+
+[test: U+2028 in a direction line after a kept U+2028 before its value, in an ER diagram]
+[test: U+2028 in a direction line after a comment line before its value, in an ER diagram]
+[test: U+2028 in a direction line after a U+2028 and a line break before its value, in an ER diagram]
+[test: U+2028 in a direction line after a line break before its value, in an ER diagram]
+[test: U+2028 in a direction line after a directive and a line break before its value, in an ER diagram]
+[test: U+2028 in a direction line after a U+2029, a directive, and a line break before its value, in an ER diagram]
+[test: U+2028 in a direction line after a directive before its value, in an ER diagram]
+[test: U+2028 in a direction line after a directive that holds a line break before its value, in an ER diagram]
+[test: U+2029 in a direction line after a line break that a semicolon keeps before its value, in an ER diagram]
+
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
+ただし、下で述べるとおり、1 行にすると別の向きになる所と、
+文が後の行を取り込む所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: direction/value-on-next-line-joined]
 [corpus fixture: er/lex-direction-value-next-line]
 
-コメント行か、行の始めのディレクティブがある方向の行は改行を残し、
+`direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
+値から次の U+2028、U+2029、改行までの文字列に、`direction` と、
+その行の値より先に mermaid.js が試す値が続いている所です。
+2 つの間の空白に改行、U+2028、U+2029 があっても同じです。
+ディレクティブは除いて読みます。
+残した行は通常の継続の字下げにし、行末の空白とタブは付けません。
+`direction`、改行、`LR direction TB` は 2 行で印字します。
+`direction LR direction TB` の向きが `TB` になるからです。
+後の行が `TB direction LR` なら 1 行につなぎます。
+
+[fixture: direction/value-before-one-tried-first-kept]
+[fixture: direction/value-before-one-tried-later-joined]
+[fixture: direction/values-before-ones-tried-first-in-subgraphs-kept]
+[fixture: direction/values-before-ones-tried-later-in-subgraphs-joined]
+[fixture: direction/value-before-one-tried-first-on-a-later-line-kept]
+[fixture: direction/value-before-one-tried-first-after-an-empty-line-kept]
+[fixture: direction/value-before-one-tried-first-with-a-directive-kept]
+[fixture: direction/value-before-one-tried-first-with-a-semicolon-kept]
+[fixture: direction/value-before-one-tried-first-after-a-description-block-kept]
+[fixture: direction/percent-value-before-one-tried-first-after-an-attribute-block-kept]
+[test: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in an ER diagram]
+[test: U+2029 past a `direction` with a value that is tried first on the line of the value, in an ER diagram]
+
+この行が向きを決めない所では、向きのためには改行を残しません。
+図の文、またはその行を持つ subgraph の文の中で、別の方向の行が後に続く所と、
+この行が `%%` で始まり、コメントとして印字される所です。
+最後の方向の行は、`%%` で始まるときも向きを決めます。
+それがないと向きが変わる所では、前の文の行に残るからです。
+詳しくは [1 行に 1 文](#1-行に-1-文) にあります。
+
+[fixture: direction/value-that-a-later-direction-follows-joined]
+[fixture: direction/value-before-a-percent-line-with-its-value-joined]
+[fixture: direction/value-before-a-percent-line-with-the-joined-value-joined]
+[fixture: direction/value-before-a-percent-line-with-a-third-value-joined]
+[fixture: direction/value-before-a-percent-line-on-a-semicolon-line-joined]
+[fixture: direction/percent-value-before-one-tried-first-that-is-a-comment-joined]
+[fixture: direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
+
+1 行にすると値の行の `direction` が後の行を取り込む所でも、
+`direction` と値の間の改行は残します。
+その `direction` と後の行の値との間が空白とコメント行だけで、その値が、
+大文字小文字を問わず、文の値と同じか、mermaid.js が先に試す値であり、
+文の値とその `direction` の間に U+2028 も U+2029 もない所です。
+ディレクティブと、無視される `;` は除いて読みます。
+1 行にすると、mermaid.js は後の行の値を向きとして読み、
+その行の残りも一緒に取り込むので、その行が述べる内容が失われるか、
+向きが変わります。
+最後でない文も含め、どの向きの指定の文も同じです。
+`%%` で始まり、コメントとして印字される行は、後の行を取り込まないので、
+つなぎます。
+`direction`、改行、`LR direction`、改行、`LR` で始まる関係なら改行を残します。
+`LR direction` の所が `TB direction` なら 1 行につなぎます。
+mermaid.js が `TB` を先に試すからです。
+
+[fixture: direction/value-before-a-later-line-with-the-same-value-kept]
+[fixture: direction/value-before-a-later-line-with-the-same-value-in-lower-case-kept]
+[fixture: direction/value-before-a-later-line-with-one-tried-first-that-a-direction-follows-kept]
+[fixture: direction/value-before-a-later-line-with-one-tried-later-joined]
+[fixture: direction/value-before-the-same-value-after-an-empty-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-comment-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-directive-line-kept]
+[fixture: direction/value-before-the-same-value-after-an-ignored-semicolon-kept]
+[fixture:
+direction/value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture: direction/value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
+[fixture: direction/value-before-text-and-a-later-line-with-the-same-value-joined]
+[fixture: direction/value-before-a-direction-at-the-end-of-the-text-joined]
+[fixture: direction/percent-value-before-a-later-line-with-the-same-value-kept]
+[fixture: direction/percent-value-before-a-later-line-with-the-same-value-that-is-a-comment-joined]
+[test: U+2028 past the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
+[test: U+2029 past the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
+[test: U+2028 before the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
+[test: U+2029 before the `direction` that ends the line of the value, before a later line with that value, in an ER diagram]
+
+コメントか、行の始めのディレクティブがある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
-[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
-を参照してください。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
 [sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
+行の終わりのディレクティブの後の改行も残します。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたまま残します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 
 [fixture: direction/directive-and-comment-line-kept]
 [fixture: direction/comment-and-empty-line-kept]
+[fixture: direction/directive-at-line-end-kept]
+[test: an empty line after a comment line after U+2028 after direction, and the rest of the statement on the next line]
+[test: an empty line after a comment line after U+2029 after direction, and the rest of the statement on the next line]
 
 入力
 ([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
@@ -2258,16 +2605,16 @@ erDiagram
 
 ### アクセシビリティの文
 
-説明ブロックの後で行の規則が無視する `;` があっても、
-コロンを使う 1 行の形にでき、書かれた `;` は説明の後に残します。
-文を区切るものでも文を終えるものでもない `;` のある行は、
-その `;` を元の場所に残します。
-詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
-ブロックは、例が書くコロンの 1 行の形で印字します。
-詳しくは [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)
-を参照してください。
+[行の規則](./compatibility.ja.md#-を含む行)は、`accDescr {style:#x};` でも、
+それを
+[コロンを使う 1 行の形](./compatibility.ja.md#1-行の説明ブロック)で印字した
+`accDescr: style:#x;` でも、`;` を無視します。
+`A["style:"]accDescr{# d};` では、
+`accDescr:` の後の空白で `style:` の `:` と `#` が離れ、説明に `;` が入ります。
+そこで、行全体を書かれたままにします。
 
 [fixture: accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: accessibility-statements/block-opening-gap]
 
 `accTitle` と `accDescr` の `:` は、キーワードに接し、後に空白 1 つを置きます。
 キーのコロンがそうだからです。
@@ -2340,6 +2687,10 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
+`subgraph` の外では、
+テキストの各行の末尾の空白とタブを落とします（残る所は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます）。
 固定した版の Db は行末の空白とタブを持ちます。
 `x`、空白 2 つ、改行、`y` は、`x`、改行、`y` と accDescr が違います。
 規則 1 は、テキストの行の間の改行を残します。
@@ -2349,7 +2700,7 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 ただし、subgraph のノードがそれを持つ所は、下で述べるとおりです。
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
+最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 閉じ括弧の前に空白を重ねても区切りは変わらず、
 余分な空白が誤って残ったように見えるためです。
@@ -2369,7 +2720,7 @@ mermaid.js がディレクティブを取り除いても、その前の空白は
 それらは落とします。
 テキストの行の間にあるコメント行は、そこに置きます。
 mermaid.js が字下げごと取り除くからです。
-最後のテキスト行の行末の空白は、上と同じく落とすか、
+最後のテキスト行の行末の空白とタブは、上と同じく落とすか、
 同じ行に閉じ括弧が続くときは空白 1 つで印字します。
 ただし、2 行目以降が `*` で始まるディレクティブは例外で、
 その行の先頭の空白が変わります。
@@ -2669,15 +3020,52 @@ accTitle: direction BT
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-整形器はそれを落とします。
-ほかの行の行末では、no-break space と U+3000 は、
+`subgraph` の中の説明ブロックが波括弧を残すときは、
+その空白の連なりを書かれたまま残します。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
+最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[test: accessibility blocks: er runs before an ignored semicolon that text follows]
+[test: accessibility blocks: er runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: er runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: er no-break space before a comment line stays]
+[test: accessibility blocks: er no-break space before a directive line after text stays]
+[test: accessibility blocks: er no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: er no-break space on the line of the brace before a comment line]
+[fixture: accessibility-statements/block-run-before-ignored-semicolon]
 [fixture: accessibility-statements/block-trailing-whitespace]
 [fixture: accessibility-statements/block-trailing-tab]
 [fixture: accessibility-statements/block-trailing-before-comment-line]
@@ -2686,7 +3074,13 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: accessibility-statements/block-trailing-semicolon]
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: er no-break-space-at-line-ends]
+[test: accessibility blocks: er line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: er line-separator-after-the-opening-brace]
 [test: accessibility blocks: er whitespace-before-line-separators-kept]
+[test: accessibility blocks: er whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: er run-before-a-directive-in-a-subgraph-kept]
+[test: accessibility blocks: er line joined by a comment line keeps its spaces]
+[test: accessibility blocks: er line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -3073,6 +3467,12 @@ ER 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
 
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 色の後ろに空白を挟んで文字が続く場合は、書かれたまま残します。
 `style A fill:#F9F ab` は `style A fill: #F9F ab` と印字します。
 mermaid.js は ER 図のスタイルを空白なしで読むので、
@@ -3315,16 +3715,51 @@ erDiagram
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
+削除する `;` が最後のスタイルより後の行にある場合、その間のコメント行は、
+文の後に残します。
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/class-def-comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-lines-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/empty-lines-around-a-comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-at-end-of-text]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-in-subgraph]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-semicolon-on-the-line]
+[test: ER: keeps U+2029 at the end of a comment line before the `;` that a style statement drops]
+
+最後のスタイルとその `;` の間に、ディレクティブとコメント行の両方がある場合は、
+その間の内容と `;` を書かれたまま残します。
+文はスタイルも書かれたまま残します。
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-before-a-comment-line-before-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-a-directive-before-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-before-semicolon-kept]
+
 空の説明ブロックも通常の配置に従い、スタイルの終端は削除します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
 文に `#` がない場合は、文を終える `;` の単位も、直前の空白と一緒に削除します。
+ただし、最後のスタイルに接するほかの空白（たとえばノーブレークスペース）は、
+`;` が終えない文と同じく残します。
 [flowchart](./flowchart.ja.md#セミコロン) と
 [swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators]
+[test: ER: keeps a no-break space that touches the last style before the dropped `;`]
+[test: ER: keeps U+3000 that touches the last style before the dropped `;`]
+[test: ER: drops a no-break space after a space before the dropped `;`]
 
 最後のスタイルとその単位の間のディレクティブが、
 スタイルと互いに接しているときは、ディレクティブはそのまま残し、
@@ -3338,6 +3773,41 @@ erDiagram
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
+
+そのディレクティブのうち最後のものに、`;` の手前で、
+ノーブレークスペースや U+2028 のような、
+空白とタブと改行以外の空白が接するときは、`;` とスタイルを書かれたまま残します。
+
+[test: ER: keeps a no-break space after a directive and the `;` of a style]
+[test: ER: keeps U+2028 after a directive and the `;` of a style on the same line]
+
+削除する `;` が後の行にある場合、
+そのディレクティブのうち最後のものから `;` までの空白と改行は、
+`;` と一緒に削除します。
+行末に残すと、次の行がスタイルの一部になるためです。
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/class-def-directive-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/two-directives-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/multi-line-directive-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-empty-lines-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-holding-a-semicolon-then-empty-line-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-and-comment-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-and-directive-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-at-end-of-text]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-in-subgraph]
+[test: ER: drops U+2028 after a directive with the `;` on a later
+line]
 
 そのディレクティブのどれかの前に空白があるときは、
 その間の内容と `;` を書かれたまま残します。
@@ -3354,6 +3824,8 @@ semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-uni
 `#f00;` は実体参照なので、終端を削除すると図が変わるためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-hex-color-kept]
 
 同じ行でセミコロンの後にディレクティブが続く場合は、`;` に接していても、
 `;` を保ちます。
@@ -3379,6 +3851,63 @@ semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-uni
 を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
+
+`;` だけが `direction` とその値を 1 つの方向の行にしないでいる所でも、
+`;` を残します。
+`;` の前の文字が `direction` で終わり (間に空行、コメント行、
+ディレクティブがあっても同じです)、後の行に `TB`、`BT`、`RL`、`LR` が続く形で、
+どれも大文字小文字を区別しません。
+mermaid.js は `style A x:y,:direction;`、改行、
+`LR` を style と次の文として読み、`;` がないと方向の指定として読んで、
+スタイルが失われます。
+`direction` より前にあって印字に残る U+2028 や U+2029 は、
+その文の前のほうの行にあっても、方向の行が届く範囲をそこで切ります。
+そのため、書かれたとおりに印字する行を除き、そこでは `;` を削除します。
+`,` の直後の空白にあり、後にコメントもディレクティブも続かないその文字は、
+スタイルの空白の整形が落とすので、数えません。
+最初のスタイルの前の空白にある文字も、
+その空白にコメントもディレクティブもなければ、同じく落とすので、数えません。
+ディレクティブやコメントの中の文字も、mermaid.js が行を読む前に取り除くので、
+数えません。
+コメントやディレクティブのそばで印字に残る文の改行も、その範囲をそこで切ります。
+改行の後の行は style のコンテキストのまま続き、
+mermaid.js はそこで方向の行を読まないからです。
+`style A x:y,`、空白、改行、コメントの行、`:direction;`、改行、`LR` は、
+`;` を削除して印字します。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-on-a-later-line-between-direction-and-value-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/class-def-semicolon-on-a-later-line-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-after-empty-lines-between-direction-and-value-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-after-a-comment-line-between-direction-and-value-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-after-a-directive-line-between-direction-and-value-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-on-a-later-line-without-a-direction-value-dropped]
+[test: ER: keeps the `;` of a style between a direction and its value]
+[test: ER: keeps the `;` of a style before a lower case direction value]
+[test: ER: keeps the `;` of a style that ends with direction after U+2028 after a `,`]
+[test: ER: keeps the `;` of a classDef with U+2028 between the direction and the `;`]
+[test: ER: keeps the `;` of a style with a space before it between a direction and its value]
+[test: ER: keeps the `;` of a style with a directive before it between a direction and its value]
+[test: ER: keeps the `;` of a style before empty lines and a direction value]
+[test: ER: keeps the `;` of a style before a comment line and a direction value]
+[test: ER: drops the `;` of a style where U+2028 inside a style stops the direction line]
+[test: ER: drops the `;` of a style where no direction value follows]
+[test: ER: keeps the `;` of a style whose directive holds U+2028]
+[test: ER: drops the `;` of a style where U+2028 and a directive after a `,` stay]
+[test: ER: drops the `;` of a style where U+2029 and a directive after a `,` stay]
+[test: ER: drops the `;` of a classDef where U+2028 and a directive after a `,` stay]
+[test: ER: drops the `;` of a style where U+2028 and a directive stay on the line of the `;`]
+[test: ER: drops the `;` of a style where U+2028 after a directive stays]
+[test: ER: keeps the `;` of a style where the statement before it holds U+2028]
+[test: ER: drops the `;` of a style where a comment line keeps the line break before the direction]
+[test: ER: drops the `;` of a style where a comment line that ends with U+2028 keeps the line break]
+[test: ER: drops the `;` of a classDef where a comment line keeps the line break before the direction]
+[test: ER: drops the `;` of a style where a directive line keeps the line break before the direction]
+[test: ER: keeps the `;` of a style after U+2028 on a line printed as written]
+[test: ER: keeps the `;` of a style with U+2028 before the first style]
+[test: ER: keeps the `;` of a classDef with U+2028 before the first style]
+[test: ER: keeps the `;` of a style with U+2028 after style]
+[test: ER: keeps the `;` of a style with U+2028 before the first style on a line that a quoted `;` keeps together]
+[test: ER: drops the `;` of a style where a directive before U+2028 before the first style stays]
 
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
@@ -3484,10 +4013,26 @@ mermaid.js はコメント行を、
 間にそのほかの空白があるときも同じで、どちらもない文として印字します。
 `style A fill:red`、U+2028、`;` は、後ろに文、コメント行、
 テキストの終わりのどれが続いても、`style A fill: red` と印字します。
+引用符の中の `;` が行の文をまとめて残すときのように、
+文がスタイルを書かれたまま残す行でも同じです。
+そのような行では、`;` が終えない style は、コメント行の前でも、
+その文字を残します。
 
 `;` とコメント行の間の指令の行は、コメント行とともに取り除かれるので、
 何も変えません。
 
+[test: ER: drops U+2028 with the `;` of a style on a line that a quoted `;` keeps together]
+[test: ER: drops U+2029 with the `;` of a classDef whose style holds another U+2028]
+[test: ER: drops U+2028 with the `;` of a classDef with a directive inside its style]
+[test: ER: drops U+2028 with the `;` before an empty line that follows the comment line]
+[test: ER: drops U+2029 with the `;` on a kept line without a comment line]
+[test: ER: drops U+2029 with the `;` on a kept line before a comment line at the end of the text]
+[test: ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops]
+[test: ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops with U+2029]
+[test: ER: keeps U+2029 at the end of a style without `;` on a line that a quoted `;` keeps together]
+[test: ER: prints U+2029 at the end of a style once before a comment line]
+[test: ER: prints U+2028 at the end of a classDef once before a comment line]
+[test: ER: prints U+2029 at the end of a style once before an empty line and a comment line]
 [fixture: semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: ER direct comments] [test: ER two comment lines]
 [test: ER empty lines before comments] [test: ER directives on comment lines]
@@ -3510,7 +4055,7 @@ mermaid.js はコメント行を、
 [test: ER a vertical tab and a form feed after U+2028 go with the terminator before a comment line and a statement]
 [test: ER a style terminator after U+2028 or U+2029 is dropped with the character before a statement and at the end of the text]
 
-`;` が style を終えないときも同じです。
+ほかの行では、`;` が style を終えないときも同じです。
 style を終える U+2028 か U+2029 は、その後ろから行末までの空白、タブ、垂直タブ、
 改ページとともに落とし、`style A fill:red`、U+2028、
 改行は `style A fill: red` と印字します。
@@ -3720,10 +4265,76 @@ mermaid.js が複数行にわたって読む文は、改行が、
 [fixture: multi-line-statements/direction-value-joined]
 [fixture: multi-line-statements/style-over-lines-joined]
 
+`direction` と値の間の改行は、1 行にすると別の向きになる所と、
+文が後の行を取り込む所では残します。
+詳しくは [方向](#方向) にあります。
+
+[fixture: direction/value-before-one-tried-first-kept]
+
+属性ブロックの `~` の語が改行を越えて伸びる所でも、改行を残します。
+mermaid.js はこの語を、空白も含めて、改行、U+2028、
+U+2029 より前の最後の `~` まで読みます。
+そのため `erDiagram\nA {\nList~int~\na "x~"\n}\n` で `List~int~` と `a`
+をつなぐと、`List~int~ a "x~"` が 1 語になり、
+mermaid.js はこのテキストを拒否します。
+行は先頭から順につなぎます。
+改行より前に始まる語が、次の行で後に続く `~` を取り込む所では、
+その改行を残すので、語は元の所で終わります。
+その `~` は、語が始まる属性の中か、1 行に残る行の後ろの方にあります。
+1 行に残る行は、[`;` を含む行](./compatibility.ja.md#-を含む行) のとおりです。
+次の行の `accTitle:` の値が、その行の属性の後ろに来るのが、その例です。
+そのような `~` が続かない所では、改行をつなぎます。
+前で語がすでに終わる所でも、つなぎます。
+語を終えるのは、1 行に残らない行の文の前に整形ツールが入れる改行、前に残る改行、
+U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）。
+そのような語は、数行にわたって書かれた空でない属性ブロックや、
+数行にわたって書かれた本文のある `accDescr` ブロックを越えません。
+それらの改行の 1 つが残るか、後ろに続くものが別の行に行くためです。
+`{}` にすると語が伸びる所では、
+空の `accDescr` ブロックと空の属性ブロックは波括弧を 2 行に分けたまま残し、
+`:` の形にすると伸びる所では、`accDescr` ブロックはブロックのままにします。
+
+[fixture: multi-line-statements/tilde-word-break-in-attribute-kept]
+[fixture: multi-line-statements/tilde-word-break-before-the-tilde-line-kept]
+[fixture: multi-line-statements/tilde-word-break-without-a-later-tilde-joined]
+[fixture: multi-line-statements/tilde-word-break-before-the-next-attribute-joined]
+[fixture: multi-line-statements/tilde-word-break-between-attributes-on-a-semicolon-line-kept]
+[fixture: multi-line-statements/tilde-word-break-after-a-directive-kept]
+[fixture: multi-line-statements/tilde-word-acctitle-value-kept]
+[fixture: multi-line-statements/tilde-word-accdescr-value-kept]
+[fixture: multi-line-statements/tilde-word-break-before-the-colon-kept]
+[fixture: multi-line-statements/tilde-word-empty-accdescr-block-kept]
+[fixture: multi-line-statements/tilde-word-empty-accdescr-block-before-a-split-line-joined]
+[fixture: multi-line-statements/tilde-word-block-over-lines-before-the-tilde-line-joined]
+[fixture: multi-line-statements/tilde-word-block-on-one-line-before-the-tilde-line-kept]
+[fixture: multi-line-statements/tilde-word-block-with-its-brace-on-the-next-line-before-the-tilde-line-joined]
+[fixture: multi-line-statements/tilde-word-empty-attribute-block-over-lines-before-the-tilde-line-joined]
+[fixture: multi-line-statements/tilde-word-direction-after-a-block-before-a-tilde-joined]
+[fixture: multi-line-statements/tilde-word-direction-after-an-attribute-kept]
+[fixture: multi-line-statements/tilde-word-empty-attribute-block-before-a-tilde-on-its-closing-line-kept]
+[fixture: multi-line-statements/tilde-word-attribute-block-of-a-directive-before-a-tilde-on-its-closing-line-kept]
+[fixture: multi-line-statements/tilde-word-break-before-the-braces-of-an-empty-accdescr-block-kept]
+[fixture: multi-line-statements/tilde-word-directive-in-an-empty-accdescr-block-kept]
+[fixture: multi-line-statements/tilde-word-braces-on-lines-of-their-own-before-the-description-kept]
+[fixture: multi-line-statements/tilde-word-braces-of-the-later-of-two-empty-blocks-kept]
+[fixture: multi-line-statements/tilde-word-accdescr-block-after-an-empty-block-kept]
+[fixture: multi-line-statements/tilde-word-accdescr-block-before-a-statement-on-its-closing-line-kept]
+[fixture: multi-line-statements/tilde-word-empty-block-after-braces-on-a-line-kept-as-written-joined]
+[fixture: multi-line-statements/tilde-word-empty-block-before-a-statement-on-a-new-line-joined]
+[fixture: multi-line-statements/tilde-word-empty-block-after-an-accdescr-block-with-a-directive-joined]
+[test: U+2028 after a line break of an ER attribute whose comment holds `~`]
+[test: U+2028 ending an ER attribute name before a line break and a `~`]
+[test: U+2028 in an ER attribute before a directive that ends a line and a `~`]
+[test: U+2028 before the colon of an accTitle whose value on the next line holds `~`]
+[test: U+2029 inside an empty attribute block before a `~` on its closing line]
+[test: U+2029 in an ER attribute before a direction line that takes `~`]
+[test: U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`]
+
 コメント行か、行の始めのディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
+行の終わりのディレクティブの後の改行は、方向の行と、
+上の `~` の語が越えて伸びる所を除いて、つなぎます。
+詳しくは [方向](#方向) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 各隙間の最初の改行の前の空白は保ちます。
@@ -3749,10 +4360,15 @@ mermaid.js が複数行にわたって読む文は、改行が、
 mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所では、
 例外の種類が変化を許すのでなければ、配置を書かれたまま残します。
 コメントで結合される領域は、それがつなぐ行を原文のまま残します（下を参照）。
+ただし、
+エンティティの開始行の `{` までの部分を
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+が整形する場合は除きます。
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
-それ以外の改行は、`;` を含む文でも通常どおりつなぎます。
+上の `~` の語の場合を除き、それ以外の改行は、
+`;` を含む文でも通常どおりつなぎます。
 `classDef` 文や `style` 文の `:` がすべてスタイルの `:` のときは、つないだ行を、
 印字する形、つまりそれぞれの `:` の後に空白がある形で読みます。
 行の規則はその行のどの `;` も無視しないので、
@@ -3763,6 +4379,31 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [fixture: multi-line-statements/semicolon-spaced-colon-joined]
 [fixture: multi-line-statements/colon-in-value-kept]
 [fixture: multi-line-statements/semicolon-joined-styles-formatted]
+[test: er: an entity opening before a comment region]
+
+行をつなぐと最初の行が方向の行になる文も、書かれたまま残します。
+mermaid.js は `classDef` 文や `style`
+文の後の行のスタイルをスタイルとして読みますが、`direction` と `TB`、`BT`、
+`RL`、
+`LR`（大文字小文字を区別しません）が文の始まる行に並ぶと方向の指定として読み、
+スタイルが失われます。
+そのため `classDef c x:y, `、改行、`:direction LR` はそのまま残ります。
+スタイルの中にあって `direction` より前にある U+2028 や U+2029 は、
+方向の行が届く範囲をそこで切るので、その行はつなぎます。
+スタイルの前にある文字は、つなぐときに落ちるので、何も切りません。
+ただし、スタイルの前の空白にコメントやディレクティブがあるときは、
+その文字は印字に残り、同じく届く範囲を切ります。
+
+[test: ER: keeps a classDef over lines as written where one line would be a direction line]
+[test: ER: keeps a style over lines as written where one line would be a direction line]
+[test: ER: keeps a classDef over lines as written where U+2028 stands before the style with the direction]
+[test: ER: keeps a classDef over lines as written where the direction value stands on the next line]
+[test: ER: keeps a classDef over lines as written in a subgraph]
+[test: ER: keeps a classDef over lines as written before a lower case direction value]
+[test: ER: joins a classDef where U+2028 inside a style stops the direction line]
+[test: ER: joins a classDef where no direction value follows the direction]
+[test: ER: joins a style where U+2028 after a directive stays before the style with the direction]
+[test: ER: joins a style where U+2028 before a directive stays before an earlier style]
 
 改行が残る文は、2 つのスタイルの間のコンマの後ろにある空白、タブ、
 ノーブレークスペース、U+3000 の連なりと、コンマの前にある空白とタブの連なりを、
@@ -4104,6 +4745,20 @@ U+2028 や U+2029 を含む空白は、トークンの間で、
 [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
 書かれたまま残し、それを含む名前も同じです。
 ER 図では、空白そのものを読む規則を除き、これらは名前の文字です。
+別々の行に移る 2 つの文の間にディレクティブやコメントがないときは、空白、タブ、
+改行は残さず、U+2028 か U+2029 は残します。
+この文字は 2 つ目の文の行の先頭、字下げの後に置き、この文字の後に空白、タブ、
+改行があるときは、2 つの文の間の、自分だけの行に置きます。
+
+[test: ER: U+2028 between two entities]
+[test: ER: a space and U+2028 between two entities]
+[test: ER: U+2028 and a space between two entities]
+[test: ER: U+2028 and a line break between two entities]
+[test: ER: U+2029 between two entities]
+[test: ER: U+2028 and a tab between two entities]
+[test: ER: a tab and U+2028 between two entities]
+[test: ER: a line break and U+2028 between two entities]
+
 ER 図のエンティティの名前の中の U+2028 は、書かれたまま残します。
 U+2028 を消すと、
 対象にするどの版でも描画が変わります（詳しくは
@@ -4125,6 +4780,73 @@ U+2028 を空白に置き換えると、
 [test: U+2028 in the text after a direction]
 [test: U+2028 inside an attribute name]
 [test: ER: a U+2028 inside the name of an entity]
+
+U+2028 や U+2029 を含む空白は、空白に置き換えるか取り除くと、
+属性ブロックの `~` の語が先まで伸びる所でも、書かれたまま残します。
+mermaid.js は、この語を、改行、U+2028、U+2029 の手前にある最後の `~` まで、
+空白も含めて 1 つに読みます。
+そのため、`erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n` は、
+行が `;` のために 1 行に残るので（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）、
+空白にすると 2 つの属性が 1 つになります。
+
+[test: U+2028 between two ER attributes whose types hold `~` on a line with a `;`]
+[test: U+2029 between two ER attributes whose types hold `~` on a line with a `;`]
+[test: U+2028 between two ER attributes of a block over several lines whose types hold `~`]
+
+残すのは、その空白の前でこの語が始まり、語が印字される行で、
+語より後ろに `~` がある場合です。
+その行には、語が始まる属性の残りが、整形が属性の中に残す改行まで入ります。
+属性より後ろがその行に入るのは、属性が終わる行が 1 行に残り、
+`~` を印字し始める行も 1 行に残る場合だけです。
+`~` を含む属性や文は、それが始まる行から印字します。
+`{` の後、`accTitle` 文のコロンの前後、空の `accDescr` ブロックの中の隙間も、
+同じ場合に残します。
+整形が取り除ける改行は、ここでは印字する行を終えません。
+そのうちどれをこの語のために残すかは、
+U+2028 と U+2029 の後に決めます（[複数行の文](#複数行の文)を参照）。
+
+[test: U+2028 before an ER attribute comment that is one `~` after a type with `~`]
+[test: U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches]
+[test: U+2028 after an ER attribute type with `~` on a line that is not kept]
+[test: U+2028 before the colon of an accTitle that a `~` word of an ER block reaches]
+[test: U+2028 after the colon of an accTitle that a `~` word of an ER block reaches]
+[test: U+2028 in an empty accDescr block that a `~` word of an ER block reaches]
+[test: U+2028 in an ER attribute over lines whose comment holds `~`]
+[test: U+2028 before an empty accDescr block over lines that a `~` word of an ER block reaches]
+[test: U+2028 in an ER attribute over lines whose last line holds a `;` and a later `~`]
+[test: U+2028 in an ER attribute over lines before an accTitle with `~` on its last line]
+[test: U+2028 in an ER attribute before a later attribute over lines that holds `~`]
+[test: U+2028 in an ER attribute before a directive that ends a line and a `~`]
+[test: U+2028 in an ER attribute before a directive line and a `~`]
+[test: U+2028 before a line break that the printer keeps in an ER attribute]
+
+本文のある `accDescr` ブロックは、この語が本文まで伸びる所では、
+波かっこの形のまま残します。
+ほかの所で書き換える `:` の行は、本文の前に改行、U+2028、
+U+2029 を持たないからです。
+
+[test: U+2028 around the text of an accDescr block that a `~` word of an ER block reaches]
+[fixture: er/accessibility-statements/block-after-a-tilde-type-on-its-line-kept]
+[fixture: er/accessibility-statements/block-before-a-tilde-on-the-next-line-written-as-a-line]
+[fixture: er/accessibility-statements/block-before-a-tilde-label-on-its-closing-line-written-as-a-line]
+
+次の場合は、ほかの同じ空白と同じに印字します。
+後ろに `~` がない場合、語と、空白か後ろの `~` との間で整形が改行する場合、
+前の `~` で語が始まらない場合（ブロックの外の名前の中の `~` と、
+コメントの中で空白より後の `~`）、
+名前や文字列の中の U+2028 や U+2029 がすでに語を終わらせる場合です。
+mermaid.js が読む前に取り除くディレクティブの中の `~` は、数えません。
+
+[test: U+2028 after an ER type with `~` that no `~` follows]
+[test: U+2028 before an ER attribute name whose next attribute holds `~`]
+[test: U+2028 in the last ER attribute of a block before an accTitle that holds `~`]
+[test: U+2028 before an ER statement that the printer moves off the line of a `~` word]
+[test: U+2028 before an ER attribute whose only later `~` is in a directive]
+[test: U+2028 after an ER entity name in quotes with `~` outside a block]
+[test: U+2028 after an ER attribute comment with `~` after a space]
+[test: U+2028 after a U+2028 in an ER attribute name that ends a `~` word]
+[test: U+2028 after a U+2028 in an ER attribute comment that ends a `~` word]
 
 実体のヘッダー、subgraph のヘッダー、クラス定義で、
 U+2028 や U+2029 の後にコメント行がある範囲は、

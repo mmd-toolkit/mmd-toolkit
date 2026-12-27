@@ -91,6 +91,14 @@ statements-one-per-line/semicolon-line-alone-dropped] [fixture:
 directives/directive-after-the-header-then-statement] [fixture:
 statements-one-per-line/directive-between-two-statements-moves-with-the-next]
 
+A line that holds a `;` outside closed directives that stays and separates no
+statements, such as one in a string, keeps its statements and its `;`, as
+`x-axis "a;" [b] y-axis c` does (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture: statements-one-per-line/semicolon-line-kept] [fixture:
+statements-one-per-line/semicolon-inside-a-directive-split]
+
 A statement is not moved when a `;` of its line is read by the line rule of
 mermaid.js: it removes the last `;` of a line that holds `style` or `classDef`,
 a later `:`, a `#` after that with no whitespace between them, and a later `;`.
@@ -577,16 +585,19 @@ in quotes where they are one word, and a category is printed without quotes
 where it is one word, as the examples in the documentation of mermaid.js write
 them (see [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `title Sales` is printed `title "Sales"`, and `x-axis ["a", "b"]` is printed
-`x-axis [a, b]`. A word is ASCII letters, digits, `_`, and `-` with no space.
-mermaid.js drops the spaces of a text without quotes (`a b` is the text `ab`),
-so `"a b"` and `a b` are not the same text, and a text of several words stays as
-written, with quotes or without. A category in quotes keeps its quotes where the
-lexer would read part of the text as a unit of its own: a keyword (`title`,
-`xychart-beta`, `xychart`, `x-axis`, `y-axis`, `line`, `bar`, where no letter,
-digit, or `_` follows it) or an orientation (`vertical`, `horizontal`) that
-starts the text or follows a digit, a `_`, or a `-`, in any case. So `"line"`
-and `"a-line"` stay in quotes, and `"line1"` and `"Barcelona"` lose them. The
-title of a bar is printed in quotes as the title of a line is (see
+`x-axis [a, b]`. A text also stays without quotes where mermaid.js would read an
+added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). A word is ASCII
+letters, digits, `_`, and `-` with no space. mermaid.js drops the spaces of a
+text without quotes (`a b` is the text `ab`), so `"a b"` and `a b` are not the
+same text, and a text of several words stays as written, with quotes or without.
+A category in quotes keeps its quotes where the lexer would read part of the
+text as a unit of its own: a keyword (`title`, `xychart-beta`, `xychart`,
+`x-axis`, `y-axis`, `line`, `bar`, where no letter, digit, or `_` follows it) or
+an orientation (`vertical`, `horizontal`) that starts the text or follows a
+digit, a `_`, or a `-`, in any case. So `"line"` and `"a-line"` stay in quotes,
+and `"line1"` and `"Barcelona"` lose them. The title of a bar is printed in
+quotes as the title of a line is (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
 title that touches a unit other than its keyword (the `a` of `x-axis a-1 --> 2`,
 whose `-1` is the start of the range), and a text on a line that the printer
@@ -861,15 +872,48 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops the other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. At the end of a line of text
+other than the last, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
-[fixture: accessibility-statements/block-trailing-whitespace] [fixture:
+[test: accessibility blocks: xychart runs before an ignored semicolon that text
+follows] [test: accessibility blocks: xychart runs before an ignored semicolon
+in a text of two lines] [test: accessibility blocks: xychart runs before an
+ignored semicolon that only a directive follows] [test: accessibility blocks:
+xychart no-break space before a comment line stays] [test: accessibility blocks:
+xychart no-break space before a directive line after text stays] [test:
+accessibility blocks: xychart no-break space in a block printed with the colon
+is left out] [test: accessibility blocks: xychart no-break space on the line of
+the brace before a comment line] [fixture:
+accessibility-statements/block-run-before-ignored-semicolon] [fixture:
+accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:
 accessibility-statements/block-trailing-before-comment-line] [fixture:
 accessibility-statements/block-trailing-before-directive-line] [fixture:
@@ -877,7 +921,12 @@ accessibility-statements/block-trailing-before-closed-directive] [fixture:
 accessibility-statements/block-trailing-semicolon] [fixture:
 accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: xychart no-break-space-at-line-ends] [test: accessibility blocks:
-xychart whitespace-before-line-separators-kept]
+xychart line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: xychart line-separator-after-the-opening-brace] [test: accessibility
+blocks: xychart whitespace-before-line-separators-kept] [test: accessibility
+blocks: xychart whitespace-at-the-end-of-the-text] [test: accessibility blocks:
+xychart line joined by a comment line keeps its spaces] [test: accessibility
+blocks: xychart line joined by a comment line before the brace]
 
 ### Empty description blocks
 
@@ -1345,8 +1394,28 @@ xychart
 
 U+2028 and U+2029 are whitespace between the units of an XY chart and characters
 of a string and of an accessibility text. Between statements they are a line
-break like any whitespace: the statements go to lines of their own. A gap inside
-a statement that holds one is printed as written, except where
+break like any whitespace: the statements go to lines of their own. Where the
+statements of a line stay on it instead, as on a
+[line that holds a `;`](./compatibility.md#lines-that-hold-a-) that separates no
+statements, such as one in a string, the gap between two of them is printed as
+one space, and stays as written where a space would change which `;` the line
+rule ignores or where it holds a directive. A line that is printed as written
+keeps its gaps too: `title "style:#x;"` followed by U+2028 and `bar [1]` stays
+as it is. A comment line after U+2028 or U+2029 can join its line to the next,
+and those lines are kept as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+
+[test: xychart: U+2028 between statements on lines of their own] [test: xychart:
+U+2028 after a `;` that separates statements] [test: xychart: U+2028 between
+statements of a line that holds a `;` in a string] [test: xychart: U+2028
+between statements where a space would change the ignored `;`] [test: xychart:
+U+2028 between statements after a directive on a line that holds a `;`] [test:
+xychart: U+2028 between statements of a line that a comment line joins to the
+next] [test: xychart: U+2028 between statements of a line printed as written]
+[test: xychart: U+2029 between statements of a line that holds a `;` in a
+string]
+
+A gap inside a statement that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
 are, since mermaid.js does not read them as whitespace in every rule (see
 [Line separators](./journey.md#line-separators)), and a string and a text keep

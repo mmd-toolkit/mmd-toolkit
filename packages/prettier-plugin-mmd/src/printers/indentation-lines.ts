@@ -134,6 +134,21 @@ export function findLeadingDirectives(
   return { directives, gaps, textStart }
 }
 
+/** The gaps of leading directives, shortened from the last one until they fit. */
+export function fitDirectiveGaps(
+  gaps: readonly number[],
+  column: number,
+): number[] {
+  const fitted = [...gaps]
+  let excess = fitted.reduce((sum, gap) => sum + gap, 0) - column
+  for (let index = fitted.length - 1; index >= 0 && excess > 0; index--) {
+    const cut = Math.min(fitted[index], excess)
+    fitted[index] -= cut
+    excess -= cut
+  }
+  return fitted
+}
+
 /**
  * Keeps leading directive gaps while they fit, shortening from the last gap,
  * then supplies the remaining indentation before the first directive
@@ -149,13 +164,7 @@ export function placeLeadingDirectives(
   readonly head: Doc
   readonly column: string
 } {
-  const gaps = [...leading.gaps]
-  let excess = gaps.reduce((sum, gap) => sum + gap, 0) - column
-  for (let index = gaps.length - 1; index >= 0 && excess > 0; index--) {
-    const cut = Math.min(gaps[index], excess)
-    gaps[index] -= cut
-    excess -= cut
-  }
+  const gaps = fitDirectiveGaps(leading.gaps, column)
   const written = gaps.reduce((sum, gap) => sum + gap, 0)
   return {
     indentation: character.repeat(column - written),

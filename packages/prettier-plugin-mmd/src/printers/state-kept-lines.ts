@@ -8,6 +8,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  findPercentDirectionLines,
   findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
@@ -28,12 +29,12 @@ import {
 import type { Source } from "./source.ts"
 import {
   printsEveryColonSpaced,
+  readStyleList,
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
 import {
   holdsSeparatorsBesideColonOnly,
   readsStyleAsDescription,
-  readStyles,
 } from "./style-text.ts"
 import {
   findFirstIndex,
@@ -90,20 +91,69 @@ export function findStateSemicolonLines(source: Source): ReadonlySet<number> {
 export function findStateKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
-  const kept: KeptLines = {
-    joined: new Set([
-      ...findStateSemicolonLines(source),
-      ...findStateContextLines(source, diagramOf(source).body),
-    ]),
-    verbatim: new Set([
-      ...findLineSeparatorLines(source),
-      ...findLinesEndedBySemicolon(source),
-      ...findLinesReadAsCommentsByOlderVersions(source, diagramOf(source).body),
-    ]),
-    ownIndentation: findLinesStartingWithSeparator(source),
-  }
+  const kept = stateKeptLinesWith(
+    source,
+    findStatePercentDirectionLines(source),
+  )
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/**
+ * The kept lines of a state diagram where the `%%` direction statements of
+ * `percentLines` stay on their lines.
+ */
+function stateKeptLinesWith(
+  source: Source,
+  percentLines: Iterable<number>,
+): KeptLines {
+  return {
+    joined: new Set([...findStateJoinedLines(source), ...percentLines]),
+    verbatim: findStateVerbatimLines(source),
+    ownIndentation: findLinesStartingWithSeparator(source),
+  }
+}
+
+/** The joined lines, without those of the direction statements. */
+function findStateJoinedLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findStateSemicolonLines(source),
+    ...findStateContextLines(source, diagramOf(source).body),
+  ])
+}
+
+/** The lines of a state diagram that are printed as written. */
+export function findStateVerbatimLines(source: Source): ReadonlySet<number> {
+  return new Set([
+    ...findLineSeparatorLines(source),
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesReadAsCommentsByOlderVersions(source, diagramOf(source).body),
+  ])
+}
+
+/**
+ * `findPercentDirectionLines` of a state diagram. The stretches given are the
+ * lines printed as written; the printer leaves the whole of a statement that
+ * holds such a line as written. The difference changes no direction: the printer
+ * prints no gap as a space where a direction would be read differently (see
+ * `separatorGapReadAsSpacesEnd`).
+ */
+export function findStatePercentDirectionLines(
+  source: Source,
+  split: ReadonlySet<number> = new Set(),
+): ReadonlySet<number> {
+  return new Set(
+    findPercentDirectionLines(
+      source,
+      diagramOf(source).body,
+      (percentLines) => ({
+        rules: { kept: stateKeptLinesWith(source, percentLines) },
+        writtenStretches: ({ verbatim }) =>
+          [...verbatim].map((line): Range => [line, lineEndOf(source, line)]),
+      }),
+      split,
+    ),
+  )
 }
 
 /**
@@ -322,7 +372,7 @@ export function printsStyleCommas(
  * Whether the `,` at `comma` stands between two styles of `style` where the
  * printer removes the whitespace before it: every style is there, the line
  * holds two `:` at least (see `readsStyleAsDescription`), and no string,
- * comment, or `url(` holds the `,`.
+ * comment, `url(`, or parentheses kept for an attribute hold the `,`.
  */
 export function standsBeforeStyleComma(
   source: Source,
@@ -330,17 +380,14 @@ export function standsBeforeStyleComma(
   comma: number,
 ): boolean {
   const styles = style.styles.filter((item) => item !== null)
-  const first = styles.at(0)
-  const last = styles.at(-1)
   if (
     styles.length !== style.styles.length ||
-    first === undefined ||
-    last === undefined ||
+    styles.length === 0 ||
     !printsStyleCommas(source, style, styles)
   )
     return false
   const next = styles.findIndex((item) => item.range[0] > comma)
-  const reading = readStyles(source, first.range[0], last.range[1])[next]
+  const reading = readStyleList(source, style.type, styles)[next]
   return (
     reading !== undefined &&
     !reading.startsInString &&
