@@ -834,16 +834,17 @@ were on the same line (see [Directives](#directives)).
 
 An `end` that closes a subgraph, followed by a `;` that the line rule ignores
 and that is the only `;` of its line, loses the `;` and goes to a line of its
-own where only spaces and tabs follow the `;` on the line, also in upper case:
-`"style:#x" end;` is printed `"style:#x"` and, on the next line, `end`. Every
-version that counts draws both texts the same. On a line that stays as written,
-the `;` and the `end` stay. An ignored `;` between `class` or `subgraph` and its
-first name keeps the complete gap as written: `class;-A a`, `subgraph;-x`, and
-`subgraph;é` keep their contacts after the `;` is removed by the line rule. This
-also applies when U+2028 or U+2029 precedes the subgraph name. mermaid.js
-removes the `;` before it reads the text, so the keyword and the name touch
-there, and the text with a space between them is rejected or drawn differently
-by some versions that count (see
+own where only whitespace other than U+2028 and U+2029 follows the `;` on the
+line, also in upper case: `"style:#x" end;` is printed `"style:#x"` and, on the
+next line, `end`. Every version that counts draws both texts the same. On a line
+that stays as written, the `;` and the `end` stay. Whitespace that is no space
+or tab, such as a no-break space, stays after the `end`. An ignored `;` between
+`class` or `subgraph` and its first name keeps the complete gap as written:
+`class;-A a`, `subgraph;-x`, and `subgraph;é` keep their contacts after the `;`
+is removed by the line rule. This also applies when U+2028 or U+2029 precedes
+the subgraph name. mermaid.js removes the `;` before it reads the text, so the
+keyword and the name touch there, and the text with a space between them is
+rejected or drawn differently by some versions that count (see
 [Whitespace between tokens](#whitespace-between-tokens) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -862,8 +863,16 @@ statements-one-per-line/closing-end-ignored-semicolon-before-a-directive-kept]
 statements-one-per-line/closing-end-ignored-semicolon-before-a-statement-kept]
 [fixture:
 statements-one-per-line/closing-end-ignored-semicolon-before-blanks-dropped]
-[test: a kept semicolon after the end of an ER subgraph that U+2028 follows]
-[test: a kept semicolon after the end of an ER subgraph that U+2029 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+00A0 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+3000 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+FEFF follows]
+[test: a dropped semicolon after the end of an ER subgraph that a form feed
+follows] [test: a dropped semicolon after the end of an ER subgraph with U+00A0
+on both sides] [test: a dropped semicolon after the end of an ER subgraph that
+U+00A0 follows, after a closing brace that moves] [test: a kept semicolon after
+the end of an ER subgraph that U+00A0 and U+2028 follow] [test: a kept semicolon
+after the end of an ER subgraph that U+2028 follows] [test: a kept semicolon
+after the end of an ER subgraph that U+2029 follows]
 
 Some cases keep their statements on one line. The entity `1` stays as it is
 where an ASCII letter or digit, `_`, or a quote follows it right after, or the
@@ -1214,8 +1223,8 @@ directive stays after it, as in `"Alpha" { int x "style:#x" }; %%{a}%%`, so that
 the `;` does not move to another line with it. Otherwise it goes to a line of
 its own, as in any block. A `;` after the `}` that the line rule ignores is
 dropped where it is the only `;` of its line, only spaces and tabs stand between
-the `}` and it, and no statement, directive, U+2028, or U+2029 follows it on the
-line (`"Alpha" { int x "style:#x" };`).
+the `}` and it, and no statement, `end`, directive, U+2028, or U+2029 follows it
+on the line (`"Alpha" { int x "style:#x" };`).
 
 [fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
 statements-one-per-line/semicolon-line-directive-after-closing-brace] [fixture:
@@ -1224,6 +1233,8 @@ statements-one-per-line/semicolon-line-directive-with-semicolon-after-closing-br
 statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
 [fixture:
 statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
 [fixture:
 statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
 [fixture:
@@ -1241,10 +1252,12 @@ attribute block that U+2029 follows] [test: a kept semicolon after the closing
 brace of an ER attribute block and U+00A0]
 
 The `end` of a subgraph on such a line stays on the line with what precedes it,
-as the statements do, also where nothing follows it, except where the `}` of an
-attribute block that holds attributes moves to a line of its own before it. It
-goes to a line of its own where a `;` after it is dropped, as said above for
-`end;`.
+as the statements do, also where nothing follows it. It goes to a line of its
+own where a `;` after it is dropped, as said above for `end;`, and where a
+closing before it on the line, the `}` of an attribute block or the `end` of
+another subgraph, moves to a line of its own. The line that the closing starts
+holds no `;`, so the `end` goes to a line of its own too, as on any line without
+a `;`, and so does a directive between the two.
 
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-kept] [fixture:
 statements-one-per-line/semicolon-line-subgraph-end-last-kept] [fixture:
@@ -1256,6 +1269,30 @@ statements-one-per-line/semicolon-line-subgraph-end-after-empty-block-kept]
 statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
 [fixture:
 statements-one-per-line/semicolon-line-subgraph-end-after-directive-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-end-after-block-closing]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-directive-between]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-directive-after]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-at-end-of-text]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-ignored-semicolon-dropped]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-before-statement-kept]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-kept]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-closing-brace-that-starts-its-line-kept]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-end-that-starts-its-line-kept]
+[test: the end of an ER subgraph after a closing brace that moves to its own
+line, that U+2028 follows] [test: the end of an ER subgraph after a closing
+brace that moves to its own line, that U+2029 follows]
 
 Input
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):
@@ -2093,6 +2130,76 @@ and `direction TB` differently (see
 direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
 [fixture: direction/case-bt-rl-kept]
+
+A U+2028 or U+2029 in a direction line whose value is taken stays where the text
+after it, up to the next U+2028, U+2029, or line break, holds `direction` and
+then a value that mermaid.js tries before the value of the line, also where the
+whitespace between the two holds a line break, a U+2028, or a U+2029. Directives
+are left out. mermaid.js tries `TB`, `BT`, `RL`, and `LR` in this order, in any
+case, and the first of them that the line holds gives the direction. With a
+space in place of the character, `direction LR`, U+2028, and `[direction TB]`
+would give the direction `TB`.
+
+[test: U+2028 in a direction line before a value that is tried first, in an ER
+diagram] [test: U+2029 in a direction line before a value that is tried first,
+in an ER diagram] [test: U+2028 in a direction line before `BT`, in an ER
+diagram] [test: U+2028 in a direction line before `RL`, in an ER diagram] [test:
+U+2028 in a direction line before a value in lower case, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after
+another U+2028, in an ER diagram] [test: U+2028 in a direction line before a
+`direction` that holds a directive, in an ER diagram] [test: U+2028 in a
+direction line before a value that is tried later, in an ER diagram] [test:
+U+2028 in a direction line before the same value, in an ER diagram] [test:
+U+2028 in a direction line before a value past the next U+2028, in an ER
+diagram] [test: U+2028 in a direction line before a `direction` whose value
+stands after a U+2029, in an ER diagram] [test: U+2028 in a direction line
+before a value past the next U+2029, in an ER diagram] [test: U+2028 in a
+direction line before a value past the next line break, in an ER diagram] [test:
+U+2028 in a direction line of a subgraph before a value that is tried first, in
+an ER diagram] [test: U+2028 in a direction line before a `direction` whose
+value stands after a line break, in an ER diagram]
+
+The value of a direction line is taken where no other direction line follows it
+among the statements of the diagram, or of the subgraph that holds it, not
+counting those of nested subgraphs. A direction line that starts with `%%` and
+is printed on a line of its own, where it is a comment (see
+[Statements one per line](#statements-one-per-line)), is not counted. Elsewhere
+this does not apply.
+
+[test: U+2028 in a direction line that another follows, in an ER diagram] [test:
+U+2028 in a direction line that follows another, in an ER diagram] [test: two
+direction lines with a U+2028 that a third follows, in an ER diagram] [test:
+U+2028 in a direction line that another with a U+2028 follows, in an ER diagram]
+[test: U+2028 in a direction line that another follows in its subgraph, in an ER
+diagram] [test: U+2028 in a direction line of a subgraph that one outside it
+follows, in an ER diagram] [test: U+2028 in a direction line that only one in a
+subgraph follows, in an ER diagram] [test: U+2028 in a direction line of a
+subgraph that only one in a nested subgraph follows, in an ER diagram] [test:
+U+2028 in a direction line of a subgraph before one with the same id, in an ER
+diagram] [test: U+2028 in a direction line before a `%%` line that is printed as
+a comment, in an ER diagram] [test: U+2028 in a direction line before a `%%`
+line that stays on its line, in an ER diagram]
+
+It does not apply either where the gap between `direction` and the value is not
+printed on one line, as where a comment line stands there, or a directive with a
+line break beside it, or where a U+2028 or U+2029 stays there: what starts at
+the first `direction` cannot reach the later one across it. A line break inside
+a directive does not count, since mermaid.js removes the directive before it
+reads the line. A line break there that is printed as a space, with the U+2028
+and U+2029 beside it, does not stop the line.
+
+[test: U+2028 in a direction line after a kept U+2028 before its value, in an ER
+diagram] [test: U+2028 in a direction line after a comment line before its
+value, in an ER diagram] [test: U+2028 in a direction line after a U+2028 and a
+line break before its value, in an ER diagram] [test: U+2028 in a direction line
+after a line break before its value, in an ER diagram] [test: U+2028 in a
+direction line after a directive and a line break before its value, in an ER
+diagram] [test: U+2028 in a direction line after a U+2029, a directive, and a
+line break before its value, in an ER diagram] [test: U+2028 in a direction line
+after a directive before its value, in an ER diagram] [test: U+2028 in a
+direction line after a directive that holds a line break before its value, in an
+ER diagram] [test: U+2029 in a direction line after a line break that a
+semicolon keeps before its value, in an ER diagram]
 
 A value written on a later line is printed after `direction` on one line. Rules
 1 to 3 give that line break no form, and

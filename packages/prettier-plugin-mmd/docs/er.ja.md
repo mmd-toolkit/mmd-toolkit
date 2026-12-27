@@ -783,11 +783,12 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 
 subgraph を閉じる `end` の後の、
 行の規則が無視する `;` がその行で唯一の `;` であれば、大文字でも、
-行の上で `;` の後ろに空白とタブしかなければ、その `;` を消し、
+行の上で `;` の後ろに U+2028 と U+2029 以外の空白しかなければ、その `;` を消し、
 `end` は単独の行に置きます。
 `"style:#x" end;` は、`"style:#x"` と、次の行の `end` として印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
 書かれたまま残る行では、`;` も `end` もそのままです。
+no-break space のような、空白でもタブでもない空白は、`end` の後ろに残ります。
 `class` や `subgraph` と最初の名前の間に無視される `;` があるときは、
 隙間全体を書かれたまま残します。
 `class;-A a`、`subgraph;-x`、`subgraph;é` は、
@@ -812,6 +813,13 @@ mermaid.js は、テキストを読む前にその `;` を取り除くので、
 [fixture: statements-one-per-line/closing-end-ignored-semicolon-before-a-directive-kept]
 [fixture: statements-one-per-line/closing-end-ignored-semicolon-before-a-statement-kept]
 [fixture: statements-one-per-line/closing-end-ignored-semicolon-before-blanks-dropped]
+[test: a dropped semicolon after the end of an ER subgraph that U+00A0 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+3000 follows]
+[test: a dropped semicolon after the end of an ER subgraph that U+FEFF follows]
+[test: a dropped semicolon after the end of an ER subgraph that a form feed follows]
+[test: a dropped semicolon after the end of an ER subgraph with U+00A0 on both sides]
+[test: a dropped semicolon after the end of an ER subgraph that U+00A0 follows, after a closing brace that moves]
+[test: a kept semicolon after the end of an ER subgraph that U+00A0 and U+2028 follow]
 [test: a kept semicolon after the end of an ER subgraph that U+2028 follows]
 [test: a kept semicolon after the end of an ER subgraph that U+2029 follows]
 
@@ -1161,14 +1169,16 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 `;` が `}` と一緒に別の行へ移らないように、行に残します。
 そのほかは、ほかのブロックと同じく単独の行に移ります。
 `}` の後の、行の規則が無視する `;` は、それがその行で唯一の `;` で、
-`}` との間にあるのが空白とタブだけで、行の上でその後ろに、文、ディレクティブ、
-U+2028、U+2029 のどれもなければ、消します（`"Alpha" { int x "style:#x" };`）。
+`}` との間にあるのが空白とタブだけで、行の上でその後ろに、文、`end`、
+ディレクティブ、U+2028、U+2029 のどれもなければ、
+消します（`"Alpha" { int x "style:#x" };`）。
 
 [fixture: statements-one-per-line/semicolon-line-block-kept]
 [fixture: statements-one-per-line/semicolon-line-directive-after-closing-brace]
 [fixture: statements-one-per-line/semicolon-line-directive-with-semicolon-after-closing-brace]
 [fixture: statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-second-on-line-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-dropped]
@@ -1181,8 +1191,12 @@ U+2028、U+2029 のどれもなければ、消します（`"Alpha" { int x "styl
 
 そのような行の subgraph の `end` は、後ろに何もないときも、文と同じように、
 前にあるものと同じ行に残ります。
-ただし、前にある、属性を持つブロックの `}` が単独の行に移るときは除きます。
 後ろの `;` を消すときは、上の `end;` のとおり、単独の行に移ります。
+行で前にある閉じ（属性ブロックの `}` や別の subgraph の `end`）が、
+単独の行に移るときも、単独の行に移ります。
+移った閉じが始める行には `;` がないので、
+`;` のない行と同じく `end` も単独の行に移り、
+間のディレクティブも単独の行に移ります。
 
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-last-kept]
@@ -1192,6 +1206,19 @@ U+2028、U+2029 のどれもなければ、消します（`"Alpha" { int x "styl
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-end-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-directive-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing]
+[fixture: statements-one-per-line/semicolon-line-end-after-end-after-block-closing]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-directive-between]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-directive-after]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-at-end-of-text]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-before-statement-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-closing-brace-that-starts-its-line-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-end-that-starts-its-line-kept]
+[test: the end of an ER subgraph after a closing brace that moves to its own line, that U+2028 follows]
+[test: the end of an ER subgraph after a closing brace that moves to its own line, that U+2029 follows]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):
@@ -2088,6 +2115,70 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/text-inner-whitespace-kept]
 [fixture: direction/text-both-sides-inner-whitespace-kept]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
+
+値が使われる向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
+後ろの文字列が、次の U+2028、U+2029、改行までに `direction` を持ち、
+その後の値を mermaid.js が行の値より先に試す場合です。
+`direction` と値の間の空白が改行、U+2028、U+2029 を含んでいても同じです。
+ディレクティブは除いて読みます。
+mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の順に試し、
+行にあるもののうち最初の値が向きになります。
+この文字を空白に替えると、`direction LR`、U+2028、
+`[direction TB]` は向きが `TB` になります。
+
+[test: U+2028 in a direction line before a value that is tried first, in an ER diagram]
+[test: U+2029 in a direction line before a value that is tried first, in an ER diagram]
+[test: U+2028 in a direction line before `BT`, in an ER diagram]
+[test: U+2028 in a direction line before `RL`, in an ER diagram]
+[test: U+2028 in a direction line before a value in lower case, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after another U+2028, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` that holds a directive, in an ER diagram]
+[test: U+2028 in a direction line before a value that is tried later, in an ER diagram]
+[test: U+2028 in a direction line before the same value, in an ER diagram]
+[test: U+2028 in a direction line before a value past the next U+2028, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after a U+2029, in an ER diagram]
+[test: U+2028 in a direction line before a value past the next U+2029, in an ER diagram]
+[test: U+2028 in a direction line before a value past the next line break, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph before a value that is tried first, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after a line break, in an ER diagram]
+
+向きの指定の行の値が使われるのは、図の、またはその行がある subgraph の文の中で、
+後に別の向きの指定の行がない場合です。
+入れ子の subgraph の行は数えません。
+`%%` で始まり、それだけの行に印字してコメントになる向きの指定の行も、
+数えません（[1 行に 1 文](#1-行に-1-文)を参照）。
+ほかの行には当たりません。
+
+[test: U+2028 in a direction line that another follows, in an ER diagram]
+[test: U+2028 in a direction line that follows another, in an ER diagram]
+[test: two direction lines with a U+2028 that a third follows, in an ER diagram]
+[test: U+2028 in a direction line that another with a U+2028 follows, in an ER diagram]
+[test: U+2028 in a direction line that another follows in its subgraph, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph that one outside it follows, in an ER diagram]
+[test: U+2028 in a direction line that only one in a subgraph follows, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph that only one in a nested subgraph follows, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph before one with the same id, in an ER diagram]
+[test: U+2028 in a direction line before a `%%` line that is printed as a comment, in an ER diagram]
+[test: U+2028 in a direction line before a `%%` line that stays on its line, in an ER diagram]
+
+`direction` と値の間が 1 行に印字されない場合も当たりません。
+コメント行がある場合や、ディレクティブの横に改行がある場合です。
+残る U+2028 か U+2029 がある場合も当たりません。
+最初の `direction` から読む行は、
+それを越えて後の `direction` に届かないためです。
+ディレクティブの中の改行は数えません。
+mermaid.js は行を読む前にディレクティブを取り除くためです。
+横の U+2028、U+2029 とともに空白で印字する改行は、行を止めません。
+
+[test: U+2028 in a direction line after a kept U+2028 before its value, in an ER diagram]
+[test: U+2028 in a direction line after a comment line before its value, in an ER diagram]
+[test: U+2028 in a direction line after a U+2028 and a line break before its value, in an ER diagram]
+[test: U+2028 in a direction line after a line break before its value, in an ER diagram]
+[test: U+2028 in a direction line after a directive and a line break before its value, in an ER diagram]
+[test: U+2028 in a direction line after a U+2029, a directive, and a line break before its value, in an ER diagram]
+[test: U+2028 in a direction line after a directive before its value, in an ER diagram]
+[test: U+2028 in a direction line after a directive that holds a line break before its value, in an ER diagram]
+[test: U+2029 in a direction line after a line break that a semicolon keeps before its value, in an ER diagram]
 
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
 規則 1 から 3 はその改行に形を与えず、

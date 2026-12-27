@@ -11,8 +11,10 @@ import {
   completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  createGraphJoinedLines,
   lineEndOf,
   lineStartOf,
+  findSemicolonsIgnoredBeforeMovedClosings,
 } from "./kept-lines.ts"
 import {
   findDirectionTextLines,
@@ -89,6 +91,8 @@ export function findAgentflowKeptLines(
   if (cached !== undefined) return cached
   if (source.root.body.type !== "AgentflowDiagram")
     throw new Error("Expected Agentflow")
+  // Before anything here reads the printed `;` (see `createGraphJoinedLines`).
+  const joined = createGraphJoinedLines(source)
   const statements = source.root.body.body
   const directionText = new Set(findDirectionTextLines(source, statements))
   // Directive removal can reconstruct direction text within an accessibility
@@ -113,17 +117,21 @@ export function findAgentflowKeptLines(
     if (hasDirectionTextOnFirstLine(text))
       directionText.add(lineStartOf(source, statement.range[0]))
   })
+  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
   const separators = findSeparatorsAfterWords(
     source,
     statements,
     agentflowWordsReadWithLineBreaks,
+  ).filter(
+    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
   )
-  const joined = new Set([
+  for (const line of [
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
     ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
   ])
+    joined.add(line)
   const verbatim = new Set([
     ...directionText,
     ...findStyleLinesWithLineSeparators(source, statements),
