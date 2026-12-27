@@ -1943,6 +1943,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart\n  A\n  %% c\n  %%{a;\n  }%%\n",
   ],
   [
+    "flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a `;` after its close: the `;` is dropped",
+    "flowchart\nA\u2028%% c\n%%{a;\n}%% ;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;\n  }%%\n",
+  ],
+  [
     "swimlane: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
     "swimlane-beta\nA\u2028%% c\n%%{a;}%%\n;\n",
     "swimlane-beta\n  A\n  %% c\n  %%{a;}%%\n",

@@ -23063,7 +23063,8 @@ In a flowchart and a swimlane diagram, a `;` that stands on a later line than
 the one right after the comment lines, at the end of the text, keeps no line:
 formatting drops it, and places the comment line as where the text holds no such
 `;`. A `;` outside a directive on the line right after the comment lines keeps
-them as written.
+them as written. A line here is a line as written, which a line break inside a
+directive ends too.
 
 [test: flowchart: a comment line after U+2028, a directive with a `;`, and a
 line of a semicolon: the `;` is dropped] [test: flowchart: a comment line after
@@ -23075,7 +23076,9 @@ dropped] [test: swimlane: a comment line after U+2028, a directive with a `;`,
 and a line of a semicolon: the `;` is dropped] [test: flowchart: a comment line
 after U+2028, then a directive with a `;` and a semicolon on one line: the line
 stays] [test: flowchart: a statement, U+2028, a comment, and a line of a
-semicolon right after it]
+semicolon right after it] [test: flowchart: a comment line after U+2028, a
+directive with a `;` over two lines, and a `;` after its close: the `;` is
+dropped]
 
 Where the comment line goes to a line of its own, the U+2028 or U+2029 before it
 is left out, and the comment line and each line after it stand as on a plain

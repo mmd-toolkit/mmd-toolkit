@@ -23102,6 +23102,7 @@ flowchart と swimlane の図では、コメント行のすぐ次の行より後
 整形はその `;` を落とし、`;` のないテキストと同じようにコメント行を置きます。
 コメント行のすぐ次の行で、ディレクティブの外にある `;` は、
 コメント行ごと書かれたまま残します。
+ここで言う行は書かれたままの行で、ディレクティブの中の改行でも終わります。
 
 [test: flowchart: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
 [test: flowchart: a comment line after U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
@@ -23110,6 +23111,7 @@ flowchart と swimlane の図では、コメント行のすぐ次の行より後
 [test: swimlane: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
 [test: flowchart: a comment line after U+2028, then a directive with a `;` and a semicolon on one line: the line stays]
 [test: flowchart: a statement, U+2028, a comment, and a line of a semicolon right after it]
+[test: flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a `;` after its close: the `;` is dropped]
 
 コメント行を自分の行に置くときは、その前の U+2028 か U+2029 を除き、
 コメント行とその後の各行を、普通の行と同じように置きます。
