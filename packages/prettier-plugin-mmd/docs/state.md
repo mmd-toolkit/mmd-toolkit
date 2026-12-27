@@ -2926,15 +2926,15 @@ state]
 
 A direction statement keeps the line break between `direction` and its value,
 with the usual continuation indentation, where one line would give the diagram,
-or the composite state that the statement stands in, another direction, or would
-take in the next line: `direction`, a line break, and `LR direction TB` is
-printed on two lines, since mermaid.js reads `direction LR direction TB` as the
-direction `TB`. It looks for `TB`, `BT`, `RL`, and `LR` in this order, in any
-case, each after any `direction` of the line. Where the line of the value ends
-with `direction`, as in `LR direction`, and the next line is `LR --> C`, the
-joined line would take `LR --> C` as text of the direction statement, and the
-transition would be lost. `TD` is not a state direction, so `LR direction TD` on
-the later line is joined.
+or the composite state or region that the statement stands in, another
+direction, or would take in the next line: `direction`, a line break, and
+`LR direction TB` is printed on two lines, since mermaid.js reads
+`direction LR direction TB` as the direction `TB`. It looks for `TB`, `BT`,
+`RL`, and `LR` in this order, in any case, each after any `direction` of the
+line. Where the line of the value ends with `direction`, as in `LR direction`,
+and the next line is `LR --> C`, the joined line would take `LR --> C` as text
+of the direction statement, and the transition would be lost. `TD` is not a
+state direction, so `LR direction TD` on the later line is joined.
 
 [fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
 [fixture: multi-line-statements/direction-value-before-direction-bt-kept]
@@ -2946,6 +2946,19 @@ multi-line-statements/direction-value-before-a-lower-case-one-after-text-kept]
 [fixture:
 multi-line-statements/direction-value-before-a-direction-at-the-line-end-kept]
 [fixture: multi-line-statements/direction-value-before-direction-td-joined]
+[fixture:
+multi-line-statements/direction-value-tried-first-before-another-joined]
+[fixture: multi-line-statements/direction-value-before-the-same-one-joined]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-joined]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-in-a-composite-state-joined]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-in-a-second-body-joined]
+[fixture:
+multi-line-statements/direction-value-before-one-tried-first-in-a-region-kept]
+[test: state: keeps the line break after direction where U+2028 ends the line of
+the value and the next line starts with one]
 
 A line break inside quotes, other than one of a directive there, stays in print,
 so a `direction` after it, in the quoted text or after the closing quote, starts

@@ -5689,7 +5689,7 @@ function directionWhereFree(
  * on the line of the value, where the lexer tries it before the value that is
  * written. `undefined` where the value stays the same.
  */
-function directionOnOneLine(
+export function directionOnOneLine(
   source: Source,
   statement: PercentDirectionStatement | ClassDirectionStatement,
 ): string | undefined {
