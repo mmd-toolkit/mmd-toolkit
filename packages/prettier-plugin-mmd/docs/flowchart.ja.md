@@ -592,10 +592,15 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 `accDescr %%{b}%%`、改行、`{style:#x} subgraph #x;` では、
 ブロックを `accDescr %%{b}%%:` の形に書き、
 `subgraph #x` を `;` なしで印字します。
-改行を読む語があるために行の文を 1 行に残し、`;` がそう読まれるときは、
-`{style:#x} A-->click;#x;` のように、ブロックを波かっこのままその行に残します。
-そのような行では空白が残るので、
-`#x ;` のように前に空白がある `;` はエンティティを閉じず、そのまま残します。
+`;` のある印字後の行が、改行を読む語のために文を 1 行に残し、
+`;` がそう読まれるときは、`{style:#x} A-->click;#x;` のように、
+ブロックを波かっこのままその行に残します。
+そのような行では、`#x ;` のように、
+エンティティの名前との間に空白かタブがある `;` はエンティティを閉じないので、
+そのまま残します。
+`end` は独立した行になるので、
+2 つの subgraph の中の `{style:#x} A-->click;end;` では、
+`end` の後の `;` は `click` のある行にないので、印字しません。
 
 [fixture: statements-one-per-line/subgraph-after-block-over-lines]
 [fixture: statements-one-per-line/swimlane-subgraph-after-block-over-lines]
@@ -618,6 +623,9 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/click-title-after-block-over-lines]
 [fixture: statements-one-per-line/click-block-before-end-after-block-over-lines]
 [fixture: statements-one-per-line/spaced-semicolon-after-click-after-block-over-lines]
+[fixture: statements-one-per-line/semicolon-after-nested-end-after-block-over-lines]
+[fixture: statements-one-per-line/swimlane-semicolon-after-nested-end-after-block-over-lines]
+[fixture: statements-one-per-line/semicolon-after-end-after-click-after-block-over-lines]
 
 サブグラフの題が行の規則の無視する `;` 1 つで終わり、
 その行でその後ろに空白とタブだけがあるときは、それらを印字しないので、

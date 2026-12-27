@@ -2959,7 +2959,11 @@ the block does not stay in braces for it: `{style:#x} A-->click;#x;` ends in
 `A --> click;#x`.
 
 [fixture: kept-lines/statement-after-block-over-lines] [fixture:
-kept-lines/click-entity-after-block-over-lines]
+kept-lines/click-entity-after-block-over-lines] [fixture:
+kept-lines/semicolon-after-nested-end-after-block-over-lines] [fixture:
+kept-lines/click-name-semicolon-after-block-over-lines] [fixture:
+kept-lines/click-name-semicolon-on-held-line-after-block-over-lines] [fixture:
+kept-lines/click-name-directive-semicolon-after-block-over-lines]
 
 When `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` stands on a line
 below the `global` header, printing `B:[#z]` makes the line rule ignore the last

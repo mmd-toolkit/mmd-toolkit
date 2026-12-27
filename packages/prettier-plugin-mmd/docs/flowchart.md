@@ -590,10 +590,13 @@ text of a title, a description, or another value, or add a member, also where it
 touches the name of the entity or only spaces and tabs stand between them: in
 `accDescr %%{b}%%`, a line break, and `{style:#x} subgraph #x;`, the block is
 written as `accDescr %%{b}%%:`, and `subgraph #x` is printed without the `;`.
-Where the line keeps its statements together for a word that reads the line
-break, and the `;` would be read so, the block stays in braces on that line, as
-in `{style:#x} A-->click;#x;`. The spaces of such a line stay, so there a `;`
-with a space before it, as in `#x ;`, ends no entity and stays.
+Where the printed line that holds the `;` keeps its statements together for a
+word that reads the line break, and the `;` would be read so, the block stays in
+braces on that line, as in `{style:#x} A-->click;#x;`. On such a line, a `;`
+that spaces or tabs part from the name of an entity, as in `#x ;`, ends no
+entity and stays. An `end` starts a line of its own, so in
+`{style:#x} A-->click;end;` inside two subgraphs, the `;` after `end` is not on
+the line of `click` and is left out.
 
 [fixture: statements-one-per-line/subgraph-after-block-over-lines] [fixture:
 statements-one-per-line/swimlane-subgraph-after-block-over-lines] [fixture:
@@ -616,6 +619,12 @@ statements-one-per-line/semicolon-kept-after-block-after-block-over-lines]
 [fixture: statements-one-per-line/click-title-after-block-over-lines] [fixture:
 statements-one-per-line/click-block-before-end-after-block-over-lines] [fixture:
 statements-one-per-line/spaced-semicolon-after-click-after-block-over-lines]
+[fixture:
+statements-one-per-line/semicolon-after-nested-end-after-block-over-lines]
+[fixture:
+statements-one-per-line/swimlane-semicolon-after-nested-end-after-block-over-lines]
+[fixture:
+statements-one-per-line/semicolon-after-end-after-click-after-block-over-lines]
 
 Where a subgraph title ends in one `;` that the line rule ignores, and only
 spaces and tabs follow it on its line, the line is decided as it is without

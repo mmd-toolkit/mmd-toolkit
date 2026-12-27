@@ -33,6 +33,7 @@ import {
   isStyleStatement,
   decideByMembers,
   findMemberEffect,
+  readsAsEmptyStatement,
 } from "./graph-kept-lines.ts"
 import { changesMemberLists } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
@@ -1207,22 +1208,6 @@ export function prepareDescriptionBlocksAndCynefinLines(
   }
 
   /**
-   * Whether the `;` at `offset`, read on a line that starts at `from`, is an
-   * empty statement, which can be a member, and ends no statement: it is first
-   * on the line, or follows a `;` or a description block.
-   */
-  function isEmptyStatementAt(offset: number, from: number): boolean {
-    const previous = findTokensBetween(source, from, offset).findLast(
-      (token) => token.type !== "Directive",
-    )
-    return (
-      previous === undefined ||
-      previous.value === ";" ||
-      nodesAt(source, previous.range[0]).some(isDescriptionBlock)
-    )
-  }
-
-  /**
    * Decides the `;` of the part from `changes.start` to `end`, which a block
    * written over lines moves to a line of its own, that the line rule ignores
    * as written and would read on that line. One that reads the same there
@@ -1237,9 +1222,18 @@ export function prepareDescriptionBlocksAndCynefinLines(
   ): boolean {
     const from = changes.start
     const { afterWords } = graph!.keptLines(source)
-    const held = [...afterWords].some(
-      (offset) => from <= offset && offset < end,
-    )
+    // Read with the blocks above, one of which split this line.
+    const splitClosings = kept!.splitClosings ?? []
+
+    /**
+     * Whether the printed line of `offset`, which a closing that moves to a
+     * line of its own starts anew, keeps its statements together.
+     */
+    function isHeld(offset: number): boolean {
+      let start = from
+      for (const at of splitClosings) if (at > start && at < offset) start = at
+      return [...afterWords].some((word) => start <= word && word <= offset)
+    }
 
     // What the layouts leave out on a line split after any block: a `;` that
     // would end an entity, or that a name ending in a click would read.
@@ -1249,7 +1243,9 @@ export function prepareDescriptionBlocksAndCynefinLines(
     const apart = new Set(
       leftOut
         .map(({ range }) => range[0])
-        .filter((offset) => held && isSpaceOrTab(source.text[offset - 1])),
+        .filter(
+          (offset) => isHeld(offset) && isSpaceOrTab(source.text[offset - 1]),
+        ),
     )
     appendItems(
       changes.rewrites,
@@ -1269,7 +1265,10 @@ export function prepareDescriptionBlocksAndCynefinLines(
     // A `;` of this part is decided here, so it is not checked to stay ignored.
     if (changes.semicolon !== undefined && changes.semicolon.offset >= from)
       delete changes.semicolon
-    const members = read.filter((offset) => isEmptyStatementAt(offset, from))
+    // The `;` stays on the split line, so no break takes its place.
+    const members = read.filter((offset) =>
+      readsAsEmptyStatement(source, offset, []),
+    )
     const readsAsBefore =
       read.length === 0 ||
       (!graph!.changesSemicolons(source, lineStartOf(source, from), [
@@ -1281,7 +1280,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
       ]) &&
         !changesMemberLists(source, [{ lost: [], gained: members }]))
     if (readsAsBefore) return true
-    if (held) return false
+    if (read.some(isHeld)) return false
     for (const offset of read)
       changes.rewrites.push({ range: [offset, offset + 1], replacement: "" })
     changes.rewrites.sort(compareEdits)

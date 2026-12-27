@@ -1849,7 +1849,7 @@ function findUnitBefore(
  * line break takes the place of a `;` that follows what is printed as written
  * or a closing that goes to a line of its own.
  */
-function readsAsEmptyStatement(
+export function readsAsEmptyStatement(
   source: Source,
   offset: number,
   breaks: readonly number[],

@@ -1357,10 +1357,17 @@ export function findSemicolonsReadFrom(
 
 /**
  * Whether the `;` at `offset` touches the text of a name that ends in a click,
- * which then reads it as part of itself.
+ * which then reads it as part of itself. Only whitespace after the `;` makes
+ * the name's range hold it, so the name is found by what stands before it.
  */
 function joinsClickName(source: Source, offset: number): boolean {
-  const name = nodesAt(source, offset).find(
+  let end = offset
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, end)
+    if (directive === undefined) break
+    end = directive.range[0]
+  }
+  const name = nodesAt(source, end - 1).find(
     (node) => node.type === "AgentflowName",
   )
   if (name === undefined) return false

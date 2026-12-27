@@ -3180,6 +3180,10 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 
 [fixture: kept-lines/statement-after-block-over-lines]
 [fixture: kept-lines/click-entity-after-block-over-lines]
+[fixture: kept-lines/semicolon-after-nested-end-after-block-over-lines]
+[fixture: kept-lines/click-name-semicolon-after-block-over-lines]
+[fixture: kept-lines/click-name-semicolon-on-held-line-after-block-over-lines]
+[fixture: kept-lines/click-name-directive-semicolon-after-block-over-lines]
 
 `global` の開始行より後の行に
 `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` があるときは、
