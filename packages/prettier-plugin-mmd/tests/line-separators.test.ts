@@ -1998,6 +1998,41 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  A   -->   B\u2029%% c\n   -->   C\n",
   ],
   [
+    "flowchart: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
+    "flowchart\nA\u2028%% c\n%%{a;}%%\n;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;}%%\n",
+  ],
+  [
+    "flowchart: a comment line after U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
+    "flowchart\nA\u2029%% c\n%%{a;}%%\n;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;}%%\n",
+  ],
+  [
+    "flowchart: a comment line after U+2028, two directives, and a line of a semicolon: the `;` is dropped",
+    "flowchart\nA\u2028%% c\n%%{a;}%%\n%%{b}%%\n;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;}%%\n  %%{b}%%\n",
+  ],
+  [
+    "flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a line of a semicolon: the `;` is dropped",
+    "flowchart\nA\u2028%% c\n%%{a;\n}%%\n;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;\n  }%%\n",
+  ],
+  [
+    "flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a `;` after its close: the `;` is dropped",
+    "flowchart\nA\u2028%% c\n%%{a;\n}%% ;\n",
+    "flowchart\n  A\n  %% c\n  %%{a;\n  }%%\n",
+  ],
+  [
+    "swimlane: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
+    "swimlane-beta\nA\u2028%% c\n%%{a;}%%\n;\n",
+    "swimlane-beta\n  A\n  %% c\n  %%{a;}%%\n",
+  ],
+  [
+    "flowchart: a comment line after U+2028, then a directive with a `;` and a semicolon on one line: the line stays",
+    "flowchart\nA\u2028%% c\n%%{a;}%% ;\n",
+    "flowchart\n  A\u2028%% c\n%%{a;}%% ;\n",
+  ],
+  [
     "a `classDef` line with a `;`, U+2028, and a `;`",
     "flowchart LR\n    classDef   c   fill:#f96;\u2028 ;\nA\n",
     "flowchart LR\n  classDef   c   fill:#f96\u2028 ;\n  A\n",

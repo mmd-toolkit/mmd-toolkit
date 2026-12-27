@@ -941,12 +941,26 @@ export const diagramBodiesWithSeparatingSemicolons: ReadonlySet<string> =
     "XychartDiagram",
   ])
 
-/** Whether the physical line that starts at `offset` holds a `;`. */
-function holdsSemicolonOnLine(text: string, offset: number): boolean {
-  const lineEnd = text.indexOf("\n", offset)
-  return text
-    .slice(offset, lineEnd === -1 ? text.length : lineEnd)
-    .includes(";")
+/**
+ * Whether the physical line that starts at `offset` holds a `;` outside the
+ * directives. mermaid.js removes a directive before it reads the text, so a `;`
+ * in one is no `;` of the line.
+ */
+function holdsSemicolonOnLine(
+  text: string,
+  offset: number,
+  directiveRanges: readonly Range[],
+): boolean {
+  const lineFeed = text.indexOf("\n", offset)
+  const lineEnd = lineFeed === -1 ? text.length : lineFeed
+  for (
+    let at = text.indexOf(";", offset);
+    at !== -1 && at < lineEnd;
+    at = text.indexOf(";", at + 1)
+  ) {
+    if (findCoveringRange(directiveRanges, at) === undefined) return true
+  }
+  return false
 }
 
 /**
@@ -1157,7 +1171,8 @@ function findCommentRegions(
       : readEnd
     return (region: { readonly end: number }) =>
       region.end < statementEnd ||
-      (region.end < readEnd && holdsSemicolonOnLine(text, region.end))
+      (region.end < readEnd &&
+        holdsSemicolonOnLine(text, region.end, directiveRanges))
   }
 
   // mermaid.js removes the directives too, so directive lines are no text. They
