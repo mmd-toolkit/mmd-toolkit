@@ -6363,3 +6363,71 @@ describe.each([
     await expectKept(`${header}\n${written}\n`, `${header}\n  ${printed}\n`)
   })
 })
+
+/** The wide spaces and line separators, which no fixture file holds. */
+const spacedLeadingDirectiveExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  ["a no-break space before a `;`", "%%{x}%% \u00a0;", "%%{x}%%;"],
+  ["an ideographic space before a `;`", "%%{x}%%\u3000 ;", "%%{x}%%;"],
+  ["a no-break space after a `;`", "%%{x}%% ;\u00a0", "%%{x}%%;"],
+  ["U+2028 after a `;`", "%%{x}%% ;\u2028a", "%%{x}%%;\u2028a"],
+  [
+    "a no-break space between a `;` and a directive",
+    "%%{x}%% ;\u00a0%%{y}%%",
+    "%%{x}%%; %%{y}%%",
+  ],
+  ["a no-break space before the text", "%%{x}%%\u00a0T", "%%{x}%% T"],
+  ["an ideographic space after the text", "%%{x}%% T\u3000", "%%{x}%% T"],
+  [
+    "a wide space between the text and a directive",
+    "%%{x}%% T\u00a0 %%{y}%%",
+    "%%{x}%% T %%{y}%%",
+  ],
+  [
+    "U+2028 in the text and a directive at the end",
+    "%%{x}%%  A\u2028B  %%{y}%%",
+    "%%{x}%% A\u2028B %%{y}%%",
+  ],
+  ["U+2028 before the text", "%%{x}%%\u2028T", "%%{x}%%\u2028T"],
+]
+
+/** The header and a statement of each diagram type with this title line. */
+const commonTitleDiagrams: readonly (readonly [string, string])[] = [
+  ["architecture-beta", "service a(server)[A]"],
+  ["cynefin-beta", ""],
+  ["gitGraph", 'commit id:"a"'],
+  ["info", ""],
+  ["packet-beta", '0: "a"'],
+  ["pie", '"a": 1'],
+  ["radar-beta", "axis a"],
+  ["railroad-beta", ""],
+  ["treemap-beta", '"a": 1'],
+  ["treeView-beta", '"a"'],
+  ["wardley-beta", "component A [0.5, 0.5]"],
+]
+
+describe("a title whose first directive follows several spaces", () => {
+  it.each(spacedLeadingDirectiveExamples)(
+    "settles in one formatting with %s",
+    async (_name, written, printed) => {
+      await expectKept(
+        `radar-beta\ntitle    ${written}\naxis a\n`,
+        `radar-beta\n  title ${printed}\n  axis a\n`,
+      )
+    },
+  )
+
+  it.each(commonTitleDiagrams)(
+    "settles in one formatting in %s",
+    async (header, statement) => {
+      const out = await formatMermaid(
+        `${header}\ntitle    %%{x}%%  A\u2028B  %%{y}%%\n${statement}\n`,
+      )
+      expect(out).toContain("title %%{x}%% A\u2028B %%{y}%%")
+      expect(await formatMermaid(out)).toBe(out)
+    },
+  )
+})
