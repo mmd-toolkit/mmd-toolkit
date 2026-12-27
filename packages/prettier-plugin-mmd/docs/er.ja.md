@@ -171,6 +171,9 @@ mermaid.js が拒否します。
 引用符の名前やディレクティブの中の `~` は、行を離したままにせず、
 行をつなぎます。
 `A["x;~y"] B {`、改行、`}` は、`A["x;~y"] B {}` です。
+`}` の後の方向の行がその行に残るときも、行を離したままにします。
+向きを決める `%% direction RL` がその例です。
+方向の行は、置かれた行の全体を取るので、つないだ行では実体が消えます。
 行を離したままにするとき、波括弧の間に空白とタブと改行だけがあれば、
 文は `{` までを書かれたまま印字し、改行を 1 つ置き、
 実体の字下げに `}` を置きます。
@@ -228,6 +231,9 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/written-line-empty-block-whitespace-only-line-dropped]
 [fixture: attribute-blocks/written-line-empty-block-tilde-whitespace-and-empty-line-dropped]
 [fixture: attribute-blocks/written-line-empty-block-in-subgraph-whitespace-dropped]
+[fixture: attribute-blocks/written-line-empty-block-before-a-kept-direction-line]
+[fixture: attribute-blocks/written-line-empty-block-with-a-name-and-a-class-before-a-kept-direction-line]
+[fixture: attribute-blocks/empty-block-joined-before-a-direction-line-that-moves]
 [test: an empty ER attribute block that stays over several lines with U+00A0 after its opening brace]
 [test: an empty ER attribute block that stays over several lines with U+2028 after its opening brace]
 [test: an empty ER attribute block that stays over several lines with a U+00A0 line between its braces]
@@ -1299,6 +1305,7 @@ mermaid.js が取り除きます。
 このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
+残らない改行は、文を単独の行に移すときも、空白で印字します。
 もう 1 つは図や subgraph の最後の方向の文で、それがないと方向が変わるときです。
 方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
 書いたままで同じ値になる場合か、
@@ -1349,6 +1356,11 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: ER: keeps a direction line that starts with %% where the line rule keeps the block before the line before]
 [test: ER: puts a direction line that starts with %% on a line of its own where an ignored `;` stands on a line before]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-an-attribute-block]
+[fixture: statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
 
 ### 空行
 

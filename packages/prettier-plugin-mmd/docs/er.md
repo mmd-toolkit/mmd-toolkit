@@ -165,7 +165,10 @@ ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
 attribute block that stands before the `{` on its line, on a line that stays as
 written, keeps the lines apart too. A `~` in a name in quotes or in a directive
 does not, and the lines join: `A["x;~y"] B {`, a line break, and `}` are
-`A["x;~y"] B {}`. Where the lines stay apart and only spaces, tabs, and line
+`A["x;~y"] B {}`. The lines stay apart too where a direction line after the `}`
+stays on that line, as `%% direction RL` does where it gives the direction: a
+direction line takes the whole line that it stands on, so the joined line would
+lose the entity. Where the lines stay apart and only spaces, tabs, and line
 feeds stand between the braces, the statement is printed as written up to and
 including the `{`, then one line break and the `}` at the indentation of the
 entity: whitespace after a `{` that ends its line and empty lines between the
@@ -233,7 +236,13 @@ attribute-blocks/written-line-empty-block-whitespace-only-line-dropped]
 [fixture:
 attribute-blocks/written-line-empty-block-tilde-whitespace-and-empty-line-dropped]
 [fixture:
-attribute-blocks/written-line-empty-block-in-subgraph-whitespace-dropped] [test:
+attribute-blocks/written-line-empty-block-in-subgraph-whitespace-dropped]
+[fixture:
+attribute-blocks/written-line-empty-block-before-a-kept-direction-line]
+[fixture:
+attribute-blocks/written-line-empty-block-with-a-name-and-a-class-before-a-kept-direction-line]
+[fixture:
+attribute-blocks/empty-block-joined-before-a-direction-line-that-moves] [test:
 an empty ER attribute block that stays over several lines with U+00A0 after its
 opening brace] [test: an empty ER attribute block that stays over several lines
 with U+2028 after its opening brace] [test: an empty ER attribute block that
@@ -1374,17 +1383,19 @@ value stays, as beside a directive there, since what follows would stay behind
 where the first line is a comment, and where it is the last direction statement
 of a diagram or a subgraph and the direction would change without it. A line
 break inside a directive does not count for the first case, since mermaid.js
-removes the directive before the comment line. The direction does not change
-where the direction statement before it that stays a statement has the same
-value as written, or has it once a U+2028 or U+2029 after its value is printed
-as a space, where the other rules print it so; in the second case the space is
-printed (see [Direction](#direction)). Elsewhere this rule keeps nothing, and a
-statement that no other rule keeps goes to a line of its own, which draws the
-same. A direction statement on a line that a comment or a directive joins to
-another line stays there, and counts for that question. A direction statement
-that follows a description block that is printed with the `:` goes to a line of
-its own instead, and does not count for it. mermaid.js removes no comment line
-that starts with `%%{`, so a text that still starts so once its directives are
+removes the directive before the comment line. A line break between `direction`
+and the value that does not stay is printed as a space, also where the statement
+goes to a line of its own. The direction does not change where the direction
+statement before it that stays a statement has the same value as written, or has
+it once a U+2028 or U+2029 after its value is printed as a space, where the
+other rules print it so; in the second case the space is printed (see
+[Direction](#direction)). Elsewhere this rule keeps nothing, and a statement
+that no other rule keeps goes to a line of its own, which draws the same. A
+direction statement on a line that a comment or a directive joins to another
+line stays there, and counts for that question. A direction statement that
+follows a description block that is printed with the `:` goes to a line of its
+own instead, and does not count for it. mermaid.js removes no comment line that
+starts with `%%{`, so a text that still starts so once its directives are
 removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
 way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
 written where `{}` would join the line with a direction line (see
@@ -1430,7 +1441,16 @@ where a comment in the block before keeps the line before] [test: ER: keeps a
 direction line that starts with %% where the line rule keeps the block before
 the line before] [test: ER: puts a direction line that starts with %% on a line
 of its own where an ignored `;` stands on a line before] [fixture:
-statements-one-per-line/percent-direction-directive-over-lines-split]
+statements-one-per-line/percent-direction-directive-over-lines-split] [fixture:
+statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-after-an-attribute-block]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
 
 ### Blank lines
 

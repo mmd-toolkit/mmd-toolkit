@@ -50,6 +50,7 @@ import {
   isErLineKept,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
+import { findNodes } from "./collections.ts"
 import type { Source } from "./source.ts"
 import { isWordKeptAfterNumber, printedToken } from "./spelling.ts"
 import {
@@ -170,6 +171,9 @@ export function hasAttributeBlock(
  *   it, so in the joined line it can ignore another `;` than it does in each of
  *   the two lines (`spansLinesThatCannotJoin`, the one decision about joining
  *   lines; common.md, The `style` and `classDef` lines).
+ * - A direction line takes the whole line that it stands on, so one that stays
+ *   on the line of the `}` would take the entity with it once the two lines are
+ *   one (diagrams/er.md, The statement context).
  * - The oldest versions that count read the text after a `~` in an attribute
  *   block with a rule that takes the longer, the longer the line is, so a line
  *   that stays as written and holds such a `~` before the `{` could become one
@@ -186,8 +190,23 @@ export function keepsEmptyBlockLines(
   const { opening, closing } = findAttributeBraces(source, statement)
   return (
     spansLinesThatCannotJoin(source, opening.range[0], closing.range[1]) ||
+    keepsDirectionLineAfter(source, closing) ||
     (isErLineKept(source, opening.range[0]) &&
       holdsAttributeTildeBefore(source, opening.range[0]))
+  )
+}
+
+/**
+ * Whether a direction line follows the `}` `closing` on its line and stays
+ * there, the line being one that is kept.
+ */
+function keepsDirectionLineAfter(source: Source, closing: Token): boolean {
+  const end = lineEndOf(source, closing.range[0])
+  return (
+    isErLineKept(source, closing.range[0]) &&
+    findNodes(source.root, (node) => node.type === "ErDirectionStatement").some(
+      ({ range }) => closing.range[1] <= range[0] && range[0] < end,
+    )
   )
 }
 

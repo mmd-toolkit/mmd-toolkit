@@ -675,6 +675,7 @@ stateDiagram-v2
 このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
+残らない改行は、文を単独の行に移すときも、空白で印字します。
 もう 1 つは、図で最後の方向の文であり、それがないと方向が変わるときです。
 複合状態の本体にそのような文はありません。
 mermaid.js は、そこの `%%` をコメントの始まりと読むからです。
@@ -695,6 +696,8 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [fixture: statements-one-per-line/percent-direction-default-split]
 [fixture: statements-one-per-line/percent-direction-before-later-direction-split]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-brace-direction-split]
 [test: state: keeps a direction line that starts with %% on the line of an empty block with U+2028]
 

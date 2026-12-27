@@ -5288,7 +5288,7 @@ interface DirectionLineRule {
 const directionStretchesBySource = new WeakMap<Source, Map<number, Range[]>>()
 
 /** A direction statement whose text before `direction` can start with `%%`. */
-type PercentDirectionStatement =
+export type PercentDirectionStatement =
   ErDirectionStatement | RequirementDirectionStatement | StateDirectionStatement
 
 /**
@@ -5371,25 +5371,12 @@ export function findPercentDirectionLines(
 
   /**
    * Whether a line of the printed statement would stay behind where its first
-   * line is a comment: a comment line stands in the statement, or a line break
-   * between `direction` and the value stays. A line break inside a directive
-   * leaves nothing behind, since mermaid.js removes the directive before the
-   * comment.
+   * line is a comment.
    */
   function isSplitByItsComment(direction: PercentDirectionStatement): boolean {
-    if (!startsWithPercents(source, direction)) return false
-    if (
-      findTriviaBetween(source, ...direction.range).some(
-        (item) => item.type === "Comment",
-      )
-    )
-      return true
-    const [keyword, value] = keywordAndValueOf(source, direction)
-    const from = keyword.range[1]
-    const to = value.range[0]
     return (
-      holdsLineBreakReadAsOne(source, from, to) &&
-      keepsLineBreakOf(source, direction.range, from, to)
+      startsWithPercents(source, direction) &&
+      isDirectionPrintedOverLines(source, direction)
     )
   }
 
@@ -5440,6 +5427,35 @@ export function findPercentDirectionLines(
     if (!given.includes(last.direction)) lines.push(lineOf(last))
   }
   return lines
+}
+
+/**
+ * Whether a direction statement is printed over several lines: a comment line
+ * stands in it, or a line break between `direction` and the value stays. A line
+ * break inside a directive is none, since mermaid.js removes the directive
+ * before it reads the lines.
+ */
+export function isDirectionPrintedOverLines(
+  source: Source,
+  statement: PercentDirectionStatement,
+): boolean {
+  if (
+    findTriviaBetween(source, ...statement.range).some(
+      (item) => item.type === "Comment",
+    )
+  )
+    return true
+  const [from, to] = directionValueGap(source, statement)
+  return (
+    holdsLineBreakReadAsOne(source, from, to) &&
+    keepsLineBreakOf(source, statement.range, from, to)
+  )
+}
+
+/** The text between the `direction` of a direction statement and its value. */
+export function directionValueGap(source: Source, statement: Node): Range {
+  const [keyword, value] = keywordAndValueOf(source, statement)
+  return [keyword.range[1], value.range[0]]
 }
 
 /** The `direction` of a direction statement, and its value. */

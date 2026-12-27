@@ -1503,6 +1503,7 @@ mermaid.js が取り除きます。
 このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
+残らない改行は、文を単独の行に移すときも、空白で印字します。
 もう 1 つは図の最後の方向の文で、それがないと方向が変わるときです。
 方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
 書いたままで同じ値になる場合か、
@@ -1549,6 +1550,8 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: requirement: keeps a direction line that starts with %% that a comment line after its value splits]
 [test: requirement: keeps a direction line that starts with %% where a comment joins the line of the value before]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 
 前の行で始まる `class` 文がそのような行で終わるときは、
 行を書かれたまま印字します。
