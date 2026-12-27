@@ -61,6 +61,7 @@ import type { JoiningRegion, Source } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
   findCoveringRange,
+  findDirectiveEndingAt,
   findFirstIndex,
   findTokenEndingBefore,
   findTriviaBetween,
@@ -2022,7 +2023,14 @@ export function printBlock<Statement extends Positioned>(
       printedEnd >= bounds.end &&
       gapStart < bounds.end &&
       keptInlineGapEnd(gapStart, bounds.end) >= bounds.end
-    return keepsGap || kept.verbatim.has(lineStartOf(source, bounds.end))
+    // A directive that is not closed holds the whitespace that it takes.
+    const directive = findDirectiveEndingAt(source, bounds.end)
+    const directiveHoldsSpace =
+      directive !== undefined &&
+      isWhitespace(source.text.charAt(bounds.end - 1))
+    return keepsGap ||
+      directiveHoldsSpace ||
+      kept.verbatim.has(lineStartOf(source, bounds.end))
       ? ""
       : (rules.keptClosingJoin ?? " ")
   }

@@ -721,6 +721,38 @@ describe("a directive that is not closed before a closing on its line", () => {
     expectKept(written(": [1\u2029"), printed(": [1\u2029")))
 })
 
+describe("a directive that is not closed before an end or a directive on its line", () => {
+  /** A subgraph whose `end` stays on the line of an unclosed directive. */
+  function kept(indentation: string, space: string, text = "x y"): string {
+    return `${indentation}B["style:#x"]; %%{${text}${space}end;C[#p;]\n`
+  }
+
+  /** The formatter keeps `space` before the `end` and adds nothing. */
+  async function expectSpaceKept(space: string, text?: string): Promise<void> {
+    await expectKept(
+      `flowchart TB\nsubgraph s\n${kept("", space, text)}`,
+      `flowchart TB\n  subgraph s\n${kept("    ", space, text)}`,
+    )
+  }
+
+  it("a no-break space that a directive takes before an end on its line", () =>
+    expectSpaceKept("\u00a0"))
+  it("a U+2028 that a directive takes before an end on its line", () =>
+    expectSpaceKept("\u2028"))
+  it("a U+2029 that ends free text of a directive before an end on its line", () =>
+    expectSpaceKept("\u2029", "x : [1"))
+  it("a U+2028 that a directive takes before a directive in braces", () =>
+    expectKept(
+      "erDiagram\nA {%%{x y\u2028%%{z w }\n",
+      "erDiagram\n  A {%%{x y\u2028%%{z w }\n",
+    ))
+  it("a U+2028 that ends free text of a directive before a directive in braces", () =>
+    expectKept(
+      "erDiagram\nA {%%{x : [1\u2028%%{z w }\n",
+      "erDiagram\n  A {%%{x : [1\u2028%%{z w }\n",
+    ))
+})
+
 describe("a directive that is not closed where the formatter ends the line", () => {
   it("agentflow: a U+2028 after a semicolon that is left out after a click", () =>
     expectKept(
