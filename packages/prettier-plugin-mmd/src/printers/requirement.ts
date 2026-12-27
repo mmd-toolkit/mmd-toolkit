@@ -24,6 +24,7 @@ import { indentationOf } from "./lines.ts"
 import {
   findRequirementKeptLines,
   isDirectionBroughtToTheColon,
+  requirementStretchRules,
 } from "./requirement-kept-lines.ts"
 import { keepsLineTerminator } from "./accessibility-form.ts"
 import { holdsLineTerminator, printsBlockAtFirstColumn } from "./kept-lines.ts"
@@ -245,7 +246,7 @@ function statementBlockRules(
   return {
     indentationAfterTitle: indentationOf(options, statementDepth),
     kept: findRequirementKeptLines(source),
-    printedEnd: (statement) => statement.range[1],
+    ...requirementStretchRules,
     // No direction line takes an `accDescr` block at the first column, where the
     // lexer tries `accDescr {` first (specification, requirement.md, the rules
     // of the statement context), or one that runs over lines, and one that takes
@@ -260,8 +261,6 @@ function statementBlockRules(
           before.every(isEmptyBlock))
       )
     },
-    holdsStatements: (statement) =>
-      classifyRequirementStatement(statement).kind === "block",
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,

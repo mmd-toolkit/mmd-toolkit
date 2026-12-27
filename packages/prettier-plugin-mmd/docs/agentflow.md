@@ -2480,6 +2480,15 @@ written or with each U+2028 and U+2029 replaced by a space (see
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
 agentflow: keeps U+2028 when only a space would hide a `;`]
 
+As in the [flowchart](./flowchart.md#semicolons), no space is written before an
+`end` of a `flow` or of `global` that stays on its line where mermaid.js would
+read the line otherwise with one, as in `B["style:"];end;C[#x;]`. A gap before
+the `style` of such a line, as beside an arrow, is printed as on any other line.
+
+[fixture: semicolons/end-of-a-flow-before-an-entity-kept-against-text] [fixture:
+semicolons/end-of-a-global-before-an-entity-kept-against-text] [fixture:
+semicolons/arrow-spaced-on-a-line-with-a-glued-end]
+
 Input (escaped): `"agentflow-beta TB\nA;B;; ;"`.
 
 [fixture: semicolons/semicolons-top]
@@ -2827,7 +2836,19 @@ statements, and that the line rule would ignore on the first line, becomes a
 line break. A `;` of the second line that the line rule reads there is left out
 where it would end an entity, or where a name that ends in a click would read
 it: `A[style:#x]; accDescr {d} flow #x;`, before `end;C[style:#z];;`, is printed
-as `A["style:#x"]`, `accDescr: d`, `flow #x`, and `end;C[style:#z];;`.
+as `A["style:#x"]`, `accDescr: d`, `flow #x`, and `end;C[style:#z];;`. Spaces
+and tabs before such a `;` are not printed, so it is left out also where they
+stand between the entity name and the `;`: after `A-->click;`,
+`accDescr {%%{b}%%style:#x} flow #x ;` is printed with `flow #x` on a line of
+its own.
+
+[fixture: kept-lines/spaced-semicolon-after-entity-name-left-out]
+
+A `;` of a comment stays there too: in `accDescr {%%{b}%%style:#x} B %% #x ;`,
+and with `#x;`, the comment is printed as written.
+
+[fixture: kept-lines/semicolon-after-comment-kept-after-description] [fixture:
+kept-lines/spaced-semicolon-after-comment-kept-after-description]
 
 [test: agentflow: a connector name that would read its semicolon after a
 description block takes the colon] [test: agentflow: a flow name that would read
@@ -2918,6 +2939,14 @@ written, also with a directive before the opening brace.
 [fixture: kept-lines/style-before-description-block] [fixture:
 kept-lines/block-opening-gap] [fixture:
 kept-lines/block-opening-gap-before-brace-directive]
+
+As in [a flowchart](./flowchart.md#statements-one-per-line), where the
+statements of a line stay on one line, as after a `click`, the blocks that have
+a directive before their `{` or their text are decided together.
+`A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` keeps the braces of
+both blocks, and the arrow is spaced.
+
+[fixture: kept-lines/two-blocks-beside-arrow-kept-in-braces]
 
 When `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` stands on a line
 below the `global` header, printing `B:[#z]` makes the line rule ignore the last
@@ -3086,6 +3115,7 @@ kept-lines/end-kept-after-container-word-in-name] [fixture:
 kept-lines/end-moves-after-flowchart-header-word] [fixture:
 kept-lines/end-moves-where-spacing-ends-style-match] [fixture:
 kept-lines/end-moves-after-id-ending-with-word] [fixture:
+kept-lines/end-moved-past-semicolon-before-directive] [fixture:
 kept-lines/end-moves-where-spacing-ends-style-match-for-flow] [fixture:
 kept-lines/end-kept-before-empty-description-after-data] [fixture:
 kept-lines/end-kept-before-empty-description-after-connector-title] [fixture:
@@ -3181,17 +3211,20 @@ next line before `};A-->click;`.
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
 So does the rest of a line that goes on after what is printed as written, where
-a line break there, or a `;` left out after it, would lose a member (see
+a line break there, or a `;` left out after it, would lose a member or a `;`
+that separates two statements (see
 [Statements one per line](./flowchart.md#statements-one-per-line)): after
-`flow O` and `A["style:#x"];;flow I`, the line `B["style:#x"];;end end;` stays
-as written, and so it does after `global`. The end of such a part inside another
-one breaks no line there either: in a `flow P`, after `A["style:#x"];;flow O`
-and `C["style:#x"];;flow I`, the line `B["style:#x"];;end; end end;` is split
-after the `end` of `flow O`.
+`flow O` and `A["style:#x"];;flow I`, the lines `B["style:#x"];;end end;` and
+`B["style:#x"];end;; end;` stay as written, and so they do after `global`. The
+end of such a part inside another one breaks no line there either: in a
+`flow P`, after `A["style:#x"];;flow O` and `C["style:#x"];;flow I`, the line
+`B["style:#x"];;end; end end;` is split after the `end` of `flow O`.
 
 [fixture: semicolons/end-kept-after-a-written-member] [fixture:
 semicolons/end-kept-after-a-written-member-of-a-global] [fixture:
-semicolons/line-split-after-the-outer-of-two-written-parts]
+semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
+semicolons/line-kept-for-a-separator-that-is-written] [fixture:
+semicolons/line-kept-for-a-separator-that-is-written-in-a-global]
 
 As there, a `;` that formatting does not print gives no member: the `end` in
 `B["style:#x"]; end accDescr {x} ;` goes to a line of its own.
