@@ -581,6 +581,52 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
 [fixture: statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
 
+2 行以上にわたるブロックの最後の行で後に続くものを別の行に印字するときは、
+そこに書かれた場合と同じように整形します。
+その行で読まれるようになる無視される `;` は、読みが変わらなければ、
+そこに書かれた `;` と同じに扱います。
+読むとエンティティを閉じる、題や説明などの値の文字になる、
+またはメンバーが増える `;` は印字しません。
+エンティティの名前に接している場合も、
+名前との間に空白とタブだけがある場合も同じです。
+`accDescr %%{b}%%`、改行、`{style:#x} subgraph #x;` では、
+ブロックを `accDescr %%{b}%%:` の形に書き、
+`subgraph #x` を `;` なしで印字します。
+`;` のある印字後の行が、改行を読む語のために文を 1 行に残し、
+`;` がそう読まれるときは、`{style:#x} A-->click;#x;` のように、
+ブロックを波かっこのままその行に残します。
+そのような行では、`#x ;` のように、
+エンティティの名前との間に空白かタブがある `;` はエンティティを閉じないので、
+そのまま残します。
+独立した行に移る `end` の後の `;` は、元の行には残りません。
+2 つの subgraph の中の `{style:#x} A-->click;end;` では、
+`end` の後の `;` は `click` のある行にないので、印字しません。
+
+[fixture: statements-one-per-line/subgraph-after-block-over-lines]
+[fixture: statements-one-per-line/swimlane-subgraph-after-block-over-lines]
+[fixture: statements-one-per-line/statements-after-block-over-lines]
+[fixture: statements-one-per-line/spaced-semicolon-after-block-over-lines]
+[fixture: statements-one-per-line/title-after-block-over-lines]
+[fixture: statements-one-per-line/second-block-after-block-over-lines]
+[fixture: statements-one-per-line/end-after-second-block-after-block-over-lines]
+[fixture: statements-one-per-line/empty-block-after-block-over-lines]
+[fixture: statements-one-per-line/directive-before-semicolon-after-block-over-lines]
+[fixture: statements-one-per-line/text-end-after-block-over-lines]
+[fixture: statements-one-per-line/statement-after-block-over-three-lines]
+[fixture: statements-one-per-line/joined-line-after-block-over-lines]
+[fixture: statements-one-per-line/joined-statements-after-block-over-lines]
+[fixture: statements-one-per-line/kept-line-after-block-over-lines]
+[fixture: statements-one-per-line/style-line-after-block-over-lines]
+[fixture: statements-one-per-line/multiline-block-after-block-over-lines]
+[fixture: statements-one-per-line/semicolon-kept-after-block-after-block-over-lines]
+[fixture: statements-one-per-line/member-semicolon-after-block-over-lines]
+[fixture: statements-one-per-line/click-title-after-block-over-lines]
+[fixture: statements-one-per-line/click-block-before-end-after-block-over-lines]
+[fixture: statements-one-per-line/spaced-semicolon-after-click-after-block-over-lines]
+[fixture: statements-one-per-line/semicolon-after-nested-end-after-block-over-lines]
+[fixture: statements-one-per-line/swimlane-semicolon-after-nested-end-after-block-over-lines]
+[fixture: statements-one-per-line/semicolon-after-end-after-click-after-block-over-lines]
+
 サブグラフの題が行の規則の無視する `;` 1 つで終わり、
 その行でその後ろに空白とタブだけがあるときは、それらを印字しないので、
 ない場合と同じように行を決めます。

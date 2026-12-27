@@ -1835,6 +1835,17 @@ export function findDirectiveEndingAt(
   return findTriviaEndingAt(source, offset, "Directive")
 }
 
+/**
+ * Whether the `;` at `offset` is in a comment or right after one, which holds
+ * it: it then contributes nothing to the diagram (ast.md, Comment).
+ */
+export function isHeldByComment(source: Source, offset: number): boolean {
+  return (
+    findTriviaAt(source, offset)?.type === "Comment" ||
+    findCommentEndingAt(source, offset + 1) !== undefined
+  )
+}
+
 /** The trivia item containing `offset`, including its start but not its end. */
 export function findTriviaAt(
   source: Source,
