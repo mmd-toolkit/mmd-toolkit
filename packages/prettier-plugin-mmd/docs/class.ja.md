@@ -2839,6 +2839,7 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` の順に大文字だけを試し、
 [fixture: multi-line-statements/direction-value-before-one-tried-first-on-a-later-line-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-after-an-empty-line-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-directive-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-directive-in-the-keyword-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-comment-line-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-semicolon-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-with-text-before-kept]
@@ -2847,6 +2848,8 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` の順に大文字だけを試し、
 [fixture: multi-line-statements/direction-value-before-a-percent-direction-statement-with-its-value-joined]
 [fixture: multi-line-statements/percent-direction-value-before-one-tried-first-kept]
 [test: U+2028 past a `direction` with a value that is tried first on the line of the value, in a class diagram]
+[test: U+2029 past a `direction` with a value that is tried first on the line of the value, in a class diagram]
+[test: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in a class diagram]
 
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。

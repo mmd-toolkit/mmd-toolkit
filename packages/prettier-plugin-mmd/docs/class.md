@@ -2611,6 +2611,8 @@ multi-line-statements/direction-value-before-one-tried-first-after-an-empty-line
 [fixture:
 multi-line-statements/direction-value-before-one-tried-first-with-a-directive-kept]
 [fixture:
+multi-line-statements/direction-value-before-one-tried-first-with-a-directive-in-the-keyword-kept]
+[fixture:
 multi-line-statements/direction-value-before-one-tried-first-with-a-comment-line-kept]
 [fixture:
 multi-line-statements/direction-value-before-one-tried-first-with-a-semicolon-kept]
@@ -2625,7 +2627,10 @@ multi-line-statements/direction-value-before-a-percent-direction-statement-with-
 [fixture:
 multi-line-statements/percent-direction-value-before-one-tried-first-kept]
 [test: U+2028 past a `direction` with a value that is tried first on the line of
-the value, in a class diagram]
+the value, in a class diagram] [test: U+2029 past a `direction` with a value
+that is tried first on the line of the value, in a class diagram] [test: U+2028
+after the value on a later line, before a `direction` with a value that is tried
+first, in a class diagram]
 
 A line break next to a comment or a directive stays, except a line break after a
 directive that ends a line, other than on a direction line (see
