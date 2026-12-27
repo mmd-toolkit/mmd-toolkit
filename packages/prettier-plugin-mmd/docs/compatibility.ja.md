@@ -13093,8 +13093,8 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 `:` に接するディレクティブは
 [Direction and accessibility](./usecase.ja.md#direction-and-accessibility)
 のとおりに印字します。
-テキストの前に U+2028 も U+2029 もなければ、
-その後の改行なし空白は空白 1 つになります。
+それとテキストの間の改行なし空白は、
+そこに U+2028 も U+2029 もなければ残りません。
 そのディレクティブが改行を含むときも、テキストの中の連なりは空白 1 つにします。
 
 [fixture: usecase/direction-and-accessibility/accdescr-directive-over-lines-touching-colon]

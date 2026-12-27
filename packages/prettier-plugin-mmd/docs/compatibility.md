@@ -13148,9 +13148,9 @@ The row of the `accDescr:` line of a use case diagram is for a directive that
 follows a space or a tab after the `:`. A directive that touches the `:` is
 printed as
 [Direction and accessibility](./usecase.md#direction-and-accessibility) says, so
-a no-break space after it becomes one space where no U+2028 or U+2029 stands
-before the text, and the runs of the text are printed as one space also where
-that directive holds a line break.
+a no-break space between it and the text does not stay where no U+2028 or U+2029
+stands there, and the runs of the text are printed as one space also where that
+directive holds a line break.
 
 [fixture:
 usecase/direction-and-accessibility/accdescr-directive-over-lines-touching-colon]

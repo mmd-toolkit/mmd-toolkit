@@ -55766,6 +55766,26 @@ describe("a directive that touches the colon of an accessibility line of a use c
       "usecase-beta\n  accTitle: %%{x}%% %%{y}%%\u00a0T\n  actor A\n",
     ],
     [
+      "a no-break space before a percent text after a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u00a0%% c\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%%% c\n  actor A\n",
+    ],
+    [
+      "a no-break space before a semicolon text after a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u00a0;T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%;T\n  actor A\n",
+    ],
+    [
+      "U+2028 and a comment after a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u2028%% c\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u2028%% c\nactor A\n",
+    ],
+    [
+      "U+2028 before a semicolon text after a directive that touches the colon of an accTitle line of a use case diagram",
+      "usecase-beta\naccTitle:%%{x}%%\u2028;T\nactor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\u2028;T\n  actor A\n",
+    ],
+    [
       "U+2028 after a directive that is all an accTitle line of a use case diagram holds",
       "usecase-beta\naccTitle:%%{x}%%\u2028\nactor A\n",
       "usecase-beta\n  accTitle:%%{x}%%\n  actor A\n",

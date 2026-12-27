@@ -1914,31 +1914,21 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じで、
 
 書かれた原文を保つ共有コメント領域とセミコロンの規則は、そのまま優先します。
 
-`:` に接するディレクティブ、つまり 1 つ目が `:` に接し、
-残りがそれぞれ前のディレクティブに接するものは、テキストの前にあります。
-`:` の後、これらのディレクティブの間、最後のものとテキストの間には、
-どの空白文字があっても、改行なし空白でも、空白を 1 つ印字します。
-ただし、そこに U+2028 か U+2029 がある場合と、
-テキストが `%%` か `;` で始まる場合は別です。
+`:` には、ディレクティブが接していることがあります。
+1 つ目が `:` に接し、残りがそれぞれ前のディレクティブに接するものです。
+この行のテキストは、これらのディレクティブと、その後の空白に続くものです。
+そのため、`accTitle:%%{x}%% %%{y}%% T` の `%%{y}%%` のように、
+離れて立つディレクティブはテキストの中にあり、その後の改行なし空白は残ります。
+`:` の後、`:` に接するディレクティブの間、その最後のものとテキストの間には、
+空白を 1 つ印字します。
+`accTitle:%%{x}%%T` と `accTitle:%%{x}%% T` は `accTitle: %%{x}%% T`、
+`accTitle:%%{x}%%%%{y}%% T` は `accTitle: %%{x}%% %%{y}%% T` と印字します。
 空白 1 つは[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
 Prettier は、ブロックコメントが 2 つのものの間にあれば、
 その両側に空白を置きます（`x = a/* c */+b` は `x = a /* c */ + b;`
 と印字します）。
 mermaid.js はディレクティブを取り除き、値の両端の空白文字をすべて除くので、
 この形にしても読むテキストは同じです。
-`accTitle:%%{x}%%T` と `accTitle:%%{x}%% T` は `accTitle: %%{x}%% T`、
-`accTitle:%%{x}%%%%{y}%% T` は `accTitle: %%{x}%% %%{y}%% T` と印字します。
-テキストの前の空白に U+2028 か U+2029 があるときは、それを残し、
-最後のディレクティブに接する空白とタブは空白 1 つにして（なければ足しません）、
-そこにあるほかの文字は残します。
-空白の後に続くディレクティブはこれらに含まれず、その後の改行なし空白は残ります。
-前に U+2028 も U+2029 もない、`%%` か `;` で始まるテキストは、
-最後のディレクティブに接して印字します。
-たとえば、
-テキストが `%% c` の `accTitle:%%{x}%% %% c` は `accTitle: %%{x}%%%% c`
-になります。
-行の中身がディレクティブだけなら、
-`:` に接したままにします（`accTitle:%%{x}%%` と `accTitle:%%{x}%% %%{y}%%`）。
 
 [fixture: direction-and-accessibility/acctitle-directive-touching-colon-space-before-text]
 [fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-text]
@@ -1948,24 +1938,45 @@ mermaid.js はディレクティブを取り除き、値の両端の空白文字
 [fixture: direction-and-accessibility/acctitle-directive-over-lines-touching-colon]
 [fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-end-directive]
 [fixture: direction-and-accessibility/acctitle-directive-touching-colon-ignored-semicolon]
-[fixture: direction-and-accessibility/acctitle-directive-alone-touching-colon-kept]
 [fixture: direction-and-accessibility/acctitle-directive-touching-colon-tab-before-text]
-[fixture: direction-and-accessibility/acctitle-two-directives-alone-touching-colon-kept]
-[fixture: direction-and-accessibility/acctitle-directives-apart-alone-touching-colon-kept]
+[test: U+00A0 after a directive that touches the colon of an accDescr line of a use case diagram]
+[test: a no-break space after a directive apart from the colon of an accTitle line of a use case diagram]
+[test: a no-break space between a directive that touches the colon and one apart from it in an accTitle line of a use case diagram]
+
+テキストの前の空白 1 つは、そこにどの空白文字が書かれていても、
+改行なし空白でも、印字します。
+例外は 2 つあります。
+その空白の中に U+2028 か U+2029 があるときは、それを残します。
+その前のディレクティブに接する空白とタブは空白 1 つにし、なければ足しません。
+そこにあるほかの文字は残します。
+U+2028 も U+2029 もなく、テキストが `;` か、
+ディレクティブを開かない `%%` で始まるときは、テキストの前に何も印字しません。
+テキストが `%% c` の `accTitle:%%{x}%% %% c` は、
+`accTitle: %%{x}%%%% c` と印字します。
+
 [fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-percent-text]
 [fixture: direction-and-accessibility/acctitle-directive-touching-colon-and-semicolon-text]
-[test: two directives that touch the colon of an accTitle line of a use case diagram before U+2028]
-[test: a tab and U+2029 after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: a no-break space and U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: a no-break space after a directive apart from the colon of an accTitle line of a use case diagram]
-[test: two spaces and U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: U+2028 before a space and a tab after a directive that touches the colon of an accTitle line of a use case diagram]
-[test: a no-break space between a directive that touches the colon and one apart from it in an accTitle line of a use case diagram]
-[test: U+2028 after a directive that is all an accTitle line of a use case diagram holds]
-[test: U+00A0 after a directive that touches the colon of an accDescr line of a use case diagram]
+[fixture: direction-and-accessibility/acctitle-directives-apart-touching-colon-and-percent-text]
 [test: U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
 [test: U+2029 after a directive that touches the colon of an accTitle line of a use case diagram]
 [test: U+2028 inside a directive that touches the colon of an accTitle line of a use case diagram]
+[test: two directives that touch the colon of an accTitle line of a use case diagram before U+2028]
+[test: a tab and U+2029 after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: a no-break space and U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: two spaces and U+2028 after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2028 before a space and a tab after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: a no-break space before a percent text after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: a no-break space before a semicolon text after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2028 and a comment after a directive that touches the colon of an accTitle line of a use case diagram]
+[test: U+2028 before a semicolon text after a directive that touches the colon of an accTitle line of a use case diagram]
+
+行の中身がディレクティブだけなら、
+`:` に接したままにします（`accTitle:%%{x}%%` と `accTitle:%%{x}%% %%{y}%%`）。
+
+[fixture: direction-and-accessibility/acctitle-directive-alone-touching-colon-kept]
+[fixture: direction-and-accessibility/acctitle-two-directives-alone-touching-colon-kept]
+[fixture: direction-and-accessibility/acctitle-directives-apart-alone-touching-colon-kept]
+[test: U+2028 after a directive that is all an accTitle line of a use case diagram holds]
 
 `accTitle` か `accDescr` の値の最後にあるディレクティブは、
 タイトルの最後にあるディレクティブと同じに印字します。
