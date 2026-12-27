@@ -857,25 +857,69 @@ Prettier は、何も入っていない波括弧を、
 [fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
 [fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
-空のアクセシビリティの行が複数行の文字列を持つ文の 1 行目を値として取り、
-その読みで文字列の後続行が別のアクセシビリティの文を始めるときは、
-文の末尾まで書かれたまま残します。
-別の文は、`accTitle` と `:`、または `accDescr` と `:` か `{` で始まり、
-記号の前の空白は改行を含むことができます。
-これにより閉じの引用符の後のオプションも残します。
-`tag:"v"` を `tag: "v"` に変えると、対象にする版の一部で、
-アクセシビリティの題か説明が変わることがあります。
-後の行がその値を上書きするか、
-10.9.8 が後の行の前で読むのをやめるかは調べません。
+gitGraph は、次の 3 つの場所のうち最初のものから、その前の文との間にある空行、
+コメント、ディレクティブも含めて、テキストの末尾までを書かれたまま残します。
+そこでは、どの後続行が値になるか、除去でどの文が消えるかは判断しません。
+
+- ディレクティブを取り除いた後にディレクティブが残る場合。
+  `%%{%%{x}%%y}%%` の `%%{y}%%` がその例です。
+  それがある行から残します。
+  `%%{}%%` はディレクティブではないので、何も残しません。
+
+  [test: gitgraph: unparsed removal after an empty accessibility line]
+  [test: gitgraph: later statements after an unparsed removal]
+  [test: gitgraph: a statement the second removal takes]
+  [test: gitgraph: a statement the second removal takes over a line feed]
+
+- 10.9.8 が隠れた YAML のブロックを図の本文として読み、
+  読み終えた所で文字列が開いたままになる場合。
+  そのブロックから残します。
+  コメントの中の `"` と、アクセシビリティの文の値の中の `"` は、
+  文字列を開きません。
+  `options` から `end` までの中の `"` も開きません。
+  その版がそう読むのは、そのブロックか上のブロックの開きの `---` を、
+  目印として読まない場合です。
+  値のない `accTitle:` か `accDescr:` の `:` の後で、
+  その版が最初に読む行に `---` がある場合で、
+  `accTitle:%%{}%% ---` のように `:` と同じ行も含みます。
+  `%%{}%% ---` のように行の `---` の前に `%%` が残る場合も、
+  その版はコメントとして読みます。
+
+  [fixture: title-and-common-values/quoted-yaml-kept]
+  [fixture: title-and-common-values/quoted-yaml-on-a-directive-line-kept]
+  [fixture: title-and-common-values/quoted-yaml-quote-in-a-comment-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-options-string-kept]
+  [fixture: title-and-common-values/quoted-yaml-quote-in-options-spaced]
+  [fixture: title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
+
+  ブロックは、そのようなブロックの最初のものから続けて読むほかに、
+  それ自身の先頭からも読みます。
+  どちらかで文字列が開いたままなら数えます。
+  前のブロックが開いた`accDescr {` のブロックや `options` の区間の中では、
+  続けて読むと文字列は開きませんが、整形がその終わりを動かすことがあるためです。
+  そのため、必要より多く残すことがあります。
+
+  [fixture: title-and-common-values/quoted-yaml-after-open-options-kept]
+
+- 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
+  ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。
+  その行の後から残します。
+  10.9.8 はその後を別の区切りで読むので、閉じの引用符が文字列を開いたり、
+  行の途中で `accTitle:` が始まったりします。
+
+  [fixture: title-and-common-values/string-acc-title-continuation-kept]
+  [fixture: title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
+  [fixture: title-and-common-values/string-acc-descr-continuation-kept]
+  [fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
+  [fixture: title-and-common-values/string-acc-descr-line-continuation-kept]
+  [fixture: title-and-common-values/string-acc-title-in-mid-line-kept]
+  [fixture: title-and-common-values/switch-in-kept-rest-as-written]
+
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 を参照してください。
-
-[fixture: title-and-common-values/string-acc-title-continuation-kept] [fixture:
-title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
-[fixture: title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
-[fixture: title-and-common-values/string-acc-descr-continuation-kept]
-[fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
 
 `accTitle:` か `accDescr:` の行で、値が U+2028 か U+2029 で終わり、
 コメントの領域が続き、その後に `%%` だけの行があるものは、
@@ -920,6 +964,75 @@ gitGraph の title はそう読まれません。
 ```mmd
 gitGraph
   title A B C
+```
+
+### Escaped quotes
+
+10.9.8 は文字列の中の逃がしを読みません。
+10.9.8 は、逃がした `"` も含めて最初の `"` で文字列を閉じます。
+後ろは別の区切りで読みます。
+そこで空白を変えると、描くものが変わることがあります。
+10.9.8 が開き、逃がした引用符で閉じる最初の文字列を探します。
+その後が行の終わり、コメント、項目の名前なら、後ろを書かれたまま残します。
+残す範囲は、10.9.8 がその文字列を開く文からです。
+項目名は `id:`、`msg:`、`tag:`、`type:`、`parent:`、`order:` です。
+大文字小文字は問いません。
+引用符は、ディレクティブとコメント行を除いて探します。
+10.9.8 が読むとおりにたどります。
+
+[fixture: gitgraph/escaped-quotes/line-end-kept]
+[fixture: gitgraph/escaped-quotes/comment-after-kept]
+[fixture: gitgraph/escaped-quotes/comment-then-escaped-quote-kept]
+[fixture: gitgraph/escaped-quotes/option-after-kept]
+[fixture: gitgraph/escaped-quotes/option-in-capitals-kept]
+[fixture: gitgraph/escaped-quotes/quote-joined-by-a-removal-kept]
+[fixture: gitgraph/escaped-quotes/name-with-options-kept]
+[fixture: gitgraph/escaped-quotes/quote-opened-in-an-earlier-statement-kept]
+
+次の場合、この文字列は飛ばします。
+後の行で 2 つの読みが一致するためです。
+引用符の後で 10.9.8 がコメントを読み、木の文字列が同じ行の 1 つの `"` で閉じて、
+後にコメントしかない場合。
+引用符の後の同じ行に何もないか、`"` のないコメントだけが続き、
+木の文字列が後の行の 1 つの `"` で閉じて、その行の `"` の後に何もなく、
+そこまでを 10.9.8 がアクセシビリティの文とコメントだけとして読む場合。
+どちらも、`"` は逃がしがなく、前に `%%` がないものに限ります。
+
+[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-quote-spaced]
+[fixture: gitgraph/escaped-quotes/percent-comment-before-accessibility-line-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-empty-line-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-another-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-block-spaced]
+[fixture: gitgraph/escaped-quotes/accessibility-line-after-statement-kept]
+
+`"` の前に `%%` がある場合は、整形後も同じ図でも残します。
+
+[fixture: gitgraph/escaped-quotes/comment-mark-before-quote-kept]
+
+10.9.8 がその先を拒否する場合は、必要より多く残します。
+隠れた YAML のブロックを先頭からも読むことでも、必要より多く残すことがあります。
+
+その引用符の後の同じ行にほかのものが続く場合もあります。
+その場合、10.9.8 は整形の前も後も図を拒否します。
+どの文字列も何も残しません。
+
+[fixture: gitgraph/escaped-quotes/word-after-spaced]
+
+入力（エスケープ表記）:
+`"gitGraph\ncommit   id:\"a\"\ncommit   id:\"F\\\"\ncommit   id:\"\ncheckout main\ncommit   id:\"\naccDescr: \"\n"`。
+
+出力
+([escaped-quotes/line-end-kept-output.mmd](../tests/fixtures/gitgraph/escaped-quotes/line-end-kept-output.mmd)):
+
+```mmd
+gitGraph
+  commit id: "a"
+commit   id:"F\"
+commit   id:"
+checkout main
+commit   id:"
+accDescr: "
 ```
 
 ### Multiline values

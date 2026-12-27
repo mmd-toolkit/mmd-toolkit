@@ -691,6 +691,8 @@ drawing shows that no version that counts needs the form.
 | [eventmodeling](./compatibility.md#directives-at-the-end-of-a-line)                                                          | `data D {%%{wrap}%%` in an eventmodeling diagram                                                                                                                                                                                                                                                                                                                                       | `data D { %%{wrap}%%`                                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.15.0, 11.17.2, 12.0.0 and 12.3.0 reject the form with the space                                                                                                         | [fixture: eventmodeling/global-directives/data-block-open-brace-touching-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [gitGraph](./gitgraph.md#title-and-common-values)                                                                            | `accTitle: T` or `accDescr: D`, U+2028 or U+2029, `%%{x}%%%% c`, and a line of `%%` after it                                                                                                                                                                                                                                                                                           | the directive and the comment on lines of their own                                                                     | [comment line](#a-comment-line-after-u2028-or-u2029)                                       | 10.9.8 draws the other form differently                                                                                                                                    | [test: gitgraph/title-and-common-values/acctitle-ls-comment-then-percent-line-kept] [test: gitgraph/title-and-common-values/acctitle-ps-comment-then-percent-line-kept] [test: gitgraph/title-and-common-values/accdescr-ls-comment-then-percent-line-kept] [test: gitgraph/title-and-common-values/accdescr-ps-comment-then-percent-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [gitGraph](./gitgraph.md#frontmatter-yaml)                                                                                   | a line feed at the start of the text, before a hidden YAML block with `title: Ignored`                                                                                                                                                                                                                                                                                                 | the text without it                                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: gitgraph/frontmatter-yaml/prefix-promote-change]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| [pie](./pie.md#escaped-quotes)                                                                                               | `"A\":1`, `":2`, and `accDescr: " :3` on three lines                                                                                                                                                                                                                                                                                                                                   | `"A\":1\n": 2` and `accDescr: ": 3`                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 reads no escape, and draws something else                                                                                                                           | [fixture: pie/escaped-quotes/value-after-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| [gitGraph](./gitgraph.md#escaped-quotes)                                                                                     | `commit   id:"F\"` and the lines after it                                                                                                                                                                                                                                                                                                                                              | `commit id: "F\"`                                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 reads no escape, and draws something else                                                                                                                           | [fixture: gitgraph/escaped-quotes/line-end-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [pie, gitGraph](./pie.md#accessibility-lines)                                                                                | `accTitle:` or `accDescr:` with no value, and a statement on a later line (`"A":1`)                                                                                                                                                                                                                                                                                                    | the statement printed by its rules (`"A": 1`)                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 reads the next line that holds more than whitespace, comment lines and directives removed, as the value                                                             | [fixture: pie/accessibility-lines/a11y-next-join-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [pie](./pie.md#accessibility-lines)                                                                                          | a later label line `accTitle: x":1`, `accTitle : x":1`, `acctitle: x":1`, or `%%{x}%%accTitle: x":1` after an empty accessibility line takes the label's first line                                                                                                                                                                                                                    | the same line with `": 1` after the closing quote                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 reads the later line as an accessibility title, whose text changes                                                                                                  | [fixture: pie/accessibility-lines/label-acc-title-continuation-kept] [fixture: pie/accessibility-lines/label-acc-title-continuation-spaced-colon-kept] [fixture: pie/accessibility-lines/label-acc-title-continuation-lowercase-kept] [fixture: pie/accessibility-lines/label-acc-title-continuation-directive-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [pie](./pie.md#accessibility-lines)                                                                                          | a later label line `title x":1` after an empty accessibility line takes the label's first line                                                                                                                                                                                                                                                                                         | `title x": 1`                                                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 reads the later line as the diagram title, whose text changes                                                                                                       | [fixture: pie/accessibility-lines/label-title-continuation-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -6110,11 +6112,8 @@ pie/blank-lines/hidden-semicolon-before-comment-with-hidden-opener] [fixture:
 info/blank-lines/title-hidden-before-percent-line] [fixture:
 info/blank-lines/title-hidden-semicolon-before-percent-line] [fixture:
 info/blank-lines/empty-title-hidden-semicolon-before-percent-line] [fixture:
-gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
-[fixture:
-pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
-[fixture: pie/blank-lines/hidden-semicolon-before-directive-and-padded-percents]
-[test: pie/blank-lines/hidden-before-percents-and-nbsp] [test:
+pie/blank-lines/hidden-semicolon-before-directive-and-padded-percents] [test:
+pie/blank-lines/hidden-before-percents-and-nbsp] [test:
 pie/blank-lines/hidden-semicolon-before-percents-and-nbsp] [test:
 pie/blank-lines/hidden-semicolon-before-percents-nbsp-and-space]
 
@@ -20011,144 +20010,228 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   the versions that count (the colon of a row is printed `"A": 1` otherwise)
   (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-  What the statement holds on later lines is no part of the value and is printed
-  as in any statement: the `":1` that closes a label over two lines is printed
-  `": 1`, unless the formatter keeps the statement to its end, as said below.
-  10.9.8 removes the directives and the comment lines twice, and reads the value
-  from what the second removal leaves: a directive that the first removal makes,
-  as `%%{y}%%` of `%%{%%{x}%%y}%%`, is gone, and so are a line break in it and
-  the `style:#` in it that makes a `;` of the line ignored, so that the `;` is
-  read. Lines are those of what the second removal leaves, and a statement whose
-  keyword that removal takes, as the `accDescr:` of
+  What the statement holds on later lines is no part of the value. A statement
+  written over several lines is kept with the rest of the diagram, as said
+  below. 10.9.8 removes the directives and the comment lines twice, and reads
+  the value from what the second removal leaves: a directive that the first
+  removal makes, as `%%{y}%%` of `%%{%%{x}%%y}%%`, is gone, and so are a line
+  break in it and the `style:#` in it that makes a `;` of the line ignored, so
+  that the `;` is read. Lines are those of what the second removal leaves, and a
+  statement whose keyword that removal takes, as the `accDescr:` of
   `%%{%%{x}%%y z %% c}%% accDescr:`, is not read, and an empty `accTitle:` above
   it takes its value from a line past what the removal takes, so a `%%` line
-  with spaces there keeps them. Where what one removal leaves does not parse, a
-  pie chart or a gitGraph keeps, after each empty `accTitle:` or `accDescr:`
-  line, the statements up to the first one with no `%%` before it on its line as
-  written from their start to their end, since the second removal can take a
-  statement after a `%%` on its line. A line before them that holds only `%%`
-  and whitespace keeps its trailing whitespace, as do such lines up to the end
-  of the text where no statement follows. The other statements and lines use
-  their usual formatting. The formatter does not decide which later line
-  supplies the value from the text left after one removal: of `%%{%%{x}%%y: !`,
-  U+2028, and `Z}%%`, one removal leaves a directive that ends at the U+2028,
-  and the `Z}%%` after it does not parse. Where that text parses, the value-line
-  rules apply as usual; without an empty accessibility line, ordinary formatting
-  applies. A statement after a value on the same line is no such statement. A
-  `%%` left on the line after mermaid.js removes directives can itself start the
-  value. In `accDescr: %% note`, the description is `%% note`, so an `accTitle:`
-  below it reads the next line as its title. A line taken as a value starts no
-  statement. A line is the value whether the tree has a statement on it or not:
-  a line of `%%` alone, of `%%{}%% %% c`, of `%%%%{x}%%`, or of an unclosed
-  `%%{! x` is taken so. A `%%` that is still before an `accTitle:` or
-  `accDescr:` on its line once the directives are removed, as of
-  `pie %%{}%% accDescr:`, makes that version read the rest of the line as a
-  comment, so that statement takes no value from a later line. The formatter
-  also keeps, to their end, an `accDescr` block and the statements paired in the
-  same way with empty values in the pinned grammar, which ends the value before
-  the `%%`. In a pie chart where the first line of a label over several lines is
-  such a value, a later label line also keeps the section to its end if, as the
-  oldest version reads it after removing directives and ignoring indentation, it
-  starts with `accTitle` followed by `:`, `accDescr` followed by `:` or `{`, or
-  `title` followed by no word character, where the whitespace before the mark
-  can take line breaks. These keywords are read without regard to case. The kept
-  section includes the colon and number after the closing quote. Some of the
-  versions that count read the later line as another accessibility value or a
-  diagram title, so changing that colon's spacing can change the text. A
-  gitGraph statement with a string over several lines also stays to its end
-  where an empty accessibility line takes its first line as a value and a later
-  string line starts another accessibility statement in that reading. Changing
-  the spacing of options after the closing quote can then change the accessible
-  text. Whether a later line replaces that value, or 10.9.8 stops reading before
-  the later line, is not checked (see
-  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-  Other labels and strings follow the value-line rules above.
+  with spaces there keeps them. A `%%` left on the line after mermaid.js removes
+  directives can itself start the value. In `accDescr: %% note`, the description
+  is `%% note`, so an `accTitle:` below it reads the next line as its title. A
+  line taken as a value starts no statement. A line is the value whether the
+  tree has a statement on it or not: a line of `%%` alone, of `%%{}%% %% c`, of
+  `%%%%{x}%%`, or of an unclosed `%%{! x` is taken so. A `%%` that is still
+  before an `accTitle:` or `accDescr:` on its line once the directives are
+  removed, as of `pie %%{}%% accDescr:`, makes that version read the rest of the
+  line as a comment, so that statement takes no value from a later line. The
+  formatter also keeps, to their end, the statements paired in the same way with
+  empty values in the pinned grammar, which ends the value before the `%%`.
 
-  [fixture: pie/accessibility-lines/label-acc-title-continuation-kept] [fixture:
-  pie/accessibility-lines/label-acc-descr-continuation-kept] [fixture:
-  pie/accessibility-lines/label-ordinary-continuation-spaced] [test:
-  pie/accessibility-lines/unparsed-removal-p5-kept] [test:
-  pie/accessibility-lines/unparsed-removal-p6-kept] [test:
-  pie/accessibility-lines/unparsed-removal-whitespace-kept] [test:
-  pie/accessibility-lines/unparsed-removal-nonempty-spaced] [fixture:
-  pie/accessibility-lines/parsed-removal-row-kept] [test: gitgraph: unparsed
-  removal after an empty accessibility line]
+  A pie chart or a gitGraph stays as written to its end from the first of these
+  three places, with the blank lines, comments, and directives between it and
+  the statement before it, and the formatter does not decide there which later
+  line supplies a value or which statement a removal takes:
 
-  [fixture: pie/accessibility-lines/label-acc-title-continuation-indented-kept]
-  [fixture:
-  pie/accessibility-lines/label-acc-title-continuation-spaced-colon-kept]
-  [fixture: pie/accessibility-lines/label-acc-title-continuation-lowercase-kept]
-  [fixture: pie/accessibility-lines/label-title-continuation-kept] [fixture:
-  pie/accessibility-lines/label-acc-title-continuation-directive-kept] [fixture:
-  gitgraph/title-and-common-values/string-acc-title-continuation-kept] [fixture:
-  pie/accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
-  [fixture:
-  pie/accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
-  [fixture: pie/accessibility-lines/label-acc-descr-block-continuation-kept]
-  [fixture: pie/accessibility-lines/label-title-colon-continuation-kept]
-  [fixture: pie/accessibility-lines/label-title-quote-continuation-kept]
-  [fixture:
-  gitgraph/title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
-  [fixture:
-  gitgraph/title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
-  [fixture: gitgraph/title-and-common-values/string-acc-descr-continuation-kept]
-  [fixture:
-  gitgraph/title-and-common-values/string-acc-descr-block-continuation-kept]
-  [test: pie/accessibility-lines/unparsed-removal-later-rows-spaced] [test:
-  pie/accessibility-lines/unparsed-removal-later-title-spaced] [test: gitgraph:
-  later statements after an unparsed removal] [test:
-  pie/accessibility-lines/unparsed-removal-removed-row-kept] [test:
-  pie/accessibility-lines/unparsed-removal-consecutive-empty-kept] [test:
-  pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept] [test:
-  gitgraph: a statement the second removal takes]
+  - A directive is left once the directives are removed, as `%%{y}%%` of
+    `%%{%%{x}%%y}%%`: the text stays from the line that holds it. `%%{}%%` is no
+    directive and keeps nothing.
 
-  [fixture: pie/accessibility-lines/acc-title-after-inline-comment-keeps-row]
-  [fixture: pie/accessibility-lines/acc-title-after-hidden-form-keeps-row]
-  [fixture: pie/accessibility-lines/acc-title-after-directive-is-value]
-  [fixture:
-  pie/accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
-  [fixture:
-  gitgraph/title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
-  [fixture: pie/accessibility-lines/row-after-inline-comment-kept] [fixture:
-  pie/accessibility-lines/three-lines-after-inline-comment] [fixture:
-  pie/accessibility-lines/statement-after-unread-acc-title-kept] [fixture:
-  gitgraph/title-and-common-values/acc-title-after-unread-line-keeps-commit]
-  [fixture: pie/comments/percent-line-after-percent-line-value] [fixture:
-  pie/comments/percent-line-after-block-and-comment-value] [fixture:
-  pie/comments/percent-line-after-percent-and-directive-value] [fixture:
-  pie/comments/percent-line-after-unclosed-block-value] [fixture:
-  gitgraph/comments/percent-line-after-block-and-comment-value] [fixture:
-  pie/comments/percent-line-after-comment-and-directive-line] [fixture:
-  pie/comments/percent-line-after-header-hidden-block-kept] [fixture:
-  gitgraph/comments/percent-line-after-header-hidden-block-kept] [fixture:
-  pie/comments/row-after-header-hidden-block-and-directive-over-lines-kept]
-  [fixture: pie/accessibility-lines/percent-line-space-after-nested-directive]
-  [fixture: pie/accessibility-lines/value-past-a-removed-statement] [fixture:
-  pie/accessibility-lines/row-after-nested-directive-and-comment-kept] [fixture:
-  pie/accessibility-lines/row-after-nested-directive-after-colon-kept] [fixture:
-  pie/accessibility-lines/label-end-after-value-line-spaced] [fixture:
-  gitgraph/title-and-common-values/option-gap-after-value-line-spaced] [fixture:
-  pie/accessibility-lines/label-after-empty-kept-to-its-end] [fixture:
-  pie/comments/percent-line-spaces-kept-after-nested-directive] [fixture:
-  gitgraph/comments/percent-line-spaces-kept-after-nested-directive] [fixture:
-  pie/comments/percent-line-spaces-dropped-after-header-hidden-block] [fixture:
-  pie/accessibility-lines/row-after-nested-directive-and-semicolon-kept]
-  [fixture: pie/accessibility-lines/label-end-after-removed-line-break-kept]
-  [test: pie: a row after a nested directive whose remainder does not parse]
-  [fixture:
-  gitgraph/title-and-common-values/option-gap-after-removed-line-break-kept]
-  [fixture:
-  pie/comments/percent-line-spaces-dropped-after-value-left-by-nested-directive]
-  [fixture:
-  pie/accessibility-lines/row-after-nested-directive-semicolon-and-space-kept]
-  [fixture:
-  pie/accessibility-lines/label-end-after-hidden-form-over-lines-spaced]
-  [fixture:
-  pie/comments/percent-line-spaces-kept-after-nested-directive-over-lines]
-  [fixture: pie/comments/percent-line-spaces-kept-after-joined-line-comment]
-  [fixture: pie/comments/percent-line-spaces-kept-after-removed-keyword]
-  [fixture: pie/comments/percent-line-spaces-dropped-after-joined-value-line]
-  [fixture: pie/accessibility-lines/block-read-as-value-kept]
+    [fixture:
+    pie/accessibility-lines/left-directive-without-accessibility-line-kept]
+    [fixture: pie/accessibility-lines/left-directive-before-header-kept]
+    [fixture: pie/accessibility-lines/left-directive-after-comment-lines-kept]
+    [fixture: pie/accessibility-lines/left-directive-after-directive-line-kept]
+    [test: pie/accessibility-lines/left-directive-joins-a-label] [test:
+    pie/accessibility-lines/left-directive-before-a-later-title] [test:
+    pie/accessibility-lines/unparsed-removal-p5-kept] [test:
+    pie/accessibility-lines/unparsed-removal-p6-kept] [test:
+    pie/accessibility-lines/unparsed-removal-whitespace-kept] [test:
+    pie/accessibility-lines/unparsed-removal-later-rows-kept] [test:
+    pie/accessibility-lines/unparsed-removal-later-title-kept] [test:
+    pie/accessibility-lines/unparsed-removal-removed-row-kept] [test:
+    pie/accessibility-lines/unparsed-removal-consecutive-empty-kept] [test:
+    pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept] [test:
+    pie/accessibility-lines/unparsed-removal-next-line-row-kept] [test:
+    pie/accessibility-lines/unparsed-removal-partly-taken-row] [test:
+    pie/accessibility-lines/unparsed-removal-comment-line-takes-row] [test:
+    pie/accessibility-lines/unparsed-removal-range-from-mid-row] [test:
+    pie/accessibility-lines/unparsed-removal-label-makes-empty-line] [test: pie:
+    a row after a nested directive whose remainder does not parse] [test:
+    gitgraph: unparsed removal after an empty accessibility line] [test:
+    gitgraph: later statements after an unparsed removal] [test: gitgraph: a
+    statement the second removal takes] [test: gitgraph: a statement the second
+    removal takes over a line feed] [fixture:
+    gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
+    [fixture:
+    pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
+
+  - 10.9.8 reads a hidden yaml block as text of the diagram and has a string
+    open at its end: the text stays from that block. A `"` in a comment, or in
+    the value of a title or of an accessibility statement, opens no string. Nor
+    does a `"` in an `options` section of a gitGraph, up to its `end`. That
+    version reads a block so where it does not read the opening `---` of the
+    block, or of a block above, as the marker: the `---` stands on the first
+    line that it reads after the `:` of an `accTitle:` or `accDescr:` with no
+    value, which can be the line of the `:` itself, as `accTitle:%%{}%% ---`, or
+    on the line of a pie `title` that no `%%` precedes there, as `title---`. It
+    also reads the `---` as a comment where a `%%` stays before it on its line,
+    as `%%{}%% ---`.
+
+    [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-title-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-below-header-title-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-below-split-title-marker-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-after-hidden-block-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-on-the-acc-line-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-on-the-acc-descr-line-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-on-a-directive-line-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-comment-quote-line-open-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-after-quoted-value-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-after-quoted-next-line-value-kept]
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-after-quoted-description-block-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-after-quoted-title-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-commented-title-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-commented-marker-kept]
+    [fixture: gitgraph/title-and-common-values/quoted-yaml-kept] [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-on-a-directive-line-kept]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-quote-in-a-comment-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-after-options-string-kept]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-quote-in-options-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-after-name-with-options-kept]
+
+    A block is read both in one reading from the first such block and from its
+    own start, and counts where either leaves a string open: inside an
+    `accDescr {` block or an `options` section that an earlier block opens, the
+    one reading has no string, but formatting can move where it ends, so more
+    can be kept than needed.
+
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-after-open-description-block-kept]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-after-open-options-kept]
+
+    Any other hidden yaml block keeps nothing.
+
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-title-with-text-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-title-line-alone-spaced]
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-below-acc-line-with-value-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-past-the-value-line-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-commented-title-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-comment-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-value-spaced]
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-quote-in-a-description-block-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-title-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-taken-value-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-closed-string-spaced]
+
+  - An empty `accTitle:` or `accDescr:` line takes as its value the first line
+    of a statement that runs over several lines once the directives are removed,
+    as a label or a string that holds a line break: the text stays from the end
+    of that line. 10.9.8 reads what follows in other units, where a closing
+    quote can open a string and an `accTitle:` can start in the middle of a
+    line.
+
+    [fixture: pie/accessibility-lines/label-acc-title-continuation-kept]
+    [fixture: pie/accessibility-lines/label-acc-descr-continuation-kept]
+    [fixture: pie/accessibility-lines/label-ordinary-continuation-kept]
+    [fixture:
+    pie/accessibility-lines/label-acc-title-continuation-indented-kept]
+    [fixture:
+    pie/accessibility-lines/label-acc-title-continuation-spaced-colon-kept]
+    [fixture:
+    pie/accessibility-lines/label-acc-title-continuation-lowercase-kept]
+    [fixture: pie/accessibility-lines/label-title-continuation-kept] [fixture:
+    pie/accessibility-lines/label-acc-title-continuation-directive-kept]
+    [fixture:
+    pie/accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+    [fixture:
+    pie/accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
+    [fixture: pie/accessibility-lines/label-acc-descr-block-continuation-kept]
+    [fixture: pie/accessibility-lines/label-title-colon-continuation-kept]
+    [fixture: pie/accessibility-lines/label-title-quote-continuation-kept]
+    [fixture: pie/accessibility-lines/label-closing-quote-opens-a-string-kept]
+    [fixture: pie/accessibility-lines/block-read-as-value-kept] [fixture:
+    gitgraph/title-and-common-values/string-acc-title-continuation-kept]
+    [fixture:
+    gitgraph/title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+    [fixture:
+    gitgraph/title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
+    [fixture:
+    gitgraph/title-and-common-values/string-acc-descr-continuation-kept]
+    [fixture:
+    gitgraph/title-and-common-values/string-acc-descr-block-continuation-kept]
+    [fixture:
+    gitgraph/title-and-common-values/string-acc-descr-line-continuation-kept]
+    [fixture:
+    gitgraph/title-and-common-values/string-acc-title-in-mid-line-kept]
+    [fixture: gitgraph/title-and-common-values/switch-in-kept-rest-as-written]
+
+  Only spacing that the formatter would change is lost.
+
+[test: pie/accessibility-lines/unparsed-removal-nonempty-spaced] [fixture:
+pie/accessibility-lines/parsed-removal-row-kept]
+
+[fixture: pie/accessibility-lines/acc-title-after-inline-comment-keeps-row]
+[fixture: pie/accessibility-lines/acc-title-after-hidden-form-keeps-row]
+[fixture: pie/accessibility-lines/acc-title-after-directive-is-value] [fixture:
+pie/accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
+[fixture:
+gitgraph/title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
+[fixture: pie/accessibility-lines/row-after-inline-comment-kept] [fixture:
+pie/accessibility-lines/three-lines-after-inline-comment] [fixture:
+pie/accessibility-lines/statement-after-unread-acc-title-kept] [fixture:
+gitgraph/title-and-common-values/acc-title-after-unread-line-keeps-commit]
+[fixture: pie/comments/percent-line-after-percent-line-value] [fixture:
+pie/comments/percent-line-after-block-and-comment-value] [fixture:
+pie/comments/percent-line-after-percent-and-directive-value] [fixture:
+pie/comments/percent-line-after-unclosed-block-value] [fixture:
+gitgraph/comments/percent-line-after-block-and-comment-value] [fixture:
+pie/comments/percent-line-after-comment-and-directive-line] [fixture:
+pie/comments/percent-line-after-header-hidden-block-kept] [fixture:
+gitgraph/comments/percent-line-after-header-hidden-block-kept] [fixture:
+pie/comments/row-after-header-hidden-block-and-directive-over-lines-kept]
+[fixture: pie/accessibility-lines/percent-line-space-after-nested-directive]
+[fixture: pie/accessibility-lines/value-past-a-removed-statement] [fixture:
+pie/accessibility-lines/row-after-nested-directive-and-comment-kept] [fixture:
+pie/accessibility-lines/row-after-nested-directive-after-colon-kept] [fixture:
+pie/accessibility-lines/label-end-after-value-line-kept] [fixture:
+gitgraph/title-and-common-values/option-gap-after-value-line-kept] [fixture:
+pie/accessibility-lines/label-after-empty-kept-to-its-end] [fixture:
+pie/comments/percent-line-spaces-kept-after-nested-directive] [fixture:
+gitgraph/comments/percent-line-spaces-kept-after-nested-directive] [fixture:
+pie/comments/percent-line-spaces-dropped-after-header-hidden-block] [fixture:
+pie/accessibility-lines/row-after-nested-directive-and-semicolon-kept] [fixture:
+pie/accessibility-lines/label-end-after-removed-line-break-kept] [test: pie: a
+row after a nested directive whose remainder does not parse] [fixture:
+gitgraph/title-and-common-values/option-gap-after-removed-line-break-kept]
+[fixture:
+pie/comments/percent-line-spaces-kept-after-value-left-by-nested-directive]
+[fixture:
+pie/accessibility-lines/row-after-nested-directive-semicolon-and-space-kept]
+[fixture: pie/accessibility-lines/label-end-after-hidden-form-over-lines-kept]
+[fixture:
+pie/comments/percent-line-spaces-kept-after-nested-directive-over-lines]
+[fixture: pie/comments/percent-line-spaces-kept-after-joined-line-comment]
+[fixture: pie/comments/percent-line-spaces-kept-after-removed-keyword] [fixture:
+pie/comments/percent-line-spaces-kept-after-joined-value-line] [fixture:
+pie/accessibility-lines/block-read-as-value-kept]
 
 - A `%%` after the value is part of the text, so the whitespace before it stays
   in an `accTitle` (`accTitle: Value   %% note`), whose runs stay as written
@@ -20699,12 +20782,12 @@ where the line keeps it, so the cases of the table below are judged without it.
 In a pie or gitGraph diagram, only a `%%{` block that is no directive can put
 `style:#` before an `accTitle:` or `accDescr:` that has no value, so that the
 rule ignores a `;` beside its `:`. 10.9.8 reads no `accTitle:` or `accDescr:`
-that follows such a block on its line, so the spaces are dropped there. Where
-the second removal of directives that 10.9.8 makes takes the block, as
-`%%{y: !style:#x}%%` of `%%{%%{x}%%y: !style:#x}%%`, that version reads the
-statement and takes the `;` as its value, so they are dropped too. In both cases
-the line takes no value from a later line, so an `accTitle:` or `accDescr:`
-below it that has no value keeps them.
+that follows such a block on its line, so the spaces are dropped there. Such a
+line takes no value from a later line, so an `accTitle:` or `accDescr:` below it
+that has no value keeps them. A block that leaves a directive, as
+`%%{%%{x}%%y: !style:#x}%%`, keeps the rest of the diagram as written instead
+(see
+[Accessibility lines that the oldest version reads to the end](#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
 [fixture:
 pie/comments/percent-line-spaces-dropped-after-acc-title-and-kept-semicolon]
@@ -20720,7 +20803,7 @@ gitgraph/comments/percent-line-spaces-dropped-after-acc-descr-and-kept-semicolon
 pie/comments/percent-line-spaces-kept-after-unread-acc-title-and-acc-descr]
 [fixture:
 gitgraph/comments/percent-line-spaces-kept-after-unread-acc-title-and-acc-descr]
-[fixture: pie/comments/percent-line-spaces-dropped-after-restored-semicolon]
+[fixture: pie/comments/percent-line-spaces-kept-after-restored-semicolon]
 [fixture:
 pie/comments/percent-line-spaces-kept-after-unread-acc-title-and-space] [test:
 pie with U+00A0 before %% alone below accDescr: after an unread line]
