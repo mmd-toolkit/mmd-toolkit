@@ -2146,6 +2146,7 @@ export function printBlock<Statement extends Positioned>(
       isWhitespace(source.text.charAt(bounds.end - 1))
     return keepsGap ||
       directiveHoldsSpace ||
+      kept.protectedGaps?.has(bounds.end) === true ||
       kept.verbatim.has(lineStartOf(source, bounds.end))
       ? ""
       : (rules.keptClosingJoin ?? " ")
