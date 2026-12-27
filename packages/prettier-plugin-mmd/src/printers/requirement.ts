@@ -21,6 +21,7 @@ import {
   findRequirementKeptLines,
   isDirectionBroughtToTheColon,
 } from "./requirement-kept-lines.ts"
+import { holdsLineTerminator, printsBlockAtFirstColumn } from "./kept-lines.ts"
 import type {
   RequirementBlockStatement,
   RequirementBodyItem,
@@ -201,6 +202,16 @@ function statementBlockRules(
     indentationAfterTitle: indentationOf(options, statementDepth),
     kept: findRequirementKeptLines(source),
     printedEnd: (statement) => statement.range[1],
+    // No direction line takes an `accDescr` block at the first column, where the
+    // lexer tries `accDescr {` first (specification, requirement.md, the rules
+    // of the statement context), or one with a text over lines, whose `}` stands
+    // on a later line than `accDescr {`.
+    spacesBeforeDirectionLine: (before, statement) =>
+      statement.type === "RequirementDirectionStatement" &&
+      before.type === "RequirementAccDescrBlockStatement" &&
+      ((before.value !== null &&
+        holdsLineTerminator(source.text.slice(...before.range))) ||
+        printsBlockAtFirstColumn(source, before.range[0], false)),
     holdsStatements: (statement) =>
       classifyRequirementStatement(statement).kind === "block",
     isDroppedAtTopLevel: () => false,

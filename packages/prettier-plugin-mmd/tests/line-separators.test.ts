@@ -7309,6 +7309,36 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirementDiagram\ndirection LR\u2028[direction TB]\naccDescr {a} %% direction LR\nelement a {\n}\n",
     "requirementDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  element a {\n  }\n",
   ],
+  [
+    "U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram",
+    "requirementDiagram\naccDescr {direction TB;}\u2028direction LR\n",
+    "requirementDiagram\naccDescr {direction TB;} direction LR\n",
+  ],
+  [
+    "U+2028 between an accessibility description over lines that holds `direction` and a direction statement in a requirement diagram",
+    "requirementDiagram\naccDescr {\ndirection TB;}\u2028direction LR\n",
+    "requirementDiagram\n  accDescr {\n    direction TB;} direction LR\n",
+  ],
+  [
+    "U+2028 between an indented accessibility description that holds `direction` and a direction statement in a requirement diagram",
+    "requirementDiagram\n  accDescr {direction TB;}\u2028direction LR\n",
+    "requirementDiagram\n  accDescr {direction TB;}\u2028direction LR\n",
+  ],
+  [
+    "U+2028 between two accessibility descriptions that hold `direction`, before a direction statement in a requirement diagram",
+    "requirementDiagram\naccDescr {direction TB;}\u2028accDescr {direction BT;}\u2028direction LR\n",
+    "requirementDiagram\naccDescr {direction TB;}\u2028accDescr {direction BT;}\u2028direction LR\n",
+  ],
+  [
+    "U+2028 between an accessibility description with a text over lines and a direction statement, after a relationship in a requirement diagram",
+    'requirementDiagram\na - satisfies -> "b;" accDescr {\ndirection TB\n}\u2028direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;" accDescr {\n    direction TB\n  } direction LR;\n',
+  ],
+  [
+    "U+2028 between an empty accessibility description over lines and a direction statement, after a relationship in a requirement diagram",
+    'requirementDiagram\na - satisfies -> "b;" accDescr {\n}\u2028direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;" accDescr {}\u2028direction LR;\n',
+  ],
 ]
 
 /**
