@@ -548,6 +548,13 @@ supplies a value or which statement a removal takes:
   [fixture: accessibility-lines/hidden-yaml-before-value-comment] [fixture:
   accessibility-lines/hidden-yaml-before-spaced-title]
 
+  - The last pie `title` line, which is drawn. It is compared as written, before
+    spelling changes. Its ends are trimmed, and each whitespace run becomes one
+    space.
+
+    [fixture: accessibility-lines/open-yaml-drawn-title-number-kept] [fixture:
+    accessibility-lines/open-yaml-drawn-title-whitespace-formatted]
+
   - The title and the description for accessibility: the last `accTitle`, and
     the last `accDescr` with a text, which are the ones drawn. They are compared
     without the whitespace at their ends and with each run of whitespace as one

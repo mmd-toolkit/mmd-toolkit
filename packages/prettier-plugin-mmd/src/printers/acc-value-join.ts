@@ -199,6 +199,8 @@ function findOpenYaml(
       readonly start: number
       readonly title: string | undefined
       readonly description: string | undefined
+      /** The last `title` line of a pie chart, which is drawn. */
+      readonly heading: string | undefined
       readonly strings: readonly string[]
       readonly ends: readonly string[]
       /** The content of every string that is drawn, from `start` on, in order. */
@@ -247,11 +249,12 @@ function findOpenYaml(
     ends.set(-1, readStatements(text, isGitgraph).others)
   }
   if (first === undefined) return undefined
-  const { title, description } = readStatements(text, isGitgraph)
+  const { title, description, heading } = readStatements(text, isGitgraph)
   return {
     start: first,
     title,
     description,
+    heading,
     strings: [...open.values()],
     ends: [...ends.values()],
     quoted: strings
@@ -282,9 +285,12 @@ function readStatements(
 ): {
   readonly title: string | undefined
   readonly description: string | undefined
+  readonly heading: string | undefined
   readonly others: string
 } {
-  let title: string | undefined, description: string | undefined
+  let title: string | undefined,
+    description: string | undefined,
+    heading: string | undefined
   let others = ""
   let index = 0
   while (index < text.length) {
@@ -313,8 +319,10 @@ function readStatements(
       // A block with only whitespace sets no description.
       else if (word === "accdescr")
         description = readAccValue(statement) || description
-      else if (word.startsWith("title"))
-        others += collapseWhitespace(statement.trim())
+      else if (word.startsWith("title")) {
+        heading = collapseWhitespace(statement.trim())
+        others += heading
+      }
       index = past
     } else if (text[index] === '"') {
       const close = text.indexOf('"', index + 1)
@@ -327,7 +335,7 @@ function readStatements(
       index++
     }
   }
-  return { title, description, others }
+  return { title, description, heading, others }
 }
 
 /**
@@ -390,10 +398,13 @@ export function readOpenYaml(source: Source): string | undefined {
     next = at + 1
     return at === -1
   })
-  const { title, description, strings } = written
+  // The titles and the description are drawn as written, also where a spelling
+  // would change a number in them.
+  const { title, description, heading, strings } = written
   return JSON.stringify([
     title,
     description,
+    heading,
     strings,
     read?.ends,
     changesString === true,

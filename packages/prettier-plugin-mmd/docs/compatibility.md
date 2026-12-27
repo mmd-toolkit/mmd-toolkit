@@ -20196,6 +20196,14 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     gitgraph/header/header-yaml-options-colon-removed] [fixture:
     gitgraph/header/header-yaml-closed-title-colon-removed]
 
+    - The last pie `title` line, which is drawn. It is compared as written,
+      before spelling changes. Its ends are trimmed, and each whitespace run
+      becomes one space.
+
+      [fixture: pie/accessibility-lines/open-yaml-drawn-title-number-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-drawn-title-whitespace-formatted]
+
     - The title and the description for accessibility: the last `accTitle`, and
       the last `accDescr` with a text, which are the ones drawn. They are
       compared without the whitespace at their ends and with each run of
@@ -20245,6 +20253,8 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
       gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
       [fixture:
       gitgraph/title-and-common-values/open-yaml-description-branch-respelled]
+      [fixture:
+      gitgraph/title-and-common-values/open-yaml-options-description-runs-formatted]
       [fixture:
       gitgraph/title-and-common-values/open-yaml-options-later-end-kept]
       [fixture:

@@ -20223,6 +20223,13 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/header/header-yaml-options-colon-removed]
     [fixture: gitgraph/header/header-yaml-closed-title-colon-removed]
 
+    - pie で描く題は、最後の `title` 行です。
+      表記を書き換える前の、書かれたテキストを比べます。
+      両端の空白を除き、空白の連続を空白 1 つにします。
+
+      [fixture: pie/accessibility-lines/open-yaml-drawn-title-number-kept]
+      [fixture: pie/accessibility-lines/open-yaml-drawn-title-whitespace-formatted]
+
     - アクセシビリティの題と説明。
       題は最後の `accTitle`、説明はテキストのある最後の `accDescr` で、
       図に出るのはこの 2 つです。
@@ -20256,6 +20263,7 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
       [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-spaced]
       [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
       [fixture: gitgraph/title-and-common-values/open-yaml-description-branch-respelled]
+      [fixture: gitgraph/title-and-common-values/open-yaml-options-description-runs-formatted]
       [fixture: gitgraph/title-and-common-values/open-yaml-options-later-end-kept]
       [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
       [fixture: gitgraph/title-and-common-values/open-yaml-options-end-in-string-spaced]

@@ -577,6 +577,13 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   [fixture: accessibility-lines/hidden-yaml-before-value-comment]
   [fixture: accessibility-lines/hidden-yaml-before-spaced-title]
 
+  - pie で描く題は、最後の `title` 行です。
+    表記を書き換える前の、書かれたテキストを比べます。
+    両端の空白を除き、空白の連続を空白 1 つにします。
+
+    [fixture: accessibility-lines/open-yaml-drawn-title-number-kept]
+    [fixture: accessibility-lines/open-yaml-drawn-title-whitespace-formatted]
+
   - アクセシビリティの題と説明。
     題は最後の `accTitle`、説明はテキストのある最後の `accDescr` で、
     図に出るのはこの 2 つです。
