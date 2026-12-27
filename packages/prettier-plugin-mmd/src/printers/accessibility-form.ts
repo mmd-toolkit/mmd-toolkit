@@ -857,18 +857,21 @@ interface DescriptionForm {
 }
 
 /**
- * On a joined graph line, spacing an earlier statement can make the line
- * rule ignore a final empty statement. Use the gaps left by the layout and
- * print the colon directly. A comment after the `;` would enter the text
- * (docs/flowchart.md, Statements one per line, and docs/agentflow.md,
- * Kept lines).
+ * Whether the line rule ignores, on the printed line `[from, to)`, the `;` of
+ * an empty statement `last` that ends it after the description block
+ * `statement`: spacing an earlier statement, or moving the closing off the
+ * line, can make it do so. `undefined` where it does not. Use the gaps left by
+ * the layout and print the colon directly, as `colonForm`, where the block has
+ * one. A comment after the `;` would enter the text (docs/flowchart.md,
+ * Statements one per line, and docs/agentflow.md, Kept lines).
  */
 export function printDescriptionBeforeSemicolon(
   source: Source,
   statement: Positioned | undefined,
   last: Positioned | undefined,
   editsBefore: GraphLayouts<GraphStatement>["editsBefore"],
-): string | undefined {
+  [from, to]: Range,
+): { readonly colonForm: string | undefined } | undefined {
   if (
     (last?.type !== "FlowchartEmptyStatement" &&
       last?.type !== "AgentflowEmptyStatement") ||
@@ -876,33 +879,62 @@ export function printDescriptionBeforeSemicolon(
   )
     return undefined
   const start = statement.range[0]
-  const end = lineEndOf(source, start)
+  if (last.range[0] >= to || textRead(source, last.range[1], to).trim() !== "")
+    return undefined
+  const read = readDescriptionBlock(source, statement, [])
+  const block =
+    read?.beforeBrace.length === 0 && read.beforeText.length === 0
+      ? read
+      : undefined
   if (
-    last.range[0] >= end ||
-    textRead(source, last.range[1], end).trim() !== ""
+    !isIgnoredByLineRule(source, last.range[0], from, to, [
+      ...editsBefore(source, start),
+      ...(block === undefined ? [] : colonEdits(source, block)),
+    ])
   )
     return undefined
-  const block = readDescriptionBlock(source, statement, [])
+  return {
+    colonForm: block === undefined ? undefined : printColonForm(source, block),
+  }
+}
+
+/**
+ * The `;` that the line rule ignores after the description block `statement`,
+ * which keeps its braces over several lines, where only spaces and tabs follow
+ * it up to `end`, the closing of the enclosing block, which moves off the line.
+ * It then ends the printed line and is dropped, as where the closing is written
+ * on a later line. It stays where its line holds another `;`: after `style:#`,
+ * the line rule would ignore that one instead (docs/compatibility.md, A
+ * description block on one line).
+ */
+export function findSemicolonBeforeMovedClosing(
+  source: Source,
+  statement: Positioned,
+  end: number,
+): Range | undefined {
   if (
-    block === undefined ||
-    block.beforeBrace.length > 0 ||
-    block.beforeText.length > 0
+    !isDescriptionBlock(statement) ||
+    !holdsLineBreak(textRead(source, statement.range[0], statement.range[1]))
   )
     return undefined
-  const line = lineStartOf(source, start)
-  return isIgnoredByLineRule(source, last.range[0], line, undefined, [
-    ...editsBefore(source, start),
-    ...colonEdits(source, block),
-  ])
-    ? printColonForm(source, block)
-    : undefined
+  const semicolon = ignoredAfterBlock(source, statement.range[1])
+  if (
+    semicolon === undefined ||
+    source.text.slice(semicolon + 1, end).trim() !== "" ||
+    textRead(source, lineStartOf(source, semicolon), semicolon).includes(";")
+  )
+    return undefined
+  return [semicolon, semicolon + 1]
 }
 
 /**
  * Choose the colon form together with the line break it entails. A directive
  * before the text or a closing that moves needs the colon before layout. An
  * ordinary block takes the colon in layout, only at the end of its stretch
- * (docs/compatibility.md, A description block on one line).
+ * (docs/compatibility.md, A description block on one line). A block over
+ * several lines whose text is on one line needs it too where the line rule
+ * ignores the `;` after it and no directive or comment follows that `;`: the
+ * line of its `}` decides.
  */
 export function descriptionFormOf(
   source: Source,
@@ -915,6 +947,13 @@ export function descriptionFormOf(
   if (block === undefined) return undefined
   const directive = block.beforeBrace.length > 0 || block.beforeText.length > 0
   const semicolon = ignoredAfterBlock(source, statement.range[1])
+  const overLines = holdsLineBreak(
+    readOnOneLine(source, block, statement.range, percentLines),
+  )
+  const endsBare =
+    semicolon !== undefined &&
+    findTriviaBetween(source, semicolon, lineEndOf(source, semicolon))
+      .length === 0
   // The rewrite joins the lines of the block. Where the statements before it on
   // the line would then change which `;` the line rule ignores, as after one
   // that holds `style:#`, the line is broken before the block.
@@ -940,9 +979,7 @@ export function descriptionFormOf(
     keepsBreak && bodyTypesEndingKeywordLineAtColon.has(source.root.body.type)
   if (
     (directive || semicolon !== undefined) &&
-    !holdsLineBreak(
-      readOnOneLine(source, block, statement.range, percentLines),
-    ) &&
+    (!overLines || (!directive && endsBare)) &&
     !staysOnTimelineHeaderLine(source, statement) &&
     !staysKept
   ) {
@@ -953,7 +990,9 @@ export function descriptionFormOf(
       semicolon !== undefined &&
       (kept?.verbatim.has(start) ||
         (!directive &&
-          !(kept?.joined ?? findSemicolonLines(source)).has(start) &&
+          !(kept?.joined ?? findSemicolonLines(source)).has(
+            overLines ? lineStartOf(source, statement.range[1] - 1) : start,
+          ) &&
           !keepsSemicolonAfterBreak(source, kept, start, semicolon)))
     )
       return { edits: [], print: "defer", semicolon }
