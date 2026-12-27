@@ -1241,6 +1241,10 @@ statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
 statements-one-per-line/semicolon-after-block-closing-second-on-line-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-dropped]
 [fixture:
+statements-one-per-line/semicolon-after-block-closing-beside-a-directive-kept]
+[fixture:
+statements-one-per-line/semicolon-after-an-end-kept-after-a-block-closing-and-a-directive]
+[fixture:
 statements-one-per-line/semicolon-after-block-closing-and-blanks-dropped]
 [fixture:
 statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]

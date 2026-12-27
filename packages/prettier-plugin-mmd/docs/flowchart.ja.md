@@ -6289,6 +6289,8 @@ mermaid.js が空白を拒否する所と、空白を読み込んで違う絵を
 [fixture: directives/line-end-swimlane-touching-spaced]
 [fixture: directives/line-end-semicolon-touching-kept]
 [fixture: directives/line-end-subgraph-touching-kept]
+[fixture: directives/line-end-after-a-closing-on-its-own-line-before-a-semicolon-spaced]
+[fixture: directives/line-end-after-a-closing-on-its-own-line-before-a-semicolon-and-a-directive-spaced]
 
 そのようなディレクティブの後ろで行の規則が無視する `;` は落とし、
 その場合もディレクティブの前に空白を置きます。

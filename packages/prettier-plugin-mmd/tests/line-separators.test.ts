@@ -7324,6 +7324,56 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirementDiagram\ndirection LR\u2028[direction TB]\naccDescr {a} %% direction LR\nelement a {\n}\n",
     "requirementDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  element a {\n  }\n",
   ],
+  [
+    "U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram",
+    "requirementDiagram\naccDescr {direction TB;}\u2028direction LR\n",
+    "requirementDiagram\naccDescr {direction TB;} direction LR\n",
+  ],
+  [
+    "U+2028 between an accessibility description over lines that holds `direction` and a direction statement in a requirement diagram",
+    "requirementDiagram\naccDescr {\ndirection TB;}\u2028direction LR\n",
+    "requirementDiagram\n  accDescr {\n    direction TB;} direction LR\n",
+  ],
+  [
+    "U+2028 between an indented accessibility description that holds `direction` and a direction statement in a requirement diagram",
+    "requirementDiagram\n  accDescr {direction TB;}\u2028direction LR\n",
+    "requirementDiagram\n  accDescr {direction TB;}\u2028direction LR\n",
+  ],
+  [
+    "U+2028 between two accessibility descriptions that hold `direction`, before a direction statement in a requirement diagram",
+    "requirementDiagram\naccDescr {direction TB;}\u2028accDescr {direction BT;}\u2028direction LR\n",
+    "requirementDiagram\naccDescr {direction TB;}\u2028accDescr {direction BT;}\u2028direction LR\n",
+  ],
+  [
+    "U+2028 between an accessibility description with a text over lines and a direction statement, after a relationship in a requirement diagram",
+    'requirementDiagram\na - satisfies -> "b;" accDescr {\ndirection TB\n}\u2028direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;" accDescr {\n    direction TB\n  } direction LR;\n',
+  ],
+  [
+    "U+2028 between an accessibility description with a U+2028 that becomes a space and a direction statement in a requirement diagram",
+    'requirementDiagram\n  accDescr {\u2028"a";}\u2028direction LR\n',
+    'requirementDiagram\n  accDescr { "a";}\u2028direction LR\n',
+  ],
+  [
+    "U+2028 between an accessibility description with a line break in a directive and a direction statement in a requirement diagram",
+    "requirementDiagram\n  accDescr {a%%{init: {\n}}%%}\u2028direction LR;\n",
+    "requirementDiagram\n  accDescr {a%%{init: {\n}}%%}\u2028direction LR;\n",
+  ],
+  [
+    "U+2028 between an empty accessibility description that starts its line and a direction statement in a requirement diagram",
+    "requirementDiagram\naccDescr {}\u2028direction LR;\n",
+    "requirementDiagram\n  accDescr {} direction LR;\n",
+  ],
+  [
+    "U+2028 between an empty accessibility description with a directive over lines and a direction statement, after a relationship in a requirement diagram",
+    'requirementDiagram\na - satisfies -> "b;" accDescr {%%{a}%%\n}\u2028direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;" accDescr {%%{a}%%\n  } direction LR;\n',
+  ],
+  [
+    "U+2028 between an empty accessibility description over lines and a direction statement, after a relationship in a requirement diagram",
+    'requirementDiagram\na - satisfies -> "b;" accDescr {\n}\u2028direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;" accDescr {}\u2028direction LR;\n',
+  ],
 ]
 
 /**
@@ -54646,6 +54696,26 @@ describe("a direction line that printing a statement on one line would make", ()
       'erDiagram\n  A { int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028\n  }\n',
     ],
     [
+      "ER: drops the U+2028 of two attribute lines where a space leaves the line rule the same `;`",
+      'erDiagram\nA {\u2028int id "direction LR;"\u2028int b "style:#x;a;" }\n',
+      'erDiagram\n  A {\n    int id "direction LR;" int b "style:#x;a;"\n  }\n',
+    ],
+    [
+      "ER: keeps U+2028 between attributes that the line rule needs, and none at the start of their line",
+      'erDiagram\nA {\u2028int id "direction LR"\u2028int b "style:#x"\u2028int c "d;" }\n',
+      'erDiagram\n  A {\n    int id "direction LR"\u2028int b "style:#x"\u2028int c "d;"\n  }\n',
+    ],
+    [
+      "ER: puts a space between two attributes after the line of `{` where the second starts with `*`",
+      'erDiagram\nA {\u2028int a "x;"\u2028*int b "direction LR"\u2028}\n',
+      'erDiagram\n  A {\n    int a "x;" *int b "direction LR"\u2028\n  }\n',
+    ],
+    [
+      "requirement: keeps U+2028 between a relationship with a `;` and a direction line",
+      'requirementDiagram\na - satisfies -> "b;"\u2028direction LR\n',
+      'requirementDiagram\n  a - satisfies -> "b;"\u2028direction LR\n',
+    ],
+    [
       "ER: joins a style where U+2028 after a directive stays before the style with the direction",
       "erDiagram\nstyle A x:y,%%{init: {}}%%\u2028\n:direction LR\n",
       "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction LR\n",
@@ -55470,6 +55540,53 @@ describe("a line separator on an agentflow line with semicolons", () => {
   })
 })
 
+describe("a line separator between two statements of a block line", () => {
+  it.each([
+    [
+      "block: keeps U+2028 between an `end` and a `;` that is a node",
+      'block\nblock:a\nblock:b\nx["style:#x"] end\u2028; end\n',
+      'block\n  block: a\n    block: b\n      x["style:#x"] end\u2028;\n  end\n',
+    ],
+    [
+      "block: keeps U+2029 between an `end` and a `;` that is a node",
+      'block\nblock:a\nblock:b\nx["style:#x"] end\u2029; end\n',
+      'block\n  block: a\n    block: b\n      x["style:#x"] end\u2029;\n  end\n',
+    ],
+    [
+      "block: keeps U+2028 between an `end` and a label that holds a `;`",
+      'block\nblock:a\nx["style:#x"] end\u2028y["a;b"]\n',
+      'block\n  block: a\n    x["style:#x"] end\u2028y["a;b"]\n',
+    ],
+    [
+      "block: adds no space after a U+2028 before an `end`",
+      'block\nblock\nA["style: #z;"];\u2028end;B\n',
+      'block\n  block\n    A["style: #z;"] ;\u2028end;B\n',
+    ],
+    [
+      "block: adds no space after a U+2028 and a space before an `end`",
+      'block\nblock\nA["style: #z;"];\u2028 end;B\n',
+      'block\n  block\n    A["style: #z;"] ;\u2028 end;B\n',
+    ],
+    [
+      "block: adds no space after a U+2029 before an `end`",
+      'block\nblock\nA["style: #z;"];\u2029end;B\n',
+      'block\n  block\n    A["style: #z;"] ;\u2029end;B\n',
+    ],
+    [
+      "requirement: puts a space where the line rule ignores the same `;` with it",
+      'requirementDiagram\na - satisfies -> "b"\u2028c - satisfies -> "style:#x;a;"\n',
+      'requirementDiagram\n  a - satisfies -> "b" c - satisfies -> "style:#x;a;"\n',
+    ],
+    [
+      "ER: puts a space between two attributes where the line rule ignores the same `;` with it",
+      'erDiagram\nA {\nint id "x"\u2028int b "style:#x;a;"\n}\n',
+      'erDiagram\n  A {\n    int id "x" int b "style:#x;a;"\n  }\n',
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 const blockOpenings: readonly (readonly [string, string, string])[] = [
   [
     "class: a block opening before a comment region",
@@ -55506,6 +55623,15 @@ const blockOpenings: readonly (readonly [string, string, string])[] = [
 describe("a block that a comment region follows", () => {
   it.each(blockOpenings)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
+  })
+})
+
+describe("a line separator at the end of a flowchart line", () => {
+  it("is dropped where the line keeps its statements together", async () => {
+    await expectKept(
+      'flowchart TD\nsubgraph G\nA\nend\u2028subgraph H; B["n;m"]; end\u2028\n',
+      'flowchart TD\n  subgraph G\n    A\n  end subgraph H; B["n;m"];\n  end\n',
+    )
   })
 })
 

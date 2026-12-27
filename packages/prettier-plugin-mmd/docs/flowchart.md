@@ -6080,7 +6080,10 @@ a subgraph without a title (see
 [fixture: directives/line-end-touching-spaced] [fixture:
 directives/line-end-swimlane-touching-spaced] [fixture:
 directives/line-end-semicolon-touching-kept] [fixture:
-directives/line-end-subgraph-touching-kept]
+directives/line-end-subgraph-touching-kept] [fixture:
+directives/line-end-after-a-closing-on-its-own-line-before-a-semicolon-spaced]
+[fixture:
+directives/line-end-after-a-closing-on-its-own-line-before-a-semicolon-and-a-directive-spaced]
 
 A `;` that the line rule ignores after such a directive is dropped, and the
 directive has the space all the same: after the `end` that goes to a line of its
