@@ -249,15 +249,15 @@ direction 行はそれより前へは届きません。
 残す `;` の両側の空白は揃えません。
 そうした行の `;` は mermaid.js が無視するものであることがあり、そのときは、
 その後に空白を置くと前後のテキストの読み方が変わるからです。
-mermaid.js は、一部の行（`style`、`:`、`#` がこの順に `;` の前にある行）で、
-最後の `;` を無視します。
+mermaid.js は、一部の行で最後の `;` を無視します。
+`style` か `classDef`、`#` との間に空白のない `:`、`;` が、この順にある行です。
+詳しくは [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+を参照してください。
 文を区切る `;` を取り除いたり行を分けたりすると、
 無視される `;` が別のものに変わります。
 `A[style:#x;];` のラベルは `style:` とエンティティ `#x;` ですが、
 `A[style:#x;]` のラベルは `style:#x` です。
-どの `;` が無視されるかは木に現れないので、`style` を含むかどうかにかかわらず、
-そうした行はすべて文をまとめて残します。
-この規則が読むのは `style`、`:`、`#`、`;` だけなので、
+この規則が読む空白は `:` と `#` の間のものだけなので、
 ほかのトークンの間の空白は変えてかまいません。
 ただし、`:` とその後の `#` の間の空白は、
 あるかないかを変えません（[セミコロン](#セミコロン)を参照）。
@@ -514,6 +514,39 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/description-before-member-after-directive]
 [fixture: statements-one-per-line/description-gap-before-member]
 [fixture: statements-one-per-line/style-before-empty-description-member]
+
+そのほかの場合でも、ブロックを `accDescr:` の形に書くことや、
+ブロックの後で行を終えることで、行の規則が無視する `;` が変わるときは、
+波かっこを残します。
+`click` の後のように行の文が 1 行にまとまったままで、
+その行から `end` を移さないときは、
+行の残りはほかの行と同じように空白を整えます。
+ただし、整えると規則が無視する `;` が変わる所は整えません。
+行を分けることになる行は、書かれたままです。
+`A-->click;accDescr {%%{b}%%style:#x} subgraph #x%%{d}%%;` は、
+矢印の前後に空白を入れ、ブロックは書かれたまま印字します。
+
+[fixture: statements-one-per-line/arrows-spaced-beside-description-in-braces]
+
+そのようなブロックの後で行を分けるとき、書かれた行で規則が無視し、
+分けた行では読まれる `;` は、エンティティの名前との間に空白かタブがあれば、
+印字しません。
+その空白がなくなると、`;` がエンティティを終えるからです。
+`A-->click;` の後の `accDescr {%%{b}%%style:#x} #x ;` は、
+`#x` を別の行に印字します。
+`#x;` のように `;` が名前に付くときは、波かっこを残し、行は 1 行のままです。
+
+[fixture: statements-one-per-line/spaced-semicolon-after-entity-name-left-out]
+[fixture: statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
+[fixture: statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
+
+サブグラフの題が行の規則の無視する `;` を持ち、
+その行でその後ろに空白とタブだけがあるときは、それらを印字しないので、
+ない場合と同じように行を決めます。
+1 語の名前の後では、それらがサブグラフの ID を決めるので、空白を 1 つ残します。
+詳しくは [subgraph のヘッダー](#subgraph-のヘッダー) を参照してください。
+
+[fixture: statements-one-per-line/title-spaces-after-ignored-semicolon]
 
 印字した後で初めて `;` がメンバーになることもあります。
 サブグラフの見出しに続く空の説明ブロックの直後の `;` は、見出しを終えます。
@@ -882,11 +915,15 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 最上位の `A-->click;style A fill:red;B:[ #z];accDescr {d};` では、
 `B:[#z]` と印字すると、行の規則が最後の `;` を無視します。
 このとき、1 回の整形で `accDescr: d;` と印字します。
-`;` の前に空白があるときも、後にディレクティブがあるときも同じです。
+`;` の前に空白があるときも、`;` の前か後にディレクティブがあるときも同じです。
+空のブロックはコロンの形にならず、`B:[ #z];accDescr {};` のように、
+その前の空白も取ります。
 `call f(style:x );B[#z]` の `)` の前や、
 スイムレーンの `stroke:red:x ,fill#f00` のコンマの前の空白を取るときも、
 同じようにコロンの形にします。
 
+[fixture: statements-one-per-line/label-gap-before-description-with-directive]
+[fixture: statements-one-per-line/label-gap-before-empty-description]
 [fixture: statements-one-per-line/label-before-description-block]
 [fixture: statements-one-per-line/space-before-description-semicolon]
 [fixture: statements-one-per-line/directive-after-description-semicolon]
@@ -993,6 +1030,14 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/two-descriptions-in-body]
 [fixture: statements-one-per-line/two-descriptions-on-header]
 
+後のブロックの `;` が、分けた後の行でも無視されるときは、
+後のブロックもコロンの形にします。
+サブグラフの中の `A-->click;B["style:"];accDescr{%%{init: {}}%%# a}` と、
+続く `accDescr {style:#x};end` では、
+前の説明の次の行に `accDescr: style:#x` を、その次の行に `end` を印字します。
+
+[fixture: statements-one-per-line/two-descriptions-with-own-trigger]
+
 フローチャートやスイムレーンのサブグラフでは、
 `A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end`
 の行全体を書かれたままにします。
@@ -1010,6 +1055,19 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/directive-between-descriptions-before-end]
 [fixture: statements-one-per-line/two-descriptions-after-label-before-end]
 [fixture: statements-one-per-line/two-semicolons-between-descriptions-before-end]
+
+分けると、
+規則が無視していた `;` が `accTitle:` や `accDescr:` の行に取り込まれる場合も、
+ブロックの波かっこを残します。
+その行の `:` の前にディレクティブがあってもなくても同じです。
+`A-->click;` の後の `accDescr %%{x}%%{style:#x}accTitle: label;` は、
+`A --> click` の行に `accDescr %%{x}%% { style:#x }accTitle: label;`
+と印字します。
+
+[fixture: statements-one-per-line/description-before-accessibility-title]
+[fixture: statements-one-per-line/description-before-accessibility-title-after-directive]
+[fixture: statements-one-per-line/description-before-accessibility-description]
+[fixture: statements-one-per-line/description-before-accessibility-description-after-directive]
 
 `A-->click;B["style:#x"];accDescr %%{x}%%{a};accDescr {d};` では、
 ラベルの中だけで行の規則の `:` が `#` に届きます。
@@ -1044,16 +1102,178 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 開き波かっこの前にディレクティブがあるので、
 前の説明をコロンの形にすると `a` の後で行が分かれます。
 すると、最初の行の最後の `;` は `stroke:red` の後のものになります。
-これを無視すると説明がスタイルに入るので、行を書かれたままにします。
+これを無視すると説明がスタイルに入るので、前のブロックの波かっこを残し、
+`accDescr %%{x}%% { a };accDescr: d;` を同じ行に印字します。
 後のブロックが `accDescr %%{x}%%{d};` のときは、
-行を分けると後の説明も `d;` に変わります。
+行を分けると後の説明も `d;` に変わるので、両方の波かっこを残します。
 サブグラフの中でスタイルに `accDescr {%%{init: {}}%%a};accDescr {d};end`
 が続くときも、`a` の後で行を分けると `stroke:red` の後の `;` が無視されます。
-そこで、`end` も含めて行を書かれたままにします。
+この行は、`end` も含めて書かれたままにします。
 
 [fixture: statements-one-per-line/two-descriptions-before-brace]
 [fixture: statements-one-per-line/two-descriptions-with-directives]
 [fixture: statements-one-per-line/two-descriptions-before-end]
+
+前のブロックの後に文が続くときも、波かっこを残します。
+同じスタイルの後の `accDescr %%{x}%%{a};B;` の `B;` がその例です。
+その行に `accDescr %%{x}%% { a };B;` と印字し、スタイルは書かれたままです。
+
+[fixture: statements-one-per-line/description-before-statement-after-style]
+
+サブグラフの `end` は、その前で行を終えると、2 つの文を区切るのに要る `;` か、
+値の中の `;` を行の規則が無視する場合、まとめた行に残します。
+`B["style:#x"]-->click;style A fill:#f00,stroke:red;accDescr {} end;` では、
+`accDescr` の前の `;` がないと mermaid.js がテキストを拒否します。
+`accDescr {x;y}end;` の `x` の後の `;` は、値の中の `;` です。
+
+[fixture: statements-one-per-line/end-kept-before-separator-after-style]
+[fixture: statements-one-per-line/end-kept-before-separator-after-label]
+[fixture: statements-one-per-line/end-kept-before-semicolon-in-value]
+[fixture: statements-one-per-line/swimlane-end-kept-before-semicolon-in-value]
+
+分けることで無視される `;` が行の終わりのものだけで、
+どの文もそれを必要としないときは、`end` を次の行に移します。
+`B["style:#x"];C;end;` がその例です。
+
+[fixture: statements-one-per-line/end-moves-after-ignored-semicolon-at-line-end]
+[fixture: statements-one-per-line/end-moves-on-line-kept-for-click]
+[fixture: statements-one-per-line/end-moves-after-vertex-shape]
+
+行に入る空白で行の規則の一致がなくなり、`;` が無視されなくなるときも移します。
+`A-->click;style A fill:#f00,stroke:red;accDescr {x};end;` ではスタイルの値に、
+`A-->click;B["style:"]-->C[#z];accDescr {} end;`
+では矢印の前後に空白が入ります。
+
+[fixture: statements-one-per-line/end-moves-where-spacing-ends-style-match]
+[fixture: statements-one-per-line/end-moves-where-spacing-ends-style-match-after-click]
+[fixture: statements-one-per-line/end-moves-where-spacing-ends-arrow-match]
+
+空の説明ブロックは何も読まれないので、ほとんどの場所で、
+その前の `;` は要りません。
+`A-->click;B["style:#x"];accDescr {} end;` の `end` は移します。
+`;` の後に空白がある `B["style:#x"]-->click;C-->D; accDescr {} end;`
+も同じです。
+改行を読み取る `click`、`call`、`href` の後では、`;` が要ります。
+スタイル、クラス定義、リンクスタイルの文の後では、
+値とブロックの間に空白がないときに `;` が要ります。
+値がブロックにつながって読まれるからです。
+`style A fill:red; accDescr {}` の `;` の後や、
+`style B fill:red %%{init: {}}%%;accDescr {}` のディレクティブの前のように、
+値の後に空白があるときは要りません。
+文とブロックの間に空白があるときは、間にディレクティブがあっても、
+`class` 文や `click` 文、
+`linkStyle 0 interpolate basis` のようにスタイルのないリンクスタイル、
+サブグラフの見出しの後で `;` が要ります。
+これらは空白の先まで読み進めます。
+`B["style:#x"]-->click;click B href "u"; accDescr {} end;` では、
+`"u"` の後の `;` がないと mermaid.js がテキストを拒否します。
+`;` がブロックに接しているときは、
+`;` がないと直前の文字列と `accDescr` が 1 つの ID
+か名前に読まれる場合に要ります。
+`C-->D`、`end`、`class R review-`、`C-->D.` の後がそうです。
+`accDescr` の位置で別の単位が始まる `C-->1`、`C-->D:`、`C-->default*`、
+`click B href "u"` の後では、`end` を移します。
+ブロックが別の行になる `a-click; accDescr {}` の後では、`end` を移します。
+`accDescr; accDescr {}` の後でも、その前に値の `;` がなくても `end` を移します。
+空のブロックの前の `;` は、2 回目の整形でも残るからです。
+`end` を移すと行の間隔が 2 回目の整形で変わるときも、`;` を残し、
+`end` はその行に置きます。
+`end` を移すと `;` は無視されるようになり、
+整形は無視される `;` を直前の文に付けて印字します。
+`;` の前にディレクティブがあれば、そのディレクティブに付けます。
+`;` のそばのディレクティブは、互いに接して印字します。
+そのため、
+`B["style:#x"]-->click;` の後の `C-->D ; accDescr {} end;` と
+`C-->D;%%{init: {}}%% accDescr {} end;` の `end` は残し、
+`C-->D; %%{init: {}}%%accDescr {} end;` の `end` は移します。
+
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-spaced-semicolon]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-semicolon-and-spaced-directive]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-directive-and-spaced-semicolon]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-spaced-directives]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-touching-directive]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-touching-directive]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-style-and-directive]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-style]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-class-definition]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-link-style]
+[fixture: statements-one-per-line/end-kept-before-spaced-empty-description-after-interpolate]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-style-and-directive]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-id-and-directive]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-subgraph-id]
+[fixture: statements-one-per-line/end-moves-before-empty-description]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-word]
+[fixture: statements-one-per-line/end-kept-before-separator-after-style]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-class-definition]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-link-style]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-click]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-click-call]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-directive-and-space]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-class]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-subgraph-title]
+[fixture: statements-one-per-line/end-moves-before-empty-description-touching-click]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-word]
+[fixture: statements-one-per-line/end-moves-before-empty-description-touching-number]
+[fixture: statements-one-per-line/end-moves-before-empty-description-touching-colon]
+[fixture: statements-one-per-line/end-moves-before-empty-description-touching-keyword-and-mark]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-hyphen]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-dot]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-dot-and-directive]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-id-holding-mark]
+[fixture: statements-one-per-line/end-moves-before-spaced-empty-description-after-accessibility-word]
+[fixture: statements-one-per-line/end-kept-before-spaced-empty-description-after-digits-and-word]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-id]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-inner-end]
+
+`click`、`call`、`href` は、`;` の代わりの改行を読み取ります。
+そのため、`B["style:#x"]-->click;end;` の後では `end` を残します。
+これらの語が、それだけで 1 つになる単位の後に続くときも同じです。
+数字の後の `1click` と `23call`、`*` の後の `*click`、
+キーワードと `*` の後の `v*click`、`default*click`、
+サブグラフ名の `graph*click` がそうです。
+mermaid.js は `a-click`、`a*click`、
+`fill:x-click` の中にそのような語を読まないので、その後の `end` を移します。
+`B["style:#x"]-->a-click;end;` は、`;` を除いて、
+`a-click` と `end` を別の行に印字します。
+`accTitle` と `accDescr` が改行を読み取るのは、`:` か `{` の前だけです。
+行の中の前の `;` が残るなら、これらの後の `end` を移し、
+行はまとめたままにします。
+残る `;` は、値の中のものか、改行を読み取る語の後のものです。
+`x["style:#x;"]-->accDescr; end;` がその例です。
+残る `;` がない `B["style:#x"]-->accDescr;end;` では、行を書かれたままにします。
+`end` を移すと、`accDescr` の後に、2 回目の整形で落ちる `;` が残るからです。
+同じ行のその `;` の後にディレクティブがあれば `;` は残るので、`end` を移します。
+`x["style:#y"]-->accDescr; %%{a}%% end;` がその例です。
+数の後の `B["style:#x"]-->1accDescr;end;` では、
+残る `;` がなくても `end` を移します。
+そこでは語として読まれないからです。
+
+[fixture: statements-one-per-line/end-kept-after-word]
+[fixture: statements-one-per-line/end-kept-after-number-and-word]
+[fixture: statements-one-per-line/end-moves-after-id-ending-with-word]
+[fixture: statements-one-per-line/swimlane-end-moves-after-id-ending-with-word]
+[fixture: statements-one-per-line/end-moves-after-style-text-ending-with-id]
+[fixture: statements-one-per-line/end-kept-after-mark-word]
+[fixture: statements-one-per-line/end-moves-after-id-holding-mark]
+[fixture: statements-one-per-line/end-moves-after-id-ending-with-word-behind-word]
+[fixture: statements-one-per-line/end-moves-after-id-ending-with-word-without-staying-semicolon]
+[fixture: statements-one-per-line/end-kept-after-accessibility-word-without-staying-semicolon]
+[fixture: statements-one-per-line/end-moved-past-semicolon-before-directive]
+[fixture: statements-one-per-line/swimlane-end-moved-past-semicolon-before-directive]
+[fixture: statements-one-per-line/end-moved-past-accessibility-title-semicolon-before-directive]
+[fixture: statements-one-per-line/end-moves-after-digits-and-accessibility-word-without-staying-semicolon]
+[fixture: statements-one-per-line/end-kept-after-digits-and-word-without-value-semicolon]
+[fixture: statements-one-per-line/end-kept-after-digits-and-call]
+[fixture: statements-one-per-line/end-kept-after-digits-and-href]
+[fixture: statements-one-per-line/end-kept-after-v-and-word]
+[fixture: statements-one-per-line/end-kept-after-default-and-word]
+[fixture: statements-one-per-line/end-kept-after-style-keyword-in-name]
+[fixture: statements-one-per-line/end-kept-after-header-word-in-name]
+[fixture: statements-one-per-line/end-kept-after-container-word-in-name]
+[fixture: statements-one-per-line/end-moves-after-accessibility-word]
+[fixture: statements-one-per-line/end-moves-after-accessibility-word-behind-word]
+[fixture: statements-one-per-line/end-moves-after-digits-and-accessibility-word]
+[fixture: statements-one-per-line/end-moves-after-keyword-and-accessibility-word]
 
 入力
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
@@ -1114,35 +1334,60 @@ id が `A-->call;` のようにリンクの末尾にあるときも同じです�
 `v` と `*` の後の語も同じです。
 `A-->1click`、`A--x1click`、`A-->v*click` の数字、`v`、`*` は、
 それだけで 1 つの単位になるので、改行の前の `click` はキーワードです。
+数の後の `accTitle` と `accDescr` は、次の文が `:` で始まるときだけ数えます。
+この 2 語が改行を読み取るのは `:` か `{` の前だけで、
+`{` で始まる文はないためです。
+`A-->1accDescr;:` は 1 行のままにし、`A-->1accDescr;B` は行を分けます。
+`accTitle:` と `accDescr:` の値の中では数えません。
+mermaid.js は値を行末まで読むからです。
+subgraph の中の `A-->1accDescr;;:` の 2 つ目の `;` は、印字に残る空の文です。
+次の文が `:` で始まらないので、行を分けます。
+subgraph の外の `A-->1accDescr;%%{x}%%;:` も行を分けます。
+2 つの `;` の間のディレクティブは語の行に残り、その前の `;` も残るからです。
+後の行にあるディレクティブは語の行に残らないので、
+語の後で mermaid.js が読む最初の `;` は残ります。
+ディレクティブの行で、その前に何があっても同じです。
 `A-->a&1click`、`A-->a-click`、`A-->_click`、
 `A-->xv*click` の語は 1 つの id の一部なので、行を分けます。
-`A-->1accDescr` のように数の後にある `accTitle` と `accDescr` は、
-次の文が `:` で始まるときだけ数えます。
-`A-->1accDescr; B;` は行に分けます。
-`A-->1accTitle;:` は 1 行のままにします。
-2 行にすると mermaid.js が拒否するからです。
-subgraph の中の `;` の文は印字されるので、そこではそれが次の文です。
-`A-->1accDescr;;:` は subgraph の中では行に分け、
-その `;` が落ちる外側では 1 行のままにします。
-subgraph の外の `A-->1accDescr;%%{x}%%;:` も行を分けます。
-2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
-ディレクティブが 1 つ目の `;` より後の行にあるときは、その `;` は残ります。
+subgraph の外の `A-->1accDescr;;:` は、2 つ目の `;` が落ちるので、
+1 行のままにします。
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept]
 [fixture: statements-one-per-line/semicolon-after-word-not-at-end-split]
 [fixture: statements-one-per-line/semicolon-after-word-before-a-moved-end-kept]
 [fixture: statements-one-per-line/semicolon-after-word-after-a-number-kept]
+[fixture: statements-one-per-line/semicolon-after-word-after-an-arrow-head-and-number-kept]
 [fixture: statements-one-per-line/semicolon-after-word-after-a-v-kept]
+[fixture: statements-one-per-line/semicolon-after-accessibility-word-after-a-number-kept]
+[fixture: statements-one-per-line/semicolon-after-accessibility-word-after-a-number-split]
+[fixture: statements-one-per-line/semicolon-after-accessibility-title-after-a-number-kept]
+[fixture: statements-one-per-line/semicolon-after-accessibility-title-after-a-number-split]
+[fixture: statements-one-per-line/semicolon-before-directive-and-colon-kept]
+[fixture: statements-one-per-line/semicolon-before-empty-statement-and-colon-split]
+[fixture: statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-split]
+[fixture: statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
+[fixture: statements-one-per-line/ignored-semicolon-before-directive-on-a-later-line-split]
+[fixture: statements-one-per-line/semicolon-before-directive-on-a-later-line-between-semicolons-kept]
+[fixture: statements-one-per-line/semicolon-before-directive-on-a-later-line-and-a-semicolon-line-kept]
+[fixture: statements-one-per-line/semicolon-before-semicolon-lines-and-a-directive-kept]
+[fixture: statements-one-per-line/accessibility-title-semicolon-before-directive-on-a-later-line-kept]
+[fixture: statements-one-per-line/semicolon-before-comment-line-and-directive-on-a-later-line-kept]
+[fixture: statements-one-per-line/semicolon-before-empty-line-and-directive-on-a-later-line-kept]
+[fixture: statements-one-per-line/semicolon-before-two-directives-on-a-later-line-kept]
+[fixture: statements-one-per-line/semicolon-before-two-line-directive-on-a-later-line-kept]
+[fixture: statements-one-per-line/two-line-directive-between-semicolons-on-the-word-line-split]
+[fixture: statements-one-per-line/semicolon-on-a-line-after-the-word-before-directive-kept]
+[fixture: statements-one-per-line/semicolon-after-accessibility-title-value-ending-in-a-word-split]
+[fixture: statements-one-per-line/semicolon-after-accessibility-description-value-before-directive-split]
+[test: flowchart: keeps the ; after 1accDescr with U+2028 after it]
+[test: flowchart: keeps the ; after 1accDescr with U+2029 after it]
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-after-a-v-split]
 [fixture: statements-one-per-line/semicolon-after-acc-descr-after-a-number-split]
-[fixture: statements-one-per-line/semicolon-after-acc-title-after-a-number-before-a-colon-kept]
 [fixture: statements-one-per-line/semicolon-after-acc-descr-before-a-colon-on-a-later-line-kept]
 [fixture: statements-one-per-line/semicolon-after-acc-title-before-a-directive-and-a-colon-kept]
 [fixture: statements-one-per-line/semicolon-after-acc-descr-after-a-number-before-a-member-colon-split]
-[fixture: statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-split]
-[fixture: statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
 [fixture: statements-one-per-line/semicolon-after-acc-descr-before-a-dropped-semicolon-and-a-colon-kept]
 [fixture: semicolons/end-kept-after-a-word-after-a-number]
 [fixture: semicolons/end-kept-after-a-word-after-a-number-against-an-arrow]
@@ -1232,6 +1477,7 @@ flowchart LR
 `fill:click`、`fill:1click`、`end` の前が文字列の名前 `"a"end` がその例です。
 
 [fixture: statements-one-per-line/semicolon-after-style-text-word-kept]
+[fixture: statements-one-per-line/semicolon-after-style-text-word-after-a-number-kept]
 [fixture: statements-one-per-line/semicolon-after-style-text-not-word-split]
 [fixture: statements-one-per-line/semicolon-after-name-word-after-a-string-kept]
 
@@ -1546,6 +1792,14 @@ style の並びの後の `accDescr {x};end;` がそうです。
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 
+整形が印字しない `;` は、メンバーを与えません。
+`B["style:#x"];end accDescr {x} ;` では、`end` の後のブロックを、
+`;` を付けずに `accDescr: x` と印字するので、`end` は自分の行に移ります。
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
+[fixture: semicolons/end-moved-before-a-statement-and-a-block-with-an-ignored-semicolon]
+[fixture: semicolons/end-moved-before-an-empty-block-and-a-block-with-an-ignored-semicolon]
+
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。
 `x["style:#x"]; end; end` は、`end` をそれぞれ単独の行に置いて、
@@ -1681,7 +1935,7 @@ mermaid.js の向きの指定の行は、この文字をさかのぼって読み
 [test: U+2028 and U+2029 after a `;` before a direction line, in a flowchart]
 [test: U+2028 after a `;` before a description block with an ignored `;` and a direction line, in a flowchart]
 
-subgraph の `direction` 文の中の U+2028 か U+2029 は、
+subgraph の `direction` 文の中の U+2028 か U+2029 は、その文の値が使われ、
 後ろの文字列を同じように読んで、`direction` と、
 印字する値より先に mermaid.js が試す値がある場合も残ります。
 mermaid.js は `TB`、`BT`、`RL`、`LR`、`TD` の順に試し、
@@ -1690,7 +1944,6 @@ mermaid.js は `TB`、`BT`、`RL`、`LR`、`TD` の順に試し、
 subgraph の向きが `TB` になります。
 `TB` と印字する `TD` より先に試す値はなく、
 `TD` のまま残る `TD`（[方向](#方向) を参照）より先に試す値は、ほかの 4 つです。
-subgraph の外の `direction` 文は何も変えないので、これは当たりません。
 
 [test: U+2028 in a direction statement of a subgraph before a value that is tried first, in a flowchart]
 [test: U+2029 in a direction statement of a subgraph before a value that is tried first, in a flowchart]
@@ -1705,6 +1958,47 @@ subgraph の外の `direction` 文は何も変えないので、これは当た�
 [test: U+2028 in a direction statement of a subgraph before `BT`, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph before `RL`, in a flowchart]
 [test: U+2028 in a direction statement with a `TD` that stays, in a flowchart]
+
+subgraph の外の `direction` 文の値は何も変えないので、これは当たりません。
+subgraph の文の値は、同じ subgraph で後に別の `direction` 文がある場合と、
+数えるどの版の mermaid.js でも、
+同じ id を持つ前の subgraph に `direction` 文がある場合は、使われません。
+1 つの subgraph の id は版によって違うことがあるので、その前の subgraph は、
+版ごとに別のものでもかまいません。
+2 つの subgraph のうち前にあるのは `end` が先に来る方で、
+入れ子では内側の subgraph が外側より前です。
+名前は、`#x;` のような実体参照を変換せず、書かれたとおりに比べます。
+固定した版の mermaid.js は subgraph の向きをその id の最初の subgraph から取り、
+10.9.8 は `direction` 文を持つ最初の subgraph の向きで描きます。
+10.9.8 は `swimlane-beta` の図では数えないので、その図では、
+同じ id を持つ前の subgraph に `direction` 文がない場合も使われません。
+
+[test: U+2028 in a direction statement that another follows in its subgraph, in a flowchart]
+[test: U+2028 in a direction statement that follows another in its subgraph, in a flowchart]
+[test: two direction statements with a U+2028 that a third follows in a subgraph, in a flowchart]
+[test: U+2028 in a direction statement that another with a U+2028 follows, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph after one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph before one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph whose id is the generated one that some versions give an earlier subgraph, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph inside one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph around one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of the third subgraph of an id, after a first without a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph whose id an entity alone tells from that of an earlier one, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a swimlane diagram]
+[test: U+2028 in a direction statement of a subgraph before one with the same id without a `direction`, in a swimlane diagram]
+[test: U+2028 in a direction statement of a subgraph after others that have its id in one version each, in a flowchart]
+[test: U+2028 in a direction statement that another follows, after a subgraph with the same id without a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph around one with the same id without a `direction`, in a swimlane diagram]
+[test: U+2028 in a direction statement of a subgraph after one without a `direction` that has its id in some versions, in a swimlane diagram]
+
+`direction` と値の間に、ディレクティブの外の改行か、
+残る U+2028 か U+2029 がある場合も当たりません。
+値の後ろの文字列を、向きの行として読めないためです。
+
+[test: U+2028 in a direction statement after a line break before its value, in a flowchart]
+[test: U+2028 in a direction statement after a line break in a directive before its value, in a flowchart]
+[test: U+2028 in a direction statement after a kept U+2028 before its value, in a flowchart]
 
 `end` が独立した行に移るときは、その直前で前の行が終わります。
 移った `end` から改めて 4 つを探します。
@@ -3796,23 +4090,26 @@ mermaid.js の文書の例はこの形を 12 回使い、もう一方の形は�
 `A -- text --> B` は `A -->|text| B` と印字します。
 `|` を含むラベル、文字列、
 Markdown ラベルは flowchart では書かれた辺の形式を残します。
-`%%` はラベルの中でコメントを始めないので、
-`%%` を含む swimlane のラベルも `|` の間に印字し、
+`%%` はラベルの中でコメントを始めないので通常のテキストに数え、
 `A -- a%%b --> B` は `A -->|a%%b| B` になります。
-swimlane の Markdown ラベルも同じで、
+swimlane の Markdown ラベルも `|` の間に印字し、
 ``A -- "`text`" --> B`` は ``A -->|"`text`"| B`` と印字します。
-引用符を除ける swimlane のラベルは、同じ規則 3 により `|` の間に印字し、
-`A -- "text" --> B` は `A -->|text| B` になります。
+引用符を除けて、除いた後が通常のテキストである swimlane のラベルは、
+同じ規則 3 により `|` の間に印字します。
+`-` は上の文字にないので、`A -- "a-b" --> B` は `A -- a-b --> B` になります。
+通常のテキストなら、`A -- "text" --> B` は `A -->|text| B` になります。
 swimlane 図の `I -- left|right --> J` は、そのまま残します。
 対象にする版の mermaid.js のすべてが、`I -->|left|right| J` を拒否するためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[fixture: link-label-form/swimlane-unquoted-label-with-hyphen-kept]
 [fixture: link-label-form/swimlane-non-ascii-label-kept]
 [fixture: link-label-form/swimlane-arrows-to-pipes]
 [fixture: link-label-form/swimlane-markdown-label-to-pipes]
 [fixture: link-label-form/swimlane-percent-labels-to-pipes]
+[fixture: link-label-form/swimlane-label-outside-ascii-kept]
 
 この書き換えでは、矢印とラベルの間の空白を落とします。
 改行しない空白や全角空白も落とすので、
@@ -4263,6 +4560,10 @@ flowchart LR
 その空白の連なりを書かれたまま残します。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+行の中で文字の後にある U+2028 か U+2029 にコメント行が続くときは、
+ブロック全体を、各行の行末の空白とタブも含めて、書かれたまま残します。
+そうしたコメント行のある文と同じです。
+詳しくは [複数行の文](#複数行の文) を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -4323,6 +4624,10 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: swimlane whitespace-at-the-end-of-the-text]
 [fixture: multi-line-values/accdescr-block-subgraph-directive-run-kept]
+[test: accessibility blocks: flowchart line joined by a comment line keeps its spaces]
+[test: accessibility blocks: flowchart line joined by a comment line before the brace]
+[test: accessibility blocks: swimlane line joined by a comment line keeps its spaces]
+[test: accessibility blocks: swimlane line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。

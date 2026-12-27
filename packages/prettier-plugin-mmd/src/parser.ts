@@ -9,6 +9,8 @@ import {
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
+import { trimLineEndsAfterTitleSemicolons } from "./printers/graph-kept-lines.ts"
+import { breakRailroadCallLines } from "./printers/railroad-layout.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
@@ -97,20 +99,27 @@ export function parseDocument(
   )
   const document =
     shortened === undefined ? argumentsTrimmed : parseText(shortened)
+  const titled = readAgain(
+    document,
+    trimLineEndsAfterTitleSemicolons(document.source),
+  )
   // A separator beside a line feed that is joined after a directive is printed
   // as a space, so the document is read again with it written so
   // (docs/compatibility.md, Line breaks after a directive).
-  const spaced = readAgain(
-    document,
-    spaceSeparatorsBeforeJoins(document.source),
-  )
+  const spaced = readAgain(titled, spaceSeparatorsBeforeJoins(titled.source))
   // Read the line ends that C4 prints before deciding which descriptions
   // end their line, including those rewritten before layout.
   const broken = readAgain(
     spaced,
     breakC4DescriptionLines(spaced.source, options),
   )
-  const final = splitDescriptionLines(broken)
+  // Read the argument lines of railroad calls before deciding which lines
+  // stay together (docs/railroad.md, Semicolons).
+  const calls = readAgain(
+    broken,
+    breakRailroadCallLines(broken.source, options),
+  )
+  const final = splitDescriptionLines(calls)
   const { source } = final
   if (
     source.quoteMarks === undefined ||

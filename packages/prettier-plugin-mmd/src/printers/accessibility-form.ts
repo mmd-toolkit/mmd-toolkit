@@ -9,6 +9,7 @@ import {
   isIgnoredByLineRule,
   isNextToSemicolon,
   nodesAt,
+  holdsJoiningRegion,
   lineEndOf,
   lineStartOf,
   printedLineOf,
@@ -19,10 +20,12 @@ import {
   holdsLineTerminator,
   editsChangeIgnoredSemicolons,
   compareEdits,
+  joiningChangesIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { findErPercentDirectionLines } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
+import { findStatePercentDirectionLines } from "./state-kept-lines.ts"
 import { appendItems, readOnce } from "./collections.ts"
 import {
   type GraphLayouts,
@@ -37,6 +40,8 @@ import type { Source } from "./source.ts"
 import {
   findTokensBetween,
   findTriviaBetween,
+  isInlineWhitespace,
+  isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
   textRead,
@@ -180,10 +185,12 @@ interface DescriptionBlockParts {
  * not closed or has no text, and where the oldest version that counts reads
  * the block as the value of the empty `accTitle:` or `accDescr:` before it
  * (docs/compatibility.md, Accessibility lines that the oldest version reads to
- * the end). The characters in the `omitted` ranges are not
- * printed (the drawing of a box in a treeView), and count as whitespace.
+ * the end), and where what follows the block starts with a U+2028 or a U+2029
+ * that a comment line follows (see `precedesSeparatorOfCommentLine`). The
+ * characters in the `omitted` ranges are not printed (the drawing of a box in a
+ * treeView), and count as whitespace.
  */
-function readDescriptionBlock(
+export function readDescriptionBlock(
   source: Source,
   statement:
     | {
@@ -198,11 +205,35 @@ function readDescriptionBlock(
     source.verbatimDescriptionLines?.has(
       lineStartOf(source, statement.range[0]),
     ) ||
-    isReadAsAccValueByOlderVersions(source, statement)
+    isReadAsAccValueByOlderVersions(source, statement) ||
+    precedesSeparatorOfCommentLine(source, statement.range[1])
   ) {
     return undefined
   }
   return readBlockText(source, statement, omitted)
+}
+
+/**
+ * Whether what mermaid.js reads after a block that ends at `end` starts with a
+ * U+2028 or a U+2029, as a name of an ER diagram can, and a comment line cuts
+ * in right after that character, with nothing but whitespace and directives
+ * between: on a line of its own, without the block before it, the character
+ * would be removed with the comment line.
+ */
+function precedesSeparatorOfCommentLine(source: Source, end: number): boolean {
+  const next = findTokensBetween(source, end, lineEndOf(source, end)).find(
+    (token) => token.type !== "Directive",
+  )
+  return (
+    next !== undefined &&
+    isLineSeparator(source.text[next.range[0]]) &&
+    holdsJoiningRegion(
+      source,
+      next.range[0],
+      lineEndOf(source, end),
+      (region) => region.start <= next.range[0] + 1,
+    )
+  )
 }
 
 /** The ignored `;` immediately after the block, past any directives. */
@@ -423,6 +454,7 @@ function followingOf(
   statement: Node,
   kept: KeptLines | undefined,
   semicolon: number | undefined,
+  percentLines: ReadonlySet<number> | undefined,
 ): number | "trivia" | undefined {
   const end = statement.range[1]
   const line = lineStartOf(source, end - 1)
@@ -446,8 +478,9 @@ function followingOf(
   )
     return undefined
   // A direction statement that stays on its line would be a comment on the
-  // next one (docs/er.md and docs/requirement.md, Statements one per line).
-  if (findPercentLines(source).has(line)) return undefined
+  // next one (docs/er.md, docs/requirement.md, and docs/state.md, Statements
+  // one per line).
+  if ((percentLines ?? findPercentLines(source)).has(line)) return undefined
   if (!findSemicolonLines(source).has(line)) return end
   // Propose a break if the part before the closing can split on its own.
   // rewriteDescriptionBlocks checks the line rule on the resulting lines.
@@ -460,9 +493,20 @@ function followingOf(
 function findPercentLines(source: Source): ReadonlySet<number> {
   switch (source.root.body.type) {
     case "ErDiagram":
-      return findErPercentDirectionLines(source)
+      return findErPercentDirectionLines(
+        source,
+        findLinesSplitAfterBlocks(source),
+      )
     case "RequirementDiagram":
-      return findRequirementPercentDirectionLines(source)
+      return findRequirementPercentDirectionLines(
+        source,
+        findLinesSplitAfterBlocks(source),
+      )
+    case "StateDiagram":
+      return findStatePercentDirectionLines(
+        source,
+        findLinesSplitAfterBlocks(source),
+      )
     default:
       return new Set()
   }
@@ -703,6 +747,26 @@ function dropsSeparatorThatTheLineRuleReads(
   )
 }
 
+/**
+ * The diagram types with a block printed in the `:` form whose grammar reads
+ * only spaces and tabs between the keyword of a description and its `:`. The
+ * others with such a block read a line break there.
+ */
+const bodyTypesEndingKeywordLineAtColon: ReadonlySet<string> = new Set([
+  "ArchitectureDiagram",
+  "CynefinDiagram",
+  "GitgraphDiagram",
+  "InfoDiagram",
+  "PacketDiagram",
+  "PieDiagram",
+  "RadarDiagram",
+  "RailroadDiagram",
+  "TreemapDiagram",
+  "TreeviewDiagram",
+  "UsecaseDiagram",
+  "WardleyDiagram",
+])
+
 /** The colon spelling on a joined line or in the text read before layout. */
 interface DescriptionForm {
   readonly edits: TextEdit[]
@@ -796,6 +860,7 @@ export function descriptionFormOf(
   statement: Node,
   start: number,
   kept: KeptLines | undefined,
+  percentLines?: ReadonlySet<number>,
 ): DescriptionForm | undefined {
   const block = readDescriptionBlock(source, statement, [])
   if (block === undefined) return undefined
@@ -808,10 +873,34 @@ export function descriptionFormOf(
     semicolon !== undefined &&
     findTriviaBetween(source, semicolon, lineEndOf(source, semicolon))
       .length === 0
+  // The rewrite joins the lines of the block. Where the statements before it on
+  // the line would then change which `;` the line rule ignores, as after one
+  // that holds `style:#`, the line is broken before the block.
+  const [from, end] = statement.range
+  const joiningChanges =
+    directive &&
+    joiningChangesIgnoredSemicolon(source, lineStartOf(source, from), end)
+  // A line that is kept for a `;` before the block keeps a line break before a
+  // directive, so nothing joins the statements before the block and no break is
+  // added. Where the `:` cannot follow that break, the block stays as written.
+  const keepsBreak =
+    joiningChanges &&
+    block.beforeBrace.some((node, index) =>
+      source.text
+        .slice(
+          (block.beforeBrace[index - 1] ?? block.keyword).range[1],
+          node.range[0],
+        )
+        .includes("\n"),
+    ) &&
+    joiningChangesIgnoredSemicolon(source, from, end)
+  const staysKept =
+    keepsBreak && bodyTypesEndingKeywordLineAtColon.has(source.root.body.type)
   if (
     (directive || semicolon !== undefined) &&
     (!overLines || (!directive && endsBare)) &&
-    !staysOnTimelineHeaderLine(source, statement)
+    !staysOnTimelineHeaderLine(source, statement) &&
+    !staysKept
   ) {
     // Layout handles a block on its own line. Still check the separator
     // on the preceding line, and record a verbatim line even for the part
@@ -822,12 +911,25 @@ export function descriptionFormOf(
         (!directive &&
           !(kept?.joined ?? findSemicolonLines(source)).has(
             overLines ? lineStartOf(source, statement.range[1] - 1) : start,
-          )))
+          ) &&
+          !keepsSemicolonAfterBreak(source, kept, start, semicolon)))
     )
       return { edits: [], print: "defer", semicolon }
-    const following = followingOf(source, statement, kept, semicolon)
+    const following = followingOf(
+      source,
+      statement,
+      kept,
+      semicolon,
+      percentLines,
+    )
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
+    if (joiningChanges && !keepsBreak) {
+      // The added line break takes the place of the blanks before the block.
+      let gapStart = from
+      while (isSpaceOrTab(source.text[gapStart - 1])) gapStart--
+      edits.unshift({ range: [gapStart, from], replacement: "\n" })
+    }
     if (
       dropsSeparatorThatTheLineRuleReads(source, statement.range, start, edits)
     )
@@ -848,6 +950,49 @@ export function descriptionFormOf(
   return { edits: colonEdits(source, block), print: "joined" }
 }
 
+const splitAfterBlocksBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The lines of an ER or a requirement diagram that `rewriteDescriptionBlocks`
+ * would break after a description block, were no line held for its `direction`.
+ * A `%% direction` statement on such a line does not stay on it, so it does not
+ * count among those that keep the direction when the rewriting decides which
+ * line to hold (see `findPercentDirectionLines`).
+ */
+function findLinesSplitAfterBlocks(source: Source): ReadonlySet<number> {
+  let lines = splitAfterBlocksBySource.get(source)
+  if (lines !== undefined) return lines
+  const split = new Set<number>()
+  forEachNode(source.root.body, (node) => {
+    if (!isDescriptionBlock(node)) return
+    const line = lineStartOf(source, node.range[0])
+    const form = descriptionFormOf(source, node, line, undefined, new Set())
+    if (form?.split !== undefined) split.add(line)
+  })
+  lines = split
+  splitAfterBlocksBySource.set(source, lines)
+  return lines
+}
+
+/**
+ * Whether `start`, where an earlier block ends the line early, is inside a kept
+ * line of a graph and the line rule still ignores `semicolon` on the part from
+ * there, so that the block is rewritten as on a kept line of its own.
+ */
+function keepsSemicolonAfterBreak(
+  source: Source,
+  kept: KeptLines | undefined,
+  start: number,
+  semicolon: number,
+): boolean {
+  const line = lineStartOf(source, start)
+  return (
+    start !== line &&
+    kept?.joined.has(line) === true &&
+    isIgnoredByLineRule(source, semicolon, start)
+  )
+}
+
 /**
  * The edits of the colon spelling, leaving directives in their written
  * order. The line rule reads through them (common.md, Directives).
@@ -861,7 +1006,28 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
   while (isWhitespace(source.text[textStart])) textStart++
   let textEnd = block.close.range[0]
   while (isWhitespace(source.text[textEnd - 1])) textEnd--
+  // A Langium grammar reads only spaces and tabs between the keyword and the
+  // `:`, so the line feed that is joined after a directive there, and other
+  // whitespace on the line before a directive, are written as a space. A line
+  // feed that the other grammars read there stays for the layout to decide.
+  const endsAtColon = bodyTypesEndingKeywordLineAtColon.has(
+    source.root.body.type,
+  )
+  const edits: TextEdit[] = []
+  let from = block.keyword.range[1]
+  for (const directive of block.beforeBrace) {
+    const gap = [...source.text.slice(from, directive.range[0])]
+    if (
+      gap.every(isWhitespace) &&
+      ((endsAtColon && gap.includes("\n")) ||
+        (gap.every(isInlineWhitespace) &&
+          !gap.every((character) => isSpaceOrTab(character))))
+    )
+      edits.push({ range: [from, directive.range[0]], replacement: " " })
+    from = directive.range[1]
+  }
   return [
+    ...edits,
     { range: [gapStart, textStart], replacement: ": " },
     { range: [textEnd, block.close.range[1]], replacement: "" },
   ]
@@ -924,6 +1090,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
         | "blockKeptLines"
         | "addedMembers"
         | "addedBreaks"
+        | "changesSemicolons"
       >
     | undefined,
 ): {
@@ -977,7 +1144,12 @@ export function prepareDescriptionBlocksAndCynefinLines(
     }
     if (!isDescriptionBlock(node)) return
     const line = lineStartOf(source, node.range[0])
-    kept ??= graph?.keptLines(source)
+    // The plan reads the closings that the layouts move, not every one that
+    // could move.
+    kept ??= graph && {
+      ...graph.keptLines(source),
+      splitClosings: graph.blockKeptLines(source).splitClosings,
+    }
     const changes = changesOn(line)
     const form = descriptionFormOf(source, node, changes.start, kept)
     if (form === undefined) return
@@ -1039,6 +1211,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
       )
     }
 
+    if (rewritesChangeSemicolons(line)) return true
+
     // A graph reads an early rewrite before its layouts close any gaps.
     // A match that depends on closing one cannot protect the `;` yet.
     return (
@@ -1077,7 +1251,11 @@ export function prepareDescriptionBlocksAndCynefinLines(
               : semicolon === undefined
                 ? []
                 : spacing
-          if (edits.length === 0 || changesSemicolonReading(line))
+          if (
+            edits.length === 0 ||
+            leavesBlocks(line) ||
+            changesSemicolonReading(line)
+          )
             return { effect: none, blocked: false }
           const effect = findMemberEffect(source, line, edits, closings)
           const blocked = changesMemberLists(
@@ -1088,6 +1266,40 @@ export function prepareDescriptionBlocksAndCynefinLines(
           return { effect: blocked ? none : effect, blocked }
         })
 
+  /**
+   * Whether the rewrites of a line change how its `;` are read. A rewritten
+   * text that has a new break is read anew, so it must keep the reading of the
+   * `;` of a graph, also of a statement before the block. The printed line has
+   * the spacing and, of a split line, the `;` that the rewrites replace.
+   */
+  function rewritesChangeSemicolons(line: number): boolean {
+    const { spacing, rewrites, semicolon } = lines.get(line)!
+    return (
+      (semicolon !== undefined ||
+        rewrites.some(({ replacement }) => replacement === "\n")) &&
+      graph?.changesSemicolons(source, line, [
+        ...new Set([...spacing, ...rewrites]),
+      ]) === true
+    )
+  }
+
+  /**
+   * Whether the blocks of a line that the layouts keep joined stay as written,
+   * since their rewrites would change how its `;` are read. The layouts space
+   * the line. A line that they split, or move a closing from, is printed as
+   * written, as their breaks would leave the blocks for the next formatting to
+   * rewrite.
+   */
+  function leavesBlocks(line: number): boolean {
+    return (
+      kept?.joined.has(line) === true &&
+      kept.splitClosings?.some(
+        (start) => lineStartOf(source, start) === line,
+      ) !== true &&
+      rewritesChangeSemicolons(line)
+    )
+  }
+
   /** Whether the line is printed as written. */
   function isVerbatim(line: number): boolean {
     return members?.get(line)!.blocked === true || changesSemicolonReading(line)
@@ -1097,7 +1309,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
   // its `;` would else be taken for one that is no member, and a block that
   // the decision moved could stay (docs/agentflow.md, Kept lines).
   const breaks = [...lines].some(
-    ([line, { rewrites }]) => rewrites.length > 0 && !isVerbatim(line),
+    ([line, { rewrites }]) =>
+      rewrites.length > 0 && !leavesBlocks(line) && !isVerbatim(line),
   )
     ? (graph?.addedBreaks(source) ?? [])
     : []
@@ -1113,6 +1326,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
   let text = ""
   let from = 0
   for (const [line, changes] of lines) {
+    if (leavesBlocks(line)) continue
     if (isVerbatim(line)) {
       verbatim.set(line, text.length + (line - from))
       continue

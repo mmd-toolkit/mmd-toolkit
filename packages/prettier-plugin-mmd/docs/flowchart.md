@@ -240,14 +240,15 @@ statements-one-per-line/comment-semicolon-not-separator]
 The statements are formatted as anywhere else. The whitespace beside a kept `;`
 is not made the same everywhere, because on such a line the `;` may be one that
 mermaid.js ignores, and then a space after it changes how the text around it is
-read. mermaid.js ignores the last `;` of some lines, those that contain `style`,
-a `:`, and a `#` in this order before a `;`. Removing a separating `;`, or
-splitting the line, would make it ignore another `;`: `A[style:#x;];` has the
-label `style:` followed by the entity `#x;`, while `A[style:#x;]` has the label
-`style:#x`. Which `;` it ignores is not in the tree, so every such line keeps
-its statements together, whether it contains `style` or not. The rule reads only
-`style`, `:`, `#`, and `;`, so the whitespace between other tokens may change,
-but not the whitespace between a `:` and a later `#` (see
+read. mermaid.js ignores the last `;` of some lines: those that hold `style` or
+`classDef`, then a `:` with a `#` after it and no whitespace between the two,
+then a `;` (the
+[line rule](../../spec/docs/common.md#style-and-classdef-lines)). Removing a
+separating `;`, or splitting the line, would make it ignore another `;`:
+`A[style:#x;];` has the label `style:` followed by the entity `#x;`, while
+`A[style:#x;]` has the label `style:#x`. The rule reads no other whitespace than
+that between the `:` and the `#`, so the whitespace between other tokens may
+change, but not the whitespace between a `:` and a later `#` (see
 [Semicolons](#semicolons)). The rule reads a line without its directives and
 without the comment lines that mermaid.js removes, so a `style`, a `:`, a `#`,
 or a `;` inside a directive does not count:
@@ -513,6 +514,36 @@ where the `;` after `{a:}` would be read with `accDescr: # d`.
 statements-one-per-line/description-before-member-after-directive] [fixture:
 statements-one-per-line/description-gap-before-member] [fixture:
 statements-one-per-line/style-before-empty-description-member]
+
+Elsewhere, where writing a block as `accDescr:`, or ending the line after it,
+would change which `;` the line rule ignores, the block keeps its braces. Where
+the statements of the line stay on one line, as after a `click`, and no `end`
+moves from it, the rest of the line is spaced as other lines are, except where
+the spacing would change which `;` the rule ignores; a line that would be split
+stays as written. `A-->click;accDescr {%%{b}%%style:#x} subgraph #x%%{d}%%;` is
+printed with the arrow spaced and the block as written.
+
+[fixture: statements-one-per-line/arrows-spaced-beside-description-in-braces]
+
+Where a line is split after such a block, a `;` that the rule ignored as written
+and would read on the split line is left out if spaces or tabs stand between the
+name of an entity and the `;`: without them, it would end the entity. After
+`A-->click;`, `accDescr {%%{b}%%style:#x} #x ;` is printed with `#x` on a line
+of its own. Where the `;` touches the name, as in `#x;`, the block keeps its
+braces and the line stays on one line.
+
+[fixture: statements-one-per-line/spaced-semicolon-after-entity-name-left-out]
+[fixture:
+statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
+[fixture:
+statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
+
+Where a subgraph title holds a `;` that the line rule ignores, and only spaces
+and tabs follow it on its line, the line is decided as it is without them, since
+they are not printed. After a name of one word they decide the id of the
+subgraph, so one space stays there (see [Subgraph header](#subgraph-header)).
+
+[fixture: statements-one-per-line/title-spaces-after-ignored-semicolon]
 
 A `;` can also become a member only once the text is printed. A `;` right after
 empty description blocks that follow the header of a subgraph ends that header.
@@ -863,11 +894,14 @@ the printed line, the block keeps its braces, as in
 At the top level, printing `B:[#z]` in
 `A-->click;style A fill:red;B:[ #z];accDescr {d};` makes the line rule ignore
 the last `;`. The formatter prints `accDescr: d;` in the same pass, even with a
-space before the `;` or a directive after it. Removing the space before `)` in
-`call f(style:x );B[#z]` or before the comma in `stroke:red:x ,fill#f00` in a
-swimlane diagram has the same effect.
+space before the `;` or a directive before or after it. An empty block takes no
+colon, and the space drops before it too, as in `B:[ #z];accDescr {};`. Removing
+the space before `)` in `call f(style:x );B[#z]` or before the comma in
+`stroke:red:x ,fill#f00` in a swimlane diagram has the same effect.
 
-[fixture: statements-one-per-line/label-before-description-block] [fixture:
+[fixture: statements-one-per-line/label-gap-before-description-with-directive]
+[fixture: statements-one-per-line/label-gap-before-empty-description] [fixture:
+statements-one-per-line/label-before-description-block] [fixture:
 statements-one-per-line/space-before-description-semicolon] [fixture:
 statements-one-per-line/directive-after-description-semicolon] [fixture:
 statements-one-per-line/call-before-description-block] [fixture:
@@ -967,6 +1001,13 @@ on the header line after `subgraph s["x:"];`.
 statements-one-per-line/two-descriptions-in-body] [fixture:
 statements-one-per-line/two-descriptions-on-header]
 
+The second block takes the colon too where the line rule still ignores its `;`
+on its own line. `A-->click;B["style:"];accDescr{%%{init: {}}%%# a}` followed by
+`accDescr {style:#x};end` in a subgraph is printed with `accDescr: style:#x` on
+the line after the first description, and `end` on a line of its own.
+
+[fixture: statements-one-per-line/two-descriptions-with-own-trigger]
+
 In a subgraph of a flowchart or swimlane, the whole line
 `A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end` stays as
 written. Splitting after `a` would put the second block on a line without
@@ -984,6 +1025,19 @@ before `end`, even where the subgraph already has a `;` member.
 statements-one-per-line/directive-between-descriptions-before-end] [fixture:
 statements-one-per-line/two-descriptions-after-label-before-end] [fixture:
 statements-one-per-line/two-semicolons-between-descriptions-before-end]
+
+A block also keeps its braces where the split would let an `accTitle:` or
+`accDescr:` line, with or without a directive before its `:`, take a `;` that
+the rule had ignored. After `A-->click;`,
+`accDescr %%{x}%%{style:#x}accTitle: label;` is printed
+`accDescr %%{x}%% { style:#x }accTitle: label;` on the line of `A --> click`.
+
+[fixture: statements-one-per-line/description-before-accessibility-title]
+[fixture:
+statements-one-per-line/description-before-accessibility-title-after-directive]
+[fixture: statements-one-per-line/description-before-accessibility-description]
+[fixture:
+statements-one-per-line/description-before-accessibility-description-after-directive]
 
 In `A-->click;B["style:#x"];accDescr %%{x}%%{a};accDescr {d};`, the label itself
 makes the line rule match. Ending the line after `a` would make it ignore the
@@ -1016,15 +1070,198 @@ With `accDescr %%{x}%%{a};accDescr {d};` after the same style, the directive
 before the opening brace would put the first description in the colon form and
 end the line after `a`. The last `;` on that line would then be the one after
 `stroke:red`. Ignoring it would make the description part of the style, so the
-line stays as written. With `accDescr %%{x}%%{d};` second, the split would also
-give the second description the text `d;`. Splitting after `a` would also lose
-the `;` after `stroke:red` in a subgraph with
-`accDescr {%%{init: {}}%%a};accDescr {d};end` after the style. The line stays as
-written with `end` on it.
+first block keeps its braces, and the formatter prints
+`accDescr %%{x}%% { a };accDescr: d;` on that line. With `accDescr %%{x}%%{d};`
+second, the split would also give the second description the text `d;`, so both
+blocks keep their braces. Splitting after `a` would also lose the `;` after
+`stroke:red` in a subgraph with `accDescr {%%{init: {}}%%a};accDescr {d};end`
+after the style. That line stays as written with `end` on it.
 
 [fixture: statements-one-per-line/two-descriptions-before-brace] [fixture:
 statements-one-per-line/two-descriptions-with-directives] [fixture:
 statements-one-per-line/two-descriptions-before-end]
+
+The first block also keeps its braces where a statement follows it, as `B;` does
+in `accDescr %%{x}%%{a};B;` after the same style. The formatter prints
+`accDescr %%{x}%% { a };B;` on that line and keeps the styles as written.
+
+[fixture: statements-one-per-line/description-before-statement-after-style]
+
+The `end` of a subgraph stays on a kept line where ending the line before it
+would make the line rule ignore a `;` that two statements need between them or
+that is part of a value. In
+`B["style:#x"]-->click;style A fill:#f00,stroke:red;accDescr {} end;`,
+mermaid.js rejects the text without the `;` before `accDescr`. The `;` in
+`accDescr {x;y}end;` is part of a value.
+
+[fixture: statements-one-per-line/end-kept-before-separator-after-style]
+[fixture: statements-one-per-line/end-kept-before-separator-after-label]
+[fixture: statements-one-per-line/end-kept-before-semicolon-in-value] [fixture:
+statements-one-per-line/swimlane-end-kept-before-semicolon-in-value]
+
+Where the only `;` that the split makes the rule ignore ends the line and no
+statement needs it, as in `B["style:#x"];C;end;`, the `end` moves.
+
+[fixture: statements-one-per-line/end-moves-after-ignored-semicolon-at-line-end]
+[fixture: statements-one-per-line/end-moves-on-line-kept-for-click] [fixture:
+statements-one-per-line/end-moves-after-vertex-shape]
+
+It moves too where the spacing that the line gets ends the match of the line
+rule, so that no `;` is ignored. In
+`A-->click;style A fill:#f00,stroke:red;accDescr {x};end;` the spaces go into
+the style values, and in `A-->click;B["style:"]-->C[#z];accDescr {} end;` around
+the arrow.
+
+[fixture: statements-one-per-line/end-moves-where-spacing-ends-style-match]
+[fixture:
+statements-one-per-line/end-moves-where-spacing-ends-style-match-after-click]
+[fixture: statements-one-per-line/end-moves-where-spacing-ends-arrow-match]
+
+An empty description block reads nothing, so it needs no `;` before it in most
+places, and `end` moves in `A-->click;B["style:#x"];accDescr {} end;` and, with
+whitespace after the `;`, in `B["style:#x"]-->click;C-->D; accDescr {} end;`.
+The `;` is still needed after a `click`, `call`, or `href` that reads the line
+break. After a style, class definition, or link style statement, it is needed
+where no whitespace stands between the value and the block, since the value
+would run into the block. After a value, it is not needed where whitespace
+stands there, as after the `;` in `style A fill:red; accDescr {}` or before the
+directive in `style B fill:red %%{init: {}}%%;accDescr {}`. Where whitespace
+stands between the statement and the block, also beside a directive, it is
+needed after a `class` or `click` statement, after a link style without a style,
+as `linkStyle 0 interpolate basis`, and after a subgraph header, which read on
+past the whitespace: in
+`B["style:#x"]-->click;click B href "u"; accDescr {} end;`, mermaid.js rejects
+the text without the `;` after `"u"`. Where the `;` touches the block, it is
+needed if the text before it and `accDescr` would be read as one id or name
+without it, as after `C-->D`, `end`, `class R review-`, or `C-->D.`, and `end`
+moves where a unit still starts at `accDescr`, as after `C-->1`, `C-->D:`,
+`C-->default*`, or `click B href "u"`. `end` moves after `a-click; accDescr {}`,
+where the block takes a line of its own, and after `accDescr; accDescr {}`, also
+with no `;` of a value before it, since a second formatting keeps the `;` before
+an empty block. The `;` is also kept, and `end` stays on its line, where a
+second formatting would space the line another way. Once `end` moves, the `;` is
+ignored, and formatting prints an ignored `;` against the statement, or against
+a directive before it, with the directives beside it touching. So `end` stays in
+`C-->D ; accDescr {} end;` and `C-->D;%%{init: {}}%% accDescr {} end;` after
+`B["style:#x"]-->click;`, and moves in `C-->D; %%{init: {}}%%accDescr {} end;`.
+
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-spaced-semicolon]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-semicolon-and-spaced-directive]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-directive-and-spaced-semicolon]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-spaced-directives]
+[fixture:
+statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-touching-directive]
+[fixture:
+statements-one-per-line/end-moves-before-empty-description-after-touching-directive]
+[fixture:
+statements-one-per-line/end-moves-before-empty-description-after-style-and-directive]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-style]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-class-definition]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-link-style]
+[fixture:
+statements-one-per-line/end-kept-before-spaced-empty-description-after-interpolate]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-style-and-directive]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-id-and-directive]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-subgraph-id]
+[fixture: statements-one-per-line/end-moves-before-empty-description] [fixture:
+statements-one-per-line/end-kept-before-empty-description-after-word] [fixture:
+statements-one-per-line/end-kept-before-separator-after-style] [fixture:
+statements-one-per-line/end-kept-before-empty-description-after-class-definition]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-link-style]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-click]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-click-call]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-directive-and-space]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-class]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-subgraph-title]
+[fixture:
+statements-one-per-line/end-moves-before-empty-description-touching-click]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-word]
+[fixture:
+statements-one-per-line/end-moves-before-empty-description-touching-number]
+[fixture:
+statements-one-per-line/end-moves-before-empty-description-touching-colon]
+[fixture:
+statements-one-per-line/end-moves-before-empty-description-touching-keyword-and-mark]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-hyphen]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-dot]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-dot-and-directive]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-id-holding-mark]
+[fixture:
+statements-one-per-line/end-moves-before-spaced-empty-description-after-accessibility-word]
+[fixture:
+statements-one-per-line/end-kept-before-spaced-empty-description-after-digits-and-word]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-id]
+[fixture:
+statements-one-per-line/end-kept-before-empty-description-after-inner-end]
+
+A `click`, `call`, or `href` reads the line break in place of its `;`, so `end`
+stays in `B["style:#x"]-->click;end;`. The word is read so also where it follows
+a unit of its own: digits, as in `1click` and `23call`; a `*`, as in `*click`;
+or a keyword and a `*`, as in `v*click`, `default*click`, and the subgraph name
+`graph*click`. mermaid.js reads no such word in `a-click`, `a*click`, or
+`fill:x-click`, so `end` moves after them: `B["style:#x"]-->a-click;end;` is
+printed with `a-click` and `end` on lines of their own, without the `;`.
+`accTitle` and `accDescr` read a line break only before a `:` or `{`. `end`
+moves after them if an earlier `;` of the line stays, one in a value or one
+after a word that reads the line break, as in `x["style:#x;"]-->accDescr; end;`,
+and the line stays joined. Without one, as in `B["style:#x"]-->accDescr;end;`,
+the line stays as written: moving `end` would leave a `;` after `accDescr` that
+a second formatting drops. A directive after that `;` on the line keeps it
+there, so `end` then moves, as in `x["style:#y"]-->accDescr; %%{a}%% end;`.
+After a number, as in `B["style:#x"]-->1accDescr;end;`, `end` moves also without
+such a `;`, since mermaid.js reads no word there.
+
+[fixture: statements-one-per-line/end-kept-after-word] [fixture:
+statements-one-per-line/end-kept-after-number-and-word] [fixture:
+statements-one-per-line/end-moves-after-id-ending-with-word] [fixture:
+statements-one-per-line/swimlane-end-moves-after-id-ending-with-word] [fixture:
+statements-one-per-line/end-moves-after-style-text-ending-with-id] [fixture:
+statements-one-per-line/end-kept-after-mark-word] [fixture:
+statements-one-per-line/end-moves-after-id-holding-mark] [fixture:
+statements-one-per-line/end-moves-after-id-ending-with-word-behind-word]
+[fixture:
+statements-one-per-line/end-moves-after-id-ending-with-word-without-staying-semicolon]
+[fixture:
+statements-one-per-line/end-kept-after-accessibility-word-without-staying-semicolon]
+[fixture: statements-one-per-line/end-moved-past-semicolon-before-directive]
+[fixture:
+statements-one-per-line/swimlane-end-moved-past-semicolon-before-directive]
+[fixture:
+statements-one-per-line/end-moved-past-accessibility-title-semicolon-before-directive]
+[fixture:
+statements-one-per-line/end-moves-after-digits-and-accessibility-word-without-staying-semicolon]
+[fixture:
+statements-one-per-line/end-kept-after-digits-and-word-without-value-semicolon]
+[fixture: statements-one-per-line/end-kept-after-digits-and-call] [fixture:
+statements-one-per-line/end-kept-after-digits-and-href] [fixture:
+statements-one-per-line/end-kept-after-v-and-word] [fixture:
+statements-one-per-line/end-kept-after-default-and-word] [fixture:
+statements-one-per-line/end-kept-after-style-keyword-in-name] [fixture:
+statements-one-per-line/end-kept-after-header-word-in-name] [fixture:
+statements-one-per-line/end-kept-after-container-word-in-name] [fixture:
+statements-one-per-line/end-moves-after-accessibility-word] [fixture:
+statements-one-per-line/end-moves-after-accessibility-word-behind-word]
+[fixture: statements-one-per-line/end-moves-after-digits-and-accessibility-word]
+[fixture:
+statements-one-per-line/end-moves-after-keyword-and-accessibility-word]
 
 Input
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
@@ -1083,30 +1320,48 @@ on it ends with one of the ids `accTitle`, `accDescr`, `direction`, `click`,
 it from the next statement, also where the id is the end of a link, as in
 `A-->call;`. A word after a number, or after a `v` and a `*`, counts too: in
 `A-->1click`, `A--x1click`, and `A-->v*click` the digits, the `v`, and the `*`
-are units of their own, so `click` before a line break is the keyword. In
+are units of their own, so `click` before a line break is the keyword.
+`accTitle` and `accDescr` after a number count only where the next statement
+starts with `:`, since they read a line break only before a `:` or a `{`, and no
+statement starts with `{`: `A-->1accDescr;:` stays on one line, and
+`A-->1accDescr;B` is split. Inside an `accTitle:` or `accDescr:` value they do
+not count, since mermaid.js reads the value to the end of its line. In a
+subgraph, the second `;` of `A-->1accDescr;;:` is an empty statement, which
+stays printed, so the next statement does not start with `:` and the line is
+split. So is `A-->1accDescr;%%{x}%%;:` outside a subgraph: the directive between
+the two `;` stays on the line of the word, and so does the `;` before it. A
+directive on a later line does not, so the first `;` that mermaid.js reads after
+the word stays, whatever stands before the directive on its line. In
 `A-->a&1click`, `A-->a-click`, `A-->_click`, and `A-->xv*click` the word is part
-of one id, and the line is split. After a number, as in `A-->1accDescr`,
-`accTitle` and `accDescr` count only where the next statement begins with a `:`:
-`A-->1accDescr; B;` is split into lines, while `A-->1accTitle;:` stays on one,
-since mermaid.js rejects it on two. A `;` statement in a subgraph is printed, so
-it is the next statement there: `A-->1accDescr;;:` is split in a subgraph, and
-stays on one line outside, where that `;` is dropped. Outside a subgraph,
-`A-->1accDescr;%%{x}%%;:` is split too: the directive between the two `;` stays
-on the line, and so does the `;` before it. With the directive on a later line
-than the first `;`, that `;` stays.
+of one id, and the line is split. Outside a subgraph, where the second `;` is
+dropped, `A-->1accDescr;;:` stays on one line.
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept] [fixture:
 statements-one-per-line/semicolon-after-word-not-at-end-split] [fixture:
 statements-one-per-line/semicolon-after-word-before-a-moved-end-kept] [fixture:
 statements-one-per-line/semicolon-after-word-after-a-number-kept] [fixture:
-statements-one-per-line/semicolon-after-word-after-a-v-kept] [fixture:
-statements-one-per-line/semicolon-after-id-ending-in-a-word-split] [fixture:
+statements-one-per-line/semicolon-after-word-after-an-arrow-head-and-number-kept]
+[fixture: statements-one-per-line/semicolon-after-word-after-a-v-kept] [fixture:
+statements-one-per-line/semicolon-after-accessibility-word-after-a-number-kept]
+[fixture:
+statements-one-per-line/semicolon-after-accessibility-word-after-a-number-split]
+[fixture:
+statements-one-per-line/semicolon-after-accessibility-title-after-a-number-kept]
+[fixture:
+statements-one-per-line/semicolon-after-accessibility-title-after-a-number-split]
+[fixture: statements-one-per-line/semicolon-before-directive-and-colon-kept]
+[fixture:
+statements-one-per-line/semicolon-before-empty-statement-and-colon-split]
+[fixture:
+statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-split]
+[fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
+[fixture:
+statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
+[fixture:
 statements-one-per-line/semicolon-after-id-ending-in-a-word-after-a-v-split]
 [fixture:
 statements-one-per-line/semicolon-after-acc-descr-after-a-number-split]
-[fixture:
-statements-one-per-line/semicolon-after-acc-title-after-a-number-before-a-colon-kept]
 [fixture:
 statements-one-per-line/semicolon-after-acc-descr-before-a-colon-on-a-later-line-kept]
 [fixture:
@@ -1114,13 +1369,36 @@ statements-one-per-line/semicolon-after-acc-title-before-a-directive-and-a-colon
 [fixture:
 statements-one-per-line/semicolon-after-acc-descr-after-a-number-before-a-member-colon-split]
 [fixture:
-statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-split]
-[fixture:
-statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
-[fixture:
 statements-one-per-line/semicolon-after-acc-descr-before-a-dropped-semicolon-and-a-colon-kept]
 [fixture: semicolons/end-kept-after-a-word-after-a-number] [fixture:
-semicolons/end-kept-after-a-word-after-a-number-against-an-arrow]
+semicolons/end-kept-after-a-word-after-a-number-against-an-arrow] [fixture:
+statements-one-per-line/ignored-semicolon-before-directive-on-a-later-line-split]
+[fixture:
+statements-one-per-line/semicolon-before-directive-on-a-later-line-between-semicolons-kept]
+[fixture:
+statements-one-per-line/semicolon-before-directive-on-a-later-line-and-a-semicolon-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-semicolon-lines-and-a-directive-kept]
+[fixture:
+statements-one-per-line/accessibility-title-semicolon-before-directive-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-comment-line-and-directive-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-empty-line-and-directive-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-two-directives-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/semicolon-before-two-line-directive-on-a-later-line-kept]
+[fixture:
+statements-one-per-line/two-line-directive-between-semicolons-on-the-word-line-split]
+[fixture:
+statements-one-per-line/semicolon-on-a-line-after-the-word-before-directive-kept]
+[fixture:
+statements-one-per-line/semicolon-after-accessibility-title-value-ending-in-a-word-split]
+[fixture:
+statements-one-per-line/semicolon-after-accessibility-description-value-before-directive-split]
+[test: flowchart: keeps the ; after 1accDescr with U+2028 after it] [test:
+flowchart: keeps the ; after 1accDescr with U+2029 after it]
 
 mermaid.js reads the whitespace after these words, line breaks included, with
 the word: `accTitle ; :` is the vertices `accTitle` and `:`, while `accTitle`
@@ -1205,6 +1483,8 @@ as in `fill:click`, `fill:1click`, and the name `"a"end`, where a string comes
 before `end`.
 
 [fixture: statements-one-per-line/semicolon-after-style-text-word-kept]
+[fixture:
+statements-one-per-line/semicolon-after-style-text-word-after-a-number-kept]
 [fixture: statements-one-per-line/semicolon-after-style-text-not-word-split]
 [fixture: statements-one-per-line/semicolon-after-name-word-after-a-string-kept]
 
@@ -1525,6 +1805,16 @@ before `};A-->click;`.
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 
+A `;` that formatting does not print gives no member. After the `end` in
+`B["style:#x"];end accDescr {x} ;`, the block is printed `accDescr: x`, without
+the `;`, so the `end` goes to a line of its own.
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
+[fixture:
+semicolons/end-moved-before-a-statement-and-a-block-with-an-ignored-semicolon]
+[fixture:
+semicolons/end-moved-before-an-empty-block-and-a-block-with-an-ignored-semicolon]
+
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the
 line of the first `end` to keep it for: `x["style:#x"]; end; end` is printed
@@ -1674,14 +1964,13 @@ before a direction line, in a flowchart] [test: U+2028 after a `;` before a
 description block with an ignored `;` and a direction line, in a flowchart]
 
 Inside a `direction` statement of a subgraph, a U+2028 or U+2029 also stays
-where the text after it, read in the same way, holds `direction` and a value
-that mermaid.js tries before the printed one. It tries `TB`, `BT`, `RL`, `LR`,
-and `TD` in this order, and the first of them that the line holds gives the
-direction. With a space in its place, `direction LR`, U+2028, and
-`[direction TB]` would give the subgraph the direction `TB`. A `TD` that is
-printed `TB` has no value before it, and one that stays `TD` (see
-[Direction](#direction)) has the other four. A `direction` statement outside a
-subgraph changes nothing, so this does not apply to it.
+where the value of that statement is taken and the text after it, read in the
+same way, holds `direction` and a value that mermaid.js tries before the printed
+one. It tries `TB`, `BT`, `RL`, `LR`, and `TD` in this order, and the first of
+them that the line holds gives the direction. With a space in its place,
+`direction LR`, U+2028, and `[direction TB]` would give the subgraph the
+direction `TB`. A `TD` that is printed `TB` has no value before it, and one that
+stays `TD` (see [Direction](#direction)) has the other four.
 
 [test: U+2028 in a direction statement of a subgraph before a value that is
 tried first, in a flowchart] [test: U+2029 in a direction statement of a
@@ -1699,6 +1988,58 @@ flowchart] [test: U+2028 in a direction statement of a subgraph before `BT`, in
 a flowchart] [test: U+2028 in a direction statement of a subgraph before `RL`,
 in a flowchart] [test: U+2028 in a direction statement with a `TD` that stays,
 in a flowchart]
+
+The value of a `direction` statement outside a subgraph changes nothing, so this
+does not apply to it. The value of a statement of a subgraph is not taken where
+another `direction` statement follows it in that subgraph, or where, in every
+version of mermaid.js that counts, an earlier subgraph with the same id has a
+`direction` statement. The versions can give one subgraph different ids, so that
+earlier subgraph can be another one in each of them. Of two subgraphs, the
+earlier one is the one whose `end` comes first, so an inner subgraph is earlier
+than the one around it. Names are compared as written, without converting an
+entity such as `#x;`. The pinned mermaid.js gives a subgraph the direction of
+the first subgraph with its id, and 10.9.8 draws that of the first one that has
+a `direction` statement. 10.9.8 does not count for a `swimlane-beta` diagram, so
+there the value of a statement is not taken either where an earlier subgraph
+with the same id has no `direction` statement.
+
+[test: U+2028 in a direction statement that another follows in its subgraph, in
+a flowchart] [test: U+2028 in a direction statement that follows another in its
+subgraph, in a flowchart] [test: two direction statements with a U+2028 that a
+third follows in a subgraph, in a flowchart] [test: U+2028 in a direction
+statement that another with a U+2028 follows, in a flowchart] [test: U+2028 in a
+direction statement of a subgraph after one with the same id that has a
+`direction`, in a flowchart] [test: U+2028 in a direction statement of a
+subgraph before one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph whose id is the generated
+one that some versions give an earlier subgraph, in a flowchart] [test: U+2028
+in a direction statement of a subgraph after one with the same id without a
+`direction`, in a flowchart] [test: U+2028 in a direction statement of a
+subgraph inside one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph around one with the same id
+that has a `direction`, in a flowchart] [test: U+2028 in a direction statement
+of the third subgraph of an id, after a first without a `direction`, in a
+flowchart] [test: U+2028 in a direction statement of a subgraph whose id an
+entity alone tells from that of an earlier one, in a flowchart] [test: U+2028 in
+a direction statement of a subgraph after one with the same id without a
+`direction`, in a swimlane diagram] [test: U+2028 in a direction statement of a
+subgraph before one with the same id without a `direction`, in a swimlane
+diagram] [test: U+2028 in a direction statement of a subgraph after others that
+have its id in one version each, in a flowchart] [test: U+2028 in a direction
+statement that another follows, after a subgraph with the same id without a
+`direction`, in a flowchart] [test: U+2028 in a direction statement of a
+subgraph around one with the same id without a `direction`, in a swimlane
+diagram] [test: U+2028 in a direction statement of a subgraph after one without
+a `direction` that has its id in some versions, in a swimlane diagram]
+
+It does not apply either where a line break outside a directive, or a U+2028 or
+U+2029 that stays, stands between `direction` and the value, since the text
+after the value cannot then be read as the direction line.
+
+[test: U+2028 in a direction statement after a line break before its value, in a
+flowchart] [test: U+2028 in a direction statement after a line break in a
+directive before its value, in a flowchart] [test: U+2028 in a direction
+statement after a kept U+2028 before its value, in a flowchart]
 
 When an `end` moves to a line of its own, the preceding line stops just before
 it. The search for the four starts again at the `end`. This also applies to the
@@ -3663,20 +4004,23 @@ as often in the examples in the documentation of mermaid.js, which use that form
 and digits, spaces, `_`, `,`, `?`, `!`, and `%%`) and for the eight arrows
 `-->`, `---`, `--o`, `--x`, `-.->`, `-.-`, `==>`, and `===`: `A -- text --> B`
 is printed `A -->|text| B`. A label that holds a `|`, a string, and a Markdown
-label stay in the written link form in a flowchart. A swimlane label with a `%%`
-is printed between `|` too, since a `%%` in a label starts no comment
-(`A -- a%%b --> B` is printed `A -->|a%%b| B`), and so is a swimlane Markdown
-label: ``A -- "`text`" --> B`` is printed ``A -->|"`text`"| B``. A swimlane
-label whose quotes can be removed is printed between `|` by the same rule 3:
-`A -- "text" --> B` becomes `A -->|text| B`. In a swimlane diagram,
-`I -- left|right --> J` stays, since every version of mermaid.js that counts
-rejects `I -->|left|right| J` (see
+label stay in the written link form in a flowchart. A `%%` counts as plain text
+since a `%%` in a label starts no comment (`A -- a%%b --> B` is printed
+`A -->|a%%b| B`). A swimlane Markdown label is printed between `|` too:
+``A -- "`text`" --> B`` is printed ``A -->|"`text`"| B``. A swimlane label whose
+quotes can be removed, and that is then plain text, is printed between `|` by
+the same rule 3. A `-` is not among the characters above, so `A -- "a-b" --> B`
+becomes `A -- a-b --> B`. Where the label is plain text, `A -- "text" --> B`
+becomes `A -->|text| B`. In a swimlane diagram, `I -- left|right --> J` stays,
+since every version of mermaid.js that counts rejects `I -->|left|right| J` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: link-label-form/swimlane-non-ascii-label-kept] [fixture:
+[fixture: link-label-form/swimlane-unquoted-label-with-hyphen-kept] [fixture:
+link-label-form/swimlane-non-ascii-label-kept] [fixture:
 link-label-form/swimlane-arrows-to-pipes] [fixture:
 link-label-form/swimlane-markdown-label-to-pipes] [fixture:
-link-label-form/swimlane-percent-labels-to-pipes]
+link-label-form/swimlane-percent-labels-to-pipes] [fixture:
+link-label-form/swimlane-label-outside-ascii-kept]
 
 The change drops the whitespace between the arrows and the label, a no-break
 space or an ideographic space too, so the label of a swimlane or an agentflow
@@ -4103,6 +4447,10 @@ before a comment after something on its line. In a description block in a
 `subgraph` that keeps its braces, the run stays as written. A U+2028 or a U+2029
 does not end a line of the text, so one between parts of the text stays as
 written, with the spaces and tabs between it and the text before it on its line.
+Where a comment line follows a U+2028 or a U+2029 that stands after text on its
+line, the whole block stays as written, with the spaces and tabs at the end of
+each of its lines, as a statement with such a comment line does (see
+[Multi-line statements](#multi-line-statements)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -4161,7 +4509,12 @@ swimlane no-break-space-at-line-ends] [test: accessibility blocks: swimlane
 whitespace-before-line-separators-kept] [test: accessibility blocks: flowchart
 whitespace-at-the-end-of-the-text] [test: accessibility blocks: swimlane
 whitespace-at-the-end-of-the-text] [fixture:
-multi-line-values/accdescr-block-subgraph-directive-run-kept]
+multi-line-values/accdescr-block-subgraph-directive-run-kept] [test:
+accessibility blocks: flowchart line joined by a comment line keeps its spaces]
+[test: accessibility blocks: flowchart line joined by a comment line before the
+brace] [test: accessibility blocks: swimlane line joined by a comment line keeps
+its spaces] [test: accessibility blocks: swimlane line joined by a comment line
+before the brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -6753,8 +7106,8 @@ Any other text stays in quotes (`"x (y)"`, `"a/b"`, `"a & b"`, `"_x"`, `"x "`,
 writes as it is, such as a line that the line rule of mermaid.js reads whole
 (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A label
 written without quotes stays without them. A `%%` in the label of a link starts
-no comment and keeps no quotes: `A -- "x%%y" --> B` is printed
-`A -- x%%y --> B`.
+no comment, and the conditions above are on the text without it:
+`A -- "x%%y" --> B` is printed `A -- x%%y --> B`, while `"%%"` keeps its quotes.
 
 [fixture: quotes/shape-labels-without-quotes] [fixture:
 quotes/link-labels-without-quotes] [fixture:
