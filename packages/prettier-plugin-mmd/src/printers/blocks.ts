@@ -316,12 +316,13 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly keepsNoSeparatorForDirection?: boolean
   /**
-   * Whether no direction line can take `before` where a space stands between it
-   * and `statement`: mermaid.js reads `before` by a rule that it tries first,
-   * and reads `statement` as the direction line.
+   * Whether a space between the statements `before`, which start their printed
+   * line, and `statement` changes nothing that is read, although `statement` is
+   * or holds a direction line: no direction line can take the last of them, or
+   * it takes nothing that counts.
    */
   readonly spacesBeforeDirectionLine?: (
-    before: Statement,
+    before: readonly Statement[],
     statement: Statement,
   ) => boolean
   /**
@@ -1837,12 +1838,12 @@ export function printBlock<Statement extends Positioned>(
       if (!keepsTrailingLineSeparators(source, from, to)) continue
       if (
         rules.keepsNoSeparatorForDirection !== true &&
-        !(
-          index > 0 &&
-          rules.spacesBeforeDirectionLine?.(covered[index - 1], statement)
-        ) &&
         directionStretchesOf(source, to).some(
           ([start, end]) => start <= to && to <= end,
+        ) &&
+        !(
+          !followsOpening &&
+          rules.spacesBeforeDirectionLine?.(covered.slice(0, index), statement)
         )
       ) {
         separated.add(statement)

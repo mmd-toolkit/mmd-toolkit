@@ -7430,6 +7430,26 @@ const requirementLineSeparatorExamples: readonly (readonly [
     'requirementDiagram\n  a - satisfies -> "b;" accDescr {\n    direction TB\n  } direction LR;\n',
   ],
   [
+    "U+2028 between an accessibility description with a U+2028 that becomes a space and a direction statement in a requirement diagram",
+    'requirementDiagram\n  accDescr {\u2028"a";}\u2028direction LR\n',
+    'requirementDiagram\n  accDescr { "a";}\u2028direction LR\n',
+  ],
+  [
+    "U+2028 between an accessibility description with a line break in a directive and a direction statement in a requirement diagram",
+    "requirementDiagram\n  accDescr {a%%{init: {\n}}%%}\u2028direction LR;\n",
+    "requirementDiagram\n  accDescr {a%%{init: {\n}}%%}\u2028direction LR;\n",
+  ],
+  [
+    "U+2028 between an empty accessibility description that starts its line and a direction statement in a requirement diagram",
+    "requirementDiagram\naccDescr {}\u2028direction LR;\n",
+    "requirementDiagram\n  accDescr {} direction LR;\n",
+  ],
+  [
+    "U+2028 between an empty accessibility description with a directive over lines and a direction statement, after a relationship in a requirement diagram",
+    'requirementDiagram\na - satisfies -> "b;" accDescr {%%{a}%%\n}\u2028direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;" accDescr {%%{a}%%\n  } direction LR;\n',
+  ],
+  [
     "U+2028 between an empty accessibility description over lines and a direction statement, after a relationship in a requirement diagram",
     'requirementDiagram\na - satisfies -> "b;" accDescr {\n}\u2028direction LR;\n',
     'requirementDiagram\n  a - satisfies -> "b;" accDescr {}\u2028direction LR;\n',
