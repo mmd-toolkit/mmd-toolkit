@@ -19,10 +19,13 @@ import {
   withJoinedLines,
 } from "./kept-lines.ts"
 import { expectToken, findLayoutEnd, layoutKeywordHeader } from "./layout.ts"
-import { placeLeadingDirectives } from "./indentation-lines.ts"
+import {
+  type LeadingDirectives,
+  placeLeadingDirectives,
+} from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt } from "./source.ts"
+import { endBeforeTakenWhitespace, findTokenStartingAt } from "./source.ts"
 import type { TreeviewBoxPlan } from "./treeview-box.ts"
 import { planTreeviewBox } from "./treeview-box.ts"
 import type { TreeviewLine } from "./treeview-layout.ts"
@@ -168,6 +171,25 @@ export function treeviewStatementRead(
     : { statement: item, omitted: drawing?.omitted }
 }
 
+/**
+ * `leading` where a line break follows its directives: without the whitespace
+ * that a last directive that is not closed takes (docs/compatibility.md, A
+ * line that a directive that is not closed joins).
+ */
+function beforeLineBreakDirectives(
+  source: Source,
+  leading: LeadingDirectives,
+): LeadingDirectives {
+  const last = leading.directives.at(-1)!
+  return {
+    ...leading,
+    directives: [
+      ...leading.directives.slice(0, -1),
+      [last[0], endBeforeTakenWhitespace(source.root, last)],
+    ],
+  }
+}
+
 /** Prints the authored forest from its mode's column and safety plan. */
 export function printTreeview(
   path: AstPath<MermaidAst>,
@@ -205,27 +227,29 @@ export function printTreeview(
   >(
     lines.map((line, index) => {
       const previous = lines[index - 1]
-      if (atColumnOne)
+      if (atColumnOne) {
+        if (line.leading === null) return [line, { indentation: "", head: "" }]
+        // A moved directive must not shift or cross a new branch
+        // (docs/treeview.md, Statements one per line).
+        const breaks =
+          line.item.type === "TreeviewNode" &&
+          previous?.item.type === "TreeviewNode" &&
+          lineStartOf(source, line.leading.directives[0][0]) ===
+            lineStartOf(source, previous.range[1] - 1)
+        const leading = breaks
+          ? beforeLineBreakDirectives(source, line.leading)
+          : line.leading
         return [
           line,
           {
             indentation: "",
-            head:
-              line.leading === null
-                ? ""
-                : [
-                    placeLeadingDirectives(source, line.leading, 0, " ").head,
-                    // A moved directive must not shift or cross a new branch
-                    // (docs/treeview.md, Statements one per line).
-                    line.item.type === "TreeviewNode" &&
-                    previous?.item.type === "TreeviewNode" &&
-                    lineStartOf(source, line.leading.directives[0][0]) ===
-                      lineStartOf(source, previous.range[1] - 1)
-                      ? builders.literalline
-                      : "",
-                  ],
+            head: [
+              placeLeadingDirectives(source, leading, 0, " ").head,
+              breaks ? builders.literalline : "",
+            ],
           },
         ]
+      }
       const column = significantIndentationOf(options, line.depth)
       return [
         line,
