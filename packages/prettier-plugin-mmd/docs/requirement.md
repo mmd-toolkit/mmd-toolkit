@@ -2893,13 +2893,14 @@ change which `;` the line rule ignores, where it holds a directive, and where
 direction value follows that `direction` after whitespace, on the same line or a
 later one, also inside a string: with a space there, mermaid.js can read a
 direction line that takes the statement before the gap too. That last condition
-does not apply where an `accDescr { }` block that is printed at the first
-column, or whose text runs over lines, stands before the gap and a `direction`
-statement after it, since no direction line takes such a block. A line that is
-printed as written keeps its gaps too: `a - satisfies -> "style:#x;"` followed
-by U+2028 and `c - satisfies -> "d"` stays as it is. A comment line after U+2028
-or U+2029 can join its line to the next, and those lines are kept as written
-(see
+does not apply between an `accDescr { }` block and a `direction` statement in
+two cases. No direction line takes a block that is printed at the first column
+or that runs over lines as printed, where a line break inside a directive does
+not count. And where only blocks without a text stand before the statement on
+its line, the direction line takes nothing that is read. A line that is printed
+as written keeps its gaps too: `a - satisfies -> "style:#x;"` followed by U+2028
+and `c - satisfies -> "d"` stays as it is. A comment line after U+2028 or U+2029
+can join its line to the next, and those lines are kept as written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [test: requirement: U+2028 between relationships on lines of their own] [test:
@@ -2915,6 +2916,15 @@ printed as written] [test: U+2028 between an accessibility description that
 holds `direction` at the first column and a direction statement in a requirement
 diagram] [test: U+2028 between an accessibility description over lines that
 holds `direction` and a direction statement in a requirement diagram] [test:
+U+2028 between an accessibility description with a U+2028 that becomes a space
+and a direction statement in a requirement diagram] [test: U+2028 between an
+accessibility description with a line break in a directive and a direction
+statement in a requirement diagram] [test: U+2028 between an empty accessibility
+description that starts its line and a direction statement in a requirement
+diagram] [test: U+2028 between an empty accessibility description over lines and
+a direction statement, after a relationship in a requirement diagram] [test:
+U+2028 between an empty accessibility description with a directive over lines
+and a direction statement, after a relationship in a requirement diagram] [test:
 requirement: U+2028 before a direction whose value is on the next line] [test:
 requirement: U+2029 between relationships of a line that holds a `;`]
 

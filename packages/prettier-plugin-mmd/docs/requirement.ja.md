@@ -3002,10 +3002,12 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 方向の値は同じ行でも後の行でもよく、文字列の中の `direction` も含みます。
 そこを空白にすると、
 mermaid.js が隙間の前の文も含めて方向の行として読むことがあります。
-最後の条件は、隙間の前が行頭に印字する `accDescr { }` ブロックか、
-本文が複数行にわたる `accDescr { }` ブロックで、
-後が `direction` の文であるときには当てはまりません。
-方向の行はそのようなブロックを取り込まないからです。
+最後の条件は、`accDescr { }` ブロックと `direction` の文の間では、
+次の 2 つの場合に当てはまりません。
+行頭に印字するブロックと、印字した後に複数行にわたるブロックは、
+方向の行に取り込まれません（ディレクティブの中の改行は数えません）。
+また、同じ行の `direction` の文より前に、本文のないブロックしかなければ、
+取り込まれても、読まれるものは失われません。
 書かれたまま印字する行では、隙間もそのまま残します。
 `a - satisfies -> "style:#x;"` の後に U+2028 と `c - satisfies -> "d"`
 が続く行は、書かれたまま残ります。
@@ -3025,6 +3027,11 @@ U+2028 か U+2029 の後のコメント行は、その行を次の行とつな�
 [test: requirement: U+2028 between relationships of a line printed as written]
 [test: U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram]
 [test: U+2028 between an accessibility description over lines that holds `direction` and a direction statement in a requirement diagram]
+[test: U+2028 between an accessibility description with a U+2028 that becomes a space and a direction statement in a requirement diagram]
+[test: U+2028 between an accessibility description with a line break in a directive and a direction statement in a requirement diagram]
+[test: U+2028 between an empty accessibility description that starts its line and a direction statement in a requirement diagram]
+[test: U+2028 between an empty accessibility description over lines and a direction statement, after a relationship in a requirement diagram]
+[test: U+2028 between an empty accessibility description with a directive over lines and a direction statement, after a relationship in a requirement diagram]
 [test: requirement: U+2028 before a direction whose value is on the next line]
 [test: requirement: U+2029 between relationships of a line that holds a `;`]
 
