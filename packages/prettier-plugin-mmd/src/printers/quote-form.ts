@@ -7,10 +7,13 @@ import type {
   Node,
   FlowchartSubgraphStatement,
   Range,
+  Token,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
+import { findNodes } from "./collections.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
-import { movesC4BoundaryBrace } from "./c4-layout.ts"
+import { c4BoundaryBraces, movesC4BoundaryBrace } from "./c4-layout.ts"
+import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
 import { isReadOnSplitLine } from "./agentflow-layout.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
@@ -32,6 +35,12 @@ import {
   staysOnOneLine,
 } from "./kept-lines.ts"
 import { shortestNumber } from "./number-form.ts"
+import {
+  findPipelineOpening,
+  wardleyPipelineBody,
+  wardleySuffixes,
+} from "./wardley-layout.ts"
+import type { FlatHiddenStatement } from "./wardley-layout.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
@@ -1777,14 +1786,49 @@ function isKept(source: Source, offset: number): boolean {
   )
 }
 
+const lineStartsOfSources = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The offsets where the printer starts a line inside a line of the source that
+ * it splits: after the `{` that opens a body, after the `}` that closes it, and
+ * after a C4 description block with a text. A `{` or a `}` of a text is neither.
+ * The offsets are found once for a source, since a field asks for them.
+ */
+function findLineStarts(source: Source): ReadonlySet<number> {
+  const found = lineStartsOfSources.get(source)
+  if (found !== undefined) return found
+  const starts = new Set<number>()
+  for (const node of findNodes(source.root.body, () => true)) {
+    let opening: Token | undefined
+    if (node.type === "C4BoundaryStatement")
+      opening = c4BoundaryBraces(source, node).opening
+    else if (node.type === "ClassNamespaceStatement")
+      opening = findNamespaceOpening(source, node)
+    else if (node.type === "ClassDeclaration" && node.members !== null)
+      opening = findMemberBraces(source, node).opening
+    else if (node.type === "WardleyPipelineStatement")
+      opening = findPipelineOpening(source, node)
+    if (opening !== undefined) starts.add(opening.range[1])
+    // What follows an empty description block stays on its line.
+    if (
+      (opening !== undefined ||
+        (node.type === "C4AccDescrBlockStatement" && node.value !== null)) &&
+      source.text[node.range[1] - 1] === "}"
+    )
+      starts.add(node.range[1])
+  }
+  lineStartsOfSources.set(source, starts)
+  return starts
+}
+
 /**
  * The range of the printed line that holds the text at `offset`, in a diagram
  * type without a function in `keptLinesOf`. It is the line of the source, cut
  * where the printer starts or ends another line: at a first statement that
  * follows the header, which goes on a line after the header and the directives
  * between them unless its own text or a hidden form (see `keptByHiddenForm`)
- * keeps it there; after the `{` of a body that stands before the text and
- * before one that follows it; and, in a class diagram, before the directives
+ * keeps it there; where a line starts before the text (see `findLineStarts`);
+ * before a `{` that follows it; and, in a class diagram, before the directives
  * between the text and the `}` of its body. A line that the printer keeps
  * together (see `staysOnOneLine`) is cut only at a `{` that is moved up to its
  * call (see `movesC4BoundaryBrace`).
@@ -1806,17 +1850,19 @@ function findUnkeptPrintedLine(source: Source, offset: number): Range {
     start = first.range[0]
   for (const token of findTokensBetween(source, start, end)) {
     if (!isStructural(source, token)) continue
-    if (token.value === "{") {
-      if (stays && !movesC4BoundaryBrace(source, token.range[0])) continue
-      if (token.range[0] > offset) return [start, token.range[0]]
-      start = token.range[1]
-    } else if (
-      !stays &&
-      token.value === "}" &&
-      token.range[0] > offset &&
-      diagram.type === "ClassDiagram"
+    const { value, range } = token
+    if (value !== "{" && value !== "}") continue
+    if (stays && !(value === "{" && movesC4BoundaryBrace(source, range[0])))
+      continue
+    if (range[0] <= offset) {
+      if (findLineStarts(source).has(range[1])) start = range[1]
+    } else if (value === "{") return [start, range[0]]
+    // A `}` of a type argument or of a member text closes no body.
+    else if (
+      diagram.type === "ClassDiagram" &&
+      findLineStarts(source).has(range[1])
     )
-      return [start, findDirectiveRunStart(source, token.range[0])]
+      return [start, findDirectiveRunStart(source, range[0])]
   }
   return [start, end]
 }
@@ -1835,11 +1881,19 @@ function keptByHiddenForm(source: Source, line: number): boolean {
     body.type !== "WardleyDiagram"
   )
     return false
-  const forms = body.body.flatMap((item) => [
-    ...(item.type.endsWith("IgnoredText") ? [item] : []),
-    ...("textAfter" in item ? item.textAfter : []),
-  ])
-  return findHiddenKeptLines(source, forms).joined.has(line)
+
+  /** The forms that the printer of these diagrams collects from `items`. */
+  function formsOf(items: readonly FlatHiddenStatement[]): Node[] {
+    return items.flatMap((item) => [
+      ...(item.type.endsWith("IgnoredText") ? [item] : []),
+      ...wardleySuffixes(item),
+      ...(item.type === "WardleyPipelineStatement"
+        ? formsOf(wardleyPipelineBody(item))
+        : []),
+    ])
+  }
+
+  return findHiddenKeptLines(source, formsOf(body.body)).joined.has(line)
 }
 
 /**

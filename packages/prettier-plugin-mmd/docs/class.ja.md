@@ -2297,18 +2297,23 @@ printer が別の行に置くので、その行の名前は数えません。
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted]
 [fixture: quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
-ここでの行は、印字した後の行です。
+ここでの行は、書かれた行を、整形器が別の行を始める所で切ったものです。
 整形器は、行自身の `;`、空の説明ブロック、
 または `{` の後の `%%` で始まるメンバーがある行の文を同じ行に保ち、
 その行は全体で判断します。
 ``accDescr %%{init: {}}%% {} class `A` `` はバッククォートを残します。
-ほかの行では、namespace の `{` の後の名前はその `{` から判断します。
-名前と namespace の `}` の間のディレクティブは別の行に印字するので、
+ほかの行では、本体の `{` の後の名前はその `{` から、
+`{` の前の名前はその `{` まで判断します。
+名前と本体の `}` の間のディレクティブは別の行に印字するので、
 バッククォートを残しません。
 ``namespace `A` { %%{init: {}}%% class `B` }`` は、
 namespace の中に `%%{init: {}}%% class B` と印字します。
+型引数の `}` のように本体を閉じない `}` は、行を終えません。
+``class `A`~}~ %%{init: {}}%%`` はバッククォートを残します。
 
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive]
+[fixture: quotes/name-before-a-body-with-only-a-directive]
+[fixture: quotes/name-before-a-type-argument-brace-kept]
 [fixture: quotes/name-before-a-namespace-brace-with-a-directive]
 [fixture: quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
 quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:

@@ -2063,16 +2063,21 @@ keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
-A line here is a printed one. The printer keeps the statements of a written line
-together where it holds a `;` of its own, an empty description block, or a
-member that starts with `%%` after its `{`, and such a line is judged whole:
-``accDescr %%{init: {}}%% {} class `A` `` keeps its backquotes. On another line,
-a name after the `{` of a namespace is judged from that `{`, and the directives
-between a name and the `}` of its namespace are printed on a line of their own,
-so they keep no backquotes: ``namespace `A` { %%{init: {}}%% class `B` }`` is
-printed with `%%{init: {}}%% class B` inside the namespace.
+A line here is a written one, cut where the printer starts another line. The
+printer keeps the statements of a written line together where it holds a `;` of
+its own, an empty description block, or a member that starts with `%%` after its
+`{`, and such a line is judged whole: ``accDescr %%{init: {}}%% {} class `A` ``
+keeps its backquotes. On another line, a name after the `{` of a body is judged
+from that `{`, a name before a `{` up to that `{`, and the directives between a
+name and the `}` of its body are printed on a line of their own, so they keep no
+backquotes: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed with
+`%%{init: {}}%% class B` inside the namespace. A `}` that closes no body, such
+as one of a type argument, ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps
+its backquotes.
 
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
+quotes/name-before-a-body-with-only-a-directive] [fixture:
+quotes/name-before-a-type-argument-brace-kept] [fixture:
 quotes/name-before-a-namespace-brace-with-a-directive] [fixture:
 quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
 quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
