@@ -153,6 +153,11 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じく、
 `{` までを書かれたままにします（[複数行の文](#複数行の文)を参照）。
 空でないブロックでは、`{` の後ろにあるものは、その行に書かれたまま残し、
 その後の属性と `}` は、ほかの実体と同じに置きます。
+`int a List~int~ b` の行のように、本体の行が書かれたまま残るときも同じで、
+書かれたまま残るのはその行だけです（[属性の空白](#属性の空白)を参照）。
+`}` の後ろにブロックを持たない文が続くときも同じです。
+`1A {`、`int x`、`} B[";"]` は、`1A {`、1 段深い `int x`、
+実体の段の `} B[";"]` に印字します。
 そのため、複数行にまたがる空のブロックは、`{` の後ろに何があっても（空白、タブ、
 U+2028）、波括弧の間に何があっても、行の終わりが ` {}` になります。
 ただし、`}` と閉じる行の残りが `{` の行につながると、別の読みになるときは別で、
@@ -201,8 +206,8 @@ mermaid.js が拒否します。
 そのどれにも入りません。
 `"style:#x"; B {`、U+2029、改行、空白 4 つ、`} A["x;y"]` は、
 `}` を実体の字下げ（空白 2 つ）の後ろに置いて印字します。
-`1a B {`、空白 2 つ、改行 2 つ、`} A["x;y"]` は、`1a B {`、改行、
-`} A["x;y"]` に印字します。
+`1a B {`、空白 2 つ、改行 2 つ、`}1b` は、`1a B {`、改行、`}1b` に印字し、
+`}` はそこに置きます。
 `end` の行が書かれたまま残るサブグラフは、全体を書かれたまま印字し、
 中の行は書かれた字下げを保ちます。
 ヘッダーだけがブロックの字下げに立ちます。
@@ -265,6 +270,31 @@ mermaid.js が拒否します。
 [test: U+2029 between an attribute and the closing brace of a block on a number-name line, in an ER diagram]
 [test: U+00A0 between an attribute and the closing brace of a block on a number-name line, in an ER diagram]
 [test: U+2028 after the closing brace of a block on a number-name line, in an ER diagram]
+[fixture: attribute-blocks/written-line-block-with-a-kept-attribute]
+[fixture: attribute-blocks/block-with-a-kept-attribute-before-a-statement]
+[fixture: attribute-blocks/written-line-statement-after-the-closing-brace]
+[fixture: attribute-blocks/written-line-statement-after-a-closing-brace-after-an-attribute]
+[fixture: attribute-blocks/written-line-semicolon-in-a-comment-before-the-closing-brace]
+[fixture: attribute-blocks/written-line-percent-direction-after-the-closing-brace]
+[fixture: attribute-blocks/written-line-empty-block-before-a-statement]
+[fixture: attribute-blocks/written-line-block-after-a-description-block-before-a-statement]
+[fixture: attribute-blocks/written-line-block-that-opens-on-a-second-written-line]
+
+書かれたまま残る行で始まる文は、それが続く後の行の文と一緒に印字します。
+後の行のうち、ブロックや subgraph の中の行と、
+ブロックや subgraph が開くだけでどれも閉じない行は、
+そのブロックや subgraph が印字します。
+1 行の中で閉じる、属性のない `{}` は、ここではブロックに数えないので、
+`} D {} 1b B {` もそういう行です。
+`}` の行のように、それ以外の後の行が書かれたまま残るときは、
+それらの文はすべて書かれたままです。
+自分の `}` がそういう行にないブロックも同じです。
+`1A accDescr {`、`t`、`} X[";"] {`、`int y`、`} 1b B {`、`int x`、
+`} C[";"]` では、`X` の `}` の行が書かれたまま残るので、`B` も書かれたままです。
+
+[fixture: attribute-blocks/written-line-empty-block-on-the-opening-line-of-the-next-block]
+[fixture: attribute-blocks/written-line-closing-brace-on-the-opening-line-of-the-next-block]
+[fixture: attribute-blocks/written-line-block-before-a-statement-on-a-later-written-line]
 
 `}` が、書かれたまま残る行にあるブロックは、`A {`、改行、`}1b` のように、
 属性があれば、その行と一緒に書かれたままにします。
@@ -2079,6 +2109,22 @@ mermaid.js は、それを書かれたまま subgraph のノードに並べ、
 
 [fixture: subgraphs/end-on-the-line-of-a-statement]
 [fixture: subgraphs/end-case-kept] [fixture: subgraphs/entity-after-end]
+
+`1A subgraph s` のように、見出しの行が書かれたまま残る subgraph は、
+`end` の行が書かれたまま残らず、
+ほかの後の行もその subgraph を書かれたまま残さなければ、
+ほかの subgraph と同じに印字します（[1 行に 1 文](#1-行に-1-文)を参照）。
+後の行については[属性ブロック](#属性ブロック)で述べます。
+見出しはその行に残し、本体と `end` は、ほかの subgraph と同じに置きます。
+`;` のある行は、ここでも、その行の文をまとめたまま印字します。
+
+[fixture: subgraphs/written-line-end-after-a-statement]
+[fixture: subgraphs/written-line-end-after-a-block]
+[fixture: subgraphs/written-line-body-with-a-kept-attribute]
+[fixture: subgraphs/written-line-header-with-a-description-block]
+[fixture: subgraphs/written-line-end-on-a-line-with-a-semicolon]
+[fixture: subgraphs/written-line-subgraph-after-a-description-block-before-a-statement]
+[fixture: subgraphs/written-line-subgraph-that-opens-on-a-second-written-line]
 
 文のない subgraph は、`end` を次の行に置いて印字します。
 見出しと `end` の間の空行は落とします。

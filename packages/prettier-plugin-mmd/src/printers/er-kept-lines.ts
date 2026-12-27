@@ -824,16 +824,13 @@ export function erStretchRules(
   | "printedEnd"
   | "holdsStatements"
   | "endsStretchBefore"
-  | "separatesKeptBlockClosing"
+  | "printsBlocksAroundVerbatimLines"
 > {
   return {
     printedEnd: (statement) => printedErEnd(source, statement, kept),
     holdsStatements: (statement) => holdsErStatements(source, statement),
-    // Only for an attribute block (docs/er.md, Attribute blocks). A subgraph
-    // that opens on such a line and whose `end` follows a statement on its line
-    // stays as written.
-    separatesKeptBlockClosing: (statement) =>
-      statement.type === "ErEntityStatement",
+    // docs/er.md, Attribute blocks and Subgraphs.
+    printsBlocksAroundVerbatimLines: true,
     endsStretchBefore: (statement) =>
       startsBlockAfterJoinedLine(source, statement),
   }

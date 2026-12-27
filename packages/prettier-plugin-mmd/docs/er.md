@@ -150,18 +150,22 @@ after `class`; and except on a line that a comment line joins, where the text up
 to the `{` stays as written, see
 [Multi-line statements](#multi-line-statements)), what follows the `{` on its
 line stays as written in a nonempty block, and the attributes after it and the
-`}` stand as those of any entity. An empty block over several lines ends the
-line with ` {}`, whatever stands after the `{` (spaces, a tab, a U+2028) or
-between the braces, but not where the `}` and the rest of the closing line would
-join the line of the `{` and be read otherwise, so that its lines stay apart.
-The line rule of mermaid.js (see
-[Semicolons](#semicolons-at-the-end-of-a-style-statement)) ignores the last `;`
-of a line that matches it, so in the joined line it can ignore another `;` than
-in the two lines: in `"style:#x"; B {`, a line break, and `} A["x;y"]`, it
-ignores the `;` after the string in the first line, and the `;` inside
-`A["x;y"]` in the joined line, which leaves the first one a separator that
-mermaid.js rejects. The lines join where the rule ignores the same `;` in both
-ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
+`}` stand as those of any entity. So they do where a line of the body stays as
+written, as `int a List~int~ b` does (see
+[Attribute spacing](#attribute-spacing)): only that line is kept. So they do too
+where a statement that holds no block follows the `}`: `1A {`, `int x`, and
+`} B[";"]` are printed `1A {`, `int x` one level deeper, and `} B[";"]` at the
+level of the entity. An empty block over several lines ends the line with ` {}`,
+whatever stands after the `{` (spaces, a tab, a U+2028) or between the braces,
+but not where the `}` and the rest of the closing line would join the line of
+the `{` and be read otherwise, so that its lines stay apart. The line rule of
+mermaid.js (see [Semicolons](#semicolons-at-the-end-of-a-style-statement))
+ignores the last `;` of a line that matches it, so in the joined line it can
+ignore another `;` than in the two lines: in `"style:#x"; B {`, a line break,
+and `} A["x;y"]`, it ignores the `;` after the string in the first line, and the
+`;` inside `A["x;y"]` in the joined line, which leaves the first one a separator
+that mermaid.js rejects. The lines join where the rule ignores the same `;` in
+both ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
 attribute block that stands before the `{` on its line, on a line that stays as
 written, keeps the lines apart too. A `~` in a name in quotes or in a directive
 does not, and the lines join: `A["x;~y"] B {`, a line break, and `}` are
@@ -193,12 +197,12 @@ or U+2029 after it, or the place where the line is read, and the whitespace
 after a `{` that ends its line, between the braces, and before a `}` on a later
 line is no part of any of them. `"style:#x"; B {`, U+2029, a line break, four
 spaces, and `} A["x;y"]` are printed with the `}` after the two spaces of the
-entity, and `1a B {`, two spaces, two line breaks, and `} A["x;y"]` are printed
-`1a B {`, a line break, and `} A["x;y"]` with the `}` there. A subgraph whose
-`end` line stays as written is printed as written as a whole, and its lines keep
-their written indentation, only the header standing at the indentation of the
-block: the same holds for the empty blocks in its body, at any depth, with the
-`}` at the written indentation of the line where the entity starts.
+entity, and `1a B {`, two spaces, two line breaks, and `}1b` are printed
+`1a B {`, a line break, and `}1b` with the `}` there. A subgraph whose `end`
+line stays as written is printed as written as a whole, and its lines keep their
+written indentation, only the header standing at the indentation of the block:
+the same holds for the empty blocks in its body, at any depth, with the `}` at
+the written indentation of the line where the entity starts.
 
 [test: an empty ER attribute block in a subgraph whose end line stays as
 written, with spaces after its opening brace, an empty line, and four spaces
@@ -296,7 +300,37 @@ number-name line, in an ER diagram] [test: U+2029 between an attribute and the
 closing brace of a block on a number-name line, in an ER diagram] [test: U+00A0
 between an attribute and the closing brace of a block on a number-name line, in
 an ER diagram] [test: U+2028 after the closing brace of a block on a number-name
-line, in an ER diagram]
+line, in an ER diagram] [fixture:
+attribute-blocks/written-line-block-with-a-kept-attribute] [fixture:
+attribute-blocks/block-with-a-kept-attribute-before-a-statement] [fixture:
+attribute-blocks/written-line-statement-after-the-closing-brace] [fixture:
+attribute-blocks/written-line-statement-after-a-closing-brace-after-an-attribute]
+[fixture:
+attribute-blocks/written-line-semicolon-in-a-comment-before-the-closing-brace]
+[fixture:
+attribute-blocks/written-line-percent-direction-after-the-closing-brace]
+[fixture: attribute-blocks/written-line-empty-block-before-a-statement]
+[fixture:
+attribute-blocks/written-line-block-after-a-description-block-before-a-statement]
+[fixture:
+attribute-blocks/written-line-block-that-opens-on-a-second-written-line]
+
+The statements that start on a line that stays as written are printed together
+with those on the later lines that they go on to. A later line inside a block or
+a subgraph, or one on which a block or a subgraph opens and none closes, is
+printed by it. A `{}` without attributes on one line counts as no block here, so
+`} D {} 1b B {` is such a line too. Where another of these later lines stays as
+written, as the line of a `}` can, all of these statements stay as written, also
+a block among them whose own `}` stands on no such line. So in `1A accDescr {`,
+`t`, `} X[";"] {`, `int y`, `} 1b B {`, `int x`, and `} C[";"]`, the line of the
+`}` of `X` stays as written, and `B` stays as written with it.
+
+[fixture:
+attribute-blocks/written-line-empty-block-on-the-opening-line-of-the-next-block]
+[fixture:
+attribute-blocks/written-line-closing-brace-on-the-opening-line-of-the-next-block]
+[fixture:
+attribute-blocks/written-line-block-before-a-statement-on-a-later-written-line]
 
 A block whose `}` stands on a line that stays as written, as in `A {`, a line
 break, and `}1b`, stays as written with that line when it holds attributes. An
@@ -2140,6 +2174,22 @@ under [Statements one per line](#statements-one-per-line).
 
 [fixture: subgraphs/end-on-the-line-of-a-statement] [fixture:
 subgraphs/end-case-kept] [fixture: subgraphs/entity-after-end]
+
+A subgraph whose header stands on a line that stays as written (see
+[Statements one per line](#statements-one-per-line)), as `1A subgraph s` does,
+is printed as any subgraph where its `end` stands on a line that does not stay
+as written and no other later line keeps it as written (see
+[Attribute blocks](#attribute-blocks)): the header stays on its line, and the
+body and `end` stand as those of any subgraph. A line that holds a `;` keeps its
+statements together there too.
+
+[fixture: subgraphs/written-line-end-after-a-statement] [fixture:
+subgraphs/written-line-end-after-a-block] [fixture:
+subgraphs/written-line-body-with-a-kept-attribute] [fixture:
+subgraphs/written-line-header-with-a-description-block] [fixture:
+subgraphs/written-line-end-on-a-line-with-a-semicolon] [fixture:
+subgraphs/written-line-subgraph-after-a-description-block-before-a-statement]
+[fixture: subgraphs/written-line-subgraph-that-opens-on-a-second-written-line]
 
 A subgraph without statements is printed with its `end` on the next line, the
 empty lines between the header and the `end` being dropped.

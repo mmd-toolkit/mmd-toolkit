@@ -407,11 +407,13 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly holdsStatements: (statement: Statement) => boolean
   /**
-   * Whether the block of a statement that opens on a kept line is printed as
-   * a block also where its `}` follows content on a line that is not verbatim,
-   * so that the `}` goes to a line of its own as on any other line.
+   * Whether the blocks of a stretch are printed as blocks wherever
+   * `holdsOnlyFirstAndBodyVerbatimLines` holds. Otherwise the stretch is also
+   * printed as written where its last statement holds no statements, where a
+   * body holds a verbatim line, or where the closing follows content on its
+   * line (see `holdsOnlyEdgeVerbatimLines`).
    */
-  readonly separatesKeptBlockClosing?: (statement: Statement) => boolean
+  readonly printsBlocksAroundVerbatimLines?: boolean
   /**
    * Whether a statement that stands on a line of its own is dropped at the
    * top level, such as a `;` of its own in flowchart.
@@ -3026,32 +3028,67 @@ function skipTouchingDirectives(source: Source, offset: number): number {
  * `printStretch`), and the body as the body of any block, which is not as
  * written (docs/state.md, Line separators). A block whose body starts on the
  * opening line, because a directive that is not closed joins the lines, is
- * printed as written. With `mayFollowContent`, the closing `}` need not be the
- * first on its line: the line up to it then counts as part of the body.
+ * printed as written.
  */
 function holdsOnlyEdgeVerbatimLines(
   source: Source,
   kept: KeptLines,
   start: number,
   block: Positioned,
-  mayFollowContent: boolean,
 ): boolean {
   const closer = findTokenEndingBefore(source, block.range[1])
   if (
     closer === undefined ||
-    (closer.value !== "}" && toAsciiLowerCase(closer.value) !== "end")
+    (closer.value !== "}" && toAsciiLowerCase(closer.value) !== "end") ||
+    findContentStart(source, closer.range[0]) !== closer.range[0]
   ) {
     return false
   }
-  const followsContent =
-    findContentStart(source, closer.range[0]) !== closer.range[0]
-  if (followsContent && !mayFollowContent) return false
   const openingEnd = lineEndOf(source, start)
   const closingStart = lineStartOf(source, closer.range[0])
-  const bodyEnd = followsContent ? closer.range[0] : closingStart
   return (
     closingStart > openingEnd &&
-    !holdsVerbatimLine(source, kept, openingEnd + 1, bodyEnd, true)
+    !holdsVerbatimLine(source, kept, openingEnd + 1, closingStart, true)
+  )
+}
+
+/**
+ * Whether the only verbatim lines of `stretch` are its first line, the lines
+ * on which the blocks of `covered` that close on a later line open, and lines
+ * in their bodies, with at least one such block: the layout prints the first
+ * line and each opening line with its statements, and each block prints its own
+ * body. A line on which such a block closes is not one of them, also where the
+ * next one opens on it, so a closing line that stays as written keeps the
+ * stretch.
+ */
+function holdsOnlyFirstAndBodyVerbatimLines<Statement extends Positioned>(
+  source: Source,
+  kept: KeptLines,
+  rules: WrittenStretchRules<Statement>,
+  stretch: Stretch,
+  covered: readonly Statement[],
+): boolean {
+  const openingEnd = lineEndOf(source, stretch.start)
+  let closesBlockLater = false
+  let outsideBodies = openingEnd + 1
+  for (const statement of covered) {
+    if (!rules.holdsStatements(statement)) continue
+    const closer = findTokenEndingBefore(source, statement.range[1])
+    if (closer === undefined) continue
+    const closingStart = lineStartOf(source, closer.range[0])
+    if (closingStart <= openingEnd) continue
+    const bodyStart = lineEndOf(source, statement.range[0]) + 1
+    const openingStart = lineStartOf(source, statement.range[0])
+    const followsClosingOnItsLine =
+      closesBlockLater && openingStart === outsideBodies
+    const checkedEnd = followsClosingOnItsLine ? bodyStart : openingStart
+    if (holdsVerbatimLine(source, kept, outsideBodies, checkedEnd)) return false
+    closesBlockLater = true
+    outsideBodies = closingStart
+  }
+  return (
+    closesBlockLater &&
+    !holdsVerbatimLine(source, kept, outsideBodies, stretch.end)
   )
 }
 
@@ -3078,7 +3115,7 @@ export type WrittenStretchRules<Statement extends Positioned> =
       BlockRules<Statement>,
       | "keptHeaders"
       | "keepsOpeningLine"
-      | "separatesKeptBlockClosing"
+      | "printsBlocksAroundVerbatimLines"
       | "joiningRegionsPrintedAsWritten"
       | "joiningRegionPrintedByLayout"
     >
@@ -3155,17 +3192,17 @@ function printsAsWritten<Statement extends Positioned>(
     (ranges.some(([start, end]) =>
       holdsVerbatimLine(source, kept, start, end),
     ) &&
-      !(
-        last !== undefined &&
-        rules.holdsStatements(last) &&
-        holdsOnlyEdgeVerbatimLines(
-          source,
-          kept,
-          stretch.start,
-          last,
-          rules.separatesKeptBlockClosing?.(last) === true,
-        )
-      )) ||
+      !(rules.printsBlocksAroundVerbatimLines === true
+        ? holdsOnlyFirstAndBodyVerbatimLines(
+            source,
+            kept,
+            rules,
+            stretch,
+            covered,
+          )
+        : last !== undefined &&
+          rules.holdsStatements(last) &&
+          holdsOnlyEdgeVerbatimLines(source, kept, stretch.start, last))) ||
     ranges.some(([start, end]) =>
       holdsJoiningRegion(
         source,
