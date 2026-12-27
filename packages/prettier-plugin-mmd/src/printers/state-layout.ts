@@ -609,8 +609,9 @@ function findDirectionSetters(source: Source): ReadonlySet<Node> {
         readBody(regionId, body.slice(start, index))
         start = index + 1
       }
-      // The last region has an id that no text can write: no id holds a space.
-      readBody(`after ${regionIds.get(last)!}`, body.slice(start))
+      // mermaid.js generates the id of the last region, so it equals none in
+      // the text: no id holds a line break.
+      readBody(`\n${regionIds.get(last)!}`, body.slice(start))
     }
   }
 
