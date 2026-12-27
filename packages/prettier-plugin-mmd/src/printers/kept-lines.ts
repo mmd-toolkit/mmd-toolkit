@@ -6758,12 +6758,13 @@ export function spacesCanChangeLineRule(
         ? canTakeSemicolonByWord
         : (text, word) => findSemicolonIgnoredByWord(text, word) !== -1
     // The line rule splits the line at each U+2028 and U+2029, also inside a
-    // comment. Only the segments beside one between tokens can join.
+    // comment, and at each line break. Only the segments beside a U+2028 or a
+    // U+2029 between tokens can join.
     const runs: string[][] = [[]]
     for (const segment of withoutDroppedSemicolons(source, line, true)) {
       runs[runs.length - 1].push(segment.text)
       if (
-        segment.separator !== undefined &&
+        segment.separator === undefined ||
         !standsBetweenTokens(source, segment.separator)
       )
         runs.push([])

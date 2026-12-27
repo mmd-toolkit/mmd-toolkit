@@ -12147,6 +12147,11 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\nA;\u2028subgraph S["style\u2029:#x;"]\nB\nend\n',
     'flowchart TD\n  A; subgraph S["style\u2029:#x;"]\n    B\n  end\n',
   ],
+  [
+    "U+2028 between two statements of an eventmodeling diagram, before a comment that holds a line break",
+    "eventmodeling\ntf 01 evt A\u2028rf 02 cmd B /*style:#x;\n;*/\n",
+    "eventmodeling\ntf 01 evt A rf 02 cmd B /*style:#x;\n;*/\n",
+  ],
 ]
 
 /**
