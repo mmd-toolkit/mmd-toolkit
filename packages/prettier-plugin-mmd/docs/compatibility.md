@@ -14489,14 +14489,14 @@ quadrant/colors/colors-in-lower-case-where-css-reads-style]
 A `fill` goes into `stroke` because the hand-drawn look fills a shape with
 strokes, and the `stroke` of an edge goes into `fill` because its arrowheads are
 filled with it. So with `themeCSS: '[fill="#ABC"] { fill: red }'`,
-`style A fill:#ABC,stroke:#DEF` is printed `style A fill: #ABC, stroke: #def`.
-The look and the shape of the diagram do not matter: a color is kept where any
-of them writes it into the attribute. Every selector that compares the value
-counts, also one that names another value, so `[style*="display"]` keeps the
-colors of every style of a flowchart. A selector that only asks for the
-attribute keeps none. Each version of mermaid.js that counts and writes the
-attribute draws the two cases differently with a selector that compares the
-value (see
+`style A fill:#ABC,stroke:#DEF` is printed `style A fill: #ABC, stroke: #def`. A
+color is kept where any look that a text can set, or any shape, writes it into
+the attribute, also in a text that does not set that look. Every selector that
+compares the value counts, also one that names another value, so
+`[style*="display"]` keeps the colors of every style of a flowchart. A selector
+that only asks for the attribute keeps none. Each version of mermaid.js that
+counts and writes the attribute draws the two cases differently with a selector
+that compares the value (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture:
@@ -15336,11 +15336,11 @@ link joins to the outside holds, at any depth, one that has no direction of its
 own (as [Direction](./flowchart.md#direction) and, for agentflow,
 [Direction](./agentflow.md#direction) say), has a member, and that no link joins
 to the outside, the `TD` of the statement that gives the outer one its direction
-stays, since some of the versions that count lay the inner one out differently,
-in an agentflow diagram where the text sets `layout: dagre`. mermaid.js keeps
-the written word of a `direction` statement in the Db, so a `TD` printed `TB`
-changes the Db and not the drawing: the kind of exception for the direction of a
-statement.
+stays, since some of the versions that count lay the inner one out differently.
+An agentflow diagram is laid out differently only where the text sets
+`layout: dagre`. mermaid.js keeps the written word of a `direction` statement in
+the Db, so a `TD` printed `TB` changes the Db and not the drawing: the kind of
+exception for the direction of a statement.
 
 [fixture: agentflow/header/header-direction-spelling] [fixture:
 agentflow/header/header-direction-spelling-after-directive] [fixture:
