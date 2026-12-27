@@ -5002,14 +5002,15 @@ function joinSegments(
  * U+2028 or U+2029, and without the others that the printer drops where it
  * drops each `;` on its own, which a joined line does not where it keeps them
  * all (`keepsLineSemicolons`), except the `;` that is part of a `classDef` or
- * `style` statement and ends it (docs/sequence.md, Line separators).
+ * `style` statement and ends it (docs/sequence.md, Line separators). With
+ * `asLineRule`, the segments are those that the line rule reads.
  */
 function withoutDroppedSemicolons(
   source: Source,
   { first, end, semicolons }: PrintedLine,
-  splitsComments = false,
+  asLineRule = false,
 ): readonly ReadableSegment[] {
-  const segments = readSegments(source, first, end, { splitsComments })
+  const segments = readSegments(source, first, end, { asLineRule })
   const dropsEach =
     semicolons === "separate" ||
     (semicolons === "joined" &&
@@ -5054,9 +5055,7 @@ interface ReadableSegment {
  * offset for the gaps it can reach. The replacement whitespace has no source
  * offset and is marked with -1. With `asLineRule`, split also at line breaks
  * and separators inside comments and omit all comment regions, so the
- * comparison sees each line as the line rule does. With `splitsComments`, split
- * also at the separators inside comments, where the line rule splits a line
- * that is printed with its comments as written.
+ * comparison sees each line as the line rule does.
  */
 function readSegments(
   source: Source,
@@ -5066,12 +5065,10 @@ function readSegments(
     edits = [],
     omitted,
     asLineRule = false,
-    splitsComments = false,
   }: {
     edits?: readonly TextEdit[]
     omitted?: ReadonlySet<number>
     asLineRule?: boolean
-    splitsComments?: boolean
   } = {},
 ): ReadableSegment[] {
   const trivia = findTriviaBetween(source, start, end)
@@ -5133,7 +5130,7 @@ function readSegments(
       asLineRule
         ? character === "\n" || isLineSeparator(character)
         : isLineSeparator(character) &&
-          (splitsComments || item === undefined || item.range[0] > offset)
+          (item === undefined || item.range[0] > offset)
     ) {
       endSegment(isLineSeparator(character) ? offset : undefined)
       continue

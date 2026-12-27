@@ -2968,6 +2968,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\n  A["style"];\u2028B -->|x\u2028| C[":#y;"]\n',
   ],
   [
+    "U+2028 before a statement, where a directive that is not closed takes a U+2028 after it",
+    'flowchart TD\nA["style"];\u2028B%%{x A\u2028[":#x;a;"]\n',
+    'flowchart TD\n  A["style"];\u2028B%%{x A\u2028[":#x;a;"]\n',
+  ],
+  [
+    "U+2029 before a statement, where a directive that is not closed takes a U+2029 after it",
+    'flowchart TD\nA["style"];\u2029B%%{x A\u2029[":#x;a;"]\n',
+    'flowchart TD\n  A["style"];\u2029B%%{x A\u2029[":#x;a;"]\n',
+  ],
+  [
     "U+2028 between two statements after a string where a U+2028 parts `style` from `:#`, in a flowchart",
     'flowchart TD\nA["style\u2028:#x;a;"];\u2028C["d"]\n',
     'flowchart TD\n  A["style\u2028:#x;a;"]; C["d"]\n',

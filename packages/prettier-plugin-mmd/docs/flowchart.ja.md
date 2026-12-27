@@ -2085,6 +2085,8 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 引用符で囲んだ文字列や `accDescr` ブロックの本文などのテキストの中と、
 `%%` コメントの中の U+2028 と U+2029 はそのまま印字するので、上の条件は、
 そうした文字で区切った行の部分ごとに当てはめます。
+閉じていないディレクティブは、
+引数の後の空白を U+2028 と U+2029 も含めて取り込むので、そこでは行を分けません。
 ほかの所では、空白を置いても、規則が無視する `;` は変わりません。
 `A;`、U+2028、`B["style:#x;"]` は `A; B["style:#x;"]` と印字します。
 subgraph の `end` の後の U+2028 と `B["style:#x;a;"]` は、
@@ -2108,6 +2110,8 @@ subgraph の `end` の後の U+2028 と `B["style:#x;a;"]` は、
 [test: U+2028 before a statement with a space after the colon of its `style:#`, after a label that holds `style`]
 [test: U+2028 before a statement whose colon and hash after `style` stand only after its `;`, after a label that holds `style`]
 [test: U+2028 before a statement with a U+2028 at the end of an edge label, after a label that holds `style`]
+[test: U+2028 before a statement, where a directive that is not closed takes a U+2028 after it]
+[test: U+2029 before a statement, where a directive that is not closed takes a U+2029 after it]
 [test: U+2028 between two statements after a string where a U+2028 parts `style` from `:#`, in a flowchart]
 [test: U+2028 between two statements after an accessibility description block where a U+2028 parts `style` from `:#`, in a flowchart]
 [test: U+2028 after the `end` of a subgraph before a `;` that the line rule ignores also with a space, in a flowchart]

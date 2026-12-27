@@ -2099,10 +2099,12 @@ two words, the segments before the one with the last `;` left hold the word,
 does not match the rule for the word by itself. A `;` that printing drops does
 not count. A U+2028 or U+2029 inside a text, such as a quoted string or the text
 of an `accDescr` block, or inside a `%%` comment, is printed as is, so this
-holds for each part of the line between two such characters on its own.
-Elsewhere a space changes no `;` that the rule ignores: `A;`, U+2028, and
-`B["style:#x;"]` are printed `A; B["style:#x;"]`, and after the `end` of a
-subgraph, U+2028 and `B["style:#x;a;"]` are printed `end B["style:#x;a;"]`.
+holds for each part of the line between two such characters on its own. A
+directive that is not closed takes the whitespace after its argument, U+2028 and
+U+2029 included, so the line is not split there. Elsewhere a space changes no
+`;` that the rule ignores: `A;`, U+2028, and `B["style:#x;"]` are printed
+`A; B["style:#x;"]`, and after the `end` of a subgraph, U+2028 and
+`B["style:#x;a;"]` are printed `end B["style:#x;a;"]`.
 
 [test: U+2028 after a `:` and a `#` that no `style` or `classDef` stands before]
 [test: U+2028 before a directive, before a statement that holds `style:#`
@@ -2126,23 +2128,25 @@ before a statement with a space after the colon of its `style:#`, after a label
 that holds `style`] [test: U+2028 before a statement whose colon and hash after
 `style` stand only after its `;`, after a label that holds `style`] [test:
 U+2028 before a statement with a U+2028 at the end of an edge label, after a
-label that holds `style`] [test: U+2028 between two statements after a string
-where a U+2028 parts `style` from `:#`, in a flowchart] [test: U+2028 between
-two statements after an accessibility description block where a U+2028 parts
-`style` from `:#`, in a flowchart] [test: U+2028 after the `end` of a subgraph
-before a `;` that the line rule ignores also with a space, in a flowchart]
-[test: U+2028 after the `end;` of a subgraph before a `;` that the line rule
-ignores also with a space, in a swimlane diagram] [test: U+2028 after the `end`
-of a flow before a `;` that the line rule ignores also with a space, in an
-agentflow diagram] [test: U+2028 before a flowchart style on a kept line whose
-`;` is ignored] [test: U+2028 after a `;` on a line where the line rule ignores
-the same `;` also with a space, in a flowchart] [test: U+2028 before a `;` on a
-line where the line rule ignores the same `;` also with a space, in a flowchart]
-[test: U+2028 before the `;` after an empty description block on a line where
-the line rule ignores the same `;` also with a space, in a flowchart] [test:
-U+2029 before a label containing classDef in flowchart-elk] [test: U+2028 before
-a subgraph whose title moves next to a colon, on a line that starts with an
-indented `end`]
+label that holds `style`] [test: U+2028 before a statement, where a directive
+that is not closed takes a U+2028 after it] [test: U+2029 before a statement,
+where a directive that is not closed takes a U+2029 after it] [test: U+2028
+between two statements after a string where a U+2028 parts `style` from `:#`, in
+a flowchart] [test: U+2028 between two statements after an accessibility
+description block where a U+2028 parts `style` from `:#`, in a flowchart] [test:
+U+2028 after the `end` of a subgraph before a `;` that the line rule ignores
+also with a space, in a flowchart] [test: U+2028 after the `end;` of a subgraph
+before a `;` that the line rule ignores also with a space, in a swimlane
+diagram] [test: U+2028 after the `end` of a flow before a `;` that the line rule
+ignores also with a space, in an agentflow diagram] [test: U+2028 before a
+flowchart style on a kept line whose `;` is ignored] [test: U+2028 after a `;`
+on a line where the line rule ignores the same `;` also with a space, in a
+flowchart] [test: U+2028 before a `;` on a line where the line rule ignores the
+same `;` also with a space, in a flowchart] [test: U+2028 before the `;` after
+an empty description block on a line where the line rule ignores the same `;`
+also with a space, in a flowchart] [test: U+2029 before a label containing
+classDef in flowchart-elk] [test: U+2028 before a subgraph whose title moves
+next to a colon, on a line that starts with an indented `end`]
 
 [test: U+2028 after a `;` between two statements where a space would make the
 line rule ignore another `;`, in a flowchart] [test: U+2029 before a `;` in a
