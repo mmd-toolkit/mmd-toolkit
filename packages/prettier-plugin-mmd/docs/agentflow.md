@@ -2418,31 +2418,33 @@ tight, while `C[style:]-->D %%{init:{"x":"#;"}}%%` is spaced as any other line.
 
 [fixture: semicolons/line-rule-comment-read]
 
-On a line whose statements stay together, a U+2028 or U+2029 within a statement,
-between two of them, or before an `end` that stays on the line follows the
-[flowchart rule](./flowchart.md#semicolons): it stays if the line holds `style`
-or `classDef`, `:`, `#`, and `;` in that order. With a space for the U+2028
-between `B["style"];` and `C[":#x;"]`, the line rule would ignore the `;` in the
-label of `C`. Only the order matters because formatting can change the spacing,
-as when `B:[ #z];D` becomes `B:[#z];D`. The line ends before an `end` that moves
-to a line of its own. In a description block that is printed as
-`accDescr: text`, one in the whitespace beside a brace goes with that
-whitespace.
+On a line whose statements stay together, a U+2028 or U+2029 follows the
+[flowchart rule](./flowchart.md#semicolons). Within a statement, it stays if the
+line holds `style` or `classDef`, `:`, `#`, and `;` in that order. Between two
+statements, beside a `;`, and before an `end` that stays on the line, it stays
+only where a space can change which `;` the line rule ignores: with a space for
+the U+2028 between `B["style"];` and `C[":#x;"]`, the rule would ignore the `;`
+in the label of `C`. In both, only the order of the four matters, since
+formatting can change the spacing, as when `B:[ #z];D` becomes `B:[#z];D`. The
+line ends before an `end` that moves to a line of its own. In a description
+block that is printed as `accDescr: text`, one in the whitespace beside a brace
+goes with that whitespace.
 
 [test: agentflow: keeps U+2028 between statements to keep a label's `;`] [test:
-agentflow: keeps U+2028 before an `end` of a flow that stays on its line] [test:
-agentflow: keeps U+2028 before an `end` of `global` that stays on its line]
-[test: agentflow: drops U+2029 at the start of a description that loses its
-braces] [test: agentflow: drops U+2028 at the end of a description that loses
-its braces] [test: agentflow: keeps U+2028 after the `{` when a space before `#`
-goes] [test: agentflow: keeps U+2028 after the `{` when an arrow gains spaces]
-[test: agentflow: keeps U+2029 after the `{` on a line with `classDef`] [test:
-agentflow: keeps U+2028 after an arrow when a label holds `: #`] [test:
-agentflow: keeps U+2028 before the `;` of a style] [test: agentflow: prints a
-space for U+2028 without `style` or `classDef`] [test: agentflow: prints a space
-for U+2028 when `:` precedes `style`] [test: agentflow: drops U+2028 when the
-statements move to separate lines] [test: agentflow: reads only up to an `end`
-that moves with the `#`]
+agentflow: keeps U+2028 between two statements where a comment holds a U+2028
+between `style` and `:#`] [test: agentflow: keeps U+2028 before an `end` of a
+flow that stays on its line] [test: agentflow: keeps U+2028 before an `end` of
+`global` that stays on its line] [test: agentflow: drops U+2029 at the start of
+a description that loses its braces] [test: agentflow: drops U+2028 at the end
+of a description that loses its braces] [test: agentflow: keeps U+2028 after the
+`{` when a space before `#` goes] [test: agentflow: keeps U+2028 after the `{`
+when an arrow gains spaces] [test: agentflow: keeps U+2029 after the `{` on a
+line with `classDef`] [test: agentflow: keeps U+2028 after an arrow when a label
+holds `: #`] [test: agentflow: keeps U+2028 before the `;` of a style] [test:
+agentflow: prints a space for U+2028 without `style` or `classDef`] [test:
+agentflow: prints a space for U+2028 when `:` precedes `style`] [test:
+agentflow: drops U+2028 when the statements move to separate lines] [test:
+agentflow: reads only up to an `end` that moves with the `#`]
 
 A U+2028 or U+2029 between two statements of such a line, or before an `end`
 that stays on it, also stays before a direction line, as in
@@ -2495,9 +2497,9 @@ a direction statement after a kept U+2028 before its value, in an agentflow
 diagram] [test: U+2028 in a direction statement after a line break in a
 directive before its value, in an agentflow diagram]
 
-Agentflow also keeps the separator if the line rule ignores a `;` on the line as
-written or with each U+2028 and U+2029 replaced by a space (see
-[Line separators](./sequence.md#line-separators)).
+Within a statement, agentflow also keeps the separator if the line rule ignores
+a `;` on the line as written or with each U+2028 and U+2029 replaced by a space
+(see [Line separators](./sequence.md#line-separators)).
 
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
 agentflow: keeps U+2028 when only a space would hide a `;`]
