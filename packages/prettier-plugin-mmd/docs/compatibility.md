@@ -5853,6 +5853,14 @@ flowchart/multi-line-values/swimlane-accdescr-block-subgraph-line-end-blanks-kep
 er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-kept]
 [fixture: agentflow/accessibility/flow-description-line-end-blanks-kept]
 [fixture: agentflow/accessibility/global-description-line-end-blanks-kept]
+[fixture:
+flowchart/multi-line-values/accdescr-block-subgraph-last-line-blanks-before-comment]
+[fixture:
+flowchart/multi-line-values/swimlane-accdescr-block-subgraph-last-line-blanks-before-comment]
+[fixture:
+er/accessibility-statements/accdescr-block-subgraph-last-line-blanks-before-comment]
+[fixture:
+agentflow/accessibility/flow-description-last-line-blanks-before-directive]
 
 | Diagram                                                  | The Db of the pinned version holds the whitespace | Versions that draw the figure differently with a no-break space or a U+3000                                                                   | Fixtures                                                                                |
 | -------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
