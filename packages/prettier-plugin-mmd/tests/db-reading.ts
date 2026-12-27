@@ -496,11 +496,12 @@ function directionsPrintedAsComments(
   const found: Range[] = []
   walk(beforeRoot.body, (node) => {
     if (
-      (node.type === "FlowchartDirectionStatement" ||
-        node.type === "AgentflowDirectionStatement") &&
-      comments.has(before.slice(...node.range).trimEnd())
+      node.type !== "FlowchartDirectionStatement" &&
+      node.type !== "AgentflowDirectionStatement"
     )
-      found.push(node.range)
+      return
+    const { range } = node as { type: string; range: Range }
+    if (comments.has(before.slice(...range).trimEnd())) found.push(range)
   })
   return found
 }
