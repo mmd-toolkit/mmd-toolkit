@@ -174,12 +174,15 @@ export function findStatePercentDirectionLines(
  */
 function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
-  const compactedInteriors: Range[] = []
+  // The stretches of description blocks whose separators keep no line.
+  const descriptionStretches: Range[] = []
   const classDefLines = new Set<number>()
   const styleLines = new Map<number, StateStyleStatement>()
-  // Empty descriptions have no text whose reading a separator can change.
-  // Keep other separators on the same line protected (docs/state.md,
-  // Line separators and Multi-line values).
+  // A description with a text is printed as in the other diagram types,
+  // whose layout decides what a separator in its block is printed as. Empty
+  // descriptions have no text whose reading a separator can change. Keep other
+  // separators on the same line protected (docs/state.md, Line separators and
+  // Multi-line values).
   walk(source.root.body, (node) => {
     if (node.type === "StateClassDefStatement")
       classDefLines.add(lineStartOf(source, node.range[0]))
@@ -190,12 +193,17 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
         line = lineEndOf(source, line) + 1
       }
     }
-    if (
-      node.type !== "StateAccDescrBlockStatement" ||
-      node.value !== null ||
-      !node.closed
-    )
+    if (node.type !== "StateAccDescrBlockStatement" || !node.closed) return
+    if (node.value !== null) {
+      // The lines that keep a separator count whole when a direction line is
+      // looked for (`holdsDirectionLineBeforeWord`), so a block that a
+      // direction line follows on its line keeps it.
+      const [, end] = node.range
+      if (!directionStretchesOf(source, end).some(([, to]) => to >= end)) {
+        descriptionStretches.push(node.range)
+      }
       return
+    }
     const compact = layoutCompactEmptyDescriptionBlock(
       source,
       node.range[0],
@@ -204,7 +212,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     const opening = compact?.atoms.at(-2)
     const closing = compact?.atoms.at(-1)
     if (opening !== undefined && closing !== undefined)
-      compactedInteriors.push([opening.end, closing.start])
+      descriptionStretches.push([opening.end, closing.start])
   })
   const leftOut = findSeparatorsBeforeLastComments(source)
   for (let offset = 0; offset < source.text.length; offset++) {
@@ -212,7 +220,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     if (
       (character === "\u2028" || character === "\u2029") &&
       !leftOut.some(([start, end]) => start <= offset && offset < end) &&
-      !compactedInteriors.some(
+      !descriptionStretches.some(
         ([start, end]) => start <= offset && offset < end,
       )
     ) {

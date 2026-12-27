@@ -5913,16 +5913,15 @@ printed `accDescr { x`, a line break, and an indented `y}`. It also stays where
 that line holds a `;` that the line rule ignores, so `accDescr {`, a U+2028, two
 spaces, and `a style:#x  ; c}` keeps it. A C4 block that holds a `;` can stay as
 written as a whole, as [Description blocks](./c4.md#description-blocks) says, so
-`accDescr {`, a U+2028, two spaces, `a ;`, a line break, and `c}` keeps it. A
-state diagram keeps it in further places, such as where `a {b` or `a %%{x}%%`
-follows it (see [Line separators](./state.md#line-separators)). Where the block
-is printed with the colon, one before or after the text is dropped, since
-mermaid.js removes the whitespace at both ends of the text: `accDescr {x y`, two
-spaces, a U+2028, and `}` are printed `accDescr: x y`. Only one between a
-directive and the text after it stays as written: `accDescr {%%{x}%%`, a U+2028,
-and `a}` are printed `accDescr: %%{x}%%`, the U+2028, and `a`. The lines of a
-description that keeps its columns, in a `subgraph`, a `flow`, or the `global`
-body, stay as written before a directive too.
+`accDescr {`, a U+2028, two spaces, `a ;`, a line break, and `c}` keeps it.
+Where the block is printed with the colon, one before or after the text is
+dropped, since mermaid.js removes the whitespace at both ends of the text:
+`accDescr {x y`, two spaces, a U+2028, and `}` are printed `accDescr: x y`. Only
+one between a directive and the text after it stays as written:
+`accDescr {%%{x}%%`, a U+2028, and `a}` are printed `accDescr: %%{x}%%`, the
+U+2028, and `a`. The lines of a description that keeps its columns, in a
+`subgraph`, a `flow`, or the `global` body, stay as written before a directive
+too.
 
 [test: accessibility blocks: class runs before an ignored semicolon that text
 follows] [test: accessibility blocks: class runs before an ignored semicolon in
@@ -5935,14 +5934,14 @@ blocks: pie runs before an ignored semicolon that only a directive follows]
 accessibility blocks: pie
 line-separator-kept-on-a-line-with-an-ignored-semicolon] [test: accessibility
 blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon] [test:
-accessibility blocks: state line-separator-before-a-brace-in-the-text-kept]
+accessibility blocks: state line-separator-before-a-brace-in-the-text-converted]
 [test: accessibility blocks: state
-line-separator-before-a-directive-after-the-text-kept] [test: accessibility
-blocks: state line-separators-before-and-inside-the-text-kept] [test:
-accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
-[test: accessibility blocks: pie line-separator-after-the-opening-brace] [test:
-accessibility blocks: pie
-directive-touching-the-end-of-a-text-printed-with-the-colon] [test:
+line-separator-before-a-directive-after-the-text-converted] [test: accessibility
+blocks: state line-separators-before-and-inside-the-text-converted] [test:
+accessibility blocks: state text-with-ls-converted] [test: accessibility blocks:
+pie line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: pie line-separator-after-the-opening-brace] [test: accessibility blocks:
+pie directive-touching-the-end-of-a-text-printed-with-the-colon] [test:
 accessibility blocks: pie directive-touching-a-line-of-a-block-kept] [test:
 accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept]
 
@@ -17026,14 +17025,13 @@ block is:
   swimlane diagram, so there the block keeps its braces. An agentflow diagram
   does not remove comment lines, so there the colon form is printed past any of
   them. The colon form is printed where the text holds a U+2028 or a U+2029,
-  past which the direction line does not reach, except in a state diagram, which
-  keeps the braces there too, unless a directive stands before the `{` or before
-  the text. It is also printed where the line of the block starts at the first
-  column, where the lexer reads `accDescr:` before a direction line: in an ER or
-  a requirement diagram where the first line of the block holds `direction` and
-  a value, as `accDescr {direction TB x direction}` does, and in an ER,
-  requirement, flowchart, swimlane, or agentflow diagram where a directive
-  stands before the `{` or before the text.
+  past which the direction line does not reach. It is also printed where the
+  line of the block starts at the first column, where the lexer reads
+  `accDescr:` before a direction line: in an ER or a requirement diagram where
+  the first line of the block holds `direction` and a value, as
+  `accDescr {direction TB x direction}` does, and in an ER, requirement,
+  flowchart, swimlane, or agentflow diagram where a directive stands before the
+  `{` or before the text.
 
   [test: accessibility blocks: er ls-before-direction-before-a-value-kept]
   [test: accessibility blocks: flowchart direction-before-a-value-kept] [test:
@@ -17077,7 +17075,7 @@ block is:
   accessibility blocks: agentflow
   direction-directive-at-the-first-column-converted] [test: accessibility
   blocks: er direction-directive-after-an-indentation-kept] [test: accessibility
-  blocks: state ls-before-direction-before-a-value-kept] [test: accessibility
+  blocks: state ls-before-direction-before-a-value-converted] [test: accessibility
   blocks: class
   direction-before-a-percent-line-after-a-ls-with-a-blank-line-converted] [test:
   accessibility blocks: class
@@ -17339,13 +17337,6 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   treemap/description-blocks/block-text-with-percent-kept] [fixture:
   flowchart/accessibility-lines/block-text-with-percent] [test:
   pie/line-terminators-and-unicode/unicode-values]
-
-- The diagram is a state diagram and a U+2028 or U+2029 stands inside the text,
-  or between the text and the `}` on its line: the state diagram prints a line
-  that holds one as it is written (see
-  [State lines that hold a line separator](#state-lines-that-hold-a-line-separator)).
-
-[test: accessibility blocks: state text-with-ls-kept]
 
 - The diagram is an event modeling diagram, whose description stays as written
   (see [Description blocks](./eventmodeling.md#description-blocks)), or an

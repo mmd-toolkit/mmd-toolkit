@@ -3540,6 +3540,28 @@ U+2028 とその前の空白 2 つは残します。
 [test: a second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
 
+テキストを持つ閉じた `accDescr` のブロックでは、`accDescr` と `{` の間か、
+波かっこの中の U+2028 か U+2029 は、行を保ちません。
+ブロックの印字は、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)のとおり、
+ほかの図種と同じです。
+`accDescr`、U+2028、`{a}` は `accDescr: a` と印字し、`accDescr {a`、U+2028、
+`b}` は `accDescr: a`、U+2028、`b` と印字します。
+`accDescr {a`、U+2028、`} direction LR` のように、
+ブロックの後の同じ行に direction 行が続くときは、行を書かれたまま残します。
+その行は、区切り文字から読まれるためです。
+
+[test: state: U+2028 between accDescr and its block]
+[test: state: U+2029 between accDescr and its block]
+[test: state: U+2028 at both ends inside an accDescr block]
+[test: state: U+2028 inside the text of an accDescr block]
+[test: state: U+2029 before the closing brace of an accDescr block]
+[test: state: U+2029 inside the text of an accDescr block at the end of the text]
+[test: state: U+2028 inside an accDescr block that a semicolon follows]
+[test: state: U+2028 inside an accDescr block that a comment follows]
+[test: state: U+2028 in an accDescr block that a direction follows on its line stays]
+[test: state: U+2028 before a direction word in an accDescr block that a direction follows stays]
+
 複合状態の `{` の前に立つ U+2028 か U+2029 も、
 `{` の行で `{` の前に空白とディレクティブしかないときは例外です。
 ただし、本体を開く行を書いたまま残すとき（[複合状態](#複合状態)）は除きます。

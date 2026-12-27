@@ -5969,8 +5969,6 @@ U+2028、空白 2 つ、`a style:#x  ; c}` では残ります。
 [説明ブロック](./c4.ja.md#説明ブロック)が述べるとおり、
 全体が書かれたまま残ることがあるので、`accDescr {`、U+2028、空白 2 つ、`a ;`、
 改行、`c}` では残ります。
-state の図は、後ろに `a {b` や `a %%{x}%%` が続くところなど、
-ほかの場所でも残します（[行区切り文字](./state.ja.md#行区切り文字) を参照）。
 mermaid.js は本文の両端の空白を取り除くので、
 ブロックをコロンの形で印字するときは、本文の前と後ろにあるものを落とします。
 `accDescr {x y`、空白 2 つ、U+2028、`}` は、`accDescr: x y` と印字します。
@@ -5989,9 +5987,10 @@ mermaid.js は本文の両端の空白を取り除くので、
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon]
 [test: accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon]
 [test: accessibility blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon]
-[test: accessibility blocks: state line-separator-before-a-brace-in-the-text-kept]
-[test: accessibility blocks: state line-separator-before-a-directive-after-the-text-kept]
-[test: accessibility blocks: state line-separators-before-and-inside-the-text-kept]
+[test: accessibility blocks: state line-separator-before-a-brace-in-the-text-converted]
+[test: accessibility blocks: state line-separator-before-a-directive-after-the-text-converted]
+[test: accessibility blocks: state line-separators-before-and-inside-the-text-converted]
+[test: accessibility blocks: state text-with-ls-converted]
 [test: accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
 [test: accessibility blocks: pie line-separator-after-the-opening-brace]
 [test: accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept]
@@ -17017,8 +17016,6 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   コロンの形に印字します。
   本文に U+2028 か U+2029 がある場合も、方向の行はそれを越えないので、
   コロンの形に印字します。
-  ただし state 図は、そのようなブロックを波括弧のままにします。
-  `{` の前か本文の前にディレクティブがある場合は別です。
   ブロックの行が 1 桁目から始まる場合も、コロンの形に印字します。
   そこでは字句解析器が方向の行より先に `accDescr:` を読みます。
   当たるのは、ER 図と requirement 図で、
@@ -17059,7 +17056,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [test: accessibility blocks: swimlane direction-directive-at-the-first-column-converted]
   [test: accessibility blocks: agentflow direction-directive-at-the-first-column-converted]
   [test: accessibility blocks: er direction-directive-after-an-indentation-kept]
-  [test: accessibility blocks: state ls-before-direction-before-a-value-kept]
+  [test: accessibility blocks: state ls-before-direction-before-a-value-converted]
   [test: accessibility blocks: class direction-before-a-percent-line-after-a-ls-with-a-blank-line-converted]
   [test: accessibility blocks: class direction-before-a-percent-and-directive-line-after-a-ps-converted]
   [test: accessibility blocks: state direction-before-an-id-that-starts-with-a-semicolon-converted]
@@ -17317,13 +17314,6 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [fixture: treemap/description-blocks/block-text-with-percent-kept]
   [fixture: flowchart/accessibility-lines/block-text-with-percent]
   [test: pie/line-terminators-and-unicode/unicode-values]
-
-- state 図で、本文の途中か、本文とその行の `}` の間に、
-  U+2028 か U+2029 がある場合です。
-  state 図は、どちらかを含む行を書かれたまま印字します。
-  （[行区切り文字を含む state の行](#行区切り文字を含む-state-の行)）。
-
-[test: accessibility blocks: state text-with-ls-kept]
 
 - イベントモデリング図か、ishikawa 図の場合です。
   イベントモデリング図の説明は、書かれたまま残します。

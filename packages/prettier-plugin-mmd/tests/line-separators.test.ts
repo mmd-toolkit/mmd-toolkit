@@ -645,6 +645,16 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\nA\u2028--> B\n",
     "stateDiagram-v2\n  A\u2028--> B\n",
   ],
+  [
+    "state: U+2028 in an accDescr block that a direction follows on its line stays",
+    "stateDiagram-v2\naccDescr {a\u2028} direction LR\nA --> B\n",
+    "stateDiagram-v2\n  accDescr {a\u2028} direction LR\n  A --> B\n",
+  ],
+  [
+    "state: U+2028 before a direction word in an accDescr block that a direction follows stays",
+    "stateDiagram-v2\naccDescr {\u2028direction} direction LR\nA\n",
+    "stateDiagram-v2\n  accDescr {\u2028direction} direction LR\n  A\n",
+  ],
 ]
 
 /**
@@ -12741,6 +12751,46 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 between two statements of an eventmodeling diagram, before a comment that holds a line break",
     "eventmodeling\ntf 01 evt A\u2028rf 02 cmd B /*style:#x;\n;*/\n",
     "eventmodeling\ntf 01 evt A rf 02 cmd B /*style:#x;\n;*/\n",
+  ],
+  [
+    "state: U+2028 between accDescr and its block",
+    "stateDiagram-v2\naccDescr\u2028{a}\nA --> B\n",
+    "stateDiagram-v2\n  accDescr: a\n  A --> B\n",
+  ],
+  [
+    "state: U+2029 between accDescr and its block",
+    "stateDiagram-v2\naccDescr\u2029{a}\nA --> B\n",
+    "stateDiagram-v2\n  accDescr: a\n  A --> B\n",
+  ],
+  [
+    "state: U+2028 at both ends inside an accDescr block",
+    "stateDiagram-v2\naccDescr {\u2028a\u2028}\nA --> B\n",
+    "stateDiagram-v2\n  accDescr: a\n  A --> B\n",
+  ],
+  [
+    "state: U+2029 before the closing brace of an accDescr block",
+    "stateDiagram-v2\naccDescr {a\u2029}\nA --> B\n",
+    "stateDiagram-v2\n  accDescr: a\n  A --> B\n",
+  ],
+  [
+    "state: U+2029 inside the text of an accDescr block at the end of the text",
+    "stateDiagram-v2\naccDescr {a\u2029b}",
+    "stateDiagram-v2\n  accDescr: a\u2029b\n",
+  ],
+  [
+    "state: U+2028 inside an accDescr block that a semicolon follows",
+    "stateDiagram-v2\naccDescr {a\u2028b} ; A\n",
+    "stateDiagram-v2\n  accDescr {a\u2028b} ; A\n",
+  ],
+  [
+    "state: U+2028 inside an accDescr block that a comment follows",
+    "stateDiagram-v2\naccDescr {a\u2028b} %% c\nA\n",
+    "stateDiagram-v2\n  accDescr {a\u2028b} %% c\n  A\n",
+  ],
+  [
+    "state: U+2028 inside the text of an accDescr block",
+    "stateDiagram-v2\naccDescr {a\u2028b}\nA --> B\n",
+    "stateDiagram-v2\n  accDescr: a\u2028b\n  A --> B\n",
   ],
 ]
 

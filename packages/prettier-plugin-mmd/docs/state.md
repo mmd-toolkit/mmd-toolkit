@@ -3309,6 +3309,26 @@ of a state stays] [test: U+2029 before a colon in the text of a state stays]
 second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
 
+In a closed block of an `accDescr` that holds a text, a U+2028 or U+2029 between
+`accDescr` and the `{`, or inside the braces, does not keep the line: the block
+is printed as in the other diagram types (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+`accDescr`, U+2028, and `{a}` is printed `accDescr: a`, and `accDescr {a`,
+U+2028, and `b}` is printed `accDescr: a`, U+2028, and `b`. The line stays as
+written where a direction line follows the block on it, as in `accDescr {a`,
+U+2028, and `} direction LR`, since that line is read from the character.
+
+[test: state: U+2028 between accDescr and its block] [test: state: U+2029
+between accDescr and its block] [test: state: U+2028 at both ends inside an
+accDescr block] [test: state: U+2028 inside the text of an accDescr block]
+[test: state: U+2029 before the closing brace of an accDescr block] [test:
+state: U+2029 inside the text of an accDescr block at the end of the text]
+[test: state: U+2028 inside an accDescr block that a semicolon follows] [test:
+state: U+2028 inside an accDescr block that a comment follows] [test: state:
+U+2028 in an accDescr block that a direction follows on its line stays] [test:
+state: U+2028 before a direction word in an accDescr block that a direction
+follows stays]
+
 A U+2028 or U+2029 before the `{` of a composite state is the exception too,
 where nothing but whitespace and directives stands before the `{` on its line,
 unless the line that opens the body stays as written (see
