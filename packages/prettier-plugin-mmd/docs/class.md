@@ -2122,6 +2122,14 @@ in backquotes] [test: U+2028, a directive, and a comment after a name in
 backquotes] [test: U+2028, a directive, and a body with a comment after a name
 in backquotes]
 
+A name keeps its backquotes too where the `accDescr` of an empty description
+block or the `href` of a click statement touches it, since without them the word
+would be part of the name, which mermaid.js rejects. The printer adds no space
+between them: ``A --> `B`accDescr{}`` is printed ``A --> `B`accDescr {}``.
+
+[fixture: quotes/names-that-a-word-touches-kept] [test: U+2028 between a name in
+backquotes and an empty description block]
+
 A backquote may open in the middle of a word, as in ``c`lass` ``. The ASCII
 letters, digits, and `_` that touch it make one word with the name, and the name
 keeps its backquotes also where mermaid.js would not read that word as a name

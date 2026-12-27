@@ -6729,12 +6729,25 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 対象にする版の一部が、`TB` と `TD` で図を違って描くときは、`TB` のまま残します。
 そのような版の dagre の配置は、ある subgraph を図から取り出して単独で並べます。
 図の向きが `TB` のときは `LR`、そうでないときは `TB` で並べます。
-取り出すのは、自分の `direction` の文がなく、メンバーがあり、
-中の頂点か subgraph と、外のものを結ぶ接続がない subgraph です。
+取り出すのは、自分の向きがなく、メンバーがあり、中の頂点か subgraph と、
+外のものを結ぶ接続がない subgraph です。
+ここで subgraph に自分の向きがないのは、同じ id を持つ subgraph のうち、
+`end` の順で最初のものに `direction` の文がないときで、
+同じ id の後の subgraph が何を持っていても変わりません。
+固定版の mermaid.js は最初のものの向きを取り、
+後の subgraph はメンバーを足すだけだからです。
+自分の id を何段目かに持つ subgraph は例外です。
+前の subgraph が持っていない、
+同じ id のメンバーを持つ場合がそうです（入れ子の subgraph、頂点、
+`accTitle` の値のような、仕様が数えるほかのメンバー）。
+そのような subgraph に自分の向きがないのは、
+同じ id のどの subgraph にも `direction` の文がないときだけです。
+その図を描く版は `TB` と `TD` で同じに描き、
+ほかの版はどちらも受け付けないからです。
 したがって、そのような subgraph がある flowchart では、
 ヘッダーを書かれたまま残し、ほかは `TD` と印字します。
 subgraph がない場合、外と接続でつながる subgraph だけの場合、
-`direction` の文がある場合、空の場合です。
+自分の向きがある場合、空の場合です。
 subgraph のメンバーは仕様が定めるものです（前の subgraph が持つ頂点はその
 subgraph のものです。入れ子の subgraph は外側の subgraph のメンバーなので、
 その中の頂点は両方の中にあります）。
@@ -6778,6 +6791,16 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 [fixture: direction/header-tb-nested-inner-unlinked-kept]
 [fixture: direction/header-tb-nested-inner-linked]
 [fixture: direction/header-tb-subgraph-own-direction]
+[fixture: direction/header-tb-subgraph-holding-its-id-with-direction]
+[fixture: direction/header-tb-subgraph-holding-its-id-deeper-with-direction]
+[fixture:
+direction/header-tb-subgraph-holding-a-vertex-of-its-id-with-direction]
+[fixture:
+direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
+[fixture: direction/header-tb-subgraph-holding-its-id-without-direction-kept]
+[fixture: direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept]
+[fixture: direction/header-tb-later-subgraph-with-a-direction-kept]
+[fixture: direction/header-tb-earlier-subgraph-with-a-direction]
 [fixture: direction/header-tb-empty-subgraph]
 [fixture: direction/header-tb-subgraph-acc-title-only]
 [fixture: direction/header-tb-subgraph-acc-descr-only]
@@ -6816,20 +6839,24 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 外とつながらない subgraph の中に、何段目であっても、
-自分の `direction` の文がなく、メンバーがあり、
+(ヘッダーについて上に書いた意味で) 自分の向きがなく、メンバーがあり、
 外とつながらない subgraph があるときは、`TD` のまま残します。
+ここでの自分の向きがないことには、自分の id を持つ subgraph の例外を当てません。
+12.3.0 の dagre が、ここではそれを違って並べるからです。
 対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`%%` で始まり、対象にするどの版も値を取らない `direction` の文は、
-自分の行ではコメントになるので、ここでは subgraph の文に数えません。
-swimlane で、`direction` の文がない subgraph と同じ id を持つ、
-後の subgraph にある文がそうです。
-この文では、subgraph の id と、その中の node との接続も、
+この条件では、subgraph の id と、その中の node との接続も、
 その subgraph を外につなぐものとして数えます。
 `A` を持つ `subgraph I` に対する `A --> I` がその例です。
 その `TD` を受け付ける対象の版はすべて、`TB` と同じに描きます。
+`TD` を残すのは、外側に向きを与える文だけです。
+`end` の順で同じ id の最初の subgraph の、最後の `direction` の文がそれです。
+その文が行の途中の `%%` で始まるときは、行を分けるとコメントになるので、
+その前の `%%` で始まらない最後の文の `TD` も残します。
+外側の subgraph のほかの `TD` は `TB` と印字します。
+その `TD` を読める対象の版はすべて、2 つを同じに描くからです。
 タイトルも引用符もない 1 語の subgraph の名前を、
 空白文字 2 つ以上の後に書くと ([subgraph のヘッダー](#subgraph-のヘッダー))、
 対象にする版の一部では生成される id で、12.x では名前そのものが id です。
@@ -6891,6 +6918,19 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 [fixture: direction/statement-td-kept-holding-deeper-subgraph]
 [fixture: direction/statement-td-in-linked-subgraph]
 [fixture: direction/swimlane-statement-td-kept-over-a-percent-direction-that-gives-none]
+[fixture: direction/statement-td-kept-holding-subgraph-with-a-later-direction]
+[fixture:
+direction/swimlane-statement-td-kept-holding-subgraph-with-a-later-direction]
+[fixture: direction/statement-td-kept-holding-subgraph-without-direction-twice]
+[fixture: direction/statement-td-holding-subgraph-with-an-earlier-direction]
+[fixture: direction/statement-td-kept-holding-subgraph-empty-first]
+[fixture: direction/statement-td-kept-holding-subgraph-first-outside]
+[fixture: direction/statement-td-kept-holding-subgraph-inside-one-with-its-id]
+[fixture: direction/statement-td-before-another-in-the-outer-subgraph]
+[fixture: direction/statement-td-after-another-kept]
+[fixture: direction/statement-td-in-a-later-subgraph-with-the-outer-id]
+[fixture: direction/statement-td-in-both-subgraphs-with-the-outer-id] [fixture:
+direction/swimlane-statement-td-before-another-in-the-outer-subgraph]
 
 `direction` の文では、mermaid.js は `direction` の前と値の後を、
 ラベルや文字列を含みうるテキストとして読み、値の後の `;` はそのテキストに属し、
