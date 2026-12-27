@@ -187,8 +187,10 @@ function prepareDocument(
  * of the layouts can change them. So while the members keep a line from being
  * split, the text is read again: with the other lines split, or, where no line
  * is left to split, with the spacing that changes the members written, if a
- * line can then be split (docs/flowchart.md, Statements one per line). Each
- * round that goes on turns a block into its `:` form, so the rounds end.
+ * line can then be split (docs/flowchart.md, Statements one per line). It is
+ * read again as well while the part of a line that a block written over lines
+ * moves to a line of its own is left to judge there. Each round that goes on
+ * turns a block into its `:` form, so the rounds end.
  */
 function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
   let current = document
@@ -200,11 +202,11 @@ function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
         : type === "AgentflowDiagram"
           ? agentflowLayouts
           : undefined
-    const { text, verbatim, keptByMembers } =
+    const { text, verbatim, keptByMembers, deferred } =
       prepareDescriptionBlocksAndCynefinLines(current.source, graph)
     const split = readAgain(current, text)
     if (split !== current) {
-      if (!keptByMembers) {
+      if (!keptByMembers && !deferred) {
         return keepDescriptionLines(split, new Set(verbatim.values()))
       }
       current = split

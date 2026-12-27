@@ -3151,11 +3151,17 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [fixture: kept-lines/two-blocks-beside-arrow-kept-in-braces]
 
 2 行以上にわたるブロックの最後の行で後に続くものを別の行に印字するときも、
-フローチャートと同じく、そこで読まれるようになる無視される `;` を印字しません。
+フローチャートと同じく、そこに書かれた場合と同じように整形し、
+読まれるようになる無視される `;` は同じように残すか印字しないかを決めます。
 `accDescr %%{b}%%`、改行、`{style:#x} #x;` は、`accDescr %%{b}%%: style:#x` と、
 独立した行の `#x` に印字します。
+エンティティの名前に接した `;` と、click で終わる名前が読む `;` は、
+改行を読む語があるために 1 行に残す行でも印字しないので、
+そのためにブロックを波かっこのまま残すことはありません。
+`{style:#x} A-->click;#x;` の終わりは `A --> click;#x` です。
 
 [fixture: kept-lines/statement-after-block-over-lines]
+[fixture: kept-lines/click-entity-after-block-over-lines]
 
 `global` の開始行より後の行に
 `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` があるときは、

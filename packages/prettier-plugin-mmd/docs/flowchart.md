@@ -554,12 +554,17 @@ statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
 statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
 
 Where what follows a block written over more than one line on its last line is
-printed on lines of its own, an ignored `;` there that would be read on those
-lines is left out, also one that touches the name of an entity and would end it.
-In `accDescr %%{b}%%`, a line break, and `{style:#x} subgraph #x;`, the block is
+printed on lines of its own, it is formatted as it would be if written there. An
+ignored `;` that would be read on those lines is treated as a `;` written there
+where it reads the same. It is left out where reading it would end an entity, be
+text of a title, a description, or another value, or add a member, also where it
+touches the name of the entity or only spaces and tabs stand between them: in
+`accDescr %%{b}%%`, a line break, and `{style:#x} subgraph #x;`, the block is
 written as `accDescr %%{b}%%:`, and `subgraph #x` is printed without the `;`.
-Where a `click` keeps the statements of that last line on one line, the `;`
-stays.
+Where the line keeps its statements together for a word that reads the line
+break, and the `;` would be read so, the block stays in braces on that line, as
+in `{style:#x} A-->click;#x;`. The spaces of such a line stay, so there a `;`
+with a space before it, as in `#x ;`, ends no entity and stays.
 
 [fixture: statements-one-per-line/subgraph-after-block-over-lines] [fixture:
 statements-one-per-line/swimlane-subgraph-after-block-over-lines] [fixture:
@@ -573,7 +578,15 @@ statements-one-per-line/directive-before-semicolon-after-block-over-lines]
 [fixture: statements-one-per-line/text-end-after-block-over-lines] [fixture:
 statements-one-per-line/statement-after-block-over-three-lines] [fixture:
 statements-one-per-line/joined-line-after-block-over-lines] [fixture:
-statements-one-per-line/joined-statements-after-block-over-lines]
+statements-one-per-line/joined-statements-after-block-over-lines] [fixture:
+statements-one-per-line/kept-line-after-block-over-lines] [fixture:
+statements-one-per-line/style-line-after-block-over-lines] [fixture:
+statements-one-per-line/multiline-block-after-block-over-lines] [fixture:
+statements-one-per-line/semicolon-kept-after-block-after-block-over-lines]
+[fixture: statements-one-per-line/member-semicolon-after-block-over-lines]
+[fixture: statements-one-per-line/click-title-after-block-over-lines] [fixture:
+statements-one-per-line/click-block-before-end-after-block-over-lines] [fixture:
+statements-one-per-line/spaced-semicolon-after-click-after-block-over-lines]
 
 Where a subgraph title ends in one `;` that the line rule ignores, and only
 spaces and tabs follow it on its line, the line is decided as it is without

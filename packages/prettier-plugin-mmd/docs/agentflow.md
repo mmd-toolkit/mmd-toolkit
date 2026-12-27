@@ -2933,12 +2933,17 @@ both blocks, and the arrow is spaced.
 [fixture: kept-lines/two-blocks-beside-arrow-kept-in-braces]
 
 As in a flowchart too, where what follows a block written over more than one
-line on its last line is printed on lines of its own, an ignored `;` there that
-would be read is left out: `accDescr %%{b}%%`, a line break, and
-`{style:#x} #x;` is printed as `accDescr %%{b}%%: style:#x` with `#x` on a line
-of its own.
+line on its last line is printed on lines of its own, it is formatted as it
+would be if written there, and an ignored `;` that would be read is kept or left
+out in the same way: `accDescr %%{b}%%`, a line break, and `{style:#x} #x;` is
+printed as `accDescr %%{b}%%: style:#x` with `#x` on a line of its own. A `;`
+that touches an entity name, or that a name ending in a click would read, is
+left out also on a line held together for a word that reads the line break, so
+the block does not stay in braces for it: `{style:#x} A-->click;#x;` ends in
+`A --> click;#x`.
 
-[fixture: kept-lines/statement-after-block-over-lines]
+[fixture: kept-lines/statement-after-block-over-lines] [fixture:
+kept-lines/click-entity-after-block-over-lines]
 
 When `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` stands on a line
 below the `global` header, printing `B:[#z]` makes the line rule ignore the last
