@@ -993,7 +993,7 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
 }
 
 /** Spacing to compare for a line and the part to write before layout. */
-interface DescriptionLine {
+export interface DescriptionLine {
   readonly spacing: TextEdit[]
   readonly rewrites: TextEdit[]
   /** Start of the current printed line, advanced at each planned break. */
@@ -1002,6 +1002,66 @@ interface DescriptionLine {
   decided: number
   /** The ignored `;` after a block and whether it must stay ignored. */
   semicolon?: { offset: number; mustStayIgnored: boolean }
+}
+
+/**
+ * Adds to the rewrites of a line what else changes up to `to` on the printed
+ * line that ends at `lineEnd`, where the source line has been split before it.
+ * Each `;` is decided once, on the printed line that it stands on, so the
+ * rewrites of a line stay in source order.
+ */
+export function decideSemicolons(
+  source: Source,
+  changes: DescriptionLine,
+  to: number,
+  lineEnd: number,
+  editsOnSplitLine: GraphLayouts<GraphStatement>["editsOnSplitLine"],
+): void {
+  const { start, decided } = changes
+  appendItems(
+    changes.rewrites,
+    editsOnSplitLine?.(source, start, decided, to, lineEnd) ?? [],
+  )
+}
+
+/**
+ * Records what a block of the line from `line` does before layout: the ignored
+ * `;` after it and, where it takes its `:` then, its edits, with the `;` of the
+ * printed line that it ends.
+ */
+export function addBlockRewrite(
+  source: Source,
+  line: number,
+  changes: DescriptionLine,
+  block: Node,
+  form: DescriptionForm,
+  editsOnSplitLine: GraphLayouts<GraphStatement>["editsOnSplitLine"],
+): void {
+  if (form.semicolon !== undefined) {
+    // A block printed alone normally leaves its separator to layout. When
+    // splitting a line kept by a `;`, check that the line rule still ignores
+    // it after the split: it could become a member of the enclosing block.
+    changes.semicolon = {
+      offset: form.semicolon,
+      mustStayIgnored:
+        form.print !== "defer" ||
+        (changes.start !== line &&
+          findSemicolonLines(source, writtenReadingOf(source)).has(line)),
+    }
+  }
+  if (form.print !== "rewrite") return
+  // The `;` before the block stand on the printed line that ends where the
+  // block splits it, or with the source line.
+  decideSemicolons(
+    source,
+    changes,
+    block.range[0],
+    form.split ?? lineEndOf(source, line),
+    editsOnSplitLine,
+  )
+  appendItems(changes.rewrites, form.edits)
+  changes.decided = form.split ?? block.range[1]
+  if (form.split !== undefined) changes.start = form.split
 }
 
 /**
@@ -1050,6 +1110,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
         | "addedMembers"
         | "addedBreaks"
         | "changesSemicolons"
+        | "bracedLines"
       >
     | undefined,
 ): {
@@ -1074,24 +1135,6 @@ export function prepareDescriptionBlocksAndCynefinLines(
     return changes
   }
 
-  /**
-   * Adds to the rewrites of a line what else changes up to `to` on the printed
-   * line that ends at `lineEnd`, where the source line has been split before it.
-   * Each `;` is decided once, on the printed line that it stands on, so the
-   * rewrites of a line stay in source order.
-   */
-  function decideSemicolons(
-    changes: DescriptionLine,
-    to: number,
-    lineEnd: number,
-  ): void {
-    const { start, decided } = changes
-    appendItems(
-      changes.rewrites,
-      graph?.editsOnSplitLine?.(source, start, decided, to, lineEnd) ?? [],
-    )
-  }
-
   forEachNode(body, (node) => {
     // Cynefin also inserts spaces between touching items, outside the
     // individual statement layouts. A directive or an ignored `;` in the
@@ -1112,38 +1155,23 @@ export function prepareDescriptionBlocksAndCynefinLines(
     const changes = changesOn(line)
     const form = descriptionFormOf(source, node, changes.start, kept)
     if (form === undefined) return
-    if (form.semicolon !== undefined) {
-      // A block printed alone normally leaves its separator to layout. When
-      // splitting a line kept by a `;`, check that the line rule still ignores
-      // it after the split: it could become a member of the enclosing block.
-      changes.semicolon = {
-        offset: form.semicolon,
-        mustStayIgnored:
-          form.print !== "defer" ||
-          (changes.start !== line &&
-            findSemicolonLines(source, writtenReadingOf(source)).has(line)),
-      }
-      if (form.print === "defer" || kept?.verbatim.has(line)) return
+    const { print, semicolon } = form
+    if (
+      print === "rewrite" ||
+      (semicolon !== undefined &&
+        print !== "defer" &&
+        !kept?.verbatim.has(line))
+    ) {
       // After a break, the earlier spacing belongs to another line.
-      if (changes.start === line && graph !== undefined)
+      if (semicolon !== undefined && changes.start === line && graph)
         appendItems(changes.spacing, graph.editsBefore(source, node.range[0]))
-    } else if (form.print !== "rewrite") return
-    appendItems(changes.spacing, form.edits)
-    if (form.print !== "rewrite") return
-    // The `;` before the block stand on the printed line that ends where the
-    // block splits it, or with the source line.
-    decideSemicolons(
-      changes,
-      node.range[0],
-      form.split ?? lineEndOf(source, line),
-    )
-    appendItems(changes.rewrites, form.edits)
-    changes.decided = form.split ?? node.range[1]
-    if (form.split !== undefined) changes.start = form.split
+      appendItems(changes.spacing, form.edits)
+    }
+    addBlockRewrite(source, line, changes, node, form, graph?.editsOnSplitLine)
   })
   for (const [line, changes] of lines) {
     const end = lineEndOf(source, line)
-    decideSemicolons(changes, end, end)
+    decideSemicolons(source, changes, end, end, graph?.editsOnSplitLine)
   }
 
   /**
@@ -1243,20 +1271,11 @@ export function prepareDescriptionBlocksAndCynefinLines(
   }
 
   /**
-   * Whether the blocks of a line that the layouts keep joined stay as written,
-   * since their rewrites would change how its `;` are read. The layouts space
-   * the line. A line that they split, or move a closing from, is printed as
-   * written, as their breaks would leave the blocks for the next formatting to
-   * rewrite.
+   * Whether the blocks of a line that the layouts keep joined stay as written.
+   * The layouts space the line.
    */
   function leavesBlocks(line: number): boolean {
-    return (
-      kept?.joined.has(line) === true &&
-      kept.splitClosings?.some(
-        (start) => lineStartOf(source, start) === line,
-      ) !== true &&
-      rewritesChangeSemicolons(line)
-    )
+    return graph?.bracedLines(source).has(line) === true
   }
 
   /** Whether the line is printed as written. */
