@@ -21313,17 +21313,19 @@ pie/comments/percent-line-spaces-dropped-after-bare-percent-and-directive]
 [fixture:
 pie/comments/percent-line-spaces-dropped-after-bare-percent-and-blank-line]
 
-A `%%` with a space after an `accTitle:` or `accDescr:` without a value keeps
-its space where a line of `%%` alone follows it, with only comment lines,
-directives, and empty lines between, and the `accTitle:` or `accDescr:` has no
-`;`, takes no line before the `%%` as its value, and is not itself the value of
-the line before it.
+The spaces after a `%%` are also dropped after an `accTitle:` or `accDescr:`
+without a value where a line of `%%` alone follows it, with only comment lines,
+directives, and empty lines between: mermaid.js then reads the same value with
+and without them.
 
-[fixture: pie/comments/percent-line-spaces-kept-before-percent-line] [fixture:
-gitgraph/comments/percent-line-spaces-kept-before-percent-line] [fixture:
-pie/comments/percent-line-spaces-kept-before-comment-and-percent-line] [fixture:
-pie/comments/percent-line-spaces-kept-before-directive-and-percent-line]
-[fixture: pie/comments/percent-line-spaces-kept-before-empty-and-percent-line]
+[fixture: pie/comments/percent-line-spaces-dropped-before-percent-line]
+[fixture: gitgraph/comments/percent-line-spaces-dropped-before-percent-line]
+[fixture:
+pie/comments/percent-line-spaces-dropped-before-comment-and-percent-line]
+[fixture:
+pie/comments/percent-line-spaces-dropped-before-directive-and-percent-line]
+[fixture:
+pie/comments/percent-line-spaces-dropped-before-empty-and-percent-line]
 [fixture:
 pie/comments/percent-line-spaces-dropped-with-semicolon-and-percent-line]
 [fixture:

@@ -21256,22 +21256,20 @@ pie と gitGraph の図で、前の行が `accTitle:` か `accDescr:` の値に�
 [fixture: pie/comments/percent-line-spaces-dropped-after-bare-percent-and-directive]
 [fixture: pie/comments/percent-line-spaces-dropped-after-bare-percent-and-blank-line]
 
-値のない `accTitle:` か `accDescr:` の後の、空白のある `%%` は、後ろに、
-コメント行、ディレクティブ、空行だけを挟んで `%%` だけの行があり、
-その `accTitle:` か `accDescr:` に `;` がなく、`%%` より前の行を値として取らず、
-それ自体が前の行の値でもないときは、空白を残します。
+pie と gitGraph の図の、値のない `accTitle:` か `accDescr:` の後で、後ろに、
+コメント行、ディレクティブ、空行だけを挟んで `%%` だけの行があるときも、
+`%%` の後の空白を落とします。
+mermaid.js が読む値は、空白があってもなくても同じになります。
 
-[fixture: pie/comments/percent-line-spaces-kept-before-percent-line]
-[fixture: gitgraph/comments/percent-line-spaces-kept-before-percent-line]
-[fixture: pie/comments/percent-line-spaces-kept-before-comment-and-percent-line]
-[fixture: pie/comments/percent-line-spaces-kept-before-directive-and-percent-line]
-[fixture: pie/comments/percent-line-spaces-kept-before-empty-and-percent-line]
+[fixture: pie/comments/percent-line-spaces-dropped-before-percent-line]
+[fixture: gitgraph/comments/percent-line-spaces-dropped-before-percent-line]
+[fixture: pie/comments/percent-line-spaces-dropped-before-comment-and-percent-line]
+[fixture: pie/comments/percent-line-spaces-dropped-before-directive-and-percent-line]
+[fixture: pie/comments/percent-line-spaces-dropped-before-empty-and-percent-line]
 [fixture: pie/comments/percent-line-spaces-dropped-with-semicolon-and-percent-line]
 [fixture: pie/comments/percent-line-spaces-dropped-after-value-line-and-before-percent-line]
-[fixture:
-pie/comments/percent-line-spaces-dropped-after-later-value-and-before-percent-line]
-[fixture:
-gitgraph/comments/percent-line-spaces-dropped-after-later-value-and-before-percent-line]
+[fixture: pie/comments/percent-line-spaces-dropped-after-later-value-and-before-percent-line]
+[fixture: gitgraph/comments/percent-line-spaces-dropped-after-later-value-and-before-percent-line]
 
 sequence 図、requirement 図、Venn 図の `title:` と `title` の 3 行は、
 mermaid.js がディレクティブを取り除いた後の、印字したテキストを見ます。

@@ -1134,6 +1134,28 @@ export function readsAccValueBefore(
   return offset >= findValueLineOffset(source, findColonEnd(source, statement))
 }
 
+const readsBarePercentsFrom = readOnceEach((source: Source, from: number) => {
+  const end = findValueLineOffset(source, from)
+  return readByOldestVersion(source, from, end).trim() === "%%"
+})
+
+/**
+ * Whether the value that 10.9.8 reads for the empty `accTitle:` or `accDescr:`
+ * statement of a pie chart or a gitGraph is a line of `%%` alone. That version
+ * reads it where the comment lines are removed, so a `%%` above it that loses
+ * the spaces after it gives the same value (docs/compatibility.md, A line of
+ * `%%` alone).
+ */
+export function readsBarePercentsAsAccValue(
+  source: Source,
+  statement: BodyItem,
+): boolean {
+  return (
+    diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
+    readsBarePercentsFrom(source, findColonEnd(source, statement))
+  )
+}
+
 /**
  * Where a `%%` ends that the oldest version that counts reads as part of the
  * value of a title, an `accTitle:`, or an `accDescr:` line, or undefined. A

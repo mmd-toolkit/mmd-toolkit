@@ -24,6 +24,7 @@ import {
   isReadAsAccValueByOlderVersions,
   leavesOnlyWhitespace,
   readsAccValueBefore,
+  readsBarePercentsAsAccValue,
   takesNoLaterAccValue,
 } from "./acc-value-join.ts"
 import {
@@ -2831,11 +2832,13 @@ function statementTakingValueAt(
     findTextReadAfter(source, statement) < offset
   )
     return undefined
-  // An earlier line with text is the value of an accessibility line.
+  // An earlier line with text is the value of an accessibility line. Where a
+  // later line of `%%` alone is it, this `%%` gives the same without spaces.
   if (
     statement !== undefined &&
     isAccessibilityStatement(statement) &&
-    readsAccValueBefore(source, statement, offset)
+    (readsAccValueBefore(source, statement, offset) ||
+      readsBarePercentsAsAccValue(source, statement))
   )
     return undefined
   return statement
