@@ -3322,6 +3322,10 @@ agentflow の `graph*click` は、ただの ID です。
 [fixture: kept-lines/end-kept-before-empty-description-after-flow-title]
 [fixture: kept-lines/end-kept-before-empty-description-after-id]
 
+行の中で前にディレクティブしかない `end` も、同じように前の行につなぎません。
+
+[fixture: kept-lines/end-after-directive-before-kept-statement]
+
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
 `fill:red:x,#f00;` では、コンマの後に空白を入れると、
