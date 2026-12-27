@@ -390,10 +390,13 @@ export function readOpenYaml(source: Source): string | undefined {
     const respelled = createSource(text, parse(text))
     read = findOpenYaml(respelled, joinedOf(respelled).markerTaken)
   }
-  // A spelling that changes what that version reads inside a string is a
-  // difference: it is compared with the written text, the rest with the text
-  // that has the spellings changed. A string whose quotes a spelling removes is
-  // no string there, so the others are looked for in order.
+  // The strings that are drawn are compared by their whole content, since
+  // 10.9.8 can read a string where the tree has other units, and there a
+  // spelling or the whitespace of the layout changes what is drawn. A spelling
+  // that changes a string is a difference from the written text; the whitespace
+  // is compared with the text that has the spellings changed, which the printed
+  // text must give again. A string whose quotes a spelling removes is no string
+  // there, so the others are looked for in order.
   let next = 0
   const changesString = read?.quoted.some((content) => {
     const at = written.quoted.indexOf(content, next)
@@ -409,6 +412,7 @@ export function readOpenYaml(source: Source): string | undefined {
     heading,
     strings,
     read?.ends,
+    read?.quoted,
     changesString === true,
   ])
 }
