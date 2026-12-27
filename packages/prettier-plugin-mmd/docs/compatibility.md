@@ -23059,6 +23059,24 @@ a subgraph header, U+2028, a comment line, and an empty line before its node:
 the U+2028 stays] [test: flowchart: a node, U+2028, a comment line, an empty
 line, and the arrow that goes on the statement: the U+2028 stays]
 
+In a flowchart and a swimlane diagram, a `;` that stands on a later line than
+the one right after the comment lines, at the end of the text, keeps no line:
+formatting drops it, and places the comment line as where the text holds no such
+`;`. A `;` outside a directive on the line right after the comment lines keeps
+them as written.
+
+[test: flowchart: a comment line after U+2028, a directive with a `;`, and a
+line of a semicolon: the `;` is dropped] [test: flowchart: a comment line after
+U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, two directives, and a line of a
+semicolon: the `;` is dropped] [test: flowchart: a comment line after U+2028, a
+directive with a `;` over two lines, and a line of a semicolon: the `;` is
+dropped] [test: swimlane: a comment line after U+2028, a directive with a `;`,
+and a line of a semicolon: the `;` is dropped] [test: flowchart: a comment line
+after U+2028, then a directive with a `;` and a semicolon on one line: the line
+stays] [test: flowchart: a statement, U+2028, a comment, and a line of a
+semicolon right after it]
+
 Where the comment line goes to a line of its own, the U+2028 or U+2029 before it
 is left out, and the comment line and each line after it stand as on a plain
 line: `style a fill:#F00`, a U+2028, and `%% c` at the end of a block diagram

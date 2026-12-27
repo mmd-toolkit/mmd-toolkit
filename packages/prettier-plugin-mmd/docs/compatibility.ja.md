@@ -23097,6 +23097,20 @@ mermaid.js は、次の行の文字を、空白とタブも含めて、
 [test: flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays]
 [test: flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 stays]
 
+flowchart と swimlane の図では、コメント行のすぐ次の行より後の行にあって、
+テキストの終わりにある `;` は、行を残しません。
+整形はその `;` を落とし、`;` のないテキストと同じようにコメント行を置きます。
+コメント行のすぐ次の行で、ディレクティブの外にある `;` は、
+コメント行ごと書かれたまま残します。
+
+[test: flowchart: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, two directives, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a line of a semicolon: the `;` is dropped]
+[test: swimlane: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, then a directive with a `;` and a semicolon on one line: the line stays]
+[test: flowchart: a statement, U+2028, a comment, and a line of a semicolon right after it]
+
 コメント行を自分の行に置くときは、その前の U+2028 か U+2029 を除き、
 コメント行とその後の各行を、普通の行と同じように置きます。
 block 図の終わりの `style a fill:#F00`、U+2028、`%% c` は、
