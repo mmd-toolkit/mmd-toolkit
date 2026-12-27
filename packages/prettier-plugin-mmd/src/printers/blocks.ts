@@ -316,6 +316,15 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly keepsNoSeparatorForDirection?: boolean
   /**
+   * Whether no direction line can take `before` where a space stands between it
+   * and `statement`: mermaid.js reads `before` by a rule that it tries first,
+   * and reads `statement` as the direction line.
+   */
+  readonly spacesBeforeDirectionLine?: (
+    before: Statement,
+    statement: Statement,
+  ) => boolean
+  /**
    * For a diagram with statements that keep their own line and not the lines
    * around it, such as a subgraph whose empty description blocks stay on the
    * line of its header. In a stretch that holds one, the lines of the bodies
@@ -1828,6 +1837,10 @@ export function printBlock<Statement extends Positioned>(
       if (!keepsTrailingLineSeparators(source, from, to)) continue
       if (
         rules.keepsNoSeparatorForDirection !== true &&
+        !(
+          index > 0 &&
+          rules.spacesBeforeDirectionLine?.(covered[index - 1], statement)
+        ) &&
         directionStretchesOf(source, to).some(
           ([start, end]) => start <= to && to <= end,
         )
