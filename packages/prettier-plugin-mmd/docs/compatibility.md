@@ -20400,10 +20400,14 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
 
     - The contents of strings read from the block on, including later strings.
       After respelling, the contents must be found among the original ones in
-      the same order. Otherwise it counts as a difference. The message of a
-      gitGraph commit and a pie label that an earlier value has in the written
-      text are not drawn, so they are not compared. A spelling that makes a pie
-      label equal to an earlier one counts as a difference.
+      the same order. Otherwise it counts as a difference. The whole list of
+      drawn strings after respelling is also compared with that of the printed
+      text. Whitespace that the layout adds where they have none counts as a
+      difference. A run of whitespace that gets longer or shorter does not,
+      since it is drawn as one space. The message of a gitGraph commit and a pie
+      label that an earlier value has in the written text are not drawn, so they
+      are not compared. A spelling that makes a pie label equal to an earlier
+      one counts as a difference.
 
       [fixture: pie/accessibility-lines/open-yaml-later-string-number-kept]
       [fixture:
@@ -20414,6 +20418,9 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
       [fixture: gitgraph/title-and-common-values/open-yaml-later-message-switch]
       [fixture:
       gitgraph/title-and-common-values/open-yaml-later-bare-message-switch]
+      [fixture: pie/accessibility-lines/open-yaml-later-string-layout-kept]
+      [fixture:
+      pie/accessibility-lines/open-yaml-later-string-indentation-changed]
 
     This rule keeps no text if these compared values agree. It also keeps none
     if no block starts a comparison.
