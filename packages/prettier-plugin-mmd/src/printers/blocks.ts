@@ -40,6 +40,7 @@ import {
   findLinesWithEndDecidedBySemicolon,
   spacesChangeIgnoredSemicolons,
   directionStretchesOf,
+  isIgnoredAfterPrintedText,
   isIgnoredOnPrintedLineEndingAt,
 } from "./kept-lines.ts"
 import {
@@ -71,6 +72,7 @@ import {
   findTokenStartingAt,
   findTriviaBetween,
   findTriviaAt,
+  isInlineWhitespace,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
@@ -232,6 +234,11 @@ export interface BlockRules<Statement extends Positioned> {
    * one ends in other whitespace, so that the space is kept.
    */
   readonly endsWithPrintedSpace?: (statement: Statement) => boolean
+  /**
+   * Whether mermaid.js needs the space between a statement and a `;` that the
+   * line rule ignores at the end of its line.
+   */
+  readonly needsSpaceBeforeSemicolon?: (statement: Statement) => boolean
   /** Overrides ordinary blank placement before a statement, when supplied. */
   readonly blankBeforeStatement?: (statement: Statement, gap: Gap) => boolean
   /**
@@ -760,7 +767,10 @@ export function printBlock<Statement extends Positioned>(
   let offset = bounds.start
   let next = 0
   let continuesOpeningLine = false
-  let openingStretchAsWrittenEnd: number | undefined
+  let openingStretchAsWrittenEnd: number | undefined,
+    // Where the last stretch printed as written with whitespace at its end
+    // ends.
+    spacedWrittenEnd: number | undefined
   let spaceLinePending = false
   let blankLinePending = false
   let keepsBlankBeforeClosing = false
@@ -1241,11 +1251,14 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
-   * Whether mermaid.js reads nothing of `printed`, which ends a line and stands
-   * for the source from `from` to `to`: it holds nothing but directives and the
-   * `;` that the line rule ignores there.
+   * The text of `printed`, which stands for the source from `from` to `to`,
+   * without the directives there.
    */
-  function printsNothingRead(printed: Doc, from: number, to: number): boolean {
+  function textWithoutDirectives(
+    printed: Doc,
+    from: number,
+    to: number,
+  ): string {
     let text = ""
     utils.traverseDoc(printed, (part) => {
       if (typeof part === "string") text += part
@@ -1255,6 +1268,16 @@ export function printBlock<Statement extends Positioned>(
       if (item.type === "Directive")
         text = text.replace(source.text.slice(...item.range), "")
     }
+    return text
+  }
+
+  /**
+   * Whether mermaid.js reads nothing of `printed`, which ends a line and stands
+   * for the source from `from` to `to`: it holds nothing but directives and the
+   * `;` that the line rule ignores there.
+   */
+  function printsNothingRead(printed: Doc, from: number, to: number): boolean {
+    const text = textWithoutDirectives(printed, from, to)
     let ignored = ""
     for (let at = from; at < to; at++) {
       if (
@@ -1765,10 +1788,12 @@ export function printBlock<Statement extends Positioned>(
     let rest = directive?.[1] ?? position
     for (;;) {
       rest = skipSpacesAndTabs(source, rest)
-      // A `;` that the line does not keep is dropped, and ends nothing.
+      // A `;` that the line does not keep, or that the line rule ignores after the
+      // directives, is dropped, and ends nothing.
       if (
         source.text[rest] === ";" &&
-        !keepsLineSemicolons(source, rest, kept.splitClosings)
+        (source.ignoredSemicolons.has(rest) ||
+          !keepsLineSemicolons(source, rest, kept.splitClosings))
       ) {
         rest++
         continue
@@ -1936,6 +1961,7 @@ export function printBlock<Statement extends Positioned>(
             : written.length - tail.length - (tailStart - neededEnd),
         )
       }
+      if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
         doc: replaceEndOfLine(written),
         blankBefore: false,
@@ -2077,6 +2103,45 @@ export function printBlock<Statement extends Positioned>(
       )
     }
 
+    // A `;` that only the closing of the block follows ends its printed line
+    // where the closing is split off.
+    const semicolon = skipInlineWhitespace(source, position)
+    const endsSplitLine =
+      // Only the kept lines of a flowchart or an agentflow diagram.
+      kept.splitClosings !== undefined &&
+      !bounds.isTopLevel &&
+      stretch.end === bounds.end &&
+      source.text[semicolon] === ";" &&
+      skipInlineWhitespace(source, semicolon + 1) === stretch.end &&
+      splitsClosing(
+        source,
+        kept,
+        bounds.end,
+        rules.keptClosingJoin,
+        stretch.end,
+      )
+    // It stands with no space before it, as at the end of a written line, where
+    // the line rule ignores it after the printed text and mermaid.js needs no
+    // space before it.
+    const isUnspaced =
+      endsSplitLine &&
+      last !== undefined &&
+      rules.needsSpaceBeforeSemicolon?.(last) !== true &&
+      isIgnoredAfterPrintedText(
+        // The opening of the block is on the line that the rule reads, and it
+        // reads that line without its directives.
+        (followsOpening
+          ? textWithoutDirectives(
+              source.text.slice(
+                lineStartOf(source, stretch.start),
+                stretch.start,
+              ),
+              lineStartOf(source, stretch.start),
+              stretch.start,
+            )
+          : "") + textWithoutDirectives(parts, stretch.start, position),
+      )
+    if (isUnspaced) position = semicolon
     const trailing =
       textTrailing ??
       (keepsWrittenTail(position, stretch.end)
@@ -2164,6 +2229,7 @@ export function printBlock<Statement extends Positioned>(
       directive !== undefined &&
       isWhitespace(source.text.charAt(bounds.end - 1))
     return keepsGap ||
+      spacedWrittenEnd === bounds.end ||
       directiveHoldsSpace ||
       kept.protectedGaps?.has(bounds.end) === true ||
       kept.verbatim.has(lineStartOf(source, bounds.end))
@@ -2857,6 +2923,16 @@ export function holdsVerbatimLine(
  */
 function holdsTouchingDirectivesOnly(line: ItemLine): boolean {
   return line.directivesOnly && !line.run.spaceWithin
+}
+
+/**
+ * The offset of the first character from `offset` on that is no whitespace that
+ * ends no line (see `isInlineWhitespace`).
+ */
+function skipInlineWhitespace(source: Source, offset: number): number {
+  let position = offset
+  while (isInlineWhitespace(source.text[position])) position++
+  return position
 }
 
 /** The offset of the first character from `offset` on that is no space or tab. */
