@@ -165,15 +165,17 @@ ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
 attribute block that stands before the `{` on its line, on a line that stays as
 written, keeps the lines apart too. A `~` in a name in quotes or in a directive
 does not, and the lines join: `A["x;~y"] B {`, a line break, and `}` are
-`A["x;~y"] B {}`. Where the lines stay apart and only spaces, tabs, and line
-feeds stand between the braces, the statement is printed as written up to and
-including the `{`, then one line break and the `}` at the indentation of the
-entity: whitespace after a `{` that ends its line and empty lines between the
-braces draw nothing, and Prettier prints neither beside the braces of an empty
-block that was written over lines (a CSS rule written as `a {`, two spaces, two
-empty lines, and `}` is printed as `a {` and `}` on the next line;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the `}` stands
-at the level of the line that opens the block, as under
+`A["x;~y"] B {}`. They stay apart too where `{}` would make a `~` word of an
+attribute before the block run on (see
+[Multi-line statements](#multi-line-statements)). Where the lines stay apart and
+only spaces, tabs, and line feeds stand between the braces, the statement is
+printed as written up to and including the `{`, then one line break and the `}`
+at the indentation of the entity: whitespace after a `{` that ends its line and
+empty lines between the braces draw nothing, and Prettier prints neither beside
+the braces of an empty block that was written over lines (a CSS rule written as
+`a {`, two spaces, two empty lines, and `}` is printed as `a {` and `}` on the
+next line; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the
+`}` stands at the level of the line that opens the block, as under
 [Indentation](#indentation). Where a whitespace character that is no space or
 tab (a U+00A0 or a U+2028, say) stands between the braces, the statement stays
 as written, except that the `}` stands at the indentation of the entity where
@@ -361,9 +363,10 @@ keeps them there, with no space inside the braces, as a description block on one
 line that holds only directives has none: `A { %%{init: {}}%% }` is printed
 `A {%%{init: {}}%%}`, also where the `}` stands on a later line with only empty
 lines between (see
-[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
-A block that holds a comment line or a directive on a line of its own is printed
-as a block.
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)),
+except where that would make a `~` word run on (see
+[Multi-line statements](#multi-line-statements)). A block that holds a comment
+line or a directive on a line of its own is printed as a block.
 
 [fixture: attribute-blocks/empty-with-directive-kept] [fixture:
 attribute-blocks/empty-with-comment-line-over-lines] [fixture:
@@ -4204,6 +4207,68 @@ multi-line-statements/accessibility-text-joined] [fixture:
 multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/style-over-lines-joined]
 
+A line break also stays where a `~` word of an attribute block would run on over
+it. mermaid.js reads such a word through the last `~` before a line break,
+U+2028, or U+2029, spaces included, so in
+`erDiagram\nA {\nList~int~\na "x~"\n}\n`, joining `List~int~` and `a` would make
+`List~int~ a "x~"` one word, and mermaid.js rejects the text. The lines are
+joined from the first, and a line break stays where a word that starts before it
+would take a `~` that follows it on the next line, so the word ends where it
+did. That `~` is in the attribute that the word starts in, or further on in a
+line that stays together (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), as the value of
+an `accTitle:` on the next line follows an attribute of that line. A line break
+is joined where no `~` follows so, and where a line break that stays before it,
+or a U+2028 or a U+2029, already ends the word (see
+[Line separators](#line-separators)). No such word runs past an attribute block
+written over several lines, or past an `accDescr` block with a text that is
+written over several lines: a line break of theirs stays, or what follows them
+goes to a line of its own. Where `{}` would make a word run on, an empty
+`accDescr` block and an empty attribute block keep their braces on two lines,
+and where the form with the `:` would, an `accDescr` block stays a block.
+
+[fixture: multi-line-statements/tilde-word-break-in-attribute-kept] [fixture:
+multi-line-statements/tilde-word-break-before-the-tilde-line-kept] [fixture:
+multi-line-statements/tilde-word-break-without-a-later-tilde-joined] [fixture:
+multi-line-statements/tilde-word-break-before-the-next-attribute-joined]
+[fixture:
+multi-line-statements/tilde-word-break-between-attributes-on-a-semicolon-line-kept]
+[fixture: multi-line-statements/tilde-word-break-after-a-directive-kept]
+[fixture: multi-line-statements/tilde-word-acctitle-value-kept] [fixture:
+multi-line-statements/tilde-word-accdescr-value-kept] [fixture:
+multi-line-statements/tilde-word-break-before-the-colon-kept] [fixture:
+multi-line-statements/tilde-word-empty-accdescr-block-kept] [fixture:
+multi-line-statements/tilde-word-empty-accdescr-block-before-a-split-line-joined]
+[fixture:
+multi-line-statements/tilde-word-block-over-lines-before-the-tilde-line-joined]
+[fixture:
+multi-line-statements/tilde-word-block-on-one-line-before-the-tilde-line-kept]
+[fixture:
+multi-line-statements/tilde-word-block-with-its-brace-on-the-next-line-before-the-tilde-line-joined]
+[fixture:
+multi-line-statements/tilde-word-empty-attribute-block-over-lines-before-the-tilde-line-joined]
+[fixture:
+multi-line-statements/tilde-word-direction-after-a-block-before-a-tilde-joined]
+[fixture: multi-line-statements/tilde-word-direction-after-an-attribute-kept]
+[fixture:
+multi-line-statements/tilde-word-empty-attribute-block-before-a-tilde-on-its-closing-line-kept]
+[fixture:
+multi-line-statements/tilde-word-attribute-block-of-a-directive-before-a-tilde-on-its-closing-line-kept]
+[fixture:
+multi-line-statements/tilde-word-break-before-the-braces-of-an-empty-accdescr-block-kept]
+[fixture:
+multi-line-statements/tilde-word-directive-in-an-empty-accdescr-block-kept]
+[fixture:
+multi-line-statements/tilde-word-braces-on-lines-of-their-own-before-the-description-kept]
+[test: U+2028 after a line break of an ER attribute whose comment holds `~`]
+[test: U+2028 ending an ER attribute name before a line break and a `~`] [test:
+U+2028 in an ER attribute before a directive that ends a line and a `~`] [test:
+U+2028 before the colon of an accTitle whose value on the next line holds `~`]
+[test: U+2029 inside an empty attribute block before a `~` on its closing line]
+[test: U+2029 in an ER attribute before a direction line that takes `~`] [test:
+U+2028 in an ER attribute before an accDescr block with braces on lines of their
+own that holds `~`]
+
 A statement with a comment, or a directive that starts a line, keeps its line
 breaks, and a line break after a directive that ends a line is joined, except on
 a direction line (see [Direction](#direction) and
@@ -4235,13 +4300,13 @@ opening line up to its `{` where
 formats it. A line break stays where joining it, with one space or with nothing,
 could change which `;` the line rule ignores, and where a `;` ends the last
 line; any other line break is joined as usual, also in a statement that holds a
-`;`. Where every `:` of a `classDef` or a `style` statement is the `:` of one of
-its styles, the joined line is read as it is printed, with a space after each of
-those `:`. The line rule ignores no `;` of it, so lines of which the rule
-ignores none as written are joined, and the figure is the same. The styles of a
-statement so joined are formatted as those of a statement of one line that holds
-no `;`, except that a color that the `;` touches stays as written (see
-[Colors](#colors)).
+`;`, save for a `~` word as above. Where every `:` of a `classDef` or a `style`
+statement is the `:` of one of its styles, the joined line is read as it is
+printed, with a space after each of those `:`. The line rule ignores no `;` of
+it, so lines of which the rule ignores none as written are joined, and the
+figure is the same. The styles of a statement so joined are formatted as those
+of a statement of one line that holds no `;`, except that a color that the `;`
+touches stays as written (see [Colors](#colors)).
 
 [fixture: multi-line-statements/semicolon-spaced-colon-joined] [fixture:
 multi-line-statements/colon-in-value-kept] [fixture:
@@ -4767,7 +4832,10 @@ follows the attribute is on it only where the line that the attribute ends on
 stays together, and the line that the `~` is printed from too: an attribute or a
 statement that holds the `~` is printed from the line that it starts on. The
 same holds where the gap is after a `{`, beside the colon of an `accTitle`
-statement, or in an empty `accDescr` block.
+statement, or in an empty `accDescr` block. A line break that the printer can
+take out does not end the printed line here: which of them stay for such a word
+is decided after the U+2028 and U+2029 (see
+[Multi-line statements](#multi-line-statements)).
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with
 `~`] [test: U+2028 after the `{` of an ER block that a `~` word of an earlier

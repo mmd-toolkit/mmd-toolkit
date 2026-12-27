@@ -216,7 +216,15 @@ export function readDescriptionBlock(
   ) {
     return undefined
   }
-  return readBlockText(source, statement, omitted)
+  const block = readBlockText(source, statement, omitted)
+  // The form with the `:` takes away all that stands between the keyword and
+  // the text in one piece, so a `~` word ends there or nowhere, also where each
+  // of the two gaps beside the `{` alone holds what ends it (see
+  // `separatorEndsTildeWord`).
+  return block !== undefined &&
+    separatorEndsTildeWord(source, block.keyword.range[1], block.value[0])
+    ? undefined
+    : block
 }
 
 /**

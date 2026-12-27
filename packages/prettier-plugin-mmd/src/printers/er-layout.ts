@@ -48,6 +48,7 @@ import {
   holdsAttributeTildeBefore,
   isDirectionBroughtToTheColon,
   isErLineKept,
+  separatorEndsTildeWord,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import type { Source } from "./source.ts"
@@ -174,6 +175,8 @@ export function hasAttributeBlock(
  *   block with a rule that takes the longer, the longer the line is, so a line
  *   that stays as written and holds such a `~` before the `{` could become one
  *   that they do not draw (`holdsAttributeTildeBefore`).
+ * - A `~` word of an attribute before the block can run on to a `~` after the
+ *   `}` (`separatorEndsTildeWord`).
  *
  * The statement is then printed as written (docs/er.md, Attribute blocks).
  */
@@ -186,6 +189,7 @@ export function keepsEmptyBlockLines(
   const { opening, closing } = findAttributeBraces(source, statement)
   return (
     spansLinesThatCannotJoin(source, opening.range[0], closing.range[1]) ||
+    separatorEndsTildeWord(source, opening.range[1], closing.range[0]) ||
     (isErLineKept(source, opening.range[0]) &&
       holdsAttributeTildeBefore(source, opening.range[0]))
   )
@@ -870,16 +874,22 @@ export function layoutAttribute(
  * keeps them, stay: all of them where it is printed as written, and else those
  * of the gaps that `keeps` answers true for. The attribute is printed by this,
  * and a `~` word of the diagram ends at a break that stays
- * (`separatorEndsTildeWord`).
+ * (`separatorEndsTildeWord`), which asks for the breaks that stay without
+ * regard to the `~` words.
  */
 export function decideAttributeBreaks(
   source: Source,
   [start, end]: Range,
+  findBreaks: (
+    source: Source,
+    start: number,
+    end: number,
+  ) => ReadonlySet<number> = findKeptBreaks,
 ): {
   readonly asWritten: boolean
   readonly keeps: (from: number, to: number) => boolean
 } {
-  const keptBreaks = findKeptBreaks(source, start, end)
+  const keptBreaks = findBreaks(source, start, end)
   return {
     asWritten:
       spansKeptBreaks(source, keptBreaks, start, end) &&
