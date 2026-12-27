@@ -15864,6 +15864,7 @@ mermaid.js が、コロンのない `gitGraph LR` と `gitGraph TB` を拒否す
 比較した値が同じなら、方向のない見出しのコロンを除きます。
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed]
+[fixture: gitgraph/header/header-yaml-options-string-spaces-colon-removed]
 [fixture: gitgraph/header/header-yaml-closed-title-colon-removed]
 
 ブロックの後の、単独の行にあるコロンは、空行が残らないよう、
@@ -20208,6 +20209,7 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     最初の文の前のブロックなら、ヘッダーのコロンも含めて図全体を残します。
 
     [fixture: pie/accessibility-lines/hidden-yaml-before-value-comment]
+    [fixture: pie/accessibility-lines/hidden-yaml-before-spaced-title]
     [fixture: gitgraph/header/header-yaml-empty-title-before-first-commit-kept]
     [fixture: gitgraph/header/header-yaml-open-id-colon-kept]
     [fixture: gitgraph/header/header-yaml-options-colon-removed]

@@ -15726,6 +15726,7 @@ gitgraph/header/header-yaml-overwritten-title-inline-commit-colon-kept]
 If the compared values agree, a header without a direction loses the colon.
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed] [fixture:
+gitgraph/header/header-yaml-options-string-spaces-colon-removed] [fixture:
 gitgraph/header/header-yaml-closed-title-colon-removed]
 
 A colon on a line of its own after the block is left out with the line break
@@ -20184,8 +20185,9 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     written, including the header colon.
 
     [fixture: pie/accessibility-lines/hidden-yaml-before-value-comment]
-    [fixture: gitgraph/header/header-yaml-empty-title-before-first-commit-kept]
-    [fixture: gitgraph/header/header-yaml-open-id-colon-kept] [fixture:
+    [fixture: pie/accessibility-lines/hidden-yaml-before-spaced-title] [fixture:
+    gitgraph/header/header-yaml-empty-title-before-first-commit-kept] [fixture:
+    gitgraph/header/header-yaml-open-id-colon-kept] [fixture:
     gitgraph/header/header-yaml-options-colon-removed] [fixture:
     gitgraph/header/header-yaml-closed-title-colon-removed]
 

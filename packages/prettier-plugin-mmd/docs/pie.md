@@ -545,7 +545,8 @@ supplies a value or which statement a removal takes:
   following comparisons find no difference. Otherwise the text stays as written
   from that block, and a description block in that text stays a block.
 
-  [fixture: accessibility-lines/hidden-yaml-before-value-comment]
+  [fixture: accessibility-lines/hidden-yaml-before-value-comment] [fixture:
+  accessibility-lines/hidden-yaml-before-spaced-title]
 
   - The title and the description for accessibility: the last `accTitle`, and
     the last `accDescr` with a text, which are the ones drawn. They are compared

@@ -87,6 +87,7 @@ mermaid.js の文書の例は、コロンなしで 30 回、コロンつきで 2
 比較した値が同じなら、方向のない見出しのコロンを除きます。
 
 [fixture: gitgraph/header/header-yaml-options-colon-removed]
+[fixture: gitgraph/header/header-yaml-options-string-spaces-colon-removed]
 [fixture: gitgraph/header/header-yaml-closed-title-colon-removed]
 
 ブロックの後の、単独の行にあるコロンは、その前の改行と一緒に除くので、

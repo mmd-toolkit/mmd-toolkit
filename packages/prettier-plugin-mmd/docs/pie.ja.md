@@ -575,6 +575,7 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   その範囲の説明ブロックは、`accDescr:` に書き換えません。
 
   [fixture: accessibility-lines/hidden-yaml-before-value-comment]
+  [fixture: accessibility-lines/hidden-yaml-before-spaced-title]
 
   - アクセシビリティの題と説明。
     題は最後の `accTitle`、説明はテキストのある最後の `accDescr` で、
