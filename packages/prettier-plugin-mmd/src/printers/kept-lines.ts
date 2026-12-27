@@ -5125,6 +5125,21 @@ function withoutDroppedSemicolons(
   return segments.map((segment) => withoutOffsets(segment, dropped))
 }
 
+/**
+ * The segments of the text from `start` to `end` that a direction line is
+ * searched in: without the `;` that the line rule ignores, through which the
+ * lexer reads, so that a `direction` or a value that one of them splits is one.
+ */
+function readDirectionSegments(
+  source: Source,
+  start: number,
+  end: number,
+): ReadableSegment[] {
+  return readSegments(source, start, end).map((segment) =>
+    withoutOffsets(segment, source.ignoredSemicolons),
+  )
+}
+
 /** The characters of a line-rule segment, with their offsets in the source. */
 interface ReadableSegment {
   readonly text: string
@@ -5573,8 +5588,7 @@ function takesLaterLine(
   const { values, ignoresCase } = directionRuleOf(source)!
   // Only the last `direction` before a U+2028 or a U+2029 can be followed by a
   // value on a later line, and a direction line reaches no further back.
-  const [segment] = readSegments(source, from, end)
-  const { text, offsets } = withoutOffsets(segment, source.ignoredSemicolons)
+  const [{ text, offsets }] = readDirectionSegments(source, from, end)
   const read = ignoresCase ? toAsciiLowerCase(text) : text
   const at = read.lastIndexOf("direction")
   if (at === -1) return false
@@ -5703,6 +5717,7 @@ function directionAsPrinted(
   if (
     joined === undefined ||
     takesLaterLine(source, statement) ||
+    splitsDirectionOnOneLine(source, statement) ||
     isDirectionPrintedOverLines(source, statement)
   )
     return statement.direction
@@ -5748,6 +5763,68 @@ export function directionOnOneLine(
     .find((value) =>
       startsDirectionSegment(source, to, lineEndOf(source, to), [value]),
     )
+}
+
+/**
+ * Whether a `;` that the line rule ignores splits the `direction` or the value
+ * of the direction line that one line would make of a direction statement: the
+ * lexer reads through the `;`, but the formatted text would be rejected (spec,
+ * known divergence ignored-semicolon-as-token-boundary). The lexer tries the
+ * values in order, each with its last `direction`, and the statement's own line
+ * holds no such `;`, so only what follows its value is searched.
+ */
+export function splitsDirectionOnOneLine(
+  source: Source,
+  statement: PercentDirectionStatement | ClassDirectionStatement,
+): boolean {
+  const [, written] = keywordAndValueOf(source, statement)
+  const from = written.range[1]
+  const { values, ignoresCase } = directionRuleOf(source)!
+  const [{ text, offsets }] = readDirectionSegments(
+    source,
+    from,
+    lineEndOf(source, from),
+  )
+  const read = ignoresCase ? toAsciiLowerCase(text) : text
+  const starts: number[] = []
+  for (
+    let at = read.indexOf("direction");
+    at !== -1;
+    at = read.indexOf("direction", at + 1)
+  )
+    starts.push(at)
+  for (const value of values.slice(
+    0,
+    values.indexOf(statement.direction) + 1,
+  )) {
+    for (const at of starts.toReversed()) {
+      const keywordEnd = offsets[at + "direction".length - 1] + 1
+      const end = findDirectionValueEnd(source, keywordEnd, {
+        ignoresCase,
+        values: [value],
+      })
+      if (end === undefined) continue
+      let start = skipRemoved(source, keywordEnd)
+      while (isWhitespace(source.text[start]))
+        start = skipRemoved(source, start + 1)
+      return (
+        holdsIgnoredSemicolon(source, offsets[at], keywordEnd) ||
+        holdsIgnoredSemicolon(source, start, end)
+      )
+    }
+  }
+  return false
+}
+
+/** Whether a `;` that the line rule ignores lies from `from` to `to`. */
+function holdsIgnoredSemicolon(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  for (let offset = from; offset < to; offset++)
+    if (source.ignoredSemicolons.has(offset)) return true
+  return false
 }
 
 /**
@@ -6010,7 +6087,7 @@ export function joinsIntoUnreadDirectionLine(
     findWrittenBreak(source, start, end),
     minOf([...keptBreaks].filter((at) => at > start)),
   )
-  for (const [index, segment] of readSegments(
+  for (const [index, segment] of readDirectionSegments(
     source,
     start,
     joinedEnd,
@@ -6331,10 +6408,11 @@ function directionRuleOf(source: Source): DirectionLineRule | undefined {
  * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
  * `to` makes a direction line of a line of an `accDescr` block: the gap stands
  * in the block, and a direction line follows `to` on the printed line with no
- * other such character between. The block is printed on an indented line, where
- * the lexer tries the direction line first, also in the diagram types whose
- * marks it reads before a direction line elsewhere. A line terminator before the
- * `{` stays, so a direction line that starts before it does not reach the gap.
+ * other such character between. On an indented line the lexer tries the
+ * direction line first, also in the diagram types whose marks it reads before a
+ * direction line elsewhere; a block that is printed at the first column is read
+ * before any direction line. A line terminator before the `{` stays, so a
+ * direction line that starts before it does not reach the gap.
  */
 export function joinsDescriptionIntoDirectionLine(
   source: Source,
@@ -6346,6 +6424,7 @@ export function joinsDescriptionIntoDirectionLine(
   const read = textRead(source, block.range[0], from)
   const brace = read.indexOf("{")
   if (brace !== -1 && holdsLineTerminator(read.slice(0, brace))) return false
+  if (printsBlockAtFirstColumn(source, block.range[0], false)) return false
   const [, end] = findPrintedLine(source, block, to)
   return startsDirectionSegment(source, to, end)
 }
@@ -6365,7 +6444,7 @@ export function startsDirectionSegment(
 ): boolean {
   const rule = directionRuleOf(source)
   if (rule === undefined) return false
-  const [segment] = readSegments(source, to, end)
+  const [segment] = readDirectionSegments(source, to, end)
   return segmentHoldsDirection(source, segment, {
     ...rule,
     values: values ?? rule.values,
@@ -6474,8 +6553,9 @@ function endsDirectionList(source: Source, statement: Node): boolean {
 
 /**
  * Whether the statement is a direction statement whose line breaks stay, since
- * one line would let it take a later line (`takesLaterLine`), or would give the
- * diagram another direction (docs/class.md, Multi-line statements; docs/er.md
+ * one line would let it take a later line (`takesLaterLine`), would split its
+ * direction line (`splitsDirectionOnOneLine`), or would give the diagram
+ * another direction (docs/class.md, Multi-line statements; docs/er.md
  * and docs/requirement.md, Direction). Only the last statement of a list gives
  * the direction. A statement that is printed as a comment takes nothing.
  */
@@ -6488,6 +6568,7 @@ export function keepsDirectionBreaks(
       statement.type === "ErDirectionStatement" ||
       statement.type === "RequirementDirectionStatement") &&
     (takesLaterLine(source, statement) ||
+      splitsDirectionOnOneLine(source, statement) ||
       (endsDirectionList(source, statement) &&
         directionOnOneLine(source, statement) !== undefined)) &&
     !isPrintedAsComment(source, statement)

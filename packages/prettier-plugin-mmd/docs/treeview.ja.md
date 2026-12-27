@@ -2601,9 +2601,11 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この深さを与えます。
 閉じる行を `{` のある行と同じ段に置く形で、
 Prettier がブロックを閉じる行を印字する形です。
-`{` のある行は、`accDescr` の行か、`{` の前に、
-コメントかディレクティブが独立した行にあるときは、`{` が置かれた自分の行で、
-そのコメントやディレクティブと同じ段に置きます。
+`{` のある行は、`accDescr` の行か、`{` が置かれた後の行です。
+後の行がディレクティブで始まるときは、独立した行のディレクティブと同じく、
+文より 1 段内側に置きます。
+`{` の前に、コメントかディレクティブが独立した行にあるときは、
+`{` の行をそのコメントやディレクティブと同じ段に置きます。
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 ただし罫線モードでは、`{` と `}` を文と同じ段に置きます。
@@ -2626,6 +2628,7 @@ block は字下げモードと同じ形で置きます。
 
 [fixture: treeview/description-blocks/brace-on-a-later-line-comment-only]
 [fixture: treeview/description-blocks/brace-on-a-later-line]
+[fixture: treeview/description-blocks/directive-starts-brace-line]
 
 [fixture: treeview/description-blocks/box-body-first-line-kept]
 [fixture: treeview/description-blocks/box-body-empty-line-first-dropped]
