@@ -2302,15 +2302,17 @@ printer が別の行に置くので、その行の名前は数えません。
 または `{` の後の `%%` で始まるメンバーがある行の文を同じ行に保ち、
 その行は全体で判断します。
 ``accDescr %%{init: {}}%% {} class `A` `` はバッククォートを残します。
-ほかの行では、本体の `{` の後の名前はその `{` から、
-`{` の前の名前はその `{` まで判断します。
-名前と本体の `}` の間のディレクティブは別の行に印字するので、
-バッククォートを残しません。
+ほかの行では、本体の `{` の後の名前はその `{` から判断します。
 ``namespace `A` { %%{init: {}}%% class `B` }`` は、
 namespace の中に `%%{init: {}}%% class B` と印字します。
+`{` の前の名前はその `{` まで判断します。
+``class `A` { %%{init: {}}%% }`` は `class A { %%{init: {}}%%}` と印字します。
+本体の中の名前と、その本体の `}` の間のディレクティブは別の行に印字するので、
+その名前のバッククォートを残しません。
 型引数の `}` のように本体を閉じない `}` は、行を終えません。
 ``class `A`~}~ %%{init: {}}%%`` はバッククォートを残します。
 
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive]
 [fixture: quotes/name-before-a-body-with-only-a-directive]
 [fixture: quotes/name-before-a-type-argument-brace-kept]

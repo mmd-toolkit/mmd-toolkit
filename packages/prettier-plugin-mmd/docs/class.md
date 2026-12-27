@@ -2068,13 +2068,15 @@ printer keeps the statements of a written line together where it holds a `;` of
 its own, an empty description block, or a member that starts with `%%` after its
 `{`, and such a line is judged whole: ``accDescr %%{init: {}}%% {} class `A` ``
 keeps its backquotes. On another line, a name after the `{` of a body is judged
-from that `{`, a name before a `{` up to that `{`, and the directives between a
-name and the `}` of its body are printed on a line of their own, so they keep no
-backquotes: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed with
-`%%{init: {}}%% class B` inside the namespace. A `}` that closes no body, such
-as one of a type argument, ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps
-its backquotes.
+from that `{`: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed with
+`%%{init: {}}%% class B` inside the namespace. A name before a `{` is judged up
+to that `{`: ``class `A` { %%{init: {}}%% }`` is printed
+`class A { %%{init: {}}%%}`. The directives between a name inside a body and the
+`}` of that body are printed on a line of their own, so that name keeps no
+backquotes for them. A `}` that closes no body, such as one of a type argument,
+ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
 
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
 quotes/name-before-a-body-with-only-a-directive] [fixture:
 quotes/name-before-a-type-argument-brace-kept] [fixture:
