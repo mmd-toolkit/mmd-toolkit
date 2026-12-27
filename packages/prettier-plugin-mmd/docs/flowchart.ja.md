@@ -554,7 +554,7 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
 [fixture: statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
 
-サブグラフの題が行の規則の無視する `;` を持ち、
+サブグラフの題が行の規則の無視する `;` 1 つで終わり、
 その行でその後ろに空白とタブだけがあるときは、それらを印字しないので、
 ない場合と同じように行を決めます。
 

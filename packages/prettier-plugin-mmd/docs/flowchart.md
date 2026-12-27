@@ -553,9 +553,9 @@ statements-one-per-line/swimlane-spaced-semicolon-after-entity-name-left-out]
 [fixture:
 statements-one-per-line/touching-semicolon-after-entity-name-keeps-block]
 
-Where a subgraph title holds a `;` that the line rule ignores, and only spaces
-and tabs follow it on its line, the line is decided as it is without them, since
-they are not printed.
+Where a subgraph title ends in one `;` that the line rule ignores, and only
+spaces and tabs follow it on its line, the line is decided as it is without
+them, since they are not printed.
 
 [fixture: statements-one-per-line/title-spaces-after-ignored-semicolon]
 
