@@ -144,6 +144,12 @@ export interface KeptLines {
    */
   readonly splitClosings?: readonly number[]
   /**
+   * Where the gaps of graph lines that are printed as written end, so that
+   * the line is read the same. A closing at one of them gets no space before
+   * it.
+   */
+  readonly protectedGaps?: ReadonlySet<number>
+  /**
    * The starts of closings that go on lines of their own because the closing
    * right before them moves to one (see `findErKeptLines`). Absent for a
    * diagram that decides every closing from its source line.
