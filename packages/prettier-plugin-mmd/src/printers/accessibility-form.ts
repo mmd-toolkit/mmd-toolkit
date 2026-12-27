@@ -1170,18 +1170,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
       )
     }
 
-    // A rewritten text that has a new break is read anew, so it must keep the
-    // reading of the `;` of a graph, also of a statement before the block. The
-    // printed line has the spacing and, of a split line, the `;` that the
-    // rewrites replace.
-    if (
-      (semicolon !== undefined ||
-        rewrites.some(({ replacement }) => replacement === "\n")) &&
-      graph?.changesSemicolons(source, line, [
-        ...new Set([...spacing, ...rewrites]),
-      ]) === true
-    )
-      return true
+    if (rewritesChangeSemicolons(line)) return true
 
     // A graph reads an early rewrite before its layouts close any gaps.
     // A match that depends on closing one cannot protect the `;` yet.
@@ -1221,7 +1210,11 @@ export function prepareDescriptionBlocksAndCynefinLines(
               : semicolon === undefined
                 ? []
                 : spacing
-          if (edits.length === 0 || changesSemicolonReading(line))
+          if (
+            edits.length === 0 ||
+            leavesBlocks(line) ||
+            changesSemicolonReading(line)
+          )
             return { effect: none, blocked: false }
           const effect = findMemberEffect(source, line, edits, closings)
           const blocked = changesMemberLists(
@@ -1232,6 +1225,40 @@ export function prepareDescriptionBlocksAndCynefinLines(
           return { effect: blocked ? none : effect, blocked }
         })
 
+  /**
+   * Whether the rewrites of a line change how its `;` are read. A rewritten
+   * text that has a new break is read anew, so it must keep the reading of the
+   * `;` of a graph, also of a statement before the block. The printed line has
+   * the spacing and, of a split line, the `;` that the rewrites replace.
+   */
+  function rewritesChangeSemicolons(line: number): boolean {
+    const { spacing, rewrites, semicolon } = lines.get(line)!
+    return (
+      (semicolon !== undefined ||
+        rewrites.some(({ replacement }) => replacement === "\n")) &&
+      graph?.changesSemicolons(source, line, [
+        ...new Set([...spacing, ...rewrites]),
+      ]) === true
+    )
+  }
+
+  /**
+   * Whether the blocks of a line that the layouts keep joined stay as written,
+   * since their rewrites would change how its `;` are read. The layouts space
+   * the line. A line that they split, or move a closing from, is printed as
+   * written, as their breaks would leave the blocks for the next formatting to
+   * rewrite.
+   */
+  function leavesBlocks(line: number): boolean {
+    return (
+      kept?.joined.has(line) === true &&
+      kept.splitClosings?.some(
+        (start) => lineStartOf(source, start) === line,
+      ) !== true &&
+      rewritesChangeSemicolons(line)
+    )
+  }
+
   /** Whether the line is printed as written. */
   function isVerbatim(line: number): boolean {
     return members?.get(line)!.blocked === true || changesSemicolonReading(line)
@@ -1241,7 +1268,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
   // its `;` would else be taken for one that is no member, and a block that
   // the decision moved could stay (docs/agentflow.md, Kept lines).
   const breaks = [...lines].some(
-    ([line, { rewrites }]) => rewrites.length > 0 && !isVerbatim(line),
+    ([line, { rewrites }]) =>
+      rewrites.length > 0 && !leavesBlocks(line) && !isVerbatim(line),
   )
     ? (graph?.addedBreaks(source) ?? [])
     : []
@@ -1257,6 +1285,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
   let text = ""
   let from = 0
   for (const [line, changes] of lines) {
+    if (leavesBlocks(line)) continue
     if (isVerbatim(line)) {
       verbatim.set(line, text.length + (line - from))
       continue

@@ -45,7 +45,7 @@ import {
   isStartReadAfter,
   lineStartOf,
   splitsClosing,
-  isInEmptyDescriptionBlock,
+  isLastOnItsLine,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import type { TextEdit } from "./layout.ts"
@@ -80,6 +80,7 @@ import {
   findFirstIndex,
   findTokenStartingAt,
   isInlineWhitespace,
+  isSpaceOrTab,
   isWhitespace,
   readDiagramText,
   findStructuralToken,
@@ -871,13 +872,17 @@ function changesGraphSemicolons(
     (offset) =>
       readsWordBefore(source, offset, kept) ||
       // The printer keeps a `;` after a text that ends like a word. Where the
-      // lexer reads no word there, a second formatting would drop it, unless
-      // the printed line has an earlier `;` that stays, for which the line
-      // rule would then take this one. Before an empty description block it
-      // stays.
+      // lexer reads no word there, a second formatting would drop it if
+      // nothing follows it on its printed line, unless that line has an
+      // earlier `;` that stays, for which the line rule would then take this
+      // one.
       (kept.afterWords.has(offset) &&
         !followsStayingSemicolon(offset) &&
-        !precedesEmptyBlock(source, offset)) ||
+        isLastOnItsLine(
+          source,
+          offset,
+          breaks.find((at) => at > offset) ?? lineEndOf(source, line),
+        )) ||
       keepsNameTerminator(source, offset) ||
       // Whitespace or a directive before a break can leave the statement
       // before the `;` without an end.
@@ -1018,18 +1023,6 @@ function readsWordBefore(
   )
 }
 
-/** Whether an empty description block follows the `;` at `offset` on its line. */
-function precedesEmptyBlock(source: Source, offset: number): boolean {
-  const next = findTokensBetween(
-    source,
-    offset + 1,
-    lineEndOf(source, offset),
-  ).find(
-    (token) => token.type !== "Directive" && token.type !== "IgnoredSemicolon",
-  )
-  return next !== undefined && isInEmptyDescriptionBlock(source, next)
-}
-
 /** The description block whose `}` is `token`. */
 function findDescriptionBlockClosedBy(
   source: Source,
@@ -1132,6 +1125,39 @@ function collectLineRanges(statements: readonly GraphStatement[]): Range[] {
     }
   }
   return ranges
+}
+
+/**
+ * The text without the blanks at the ends of lines after a `;` that the line
+ * rule ignores and that a title holds, or `undefined` where there are none. The
+ * tree holds such a `;` in the title only where blanks follow it, and the
+ * blanks are not printed, so the lines are decided as the next formatting reads
+ * them (docs/flowchart.md, Statements one per line).
+ */
+export function trimLineEndsAfterTitleSemicolons(
+  source: Source,
+): string | undefined {
+  // An agentflow name already leaves such a `;` out of its text.
+  if (source.root.body.type !== "FlowchartDiagram") return undefined
+  let text = ""
+  let copied = 0
+  for (const offset of [...source.ignoredSemicolons].toSorted(
+    (a, b) => a - b,
+  )) {
+    if (findValueHolder(source, offset) === undefined) continue
+    const [value] = nodesAt(source, offset)
+    const end = lineEndOf(source, offset)
+    if (
+      value.range[1] !== end ||
+      findSemicolonTail(source, value.range)?.semicolon !== offset
+    )
+      continue
+    let start = end
+    while (isSpaceOrTab(source.text[start - 1])) start--
+    text += source.text.slice(copied, start)
+    copied = end
+  }
+  return copied === 0 ? undefined : text + source.text.slice(copied)
 }
 
 /**
@@ -1506,6 +1532,8 @@ interface EditsOnLine {
   readonly colons: TextEdit[]
   /** The last of these blocks, whose text reads to the end of the line. */
   readonly block: GraphStatement | undefined
+  /** Whether a block of the line stays as written for the reading of its `;`. */
+  readonly leavesBlock: boolean
 }
 
 /** The changes that the layouts make on the line from `line`. */
@@ -1524,9 +1552,16 @@ function findEditsOnLine(
   const colons: TextEdit[] = []
   let printedStart = line
   let block: GraphStatement | undefined
+  let leavesBlock = false
   for (const statement of statements) {
     const form = descriptionFormOf(source, statement, printedStart, kept)
-    if (form !== undefined) {
+    // A block whose rewrite changes the reading of the line stays as written,
+    // and the rest of the line is spaced around it.
+    const staysAsWritten =
+      form?.print === "rewrite" &&
+      changesGraphSemicolons(source, line, form.edits, kept)
+    leavesBlock ||= staysAsWritten
+    if (form !== undefined && !staysAsWritten) {
       appendItems(colons, form.edits)
       printedStart = form.split ?? printedStart
       block = form.print === "defer" ? undefined : statement
@@ -1549,7 +1584,7 @@ function findEditsOnLine(
     }
     appendItems(gaps, gapEditsOnLine(source, layout, line))
   }
-  return { styles, gaps, colons, block }
+  return { styles, gaps, colons, block, leavesBlock }
 }
 
 /** The layout with the gaps at `protectedGaps` printed as written. */
@@ -1762,7 +1797,7 @@ function protectJoinedLine(
   kept: GraphKeptLines<GraphStatement>,
   others: readonly MemberEffect[],
 ): LineDecision {
-  const { styles, gaps, colons, block } = findEditsOnLine(
+  const { styles, gaps, colons, block, leavesBlock } = findEditsOnLine(
     source,
     line,
     statements,
@@ -1878,9 +1913,14 @@ function protectJoinedLine(
     )
   }
 
-  /** Would the proposed spacing change the reading of the line? */
+  /**
+   * Would the proposed spacing change the reading of the line? Beside a block
+   * that stays as written, the line rule also has to ignore the same `;`, since
+   * the next formatting decides the block on the spaced line.
+   */
   function changes(edits: readonly TextEdit[]): boolean {
     return (
+      (leavesBlock && editsChangeIgnoredSemicolons(source, line, edits)) ||
       editsChangeSemicolons(
         source,
         line,
@@ -1888,7 +1928,8 @@ function protectJoinedLine(
         readsAsContent,
         needsTerminator,
         starts,
-      ) || changesMembers(edits)
+      ) ||
+      changesMembers(edits)
     )
   }
 
