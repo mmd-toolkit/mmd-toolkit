@@ -3363,7 +3363,8 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 [test: U+2029 and a directive in the gap between the keyword of a class definition and its name of an ER diagram: the gap stays as written]
 [test: U+2029 and a directive with a space after it in the gap between the type and the name of an ER attribute]
 
-閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+閉じていないディレクティブは書かれたまま残します。
+その行に乗るテキストも、その行がブロックを開かなければ、書かれたまま残します。
 ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。

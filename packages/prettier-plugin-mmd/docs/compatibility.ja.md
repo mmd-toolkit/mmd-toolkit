@@ -20077,10 +20077,19 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 そのため、次の行は、コメント行の後と同じく、
 ディレクティブの行の続きになります（詳しくは、
 [U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行) を参照）。
-その行は、その上にあるものごと、書かれたまま印字します。
+後の行がこうして続き、ブロックを開かない行は、その上にあるものごと、
+書かれたまま印字します。
 そのために `;` は要りません。
 ただし、語の引数の後にディレクティブが取る空白は、下で述べるとおり、
 改行の前とテキストの末尾では落とします。
+ブロックを開く行は、書かれたまま残るとは限りません。
+`A   -->   B %%{wrap foo`、改行、`;subgraph   s`、改行、`C   -->   D`、改行、
+`end` は、`A --> B %%{wrap foo`、改行、`;subgraph s` になり、
+`C --> D` と `end` はどの subgraph とも同じように印字します。
+テキストの末尾では後の行がないので、ディレクティブの行は、
+ディレクティブが取る部分を書かれたままにして、ほかの行と同じに印字します。
+`agentflow` 図の末尾の `connector X @{ a: 1 } %%{y` は、
+`connector X@{ a: 1 } %%{y` になります。
 
 [fixture: flowchart/directives/compat-unclosed-directive-joins-next-line]
 [fixture: sequence/statements-one-per-line/compat-unclosed-directive-joins-line]
@@ -20089,6 +20098,10 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 [fixture: agentflow/kept-lines/flow-name-on-line-joined-by-directive-kept-as-written]
 [fixture: agentflow/kept-lines/flow-name-before-comment-on-line-joined-by-directive-kept-as-written]
 [corpus fixture: common/directive-word-argument-unclosed-next-line]
+[fixture: agentflow/directives/unclosed-directive-at-end-after-quoted-name]
+[fixture: agentflow/directives/unclosed-directive-at-end-after-node-config]
+[fixture: agentflow/directives/unclosed-directive-at-end-of-second-line]
+[fixture: flowchart/directives/unclosed-directive-joins-line-that-opens-block]
 
 `participant A@{ "style": "x:#y" };participant C%%{init: {}`、行送り、U+2029、
 `;participant D` は、行の規則にとって 1 行で、`participant C` を別の行に移すと、

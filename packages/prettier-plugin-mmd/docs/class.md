@@ -1950,7 +1950,8 @@ directives/ignored-semicolon-next-to-another-kept]
 A directive with a free-text argument that is not closed runs to the end of the
 text, unless a U+2028 or U+2029 stops it first (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)),
-and the `;` after it is part of it: the lines it joins are printed as written.
+and the `;` after it is part of it: the lines it joins are printed as written
+where they open no block.
 
 [fixture: directives/semicolon-after-unclosed-directive-kept] [fixture:
 directives/semicolon-on-next-line-after-unclosed-directive-kept] [fixture:

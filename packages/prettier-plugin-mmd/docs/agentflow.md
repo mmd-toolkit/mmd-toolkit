@@ -5027,7 +5027,7 @@ the first stands at the first column and the second is indented, whichever of a
 directive and an empty description block each is, since the first leaves an
 empty line. Where the first ends with a directive that is not closed, that
 directive takes the line feed, so the two are one line, which is printed as
-written after its start (see
+written after its start where it opens no `flow` or `global` (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 That line starts at the first column where it holds only directives and empty
 description blocks. Where it holds something else too, it is indented as the
