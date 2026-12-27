@@ -36,6 +36,7 @@ import {
   lineEndOf,
   lineStartOf,
   splitsClosing,
+  printedIgnoredSemicolonsOf,
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
@@ -75,6 +76,8 @@ import {
   findTriviaAt,
   isInlineWhitespace,
   isSpaceOrTab,
+  skipBlanks,
+  isLineSeparator,
   isWhitespace,
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
@@ -1677,8 +1680,20 @@ export function printBlock<Statement extends Positioned>(
   function staysAfterStretch(stretch: Stretch, last: Statement): boolean {
     const after = findStatementAfter(source, rules.printedEnd(last))
     if (after !== undefined) {
+      // A `;` that the printed lines ignore and a directive after the statement
+      // do not part it from the closing, which may then go to a line of its
+      // own.
       let content = after
-      while (isWhitespace(source.text[content])) content++
+      for (;;) {
+        const directive = findClosedDirectiveRangeStartingAt(source, content)
+        if (directive !== undefined) content = directive[1]
+        else if (
+          isWhitespace(source.text[content]) ||
+          printedIgnoredSemicolonsOf(source).has(content)
+        )
+          content++
+        else break
+      }
       if (content === bounds.end && !bounds.isTopLevel) {
         return findClosingJoin(stretch.end, true) !== null
       }
@@ -1791,7 +1806,7 @@ export function printBlock<Statement extends Positioned>(
   function findTailEnd(from: number, to: number): number {
     let end = to
     for (let at = to; at > from; at--) {
-      if (isSpaceOrTab(source.text[at - 1])) continue
+      if (isWhitespaceWithinLine(source.text[at - 1])) continue
       if (
         findTokenStartingAt(source, at - 1)?.value !== ";" ||
         source.ignoredSemicolons.has(at - 1) ||
@@ -1806,7 +1821,8 @@ export function printBlock<Statement extends Positioned>(
   /**
    * The start of the first directive in `[from, to)` that takes a space before
    * it at the end of a line split after `last`: only `;`, spaces, and tabs
-   * stand before it in the range, and only directives follow it.
+   * stand before it in the range, and only directives follow it, with any
+   * whitespace of the line, which the printed line drops at its end.
    */
   function findSplitLineEndDirective(
     from: number,
@@ -1819,7 +1835,12 @@ export function printBlock<Statement extends Positioned>(
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     let rest = directive?.[1] ?? position
     for (;;) {
-      rest = skipSpacesAndTabs(source, rest)
+      rest = skipBlanks(
+        source,
+        rest,
+        source.text.length,
+        isWhitespaceWithinLine,
+      )
       // A `;` that the line does not keep, or that the line rule ignores after the
       // directives, is dropped, and ends nothing.
       if (
@@ -2966,6 +2987,11 @@ function skipSpacesAndTabs(source: Source, offset: number): number {
   let position = offset
   while (isSpaceOrTab(source.text[position])) position++
   return position
+}
+
+/** Whether a character is whitespace other than LF and CR, also U+2028 and U+2029. */
+function isWhitespaceWithinLine(character: string): boolean {
+  return isInlineWhitespace(character) || isLineSeparator(character)
 }
 
 /**
