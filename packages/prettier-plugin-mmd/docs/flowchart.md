@@ -6521,8 +6521,9 @@ joins a vertex or a subgraph inside it to one outside it. A subgraph has no
 direction of its own here where the first subgraph with its id, in the order of
 their `end`, has no `direction` statement, whatever a later one with that id
 holds: the pinned mermaid.js takes the direction of the first one, and a later
-one adds only its members. A subgraph that holds its own id at any depth, as a
-nested subgraph or a vertex with that id which no earlier subgraph has, is an
+one adds only its members. A subgraph that holds at any depth a member with its
+own id which no earlier subgraph has (a nested subgraph, a vertex, or another
+member that the specification counts, such as the value of an `accTitle`) is an
 exception: it has no direction of its own only where no subgraph with its id has
 a `direction` statement, since the versions that draw such a figure draw it the
 same with `TB` and with `TD`, and the others reject both. So the header stays as
@@ -6570,6 +6571,8 @@ direction/header-tb-subgraph-own-direction] [fixture:
 direction/header-tb-subgraph-holding-its-id-with-direction] [fixture:
 direction/header-tb-subgraph-holding-its-id-deeper-with-direction] [fixture:
 direction/header-tb-subgraph-holding-a-vertex-of-its-id-with-direction]
+[fixture:
+direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 [fixture: direction/header-tb-subgraph-holding-its-id-without-direction-kept]
 [fixture: direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept]
 [fixture: direction/header-tb-later-subgraph-with-a-direction-kept] [fixture:

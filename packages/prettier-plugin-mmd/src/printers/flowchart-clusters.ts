@@ -81,8 +81,8 @@ export function hasSubgraphWithoutOuterLink(
   return clusters.some((cluster) => {
     if (cluster.members.length === 0 || !undirected.has(cluster.id))
       return false
-    // Of the versions that count only 12.3.0 draws a subgraph that holds its
-    // own id, and it draws the header `TD` and `TB` alike: there a `direction`
+    // The versions that draw a subgraph that holds its own id draw it alike with
+    // the header `TD` and `TB`, and the others reject both: there a `direction`
     // statement of any subgraph with the id counts.
     if (cluster.directions.length > 0 && holdsItself.has(cluster.id))
       return false
@@ -195,8 +195,9 @@ function idsWithoutDirection(
 }
 
 /**
- * The ids of the subgraphs that hold their own id at any depth, as a nested
- * subgraph or a vertex, unless an earlier subgraph has it.
+ * The ids of the subgraphs that hold their own id at any depth, as any member
+ * that the specification counts (a nested subgraph, a vertex, the value of an
+ * accessibility statement), unless an earlier subgraph has it.
  */
 function idsHoldingThemselves(
   clusters: readonly Cluster[],

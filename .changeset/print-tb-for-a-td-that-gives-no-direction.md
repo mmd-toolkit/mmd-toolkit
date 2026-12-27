@@ -2,6 +2,5 @@
 "prettier-plugin-mmd": patch
 ---
 
-Print `direction TD` as `direction TB` everywhere that it does not set the
-direction of its `subgraph` or `flow`. A `direction TD` before a `direction LR`
-of the same `subgraph` stayed `TD` in some diagrams.
+Print a `direction TD` before a `direction LR` statement of the same `subgraph`
+or `flow` as `direction TB`; in some diagrams it stayed `direction TD`.

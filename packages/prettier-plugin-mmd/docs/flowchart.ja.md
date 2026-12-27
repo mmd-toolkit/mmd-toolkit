@@ -6732,8 +6732,9 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 固定版の mermaid.js は最初のものの向きを取り、
 後の subgraph はメンバーを足すだけだからです。
 自分の id を何段目かに持つ subgraph は例外です。
-同じ id の入れ子の subgraph か頂点で、
-前の subgraph が持っていないものを持つ場合がそうです。
+前の subgraph が持っていない、
+同じ id のメンバーを持つ場合がそうです（入れ子の subgraph、頂点、
+`accTitle` の値のような、仕様が数えるほかのメンバー）。
 そのような subgraph に自分の向きがないのは、
 同じ id のどの subgraph にも `direction` の文がないときだけです。
 その図を描く版は `TB` と `TD` で同じに描き、
@@ -6789,6 +6790,8 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 [fixture: direction/header-tb-subgraph-holding-its-id-deeper-with-direction]
 [fixture:
 direction/header-tb-subgraph-holding-a-vertex-of-its-id-with-direction]
+[fixture:
+direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 [fixture: direction/header-tb-subgraph-holding-its-id-without-direction-kept]
 [fixture: direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept]
 [fixture: direction/header-tb-later-subgraph-with-a-direction-kept]
