@@ -6783,6 +6783,16 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  classDef c fill:#f00; direction\n    BT;\u2029[direction TB]\n  A ||--o{ B : x\n",
   ],
   [
+    "U+2028 after the value on a later line, before a `direction` with a value that is tried first, in an ER diagram",
+    "erDiagram\ndirection\nLR\u2028direction TB\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028direction TB\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2029 past a `direction` with a value that is tried first on the line of the value, in an ER diagram",
+    "erDiagram\ndirection\nLR direction\u2029TB\nA ||--o{ B : x\n",
+    "erDiagram\n  direction\n    LR direction\u2029TB\n  A ||--o{ B : x\n",
+  ],
+  [
     "U+2028 in a direction line before a `%%` line that is printed as a comment, in an ER diagram",
     "erDiagram\ndirection LR\u2028[direction TB]\naccDescr {\na} %% direction LR\nA ||--o{ B : x\n",
     "erDiagram\n  direction LR\u2028[direction TB]\n  accDescr: a\n  %% direction LR\n  A ||--o{ B : x\n",
@@ -6791,6 +6801,16 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 in a direction line before a `%%` line that stays on its line, in an ER diagram",
     "erDiagram\ndirection LR\u2028[direction TB]\naccDescr {a} %% direction LR\nA ||--o{ B : x\n",
     "erDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  A ||--o{ B : x\n",
+  ],
+  [
+    "ER: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive",
+    "erDiagram\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
+    "erDiagram\n  accDescr%%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
+  ],
+  [
+    "ER: moves a %% direction statement with a directive and U+2028 before its line break off the line of an empty attribute block",
+    "erDiagram\nA {\n} %% direction %%{c}%%\u2028\nTB\n",
+    "erDiagram\n  A {}\n  %% direction %%{c}%%\u2028 TB\n",
   ],
   [
     "U+2028 between two attributes, before a `;` after the closing brace that a space would have the line rule ignore",
@@ -7835,6 +7855,16 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirementDiagram\n  classDef c fill:#f00; direction\n    BT;\u2029[direction TB]\n  element a {\n  }\n",
   ],
   [
+    "requirement: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in a requirement diagram",
+    "requirementDiagram\ndirection\nLR\u2028direction TB\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028direction TB\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2029 past a `direction` with a value that is tried first on the line of the value, in a requirement diagram",
+    "requirementDiagram\ndirection\nLR direction\u2029TB\nelement a {\n}\n",
+    "requirementDiagram\n  direction\n    LR direction\u2029TB\n  element a {\n  }\n",
+  ],
+  [
     "requirement: U+2028 in a direction line before a `%%` line that is printed as a comment, in a requirement diagram",
     "requirementDiagram\ndirection LR\u2028[direction TB]\naccDescr {\na} %% direction LR\nelement a {\n}\n",
     "requirementDiagram\n  direction LR\u2028[direction TB]\n  accDescr: a\n  %% direction LR\n  element a {\n  }\n",
@@ -7843,6 +7873,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirement: U+2028 in a direction line before a `%%` line that stays on its line, in a requirement diagram",
     "requirementDiagram\ndirection LR\u2028[direction TB]\naccDescr {a} %% direction LR\nelement a {\n}\n",
     "requirementDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive",
+    "requirementDiagram\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
+    "requirementDiagram\n  accDescr%%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
   ],
   [
     "U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram",
@@ -55501,6 +55536,11 @@ describe("a direction line that starts with %% after another statement on its li
       "erDiagram\n  A {\n    string x\n  } %% direction LR\n",
     ],
     [
+      "ER: finds the direction lines where a description with U+2028 follows an empty block with a directive",
+      "erDiagram\nA {%%{b}%%\n} %% direction LR\naccDescr {\u2028d;} %% direction LR\n",
+      "erDiagram\n  A {%%{b}%%}\n  %% direction LR\n  accDescr {\u2028d;} %% direction LR\n",
+    ],
+    [
       "ER: keeps a direction line that starts with %% after a name with U+2028",
       "erDiagram\nA\u2028B %% direction LR\n",
       "erDiagram\n  A\u2028B %% direction LR\n",
@@ -55659,6 +55699,16 @@ describe("a direction line that starts with %% after another statement on its li
       "ER: keeps a direction line that starts with %% where the line before is printed as written",
       "erDiagram\ndirection LR\u2028[direction TB]\u2028%% c\nX\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
       "erDiagram\n  direction LR\u2028[direction TB]\u2028%% c\nX\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "ER: keeps a direction line that starts with %% where the direction line before stands on a line that starts with U+2028",
+      "erDiagram\n\u2028A direction\nLR direction TB\nB {\n} %% direction TB\n",
+      "erDiagram\n  \u2028A direction\nLR direction TB\n  B {\n  } %% direction TB\n",
+    ],
+    [
+      "ER: puts a direction line that starts with %% on a line of its own where it gives the value of a direction line on a line that starts with U+2028",
+      "erDiagram\n\u2028A direction\nLR direction TB\nB {\n} %% direction LR\n",
+      "erDiagram\n  \u2028A direction\nLR direction TB\n  B {}\n  %% direction LR\n",
     ],
     [
       "requirement: keeps a direction line that starts with %% where the line before is printed as written",
@@ -56681,6 +56731,16 @@ const blockOpenings: readonly (readonly [string, string, string])[] = [
     "classDiagram\n  class A {\u2028%% c\n   +x\n  }\n",
   ],
   [
+    "state: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive",
+    "stateDiagram-v2\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
+    "stateDiagram-v2\n  accDescr%%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
+  ],
+  [
+    "state: keeps a %% direction statement over lines on a line with U+2028 after a description block",
+    "stateDiagram-v2\ndirection LR\naccDescr %%{b}%%\n{} %% direction\nLR\u2028direction TB\n",
+    "stateDiagram-v2\n  direction LR\n  accDescr %%{b}%%\n{} %% direction\nLR\u2028direction TB\n",
+  ],
+  [
     "class: a namespace opening before a comment region",
     "classDiagram\nnamespace   N {\u2029%% c\nclass B\n}\n",
     "classDiagram\n  namespace N {\u2029%% c\nclass B\n  }\n",
@@ -57027,6 +57087,15 @@ describe("a directive that touches the colon of an accessibility line of a use c
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
+  })
+})
+
+describe("a data block of a statement kept whole for a comment after a line separator", () => {
+  it("sequence: a hash comment after a data block kept for a comment after U+2028", async () => {
+    await expectKept(
+      "sequenceDiagram\nparticipant\u2028%% e\n A@{\nstyle} as x:# y;\n",
+      "sequenceDiagram\n  participant\u2028%% e\n A@{\nstyle} as x:# y;\n",
+    )
   })
 })
 

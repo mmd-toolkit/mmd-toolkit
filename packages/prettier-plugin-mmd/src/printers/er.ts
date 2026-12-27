@@ -51,6 +51,7 @@ import {
   isDroppedSemicolon,
   joinsIntoUnreadDirectionLine,
   lineStartOf,
+  withDirectionBreaks,
 } from "./kept-lines.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import { narrowPath } from "./paths.ts"
@@ -150,7 +151,11 @@ export function printEr(
   return printLine(
     source,
     options,
-    layoutErStatement(source, classified.statement, node.range[1], depth > 1),
+    withDirectionBreaks(
+      source,
+      classified.statement,
+      layoutErStatement(source, classified.statement, node.range[1], depth > 1),
+    ),
     depth,
   )
 }

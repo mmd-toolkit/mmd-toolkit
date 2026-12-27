@@ -51,6 +51,7 @@ import {
   gapEndsTildeWord,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
+import { findNodes, readOnce } from "./collections.ts"
 import type { Source } from "./source.ts"
 import { isWordKeptAfterNumber, printedToken } from "./spelling.ts"
 import {
@@ -64,6 +65,7 @@ import {
   printsEveryColonSpaced,
 } from "./statement-rules.ts"
 import {
+  findFirstIndex,
   findStructuralToken,
   previousRead,
   findTokenEndingBefore,
@@ -171,6 +173,9 @@ export function hasAttributeBlock(
  *   it, so in the joined line it can ignore another `;` than it does in each of
  *   the two lines (`spansLinesThatCannotJoin`, the one decision about joining
  *   lines; common.md, The `style` and `classDef` lines).
+ * - A direction line takes the whole line that it stands on, so one that stays
+ *   on the line of the `}` would take the entity with it once the two lines are
+ *   one (diagrams/er.md, The statement context).
  * - The oldest versions that count read the text after a `~` in an attribute
  *   block with a rule that takes the longer, the longer the line is, so a line
  *   that stays as written and holds such a `~` before the `{` could become one
@@ -190,9 +195,30 @@ export function keepsEmptyBlockLines(
   return (
     spansLinesThatCannotJoin(source, opening.range[0], closing.range[1]) ||
     gapEndsTildeWord(source, opening.range[1], closing.range[0]) ||
+    keepsDirectionLineAfter(source, closing) ||
     (isErLineKept(source, opening.range[0]) &&
       holdsAttributeTildeBefore(source, opening.range[0]))
   )
+}
+
+/** Where the direction statements of an ER diagram start, in source order. */
+const findDirectionStarts = readOnce((diagram) =>
+  findNodes(diagram, (node) => node.type === "ErDirectionStatement").map(
+    ({ range }) => range[0],
+  ),
+)
+
+/**
+ * Whether a direction line follows the `}` `closing` on its line and stays
+ * there, the line being one that is kept.
+ */
+function keepsDirectionLineAfter(source: Source, closing: Token): boolean {
+  if (!isErLineKept(source, closing.range[0])) return false
+  const starts = findDirectionStarts(source.root)
+  const next = starts.at(
+    findFirstIndex(starts, (start) => start >= closing.range[1]),
+  )
+  return next !== undefined && next < lineEndOf(source, closing.range[0])
 }
 
 /**
