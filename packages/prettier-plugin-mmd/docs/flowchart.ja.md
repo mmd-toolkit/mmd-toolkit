@@ -518,6 +518,8 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 そのほかの場合でも、ブロックを `accDescr:` の形に書くことや、
 ブロックの後で行を終えることで、行の規則が無視する `;` が変わるときは、
 波かっこを残します。
+ただし、そうして変わる `;` が、下で述べる、
+行を分けるときに印字しないものだけなら除きます。
 `click` の後のように行の文が 1 行にまとまったままで、
 その行から `end` を移さないときは、
 行の残りはほかの行と同じように空白を整えます。
@@ -528,7 +530,19 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 
 [fixture: statements-one-per-line/arrows-spaced-beside-description-in-braces]
 
-そのようなブロックの後で行を分けるとき、書かれた行で規則が無視し、
+そのような行で、`{` の前か文の前にディレクティブのあるブロックは、
+まとめて判定します。
+`A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` では、
+1 つ目の説明の後で行を終えると、mermaid.js が最後の `;` を読むようになり、
+`accDescr:` の形にした 2 つ目の説明がそれを文に取り込みます。
+そのため両方とも波かっこを残し、矢印の前後には空白を入れます。
+間に `C-->D;` のような文があっても同じです。
+
+[fixture: statements-one-per-line/two-blocks-beside-arrow-kept-in-braces]
+[fixture: statements-one-per-line/swimlane-two-blocks-beside-arrow-kept-in-braces]
+[fixture: statements-one-per-line/statement-between-blocks-kept-in-braces]
+
+`accDescr:` の形に書くブロックの後で行を分けるとき、書かれた行で規則が無視し、
 分けた行では読まれる `;` は、エンティティの名前との間に空白かタブがあれば、
 印字しません。
 その空白がなくなると、`;` がエンティティを終えるからです。

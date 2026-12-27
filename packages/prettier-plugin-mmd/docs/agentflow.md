@@ -2924,6 +2924,13 @@ written, also with a directive before the opening brace.
 kept-lines/block-opening-gap] [fixture:
 kept-lines/block-opening-gap-before-brace-directive]
 
+As in [a flowchart](./flowchart.md#statements-one-per-line), the blocks of such
+a line that have a directive before their `{` or their text are decided
+together. `A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` keeps the
+braces of both blocks, and the arrow is spaced.
+
+[fixture: kept-lines/two-blocks-beside-arrow-kept-in-braces]
+
 When `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` stands on a line
 below the `global` header, printing `B:[#z]` makes the line rule ignore the last
 `;`, so the line ends in `accDescr: d;`. At the top level, after

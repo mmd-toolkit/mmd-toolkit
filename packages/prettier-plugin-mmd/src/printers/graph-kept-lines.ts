@@ -1,5 +1,8 @@
 import {
+  addBlockRewrite,
+  decideSemicolons,
   descriptionFormOf,
+  type DescriptionLine,
   isEmptyStatementInBlock,
   readDescriptionBlock,
 } from "./accessibility-form.ts"
@@ -791,6 +794,7 @@ function breaksChangeGraphSemicolons(
   layouts: ReadonlyMap<GraphStatement, AtomLayout>,
   protectedGaps: ReadonlySet<number>,
   kept: GraphKeptLines<GraphStatement>,
+  editsOnSplitLine: GraphLayouts<GraphStatement>["editsOnSplitLine"],
 ): boolean {
   if (!kept.joined.has(line)) return false
   const printed = new Map(
@@ -805,6 +809,7 @@ function breaksChangeGraphSemicolons(
     statements,
     printed,
     kept,
+    editsOnSplitLine,
   )
   const breaks = kept.splitClosings
     .filter((start) => lineStartOf(source, start) === line)
@@ -1245,6 +1250,11 @@ export interface GraphLayouts<Statement extends GraphStatement> {
     from: number,
     to: number,
   ) => boolean
+  /**
+   * The starts of the joined lines whose blocks that need their `:` before
+   * layout stay as written (see `keepsBraces`).
+   */
+  readonly bracedLines: (source: Source) => ReadonlySet<number>
   /** Printing a block with a colon replaces its own layout. */
   readonly editsBefore: (source: Source, offset: number) => readonly TextEdit[]
   /**
@@ -1281,6 +1291,8 @@ export interface MemberSpacing {
 interface JoinedGraphLines {
   readonly layouts: Map<GraphStatement, AtomLayout>
   readonly edits: Map<number, readonly TextEdit[]>
+  /** The lines whose blocks stay as written (see `keepsBraces`). */
+  readonly braced: ReadonlySet<number>
   /** The closings that start a new line. */
   readonly splitClosings: readonly number[]
   readonly spacing: Map<number, MemberSpacing>
@@ -1302,6 +1314,7 @@ export function graphStatementLayout<
     nested: boolean,
     read?: ReadonlySet<number>,
   ) => AtomLayout,
+  editsOnSplitLine: GraphLayouts<Statement>["editsOnSplitLine"],
 ): GraphLayouts<Statement> {
   const bySource = new WeakMap<Source, JoinedGraphLines>()
 
@@ -1373,6 +1386,7 @@ export function graphStatementLayout<
         layouts,
         kept,
         others,
+        editsOnSplitLine,
       )
       staying.delete(line)
       if (
@@ -1385,6 +1399,7 @@ export function graphStatementLayout<
             layouts,
             decision.protectedGaps,
             kept,
+            editsOnSplitLine,
           ))
       )
         return decision
@@ -1401,6 +1416,7 @@ export function graphStatementLayout<
           layouts,
           { ...kept, splitClosings },
           others,
+          editsOnSplitLine,
         ),
         blocked: decision.movesChangeMembers,
       }
@@ -1408,6 +1424,7 @@ export function graphStatementLayout<
     const splitClosings = kept.splitClosings.filter(
       (offset) => !staying.has(lineStartOf(source, offset)),
     )
+    const braced = new Set<number>()
     for (const [line, members] of lines) {
       const decision = decisions.get(line)!
       for (const gap of decision.protectedGaps) protectedGaps.add(gap)
@@ -1421,13 +1438,15 @@ export function graphStatementLayout<
         }
       }
       if (decision.edits !== undefined) edits.set(line, decision.edits)
-      const { styles, gaps, colons } = findEditsOnLine(
+      const { styles, gaps, colons, leavesBlock } = findEditsOnLine(
         source,
         line,
         members,
         layouts,
         { ...kept, splitClosings },
+        editsOnSplitLine,
       )
+      if (leavesBlock) braced.add(line)
       const { effect } = decision
       if (effect.lost.length > 0 || effect.gained.length > 0) {
         spacing.set(line, {
@@ -1453,7 +1472,7 @@ export function graphStatementLayout<
       const layout = layoutOf(source, item, inside, read)
       layouts.set(item, protect(source, layout, protectedGaps))
     }
-    const result = { layouts, edits, splitClosings, spacing }
+    const result = { layouts, edits, braced, splitClosings, spacing }
     bySource.set(source, result)
     return result
   }
@@ -1494,6 +1513,7 @@ export function graphStatementLayout<
       members,
       layouts,
       kept,
+      editsOnSplitLine,
     )
     return editsChangeIgnoredSemicolons(source, from, [
       ...styles,
@@ -1508,6 +1528,8 @@ export function graphStatementLayout<
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
     blockKeptLines,
+    editsOnSplitLine,
+    bracedLines: (source) => joinedLines(source).braced,
     changesSemicolons: (source, line, edits) =>
       changesGraphSemicolons(source, line, edits, keptLinesOf(source)),
     spacingChangesIgnored,
@@ -1536,6 +1558,61 @@ interface EditsOnLine {
   readonly leavesBlock: boolean
 }
 
+/**
+ * Whether the blocks that start on a joined line and need their `:` before
+ * layout stay as written: together, their rewrites would change how the `;` of
+ * the line are read. The layouts space the line. A line that they move a
+ * closing from is not left so, as that break would leave the blocks for the
+ * next formatting to rewrite (docs/flowchart.md, Statements one per line).
+ */
+function keepsBraces(
+  source: Source,
+  line: number,
+  statements: readonly GraphStatement[],
+  kept: GraphKeptLines<GraphStatement>,
+  editsOnSplitLine: GraphLayouts<GraphStatement>["editsOnSplitLine"],
+): boolean {
+  if (
+    !kept.joined.has(line) ||
+    kept.splitClosings.some((start) => lineStartOf(source, start) === line)
+  )
+    return false
+  const changes: DescriptionLine = {
+    spacing: [],
+    rewrites: [],
+    start: line,
+    decided: line,
+  }
+  for (const statement of statements) {
+    if (lineStartOf(source, statement.range[0]) !== line) continue
+    const form = descriptionFormOf(source, statement, changes.start, kept)
+    if (form === undefined) continue
+    addBlockRewrite(source, line, changes, statement, form, editsOnSplitLine)
+  }
+  const end = lineEndOf(source, line)
+  decideSemicolons(source, changes, end, end, editsOnSplitLine)
+  const { rewrites, semicolon } = changes
+  const broken = rewrites.some(({ replacement }) => replacement === "\n")
+  if (
+    (semicolon !== undefined || broken) &&
+    changesGraphSemicolons(source, line, rewrites, kept)
+  )
+    return true
+  // A break can let mermaid.js read the `;` after a later block, which would
+  // then be a part of the text that the block takes after its `:`.
+  return (
+    broken &&
+    semicolon?.mustStayIgnored === true &&
+    editsChangeSemicolons(
+      source,
+      line,
+      rewrites,
+      (offset) => offset === semicolon.offset,
+      () => false,
+    )
+  )
+}
+
 /** The changes that the layouts make on the line from `line`. */
 function findEditsOnLine(
   source: Source,
@@ -1543,6 +1620,7 @@ function findEditsOnLine(
   statements: readonly GraphStatement[],
   layouts: ReadonlyMap<GraphStatement, AtomLayout>,
   kept: GraphKeptLines<GraphStatement>,
+  editsOnSplitLine: GraphLayouts<GraphStatement>["editsOnSplitLine"],
 ): EditsOnLine {
   const styles: TextEdit[] = []
   const gaps: TextEdit[] = []
@@ -1553,13 +1631,11 @@ function findEditsOnLine(
   let printedStart = line
   let block: GraphStatement | undefined
   let leavesBlock = false
+  const braced = keepsBraces(source, line, statements, kept, editsOnSplitLine)
   for (const statement of statements) {
     const form = descriptionFormOf(source, statement, printedStart, kept)
-    // A block whose rewrite changes the reading of the line stays as written,
-    // and the rest of the line is spaced around it.
-    const staysAsWritten =
-      form?.print === "rewrite" &&
-      changesGraphSemicolons(source, line, form.edits, kept)
+    // A block that stays as written is spaced around, as other statements are.
+    const staysAsWritten = braced && form?.print === "rewrite"
     leavesBlock ||= staysAsWritten
     if (form !== undefined && !staysAsWritten) {
       appendItems(colons, form.edits)
@@ -1796,6 +1872,7 @@ function protectJoinedLine(
   layouts: ReadonlyMap<GraphStatement, AtomLayout>,
   kept: GraphKeptLines<GraphStatement>,
   others: readonly MemberEffect[],
+  editsOnSplitLine: GraphLayouts<GraphStatement>["editsOnSplitLine"],
 ): LineDecision {
   const { styles, gaps, colons, block, leavesBlock } = findEditsOnLine(
     source,
@@ -1803,6 +1880,7 @@ function protectJoinedLine(
     statements,
     layouts,
     kept,
+    editsOnSplitLine,
   )
   const accessibility = statements.find(isAccessibilityLineStatement)
   // A block printed with a colon replaces its own layout. Its other
