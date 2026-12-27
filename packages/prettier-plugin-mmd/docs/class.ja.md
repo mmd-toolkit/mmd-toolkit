@@ -2297,6 +2297,17 @@ printer が別の行に置くので、その行の名前は数えません。
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted]
 [fixture: quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
+ここでの行は、印字した後の行です。
+namespace の `{` より後にある同じ行の名前は、その `{` から後で判断します。
+名前と namespace の `}` の間のディレクティブは別の行に印字するので、
+バッククォートを残しません。
+``namespace `A` { %%{init: {}}%% class `B` }`` は、
+namespace の中に `%%{init: {}}%% class B` と印字します。
+
+[fixture: quotes/name-after-a-namespace-brace-and-a-directive]
+[fixture: quotes/name-before-a-namespace-brace-with-a-directive]
+[fixture: quotes/name-after-a-namespace-brace-with-a-semicolon-kept]
+
 `direction` で終わる名前と、`TB`、`BT`、`RL`、`LR` で始まる名前も、
 バッククォートを保ちます。
 字句解析器は、`direction`、空白（改行も含みます）、向きの名前を 1 行として読み、

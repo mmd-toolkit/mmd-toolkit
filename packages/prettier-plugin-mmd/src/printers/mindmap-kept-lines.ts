@@ -3,6 +3,7 @@ import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
 } from "./kept-lines.ts"
+import { findNodeLineStart } from "./indentation-lines.ts"
 import { findLeadingDirectiveRuns } from "./mindmap-layout.ts"
 import type { Source } from "./source.ts"
 import { lineStartOf } from "./kept-lines.ts"
@@ -33,6 +34,26 @@ export function findMindmapKeptLines(source: Source): KeptLines {
   }
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/** The node lines of each source that start with a directive. */
+const directiveNodeLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * Where the lines of the nodes that start with a directive begin: at a line feed,
+ * or at a separator that ends a diagram comment (see `findNodeLineStart`).
+ */
+export function findDirectiveNodeLines(source: Source): ReadonlySet<number> {
+  let lines = directiveNodeLinesBySource.get(source)
+  if (lines === undefined) {
+    lines = new Set(
+      [...findLeadingDirectiveRuns(source).values()].map((run) =>
+        findNodeLineStart(source, run.start),
+      ),
+    )
+    directiveNodeLinesBySource.set(source, lines)
+  }
+  return lines
 }
 
 /**

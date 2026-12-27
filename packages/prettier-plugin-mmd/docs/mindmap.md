@@ -1259,6 +1259,19 @@ comment-ps-semicolon-after] [test: mindmap: comment-ls-semicolon-both] [test:
 mindmap: icon-comment-ps-kept] [test: mindmap: selected-comment-ps-wide] [test:
 mindmap: selected-comment-ls-zero] [test: mindmap: icon-comment-ls-tabs]
 
+The quotes of a node on either side of the separator are judged on its printed
+line. A `;` or a directive elsewhere on the line of the source keeps none of
+them where the printed line holds no `;` outside a closed directive and starts
+with no directive: `mindmap`, then `R[x] %% style:#x;`, U+2028, and ` a["y"]`,
+prints `a[y]` on a line after the comment.
+
+[test: mindmap: quoted-text-after-ignored-semicolon-ls] [test: mindmap:
+quoted-text-before-ps-and-semicolon-line] [test: mindmap:
+quoted-text-after-directive-line-ls] [test: mindmap:
+quoted-text-beside-closed-directive-semicolon] [test: mindmap:
+quoted-text-kept-by-semicolon-after-ls] [test: mindmap:
+quoted-text-kept-by-directive-after-ls]
+
 A directive at the start of the line after the separator is the directive of a
 line like any other (see [Directives](#directives)): the line is printed as
 written from the directive, and the printer decides the whitespace before it.

@@ -1312,6 +1312,20 @@ mermaid.js が読まないのもほかの文字と同じです。
 [test: mindmap: selected-comment-ps-wide]
 [test: mindmap: selected-comment-ls-zero] [test: mindmap: icon-comment-ls-tabs]
 
+区切りの前後のノードの引用符は、そのノードを印字した行で判断します。
+印字した行に閉じたディレクティブの外の `;` がなく、
+ディレクティブで始まらなければ、元の行のほかの所の `;` やディレクティブは、
+引用符を残しません。
+`mindmap` に続く `R[x] %% style:#x;`、U+2028、` a["y"]` は、
+コメントの次の行に `a[y]` と印字します。
+
+[test: mindmap: quoted-text-after-ignored-semicolon-ls] [test: mindmap:
+quoted-text-before-ps-and-semicolon-line] [test: mindmap:
+quoted-text-after-directive-line-ls] [test: mindmap:
+quoted-text-beside-closed-directive-semicolon] [test: mindmap:
+quoted-text-kept-by-semicolon-after-ls] [test: mindmap:
+quoted-text-kept-by-directive-after-ls]
+
 区切り文字の後ろの行頭にあるディレクティブは、
 他の行と同じ行頭のディレクティブです（[ディレクティブ](#ディレクティブ)
 を参照）。

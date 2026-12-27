@@ -17970,6 +17970,20 @@ quadrant/quotes/texts-that-need-quotes] [fixture:
 quadrant/quotes/texts-before-a-directive] [fixture:
 quadrant/quotes/texts-before-a-semicolon]
 
+In an architecture diagram, a gitGraph, and a Wardley map, a `;` or a `%%`
+between the header and a first statement on its line keeps none of the quotes of
+that statement: in `gitGraph %%{init: {}}%% branch "a"`, where the directive and
+the statement are printed on lines of their own, the branch is printed
+`branch a`. A `%%` comment after the statement on its line keeps them.
+
+[fixture: architecture/quotes/label-after-header-directive] [fixture:
+architecture/quotes/label-after-header-directive-over-lines] [fixture:
+architecture/quotes/label-after-header-directive-before-a-comment-kept]
+[fixture: gitgraph/quotes/reference-after-header-directive] [fixture:
+gitgraph/quotes/reference-after-header-directive-with-semicolon] [fixture:
+wardley/names-and-quotes/name-after-header-directive] [fixture:
+wardley/names-and-quotes/stage-names-after-header-directive]
+
 The inputs of the conformance corpus that are counted for a diagram type are
 those that mermaid.js accepts, that no declared divergence makes it read
 otherwise than the specification does, and whose formatted text changes when the

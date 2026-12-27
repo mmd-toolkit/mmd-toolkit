@@ -28,10 +28,14 @@ import {
   lineStartOf,
   findKeptBreaks,
 } from "./kept-lines.ts"
+import { findNodeLineEnd, findNodeLineStart } from "./indentation-lines.ts"
 import { shortestNumber } from "./number-form.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
-import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
+import {
+  findDirectiveNodeLines,
+  findMindmapKeptLines,
+} from "./mindmap-kept-lines.ts"
 import {
   findRequirementKeptLines,
   findRequirementPercentDirectionLines,
@@ -1786,30 +1790,96 @@ function keptLinesOfSource(source: Source): KeptLines | null {
  * keeps whole, because of a `;` or a number that the lexer reads with what
  * follows: the characters that touch a text stay there, and a text without
  * quotes could join them into one name. A diagram type without a function of
- * its own is told by a `;` or a `%%` on the line. A line that mermaid.js reads
- * together with the next one, because a comment region or a directive that is
- * not closed removes a line feed of it, is one too: it is printed as written,
- * and a quote that comes between a U+2028 and a comment would make the comment
- * text.
+ * its own is told by a `;` or a `%%` on the printed line (see
+ * `findUnkeptPrintedLine`).
+ * A line that mermaid.js reads together with the next one, because a comment
+ * region or a directive that is not closed removes a line feed of it, is one
+ * too: it is printed as written, and a quote that comes between a U+2028 and a
+ * comment would make the comment text.
  */
 function isKept(source: Source, offset: number): boolean {
   const kept = keptLinesOfSource(source)
   const line = lineStartOf(source, offset)
   return (
     (kept === null
-      ? holdsSemicolonOrPercents(
-          source,
-          line,
-          lineEndOf(source, offset),
-          offset,
-        )
-      : (kept.joined.has(line) &&
+      ? holdsSemicolonOrPercents(source, findUnkeptPrintedLine(source, offset))
+      : ((kept.joined.has(line) &&
           !(
             kept.ownIndentation?.has(line) !== true &&
             keptForDirectiveSemicolons(source, line, offset)
           )) ||
-        kept.verbatim.has(line)) || joinsNextLine(source, offset)
+          kept.verbatim.has(line)) &&
+        !isSplitFromKeptLine(source, offset)) || joinsNextLine(source, offset)
   )
+}
+
+/**
+ * Whether the printed line of `offset` is a part of a kept line of the source
+ * that holds nothing to keep it: a mindmap prints the text after a separator
+ * that ends a comment on a line of its own, also where the line of the source is
+ * kept (docs/mindmap.md, Line separators). A `;` outside a closed directive
+ * keeps such a part, and so does a directive at its start.
+ */
+function isSplitFromKeptLine(source: Source, offset: number): boolean {
+  if (source.root.diagramType !== "mindmap") return false
+  const start = findNodeLineStart(source, offset)
+  const end = findNodeLineEnd(source, offset)
+  return (
+    (start !== lineStartOf(source, offset) ||
+      end !== lineEndOf(source, offset)) &&
+    !findDirectiveNodeLines(source).has(start) &&
+    !withoutClosedDirectives(source, start, end).includes(";")
+  )
+}
+
+/**
+ * The range of the printed line that holds the text at `offset`, in a diagram
+ * type without kept lines. It is the line of the source, cut where the printer
+ * starts or ends another line: at a first statement that follows the header,
+ * which goes on a line after the header and the directives between them unless
+ * its own text keeps it there; after the `{` of a body that stands before the
+ * text and before one that follows it; and, in a class diagram, before the
+ * directives between the text and the `}` of its body.
+ */
+function findUnkeptPrintedLine(source: Source, offset: number): Range {
+  let start = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
+  const diagram = source.root.body
+  const first = "body" in diagram ? diagram.body[0] : undefined
+  if (
+    first !== undefined &&
+    first.range[0] > start &&
+    first.range[0] <= offset &&
+    !startsItsLine(source, first.range[0])
+  )
+    start = first.range[0]
+  for (const token of findTokensBetween(source, start, end)) {
+    if (!isStructural(source, token)) continue
+    if (token.value === "{") {
+      if (token.range[0] > offset) return [start, token.range[0]]
+      start = token.range[1]
+    } else if (
+      token.value === "}" &&
+      token.range[0] > offset &&
+      diagram.type === "ClassDiagram"
+    )
+      return [start, findDirectiveRunStart(source, token.range[0])]
+  }
+  return [start, end]
+}
+
+/**
+ * Where the directives that end at `end`, with the spaces and tabs around them,
+ * start.
+ */
+function findDirectiveRunStart(source: Source, end: number): number {
+  let start = end
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, start)
+    if (directive !== undefined) start = directive.range[0]
+    else if (isSpaceOrTab(source.text[start - 1])) start--
+    else return start
+  }
 }
 
 /**
@@ -1834,31 +1904,27 @@ function keptForDirectiveSemicolons(
 }
 
 /**
- * Whether the line from `start` to `end` holds a `;`, or a `%%` or a directive
- * that does not start a comment line: one after a U+2028 or U+2029, with only
- * whitespace and directives between, stands apart from the text before the
- * character, and the printer puts it on a line of its own. So does the text of
- * a body after its `{`, which the printer puts on lines of its own, for an item
- * that stands before the `{`: the line of the item is the text up to it.
+ * Whether the printed line in `range` holds a `;`, or a `%%` of a comment or a
+ * directive that does not start the line. One also starts a line after a U+2028
+ * or U+2029, with only whitespace and directives between: it stands apart from
+ * the text before the character, and the printer puts it on a line of its own.
  */
 function holdsSemicolonOrPercents(
   source: Source,
-  start: number,
-  end: number,
-  offset: number,
+  [start, end]: Range,
 ): boolean {
-  const brace = findTokensBetween(source, start, end).find(
-    (token) => token.value === "{" && isStructural(source, token),
-  )
-  const limit =
-    brace !== undefined && offset < brace.range[0] ? brace.range[0] : end
-  const text = source.text.slice(start, limit)
+  const text = source.text.slice(start, end)
   if (text.includes(";")) return true
   for (let at = text.indexOf("%%"); at >= 0;) {
     // A directive is read whole: the `%%` that closes it is not a comment.
     const trivia = findTriviaAt(source, start + at)
     const directive = trivia?.type === "Directive" ? trivia : undefined
-    if (!startsItsLine(source, directive?.range[0] ?? start + at)) return true
+    const mark = directive?.range[0] ?? start + at
+    if (
+      !startsItsLine(source, mark) &&
+      textRead(source, start, mark).trim() !== ""
+    )
+      return true
     at = text.indexOf("%%", directive ? directive.range[1] - start : at + 2)
   }
   return false

@@ -2063,6 +2063,16 @@ keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
+A line here is a printed one. A name after the `{` of a namespace on its line is
+judged from that `{`, and the directives between a name and the `}` of its
+namespace are printed on a line of their own, so they keep no backquotes:
+``namespace `A` { %%{init: {}}%% class `B` }`` is printed with
+`%%{init: {}}%% class B` inside the namespace.
+
+[fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
+quotes/name-before-a-namespace-brace-with-a-directive] [fixture:
+quotes/name-after-a-namespace-brace-with-a-semicolon-kept]
+
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR` keeps
 its backquotes too, since the lexer reads `direction`, white space (a line break
 too), and the name of a direction as one line, which a name without backquotes
