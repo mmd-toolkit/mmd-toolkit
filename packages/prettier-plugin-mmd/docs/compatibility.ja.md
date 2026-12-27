@@ -18795,6 +18795,37 @@ mermaid.js は、その行を全体を取る direction の行として読むた�
 [fixture: class/multi-line-statements/title-colon-on-own-line-after-a-directive-joined]
 [fixture: state/composite-states/brace-after-a-directive-before-a-direction-joined]
 
+この読みでは、整形器がそこで行を分けるとき、
+`accDescr` ブロックの `{` がある行は `}` で終わります。
+そのため flowchart で `accDescr %%{x}%%` の次の行に `{a} direction TB`
+がある書き方は、`accDescr %%{x}%%: a` と印字し、
+`direction TB` を別の行にします。
+空のブロックの波かっこも、同じようにつなぎます。
+
+[fixture: flowchart/direction/block-after-a-directive-before-a-direction-line]
+[fixture: flowchart/direction/empty-block-after-a-directive-before-a-direction-line]
+[fixture: flowchart/direction/braced-directive-before-a-direction-line]
+[fixture: flowchart/direction/swimlane-block-after-a-directive-before-a-direction-line]
+[fixture: flowchart/direction/block-before-a-directive-and-a-direction-line]
+[fixture: flowchart/direction/block-before-a-direction-line-with-a-semicolon]
+[fixture: er/direction/block-after-a-directive-before-a-direction-line]
+[fixture: requirement/direction/block-after-a-directive-before-a-direction-line]
+[fixture: state/multi-line-statements/block-after-a-directive-before-a-direction-line]
+[test: U+2028 between a flowchart description block after a directive and its direction line]
+[test: U+2028 before the brace of an empty flowchart description block before a direction line]
+
+整形器がそこで行を分けないときは行全体を読むので、`{a}; direction TB` の前や、
+後ろの文を同じ行に残す class 図の `{}` の後のように、
+ディレクティブの後の改行が残ります。
+flowchart では、
+`%% direction TB` のように `%%` で始まる direction の行の前は分けません。
+分けた行は、コメントになるためです。
+
+[fixture: flowchart/direction/block-before-a-semicolon-and-a-direction-line-kept]
+[fixture: class/direction-lines/empty-block-after-a-directive-before-a-direction-line-kept]
+[fixture: flowchart/direction/block-before-a-percent-direction-line-kept]
+[fixture: flowchart/direction/block-before-a-directive-and-a-percent-direction-line-kept]
+
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]
 [fixture: c4/boundary-bodies/brace-comment-after-directive-line-kept]
