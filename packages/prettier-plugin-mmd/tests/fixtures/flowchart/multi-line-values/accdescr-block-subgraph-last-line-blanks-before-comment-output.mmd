@@ -1,0 +1,36 @@
+flowchart LR
+  subgraph S
+    accDescr {
+      b
+a
+      %% c
+    }
+  end
+  subgraph T
+    accDescr {
+      b
+a
+      %%{init: {}}%%
+    }
+  end
+  subgraph U
+    accDescr {
+      a
+
+      %% c
+    }
+  end
+  subgraph V
+    accDescr {
+      b
+a
+      %%{x}%%
+    }
+  end
+  subgraph W
+    accDescr {
+      b
+a  %%{x}%%
+      %% c
+    }
+  end

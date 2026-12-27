@@ -1166,7 +1166,7 @@ export function indentDescriptionLines(
       if (start < offset) {
         const end =
           keepsTextColumns && !keepsFirstLineColumn
-            ? offset
+            ? endOfKeptLine(source, trivia, start, offset, bodyEnd)
             : endWithoutSpacesAndTabs(source, trivia, start, offset)
         if (start < end) atoms.push({ start, end })
       }
@@ -1198,7 +1198,10 @@ export function indentDescriptionLines(
         if (!aligned && !keepsFirstLineColumn) {
           // The line keeps its column and the empty lines before it: it
           // stays in the text that the line before it ends.
-          atoms[atoms.length - 1] = { ...atoms[atoms.length - 1], end: lineEnd }
+          atoms[atoms.length - 1] = {
+            ...atoms[atoms.length - 1],
+            end: endOfKeptLine(source, trivia, start, lineEnd, bodyEnd),
+          }
           start = lineEnd
           offset = lineEnd - 1
           continue
@@ -1291,6 +1294,23 @@ function endWithoutSpacesAndTabs(
   )
     trimmed--
   return trimmed
+}
+
+/**
+ * The end of a line that keeps its column: as written, except that no spaces or
+ * tabs are printed after the last text of the block (docs/compatibility.md,
+ * Whitespace at the end of a line of a description block).
+ */
+function endOfKeptLine(
+  source: Source,
+  trivia: readonly { range: Range }[],
+  start: number,
+  end: number,
+  bodyEnd: number,
+): number {
+  return holdsTextBetween(source, end, bodyEnd)
+    ? end
+    : endWithoutSpacesAndTabs(source, trivia, start, end)
 }
 
 /** Whether a comment or a directive covers the character before `end`. */

@@ -5907,6 +5907,10 @@ accessibility blocks: pie form-feed-at-the-end-of-the-last-line]
 [fixture: er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-kept]
 [fixture: agentflow/accessibility/flow-description-line-end-blanks-kept]
 [fixture: agentflow/accessibility/global-description-line-end-blanks-kept]
+[fixture: flowchart/multi-line-values/accdescr-block-subgraph-last-line-blanks-before-comment]
+[fixture: flowchart/multi-line-values/swimlane-accdescr-block-subgraph-last-line-blanks-before-comment]
+[fixture: er/accessibility-statements/accdescr-block-subgraph-last-line-blanks-before-comment]
+[fixture: agentflow/accessibility/flow-description-last-line-blanks-before-directive]
 
 | 図種                                                    | 固定した版の Db が空白を持つ | no-break space か U+3000 で図を違って描く版                                            | fixture                                                                                 |
 | ------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
