@@ -672,7 +672,8 @@ function findTokenRespellings(
   // (docs/compatibility.md, The colon after a header; Forms kept for versions
   // of mermaid.js that count). A hidden YAML block between them does not keep
   // it: the versions that count read the header the same with the colon and
-  // without it, or reject both.
+  // without it, or reject both. Where 10.9.8 reads the block as text, the text
+  // is compared as a whole (see `readOpenYaml`).
   const afterHeader = tokens.findIndex(
     (token, index) =>
       index > headerIndex &&

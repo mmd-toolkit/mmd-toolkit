@@ -1294,14 +1294,19 @@ erDiagram
 mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
-1 つは語の間にコメント行があるときで、値がその行の後に取り残されるからです。
+1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
+そこにあるディレクティブの横の改行がその例です。
+このとき 1 行目がコメントになると、後の文字が取り残されます。
+ディレクティブの中の改行は数えません。
+mermaid.js がディレクティブをコメント行より先に取り除くためです。
 もう 1 つは図や subgraph の最後の方向の文で、それがないと方向が変わるときです。
+方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
+書いたままで同じ値になる場合か、
+値の後の U+2028 か U+2029 をほかの決まりが空白で印字して、同じ値になる場合です。
+後の場合は、空白を印字します（[方向](#方向)）。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
-その文の前で、ディレクティブを含む説明ブロックを `:` で印字する場合を除き、
 描きは変わりません。
-語の間のディレクティブは、改行があってもなくても、何も変えません。
-mermaid.js がディレクティブをコメント行より先に取り除くからです。
 コメントやディレクティブでほかの行とつながる行の方向の文は、そこに残るので、
 この判断に数えます。
 `:` で印字する説明ブロックに続く方向の文は、そうではなく単独の行に移り、
@@ -1328,6 +1333,21 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: ER: keeps a direction line with TB that starts with %% on its line in a subgraph]
 [test: ER: keeps a direction line over lines that starts with %% before a later direction]
 [test: ER: keeps the last direction line where an earlier one stays at the first column]
+[test: ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before]
+[test: ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before in a subgraph]
+[test: ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before whose value stands after a line break]
+[test: ER: keeps a direction line that starts with %% where a word follows the U+2028 of the line before]
+[test: ER: keeps a direction line that starts with %% where an ignored `;` keeps the U+2028 of the line before]
+[test: ER: keeps a direction line that starts with %% where the value of the line before stands on another line]
+[test: ER: keeps a direction line that starts with %% where a space gives another value to the line before]
+[test: ER: keeps a direction line that starts with %% that a line break beside a directive splits]
+[test: ER: puts a direction line that starts with %% and holds a directive with a line break on a line of its own]
+[test: ER: keeps a direction line that starts with %% where the line before is printed as written]
+[test: ER: keeps a direction line that starts with %% that a comment line after its value splits]
+[test: ER: keeps a direction line that starts with %% where a comment joins the line of the value before]
+[test: ER: keeps a direction line that starts with %% where a comment in the block before keeps the line before]
+[test: ER: keeps a direction line that starts with %% where the line rule keeps the block before the line before]
+[test: ER: puts a direction line that starts with %% on a line of its own where an ignored `;` stands on a line before]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
 
 ### 空行
@@ -2149,6 +2169,8 @@ mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の�
 入れ子の subgraph の行は数えません。
 `%%` で始まり、それだけの行に印字してコメントになる向きの指定の行も、
 数えません（[1 行に 1 文](#1-行に-1-文)を参照）。
+そのように印字するのが、空白を印字すると前の行がその値になるためである場合、
+前の行は空白で印字します。
 ほかの行には当たりません。
 
 [test: U+2028 in a direction line that another follows, in an ER diagram]
@@ -2162,6 +2184,7 @@ mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の�
 [test: U+2028 in a direction line of a subgraph before one with the same id, in an ER diagram]
 [test: U+2028 in a direction line before a `%%` line that is printed as a comment, in an ER diagram]
 [test: U+2028 in a direction line before a `%%` line that stays on its line, in an ER diagram]
+[test: ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before]
 
 `direction` と値の間が 1 行に印字されない場合も当たりません。
 コメント行がある場合や、ディレクティブの横に改行がある場合です。
@@ -3566,6 +3589,36 @@ erDiagram
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
+削除する `;` が最後のスタイルより後の行にある場合、その間のコメント行は、
+文の後に残します。
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/class-def-comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-lines-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/empty-lines-around-a-comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-at-end-of-text]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-in-subgraph]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-semicolon-on-the-line]
+[test: ER: keeps U+2029 at the end of a comment line before the `;` that a style statement drops]
+
+最後のスタイルとその `;` の間に、ディレクティブとコメント行の両方がある場合は、
+その間の内容と `;` を書かれたまま残します。
+文はスタイルも書かれたまま残します。
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-before-a-comment-line-before-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-a-directive-before-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-before-semicolon-kept]
+
 空の説明ブロックも通常の配置に従い、スタイルの終端は削除します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
@@ -3610,6 +3663,8 @@ semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-uni
 `#f00;` は実体参照なので、終端を削除すると図が変わるためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-hex-color-kept]
 
 同じ行でセミコロンの後にディレクティブが続く場合は、`;` に接していても、
 `;` を保ちます。

@@ -2665,6 +2665,17 @@ U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 [test: agentflow: keeps U+2028 when only a space would hide a `;`]
 
+[flowchart](./flowchart.ja.md#セミコロン) と同じく、
+行に残る `flow` と `global` の `end` の前には、
+空白を足すと mermaid.js が行を違う形で読む所では、空白を書きません。
+`B["style:"];end;C[#x;]` がその例です。
+そのような行でも、矢印の横のような `style` より前の隙間は、
+ほかの行と同じに印字します。
+
+[fixture: semicolons/end-of-a-flow-before-an-entity-kept-against-text]
+[fixture: semicolons/end-of-a-global-before-an-entity-kept-against-text]
+[fixture: semicolons/arrow-spaced-on-a-line-with-a-glued-end]
+
 入力（エスケープ表記）: `"agentflow-beta TB\nA;B;; ;"`。
 
 [fixture: semicolons/semicolons-top]
@@ -3037,6 +3048,19 @@ click で終わる名前が名前の文字として読むことになる所で�
 click で終わる名前が読むことになる所では印字しません。
 `end;C[style:#z];;` の前の `A[style:#x]; accDescr {d} flow #x;` は、
 `A["style:#x"]`、`accDescr: d`、`flow #x`、`end;C[style:#z];;` と印字します。
+このような `;` の前の空白とタブは印字しないので、
+実体参照の名前と `;` の間に空白やタブがあるときも印字しません。
+`A-->click;` の後の `accDescr {%%{b}%%style:#x} flow #x ;` は、
+`flow #x` を 1 行に印字します。
+
+[fixture: kept-lines/spaced-semicolon-after-entity-name-left-out]
+
+そこでもコメントの `;` は残ります。
+`accDescr {%%{b}%%style:#x} B %% #x ;` でも `#x;` と書いた場合でも、
+コメントは書かれたまま印字します。
+
+[fixture: kept-lines/semicolon-after-comment-kept-after-description]
+[fixture: kept-lines/spaced-semicolon-after-comment-kept-after-description]
 
 [test: agentflow: a connector name that would read its semicolon after a description block takes the colon]
 [test: agentflow: a flow name that would read its semicolon after a description block takes the colon]
@@ -3135,6 +3159,14 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [fixture: kept-lines/style-before-description-block]
 [fixture: kept-lines/block-opening-gap]
 [fixture: kept-lines/block-opening-gap-before-brace-directive]
+
+[flowchart](./flowchart.ja.md#1-行に-1-文) と同じく、
+`click` の後のように文が 1 行にまとまったままの行では、
+`{` の前か文の前にディレクティブのあるブロックをまとめて判定します。
+`A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` は、
+2 つのブロックとも波かっこを残し、矢印の前後には空白を入れます。
+
+[fixture: kept-lines/two-blocks-beside-arrow-kept-in-braces]
 
 `global` の開始行より後の行に
 `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` があるときは、
@@ -3309,6 +3341,7 @@ agentflow の `graph*click` は、ただの ID です。
 [fixture: kept-lines/end-moves-after-flowchart-header-word]
 [fixture: kept-lines/end-moves-where-spacing-ends-style-match]
 [fixture: kept-lines/end-moves-after-id-ending-with-word]
+[fixture: kept-lines/end-moved-past-semicolon-before-directive]
 [fixture: kept-lines/end-moves-where-spacing-ends-style-match-for-flow]
 [fixture: kept-lines/end-kept-before-empty-description-after-data]
 [fixture: kept-lines/end-kept-before-empty-description-after-connector-title]
@@ -3411,10 +3444,11 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
 書かれたまま印字する部分の後ろに続く行の残りも、
-そこで改行するか後ろの `;` を落とすとメンバーが欠ける所では、
+そこで改行するか後ろの `;` を落とすと、
+メンバーか 2 つの文を区切る `;` が失われる所では、
 同じように残ります ([1 行に 1 文](./flowchart.ja.md#1-行に-1-文) を参照)。
-`flow O` と `A["style:#x"];;flow I` の後の `B["style:#x"];;end end;` の行は、
-書かれたまま残り、`global` の後でも同じです。
+`flow O` と `A["style:#x"];;flow I` の後の `B["style:#x"];;end end;` と
+`B["style:#x"];end;; end;` の行は、書かれたまま残り、`global` の後でも同じです。
 そのような部分が別のそのような部分の内側にあるときは、
 そこでも内側の部分の終わりで行を分けません。
 `flow P` の中の、
@@ -3424,6 +3458,8 @@ semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 [fixture: semicolons/end-kept-after-a-written-member]
 [fixture: semicolons/end-kept-after-a-written-member-of-a-global]
 [fixture: semicolons/line-split-after-the-outer-of-two-written-parts]
+[fixture: semicolons/line-kept-for-a-separator-that-is-written]
+[fixture: semicolons/line-kept-for-a-separator-that-is-written-in-a-global]
 
 そこと同じく、整形が印字しない `;` は、member を与えません。
 `B["style:#x"]; end accDescr {x} ;` の `end` は、自分の行に移ります。

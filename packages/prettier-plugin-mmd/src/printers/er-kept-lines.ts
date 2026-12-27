@@ -1,7 +1,22 @@
-import { appendItems, findNodes } from "./collections.ts"
-import type { ErStatement, Node, Range } from "@mmd-toolkit/ast"
+import { appendItems } from "./collections.ts"
+import type {
+  ErStatement,
+  ErSubgraphStatement,
+  Node,
+  Range,
+} from "@mmd-toolkit/ast"
 import type { BlockRules } from "./blocks.ts"
-import { classifyErStatement, hasAttributeBlock } from "./er-layout.ts"
+import { findWrittenStretches } from "./blocks.ts"
+import { findNodes } from "./collections.ts"
+import {
+  classifyErStatement,
+  endBeforeTriviaAfterSeparators,
+  findDroppedSeparator,
+  findSubgraphEnd,
+  findSubgraphHeaderEnd,
+  hasAttributeBlock,
+  isBlockAfterJoinedLine,
+} from "./er-layout.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   completeKeptLines,
@@ -9,6 +24,8 @@ import {
   findLinesWithOwnSemicolons,
   findPercentDirectionLines,
   becomesCommentLineOnItsOwnLine,
+  findCommentAfter,
+  isDroppedSemicolon,
   isFirstOnItsLine,
   lineEndOf,
   lineStartOf,
@@ -27,13 +44,16 @@ import {
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
   findTokensBetween,
+  findTokenStartingAt,
+  findTriviaAt,
+  findTriviaBetween,
   isLineSeparator,
   isWhitespace,
   isWordCharacter,
   skipRemoved,
   textRead,
 } from "./source.ts"
-import { toAsciiLowerCase } from "./layout.ts"
+import { expectToken, toAsciiLowerCase } from "./layout.ts"
 
 /** The lines that hold a `;`, of each source, found once per source. */
 const semicolonLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
@@ -44,9 +64,12 @@ const keptLinesBySource = new WeakMap<Source, KeptLines>()
 /** The lines and blocks that the block printer and the separator rule share. */
 export function erStatementLines(
   source: Source,
-): Pick<BlockRules<Node>, "kept" | "holdsStatements" | "keptClosingJoin"> {
+  kept: KeptLines = findErKeptLines(source),
+): Pick<BlockRules<Node>, "holdsStatements" | "keptClosingJoin"> & {
+  readonly kept: KeptLines
+} {
   return {
-    kept: findErKeptLines(source),
+    kept,
     // An ignored `;` after `end` still needs the line's `style` and `:#`
     // trigger (diagrams/er.md, The statement context; docs/er.md,
     // Statements one per line).
@@ -55,7 +78,10 @@ export function erStatementLines(
   }
 }
 
-/** Whether a node is a subgraph or an entity with an attribute block. */
+/**
+ * Whether a node holds statements or attributes on lines of their own: a
+ * subgraph, or an entity statement with an attribute block.
+ */
 function holdsErStatements(source: Source, node: Node): boolean {
   const classified = classifyErStatement(node)
   return (
@@ -240,12 +266,13 @@ function findTildeWords(source: Source): TildeWords {
  * and relationship lines), so a word that can start before the gap would take a
  * `~` that follows it on the printed line (docs/er.md, Line separators). That
  * line ends with the attribute that the word starts in, unless the line of the
- * source is kept.
+ * source is kept, by `kept` where the kept lines are still being found.
  */
 export function separatorEndsTildeWord(
   source: Source,
   from: number,
   to: number,
+  kept?: KeptLines,
 ): boolean {
   if (source.root.body.type !== "ErDiagram") return false
   const { starts, ends, tildes } = findTildeWords(source)
@@ -255,7 +282,7 @@ export function separatorEndsTildeWord(
   const tilde = findOffsetFrom(source, tildes, to)
   return (
     tilde < findOffsetFrom(source, ends, to) &&
-    (tilde < word.attributeEnd || isErLineKept(source, from))
+    (tilde < word.attributeEnd || isErLineKept(source, from, kept))
   )
 }
 
@@ -289,25 +316,33 @@ export function findErSemicolonLines(source: Source): ReadonlySet<number> {
 export function findErKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
+  const kept = erKeptLinesWith(source, findErPercentDirectionLines(source))
+  keptLinesBySource.set(source, kept)
+  return kept
+}
+
+/**
+ * The kept lines of an ER diagram where the `%%` direction statements of
+ * `percentLines` stay on their lines.
+ */
+function erKeptLinesWith(
+  source: Source,
+  percentLines: Iterable<number>,
+): KeptLines {
   const lines: KeptLines = {
-    joined: new Set([
-      ...findErJoinedLines(source),
-      ...findErPercentDirectionLines(source),
-    ]),
+    joined: new Set([...findErJoinedLines(source), ...percentLines]),
     verbatim: findErVerbatimLines(source),
     ownIndentation: new Set(
       findAccessibilityLines(source, diagramOf(source).body),
     ),
   }
-  const kept: KeptLines = {
+  return {
     ...lines,
     closingsAfterMoved: findClosingsAfterMoved(
       source,
       completeKeptLines(source, lines),
     ),
   }
-  keptLinesBySource.set(source, kept)
-  return kept
 }
 
 /**
@@ -372,19 +407,162 @@ export function findErPercentDirectionLines(
   source: Source,
   split: ReadonlySet<number> = new Set(),
 ): ReadonlySet<number> {
-  // The lines that stay whatever the direction statements say, with those
-  // that a comment joins to them (see `completeKeptLines`).
-  const { joined, verbatim } = completeKeptLines(source, {
-    joined: findErJoinedLines(source),
-    verbatim: findErVerbatimLines(source),
-    ownIndentation: new Set(),
-  })
   return new Set(
     findPercentDirectionLines(
       source,
       diagramOf(source).body,
-      new Set([...joined, ...verbatim].filter((line) => !split.has(line))),
+      (percentLines) => {
+        const kept = erKeptLinesWith(source, percentLines)
+        return {
+          rules: erStatementLines(source, kept),
+          writtenStretches: (completed) =>
+            findErWrittenStretches(
+              source,
+              completed,
+              erStretchRules(source, kept),
+            ),
+        }
+      },
+      split,
     ),
+  )
+}
+
+/**
+ * The stretches of the diagram and of its subgraphs that are printed as
+ * written with the lines of `kept`.
+ */
+function findErWrittenStretches(
+  source: Source,
+  kept: KeptLines,
+  rules: ReturnType<typeof erStretchRules>,
+): Range[] {
+  const diagram = diagramOf(source)
+  const keyword = expectToken(
+    findTokenStartingAt(source, diagram.range[0]),
+    "the header keyword",
+  )
+  const stretches = findWrittenStretches(source, kept, rules, {
+    statements: diagram.body,
+    start: keyword.range[1],
+    end: source.text.length,
+  })
+  for (const subgraph of findNodes(
+    diagram,
+    (node): node is ErSubgraphStatement => node.type === "ErSubgraphStatement",
+  )) {
+    appendItems(
+      stretches,
+      findWrittenStretches(source, kept, rules, {
+        statements: subgraph.body,
+        start: findSubgraphHeaderEnd(source, subgraph),
+        end: findSubgraphEnd(source, subgraph).range[0],
+      }),
+    )
+  }
+  return stretches
+}
+
+/**
+ * The rules of an ER diagram with the lines of `kept` that say where a
+ * statement and a stretch end and which statements hold others.
+ */
+export function erStretchRules(
+  source: Source,
+  kept: KeptLines,
+): Pick<
+  BlockRules<ErStatement>,
+  "printedEnd" | "holdsStatements" | "endsStretchBefore"
+> {
+  return {
+    printedEnd: (statement) => printedErEnd(source, statement, kept),
+    holdsStatements: (statement) => holdsErStatements(source, statement),
+    endsStretchBefore: (statement) =>
+      startsBlockAfterJoinedLine(source, statement),
+  }
+}
+
+/**
+ * The end of the printed statement, including the whitespace characters that
+ * are no space or tab (`isNameWhitespace`: a U+2028, a U+2029, a U+00A0, and
+ * the others) after the `end` of a subgraph, through the last of them before a
+ * comment or a directive, or no extension where another statement follows on
+ * the line. The block consumes exactly what the closing prints, so a following
+ * written gap cannot print them again. `end` followed by a U+2028 is the
+ * keyword to the pinned lexer, and one name to a version that counts
+ * (docs/er.md, Line separators). A `classDef` or `style` statement ends right
+ * before the comment or the directive that follows it on its line, where the
+ * gap between them holds a U+2028 or a U+2029 (see
+ * `endBeforeTriviaAfterSeparators`), and at the end of its last style where a
+ * comment line stands between that and a `;` that is dropped: the block then
+ * prints the comment lines as between two statements (docs/er.md, Semicolons
+ * at the end of a style statement).
+ */
+export function printedErEnd(
+  source: Source,
+  statement: ErStatement,
+  kept: KeptLines,
+): number {
+  const from = statement.range[1]
+  if (
+    statement.type === "ErStyleStatement" ||
+    statement.type === "ErClassDefStatement"
+  ) {
+    const last = statement.styles.at(-1)
+    // A line that is printed as written keeps the character, so the statement
+    // does not end before it (docs/er.md, Semicolons at the end of a style
+    // statement).
+    const line = lineStartOf(source, statement.range[0])
+    const separator =
+      last === undefined || kept.joined.has(line) || kept.verbatim.has(line)
+        ? -1
+        : findDroppedSeparator(source, last, from)
+    if (separator >= 0 && findCommentAfter(source, separator) !== undefined)
+      return separator
+    const semicolon = findTokenEndingBefore(source, from)
+    if (
+      last !== undefined &&
+      semicolon?.value === ";" &&
+      isDroppedSemicolon(source, semicolon.range[0]) &&
+      findTriviaBetween(source, last.range[1], semicolon.range[0]).some(
+        (item) => item.type === "Comment",
+      )
+    )
+      return last.range[1]
+    return endBeforeTriviaAfterSeparators(source, statement)
+  }
+  if (statement.type !== "ErSubgraphStatement") return from
+  const lineEnd = lineEndOf(source, from)
+  let end = from
+  for (let position = from; position < lineEnd; position++) {
+    position = skipRemoved(source, position)
+    if (
+      position >= lineEnd ||
+      findTriviaAt(source, position)?.type === "Comment"
+    )
+      break
+    const character = source.text.charAt(position)
+    if (!isWhitespace(character)) return from
+    if (isNameWhitespace(character)) end = position + 1
+  }
+  return end
+}
+
+/**
+ * Whether a statement is an entity whose attribute block lies outside the line
+ * that a joining region joins, and that stands after another statement on that
+ * line: the line up to it is printed as written, and it is printed after the
+ * gap before it as written, with its block as any entity does (see
+ * `isBlockAfterJoinedLine`).
+ */
+export function startsBlockAfterJoinedLine(
+  source: Source,
+  statement: ErStatement,
+): boolean {
+  return (
+    statement.type === "ErEntityStatement" &&
+    isBlockAfterJoinedLine(source, statement) &&
+    !isFirstOnItsLine(source, statement.range[0])
   )
 }
 
@@ -392,14 +570,23 @@ export function findErPercentDirectionLines(
 const completeKeptLinesBySource = new WeakMap<Source, KeptLines>()
 
 /** Whether the line that holds `offset` is a kept line of the ER diagram. */
-export function isErLineKept(source: Source, offset: number): boolean {
+export function isErLineKept(
+  source: Source,
+  offset: number,
+  kept: KeptLines = completeErKeptLines(source),
+): boolean {
+  const line = lineStartOf(source, offset)
+  return kept.joined.has(line) || kept.verbatim.has(line)
+}
+
+/** The completed kept lines of an ER diagram, found once per source. */
+function completeErKeptLines(source: Source): KeptLines {
   let kept = completeKeptLinesBySource.get(source)
   if (kept === undefined) {
     kept = completeKeptLines(source, findErKeptLines(source))
     completeKeptLinesBySource.set(source, kept)
   }
-  const line = lineStartOf(source, offset)
-  return kept.joined.has(line) || kept.verbatim.has(line)
+  return kept
 }
 
 /** The offsets of the `~` inside the attribute blocks of each source. */

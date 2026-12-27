@@ -1103,8 +1103,9 @@ whose value stands after a line break, in a requirement diagram]
 The value of a direction line is taken where no other direction line follows it
 in the diagram. A direction line that starts with `%%` and is printed on a line
 of its own, where it is a comment (see
-[Statements one per line](#statements-one-per-line)), is not counted. Elsewhere
-this does not apply.
+[Statements one per line](#statements-one-per-line)), is not counted. Where it
+is printed so because the space gives the line before it its value, that line is
+printed with the space. Elsewhere this does not apply.
 
 [test: requirement: U+2028 in a direction line that another follows, in a
 requirement diagram] [test: requirement: U+2028 in a direction line that follows
@@ -1114,7 +1115,8 @@ U+2028 in a direction line that another with a U+2028 follows, in a requirement
 diagram] [test: requirement: U+2028 in a direction line before a `%%` line that
 is printed as a comment, in a requirement diagram] [test: requirement: U+2028 in
 a direction line before a `%%` line that stays on its line, in a requirement
-diagram]
+diagram] [test: requirement: puts a direction line that starts with %% on a line
+of its own where a space gives its value to the line before]
 
 It does not apply either where the gap between `direction` and the value is not
 printed on one line, as where a comment line stands there, or a directive with a
@@ -1437,17 +1439,22 @@ A direction statement whose text before `direction` starts with `%%`, as the
 `%% direction LR` after a description block does, is a comment at the start of a
 line, which mermaid.js removes. Such a statement stays on the line of the
 statement before it, and that line keeps its statements together, in two cases:
-where a comment line stands between its words, since the value would stay behind
-that line, and where it is the last direction statement of the diagram and the
-direction would change without it. Elsewhere this rule keeps nothing, and a
+where a comment line stands in it, or a line break between `direction` and the
+value stays, as beside a directive there, since what follows would stay behind
+where the first line is a comment, and where it is the last direction statement
+of the diagram and the direction would change without it. A line break inside a
+directive does not count for the first case, since mermaid.js removes the
+directive before the comment line. The direction does not change where the
+direction statement before it that stays a statement has the same value as
+written, or has it once a U+2028 or U+2029 after its value is printed as a
+space, where the other rules print it so; in the second case the space is
+printed (see [Direction](#direction)). Elsewhere this rule keeps nothing, and a
 statement that no other rule keeps goes to a line of its own, which draws the
-same. A directive between its words, with or without a line break, changes none
-of this, since mermaid.js removes directives before comment lines. A direction
-statement on a line that a comment or a directive joins to another line stays
-there, and counts for that question. A direction statement that follows a
-description block that is printed with the `:` goes to a line of its own
-instead, and does not count for it. mermaid.js removes no comment line that
-starts with `%%{`, so a text that still starts so once its directives are
+same. A direction statement on a line that a comment or a directive joins to
+another line stays there, and counts for that question. A direction statement
+that follows a description block that is printed with the `:` goes to a line of
+its own instead, and does not count for it. mermaid.js removes no comment line
+that starts with `%%{`, so a text that still starts so once its directives are
 removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
 way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
 written where `{}` would join the line with a direction line (see
@@ -1478,7 +1485,16 @@ only the last of two direction lines that start with %% on its line] [test:
 requirement: keeps a direction line over lines that starts with %%] [test:
 requirement: keeps the last direction line where an earlier one stays by a `;`]
 [test: requirement: puts a direction line on a line of its own where an earlier
-one that stays gives the same direction] [fixture:
+one that stays gives the same direction] [test: requirement: puts a direction
+line that starts with %% on a line of its own where a space gives its value to
+the line before] [test: requirement: keeps a direction line that starts with %%
+that a line break beside a directive splits] [test: requirement: puts a
+direction line that starts with %% and holds a directive with a line break on a
+line of its own] [test: requirement: keeps a direction line that starts with %%
+where the line before is printed as written] [test: requirement: keeps a
+direction line that starts with %% that a comment line after its value splits]
+[test: requirement: keeps a direction line that starts with %% where a comment
+joins the line of the value before] [fixture:
 statements-one-per-line/percent-direction-directive-over-lines-split]
 
 Where a `class` statement that starts on an earlier line ends on such a line,
