@@ -2875,6 +2875,51 @@ const directiveLineExamples: readonly (readonly [string, string, string])[] = [
     "    \u00a0%%{x}%%  %%{y}%%  ",
     "    \u00a0%%{x}%%  %%{y}%%",
   ],
+  [
+    "wide spaces after the first directive that ends a title or accessibility text with a U+2028",
+    "    A\u2028B   %%{x}%%\u00a0%%{y}%%  ",
+    "    A\u2028B   %%{x}%%\u00a0%%{y}%%",
+  ],
+  [
+    "wide spaces before and after a directive of a title or accessibility line of directives only",
+    "    \u00a0%%{x}%%\u00a0  ",
+    "    \u00a0%%{x}%%\u00a0",
+  ],
+  [
+    "a wide space in the comment of a title or accessibility line of directives only",
+    "    %%{x}%% %% a\u00a0b  ",
+    "    %%{x}%% %% a\u00a0b",
+  ],
+  [
+    "a comment that touches the second of two spaced directives of a title or accessibility line",
+    "    %%{x}%%  %%{y}%%%% c",
+    "    %%{x}%%  %%{y}%% %% c",
+  ],
+  [
+    "touching directives before a wide space of a title or accessibility line",
+    "    %%{x}%%%%{y}%%\u00a0",
+    " %%{x}%% %%{y}%%\u00a0",
+  ],
+  [
+    "spaces before a wide space after the directives of a title or accessibility line",
+    "    %%{x}%%  %%{y}%%  \u00a0",
+    " %%{x}%% %%{y}%% \u00a0",
+  ],
+  [
+    "spaces after a wide space between the directives of a title or accessibility line",
+    "    %%{x}%%\u00a0  %%{y}%%",
+    " %%{x}%%\u00a0  %%{y}%%",
+  ],
+  [
+    "a comment that touches a directive after a wide space of a title or accessibility line",
+    "    %%{x}%%\u00a0%%{y}%%%% c",
+    " %%{x}%%\u00a0%%{y}%% %% c",
+  ],
+  [
+    "one space after the keyword before a wide space between the directives of a title or accessibility line",
+    " %%{x}%%\u00a0  %%{y}%%",
+    " %%{x}%%\u00a0  %%{y}%%",
+  ],
 ]
 
 describe("a title or accessibility line with directives in a radar chart, an architecture diagram, and a Wardley map", () => {
