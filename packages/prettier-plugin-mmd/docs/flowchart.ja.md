@@ -1770,6 +1770,44 @@ semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 [fixture: semicolons/end-moved-before-a-statement-and-a-block-with-an-ignored-semicolon]
 [fixture: semicolons/end-moved-before-an-empty-block-and-a-block-with-an-ignored-semicolon]
 
+書かれたまま印字する部分は、行の終わりより前で終わることがあります。
+`%%` の文が、内側の subgraph の `end` までの行を保つときがその例です。
+その位置で改行しても、その後ろの `;` を落としても、
+行の規則にとってはそこが行の終わりになります。
+そのため、そうすると subgraph のメンバーが欠ける所では、
+行の残りも一緒に残します。
+`subgraph O` と `A;%%x;subgraph I` の後の `B["style:#x"];;end end;` の行は、
+書かれたまま残り、次の行が `end` の `B["style:#x"];;end;` も同じです。
+メンバーが欠けないときは、ほかの行と同じように分けます。
+`B;;end end;` のように行の規則がメンバーになる `;` を無視しないときや、
+ほかの subgraph の `;` や見出しの整形で増える `;` のように、
+mermaid.js が読むほかの `;` がそのメンバーを与えるときがそうです。
+そのような部分のすぐ後ろにあり、書かれた行で規則が無視する `;` は、
+改行と一緒になくなるので、行を残す理由になりません。
+`B;accDescr {style:#x}end ;` は、この `;` なしで印字します。
+`;` なしで印字する説明ブロックの後の `;` も、行を残す理由になりません。
+`B;accDescr {style:#x}end accDescr {a} ;` は、`end` の後で分けます。
+そのような部分が別のそのような部分の内側にあるときは、
+外側の部分がまとめて書かれたまま印字されるので、
+内側の部分の終わりで行を分けることはありません。
+`subgraph P` の中の、
+`A;%%outer;subgraph O` と `C;%%inner;subgraph I` の後の
+`B["style:#x"];;end; end end;` の行は、`subgraph O` の `end` の後で分けます。
+
+[fixture: semicolons/end-kept-after-a-written-member]
+[fixture: semicolons/end-kept-after-a-written-member-in-swimlane]
+[fixture: semicolons/end-kept-after-a-written-member-and-a-directive]
+[fixture: semicolons/line-kept-for-a-semicolon-after-what-is-written]
+[fixture: semicolons/end-moved-after-what-is-written-without-a-style-match]
+[fixture: semicolons/end-moved-after-a-written-member-that-another-subgraph-has]
+[fixture: semicolons/end-moved-after-a-written-member-that-a-header-split-gives]
+[fixture: semicolons/line-split-where-an-ignored-semicolon-follows-what-is-written]
+[fixture: semicolons/line-split-where-an-ignored-semicolon-follows-a-block-after-what-is-written]
+[fixture: semicolons/line-split-where-an-ignored-semicolon-follows-a-directive-after-what-is-written]
+[fixture: semicolons/line-split-where-an-ignored-semicolon-follows-an-empty-block-after-what-is-written]
+[fixture: semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
+semicolons/line-split-after-the-outer-of-two-written-parts-under-a-description]
+
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。
 `x["style:#x"]; end; end` は、`end` をそれぞれ単独の行に置いて、

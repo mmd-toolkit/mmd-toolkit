@@ -115,6 +115,13 @@ export interface GraphKeptLines<
    * members, the layouts leave it on its line (see `protectJoinedLine`).
    */
   readonly splitClosings: readonly number[]
+  /** The ranges that the printer prints as written. */
+  readonly writtenRanges: readonly Range[]
+  /**
+   * The ends of those ranges inside a line where the line can break: those
+   * inside no other range.
+   */
+  readonly writtenEnds: readonly number[]
   /**
    * The members that the `;` after empty description blocks that move add,
    * printed as empty statements outside what is printed as written (see
@@ -750,11 +757,11 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
   const splitClosings: number[] = []
   const containers = findNodes(source.root.body, holdsStatements)
   // Nothing is broken or counted in what is printed as written.
-  const written = findWrittenRanges(lines)
+  const writtenRanges = findWrittenRanges(lines)
   let unwritten = movedRuns
   for (const container of containers) {
     const [from, to] = container.range
-    if (written.some(([start, end]) => start <= from && to <= end)) {
+    if (writtenRanges.some(([start, end]) => start <= from && to <= end)) {
       unwritten = unwritten.filter(
         ({ semicolon }) => semicolon < from || to <= semicolon,
       )
@@ -763,12 +770,25 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
     const start = findGraphEndKeyword(source, container).range[0]
     if (splitsClosing(source, lines, start)) splitClosings.push(start)
   }
+  // What is printed as written can end before its line does, and a line can
+  // break there. An end inside another such part is no such place, since the
+  // outer part is printed as one.
+  const writtenEnds = writtenRanges
+    .map(([, end]) => end)
+    .filter(
+      (end) =>
+        lineStartOf(source, end) < end &&
+        end < lineEndOf(source, end) &&
+        !writtenRanges.some(([from, to]) => from < end && end < to),
+    )
   return {
     ...kept,
     statements,
     words,
     afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
     splitClosings: splitClosings.sort((a, b) => a - b),
+    writtenRanges,
+    writtenEnds,
     unwrittenMembers: {
       lost: [],
       gained: unwritten.map(({ semicolon }) => semicolon),
@@ -1257,6 +1277,8 @@ interface JoinedGraphLines {
   readonly edits: Map<number, readonly TextEdit[]>
   /** The closings that start a new line. */
   readonly splitClosings: readonly number[]
+  /** The lines whose statements the members keep together. */
+  readonly together: ReadonlySet<number>
   readonly spacing: Map<number, MemberSpacing>
 }
 
@@ -1334,23 +1356,40 @@ export function graphStatementLayout<
       closing.add(line)
       if (!lines.has(line)) lines.set(line, [])
     }
+    // So is a line that goes on after what is printed as written.
+    const goingOn = new Set<number>()
+    for (const end of kept.writtenEnds) {
+      const line = lineStartOf(source, end)
+      if (joined.has(line)) continue
+      goingOn.add(line)
+      if (!lines.has(line)) lines.set(line, [])
+    }
     const spacing = new Map<number, MemberSpacing>()
     const protectedGaps = new Set<number>()
     const read = new Set<number>()
     const staying = new Set<number>()
+    const together = new Set<number>()
     const decisions = decideByMembers([...lines.keys()], (line, others) => {
       const members = lines.get(line)!
-      const decision = protectJoinedLine(
-        source,
-        line,
-        members,
-        layouts,
-        kept,
-        others,
-      )
+
+      /** The decision of the line with the kept lines `lineKept`. */
+      function decide(lineKept: GraphKeptLines<GraphStatement>): LineDecision {
+        return protectJoinedLine(
+          source,
+          line,
+          members,
+          layouts,
+          lineKept,
+          others,
+        )
+      }
+
+      const decision = decide(kept)
       staying.delete(line)
+      together.delete(line)
+      const canStay = closing.has(line) || goingOn.has(line)
       if (
-        !closing.has(line) ||
+        !canStay ||
         (!decision.movesChangeMembers &&
           !breaksChangeGraphSemicolons(
             source,
@@ -1364,19 +1403,21 @@ export function graphStatementLayout<
         return decision
       // The closings of the line stay on it, and the rest is decided again.
       staying.add(line)
-      const splitClosings = kept.splitClosings.filter(
-        (offset) => lineStartOf(source, offset) !== line,
-      )
-      return {
-        ...protectJoinedLine(
-          source,
-          line,
-          members,
-          layouts,
-          { ...kept, splitClosings },
-          others,
+      const unsplit = {
+        ...kept,
+        splitClosings: kept.splitClosings.filter(
+          (offset) => lineStartOf(source, offset) !== line,
         ),
-        blocked: decision.movesChangeMembers,
+      }
+      const rest = decide(unsplit)
+      if (!rest.movesChangeMembers || !goingOn.has(line))
+        return { ...rest, blocked: decision.movesChangeMembers }
+      // A `;` after what is printed as written would still be left out, so the
+      // statements of the line stay together.
+      together.add(line)
+      return {
+        ...decide({ ...unsplit, joined: new Set(joined).add(line) }),
+        blocked: true,
       }
     })
     const splitClosings = kept.splitClosings.filter(
@@ -1427,15 +1468,18 @@ export function graphStatementLayout<
       const layout = layoutOf(source, item, inside, read)
       layouts.set(item, protect(source, layout, protectedGaps))
     }
-    const result = { layouts, edits, splitClosings, spacing }
+    const result = { layouts, edits, splitClosings, together, spacing }
     bySource.set(source, result)
     return result
   }
 
   /** The kept lines of the block printer. */
   function blockKeptLines(source: Source): GraphKeptLines<Statement> {
-    const { splitClosings } = joinedLines(source)
-    return { ...keptLinesOf(source), splitClosings }
+    const { splitClosings, together } = joinedLines(source)
+    const kept = keptLinesOf(source)
+    // A `;` after a closing is kept where the statements stay together.
+    const joined = new Set([...kept.joined, ...together])
+    return { ...kept, joined, splitClosings }
   }
 
   /**
@@ -1612,12 +1656,14 @@ function findUnitBefore(
 /**
  * Whether the `;` at `offset`, which the line rule ignores, is an empty
  * statement of a subgraph, a flow, or a `global` once it is read, which gives
- * it the member `;`. `moved` are the closings that go to lines of their own.
+ * it the member `;`. `breaks` are the offsets at which the line is split: a
+ * line break takes the place of a `;` that follows what is printed as written
+ * or a closing that goes to a line of its own.
  */
 function readsAsEmptyStatement(
   source: Source,
   offset: number,
-  moved: readonly number[],
+  breaks: readonly number[],
 ): boolean {
   const [container] = nodesAt(source, offset)
   if (
@@ -1628,6 +1674,7 @@ function readsAsEmptyStatement(
     return false
   const before = findUnitBefore(source, offset)
   if (before === null) return true
+  if (breaks.includes(before.end)) return false
   // A separator belongs to the container. After the header, a `;` ends it.
   if (before.node === container)
     return findTokenStartingAt(source, before.end - 1)?.value === ";"
@@ -1637,21 +1684,22 @@ function readsAsEmptyStatement(
     before.node?.type === "AgentflowFlowStatement" ||
     before.node?.type === "AgentflowGlobalStatement"
   )
-    return !moved.includes(findGraphEndKeyword(source, before.node).range[0])
-  // A block with a value on a line that a closing starts is printed without the
+    return !breaks.includes(findGraphEndKeyword(source, before.node).range[0])
+  // A block with a value on a line that a break starts is printed without the
   // `;`.
   const { node } = before
   return (
     isDescriptionBlockNode(node) &&
-    !moved.some((closing) => closing < node.range[0])
+    !breaks.some((start) => start <= node.range[0])
   )
 }
 
 /**
  * What the line that starts at `line` adds to or takes from the members once
- * `edits` apply to it and the closings that `kept` splits off it start lines
- * of their own, which the line rule reads apart. A `;` that the line rule then
- * ignores on a line of its own stays a member.
+ * `edits` apply to it, the closings that `kept` splits off it start lines of
+ * their own, and the line ends after what is printed as written, each of which
+ * the line rule reads apart. A `;` that the line rule then ignores on a line of
+ * its own stays a member.
  */
 export function findMemberEffect(
   source: Source,
@@ -1660,17 +1708,28 @@ export function findMemberEffect(
   kept: GraphKeptLines<GraphStatement> | undefined,
 ): MemberEffect {
   const end = lineEndOf(source, line)
-  const starts = (kept?.splitClosings ?? []).filter(
-    (start) => start > line && start < end,
-  )
+
+  /** Whether `offset` is inside the line, past its start. */
+  function isWithinLine(offset: number): boolean {
+    return offset > line && offset < end
+  }
+
+  const closings = (kept?.splitClosings ?? []).filter(isWithinLine)
+  // What is printed as written can end before its line does. A line break
+  // there, or a `;` left out after it, ends the line for the line rule too.
+  const written = kept?.writtenRanges ?? []
+  const writtenEnds = kept?.joined.has(line)
+    ? []
+    : (kept?.writtenEnds ?? []).filter(isWithinLine)
+  const starts = [...closings, ...writtenEnds].sort((a, b) => a - b)
   // Where only the closings cut the line, the rest of it can be printed one
   // statement to a line. The pieces that `edits` cut are read as joined lines.
   const splits = edits.some(({ replacement }) => replacement.includes("\n"))
   const onlyClosingsCut = starts.length > 0 && !splits
-  // A `;` after an `end` that moves is not printed. Where the split stage
+  // A `;` that a line break replaces is not printed. Where the split stage
   // rewrites the text, the `;` stays and is read anew.
-  const moved = splits ? [] : starts
-  const written = findSemicolonsIgnoredAfterEdits(source, line, [])
+  const breaks = splits ? [] : starts
+  const ignored = findSemicolonsIgnoredAfterEdits(source, line, [])
   const printed = new Set(
     findSemicolonsIgnoredAfterEdits(source, line, edits, starts),
   )
@@ -1678,18 +1737,19 @@ export function findMemberEffect(
     lost: [...printed].filter((offset) => {
       const type = nodesAt(source, offset).at(0)?.type
       return (
-        !written.includes(offset) &&
+        !ignored.includes(offset) &&
         (type === "FlowchartEmptyStatement" ||
           type === "AgentflowEmptyStatement") &&
         (!onlyClosingsCut ||
+          written.some(([from, to]) => from <= offset && offset < to) ||
           isKeptTogetherAfterBreaks(source, offset, starts, kept!.joined))
       )
     }),
-    gained: written.filter(
+    gained: ignored.filter(
       (offset) =>
         !printed.has(offset) &&
         !edits.some(({ range }) => range[0] <= offset && offset < range[1]) &&
-        readsAsEmptyStatement(source, offset, moved),
+        readsAsEmptyStatement(source, offset, breaks),
     ),
   }
 }
