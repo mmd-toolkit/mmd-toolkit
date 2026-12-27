@@ -1398,10 +1398,7 @@ function toRun(
           range: part.item.range,
           doc: printItem(source, part.item),
           isSemicolon: part.item.type === "IgnoredSemicolon",
-          isUnclosed:
-            part.item.type === "Directive" &&
-            "closed" in part.item &&
-            !part.item.closed,
+          isUnclosed: isUnclosedDirective(part.item),
         }))
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
@@ -2294,6 +2291,39 @@ export interface InlineGap {
   readonly spaced?: boolean
 }
 
+/** Whether `item` is a directive that no `}%%` closes (`AbsentItem.isUnclosed`). */
+export function isUnclosedDirective(item: GapItem): boolean {
+  return item.type === "Directive" && "closed" in item && !item.closed
+}
+
+/**
+ * Whether a line separator stands in the gap from `start` to `end`, which holds
+ * `items`, outside its closed directives, which mermaid.js removes before it
+ * reads the text. Such a gap is not printed by the rule of the gap.
+ */
+export function holdsLineSeparatorBesideItems(
+  source: Source,
+  start: number,
+  end: number,
+  items: readonly Pick<AbsentItem, "range" | "isUnclosed">[],
+): boolean {
+  return (
+    [...items, { range: [end, end] as const }].some((item, index) =>
+      includesLineSeparator(
+        source.text.slice(
+          index === 0 ? start : items[index - 1].range[1],
+          item.range[0],
+        ),
+      ),
+    ) ||
+    items.some(
+      (item) =>
+        item.isUnclosed &&
+        includesLineSeparator(source.text.slice(...item.range)),
+    )
+  )
+}
+
 /**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
@@ -2350,22 +2380,12 @@ export function printAbsentItems(
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
     return { doc: printBracedDirectives(source, start, end, items) }
   const written = source.text.slice(start, end)
-  // mermaid.js removes a closed directive before it reads the text, so only a
-  // separator outside those counts.
-  const holdsLineSeparator =
-    [...items, { range: [end, end] as const }].some((item, index) =>
-      includesLineSeparator(
-        source.text.slice(
-          index === 0 ? start : items[index - 1].range[1],
-          item.range[0],
-        ),
-      ),
-    ) ||
-    items.some(
-      (item) =>
-        item.isUnclosed &&
-        includesLineSeparator(source.text.slice(...item.range)),
-    )
+  const holdsLineSeparator = holdsLineSeparatorBesideItems(
+    source,
+    start,
+    end,
+    items,
+  )
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
   } else if (holdsLineSeparator) return { doc: replaceEndOfLine(written) }

@@ -76,6 +76,20 @@ export interface Source {
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**
+   * On a copy of the source, on which the lines of the `%%` direction
+   * statements are being found: no line is held for one (see
+   * `percentLinesOf`). A copy of such a copy is one too, so that this question
+   * and the one of `readsNoTildeWords` come to an end where each asks the
+   * other. What the printer caches for a copy is not what it prints, which is
+   * cached for the source.
+   */
+  readonly holdsNoPercentLines?: boolean
+  /**
+   * On a copy of the source, on which the `~` words of an ER diagram are being
+   * found: no word keeps anything (see `findTildeWords`).
+   */
+  readonly readsNoTildeWords?: boolean
+  /**
    * The ranges that mermaid.js removes before the lexer of the diagram reads
    * the text, in source order and disjoint: the directives, with the
    * whitespace that a directive that is not closed takes, the comment
@@ -1827,12 +1841,59 @@ export function findHiddenFormEndingAt(
   return form?.range[1] === offset ? form : undefined
 }
 
+/**
+ * The closed directives that lie between `from` and `to`, which mermaid.js
+ * removes before it reads the text.
+ */
+export function closedDirectivesBetween(
+  source: Source,
+  from: number,
+  to: number,
+): readonly Range[] {
+  const { directives } = source.root
+  const ranges: Range[] = []
+  for (
+    let index = findFirstIndex(directives, (item) => item.range[0] >= from);
+    index < directives.length && directives[index].range[1] <= to;
+    index++
+  ) {
+    if (directives[index].closed) ranges.push(directives[index].range)
+  }
+  return ranges
+}
+
+/** The text from `from` to `to` without the closed directives in it. */
+export function withoutClosedDirectives(
+  source: Source,
+  from: number,
+  to: number,
+): string {
+  let text = ""
+  let position = from
+  for (const [start, end] of closedDirectivesBetween(source, from, to)) {
+    text += source.text.slice(position, start)
+    position = end
+  }
+  return text + source.text.slice(position, to)
+}
+
 /** The directive that ends at `offset`, if there is one. */
 export function findDirectiveEndingAt(
   source: Source,
   offset: number,
 ): Trivia | undefined {
   return findTriviaEndingAt(source, offset, "Directive")
+}
+
+/**
+ * Whether the `;` at `offset` is in a comment or right after one, which holds
+ * it: it then contributes nothing to the diagram (ast.md, Comment).
+ */
+export function isHeldByComment(source: Source, offset: number): boolean {
+  return (
+    findTriviaAt(source, offset)?.type === "Comment" ||
+    findCommentEndingAt(source, offset + 1) !== undefined
+  )
 }
 
 /** The trivia item containing `offset`, including its start but not its end. */

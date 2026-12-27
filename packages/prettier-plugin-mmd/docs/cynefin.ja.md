@@ -339,6 +339,9 @@ cynefin-beta
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
 Cynefin は文法上のセミコロンを持たず、
 mermaid.js は普通の領域の後のセミコロンを拒否するので、セミコロンは加えません。
+文字列の中の `;` のように、`;` がある行は、
+その行の文を同じ行に残します（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 遷移と共通文には可視 EOL が要ります。
 領域の構文に見える title の内容は一つの値のままにし、
 空の説明ブロックも項目列を終える文として残します。
@@ -356,6 +359,8 @@ mermaid.js は普通の領域の後のセミコロンを拒否するので、セ
 [fixture: cynefin/statements-one-per-line/common-apparent-domain]
 
 [fixture: cynefin/statements-one-per-line/empty-description-redeclare]
+
+[fixture: cynefin/statements-one-per-line/semicolon-line-kept]
 
 入力（エスケープ表記）:
 `"cynefin-beta\ncomplex\"Left\"clear\"Right\"chaotic-->clear\nconfusion\"End\""`

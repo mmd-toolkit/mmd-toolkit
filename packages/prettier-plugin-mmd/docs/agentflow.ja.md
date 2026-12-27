@@ -2608,20 +2608,23 @@ agentflow が受け付ける行の途中の `%%` コメントのテキストを�
 
 [fixture: semicolons/line-rule-comment-read]
 
-文が同じ行に残るとき、文の中と文の間、
-その行に残る `end` の前にある U+2028 と U+2029 には、
+文が同じ行に残るとき、
+U+2028 と U+2029 には
 [フローチャートの規則](./flowchart.ja.md#セミコロン)を当てます。
-その行に `style` か `classDef`、`:`、`#`、`;` がこの順にあれば、
-U+2028 と U+2029 を残します。
+文の中では、その行に `style` か `classDef`、`:`、`#`、
+`;` がこの順にあれば残します。
+文と文の間、`;` の前後、その行に残る `end` の前では、
+空白を置くと行の規則が無視する `;` が変わりうる所だけ残します。
 `B["style"];` と `C[":#x;"]` の間の U+2028 を空白に替えると、
-行の規則が `C` のラベルの `;` を無視するからです。
-`B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
+規則が `C` のラベルの `;` を無視するからです。
+どちらも、`B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
 4 つの順序だけを見ます。
 自分の行に移る `end` の手前で、その行は終わります。
 `accDescr: テキスト` の形で印字する説明ブロックでは、
 波かっこの横の空白の中のものを、その空白と一緒に除きます。
 
 [test: agentflow: keeps U+2028 between statements to keep a label's `;`]
+[test: agentflow: keeps U+2028 between two statements where a comment holds a U+2028 between `style` and `:#`]
 [test: agentflow: keeps U+2028 before an `end` of a flow that stays on its line]
 [test: agentflow: keeps U+2028 before an `end` of `global` that stays on its line]
 [test: agentflow: drops U+2029 at the start of a description that loses its braces]
@@ -2681,7 +2684,7 @@ id は、`#x;` のような実体参照を変換せず、書かれたとおり�
 agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
 行の規則が `;` を無視する場合も、
-区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
+文の中の区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
 
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 [test: agentflow: keeps U+2028 when only a space would hide a `;`]
@@ -3188,6 +3191,23 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 2 つのブロックとも波かっこを残し、矢印の前後には空白を入れます。
 
 [fixture: kept-lines/two-blocks-beside-arrow-kept-in-braces]
+
+2 行以上にわたるブロックの最後の行で後に続くものを別の行に印字するときも、
+フローチャートと同じく、そこに書かれた場合と同じように整形し、
+読まれるようになる無視される `;` は同じように残すか印字しないかを決めます。
+`accDescr %%{b}%%`、改行、`{style:#x} #x;` は、`accDescr %%{b}%%: style:#x` と、
+独立した行の `#x` に印字します。
+エンティティの名前に接した `;` と、click で終わる名前が読む `;` は、
+改行を読む語があるために 1 行に残す行でも印字しないので、
+そのためにブロックを波かっこのまま残すことはありません。
+`{style:#x} A-->click;#x;` の終わりは `A --> click;#x` です。
+
+[fixture: kept-lines/statement-after-block-over-lines]
+[fixture: kept-lines/click-entity-after-block-over-lines]
+[fixture: kept-lines/semicolon-after-nested-end-after-block-over-lines]
+[fixture: kept-lines/click-name-semicolon-after-block-over-lines]
+[fixture: kept-lines/click-name-semicolon-on-held-line-after-block-over-lines]
+[fixture: kept-lines/click-name-directive-semicolon-after-block-over-lines]
 
 `global` の開始行より後の行に
 `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` があるときは、

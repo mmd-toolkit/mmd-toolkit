@@ -254,6 +254,9 @@ mermaid.js が次に読む行が空の場合 (テキストの末尾のコメン�
 規則は構文に対して局所的で、正規化後の最終状態を探すものではないためです。
 title は行の残りを値として取るので、title の後の文に見える語は分けられません。
 飲み込まれる断片は書かれた行の隣とともに保ちます。
+文字列の中の `;` のように、残る `;` がある行も、
+その行の文を同じ行に残します（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 同じ行に残る文の間に空白があるときは、空白 1 つです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 続くものの間の空白とタブの連なりに、空白 1 つを与えます。
@@ -279,6 +282,8 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: venn/statements-one-per-line/statements-split-control]
 [fixture: venn/statements-one-per-line/statements-split]
 [fixture: venn/statements-one-per-line/title-not-two-statements]
+
+[fixture: venn/statements-one-per-line/semicolon-line-kept]
 
 入力（エスケープ表記）:
 
