@@ -246,11 +246,11 @@ the `;` goes with the split, since it only separates them.
 [fixture: statements-one-per-line/separated-by-semicolons-meets-others]
 [fixture: statements-one-per-line/separated-by-semicolons-after-data-block]
 
-A line that holds a `;` outside closed directives, other than one that separates
-statements, such as the `;` in `A[x;]`, in `accTitle: a;b`, or in a comment,
-keeps its statements and its `;` instead: they are not split into lines of their
-own, and its `;` stay where they are, keeping whether whitespace was written on
-each side of them, a run of whitespace becoming one space. See
+A line that holds a `;` other than one that separates statements or one inside a
+closed directive, such as the `;` in `A[x;]`, in `accTitle: a;b`, or in a
+comment, keeps its statements and its `;` instead: they are not split into lines
+of their own, and its `;` stay where they are, keeping whether whitespace was
+written on each side of them, a run of whitespace becoming one space. See
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed] [fixture:
