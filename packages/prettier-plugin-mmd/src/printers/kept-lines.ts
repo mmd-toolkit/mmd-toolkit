@@ -33,6 +33,7 @@ import {
   isErLineKept,
   findErTildeBreaks,
   separatorEndsTildeWord,
+  withoutTildeWords,
 } from "./er-kept-lines.ts"
 import { layoutErStatement } from "./er-layout.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
@@ -5480,7 +5481,8 @@ export function findPercentDirectionLines(
  * stands in it, or a line break between `direction` and the value stays, on a
  * line that is printed as written or where the printer of the statement keeps
  * it. A line break inside a directive is none, since mermaid.js removes the
- * directive before it reads the lines.
+ * directive before it reads the lines, and one that only a `~` word keeps is not
+ * asked for.
  */
 export function isDirectionPrintedOverLines(
   source: Source,
@@ -5493,12 +5495,15 @@ export function isDirectionPrintedOverLines(
   )
     return true
   const [from, to] = directionValueGap(source, statement)
+  // Which line breaks stay for a `~` word of an ER diagram depends on the kept
+  // lines, and those ask this.
+  const wordless = withoutTildeWords(source)
   return (
     holdsLineBreakReadAsOne(source, from, to) &&
     (holdsLinePrintedAsWritten(source, statement) ||
       keepsLineBreakBefore(
-        source,
-        layoutDirectionStatement(source, statement),
+        wordless,
+        layoutDirectionStatement(wordless, statement),
         to,
       ))
   )

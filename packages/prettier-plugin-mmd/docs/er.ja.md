@@ -1379,6 +1379,8 @@ statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-wi
 [test: ER: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
 [test: ER: moves a %% direction statement with a directive and U+2028 before its line break off the line of an empty attribute block]
 [fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-in-a-diagram-with-a-tilde-word]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-tilde-word-on-a-line-with-a-semicolon-kept]
 
 ### 空行
 
@@ -2262,6 +2264,7 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 [fixture: direction/value-before-one-tried-first-with-a-directive-kept]
 [fixture: direction/value-before-one-tried-first-with-a-semicolon-kept]
 [fixture: direction/value-before-one-tried-first-after-a-description-block-kept]
+[fixture: direction/percent-value-before-one-tried-first-after-an-attribute-block-kept]
 [test: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in an ER diagram]
 [test: U+2029 past a `direction` with a value that is tried first on the line of the value, in an ER diagram]
 
