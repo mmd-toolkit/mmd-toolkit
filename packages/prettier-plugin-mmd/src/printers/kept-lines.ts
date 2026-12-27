@@ -1728,7 +1728,7 @@ export function isDroppedSemicolon(
       isDroppedBeforeSeparator(source, offset) ||
       (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
     ) ||
-    source.root.comments.some((comment) => comment.range[1] === offset) ||
+    followsComment(source, offset) ||
     followsLineSeparator(source, offset) ||
     separatesDirectionFromValue(source, offset) ||
     keepsStyleTerminatorBeforeComment(source, offset)
@@ -1746,6 +1746,16 @@ export function isDroppedSemicolon(
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
+}
+
+/** Whether a comment ends at `offset`. */
+function followsComment(source: Source, offset: number): boolean {
+  const { comments } = source.root
+  const index = findFirstIndex(
+    comments,
+    (comment) => comment.range[1] >= offset,
+  )
+  return comments[index]?.range[1] === offset
 }
 
 const accDescrBlocks = new WeakMap<Source, readonly Node[]>()
