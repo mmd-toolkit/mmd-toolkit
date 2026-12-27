@@ -594,9 +594,9 @@ Where the printed line that holds the `;` keeps its statements together for a
 word that reads the line break, and the `;` would be read so, the block stays in
 braces on that line, as in `{style:#x} A-->click;#x;`. On such a line, a `;`
 that spaces or tabs part from the name of an entity, as in `#x ;`, ends no
-entity and stays. An `end` starts a line of its own, so in
-`{style:#x} A-->click;end;` inside two subgraphs, the `;` after `end` is not on
-the line of `click` and is left out.
+entity and stays. An `end` that moves to a line of its own takes what follows it
+along, so in `{style:#x} A-->click;end;` inside two subgraphs, the `;` after
+`end` is not on the line of `click` and is left out.
 
 [fixture: statements-one-per-line/subgraph-after-block-over-lines] [fixture:
 statements-one-per-line/swimlane-subgraph-after-block-over-lines] [fixture:
