@@ -13,6 +13,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
+import { startsWithPercents } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
@@ -76,8 +77,14 @@ export function hasSubgraphWithoutOuterLink(
   const clusters = figureClusters(facts)
   const children = new Map(clusters.map((item) => [item.id, item.members]))
   const undirected = idsWithoutDirection(facts.clusters, diagram.type)
+  const holdsItself = idsHoldingThemselves(facts.clusters)
   return clusters.some((cluster) => {
     if (cluster.members.length === 0 || !undirected.has(cluster.id))
+      return false
+    // Of the versions that count only 12.3.0 draws a subgraph that holds its
+    // own id, and it draws the header `TD` and `TB` alike: there a `direction`
+    // statement of any subgraph with the id counts.
+    if (cluster.directions.length > 0 && holdsItself.has(cluster.id))
       return false
     const inside = descendantsOf(cluster.id, children)
     return !facts.links.some(
@@ -97,8 +104,10 @@ const keptDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
  * subgraph that no link joins to the outside and that holds, at any depth, one
  * without a direction of its own (`idsWithoutDirection`), with a member, and
  * that no link joins to the outside either. Here a link between the id of a
- * subgraph and a member of it joins it to the outside (docs/flowchart.md,
- * Direction).
+ * subgraph and a member of it joins it to the outside. Of each such subgraph it
+ * is the statement that gives its direction, and, where that one starts with
+ * `%%`, also the one that gives it once the line is split and the `%%` starts a
+ * comment (docs/flowchart.md, Direction).
  */
 export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
   const cached = keptDirectionsBySource.get(source)
@@ -108,11 +117,20 @@ export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
   keptDirectionsBySource.set(source, found)
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return found
+  const percentLines = new Set(
+    findNodes(
+      body,
+      (node): node is FlowchartDirectionStatement =>
+        node.type === "FlowchartDirectionStatement",
+    )
+      .filter((statement) => startsWithPercents(source, statement))
+      .map((statement) => statement.range[0]),
+  )
   // 12.x reads a name after spaces as the id, and the other versions a
   // generated one: keep what either reading needs.
   for (const spacedNameId of ["generated", "name"] as const) {
     const facts = factsOf(source, body, spacedNameId)
-    addDirectionsKeptAsTD(facts, body.type, found)
+    addDirectionsKeptAsTD(facts, body.type, percentLines, found)
   }
   return found
 }
@@ -132,38 +150,82 @@ export function isDirectionRespelledAsTB(
 }
 
 /**
+ * For each id, the offset of the direction statement that gives its direction,
+ * or none. In a flowchart and a swimlane diagram, the last one of the first
+ * subgraph with the id, since the pinned mermaid.js takes the direction of the
+ * first one (db-from-tree/flowchart.md, Subgraphs); with `passesOverUndirected`,
+ * that of the first one with a direction statement, as 10.9.8 draws it. In an
+ * agentflow diagram, the last one of all the flows with the id
+ * (db-from-tree/agentflow.md, Names and flows). `clusters` are in the order in
+ * which their `end` closes them.
+ */
+function directionsById(
+  clusters: readonly Cluster[],
+  diagramType: (FlowchartDiagram | AgentflowDiagram)["type"],
+  passesOverUndirected = false,
+): ReadonlyMap<string, number | undefined> {
+  const found = new Map<string, number | undefined>()
+  for (const { id, directions } of clusters) {
+    const last = directions.at(-1)
+    if (diagramType === "AgentflowDiagram") {
+      found.set(id, last ?? found.get(id))
+    } else if (
+      !found.has(id) &&
+      (last !== undefined || !passesOverUndirected)
+    ) {
+      found.set(id, last)
+    }
+  }
+  return found
+}
+
+/**
  * The ids of the subgraphs and the flows to which some version that counts
- * gives no direction. In a flowchart and a swimlane diagram, those whose first
- * subgraph has no `direction` statement, whatever a later one with the id
- * holds, since the pinned mermaid.js takes the direction of the first one
- * (db-from-tree/flowchart.md, Subgraphs). In an agentflow diagram, those of
- * which no flow has one (db-from-tree/agentflow.md, Names and flows).
- * `clusters` are in the order in which their `end` closes them.
+ * gives no direction: those for which `directionsById` has no statement.
  */
 function idsWithoutDirection(
   clusters: readonly Cluster[],
   diagramType: (FlowchartDiagram | AgentflowDiagram)["type"],
 ): ReadonlySet<string> {
-  const seen = new Set<string>()
-  const found = new Set<string>()
-  for (const { id, directions } of clusters) {
-    if (directions.length === 0) {
-      if (!seen.has(id)) found.add(id)
-    } else if (diagramType === "AgentflowDiagram") {
-      found.delete(id)
-    }
-    seen.add(id)
-  }
-  return found
+  return new Set(
+    [...directionsById(clusters, diagramType)]
+      .filter(([, offset]) => offset === undefined)
+      .map(([id]) => id),
+  )
+}
+
+/**
+ * The ids of the subgraphs that hold their own id at any depth, as a nested
+ * subgraph or a vertex, unless an earlier subgraph has it.
+ */
+function idsHoldingThemselves(
+  clusters: readonly Cluster[],
+): ReadonlySet<string> {
+  const merged = withMembersLeftOut(clusters, true)
+  const children = new Map(merged.map((item) => [item.id, item.members]))
+  return new Set(
+    merged
+      .map(({ id }) => id)
+      .filter((id) => descendantsOf(id, children).has(id)),
+  )
 }
 
 /** Adds the offsets that `directionsKeptAsTD` finds with the ids of `facts`. */
 function addDirectionsKeptAsTD(
   facts: Facts,
   diagramType: (FlowchartDiagram | AgentflowDiagram)["type"],
+  percentLines: ReadonlySet<number>,
   found: Set<number>,
 ): void {
   const clusters = figureClusters(facts)
+  const given = directionsById(facts.clusters, diagramType)
+  const givenWithoutPercentLines = directionsById(
+    facts.clusters.map((item) => ({
+      ...item,
+      directions: item.directions.filter((offset) => !percentLines.has(offset)),
+    })),
+    diagramType,
+  )
   const undirected = idsWithoutDirection(facts.clusters, diagramType)
   const children = new Map(clusters.map((item) => [item.id, item.members]))
   const insides = new Map(
@@ -192,7 +254,10 @@ function addDirectionsKeptAsTD(
     const inside = [...(insides.get(cluster.id) ?? [])]
     if (!inside.some((id) => laidOutAlone.has(id))) continue
     if (!isUnlinked(cluster.id)) continue
-    for (const offset of cluster.directions) found.add(offset)
+    for (const offsets of [given, givenWithoutPercentLines]) {
+      const offset = offsets.get(cluster.id)
+      if (offset !== undefined) found.add(offset)
+    }
   }
 }
 
@@ -200,16 +265,10 @@ const takenDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
  * The offsets of the direction statements of the subgraphs and the flows whose
- * value a version that counts takes. In a flowchart, the last one of the first
- * subgraph with each id that has one: the pinned mermaid.js takes the direction
- * of the first subgraph with the id (db-from-tree/flowchart.md, Subgraphs), and
- * 10.9.8 draws that of the first one with a direction statement. 10.9.8 does
- * not count for a swimlane diagram, where it is the last one of the first
- * subgraph with each id, if that has one. In an agentflow diagram, the last one
- * of all the flows with each id
- * (db-from-tree/agentflow.md, Names and flows). A statement is listed where
- * either reading of a name after spaces (`SpacedNameId`) gives it, as the
- * versions that count differ there.
+ * value a version that counts takes (`directionsById`): in a flowchart, as
+ * 10.9.8 takes it, save in a swimlane diagram, for which 10.9.8 does not count.
+ * A statement is listed where either reading of a name after spaces
+ * (`SpacedNameId`) gives it, as the versions that count differ there.
  */
 export function directionsTaken(source: Source): ReadonlySet<number> {
   const cached = takenDirectionsBySource.get(source)
@@ -219,19 +278,10 @@ export function directionsTaken(source: Source): ReadonlySet<number> {
   if (body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram") {
     const isSwimlane = source.root.diagramType === "swimlane"
     for (const spacedNameId of ["generated", "name"] as const) {
-      // The statement whose value each id takes; of a swimlane diagram, none
-      // where the first subgraph with the id has none.
-      const taken = new Map<string, number | undefined>()
-      for (const { id, directions } of factsOf(source, body, spacedNameId)
-        .clusters) {
-        const last = directions.at(-1)
-        if (body.type === "AgentflowDiagram") {
-          if (last !== undefined) taken.set(id, last)
-        } else if (!taken.has(id) && (last !== undefined || isSwimlane)) {
-          taken.set(id, last)
-        }
-      }
-      for (const offset of taken.values()) {
+      const { clusters } = factsOf(source, body, spacedNameId)
+      // Where the pinned mermaid.js takes a statement, 10.9.8 takes it too.
+      const given = directionsById(clusters, body.type, !isSwimlane)
+      for (const offset of given.values()) {
         if (offset !== undefined) found.add(offset)
       }
     }
@@ -1001,15 +1051,21 @@ function subgraphId(
  * The subgraphs with the members that mermaid.js keeps: the empty and the
  * repeated members are left out, and so are the id of the subgraph itself and
  * the members that a subgraph closed before it has. A subgraph whose id an
- * earlier one has adds its members to that one, which keeps its direction.
+ * earlier one has adds its members to that one, which keeps its direction. With
+ * `keepsOwnId`, the id of the subgraph itself stays.
  */
-function withMembersLeftOut(clusters: readonly Cluster[]): Cluster[] {
+function withMembersLeftOut(
+  clusters: readonly Cluster[],
+  keepsOwnId = false,
+): Cluster[] {
   const kept = new Map<string, Cluster>()
   const taken = new Set<string>()
   for (const cluster of clusters) {
     const members = [...new Set(cluster.members)].filter(
       (member) =>
-        member.trim() !== "" && member !== cluster.id && !taken.has(member),
+        member.trim() !== "" &&
+        (keepsOwnId || member !== cluster.id) &&
+        !taken.has(member),
     )
     for (const member of members) taken.add(member)
     const earlier = kept.get(cluster.id)

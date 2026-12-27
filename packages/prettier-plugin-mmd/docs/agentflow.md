@@ -3781,17 +3781,22 @@ Reuse the `TD` of [Direction](./flowchart.md#direction) and the
 [Indentation](./flowchart.md#indentation) exception for the same reasons: the
 `TD` of a `direction` statement is printed `TB`, also at the top level. Where a
 `flow` that no link joins to the outside holds, at any depth, a `flow` that has
-no `direction` statement of its own, has a member, and that no link joins to the
-outside, the `TD` of the outer one stays, since some of the versions and layouts
-that count lay the inner one out differently with `TD` than with `TB`. A link
-joins a `flow` to the outside as [Direction](./flowchart.md#direction) says of a
+no direction of its own, has a member, and that no link joins to the outside,
+the `TD` of the outer one stays in the statement that gives it its direction,
+the last `direction` statement of all the `flow`s with its id, since some of the
+versions and layouts that count lay the inner one out differently with `TD` than
+with `TB` there; every other `TD` of the outer one is printed `TB`. A link joins
+a `flow` to the outside as [Direction](./flowchart.md#direction) says of a
 subgraph, and, as there, so does a link between the id of a `flow` and a node
 inside it. Unlike a subgraph there, a `flow` has no direction of its own only
 where no `flow` with its id has a `direction` statement, since mermaid.js takes
 the direction of a later one too.
 
 [fixture: direction/statement-td-holding-flow-linked-to-its-id] [fixture:
-direction/statement-td-holding-flow-with-a-later-direction]
+direction/statement-td-holding-flow-with-a-later-direction] [fixture:
+direction/statement-td-before-another-in-the-outer-flow] [fixture:
+direction/statement-td-before-a-later-flow-with-the-outer-id] [fixture:
+direction/statement-td-in-a-later-flow-with-the-outer-id-kept]
 
 Indentation can make a line become a direction statement before its
 accessibility text is read (see

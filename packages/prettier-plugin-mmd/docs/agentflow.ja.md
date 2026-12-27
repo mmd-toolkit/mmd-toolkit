@@ -4031,10 +4031,12 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 [方向](./flowchart.ja.md#方向)の `TD` と、
 [字下げ](./flowchart.ja.md#字下げ)の例外と同じ理由です。
 `direction` の文の `TD` は、いちばん外側の段でも `TB` と印字します。
-外とつながらない `flow` の中に、何段目であっても、
-自分の `direction` の文がなく、メンバーがあり、
-外とつながらない `flow` があるとき、外側の `flow` の `TD` は残します。
-対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
+外とつながらない `flow` の中に、何段目であっても、自分の向きがなく、
+メンバーがあり、外とつながらない `flow` があるとき、
+外側の `flow` に向きを与える文の `TD` は残します。
+同じ id の全部の `flow` の、最後の `direction` の文です。
+その文の `TD` と `TB` では、対象にする版と配置の一部が内側を違って並べます。
+外側のほかの `TD` は `TB` と印字します。
 `flow` が外につながるかは、[向き](./flowchart.ja.md#方向)の subgraph と同じで、
 `flow` の id と、その中の node との接続も、
 その `flow` を外につなぐものとして数えます。
@@ -4044,6 +4046,9 @@ mermaid.js は後の `flow` の向きも取るからです。
 
 [fixture: direction/statement-td-holding-flow-linked-to-its-id]
 [fixture: direction/statement-td-holding-flow-with-a-later-direction]
+[fixture: direction/statement-td-before-another-in-the-outer-flow]
+[fixture: direction/statement-td-before-a-later-flow-with-the-outer-id]
+[fixture: direction/statement-td-in-a-later-flow-with-the-outer-id-kept]
 
 字下げでは、アクセシビリティより先に方向文を読めます。
 詳しくは
