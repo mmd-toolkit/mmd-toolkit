@@ -621,12 +621,14 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
     現れないものがあれば、違いに数えます。
     表記を書き換えた後の、描かれる文字列の一覧全体も印字後のものと比べます。
     その中の配置の空白も違いに数えます。
-    前の値と同じ項目名は描かれないので、比べません。
+    書かれた文で前の値と同じ項目名は描かれないので、比べません。
+    表記の書き換えで前の項目名と同じになる場合は、違いに数えます。
 
     [fixture: accessibility-lines/open-yaml-later-string-number-kept]
     [fixture: accessibility-lines/open-yaml-string-becomes-another-kept]
     [fixture: accessibility-lines/open-yaml-repeated-label-respelled]
     [fixture: accessibility-lines/open-yaml-later-string-layout-kept]
+    [fixture: accessibility-lines/open-yaml-label-made-equal-kept]
 
   この規則は、比較した値が同じなら何も残しません。
   比較を始めるブロックがない場合も同じです。
