@@ -382,9 +382,11 @@ directive that does not end it, or ends with a whitespace character other than a
 space or a tab (`A\u3000 : 5` with U+3000).
 
 A directive that ends a description stands like a block comment: one space
-before it, and the colon touching it, since the diagram shows no space there
+before it, also where a run of spaces and tabs or nothing was written, and the
+colon touching it, since the diagram shows no space there
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), so
-`B%%{init: {}}%% : 3` is printed `B %%{init: {}}%%: 3`. After `title` or
+`B%%{init: {}}%% : 3` is printed `B %%{init: {}}%%: 3`. Each of several
+directives that end a description has one space before it. After `title` or
 `section` the directive stays touching the word, since a space would make the
 line that statement. A task that keeps its padding before the colon, as above,
 stays as written.
@@ -397,6 +399,8 @@ draw the whitespace.
 task-data/description-blank-dropped-per-section] [fixture:
 task-data/description-blank-directive-dropped] [fixture:
 task-data/description-directive-after-keyword] [fixture:
+task-data/description-two-directives] [fixture:
+task-data/description-run-before-directive] [fixture:
 task-data/whitespace-only-data-mixed-then-comment] [fixture:
 task-data/column-directive-at-description-end-padded-kept] [fixture:
 task-data/description-blank-over-lines-kept] [fixture:
@@ -408,7 +412,7 @@ task-data/column-one-width-touching] [fixture:
 task-data/column-keyword-name-kept] [fixture:
 task-data/column-directive-before-task-kept] [fixture:
 task-data/column-directive-in-name-aligned] [fixture:
-task-data/column-directive-at-description-end-kept] [fixture:
+task-data/column-directive-at-description-end-left-out] [fixture:
 task-data/column-over-lines-kept] [test: the description of a task of a user
 journey with a directive that holds a line break or a semicolon] [fixture:
 task-data/column-tab-in-name-kept] [fixture: task-data/column-white-space-kept]

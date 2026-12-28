@@ -36,6 +36,7 @@ import { semicolonTailEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findDirectiveRangeStartingAt,
   findTriviaBetween,
   isAtLineEnd,
@@ -326,6 +327,17 @@ function countDescriptionBlanks(
   return count
 }
 
+/** The offset after the spaces, tabs, and directives that start at `offset`. */
+function skipBlanksAndDirectives(source: Source, offset: number): number {
+  let end = offset
+  for (;;) {
+    while (isSpaceOrTab(source.text[end])) end++
+    const directive = findClosedDirectiveRangeStartingAt(source, end)
+    if (directive === undefined) return end
+    end = directive[1]
+  }
+}
+
 /**
  * Leaves the spaces and tabs before the first colon of a task out of what is
  * printed: the Db keeps them as the end of the description and mermaid.js
@@ -343,19 +355,29 @@ function dropDescriptionBlanks(
   const [from, to] = task.description.range
   const blanks = countDescriptionBlanks(source, task)
   const contentEnd = to - blanks
-  // A directive that ends the name stands like a block comment: one space
-  // before it, except after a keyword, which a space would make a statement,
-  // and the colon touching it (docs/journey.md, Task data).
-  const directive = findClosedDirectiveRangeEndingAt(source, contentEnd)
+  // The directives that end the name stand like block comments: one space
+  // before each, except right after a keyword, which a space would make a
+  // statement, and the colon touching the last (docs/journey.md, Task data).
+  // The description ends before the last directive where nothing follows it.
+  const nameEnd = skipBlanksAndDirectives(source, to)
+  let end = nameEnd
+  while (end > from && isSpaceOrTab(source.text[end - 1])) end--
+  let directive = findClosedDirectiveRangeEndingAt(source, end)
   if (directive !== undefined && directive[0] > from) {
-    const before = source.text.slice(from, directive[0])
-    const edits: TextEdit[] = []
-    if (
-      !isSpaceOrTab(before.at(-1)) &&
-      !keywordsThatTakeText.has(toAsciiLowerCase(before))
-    )
-      edits.push({ range: [directive[0], directive[0]], replacement: " " })
-    if (blanks > 0) edits.push({ range: [contentEnd, to], replacement: "" })
+    const edits: TextEdit[] =
+      end < nameEnd ? [{ range: [end, nameEnd], replacement: "" }] : []
+    while (directive !== undefined && directive[0] > from) {
+      let gapStart: number = directive[0]
+      while (gapStart > from && isSpaceOrTab(source.text[gapStart - 1]))
+        gapStart--
+      const before = source.text.slice(from, gapStart)
+      if (
+        source.text.slice(gapStart, directive[0]) !== " " &&
+        !keywordsThatTakeText.has(toAsciiLowerCase(before))
+      )
+        edits.unshift({ range: [gapStart, directive[0]], replacement: " " })
+      directive = findClosedDirectiveRangeEndingAt(source, gapStart)
+    }
     if (edits.length > 0) replaceInAtoms(source, atoms, edits)
     return
   }

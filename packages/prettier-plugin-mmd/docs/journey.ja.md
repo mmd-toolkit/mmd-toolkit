@@ -394,6 +394,8 @@ Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節
 前に空白 1 つを置き、コロンをディレクティブに接して置きます。
 図にその空白は出ません（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 `B%%{init: {}}%% : 3` は `B %%{init: {}}%%: 3` と印字します。
+説明の終わりに並ぶディレクティブは、どれも前に空白を 1 つ置きます。
+空白やタブの連なりも、空白が無い所も、同じく 1 つの空白にします。
 `title` と `section` の後のディレクティブは、語に接したまま残します。
 空白を置くと、行がその文になるためです。
 上のとおりコロンの前の余白を残すタスクは、書かれたままです。
@@ -405,6 +407,8 @@ Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節
 [fixture: task-data/description-blank-dropped-per-section]
 [fixture: task-data/description-blank-directive-dropped] [fixture:
 task-data/description-directive-after-keyword] [fixture:
+task-data/description-two-directives] [fixture:
+task-data/description-run-before-directive] [fixture:
 task-data/whitespace-only-data-mixed-then-comment] [fixture:
 task-data/column-directive-at-description-end-padded-kept]
 [fixture: task-data/description-blank-over-lines-kept]
@@ -416,7 +420,7 @@ task-data/column-directive-at-description-end-padded-kept]
 [fixture: task-data/column-keyword-name-kept]
 [fixture: task-data/column-directive-before-task-kept]
 [fixture: task-data/column-directive-in-name-aligned]
-[fixture: task-data/column-directive-at-description-end-kept]
+[fixture: task-data/column-directive-at-description-end-left-out]
 [fixture: task-data/column-over-lines-kept]
 [test: the description of a task of a user journey with a directive that
 holds a line break or a semicolon] [fixture: task-data/column-tab-in-name-kept]

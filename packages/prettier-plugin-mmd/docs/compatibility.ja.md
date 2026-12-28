@@ -8092,8 +8092,8 @@ ishikawa 図のノードのテキスト（連なりが書かれたままにな�
 kanban ボードのカードのテキスト（図が依存する列とカードの id は除く）、
 Gantt 図の日付書式と軸の書式、C4 図の `accDescription`、
 timeline の行の最後の event と、period およびコロンの前の event が足す空白、
-user journey
-のタスクの説明（説明の終わりにディレクティブがあるタスクは書かれたまま残します。
+user journey のタスクの説明（説明を終えるディレクティブは、
+空白を書いていなくても、前に空白を 1 つ置きます。
 [タスクのデータ](./journey.ja.md#タスクのデータ)を参照）、
 別名を持つ state の 2 つ目の説明に当てはまります。
 [mindmap](./mindmap.ja.md#ディレクティブ) のノードの形、アイコン、
@@ -9161,7 +9161,7 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [fixture: journey/titles-and-sections/title-hash-gap-one-space-section-kept]
 [fixture: journey/task-data/description-blank-dropped]
 [fixture: journey/task-data/description-blank-dropped-per-section]
-[fixture: journey/task-data/description-blank-directive-kept]
+[fixture: journey/task-data/description-blank-directive-dropped]
 [fixture: journey/task-data/description-blank-over-lines-kept]
 [fixture: journey/task-data/description-padding-space-tab-aligned]
 [fixture: timeline/titles-and-sections/title-padding-dropped]

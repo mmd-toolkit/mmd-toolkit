@@ -164,10 +164,12 @@ function runsOverLines(source: Source, task: JourneyTaskStatement): boolean {
 
 /**
  * Whether the description of a task has padding before its colon: two spaces or
- * tabs at least, or a tab.
+ * tabs at least, or a tab. The whitespace before a directive that stands
+ * between the description and the colon is not before the colon.
  */
 function hasPadding(source: Source, task: JourneyTaskStatement): boolean {
   const [from, to] = task.description.range
+  if (source.text[to] !== ":") return false
   let start = to
   while (start > from && isSpaceOrTab(source.text[start - 1])) start--
   const padding = source.text.slice(start, to)

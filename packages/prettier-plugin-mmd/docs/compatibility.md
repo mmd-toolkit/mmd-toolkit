@@ -7944,8 +7944,8 @@ and of a card of a kanban board (not the id of a column or of a card, which the
 figure depends on), for the date format and the axis format of a Gantt chart,
 for the `accDescription` of a C4 diagram, for the last event of a line of a
 timeline and the space that a period and an event before a colon gain, for the
-description of a task of a user journey, except that a task whose description
-ends with a directive stays as written (see
+description of a task of a user journey, where each directive that ends it has
+one space before it also where none was written (see
 [Task data](./journey.md#task-data)), and for the second description of a state
 alias. Trailing directives after a shape, an icon, or a class of a
 [mindmap](./mindmap.md#directives) node print with one space where spaces or
@@ -9021,7 +9021,7 @@ journey/titles-and-sections/title-blank-kept] [fixture:
 journey/titles-and-sections/title-hash-gap-one-space-section-kept] [fixture:
 journey/task-data/description-blank-dropped] [fixture:
 journey/task-data/description-blank-dropped-per-section] [fixture:
-journey/task-data/description-blank-directive-kept] [fixture:
+journey/task-data/description-blank-directive-dropped] [fixture:
 journey/task-data/description-blank-over-lines-kept] [fixture:
 journey/task-data/description-padding-space-tab-aligned] [fixture:
 timeline/titles-and-sections/title-padding-dropped] [fixture:
