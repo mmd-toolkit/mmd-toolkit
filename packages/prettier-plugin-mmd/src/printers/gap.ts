@@ -54,6 +54,7 @@ import type {
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { lineEndOf } from "./kept-lines.ts"
+import { trimBlanks } from "./padded-text.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findCoveringRange,
@@ -1817,7 +1818,7 @@ function staysTouching(
     case "FlowchartDefaultLinkStyleStatement":
       return statement.interpolate !== null && statement.styles.length === 0
     case "GanttTodayMarkerStatement":
-      return ["", "off"].includes(statement.value.value.trim())
+      return ["", "off"].includes(trimBlanks(statement.value.value))
     case "GanttDateFormatStatement":
       // `D ` is read as another format than `D`, which draws another axis.
       return ["", "D"].includes(statement.value.value.trim())
@@ -2566,6 +2567,8 @@ export function printAbsentItems(
     readonly atLineEnd: boolean
     /** The first character printed after the gap, where it is not at `end`. */
     readonly textStart?: number
+    /** Whether the U+2028 and U+2029 of the gap are left out. */
+    readonly dropsSeparators?: boolean
   } = {
     atLineStart: false,
     atLineEnd: false,
@@ -2588,7 +2591,9 @@ export function printAbsentItems(
   )
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator) return { doc: replaceEndOfLine(written) }
+  } else if (holdsLineSeparator && place.dropsSeparators !== true) {
+    return { doc: replaceEndOfLine(written) }
+  }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except where none of them is

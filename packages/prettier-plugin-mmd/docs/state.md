@@ -3313,6 +3313,28 @@ of a state stays] [test: U+2029 before a colon in the text of a state stays]
 second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
 
+In a closed block of an `accDescr` that holds a text, a U+2028 or U+2029 between
+`accDescr` and the `{`, or inside the braces, does not keep the line: the block
+is printed as in the other diagram types (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+`accDescr`, U+2028, and `{a}` is printed `accDescr: a`, and `accDescr {a`,
+U+2028, and `b}` is printed `accDescr: a`, U+2028, and `b`. A direction line
+that follows the block on its line goes to a line of its own.
+
+[test: state: U+2028 between accDescr and its block] [test: state: U+2029
+between accDescr and its block] [test: state: U+2028 at both ends inside an
+accDescr block] [test: state: U+2028 inside the text of an accDescr block]
+[test: state: U+2029 before the closing brace of an accDescr block] [test:
+state: U+2029 inside the text of an accDescr block at the end of the text]
+[test: state: U+2028 inside an accDescr block that a semicolon follows] [test:
+state: U+2028 inside an accDescr block that a comment follows] [test: state:
+U+2028 in an accDescr block that a direction follows on its line] [test: state:
+U+2029 in an accDescr block that a direction follows on its line] [test: state:
+U+2028 before the brace of an accDescr block that a direction follows] [test:
+state: U+2028 inside the text of an accDescr block that a direction follows]
+[test: state: U+2028 before a direction word in an accDescr block that a
+direction follows]
+
 A U+2028 or U+2029 before the `{` of a composite state is the exception too,
 where nothing but whitespace and directives stands before the `{` on its line,
 unless the line that opens the body stays as written (see
@@ -3667,8 +3689,9 @@ diagram or the input would be rejected:
 - an arrow and a `:` touching an id that a space would make a keyword;
 
 - a line that holds U+2028 or U+2029, but for the gaps that are printed as
-  spaces and tabs are and the inside of an empty description block that is
-  printed `{}` (see [Line separators](#line-separators));
+  spaces and tabs are, the inside of an empty description block that is printed
+  `{}`, and, in a closed `accDescr` block that holds a text, the gap before the
+  `{` and the inside of the braces (see [Line separators](#line-separators));
 
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that

@@ -1,9 +1,67 @@
+import type { Node, Range } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
 } from "./kept-lines.ts"
-import type { Source } from "./source.ts"
+import { findDirectiveEndingAt, type Source } from "./source.ts"
+
+/**
+ * Whether the character draws nothing at the end of a text or a name of a
+ * quadrant chart: a space, a tab, a vertical tab, a form feed, or a character of
+ * a word that is no more than a space there (docs/quadrant.md, Line
+ * separators).
+ */
+export function isBlankAtWordEnd(character: string): boolean {
+  return (
+    character === " " ||
+    character === "\t" ||
+    character === "\v" ||
+    character === "\f" ||
+    character === "\u00a0" ||
+    character === "\u2028" ||
+    character === "\u2029" ||
+    character === "\u3000" ||
+    character === "\ufeff"
+  )
+}
+
+/**
+ * Where the text or the name from `start` to `end` of a quadrant chart ends
+ * without the characters that draw nothing and the directives that only such
+ * characters part from its end. The ranges of those directives are added to
+ * `directives`, in source order.
+ */
+export function findQuadrantWordEnd(
+  source: Source,
+  start: number,
+  end: number,
+  directives: Range[] = [],
+): number {
+  let position = end
+  for (;;) {
+    while (position > start && isBlankAtWordEnd(source.text[position - 1]))
+      position--
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive === undefined || directive.range[0] < start) return position
+    directives.unshift(directive.range)
+    position = directive.range[0]
+  }
+}
+
+/**
+ * Whether the text that starts at `start` is the text of an axis that has the
+ * arrow and no second text: mermaid.js puts an arrow after that text, so its
+ * end is not the end of what is drawn (docs/quadrant.md, Line separators).
+ */
+export function isTextBeforeLoneArrow(node: Node, start: number): boolean {
+  return (
+    node.type === "QuadrantAxisStatement" &&
+    node.arrow &&
+    node.end === null &&
+    start === node.start.range[0]
+  )
+}
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
