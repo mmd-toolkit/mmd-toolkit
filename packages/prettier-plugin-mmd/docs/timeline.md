@@ -546,13 +546,14 @@ between them or without, that line is empty once mermaid.js removes the
 directive; whitespace before the directive would be the text of a title or a
 section, and change the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-So every line of only a directive before the first empty line of the gap stands
-at the first column. After an empty line the whitespace is not read, and such a
-line is indented as one after any other period. mermaid.js removes a comment
-line with the empty lines before it, so an empty line counts here only where no
-comment line follows it before the directive. Where a directive ends the line of
-the word and a line of only a directive follows, with comment lines before it or
-without, the directive is printed after one space (see
+So every line of only a directive before the first empty line of the gap, or of
+the end of the diagram, stands at the first column. After an empty line that is
+printed the whitespace is not read, and such a line is indented as one after any
+other period. mermaid.js removes a `%%` comment line, also one that directives
+start, with the empty lines before it, so an empty line counts here only where
+no `%%` comment line follows it before the directive. Where a directive ends the
+line of the word and a line of only a directive follows, with comment lines
+before it or without, the directive is printed after one space (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)),
 so the word is no longer bare in the printed text, and those lines are indented
 as those after any other period. Where a statement comes next after comment
@@ -568,6 +569,14 @@ periods-and-events/title-word-then-directive-line-at-the-end] [fixture:
 periods-and-events/title-word-then-comment-line-then-directive-line] [fixture:
 periods-and-events/title-word-then-empty-line-then-directive-line] [fixture:
 periods-and-events/title-word-then-empty-line-then-directive-line-at-the-end]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-directive-comment-line-then-directive-line]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-directive-comment-line-then-directive-line]
+[fixture:
+periods-and-events/header-title-word-then-empty-line-then-directive-line]
+[fixture:
+periods-and-events/header-title-word-then-empty-line-then-directive-line-at-the-end]
 [fixture:
 periods-and-events/title-word-then-empty-line-then-comment-line-then-directive-line]
 [fixture:

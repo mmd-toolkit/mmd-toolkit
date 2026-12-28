@@ -913,19 +913,6 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
-   * Whether the gap has an empty line that stays once mermaid.js removes the
-   * comment lines, each with the empty lines before it.
-   */
-  function hasEmptyLine(gap: Gap): boolean {
-    let stays = false
-    for (const line of gap.lines) {
-      if (line.startsWithCommentLine) stays = false
-      else if (line.blankBefore) stays = true
-    }
-    return stays || gap.blankAfter
-  }
-
-  /**
    * Whether mermaid.js rejects the line right after the statement where it
    * holds a statement, the closing of a block, or whitespace only (see
    * `BlockRules.rejectsLineRightAfter`).
@@ -1405,14 +1392,16 @@ export function printBlock<Statement extends Positioned>(
    * those on lines of their own as lines. `nextIndex` is the index of the
    * statement after the gap, or the number of statements for the last gap, and
    * `atFirstColumn` says whether the line that it starts stands at the first
-   * column (see `startsAtFirstColumnRightAfter`).
+   * column (see `startsAtFirstColumnRightAfter`). Returns whether the
+   * whitespace before a directive on the line after these is read (see
+   * `readsWhitespaceAfter`).
    */
   function addItemLines(
     gap: Gap,
     nextIndex: number,
     atFirstColumn: boolean,
     movesClosedDirectivesOff = false,
-  ): void {
+  ): boolean {
     const previous = statements[nextIndex - 1]
     blankLinePending =
       previous !== undefined && rules.blankAfterStatement?.(previous) === true
@@ -1472,10 +1461,12 @@ export function printBlock<Statement extends Positioned>(
     const readsFromTheStart = readsWhitespace
     for (const [index, line] of gap.lines.entries()) {
       const run = beforeLineBreak(line.run)
-      // After an empty line, nothing before a directive is read. mermaid.js
-      // removes a comment line with the empty lines before it.
-      if (line.startsWithCommentLine) readsWhitespace = readsFromTheStart
-      else if (line.blankBefore) readsWhitespace = false
+      const blankBefore = hasBodyLines() && line.blankBefore
+      // After a printed empty line, nothing before a directive is read.
+      // mermaid.js removes a line that is printed as a comment line, with the
+      // empty lines before it.
+      if (line.printsCommentLine) readsWhitespace = readsFromTheStart
+      else if (blankBefore) readsWhitespace = false
       const unindented: boolean =
         rules.keepsDirectiveLinesUnindented &&
         afterBareMarker &&
@@ -1517,7 +1508,7 @@ export function printBlock<Statement extends Positioned>(
         ...(triviaBreakBefore(line.run.range[0]) === undefined
           ? {}
           : { writtenBreakBefore: triviaBreakBefore(line.run.range[0]) }),
-        blankBefore: hasBodyLines() && line.blankBefore,
+        blankBefore,
         endsWithWhitespace: run.endsWithWhitespace,
         ...itemLineFacts(line.run, line.printsCommentLine, line.directivesOnly),
         ...(breaksAfterTitle && readsWhitespace && line.directivesOnly
@@ -1532,6 +1523,7 @@ export function printBlock<Statement extends Positioned>(
     endsAfterBareMarker = afterBareMarker
     endsAfterTakingComment = keepsWhitespaceLines
     spaceLinePending = keepsWhitespaceLines && gap.whitespaceLineAfter
+    return readsWhitespace && !(gap.blankAfter && hasBodyLines())
   }
 
   /**
@@ -2534,7 +2526,7 @@ export function printBlock<Statement extends Positioned>(
 
   // Where the last directive is not closed, it takes the line feed after it, so
   // the line leaves no empty line behind.
-  addItemLines(
+  const readsWhitespaceAtEnd = addItemLines(
     gap,
     statements.length,
     false,
@@ -2556,9 +2548,7 @@ export function printBlock<Statement extends Positioned>(
         : keptIndentation(
             (gap.leadingDirectivesOnly &&
               ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
-                (!breaksAfterTitle &&
-                  !hasEmptyLine(gap) &&
-                  readsWhitespaceAfter(printedBefore(statements.length))))) ||
+                (!breaksAfterTitle && readsWhitespaceAtEnd))) ||
               (startsLineRightAfterRejecting(gap, statements.length) &&
                 gap.leading?.spaceWithin !== true &&
                 (gap.leadingDirectivesOnly ||
@@ -2568,7 +2558,8 @@ export function printBlock<Statement extends Positioned>(
             gap.leadingIndentation,
           )
 
-  let endBlank = gap.blankAfter
+  // No empty line stands right after what continues the opening line.
+  let endBlank = gap.blankAfter && (!continuesOpeningLine || hasBodyLines())
   const endLine: Line | null =
     gap.leading === null
       ? null
@@ -2586,8 +2577,7 @@ export function printBlock<Statement extends Positioned>(
           ),
           ...(breaksAfterTitle &&
           gap.leadingDirectivesOnly &&
-          !hasEmptyLine(gap) &&
-          readsWhitespaceAfter(printedBefore(statements.length))
+          readsWhitespaceAtEnd
             ? { firstColumnAfterTitle: true }
             : {}),
         }

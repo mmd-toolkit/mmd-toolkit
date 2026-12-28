@@ -192,7 +192,10 @@ indentation of the directive line as a title
 ([rule 12](../../spec/docs/diagrams/venn.md#units-and-contexts)). It rejects
 that title, except after a `style` value with text before `title`: there it
 takes `title` off the value and reads the indentation as the title of the
-diagram.
+diagram. After an empty line nothing before a directive is read, and the line is
+indented; mermaid.js removes a `%%` comment line with the empty lines before it,
+so an empty line counts here only where no `%%` comment line follows it before
+the directive.
 
 [fixture: indentation/directive-after-set-named-title] [fixture:
 indentation/directive-after-union-ending-with-title] [fixture:
@@ -203,6 +206,8 @@ indentation/directive-after-text-named-title] [fixture:
 indentation/directive-after-style-value-title] [fixture:
 indentation/directive-after-style-value-of-title-alone] [fixture:
 indentation/directive-after-title-with-directive-and-ignored-semicolon]
+[fixture: indentation/directive-after-title-and-empty-line] [fixture:
+indentation/directive-after-title-empty-line-and-directive-comment-line]
 
 The line is indented as any other where a directive on the line of `title` has
 whitespace before it, or where the line that mermaid.js then reads is empty,

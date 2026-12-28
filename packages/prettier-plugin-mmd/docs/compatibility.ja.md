@@ -22480,8 +22480,8 @@ event の先頭のディレクティブの後ろに空白を足し、それら�
   [fixture: timeline/statements-one-per-line/section-with-trailing-whitespace-keeps-the-event]
   [fixture: timeline/statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
-- 行に `title` か `section` だけがあって period になるものの後ろの、
-  指令だけの行。
+- 行に `title` か `section` だけがあって period になるものの後ろで、
+  その後の最初の空行より前にある、指令だけの行。
   指令の前に空白を足すと対象にするどの版でも図が変わるので、1 列目に置きます。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)

@@ -566,30 +566,33 @@ period に接するコメントは、ほかの接するコメントと同じく�
 
 行に `title` か `section` だけがあるとき、後ろにテキストが続かないので、
 それは period です。
-その後ろに指令だけの行が続くと（間にコメント行があってもかまいません）、
-その行は、mermaid.js が指令を取り除いた後に空になります。
-指令の前に空白があると、その空白が title や section のテキストになり、
+その後ろに、ディレクティブだけの行が続くことがあります。
+間にコメント行があっても同じです。
+その行は、mermaid.js がディレクティブを取り除いた後に空になります。
+ディレクティブの前に空白があると、その空白が title や section のテキストになり、
 対象にする版のすべてで図が変わります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-そのため、次の文までの間の最初の空行より前にある指令だけの行は、
-1 列目に置きます。
-空行の後では、その空白は読まれないので、
+そのため、次の文まで（文がなければ図の終わりまで）の間の、
+最初の空行より前にあるディレクティブだけの行は、1 列目に置きます。
+印字する空行の後では、その空白は読まれないので、
 ほかの period の後の行と同じように字下げします。
-mermaid.js はコメント行を、その前の空行と一緒に取り除きます。
-そのため、ディレクティブまでにコメント行が続かない空行だけを数えます。
-語の行の終わりに指令があり、後に指令だけの行が続く場合を考えます。
-コメント行が先にあってもなくても、指令は空白 1 つの後に印字されます。
+mermaid.js は `%%` のコメント行（ディレクティブで始まるものを含みます）を、
+その前の空行と一緒に取り除きます。
+そのため、ディレクティブまでに `%%` のコメント行が続かない空行だけを数えます。
+語の行の終わりにディレクティブがあり、
+後にディレクティブだけの行が続く場合を考えます。
+コメント行が先にあってもなくても、ディレクティブは空白 1 つの後に印字されます。
 詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照してください。
 印字した文では、語が単独ではなくなります。
 そのため、その行はほかの period の後と同じように字下げします。
-コメント行の後に文が続く場合、指令は語に接したままです。
-語の行が書かれたまま残る場合も、指令は接したままです。
+コメント行の後に文が続く場合、ディレクティブは語に接したままです。
+語の行が書かれたまま残る場合も、ディレクティブは接したままです。
 向きのあるヘッダーの行と、`;` を持つ行がこれに当たります。
-そこでは語は単独のままで、後に続く指令だけの行は 1 列目に置きます。
+そこでは語は単独のままで、後に続くディレクティブだけの行は 1 列目に置きます。
 
 [fixture: periods-and-events/title-word-then-directive-line]
 [fixture: periods-and-events/section-word-then-directive-line]
@@ -599,6 +602,14 @@ mermaid.js はコメント行を、その前の空行と一緒に取り除きま
 [fixture: periods-and-events/title-word-then-empty-line-then-directive-line]
 [fixture:
 periods-and-events/title-word-then-empty-line-then-directive-line-at-the-end]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-directive-comment-line-then-directive-line]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-directive-comment-line-then-directive-line]
+[fixture:
+periods-and-events/header-title-word-then-empty-line-then-directive-line]
+[fixture:
+periods-and-events/header-title-word-then-empty-line-then-directive-line-at-the-end]
 [fixture:
 periods-and-events/title-word-then-empty-line-then-comment-line-then-directive-line]
 [fixture:

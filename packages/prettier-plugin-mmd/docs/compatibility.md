@@ -22491,8 +22491,9 @@ directive at the start of an event gets after it. See
   timeline/statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 - A line of only a directive after the word `title` or `section` alone on a
-  line, which is a period: adding whitespace before the directive changes the
-  drawing in every version that counts, so it stands at the first column (see
+  line, which is a period, and before the first empty line after it: adding
+  whitespace before the directive changes the drawing in every version that
+  counts, so it stands at the first column (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
