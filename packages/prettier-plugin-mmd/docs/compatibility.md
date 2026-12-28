@@ -7573,10 +7573,23 @@ state/whitespace-between-tokens/style-two-colons-color-padding-dropped]
 [fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 The styles of a statement stay as written where a style holds a line break or a
-U+2028 or U+2029, where a directive stands inside the statement, before the end
-of its last style, where a style is all whitespace, and where its line holds a
-`;` of its own (see [Lines that hold a `;`](#lines-that-hold-a-)). A directive
-in the gap before the first style is placed as under
+U+2028 or U+2029 that the formatter does not leave out, where a directive stands
+inside the statement, before the end of its last style, where a style is all
+whitespace, and where its line holds a `;` of its own (see
+[Lines that hold a `;`](#lines-that-hold-a-)). The formatter leaves such a
+character out beside the `:` of a style of a `style` statement of a state
+diagram ([Line separators](./state.md#line-separators)), among the spaces and
+tabs at the ends of a style of a `classDef` statement of a block diagram
+([Styles](./block.md#styles)), and where it ends the last style of a statement
+of an ER diagram
+([Semicolons](./er.md#semicolons-at-the-end-of-a-style-statement)).
+
+[test: U+2029 after the colon of a style statement of a state] [test: U+2028 and
+U+2029 beside the comma of a block classDef statement] [test: ER a style that no
+semicolon ends is printed with its color in lower case once the U+2028 is
+dropped]
+
+A directive in the gap before the first style is placed as under
 [Directives](./flowchart.md#directives), but in an agentflow diagram that gap
 stays as written too. A directive after the last style is no part of the
 statement, and in a flowchart, an agentflow, a class, a state, a block, and a
@@ -14292,10 +14305,12 @@ letters (`#GGG`), a word that more characters touch (`#ABC-x`, `x#ABC`,
 `#ABC.5`, `#ABC#DEF`, `#ABC/#DEF`), and a `#` inside a string that keeps its
 quotes (`'#ABC'`), a comment, the parentheses of `url(` (`url(#ABC)` is a
 reference to an element, also where a directive or a `;` that the line rule
-ignores splits the name, as in `u;rl(#ABC)`), or after a backslash (`\#ABC`). A
-`;` inside the text of a style makes the color the placeholder of an entity, or
-joins it to the word after the `;` (`classDef c fill:#F9F;stroke:red` has the
-style `fill:#F9Fstroke:red`,
+ignores splits the name, as in `u;rl(#ABC)`), or after a backslash (`\#ABC`).
+CSS reads the styles of a statement as one text, so a string, a comment, or
+`url(` that holds a `,` goes on into the next style, and a `#` there stays as
+written too (`--x:"a,#ABC b"`). A `;` inside the text of a style makes the color
+the placeholder of an entity, or joins it to the word after the `;`
+(`classDef c fill:#F9F;stroke:red` has the style `fill:#F9Fstroke:red`,
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)),
 so it stays; the `;` that ends the statement is dropped by the formatter, and
 the color before it is printed in lower case. A directive that touches the color
@@ -14324,9 +14339,15 @@ trims, and the color takes effect, so there a color that only such characters
 separate from a `,` or from the end of the text of the style is printed in lower
 case, also with a comment region, a line break, and a `;` that the line rule
 ignores between them. It stays only where more text of the style follows it: a
-`;` or the character then touches the color.
+`;` or the character then touches the color. In a block diagram mermaid.js takes
+that whitespace off the ends of each value of a style as well, so a color that
+only such characters separate from a `,` or from the end of the style is printed
+in lower case there too.
 
-[fixture: er/colors/color-words-as-read] [fixture:
+[test: block: color-before-a-ls-and-a-comma-in-a-style] [test: block:
+color-before-a-no-break-space-and-a-comma-in-a-style] [fixture:
+block/colors/color-kept-inside-what-a-comma-splits] [fixture:
+er/colors/color-words-as-read] [fixture:
 er/colors/color-word-over-ignored-semicolon] [fixture:
 requirement/colors/color-words-as-read] [test: agentflow color words before a
 comma keep their padding] [test: flowchart color before a form feed and a comma

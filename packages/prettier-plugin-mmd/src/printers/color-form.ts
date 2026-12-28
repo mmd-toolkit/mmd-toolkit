@@ -18,18 +18,19 @@ import { findTreemapStyleEnd } from "./treemap-layout.ts"
 import { findStateStyleEnd } from "./state-layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findFirstIndex,
   findTriviaAt,
   isSpaceOrTab,
   isWhitespace,
   readDiagramText,
   textRead,
 } from "./source.ts"
-import { styleUnitsCanCompact } from "./statement-rules.ts"
+import { readStyleList } from "./statement-rules.ts"
 import {
-  holdsSeparatorsAtEndsOnly,
+  isSpaceTabOrSeparator,
   readsStyleAsDescription,
   styleColorEdits,
-  trimSpacesAndSeparators,
+  trimStyle,
 } from "./style-text.ts"
 
 /**
@@ -237,6 +238,16 @@ export function findColorRespellings(
       : (styleFields[node.type] ?? [])
   for (const key of visitorKeys[node.type]) {
     const value = (node as unknown as Record<string, unknown>)[key]
+    const readings =
+      key === "styles" && fields.includes(key)
+        ? readStyleList(
+            source,
+            node.type,
+            (value as readonly (Node | null)[]).filter(
+              (style) => style !== null,
+            ),
+          )
+        : []
     for (const child of Array.isArray(value) ? value : [value]) {
       if (child === null || child === undefined) continue
       const item = child as Node
@@ -260,33 +271,30 @@ export function findColorRespellings(
         found.set(start, { end: bare.end, text: characters.join("") })
         continue
       }
-      // Where the styles of a `classDef` of a block diagram are printed, a
-      // U+2028 or U+2029 at an end of one goes away, so a color beside it is a
-      // word of its own (docs/block.md, Styles).
-      const [start, end] =
-        node.type === "BlockClassDefStatement" &&
-        styleUnitsCanCompact(
-          source,
-          node.range[0],
-          node.range[1],
-          node.styles.filter((style) => style !== null),
-          true,
-          holdsSeparatorsAtEndsOnly,
-        )
-          ? trimSpacesAndSeparators(source, item.range)
-          : [
-              item.range[0],
-              styleColorEnd(
-                source,
-                node,
-                item,
-                !Array.isArray(value) || child === value.at(-1),
-              ),
-            ]
+      // A block `classDef` drops a U+2028 or U+2029 at the start of a style
+      // with the spaces and tabs there, so a color after one is a word of its
+      // own (docs/block.md, Colors).
+      const start =
+        node.type === "BlockClassDefStatement"
+          ? trimStyle(source, item.range, { isBlank: isSpaceTabOrSeparator })[0]
+          : item.range[0]
+      const end = styleColorEnd(
+        source,
+        node,
+        item,
+        !Array.isArray(value) || child === value.at(-1),
+      )
+      // CSS reads the styles as one text, so a style can start inside a string,
+      // a comment, or `url(` that a style before it opens.
+      const reading =
+        readings[
+          findFirstIndex(readings, (read) => read.start > item.range[0]) - 1
+        ]
       for (const { range, replacement } of styleColorEdits(
         source,
         start,
         end,
+        reading?.continuedUntil,
       )) {
         if (canReadStyleColor(source, node.type, item.range[0], range[0]))
           continue

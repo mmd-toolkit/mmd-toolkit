@@ -282,21 +282,29 @@ export function holdsSeparatorsAtEndsOnly(
   source: Source,
   [start, end]: readonly [number, number],
 ): boolean {
-  const [from, to] = trimSpacesAndSeparators(source, [start, end])
+  const [from, to] = trimStyle(source, [start, end], {
+    isBlank: isSpaceTabOrSeparator,
+  })
   return ![...source.text.slice(from, to)].some(isLineSeparator)
 }
 
-/** The range `[start, end)` without the spaces, tabs, U+2028, and U+2029 at its ends. */
-export function trimSpacesAndSeparators(
+/**
+ * The range of a style without the characters at its ends that `isBlank`
+ * names, spaces and tabs if not given, except a space after a backslash where
+ * `keepsEscapedSpace` is set.
+ */
+export function trimStyle(
   source: Source,
-  [start, end]: readonly [number, number],
+  range: readonly [number, number],
+  { keepsEscapedSpace = false, isBlank = isSpaceOrTab } = {},
 ): [number, number] {
-  const { text } = source
-  let from = start
-  let to = end
-  while (from < to && isSpaceTabOrSeparator(text[from])) from++
-  while (to > from && isSpaceTabOrSeparator(text[to - 1])) to--
-  return [from, to]
+  let [start, end] = range
+  while (start < end && isBlank(source.text[start])) start++
+  while (end > start && isBlank(source.text[end - 1])) {
+    if (keepsEscapedSpace && source.text[end - 2] === "\\") break
+    end--
+  }
+  return [start, end]
 }
 
 /**
@@ -573,15 +581,16 @@ function findStringIn(
 
 /**
  * Whether the text before a `:` is the name of a custom property: a name that
- * starts with `--` and holds no space or tab, whitespace at its ends left out.
- * CSS reads the value of a custom property as it is, so a `{` in it opens no
- * rule.
+ * starts with `--` and holds no space or tab, spaces, tabs, U+2028, and U+2029
+ * at its ends left out, since a printed style has none of them there
+ * (docs/block.md, Styles). CSS reads the value of a custom property as it is,
+ * so a `{` in it opens no rule.
  */
 function isCustomPropertyName(text: string): boolean {
   let start = 0
   let end = text.length
-  while (start < end && isSpaceOrTab(text[start])) start++
-  while (end > start && isSpaceOrTab(text[end - 1])) end--
+  while (start < end && isSpaceTabOrSeparator(text[start])) start++
+  while (end > start && isSpaceTabOrSeparator(text[end - 1])) end--
   const name = text.slice(start, end)
   return (
     name.startsWith("--") &&
@@ -660,13 +669,15 @@ function styleWordWhitespace(
 }
 
 /**
- * Whether only characters that mermaid.js trims from the end of an ER style
- * follow `offset` in the style that ends at `end`: an ER diagram takes each
- * style without the whitespace at its ends, also a no-break space, another
- * wide space, U+2028, and U+2029 (docs/er.md, Colors).
+ * Whether only characters that mermaid.js trims from the end of a style follow
+ * `offset`, up to a `,` or the end of the style at `end`: an ER and a block
+ * diagram take each style without the whitespace at its ends, also a no-break
+ * space, another wide space, U+2028, and U+2029 (docs/er.md and docs/block.md,
+ * Colors).
  */
 function isTrimmedToEnd(source: Source, offset: number, end: number): boolean {
-  if (source.root.body.type !== "ErDiagram") return false
+  const { type } = source.root.body
+  if (type !== "ErDiagram" && type !== "BlockDiagram") return false
   let position = nextStyleRead(source, offset, end)
   while (position < end && source.text[position].trim() === "")
     position = nextStyleRead(source, position + 1, end)
@@ -711,15 +722,18 @@ function previousStyleRead(
  * word `#f00stroke` once the `;` is taken away, common.md, `style` and `classDef`
  * lines). A longer or shorter run of digits is no color, and nothing inside a
  * string, a comment, the parentheses of `url(`, or after a backslash is one.
+ * The colors are looked for from `from`, where a string, a comment, or `url(`
+ * that a style before this one opens ends.
  */
 export function styleColorEdits(
   source: Source,
   start: number,
   end: number,
+  from = start,
 ): TextEdit[] {
   const { text } = source
   const edits: TextEdit[] = []
-  let position = start
+  let position = Math.max(start, from)
   while (position < end) {
     const read = nextStyleRead(source, position, end)
     if (read !== position) {

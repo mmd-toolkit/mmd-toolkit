@@ -160,7 +160,11 @@ function withWrittenColors(
   let at = 0
   for (const [index, [start, end]] of printedColors.entries()) {
     const writtenColor = written.slice(...writtenColors[index])
-    if (printed.slice(start, end) !== writtenColor.toLowerCase()) return printed
+    const shown = printed.slice(start, end)
+    // A color can stay as written beside one that is printed in lower case, as
+    // in a `url(` that a `,` splits.
+    if (shown !== writtenColor && shown !== writtenColor.toLowerCase())
+      return printed
     result += printed.slice(at, start) + writtenColor
     at = end
   }
@@ -296,8 +300,13 @@ export function colorCaseDbForFormattingComparison(
     return withWrittenSequenceColors(before, after)
   return restoreStrings(before, after, (written, printed, path) => {
     if (!holdsStyle(path, diagramType)) return printed
-    // An ER diagram draws each style without the whitespace at its ends.
-    const colors = withWrittenColors(written, printed, diagramType === "er")
+    // An ER and a block diagram draw each style without the whitespace at its
+    // ends.
+    const colors = withWrittenColors(
+      written,
+      printed,
+      diagramType === "er" || diagramType === "block",
+    )
     // The value of a property of a Venn style holds the text of its color
     // function as written.
     return diagramType === "venn"

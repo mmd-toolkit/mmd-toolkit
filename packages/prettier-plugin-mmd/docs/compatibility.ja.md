@@ -7691,10 +7691,22 @@ state 図の `style` で、スタイルに 2 つ目の `:` がない行では、
 [fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 次の場合は、文のスタイルを書かれたまま残します。
-スタイルが改行か U+2028・U+2029 を含む場合、
+スタイルが改行か、整形で取り除かない U+2028・U+2029 を含む場合、
 文の中の最後のスタイルの終わりより前に、ディレクティブがある場合、
 スタイルが全部空白の場合、
 行に自分の `;` がある場合です（[`;` を含む行](#-を含む行)を参照してください）。
+整形ツールがこの文字を取り除く場所は、3 つあります。
+state 図の `style` 文では、スタイルの `:` の隣です。
+block 図の `classDef` 文では、スタイルの両端の空白とタブの間です。
+ER 図では、文の最後のスタイルの終わりです。
+それぞれ、[state 図の行区切り文字](./state.ja.md#行区切り文字)、
+[block 図のスタイル](./block.ja.md#スタイル)、
+[ER 図のセミコロン](./er.ja.md#スタイル文の末尾のセミコロン)を参照してください。
+
+[test: U+2029 after the colon of a style statement of a state]
+[test: U+2028 and U+2029 beside the comma of a block classDef statement]
+[test: ER a style that no semicolon ends is printed with its color in lower case once the U+2028 is dropped]
+
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きますが、
 agentflow の図では、その隙間も書かれたまま残します。
@@ -14323,6 +14335,9 @@ Prettier 3.9.9 で、以下の各値を `fill: <値>` として整形し、
 `url(` の括弧の中（`url(#ABC)` は要素への参照です。ディレクティブや、
 行の規則が無視する `;` が名前を分割する `u;rl(#ABC)` も同じです）、
 バックスラッシュの後（`\#ABC`）にある `#` です。
+CSS は文のスタイルを 1 つのテキストとして読むので、`,` を含む文字列、コメント、
+`url(` は次のスタイルに続き、
+その中の `#` も書かれたまま残します（`--x:"a,#ABC b"`）。
 スタイルのテキストの中にある `;` は、色を実体のプレースホルダにするか、
 `;` の後の語と結びます。
 例えば、`classDef c fill:#F9F;stroke:red` のスタイルは、
@@ -14362,6 +14377,14 @@ ER 図の描画は各スタイルから JavaScript が切り落とす空白を�
 色が残るのは、色の後ろにスタイルのテキストが続く所だけです。
 そこでは `;` かその文字が色に接します。
 
+block 図でも、mermaid.js はスタイルのそれぞれの値の両端から、
+その空白を取り除くので、
+そのような文字だけを挟んで `,` かスタイルの終わりが続く色は、
+同じく小文字で印字します。
+
+[test: block: color-before-a-ls-and-a-comma-in-a-style]
+[test: block: color-before-a-no-break-space-and-a-comma-in-a-style]
+[fixture: block/colors/color-kept-inside-what-a-comma-splits]
 [fixture: er/colors/color-words-as-read]
 [fixture: er/colors/color-word-over-ignored-semicolon]
 [fixture: requirement/colors/color-words-as-read]

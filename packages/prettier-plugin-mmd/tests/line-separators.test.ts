@@ -9732,7 +9732,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: color-before-a-comma-on-the-next-line-of-a-style-that-a-ls-comment-line-joins",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC\n",
-    "block-beta\n  a\n  style a fill:#F00\u2028%% c\n,stroke:#abc\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#abc\n",
   ],
   [
     "block: color-before-a-ls-comment-line-that-a-statement-follows",
@@ -9747,7 +9747,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: color-before-a-semicolon-on-the-line-after-a-ls-comment-line-in-a-classdef",
     "block-beta\nclassDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
-    "block-beta\n  classDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
+    "block-beta\n  classDef c fill:#abc\u2028%% c\n,stroke:#DEF;\n",
   ],
   [
     "block: style-ls-before-a-comment-and-a-directive-line-is-dropped",
@@ -9827,12 +9827,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: last-color-before-a-semicolon-that-the-line-rule-ignores-on-the-line-after-a-ls-comment-line-in-a-style-stays",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "block-beta\n  a\n  style a fill:#F00\u2028%% c\n,stroke:#ABC;\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#ABC;\n",
   ],
   [
     "block: last-color-before-a-semicolon-that-the-line-rule-ignores-on-the-line-after-a-ls-comment-line-in-a-classdef-stays",
     "block-beta\nclassDef c fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "block-beta\n  classDef c fill:#F00\u2028%% c\n,stroke:#ABC;\n",
+    "block-beta\n  classDef c fill:#f00\u2028%% c\n,stroke:#ABC;\n",
   ],
   [
     "block: a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors",
@@ -9990,6 +9990,56 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  A\n  classDef c fill:red\u2028,stroke:\u2029blue\n  class A c\n",
   ],
   [
+    "U+2028 after a comma before a custom property name of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red,\u2028--x:{a:b}\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red, --x: {a:b}\n  class A c\n",
+  ],
+  [
+    "U+2028 after a color before an empty style of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:#F00\u2028, ,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:#f00\u2028, ,stroke:blue\n  class A c\n",
+  ],
+  [
+    "U+2028 after a color before two commas of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:#F00\u2028,,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:#f00\u2028,,stroke:blue\n  class A c\n",
+  ],
+  [
+    "U+2028 after a color of a block classDef statement with a comma in url(",
+    "block-beta\nA\nclassDef c fill:#F00\u2028,stroke:url(a\u2028,b)\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:#f00\u2028,stroke:url(a\u2028,b)\n  class A c\n",
+  ],
+  [
+    "U+2028 after a color of a block classDef statement with a comma in a comment",
+    "block-beta\nA\nclassDef c fill:#F00\u2028,stroke:/*a\u2028,b*/\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:#f00\u2028,stroke:/*a\u2028,b*/\n  class A c\n",
+  ],
+  [
+    "U+2028 after a comma in a string before a color of a block classDef statement",
+    'block-beta\nA\nclassDef c --x:"a,\u2028#ABC b"\nclass A c\n',
+    'block-beta\n  A\n  classDef c --x: "a, #ABC b"\n  class A c\n',
+  ],
+  [
+    "U+2028 after a comma before a color that starts a style of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red,\u2028#ABC\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red, #abc\n  class A c\n",
+  ],
+  [
+    "U+2028 after the comma in a string of a block classDef statement",
+    'block-beta\nA\nclassDef c fill:red,stroke:"a,\u2028b"\nclass A c\n',
+    'block-beta\n  A\n  classDef c fill: red, stroke: "a, b"\n  class A c\n',
+  ],
+  [
+    "U+2028 before the comma after a backslash of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red\\\u2028,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red\\, stroke: blue\n  class A c\n",
+  ],
+  [
+    "U+2028 before the comma and after a directive that holds a line break of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red%%{init:\n{}}%%\u2028,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:red%%{init:\n{}}%%\u2028,stroke:blue\n  class A c\n",
+  ],
+  [
     "U+2029 after the comma of a block classDef statement at the end of the text",
     "block-beta\nA\nclassDef c fill:red,\u2029stroke:blue",
     "block-beta\n  A\n  classDef c fill: red, stroke: blue\n",
@@ -10002,7 +10052,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 after a color of a block classDef statement whose styles stay as written",
     "block-beta\nA\nclassDef c fill:#F00\u2028,stroke:a\u2028b\n",
-    "block-beta\n  A\n  classDef c fill:#F00\u2028,stroke:a\u2028b\n",
+    "block-beta\n  A\n  classDef c fill:#f00\u2028,stroke:a\u2028b\n",
   ],
   [
     "U+2029 after the comma of a class classDef statement",
@@ -10215,9 +10265,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\t;\n",
   ],
   [
-    "a vertical tab before a comma in a class definition that a comment line breaks, the color stays as written",
+    "a vertical tab before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u000b,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u000b,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u000b,stroke:#ABC;\n",
   ],
   [
     "a vertical tab and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10245,9 +10295,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\f;\n",
   ],
   [
-    "a no-break space before a comma in a class definition that a comment line breaks, the color stays as written",
+    "a no-break space before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u00a0,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u00a0,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u00a0,stroke:#ABC;\n",
   ],
   [
     "a no-break space and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10260,9 +10310,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u00a0;\n",
   ],
   [
-    "U+1680 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+1680 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u1680,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u1680,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u1680,stroke:#ABC;\n",
   ],
   [
     "U+1680 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10275,9 +10325,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u1680;\n",
   ],
   [
-    "U+2000 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2000 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2000,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2000,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2000,stroke:#ABC;\n",
   ],
   [
     "U+2000 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10290,9 +10340,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2000;\n",
   ],
   [
-    "U+2001 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2001 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2001,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2001,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2001,stroke:#ABC;\n",
   ],
   [
     "U+2001 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10305,9 +10355,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2001;\n",
   ],
   [
-    "U+2002 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2002 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2002,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2002,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2002,stroke:#ABC;\n",
   ],
   [
     "U+2002 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10320,9 +10370,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2002;\n",
   ],
   [
-    "U+2003 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2003 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2003,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2003,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2003,stroke:#ABC;\n",
   ],
   [
     "U+2003 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10335,9 +10385,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2003;\n",
   ],
   [
-    "U+2004 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2004 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2004,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2004,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2004,stroke:#ABC;\n",
   ],
   [
     "U+2004 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10350,9 +10400,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2004;\n",
   ],
   [
-    "U+2005 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2005 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2005,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2005,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2005,stroke:#ABC;\n",
   ],
   [
     "U+2005 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10365,9 +10415,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2005;\n",
   ],
   [
-    "U+2006 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2006 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2006,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2006,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2006,stroke:#ABC;\n",
   ],
   [
     "U+2006 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10380,9 +10430,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2006;\n",
   ],
   [
-    "U+2007 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2007 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2007,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2007,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2007,stroke:#ABC;\n",
   ],
   [
     "U+2007 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10395,9 +10445,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2007;\n",
   ],
   [
-    "U+2008 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2008 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2008,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2008,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2008,stroke:#ABC;\n",
   ],
   [
     "U+2008 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10410,9 +10460,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2008;\n",
   ],
   [
-    "U+2009 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2009 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2009,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2009,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2009,stroke:#ABC;\n",
   ],
   [
     "U+2009 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10425,9 +10475,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2009;\n",
   ],
   [
-    "U+200A before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+200A before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u200a,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u200a,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u200a,stroke:#ABC;\n",
   ],
   [
     "U+200A and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10440,9 +10490,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u200a;\n",
   ],
   [
-    "U+202F before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+202F before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u202f,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u202f,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u202f,stroke:#ABC;\n",
   ],
   [
     "U+202F and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10455,9 +10505,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u202f;\n",
   ],
   [
-    "U+205F before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+205F before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u205f,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u205f,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u205f,stroke:#ABC;\n",
   ],
   [
     "U+205F and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10470,9 +10520,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u205f;\n",
   ],
   [
-    "U+3000 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+3000 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u3000,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u3000,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u3000,stroke:#ABC;\n",
   ],
   [
     "U+3000 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10485,9 +10535,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u3000;\n",
   ],
   [
-    "U+FEFF before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+FEFF before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\ufeff,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\ufeff,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\ufeff,stroke:#ABC;\n",
   ],
   [
     "U+FEFF and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10830,39 +10880,39 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00;\u2028%% c\n\n%% d\nb\n",
   ],
   [
-    "a space and a vertical tab before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case",
+    "a space and a vertical tab before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00 \u000b,stroke:#ABC;\n",
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00 \u000b,stroke:#ABC;\n",
   ],
   [
-    "a vertical tab and a space before a comma in a class definition that a comment line breaks, the first decides: the color is as written",
+    "a vertical tab and a space before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u000b ,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u000b ,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u000b ,stroke:#ABC;\n",
   ],
   [
-    "a no-break space and a space before a comma in a class definition that a comment line breaks, the first decides: the color is as written",
+    "a no-break space and a space before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u00a0 ,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u00a0 ,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u00a0 ,stroke:#ABC;\n",
   ],
   [
-    "a space and a no-break space before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case",
+    "a space and a no-break space before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00 \u00a0,stroke:#ABC;\n",
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00 \u00a0,stroke:#ABC;\n",
   ],
   [
-    "a tab and a no-break space before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case",
+    "a tab and a no-break space before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\t\u00a0,stroke:#ABC;\n",
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\t\u00a0,stroke:#ABC;\n",
   ],
   [
-    "a form feed and a no-break space before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case",
+    "a form feed and a no-break space before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\f\u00a0,stroke:#ABC;\n",
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\f\u00a0,stroke:#ABC;\n",
   ],
   [
-    "a no-break space and a form feed before a comma in a class definition that a comment line breaks, the first decides: the color is as written",
+    "a no-break space and a form feed before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u00a0\f,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u00a0\f,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u00a0\f,stroke:#ABC;\n",
   ],
   [
     "a space and a vertical tab between a color and the semicolon in a class definition that a comment line breaks, the first decides: the color is in lower case",
@@ -11598,6 +11648,21 @@ const blockLineSeparatorExamples: readonly (readonly [
     "U+2028 on a block diagram line with a space after the colon of `style:#`, where a space leaves the `;`",
     'block\nx["style: #x"]\u2028y["a;b"]\n',
     'block\n  x["style: #x"] y["a;b"]\n',
+  ],
+  [
+    "block: color-before-a-ls-and-a-comma-in-a-style",
+    "block-beta\na\nstyle a fill:#F00\u2028,stroke:#ABC\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028,stroke:#abc\n",
+  ],
+  [
+    "block: color-before-a-no-break-space-and-a-comma-in-a-style",
+    "block-beta\na\nstyle a fill:#F00\u00a0,stroke:#ABC\n",
+    "block-beta\n  a\n  style a fill: #f00\u00a0, stroke: #abc\n",
+  ],
+  [
+    "block: color-before-a-no-break-space-that-a-semicolon-follows-stays",
+    "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#ABC\u00a0;\n",
   ],
 ]
 

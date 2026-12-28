@@ -23,6 +23,7 @@ import {
   isSpaceTabOrSeparator,
   isHexDigit,
   readStyles,
+  trimStyle,
   paddingBeforeParenthesisEdit,
   styleRunEdits,
 } from "./style-text.ts"
@@ -2109,24 +2110,6 @@ export function endOfJoinedStyle(source: Source, range: Range): number {
     endsWithEscape(textRead(source, start, end))
     ? next + 1
     : end
-}
-
-/**
- * The range of a style without the spaces and tabs at its ends, except a
- * space after a backslash where `keepsEscapedSpace` is set.
- */
-function trimStyle(
-  source: Source,
-  range: Range,
-  { keepsEscapedSpace = false, isBlank = isSpaceOrTab } = {},
-): Range {
-  let [start, end] = range
-  while (start < end && isBlank(source.text[start])) start++
-  while (end > start && isBlank(source.text[end - 1])) {
-    if (keepsEscapedSpace && source.text[end - 2] === "\\") break
-    end--
-  }
-  return [start, end]
 }
 
 /**
