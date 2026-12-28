@@ -23288,9 +23288,12 @@ Where something other than whitespace and directives follows the comment region
 on such a line, the formatter keeps the whitespace and the line breaks of the
 line as written, from its first line to its end, with the statements that stand
 on it: it does not format the whitespace between them, and it does not indent
-the lines after the comment line. That whitespace is inside what mermaid.js
-reads as one line: in an ER diagram, indenting `Bar {}` after `A`, U+2028, and
-`%% c` draws another figure in some of the versions that count (see
+the lines after the comment line. The exception is a `#` comment of a state
+diagram that what follows can stand apart from, which is printed on lines of its
+own (see [Line separators](./state.md#line-separators)). That whitespace is
+inside what mermaid.js reads as one line: in an ER diagram, indenting `Bar {}`
+after `A`, U+2028, and `%% c` draws another figure in some of the versions that
+count (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 In a treeView diagram, `accDescr {}`, U+2028 or U+2029, `%% c`, and a line of
 three spaces and `"a"` give a node whose name holds those spaces, so indenting

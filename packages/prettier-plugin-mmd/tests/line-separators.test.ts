@@ -48197,19 +48197,159 @@ const directiveAfterSeparatorExamples: readonly (readonly [
     "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %% d\n",
   ],
   [
+    "state: a hash comment after a statement and a directive with a line break, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\nA %%{x:\n1}%% # c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A %%{x:\n1}%% # c\u2028%% c\n# d\n",
+  ],
+  [
+    "state: a hash comment line after a directive with a line break, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n%%{x:\n1}%% # c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  %%{x:\n1}%% # c\n  %% c\n  # d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a line of a `;` after it",
+    "stateDiagram-v2\n# c\u2028%% c\n;\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n;\n",
+  ],
+  [
+    "state: a hash comment after a statement and U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\nA\u2028# c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A\u2028# c\u2028%% c\n# d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds direction in mixed case",
+    "stateDiagram-v2\n# c\u2028%% c\n# DiRection LR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# DiRection LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds a semicolon",
+    "stateDiagram-v2\n# c\u2028%% c\n# d;\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d;\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds a percent mark pair",
+    "stateDiagram-v2\n# c\u2028%% c\n# d %% e\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d %% e\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a directive before a hash comment line",
+    "stateDiagram-v2\n# c\u2028%% c\n%%{y}%% # d\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n%%{y}%% # d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds U+2028",
+    "stateDiagram-v2\n# c\u2028%% c\n# d\u2028e\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d\u2028e\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds U+2029",
+    "stateDiagram-v2\n# c\u2028%% c\n# d\u2029e\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d\u2029e\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line with a direction before a comment line",
+    "stateDiagram-v2\n# c\u2028%% c\n# d direction\u2028%% d\nLR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d direction\u2028%% d\nLR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that the line rule reads",
+    "stateDiagram-v2\n# c\u2028%% c\n# style:#x direction;\nLR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# style:#x direction;\n  LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that a directive that is not closed parts",
+    "stateDiagram-v2\n# c\u2028%% c\n# direct%%{x: y\u2028ion LR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# direct%%{x: y\u2028ion LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and an empty line, a comment line, and a statement",
+    "stateDiagram-v2\n# c\u2028%% c\n\n%% d\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n\n%% d\n[*]-->A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and directive lines and an empty line at the end of the text",
+    "stateDiagram-v2\n# c\u2028%% c\n%%{y}%%\n\n%%{z}%%\n",
+    "stateDiagram-v2\n  # c\n  %% c\n  %%{y}%%\n\n  %%{z}%%\n",
+  ],
+  [
+    "state: a hash comment line, U+2029, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n# c\u2029%% c\n# d\n",
+    "stateDiagram-v2\n  # c\n  %% c\n  # d\n",
+  ],
+  [
+    "state: a statement and a hash comment, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\nA # c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A # c\u2028%% c\n# d\n",
+  ],
+  [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it",
     "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# d\n",
-    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# d\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  # d\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it",
     "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n",
-    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%%\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %%{y}%%\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it",
     "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n%% d\n",
     "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %%{y}%%\n  %% d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive, and a statement on the line after the directive",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%%\n  [*] --> A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a statement on one line",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%% [*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%% [*]-->A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction LR\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line that ends with a direction keyword",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction\nLR\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction\n  LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive that is not closed after it",
+    "stateDiagram-v2\n# c\u2028%% c\n%%{y\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n%%{y\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it in a composite state",
+    "stateDiagram-v2\nstate s {\n# c\u2028%%{x}%%  %% c\n# d\n}\n",
+    "stateDiagram-v2\n  state s {\n    # c\n    %%{x}%% %% c\n    # d\n  }\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction after it in a composite state",
+    "stateDiagram-v2\nstate s {\n# c\u2028%%{x}%%  %% c\n# direction LR\n}\n",
+    "stateDiagram-v2\n  state s {\n    # c\u2028%%{x}%%  %% c\n# direction LR\n  }\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction that a directive parts",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction %%{y}%% LR\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction %%{y}%% LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with two direction keywords and no value",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction direction?\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction direction?\n",
+  ],
+  [
+    "state: a directive, a hash comment line, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n%%{x}%%# c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  %%{x}%% # c\n  %% c\n  # d\n",
+  ],
+  [
+    "state: a directive with a line break, a hash comment line, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n%%{x\n}%%# c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  %%{x\n  }%% # c\n  %% c\n  # d\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line",
