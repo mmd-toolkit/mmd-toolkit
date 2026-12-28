@@ -5814,10 +5814,12 @@ the parentheses of a blank callback]
 
 A line break inside an argument of a call stays, since the function gets it, and
 a directive on a line of its own between two arguments or beside a parenthesis
-stands one level deeper than the statement. mermaid.js does not remove a line
-that starts with `%%` inside the parentheses of an agentflow call, so it is text
-of an argument: `click B call g(`, a line break, `%% c`, a line break, and `)`
-is printed `click B call g(%% c)` (see
+stands one level deeper than the statement, also where the arguments stay as
+written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same).
+mermaid.js does not remove a line that starts with `%%` inside the parentheses
+of an agentflow call, so it is text of an argument: `click B call g(`, a line
+break, `%% c`, a line break, and `)` is printed `click B call g(%% c)` (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 
 [fixture: click-statements/callback-arguments-over-lines] [fixture:

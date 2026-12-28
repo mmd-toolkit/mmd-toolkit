@@ -5017,9 +5017,14 @@ level of the statement, as rule 1 gives for a line that closes a bracket;
 mermaid.js removes a comment line with its indentation. So `click A call f(a`, a
 line break, `%% c`, a line break, and `) "t"` keeps its three lines, the comment
 line one level deeper and `) "t"` at the level of the statement. Arguments with
-a comment or a directive inside an argument, and arguments over lines whose
-joined line would be read otherwise, are printed as written, and no later line
-of them is indented (see
+a comment or a directive inside an argument, or beside other text on its line,
+are printed as written, and no later line of them is indented. Arguments that
+stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same),
+as where the line rule would ignore another `;` of the joined line, still have a
+comment line between two arguments, and the line after it, one level deeper. A
+statement whose arguments hold `direction` and a value on a later line is
+printed as written whole (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 The other gaps of such a statement follow the ordinary rules:
 `click   A "/u" "x` and `y"` on the next line is printed `click A "/u" "x` and

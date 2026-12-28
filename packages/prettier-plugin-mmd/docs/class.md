@@ -1229,12 +1229,15 @@ line as written, as Prettier keeps the text inside a template literal of
 JavaScript. A comment line, or a directive on a line of its own, between two
 arguments or beside a parenthesis stands one level deeper than the statement,
 and a `)` that starts a line after it stands at the level of the statement.
-Arguments with a comment or a directive inside an argument are printed as
-written through the `)`, and so are arguments over lines whose joined line would
-be read otherwise: a class diagram reads a line that holds `direction` and a
-value as a direction line, so `click A call f(x,`, a line break, and
-`direction TB)` stays (see
-[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
+Arguments with a comment or a directive inside an argument, or beside other text
+on its line, are printed as written through the `)`. Arguments over lines whose
+joined line would be read otherwise stay as written too: a class diagram reads a
+line that holds `direction` and a value as a direction line, so
+`click A call f(x,`, a line break, and `direction TB)` stays. Arguments that
+stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
+still have a comment or directive line between two arguments, and the line after
+it, one level deeper.
 
 [fixture: whitespace-between-tokens/callback-arguments-over-lines] [fixture:
 whitespace-between-tokens/callback-args-comment-line-indented] [fixture:

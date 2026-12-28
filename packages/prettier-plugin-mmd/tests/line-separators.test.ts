@@ -57484,3 +57484,71 @@ describe("a line break after a directive and an ignored `;` before the value of 
     await expectKept(input, output)
   })
 })
+
+/**
+ * The arguments of a `click` call with a whitespace character that no fixture
+ * file holds (docs/compatibility.md, Call arguments that are drawn the same).
+ */
+const callArgumentExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "U+2028 between the arguments of a call that keeps the whitespace at their ends",
+    "flowchart TD\nA\nclick A call f( a,\u2028b )\n",
+    "flowchart TD\n  A\n  click A call f( a,\u2028b )\n",
+  ],
+  [
+    "U+2028 before a comment line between the arguments of a flowchart call",
+    "flowchart TD\nA\nclick A call f(x\u2028,\n%% c\ny)\n",
+    "flowchart TD\n  A\n  click A call f(x\u2028,\n    %% c\n    y)\n",
+  ],
+  [
+    "U+2029 between the arguments of a call that keeps the whitespace at their ends",
+    "flowchart TD\nA\nclick A call f( a,\u2029b )\n",
+    "flowchart TD\n  A\n  click A call f( a,\u2029b )\n",
+  ],
+  [
+    "U+2029 before a comment line between the arguments of a flowchart call",
+    "flowchart TD\nA\nclick A call f(x\u2029,\n%% c\ny)\n",
+    "flowchart TD\n  A\n  click A call f(x\u2029,\n    %% c\n    y)\n",
+  ],
+  [
+    "U+2028 before a line break between the arguments of a call",
+    "flowchart TD\nA\nclick A call f(x,\u2028\ny)\n",
+    "flowchart TD\n  A\n  click A call f(x,\u2028\ny)\n",
+  ],
+  [
+    "U+2028 before a comment line between the arguments of a class call",
+    "classDiagram\nclass A\nclick A call f(x\u2028,\n%% c\ny)\n",
+    "classDiagram\n  class A\n  click A call f(x\u2028,\n    %% c\n    y)\n",
+  ],
+  [
+    "U+2028 before a comment line between the arguments of a Gantt call",
+    "gantt\ndateFormat YYYY-MM-DD\nsection s\nx : id1, 2024-01-01, 1d\nclick id1 call f(x\u2028,\n%% c\ny)\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section s\n    x : id1, 2024-01-01, 1d\n    click id1 call f(x\u2028,\n      %% c\n      y)\n",
+  ],
+  [
+    "U+2028 before a directive line between the arguments of an agentflow call",
+    "agentflow-beta TB\nA\nclick A call f(x\u2028,\n%%{init: {}}%%\ny)\n",
+    "agentflow-beta TB\n  A\n  click A call f(x\u2028,\n    %%{init: {}}%%\n    y)\n",
+  ],
+  [
+    "U+00A0 between a comma and a comment line of a flowchart call",
+    "flowchart TD\nA\nclick A call f(a,\u00a0\n%% c\nb)\n",
+    "flowchart TD\n  A\n  click A call f(a,\u00a0\n%% c\nb)\n",
+  ],
+  [
+    "U+00A0 between a parenthesis and a comment line of a flowchart call",
+    "flowchart TD\nA\nclick A call f(\u00a0\n%% c\na)\n",
+    "flowchart TD\n  A\n  click A call f(\u00a0\n%% c\na)\n",
+  ],
+  [
+    "U+00A0 between a comma and a comment line of a Gantt call",
+    "gantt\ndateFormat YYYY-MM-DD\nsection s\nx : id1, 2024-01-01, 1d\nclick id1 call f(a,\u00a0\n%% c\nb)\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section s\n    x : id1, 2024-01-01, 1d\n    click id1 call f(a,\u00a0\n%% c\nb)\n",
+  ],
+]
+
+describe("the arguments of a click call with a character that no fixture file holds", () => {
+  it.each(callArgumentExamples)("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})

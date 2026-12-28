@@ -14,7 +14,7 @@ import {
   addBlankCallbackRule,
   addJoinedColonRule,
   startClickLinesAtFirstColumn,
-  findCallArgumentsParentheses,
+  readCallbackArguments,
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
@@ -58,6 +58,7 @@ import {
   normalizeBlankLabels,
   normalizeCallArguments,
   findCallTriviaStretches,
+  type CallArguments,
   normalizeStyleList,
 } from "./statement-rules.ts"
 import { findTextEnd, semicolonTailEdits } from "./text-runs.ts"
@@ -291,7 +292,11 @@ export function layoutStatement(
   if (holdsJoiningRegion(source, start, end)) {
     return keptAsWritten(start, end)
   }
-  const kept = findKeptStretches(source, statement, end)
+  const call =
+    statement.type === "FlowchartClickCallbackStatement"
+      ? readCallbackArguments(source, statement)
+      : null
+  const kept = findKeptStretches(source, statement, end, call)
   // The arguments of a call are printed with their parentheses, in stretches.
   const values = collectValueNodes(statement, valueNodeTypes).filter(
     (value) =>
@@ -310,13 +315,12 @@ export function layoutStatement(
     const blank = addBlankCallbackRule(source, statement, rules)
     // A `)` on a line of its own, after a comment line, closes the bracket.
     if (blank !== null) closers.add(blank.closing.range[0])
-    const parentheses = findCallArgumentsParentheses(source, statement)
-    if (parentheses !== null) closers.add(parentheses[1] - 1)
+    if (call !== null) closers.add(call.call[1] - 1)
   }
   const atoms = collectAtoms(source, start, end, values, kept)
   normalizeBlankLabels(source, atoms, values)
   if (statement.type === "FlowchartClickCallbackStatement") {
-    normalizeCallArguments(source, atoms, statement.arguments?.range ?? null)
+    normalizeCallArguments(source, atoms, call)
   }
   if (
     statement.type === "FlowchartClickUrlStatement" ||
@@ -449,6 +453,7 @@ function findKeptStretches(
   source: Source,
   statement: Exclude<FlowchartStatement, FlowchartSubgraphStatement>,
   end: number,
+  call: CallArguments | null,
 ): Atom[] {
   switch (statement.type) {
     case "FlowchartStyleStatement":
@@ -457,15 +462,12 @@ function findKeptStretches(
     case "FlowchartDefaultLinkStyleStatement": {
       return [{ start: findStylesStart(source, statement), end }]
     }
-    case "FlowchartClickCallbackStatement": {
-      const parentheses = findCallArgumentsParentheses(source, statement)
-      if (parentheses === null) return []
-      return (
-        findCallTriviaStretches(source, statement.arguments!) ?? [
-          { start: parentheses[0], end: parentheses[1] },
-        ]
-      )
-    }
+    case "FlowchartClickCallbackStatement":
+      return call === null
+        ? []
+        : (findCallTriviaStretches(call) ?? [
+            { start: call.call[0], end: call.call[1] },
+          ])
     case "FlowchartAccDescrBlockStatement":
       return findAccDescrBlockStretches(source, statement)
     case "FlowchartEmptyStatement":

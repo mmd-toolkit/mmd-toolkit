@@ -28,8 +28,9 @@ import {
 } from "./kept-lines.ts"
 import {
   accessibilityRules,
-  findCallEnd,
+  findCallParentheses,
   findCallTriviaStretches,
+  readCallArguments,
   normalizeCallArguments,
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
@@ -289,8 +290,24 @@ export function layoutGanttStatement(
   ) {
     return keptAsWritten(start, end)
   }
-  const argumentStretches = findCallArgumentsStretches(source, statement)
   const call = statement.type === "GanttClickStatement" ? statement.call : null
+  const parentheses =
+    call === null
+      ? null
+      : findCallParentheses(
+          source,
+          call.name.range[1],
+          call.args,
+          statement.range[1],
+        )
+  const args =
+    parentheses === null || call === null || call.args === null
+      ? null
+      : readCallArguments(source, parentheses, call.args)
+  // The arguments of a call with a comment or a directive among them are
+  // printed in stretches, not as one value.
+  const argumentStretches =
+    args === null ? [] : (findCallTriviaStretches(args) ?? [])
   const atoms = collectAtoms(
     source,
     start,
@@ -318,7 +335,7 @@ export function layoutGanttStatement(
   )
     spaceDirectivesEndingText(source, atoms, statement, text.range[0], textEnd)
   if (statement.type === "GanttClickStatement") {
-    normalizeCallArguments(source, atoms, statement.call?.args?.range ?? null)
+    normalizeCallArguments(source, atoms, args)
   }
   if (statement.type === "GanttTaskStatement") {
     alignColon(source, statement, atoms, colonSpaces)
@@ -336,8 +353,10 @@ export function layoutGanttStatement(
         listOnLaterLine || gapKeepsLineBreak(source, keptBreaks, from, to),
     ),
     rules,
+    // A `)` that starts a line, as after a comment line, closes the bracket,
+    // and stands at the level of the first line of the statement.
     outdented: new Set(
-      call === null ? [] : [findCallEnd(source, call.name.range[1], call.args)],
+      parentheses === null ? [] : [parentheses.closing.range[0]],
     ),
     lineBreaks: listOnLaterLine ? "kept" : "joined",
   }
@@ -370,20 +389,6 @@ function textAfterKeyword(
     default:
       return null
   }
-}
-
-/**
- * The stretches of the arguments of a call with a comment or a directive among
- * them that are printed as written (see `findCallTriviaStretches`).
- */
-function findCallArgumentsStretches(
-  source: Source,
-  statement: GanttStatement,
-): Atom[] {
-  const args =
-    statement.type === "GanttClickStatement" ? statement.call?.args : null
-  if (args === null || args === undefined) return []
-  return findCallTriviaStretches(source, args) ?? []
 }
 
 /**

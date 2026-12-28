@@ -38,6 +38,10 @@ import {
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import {
+  findCallParentheses,
+  readCallArguments,
+  type CallArguments,
+  type CallParentheses,
   accessibilityRules,
   endOfJoinedStyle,
   hasBlankStrokeValue,
@@ -776,40 +780,28 @@ function keepsGraphLines(
   )
 }
 
-/**
- * The parentheses after the name of `call`, if any: the `(` after the
- * callback and the `)` after its arguments.
- */
+/** The parentheses after the callback of a click statement, if any. */
 function findCallbackParentheses(
   source: Source,
   statement: GraphCallbackStatement,
-): { readonly opening: Token; readonly closing: Token } | null {
-  const opening = findStructuralToken(source, statement.callback.range[1])
-  if (opening?.value !== "(" || opening.range[0] >= statement.range[1]) {
-    return null
-  }
-  const closing = expectToken(
-    findStructuralToken(
-      source,
-      statement.arguments?.range[1] ?? opening.range[1],
-    ),
-    "the `)` of callback arguments",
+): CallParentheses | null {
+  return findCallParentheses(
+    source,
+    statement.callback.range[1],
+    statement.arguments,
+    statement.range[1],
   )
-  expectValue(closing, ")")
-  return { opening, closing }
 }
 
-/**
- * The parentheses of a call with arguments, from the `(` to the `)`, or null
- * where there are none or they are blank.
- */
-export function findCallArgumentsParentheses(
+/** The arguments of the call of a click statement, or null without any. */
+export function readCallbackArguments(
   source: Source,
   statement: GraphCallbackStatement,
-): Range | null {
+): CallArguments | null {
   const parentheses = findCallbackParentheses(source, statement)
-  if (parentheses === null || statement.arguments === null) return null
-  return [parentheses.opening.range[0], parentheses.closing.range[1]]
+  return parentheses === null || statement.arguments === null
+    ? null
+    : readCallArguments(source, parentheses, statement.arguments)
 }
 
 /**
@@ -821,7 +813,7 @@ export function addBlankCallbackRule(
   source: Source,
   statement: GraphCallbackStatement,
   rules: Map<number, GapRule>,
-): { readonly opening: Token; readonly closing: Token } | null {
+): CallParentheses | null {
   const parentheses = findCallbackParentheses(source, statement)
   if (parentheses === null || statement.arguments !== null) return null
   rules.set(parentheses.closing.range[0], "none")

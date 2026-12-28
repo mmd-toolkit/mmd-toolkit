@@ -1,4 +1,4 @@
-import type { Node, Range } from "@mmd-toolkit/ast"
+import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import { canReadStyleColor } from "./attribute-selectors.ts"
@@ -45,7 +45,7 @@ import {
   joiningChangesIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
-import type { Source } from "./source.ts"
+import type { Source, Trivia } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findFirstIndex,
@@ -1828,30 +1828,112 @@ function isTrimmedFromArgument(character: string): boolean {
   return isSpaceOrTab(character) || character === "\n"
 }
 
+/** The `(` and the `)` of a call. */
+export interface CallParentheses {
+  readonly opening: Token
+  readonly closing: Token
+}
+
+/**
+ * The parentheses of a call whose name ends at `nameEnd`: the `(` after the
+ * name and the `)` after its arguments `args`, or null where no `(` follows
+ * the name before `end`, the end of the statement.
+ */
+export function findCallParentheses(
+  source: Source,
+  nameEnd: number,
+  args: Node | null,
+  end: number,
+): CallParentheses | null {
+  const opening = findStructuralToken(source, nameEnd)
+  if (opening?.value !== "(" || opening.range[0] >= end) return null
+  const closing = expectToken(
+    findStructuralToken(source, args?.range[1] ?? opening.range[1]),
+    "the `)` of a call",
+  )
+  expectValue(closing, ")")
+  return { opening, closing }
+}
+
+/** The arguments of a call as the printer reads them. */
+export interface CallArguments {
+  /** From the `(` through the `)`. */
+  readonly call: Range
+  /** The range of the arguments. */
+  readonly range: Range
+  /** The comments and directives between the parentheses. */
+  readonly trivia: readonly Trivia[]
+  /** The offsets of the `,` that split the arguments. */
+  readonly commas: readonly number[]
+  /** The gaps of comment and directive lines (see `findCallTriviaGaps`). */
+  readonly gaps: readonly Range[] | null
+}
+
+/**
+ * Reads the arguments `args` of the call between the parentheses once, for the
+ * stretches of the layout and for the form that is printed.
+ */
+export function readCallArguments(
+  source: Source,
+  { opening, closing }: CallParentheses,
+  args: Node,
+): CallArguments {
+  const inside: Range = [opening.range[1], closing.range[0]]
+  const trivia = findTriviaBetween(source, ...inside)
+  const commas = findSeparatingCommas(source.text, inside, trivia)
+  return {
+    call: [opening.range[0], closing.range[1]],
+    range: args.range,
+    trivia,
+    commas,
+    gaps: findCallTriviaGaps(source, inside, trivia, commas),
+  }
+}
+
+/**
+ * The offsets of the `,` from `from` to `to` that split the arguments of a
+ * call: mermaid.js splits them at a `,` only where an even number of `"`
+ * follows it, and reads no comment or directive among them.
+ */
+function findSeparatingCommas(
+  text: string,
+  [from, to]: Range,
+  trivia: readonly Trivia[],
+): number[] {
+  const commas: number[] = []
+  let quotesAfter = 0
+  let previous = trivia.length - 1
+  for (let offset = to - 1; offset >= from; offset--) {
+    if (previous >= 0 && offset < trivia[previous].range[1]) {
+      offset = trivia[previous--].range[0]
+    } else if (text[offset] === '"') {
+      quotesAfter++
+    } else if (text[offset] === "," && quotesAfter % 2 === 0) {
+      commas.push(offset)
+    }
+  }
+  return commas.reverse()
+}
+
 /**
  * The gaps among the arguments of a call that hold only comments, directives,
  * and whitespace, on lines of their own between two arguments or beside a
  * parenthesis, from the end of the text before to the start of the text after.
  * Null where a comment or a directive stands elsewhere: inside an argument or
- * beside other text on its line. `call` runs from the `(` through the `)`.
- * mermaid.js splits the arguments at a `,` only where an even number of `"`
- * follows it.
- * mermaid.js trims each argument, so what is written before such a line and
- * before what follows it is part of none.
+ * beside other text on its line. mermaid.js trims each argument, so what is
+ * written before such a line and before what follows it is part of none.
  */
-function findCallTriviaGaps(source: Source, call: Range): Range[] | null {
+function findCallTriviaGaps(
+  source: Source,
+  inside: Range,
+  trivia: readonly Trivia[],
+  commas: readonly number[],
+): Range[] | null {
   const { text } = source
-  const inside: Range = [call[0] + 1, call[1] - 1]
-  const trivia = findTriviaBetween(source, ...inside)
+  const separators = new Set(commas)
   const gaps: Range[] = []
-  // The `"` outside comments and directives, in all and before `counted`.
-  let total = countQuotes(text, ...inside)
-  for (const { range } of trivia) total -= countQuotes(text, ...range)
-  let quotes = 0
-  let counted = inside[0]
   for (let index = 0; index < trivia.length;) {
     const [first] = trivia[index].range
-    for (; counted < first; counted++) if (text[counted] === '"') quotes++
     let from = first
     while (from > inside[0] && isTrimmedFromArgument(text[from - 1])) from--
     let to = first
@@ -1863,7 +1945,7 @@ function findCallTriviaGaps(source: Source, call: Range): Range[] | null {
         while (isSpaceOrTab(text[after])) after++
         if (![...before].every(isSpaceOrTab) || !isAtLineEnd(source, after))
           return null
-        to = counted = end
+        to = end
         index++
       } else if (to < inside[1] && isTrimmedFromArgument(text[to])) to++
       else break
@@ -1872,20 +1954,12 @@ function findCallTriviaGaps(source: Source, call: Range): Range[] | null {
     const isBetweenArguments =
       from === inside[0] ||
       to === inside[1] ||
-      ((total - quotes) % 2 === 0 &&
-        (text[from - 1] === "," || text[to] === ","))
+      separators.has(from - 1) ||
+      separators.has(to)
     if (!isBetweenArguments) return null
     gaps.push([from, to])
   }
   return gaps
-}
-
-/** The count of `"` from `from` to `to`. */
-function countQuotes(text: string, from: number, to: number): number {
-  let count = 0
-  for (let offset = from; offset < to; offset++)
-    if (text[offset] === '"') count++
-  return count
 }
 
 /**
@@ -1897,16 +1971,15 @@ function countQuotes(text: string, from: number, to: number): number {
  * the statement (docs/compatibility.md, Call arguments that are drawn the
  * same). Elsewhere one stretch holds the whole.
  */
-export function findCallTriviaStretches(
-  source: Source,
-  args: Node,
-): Atom[] | null {
-  const call = findCallRange(source, args)
-  if (findTriviaBetween(source, call[0] + 1, call[1] - 1).length === 0)
-    return null
+export function findCallTriviaStretches({
+  call,
+  trivia,
+  gaps,
+}: CallArguments): Atom[] | null {
+  if (trivia.length === 0) return null
   const stretches: Atom[] = []
   let [start] = call
-  for (const [from, to] of findCallTriviaGaps(source, call) ?? []) {
+  for (const [from, to] of gaps ?? []) {
     stretches.push({ start, end: from })
     start = to
   }
@@ -1934,13 +2007,12 @@ export function findCallTriviaStretches(
 export function normalizeCallArguments(
   source: Source,
   atoms: Atom[],
-  range: Range | null,
+  args: CallArguments | null,
 ): void {
-  if (range === null) return
+  if (args === null) return
+  const { range, gaps } = args
   const written = source.text.slice(...range)
   if (written.includes("\u2028") || written.includes("\u2029")) return
-  const call = findCallRange(source, { range })
-  const gaps = findCallTriviaGaps(source, call)
   if (
     gaps === null ||
     (written.includes("\n") &&
@@ -1956,34 +2028,25 @@ export function normalizeCallArguments(
         )))
   )
     return
-  // A comment or a directive among the arguments is no part of them: its
-  // commas and quotes split nothing.
+  // A comment or a directive among the arguments is no part of them.
   let text = ""
   let copied = range[0]
   for (const {
     range: [start, end],
-  } of findTriviaBetween(source, ...range)) {
+  } of args.trivia) {
+    if (start < range[0] || end > range[1]) continue
     text += source.text.slice(copied, start) + " ".repeat(end - start)
     copied = end
   }
   text += source.text.slice(copied, range[1])
-  const quotes = countQuotes(text, 0, text.length)
   const parts: Range[] = []
-  const separators: number[] = []
-  let quotesBefore = 0
   let partStart = 0
-  for (let index = 0; index <= text.length; index++) {
-    const character = text[index]
-    if (character === '"') quotesBefore++
-    if (
-      index < text.length &&
-      !(character === "," && (quotes - quotesBefore) % 2 === 0)
-    )
-      continue
-    parts.push([partStart, index])
-    separators.push(index)
-    partStart = index + 1
+  for (const comma of args.commas) {
+    if (comma < range[0] || comma >= range[1]) continue
+    parts.push([partStart, comma - range[0]])
+    partStart = comma - range[0] + 1
   }
+  parts.push([partStart, text.length])
   const trimmed = parts.map(([start, end]): Range => {
     let [from, to] = [start, end]
     while (from < to && isTrimmedFromArgument(text[from])) from++
@@ -2440,42 +2503,4 @@ export function accessibilityRules(
   const rules = new Map<number, GapRule>([[colon.range[0], "none"]])
   if (statement.value !== null) rules.set(statement.value.range[0], "space")
   return rules
-}
-
-/**
- * Where the `)` of the call stands whose name ends at `nameEnd`. A `)` that
- * starts a line, as after a comment line, closes the bracket, and stands at
- * the level of the first line of the statement.
- */
-export function findCallEnd(
-  source: Source,
-  nameEnd: number,
-  args: Node | null,
-): number {
-  const opening = expectToken(
-    findStructuralToken(source, nameEnd),
-    "the `(` of a call",
-  )
-  expectValue(opening, "(")
-  const closing = expectToken(
-    findStructuralToken(source, args?.range[1] ?? opening.range[1]),
-    "the `)` of a call",
-  )
-  expectValue(closing, ")")
-  return closing.range[0]
-}
-
-/** The range from the `(` through the `)` around the arguments of a call. */
-function findCallRange(source: Source, args: Pick<Node, "range">): Range {
-  const opening = expectToken(
-    findStructuralTokenEndingBefore(source, args.range[0]),
-    "the `(` of a call",
-  )
-  expectValue(opening, "(")
-  const closing = expectToken(
-    findStructuralToken(source, args.range[1]),
-    "the `)` of a call",
-  )
-  expectValue(closing, ")")
-  return [opening.range[0], closing.range[1]]
 }

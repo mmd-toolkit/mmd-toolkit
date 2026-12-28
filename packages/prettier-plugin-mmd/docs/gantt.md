@@ -2154,10 +2154,13 @@ between the parentheses of a blank Gantt callback]
 A comment line, or a directive on a line of its own, between two arguments or
 beside a parenthesis of a call stands one level deeper than the statement, and a
 `)` that starts a line after it stands at the level of the statement. Arguments
-with a comment or a directive inside an argument are printed as written through
-the `)`, and so are arguments over lines where the line rule would ignore
-another `;` of the joined line (see
-[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
+with a comment or a directive inside an argument, or beside other text on its
+line, are printed as written through the `)`. Arguments over lines where the
+line rule would ignore another `;` of the joined line stay as written too.
+Arguments that stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
+still have a comment or directive line between two arguments, and the line after
+it, one level deeper.
 
 [fixture: click-statements/callback-args-comment-line-indented] [fixture:
 click-statements/call-arguments-comment-lines] [fixture:

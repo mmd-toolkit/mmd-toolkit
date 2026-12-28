@@ -13507,14 +13507,95 @@ printed `call f("x", "y")`. A line break inside an argument stays, since the
 function gets it. A comment line, or a directive on a line of its own, between
 two arguments or beside a parenthesis stays on its own line, one level deeper
 than the statement, and a `)` that starts a line after it stands at the level of
-the statement, as rule 1 gives for a line that closes a bracket. Arguments with
-a comment or a directive inside an argument, or beside other text on its line,
-stay as written, and so do arguments with a part of which mermaid.js reads
-nothing but whitespace, as `f(style:#x, ;,y)` has, whose `;` the line rule below
-leaves out. Arguments over lines also stay as written where the joined line
-would be read otherwise: where the line rule would ignore another `;`, as for
-`f(style:#a,`, a line break, and `b;)`, and in a class diagram where the line
-would hold `direction` and a value, which mermaid.js reads as a direction line.
+the statement, as rule 1 gives for a line that closes a bracket. Such a line
+stands there where only spaces, tabs, line breaks, comments, and directives lie
+between it and the `,` or the parenthesis beside it. Arguments with a comment or
+a directive anywhere else stay as written: inside an argument, beside other text
+on its line, or with another whitespace character, such as a U+00A0 that
+mermaid.js trims from an argument, between it and the `,` or the parenthesis.
+
+[fixture:
+flowchart/whitespace-between-tokens/callback-arguments-comment-inside-kept]
+[fixture:
+flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-inside-kept]
+[fixture:
+flowchart/whitespace-between-tokens/callback-arguments-comment-after-unsplit-comma-kept]
+[fixture:
+flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-after-unsplit-comma-kept]
+[fixture:
+class/whitespace-between-tokens/callback-arguments-comment-inside-kept]
+[fixture: gantt/click-statements/call-arguments-comment-inside-kept] [test:
+U+00A0 between a comma and a comment line of a flowchart call] [test: U+00A0
+between a parenthesis and a comment line of a flowchart call] [test: U+00A0
+between a comma and a comment line of a Gantt call]
+
+Arguments also stay as written in the cases of the list below. There a comment
+line or a directive line between two arguments is indented all the same, and so
+is the line after it: the whitespace at its start is part of no argument.
+
+- Arguments with a part of which mermaid.js reads nothing but whitespace, as
+  `f(style:#x, ;,y)` has, whose `;` the line rule below leaves out.
+
+  [fixture:
+  flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
+  [fixture:
+  flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
+  [fixture:
+  class/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
+  [fixture: gantt/click-statements/call-arguments-comment-lines-line-rule-kept]
+  [fixture:
+  agentflow/click-statements/callback-arguments-comment-lines-line-rule-kept]
+
+- Arguments over lines where the line rule would ignore another `;` of the
+  joined line, as for `f(style:#a,`, a line break, and `b;)`.
+
+  [fixture:
+  flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
+  [fixture:
+  flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
+  [fixture:
+  class/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
+  [fixture: gantt/click-statements/call-arguments-comment-lines-line-rule-kept]
+  [fixture:
+  agentflow/click-statements/callback-arguments-comment-lines-line-rule-kept]
+
+- In a class diagram, arguments over lines whose joined line would hold
+  `direction` and a value, which mermaid.js reads as a direction line.
+
+  [fixture:
+  class/whitespace-between-tokens/callback-arguments-comment-lines-direction-line-kept]
+  [fixture:
+  class/whitespace-between-tokens/callback-arguments-direction-line-kept]
+
+- Arguments with a U+2028 or a U+2029, which keep the whitespace at their ends
+  too:
+  [a whitespace character inside a text that is no space, tab, or line feed](./printed-form.md#a-text-that-the-tree-holds-whole)
+  is printed as written.
+
+  [test: U+2028 between the arguments of a call that keeps the whitespace at
+  their ends] [test: U+2028 before a comment line between the arguments of a
+  flowchart call] [test: U+2029 between the arguments of a call that keeps the
+  whitespace at their ends] [test: U+2029 before a comment line between the
+  arguments of a flowchart call] [test: U+2028 before a line break between the
+  arguments of a call] [test: U+2028 before a comment line between the arguments
+  of a class call] [test: U+2028 before a comment line between the arguments of
+  a Gantt call] [test: U+2028 before a directive line between the arguments of
+  an agentflow call]
+
+A flowchart, swimlane, or agentflow statement whose arguments hold `direction`
+and a value on a later line is printed as written whole, comment lines and the
+whitespace at the ends of the arguments included, as every such line is (see
+[Indentation](./flowchart.md#indentation)). A Gantt diagram has no direction
+line and prints `f(x,`, a line break, and `direction TB)` as
+`f(x, direction TB)`.
+
+[fixture:
+flowchart/whitespace-between-tokens/callback-arguments-direction-line-kept]
+[fixture:
+flowchart/whitespace-between-tokens/swimlane-callback-arguments-direction-line-kept]
+[fixture: agentflow/click-statements/callback-arguments-direction-line-kept]
+[fixture: gantt/click-statements/call-arguments-over-lines]
+
 In an agentflow diagram mermaid.js does not remove a line that starts with `%%`
 inside the parentheses: it is text of an argument, and the line breaks at the
 ends of that argument are joined as those of any other, so `f(a,`, a line break,
@@ -13524,9 +13605,6 @@ gets that whitespace as part of its argument: `click A call f("Alpha  Beta")`
 and `click A call f(a  b)` give `f` an argument with two spaces in it, and
 `click A call f("Alpha Beta")` and `click A call f(a b)` give it one (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-A U+2028 among the arguments stays too, as
-[a whitespace character inside a text that is no space, tab, or line feed](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written.
 
 [fixture: flowchart/whitespace-between-tokens/callback-arguments-spaced]
 [fixture:

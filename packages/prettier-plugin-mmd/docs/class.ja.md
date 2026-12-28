@@ -1398,14 +1398,14 @@ Prettier が JavaScript のテンプレートリテラルの中のテキスト�
 その行を書かれたまま残します。
 2 つの引数の間か括弧の横にあるコメント行と、行を 1 つ占めるディレクティブは、
 文より 1 段深く置き、その後で行頭に来る `)` は文の段に置きます。
-コメントかディレクティブが引数の内側にある引数は、
-`)` まで書かれたまま印字します。
-つなぐと別のものに読まれる複数行の引数も同じです。
+コメントかディレクティブが引数の内側にあるか、
+同じ行にほかのテキストがある引数は、`)` まで書かれたまま印字します。
+つなぐと別のものに読まれる複数行の引数も、書かれたままにします。
 class 図は `direction` と値を持つ行を向きの行として読むので、
-`click A call f(x,`、改行、
-`direction TB)` は残します（詳しくは
+`click A call f(x,`、改行、`direction TB)` は残します。
 [同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
-を参照）。
+の一覧の場合で残す引数でも、2 つの引数の間のコメント行やディレクティブの行と、
+その次の行は 1 段深く置きます。
 
 [fixture: whitespace-between-tokens/callback-arguments-over-lines]
 [fixture: whitespace-between-tokens/callback-args-comment-line-indented]

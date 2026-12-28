@@ -20,6 +20,7 @@ import {
   addLinkRules,
   addShapeRules,
   addBlankCallbackRule,
+  readCallbackArguments,
   addJoinedColonRule,
   startClickLinesAtFirstColumn,
   findGraphAccessibilityJoins,
@@ -83,8 +84,8 @@ import type { Source } from "./source.ts"
 import {
   normalizeBlankLabels,
   normalizeCallArguments,
-  findCallEnd,
   findCallTriviaStretches,
+  type CallArguments,
   normalizeStyleList,
   readsSpaceBefore,
 } from "./statement-rules.ts"
@@ -1955,6 +1956,7 @@ function addClickKeptStretches(
   end: number,
   kept: Atom[],
   rules: Map<number, GapRule>,
+  args: CallArguments | null,
 ): void {
   const idsStart = expectToken(
     findStructuralToken(
@@ -1969,11 +1971,7 @@ function addClickKeptStretches(
       ? addBlankCallbackRule(source, statement, rules)
       : null
   if (parentheses === null) {
-    const call =
-      statement.type === "AgentflowClickCallbackStatement" &&
-      statement.arguments !== null
-        ? (findCallTriviaStretches(source, statement.arguments) ?? [])
-        : []
+    const call = args === null ? [] : (findCallTriviaStretches(args) ?? [])
     if (call.length < 2) {
       keepWithSeparatorGaps(source, { start: idsStart, end }, kept, rules)
       return
@@ -2175,6 +2173,10 @@ export function layoutStatement(
   const rules = new Map<number, GapRule>()
   const closers = new Set<number>()
   const kept: Atom[] = []
+  const call =
+    statement.type === "AgentflowClickCallbackStatement"
+      ? readCallbackArguments(source, statement)
+      : null
   switch (statement.type) {
     case "AgentflowClassStatement":
       splitAtTabGaps(source, { start, end }, end, kept, rules)
@@ -2223,7 +2225,7 @@ export function layoutStatement(
       // its ids, values and retained prefixes, and the whitespace between the
       // parentheses of a call with blank arguments, which mermaid.js reads as
       // no arguments.
-      addClickKeptStretches(source, statement, end, kept, rules)
+      addClickKeptStretches(source, statement, end, kept, rules, call)
       break
     case "AgentflowEmptyStatement":
       return keptAsWritten(start, end)
@@ -2310,23 +2312,16 @@ export function layoutStatement(
   ) {
     const atoms = [...layout.atoms]
     if (statement.type === "AgentflowClickCallbackStatement") {
-      normalizeCallArguments(source, atoms, statement.arguments?.range ?? null)
+      normalizeCallArguments(source, atoms, call)
     }
     startClickLinesAtFirstColumn(source, statement, atoms)
-    if (
-      statement.type !== "AgentflowClickCallbackStatement" ||
-      statement.arguments === null
-    )
-      return { ...layout, atoms }
-    const closing = findCallEnd(
-      source,
-      statement.callback.range[1],
-      statement.arguments,
-    )
+    if (call === null) return { ...layout, atoms }
+    // A `)` that starts a line, as after a comment line, closes the bracket,
+    // and stands at the level of the first line of the statement.
     return {
       ...layout,
       atoms,
-      outdented: new Set([...layout.outdented, closing]),
+      outdented: new Set([...layout.outdented, call.call[1] - 1]),
     }
   }
   return layout
