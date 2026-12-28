@@ -30,7 +30,6 @@ import {
   findAgentflowCompleteKeptLines,
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
-import { makesDirectionLine } from "./graph-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import {
   findLineStartBetween,
@@ -60,7 +59,6 @@ import {
 import type { ItemRun } from "./gap.ts"
 import {
   endsEntityName,
-  holdsJoiningRegion,
   isDroppedSemicolon,
   isIgnoredByLineRule,
   keepsStyleTerminator,
@@ -110,7 +108,7 @@ export const agentflowValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
   "AgentflowIgnoredText",
 ])
 
-/** Common atom construction; joins removed by preprocessing remain written. */
+/** Common atom construction. */
 function layoutRange(
   source: Source,
   start: number,
@@ -119,7 +117,6 @@ function layoutRange(
   kept: readonly Atom[],
   rules: ReadonlyMap<number, GapRule>,
 ): AtomLayout {
-  if (holdsJoiningRegion(source, start, end)) return keptAsWritten(start, end)
   const atoms = collectAtoms(source, start, end, values, kept)
   normalizeBlankLabels(source, atoms, values)
   return {
@@ -142,18 +139,6 @@ export function layoutContainerHeader(
 ): AtomLayout {
   if (node.type === "AgentflowGlobalStatement" || node.name === null) {
     return layoutRange(source, node.range[0], end, [], [], new Map())
-  }
-  // A heading whose title would make a direction line stays as written (see
-  // `makesDirectionLine`).
-  if (
-    findAgentflowKeptLines(source).verbatim.has(
-      lineStartOf(source, node.range[0]),
-    ) &&
-    findTriviaBetween(source, node.range[0], end).some((item) =>
-      makesDirectionLine(source, item),
-    )
-  ) {
-    return keptAsWritten(node.range[0], end)
   }
   const name = node.name
   const textEnd = findNameTextEnd(source, ...name.range)
@@ -2138,7 +2123,6 @@ export function layoutStatement(
   source: Source,
   written: SimpleStatement,
   end: number,
-  preservesDescriptionColumns: boolean,
   read?: ReadonlySet<number>,
 ): AtomLayout {
   const statement = endingAt(written, end)
@@ -2278,12 +2262,7 @@ export function layoutStatement(
       ...layout,
       outdented: closing === null ? new Set() : new Set([closing]),
     }
-    return formatDescriptionBlock(
-      source,
-      statement,
-      descriptionLayout,
-      preservesDescriptionColumns,
-    )
+    return formatDescriptionBlock(source, statement, descriptionLayout)
   }
   if (
     statement.type === "AgentflowClickCallbackStatement" ||

@@ -44,7 +44,7 @@ mermaid.js は、何もない `accDescr {}` のブロックをエラーなしに
 radar-beta
   accDescr {}
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
 ```
 
 この規則に**従う**コードの例:
@@ -57,7 +57,7 @@ radar-beta
     second line
   }
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
 ```
 
 ## オプション

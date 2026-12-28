@@ -18,10 +18,7 @@ import {
   layoutGraphAccessibility,
   addGraphColonRules,
 } from "./graph-layout.ts"
-import {
-  findFlowchartKeptLines,
-  keptHeaderSpace,
-} from "./flowchart-kept-lines.ts"
+import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
 import { isFlowchartStyleStatement } from "./graph-kept-lines.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
@@ -32,7 +29,6 @@ import {
   findAccDescrBlockClosing,
   findAccDescrBlockStretches,
   formatDescriptionBlock,
-  keptAsWritten,
   printWithEdits,
   replaceInAtoms,
   toAsciiLowerCase,
@@ -40,7 +36,6 @@ import {
   type TextEdit,
 } from "./layout.ts"
 import {
-  holdsJoiningRegion,
   isDroppedSemicolon,
   keepsStyleTerminator,
   lineStartOf,
@@ -210,12 +205,6 @@ export function layoutSubgraphHeader(
   subgraph: FlowchartSubgraphStatement,
   headerEnd: number,
 ): AtomLayout {
-  if (
-    holdsJoiningRegion(source, subgraph.range[0], headerEnd) ||
-    keptHeaderSpace(source, subgraph) !== undefined
-  ) {
-    return keptAsWritten(subgraph.range[0], headerEnd)
-  }
   // A block, a `;` that stays or a directive on the line stands after the
   // whitespace, which then separates them from the name: only the whitespace
   // at the end of the line is left out, before a `;` that is dropped too.
@@ -277,7 +266,6 @@ export function layoutStatement(
   source: Source,
   statement: Exclude<FlowchartStatement, FlowchartSubgraphStatement>,
   end: number,
-  preservesDescriptionColumns: boolean,
 ): AtomLayout {
   const start = statement.range[0]
   const accessibility = layoutGraphAccessibility(
@@ -287,9 +275,6 @@ export function layoutStatement(
     findFlowchartKeptLines(source),
   )
   if (accessibility !== null) return accessibility
-  if (holdsJoiningRegion(source, start, end)) {
-    return keptAsWritten(start, end)
-  }
   const kept = findKeptStretches(source, statement, end)
   const values = collectValueNodes(statement, valueNodeTypes)
   const closers = findOutdentedAtoms(source, statement)
@@ -347,12 +332,7 @@ export function layoutStatement(
     )
   }
   if (statement.type !== "FlowchartAccDescrBlockStatement") return layout
-  return formatDescriptionBlock(
-    source,
-    statement,
-    layout,
-    preservesDescriptionColumns,
-  )
+  return formatDescriptionBlock(source, statement, layout)
 }
 
 /**
@@ -427,12 +407,14 @@ function findOutdentedAtoms(
  *   its commas is part of the values that mermaid.js stores, also when a
  *   style is all whitespace and has no node.
  * - the parentheses of a callback with arguments, with the arguments between
- *   them.
+ *   them, and what stands between the name of the callback and its `(`, such as
+ *   comment lines: the whitespace at the start of a line there is part of the
+ *   name that mermaid.js calls (docs/flowchart.md, Whitespace between tokens).
  * - an `accDescr { ... }` block from the `{` to the end of its text and of
  *   the comments and directives after the text, when the text starts on a
- *   later line than the `{`: its lines keep their columns
- *   (docs/flowchart.md, Multi-line values), the
- *   first one included, and comment lines among them stay where they are.
+ *   later line than the `{`: it is one stretch here, so that no gap rule
+ *   reaches into it, and `formatDescriptionBlock` then indents its lines
+ *   (docs/flowchart.md, Multi-line values).
  *   The whitespace after the `{` is read with the `{`, so the text on the
  *   line of the `{` is spaced as any other token.
  * - a `;` that is a statement of its own: its `;` is its structure, not a
@@ -451,12 +433,11 @@ function findKeptStretches(
       return [{ start: findStylesStart(source, statement), end }]
     }
     case "FlowchartClickCallbackStatement": {
+      const start = statement.callback.range[1]
+      const opening = findStructuralToken(source, start)
+      if (opening?.value !== "(" || opening.range[0] >= end) return []
       const parentheses = findCallArgumentsParentheses(source, statement)
-      const stretches =
-        parentheses === null
-          ? []
-          : [{ start: parentheses[0], end: parentheses[1] }]
-      return stretches
+      return [{ start, end: parentheses?.[1] ?? opening.range[1] }]
     }
     case "FlowchartAccDescrBlockStatement":
       return findAccDescrBlockStretches(source, statement)

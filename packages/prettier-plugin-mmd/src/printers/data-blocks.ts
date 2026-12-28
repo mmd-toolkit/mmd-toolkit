@@ -793,7 +793,7 @@ function splitsBlocks(placement: DataBlockPlacement): boolean {
  * `standsAtDepthOfItsLine`), prints as usual, and the lines of its block move
  * with the node line, as without tabs (see `movesLines`).
  */
-function keepsStatementAsWritten(
+export function keepsStatementAsWritten(
   source: Source,
   range: Range,
   useTabs: boolean | undefined,
