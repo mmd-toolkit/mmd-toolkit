@@ -296,7 +296,13 @@ export function holdsSeparatorsAtEndsOnly(
 export function trimStyle(
   source: Source,
   range: readonly [number, number],
-  { keepsEscapedSpace = false, isBlank = isSpaceOrTab } = {},
+  {
+    keepsEscapedSpace = false,
+    isBlank = isSpaceOrTab,
+  }: {
+    readonly keepsEscapedSpace?: boolean
+    readonly isBlank?: (character: string) => boolean
+  } = {},
 ): [number, number] {
   let [start, end] = range
   while (start < end && isBlank(source.text[start])) start++
@@ -729,7 +735,7 @@ export function styleColorEdits(
   source: Source,
   start: number,
   end: number,
-  from = start,
+  from: number = start,
 ): TextEdit[] {
   const { text } = source
   const edits: TextEdit[] = []
