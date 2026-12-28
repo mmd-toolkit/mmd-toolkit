@@ -67,7 +67,7 @@ const cases = [
     name: "accessibility blocks: radar no-break-space-before-brace-one-space",
     input: "radar-beta\naccDescr {\nx\u00a0\ny\u00a0}\naxis a\ncurve c{1}\n",
     output:
-      "radar-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  axis a\n  curve c{1}\n",
+      "radar-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: railroad no-break-space-before-brace-one-space",
@@ -286,13 +286,13 @@ const cases = [
   {
     name: "accessibility blocks: radar line-separator-at-the-end-of-a-block-on-one-line",
     input: "radar-beta\naccDescr {x y  \u2028}\naxis a\ncurve c{1}\n",
-    output: "radar-beta\n  accDescr: x y\n  axis a\n  curve c{1}\n",
+    output: "radar-beta\n  accDescr: x y\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: radar line-separator-after-the-opening-brace",
     input: "radar-beta\naccDescr {\u2028  x\ny}\naxis a\ncurve c{1}\n",
     output:
-      "radar-beta\n  accDescr {\n    x\n    y\n  }\n  axis a\n  curve c{1}\n",
+      "radar-beta\n  accDescr {\n    x\n    y\n  }\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: railroad line-separator-at-the-end-of-a-block-on-one-line",
@@ -536,14 +536,14 @@ const cases = [
     name: "accessibility blocks: radar no-break-space-at-line-ends",
     input: "radar-beta\naccDescr {\nx\u00a0\ny\u00a0\n}\naxis a\ncurve c{1}\n",
     output:
-      "radar-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  axis a\n  curve c{1}\n",
+      "radar-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: radar whitespace-before-line-separators-kept",
     input:
       "radar-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\naxis a\ncurve c{1}\n",
     output:
-      "radar-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  axis a\n  curve c{1}\n",
+      "radar-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: railroad no-break-space-at-line-ends",
@@ -922,7 +922,7 @@ const cases = [
     input:
       "radar-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naxis a\ncurve c{1}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\n",
     output:
-      "radar-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  axis a\n  curve c{1}\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n",
+      "radar-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  axis a\n  curve c {1}\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n",
   },
   {
     name: "accessibility blocks: railroad whitespace-at-the-end-of-the-text",
@@ -1540,12 +1540,12 @@ const cases = [
   {
     name: "accessibility blocks: radar no-break-space-after-ignored-semicolon-blanks-dropped",
     input: "radar-beta\naccDescr { a style:#x  ;\u00a0}\naxis a\ncurve c{1}\n",
-    output: "radar-beta\n  accDescr { a style:#x; }\n  axis a\n  curve c{1}\n",
+    output: "radar-beta\n  accDescr { a style:#x; }\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: radar no-break-space-before-ignored-semicolon-dropped",
     input: "radar-beta\naccDescr { a style:#x \u00a0 ;}\naxis a\ncurve c{1}\n",
-    output: "radar-beta\n  accDescr { a style:#x;}\n  axis a\n  curve c{1}\n",
+    output: "radar-beta\n  accDescr { a style:#x;}\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: treemap no-break-space-after-ignored-semicolon-blanks-dropped",
@@ -1660,7 +1660,7 @@ const cases = [
     input:
       "radar-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\naxis a\ncurve c{1}\n",
     output:
-      "radar-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  axis a\n  curve c{1}\n",
+      "radar-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: treemap no-break-space-between-ignored-semicolon-and-directive-kept",
@@ -1798,16 +1798,16 @@ const cases = [
     output: "usecase-beta\n  accDescr {\n    a style:#x ;\u2028  }\n",
   },
   {
-    name: "accessibility blocks: er run-before-a-directive-in-a-subgraph-kept",
+    name: "accessibility blocks: er run-before-a-directive-in-a-subgraph",
     input: "erDiagram\nsubgraph S\naccDescr {\nb  %%{x}%%\na\n}\nend\n",
     output:
-      "erDiagram\n  subgraph S\n    accDescr {\n      b  %%{x}%%\na\n    }\n  end\n",
+      "erDiagram\n  subgraph S\n    accDescr {\n      b %%{x}%%\n      a\n    }\n  end\n",
   },
   {
-    name: "accessibility blocks: agentflow run-before-a-directive-in-a-flow-kept",
+    name: "accessibility blocks: agentflow run-before-a-directive-in-a-flow",
     input: "agentflow-beta TB\nflow S\naccDescr {\nb  %%{x}%%\na\n}\nend\n",
     output:
-      "agentflow-beta TB\n  flow S\n    accDescr {\n      b  %%{x}%%\na\n    }\n  end\n",
+      "agentflow-beta TB\n  flow S\n    accDescr {\n      b %%{x}%%\n      a\n    }\n  end\n",
   },
 ]
 
@@ -1903,7 +1903,7 @@ const semicolonBlockTypes: readonly {
     type: "a radar chart",
     header: "radar-beta",
     blockIndent: "  ",
-    body: ["axis a, b", "curve c{1, 2}"],
+    body: ["axis a, b", "curve c {1, 2}"],
   },
   { type: "a treemap", header: "treemap", blockIndent: "", body: ['"a": 1'] },
   {

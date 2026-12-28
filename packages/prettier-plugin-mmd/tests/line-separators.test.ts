@@ -12107,17 +12107,42 @@ describe("an indented line of %% alone", () => {
     [
       "radar header colon after a tab before an unclosed directive",
       'radar-beta\t%%{x y\u2028%%{wrap}%%:axis a["style:#x;;"]',
-      'radar-beta\t%%{x y\u2028%%{wrap}%%axis a["style:#x;;"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%%\n  axis a["style:#x;;"]\n',
+    ],
+    [
+      "radar header colon after a tab before a directive that is not closed, with no `;`",
+      'radar-beta\t%%{x y\u2028%%{wrap}%%:axis a["x"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%%\n  axis a["x"]\n',
+    ],
+    [
+      "radar header colon after two directives apart, after a directive that is not closed with a U+2028",
+      'radar-beta\t%%{x y\u2028%%{wrap}%%  %%{last}%%:axis a["x"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%% %%{last}%%\n  axis a["x"]\n',
+    ],
+    [
+      "a radar header with a directive that is not closed and holds a U+2028, before a colon that a comment follows",
+      'radar-beta\t%%{x y\u2028%%{wrap}%%  %%{last}%%:%% c\naxis a["x"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%% %%{last}%% %% c\n  axis a["x"]\n',
+    ],
+    [
+      "a radar header with a directive that is not closed and holds a U+2028, before two spaces and a colon that a comment follows",
+      'radar-beta%%{x y\u2028%%{a}%%\t%%{b}%%  :%% c\naxis a["x"]\n',
+      'radar-beta%%{x y\u2028%%{a}%% %%{b}%% %% c\n  axis a["x"]\n',
+    ],
+    [
+      "radar header colon after directives that touch, before a directive that is not closed with a U+2028",
+      'radar-beta\t%%{x y%%{wrap}%% %%{z w\u2028%%{last}%%:axis a["x;"]',
+      'radar-beta %%{x y %%{wrap}%% %%{z w\u2028%%{last}%%\n  axis a["x;"]\n',
     ],
     [
       "radar header colon before a U+2028 in a directive that is not closed",
       'radar-beta %%{x y\u2028%%{wrap}%%:axis a["style:#x;;"]\n',
-      'radar-beta %%{x y\u2028%%{wrap}%%axis a["style:#x;;"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%%\n  axis a["style:#x;;"]\n',
     ],
     [
       "radar with U+00A0 before %% alone",
       "radar-beta\naxis a, b, c\n\u00a0%% \ncurve x{1,2,3}\n",
-      "radar-beta\n  axis a, b, c\n  %%\n  curve x{1, 2, 3}\n",
+      "radar-beta\n  axis a, b, c\n  %%\n  curve x {1, 2, 3}\n",
     ],
     [
       "railroad with U+00A0 before %% alone",
@@ -34089,7 +34114,7 @@ describe("the directives that end the title or the value of an accessibility lin
     async (_name, line, expected) => {
       await expectKept(
         `radar-beta\n${line}\naxis a, b\ncurve c{1, 2}\n`,
-        `radar-beta\n  ${expected}\n  axis a, b\n  curve c{1, 2}\n`,
+        `radar-beta\n  ${expected}\n  axis a, b\n  curve c {1, 2}\n`,
       )
     },
   )
@@ -34103,7 +34128,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 before a directive that a comment touches, a line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%%% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%%% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, the text ends, in a title of a radar chart",
@@ -34113,12 +34138,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 before a directive that a comment touches, an empty line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment follows after spaces, a line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%  %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%  %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment follows after spaces, the text ends, in a title of a radar chart",
@@ -34128,12 +34153,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 before a directive that a comment follows after spaces, an empty line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 before a directive that a comment touches, a line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2029%%{x}%%%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2029%%{x}%%%% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2029%%{x}%%%% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 before a directive that a comment touches, the text ends, in a title of a radar chart",
@@ -34143,12 +34168,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2029 before a directive that a comment touches, an empty line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2029%%{x}%%%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 before a directive that a comment follows after spaces, a line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2029%%{x}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2029%%{x}%%  %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2029%%{x}%%  %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 before a directive that a comment follows after spaces, the text ends, in a title of a radar chart",
@@ -34158,12 +34183,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2029 before a directive that a comment follows after spaces, an empty line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2029%%{x}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, a line follows, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\u2028%%{x}%%%% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\u2028%%{x}%%%% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, the text ends, in an accTitle line of a radar chart",
@@ -34173,7 +34198,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 before a directive that a comment follows after spaces, a line follows, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\u2028%%{x}%%  %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\u2028%%{x}%%  %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment follows after spaces, the text ends, in an accTitle line of a radar chart",
@@ -34183,7 +34208,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2029 before a directive that a comment touches, a line follows, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2029%%{x}%%%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\u2029%%{x}%%%% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\u2029%%{x}%%%% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 before a directive that a comment touches, the text ends, in an accTitle line of a radar chart",
@@ -34193,7 +34218,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2029 before a directive that a comment follows after spaces, a line follows, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2029%%{x}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\u2029%%{x}%%  %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\u2029%%{x}%%  %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 before a directive that a comment follows after spaces, the text ends, in an accTitle line of a radar chart",
@@ -34203,7 +34228,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 before a directive that a comment touches, a line follows, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2028%%{x}%%%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\u2028%%{x}%%%% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\u2028%%{x}%%%% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, the text ends, in an accDescr line of a radar chart",
@@ -34213,7 +34238,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 before a directive that a comment follows after spaces, a line follows, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2028%%{x}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\u2028%%{x}%%  %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\u2028%%{x}%%  %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment follows after spaces, the text ends, in an accDescr line of a radar chart",
@@ -34223,7 +34248,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2029 before a directive that a comment touches, a line follows, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2029%%{x}%%%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\u2029%%{x}%%%% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\u2029%%{x}%%%% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 before a directive that a comment touches, the text ends, in an accDescr line of a radar chart",
@@ -34233,7 +34258,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2029 before a directive that a comment follows after spaces, a line follows, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2029%%{x}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\u2029%%{x}%%  %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\u2029%%{x}%%  %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 before a directive that a comment follows after spaces, the text ends, in an accDescr line of a radar chart",
@@ -34243,37 +34268,37 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 before a directive that a comment touches, a comment line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, a line of whitespace follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%%% c\n  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%%% c\n  \n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%%% c\n  \n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, a directive line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%%% c\n%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n  %%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n  %%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, a directive line and a comment line follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%%% c\n%%{y}%%\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%%% c\n%%{y}%%\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%%% c\n%%{y}%%\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, an empty line and a comment line follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%%% c\n\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%%% c\n\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%%% c\n\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, a directive line, an empty line, and a comment line follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%%% c\n%%{y}%%\n\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%%% c\n%%{y}%%\n\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%%% c\n%%{y}%%\n\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, an empty line and a directive line follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%%% c\n\n%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  %%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  %%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 before a directive that a comment touches, a directive line follows and the text ends, in a title of a radar chart",
@@ -34293,42 +34318,42 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2029 before a directive that a comment touches, a directive line and a comment line follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2029%%{x}%%%% c\n%%{y}%%\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2029%%{x}%%%% c\n%%{y}%%\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2029%%{x}%%%% c\n%%{y}%%\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 after the last directive, spaces and a comment after it, a comment line follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 after the last directive, spaces and a comment after it, a line of whitespace follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028  %% c\n  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028  %% c\n  \n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028  %% c\n  \n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 after the last directive, spaces and a comment after it, a directive line follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028  %% c\n%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028 %% c\n  %%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028 %% c\n  %%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 after the last directive, spaces and a comment after it, a directive line and a comment line follow, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028  %% c\n%%{y}%%\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028  %% c\n%%{y}%%\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028  %% c\n%%{y}%%\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 after the last directive, spaces and a comment after it, an empty line and a comment line follow, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028  %% c\n\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028  %% c\n\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028  %% c\n\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 after the last directive, spaces and a comment after it, a directive line, an empty line, and a comment line follow, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028  %% c\n%%{y}%%\n\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028  %% c\n%%{y}%%\n\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028  %% c\n%%{y}%%\n\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 after the last directive, spaces and a comment after it, an empty line and a directive line follow, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028  %% c\n\n%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028 %% c\n\n  %%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028 %% c\n\n  %%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 after the last directive, spaces and a comment after it, a directive line follows and the text ends, in a title of a radar chart",
@@ -34343,12 +34368,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 after the last directive, spaces and a comment after it, an empty line follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028 %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028 %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 after the last directive, spaces and a comment after it, a line follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028  %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028  %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 after the last directive, spaces and a comment after it, the text ends, in a title of a radar chart",
@@ -34363,42 +34388,42 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 after the last directive, a comment touching it, a directive line follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%% c\n%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%% c\n  %%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%% c\n  %%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives, spaces and a comment after it, a comment line follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives, spaces and a comment after it, a line of whitespace follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%%{y}%%  %% c\n  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\n  \n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\n  \n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives, spaces and a comment after it, a directive line follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%%{y}%%  %% c\n%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%% %% c\n  %%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%% %% c\n  %%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives, spaces and a comment after it, a directive line and a comment line follow, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%%{y}%%  %% c\n%%{y}%%\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\n%%{y}%%\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\n%%{y}%%\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives, spaces and a comment after it, an empty line and a comment line follow, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%%{y}%%  %% c\n\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\n\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\n\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives, spaces and a comment after it, a directive line, an empty line, and a comment line follow, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%%{y}%%  %% c\n%%{y}%%\n\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\n%%{y}%%\n\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\n%%{y}%%\n\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives, spaces and a comment after it, an empty line and a directive line follow, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%%{y}%%  %% c\n\n%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%% %% c\n\n  %%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%% %% c\n\n  %%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives, spaces and a comment after it, a directive line follows and the text ends, in a title of a radar chart",
@@ -34413,12 +34438,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 between two directives, spaces and a comment after it, an empty line follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%%{y}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives, spaces and a comment after it, a line follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%%{y}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%%  %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 between two directives, spaces and a comment after it, the text ends, in a title of a radar chart",
@@ -34433,7 +34458,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 between two directives, a comment touching it, a directive line follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%\u2028%%{y}%%%% c\n%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%% %% c\n  %%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x}%%\u2028%%{y}%% %% c\n  %%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 after the last directive and spaces, spaces and a comment after it, the text ends, in a title of a radar chart",
@@ -34443,32 +34468,32 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 inside the text, a directive, and a comment after spaces, in a title of a radar chart",
     "radar-beta\ntitle TA\u2028B  %%{x}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title TA\u2028B  %%{x}%%  %% c\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title TA\u2028B  %%{x}%%  %% c\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 inside the text, a directive that a comment touches, in a title of a radar chart",
     "radar-beta\ntitle TA\u2028B  %%{x}%%%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title TA\u2028B %%{x}%% %% c\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title TA\u2028B %%{x}%% %% c\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 inside the text, a directive, and a comment after spaces, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: A\u2028B  %%{x}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: A\u2028B  %%{x}%%  %% c\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: A\u2028B  %%{x}%%  %% c\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 inside the text, a directive that a comment touches, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: A\u2028B  %%{x}%%%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: A\u2028B %%{x}%% %% c\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: A\u2028B %%{x}%% %% c\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2029 inside the text, a directive, and a comment after spaces, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: A\u2029B  %%{x}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: A\u2029B  %%{x}%%  %% c\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: A\u2029B  %%{x}%%  %% c\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 inside the text, two directives that touch, and a comment after spaces, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: A\u2028B  %%{x}%%%%{y}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: A\u2028B  %%{x}%%%%{y}%%  %% c\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: A\u2028B  %%{x}%%%%{y}%%  %% c\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a wide space before two directives that spaces separate, the text ends, in a title of a radar chart",
@@ -34718,12 +34743,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before a directive that spaces and a comment follow, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that spaces and a comment follow, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that spaces and a comment follow, the text ends, in a title of a radar chart",
@@ -34753,12 +34778,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before a directive that spaces and a comment follow, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that spaces and a comment follow, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that spaces and a comment follow, the text ends, in an accTitle line of a radar chart",
@@ -34788,12 +34813,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before a directive that spaces and a comment follow, a comment line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\u2028%%{x}%%  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\u2028%%{x}%%  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that spaces and a comment follow, an empty line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that spaces and a comment follow, the text ends, in an accDescr line of a radar chart",
@@ -34823,12 +34848,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before a directive that spaces and a comment follow, a comment line and a statement follow, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2028%%{x}%%  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\u2028%%{x}%%  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\u2028%%{x}%%  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that spaces and a comment follow, an empty line and a statement follow, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2028%%{x}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, a comment line follows, in a title of a radar chart",
@@ -34853,12 +34878,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%\u00a0%%{y}%%%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %%{y}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %%{y}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, the text ends, in a title of a radar chart",
@@ -34888,12 +34913,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%\u00a0%%{y}%%%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %%{y}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %%{y}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, the text ends, in an accTitle line of a radar chart",
@@ -34923,12 +34948,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, a comment line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, an empty line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%\u00a0%%{y}%%%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\n  %%{x}%% %%{y}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\n  %%{x}%% %%{y}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, the text ends, in an accDescr line of a radar chart",
@@ -34958,12 +34983,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, a comment line and a statement follow, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\u2028%%{x}%%\u00a0%%{y}%%%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, an empty line and a statement follow, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2028%%{x}%%\u00a0%%{y}%%%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\n  %%{x}%% %%{y}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\n  %%{x}%% %%{y}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a wide space and a comment follow, a comment line follows, in a title of a radar chart",
@@ -34988,12 +35013,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before a directive that a wide space and a comment follow, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a wide space and a comment follow, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%\u00a0%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a wide space and a comment follow, the text ends, in a title of a radar chart",
@@ -35023,12 +35048,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before a directive that a wide space and a comment follow, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a wide space and a comment follow, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%\u00a0%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a wide space and a comment follow, the text ends, in an accTitle line of a radar chart",
@@ -35058,12 +35083,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before a directive that a wide space and a comment follow, a comment line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a wide space and a comment follow, an empty line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%\u00a0%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a wide space and a comment follow, the text ends, in an accDescr line of a radar chart",
@@ -35093,12 +35118,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before a directive that a wide space and a comment follow, a comment line and a statement follow, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\u2028%%{x}%%\u00a0%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a wide space and a comment follow, an empty line and a statement follow, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2028%%{x}%%\u00a0%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that spaces and a comment follow, an indented directive line follows, in a title of a radar chart",
@@ -35573,12 +35598,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 after the last directive that spaces and a comment follow, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028 %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028 %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, the text ends, in a title of a radar chart",
@@ -35608,12 +35633,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 after the last directive that spaces and a comment follow, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028 %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028 %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, the text ends, in an accTitle line of a radar chart",
@@ -35643,12 +35668,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 after the last directive that spaces and a comment follow, a comment line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T %%{x}%%\u2028  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T %%{x}%%\u2028  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T %%{x}%%\u2028  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, an empty line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T %%{x}%%\u2028  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T %%{x}%%\u2028 %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T %%{x}%%\u2028 %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, the text ends, in an accDescr line of a radar chart",
@@ -35678,12 +35703,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 after the last directive that spaces and a comment follow, a comment line and a statement follow, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T %%{x}%%\u2028  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T %%{x}%%\u2028  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T %%{x}%%\u2028  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, an empty line and a statement follow, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T %%{x}%%\u2028  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T %%{x}%%\u2028 %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T %%{x}%%\u2028 %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, a comment line follows, in a title of a radar chart",
@@ -35708,12 +35733,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 between two directives, spaces and a comment after the last one, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028%%{y}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028%%{y}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028%%{y}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, the text ends, in a title of a radar chart",
@@ -35743,12 +35768,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 between two directives, spaces and a comment after the last one, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028%%{y}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028%%{y}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028%%{y}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, the text ends, in an accTitle line of a radar chart",
@@ -35778,12 +35803,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 between two directives, spaces and a comment after the last one, a comment line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, an empty line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T %%{x}%%\u2028%%{y}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T %%{x}%%\u2028%%{y}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T %%{x}%%\u2028%%{y}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, the text ends, in an accDescr line of a radar chart",
@@ -35813,12 +35838,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 between two directives, spaces and a comment after the last one, a comment line and a statement follow, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T %%{x}%%\u2028%%{y}%%  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, an empty line and a statement follow, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T %%{x}%%\u2028%%{y}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T %%{x}%%\u2028%%{y}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: T %%{x}%%\u2028%%{y}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a line of a directive, two spaces before a comment line after a U+2028 before two directives, the text ends, in a title of a radar chart",
@@ -35948,22 +35973,22 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 between two directives and after the last, a comment follows after spaces, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028%%{y}%%\u2028  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\u2028  %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\u2028  %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives and after the last, a comment follows after spaces, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028%%{y}%%\u2028  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\n  %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\n  %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives and after the last, a comment follows after spaces, a directive line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028%%{y}%%\u2028  %% c\n%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\n  %% c\n  %%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\n  %% c\n  %%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives and after the last, a comment follows after spaces, a comment line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028%%{y}%%\u2028  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\u2028  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\u2028  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives and after the last, a comment follows after spaces, a comment line follows and the text ends, in a title of a radar chart",
@@ -36033,7 +36058,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 after the last directive, a no-break space and a comment after it, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%%%{y}%%\u2028\u00a0%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%%%{y}%%\u2028\u00a0%% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%%%{y}%%\u2028\u00a0%% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives and after the last, two spaces after the first, a comment touches the last U+2028, the text ends, in a title of a radar chart",
@@ -36083,7 +36108,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 between two directives, two spaces after it, and U+2028 after the last, a comment touches the last U+2028, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028  %%{y}%%\u2028%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028  %%{y}%%\u2028%% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028  %%{y}%%\u2028%% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between two directives and after the last, two spaces after the first, a comment touches the last U+2028, the text ends, in an accTitle line of a radar chart",
@@ -36113,7 +36138,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 between two directives, two spaces after it, a comment touches the last directive, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028  %%{y}%%%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028  %%{y}%%%% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028  %%{y}%%%% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between the first and the second of three directives and between the second and the third, a comment follows the third after a space, the text ends, in a title of a radar chart",
@@ -36133,7 +36158,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 between the first and the second of three directives and between the second and the third, a comment follows the third after a space, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028%%{y}%%\u2028%%{z}%% %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\u2028%%{z}%% %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\u2028%%{z}%% %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between the first and the second of three directives and between the second and the third of a title of directives only, a comment follows the third after a space, the text ends, in a title of a radar chart",
@@ -36143,7 +36168,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "U+2028 between two directives and after the last, a comment line stands between the last U+2028 and a statement, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%\u2028%%{y}%%\u2028%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\u2028%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u2028%%{y}%%\u2028%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2028 between the first and the second of three directives and between the second and the third, a comment follows the third after a space, the text ends, in an accTitle line of a radar chart",
@@ -36258,17 +36283,17 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, U+2028 after it, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u2028\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title %%{x}%%;\u2028\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title %%{x}%%;\u2028\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a `;` after the last directive, two spaces and U+2028 after it, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;  \u2028\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title %%{x}%%;  \u2028\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title %%{x}%%;  \u2028\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a `;` after the last directive, a no-break space after it, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u00a0\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title %%{x}%%;\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title %%{x}%%;\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a `;`, two spaces, a `;`, and U+2028 after the last directive, the text ends, in a title of a radar chart",
@@ -36358,7 +36383,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` before the U+2028 between two directives, two spaces after the U+2028, a comment follows the last directive after two spaces, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%%;\u2028  %%{y}%%  %% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%;\u2028  %%{y}%%  %% c\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%;\u2028  %%{y}%%  %% c\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a `;` before the U+2028 between two directives, a comment follows the last directive after two spaces, the text ends, in an accTitle line of a radar chart",
@@ -36458,7 +36483,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 between the text and a directive, a U+2028 between the directive and the comment, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%\u2028%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%%\n  %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%%\n  %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 after the last directive of a title of directives only, two spaces before and after it, a comment follows, the text ends, in a title of a radar chart",
@@ -36468,12 +36493,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "two U+2028 before a directive that a comment touches, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028\u2028%%{x}%%%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "two U+2028 before a directive that a comment follows after spaces, an empty line and a statement follow, in a title of a radar chart",
     "radar-beta\ntitle T\u2028\u2028%%{x}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2029 and U+2028 before a directive that a comment touches, the text ends, in a title of a radar chart",
@@ -36483,52 +36508,52 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "two U+2028 before a directive that a comment touches, a comment line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028\u2028%%{x}%%%% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028\u2028%%{x}%%%% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028\u2028%%{x}%%%% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "two U+2028 before a directive that a comment touches, a line of whitespace follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028\u2028%%{x}%%%% c\n  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028\u2028%%{x}%%%% c\n  \n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028\u2028%%{x}%%%% c\n  \n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "two U+2028 before a directive that a comment touches, a directive line follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028\u2028%%{x}%%%% c\n%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\n  %%{x}%% %% c\n  %%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\n  %%{x}%% %% c\n  %%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a comment after the last directive after two spaces, a comment line that holds a `;` and an empty line follow, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%  %% c\n%% e;\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%% %% c\n  %% e;\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%% %% c\n  %% e;\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a comment follows after two spaces, a comment line that holds a `;` follows, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%  %% c\n%% e;\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%  %% c\n%% e;\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2028%%{x}%%  %% c\n%% e;\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a comment after the last directive after two spaces, a directive line that holds a `;` and an empty line follow, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle T  %%{x}%%  %% c\n%%{y;z}%%\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%% %% c\n  %%{y;z}%%\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%% %% c\n  %%{y;z}%%\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 between the text and a directive, a U+2028 between the directive and the comment, an empty line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%\u2028%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\n  %%{x}%%\n  %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\n  %%{x}%%\n  %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a comment follows after two spaces, an empty line and a statement follow, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%  %% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a U+2028 before a directive that a comment follows after two spaces, a comment line follows, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%  %% c\n%% d\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\u2028%%{x}%%  %% c\n%% d\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\u2028%%{x}%%  %% c\n%% d\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a comment after the last directive after two spaces, a comment line that holds a `;` follows, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T  %%{x}%%  %% c\n%% e;\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T %%{x}%% %% c\n  %% e;\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: T %%{x}%% %% c\n  %% e;\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a directive that starts the text, two spaces and a text after it, spaces at the end, the text ends, in a title of a radar chart",
@@ -36543,7 +36568,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a directive that starts the text, two spaces and a text after it, spaces at the end, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  T  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title %%{x}%% T\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title %%{x}%% T\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a directive that starts the text, two spaces and a text after it, a statement whose label holds a `;` follows, in a title of a radar chart",
@@ -48078,7 +48103,7 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "radar title: U+00A0 before the directive",
       "radar-beta\ntitle T\u00a0%%{x}%%{B}\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "architecture title: U+00A0 before the directive",
@@ -48228,12 +48253,12 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "radar accTitle: U+00A0 before the directive",
       "radar-beta\naccTitle: T\u00a0%%{x}%%{B}\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  accTitle: T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  accTitle: T %%{x}%%\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "radar accDescr: U+00A0 before the directive",
       "radar-beta\naccDescr: T\u00a0%%{x}%%{B}\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  accDescr: T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  accDescr: T %%{x}%%\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "architecture accTitle: U+00A0 before the directive",
@@ -48363,7 +48388,7 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "radar title: U+00A0 before two directives that touch each other",
       "radar-beta\ntitle T\u00a0%%{x}%%%%{y}%%{B}\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{x}%%%%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{x}%%%%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "architecture title: U+00A0 before two directives that touch each other",
@@ -48572,12 +48597,12 @@ const textEndDirectiveKeptExamples: readonly (readonly [
   [
     "radar title: U+00A0 between two directives, and a space after the last",
     "radar-beta\ntitle T %%{x}%%\u00a0%%{y}%% \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u00a0%%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u00a0%%{y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "radar title: U+00A0 and a space after the last directive",
     "radar-beta\ntitle T %%{x}%%\u00a0 \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u00a0\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u00a0\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "architecture title: U+00A0 between two directives, and a space after the last",
@@ -48753,7 +48778,7 @@ const separatorBeforeDirectiveExamples: readonly (readonly [
   [
     "radar title: U+2029 before three directives that touch each other",
     "radar-beta\ntitle T\u2029%%{x}%%%%{y}%%%%{z}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%%%{y}%%%%{z}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%%%{y}%%%%{z}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "pie title: U+2028 before two directives that touch each other, a tab after the last",
@@ -48811,32 +48836,32 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "radar title: a directive that holds a U+2028 after two spaces",
       "radar-beta\ntitle T  %%{init: {\u2028}}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{init: {\u2028}}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\u2028}}%%\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "radar title: a directive that holds a U+2029 after two spaces, with two spaces after it",
       "radar-beta\ntitle T  %%{init: {\u2029}}%%  \naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{init: {\u2029}}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\u2029}}%%\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "radar title: a directive that holds a line break after U+00A0, with two spaces after it",
       "radar-beta\ntitle T\u00a0%%{init: {\n}}%%  \naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{init: {\n}}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\n}}%%\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "radar title: a directive that holds a semicolon after U+00A0, with two spaces after it",
       "radar-beta\ntitle T\u00a0%%{init: {a;b}}%%  \naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{init: {a;b}}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {a;b}}%%\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "radar title: a directive, a space, and a directive that holds a semicolon",
       "radar-beta\ntitle T  %%{x}%% %%{init: {a;b}}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{x}%% %%{init: {a;b}}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{x}%% %%{init: {a;b}}%%\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "radar title: a directive that holds a U+2028 and a directive after it, a space between them",
       "radar-beta\ntitle T  %%{init: {\u2028}}%% %%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{init: {\u2028}}%% %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\u2028}}%% %%{x}%%\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "pie title: a directive that a U+2028 cuts, with three spaces after it",
@@ -48846,7 +48871,7 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "radar title: a directive that a U+2029 cuts, with two tabs after it",
       "radar-beta\ntitle T  %%{init: {\u2029}}\t\t\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{init: {\u2029}}\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\u2029}}\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "venn title: text after a directive that a U+2028 cuts, with three spaces after it",
@@ -49092,7 +49117,7 @@ const valueBeforeCommentExamples: readonly (readonly [
   [
     "a no-break space before a comment after the title of a radar chart",
     "radar-beta\ntitle T\u00a0%% c\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %% c\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %% c\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a no-break space before a comment after the title of a packet diagram",
@@ -51256,7 +51281,7 @@ const commentEndsTextExamples: readonly (readonly [string, string, string])[] =
     [
       "runs before a comment that ends the text of a radar chart",
       "radar-beta\ntitle A  b  %% c\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title A b %% c\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title A b %% c\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "runs before a comment that ends the text of a packet diagram",
@@ -51438,7 +51463,7 @@ const commentEndsOtherTextExamples: readonly {
   {
     name: "runs before a comment that ends the accDescr line of a radar chart",
     input: "radar-beta\naccDescr: A  b  %% c\naxis a, b\ncurve c{1, 2}\n",
-    output: "radar-beta\n  accDescr: A b %% c\n  axis a, b\n  curve c{1, 2}\n",
+    output: "radar-beta\n  accDescr: A b %% c\n  axis a, b\n  curve c {1, 2}\n",
   },
   {
     name: "runs before a comment that ends the accDescr line of a packet diagram",
@@ -51671,7 +51696,7 @@ const directiveAtTheStartExamples: readonly (readonly [
   [
     "runs after a directive at the start of the text of a radar chart",
     "radar-beta\ntitle %%{x}%% A  b\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title %%{x}%% A b\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title %%{x}%% A b\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "runs after a directive at the start of the text of a packet diagram",
@@ -51831,7 +51856,7 @@ const directiveAtTheStartExamples: readonly (readonly [
   [
     "runs after a directive at the start of the accDescr line of a radar chart",
     "radar-beta\naccDescr: %%{x}%% A  b\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: %%{x}%% A b\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: %%{x}%% A b\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "runs after a directive at the start of the accDescr line of a packet diagram",
@@ -52259,9 +52284,9 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
   [
     "the title of a radar chart that starts with a directive and a U+2028, and the same text without the directive",
     "radar-beta\ntitle %%{x}%%\u2028A  b\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title %%{x}%%\u2028A b\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title %%{x}%%\u2028A b\n  axis a, b\n  curve c {1, 2}\n",
     "radar-beta\ntitle \u2028A  b\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title A b\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title A b\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "the title of a packet diagram that starts with a directive and a U+2028, and the same text without the directive",
@@ -52336,16 +52361,16 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
   [
     "the accDescr line of a radar chart that starts with a directive and a no-break space, and the same text without the directive",
     "radar-beta\naccDescr: %%{x}%%\u00a0A  b\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: %%{x}%%\u00a0A b\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: %%{x}%%\u00a0A b\n  axis a, b\n  curve c {1, 2}\n",
     "radar-beta\naccDescr: \u00a0A  b\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: A b\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: A b\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "the accDescr line of a radar chart that starts with a directive and a U+2028, and the same text without the directive",
     "radar-beta\naccDescr: %%{x}%%\u2028A  b\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: %%{x}%%\u2028A b\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: %%{x}%%\u2028A b\n  axis a, b\n  curve c {1, 2}\n",
     "radar-beta\naccDescr: \u2028A  b\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: A b\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: A b\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "the accDescr line of a packet diagram that starts with a directive and a no-break space, and the same text without the directive",
@@ -53626,7 +53651,7 @@ const keptLineCommentRegionExamples: readonly (readonly [
   [
     "radar: a title that ends with a `;`, U+2028, a comment, and an empty line",
     "radar-beta\ntitle T;\u2028%% c\n\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T;\u2028%% c\n\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T;\u2028%% c\n\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "radar: a title that ends with a `;`, U+2028, and a comment at the end of the text",
@@ -54696,7 +54721,7 @@ describe("a form feed at the end of a line of a description block", () => {
     [
       "radar: a form feed",
       "radar-beta\naccDescr {\nx\f\n\n  \ny  \n}\naxis a\ncurve c{1}\n",
-      "radar-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  axis a\n  curve c{1}\n",
+      "radar-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  axis a\n  curve c {1}\n",
     ],
     [
       "railroad: a form feed",
@@ -54915,7 +54940,7 @@ const closedSeparatorDirectiveExamples: readonly (readonly [
   [
     "radar title: a closed directive that holds a U+2029, U+00A0 before it and nothing after it",
     "radar-beta\ntitle T\u00a0%%{x\u2029y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x\u2029y}%%\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x\u2029y}%%\n  axis a, b\n  curve c {1, 2}\n",
   ],
 ]
 
@@ -58012,5 +58037,20 @@ describe("a line break after a directive and an ignored `;` before the value of 
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
+  })
+})
+
+describe("a U+2028 in a comment on a header line that holds a `;`", () => {
+  it.each([
+    [
+      "radar header: U+2028 in a comment after which a line break would change the ignored semicolon",
+      '%%{%%{wrap}%%style:#k}%% radar-beta axis b["#x;;"] %% c\u2028 style:#m;\n',
+    ],
+    [
+      "cynefin header: U+2028 in a comment after which a line break would change the ignored semicolon",
+      '%%{%%{wrap}%%style:#k}%% cynefin-beta complex "#x;;" %% c\u2028 style:#m;\n',
+    ],
+  ])("%s", async (_name, text) => {
+    await expectKept(text, text)
   })
 })
