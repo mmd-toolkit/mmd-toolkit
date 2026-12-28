@@ -5226,6 +5226,10 @@ the result of a row names an `id`, the page held a `script` element of type
 | [class](./sequence.md#line-separators)                                                      | `classDiagram\nclass A\nstyle A fill:#f00,stroke\u2029:#00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `classDiagram\n  class A\n  style A fill: #f00, stroke: #00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [class](./printed-form.md#4-where-none-of-these-rules-gives-a-form)                         | `classDiagram\n  accDescr {first\nsecond}\n  class A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\n  accDescr {\n    first\n    second\n  }\n  class A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [block](./sequence.md#line-separators)                                                      | `block-beta\nA\nstyle A fill:#f00,stroke\u2029:#00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `block-beta\n  A\n  style A fill: #f00, stroke: #00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them differently; the others draw them the same                                                                                                          |
+| [block](./block.md#styles)                                                                  | `block-beta\n  A\n  classDef c fill:#f00\u2029 ,color:white\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `block-beta\n  A\n  classDef c fill: #f00, color: white\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [block](./block.md#styles)                                                                  | `block-beta\n  A\n  classDef c fill:red,\u2029:b\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `block-beta\n  A\n  classDef c fill: red, : b\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [block](./block.md#styles)                                                                  | `block-beta\n  A\n  classDef c fill:red\u2028,\u2029stroke:blue\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `block-beta\n  A\n  classDef c fill: red, stroke: blue\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [block](./block.md#styles)                                                                  | `block-beta\n  A\n  classDef c stroke:"a\u2029,b"\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `block-beta\n  A\n  classDef c stroke: "a, b"\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [block](./compatibility.md#colors-that-are-drawn-the-same)                                  | `%%{init: {"themeCSS": "[style*=\"#ABC\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A\n  style A fill: #ABC\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{init: {"themeCSS": "[style*=\"#ABC\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A\n  style A fill: #abc\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [block](./compatibility.md#colors-that-are-drawn-the-same)                                  | `%%{init: {"themeCSS": "[style*=\"( 1\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A["a"]\n  style A fill: rgb( 1 2 3 )\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "[style*=\"( 1\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A["a"]\n  style A fill: rgb(1 2 3)\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [state](./state.md#line-separators)                                                         | `stateDiagram-v2\nA\u2028: x direction\nLR\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `stateDiagram-v2\nA : x direction\nLR\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
@@ -7480,8 +7484,8 @@ stands between two words stays as written: `style A fill   #f00` is printed
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space:
 the words of a style are values that follow one another, and Prettier prints
 `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A run in parentheses stays
-as written where a selector in the settings compares by value an attribute that
-holds the run (see
+as written where a selector in the settings, or one that a `classDef` of a block
+diagram writes, compares by value an attribute that holds the run (see
 [Colors that are drawn the same](#colors-that-are-drawn-the-same)). Otherwise
 CSS reads a run as one space, so the figure is the same, except where the run is
 a character of the value, and there it stays as written: inside a string (`"…"`
@@ -7602,10 +7606,23 @@ state/whitespace-between-tokens/style-two-colons-color-padding-dropped]
 [fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 The styles of a statement stay as written where a style holds a line break or a
-U+2028 or U+2029, where a directive stands inside the statement, before the end
-of its last style, where a style is all whitespace, and where its line holds a
-`;` of its own (see [Lines that hold a `;`](#lines-that-hold-a-)). A directive
-in the gap before the first style is placed as under
+U+2028 or U+2029 that the formatter does not leave out, where a directive stands
+inside the statement, before the end of its last style, where a style is all
+whitespace, and where its line holds a `;` of its own (see
+[Lines that hold a `;`](#lines-that-hold-a-)). The formatter leaves such a
+character out beside the `:` of a style of a `style` statement of a state
+diagram ([Line separators](./state.md#line-separators)), among the spaces and
+tabs at the ends of a style of a `classDef` statement of a block diagram
+([Styles](./block.md#styles)), and where it ends the last style of a statement
+of an ER diagram
+([Semicolons](./er.md#semicolons-at-the-end-of-a-style-statement)).
+
+[test: U+2029 after the colon of a style statement of a state] [test: U+2028 and
+U+2029 beside the comma of a block classDef statement] [test: ER a style that no
+semicolon ends is printed with its color in lower case once the U+2028 is
+dropped]
+
+A directive in the gap before the first style is placed as under
 [Directives](./flowchart.md#directives), but in an agentflow diagram that gap
 stays as written too. A directive after the last style is no part of the
 statement, and in a flowchart, an agentflow, a class, a state, a block, and a
@@ -14339,12 +14356,13 @@ usecase/colors/colors-in-lower-case] [fixture:
 quadrant/colors/colors-in-lower-case] [fixture:
 venn/colors/colors-in-lower-case] [fixture: treemap/colors/colors-in-lower-case]
 
-A color also keeps its case where a selector in the settings compares by value
-an attribute of the drawing that the color can go into (see below). In a Venn
-`style`, these are the colors of `stroke` and `fill` where the selector compares
-the `stroke` attribute. The same rule applies when a value loses its quotes.
-Without such a selector, `style A fill: "#ABC"` is printed `style A fill: #abc`
-on the first pass.
+A color also keeps its case where a selector in the settings, or one that a
+`classDef` of a block diagram writes, compares by value an attribute of the
+drawing that the color can go into (see below). In a Venn `style`, these are the
+colors of `stroke` and `fill` where the selector compares the `stroke`
+attribute. The same rule applies when a value loses its quotes. Without such a
+selector, `style A fill: "#ABC"` is printed `style A fill: #abc` on the first
+pass.
 
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke] [fixture:
 venn/colors/quoted-color-in-lower-case]
@@ -14366,10 +14384,15 @@ letters (`#GGG`), a word that more characters touch (`#ABC-x`, `x#ABC`,
 `#ABC.5`, `#ABC#DEF`, `#ABC/#DEF`), and a `#` inside a string that keeps its
 quotes (`'#ABC'`), a comment, the parentheses of `url(` (`url(#ABC)` is a
 reference to an element, also where a directive or a `;` that the line rule
-ignores splits the name, as in `u;rl(#ABC)`), or after a backslash (`\#ABC`). A
-`;` inside the text of a style makes the color the placeholder of an entity, or
-joins it to the word after the `;` (`classDef c fill:#F9F;stroke:red` has the
-style `fill:#F9Fstroke:red`,
+ignores splits the name, as in `u;rl(#ABC)`), or after a backslash (`\#ABC`).
+CSS reads the styles of a statement as one text, so a string, a comment, or
+`url(` that holds a `,` goes on into the next style, and a `#` there stays as
+written too (`--x:"a,#ABC b"`). A quote, and a character of `url(` or `/*`, can
+also be written as an entity (`#34;`, `#39;`, `#quot;`, `#apos;`), which
+mermaid.js turns into that character before CSS reads it, so a `#` between two
+`#34;` is inside a string as well. A `;` inside the text of a style makes the
+color the placeholder of an entity, or joins it to the word after the `;`
+(`classDef c fill:#F9F;stroke:red` has the style `fill:#F9Fstroke:red`,
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)),
 so it stays; the `;` that ends the statement is dropped by the formatter, and
 the color before it is printed in lower case. A directive that touches the color
@@ -14398,9 +14421,15 @@ trims, and the color takes effect, so there a color that only such characters
 separate from a `,` or from the end of the text of the style is printed in lower
 case, also with a comment region, a line break, and a `;` that the line rule
 ignores between them. It stays only where more text of the style follows it: a
-`;` or the character then touches the color.
+`;` or the character then touches the color. In a block diagram mermaid.js takes
+that whitespace off the ends of each value of a style as well, so a color that
+only such characters separate from a `,` or from the end of the style is printed
+in lower case there too.
 
-[fixture: er/colors/color-words-as-read] [fixture:
+[test: block: color-before-a-ls-and-a-comma-in-a-style] [test: block:
+color-before-a-no-break-space-and-a-comma-in-a-style] [fixture:
+block/colors/color-kept-inside-what-a-comma-splits] [fixture:
+er/colors/color-words-as-read] [fixture:
 er/colors/color-word-over-ignored-semicolon] [fixture:
 requirement/colors/color-words-as-read] [test: agentflow color words before a
 comma keep their padding] [test: flowchart color before a form feed and a comma
@@ -14488,13 +14517,21 @@ a color function. Every version that counts draws the two spacings differently
 with `[fill*="0,   0"]` in a sequence diagram and with `[stroke*="0,  0"]` in a
 hand-drawn Venn diagram (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-CSS applies to the whole figure, so the formatter looks for such selectors in
-the style sheets of the settings for the whole diagram. Formatting writes no
-selectors, so it finds the same ones before and after formatting. Selectors
-count as they do for `class` (see
+CSS applies to the whole figure, so the formatter looks for such selectors for
+the whole diagram: in the style sheets of the settings and, in a block diagram,
+in the styles of each `classDef`, which 11.7.0 writes into the style sheet as
+they are (see [Class texts that CSS can read](#class-texts-that-css-can-read)).
+Formatting writes no selectors, so it finds the same ones before and after
+formatting. Selectors count as they do for `class` (see
 [Class texts that CSS can read](#class-texts-that-css-can-read)), with `~=` too,
-since a space after a comma can split a word. A selector that only asks for the
-attribute (`[fill]`) matches both forms.
+since a space after a comma can split a word. Here the selector of a rule nested
+in that of a `classDef` counts too: with `&[style*="#ABC"] { opacity: 0.2 }`,
+some versions that count draw a block with `fill:#ABC` paler than one with
+`fill:#abc`. A selector that only asks for the attribute (`[fill]`) matches both
+forms.
+
+[fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
+[fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]
 
 Where a selector compares `fill` by value, the formatter keeps every `rect`
 color and every `box` candidate that a browser can read as a color. A candidate

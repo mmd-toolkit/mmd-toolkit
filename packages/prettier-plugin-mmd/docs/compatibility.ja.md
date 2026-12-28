@@ -5253,6 +5253,10 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [class](./sequence.ja.md#行区切り)                                             | `classDiagram\nclass A\nstyle A fill:#f00,stroke\u2029:#00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `classDiagram\n  class A\n  style A fill: #f00, stroke: #00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [class](./printed-form.ja.md#4-どの決まりも形を決めない所)                     | `classDiagram\n  accDescr {first\nsecond}\n  class A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\n  accDescr {\n    first\n    second\n  }\n  class A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./sequence.ja.md#行区切り)                                             | `block-beta\nA\nstyle A fill:#f00,stroke\u2029:#00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `block-beta\n  A\n  style A fill: #f00, stroke: #00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
+| [block](./block.ja.md#スタイル)                                                | `block-beta\n  A\n  classDef c fill:#f00\u2029 ,color:white\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `block-beta\n  A\n  classDef c fill: #f00, color: white\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [block](./block.ja.md#スタイル)                                                | `block-beta\n  A\n  classDef c fill:red,\u2029:b\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `block-beta\n  A\n  classDef c fill: red, : b\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [block](./block.ja.md#スタイル)                                                | `block-beta\n  A\n  classDef c fill:red\u2028,\u2029stroke:blue\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `block-beta\n  A\n  classDef c fill: red, stroke: blue\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [block](./block.ja.md#スタイル)                                                | `block-beta\n  A\n  classDef c stroke:"a\u2029,b"\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `block-beta\n  A\n  classDef c stroke: "a, b"\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./compatibility.ja.md#同じに描かれる色)                                | `%%{init: {"themeCSS": "[style*=\"#ABC\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A\n  style A fill: #ABC\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{init: {"themeCSS": "[style*=\"#ABC\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A\n  style A fill: #abc\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [block](./compatibility.ja.md#同じに描かれる色)                                | `%%{init: {"themeCSS": "[style*=\"( 1\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A["a"]\n  style A fill: rgb( 1 2 3 )\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "[style*=\"( 1\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A["a"]\n  style A fill: rgb(1 2 3)\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [state](./state.ja.md#行区切り文字)                                            | `stateDiagram-v2\nA\u2028: x direction\nLR\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `stateDiagram-v2\nA : x direction\nLR\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
@@ -7585,7 +7589,8 @@ requirement の図では、`:` のあるスタイルでも、ないスタイル�
 この空白 1 つは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 スタイルの語は続けて並ぶ値で、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-ただし、設定のセレクターが括弧の中の連なりを含む属性の値を比べるときは、
+ただし、設定のセレクターか、block 図の `classDef` が書くセレクターが、
+括弧の中の連なりを含む属性の値を比べるときは、
 その連なりを書かれたまま残します（詳しくは
 [同じに描かれる色](#同じに描かれる色)を参照）。
 それ以外では、CSS は連なりを 1 つの空白として読むので、描かれる図は同じですが、
@@ -7718,10 +7723,22 @@ state 図の `style` で、スタイルに 2 つ目の `:` がない行では、
 [fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 次の場合は、文のスタイルを書かれたまま残します。
-スタイルが改行か U+2028・U+2029 を含む場合、
+スタイルが改行か、整形で取り除かない U+2028・U+2029 を含む場合、
 文の中の最後のスタイルの終わりより前に、ディレクティブがある場合、
 スタイルが全部空白の場合、
 行に自分の `;` がある場合です（[`;` を含む行](#-を含む行)を参照してください）。
+整形ツールがこの文字を取り除く場所は、3 つあります。
+state 図の `style` 文では、スタイルの `:` の隣です。
+block 図の `classDef` 文では、スタイルの両端の空白とタブの間です。
+ER 図では、文の最後のスタイルの終わりです。
+それぞれ、[state 図の行区切り文字](./state.ja.md#行区切り文字)、
+[block 図のスタイル](./block.ja.md#スタイル)、
+[ER 図のセミコロン](./er.ja.md#スタイル文の末尾のセミコロン)を参照してください。
+
+[test: U+2029 after the colon of a style statement of a state]
+[test: U+2028 and U+2029 beside the comma of a block classDef statement]
+[test: ER a style that no semicolon ends is printed with its color in lower case once the U+2028 is dropped]
+
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きますが、
 agentflow の図では、その隙間も書かれたまま残します。
@@ -14368,7 +14385,8 @@ state 図の `style` も、スタイルに 2 つ目の `:` がない所では、
 [fixture: venn/colors/colors-in-lower-case]
 [fixture: treemap/colors/colors-in-lower-case]
 
-設定のセレクターが、色が入りうる描画の属性の値を比べるときも、
+設定のセレクターか、block 図の `classDef` が書くセレクターが、
+色が入りうる描画の属性の値を比べるときも、
 その色の大文字小文字を保ちます（後述）。
 Venn 図の `style` では、セレクターが `stroke` 属性を比べるときの、
 `stroke` と `fill` の色がこれに当たります。
@@ -14401,6 +14419,13 @@ Prettier 3.9.9 で、以下の各値を `fill: <値>` として整形し、
 `url(` の括弧の中（`url(#ABC)` は要素への参照です。ディレクティブや、
 行の規則が無視する `;` が名前を分割する `u;rl(#ABC)` も同じです）、
 バックスラッシュの後（`\#ABC`）にある `#` です。
+CSS は文のスタイルを 1 つのテキストとして読むので、`,` を含む文字列、コメント、
+`url(` は次のスタイルに続き、
+その中の `#` も書かれたまま残します（`--x:"a,#ABC b"`）。
+引用符と、`url(` と `/*` の文字は、実体（`#34;`、`#39;`、`#quot;`、
+`#apos;`）で書くこともできます。
+mermaid.js は CSS が読む前にその文字へ置き換えるので、
+2 つの `#34;` の間の `#` も文字列の中です。
 スタイルのテキストの中にある `;` は、色を実体のプレースホルダにするか、
 `;` の後の語と結びます。
 例えば、`classDef c fill:#F9F;stroke:red` のスタイルは、
@@ -14440,6 +14465,14 @@ ER 図の描画は各スタイルから JavaScript が切り落とす空白を�
 色が残るのは、色の後ろにスタイルのテキストが続く所だけです。
 そこでは `;` かその文字が色に接します。
 
+block 図でも、mermaid.js はスタイルのそれぞれの値の両端から、
+その空白を取り除くので、
+そのような文字だけを挟んで `,` かスタイルの終わりが続く色は、
+同じく小文字で印字します。
+
+[test: block: color-before-a-ls-and-a-comma-in-a-style]
+[test: block: color-before-a-no-break-space-and-a-comma-in-a-style]
+[fixture: block/colors/color-kept-inside-what-a-comma-splits]
 [fixture: er/colors/color-words-as-read]
 [fixture: er/colors/color-word-over-ignored-semicolon]
 [fixture: requirement/colors/color-words-as-read]
@@ -14542,12 +14575,21 @@ Venn 図には色関数がありません。
 手描きの Venn 図に `[stroke*="0,  0"]` があるときは、対象にするどの版でも、
 色関数の空白を変えると図が変わります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-CSS は図全体に当たるので、設定のスタイルシートは図を単位に調べます。
+CSS は図全体に当たるので、そうしたセレクターは図を単位に調べます。
+調べるのは設定のスタイルシートと、block 図では、各 `classDef` のスタイルです。
+11.7.0 はこれを書かれたままスタイルシートへ書きます（詳しくは
+[CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト) を参照）。
 整形はセレクターを書かないので、書かれた形と印字した形で答えは同じです。
 セレクターは `class` のものと同じように数えます（詳しくは
 [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト) を参照）。
 コンマの後に空白を足すと語が分かれることがあるので、`~=` も数えます。
+ここでは、`classDef` の規則に入れ子にした規則のセレクターも数えます。
+`&[style*="#ABC"] { opacity: 0.2 }` があると、対象にする版の一部は、
+`fill:#ABC` のブロックを `fill:#abc` のブロックより薄く描きます。
 属性の有無だけを尋ねるセレクター（`[fill]`）は、どちらの形にも一致します。
+
+[fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
+[fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]
 
 `fill` の値を比べるセレクターがあるときは、どの `rect` の色も、
 ブラウザーが色と読む `box` の候補も、すべて書かれたまま残します。
