@@ -3549,9 +3549,7 @@ U+2028 とその前の空白 2 つは残します。
 ほかの図種と同じです。
 `accDescr`、U+2028、`{a}` は `accDescr: a` と印字し、`accDescr {a`、U+2028、
 `b}` は `accDescr: a`、U+2028、`b` と印字します。
-`accDescr {a`、U+2028、`} direction LR` のように、
-ブロックの後の同じ行に direction 行が続くときは、行を書かれたまま残します。
-その行は、区切り文字から読まれるためです。
+ブロックの後の同じ行に続く direction 行は、次の行に移ります。
 
 [test: state: U+2028 between accDescr and its block]
 [test: state: U+2029 between accDescr and its block]
@@ -3561,8 +3559,11 @@ U+2028 とその前の空白 2 つは残します。
 [test: state: U+2029 inside the text of an accDescr block at the end of the text]
 [test: state: U+2028 inside an accDescr block that a semicolon follows]
 [test: state: U+2028 inside an accDescr block that a comment follows]
-[test: state: U+2028 in an accDescr block that a direction follows on its line stays]
-[test: state: U+2028 before a direction word in an accDescr block that a direction follows stays]
+[test: state: U+2028 in an accDescr block that a direction follows on its line]
+[test: state: U+2029 in an accDescr block that a direction follows on its line]
+[test: state: U+2028 before the brace of an accDescr block that a direction follows]
+[test: state: U+2028 inside the text of an accDescr block that a direction follows]
+[test: state: U+2028 before a direction word in an accDescr block that a direction follows]
 
 複合状態の `{` の前に立つ U+2028 か U+2029 も、
 `{` の行で `{` の前に空白とディレクティブしかないときは例外です。
@@ -3954,8 +3955,9 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 - 空白でキーワードになる id に接した矢印と `:`。
 
 - U+2028 か U+2029 を含む行。
-  ただし、空白とタブと同じに印字する隙間と、
-  `{}` に詰める空の説明ブロックの中は除きます。
+  ただし、空白とタブと同じに印字する隙間、`{}` に詰める空の説明ブロックの中、
+  テキストを持つ閉じた `accDescr` のブロックの、
+  `{` の前と波かっこの中は除きます。
   詳しくは[行区切り文字](#行区切り文字)を参照してください。
 
 - セミコロン行かコメントで結合される領域の保護対象の文。

@@ -641,19 +641,19 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A\n  style A fill:#f00,\u2029direction\n",
   ],
   [
+    "state: U+2028 before the brace of an accDescr block that holds a direction line stays",
+    "stateDiagram-v2\naccDescr\u2028{a direction LR}\n",
+    "stateDiagram-v2\n  accDescr\u2028{ a direction LR }\n",
+  ],
+  [
+    "state: U+2028 after the brace of an accDescr block that holds a direction line stays",
+    "stateDiagram-v2\naccDescr {\u2028direction LR}\n",
+    "stateDiagram-v2\n  accDescr {\u2028direction LR}\n",
+  ],
+  [
     "U+2028 before an arrow of a state",
     "stateDiagram-v2\nA\u2028--> B\n",
     "stateDiagram-v2\n  A\u2028--> B\n",
-  ],
-  [
-    "state: U+2028 in an accDescr block that a direction follows on its line stays",
-    "stateDiagram-v2\naccDescr {a\u2028} direction LR\nA --> B\n",
-    "stateDiagram-v2\n  accDescr {a\u2028} direction LR\n  A --> B\n",
-  ],
-  [
-    "state: U+2028 before a direction word in an accDescr block that a direction follows stays",
-    "stateDiagram-v2\naccDescr {\u2028direction} direction LR\nA\n",
-    "stateDiagram-v2\n  accDescr {\u2028direction} direction LR\n  A\n",
   ],
 ]
 
@@ -12846,6 +12846,31 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "state: U+2028 inside an accDescr block that a comment follows",
     "stateDiagram-v2\naccDescr {a\u2028b} %% c\nA\n",
     "stateDiagram-v2\n  accDescr {a\u2028b} %% c\n  A\n",
+  ],
+  [
+    "state: U+2028 in an accDescr block that a direction follows on its line",
+    "stateDiagram-v2\naccDescr {a\u2028} direction LR\nA --> B\n",
+    "stateDiagram-v2\n  accDescr: a\n  direction LR\n  A --> B\n",
+  ],
+  [
+    "state: U+2029 in an accDescr block that a direction follows on its line",
+    "stateDiagram-v2\naccDescr {a\u2029} direction LR\nA --> B\n",
+    "stateDiagram-v2\n  accDescr: a\n  direction LR\n  A --> B\n",
+  ],
+  [
+    "state: U+2028 before the brace of an accDescr block that a direction follows",
+    "stateDiagram-v2\naccDescr\u2028{a} direction LR\nA --> B\n",
+    "stateDiagram-v2\n  accDescr: a\n  direction LR\n  A --> B\n",
+  ],
+  [
+    "state: U+2028 inside the text of an accDescr block that a direction follows",
+    "stateDiagram-v2\naccDescr {a\u2028b} direction LR\nA --> B\n",
+    "stateDiagram-v2\n  accDescr: a\u2028b\n  direction LR\n  A --> B\n",
+  ],
+  [
+    "state: U+2028 before a direction word in an accDescr block that a direction follows",
+    "stateDiagram-v2\naccDescr {\u2028direction} direction LR\nA\n",
+    "stateDiagram-v2\n  accDescr: direction\n  direction LR\n  A\n",
   ],
   [
     "state: U+2028 inside the text of an accDescr block",

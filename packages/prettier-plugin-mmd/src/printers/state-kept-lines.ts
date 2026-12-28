@@ -195,13 +195,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     }
     if (node.type !== "StateAccDescrBlockStatement" || !node.closed) return
     if (node.value !== null) {
-      // The lines that keep a separator count whole when a direction line is
-      // looked for (`holdsDirectionLineBeforeWord`), so a block that a
-      // direction line follows on its line keeps it.
-      const [, end] = node.range
-      if (!directionStretchesOf(source, end).some(([, to]) => to >= end)) {
-        descriptionStretches.push(node.range)
-      }
+      descriptionStretches.push(node.range)
       return
     }
     const compact = layoutCompactEmptyDescriptionBlock(

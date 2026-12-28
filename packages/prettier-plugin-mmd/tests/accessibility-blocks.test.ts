@@ -1400,9 +1400,9 @@ const cases = [
       "requirementDiagram\n  accDescr: direction\n  direction LR\n  requirement a {\n    id: 1\n  }\n",
   },
   {
-    name: "accessibility blocks: state ls-before-a-word-and-a-direction-statement-kept",
+    name: "accessibility blocks: state ls-before-a-word-and-a-direction-statement-converted",
     input: "stateDiagram-v2\naccDescr {\u2028direction} direction LR\nA",
-    output: "stateDiagram-v2\n  accDescr {\u2028direction} direction LR\n  A\n",
+    output: "stateDiagram-v2\n  accDescr: direction\n  direction LR\n  A\n",
   },
   {
     name: "accessibility blocks: requirement ls-before-a-string-on-the-line-after-the-keyword-converted",
