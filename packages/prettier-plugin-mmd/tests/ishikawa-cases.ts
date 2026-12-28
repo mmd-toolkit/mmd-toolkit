@@ -605,7 +605,7 @@ export const ishikawaCases: readonly IshikawaCase[] = [
     rule: "line-separators",
     name: "ishikawa: separator-after-a-braced-comment-before-a-last-comment",
     input: "ishikawa\nR\n A\n%%{}%%\u2028  B;c\u2028%% c\n",
-    output: "ishikawa\n  R\n    A\n      %%{}%%\u2028     B;c\n      %% c\n",
+    output: "ishikawa\n  R\n    A\n      %%{}%%\n      B;c\n      %% c\n",
     options: {},
     rejected: false,
   },
