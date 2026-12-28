@@ -2801,13 +2801,12 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 説明の設定関数がこの字下げを捨てるためです。
 ディレクティブの内部は保ちます。
 段と、
-字下げを置き換えても Db が変わらない理由は
+字下げを置き換えても説明が変わらない理由は
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に書いてあります。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
-`subgraph` の外では、
 テキストの各行の末尾の空白とタブを落とします（残る所は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます）。
@@ -2816,32 +2815,20 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 規則 1 は、テキストの行の間の改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
-ブロックの中の文と同じく、空行の連なりは空行 1 つにします。
-ただし、subgraph のノードがそれを持つ所は、下で述べるとおりです。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
 最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 閉じ括弧の前に空白を重ねても区切りは変わらず、
 余分な空白が誤って残ったように見えるためです。
-subgraph の中では、mermaid.js はそのようなブロックのテキストも、
-両端の空白なしで、2 行目以降の列とともに subgraph のノードとして読みます。
-ノードが持つものは書かれたまま残します。
-ノードが持つのは、2 行目以降のテキストの字下げ、
-テキストの行の間の空白だけの行と空行の連なり、
-テキストの行の間のディレクティブの行の字下げです。
-mermaid.js がディレクティブを取り除いても、その前の空白はノードに残ります。
-テキストの 1 行目と、ブロックの頭と終わりのコメント行とディレクティブの行は、
-ノードにありません。
-それらは、ブロックの中のすべての行と同じく、ブロックの 1 段内側に置きます。
-この段は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が上で述べたとおり与えます。
-ブロックの頭と終わりの空行と空白だけの行もノードにありません。
-それらは落とします。
-テキストの行の間にあるコメント行は、そこに置きます。
-mermaid.js が字下げごと取り除くからです。
-最後のテキスト行の行末の空白とタブは、上と同じく落とすか、
-同じ行に閉じ括弧が続くときは空白 1 つで印字します。
+subgraph の中でも、行は同じように印字します。
+mermaid.js はそのテキストを subgraph のメンバーにも加えます。
+それは図の名前でなければ何も描かず、
+書いた形か印字する形が図の名前になるテキストは、
+空白を書かれたまま残します（詳しくは
+[subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
+を参照）。
 ただし、2 行目以降が `*` で始まるディレクティブは例外で、
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
@@ -2854,13 +2841,13 @@ mermaid.js はテキストを読む前にその行を取り除くからです。
 
 [fixture: er/accessibility-statements/blank-lines-at-the-ends-dropped]
 [fixture: er/accessibility-statements/blank-line-run-collapsed]
-[fixture: er/accessibility-statements/blank-line-run-in-subgraph-kept]
+[fixture: er/accessibility-statements/blank-line-run-in-subgraph-collapsed]
 [fixture: er/accessibility-statements/first-line-in-subgraph-aligned]
 [fixture: er/accessibility-statements/blank-lines-at-the-ends-in-subgraph-dropped]
 [fixture: er/accessibility-statements/comment-lines-in-subgraph-aligned]
-[fixture: er/accessibility-statements/directive-line-in-subgraph-kept]
+[fixture: er/accessibility-statements/directive-line-in-subgraph-aligned]
 [fixture: er/accessibility-statements/directive-lines-at-the-ends-in-subgraph-aligned]
-[fixture: er/accessibility-statements/whitespace-line-in-subgraph-kept]
+[fixture: er/accessibility-statements/whitespace-line-in-subgraph-emptied]
 [fixture: er/accessibility-statements/whitespace-lines-at-the-ends-in-subgraph-dropped]
 [corpus fixture: er/db-subgraph-nodes-acc-descr-block-blank-lines]
 [corpus fixture: er/db-subgraph-nodes-acc-descr-block-edge-blank-lines]
@@ -2879,17 +2866,14 @@ mermaid.js はテキストを読む前にその行を取り除くからです。
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 のとおりに印字します。
 そこには、`}` がディレクティブの行に乗るときに整形器が残すものも書いてあります。
-subgraph の中では、ディレクティブの行そのものは、上で述べたとおり、
+ディレクティブの行そのものは、
 ブロックのほかのディレクティブの行と同じく印字します。
-ブロックの頭と終わりでは 1 段内側に置き、
-テキストの行の間では書かれたまま残します。
-ただし、語の引数の後の行末の空白は落とします。
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture: accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
-[fixture: accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
+[fixture: accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-aligned]
 
 独立した行の `}` は、`{` のある行と同じ段に置きます。
@@ -3140,8 +3124,6 @@ accTitle: direction BT
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-`subgraph` の中の説明ブロックが波括弧を残すときは、
-その空白の連なりを書かれたまま残します。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
@@ -3198,7 +3180,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: er line-separator-after-the-opening-brace]
 [test: accessibility blocks: er whitespace-before-line-separators-kept]
 [test: accessibility blocks: er whitespace-at-the-end-of-the-text]
-[test: accessibility blocks: er run-before-a-directive-in-a-subgraph-kept]
+[test: accessibility blocks: er run-before-a-directive-in-a-subgraph]
 [test: accessibility blocks: er line joined by a comment line keeps its spaces]
 [test: accessibility blocks: er line joined by a comment line before the brace]
 

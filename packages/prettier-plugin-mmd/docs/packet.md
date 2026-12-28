@@ -17,9 +17,10 @@ a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
 line of the header on a line of its own. A header at column one is easier to
 find than an indented one. Only `packet` requires a following boundary; removing
-it is rejected, so never create a glued spelling. Hidden boundaries and
-protected header/body groups take precedence. Keep the authored synonym: some
-versions that count read `packet-beta` only (see
+it is rejected, so never create a glued spelling. Hidden boundaries and the
+lines that [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps
+take precedence. Keep the authored synonym: some versions that count read
+`packet-beta` only (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -83,8 +84,8 @@ accessible text; do not split that text. Semicolons are not packet separators.
 Invalid adjacent blocks or block/common forms follow the shared failure path
 rather than being repaired.
 
-A statement written on the line of the header stays there where the line holds a
-`;`, such as one in a string (see
+A `;` on the line of the header, such as one in a string, does not by itself
+keep a statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -796,8 +797,8 @@ Output
 ```mmd
 packet
   0%%{wrap}%%: "Global"
-  accTitle%%{wrap}%%: Access
-  accDescr%%{wrap}%%: Detail
+  accTitle %%{wrap}%%: Access
+  accDescr %%{wrap}%%: Detail
 ```
 
 ### Hidden yaml
@@ -988,8 +989,9 @@ single line.
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted]
 
-Keep protected header/first-statement groups together. Both style/classDef
-passes, case, colon/hash whitespace, repetitions, Unicode segment bounds and
+The header and the first statement stay on one line where a line break between
+them would change which `;` the line rule ignores. Both style/classDef passes,
+case, colon/hash whitespace, repetitions, Unicode segment bounds and
 directive-rejoined triggers keep their reading. Removing one selected semicolon
 can select another and change the drawing; atomic cuts remain failures.
 
@@ -999,7 +1001,7 @@ can select another and change the drawing; atomic cuts remain failures.
 
 [fixture: packet/semicolons/semicolons-trigger]
 
-[fixture: packet/semicolons/semicolons-header-group]
+[fixture: packet/semicolons/semicolons-header-statement-moved]
 
 [fixture: packet/semicolons/semicolons-nontrigger]
 

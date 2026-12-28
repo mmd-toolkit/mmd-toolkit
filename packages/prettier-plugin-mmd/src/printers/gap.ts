@@ -54,7 +54,7 @@ import type {
 import { findRespellings } from "./spelling.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
-import { isReachedByWhiteSpace } from "./text-runs.ts"
+import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
@@ -1541,7 +1541,7 @@ type DirectiveItem = TriviaDirective | Node
  */
 function staysTouching(
   source: Source,
-  item: DirectiveItem | { readonly range: Range },
+  item: DirectiveItem | { readonly range: readonly [number, number] },
 ): boolean {
   const [offset, end] = item.range
   // A directive that is not closed. A hidden form is always closed.
@@ -2331,6 +2331,39 @@ export function holdsLineSeparatorBesideItems(
 }
 
 /**
+ * The gap from `start` to `end` before a colon that is left out, with the
+ * spaces that the next format prints beside its `items` once the colon is gone:
+ * one space for each run of spaces and tabs. Where no comment follows, so that
+ * the items end the line, one also stands before each closed directive that
+ * touches what precedes it and does not stay so (docs/compatibility.md,
+ * Directives at the end of a line).
+ */
+function spaceWithoutColon(
+  source: Source,
+  start: number,
+  end: number,
+  items: readonly AbsentItem[],
+  beforeComment: boolean,
+): string {
+  let position = start
+  let spaced = ""
+  for (const item of items) {
+    const [offset, itemEnd] = item.range
+    spaced += collapseRuns(source.text.slice(position, offset))
+    if (
+      !beforeComment &&
+      !item.isUnclosed &&
+      !isWhitespace(source.text.charAt(offset - 1)) &&
+      !staysTouching(source, item)
+    )
+      spaced += " "
+    spaced += source.text.slice(offset, itemEnd)
+    position = itemEnd
+  }
+  return spaced + collapseRuns(source.text.slice(position, end))
+}
+
+/**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
  * any other item or the gap is one of those that stay as written. mermaid.js
@@ -2355,7 +2388,8 @@ export function holdsLineSeparatorBesideItems(
  * its whitespace (see `isInsideStyleRuleStretch`; null), and where it holds a
  * U+2028 or U+2029, which ends the segment that the line rule reads, so that
  * replacing it would change which `;` the rule ignores (the gap itself, if it
- * holds directives only; null, if it holds a `;`). A separator in the
+ * holds directives only, with the spaces of the text without the colon before a
+ * colon that is left out; null, if it holds a `;`). A separator in the
  * indentation of a value that `findLineFeedAfterDirectionSemicolon` joins does
  * not count. A gap that holds a `;` right after the keyword of the diagram
  * stays as written too (null), since diagram detection reads the `;`
@@ -2397,10 +2431,19 @@ export function printAbsentItems(
     findLineFeedAfterDirectionSemicolon(source, start, end) ?? end,
     items,
   )
+  const beforeLeftOutColon = isLeftOutColon(source, end)
+  const endsLineWithoutColon =
+    beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
   } else if (holdsLineSeparator && place.dropsSeparators !== true) {
-    return { doc: replaceEndOfLine(written) }
+    return {
+      doc: replaceEndOfLine(
+        beforeLeftOutColon
+          ? spaceWithoutColon(source, start, end, items, !endsLineWithoutColon)
+          : written,
+      ),
+    }
   }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
@@ -2412,9 +2455,6 @@ export function printAbsentItems(
   // prints it. Where the rule of the gap before that statement is `space`, the
   // caller gives it to this gap too, so that the directives are spaced as
   // without the colon.
-  const beforeLeftOutColon = isLeftOutColon(source, end)
-  const endsLineWithoutColon =
-    beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   const apart = beforeLeftOutColon
     ? run.spaceBefore ||
       (endsLineWithoutColon &&
