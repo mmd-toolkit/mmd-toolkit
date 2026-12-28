@@ -14446,8 +14446,11 @@ they are (see [Class texts that CSS can read](#class-texts-that-css-can-read)).
 Formatting writes no selectors, so it finds the same ones before and after
 formatting. Selectors count as they do for `class` (see
 [Class texts that CSS can read](#class-texts-that-css-can-read)), with `~=` too,
-since a space after a comma can split a word. A selector that only asks for the
-attribute (`[fill]`) matches both forms.
+since a space after a comma can split a word. Here the selector of a rule nested
+in that of a `classDef` counts too: with `&[style*="#ABC"] { opacity: 0.2 }`,
+some versions that count draw a block with `fill:#ABC` paler than one with
+`fill:#abc`. A selector that only asks for the attribute (`[fill]`) matches both
+forms.
 
 [fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
 [fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]

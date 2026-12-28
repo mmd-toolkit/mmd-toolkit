@@ -2233,8 +2233,9 @@ color-before-a-no-break-space-and-a-semicolon-in-a-style] [test: U+2028 after a
 comma before a color that starts a style of a block classDef statement]
 
 A color keeps its case where a selector in the settings, or one that a
-`classDef` writes after a `}`, compares by value an attribute that it can go
-into (see
+`classDef` writes after a `}` or for a rule nested in its own, such as
+`& [style*="#ABC"] { … }`, compares by value an attribute that it can go into
+(see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: colors/colors-kept-where-css-reads-fill] [fixture:

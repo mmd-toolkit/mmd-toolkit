@@ -8,6 +8,7 @@ import {
   isCssWhitespace,
   isLineSeparator,
   isSpaceOrTab,
+  isWordCharacter,
   previousRead,
   skipRemoved,
   skipBlanks,
@@ -634,7 +635,7 @@ function readCssCharacter(
   if (character === "#") {
     let name = ""
     let index = skipRemoved(source, position + 1)
-    while (index < end && isEntityNameCharacter(source.text[index])) {
+    while (index < end && isWordCharacter(source.text[index])) {
       name += source.text[index]
       index = skipRemoved(source, index + 1)
     }
@@ -645,16 +646,6 @@ function readCssCharacter(
     if (written !== undefined) return [written, index + 1]
   }
   return [character, position + 1]
-}
-
-/** Whether a character can stand in the name of an entity. */
-function isEntityNameCharacter(character: string): boolean {
-  return (
-    (character >= "0" && character <= "9") ||
-    (character >= "a" && character <= "z") ||
-    (character >= "A" && character <= "Z") ||
-    character === "_"
-  )
 }
 
 /** The offset after the string that starts with the quote at `quoteAt`. */

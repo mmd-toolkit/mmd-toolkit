@@ -2364,10 +2364,12 @@ U+2028 と U+2029 の後ろの `;` は、行の規則が取り除くことはあ
 [test: block: color-before-a-no-break-space-and-a-semicolon-in-a-style]
 [test: U+2028 after a comma before a color that starts a style of a block classDef statement]
 
-設定のセレクターか、`classDef` が `}` の後に書くセレクターが、
+設定のセレクターか、`classDef` が書くセレクターが、
 色が入りうる属性の値を比べるときは、
 その色の大文字小文字を保ちます（詳しくは
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+`classDef` のセレクターは、`}` の後に書くものと、
+入れ子の規則のもの（`& [style*="#ABC"] { … }`）の両方を数えます。
 
 [fixture: colors/colors-kept-where-css-reads-fill]
 [fixture: colors/color-kept-where-a-class-definition-writes-a-selector]
