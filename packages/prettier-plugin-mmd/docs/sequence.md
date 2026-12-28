@@ -2598,8 +2598,9 @@ characters as escapes too (see
 
   The `classDef` statement of a state diagram stays as written, and so does a
   gap inside the styles of a `classDef` or `style` statement of a class or a
-  block diagram: inside a style, a space in place of the character draws another
-  figure in some of the versions that count (see
+  block diagram, except beside a `,` of the styles of a block diagram `classDef`
+  (see [Styles](./block.md#styles)): inside a style, a space in place of the
+  character draws another figure in some of the versions that count (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The other gaps of those statements of class and block diagrams are printed as
   any other. The gaps of a statement, a member, a padding, or a line that the
@@ -2727,8 +2728,7 @@ characters as escapes too (see
   spaces beside U+2029 before the tooltip of a click] [test: U+3000 beside
   U+2028 before the tooltip of a click] [test: U+2028 before the colon in a
   classDef line of a state stays] [test: U+2029 before the colon in a classDef
-  line of a class diagram stays] [test: U+2029 before the colon in a classDef
-  line of a block diagram stays] [test: flowchart: U+2028 between the header and
+  line of a class diagram stays] [test: flowchart: U+2028 between the header and
   its direction] [test: sequence: U+2028 between the title word and its text]
   [test: c4: U+2028 between the title word and its text] [test: flowchart:
   U+2028 between an arrow and an id] [test: flowchart: U+2028 between a keyword

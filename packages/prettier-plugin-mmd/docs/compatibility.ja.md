@@ -877,7 +877,7 @@ railroad、swimlane、agentflow、use case。
 | [eventmodeling](./eventmodeling.ja.md#accessibility-lines)                                                               | `accTitle`、空白、タブ、`:`、空白 2 つ、`A`、タブ、空白、`B`、空白 2 つ                                                                                                                                                                                                                                                          | `accTitle: A`、タブ、空白、`B`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 が文字を違って描き、12.3.0 が Db の `accTitle` を変える                                                                   | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [eventmodeling](./eventmodeling.ja.md#accessibility-lines)                                                               | `:` の後が空白 2 つの `accTitle:  T`                                                                                                                                                                                                                                                                                             | `accTitle: T`                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                                  | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [eventmodeling](./eventmodeling.ja.md#accessibility-lines)                                                               | 末尾に空白 2 つがある `accTitle: T`                                                                                                                                                                                                                                                                                              | `accTitle: T`                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                                  | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| [eventmodeling](./eventmodeling.ja.md#description-blocks)                                                                | `accDescr {`、空白、タブ、LF、空白 2 つ、`}`                                                                                                                                                                                                                                                                                     | `accDescr {}`                                                                      | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 が文字を違って描き、12.3.0 が Db の `accDescr` を変える                                                                   | [fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [eventmodeling](./eventmodeling.ja.md#description-blocks)                                                                | `accDescr {`、LF、`}`                                                                                                                                                                                                                                                                                                            | `accDescr {}`                                                                      | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 が文字を違って描き、12.3.0 が Db の `accDescr` を変える                                                                   | [fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.ja.md#semicolons)                                                                        | `gwt` の項目の `evt %%{{native}}%%` と改行の後の、1 桁目の `title`                                                                                                                                                                                                                                                               | 空白 2 つで字下げした `title`                                                      | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                  | [fixture: eventmodeling/semicolons/protected-gwt-title-hidden-gap-remains-zero]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [eventmodeling](./eventmodeling.ja.md#data-blocks)                                                                       | data 本文の後の行が第 1 列にある形。第 1 列の `"sku": "SHIRT-M",` の後の `"quantity": 2`                                                                                                                                                                                                                                         | 本文の行を空白 2 つ下げた形                                                        | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 が別のテキストと形状を描き、12.3.0 は Db の `data` の値も変える                                                           | [fixture: eventmodeling/data-blocks/body-later-zero-margin-kept] [fixture: eventmodeling/data-blocks/body-later-zero-margin-plain-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.ja.md#data-blocks)                                                                       | コメント行と空行だけの note の本文。`{`、`%% c`、空行、`}`                                                                                                                                                                                                                                                                       | 空行を落とした本文                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の一部の版: 11.15.0、11.17.2、12.0.0 が、空行がないと後のフレームを描かない                                                                                        | [fixture: eventmodeling/data-blocks/note-comment-only-blank-kept] [fixture: eventmodeling/data-blocks/data-unread-comment-only-blank-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -5253,6 +5253,10 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [class](./sequence.ja.md#行区切り)                                             | `classDiagram\nclass A\nstyle A fill:#f00,stroke\u2029:#00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `classDiagram\n  class A\n  style A fill: #f00, stroke: #00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [class](./printed-form.ja.md#4-どの決まりも形を決めない所)                     | `classDiagram\n  accDescr {first\nsecond}\n  class A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\n  accDescr {\n    first\n    second\n  }\n  class A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./sequence.ja.md#行区切り)                                             | `block-beta\nA\nstyle A fill:#f00,stroke\u2029:#00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `block-beta\n  A\n  style A fill: #f00, stroke: #00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
+| [block](./block.ja.md#スタイル)                                                | `block-beta\n  A\n  classDef c fill:#f00\u2029 ,color:white\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `block-beta\n  A\n  classDef c fill: #f00, color: white\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [block](./block.ja.md#スタイル)                                                | `block-beta\n  A\n  classDef c fill:red,\u2029:b\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `block-beta\n  A\n  classDef c fill: red, : b\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [block](./block.ja.md#スタイル)                                                | `block-beta\n  A\n  classDef c fill:red\u2028,\u2029stroke:blue\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `block-beta\n  A\n  classDef c fill: red, stroke: blue\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [block](./block.ja.md#スタイル)                                                | `block-beta\n  A\n  classDef c stroke:"a\u2029,b"\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `block-beta\n  A\n  classDef c stroke: "a, b"\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./compatibility.ja.md#同じに描かれる色)                                | `%%{init: {"themeCSS": "[style*=\"#ABC\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A\n  style A fill: #ABC\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{init: {"themeCSS": "[style*=\"#ABC\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A\n  style A fill: #abc\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [block](./compatibility.ja.md#同じに描かれる色)                                | `%%{init: {"themeCSS": "[style*=\"( 1\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A["a"]\n  style A fill: rgb( 1 2 3 )\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "[style*=\"( 1\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A["a"]\n  style A fill: rgb(1 2 3)\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [state](./state.ja.md#行区切り文字)                                            | `stateDiagram-v2\nA\u2028: x direction\nLR\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `stateDiagram-v2\nA : x direction\nLR\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
@@ -6138,10 +6142,10 @@ info の図には説明が出ません（詳しくは
 
 そのようなブロックのない図種や、
 数えるどの版でも mermaid.js がブロックを拒否する図種は、表にありません。
-eventmodeling のブロックはヘッダーの行にあり、
-整形器は全体を書かれたまま残します。
-詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
-を参照してください。
+eventmodeling 図も表にありません。
+そのブロックの形は、
+行末も含めて [Description blocks](./eventmodeling.ja.md#description-blocks)
+がすべて定めます。
 
 ## 隠れた形の後の空白とタブ
 
@@ -7585,7 +7589,8 @@ requirement の図では、`:` のあるスタイルでも、ないスタイル�
 この空白 1 つは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 スタイルの語は続けて並ぶ値で、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-ただし、設定のセレクターが括弧の中の連なりを含む属性の値を比べるときは、
+ただし、設定のセレクターか、block 図の `classDef` が書くセレクターが、
+括弧の中の連なりを含む属性の値を比べるときは、
 その連なりを書かれたまま残します（詳しくは
 [同じに描かれる色](#同じに描かれる色)を参照）。
 それ以外では、CSS は連なりを 1 つの空白として読むので、描かれる図は同じですが、
@@ -7718,10 +7723,22 @@ state 図の `style` で、スタイルに 2 つ目の `:` がない行では、
 [fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 次の場合は、文のスタイルを書かれたまま残します。
-スタイルが改行か U+2028・U+2029 を含む場合、
+スタイルが改行か、整形で取り除かない U+2028・U+2029 を含む場合、
 文の中の最後のスタイルの終わりより前に、ディレクティブがある場合、
 スタイルが全部空白の場合、
 行に自分の `;` がある場合です（[`;` を含む行](#-を含む行)を参照してください）。
+整形ツールがこの文字を取り除く場所は、3 つあります。
+state 図の `style` 文では、スタイルの `:` の隣です。
+block 図の `classDef` 文では、スタイルの両端の空白とタブの間です。
+ER 図では、文の最後のスタイルの終わりです。
+それぞれ、[state 図の行区切り文字](./state.ja.md#行区切り文字)、
+[block 図のスタイル](./block.ja.md#スタイル)、
+[ER 図のセミコロン](./er.ja.md#スタイル文の末尾のセミコロン)を参照してください。
+
+[test: U+2029 after the colon of a style statement of a state]
+[test: U+2028 and U+2029 beside the comma of a block classDef statement]
+[test: ER a style that no semicolon ends is printed with its color in lower case once the U+2028 is dropped]
+
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きますが、
 agentflow の図では、その隙間も書かれたまま残します。
@@ -7832,6 +7849,10 @@ C4 図の説明 `accDescription` も同じです。
 空白とタブだけのテキストも書かれたままにします。
 テキストの先頭と末尾にある、改行しない空白や U+3000 など、
 空白とタブ以外の空白文字も書かれたままです。
+ただし、行がそこで終わる日付書式の末尾の U+2028 と U+2029 は除きます。
+日付書式が `D` のときと、
+日付書式として空白とディレクティブしか書かれていないときは、残します。
+詳しくは[行区切り文字](./gantt.ja.md#行区切り文字)を参照してください。
 記録にあるのは、Gantt、Venn、timeline、user journey、sequence、
 C4 の title の両端の改行しない空白と U+3000、軸の書式の末尾の改行しない空白、
 `accDescription` の末尾の改行しない空白、
@@ -10094,12 +10115,11 @@ HTML の `<p>a   b</p>` を `<p>a b</p>` と印字します。
 ブロック図のクラス名は、テキストとして描かれるものではなく、並んで続く値です。
 規則 1 は、並んで続く値の間にも空白 1 つを与えます。
 Prettier は、CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-対象は、すべての図種の `title` と `accDescr` です。
-ただし、
-eventmodeling 図の `accDescr { }`
-ブロックは除きます（[Title](./eventmodeling.ja.md#title) を参照）。
-書いた形か印字する形が図の名前になる、
-subgraph か flow の中の説明も除きます（詳しくは
+対象は、
+すべての図種の `title` と `accDescr` です（[Title](./eventmodeling.ja.md#title)
+を参照）。
+ただし、書いた形か印字する形が図の名前になる、
+subgraph か flow の中の説明は除きます（詳しくは
 [subgraph か flow の中の説明ブロック](#subgraph-か-flow-の中の説明ブロック)
 を参照）。
 このほかに、次の図種が連なりなしで描くテキストも対象です。
@@ -10117,9 +10137,9 @@ ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフ�
 Wardley マップのリンクと、accelerator、deaccelerator、
 evolution の段階の名前（引用符の中の両端の空白とタブも。
 [名前と引用](./wardley.ja.md#名前と引用)を参照）、treemap の名前、
-railroad 図の文字列と特殊シーケンス、そして architecture、C4、cynefin、info、
-packet、radar、railroad、timeline、treemap、treeView、
-Wardley の図の `accTitle`（下の `accTitle` の項を参照）です。
+sankey 図のリンクの値、railroad 図の文字列と特殊シーケンス、
+そして architecture、C4、cynefin、info、packet、radar、railroad、timeline、
+treemap、treeView、Wardley の図の `accTitle`（下の `accTitle` の項を参照）です。
 空白とタブだけの文字列は、空白 1 つにして印字します。
 `["   "]` は `[" "]` と印字します。
 
@@ -10169,6 +10189,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 [fixture: ishikawa/node-text/values-spacing-unsafe]
 [fixture: venn/labels/set-label-runs-collapsed]
 [fixture: wardley/flows/flow-ports-and-label]
+[fixture: sankey/values/runs-collapsed]
 
 次のものは、書かれたまま残します。
 
@@ -10903,6 +10924,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   architecture 図のグループとサービスのラベル、
   Venn 図の `set` 文と `union` 文のラベル、block 図のクラス名（mermaid.js は、
   クラスを要素の `class` 属性に書くだけです）、
+  sankey 図のリンクの値（mermaid.js は値から作った数を描きます）、
   sequence 図のブロックのテキストと `rect` の色、C4 図の関係の説明です。
   どれも、設定が `white-space` を宣言する図で、
   連なりがあるときと空白 1 つのときで、その図種で対象にするどの版でも、
@@ -11009,6 +11031,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: c4/argument-forms/white-space-theme-css-relationship-descr-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
+  [fixture: sankey/values/white-space-theme-css-runs-collapsed]
   [fixture: block/styles/white-space-theme-css-class-name-runs-collapsed]
   [fixture: architecture/quotes/white-space-theme-css-label-runs-collapsed]
   [fixture: architecture/label-content/white-space-theme-css-bare-padding-runs-collapsed]
@@ -14366,7 +14389,8 @@ state 図の `style` も、スタイルに 2 つ目の `:` がない所では、
 [fixture: venn/colors/colors-in-lower-case]
 [fixture: treemap/colors/colors-in-lower-case]
 
-設定のセレクターが、色が入りうる描画の属性の値を比べるときも、
+設定のセレクターか、block 図の `classDef` が書くセレクターが、
+色が入りうる描画の属性の値を比べるときも、
 その色の大文字小文字を保ちます（後述）。
 Venn 図の `style` では、セレクターが `stroke` 属性を比べるときの、
 `stroke` と `fill` の色がこれに当たります。
@@ -14399,6 +14423,13 @@ Prettier 3.9.9 で、以下の各値を `fill: <値>` として整形し、
 `url(` の括弧の中（`url(#ABC)` は要素への参照です。ディレクティブや、
 行の規則が無視する `;` が名前を分割する `u;rl(#ABC)` も同じです）、
 バックスラッシュの後（`\#ABC`）にある `#` です。
+CSS は文のスタイルを 1 つのテキストとして読むので、`,` を含む文字列、コメント、
+`url(` は次のスタイルに続き、
+その中の `#` も書かれたまま残します（`--x:"a,#ABC b"`）。
+引用符と、`url(` と `/*` の文字は、実体（`#34;`、`#39;`、`#quot;`、
+`#apos;`）で書くこともできます。
+mermaid.js は CSS が読む前にその文字へ置き換えるので、
+2 つの `#34;` の間の `#` も文字列の中です。
 スタイルのテキストの中にある `;` は、色を実体のプレースホルダにするか、
 `;` の後の語と結びます。
 例えば、`classDef c fill:#F9F;stroke:red` のスタイルは、
@@ -14438,6 +14469,14 @@ ER 図の描画は各スタイルから JavaScript が切り落とす空白を�
 色が残るのは、色の後ろにスタイルのテキストが続く所だけです。
 そこでは `;` かその文字が色に接します。
 
+block 図でも、mermaid.js はスタイルのそれぞれの値の両端から、
+その空白を取り除くので、
+そのような文字だけを挟んで `,` かスタイルの終わりが続く色は、
+同じく小文字で印字します。
+
+[test: block: color-before-a-ls-and-a-comma-in-a-style]
+[test: block: color-before-a-no-break-space-and-a-comma-in-a-style]
+[fixture: block/colors/color-kept-inside-what-a-comma-splits]
 [fixture: er/colors/color-words-as-read]
 [fixture: er/colors/color-word-over-ignored-semicolon]
 [fixture: requirement/colors/color-words-as-read]
@@ -14540,12 +14579,21 @@ Venn 図には色関数がありません。
 手描きの Venn 図に `[stroke*="0,  0"]` があるときは、対象にするどの版でも、
 色関数の空白を変えると図が変わります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-CSS は図全体に当たるので、設定のスタイルシートは図を単位に調べます。
+CSS は図全体に当たるので、そうしたセレクターは図を単位に調べます。
+調べるのは設定のスタイルシートと、block 図では、各 `classDef` のスタイルです。
+11.7.0 はこれを書かれたままスタイルシートへ書きます（詳しくは
+[CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト) を参照）。
 整形はセレクターを書かないので、書かれた形と印字した形で答えは同じです。
 セレクターは `class` のものと同じように数えます（詳しくは
 [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト) を参照）。
 コンマの後に空白を足すと語が分かれることがあるので、`~=` も数えます。
+ここでは、`classDef` の規則に入れ子にした規則のセレクターも数えます。
+`&[style*="#ABC"] { opacity: 0.2 }` があると、対象にする版の一部は、
+`fill:#ABC` のブロックを `fill:#abc` のブロックより薄く描きます。
 属性の有無だけを尋ねるセレクター（`[fill]`）は、どちらの形にも一致します。
+
+[fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
+[fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]
 
 `fill` の値を比べるセレクターがあるときは、どの `rect` の色も、
 ブラウザーが色と読む `box` の候補も、すべて書かれたまま残します。
@@ -17432,7 +17480,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [test: pie/line-terminators-and-unicode/unicode-values]
 
 - イベントモデリング図か、ishikawa 図の場合です。
-  イベントモデリング図の説明は、書かれたまま残します。
+  イベントモデリング図の説明は、ブロックの形を保ちます。
   [Description blocks](./eventmodeling.ja.md#description-blocks)
   を参照してください。
   ishikawa 図では、`accDescr {a}` を `accDescr: a` に変えると、
@@ -17653,13 +17701,12 @@ flowchart の行には、swimlane 図の例も含めて数えています。
 テキストが平易なら、引用符なしで印字します。
 平易なテキストは、ASCII の英字、数字、`_`、`-`、`.` と、それらの間の空白です。
 sankey 図では、欄が取り除く両端の空白も含みます。
-sankey 図のリンクの`source`と `target` には、`R&D` や `it's` のように、`&`、
-`<`、`>`、`'`、`/`、`\` も使えます。
+sankey 図のリンクの欄には、`R&D` や `it's` のように、`&`、`<`、`>`、`'`、`/`、
+`\` も使え、値の欄には `+` も使えます。
 sankey の字句解析器は、`"` と `,` 以外の ASCII の印字可能文字をすべて、
 引用符のない欄に取り込みます。
-これらの文字を単独で、またはテキストの中に含む`source`と `target` の Db は、
+これらの文字を単独で、またはテキストの中に含む欄の Db は、
 引用符の有無によらず同じです。
-リンクの値はこれらの文字で比較していないので、書かれたまま残します。
 ほかの種類の文字はどの処理段階でも同じに読まれるわけではありません。
 `%%` はコメントやディレクティブを始め、`#` は実体参照を始め、
 `;` は `style` と `classDef` の行の規則に関わり、改行は記録を終えます。
@@ -17667,6 +17714,7 @@ sankey の字句解析器は、`"` と `,` 以外の ASCII の印字可能文字
 ディレクティブやコメント領域を内部に含む文字列も同じにします。
 
 [fixture: sankey/quotes/plain-text-without-quotes]
+[fixture: sankey/quotes/symbol-values-without-quotes]
 [fixture: sankey/quotes/plain-text-with-spaces-without-quotes]
 [fixture: sankey/quotes/spaces-at-the-ends-left-out]
 [fixture: sankey/quotes/symbols-without-quotes]
@@ -18921,7 +18969,8 @@ mermaid.js が無視する `;` が変わる所では、`accDescr` の前で改�
 その改行をそこに残せないので、architecture、cynefin、gitGraph、info、packet、
 pie、radar、railroad、treemap、treeView、use case、wardley の図では、
 ブロックを書かれたまま残します。
-eventmodeling は、このようなブロックをどれも書かれたまま残します。
+eventmodeling は、このようなブロックのどれでも、
+`accDescr` から `{` までを書かれたまま残します。
 残りの図は改行を残し、state 図は波括弧の形で、ほかは `:` の形で印字します。
 flowchart で `A["style:#x;"];; accDescr %%{x}%%` の次の行に `%%{y}%% { D; }`
 を書いた形は、2 行目を `%%{y}%%: D;` と印字します。
@@ -21771,7 +21820,7 @@ treeview の罫線の読み方では、`{` と `}` を文の段に置き、
 Eventmodeling の共通終端トークンは、原文を値とする固有の規則に従います。
 
 [corpus fixture: treeview/box-block-tail-decoration-ascii-dash-control]
-[fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]
+[fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 
 ## subgraph か flow の中の説明ブロック
 
@@ -26677,12 +26726,14 @@ GWT の節と項目は設定の字下げで入れ子にします。
 
 共通の EM 終端トークンはキーワード、区切り、前置 ASCII 空白も値に含みます。
 大域的なディレクティブと選ばれたセミコロンを挟む場合も、
-原文全体とその前方区間を保ちます。
-空白だけの description を圧縮すると、アクセシビリティのテキストが変わるので、
-通常のアクセシビリティの空白と共有説明ブロックの圧縮は使いません。
-空白だけの description も内部を保ちます。
-詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
-を参照してください。
+[Accessibility lines](./eventmodeling.ja.md#accessibility-lines) と
+[Description blocks](./eventmodeling.ja.md#description-blocks)
+が変えるものを除き、原文全体とその前方区間を保ちます。
+空白だけの description を `{}` に圧縮すると、
+アクセシビリティのテキストが変わるので、共有説明ブロックの圧縮は使いません。
+その空白は、
+ほかのブロックと同じく
+[Description blocks](./eventmodeling.ja.md#description-blocks) の形にします。
 共通文は見出し・先行文・消費 LF との元の接続に依存する場合があり、
 普通の本文行へ置くと拒否される場合があります。
 必須の識別子の `title` の前に空白を足すと拒否されるため、
@@ -26696,7 +26747,7 @@ GWT の節と項目は設定の字下げで入れ子にします。
 [fixture: eventmodeling/header/accdescr-on-header-line-kept]
 [fixture: eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]
 [fixture: eventmodeling/semicolons/metadata-across-selected-semicolon-gap-exact]
-[fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]
+[fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 [fixture: eventmodeling/frame-components/hidden-before-required-title-identifier-keep-zero-indentation]
 
 Eventmodeling の Db は、
@@ -26705,7 +26756,9 @@ Eventmodeling の Db は、
 通常の大きさでは、データ block、note、説明ブロック、
 スラッシュのブロックコメント、隠れた形の内部の `%%` のコメント行は、
 そのテキストの一部で、許容されたブロック本文の余白変更と、
-ノートと読まれない `data` ブロックの本文の行末の空白とタブを除き、
+ノートと読まれない `data` ブロックの本文の行末の空白とタブと、
+説明ブロックで [Description blocks](./eventmodeling.ja.md#description-blocks)
+が置き換える空白の連なりを除き、
 原文どおりに保ちます（[Data blocks](./eventmodeling.ja.md#data-blocks)
 を参照）。
 フロントマターとディレクティブを除いた後の正規化した単位数が 50000
@@ -26743,7 +26796,10 @@ GWT の節・項目は範囲で終わる共有の本文経路を使います。
 保持する `;` がある区間は、行の規則が無視する `;` が変わりうる場合を除き、
 ほかと同じように整形します。
 （[セミコロン](./eventmodeling.ja.md#semicolons)）。
-値に属する空白は保ちます。
+値に属する空白は、
+[Accessibility lines](./eventmodeling.ja.md#accessibility-lines) と
+[Description blocks](./eventmodeling.ja.md#description-blocks)
+が変えるものを除いて保ちます。
 文法上のセミコロンはなく、style・classDef という語だけでは行全体を固定しません。
 同じ印字行にあるディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ) と同じに印字し、

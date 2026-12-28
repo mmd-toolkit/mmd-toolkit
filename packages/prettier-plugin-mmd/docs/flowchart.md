@@ -5217,8 +5217,8 @@ data-blocks/entry-spacing-zero-width-kept]
 Before mermaid.js reads the YAML of a block, it writes each line break between a
 `"` and the next one, with the whitespace after it, as `<br/>`, also where YAML
 reads those `"` as a part of a plain scalar or of a comment. A line with an odd
-number of `"` leaves such a pair open over a line break, so the lines of its
-block stay as written.
+number of `"` leaves such a pair open over a line break, so every line of its
+block keeps its text.
 
 [fixture: data-blocks/entry-spacing-quotes-across-lines-kept] [fixture:
 data-blocks/entry-spacing-blanks-in-quotes-kept]

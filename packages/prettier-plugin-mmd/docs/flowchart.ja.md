@@ -5355,7 +5355,7 @@ mermaid.js はブロックの YAML を読む前に、`"` と次の `"` の間の
 後ろの空白ごと `<br/>` に書き換えます。
 YAML がその `"` を、引用符なしのスカラーやコメントの一部と読む場合も同じです。
 `"` が奇数個の行があると、改行をはさんで `"` の組が開いたままになるので、
-そのブロックの行は書かれたままにします。
+そのブロックのどの行もテキストを保ちます。
 
 [fixture: data-blocks/entry-spacing-quotes-across-lines-kept]
 [fixture: data-blocks/entry-spacing-blanks-in-quotes-kept]

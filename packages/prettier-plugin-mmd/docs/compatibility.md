@@ -852,7 +852,7 @@ drawing shows that no version that counts needs the form.
 | [eventmodeling](./eventmodeling.md#accessibility-lines)                                                                      | `accTitle`, a space, a tab, `:`, two spaces, `A`, a tab, a space, `B`, two spaces                                                                                                                                                                                                                                                                                                      | `accTitle: A`, a tab, a space, `B`                                                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different text; 12.3.0 changes Db `accTitle`                                                          | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [eventmodeling](./eventmodeling.md#accessibility-lines)                                                                      | `accTitle:  T`, with two spaces after the `:`                                                                                                                                                                                                                                                                                                                                          | `accTitle: T`                                                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different accessible text                                                                             | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [eventmodeling](./eventmodeling.md#accessibility-lines)                                                                      | `accTitle: T` with two spaces at its end                                                                                                                                                                                                                                                                                                                                               | `accTitle: T`                                                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different accessible text                                                                             | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| [eventmodeling](./eventmodeling.md#description-blocks)                                                                       | `accDescr {`, a space, a tab, LF, two spaces, `}`                                                                                                                                                                                                                                                                                                                                      | `accDescr {}`                                                                                                           | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different text; 12.3.0 changes Db `accDescr`                                                          | [fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [eventmodeling](./eventmodeling.md#description-blocks)                                                                       | `accDescr {`, LF, `}`                                                                                                                                                                                                                                                                                                                                                                  | `accDescr {}`                                                                                                           | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different text; 12.3.0 changes Db `accDescr`                                                          | [fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.md#semicolons)                                                                               | `title` after `evt %%{{native}}%%` of a `gwt` item and a line break, at column one                                                                                                                                                                                                                                                                                                     | `title` indented by two spaces                                                                                          | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.15.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                       | [fixture: eventmodeling/semicolons/protected-gwt-title-hidden-gap-remains-zero]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [eventmodeling](./eventmodeling.md#data-blocks)                                                                              | a data body with a later line at column one, as `"quantity": 2` after `"sku": "SHIRT-M",` at column one                                                                                                                                                                                                                                                                                | the body lines two spaces in                                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different text and geometry; 12.3.0 changes the Db `data` value                                       | [fixture: eventmodeling/data-blocks/body-later-zero-margin-kept] [fixture: eventmodeling/data-blocks/body-later-zero-margin-plain-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.md#data-blocks)                                                                              | a note body of a comment line and an empty line, as `{`, `%% c`, an empty line, and `}`                                                                                                                                                                                                                                                                                                | the body without the empty line                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | some of the versions that count: 11.15.0, 11.17.2, and 12.0.0 draw nothing of a later frame without the empty line                                                         | [fixture: eventmodeling/data-blocks/note-comment-only-blank-kept] [fixture: eventmodeling/data-blocks/data-unread-comment-only-blank-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -5226,6 +5226,10 @@ the result of a row names an `id`, the page held a `script` element of type
 | [class](./sequence.md#line-separators)                                                      | `classDiagram\nclass A\nstyle A fill:#f00,stroke\u2029:#00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `classDiagram\n  class A\n  style A fill: #f00, stroke: #00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [class](./printed-form.md#4-where-none-of-these-rules-gives-a-form)                         | `classDiagram\n  accDescr {first\nsecond}\n  class A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\n  accDescr {\n    first\n    second\n  }\n  class A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [block](./sequence.md#line-separators)                                                      | `block-beta\nA\nstyle A fill:#f00,stroke\u2029:#00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `block-beta\n  A\n  style A fill: #f00, stroke: #00f\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them differently; the others draw them the same                                                                                                          |
+| [block](./block.md#styles)                                                                  | `block-beta\n  A\n  classDef c fill:#f00\u2029 ,color:white\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `block-beta\n  A\n  classDef c fill: #f00, color: white\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [block](./block.md#styles)                                                                  | `block-beta\n  A\n  classDef c fill:red,\u2029:b\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `block-beta\n  A\n  classDef c fill: red, : b\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [block](./block.md#styles)                                                                  | `block-beta\n  A\n  classDef c fill:red\u2028,\u2029stroke:blue\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `block-beta\n  A\n  classDef c fill: red, stroke: blue\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [block](./block.md#styles)                                                                  | `block-beta\n  A\n  classDef c stroke:"a\u2029,b"\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `block-beta\n  A\n  classDef c stroke: "a, b"\n  class A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [block](./compatibility.md#colors-that-are-drawn-the-same)                                  | `%%{init: {"themeCSS": "[style*=\"#ABC\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A\n  style A fill: #ABC\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{init: {"themeCSS": "[style*=\"#ABC\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A\n  style A fill: #abc\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [block](./compatibility.md#colors-that-are-drawn-the-same)                                  | `%%{init: {"themeCSS": "[style*=\"( 1\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A["a"]\n  style A fill: rgb( 1 2 3 )\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "[style*=\"( 1\"] { opacity: 0.2 !important }"}}%%\nblock-beta\n  A["a"]\n  style A fill: rgb(1 2 3)\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [state](./state.md#line-separators)                                                         | `stateDiagram-v2\nA\u2028: x direction\nLR\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `stateDiagram-v2\nA : x direction\nLR\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
@@ -6084,9 +6088,9 @@ whitespace-before-line-separators-kept] [test: accessibility blocks: wardley
 whitespace-before-line-separators-kept]
 
 A diagram type that has no such block, or whose block mermaid.js rejects in
-every version that counts, is not in the table. The block of an eventmodeling
-diagram stands on the header line, and the formatter keeps it whole (see
-[Description blocks](./eventmodeling.md#description-blocks)).
+every version that counts, is not in the table. An eventmodeling diagram is not
+in it either: [Description blocks](./eventmodeling.md#description-blocks) gives
+the whole form of its block, the ends of its lines included.
 
 ## Spaces and tabs after a hidden form
 
@@ -7480,8 +7484,8 @@ stands between two words stays as written: `style A fill   #f00` is printed
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space:
 the words of a style are values that follow one another, and Prettier prints
 `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A run in parentheses stays
-as written where a selector in the settings compares by value an attribute that
-holds the run (see
+as written where a selector in the settings, or one that a `classDef` of a block
+diagram writes, compares by value an attribute that holds the run (see
 [Colors that are drawn the same](#colors-that-are-drawn-the-same)). Otherwise
 CSS reads a run as one space, so the figure is the same, except where the run is
 a character of the value, and there it stays as written: inside a string (`"…"`
@@ -7602,10 +7606,23 @@ state/whitespace-between-tokens/style-two-colons-color-padding-dropped]
 [fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 The styles of a statement stay as written where a style holds a line break or a
-U+2028 or U+2029, where a directive stands inside the statement, before the end
-of its last style, where a style is all whitespace, and where its line holds a
-`;` of its own (see [Lines that hold a `;`](#lines-that-hold-a-)). A directive
-in the gap before the first style is placed as under
+U+2028 or U+2029 that the formatter does not leave out, where a directive stands
+inside the statement, before the end of its last style, where a style is all
+whitespace, and where its line holds a `;` of its own (see
+[Lines that hold a `;`](#lines-that-hold-a-)). The formatter leaves such a
+character out beside the `:` of a style of a `style` statement of a state
+diagram ([Line separators](./state.md#line-separators)), among the spaces and
+tabs at the ends of a style of a `classDef` statement of a block diagram
+([Styles](./block.md#styles)), and where it ends the last style of a statement
+of an ER diagram
+([Semicolons](./er.md#semicolons-at-the-end-of-a-style-statement)).
+
+[test: U+2029 after the colon of a style statement of a state] [test: U+2028 and
+U+2029 beside the comma of a block classDef statement] [test: ER a style that no
+semicolon ends is printed with its color in lower case once the U+2028 is
+dropped]
+
+A directive in the gap before the first style is placed as under
 [Directives](./flowchart.md#directives), but in an agentflow diagram that gap
 stays as written too. A directive after the last style is no part of the
 statement, and in a flowchart, an agentflow, a class, a state, a block, and a
@@ -7714,12 +7731,15 @@ inside an `accDescription` is printed as one space (see
 while the whitespace inside a date format and an axis format stays as written,
 and so does a text of spaces and tabs only. A no-break space, U+3000, or another
 whitespace character that is no space or tab at the start or at the end of the
-text stays too. The records hold a no-break space and U+3000 at each end of the
-title of a Gantt chart, a Venn diagram, a timeline, a user journey, a sequence
-diagram, and a C4 diagram, a no-break space at the end of an axis format, at the
-end of an `accDescription`, and at the end of the second description of a state
-alias: removing one changes the drawing or the accessible text in every version
-that counts (see
+text stays too, but for a U+2028 or U+2029 at the end of a date format whose
+line ends there, which is left out, except in a date format of `D` or where
+nothing but blanks and directives is written for it (see
+[Line separators](./gantt.md#line-separators)). The records hold a no-break
+space and U+3000 at each end of the title of a Gantt chart, a Venn diagram, a
+timeline, a user journey, a sequence diagram, and a C4 diagram, a no-break space
+at the end of an axis format, at the end of an `accDescription`, and at the end
+of the second description of a state alias: removing one changes the drawing or
+the accessible text in every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A no-break space, U+3000, or form feed at the end of the title of a user
 journey, a timeline, a sequence diagram, or a C4 diagram stays as written:
@@ -9980,9 +10000,9 @@ Markdown as `A B`, and `<p>a   b</p>` in HTML as `<p>a b</p>`. The class names
 of a block diagram, which no text draws, are values that follow one another, and
 rule 1 gives them one space too: Prettier prints `margin: 1px    2px;` in CSS as
 `margin: 1px 2px;`. The texts are the `title` and the `accDescr` of every
-diagram type, except the `accDescr { }` block of an eventmodeling diagram (see
-[Title](./eventmodeling.md#title)) and a description inside a subgraph or a flow
-that is a name of the diagram, as written or as it would be printed (see
+diagram type (see [Title](./eventmodeling.md#title)), except a description
+inside a subgraph or a flow that is a name of the diagram, as written or as it
+would be printed (see
 [Description blocks inside a subgraph or a flow](#description-blocks-inside-a-subgraph-or-a-flow)),
 and the texts that these diagram types draw without the runs: the labels of the
 groups and services and the icon texts of an architecture diagram, the labels of
@@ -10001,11 +10021,12 @@ whitespace and the `-` between them (`0-0`, which is printed as the position
 alone), the labels of the `set` and `union` statements of a Venn diagram, the
 links of a Wardley map and the names of its accelerators, deaccelerators, and
 evolution stages (between quotes also the spaces and tabs at the ends; see
-[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, and
-the strings and special sequences of a railroad diagram, and the `accTitle` of
-an architecture, C4, cynefin, info, packet, radar, railroad, timeline, treemap,
-treeView, and Wardley diagram (see the item on the `accTitle` below). A string
-of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, the
+values of the links of a sankey diagram, and the strings and special sequences
+of a railroad diagram, and the `accTitle` of an architecture, C4, cynefin, info,
+packet, radar, railroad, timeline, treemap, treeView, and Wardley diagram (see
+the item on the `accTitle` below). A string of spaces and tabs only is printed
+as one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -10051,7 +10072,7 @@ agentflow/containers/flow-title-runs-collapsed] [fixture:
 cynefin/strings/strings-padding] [fixture:
 ishikawa/node-text/values-spacing-unsafe] [fixture:
 venn/labels/set-label-runs-collapsed] [fixture:
-wardley/flows/flow-ports-and-label]
+wardley/flows/flow-ports-and-label] [fixture: sankey/values/runs-collapsed]
 
 These stay as written:
 
@@ -10819,15 +10840,16 @@ These stay as written:
   labels of the groups and of the services of an architecture diagram, the
   labels of the `set` and `union` statements of a Venn diagram, the class names
   of a block diagram (mermaid.js only writes a class into the `class` attribute
-  of an element), the texts of the blocks of a sequence diagram and the color of
-  its `rect`, and the descriptions of the relationships of a C4 diagram. The
-  figure was the same with a run in each of them and with one space, in a
-  diagram whose settings declare `white-space`, in every version that counts for
-  the type, but for the texts of the blocks of a sequence diagram, where one of
-  the versions that count stops with an error when it draws a run and draws the
-  one space, and for the color of a `rect`, where the SVG differs only in the
-  whitespace inside the value of its `fill` attribute, which CSS reads the same
-  (see
+  of an element), the values of the links of a sankey diagram (mermaid.js draws
+  the number that it makes of them), the texts of the blocks of a sequence
+  diagram and the color of its `rect`, and the descriptions of the relationships
+  of a C4 diagram. The figure was the same with a run in each of them and with
+  one space, in a diagram whose settings declare `white-space`, in every version
+  that counts for the type, but for the texts of the blocks of a sequence
+  diagram, where one of the versions that count stops with an error when it
+  draws a run and draws the one space, and for the color of a `rect`, where the
+  SVG differs only in the whitespace inside the value of its `fill` attribute,
+  which CSS reads the same (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
   so each is printed with one space there too, but for a run of tabs alone
   between two characters of the text of a block, which stays as written as it
@@ -10936,9 +10958,9 @@ These stay as written:
   c4/argument-forms/white-space-theme-css-relationship-descr-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
-  [fixture: block/styles/white-space-theme-css-class-name-runs-collapsed]
-  [fixture: architecture/quotes/white-space-theme-css-label-runs-collapsed]
-  [fixture:
+  [fixture: sankey/values/white-space-theme-css-runs-collapsed] [fixture:
+  block/styles/white-space-theme-css-class-name-runs-collapsed] [fixture:
+  architecture/quotes/white-space-theme-css-label-runs-collapsed] [fixture:
   architecture/label-content/white-space-theme-css-bare-padding-runs-collapsed]
   [fixture:
   architecture/label-content/white-space-theme-css-whitespace-only-collapsed]
@@ -14337,12 +14359,13 @@ usecase/colors/colors-in-lower-case] [fixture:
 quadrant/colors/colors-in-lower-case] [fixture:
 venn/colors/colors-in-lower-case] [fixture: treemap/colors/colors-in-lower-case]
 
-A color also keeps its case where a selector in the settings compares by value
-an attribute of the drawing that the color can go into (see below). In a Venn
-`style`, these are the colors of `stroke` and `fill` where the selector compares
-the `stroke` attribute. The same rule applies when a value loses its quotes.
-Without such a selector, `style A fill: "#ABC"` is printed `style A fill: #abc`
-on the first pass.
+A color also keeps its case where a selector in the settings, or one that a
+`classDef` of a block diagram writes, compares by value an attribute of the
+drawing that the color can go into (see below). In a Venn `style`, these are the
+colors of `stroke` and `fill` where the selector compares the `stroke`
+attribute. The same rule applies when a value loses its quotes. Without such a
+selector, `style A fill: "#ABC"` is printed `style A fill: #abc` on the first
+pass.
 
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke] [fixture:
 venn/colors/quoted-color-in-lower-case]
@@ -14364,10 +14387,15 @@ letters (`#GGG`), a word that more characters touch (`#ABC-x`, `x#ABC`,
 `#ABC.5`, `#ABC#DEF`, `#ABC/#DEF`), and a `#` inside a string that keeps its
 quotes (`'#ABC'`), a comment, the parentheses of `url(` (`url(#ABC)` is a
 reference to an element, also where a directive or a `;` that the line rule
-ignores splits the name, as in `u;rl(#ABC)`), or after a backslash (`\#ABC`). A
-`;` inside the text of a style makes the color the placeholder of an entity, or
-joins it to the word after the `;` (`classDef c fill:#F9F;stroke:red` has the
-style `fill:#F9Fstroke:red`,
+ignores splits the name, as in `u;rl(#ABC)`), or after a backslash (`\#ABC`).
+CSS reads the styles of a statement as one text, so a string, a comment, or
+`url(` that holds a `,` goes on into the next style, and a `#` there stays as
+written too (`--x:"a,#ABC b"`). A quote, and a character of `url(` or `/*`, can
+also be written as an entity (`#34;`, `#39;`, `#quot;`, `#apos;`), which
+mermaid.js turns into that character before CSS reads it, so a `#` between two
+`#34;` is inside a string as well. A `;` inside the text of a style makes the
+color the placeholder of an entity, or joins it to the word after the `;`
+(`classDef c fill:#F9F;stroke:red` has the style `fill:#F9Fstroke:red`,
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)),
 so it stays; the `;` that ends the statement is dropped by the formatter, and
 the color before it is printed in lower case. A directive that touches the color
@@ -14396,9 +14424,15 @@ trims, and the color takes effect, so there a color that only such characters
 separate from a `,` or from the end of the text of the style is printed in lower
 case, also with a comment region, a line break, and a `;` that the line rule
 ignores between them. It stays only where more text of the style follows it: a
-`;` or the character then touches the color.
+`;` or the character then touches the color. In a block diagram mermaid.js takes
+that whitespace off the ends of each value of a style as well, so a color that
+only such characters separate from a `,` or from the end of the style is printed
+in lower case there too.
 
-[fixture: er/colors/color-words-as-read] [fixture:
+[test: block: color-before-a-ls-and-a-comma-in-a-style] [test: block:
+color-before-a-no-break-space-and-a-comma-in-a-style] [fixture:
+block/colors/color-kept-inside-what-a-comma-splits] [fixture:
+er/colors/color-words-as-read] [fixture:
 er/colors/color-word-over-ignored-semicolon] [fixture:
 requirement/colors/color-words-as-read] [test: agentflow color words before a
 comma keep their padding] [test: flowchart color before a form feed and a comma
@@ -14486,13 +14520,21 @@ a color function. Every version that counts draws the two spacings differently
 with `[fill*="0,   0"]` in a sequence diagram and with `[stroke*="0,  0"]` in a
 hand-drawn Venn diagram (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-CSS applies to the whole figure, so the formatter looks for such selectors in
-the style sheets of the settings for the whole diagram. Formatting writes no
-selectors, so it finds the same ones before and after formatting. Selectors
-count as they do for `class` (see
+CSS applies to the whole figure, so the formatter looks for such selectors for
+the whole diagram: in the style sheets of the settings and, in a block diagram,
+in the styles of each `classDef`, which 11.7.0 writes into the style sheet as
+they are (see [Class texts that CSS can read](#class-texts-that-css-can-read)).
+Formatting writes no selectors, so it finds the same ones before and after
+formatting. Selectors count as they do for `class` (see
 [Class texts that CSS can read](#class-texts-that-css-can-read)), with `~=` too,
-since a space after a comma can split a word. A selector that only asks for the
-attribute (`[fill]`) matches both forms.
+since a space after a comma can split a word. Here the selector of a rule nested
+in that of a `classDef` counts too: with `&[style*="#ABC"] { opacity: 0.2 }`,
+some versions that count draw a block with `fill:#ABC` paler than one with
+`fill:#abc`. A selector that only asks for the attribute (`[fill]`) matches both
+forms.
+
+[fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
+[fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]
 
 Where a selector compares `fill` by value, the formatter keeps every `rect`
 color and every `box` candidate that a browser can read as a color. A candidate
@@ -17450,7 +17492,7 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   flowchart/accessibility-lines/block-text-with-percent] [test:
   pie/line-terminators-and-unicode/unicode-values]
 
-- The diagram is an event modeling diagram, whose description stays as written
+- The diagram is an event modeling diagram, whose description keeps its block
   (see [Description blocks](./eventmodeling.md#description-blocks)), or an
   ishikawa diagram, whose form stays as written because changing `accDescr {a}`
   to `accDescr: a` changes the drawing in every version that counts (see
@@ -17666,12 +17708,11 @@ of subgraphs without quotes, and none in quotes.
 
 A text is printed without quotes where it is plain: ASCII letters, digits, `_`,
 `-`, and `.`, with spaces between them, and, in a sankey diagram, with spaces at
-its ends, which the field drops. The source and the target of a link of a sankey
-diagram may also hold `&`, `<`, `>`, `'`, `/`, and `\`, as `R&D` and `it's` do.
-The sankey lexer takes any printable character of ASCII but `"` and `,` into a
-field without quotes, and the Db of a source and of a target that holds one of
-these characters, alone or inside a text, is the same with and without quotes;
-the value of a link was not compared with them, and stays as written. A
+its ends, which the field drops. A field of a link of a sankey diagram may also
+hold `&`, `<`, `>`, `'`, `/`, and `\`, as `R&D` and `it's` do, and the value a
+`+` too. The sankey lexer takes any printable character of ASCII but `"` and `,`
+into a field without quotes, and the Db of a field that holds one of these
+characters, alone or inside a text, is the same with and without quotes. A
 character of another kind is not one that every stage reads the same: `%%`
 starts a comment or a directive, `#` starts an entity, `;` takes part in the
 line rule of `style` and `classDef` lines, and a line break ends the record. So
@@ -17679,6 +17720,7 @@ a text with any of them, or with a `,` or a `"`, stays in quotes, and so does a
 string with a directive or a comment region inside it.
 
 [fixture: sankey/quotes/plain-text-without-quotes] [fixture:
+sankey/quotes/symbol-values-without-quotes] [fixture:
 sankey/quotes/plain-text-with-spaces-without-quotes] [fixture:
 sankey/quotes/spaces-at-the-ends-left-out] [fixture:
 sankey/quotes/symbols-without-quotes] [fixture:
@@ -18790,9 +18832,9 @@ before a directive before the `{`, the lines are kept for that `;`, and no line
 break is added. A grammar that reads only spaces and tabs between `accDescr` and
 the `:` cannot keep that line break there, so in architecture, cynefin,
 gitGraph, info, packet, pie, radar, railroad, treemap, treeView, use case, and
-wardley diagrams the block stays as written, as every such block does in
-eventmodeling. The others keep the line break, a state diagram with the braces
-and the rest in the `:` form: in a flowchart,
+wardley diagrams the block stays as written, as the part from `accDescr` to the
+`{` of every such block does in eventmodeling. The others keep the line break, a
+state diagram with the braces and the rest in the `:` form: in a flowchart,
 `A["style:#x;"];; accDescr %%{x}%%` with `%%{y}%% { D; }` on the next line is
 printed with `%%{y}%%: D;` as the second line.
 
@@ -21832,7 +21874,7 @@ common terminals follow their own rules.
 
 [corpus fixture: treeview/box-block-tail-decoration-ascii-dash-control]
 [fixture:
-eventmodeling/description-blocks/description-whitespace-literal-retained]
+eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 
 ## Description blocks inside a subgraph or a flow
 
@@ -26509,17 +26551,18 @@ eventmodeling/indentation/data-declaration-column-one] [fixture:
 eventmodeling/indentation/note-column-one]
 
 Common EM terminals retain keyword, delimiter and leading ASCII padding as
-values. Preserve their complete source and preceding interval, including across
-global directives and selected semicolons. Ordinary accessibility spacing and
-shared description-block compaction do not apply, since compacting a
-whitespace-only description changes the accessible text: even a whitespace-only
-description keeps its interior (see
-[Description blocks](./eventmodeling.md#description-blocks)). Common statements
-can depend on their original connection to the header, a preceding statement or
-a consumed LF; putting them on ordinary body lines can reject input. Required
-identifier `title` likewise keeps its successful LF or hidden boundary, because
-adding a space before it is rejected (see
-[Indentation](./eventmodeling.md#indentation) and
+values. Preserve their source and preceding interval, apart from what
+[Accessibility lines](./eventmodeling.md#accessibility-lines) and
+[Description blocks](./eventmodeling.md#description-blocks) change, including
+across global directives and selected semicolons. Shared description-block
+compaction does not apply, since compacting a whitespace-only description to
+`{}` changes the accessible text: its whitespace has the form of
+[Description blocks](./eventmodeling.md#description-blocks), as that of another
+block has. Common statements can depend on their original connection to the
+header, a preceding statement or a consumed LF; putting them on ordinary body
+lines can reject input. Required identifier `title` likewise keeps its
+successful LF or hidden boundary, because adding a space before it is rejected
+(see [Indentation](./eventmodeling.md#indentation) and
 [Semicolons](./eventmodeling.md#semicolons)). A directive whose lines after the
 first start with `*` is the exception: the spaces at the start of those lines
 change, as [Directives](./flowchart.md#directives) says.
@@ -26528,7 +26571,7 @@ change, as [Directives](./flowchart.md#directives) says.
 eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]
 [fixture: eventmodeling/semicolons/metadata-across-selected-semicolon-gap-exact]
 [fixture:
-eventmodeling/description-blocks/description-whitespace-literal-retained]
+eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 [fixture:
 eventmodeling/frame-components/hidden-before-required-title-identifier-keep-zero-indentation]
 
@@ -26536,14 +26579,17 @@ Eventmodeling keeps comment lines in its Db unless the source is longer than
 `maxTextSize`, 50000 UTF-16 code units by default. At normal size a `%%` comment
 line inside a data block, a note, a description block, a slash block comment or
 a hidden form is part of that text and stays as written, apart from the
-permitted block-body margin adjustment and, in the body of a note or of an
-unread `data` block, the spaces and tabs at the ends of the lines (see
-[Data blocks](./eventmodeling.md#data-blocks)). At or above 50000 normalized
-units after frontmatter and directive removal, retain the complete diagram text
-and ending. Below it, ordinary layout is applied only if its planned measurement
-stays strictly below 50000; adding body indentation across the limit changes the
-drawing (see [Default size branches](./eventmodeling.md#default-size-branches)),
-and the final line break stays within the same limit.
+permitted block-body margin adjustment, in the body of a note or of an unread
+`data` block, the spaces and tabs at the ends of the lines (see
+[Data blocks](./eventmodeling.md#data-blocks)), and, in a description block, the
+runs of whitespace that
+[Description blocks](./eventmodeling.md#description-blocks) replaces. At or
+above 50000 normalized units after frontmatter and directive removal, retain the
+complete diagram text and ending. Below it, ordinary layout is applied only if
+its planned measurement stays strictly below 50000; adding body indentation
+across the limit changes the drawing (see
+[Default size branches](./eventmodeling.md#default-size-branches)), and the
+final line break stays within the same limit.
 
 [fixture: eventmodeling/default-size-branches/size-utf16-surrogate] [fixture:
 eventmodeling/default-size-branches/size-preserving-to-fallback-unsafe]
@@ -26570,10 +26616,13 @@ the one after a `}` that [Lines that hold a `;`](#lines-that-hold-a-) drops. A
 segment that holds a kept `;` is formatted as anywhere else, except where
 formatting could change which `;` the line rule ignores (see
 [Semicolons](./eventmodeling.md#semicolons)); value-owned padding remains
-written. There are no grammatical semicolons, so a style/classDef word alone
-does not freeze the entire line. A directive within a printed line is printed as
-under [Directives](./flowchart.md#directives); when units split, the directive
-moves with the following unit, except where
+written, apart from what
+[Accessibility lines](./eventmodeling.md#accessibility-lines) and
+[Description blocks](./eventmodeling.md#description-blocks) change. There are no
+grammatical semicolons, so a style/classDef word alone does not freeze the
+entire line. A directive within a printed line is printed as under
+[Directives](./flowchart.md#directives); when units split, the directive moves
+with the following unit, except where
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
 it on a line of its own. Common-value intervals override this ordinary
 placement. Comments keep their marks and contents; native line comments include

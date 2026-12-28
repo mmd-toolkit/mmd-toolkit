@@ -148,13 +148,25 @@ function withRunsAsOneSpace(text: string): string {
   return result
 }
 
+/** The text without the blanks and line separators at its end. */
+function withoutTrailingSeparators(text: string): string {
+  let end = text.length
+  while (end > 0 && " \t\u2028\u2029".includes(text[end - 1])) end--
+  return text.slice(0, end)
+}
+
 /** Whether the printed text differs from the written one only as `ends` permits. */
 function isSameText(ends: Ends, written: string, printed: string): boolean {
   if (ends === "both") return withoutBlanks(written) === withoutBlanks(printed)
   // A date format of `D` and a today marker of `off` are read otherwise with
-  // whitespace around them, and a blank value is printed as written.
+  // whitespace around them, and a blank value is printed as written. A U+2028
+  // or U+2029 at the end of a date format is left out too.
   if (ends === "both-of-date-format" || ends === "both-of-today-marker") {
-    const value = withoutBlanks(written)
+    const value = withoutBlanks(
+      ends === "both-of-date-format"
+        ? withoutTrailingSeparators(written)
+        : written,
+    )
     const meaningful = ends === "both-of-date-format" ? "D" : "off"
     return (
       value !== "" && value !== meaningful && value === withoutBlanks(printed)

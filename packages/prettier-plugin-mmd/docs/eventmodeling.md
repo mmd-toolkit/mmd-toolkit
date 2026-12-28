@@ -31,7 +31,9 @@ identifier win and reject the input. Every version of mermaid.js that counts
 rejects `eventmodeling title Heading`, `eventmodeling accTitle: Heading`, and
 `eventmodeling accDescr: Description` with the statement on the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Its padding stays as written too (see [Common boundaries](#common-boundaries)).
+The spaces and tabs before an `accTitle` or an `accDescr` statement on the
+header line are one space (see [Accessibility lines](#accessibility-lines) and
+[Common boundaries](#common-boundaries)).
 
 [fixture: eventmodeling/header/ordinary-frame]
 
@@ -117,7 +119,8 @@ them, and [wardley](./wardley.md#indentation) and
 space at `tabWidth: 0` and one tab per level with `useTabs`, as Prettier does
 for JavaScript. Value continuations, metadata padding and hidden consumed-LF
 boundaries retain their authored columns, apart from the block-body margin
-adjustment in [Data blocks](#data-blocks). A `title` after
+adjustment in [Data blocks](#data-blocks) and the lines of
+[Description blocks](#description-blocks). A `title` after
 `eventmodeling tf 01 evt Alpha.%%{{native}}%%` and a line break stays at column
 one, since every version of mermaid.js that counts rejects it indented by two
 spaces (see
@@ -1085,16 +1088,18 @@ data D {
 
 ### Common boundaries
 
-Keep a common statement's complete source, the immediately preceding ASCII
-space/tab run and its connection to the unit that lets the lexer read it.
-Preserve the entire intervening source interval across global directives,
-selected semicolons; these removals decide which padding joins. Do not
-reconstruct a run after losing it. Inside the statement, the one change is the
-space after a directive that [Title](#title) gives. The shared accessibility
-layout is deliberately bypassed here: EM terminals retain keyword, delimiter and
-leading padding as values, unlike the converted common terminals of other
-diagrams. Even when accTitle's setter strips some leading padding, retaining all
-common forms avoids inconsistent exceptions.
+Keep a common statement's source, the immediately preceding ASCII space/tab run
+and its connection to the unit that lets the lexer read it. Preserve the entire
+intervening source interval across global directives and selected semicolons;
+these removals decide which padding joins. Inside the statement, the changes are
+the space after a directive that [Title](#title) gives, the runs of a `title`
+and of an `accDescr:` line, and the form of
+[Description blocks](#description-blocks). The one change before it is the run
+between the header, or the `}` of a description block, and an `accTitle` or an
+`accDescr` on its line (see [Accessibility lines](#accessibility-lines)). The
+shared accessibility layout is not used here: EM terminals retain keyword,
+delimiter and leading padding as values, unlike the converted common terminals
+of other diagrams.
 
 [fixture:
 eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]
@@ -1182,8 +1187,9 @@ space, so rule 1 gives the form (see
 The description of an `accDescr:` line that mermaid.js reads changes with the
 written text, a difference of the Db of the kind that
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
-defines. The lines of an `accDescr { }` block are printed as written, and so are
-the runs of a statement that holds a directive.
+defines. The lines of an `accDescr { }` block have the form of
+[Description blocks](#description-blocks). The runs of a `title` or `accDescr:`
+line that holds a directive are printed as written.
 
 [fixture: eventmodeling/title/header-line-title-inner-spaces-one-space]
 [fixture: eventmodeling/title/header-line-directive-inner-runs-kept] [fixture:
@@ -1195,35 +1201,35 @@ eventmodeling/title/header-line-accdescr-inner-spaces-one-space] [fixture:
 eventmodeling/title/header-line-accdescr-inner-tabs-one-space] [fixture:
 eventmodeling/title/frame-line-accdescr-inner-spaces-one-space] [fixture:
 eventmodeling/title/frame-line-accdescr-inner-tabs-one-space] [fixture:
-eventmodeling/title/header-line-accdescr-block-inner-spaces-kept] [fixture:
-eventmodeling/title/header-line-accdescr-block-inner-tabs-kept] [fixture:
-eventmodeling/title/frame-line-accdescr-block-inner-spaces-kept] [fixture:
-eventmodeling/title/frame-line-accdescr-block-inner-tabs-kept] [fixture:
+eventmodeling/title/header-line-accdescr-block-inner-spaces-one-space] [fixture:
+eventmodeling/title/header-line-accdescr-block-inner-tabs-one-space] [fixture:
+eventmodeling/title/frame-line-accdescr-block-inner-spaces-one-space] [fixture:
+eventmodeling/title/frame-line-accdescr-block-inner-tabs-one-space] [fixture:
 eventmodeling/title/entity-line-title-inner-spaces-one-space] [fixture:
 eventmodeling/title/entity-line-title-inner-tabs-one-space] [fixture:
 eventmodeling/title/entity-line-accdescr-inner-spaces-one-space] [fixture:
 eventmodeling/title/entity-line-accdescr-inner-tabs-one-space] [fixture:
-eventmodeling/title/entity-line-accdescr-block-inner-spaces-kept] [fixture:
-eventmodeling/title/entity-line-accdescr-block-inner-tabs-kept] [fixture:
+eventmodeling/title/entity-line-accdescr-block-inner-spaces-one-space] [fixture:
+eventmodeling/title/entity-line-accdescr-block-inner-tabs-one-space] [fixture:
 eventmodeling/title/gwt-line-title-inner-spaces-one-space] [fixture:
 eventmodeling/title/gwt-line-title-inner-tabs-one-space] [fixture:
 eventmodeling/title/gwt-line-accdescr-inner-spaces-one-space] [fixture:
 eventmodeling/title/gwt-line-accdescr-inner-tabs-one-space] [fixture:
-eventmodeling/title/gwt-line-accdescr-block-inner-spaces-kept] [fixture:
-eventmodeling/title/gwt-line-accdescr-block-inner-tabs-kept] [fixture:
+eventmodeling/title/gwt-line-accdescr-block-inner-spaces-one-space] [fixture:
+eventmodeling/title/gwt-line-accdescr-block-inner-tabs-one-space] [fixture:
 eventmodeling/title/note-line-title-inner-spaces-one-space] [fixture:
 eventmodeling/title/note-line-title-inner-tabs-one-space] [fixture:
 eventmodeling/title/note-line-accdescr-inner-spaces-one-space] [fixture:
 eventmodeling/title/note-line-accdescr-inner-tabs-one-space] [fixture:
-eventmodeling/title/note-line-accdescr-block-inner-spaces-kept] [fixture:
-eventmodeling/title/note-line-accdescr-block-inner-tabs-kept] [fixture:
+eventmodeling/title/note-line-accdescr-block-inner-spaces-one-space] [fixture:
+eventmodeling/title/note-line-accdescr-block-inner-tabs-one-space] [fixture:
 eventmodeling/title/data-line-title-inner-spaces-one-space] [fixture:
 eventmodeling/title/data-line-title-inner-tabs-one-space] [fixture:
 eventmodeling/title/data-line-accdescr-inner-spaces-one-space] [fixture:
 eventmodeling/title/data-line-accdescr-inner-tabs-one-space] [fixture:
-eventmodeling/title/data-line-accdescr-block-inner-spaces-kept] [fixture:
-eventmodeling/title/data-line-accdescr-block-inner-tabs-kept] [fixture:
-eventmodeling/title/header-line-accdescr-block-lines-inner-runs-kept]
+eventmodeling/title/data-line-accdescr-block-inner-spaces-one-space] [fixture:
+eventmodeling/title/data-line-accdescr-block-inner-tabs-one-space] [fixture:
+eventmodeling/title/header-line-accdescr-block-lines-inner-runs-one-space]
 
 On the header line and on the line of a frame statement, the text of a `title`,
 an `accTitle:`, or an `accDescr:` ends before the first `%%`, which starts a
@@ -1323,10 +1329,14 @@ Keep accessibility line forms as written: leading padding, the keyword/colon
 gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
 text. The exceptions are the space after a directive that starts the text of an
 `accDescr:`, and the spaces and tabs before, inside, and at the end of that text
-(see [Title](#title)). The padding between the header and an `accTitle` or an
-`accDescr` stays as written. The padding after the colon of an `accTitle` and
-the runs of spaces and tabs inside its text stay as written, since every version
-that counts draws them in the title that the browser shows as a tooltip (see
+(see [Title](#title)). The spaces and tabs between the header and an `accTitle`
+or an `accDescr` on its line are printed as one space, and so are those between
+the `}` of an `accDescr` block and an `accTitle` or `accDescr` that follows it
+on its line, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
+one space between two things on a line. The padding after the colon of an
+`accTitle` and the runs of spaces and tabs inside its text stay as written,
+since every version that counts draws them in the title that the browser shows
+as a tooltip (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1344,7 +1354,9 @@ replacing it with a space, or leaving it out, changes the accessible description
 of the figure in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: eventmodeling/accessibility-lines/accessibility-lines-exact] [test:
+[fixture: eventmodeling/title/header-line-second-statement-one-space] [fixture:
+eventmodeling/title/after-block-on-a-joined-line-one-space] [fixture:
+eventmodeling/accessibility-lines/accessibility-lines-exact] [test:
 eventmodeling: a U+2028 inside an accDescr line]
 
 [fixture: eventmodeling/accessibility-lines/acctitle-runs-kept] [test:
@@ -1373,24 +1385,63 @@ tf 01 evt Alpha accTitle:
 
 ### Description blocks
 
-Keep the complete description block and its leading run, including opener
-newlines, whitespace-only interiors and closing columns. Empty, whitespace-only
-and removal-only interiors remain distinct authored forms. The whitespace-only
-interior stays because changing it changes the accessible text in every version
-that counts. The opener newline stays as written. This is the single selection
-point that bypasses shared `layoutDescriptionBlock`: its ordinary `{}`
-compaction and closer alignment would rewrite an EM_ACC_DESCR value. No
-diagram-local empty-block normalization replaces it. For `accDescr {` followed
-by a space, a tab, LF and `  }`, that whitespace stays, since every version of
-mermaid.js that counts draws different accessibility text for `accDescr {}`, the
-compact form used for whitespace-only descriptions in flowchart and class
-diagrams (see
+Where a line break stands in an `accDescr { }` block, the line after it stands
+one level inside, with at most one empty line between two lines and none after
+`{` or before `}`, and a closing `}` on its own line stands at column one, as
+Prettier prints a block under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) and as the other
+diagram types print a description block. A run of spaces and tabs inside a line
+is one space, and so are the spaces, tabs, and line breaks between `accDescr`
+and `{`. A run of whitespace is replaced by another run and never written or
+dropped: mermaid.js reads the keyword and the braces into the description, which
+the browser reads with each run as one space, so `{D` followed by a line break
+and `}` keeps its text against the `{`. A block that holds no text has the same
+forms: `accDescr {     }` is printed `accDescr { }`. `{ }` and `{}` are not
+exchanged, since removing the whitespace changes the accessible text in every
+version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where a directive stands between `accDescr` and `{`, that part stays as written.
+So does that part of every block in a diagram that holds `style` or `classDef`
+and a `:`, a `#`, and a `;` in this order, since joining lines can change which
+`;` the line rule of mermaid.js ignores. The whole diagram counts, not only the
+line that a join makes, since formatting moves other statements onto and off
+that line.
+
+The Db of mermaid.js holds the description with its whitespace, so this is an
+exception of the kind that changes the Db and not what is read from the figure:
+only the length and the kind of a run differ. mermaid.js takes the whole text of
+the statement, the keyword and the braces included, as the description, since no
+branch of its
+[value converter](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/parser/src/language/common/valueConverter.ts#L6-L81)
+matches that rule, and draws it as no text of the figure. `accDescr { A   B }`
+and `accDescr { A B }` draw the same figure with 11.15.0, 11.16.1, 11.17.2,
+12.0.0, and 12.3.0, apart from the run in the description, and 11.14.0 and
+earlier versions reject both.
 
 [fixture:
-eventmodeling/description-blocks/description-whitespace-literal-retained]
+eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 
-[fixture: eventmodeling/description-blocks/description-opener-newline-unchanged]
+[fixture: eventmodeling/description-blocks/description-opener-newlines-joined]
+[fixture: eventmodeling/description-blocks/description-head-ignored-semicolon]
+[fixture:
+eventmodeling/description-blocks/description-head-style-without-a-semicolon]
+[fixture:
+eventmodeling/description-blocks/description-head-style-word-before-on-the-line]
+[fixture:
+eventmodeling/description-blocks/description-head-style-word-in-a-block-before-on-the-line]
+[fixture:
+eventmodeling/description-blocks/description-head-ignored-semicolon-across-two-blocks]
+[fixture:
+eventmodeling/description-blocks/description-head-ignored-semicolon-in-a-later-block]
+[fixture:
+eventmodeling/description-blocks/description-whitespace-only-spaces-one-space]
+[fixture:
+eventmodeling/description-blocks/description-head-style-line-with-directive-head]
+[fixture:
+eventmodeling/description-blocks/description-head-style-line-with-directive-break]
+[fixture:
+eventmodeling/description-blocks/description-head-style-after-the-block] [test:
+the head of an accDescr block on a style line with U+2028]
 
 [fixture:
 eventmodeling/description-blocks/description-closer-column-normalized-by-setter]
@@ -1404,12 +1455,10 @@ eventmodeling/description-blocks/description-closer-column-normalized-by-setter]
 Input (escaped): `"eventmodeling accDescr\n\n{ Details }"`.
 
 Output
-([description-blocks/description-opener-newline-unchanged-output.mmd](../tests/fixtures/eventmodeling/description-blocks/description-opener-newline-unchanged-output.mmd)):
+([description-blocks/description-opener-newlines-joined-output.mmd](../tests/fixtures/eventmodeling/description-blocks/description-opener-newlines-joined-output.mmd)):
 
 ```mmd
-eventmodeling accDescr
-
-{ Details }
+eventmodeling accDescr { Details }
 ```
 
 ### Hidden forms
@@ -1442,8 +1491,8 @@ openings too. The header and nested bodies share that decision so moving an item
 cannot remove an enclosing opening's protection on the next formatting.
 
 A hidden form that follows the `}` of a description block over several lines on
-its line stays on that line: `eventmodeling accDescr {A`, a line break, and
-`B} %%{{native}}%%` stay as they are.
+its line stays on that line: in `eventmodeling accDescr {A`, a line break, and
+`B} %%{{native}}%%`, only the line `B}` moves one level in.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves it there, as
 Prettier keeps a comment that is written after a statement, as in `x = 1; // c`,
 on that line.
@@ -1643,9 +1692,10 @@ line changes the drawing in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 In a note, and in a `data` block that no frame reads, its column moves with the
 lines around it (see [Data blocks](#data-blocks)); its columns in an `accDescr`
-block stay as written; its columns in a slash block comment or a hidden form
-stay as written. Boundaries needed for metadata or a required `title` take
-precedence: in `entity/*anchor*/title`, the form that
+block move with the lines around it too (see
+[Description blocks](#description-blocks)); its columns in a slash block comment
+or a hidden form stay as written. Boundaries needed for metadata or a required
+`title` take precedence: in `entity/*anchor*/title`, the form that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs, one space on each side of the comment (`entity /*anchor*/ title`), is
 rejected in every version that counts, so the comment stays touching the `title`
@@ -1965,11 +2015,12 @@ semicolons/ignored-semicolon-touches-next-atom] [fixture:
 semicolons/no-stretch-formatted] [fixture:
 semicolons/protected-gwt-title-hidden-gap-remains-zero]
 
-The first protected body line aligns with its body; contents and later columns
-remain authored. A `title` that follows
-`eventmodeling gwt 01 given evt %%{{native}}%%` and a line break stays at column
-one, since every version of mermaid.js that counts rejects it indented by two
-spaces (see
+A description block that holds a `;` has the form of
+[Description blocks](#description-blocks). The first protected body line aligns
+with its body; contents and later columns remain authored. A `title` that
+follows `eventmodeling gwt 01 given evt %%{{native}}%%` and a line break stays
+at column one, since every version of mermaid.js that counts rejects it indented
+by two spaces (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Required identifier and common-value padding takes precedence over structural
 indentation. The leading space of ` accDescr: style:#x;` after
@@ -2043,10 +2094,11 @@ code, and [flowchart](./flowchart.md#blank-lines),
 [journey](./journey.md#blank-lines) print a run of empty lines as one empty line
 and drop the empty lines at the start and the end of the body. Whitespace-only
 ordinary lines become empty; data interiors follow [Data blocks](#data-blocks).
-Description, hidden and directive interiors, retained prefixes and common
-consumed-LF boundaries remain as written. A directive whose lines after the
-first start with `*` is the exception: the spaces at the start of those lines
-change, as [Directives](./flowchart.md#directives) says.
+A description block follows [Description blocks](#description-blocks). Hidden
+and directive interiors, retained prefixes and common consumed-LF boundaries
+remain as written. A directive whose lines after the first start with `*` is the
+exception: the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: eventmodeling/blank-lines/ordinary-blanks-bounded]
 
@@ -2146,9 +2198,14 @@ rule keeps as written does not move:
 
 Only GWT's decided clause/item layout adds structural splits. Values, hidden
 forms, metadata and protected boundaries retain their contents, apart from the
-limited block-body margin in [Data blocks](#data-blocks) and the form that it
-gives a body that draws nothing. Avoiding width-dependent choices keeps those
-lexical boundaries explicit and never inserts a forbidden LF into inline data.
+limited block-body margin in [Data blocks](#data-blocks), the form that it gives
+a body that draws nothing, the whitespace of
+[Description blocks](#description-blocks), the runs that [Title](#title) gives a
+`title` or `accDescr:` line, and the space before an `accTitle` or an `accDescr`
+after the header or a description block on its line that
+[Accessibility lines](#accessibility-lines) gives. Avoiding width-dependent
+choices keeps those lexical boundaries explicit and never inserts a forbidden LF
+into inline data.
 
 [fixture: eventmodeling/long-lines/long-structural-line-no-wrap] [fixture:
 eventmodeling/long-lines/break-next-to-comment] [fixture:
@@ -2156,7 +2213,7 @@ eventmodeling/long-lines/break-next-to-directive] [fixture:
 eventmodeling/long-lines/break-next-to-percent-comment] [fixture:
 eventmodeling/comments/block-opener-on-a-later-line-after-a-comment-line]
 
-[fixture: eventmodeling/description-blocks/description-opener-newline-unchanged]
+[fixture: eventmodeling/description-blocks/description-opener-newlines-joined]
 [fixture: eventmodeling/hidden-forms/hidden-frame-required-gaps] [fixture:
 eventmodeling/hidden-forms/header-inline-gwt-item-directive] [fixture:
 eventmodeling/hidden-forms/hidden-optional-owners] [fixture:

@@ -1828,7 +1828,7 @@ export function findCommentEndingAt(
  * The directive of the tree that starts at `offset`, if there is one. The
  * directives stand in source order, so a lookup costs no walk over them.
  */
-function findDirectiveStartingAt(
+export function findDirectiveStartingAt(
   source: Source,
   offset: number,
 ): Directive | undefined {
