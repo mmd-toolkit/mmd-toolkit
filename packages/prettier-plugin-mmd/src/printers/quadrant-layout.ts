@@ -111,15 +111,11 @@ export function layoutQuadrantStatement(
       ? statement.styles.map((style) => style.range[0])
       : [],
   )
-  const words = wordRanges(statement)
+  const words = wordStarts(statement)
   const styledAtoms = atoms.map((atom) => {
     if (styleStarts.has(atom.start)) return formatStyleAtom(source, atom)
     if (!words.has(atom.start)) return atom
-    return formatWordsAtom(
-      source,
-      atom,
-      isTextBeforeLoneArrow(source, statement, atom),
-    )
+    return formatWordsAtom(source, atom, isTextBeforeLoneArrow(statement, atom))
   })
   return {
     atoms: keepFirstGapLineTails(source, styledAtoms, (from, to) =>
@@ -132,7 +128,7 @@ export function layoutQuadrantStatement(
 }
 
 /** The starts of the texts and the names of a statement. */
-function wordRanges(statement: QuadrantStatement): ReadonlySet<number> {
+function wordStarts(statement: QuadrantStatement): ReadonlySet<number> {
   switch (statement.type) {
     case "QuadrantAxisStatement":
       return new Set(
@@ -155,23 +151,22 @@ function wordRanges(statement: QuadrantStatement): ReadonlySet<number> {
  * what is drawn (docs/quadrant.md, Line separators).
  */
 function isTextBeforeLoneArrow(
-  source: Source,
   statement: QuadrantStatement,
   atom: Atom,
 ): boolean {
   return (
     statement.type === "QuadrantAxisStatement" &&
+    statement.arrow &&
     statement.end === null &&
-    atom.start === statement.start.range[0] &&
-    findStructuralToken(source, atom.end)?.value === "-->"
+    atom.start === statement.start.range[0]
   )
 }
 
 /**
  * A text or a name without the characters at its ends that draw nothing. One
  * that is nothing but them stays, and so does the start of one that goes on
- * with a `-`. A directive that only such characters part from an end stands
- * apart from what is left. With `keepsEnd`, the end stays.
+ * with a `-` after them. A directive that only such characters part from an end
+ * stands apart from what is left. With `keepsEnd`, the end stays.
  */
 function formatWordsAtom(source: Source, atom: Atom, keepsEnd: boolean): Atom {
   const ranges = findPrintedWordRanges(source, atom.start, atom.end, keepsEnd)
@@ -180,7 +175,8 @@ function formatWordsAtom(source: Source, atom: Atom, keepsEnd: boolean): Atom {
   const parts = [...leading, word, ...trailing]
   // A directive before the atom stays apart from it.
   const followsDirective =
-    parts[0][0] > atom.start && source.text.startsWith("%%", atom.start - 2)
+    parts[0][0] > atom.start &&
+    findDirectiveEndingAt(source, atom.start) !== undefined
   if (
     !followsDirective &&
     parts.length === 1 &&
@@ -232,16 +228,22 @@ function findPrintedWordRanges(
     leading.push(trivia.range)
     start = trivia.range[1]
   }
-  for (;;) {
-    if (keepsEnd) break
-    while (end > start && isBlankAtWordEnd(source.text[end - 1])) end--
-    const directive = findDirectiveEndingAt(source, end)
-    if (directive === undefined || directive.range[0] < start) break
-    trailing.unshift(directive.range)
-    end = directive.range[0]
+  // A text and a name start with a word, so a `-` cannot come to their start:
+  // what stands before it stays.
+  if (start > from && source.text[start] === "-") {
+    leading.length = 0
+    start = from
   }
-  // A text and a name start with a word, so a `-` cannot come to their start.
-  if (start >= end || (start > from && source.text[start] === "-")) return null
+  if (!keepsEnd) {
+    for (;;) {
+      while (end > start && isBlankAtWordEnd(source.text[end - 1])) end--
+      const directive = findDirectiveEndingAt(source, end)
+      if (directive === undefined || directive.range[0] < start) break
+      trailing.unshift(directive.range)
+      end = directive.range[0]
+    }
+  }
+  if (start >= end) return null
   return { leading, word: [start, end], trailing }
 }
 

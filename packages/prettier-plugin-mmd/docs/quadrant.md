@@ -1418,31 +1418,32 @@ quadrantChart
 U+2028 and U+2029 are characters of a word in this diagram type, and so is
 U+00A0: they stand inside a text, a name, a title, an accessibility text, and
 the name of a class. At the ends of a text or a name they are left out, with the
-spaces and tabs beside them, and so are U+3000 and U+FEFF. An editor shows such
-a character in a way that depends on the editor, so the text reads better
-without it
+spaces, tabs, vertical tabs, and form feeds beside them, and so are U+3000 and
+U+FEFF. An editor shows such a character in a way that depends on the editor, so
+the text reads better without it
 ([Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
 and every version that counts that reads the written form draws the same figure.
 `quadrant-1 A` followed by U+2028 is printed `quadrant-1 A`, and `x-axis`,
 U+2028, and `L --> R` is printed `x-axis L --> R`. A text or a name that is
-nothing but them stays, and one that goes on with a `-` keeps them at its start,
-since a text and a name cannot start with `-`. A directive that only such
-characters part from the start of a text or a name, or from the end of a text
-that ends its statement, is printed apart from them: `quadrant-1 %%{x}%%`,
-U+2028, and `A` is printed `quadrant-1 %%{x}%% A`. A text that goes on with a
-`-` stays whole, with its directives. On a line that keeps its statements
-together for a `;` ([Statements one per line](#statements-one-per-line)), these
-characters stay as written. What follows a text is printed as after any text. A
-`;` at the end of a line is dropped, so `quadrant-1 A`, U+2028, and `;` is
-printed `quadrant-1 A`, and a comment after a U+2028 or U+2029 goes to a line of
-its own, since mermaid.js removes the character with the comment. The text of an
-axis that has the arrow and no second text keeps them at its end: mermaid.js
-puts an arrow after that text, so they stand inside what is drawn, and
-`x-axis A`, U+00A0, and `-->` without the U+00A0 draws another text in every
-version that counts. The characters between the quotes of a string stay as
-written, and those that follow a string are left out as those at the end of a
-text are, so `quadrant-1 "A"` followed by U+2028 is printed `quadrant-1 A`. One
-inside a text stays since
+nothing but them stays, since mermaid.js rejects the line without it. One that
+goes on with a `-` keeps what stands before the `-`, since a text and a name
+cannot start with `-`, and loses them at its end as any other: of `quadrant-1`,
+a space, U+2028, `-A`, and U+2028, only the last U+2028 is left out. A directive
+that only such characters part from the start of a text or a name, or from the
+end of a text that ends its statement, is printed apart from them:
+`quadrant-1 %%{x}%%`, U+2028, and `A` is printed `quadrant-1 %%{x}%% A`. On a
+line that keeps its statements together for a `;`
+([Statements one per line](#statements-one-per-line)), these characters stay as
+written. What follows a text is printed as after any text. A `;` at the end of a
+line is dropped, so `quadrant-1 A`, U+2028, and `;` is printed `quadrant-1 A`,
+and a comment after a U+2028 or U+2029 goes to a line of its own, since
+mermaid.js removes the character with the comment. The text of an axis that has
+the arrow and no second text keeps them at its end: mermaid.js puts an arrow
+after that text, so they stand inside what is drawn, and `x-axis A`, U+00A0, and
+`-->` without the U+00A0 draws another text in every version that counts. The
+characters between the quotes of a string stay as written, and those that follow
+a string are left out as those at the end of a text are, so `quadrant-1 "A"`
+followed by U+2028 is printed `quadrant-1 A`. One inside a text stays since
 [a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
 is printed as written, and a run of spaces and tabs beside it is printed as one
 space, as any other run is (see
@@ -1488,7 +1489,15 @@ spaces at the end of a text] [test: U+2028 before a class mark of a point]
 [test: U+2028 at the end of a text before a directive and a U+2028] [test:
 U+2028 on both sides of a directive at the start of a text] [test: U+2028
 between a directive and a text] [test: U+00A0 before the arrow of an axis
-without a second text] [test: U+2028 at the end of the x-axis before a comment
+without a second text] [test: a form feed and U+2028 at the start of a text]
+[test: a vertical tab between two U+2028 at the end of a text] [test: U+2028 and
+a vertical tab at the start of the name of a point] [test: a vertical tab
+between two U+00A0 after a text in quotes] [test: a form feed between two U+2028
+before the arrow of an axis with two texts] [test: U+00A0 before a long arrow of
+an axis without a second text] [test: U+00A0 before a longer arrow of the y-axis
+without a second text] [test: U+2028 on both sides of a `-` text] [test: U+2028
+after a name that starts with a `-`] [test: a directive and U+2028 before a `-`
+text that U+2028 ends] [test: U+2028 at the end of the x-axis before a comment
 at the end of the text] [test: U+2029 at the end of the x-axis before a comment
 at the end of the text] [test: U+2028 at the end of a text on a line that a
 semicolon keeps together] [test: U+2028 alone as a text] [test: U+2028 at the

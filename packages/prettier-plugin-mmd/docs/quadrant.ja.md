@@ -1497,7 +1497,7 @@ quadrantChart
 
 この図種では、U+2028 と U+2029 は、U+00A0 と同じに単語の文字です。
 テキスト、名前、title、アクセシビリティのテキスト、クラスの名前の中にあります。
-テキストと名前の両端では、隣の空白とタブと一緒に落とします。
+テキストと名前の両端では、隣の空白、タブ、垂直タブ、改ページと一緒に落とします。
 U+3000 と U+FEFF も同じです。
 こうした文字の表示はエディタによって変わるので、
 テキストはない形のほうが読みやすくなります。
@@ -1508,11 +1508,13 @@ U+3000 と U+FEFF も同じです。
 `quadrant-1 A` に U+2028 が続けば `quadrant-1 A` と印字し、`x-axis`、U+2028、
 `L --> R` は `x-axis L --> R` と印字します。
 これらだけのテキストと名前は残します。
-テキストと名前は `-` で始められないので、`-` が続く所では先頭のものを残します。
+取り除くと mermaid.js がその行を拒否するためです。
+テキストと名前は `-` で始められないので、`-` が続くものは `-` より前を残し、
+末尾はほかと同じに落とします。
+`quadrant-1`、空白、U+2028、`-A`、U+2028 で落とすのは、最後の U+2028 だけです。
 テキストか名前の先頭、または文を終えるテキストの末尾との間に、
 こうした文字しかないディレクティブは、離して印字します。
 `quadrant-1 %%{x}%%`、U+2028、`A` は `quadrant-1 %%{x}%% A` と印字します。
-`-` が続くテキストは、ディレクティブも含めて全体を書かれたまま残します。
 `;` があるために文をまとめて保つ行では、こうした文字は書かれたまま残します。
 詳しくは [1 行 1 文](#1-行-1-文)を参照してください。
 テキストの後に続くものは、ほかのテキストの後と同じに印字します。
@@ -1588,6 +1590,16 @@ title とアクセシビリティのテキストの先頭にあり、
 [test: U+2028 on both sides of a directive at the start of a text]
 [test: U+2028 between a directive and a text]
 [test: U+00A0 before the arrow of an axis without a second text]
+[test: a form feed and U+2028 at the start of a text]
+[test: a vertical tab between two U+2028 at the end of a text]
+[test: U+2028 and a vertical tab at the start of the name of a point]
+[test: a vertical tab between two U+00A0 after a text in quotes]
+[test: a form feed between two U+2028 before the arrow of an axis with two texts]
+[test: U+00A0 before a long arrow of an axis without a second text]
+[test: U+00A0 before a longer arrow of the y-axis without a second text]
+[test: U+2028 on both sides of a `-` text]
+[test: U+2028 after a name that starts with a `-`]
+[test: a directive and U+2028 before a `-` text that U+2028 ends]
 [test: spaces before U+2028 between the words of a text]
 [test: spaces around U+00A0 between the words of a text]
 [test: spaces before U+2028 in a string] [test: spaces before U+2028 in a title]

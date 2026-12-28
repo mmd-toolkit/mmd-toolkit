@@ -9744,6 +9744,56 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "quadrantChart\nclassDef a\u2028%% c\n\n%%{init: {}}%%\n%% d\nb color: #f00\n",
     "quadrantChart\n  classDef a\u2028%% c\n\n%%{init: {}}%%\n%% d\nb color: #f00\n",
   ],
+  [
+    "a form feed and U+2028 at the start of a text",
+    "quadrantChart\nquadrant-1 \u2028\fA\n",
+    "quadrantChart\n  quadrant-1 A\n",
+  ],
+  [
+    "a vertical tab between two U+2028 at the end of a text",
+    "quadrantChart\nquadrant-1 A\u2028\u000b\u2028\n",
+    "quadrantChart\n  quadrant-1 A\n",
+  ],
+  [
+    "U+2028 and a vertical tab at the start of the name of a point",
+    "quadrantChart\n\u2028\u000bA: [0.3, 0.6]\n",
+    "quadrantChart\n  A: [0.3, 0.6]\n",
+  ],
+  [
+    "a vertical tab between two U+00A0 after a text in quotes",
+    'quadrantChart\nquadrant-1 "A"\u00a0\u000b\u00a0\n',
+    "quadrantChart\n  quadrant-1 A\n",
+  ],
+  [
+    "a form feed between two U+2028 before the arrow of an axis with two texts",
+    "quadrantChart\nx-axis A\u2028\f\u2028--> B\n",
+    "quadrantChart\n  x-axis A --> B\n",
+  ],
+  [
+    "U+00A0 before a long arrow of an axis without a second text",
+    "quadrantChart\nx-axis A\u00a0 --->\n",
+    "quadrantChart\n  x-axis A\u00a0 -->\n",
+  ],
+  [
+    "U+00A0 before a longer arrow of the y-axis without a second text",
+    "quadrantChart\ny-axis A\u00a0 ---->\n",
+    "quadrantChart\n  y-axis A\u00a0 -->\n",
+  ],
+  [
+    "U+2028 on both sides of a `-` text",
+    "quadrantChart\nquadrant-1 \u2028-A\u2028\n",
+    "quadrantChart\n  quadrant-1 \u2028-A\n",
+  ],
+  [
+    "U+2028 after a name that starts with a `-`",
+    "quadrantChart\n\ufeff-A\u2028: [0.3, 0.6]\n",
+    "quadrantChart\n  \ufeff-A: [0.3, 0.6]\n",
+  ],
+  [
+    "a directive and U+2028 before a `-` text that U+2028 ends",
+    "quadrantChart\nquadrant-1 %%{x}%%\u2028-A\u2028\n",
+    "quadrantChart\n  quadrant-1 %%{x}%%\u2028-A\n",
+  ],
 ]
 
 /**

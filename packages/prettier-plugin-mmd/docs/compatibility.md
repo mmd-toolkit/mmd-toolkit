@@ -10463,9 +10463,10 @@ These stay as written:
   [fixture: gantt/titles-and-sections/title-blank-kept]
 
 - A text over several lines, and a text with a comment or the text of a `%%`, a
-  directive, or a U+2028 or U+2029 in it, whose lines and marks mermaid.js reads
-  by their place; a directive that stands only at the end of the text is no such
-  mark, and the text is printed as it is without it (see
+  directive, or, outside a quadrant chart, a U+2028 or U+2029 in it, whose lines
+  and marks mermaid.js reads by their place; a directive that stands only at the
+  end of the text is no such mark, and the text is printed as it is without it
+  (see
   [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same));
   nor is a comment or the text of a `%%` that ends the text, for which the first
   table after this list gives what is printed, nor a directive at the start of
