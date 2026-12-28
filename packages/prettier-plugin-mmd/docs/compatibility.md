@@ -18848,7 +18848,10 @@ Where the statements of a line stay on one line, the directives between them
 stay there too, as on a line of a Gantt chart that holds a `;` (see
 [Lines that hold a `;`](#lines-that-hold-a-)).
 
-[fixture: gantt/directives/directive-kept-on-a-semicolon-line]
+[fixture: gantt/directives/directive-kept-on-a-semicolon-line] [fixture:
+gantt/directives/directive-after-a-tick-interval-kept-on-a-semicolon-line]
+[fixture:
+gantt/directives/directive-after-an-axis-format-kept-on-a-semicolon-line]
 
 A date format, an axis format, and a tick interval of a Gantt chart that such a
 directive follows are printed without it and without the whitespace before it.

@@ -11,6 +11,7 @@ import type {
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
 import { alignColon } from "./colon-columns.ts"
+import { findGanttKeptLines } from "./gantt-kept-lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -32,7 +33,6 @@ import {
   holdsJoiningRegion,
   lineStartOf,
   spansKeptBreaks,
-  staysOnOneLine,
   takesDirectivesOnOwnLine,
 } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
@@ -138,7 +138,8 @@ export function findGanttPrintedEnd(
  * on a line of their own (docs/gantt.md, Statements one per line). The
  * whitespace before them is left out too, except where the whitespace beside
  * them is part of the value (see `keepsWhitespaceBesideDirectives`). Null
- * where they stay, as on a line that keeps its statements together.
+ * where they stay, as on a line that keeps its statements together (see
+ * `findGanttKeptLines`).
  */
 function findDirectivesBeforeNextStatement(
   source: Source,
@@ -163,12 +164,10 @@ function findDirectivesBeforeNextStatement(
     position = directive[0]
     first = position
   }
-  if (
-    first === null ||
-    staysOnOneLine(source, lineStartOf(source, first)) ||
-    !takesDirectivesOnOwnLine(source, first)
-  )
-    return null
+  if (first === null || !takesDirectivesOnOwnLine(source, first)) return null
+  const kept = findGanttKeptLines(source)
+  const line = lineStartOf(source, first)
+  if (kept.joined.has(line) || kept.verbatim.has(line)) return null
   if (keepsWhitespaceBesideDirectives(source, statement)) return first
   let cut = first
   while (cut > start && isSpaceOrTab(source.text[cut - 1])) cut--

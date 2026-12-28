@@ -18987,6 +18987,8 @@ mindmap、kanban、ishikawa の図では、
 `;` を持つ Gantt の行がそうです（[`;` を含む行](#-を含む行) を参照）。
 
 [fixture: gantt/directives/directive-kept-on-a-semicolon-line]
+[fixture: gantt/directives/directive-after-a-tick-interval-kept-on-a-semicolon-line]
+[fixture: gantt/directives/directive-after-an-axis-format-kept-on-a-semicolon-line]
 
 Gantt の date format、axis format、
 tick interval の後にこのディレクティブがあるときは、ディレクティブと、
@@ -19011,7 +19013,7 @@ gantt/directives/directive-after-a-blank-date-format] [fixture:
 gantt/directives/directive-after-the-keyword-of-a-blank-date-format] [fixture:
 gantt/directives/directive-after-an-axis-format-with-white-space]
 
-そのような設定の後の行にディレクティブしかないときは、後に文がないので、
+そのような設定と同じ行で、後にディレクティブしかないときは、後に文がないので、
 これは当てはまりません。
 ディレクティブは行の終わりのものとして、
 [行の終わりのディレクティブ](#行の終わりのディレクティブ)のとおりに印字します。
