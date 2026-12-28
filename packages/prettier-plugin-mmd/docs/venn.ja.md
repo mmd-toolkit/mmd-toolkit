@@ -356,7 +356,8 @@ mermaid.js はコメント行を、その前の空行とディレクティブの
 空行は後に続く最後のコメント行の後に置きます。
 テキストの末尾には、空行は要りません。
 互いに接するディレクティブだけの行が続き、その後にコメント行がないときも、
-その行を 1 桁目に置くので ([字下げ](#indentation)を参照)、空行は要りません。
+空行までのその行を 1 桁目に置くので ([字下げ](#indentation)を参照)、
+空行は要りません。
 
 [fixture: venn/blank-lines/title-as-set-name]
 [fixture: venn/blank-lines/uppercase-title-as-set-name]

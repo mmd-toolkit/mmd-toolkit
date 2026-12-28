@@ -572,6 +572,8 @@ periods-and-events/title-word-then-empty-line-then-directive-line-at-the-end]
 [fixture:
 periods-and-events/title-word-then-empty-line-then-directive-comment-line-then-directive-line]
 [fixture:
+periods-and-events/title-word-then-empty-line-then-directive-comment-line-then-directive-line-at-the-end]
+[fixture:
 periods-and-events/section-word-then-empty-line-then-directive-comment-line-then-directive-line]
 [fixture:
 periods-and-events/header-title-word-then-empty-line-then-directive-line]

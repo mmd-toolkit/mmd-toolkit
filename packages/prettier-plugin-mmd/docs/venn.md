@@ -331,7 +331,7 @@ mermaid.js removes a comment line together with the empty lines and the lines of
 directives before it, so the empty line stands after the last comment line that
 follows. No empty line is needed at the end of the text, or before lines of
 directives that touch each other and that no comment line follows, which stand
-at the first column (see [Indentation](#indentation)).
+at the first column up to an empty line (see [Indentation](#indentation)).
 
 [fixture: venn/blank-lines/title-as-set-name] [fixture:
 venn/blank-lines/uppercase-title-as-set-name] [fixture:
