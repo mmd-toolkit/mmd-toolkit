@@ -1293,6 +1293,10 @@ are:
 - the limited ASCII space margin changes to eventmodeling block bodies, and the
   line break after the closing `}` of a data block, defined in
   [Data blocks](./eventmodeling.md#data-blocks);
+- the whitespace inside an `accDescr { }` block of an eventmodeling diagram, and
+  between its header and an `accTitle` or an `accDescr` on its line, defined in
+  [Description blocks](./eventmodeling.md#description-blocks) and
+  [Accessibility lines](./eventmodeling.md#accessibility-lines);
 - the short spellings of the entity types of eventmodeling and its frame numbers
   with two digits, defined in
   [Authored spellings](./eventmodeling.md#authored-spellings);

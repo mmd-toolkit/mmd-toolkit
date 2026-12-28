@@ -507,6 +507,36 @@ function findFrameNumberRespellings(
 }
 
 /**
+ * Records one space for the spaces and tabs between the `eventmodeling` header
+ * and an `accTitle` or `accDescr` on its line (docs/eventmodeling.md,
+ * Accessibility lines).
+ */
+function findEventmodelingPaddingRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "EventmodelingDiagram") return
+  const first = body.body.at(0)
+  if (
+    first?.type !== "EventmodelingAccTitleStatement" &&
+    first?.type !== "EventmodelingAccDescrStatement" &&
+    first?.type !== "EventmodelingAccDescrBlockStatement"
+  )
+    return
+  const end = first.range[0]
+  let start = end
+  while (start > 0 && isSpaceOrTab(source.text[start - 1])) start--
+  const lineStart = source.text.lastIndexOf("\n", start - 1) + 1
+  if (
+    start < end &&
+    source.text.slice(lineStart, start).trim() === "eventmodeling" &&
+    source.text.slice(start, end) !== " "
+  )
+    found.set(start, { end, text: " " })
+}
+
+/**
  * What the printer writes in place of a spelling that is printed in one form
  * (docs/compatibility.md, Spellings that are drawn the same): a keyword in the
  * case of the examples of the pinned mermaid.js, the direction of a header,
@@ -556,6 +586,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)
+    findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see

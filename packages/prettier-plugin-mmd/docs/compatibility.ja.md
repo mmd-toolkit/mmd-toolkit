@@ -6108,8 +6108,7 @@ info の図には説明が出ません（詳しくは
 
 そのようなブロックのない図種や、
 数えるどの版でも mermaid.js がブロックを拒否する図種は、表にありません。
-eventmodeling のブロックはヘッダーの行にあり、
-整形器は全体を書かれたまま残します。
+eventmodeling のブロックはヘッダーの行にあります。
 詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
 を参照してください。
 
@@ -10054,10 +10053,9 @@ HTML の `<p>a   b</p>` を `<p>a b</p>` と印字します。
 ブロック図のクラス名は、テキストとして描かれるものではなく、並んで続く値です。
 規則 1 は、並んで続く値の間にも空白 1 つを与えます。
 Prettier は、CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-対象は、すべての図種の `title` と `accDescr` です。
-ただし、
-eventmodeling 図の `accDescr { }`
-ブロックは除きます（[Title](./eventmodeling.ja.md#title) を参照）。
+対象は、
+すべての図種の `title` と `accDescr` です（[Title](./eventmodeling.ja.md#title)
+を参照）。
 このほかに、次の図種が連なりなしで描くテキストも対象です。
 architecture 図のグループとサービスのラベルとアイコンのテキスト、
 象限チャートと radar チャートのラベル、下で定義するとおり、
@@ -17327,7 +17325,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [test: accessibility blocks: state text-with-ls-kept]
 
 - イベントモデリング図か、ishikawa 図の場合です。
-  イベントモデリング図の説明は、書かれたまま残します。
+  イベントモデリング図の説明は、ブロックの形を保ちます。
   [Description blocks](./eventmodeling.ja.md#description-blocks)
   を参照してください。
   ishikawa 図では、`accDescr {a}` を `accDescr: a` に変えると、
@@ -18813,7 +18811,8 @@ mermaid.js が無視する `;` が変わる所では、`accDescr` の前で改�
 その改行をそこに残せないので、architecture、cynefin、gitGraph、info、packet、
 pie、radar、railroad、treemap、treeView、use case、wardley の図では、
 ブロックを書かれたまま残します。
-eventmodeling は、このようなブロックをどれも書かれたまま残します。
+eventmodeling は、このようなブロックのどれでも、
+`accDescr` から `{` までを書かれたまま残します。
 残りの図は改行を残し、state 図は波括弧の形で、ほかは `:` の形で印字します。
 flowchart で `A["style:#x;"];; accDescr %%{x}%%` の次の行に `%%{y}%% { D; }`
 を書いた形は、2 行目を `%%{y}%%: D;` と印字します。
@@ -26407,12 +26406,14 @@ GWT の節と項目は設定の字下げで入れ子にします。
 
 共通の EM 終端トークンはキーワード、区切り、前置 ASCII 空白も値に含みます。
 大域的なディレクティブと選ばれたセミコロンを挟む場合も、
-原文全体とその前方区間を保ちます。
+[Accessibility lines](./eventmodeling.ja.md#accessibility-lines) と
+[Description blocks](./eventmodeling.ja.md#description-blocks)
+が変えるものを除き、原文全体とその前方区間を保ちます。
 空白だけの description を圧縮すると、アクセシビリティのテキストが変わるので、
-通常のアクセシビリティの空白と共有説明ブロックの圧縮は使いません。
-空白だけの description も内部を保ちます。
-詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
-を参照してください。
+共有説明ブロックの圧縮は使いません。
+空白だけの description は内部を保ち、
+ほかのブロックは [Description blocks](./eventmodeling.ja.md#description-blocks)
+の形にします。
 共通文は見出し・先行文・消費 LF との元の接続に依存する場合があり、
 普通の本文行へ置くと拒否される場合があります。
 必須の識別子の `title` の前に空白を足すと拒否されるため、
@@ -26435,7 +26436,9 @@ Eventmodeling の Db は、
 通常の大きさでは、データ block、note、説明ブロック、
 スラッシュのブロックコメント、隠れた形の内部の `%%` のコメント行は、
 そのテキストの一部で、許容されたブロック本文の余白変更と、
-ノートと読まれない `data` ブロックの本文の行末の空白とタブを除き、
+ノートと読まれない `data` ブロックの本文の行末の空白とタブと、
+説明ブロックで [Description blocks](./eventmodeling.ja.md#description-blocks)
+が置き換える空白の連なりを除き、
 原文どおりに保ちます（[Data blocks](./eventmodeling.ja.md#data-blocks)
 を参照）。
 フロントマターとディレクティブを除いた後の正規化した単位数が 50000
@@ -26473,7 +26476,10 @@ GWT の節・項目は範囲で終わる共有の本文経路を使います。
 保持する `;` がある区間は、行の規則が無視する `;` が変わりうる場合を除き、
 ほかと同じように整形します。
 （[セミコロン](./eventmodeling.ja.md#semicolons)）。
-値に属する空白は保ちます。
+値に属する空白は、
+[Accessibility lines](./eventmodeling.ja.md#accessibility-lines) と
+[Description blocks](./eventmodeling.ja.md#description-blocks)
+が変えるものを除いて保ちます。
 文法上のセミコロンはなく、style・classDef という語だけでは行全体を固定しません。
 同じ印字行にあるディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ) と同じに印字し、

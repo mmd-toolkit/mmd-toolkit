@@ -6053,7 +6053,7 @@ whitespace-before-line-separators-kept]
 
 A diagram type that has no such block, or whose block mermaid.js rejects in
 every version that counts, is not in the table. The block of an eventmodeling
-diagram stands on the header line, and the formatter keeps it whole (see
+diagram stands on the header line (see
 [Description blocks](./eventmodeling.md#description-blocks)).
 
 ## Spaces and tabs after a hidden form
@@ -9943,25 +9943,25 @@ Markdown as `A B`, and `<p>a   b</p>` in HTML as `<p>a b</p>`. The class names
 of a block diagram, which no text draws, are values that follow one another, and
 rule 1 gives them one space too: Prettier prints `margin: 1px    2px;` in CSS as
 `margin: 1px 2px;`. The texts are the `title` and the `accDescr` of every
-diagram type, except the `accDescr { }` block of an eventmodeling diagram (see
-[Title](./eventmodeling.md#title)), and the texts that these diagram types draw
-without the runs: the labels of the groups and services and the icon texts of an
-architecture diagram, the labels of a quadrant chart and a radar chart, the
-shape labels, other than those of block arrows, of a block diagram whose
-settings do not set `flowchart.htmlLabels` to false, as defined below, the
-titles of the flows of an agentflow diagram with the exceptions below, the types
-of the attributes of an ER diagram, the texts of a sequence diagram (the
-messages, notes, blocks, boxes, and descriptions after `as`; a run of tabs alone
-in one that mermaid.js wraps stays as written, as defined below), the labels,
-technologies, types, and descriptions among the arguments of a C4 diagram, the
-items and the labels of the transitions of a Cynefin diagram, the tags of a
-gitGraph, the literals of an ishikawa diagram, the labels of the fields of a
-packet diagram that are written with a single position or with a range whose two
-ends are the same and that has only whitespace and the `-` between them (`0-0`,
-which is printed as the position alone), the labels of the `set` and `union`
-statements of a Venn diagram, the links of a Wardley map, the names of a
-treemap, and the strings and special sequences of a railroad diagram. A string
-of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
+diagram type (see [Title](./eventmodeling.md#title)), and the texts that these
+diagram types draw without the runs: the labels of the groups and services and
+the icon texts of an architecture diagram, the labels of a quadrant chart and a
+radar chart, the shape labels, other than those of block arrows, of a block
+diagram whose settings do not set `flowchart.htmlLabels` to false, as defined
+below, the titles of the flows of an agentflow diagram with the exceptions
+below, the types of the attributes of an ER diagram, the texts of a sequence
+diagram (the messages, notes, blocks, boxes, and descriptions after `as`; a run
+of tabs alone in one that mermaid.js wraps stays as written, as defined below),
+the labels, technologies, types, and descriptions among the arguments of a C4
+diagram, the items and the labels of the transitions of a Cynefin diagram, the
+tags of a gitGraph, the literals of an ishikawa diagram, the labels of the
+fields of a packet diagram that are written with a single position or with a
+range whose two ends are the same and that has only whitespace and the `-`
+between them (`0-0`, which is printed as the position alone), the labels of the
+`set` and `union` statements of a Venn diagram, the links of a Wardley map, the
+names of a treemap, and the strings and special sequences of a railroad diagram.
+A string of spaces and tabs only is printed as one space: `["   "]` is printed
+`[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -17348,7 +17348,7 @@ xychart/empty-description-blocks/empty-block-directive-braces]
 
 [test: accessibility blocks: state text-with-ls-kept]
 
-- The diagram is an event modeling diagram, whose description stays as written
+- The diagram is an event modeling diagram, whose description keeps its block
   (see [Description blocks](./eventmodeling.md#description-blocks)), or an
   ishikawa diagram, whose form stays as written because changing `accDescr {a}`
   to `accDescr: a` changes the drawing in every version that counts (see
@@ -18687,9 +18687,9 @@ before a directive before the `{`, the lines are kept for that `;`, and no line
 break is added. A grammar that reads only spaces and tabs between `accDescr` and
 the `:` cannot keep that line break there, so in architecture, cynefin,
 gitGraph, info, packet, pie, radar, railroad, treemap, treeView, use case, and
-wardley diagrams the block stays as written, as every such block does in
-eventmodeling. The others keep the line break, a state diagram with the braces
-and the rest in the `:` form: in a flowchart,
+wardley diagrams the block stays as written, as the part from `accDescr` to the
+`{` of every such block does in eventmodeling. The others keep the line break, a
+state diagram with the braces and the rest in the `:` form: in a flowchart,
 `A["style:#x;"];; accDescr %%{x}%%` with `%%{y}%% { D; }` on the next line is
 printed with `%%{y}%%: D;` as the second line.
 
@@ -26236,12 +26236,14 @@ eventmodeling/indentation/data-declaration-column-one] [fixture:
 eventmodeling/indentation/note-column-one]
 
 Common EM terminals retain keyword, delimiter and leading ASCII padding as
-values. Preserve their complete source and preceding interval, including across
-global directives and selected semicolons. Ordinary accessibility spacing and
-shared description-block compaction do not apply, since compacting a
-whitespace-only description changes the accessible text: even a whitespace-only
-description keeps its interior (see
-[Description blocks](./eventmodeling.md#description-blocks)). Common statements
+values. Preserve their source and preceding interval, apart from what
+[Accessibility lines](./eventmodeling.md#accessibility-lines) and
+[Description blocks](./eventmodeling.md#description-blocks) change, including
+across global directives and selected semicolons. Shared description-block
+compaction does not apply, since compacting a whitespace-only description
+changes the accessible text: a whitespace-only description keeps its interior,
+and another block has the form of
+[Description blocks](./eventmodeling.md#description-blocks). Common statements
 can depend on their original connection to the header, a preceding statement or
 a consumed LF; putting them on ordinary body lines can reject input. Required
 identifier `title` likewise keeps its successful LF or hidden boundary, because
@@ -26263,14 +26265,17 @@ Eventmodeling keeps comment lines in its Db unless the source is longer than
 `maxTextSize`, 50000 UTF-16 code units by default. At normal size a `%%` comment
 line inside a data block, a note, a description block, a slash block comment or
 a hidden form is part of that text and stays as written, apart from the
-permitted block-body margin adjustment and, in the body of a note or of an
-unread `data` block, the spaces and tabs at the ends of the lines (see
-[Data blocks](./eventmodeling.md#data-blocks)). At or above 50000 normalized
-units after frontmatter and directive removal, retain the complete diagram text
-and ending. Below it, ordinary layout is applied only if its planned measurement
-stays strictly below 50000; adding body indentation across the limit changes the
-drawing (see [Default size branches](./eventmodeling.md#default-size-branches)),
-and the final line break stays within the same limit.
+permitted block-body margin adjustment, in the body of a note or of an unread
+`data` block, the spaces and tabs at the ends of the lines (see
+[Data blocks](./eventmodeling.md#data-blocks)), and, in a description block, the
+runs of whitespace that
+[Description blocks](./eventmodeling.md#description-blocks) replaces. At or
+above 50000 normalized units after frontmatter and directive removal, retain the
+complete diagram text and ending. Below it, ordinary layout is applied only if
+its planned measurement stays strictly below 50000; adding body indentation
+across the limit changes the drawing (see
+[Default size branches](./eventmodeling.md#default-size-branches)), and the
+final line break stays within the same limit.
 
 [fixture: eventmodeling/default-size-branches/size-utf16-surrogate] [fixture:
 eventmodeling/default-size-branches/size-preserving-to-fallback-unsafe]
@@ -26297,10 +26302,13 @@ the one after a `}` that [Lines that hold a `;`](#lines-that-hold-a-) drops. A
 segment that holds a kept `;` is formatted as anywhere else, except where
 formatting could change which `;` the line rule ignores (see
 [Semicolons](./eventmodeling.md#semicolons)); value-owned padding remains
-written. There are no grammatical semicolons, so a style/classDef word alone
-does not freeze the entire line. A directive within a printed line is printed as
-under [Directives](./flowchart.md#directives); when units split, the directive
-moves with the following unit, except where
+written, apart from what
+[Accessibility lines](./eventmodeling.md#accessibility-lines) and
+[Description blocks](./eventmodeling.md#description-blocks) change. There are no
+grammatical semicolons, so a style/classDef word alone does not freeze the
+entire line. A directive within a printed line is printed as under
+[Directives](./flowchart.md#directives); when units split, the directive moves
+with the following unit, except where
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
 it on a line of its own. Common-value intervals override this ordinary
 placement. Comments keep their marks and contents; native line comments include

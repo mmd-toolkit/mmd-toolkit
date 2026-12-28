@@ -61,7 +61,7 @@ export const eventmodelingCases: readonly EventmodelingCase[] = [
       "eventmodeling accDescr {a\rb}\rtf 01 evt Alpha [[D]]\rdata D {\rx\r}\r",
     options: {},
     output:
-      "eventmodeling accDescr {a\nb}\ntf 01 evt Alpha [[D]]\ndata D {\n  x\n}\n",
+      "eventmodeling accDescr {a\n  b}\ntf 01 evt Alpha [[D]]\ndata D {\n  x\n}\n",
   },
   {
     name: "eventmodeling/line-terminators-and-unicode/crlf-block-and-common-to-lf",

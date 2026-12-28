@@ -37,11 +37,15 @@ import {
 } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
-import { findLineFeedAfterDirective } from "./kept-lines.ts"
+import {
+  findLineFeedAfterDirective,
+  joiningChangesIgnoredSemicolon,
+} from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { touchingDirectiveEdits } from "./statement-rules.ts"
 import { collapseRunEdits } from "./text-runs.ts"
 import {
+  findDirectiveRangeAt,
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
@@ -169,10 +173,20 @@ function layoutCommonStatement(
     ReturnType<typeof classifyEventmodelingStatement>,
     { kind: "common" }
   >["statement"],
+  options: ParserOptions<MermaidAst>,
 ): AtomLayout {
   const [start, end] = statement.range
   const atoms: Atom[] = [{ start, end }]
-  if (
+  if (statement.type === "EventmodelingAccDescrBlockStatement") {
+    const text = formatDescriptionBlock(
+      source,
+      start,
+      end,
+      options.useTabs ? "\t" : " ".repeat(options.tabWidth),
+    )
+    if (text !== source.text.slice(start, end))
+      atoms[0] = { start, end, doc: utils.replaceEndOfLine(text) }
+  } else if (
     statement.type === "EventmodelingTitleStatement" ||
     statement.type === "EventmodelingAccDescrStatement"
   ) {
@@ -223,6 +237,81 @@ function layoutCommonStatement(
 }
 
 /**
+ * An `accDescr { }` block with its lines one level inside, one blank line at
+ * most between them, and its spaces and tabs inside a line as one space. A run
+ * of whitespace is replaced only by another run, never written or dropped:
+ * mermaid.js reads the keyword and the braces into the description, which a
+ * browser reads with each run as one space. A block without text stays as
+ * written (docs/eventmodeling.md, Description blocks).
+ */
+function formatDescriptionBlock(
+  source: Source,
+  start: number,
+  end: number,
+  indent: string,
+): string {
+  const { text } = source
+  // The brace of the block, not one of a directive before it.
+  let open = start
+  while (open < end && text[open] !== "{") {
+    open = findDirectiveRangeAt(source, open)?.[1] ?? open + 1
+  }
+  let body = open + 1
+  while (body < end - 1 && isWhitespace(text[body])) body++
+  if (body === end - 1) return text.slice(start, end)
+
+  // Between the keyword and the brace, a directive keeps the whole of it as
+  // written, and so do line breaks whose removal would change which `;` the
+  // line rule ignores.
+  const keepsHead =
+    text.slice(start, open).includes("%%{") ||
+    joiningChangesIgnoredSemicolon(source, start, open + 1)
+  let result = keepsHead ? text.slice(start, open) : ""
+  for (let position = keepsHead ? open : start; position < end;) {
+    const directive = findDirectiveRangeAt(source, position)
+    let stop = directive === undefined ? position : directive[1]
+    while (stop < end && isDescriptionSpace(text[stop])) stop++
+    if (directive !== undefined) {
+      result += text.slice(position, directive[1])
+      position = directive[1]
+    } else if (stop === position) {
+      result += text[position]
+      position++
+    } else {
+      result += spaceOfDescription(
+        text.slice(position, stop),
+        position === open + 1,
+        stop === end - 1,
+        position <= open,
+        indent,
+      )
+      position = stop
+    }
+  }
+  return result
+}
+
+/** A character that `formatDescriptionBlock` may replace. */
+function isDescriptionSpace(character: string): boolean {
+  return character === " " || character === "\t" || character === "\n"
+}
+
+/** The form of one run of whitespace of an `accDescr { }` block. */
+function spaceOfDescription(
+  run: string,
+  opensBody: boolean,
+  closesBody: boolean,
+  beforeBody: boolean,
+  indent: string,
+): string {
+  const firstBreak = run.indexOf("\n")
+  if (beforeBody || firstBreak === -1) return " "
+  if (closesBody) return "\n"
+  const blank = !opensBody && run.includes("\n", firstBreak + 1)
+  return (blank ? "\n\n" : "\n") + indent
+}
+
+/**
  * Common EM terminals include keyword, padding and delimiters in their values;
  * none can use ordinary accessibility layout or description compaction
  * (diagrams/eventmodeling.md, Common statements; docs/eventmodeling.md,
@@ -237,7 +326,7 @@ export function layoutEventmodelingStatement(
   const selected = classifyEventmodelingStatement(statement)
   switch (selected.kind) {
     case "common":
-      return layoutCommonStatement(source, selected.statement)
+      return layoutCommonStatement(source, selected.statement, options)
     case "hidden":
       return keptAsWritten(start, end)
     case "gwt": {
