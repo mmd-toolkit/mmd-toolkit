@@ -28,6 +28,7 @@ import { separatorEndsTildeWord } from "./er-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
+  holdsSeparatorTheLineRuleNeeds,
   findJoiningRegionEndInLine,
   isPlainPartOfLine,
   keepsLineSemicolons,
@@ -2470,6 +2471,7 @@ export function printBlock<Statement extends Positioned>(
         endsWithWhitespace: false,
         ...itemLineFacts(directiveLine, false, true),
       })
+    const statementIndentation = rules.writtenIndentationOf?.(statement)
     pushLine({
       ...line,
       ...(directiveLine === null ? writtenBreak : {}),
@@ -2488,7 +2490,9 @@ export function printBlock<Statement extends Positioned>(
                 rules.keptIndentationOf?.(statement) ??
                 source.text.slice(lineStart, start),
             }
-          : {}),
+          : statementIndentation === undefined
+            ? {}
+            : { writtenIndentation: statementIndentation }),
     })
     stretchEndsWithComment = endsWithComment(stretch.end)
     next = nextAfter(stretch)
@@ -2861,6 +2865,8 @@ export function printInlineGap(
 ): Doc {
   const keptTo = keptEnd?.(start, end)
   if (keptTo !== undefined && keptTo > start && end <= keptTo)
+    return printAsWritten(source, start, end)
+  if (holdsSeparatorTheLineRuleNeeds(source, start, end))
     return printAsWritten(source, start, end)
   if (start >= end)
     return (ordinaryRule === "space" || ordinaryRule === "single") &&

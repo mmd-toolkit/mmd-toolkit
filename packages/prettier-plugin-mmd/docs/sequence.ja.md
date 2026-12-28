@@ -1241,10 +1241,10 @@ mermaid.js は、`A ->> + %% c` と次の行の `B: a` を拒否するからで�
 [fixture: arrow-spacing/touching-between-semicolons]
 [fixture: arrow-spacing/touching-after-blank-lines]
 
-mermaid.js の行の規則が `;` を無視する行は、
-[1 行に 1 文](#1-行に-1-文)に従います。
+mermaid.js の行の規則が `;` を無視する行も、これらの規則に従い、
+`;` を残します（[1 行に 1 文](#1-行に-1-文)）。
 `A ->> + B: style:#x;` は `A ->> +B: style:#x;` になり、
-`A () ->> () B: style:#x;;` は書かれたままです。
+`Note over A , B: style:#x;;` は `Note over A, B: style:#x;;` になります。
 
 [fixture: arrow-spacing/touching-with-ignored-semicolon]
 
@@ -2914,10 +2914,13 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: class keeps U+2029 and the semicolon of accTitle]
 
 - 行の規則が無視する `;` と、その後に U+2028 か U+2029 がある行。
-  行の規則は、文字の手前までを行として読むので、その行を書かれたまま残します。
+  行の規則は、文字の手前までを行として読むので、その行は `;` を残し、
+  文字の代わりに空白を置くと規則が無視する `;` が変わる所では、
+  文字を周りの空白ごと残します。
+  行の文は整形します。
   ダイアグラムコメントの中の `;` はコメントの一部で、
   コメントを書かれたまま残し、行のほかの部分は整形します。
-  文字の後の改行に続く次の行の `;` も、書かれたまま残します。
+  文字の後の改行に続く次の行の `;` も残します。
   `participant Z@{ "style": "x:#y" };`、U+2028、改行、`;`、続く文は、
   対象にする版の一部が受理し、その版は、
   続く文があって 2 つ目の `;` がない同じテキストを拒否します（詳しくは
@@ -2940,11 +2943,16 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: a `;` after U+2028 at the end of the text of a box]
   [test: a `;` after U+2028 at the end of a title]
 
-`;` を落とすと、行の終わりか、行の規則が無視する `;` が変わる行は、
-書かれたまま印字します。
+`;` を落とすと行の終わりか、行の規則が無視する `;` が変わる行は、
+どの `;` も残します。
 閉じていないディレクティブの後の `;`、別の `;` に接する無視される `;`、
 U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照）。
+その行の文は、ほかの行と同じように整形し、1 行に残します。
+`participant C %%{wrap foo ;   participant   D` は
+`participant C %%{wrap foo ; participant D` になります。
+無視される `;` の後の U+2028 と U+2029 は、
+代わりに空白を置くと規則が無視する `;` が変わる所では、周りの空白ごと残ります。
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-06349fee]
 [corpus fixture: sequence/ignored-semicolon-then-separator-line-15c6520f]
@@ -3012,7 +3020,7 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 [test: U+2028 after a directive that touches an `end`]
 
 そのようなディレクティブの後にある、行の規則が無視する `;` は、
-行を書いたまま印字するときを除いて取り除き、
+別の `;` に接するときと、行を書いたまま印字するときを除いて取り除き、
 ディレクティブの前には同じように空白を置きます。
 独立した行に移る `end` の後では、`end%%{x}%%;` を `end %%{x}%%` と印字します。
 
@@ -3341,6 +3349,7 @@ box やブロックの中の文が `end` の前にある場合が当たります
 [fixture: multi-line-values/data-use-tabs-statement-before-end-moved]
 [fixture: multi-line-values/data-use-tabs-directive-continuation-moved]
 [fixture: multi-line-values/data-use-tabs-after-end-on-line]
+[fixture: multi-line-values/data-use-tabs-semicolon-on-line]
 [fixture: multi-line-values/data-zero-and-shallow]
 [fixture: multi-line-values/data-deep-inline-closer]
 [fixture: multi-line-values/data-block-in-block-indented]
@@ -3555,7 +3564,8 @@ Prettier は、ブロックを閉じる行を、それを開く行の段に印�
 - 参加者のデータブロックの内容。
 - 数の形か `title` の綴りの送り元に、矢印が接していること。
 - キーワードと本文の間に注釈があるタイトル。
-- セミコロン行かコメントで結合される領域の保護対象の文。
+- コメントで結合される領域の保護対象の文。
+- 文を 1 行に残す行の `;`。
   データブロックを持つ participant の行で `;` がつなぐ文は、
   分けると拒否されます。
   詳しくは

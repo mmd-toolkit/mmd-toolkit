@@ -5819,6 +5819,7 @@ mermaid.js は単独行の `}` の前のタブを受理しますが、
 [fixture: data-blocks/use-tabs-directive-before-on-line]
 [fixture: data-blocks/use-tabs-not-first-on-line]
 [fixture: data-blocks/use-tabs-two-statements-before]
+[fixture: data-blocks/use-tabs-semicolon-kept-line]
 
 行頭に書かれた空白は、その行の最初にあるものの字下げです。
 最初にあるものはその行から始まるディレクティブの後ろで決め、

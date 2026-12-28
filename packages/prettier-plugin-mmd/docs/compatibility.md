@@ -20045,11 +20045,14 @@ ignores (see [Lines that hold a `;`](#lines-that-hold-a-)), which `;` that is.
 The rule removes the `;` from the text before mermaid.js reads it, and a
 directive that is not closed ends where the scan of the specification's
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is) ends,
-which a `;` after it changes. A line is printed as written, with its statements
-on it, in every diagram type that can drop a `;` on it, when dropping one would
-change one of those two things. An ishikawa diagram and the `accTitle:` and
-`accDescr:` lines of a use case diagram never drop a `;`, and keep a line as
-written only where an item below says so. That is the case on a line that holds
+which a `;` after it changes. A line keeps each `;`, with its statements on it,
+in every diagram type that can drop a `;` on it, when dropping one would change
+one of those two things. A sequence diagram formats the statements of such a
+line (see [Statements one per line](./sequence.md#statements-one-per-line)), and
+the other diagram types print the line as written. An ishikawa diagram and the
+`accTitle:` and `accDescr:` lines of a use case diagram never drop a `;`, and
+keep a line as written only where an item below says so. That is the case on a
+line that holds
 
 - a `;` written after the name or the argument of a directive that is not
   closed, with only whitespace between them, where the text without the `;` is
@@ -20339,12 +20342,12 @@ space in place of the U+2029 it is rejected.
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-5689c99a]
 
-The same holds for a `;` that the line rule ignores and, after it, a U+2028 or
-U+2029, and the `;` that ends the statement may stand on a later line: the line
-is printed as written to the last of those `;`.
-`participant Z@{ "style": "x:#y" };`, U+2028, a line break, and `;` is accepted,
-and without the second `;` the whitespace at the end of the line hides the line
-break, and it is rejected.
+After a `;` that the line rule ignores and a U+2028 or U+2029, the `;` that ends
+the statement may stand on a later line. The statements there are formatted, and
+the gap that holds the character stays as written where a space in its place
+would change which `;` the rule ignores. `participant Z@{ "style": "x:#y" };`,
+U+2028, a line break, and `;` is accepted, and without the second `;` the
+whitespace at the end of the line hides the line break, and it is rejected.
 
 [corpus fixture: sequence/ignored-semicolon-then-separator-line-1902f8c5]
 

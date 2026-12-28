@@ -4056,6 +4056,37 @@ export function changesIgnoredSemicolonsWithout(
   )
 }
 
+/**
+ * Whether `[start, end)` holds a U+2028 or U+2029 in whose place spaces change
+ * which `;` of the line the line rule of mermaid.js ignores: the character ends
+ * what the rule reads, so without it the rule can take another `;`, or one
+ * where it took none. The characters of a gap are replaced together. A gap that
+ * holds one stays as written (docs/sequence.md, Line separators).
+ */
+export function holdsSeparatorTheLineRuleNeeds(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const edits: TextEdit[] = []
+  for (let offset = start; offset < end; offset++) {
+    if (isLineSeparator(source.text[offset]))
+      edits.push({ range: [offset, offset + 1], replacement: " " })
+  }
+  if (edits.length === 0) return false
+  const first = lineStartOf(source, start)
+  const last = lineEndOf(source, start)
+  if (!source.text.slice(first, last).includes(";")) return false
+  const before = ignoredSemicolonsIn(readSegments(source, first, last))
+  const after = ignoredSemicolonsIn(
+    readSegments(source, first, last, { edits }),
+  )
+  return (
+    after.length !== before.length ||
+    after.some((other) => !before.includes(other))
+  )
+}
+
 /** The segment without the characters at the offsets in `removed`. */
 function withoutOffsets(
   segment: ReadableSegment,

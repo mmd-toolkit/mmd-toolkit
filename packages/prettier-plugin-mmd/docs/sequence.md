@@ -1202,10 +1202,10 @@ Statements separated by a `;` or by an empty line are printed the same way.
 [fixture: arrow-spacing/touching-between-semicolons] [fixture:
 arrow-spacing/touching-after-blank-lines]
 
-A line with a `;` that the line rule of mermaid.js ignores follows
-[Statements one per line](#statements-one-per-line): `A ->> + B: style:#x;` is
-printed `A ->> +B: style:#x;`, while `A () ->> () B: style:#x;;` stays as
-written.
+A line with a `;` that the line rule of mermaid.js ignores follows these rules
+and keeps the `;`, as [Statements one per line](#statements-one-per-line) says:
+`A ->> + B: style:#x;` is printed `A ->> +B: style:#x;`, and
+`Note over A , B: style:#x;;` is printed `Note over A, B: style:#x;;`.
 
 [fixture: arrow-spacing/touching-with-ignored-semicolon]
 
@@ -2853,12 +2853,14 @@ characters as escapes too (see
 
 - On a line that holds a `;` that the line rule ignores and, after it, a U+2028
   or U+2029: the line rule reads the text up to the character as the line, so
-  the line is printed as written. A `;` inside a diagram comment is part of the
-  comment, which is kept as written, and the rest of the line is formatted. A
-  `;` on the next line, after the line break that follows the character, stays
-  as written too: `participant Z@{ "style": "x:#y" };`, U+2028, a line break,
-  and `;`, followed by a statement, is accepted by some of the versions that
-  count, which reject the same text without the second `;` (see
+  the line keeps the `;`, and the character stays, with the whitespace around
+  it, where a space in its place would change which `;` the rule ignores. The
+  statements of the line are formatted. A `;` inside a diagram comment is part
+  of the comment, which is kept as written, and the rest of the line is
+  formatted. A `;` on the next line, after the line break that follows the
+  character, stays too: `participant Z@{ "style": "x:#y" };`, U+2028, a line
+  break, and `;`, followed by a statement, is accepted by some of the versions
+  that count, which reject the same text without the second `;` (see
   [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [test: a `;` after an ignored `;` and U+2029, which the line rule reads as the
@@ -2877,10 +2879,15 @@ characters as escapes too (see
   sequence/kept-semicolon-after-separator-05ce7bd7] [test: a `;` after U+2028 at
   the end of the text of a box] [test: a `;` after U+2028 at the end of a title]
 
-A line that dropping a `;` would change the end of, or the `;` that the line
-rule ignores in, is printed as written: a `;` after a directive that is not
+Where dropping a `;` would change the end of a line or the `;` that the line
+rule ignores, the line keeps each `;`: a `;` after a directive that is not
 closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
-(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Its
+statements are formatted as on any line and stay on it:
+`participant C %%{wrap foo ;   participant   D` is printed
+`participant C %%{wrap foo ; participant D`. A U+2028 or U+2029 after an ignored
+`;` stays, with the whitespace around it, where a space in its place would
+change which `;` the rule ignores.
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-06349fee] [corpus
 fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
@@ -2941,9 +2948,10 @@ directives/line-end-after-a-divider-on-its-own-line-before-a-semicolon-spaced]
 [test: a form feed after a directive that touches an `end`] [test: U+2028 after
 a directive that touches an `end`]
 
-A `;` that the line rule ignores after such a directive is dropped, unless the
-line is printed as written, and the directive has the space all the same: after
-an `end` that goes to a line of its own, `end%%{x}%%;` is printed `end %%{x}%%`.
+A `;` that the line rule ignores after such a directive is dropped, unless it
+stands next to another `;` or the line is printed as written, and the directive
+has the space all the same: after an `end` that goes to a line of its own,
+`end%%{x}%%;` is printed `end %%{x}%%`.
 
 [fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
 statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
@@ -3247,6 +3255,7 @@ multi-line-values/data-use-tabs-section-keyword-moved] [fixture:
 multi-line-values/data-use-tabs-statement-before-end-moved] [fixture:
 multi-line-values/data-use-tabs-directive-continuation-moved] [fixture:
 multi-line-values/data-use-tabs-after-end-on-line] [fixture:
+multi-line-values/data-use-tabs-semicolon-on-line] [fixture:
 multi-line-values/data-zero-and-shallow] [fixture:
 multi-line-values/data-deep-inline-closer] [fixture:
 multi-line-values/data-block-in-block-indented] [fixture:
@@ -3440,9 +3449,10 @@ because changing it would change the diagram or the input would be rejected:
 - the contents of the data block of a participant;
 - that an arrow touches a source spelled as a number or `title`;
 - a title with trivia between its keyword and text;
-- a statement protected by a semicolon line or a joining comment region
-  (statements that a `;` joins on the line of a participant with a data block
-  are rejected when split; see
+- a statement protected by a joining comment region;
+- the `;` of a line that keeps its statements together (statements that a `;`
+  joins on the line of a participant with a data block are rejected when split;
+  see
   [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 
   [fixture: statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]

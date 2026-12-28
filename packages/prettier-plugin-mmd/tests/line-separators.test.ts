@@ -1459,7 +1459,7 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "a `;` after U+2029 after a directive that is not closed",
     "sequenceDiagram\nA->>B: x %%{init: {}\u2029;\nB->>A: y\n",
-    "sequenceDiagram\n  A->>B: x %%{init: {}\u2029;\n  B ->> A: y\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}\u2029;\n  B ->> A: y\n",
   ],
   [
     "U+2028 as the whitespace character after `title`, with a `;` after it",
@@ -1494,17 +1494,27 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "a `;` after an ignored `;` and U+2029, which the line rule reads as the end of its line",
     'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };\u2029;\nA  ->>  B: y\n',
-    'sequenceDiagram\n  participant   Z@{ "style": "x:#y" };\u2029;\n  A ->> B: y\n',
+    'sequenceDiagram\n  participant Z@{ "style": "x:#y" };\u2029;\n  A ->> B: y\n',
   ],
   [
     "a `;` on the next line after an ignored `;` and U+2028, which the line rule reads as the end of its line",
     'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };\u2028\n;\nA  ->>  B: y\n',
-    'sequenceDiagram\n  participant   Z@{ "style": "x:#y" };\u2028\n;\n  A ->> B: y\n',
+    'sequenceDiagram\n  participant Z@{ "style": "x:#y" };\u2028\n;\n  A ->> B: y\n',
+  ],
+  [
+    "U+2028 that the line rule needs where it ignores no `;`",
+    "sequenceDiagram\n  participant style;\u2028participant C as x:#a;%%{a b ;participant D\n",
+    "sequenceDiagram\n  participant style;\u2028participant C as x:#a;%%{a b ;participant D\n",
+  ],
+  [
+    "two separators in one gap that the line rule needs",
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;\u2028\u2029;participant D;participant E\n',
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;\u2028\u2029;participant D;participant E\n',
   ],
   [
     "statements after an ignored `;`, with a U+2029 later on the line",
     'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };participant   B;C\u2029 participant D\nA  ->>  B: y\n',
-    'sequenceDiagram\n  participant   Z@{ "style": "x:#y" };participant   B;C\u2029 participant D\n  A ->> B: y\n',
+    'sequenceDiagram\n  participant Z@{ "style": "x:#y" };participant B;C\u2029 participant D\n  A ->> B: y\n',
   ],
   [
     "U+2028 and spaces at the end of a title",
@@ -1524,12 +1534,12 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 between a participant with style data and a message to title",
     'sequenceDiagram\nparticipant P@{ "style":"x:#y" };\u2028;A->>title:;\nP->>A:ok\n',
-    'sequenceDiagram\n  participant P@{ "style":"x:#y" };\u2028;A->>title:;\n  P ->> A: ok\n',
+    'sequenceDiagram\n  participant P@{ "style":"x:#y" };\u2028;A ->> title:;\n  P ->> A: ok\n',
   ],
   [
     "U+2029 taken by an unclosed directive before a message to title",
     "sequenceDiagram\nA->>B:style:#35;%%{init: {}\u2029;A->>title:;\n# h\nB->>A:y",
-    "sequenceDiagram\n  A->>B:style:#35;%%{init: {}\u2029;A->>title:;\n\n  # h\n  B ->> A: y\n",
+    "sequenceDiagram\n  A ->> B: style:#35;%%{init: {}\u2029;A ->> title:;\n\n  # h\n  B ->> A: y\n",
   ],
   [
     "U+2028 before a comment line after a message to title",
