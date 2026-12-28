@@ -6297,6 +6297,46 @@ radar の図の `axis` のように次の文を同じ行に続けて印字でき
 [fixture: gitgraph/hidden-directives/commit-hidden-run]
 [fixture: gitgraph/header/hidden-before-direction]
 
+形の行で続く次の文、コメント、
+wardley のパイプラインを閉じる `}` の前も同じです。
+ただし、その行で形より前に `;` があるときは、書かれたまま残します。
+
+[fixture: architecture/hidden-forms/statement-after-closing-line-one-space]
+[fixture: cynefin/hidden-forms/statement-after-closing-line-one-space]
+[fixture: eventmodeling/hidden-forms/statement-after-closing-line-one-space]
+[fixture: gitgraph/hidden-yaml/statement-after-closing-line-one-space]
+[fixture: info/hidden-yaml/statement-after-closing-line-one-space]
+[fixture: packet/hidden-yaml/statement-after-closing-line-one-space]
+[fixture: pie/hidden-yaml/statement-after-closing-line-one-space]
+[fixture: radar/hidden-forms/statement-after-closing-line-one-space]
+[fixture: railroad/hidden-forms/statement-after-closing-line-one-space]
+[fixture: wardley/hidden-forms/statement-after-closing-line-one-space]
+[fixture: pie/hidden-yaml/inline-section-padding]
+[fixture: pie/hidden-yaml/inline-two-forms-padding]
+[fixture: pie/hidden-yaml/closing-line-comment-padding]
+[fixture: pie/hidden-directives/inline-section-padding]
+[fixture: pie/hidden-directives/inline-two-forms-padding]
+[fixture: pie/hidden-directives/closing-line-comment-padding]
+[fixture: wardley/hidden-boundaries/pipeline-closing-spaces-two-hidden-forms]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+
+隠れた `---` ブロックを開く行の末尾の空白とタブは行末の空白で、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
+
+[fixture: architecture/hidden-forms/yaml-opening-line-spaces-dropped]
+[fixture: cynefin/hidden-forms/yaml-opening-line-spaces-dropped]
+[fixture: eventmodeling/hidden-forms/yaml-opening-line-spaces-dropped]
+[fixture: gitgraph/hidden-yaml/yaml-opening-line-spaces-dropped]
+[fixture: info/hidden-yaml/yaml-opening-line-spaces-dropped]
+[fixture: packet/hidden-yaml/yaml-opening-line-spaces-dropped]
+[fixture: pie/hidden-yaml/yaml-opening-line-spaces-dropped]
+[fixture: radar/hidden-forms/yaml-opening-line-spaces-dropped]
+[fixture: railroad/hidden-forms/yaml-opening-line-spaces-dropped]
+[fixture: wardley/hidden-forms/yaml-opening-line-spaces-dropped]
+[fixture: pie/hidden-yaml/yaml-padding]
+[fixture: info/hidden-yaml/yaml-opener-padding]
+[fixture: packet/hidden-yaml/yaml-body]
+
 railroad の文、radar の図の axis、curve、オプション、cynefin の図の領域と項目、
 eventmodeling の図のフレーム、モデルのエンティティ、`gwt` 文、
 アクセシビリティのブロックは、改行を必要としません。
@@ -15262,8 +15302,24 @@ Prettier の `singleQuote` オプションは読みません。
 [fixture: usecase/labels/label-quote-rewrite-one-form]
 [fixture: wardley/names-and-quotes/name-quotes-empty]
 
-テキストに `'`、`"`、バックスラッシュ、改行、U+2028、U+2029、バッククォート、
-`&`、`#`、`<` を含む文字列は、書かれたまま残します。
+バックスラッシュを含む文字列も `"` で囲んで印字します。
+mermaid.js は、バックスラッシュをどちらの引用符の間でも同じに読むからです。
+
+[fixture: cynefin/strings/backslash-quotes-one-form]
+[fixture: gitgraph/quotes/backslash-quotes-one-form]
+[fixture: packet/quotes/backslash-quotes-one-form]
+[fixture: pie/labels/backslash-quotes-one-form]
+[fixture: radar/quotes/backslash-quotes-one-form]
+[fixture: railroad/quotes/ir-backslash-quotes-one-form]
+[fixture: railroad/quotes/ebnf-backslash-quotes-one-form]
+[fixture: railroad/quotes/peg-backslash-quotes-one-form]
+[fixture: treeview/names/backslash-quotes-one-form]
+[fixture: treemap/names/backslash-quotes-one-form]
+[fixture: usecase/labels/backslash-quotes-one-form]
+[fixture: wardley/names-and-quotes/backslash-quotes-one-form]
+
+テキストに `'`、`"`、改行、U+2028、U+2029、バッククォート、`&`、`#`、
+`<` を含む文字列は、書かれたまま残します。
 `"` の間でエスケープが必要になるか、
 mermaid.js が別の読み方をする文字（`#35;` などのエンティティ、HTML、
 Markdown 文字列）を含むからです。
@@ -18854,6 +18910,7 @@ ER 図では、`~` の語が改行を越えて伸びる所で、
 [fixture: architecture/description-blocks/line-break-between-directives-before-the-brace]
 [fixture: radar/description-blocks/line-break-between-directives-before-the-brace]
 [fixture: pie/description-blocks/line-break-between-directives-before-the-brace]
+[fixture: pie/header/flag-line-break-after-directive-joined]
 [fixture: gitgraph/title-and-common-values/line-break-between-directives-before-the-brace]
 [test: an accDescr block, U+2028 and a line break between directives]
 [test: architecture/description-blocks/keyword-u2028-before-directive]

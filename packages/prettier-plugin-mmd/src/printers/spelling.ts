@@ -300,7 +300,7 @@ function numberFormOf(
 }
 
 /** The characters in a string that another reading of it could use. */
-const quoteSensitive = "'\"\\\n\r\u2028\u2029`&#<"
+const quoteSensitive = "'\"\n\r\u2028\u2029`&#<"
 
 interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
@@ -325,6 +325,18 @@ function doubleQuoted(text: string): string | undefined {
   return [...content].some((character) => quoteSensitive.includes(character))
     ? undefined
     : `"${content}"`
+}
+
+/**
+ * A hidden YAML block without the spaces and tabs at the end of the line that
+ * opens it (docs/compatibility.md, Spaces and tabs after a hidden form).
+ */
+function withoutOpeningPadding(text: string): string {
+  let end = 3
+  while (text[end] === " " || text[end] === "\t") end++
+  return text[end] === "\n" || text[end] === "\r"
+    ? `---${text.slice(end)}`
+    : text
 }
 
 /** The fields of the statements of a Wardley map that hold a name. */
@@ -869,6 +881,10 @@ function findTokenRespellings(
   // The label of a flow of a Wardley map is between `'` only (`+'moving'>`).
   const arrows: Range[] = []
   collectRanges(source.root, (name) => name === "WardleyArrow", arrows)
+  // The hidden forms, whose `---` lines that open a YAML block stay without the
+  // spaces and tabs at their ends.
+  const hidden: Range[] = []
+  collectRanges(source.root, (name) => name.endsWith("IgnoredText"), hidden)
   tokens.forEach((token, index) => {
     const text = source.text.slice(...token.range)
     let respelled: string | undefined
@@ -934,6 +950,13 @@ function findTokenRespellings(
       respelled = names.has(token.range[0])
         ? doubleQuotedName(text)
         : doubleQuoted(text)
+    } else if (
+      text.startsWith("---") &&
+      hidden.some(
+        ([from, to]) => from <= token.range[0] && token.range[1] <= to,
+      )
+    ) {
+      respelled = withoutOpeningPadding(text)
     }
     if (respelled !== undefined && respelled !== text) {
       found.set(token.range[0], { end: token.range[1], text: respelled })

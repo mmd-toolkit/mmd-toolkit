@@ -6246,6 +6246,46 @@ touching: `chaotic --> %%{!x}%%   confusion` is printed
 gitgraph/hidden-directives/commit-hidden-run] [fixture:
 gitgraph/header/hidden-before-direction]
 
+The same holds before the next statement, a comment, or the `}` of a wardley
+pipeline on the line of the form, where no `;` stands before the form on that
+line; after such a `;` they stay as written.
+
+[fixture: architecture/hidden-forms/statement-after-closing-line-one-space]
+[fixture: cynefin/hidden-forms/statement-after-closing-line-one-space] [fixture:
+eventmodeling/hidden-forms/statement-after-closing-line-one-space] [fixture:
+gitgraph/hidden-yaml/statement-after-closing-line-one-space] [fixture:
+info/hidden-yaml/statement-after-closing-line-one-space] [fixture:
+packet/hidden-yaml/statement-after-closing-line-one-space] [fixture:
+pie/hidden-yaml/statement-after-closing-line-one-space] [fixture:
+radar/hidden-forms/statement-after-closing-line-one-space] [fixture:
+railroad/hidden-forms/statement-after-closing-line-one-space] [fixture:
+wardley/hidden-forms/statement-after-closing-line-one-space] [fixture:
+pie/hidden-yaml/inline-section-padding] [fixture:
+pie/hidden-yaml/inline-two-forms-padding] [fixture:
+pie/hidden-yaml/closing-line-comment-padding] [fixture:
+pie/hidden-directives/inline-section-padding] [fixture:
+pie/hidden-directives/inline-two-forms-padding] [fixture:
+pie/hidden-directives/closing-line-comment-padding] [fixture:
+wardley/hidden-boundaries/pipeline-closing-spaces-two-hidden-forms] [fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+
+The spaces and tabs at the end of the line that opens a hidden `---` block are
+whitespace at the end of a line, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out.
+
+[fixture: architecture/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
+cynefin/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
+eventmodeling/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
+gitgraph/hidden-yaml/yaml-opening-line-spaces-dropped] [fixture:
+info/hidden-yaml/yaml-opening-line-spaces-dropped] [fixture:
+packet/hidden-yaml/yaml-opening-line-spaces-dropped] [fixture:
+pie/hidden-yaml/yaml-opening-line-spaces-dropped] [fixture:
+radar/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
+railroad/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
+wardley/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
+pie/hidden-yaml/yaml-padding] [fixture: info/hidden-yaml/yaml-opener-padding]
+[fixture: packet/hidden-yaml/yaml-body]
+
 A railroad statement, an axis, a curve, and an option of a radar chart, a domain
 and an item of a cynefin chart, and a frame, a model entity, a `gwt` statement,
 and an accessibility block of an eventmodeling diagram need no line feed.
@@ -15160,10 +15200,26 @@ railroad/quotes/peg-empty-and-text] [fixture: treeview/names/name-empty]
 [fixture: usecase/labels/label-quote-rewrite-one-form] [fixture:
 wardley/names-and-quotes/name-quotes-empty]
 
-A string whose text holds a `'`, a `"`, a backslash, a line break, U+2028,
-U+2029, a backquote, `&`, `#`, or `<` stays as written: it would need an escape
-between `"`, or it holds a character that mermaid.js reads in a second way (an
-entity such as `#35;`, HTML, a Markdown string). The names of a Wardley map stay
+A backslash does not keep a string between `'`: mermaid.js reads it the same
+between either quote mark.
+
+[fixture: cynefin/strings/backslash-quotes-one-form] [fixture:
+gitgraph/quotes/backslash-quotes-one-form] [fixture:
+packet/quotes/backslash-quotes-one-form] [fixture:
+pie/labels/backslash-quotes-one-form] [fixture:
+radar/quotes/backslash-quotes-one-form] [fixture:
+railroad/quotes/ir-backslash-quotes-one-form] [fixture:
+railroad/quotes/ebnf-backslash-quotes-one-form] [fixture:
+railroad/quotes/peg-backslash-quotes-one-form] [fixture:
+treeview/names/backslash-quotes-one-form] [fixture:
+treemap/names/backslash-quotes-one-form] [fixture:
+usecase/labels/backslash-quotes-one-form] [fixture:
+wardley/names-and-quotes/backslash-quotes-one-form]
+
+A string whose text holds a `'`, a `"`, a line break, U+2028, U+2029, a
+backquote, `&`, `#`, or `<` stays as written: it would need an escape between
+`"`, or it holds a character that mermaid.js reads in a second way (an entity
+such as `#35;`, HTML, a Markdown string). The names of a Wardley map stay
 between `'` in fewer cases, which
 [Names and quotes](./wardley.md#names-and-quotes) gives. The label of a Wardley
 flow (`+'moving'>`) stays between `'`. Every version that counts rejects
@@ -18720,7 +18776,7 @@ architecture/description-blocks/line-break-between-directives-before-the-brace]
 [fixture:
 radar/description-blocks/line-break-between-directives-before-the-brace]
 [fixture: pie/description-blocks/line-break-between-directives-before-the-brace]
-[fixture:
+[fixture: pie/header/flag-line-break-after-directive-joined] [fixture:
 gitgraph/title-and-common-values/line-break-between-directives-before-the-brace]
 [test: an accDescr block, U+2028 and a line break between directives] [test:
 architecture/description-blocks/keyword-u2028-before-directive] [test: an

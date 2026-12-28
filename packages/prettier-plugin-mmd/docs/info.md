@@ -445,8 +445,11 @@ info
 ### Hidden yaml
 
 Keep yaml-block InfoIgnoredText as its complete source span at its owner:
-textBeforeHeader, textBeforeShowInfo, body or textAfter. Preserve consumed LF
-outside the range, and the closing padding where a statement needs it (see
+textBeforeHeader, textBeforeShowInfo, body or textAfter. The spaces and tabs at
+the end of the line that opens a hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Preserve consumed LF outside the range, and the closing padding where a
+statement needs it (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)):
 deleting required boundaries can remove EOL and reject the next statement.
 Exterior spare LF and edge blanks follow [Blank lines](#blank-lines). Never

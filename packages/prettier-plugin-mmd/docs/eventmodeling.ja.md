@@ -1493,6 +1493,9 @@ eventmodeling accDescr
 ### Hidden forms
 
 `IgnoredText` は AST の所有ノードごとに原文の範囲から 1 回印字します。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 見出し前・本文、必須・任意の名前付きの隙間、修飾名の末尾、tag、
 GWT 節・項目の隙間を保ちます。
 保持 YAML と図固有の `DIRECTIVE` を設定として解釈しません。

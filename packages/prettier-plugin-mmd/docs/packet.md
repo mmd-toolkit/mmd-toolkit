@@ -283,8 +283,8 @@ packet
 Keep complete StringLiteral source spans with empty labels and escapes, apart
 from the runs of spaces and tabs that are printed as one space (see
 [Label content](#label-content)); a string between `'` is printed between `"`,
-unless its text holds a `'`, a `"`, a backslash, a line break, U+2028, U+2029, a
-backquote, `&`, `#`, or `<` (see
+unless its text holds a `'`, a `"`, a line break, U+2028, U+2029, a backquote,
+`&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -804,6 +804,9 @@ packet
 
 Keep every yaml-block PacketIgnoredText once at its
 textBeforeHeader/body/named-gap/textAfter owner, as its complete source span.
+The spaces and tabs at the end of the line that opens a hidden `---` block are
+left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Preserve consumed LF outside the range, and the closing padding where a
 statement needs it (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)):
