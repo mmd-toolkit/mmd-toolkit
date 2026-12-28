@@ -734,8 +734,9 @@ single line.
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted]
 
-Keep protected header/body groups together, because moving a trigger can change
-semicolon selection and acceptance. Both style/classDef passes, case and
+The header and the first statement stay on one line where a line break between
+them would change which `;` the line rule ignores, because moving a trigger can
+change semicolon selection and acceptance. Both style/classDef passes, case and
 colon/hash whitespace, Unicode segment bounds and directive-rejoined triggers
 keep their reading. A semicolon is not a general info statement separator.
 

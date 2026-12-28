@@ -9,7 +9,7 @@ Code:
   2 |   accDescr {}
     |   ^~~~~~~~~~~ [1]
   3 |   axis A, B, C
-  4 |   curve sales{1, 2, 3}
+  4 |   curve sales {1, 2, 3}
   5 |
 
 [1] mermaid.js sets an empty description from this empty `accDescr` block, replacing any earlier description.
@@ -18,7 +18,7 @@ Code:
         Output:
           1 | radar-beta
           2 |   axis A, B, C
-          3 |   curve sales{1, 2, 3}
+          3 |   curve sales {1, 2, 3}
           4 |
 ---
 

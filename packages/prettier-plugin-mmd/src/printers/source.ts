@@ -88,6 +88,11 @@ export interface Source {
   }
   /** Whether the header colon stays, as the printed line decides. */
   readonly keepsHeaderColon?: boolean
+  /**
+   * Whether a `;` on the line of the header leaves the first statement there,
+   * since a line break would leave the header word joined to what follows.
+   */
+  readonly keepsHeaderLineWhole?: boolean
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**
@@ -170,7 +175,9 @@ export interface JoiningRegion {
    * Whether the lexer reads anything after the region, wherever it stands, to be
    * joined to what comes before (see `findReadEnd`). False also where an empty
    * line follows the region in a diagram type that gives the comment line a line
-   * of its own there (see `diagramBodiesWithOwnCommentLines`).
+   * of its own there (see `diagramBodiesWithOwnCommentLines`), and where what
+   * follows can stand apart from a `#` comment of a state diagram (see
+   * `splitAfterHashComments`).
    * `findCommentRegions` decides it next to `joinsText`, which looks only at
    * the line right after the region.
    */
@@ -615,6 +622,7 @@ function joinCommentFragments(
   text: string,
   root: Root,
   directiveRanges: readonly Range[],
+  apart: ReadonlySet<Comment>,
 ): TriviaComment[] {
   const { comments } = root
 
@@ -641,7 +649,8 @@ function joinCommentFragments(
 
   const joined: TriviaComment[] = []
   for (const [index, comment] of comments.entries()) {
-    if (comment.mark !== null) {
+    // What stands after comment lines that join nothing is not joined either.
+    if (comment.mark !== null || apart.has(comments[index - 1])) {
       joined.push(toTriviaComment(comment))
       continue
     }
@@ -980,6 +989,11 @@ export function commentWithoutDirectives(
 interface CommentRegions {
   readonly all: readonly Range[]
   readonly joining: readonly JoiningRegion[]
+  /**
+   * The comment lines after a `#` comment that join nothing, since what follows
+   * them can stand apart from that comment (see `splitAfterHashComments`).
+   */
+  readonly apart: ReadonlySet<Comment>
 }
 
 /**
@@ -1334,7 +1348,100 @@ function findCommentRegions(
         joinsText: next.joinsText,
       }
   }
-  return { all, joining }
+  const apart = new Set<Comment>()
+  if (root.body.type === "StateDiagram") splitAfterHashComments(joining)
+  return { all, joining, apart }
+
+  /**
+   * A `#` comment is read to the next line feed, so the regions that touch
+   * after one join the next line to it. Where the lines can stand apart, the
+   * comment lines join nothing (docs/state.md, Line separators).
+   */
+  function splitAfterHashComments(found: JoiningRegion[]) {
+    // Where only closed directives and whitespace follow to the end of the text.
+    const readEnd = findReadEnd(
+      text,
+      root.directives
+        .filter((directive) => directive.closed)
+        .map((directive) => directive.range),
+      false,
+    )
+    for (let first = 0; first < found.length;) {
+      let last = first
+      while (found[last + 1]?.start === found[last].end) last++
+      const { comment, start } = found[first]
+      const before =
+        root.comments[
+          findFirstIndex(
+            root.comments,
+            (other) => other.range[0] >= comment.range[0],
+          ) - 1
+        ]
+      if (
+        before?.mark === "#" &&
+        startsReadLine(before.range[0]) &&
+        // Nothing but whitespace and directives stands between it and the
+        // comment lines.
+        holdsOnlyWhitespaceAndDirectives(
+          text,
+          directiveRanges,
+          before.range[1],
+          start,
+        ) &&
+        canStandApart(found[last].end, readEnd)
+      ) {
+        for (let index = first; index <= last; index++) {
+          found[index] = { ...found[index], hasTextAfter: false }
+          apart.add(found[index].comment)
+        }
+      }
+      first = last + 1
+    }
+  }
+
+  /**
+   * Whether only whitespace and directives stand before `offset` on the line
+   * that mermaid.js reads: a U+2028 or U+2029 does not end that line, and a line
+   * break inside a directive is removed with it.
+   */
+  function startsReadLine(offset: number): boolean {
+    let position = offset
+    while (position > 0) {
+      const directive = findCoveringRange(directiveRanges, position - 1)
+      if (directive !== undefined) {
+        position = directive[0]
+        continue
+      }
+      const character = text[position - 1]
+      if (character === "\n" || character === "\r") return true
+      if (!isWhitespace(character)) return false
+      position--
+    }
+    return true
+  }
+
+  /**
+   * Whether what starts at `offset`, the start of a line, can stand apart from
+   * a `#` comment: a `#` comment with no `direction`, `;`, `%%`, U+2028, or
+   * U+2029, or nothing but closed directives and whitespace up to the end of
+   * the text. A line that holds one of them could be read as a direction line or
+   * another statement once it is apart.
+   */
+  function canStandApart(offset: number, readEnd: number): boolean {
+    const lineFeed = text.indexOf("\n", offset)
+    const line = text
+      .slice(offset, lineFeed < 0 ? text.length : lineFeed)
+      .trimStart()
+      .toLowerCase()
+    if (
+      line.startsWith("#") &&
+      ["direction", ";", "%%", "\u2028", "\u2029"].every(
+        (word) => !line.includes(word),
+      )
+    )
+      return true
+    return readEnd <= offset
+  }
 }
 
 /**
@@ -1369,7 +1476,7 @@ function findRemovedRanges(
 }
 
 /** The ranges in source order, with the ranges that overlap or touch merged. */
-function mergeRanges(ranges: readonly Range[]): Range[] {
+export function mergeRanges(ranges: readonly Range[]): Range[] {
   const sorted = [...ranges].sort((a, b) => a[0] - b[0] || b[1] - a[1])
   const merged: Range[] = []
   for (const range of sorted) {
@@ -1438,11 +1545,16 @@ export function createSource(
     extendDirective(text, token, root.directives),
   )
   const directiveRanges = extendedDirectives.map((directive) => directive.range)
-  const comments = joinCommentFragments(text, root, directiveRanges)
-  const commentRanges = comments.map((comment) => comment.range)
   const commentRegions: CommentRegions = keepsCommentLines
-    ? { all: [], joining: [] }
+    ? { all: [], joining: [], apart: new Set() }
     : findCommentRegions(text, root, directiveRanges)
+  const comments = joinCommentFragments(
+    text,
+    root,
+    directiveRanges,
+    commentRegions.apart,
+  )
+  const commentRanges = comments.map((comment) => comment.range)
   const joiningRegions = commentRegions.joining
   const ignoredSemicolons = new Set(
     root.tokens
@@ -1823,7 +1935,7 @@ export function findCommentEndingAt(
  * The directive of the tree that starts at `offset`, if there is one. The
  * directives stand in source order, so a lookup costs no walk over them.
  */
-function findDirectiveStartingAt(
+export function findDirectiveStartingAt(
   source: Source,
   offset: number,
 ): Directive | undefined {

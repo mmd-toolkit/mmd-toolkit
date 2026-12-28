@@ -124,7 +124,8 @@ function findSpacesBeforeDirectives(
  * the width of the step. When the whitespace after the directive is wider than
  * the root's level and the step together, every line stands deeper by the
  * difference, so that the root stands at a column that no step is narrower
- * than.
+ * than. An icon or a class line, whose indentation mermaid.js does not read,
+ * starts at the first column instead.
  */
 function lineBlockRules(
   source: Source,
@@ -150,6 +151,8 @@ function lineBlockRules(
   const leadingRuns = findLeadingDirectiveRuns(source)
   let shift = 0
   for (const [line, run] of leadingRuns) {
+    // The indentation of an icon or a class line is no part of the Db.
+    if (line.type !== "MindmapNode") continue
     shift = Math.max(shift, run.whitespaceAfter - rootWidth - stepOf(line))
   }
   // A root on the header line is printed on a line of its own, also where the
@@ -207,10 +210,13 @@ function lineBlockRules(
       character.repeat(rootPadding + stepOf(line) + shift),
     keptIndentationOf: (line) =>
       character.repeat(
-        rootWidth +
-          shift +
-          stepOf(line) -
-          (leadingRuns.get(line)?.whitespaceAfter ?? 0),
+        Math.max(
+          0,
+          rootWidth +
+            shift +
+            stepOf(line) -
+            (leadingRuns.get(line)?.whitespaceAfter ?? 0),
+        ),
       ),
     // A line that starts with a directive starts there, not at its text, so
     // that the directive stays with the line.

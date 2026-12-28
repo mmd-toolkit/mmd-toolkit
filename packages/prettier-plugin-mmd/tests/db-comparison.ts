@@ -12,11 +12,13 @@ import {
   colorFormDiagramTypes,
 } from "./color-case-differences.ts"
 import { descriptionLineEndDbForFormattingComparison } from "./description-line-end-margins.ts"
+import { descriptionMemberDbForFormattingComparison } from "./description-members.ts"
 import {
   directionStatementDbForFormattingComparison,
   directionStatementDiagramTypes,
 } from "./direction-statement-differences.ts"
 import { eventmodelingDbForFormattingComparison } from "./eventmodeling-data-margins.ts"
+import { eventmodelingDescriptionDbForFormattingComparison } from "./eventmodeling-description-spaces.ts"
 import { eventmodelingSpellingDbForFormattingComparison } from "./eventmodeling-spelling-differences.ts"
 import {
   labelTypeDbForFormattingComparison,
@@ -174,6 +176,10 @@ function restoreDifferences(
       keywordTextDbForFormattingComparison(before, compared, type),
     )
     restored(
+      "eventmodeling.md#description-blocks",
+      eventmodelingDescriptionDbForFormattingComparison(before, compared),
+    )
+    restored(
       "eventmodeling.md#authored-spellings",
       eventmodelingSpellingDbForFormattingComparison(before, compared),
     )
@@ -201,6 +207,15 @@ function restoreDifferences(
       "compatibility.md#directives-at-the-end-of-a-line",
       lineEndDirectiveDbForFormattingComparison(before, compared, beforeSource),
     )
+  restored(
+    "compatibility.md#description-blocks-inside-a-subgraph-or-a-flow",
+    descriptionMemberDbForFormattingComparison(
+      before,
+      compared,
+      beforeSource,
+      afterSource,
+    ),
+  )
   // The line ends come before the runs: a description that lost both is
   // restored to the written text by this function.
   restored(

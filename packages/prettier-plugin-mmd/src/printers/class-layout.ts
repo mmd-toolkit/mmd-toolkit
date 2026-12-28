@@ -427,8 +427,11 @@ export function layoutClassStatement(
     })
   }
   return {
-    atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+    atoms: keepFirstGapLineTails(
+      source,
+      atoms,
+      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+      "",
     ),
     rules: statementRules(source, statement),
     outdented: new Set(),

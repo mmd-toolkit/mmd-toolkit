@@ -16,7 +16,7 @@ the axes.
 
 <!-- end auto-generated rule notice -->
 
-A curve written with values only, as `curve sales{1, 2, 3}`, gives them to the
+A curve written with values only, as `curve sales {1, 2, 3}`, gives them to the
 axes in order. When the curve has more or fewer values than the diagram has
 axes, mermaid.js accepts it without an error and does not draw the curve at all:
 only its entry in the legend is left.
@@ -39,7 +39,7 @@ Examples of **incorrect** code for this rule:
 %% eslint @mmd-toolkit/radar-no-mismatched-entry-count: error
 radar-beta
   axis A, B, C
-  curve sales{1, 2}
+  curve sales {1, 2}
 ```
 
 Examples of **correct** code for this rule:
@@ -48,7 +48,7 @@ Examples of **correct** code for this rule:
 %% eslint @mmd-toolkit/radar-no-mismatched-entry-count: error
 radar-beta
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
 ```
 
 ## Options

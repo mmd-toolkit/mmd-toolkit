@@ -86,8 +86,8 @@ level は変わりません。
 ノードの前の空白文字は、タブ、U+00A0、U+3000 も含め、どれも字下げの 1 文字で、
 数だけが意味を持ちます。
 印字は、字下げの文字をオプションの文字（空白、`useTabs` ならタブ）にし、
-文字数は変えません。
-`useTabs` では、n 文字の段の幅は n 個のタブになります。
+幅を保つ段では文字数も変えません。
+`useTabs` では、そのような n 文字の段は n 個のタブになります。
 これで、1 行の字下げが、オプションの指定する 1 種類の文字になります。
 
 [fixture: indentation/use-tabs] [fixture: indentation/characters-replaced]
@@ -185,7 +185,7 @@ mindmap
 最初のノードである根は、ヘッダーと同じ行に書けます。
 その字下げは、ヘッダーの後ろの空白の文字数で、`mindmap((x))` では 0 です。
 根は自分の行に、ヘッダーより 1 段深く置き、
-その下のノードは根からの段の幅を保ちます（[インデント](#インデント)を参照）。
+その下のノードは、[インデント](#インデント)の節のとおりに根から字下げします。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 [flowchart](./flowchart.ja.md#1-行に-1-文) と [ER 図](./er.ja.md#1-行に-1-文)
 も、ヘッダーの行に書かれた文をそれぞれの行に印字します。
@@ -731,7 +731,13 @@ U+2028 か U+2029 を持つアイコンと、図の CSS が `class` 属性を読
 [fixture: multi-line-texts/markdown-string] [fixture: multi-line-texts/icon]
 [fixture: multi-line-texts/rest-of-the-tree-shifted] [fixture:
 multi-line-texts/icon-semicolon-kept] [fixture:
-multi-line-texts/icon-uppercase-keyword]
+multi-line-texts/icon-uppercase-keyword] [fixture:
+multi-line-texts/icon-percent-signs-kept] [fixture:
+multi-line-texts/icon-before-a-comment-kept] [fixture:
+multi-line-texts/icon-before-a-directive-kept] [fixture:
+multi-line-texts/icon-kept-where-css-reads-class]
+[test: mindmap: U+2028 in an icon over lines]
+[test: mindmap: U+2029 in an icon over lines]
 
 入力
 ([multi-line-texts/shape-text-input.mmd](../tests/fixtures/mindmap/multi-line-texts/shape-text-input.mmd)):
@@ -1159,10 +1165,14 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 ディレクティブで始まる行は、そのディレクティブから書かれたまま印字し、
 ディレクティブの前の空白は、
 その段の幅に必要な字下げの文字数になるよう印字が決めます。
+ディレクティブの後ろの空白がその幅より広いときは、木の全体を深く置きます。
+アイコンとクラスの行の字下げは Db に入らないので、
+そのときのその行は行頭から始め、ノードは動かしません。
 
 [fixture: directives/before-a-node-on-its-line]
 [fixture: directives/before-a-node-after-spaces]
 [fixture: directives/before-the-root]
+[fixture: directives/icon-line-after-a-directive-shifts-no-node]
 
 ヘッダーの行でディレクティブの後ろに書かれた根も、同じように印字します。
 根は自分の行に移り ([ヘッダーの行の根](#ヘッダーの行の根) を参照)、
@@ -1451,7 +1461,7 @@ mermaid.js はどちらの置き方も拒否します（既知の差異
 
 U+00A0、U+3000、U+FEFF は、字句解析器にとって空白です。
 ノードの前では、どれも字下げの 1 文字で、印字は、
-その場所にオプションの字下げ文字を置き、文字数は保ちます。
+[インデント](#インデント)の節のとおりに、オプションの字下げ文字を置きます。
 形の後ろでは落とし、コメントの前では空白 1 つにします。
 ノードのテキストと形のテキストの中では、テキストの文字なので残します。
 mindmap のノードのテキストの中の NBSP（U+00A0）は、書かれたまま残します。

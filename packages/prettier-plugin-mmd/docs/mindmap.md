@@ -77,10 +77,10 @@ default.
 
 Every whitespace character before a node is one character of its indentation, a
 tab, a U+00A0, and a U+3000 included, and only their number counts. The printer
-writes the character of the options, a space, or a tab with `useTabs`, and keeps
-the number of characters: with `useTabs`, a step of n characters is n tabs. This
-keeps the indentation of every line to one kind of character, the one that the
-options say.
+writes the character of the options, a space, or a tab with `useTabs`, and a
+step that it keeps has the same number of characters: with `useTabs`, such a
+step of n characters is n tabs. This keeps the indentation of every line to one
+kind of character, the one that the options say.
 
 [fixture: indentation/use-tabs] [fixture: indentation/characters-replaced]
 
@@ -177,7 +177,7 @@ mindmap
 The first node, the root, may stand on the line of the header; its indentation
 is the whitespace after the header, which is none for `mindmap((x))`. It is
 printed on a line of its own, one level deeper than the header, and the nodes
-below it keep their steps beyond the root (see [Indentation](#indentation));
+below it are indented from it as [Indentation](#indentation) says;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 it, as a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
@@ -698,7 +698,12 @@ in a version that writes the icon there (see
 [fixture: multi-line-texts/markdown-string] [fixture: multi-line-texts/icon]
 [fixture: multi-line-texts/rest-of-the-tree-shifted] [fixture:
 multi-line-texts/icon-semicolon-kept] [fixture:
-multi-line-texts/icon-uppercase-keyword]
+multi-line-texts/icon-uppercase-keyword] [fixture:
+multi-line-texts/icon-percent-signs-kept] [fixture:
+multi-line-texts/icon-before-a-comment-kept] [fixture:
+multi-line-texts/icon-before-a-directive-kept] [fixture:
+multi-line-texts/icon-kept-where-css-reads-class] [test: mindmap: U+2028 in an
+icon over lines] [test: mindmap: U+2029 in an icon over lines]
 
 Input
 ([multi-line-texts/shape-text-input.mmd](../tests/fixtures/mindmap/multi-line-texts/shape-text-input.mmd)):
@@ -1106,10 +1111,14 @@ closed, before two lines]
 
 A line that starts with a directive is printed as written from that directive,
 and the printer decides the whitespace before the directive, so that the node
-has as many characters of indentation as the level of its step requires.
+has as many characters of indentation as the level of its step requires. Where
+the whitespace after the directive is wider than that, the whole tree stands
+deeper. The indentation of an icon or a class line is no part of the Db, so such
+a line starts at the first column there and moves no node.
 
 [fixture: directives/before-a-node-on-its-line] [fixture:
 directives/before-a-node-after-spaces] [fixture: directives/before-the-root]
+[fixture: directives/icon-line-after-a-directive-shifts-no-node]
 
 A root written after a directive on the line of the header is printed the same
 way: it goes to a line of its own (see
@@ -1378,12 +1387,12 @@ line]
 
 U+00A0, U+3000, and U+FEFF are whitespace to the lexer. Before a node each is
 one character of the indentation, and the printer writes the character of the
-options in its place, keeping the number; after a shape they are dropped, and
-before a comment a space stands for them; in a node text and a shape text they
-are characters of the text and stay. A no-break space (U+00A0) inside the text
-of a node of a mindmap stays as written: leaving it out changes the drawing, and
-replacing it with a space changes the name of the text in the accessibility
-tree, in every version that counts (see
+options in its place, as [Indentation](#indentation) says; after a shape they
+are dropped, and before a comment a space stands for them; in a node text and a
+shape text they are characters of the text and stay. A no-break space (U+00A0)
+inside the text of a node of a mindmap stays as written: leaving it out changes
+the drawing, and replacing it with a space changes the name of the text in the
+accessibility tree, in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The examples are written as strings, in which `\u00a0` is U+00A0, `\u3000` is
 U+3000, and `\ufeff` is U+FEFF.
