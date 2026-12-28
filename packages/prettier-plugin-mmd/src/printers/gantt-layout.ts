@@ -26,6 +26,7 @@ import {
   lineStartOf,
   spansKeptBreaks,
 } from "./kept-lines.ts"
+import { trimBlanks } from "./padded-text.ts"
 import {
   accessibilityRules,
   findCallRangeWithTrivia,
@@ -34,7 +35,6 @@ import {
   trimTextAfterKeyword,
   titleGapRule,
 } from "./statement-rules.ts"
-import { trimBlanks } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
   appendSemicolonTail,
