@@ -15620,6 +15620,7 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 そのため、ほかのコメントや閉じたディレクティブが先に来る場合は、
+下で述べる残す場合の 2 つに当たらなければ、
 ディレクティブのない見出しと同じく除きます。
 cynefin では、その閉じたディレクティブに触れるコメントの前に、
 [コメント](./cynefin.ja.md#comments)の節のとおり空白を 1 つ置きます。
@@ -15632,6 +15633,8 @@ cynefin では、その閉じたディレクティブに触れるコメントの
 を参照してください。
 `cynefin-beta%%{x}%%:` は `cynefin-beta %%{x}%%` と、
 `radar-beta%%{x}%%:` は `radar-beta %%{x}%%` と印字します。
+閉じていないディレクティブの後の閉じたディレクティブの前にも空白を置き、
+`cynefin-beta%%{x y%%{a}%%:` は `cynefin-beta%%{x y %%{a}%%` と印字します。
 閉じていないディレクティブの後が空行だけのとき、またはテキストが終わるときは、
 コロンを除き、`radar-beta:%%{x y` は `radar-beta%%{x y` と印字します。
 
@@ -15685,6 +15688,10 @@ mermaid.js は、閉じていないディレクティブの後ろの空白も取
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` は変えません。
 行 `"style:""#x;"` の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` と、
 `radar-beta%%{x y:%%{wrap}%%axis a["b;"]` も変えません。
+`cynefin-beta%%{x y:%%{z w%%{wrap}%%complex "style:"accDescr{# d}` と
+`radar-beta%%{x y:%%{z w%%{wrap}%%axis A` も変えません。
+どちらも文が次の行に移る形で、
+閉じていないディレクティブがその改行を取り込みます。
 閉じていないディレクティブの前に空白やタブが残れば、語は離れます。
 そのため、
 `radar-beta %%{x y:%%{wrap}%%axis a["classDef:#x;;"]` のコロンは除きます。
@@ -15715,6 +15722,12 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 閉じていないディレクティブの後ろの空白は書かれたまま印字し、
 次のディレクティブの前に空白を足しません。
 
+[fixture: cynefin/header/colon-after-unclosed-and-closed-directives-removed]
+[fixture: cynefin/header/colon-at-end-after-unclosed-and-closed-directives-removed]
+[fixture: cynefin/header/colon-after-closed-unclosed-and-closed-directives-removed]
+[fixture: cynefin/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
+[fixture: radar/header/colon-after-unclosed-and-closed-directives-removed]
+[fixture: radar/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
 [fixture: cynefin/header/colon-before-unclosed-directive-and-statement-removed]
 [fixture: cynefin/header/colon-between-unclosed-and-closed-directives-before-statement-removed]
 [fixture: cynefin/header/colon-between-unclosed-directives-before-statement-removed]
