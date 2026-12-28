@@ -3848,6 +3848,16 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  \u2028B direction LR\n",
   ],
   [
+    "a line that starts with U+2028, a name, and a direction line before the name",
+    "erDiagram\n\u2028A direction LR\nA\n",
+    "erDiagram\n  \u2028A direction LR\n  A\n",
+  ],
+  [
+    "a line that starts with U+2028, a name, and a direction line before another name and the name",
+    "erDiagram\n\u2028A direction LR\nB\nA\n",
+    "erDiagram\n  \u2028A direction LR\n  B\n  A\n",
+  ],
+  [
     "a line that starts with U+2029, two names, and a direction line",
     "erDiagram\nA\n\u2029B C direction LR\n",
     "erDiagram\n  A\n  \u2029B C direction LR\n",
@@ -11630,9 +11640,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b %% x;\u2028%% c\n",
   ],
   [
-    "a node and a comment that a space separates from it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a comment that a space separates from it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %% x\u2028%% c\n",
-    "block-beta\n  a\n  b %% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "an edge and a comment that a space separates from it, a statement follows the comment line, after a U+2029: the U+2029 stays",
@@ -11645,19 +11655,19 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b%% x\n  %% c\n",
   ],
   [
-    "the end of a composite block and a comment that touches it, to the end of the text, after a U+2028: the whole composite stays as written",
+    "the end of a composite block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend%% x\u2028%% c\n",
-    "block-beta\n  block:G\n  b\nend%% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end%% x\n  %% c\n",
   ],
   [
-    "the end of a composite block and a comment after a space, to the end of the text, after a U+2028: the whole composite stays as written",
+    "the end of a composite block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend %% x\u2028%% c\n",
-    "block-beta\n  block:G\n  b\nend %% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end %% x\n  %% c\n",
   ],
   [
-    "the end of a composite block and a directive and a comment after a space, to the end of the text, after a U+2028: the whole composite stays as written",
+    "the end of a composite block and a directive and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend %%{x}%% %% x\u2028%% c\n",
-    "block-beta\n  block:G\n  b\nend %%{x}%% %% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end %%{x}%%%% x\n  %% c\n",
   ],
   [
     "the end of a composite block and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
@@ -11670,14 +11680,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  block: G\n    b\n  end %%{x}%%\n  %% c\n",
   ],
   [
-    "a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\ncolumns 2 %% x\u2028%% c\n",
-    "block-beta\n  a\n  columns 2 %% x\u2028%% c\n",
+    "block-beta\n  a\n  columns 2 %% x\n  %% c\n",
   ],
   [
-    "a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\ncolumns 2%% x\u2028%% c\n",
-    "block-beta\n  a\n  columns 2%% x\u2028%% c\n",
+    "block-beta\n  a\n  columns 2%% x\n  %% c\n",
   ],
   [
     "a width and a directive, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11685,29 +11695,29 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  columns 2 %%{x}%%\n  %% c\n",
   ],
   [
-    "an empty block and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "an empty block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nspace %% x\u2028%% c\n",
-    "block-beta\n  a\n  space %% x\u2028%% c\n",
+    "block-beta\n  a\n  space %% x\n  %% c\n",
   ],
   [
-    "an empty block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an empty block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nspace%% x\u2028%% c\n",
-    "block-beta\n  a\n  space%% x\u2028%% c\n",
+    "block-beta\n  a\n  space %% x\n  %% c\n",
   ],
   [
-    "a block arrow and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a block arrow and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nar<["x"]>(right) %% x\u2028%% c\n',
-    'block-beta\n  a\n  ar<["x"]>(right) %% x\u2028%% c\n',
+    'block-beta\n  a\n  ar<["x"]>(right) %% x\n  %% c\n',
   ],
   [
-    "a block arrow and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a block arrow and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nar<["x"]>(right)%% x\u2028%% c\n',
-    'block-beta\n  a\n  ar<["x"]>(right)%% x\u2028%% c\n',
+    'block-beta\n  a\n  ar<["x"]>(right) %% x\n  %% c\n',
   ],
   [
-    "a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b["x"] %% x\n  %% c\n',
   ],
   [
     "an edge and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11725,9 +11735,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b --> c %%{x}%%\n  %% c\n",
   ],
   [
-    "a node, a directive, and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node, a directive, and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %%{x}%% %% x\u2028%% c\n",
-    "block-beta\n  a\n  b %%{x}%% %% x\u2028%% c\n",
+    "block-beta\n  a\n  b %%{x}%%%% x\n  %% c\n",
   ],
   [
     "a style statement and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11815,14 +11825,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  class a k %%{x}%% %% x\n  %% c\n",
   ],
   [
-    "a node, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %%{x}%%%% x\u2028%% c\n",
-    "block-beta\n  a\n  b %%{x}%%%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %%{x}%%%% x\n  %% c\n",
   ],
   [
-    "an edge, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb-->c %%{x}%%%% x\u2028%% c\n",
-    "block-beta\n  a\n  b-->c %%{x}%%%% x\u2028%% c\n",
+    "block-beta\n  a\n  b --> c %%{x}%%%% x\n  %% c\n",
   ],
   [
     "an edge and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11830,14 +11840,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b --> c %%{x}%%\n  %% c\n",
   ],
   [
-    "a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb:2 %% x\u2028%% c\n",
-    "block-beta\n  a\n  b:2 %% x\u2028%% c\n",
+    "block-beta\n  a\n  b:2 %% x\n  %% c\n",
   ],
   [
-    "a node with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb:2%% x\u2028%% c\n",
-    "block-beta\n  a\n  b:2%% x\u2028%% c\n",
+    "block-beta\n  a\n  b:2 %% x\n  %% c\n",
   ],
   [
     "a node with a width and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11850,39 +11860,39 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b:2 --> c%% x\n  %% c\n",
   ],
   [
-    "a node and a tab before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a tab before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\t%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\t%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a run of spaces before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a run of spaces before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb  %% x\u2028%% c\n",
-    "block-beta\n  a\n  b  %% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a no-break space before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a no-break space before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\u00a0%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\u00a0%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and U+3000 before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and U+3000 before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\u3000%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\u3000%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a vertical tab before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a vertical tab before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\u000b%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\u000b%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a form feed before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a form feed before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\f%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\f%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and U+FEFF before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and U+FEFF before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\ufeff%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\ufeff%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "a node, a comment line, and a second U+2028 and a comment, to the end of the text: the first U+2028 or U+2029 is dropped and the second stays",
@@ -11925,9 +11935,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b%% c\n  %% d\u2028%% d\n",
   ],
   [
-    "a node and a comment after a space, a comment line that holds a U+2028, to the end of the text: the first U+2028 stays",
+    "a node and a comment after a space, a comment line that holds a U+2028, to the end of the text: the first U+2028 is dropped and the second stays",
     "block-beta\na\nb %% c\u2028%% d\u2028%% d\n",
-    "block-beta\n  a\n  b %% c\u2028%% d\u2028%% d\n",
+    "block-beta\n  a\n  b %% c\n  %% d\u2028%% d\n",
   ],
   [
     "a node and a semicolon, a comment line, and a second U+2028 and a comment, to the end of the text: the first U+2028 stays",
@@ -11945,29 +11955,29 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
-    "an edge to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb-->c["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b-->c["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b --> c["x"] %% x\n  %% c\n',
   ],
   [
-    "an edge with a width to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge with a width to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb:2-->c["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b:2-->c["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b:2 --> c["x"] %% x\n  %% c\n',
   ],
   [
-    "a node with a round label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a round label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb("x")%% x\u2028%% c\n',
-    'block-beta\n  a\n  b("x")%% x\u2028%% c\n',
+    'block-beta\n  a\n  b("x") %% x\n  %% c\n',
   ],
   [
-    "an edge with a label to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge with a label to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb -- "x" --> c["y"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b -- "x" --> c["y"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b -- "x" --> c["y"] %% x\n  %% c\n',
   ],
   [
-    "a chain of edges to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a chain of edges to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb-->c-->e["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b-->c-->e["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b --> c --> e["x"] %% x\n  %% c\n',
   ],
   [
     "an edge from a node with a label to a node and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11985,9 +11995,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b e%% x\n  %% c\n",
   ],
   [
-    "a node and a comment after a space, two U+2028 before a comment line, to the end of the text: both stay",
+    "a node and a comment after a space, two U+2028 before a comment line, to the end of the text: both are dropped",
     "block-beta\na\nb %% x\u2028\u2028%% c\n",
-    "block-beta\n  a\n  b %% x\u2028\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "a node and a semicolon, two U+2028 before a comment line, to the end of the text: both stay",
@@ -12005,9 +12015,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b\n  %% c\n",
   ],
   [
-    "a node and a comment after a space, two U+2029 before a comment line, to the end of the text: both stay",
+    "a node and a comment after a space, two U+2029 before a comment line, to the end of the text: both are dropped",
     "block-beta\na\nb %% x\u2029\u2029%% c\n",
-    "block-beta\n  a\n  b %% x\u2029\u2029%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "a node and a comment that touches it, two U+2028 before a comment line, to the end of the text: both are dropped",
@@ -12033,6 +12043,21 @@ const blockLineSeparatorExamples: readonly (readonly [
     "U+2028 on a block diagram line with a space after the colon of `style:#`, where a space leaves the `;`",
     'block\nx["style: #x"]\u2028y["a;b"]\n',
     'block\n  x["style: #x"] y["a;b"]\n',
+  ],
+  [
+    "block: ls-comment-line-after-a-statement-with-percent-text",
+    "block-beta\nb %% x\u2028%% c\n",
+    "block-beta\n  b %% x\n  %% c\n",
+  ],
+  [
+    "block: ps-comment-line-after-a-label-that-percent-text-touches",
+    'block-beta\nb["x"]%% x\u2029%% c\n',
+    'block-beta\n  b["x"] %% x\n  %% c\n',
+  ],
+  [
+    "block: ls-comment-line-after-a-composite-end-with-percent-text",
+    "block-beta\nblock:G\n  b\nend %% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end %% x\n  %% c\n",
   ],
   [
     "block: color-before-a-ls-and-a-comma-in-a-style",
@@ -16368,7 +16393,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: crlf-in-multiline-values",
       'kanban\r\n S\r\n   A["x\r\ny"]\r\n ::icon(a\r\nb)\r\n%%{init:\r\n{}}%%\r\n',
-      'kanban\n  S\n    A["x\ny"]\n    ::icon(a\nb)\n    %%{init:\n{}}%%\n',
+      'kanban\n  S\n    A["x\ny"]\n    ::icon(a b)\n    %%{init:\n{}}%%\n',
     ],
     [
       "kanban: lex-icon-comment-ls",
@@ -47377,18 +47402,17 @@ describe("style semicolons", () => {
 
 /**
  * An ishikawa diagram whose written indentation does not show the tree keeps
- * it for the nodes, and a node after a diagram comment that ends at a
- * U+2028 keeps the separator once, with the comment: the other lines of the
- * diagram decide whether the written indentation is kept, so that one node
- * after such a comment does not re-indent the lines before it (docs/ishikawa.md,
- * Indentation).
+ * it for the nodes, also for a node after a diagram comment that ends at a
+ * U+2028, where a line break and a space take the place of the separator and
+ * of the character that it counts as: the character counts in the decision
+ * whether the written indentation is kept too (docs/ishikawa.md, Indentation).
  */
 describe("an ishikawa diagram with a node after a comment that ends at a line separator", () => {
   it.each([
     [
       "a comment with a `{}` after the `%%`",
       "ishikawa\nR\n  A\n B\n  C\n%%{}%%\u2028 D\n",
-      "ishikawa\nR\n  A\n B\n  C\n    %%{}%%\u2028 D\n",
+      "ishikawa\nR\n  A\n B\n  C\n    %%{}%%\n  D\n",
     ],
     [
       "a plain comment",
@@ -48197,19 +48221,159 @@ const directiveAfterSeparatorExamples: readonly (readonly [
     "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %% d\n",
   ],
   [
+    "state: a hash comment after a statement and a directive with a line break, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\nA %%{x:\n1}%% # c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A %%{x:\n1}%% # c\u2028%% c\n# d\n",
+  ],
+  [
+    "state: a hash comment line after a directive with a line break, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n%%{x:\n1}%% # c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  %%{x:\n1}%% # c\n  %% c\n  # d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a line of a `;` after it",
+    "stateDiagram-v2\n# c\u2028%% c\n;\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n;\n",
+  ],
+  [
+    "state: a hash comment after a statement and U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\nA\u2028# c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A\u2028# c\u2028%% c\n# d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds direction in mixed case",
+    "stateDiagram-v2\n# c\u2028%% c\n# DiRection LR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# DiRection LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds a semicolon",
+    "stateDiagram-v2\n# c\u2028%% c\n# d;\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d;\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds a percent mark pair",
+    "stateDiagram-v2\n# c\u2028%% c\n# d %% e\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d %% e\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a directive before a hash comment line",
+    "stateDiagram-v2\n# c\u2028%% c\n%%{y}%% # d\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n%%{y}%% # d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds U+2028",
+    "stateDiagram-v2\n# c\u2028%% c\n# d\u2028e\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d\u2028e\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds U+2029",
+    "stateDiagram-v2\n# c\u2028%% c\n# d\u2029e\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d\u2029e\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line with a direction before a comment line",
+    "stateDiagram-v2\n# c\u2028%% c\n# d direction\u2028%% d\nLR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d direction\u2028%% d\nLR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that the line rule reads",
+    "stateDiagram-v2\n# c\u2028%% c\n# style:#x direction;\nLR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# style:#x direction;\n  LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that a directive that is not closed parts",
+    "stateDiagram-v2\n# c\u2028%% c\n# direct%%{x: y\u2028ion LR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# direct%%{x: y\u2028ion LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and an empty line, a comment line, and a statement",
+    "stateDiagram-v2\n# c\u2028%% c\n\n%% d\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n\n%% d\n[*]-->A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and directive lines and an empty line at the end of the text",
+    "stateDiagram-v2\n# c\u2028%% c\n%%{y}%%\n\n%%{z}%%\n",
+    "stateDiagram-v2\n  # c\n  %% c\n  %%{y}%%\n\n  %%{z}%%\n",
+  ],
+  [
+    "state: a hash comment line, U+2029, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n# c\u2029%% c\n# d\n",
+    "stateDiagram-v2\n  # c\n  %% c\n  # d\n",
+  ],
+  [
+    "state: a statement and a hash comment, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\nA # c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A # c\u2028%% c\n# d\n",
+  ],
+  [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it",
     "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# d\n",
-    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# d\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  # d\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it",
     "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n",
-    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%%\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %%{y}%%\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it",
     "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n%% d\n",
     "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %%{y}%%\n  %% d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive, and a statement on the line after the directive",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%%\n  [*] --> A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a statement on one line",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%% [*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%% [*]-->A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction LR\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line that ends with a direction keyword",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction\nLR\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction\n  LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive that is not closed after it",
+    "stateDiagram-v2\n# c\u2028%% c\n%%{y\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n%%{y\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it in a composite state",
+    "stateDiagram-v2\nstate s {\n# c\u2028%%{x}%%  %% c\n# d\n}\n",
+    "stateDiagram-v2\n  state s {\n    # c\n    %%{x}%% %% c\n    # d\n  }\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction after it in a composite state",
+    "stateDiagram-v2\nstate s {\n# c\u2028%%{x}%%  %% c\n# direction LR\n}\n",
+    "stateDiagram-v2\n  state s {\n    # c\u2028%%{x}%%  %% c\n# direction LR\n  }\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction that a directive parts",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction %%{y}%% LR\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction %%{y}%% LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with two direction keywords and no value",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction direction?\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction direction?\n",
+  ],
+  [
+    "state: a directive, a hash comment line, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n%%{x}%%# c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  %%{x}%% # c\n  %% c\n  # d\n",
+  ],
+  [
+    "state: a directive with a line break, a hash comment line, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n%%{x\n}%%# c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  %%{x\n  }%% # c\n  %% c\n  # d\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line",
@@ -54245,7 +54409,7 @@ describe("a space after %% following a line separator", () => {
     [
       "ishikawa: U+2028 before a blank comment",
       "ishikawa\n  R\u2028%% \n",
-      "ishikawa\n  R\u2028%% \n",
+      "ishikawa\n  R\n  %%\n",
     ],
     [
       "timeline: U+2028 before a blank comment",

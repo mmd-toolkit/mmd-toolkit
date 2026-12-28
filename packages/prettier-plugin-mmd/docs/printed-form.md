@@ -704,10 +704,13 @@ parser holds as tokens, and the whitespace between two words of a text that is
 drawn the same with a run of spaces and tabs between them as with one space,
 also where the tree holds the text whole: `title Sales   report` is printed
 `title Sales report`. It decides nothing else inside a text that the tree holds
-whole, which is the text of a label and of a string, and the body of a data
-block (`@{ … }`) that mermaid.js reads as YAML: `A@{ shape : circle }` in a
-flowchart keeps the space before its colon. What the formatter changes in such a
-text is defined in the document of its diagram type.
+whole, which is the text of a label and of a string. The body of a data block
+(`@{ … }`) that mermaid.js reads as YAML is such a text too, and whitespace that
+YAML reads there as no part of a key or a value, as beside the colon of a key,
+takes the form that [rule 1](#1-the-whitespace-beside-a-mark) gives, since
+Prettier prints YAML so: `A@{ shape : circle }` in a flowchart is printed
+`A@{ shape: circle }`. What the formatter changes in such a text, and the blocks
+whose inside stays, are defined in the document of its diagram type.
 
 ## 2. A gap of a kind that Prettier does not have
 
@@ -1338,6 +1341,8 @@ are:
   the directives at the start of an event of a timeline and of the description
   of an `accDescr:` line of an eventmodeling diagram, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
+- the line breaks of an icon of a kanban column or card over lines, which become
+  spaces, defined in [Multi-line values](./kanban.md#multi-line-values);
 - the spaces and tabs at the end of the lines of a description block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
 - in a member that a subgraph or a flow takes from a description, the

@@ -2429,6 +2429,27 @@ function findLinesPrintedByDescriptionBlocks(
 }
 
 /**
+ * Where the U+2028 or U+2029 stands that starts a comment line that no
+ * statement follows, after `offset` on its line: the comment line goes to a
+ * line of its own, so the line that is kept together ends before it
+ * (docs/compatibility.md, A comment line after U+2028 or U+2029).
+ */
+export function findSeparatorBeforeLastComment(
+  source: Source,
+  offset: number,
+): number | undefined {
+  const lineEnd = lineEndOf(source, offset)
+  const region = source.joiningRegions.find(
+    ({ start, hasTextAfter }) =>
+      !hasTextAfter &&
+      offset < start &&
+      start <= lineEnd &&
+      isLineSeparator(source.text[start - 1]),
+  )
+  return region === undefined ? undefined : region.start - 1
+}
+
+/**
  * Whether mermaid.js reads the line that holds `offset` together with the
  * next one: a directive that is not closed, or a comment region, removes a
  * line feed of the line. Such a line is printed as written, so its parts
