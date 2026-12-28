@@ -346,9 +346,10 @@ counts (see
 
 [fixture: eventmodeling/data-references/reference-names-acctitle-accdescr]
 
-A comment inside the brackets touches the bracket and has one space on the side
-of the name, as Prettier prints `f([/*c*/a/*d*/])` as `f([/* c */ a /* d */]);`
-under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark).
+On one line, a comment inside the brackets touches the bracket and has one space
+on the side of the name, as Prettier prints `f([/*c*/a/*d*/])` as
+`f([/*c*/ a /*d*/]);` under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark).
 
 [fixture: eventmodeling/data-references/reference-comment-spacing]
 
@@ -372,9 +373,9 @@ Retain the presence or absence of a tag and all eight authored type words. A tag
 does not ask the formatter to parse its payload as JSON or another language; a
 directive inside or beside the tag is placed as under
 [Directives](./flowchart.md#directives), and hidden forms retain their
-boundaries. A comment inside a tag touches a backquote beside it and has one
-space on the side of a type word, and a comment after the tag has one space on
-each side: `` `/*a*/json/*b*/`/*c*/{x} `` is printed
+boundaries. On one line, a comment inside a tag touches a backquote beside it
+and has one space on the side of a type word, and a comment after the tag has
+one space on each side: `` `/*a*/json/*b*/`/*c*/{x} `` is printed
 `` `/*a*/ json /*b*/` /*c*/ {x} ``.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
 between two things one space on each side for spaces and tabs and none beside
@@ -460,9 +461,9 @@ Prettier prints a member access as `a.b` in JavaScript whatever whitespace
 stands around the dot, such as a space, a line break, a form feed, a no-break
 space, or U+3000 (`x = a . b;` is printed `x = a.b;`). The dot connects the
 existing identifier segments rather than starting another component. Keep each
-complete identifier's spelling because changing it changes the drawing. A
-comment before the dot has one space before it and touches the dot, and a
-comment after the dot touches the dot and has one space after it, also where
+complete identifier's spelling because changing it changes the drawing. On one
+line, a comment before the dot has one space before it and touches the dot, and
+a comment after the dot touches the dot and has one space after it, also where
 they were written otherwise: Prettier prints `x = a./*d*/b;` as
 `x = a./*d*/ b;`. Before a `title` segment the comment keeps whether whitespace
 stands after it, and a line comment after the dot stays touching it. A hidden
@@ -1475,7 +1476,8 @@ decides, as [journey](./journey.md#comments),
 [timeline](./timeline.md#comments), [block](./block.md#comments),
 [quadrant](./quadrant.md#comments), and [gantt](./gantt.md#comments) put a
 comment line at the level of the statement after it. Within a printed line, a
-run of spaces and tabs before a comment becomes one space, except in the title,
+run of spaces and tabs before a comment becomes one space (none between a dot,
+an opening backquote, or `[[` and a part on the same line), except in the title,
 the accTitle, and the accDescr of the header line and of a frame statement,
 where the run before a comment mark after the text belongs to the value (see
 [Title](#title)). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
@@ -1508,9 +1510,47 @@ eventmodeling/comments/entity-accdescr-touching-comment-kept] [fixture:
 eventmodeling/comments/acctitle-directive-touching-comment-kept] [fixture:
 eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
 
-A wide space, a U+2028, or a U+2029 before a comment becomes one space, except
-in the title, the accTitle, and the accDescr of the header line and of a frame
-statement, where it belongs to the value and stays as written (see
+These spaces have two more exceptions. Beside a directive or a hidden form, a
+comment that touches it stays touching. And where writing or dropping a space
+beside a comment would change which `;` the line rule of mermaid.js ignores, in
+the line or in the lines of the statement joined, the whitespace there stays as
+written (see [Semicolons](#semicolons)).
+
+[fixture: eventmodeling/comments/comment-line-rule-space-after-name] [fixture:
+eventmodeling/comments/comment-line-rule-before-data-block] [fixture:
+eventmodeling/comments/comment-line-rule-two-comments] [fixture:
+eventmodeling/comments/comment-line-rule-around-arrow] [fixture:
+eventmodeling/comments/comment-line-rule-in-type-tag] [fixture:
+eventmodeling/comments/comment-line-rule-next-line]
+
+Between two parts of a statement on one line, this holds for two comments in a
+row, before the `{` of a note, of a `data` block, and of inline data, and after
+a type tag and empty data. A line comment right after the opening backquote of a
+tag stays touching it. Before a `title` segment, only the side of the comment
+after it stays as written: the side before it is as elsewhere.
+
+[fixture: eventmodeling/comments/comment-two-in-a-row] [fixture:
+eventmodeling/comments/comment-before-note-brace] [fixture:
+eventmodeling/comments/comment-before-data-brace] [fixture:
+eventmodeling/comments/comment-before-inline-data] [fixture:
+eventmodeling/comments/comment-after-type-tag-line-end] [fixture:
+eventmodeling/comments/line-comment-after-empty-typed-data] [fixture:
+eventmodeling/comments/line-comment-after-opening-backquote] [fixture:
+eventmodeling/comments/comment-before-title-after-name] [fixture:
+eventmodeling/comments/comment-before-title-after-spaced-dot]
+
+Where `style`, its `:`, and its `#` all stand inside a comment, a space outside
+it changes nothing that the line rule reads, so the spaces are as elsewhere.
+Where the line ends after a comment that follows a dot, the space before the
+comment stays one space.
+
+[fixture: eventmodeling/comments/comment-holding-line-rule-marks] [fixture:
+eventmodeling/comments/comment-after-dot-before-next-line]
+
+A wide space, a U+2028, or a U+2029 before a comment becomes one space (none
+between a dot, an opening backquote, or `[[` and a part on the same line),
+except in the title, the accTitle, and the accDescr of the header line and of a
+frame statement, where it belongs to the value and stays as written (see
 [Title](#title)). Outside these values, the lexer of mermaid.js reads a wide
 space before a comment as whitespace between units (see
 [Native hidden forms and comments](../../spec/docs/diagrams/eventmodeling.md#native-hidden-forms-and-comments)).

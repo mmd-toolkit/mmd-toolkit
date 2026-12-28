@@ -379,10 +379,10 @@ Prettier は、CSS の `margin: 1px`、改行、
 
 [fixture: eventmodeling/data-references/reference-names-acctitle-accdescr]
 
-角括弧の内側のコメントは、角括弧に接し、名前の側に空白を 1 つ置きます。
+同じ行では、角括弧の内側のコメントは、角括弧に接し、
+名前の側に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-Prettier が `f([/*c*/a/*d*/])` を `f([/* c */ a /* d */]);`
-と印字するのと同じです。
+Prettier が `f([/*c*/a/*d*/])` を `f([/*c*/ a /*d*/]);` と印字するのと同じです。
 
 [fixture: eventmodeling/data-references/reference-comment-spacing]
 
@@ -409,7 +409,7 @@ tf 01 evt Alpha [[D]]
 タグの中や横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置き、
 隠れた形の境界は保ちます。
-タグの中のコメントは、隣のバッククォートには接し、
+同じ行では、タグの中のコメントは、隣のバッククォートには接し、
 型の語の側には空白を 1 つ置きます。
 タグの後のコメントは、両側に空白を 1 つ置きます。
 `` `/*a*/json/*b*/`/*c*/{x} `` は `` `/*a*/ json /*b*/` /*c*/ {x} ``
@@ -498,7 +498,7 @@ JavaScript のメンバーアクセスを `a.b` と印字します。
 `x = a . b;` は `x = a.b;` になります。
 ドットは既存の識別子区間を接続する記号だからです。
 完全な識別子の綴りは、変えると図が変わるので保ちます。
-ドットの前のコメントは、前に空白を 1 つ置いてドットに接し、
+同じ行では、ドットの前のコメントは、前に空白を 1 つ置いてドットに接し、
 ドットの後ろのコメントは、ドットに接して後ろに空白を 1 つ置きます。
 別の書き方でも同じです。
 Prettier は `x = a./*d*/b;` を `x = a./*d*/ b;` と印字します。
@@ -1556,7 +1556,8 @@ GWT の節は文の一部で、ブロックの中の行ではないので、
 [journey](./journey.ja.md#コメント)、[timeline](./timeline.ja.md#コメント)、
 [block](./block.ja.md#コメント)、[quadrant](./quadrant.ja.md#コメント)、
 [gantt](./gantt.ja.md#コメント)は、コメント行を後ろの文の段に置きます。
-同じ印字行ではコメントの前の空白とタブの連なりを空白 1 つにします。
+同じ印字行ではコメントの前の空白とタブの連なりを空白 1 つにします（ドット、
+開きのバッククォート、`[[` と、同じ行の部分との間では、何も残しません）。
 ただし、ヘッダー行とフレーム文の行の title と accTitle と accDescr では、
 コメントの印の前の連なりが値に属するので、
 そのままです（[Title](#title) を参照）。
@@ -1596,7 +1597,47 @@ Db も持たないためです（詳しくは
 [fixture: eventmodeling/comments/acctitle-directive-touching-comment-kept]
 [fixture: eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
 
-コメントの前にある幅のある空白、U+2028、U+2029 は、空白 1 つにします。
+これらの空白には、例外があと 2 つあります。
+指令か隠れた形に接するコメントは、接したままにします。
+また、コメントの横の空白を足すか落とすと、
+mermaid.js の行の規則が無視する `;` が、その行か、
+文の行をつないだときに変わる場合は、
+そこの空白は書かれたままにします（[Semicolons](#semicolons) を参照）。
+
+[fixture: eventmodeling/comments/comment-line-rule-space-after-name]
+[fixture: eventmodeling/comments/comment-line-rule-before-data-block]
+[fixture: eventmodeling/comments/comment-line-rule-two-comments]
+[fixture: eventmodeling/comments/comment-line-rule-around-arrow]
+[fixture: eventmodeling/comments/comment-line-rule-in-type-tag]
+[fixture: eventmodeling/comments/comment-line-rule-next-line]
+
+同じ行の文の 2 つの部分の間では、コメントが 2 つ続くときも、
+note と `data` ブロックとインラインのデータの `{` の前でも、
+型タグや空のデータの後でも、この形です。
+タグの開きのバッククォートの直後の行コメントは、接したままです。
+`title` の区間の前では、コメントの後ろの側だけを書かれたままにし、
+前の側はほかの場所と同じです。
+
+[fixture: eventmodeling/comments/comment-two-in-a-row]
+[fixture: eventmodeling/comments/comment-before-note-brace]
+[fixture: eventmodeling/comments/comment-before-data-brace]
+[fixture: eventmodeling/comments/comment-before-inline-data]
+[fixture: eventmodeling/comments/comment-after-type-tag-line-end]
+[fixture: eventmodeling/comments/line-comment-after-empty-typed-data]
+[fixture: eventmodeling/comments/line-comment-after-opening-backquote]
+[fixture: eventmodeling/comments/comment-before-title-after-name]
+[fixture: eventmodeling/comments/comment-before-title-after-spaced-dot]
+
+コメントの中にある `style`、`:`、`#` は、外の空白を書いても落としても、
+行の規則の読みを変えないので、空白はほかと同じです。
+ドットの後ろのコメントの後で行が終わる場合は、
+コメントの前の空白は空白 1 つのままです。
+
+[fixture: eventmodeling/comments/comment-holding-line-rule-marks]
+[fixture: eventmodeling/comments/comment-after-dot-before-next-line]
+
+コメントの前にある幅のある空白、U+2028、U+2029 は、空白 1 つにします（ドット、
+開きのバッククォート、`[[` と、同じ行の部分との間では、何も残しません）。
 ただし、ヘッダー行とフレーム文の行の title、accTitle、accDescr では、
 値に属するので、書かれたまま残します（[Title](#title) を参照）。
 これらの値以外では、

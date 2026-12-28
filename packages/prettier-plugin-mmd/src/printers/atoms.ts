@@ -9,6 +9,7 @@ import {
   printAbsentItems,
   readGap,
   beforeLineBreak,
+  keepsCommentSpacing,
 } from "./gap.ts"
 import {
   findKeptBreaks,
@@ -138,7 +139,7 @@ export interface AtomLayout {
    */
   readonly commentSpaces?: ReadonlyMap<
     number,
-    readonly [before: boolean, after: boolean]
+    readonly [before: boolean, after: boolean | undefined]
   >
   /**
    * The starts of the atoms whose line, when the source breaks the line
@@ -677,15 +678,25 @@ export function printAtoms(
               gap.trailing === null
                 ? layout.commentSpaces?.get(atom.start)
                 : undefined
+            // Each side is asked on its own: the line rule can read at one
+            // end of the gap and not at the other.
+            const before =
+              sides === undefined || keepsCommentSpacing(source, previous.end)
+                ? undefined
+                : sides[0]
+            const after =
+              sides === undefined || keepsCommentSpacing(source, atom.start)
+                ? undefined
+                : sides[1]
             const spaced =
-              sides?.[0] ??
+              before ??
               (gap.trailing === null
                 ? gap.leading.spaceBefore
                 : gap.trailing.spaceAfter)
             const leading =
-              sides === undefined
+              after === undefined
                 ? gap.leading
-                : { ...gap.leading, spaceAfter: sides[1] }
+                : { ...gap.leading, spaceAfter: after }
             current = [current, spaced ? " " : "", withLeading(leading, "")]
           }
         }

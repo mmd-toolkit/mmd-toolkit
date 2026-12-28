@@ -15,6 +15,7 @@ import {
   isFirstOnItsLine,
   findPrintedStatementLineStart,
   isInsideStyleRuleStretch,
+  touchesStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
   findLineFeedAfterDirectionSemicolon,
@@ -1786,6 +1787,15 @@ export function isSeparatedComment(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether the space beside a comment at `offset` stays as written: the line
+ * rule of mermaid.js reads there, so that writing or dropping one can change
+ * which `;` it ignores.
+ */
+export function keepsCommentSpacing(source: Source, offset: number): boolean {
+  return touchesStyleRuleStretch(source, offset, offset)
+}
+
+/**
  * Whether the item is a comment that touches what stands before it on its
  * line, in a diagram that prints a space there: a comment after something on
  * its line has one space before it (docs/printed-form.md, The whitespace
@@ -1800,9 +1810,9 @@ function isTouchingComment(source: Source, item: GapItem): boolean {
       followsTreeDescriptionLine(source, item.range[0])) &&
     !belongsToDirective(source, item.range[0]) &&
     !followsKeptSpaceBeforeColon(source, item.range[0]) &&
-    !isInsideStyleRuleStretch(source, item.range[0], item.range[0]) &&
+    !keepsCommentSpacing(source, item.range[0]) &&
     !isOnALineReadToItsEnd(source, item.range[0]) &&
-    !followsEventModelDot(source, item.range[0])
+    !followsEventModelMark(source, item.range[0])
   )
 }
 
@@ -2173,14 +2183,23 @@ function followsTimelineDirection(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether a comment at `offset` follows the dot of a qualified name in an event
- * model, which it touches, as Prettier prints `a./*c*\/b`
- * (docs/eventmodeling.md, Qualified names).
+ * Whether a comment at `offset` follows the dot of a qualified name or the
+ * opening backtick of a type tag in an event model, which it touches
+ * (docs/eventmodeling.md, Qualified names and Type tags).
  */
-function followsEventModelDot(source: Source, offset: number): boolean {
+function followsEventModelMark(source: Source, offset: number): boolean {
   const statement = findStatementBefore(source.root.body, offset)
+  if (statement === undefined) return false
+  if (source.text[offset - 1] === "`") {
+    const data = "data" in statement ? statement.data : statement
+    return (
+      data !== null &&
+      "dataType" in data &&
+      data.dataType !== null &&
+      offset < data.range[0] + data.dataType.length + 2
+    )
+  }
   return (
-    statement !== undefined &&
     "entityIdentifier" in statement &&
     offset > statement.entityIdentifier.range[0] &&
     offset < statement.entityIdentifier.range[1] &&
