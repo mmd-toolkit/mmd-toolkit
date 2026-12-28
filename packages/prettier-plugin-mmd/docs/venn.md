@@ -236,11 +236,14 @@ remain together because splitting would introduce a line-start statement that
 clears implicit mode. Same-line declaration runs can split, because each
 declaration enables the same mode. A retained group stays whole even where a
 later declaration on the same line resets the mode and splitting would be
-harmless: the rule is local to the syntax, not a search for the final normalized
-state. A title takes the rest of its line as its value, so statement-looking
-words after `title` cannot be split out, and swallowed fragments stay with their
-written line neighbours. A line that holds a `;` that stays, such as one in a
-string, keeps its statements together too (see
+harmless, as `set B` does in `set A style A fill:red set B` before an indented
+`text item`. Without `set B`, mermaid.js rejects that `text` line when `style`
+stands on a line of its own. The group is kept with and without `set B`, so that
+adding or removing a declaration after it does not change how it is printed. A
+title takes the rest of its line as its value, so statement-looking words after
+`title` cannot be split out, and swallowed fragments stay with their written
+line neighbours. A line that holds a `;` that stays, such as one in a string,
+keeps its statements together too (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where
 whitespace stands between statements that stay together on a line, it is one
 space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one

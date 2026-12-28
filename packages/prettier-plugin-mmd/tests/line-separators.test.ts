@@ -3848,6 +3848,16 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  \u2028B direction LR\n",
   ],
   [
+    "a line that starts with U+2028, a name, and a direction line before the name",
+    "erDiagram\n\u2028A direction LR\nA\n",
+    "erDiagram\n  \u2028A direction LR\n  A\n",
+  ],
+  [
+    "a line that starts with U+2028, a name, and a direction line before another name and the name",
+    "erDiagram\n\u2028A direction LR\nB\nA\n",
+    "erDiagram\n  \u2028A direction LR\n  B\n  A\n",
+  ],
+  [
     "a line that starts with U+2029, two names, and a direction line",
     "erDiagram\nA\n\u2029B C direction LR\n",
     "erDiagram\n  A\n  \u2029B C direction LR\n",
