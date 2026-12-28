@@ -1847,6 +1847,23 @@ export function findClosedDirectiveRangeStartingAt(
 }
 
 /**
+ * The offset after the spaces, tabs, and closed directives that start at
+ * `offset`.
+ */
+export function skipBlanksAndDirectives(
+  source: Source,
+  offset: number,
+): number {
+  let end = offset
+  for (;;) {
+    while (isSpaceOrTab(source.text[end])) end++
+    const directive = findClosedDirectiveRangeStartingAt(source, end)
+    if (directive === undefined) return end
+    end = directive[1]
+  }
+}
+
+/**
  * The range of the directive that starts at `offset`, closed or not, if there
  * is one, also one that a comment of the diagram holds (see
  * `findClosedDirectiveRangeStartingAt`).

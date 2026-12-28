@@ -482,11 +482,13 @@ accDescr {}
 （[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)を参照）。
 mermaid.js の文書の例は `stateDiagram-v2` を 17 回、`stateDiagram` を 5 回使い、
 固定版の mermaid.js はどちらも同じ図に描きます。
-`state.defaultRenderer` が `dagre-d3` のとき、
-対象にする版の 1 つは 2 つを違って描くので、一方を他方に書き換えません。
+テキストが `state.defaultRenderer` を `dagre-d3` にするとき、
+対象にする版の 1 つは 2 つを違って描くので、
+そのテキストでは一方を他方に書き換えません。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+これを設定しないテキストでも、ヘッダーは書かれたまま残します。
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
 
@@ -1602,8 +1604,8 @@ mermaid.js 10.9.8 と 11.7.0 は、
 [fixture: descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
 説明を 2 つ以上持つ状態でも、空白の連なりは残します。
-`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
-連なりの空白をすべて描くからです。
+テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
+連なりの空白をすべて描きます。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
@@ -2241,8 +2243,8 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
 2 つ目の説明の中の空白の連なりは残します。
-`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
-連なりの空白をすべて描くからです。
+テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
+連なりの空白をすべて描きます。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
@@ -3540,6 +3542,29 @@ U+2028 とその前の空白 2 つは残します。
 [test: a second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
 
+テキストを持つ閉じた `accDescr` のブロックでは、`accDescr` と `{` の間か、
+波かっこの中の U+2028 か U+2029 は、行を保ちません。
+ブロックの印字は、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)のとおり、
+ほかの図種と同じです。
+`accDescr`、U+2028、`{a}` は `accDescr: a` と印字し、`accDescr {a`、U+2028、
+`b}` は `accDescr: a`、U+2028、`b` と印字します。
+ブロックの後の同じ行に続く direction 行は、次の行に移ります。
+
+[test: state: U+2028 between accDescr and its block]
+[test: state: U+2029 between accDescr and its block]
+[test: state: U+2028 at both ends inside an accDescr block]
+[test: state: U+2028 inside the text of an accDescr block]
+[test: state: U+2029 before the closing brace of an accDescr block]
+[test: state: U+2029 inside the text of an accDescr block at the end of the text]
+[test: state: U+2028 inside an accDescr block that a semicolon follows]
+[test: state: U+2028 inside an accDescr block that a comment follows]
+[test: state: U+2028 in an accDescr block that a direction follows on its line]
+[test: state: U+2029 in an accDescr block that a direction follows on its line]
+[test: state: U+2028 before the brace of an accDescr block that a direction follows]
+[test: state: U+2028 inside the text of an accDescr block that a direction follows]
+[test: state: U+2028 before a direction word in an accDescr block that a direction follows]
+
 複合状態の `{` の前に立つ U+2028 か U+2029 も、
 `{` の行で `{` の前に空白とディレクティブしかないときは例外です。
 ただし、本体を開く行を書いたまま残すとき（[複合状態](#複合状態)）は除きます。
@@ -3930,8 +3955,9 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 - 空白でキーワードになる id に接した矢印と `:`。
 
 - U+2028 か U+2029 を含む行。
-  ただし、空白とタブと同じに印字する隙間と、
-  `{}` に詰める空の説明ブロックの中は除きます。
+  ただし、空白とタブと同じに印字する隙間、`{}` に詰める空の説明ブロックの中、
+  テキストを持つ閉じた `accDescr` のブロックの、
+  `{` の前と波かっこの中は除きます。
   詳しくは[行区切り文字](#行区切り文字)を参照してください。
 
 - セミコロン行かコメントで結合される領域の保護対象の文。

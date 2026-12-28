@@ -2503,8 +2503,12 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ER 図は `style` 文と `classDef` 文の記号を方向の行より後に読むので、
   `style A x:y,`、U+2028、`:direction LR` は、
   空白に替えると方向の行として読まれます。
-  class の namespace の本体と、class 図か C4 図で手前の方向の行が勝つ所も、
-  書かれたまま残します。
+  class 図か C4 図で手前の方向の行が勝つ所も、書かれたまま残します。
+  class の namespace の本体の行は方向の行にならないので、
+  そこの隙間はほかの隙間と同じに印字します。
+  クラスと namespace の見出しの、`{` より前の隙間では、記号の前でも語の前でも、
+  `{` と同じ行に残る方向の行だけを数えます（詳しくは
+  [方向の行](./class.ja.md#方向の行)を参照）。
   state 図の方向の行は、U+2028 や U+2029 で区切られていなければ行の全体を取り、
   `TB`、`BT`、`RL`、`LR` の順に試されます。
   そのため、方向の行の後ろの隙間は、
@@ -2524,8 +2528,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `accDescr` ブロックの中の隙間は、これに当たりません。
   ブロックは、行が 1 桁目を保つ場合を除いて字下げした行に印字され、
   そこでは方向の行が先に読まれます。
-  そのため flowchart、swimlane 図、agentflow 図、ER 図、requirement 図では、
-  ブロックの中の隙間は、記号の前も語の前も、印字する行で、
+  そのため flowchart、swimlane 図、agentflow 図、ER 図、requirement 図と、
+  state 図のテキストを持つブロックでは、ブロックの中の隙間は、
+  記号の前も語の前も、印字する行で、
   ほかの U+2028 か U+2029 を挟まずに方向の行が続くときに残します。
   ブロックの後ろの文は、行が文をまとめて保つ場合を除いて別の行に移るので、
   その方向の行は数えません。
@@ -2538,16 +2543,21 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   flowchart は、そのようなテキストを含み、方向の文でない行を、
   丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
   語の前の隙間は、C4、class、ER、flowchart、requirement の図では、
-  方向の行があるどの行でも、書かれたまま残します。
-  方向の行は、`direction`、空白、その図種の方向の値の並びです。
+  方向の行の `direction` が同じ行で隙間より後ろにあるときに、
+  書かれたまま残します。
+  方向の行は、`direction`、空白、その図種の方向の値の並びで、
   語の中にある場合と、ディレクティブが `direction` を分ける場合も含みます。
   `class A`、U+2028、` direction LR` と、flowchart の `A[`、U+2028、
   ` direction TB]` は、空白に替えると、対象の版すべてで描きが変わります。
   C4 の `title`、U+2028、` direction LR` は、空白に替えると、
   対象のどの版も拒否します。
-  class、ER、flowchart、requirement の図の `accDescr` ブロックの中の隙間では、
-  印字する行だけを数えます。
-  そのため ER、flowchart、requirement の図では、`accDescr {`、U+2028、
+  `direction` が隙間より前にある方向の行は、後ろに別の `direction` がなければ、
+  そこの空白を U+2028 や U+2029 と同じに読みます。
+  そのため、`direction`、U+2028、`LR` は `direction LR` に、`direction LR`、
+  U+2028、`x` は `direction LR x` に印字します。
+  class、ER、flowchart、requirement の図の `accDescr` ブロックの中の隙間と、
+  state 図のテキストを持つブロックの中の隙間では、印字する行だけを数えます。
+  そのため ER、flowchart、requirement、state の図では、`accDescr {`、U+2028、
   `direction} direction LR` は、`accDescr: direction` と、
   次の行の `direction LR` に印字します。
   flowchart と swimlane で記号や語の前にある隙間は、
@@ -2627,7 +2637,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   この項目では印字しません。
   state 図では、行の U+2028 と U+2029 のどれかが、行のトークンの後で `"`、`[`、
   `:`、`:::` の前にある形でないとき、記号の前の隙間も含めて、行全体を残します。
-  ただし、`{}` に詰める空の説明ブロックの中の区切りは除きます。
+  ただし、`{}` に詰める空の説明ブロックの中の区切りと、
+  テキストを持つ閉じた `accDescr` のブロックの、
+  `{` の前と波かっこの中の区切りは除きます。
   `A`、U+2028、`: a`、U+2028、` b` は、
   書かれたまま残ります（[行区切り文字](./state.ja.md#行区切り文字)）。
   state の `classDef` 文は、書かれたまま残します。
@@ -2656,7 +2668,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ただし、sequence と C4 のタイトルでは、書かれたまま残します。
   XY チャートのタイトルと軸のタイトルはこのテキストではなく、
   その語の前の隙間は印字します。
-  state では、語の前の隙間は書かれたまま残し、記号の前の隙間は印字します。
+  state では、`accDescr` ブロックの外の語の前の隙間は書かれたまま残し、
+  記号の前の隙間は印字します。
   timeline で、方向のあるヘッダーの行にある文は、書かれたまま残します。
   方向を読まない版が、
   その文のテキストを期間のテキストとして描くからです（`timeline TD title`、
@@ -2685,7 +2698,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before a style that starts with a colon in a swimlane style stays]
   [test: U+2028 before a style that starts with a colon in an agentflow classDef stays]
   [test: state multiline Unicode interior]
-  [test: U+2028 before the bracket of a class label with a direction in a namespace stays]
+  [test: U+2028 before the bracket of a class label with a direction in a namespace body]
+  [test: U+2028 between direction and its value in a class diagram]
+  [test: U+2028 between direction and its value in a flowchart subgraph]
   [test: U+2028 before the string of a state statement with a direction in a composite state is a space]
   [test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
   [test: U+2028 before the string of a flowchart accTitle line with a direction stays]
@@ -2811,9 +2826,13 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: block: U+2028 in a classDef line, before a declaration]
   [test: class: U+2028 on a line that holds direction]
   [test: flowchart: U+2028 before a text that holds direction]
-  [test: er: U+2028 on a line that holds direction]
+  [test: er: U+2028 between direction and its value]
   [test: requirement: U+2028 before the brace of a requirement]
-  [test: requirement: U+2028 on a line that holds direction]
+  [test: requirement: U+2028 between direction and its value]
+  [test: U+2028 between the value of direction and a text in a class diagram]
+  [test: U+2028 between the value of direction and a text in a flowchart subgraph]
+  [test: U+2028 between the value of direction and a text in an ER diagram]
+  [test: U+2028 between the value of direction and a text in a requirement diagram]
   [test: c4: U+2028 before a title that holds direction]
   [test: state: U+2028 before a string that holds direction]
   [test: state: U+2028 before a word]
@@ -2836,7 +2855,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: accessibility blocks: er ls-before-a-word-and-a-direction-statement-that-moves-converted]
   [test: accessibility blocks: flowchart ls-before-a-word-and-a-direction-statement-that-moves-converted]
   [test: accessibility blocks: requirement ls-before-a-word-and-a-direction-statement-that-moves-converted]
-  [test: accessibility blocks: state ls-before-a-word-and-a-direction-statement-kept]
+  [test: accessibility blocks: state ls-before-a-word-and-a-direction-statement-converted]
+  [test: state: U+2028 before the brace of an accDescr block that holds a direction line stays]
+  [test: state: U+2028 after the brace of an accDescr block that holds a direction line stays]
   [test: accessibility blocks: requirement ls-before-a-string-on-the-line-after-the-keyword-converted]
   [test: accessibility blocks: er ls-between-the-keyword-and-the-brace-before-a-direction-string]
   [test: accessibility blocks: er line-break-between-the-keyword-and-the-brace-before-a-direction-string]
@@ -2845,6 +2866,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: accessibility blocks: flowchart ls-before-a-word-on-a-line-kept-after-a-word]
   [test: accessibility blocks: er ls-before-a-word-after-a-direction-statement-that-moves-converted]
   [test: accessibility blocks: er ls-before-a-string-before-a-direction-on-the-next-line-converted]
+  [test: U+2029 before a class label with a direction in a namespace body]
+  [test: U+2029 between direction and its value in a class diagram]
+  [test: U+2029 between direction and its value in an ER diagram]
+  [test: U+2028 after the title word of a C4 diagram before a direction stays]
 
   [test: quadrant drops U+2028 at the start of a title before a point]
   [test: quadrant drops U+2029 at the start of a title before a point]

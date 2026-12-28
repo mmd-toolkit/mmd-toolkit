@@ -507,11 +507,11 @@ function directionsPrintedAsComments(
 }
 
 /**
- * Compare authored text while allowing treeview's explicitly redrawn outer
- * box structure. Only the `;` of `droppableSemicolonsOf` and the `,` of
- * `droppableEntryCommasOf` may be removed from the input. Ignore common.md's
- * whitespace (including BOM) and frontmatter; describeFrontmatterChange checks
- * its YAML separately.
+ * Compare authored text while allowing treeview's explicitly redrawn outer box
+ * structure. Only the `;` of `droppableSemicolonsOf` and the `,` of
+ * `droppableEntryCommasOf` and `droppableListCommasOf` may be removed from the
+ * input. Ignore common.md's whitespace (including BOM) and frontmatter;
+ * describeFrontmatterChange checks its YAML separately.
  */
 export function writtenTextKeptUpToSeparators(
   before: string,
@@ -540,6 +540,21 @@ export function writtenTextKeptUpToSeparators(
   )
 }
 
+/**
+ * The `,` of the empty items of a list of a Gantt chart, which a formatted line
+ * leaves out (docs/gantt.md, Lists).
+ */
+function droppableListCommasOf(
+  text: string,
+  spellings: ReturnType<typeof findRespellings>,
+): number[] {
+  return [...spellings]
+    .filter(([offset, { text: printed }]) => {
+      return printed === "" && text[offset] === ","
+    })
+    .map(([offset]) => offset)
+}
+
 /** Compare the written text with one layout's spellings applied. */
 function matchesRespellings(
   source: Source,
@@ -560,6 +575,7 @@ function matchesRespellings(
     ...droppableSemicolonsOf(before, beforeRoot),
     ...droppableEntryCommasOf(before, beforeRoot, after),
     ...accessibility.closings,
+    ...droppableListCommasOf(before, spellings),
   ])
   const [input, output] = [before, after].map((text, side) => {
     const root = side === 0 ? beforeRoot : afterRoot

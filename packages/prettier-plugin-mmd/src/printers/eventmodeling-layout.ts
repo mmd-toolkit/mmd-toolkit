@@ -37,7 +37,10 @@ import {
 } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
-import { findLineFeedAfterDirective } from "./kept-lines.ts"
+import {
+  findLineFeedAfterDirective,
+  joiningChangesIgnoredSemicolon,
+} from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { touchingDirectiveEdits } from "./statement-rules.ts"
 import { collapseRunEdits } from "./text-runs.ts"
@@ -253,15 +256,16 @@ const keepsDescriptionHeads = readOnceEach(
 )
 
 /**
- * Whether the text holds `style` or `classDef`, and a `:` with a `#` after it,
- * without which the line rule of mermaid.js ignores no `;`.
+ * Whether the text holds `style` or `classDef`, and a `:`, a `#`, and a `;` in
+ * this order, without which the line rule of mermaid.js ignores no `;`.
  */
 function holdsLineRuleTrigger(text: string): boolean {
   const colon = text.indexOf(":")
+  const hash = colon === -1 ? -1 : text.indexOf("#", colon)
   return (
     (text.includes("style") || text.includes("classDef")) &&
-    colon !== -1 &&
-    text.includes("#", colon)
+    hash !== -1 &&
+    text.includes(";", hash)
   )
 }
 
@@ -450,6 +454,10 @@ function layoutComponents(
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()
   const writtenGapsBefore = new Set<number>()
+  const commentSpaces = new Map<
+    number,
+    readonly [before: boolean, after: boolean | undefined]
+  >()
   const canJoin = !spansLinesThatCannotJoin(source, start, end)
   // The line feed after directives at the end of a line is joined beside
   // other comments and directives too (see `findLineFeedAfterDirective`).
@@ -462,6 +470,7 @@ function layoutComponents(
       .filter((node) => node.type === "Identifier" && node.name === "title")
       .map((node) => node.range[0]),
   )
+  const keepsLineRule = joiningChangesIgnoredSemicolon(source, start, end)
   let inTag = false
   for (const [index, atom] of atoms.entries()) {
     const token = findTokenStartingAt(source, atom.start)
@@ -478,18 +487,35 @@ function layoutComponents(
       previous !== undefined &&
       source.ignoredSemicolons.has(atom.start - 1) &&
       !isWhitespace(source.text[atom.start - 2])
-    const touches =
-      token?.value === "." ||
+    // The marks that a comment touches on their side: a dot, the brackets of a
+    // data reference, and the backticks of a type tag.
+    const followsMark =
       before?.value === "." ||
-      token?.value === "]]" ||
       before?.value === "[[" ||
-      touchesIgnoredSemicolon ||
-      inTag
+      (inTag && before?.value === "`")
+    const precedesMark =
+      token?.value === "." ||
+      token?.value === "]]" ||
+      (inTag && token?.value === "`")
+    const touches = followsMark || precedesMark || touchesIgnoredSemicolon
     if (previous !== undefined) {
       rules.set(atom.start, touches ? "none" : "space")
+      // A comment touches a mark beside it and has one space on each other
+      // side. Before a `title`, its side of the comment stays as written, since
+      // padding there can turn the name into `EM_TITLE`
+      // (docs/eventmodeling.md, Comments).
+      // Where joining the lines of the statement can change which `;` the line
+      // rule ignores, the statement keeps its lines, and a space written or
+      // dropped beside a comment would change that answer for the printed text.
+      if (!touchesIgnoredSemicolon && !keepsLineRule)
+        commentSpaces.set(atom.start, [
+          !followsMark,
+          titleStarts.has(atom.start) ? undefined : !precedesMark,
+        ])
       const titleBoundary = !touches && titleStarts.has(atom.start)
       if (
         titleBoundary &&
+        findTriviaBetween(source, previous.end, atom.start).length === 0 &&
         !source.text.slice(previous.end, atom.start).includes("\n")
       )
         writtenGapsBefore.add(atom.start)
@@ -510,6 +536,7 @@ function layoutComponents(
     {
       atoms: protectSemicolonPrefixes(source, start, end, atoms),
       rules,
+      commentSpaces,
       outdented: new Set(),
       lineBreaks: "kept",
       joinedBefore,

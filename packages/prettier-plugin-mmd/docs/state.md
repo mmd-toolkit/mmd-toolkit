@@ -464,9 +464,11 @@ written, like the name of any other header (see
 [The names of a header](./compatibility.md#the-names-of-a-header)): the examples
 in the documentation of mermaid.js use `stateDiagram-v2` 17 times and
 `stateDiagram` 5 times, and pinned mermaid.js draws both with the same diagram.
-Where `state.defaultRenderer` is `dagre-d3`, one of the versions that count
-draws the two differently, so neither is rewritten to the other (see
+In a text that sets `state.defaultRenderer` to `dagre-d3`, one of the versions
+that count draws the two differently, so neither is rewritten to the other there
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A text that does not set it keeps its header too.
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
 
@@ -1450,9 +1452,9 @@ The runs after a `;` that the line rule ignores stay too (see
 descriptions-and-labels/long-text-kept] [fixture:
 descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
-In a state that has two or more descriptions, a run of spaces stays too: where
-`flowchart.htmlLabels` is `false`, some of the versions that count draw every
-space of the run (see
+In a state that has two or more descriptions, a run of spaces stays too. In a
+text that sets `flowchart.htmlLabels` to `false`, some of the versions that
+count draw every space of the run (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: descriptions-and-labels/several-descriptions-runs-kept]
@@ -2037,8 +2039,8 @@ of an alias that a directive ends with blanks on a U+2028 line] [test: a second
 description of an alias with blanks around its text and a directive on a U+2028
 line]
 
-A run of spaces inside the second description stays: where
-`flowchart.htmlLabels` is `false`, some of the versions that count draw every
+A run of spaces inside the second description stays. In a text that sets
+`flowchart.htmlLabels` to `false`, some of the versions that count draw every
 space of the run (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
@@ -3309,6 +3311,28 @@ of a state stays] [test: U+2029 before a colon in the text of a state stays]
 second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
 
+In a closed block of an `accDescr` that holds a text, a U+2028 or U+2029 between
+`accDescr` and the `{`, or inside the braces, does not keep the line: the block
+is printed as in the other diagram types (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+`accDescr`, U+2028, and `{a}` is printed `accDescr: a`, and `accDescr {a`,
+U+2028, and `b}` is printed `accDescr: a`, U+2028, and `b`. A direction line
+that follows the block on its line goes to a line of its own.
+
+[test: state: U+2028 between accDescr and its block] [test: state: U+2029
+between accDescr and its block] [test: state: U+2028 at both ends inside an
+accDescr block] [test: state: U+2028 inside the text of an accDescr block]
+[test: state: U+2029 before the closing brace of an accDescr block] [test:
+state: U+2029 inside the text of an accDescr block at the end of the text]
+[test: state: U+2028 inside an accDescr block that a semicolon follows] [test:
+state: U+2028 inside an accDescr block that a comment follows] [test: state:
+U+2028 in an accDescr block that a direction follows on its line] [test: state:
+U+2029 in an accDescr block that a direction follows on its line] [test: state:
+U+2028 before the brace of an accDescr block that a direction follows] [test:
+state: U+2028 inside the text of an accDescr block that a direction follows]
+[test: state: U+2028 before a direction word in an accDescr block that a
+direction follows]
+
 A U+2028 or U+2029 before the `{` of a composite state is the exception too,
 where nothing but whitespace and directives stands before the `{` on its line,
 unless the line that opens the body stays as written (see
@@ -3663,8 +3687,9 @@ diagram or the input would be rejected:
 - an arrow and a `:` touching an id that a space would make a keyword;
 
 - a line that holds U+2028 or U+2029, but for the gaps that are printed as
-  spaces and tabs are and the inside of an empty description block that is
-  printed `{}` (see [Line separators](#line-separators));
+  spaces and tabs are, the inside of an empty description block that is printed
+  `{}`, and, in a closed `accDescr` block that holds a text, the gap before the
+  `{` and the inside of the braces (see [Line separators](#line-separators));
 
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that

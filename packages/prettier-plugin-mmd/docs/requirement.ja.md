@@ -1145,6 +1145,15 @@ requirementDiagram
 [fixture: direction/text-both-sides-inner-whitespace-kept]
 [fixture: direction/case-one-form]
 
+`direction` と値の間の U+2028 と U+2029 も、
+[行区切り](./sequence.ja.md#行区切り)の節が残す所を除いて、
+その 1 つの空白として印字します。
+[4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、
+単位の間の空白文字にこの形を与えます。
+
+[test: U+2028 between direction and its value in a requirement diagram]
+[test: U+2029 between direction and its value in a requirement diagram]
+
 値が使われる向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
 後ろの文字列が、次の U+2028、U+2029、改行までに `direction` を持ち、
 その後の値を mermaid.js が行の値より先に試す場合です。
@@ -2663,6 +2672,15 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [fixture: comments/after-keyword-and-string-values]
 [fixture: comments/after-string-name]
 
+前に空白を足すと、
+mermaid.js の行の規則が無視する `;` が変わる `#` のコメントは、
+接したままにします。
+`a - satisfies -> "style:x"#c;` は書かれたままです。
+`:` と `#` の間に空白が入ると `;` は無視されなくなり、書かれた行を読むどの版も、
+その行を拒否します。
+
+[fixture: comments/touching-comment-with-ignored-semicolon-kept]
+
 引用符のない名前や値の後ろの `#` と `%` はテキストの文字で、
 方向の値の後ろのものは mermaid.js が読まないテキストです。
 どちらもそのまま残します。
@@ -2811,8 +2829,12 @@ mermaid.js が取り除くコメント行 (`%% c` など) の前では、
 `title` の後の同じ行に空白が残らず、mermaid.js が次に読む行で、
 ディレクティブの間に空白がある場合は、
 その行の前に空行を置き ([空行](#空行)を参照)、字下げします。
-1 桁目に置いたディレクティブの行の下では、ディレクティブだけの行は、
+1 桁目に置いたディレクティブの行の下では、空行まで、ディレクティブだけの行は、
 間に空白があっても 1 桁目に置き、段をそろえます。
+空行の後では、ディレクティブの前の空白は読まれないので、
+ディレクティブだけの行は字下げします。
+mermaid.js は `%%` のコメント行を前の空行と一緒に取り除くので、
+ディレクティブまでに `%%` のコメント行が続かない空行だけを数えます。
 引用符で囲んだ `title` の後と、`class`、`classDef`、
 `style` のキーワードの行にある `title` の後も字下げします。
 どちらの場合も、mermaid.js は次の行を続けて読みません。
@@ -2820,7 +2842,9 @@ mermaid.js が取り除くコメント行 (`%% c` など) の前では、
 [fixture: directives/after-spaced-directive-after-title]
 [fixture: directives/empty-line-after-relationship-to-title]
 [fixture: directives/after-relationship-to-title-before-end-comment]
-[fixture: directives/spaced-directives-after-title-before-brace]
+[fixture: directives/spaced-directives-after-title-before-brace] [fixture:
+directives/after-title-and-empty-line] [fixture:
+directives/after-title-empty-line-and-directive-comment-line]
 [fixture: directives/spaced-directives-after-title-before-relationship]
 [fixture: directives/directive-after-title-before-comment]
 [fixture: directives/directives-after-title-around-comment]
@@ -3213,7 +3237,6 @@ U+2028 か U+2029 の後のコメント行は、その行を次の行とつな�
 [test: U+2028 before the colon of a field]
 [test: U+2028 before the arrow of a relationship]
 [test: U+2028 after the name of a relationship]
-[test: U+2028 between direction and its value]
 [test: U+2028 after the colon of accTitle]
 [test: U+2028 inside an accessibility text]
 
