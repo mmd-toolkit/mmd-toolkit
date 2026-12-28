@@ -214,6 +214,12 @@ export function layoutBlockOpening(
         gapKeepsLineBreak(source, keptBreaks, from, to),
       ),
       rules,
+      // A U+2028 or U+2029 before the `{` is no part of the name or the
+      // class before it, and mermaid.js reads it as a space there
+      // (docs/requirement.md, Bodies and Class lists).
+      spacedSeparatorGaps: isUnquotedTitle(beforeBrace)
+        ? undefined
+        : new Set([opening.range[0]]),
       outdented: new Set(),
       lineBreaks: "joined",
     },

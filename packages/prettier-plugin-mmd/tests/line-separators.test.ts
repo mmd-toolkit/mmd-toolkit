@@ -12817,14 +12817,36 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\ndirection\u2029LR\n",
     "erDiagram\n  direction LR\n",
   ],
+  [
+    "U+2028 before the brace of a requirement body",
+    "requirementDiagram\nrequirement r\u2028{\nid: 1\n}\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
+  ],
+  [
+    "U+2029 between spaces before the brace of an element body",
+    "requirementDiagram\nelement e \u2029  {\ntype: 1\n}\n",
+    "requirementDiagram\n  element e {\n    type: 1\n  }\n",
+  ],
+  [
+    "U+2028 before the brace of a requirement body after a class list",
+    "requirementDiagram\nrequirement r:::a\u2028{\nid: 1\n}\n",
+    "requirementDiagram\n  requirement r:::a {\n    id: 1\n  }\n",
+  ],
+  [
+    "U+2028 before the brace of a requirement body after a quoted name, with no line break at the end",
+    'requirementDiagram\nrequirement "a b"\u2028{\nid: 1\n}',
+    "requirementDiagram\n  requirement a b {\n    id: 1\n  }\n",
+  ],
 ]
 
 /**
- * A U+2028 or U+2029 before a word, before a brace, and before the style
- * rule of a timeline stays as written, as does one before the mark of a line
- * of a state diagram that reads `direction` as a word, and one in a
- * `classDef` or a `style` statement of a state diagram (docs/sequence.md, Line
- * separators before a mark).
+ * A U+2028 or U+2029 before a word, before the brace of an `accDescr` block,
+ * and before the style rule of a timeline stays as written, as does one before
+ * the brace of a requirement body after a directive or a comment, or with a
+ * directive between it and the brace, one before the mark of a line
+ * of a state diagram that reads `direction` as a word, and one in a `classDef`
+ * or a `style` statement of a state diagram (docs/sequence.md, Line separators
+ * before a mark).
  */
 const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
   [
@@ -13801,6 +13823,21 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 after the title word of a C4 diagram before a direction stays",
     "C4Context\ntitle\u2028 direction LR\n",
     "C4Context\n  title\u2028 direction LR\n",
+  ],
+  [
+    "U+2028 after a directive before the brace of a requirement body stays",
+    "requirementDiagram\nrequirement r %%{x}%%\u2028{\nid: 1\n}\n",
+    "requirementDiagram\n  requirement r %%{x}%%\u2028{\n    id: 1\n  }\n",
+  ],
+  [
+    "U+2028 before a comment line before the brace of a requirement body stays",
+    "requirementDiagram\nrequirement r\u2028%% c\n{\nid: 1\n}\n",
+    "requirementDiagram\n  requirement r\u2028%% c\n{\n    id: 1\n  }\n",
+  ],
+  [
+    "U+2028 before a directive before the brace of a requirement body stays",
+    "requirementDiagram\nrequirement r\u2028%%{x}%% {\nid: 1\n}\n",
+    "requirementDiagram\n  requirement r\u2028%%{x}%% {\n    id: 1\n  }\n",
   ],
 ]
 
