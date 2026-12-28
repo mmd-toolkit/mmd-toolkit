@@ -670,12 +670,16 @@ spaces and tabs at the line end. mermaid.js reads text after that colon on the
 same line as the accessibility value, so the following statement stays on a
 separate line to preserve the empty reset and the statement. Trim ordinary outer
 whitespace, retain internal text and trivia contact, and keep braces after a
-colon as line-value text. A run of spaces and tabs inside an `accDescr:` value
-is printed as one space (see
+colon as line-value text. A run of spaces and tabs inside an `accDescr:` or
+`accTitle:` value is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while the runs inside an `accTitle:` value stay as written. These compact common
-forms do not reinterpret authored values. The accessibility colon assigns the
-diagram its single title or description value, so
+but a tab that stands alone in an `accTitle:` value stays, since the tooltip
+shows it, except before a directive that a U+2028 or a U+2029 cuts.
+
+[fixture: cynefin/accessibility-lines/acc-title-single-tab-kept]
+
+These compact common forms do not reinterpret authored values. The accessibility
+colon assigns the diagram its single title or description value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints it as a key
 colon for spaces and tabs, with one space before a nonempty value and no spaces
 or tabs at the line end. Braces after the colon remain value text: mermaid.js
@@ -711,7 +715,7 @@ Output
 
 ```mmd
 cynefin-beta
-  accTitle: Access  Title
+  accTitle: Access Title
   accDescr: Access Description
 ```
 

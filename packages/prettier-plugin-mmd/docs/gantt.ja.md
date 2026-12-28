@@ -703,12 +703,26 @@ Prettier は、行末の空白とタブを落とすので、タスクのデー�
 
 [fixture: task-data/trailing-whitespace-dropped]
 
-タグと項目は書かれたまま印字します。
+タグと項目は、依存の指定の中の空白の連なりを除き、書かれたまま印字します。
 項目の中の空白は項目の一部で、タグの大文字小文字もそうです。
-`after   a1` はそのまま項目であり、`Done` はタグではありません。
+`my  id` はそのまま id であり、`Done` はタグではありません。
+開始の `after` と終了の `until` では、
+mermaid.js はキーワードと id を空白で区切って読むので、そこの空白の連なりと、
+キーワードの後のタブを含む連なりは同じタスクを指し、
+文章の 2 語の間と同じ空白 1
+つにします（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+`after   a1   b1` は `after a1 b1` になります。
+2 つの id の間のタブを含む連なりは、タブが id の区切りではないので残します。
+後ろに id がないキーワードの後の連なりも残します。
+id の文字は、ASCII の英字と数字、`_`、`-` です。
+`after   !` はどのタスクも指さない依存で、`after !` は日付として読まれます。
 
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags]
-[fixture: task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
+[fixture: task-data/after-until-forms] [fixture: task-data/dependency-runs]
+[fixture: task-data/dependency-runs-directive]
+[fixture: task-data/dependency-ids-tab-kept]
+[fixture: task-data/dependency-without-id-kept]
+[fixture: keyword-case/tags-case-kept]
 
 空の項目は、そのコンマを除くと SVG が変わるので残します。
 `,` は残り、空の項目は何も印字せず、
@@ -729,12 +743,18 @@ mermaid.js は、コロンの後に文字のないタスクを拒否するので
 空白だけのデータにも 1 文字を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行末の余分な空白とタブを落とす形を与えます。
-行の続きにディレクティブなどの文字があるときは、
-空白がそれらと一緒に読まれるので、行を書かれたまま印字します。
+空白とタブの後ろの閉じたディレクティブは、残る最初の 1 文字に接する形になり、
+`a : %%{init: {}}%%` のように印字します。
+図に空白の数は出ません（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+行の続きにほかの文字があるときは、空白がそれらと一緒に読まれるので、
+行を書かれたまま印字します。
 `;` によって分割せずに残す行の末尾にあるタスクも、その空白 1 文字を残します。
 
 [fixture: task-data/whitespace-only-data]
-[fixture: task-data/whitespace-only-data-then-directive]
+[fixture: task-data/whitespace-only-data-then-directive] [fixture:
+task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
+task-data/whitespace-only-data-run-then-directive] [fixture:
+task-data/whitespace-only-data-directive-then-semicolon-kept]
 [fixture: task-data/whitespace-only-data-on-kept-line]
 
 タスクの部分の間のディレクティブは、
@@ -940,10 +960,23 @@ U+2028 か U+2029 がディレクティブから残す `}}%%` の前の連なり
 
 `todayMarker` の値 `off` は、両端の空白も含めて書かれたまま印字します。
 末尾に空白 2 つがある `todayMarker off` は別のマーカーで、今日の線を描きます。
-`off` 以外の `todayMarker` の値も、書かれたまま印字します。
+ほかの `todayMarker` の値は線のスタイルです。
+mermaid.js は両端の空白とタブがあってもなくても同じに適用するので、除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーワードの後に空白 1 つを置き、行の終わりには何も置かないからです。
+空白とタブだけの値は、書かれたままです。
 
 [fixture: settings/trailing-whitespace-by-setting]
-[fixture: settings/today-marker-other-value-trailing-kept]
+[fixture: settings/today-marker-other-value-blanks-dropped]
+[fixture: settings/today-marker-blank-value-kept]
+[fixture: settings/today-marker-unclosed-directive]
+[fixture: settings/today-marker-value-on-next-line]
+[fixture: settings/today-marker-before-comment-line]
+[fixture: settings/today-marker-at-end-of-text]
+[fixture: settings/today-marker-tab-before-value]
+[fixture: settings/today-marker-declared-white-space]
+[test: U+00A0 after the off of a today marker]
+[fixture: settings/today-marker-blank-value-directive-kept]
 
 `todayMarker` の値は `#` を含み、どの値も `%%` をテキストの文字として含みます。
 `todayMarker` の値は `;` で終わり、`dateFormat`、`axisFormat`、
@@ -952,8 +985,8 @@ U+2028 か U+2029 がディレクティブから残す `}}%%` の前の連なり
 
 [fixture: settings/hash-semicolon-percent-in-values]
 
-整形するのは、キーワードと値を区切る空白 1 文字だけです。
-そこには、タブや改行で書かれていても、空白 1 つを置きます。
+キーワードと値を区切る空白 1 文字は、タブや改行で書かれていても、
+空白 1 つにします。
 
 [fixture: settings/one-space-after-keyword]
 [fixture: settings/value-on-next-line]
@@ -1150,7 +1183,8 @@ gantt
 空白がいくつ書かれていても同じです。
 この節がリストの中と前の空白について述べることは、最初の項目の始まりから、
 最後の項目か `,` の終わりまでの間に U+FEFF があるリストには当てはまりません。
-そのリストは、後で述べるとおり、書かれたまま印字します。
+そのリストは、後で述べるとおり、空白とコンマを書かれたまま残し、
+語はこの節の大文字小文字で印字します。
 Prettier は `return    x` を `return x;` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードとリストの間の空白とタブに空白 1 つを与えます。
@@ -1168,9 +1202,16 @@ Db はどの区切りでも同じで、区切りの種類は書かれたまま�
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
 
-項目の大文字小文字は残します（mermaid.js が小文字にします）。
+項目の `weekends` と 7 つの曜日の名前は小文字で印字します。
+mermaid.js はリストを小文字にしてから読みます。
+ドキュメントの例は、`weekends`、`monday`、
+`friday` を小文字でしか書きません（[規則 3](./printed-form.ja.md#3-綴り)）。
+ほかの曜日はこの 2 つと 1 組の語なので、同じ形にします。
+詳しくは、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+ほかの項目は、例に綴りがないので、大文字小文字を残します。
 
-[fixture: lists/items-case-kept]
+[fixture: lists/items-case-one-form] [fixture: lists/items-other-days-one-form]
 
 キーワードと最初の項目の間と、項目の間のディレクティブは、その位置に残し、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
@@ -1178,9 +1219,23 @@ Db はどの区切りでも同じで、区切りの種類は書かれたまま�
 [fixture: lists/directive-after-keyword]
 [fixture: lists/directive-between-items] [fixture: lists/directive-in-list-runs]
 
-項目のない `,` はそのまま残します。
+空の項目の `,` は、
+何も区切らないので除きます（詳しくは
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照）。
+`includes ,a,` は `includes a`、`excludes a,,b` は `excludes a, b` になります。
+`,` だけのリストは、文にリストが要るので 1 つ残します。
+その `,` の横のディレクティブは、その位置に残ります。
+横にある U+2028 と U+2029 は、`,` と一緒に除きます。
+隙間を 1 回目で最後の形（空白 1 つ、行末なら何もなし）にするためです。
 
-[fixture: lists/empty-items-kept]
+[test: U+2028 between two commas of a list, the second left out]
+[test: U+2029 between two commas of a list, the second left out]
+[test: U+2028 before a comma that is left out at the end of a list]
+[test: U+2028 between the commas of a list of commas only]
+[test: U+2028 before a directive between two commas of a list]
+
+[fixture: lists/empty-items-left-out]
+[fixture: lists/empty-items-beside-directives]
 
 リスト全体が空白だけの場合を除き、リストの末尾の空白は落とします。
 Prettier は、行末の空白とタブを落とすので、
@@ -1303,8 +1358,9 @@ mermaid.js はリストのテキスト全体の大文字小文字を、分ける
 後ろに文字が続かないとき、語末の `ς` になり、U+FEFF は無視されます。
 `ΑΒ`、U+FEFF、`Σ` は `ς` で終わりますが、空白など、
 ほかの空白なら `Σ` は単独で `σ` になります。
-そのため、項目の間に U+FEFF があるリストは、
-その前の空白とともに書かれたまま印字し、末尾の空白だけを除きます。
+そのため、項目の間に U+FEFF があるリストは、空白とコンマを書かれたまま残し、
+その前の空白も残して、末尾の空白だけを除きます。
+語は、この節が小文字にするものを小文字で印字します。
 最初の項目の始まりから、最後の項目か `,` の終わりまでの間に U+FEFF があれば、
 リストを終える `,` の前や、その終わりより前のディレクティブの内側でも同じです。
 `includes`、U+00A0、`a`、U+FEFF、`b` は U+00A0 が残り、`includes   a`、U+FEFF、
@@ -1370,12 +1426,15 @@ gantt
 間の空白や改行がどれだけ書かれていても同じです。
 規則 1 から 3 はそこの改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
-`monday` と `friday` は、mermaid.js の文書の例のとおり、小文字で印字します。
-（[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
-それ以外の日は、書かれた大文字小文字を保ち、Db が小文字にします。
+曜日は小文字で印字します。
+mermaid.js の文書の例は `monday` と `friday` を小文字で書き、
+ほかの曜日も同じ形にします。
+詳しくは、次の節を参照してください。
+[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 
 [fixture: weekday-and-weekend/one-space]
 [fixture: weekday-and-weekend/day-case-one-form]
+[fixture: weekday-and-weekend/other-days-one-form]
 [fixture: weekday-and-weekend/day-on-next-line]
 
 行末の空白は落とします。
@@ -1407,7 +1466,7 @@ WEEKDAY Tuesday
 gantt
   weekday monday
   weekend friday
-  weekday Tuesday
+  weekday tuesday
 ```
 
 入力
@@ -2476,9 +2535,10 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、[flowchart](./flowchart.ja.md#ディレクティブ) と同じく、
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
-`section`、`todayMarker`、`tickInterval` の行以外では、
-行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
-前に空白 1 つを置いて印字し、最後のディレクティブの後の空白とタブは除きます。
+`section`、`todayMarker off`、空白とタブだけの `todayMarker`、
+`tickInterval` の行以外では、行の最後の単位の後ろのディレクティブは、
+その単位に接している場合も、前に空白 1 つを置いて印字し、
+最後のディレクティブの後の空白とタブは除きます。
 `weekday monday   %%{x}%%  ` は `weekday monday %%{x}%%` と、
 `axisFormat %d%%{x}%%` は `axisFormat %d %%{x}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
@@ -2487,7 +2547,8 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
 `x = 1; /* c */` と印字します）。
 そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その形を与えます。
-`section` の行、`tickInterval` の行、`todayMarker off` の行は、
+`section` の行、`tickInterval` の行、
+値が `off` か空白とタブだけの `todayMarker` の行は、
 ディレクティブの前後の空白とタブを書かれたまま残します。
 `section S   %%{x}%%  ` はそのままです。
 名前が空白で終わるセクションは、空白のない同じ名前のセクションとは別に描かれ、
@@ -2495,9 +2556,6 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 空白が付いた `todayMarker off` は今日の線を描くからです。
 詳しくは[タイトルとセクション](#タイトルとセクション)と、
 [設定](#設定)を参照してください。
-`off` 以外の値の `todayMarker` の行も、同じく書かれたまま残します。
-その行の値にディレクティブが接し、後ろに何もないときは、
-前に空白 1 つを置きます。
 行にテキストのないキーワードは、
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 が改行を残さないかぎり、ディレクティブの後に次の行をつなぎます。
@@ -2514,7 +2572,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: directives/line-end-section-run-kept]
 [fixture: directives/line-end-tick-interval-run-kept]
 [fixture: directives/line-end-today-marker-run-kept]
-[fixture: directives/line-end-today-marker-other-value-run-kept]
+[fixture: directives/line-end-today-marker-other-value-run-dropped]
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]

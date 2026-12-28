@@ -12,14 +12,58 @@ interface DbPair {
 
 const restored: readonly DbPair[] = [
   {
+    name: "the space that a drawn name of a Wardley map keeps after a `=`",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: " a=  " }] },
+    after: { accelerators: [{ name: "a= " }] },
+  },
+  {
+    name: "the space that a drawn name of a Wardley map keeps after a `\\`",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: " a  " }] },
+    after: { accelerators: [{ name: "a " }] },
+  },
+  {
+    name: "a drawn name of blanks of a Wardley map as one space",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: "\t " }] },
+    after: { accelerators: [{ name: " " }] },
+  },
+  {
     name: "a run of spaces in a title",
     before: { title: "Sales  report" },
     after: { title: "Sales report" },
   },
   {
+    name: "a run after the keyword of a dependency of a Gantt task",
+    diagramType: "gantt",
+    before: {
+      tasks: [{ raw: { startTime: { startData: "after \t a1  a2" } } }],
+    },
+    after: { tasks: [{ raw: { startTime: { startData: "after a1 a2" } } }] },
+  },
+  {
+    name: "a run with a tab between two ids that a directive splits",
+    diagramType: "gantt",
+    before: { tasks: [{ raw: { endTime: { data: "until a1   \ta2" } } }] },
+    after: { tasks: [{ raw: { endTime: { data: "until a1 \ta2" } } }] },
+  },
+  {
     name: "a tab in the description of the accessibility statements",
     before: { accDescr: "c \t d" },
     after: { accDescr: "c d" },
+  },
+  {
+    name: "a run in the accessibility title of a C4 diagram, which is drawn",
+    diagramType: "c4",
+    before: { accTitle: "a  b" },
+    after: { accTitle: "a b" },
+  },
+  {
+    name: "a run in the accessibility title of a timeline",
+    diagramType: "timeline",
+    before: { accTitle: "a  b" },
+    after: { accTitle: "a b" },
   },
 ]
 
@@ -46,6 +90,24 @@ const kept: readonly DbPair[] = [
     after: { title: "Sales reports" },
   },
   {
+    name: "a longer run between two ids of a dependency of a Gantt task",
+    diagramType: "gantt",
+    before: { tasks: [{ raw: { startTime: { startData: "after   a1 a2" } } }] },
+    after: { tasks: [{ raw: { startTime: { startData: "after a1  a2" } } }] },
+  },
+  {
+    name: "a tab between two ids of a dependency of a Gantt task",
+    diagramType: "gantt",
+    before: { tasks: [{ raw: { startTime: { startData: "after a1\ta2" } } }] },
+    after: { tasks: [{ raw: { startTime: { startData: "after a1 a2" } } }] },
+  },
+  {
+    name: "a run after the keyword of a Gantt task that no id follows",
+    diagramType: "gantt",
+    before: { tasks: [{ raw: { startTime: { startData: "after   !" } } }] },
+    after: { tasks: [{ raw: { startTime: { startData: "after !" } } }] },
+  },
+  {
     name: "a run that became nothing",
     before: { title: "Sales  report" },
     after: { title: "Salesreport" },
@@ -64,6 +126,24 @@ const kept: readonly DbPair[] = [
     name: "a run in a name that other statements refer to",
     before: { sections: [{ label: "a  b" }] },
     after: { sections: [{ label: "a b" }] },
+  },
+  {
+    name: "a space added at the end of a drawn name of a Wardley map",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: "fast" }] },
+    after: { accelerators: [{ name: "fast " }] },
+  },
+  {
+    name: "a space in an empty drawn name of a Wardley map",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: "" }] },
+    after: { accelerators: [{ name: " " }] },
+  },
+  {
+    name: "a drawn name of blanks of a Wardley map without any",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: "  " }] },
+    after: { accelerators: [{ name: "" }] },
   },
   {
     name: "a run in a diagram type that has no listed text",

@@ -9,7 +9,7 @@ import { findKeptTailStart } from "./acc-value-join.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
-import { findNodes } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import {
   isDirectionRespelledAsTB,
@@ -33,14 +33,17 @@ import {
 import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
+import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
+import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
   findTriviaBetween,
   findTokenStartingAt,
+  findTokensBetween,
   findTriviaAt,
   isSpaceOrTab,
   isWhitespace,
@@ -466,6 +469,101 @@ function addRadiusForm(
 }
 
 /**
+ * A bare `inertia` of a component of a Wardley map is `(inertia)`, as the
+ * examples of the pinned mermaid.js write it (docs/wardley.md, Decorations).
+ */
+function findInertiaRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "WardleyDiagram") return
+  for (const statement of body.body) {
+    // A component of a pipeline has no decorations.
+    if (statement.type !== "WardleyComponentStatement") continue
+    for (const decoration of statement.decorations) {
+      if (decoration.type !== "WardleyInertiaDecoration") continue
+      const [start, end] = decoration.range
+      const keyword = findTokensBetween(source, start, end).findLast(
+        (token) => token.value === "inertia",
+      )!
+      found.set(keyword.range[0], {
+        end: keyword.range[1],
+        text: "(inertia)",
+      })
+    }
+  }
+}
+
+/**
+ * The names of a Wardley map that are only drawn, of an accelerator, a
+ * deaccelerator, and a stage of an evolution, without the spaces and tabs that
+ * the drawing does not show (docs/wardley.md, Names and quotes). Those after
+ * `tailStart` stay as written.
+ */
+function findDrawnNameRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+  tailStart = Number.POSITIVE_INFINITY,
+): void {
+  const { body } = source.root
+  if (body.type !== "WardleyDiagram") return
+  for (const statement of body.body) {
+    const names =
+      statement.type === "WardleyAcceleratorStatement" ||
+      statement.type === "WardleyDeacceleratorStatement"
+        ? [statement.name]
+        : statement.type === "WardleyEvolutionStatement"
+          ? statement.stages.flatMap((stage) =>
+              stage.secondName === null
+                ? [stage.name]
+                : [stage.name, stage.secondName],
+            )
+          : []
+    for (const { range } of names) {
+      const [start, end] = range
+      // A comment or a directive inside a name keeps the name as written.
+      if (
+        start >= tailStart ||
+        findTriviaBetween(source, start, end).length > 0
+      )
+        continue
+      const respelling = found.get(start)
+      const written = withoutUndrawnBlanks(source.text.slice(start, end))
+      const text = respelling?.text ?? source.text.slice(start, end)
+      // A string that ends with a `=` without its blanks stays between `'`.
+      const printed = written.endsWith("='")
+        ? written
+        : withoutUndrawnBlanks(text)
+      if (printed !== text)
+        found.set(start, { ...respelling, end, text: printed })
+    }
+  }
+}
+
+/**
+ * A name with each run of spaces and tabs as one space, and between quotes with
+ * none at its ends. A string of blanks only is one space, and an empty one stays
+ * empty. The last blank of a string stays, as one space, after a `\`, which
+ * would escape the quote, and between `"` after a `=`, which mermaid.js reads as
+ * an attribute with the quote.
+ */
+function withoutUndrawnBlanks(name: string): string {
+  const quote = name[0]
+  if (quote !== '"' && quote !== "'") return collapseRuns(name)
+  const written = collapseRuns(name.slice(1, -1))
+  const content = trimBlanksStart(written)
+  const trimmed = trimBlanksEnd(content)
+  if (trimmed === "") return `${quote}${written}${quote}`
+  let escapes = 0
+  while (trimmed.at(-1 - escapes) === "\\") escapes++
+  const needsBlank =
+    escapes % 2 === 1 || (quote === '"' && trimmed.endsWith("="))
+  const ends = needsBlank ? content : trimmed
+  return `${quote}${ends}${quote}`
+}
+
+/**
  * The frame numbers of an eventmodeling diagram with two digits, as the
  * examples of the pinned mermaid.js write them: zeros are added or left out at
  * the start. mermaid.js reads two spellings of one number as two names, so the
@@ -553,6 +651,9 @@ export function respellingsOf(source: Source): SourceRespellings {
     if (source.root.diagramType === "stateDiagram") {
       findRightOfRespellings(source, map)
     }
+    if (source.root.diagramType === "wardley") {
+      findInertiaRespellings(source, map)
+    }
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.
     findQuoteFormRespellings(source, map)
@@ -561,6 +662,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findFrameNumberRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    findGanttListRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)
@@ -568,6 +670,8 @@ export function respellingsOf(source: Source): SourceRespellings {
       for (const start of map.keys()) if (start >= tailStart) map.delete(start)
     // Decide added quotes with all the other respellings in place.
     const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
+    // The blanks of a name are decided for its printed quotes.
+    findDrawnNameRespellings(source, map, tailStart)
     if (source.quoteMarks !== undefined)
       markRespelledQuotes(source, map, source.quoteMarks)
     found = {
@@ -578,6 +682,74 @@ export function respellingsOf(source: Source): SourceRespellings {
     respellingsOfSource.set(source, found)
   }
   return found
+}
+
+/** The items of a list of a Gantt chart that the printer writes in lower case. */
+const ganttListWords: ReadonlySet<string> = new Set([
+  "friday",
+  "monday",
+  "saturday",
+  "sunday",
+  "thursday",
+  "tuesday",
+  "wednesday",
+  "weekends",
+])
+
+/**
+ * Records the respellings of the lists of `includes` and `excludes`: the case
+ * of a word that the examples write, and nothing for the `,` of an empty item,
+ * which separates nothing (docs/gantt.md, Lists). A list of commas alone keeps
+ * one, since the statement needs a list.
+ */
+function findGanttListRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "GanttDiagram") return
+  for (const statement of body.body) {
+    if (
+      statement.type !== "GanttIncludesStatement" &&
+      statement.type !== "GanttExcludesStatement"
+    )
+      continue
+    for (const item of statement.items) {
+      const text = source.text.slice(...item.range)
+      const lower = text.toLowerCase()
+      if (text !== lower && ganttListWords.has(lower))
+        found.set(item.range[0], {
+          end: item.range[1],
+          text: lower,
+        })
+    }
+    const commas: Range[] = []
+    for (
+      let token = findStructuralToken(source, statement.range[0]);
+      token !== undefined && token.range[0] < statement.range[1];
+      token = findStructuralToken(source, token.range[1])
+    ) {
+      if (token.value === ",") commas.push(token.range)
+    }
+    // A comma separates something where an item follows it and one stands
+    // before it, after the comma that was kept last.
+    let itemIndex = 0
+    let separated = 0
+    const kept = commas.filter(([start]) => {
+      const { items } = statement
+      while (itemIndex < items.length && items[itemIndex].range[0] < start)
+        itemIndex++
+      const separates = itemIndex > separated && itemIndex < items.length
+      if (separates) separated = itemIndex
+      return separates
+    })
+    if (statement.items.length === 0) appendItems(kept, commas.slice(0, 1))
+    const keptStarts = new Set(kept.map(([start]) => start))
+    for (const [start, end] of commas) {
+      if (!keptStarts.has(start))
+        found.set(start, { end, text: "", formattedOnly: true })
+    }
+  }
 }
 
 /**
