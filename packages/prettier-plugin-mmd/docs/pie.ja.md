@@ -108,8 +108,8 @@ accDescr: direction TB
 pie のセミコロンは文の区切りではなく、ラベルや共通値の文字です。
 不正に並ぶ文は修復せず、コーパスの失敗経路で扱います。
 
-ヘッダーの行に書かれた文は、文字列の中の `;` のように、
-その行に `;` があるときは、その行に残ります（詳しくは、
+ヘッダーの行に `;` があることだけでは、文はその行に残りません。
+文字列の中の `;` も同じです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -1291,7 +1291,8 @@ pie
 [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]
 [fixture: directives-and-semicolons/protected-description-tab]
 
-保護したヘッダーと本文を分割しません。
+ヘッダーと最初の文の間で改行すると、行の規則が無視する `;` が変わる場合は、
+2 つを 1 行に残します。
 全セミコロン、style/classDef の両段階、
 大小文字とコロン-ハッシュ記号の空白の区別、Unicode の区間境界、
 ディレクティブが再結合する条件を満たす語、コメント内のセミコロンを残します。
@@ -1311,7 +1312,7 @@ pie
 [fixture: pie/directives-and-semicolons/selected-common]
 [fixture: pie/directives-and-semicolons/selected-two-passes]
 [fixture: pie/directives-and-semicolons/selected-nontriggers]
-[fixture: pie/directives-and-semicolons/selected-header-group]
+[fixture: pie/directives-and-semicolons/selected-header-statement-moved]
 [fixture: pie/directives-and-semicolons/selected-comment-tail]
 [test: pie/directives-and-semicolons/selected-ls-segments]
 [fixture: pie/directives-and-semicolons/global-joined-trigger]
@@ -1325,10 +1326,11 @@ pie
 入力（エスケープ表記）: `"pie title style:#a;b"`
 
 出力
-([directives-and-semicolons/selected-header-group-output.mmd](../tests/fixtures/pie/directives-and-semicolons/selected-header-group-output.mmd)):
+([directives-and-semicolons/selected-header-statement-moved-output.mmd](../tests/fixtures/pie/directives-and-semicolons/selected-header-statement-moved-output.mmd)):
 
 ```mmd
-pie title style:#a;b
+pie
+  title style:#a;b
 ```
 
 ### Blank lines

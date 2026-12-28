@@ -54,7 +54,7 @@ radar-beta
   title First
   title Second
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
 ```
 
 Examples of **correct** code for this rule:
@@ -64,7 +64,7 @@ Examples of **correct** code for this rule:
 radar-beta
   title Second
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
 ```
 
 ## Options

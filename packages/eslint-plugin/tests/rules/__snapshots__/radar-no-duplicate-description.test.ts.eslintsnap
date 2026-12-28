@@ -10,7 +10,7 @@ Code:
   3 |   accDescr: Second
     |   ^~~~~~~~~~~~~~~~ [1]
   4 |   axis A, B, C
-  5 |   curve sales{1, 2, 3}
+  5 |   curve sales {1, 2, 3}
   6 |
 
 [1] mermaid.js replaces the earlier description with the one of this `accDescr`.
@@ -20,14 +20,14 @@ Code:
           1 | radar-beta
           2 |   accDescr: First
           3 |   axis A, B, C
-          4 |   curve sales{1, 2, 3}
+          4 |   curve sales {1, 2, 3}
           5 |
       - Remove the earlier statement that sets the description.
         Output:
           1 | radar-beta
           2 |   accDescr: Second
           3 |   axis A, B, C
-          4 |   curve sales{1, 2, 3}
+          4 |   curve sales {1, 2, 3}
           5 |
 ---
 

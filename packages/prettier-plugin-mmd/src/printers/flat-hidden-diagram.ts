@@ -19,8 +19,15 @@ import {
   needsSpaceBefore,
 } from "./hidden-forms.ts"
 import type { DiagramPrinter } from "./index.ts"
-import { isAfterUnclosedDirective, lineStartOf } from "./kept-lines.ts"
-import { findLayoutEnd } from "./layout.ts"
+import {
+  findLinesWithOwnSemicolons,
+  findSemicolonsIgnoredAfterEdits,
+  isAfterUnclosedDirective,
+  lineStartOf,
+  spansLines,
+  withHiddenFormLines,
+} from "./kept-lines.ts"
+import { findLayoutEnd, type TextEdit } from "./layout.ts"
 import { findOpenString, indentationOf, printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -207,6 +214,28 @@ export function createFlatHiddenDiagramPrinter<
       firstItem === undefined
         ? undefined
         : findLeftOutColonBefore(source, firstItem)
+    // A `;` changes nothing in how the line of the header is broken
+    // (docs/compatibility.md, Lines that hold a `;`).
+    const headerLine = lineStartOf(source, headerTextEnd)
+    // A description block on the line of a statement that moves below the
+    // header keeps nothing of the header as written, so the `:` of a header
+    // that is split is decided without it.
+    const splitSource = withoutVerbatimLine(source, headerLine)
+    const splitColon =
+      firstItem === undefined
+        ? undefined
+        : findLeftOutColonBefore(splitSource, firstItem)
+    const splitsHeaderLine =
+      firstItem !== undefined &&
+      source.keepsHeaderLineWhole !== true &&
+      !spansLines(source, headerTextEnd, firstItem.range[0]) &&
+      findLinesWithOwnSemicolons(source).has(headerLine) &&
+      !withHiddenFormLines(source, new Set(), allHidden).has(headerLine) &&
+      !breaksChangeIgnoredSemicolons(source, headerLine, splitColon?.offset, [
+        headerTextEnd,
+        firstItem.range[0],
+      ]) &&
+      layouts.keepsHeaderLine?.(source, diagram) !== true
     const block = printBody(
       items,
       findLayoutEnd(headerLayout),
@@ -219,13 +248,14 @@ export function createFlatHiddenDiagramPrinter<
     // written for a later line of it that is kept as written, the line of the
     // header is one of those lines, which decides its `:`
     // (docs/compatibility.md, The colon after a header).
-    const headerSource =
-      colon !== undefined &&
-      holdsVerbatimDescriptionLine(
-        source,
-        colon.offset,
-        block.openingStretchAsWrittenEnd,
-      )
+    const headerSource = splitsHeaderLine
+      ? splitSource
+      : colon !== undefined &&
+          holdsVerbatimDescriptionLine(
+            source,
+            colon.offset,
+            block.openingStretchAsWrittenEnd,
+          )
         ? withVerbatimLine(source, lineStartOf(source, colon.offset))
         : source
     const printedColon =
@@ -263,7 +293,8 @@ export function createFlatHiddenDiagramPrinter<
     // Keeping the line lets the ordinary spelling and body paths retain the
     // colon together (docs/compatibility.md, The colon after a header). Where
     // the statement moves to the next line, a directive that is not closed
-    // takes the line break.
+    // takes the line break. A line with a `;` is then not split either, as a
+    // line without one is not.
     if (
       printedColon !== undefined &&
       isAfterUnclosedDirective(source, printedColon.offset) &&
@@ -275,12 +306,10 @@ export function createFlatHiddenDiagramPrinter<
             [first.start, first.end],
           ))
     )
-      return print(
-        path,
-        options,
-        _print,
-        withVerbatimLine(source, lineStartOf(source, printedColon.offset)),
-      )
+      return print(path, options, _print, {
+        ...withVerbatimLine(source, lineStartOf(source, printedColon.offset)),
+        keepsHeaderLineWhole: true,
+      })
     // Where the first statement stays on the line of the header and nothing
     // but directives stands between it and a `:` that is left out, the header
     // word and the statement must stay apart once mermaid.js removes the
@@ -575,6 +604,9 @@ export function createFlatHiddenDiagramPrinter<
           },
           inlineGapBefore,
           holdsStatements: (item) => nested.has(item),
+          ...(isTopLevel && splitsHeaderLine
+            ? { keepsOpeningLine: false }
+            : {}),
         },
       )
     }
@@ -611,6 +643,39 @@ function findLeftOutColonBefore(
 }
 
 /**
+ * Whether the line breaks before `lineBreaks` change which `;` the line rule
+ * ignores on the line that starts at `line`, from which the `:` at `colon` is
+ * left out.
+ */
+function breaksChangeIgnoredSemicolons(
+  source: Source,
+  line: number,
+  colon: number | undefined,
+  lineBreaks: readonly number[],
+): boolean {
+  const edits: readonly TextEdit[] =
+    colon === undefined ? [] : [{ range: [colon, colon + 1], replacement: "" }]
+  const unbroken = findSemicolonsIgnoredAfterEdits(
+    source,
+    line,
+    edits,
+    [],
+    true,
+  )
+  const broken = findSemicolonsIgnoredAfterEdits(
+    source,
+    line,
+    edits,
+    lineBreaks,
+    true,
+  )
+  return (
+    broken.length !== unbroken.length ||
+    broken.some((offset, index) => offset !== unbroken[index])
+  )
+}
+
+/**
  * Whether a line that is kept as written starts after `start` and before `end`,
  * where there is an `end`.
  */
@@ -625,6 +690,17 @@ function holdsVerbatimDescriptionLine(
       (line) => line > start && line < end,
     )
   )
+}
+
+/**
+ * The source in which no description block keeps the line that starts at
+ * `line` as written.
+ */
+function withoutVerbatimLine(source: Source, line: number): Source {
+  if (source.verbatimDescriptionLines?.has(line) !== true) return source
+  const lines = new Set(source.verbatimDescriptionLines)
+  lines.delete(line)
+  return { ...source, verbatimDescriptionLines: lines }
 }
 
 /** The source with the line that starts at `line` printed as written. */
