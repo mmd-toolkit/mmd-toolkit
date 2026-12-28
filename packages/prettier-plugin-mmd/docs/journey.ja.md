@@ -384,6 +384,7 @@ Gantt 図と同じく、コロンの桁をそろえます。
 節の最長の名前の後に空白 1 つを置いた桁にそろえます。
 節同士が桁を共有するのは、
 Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクのデータ)）。
+節の桁は、名前の連なりを空白 1 つにする前の、書かれた名前で決めます。
 1 つの桁を共有する名前の幅がどれも同じなら（task が 1 つの節の名前がそうです）、
 コロンは名前に付けます。
 最初の `section` より前のタスクは、それで 1 つの節です。
@@ -415,6 +416,7 @@ Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節
 [fixture: task-data/description-padding-aligned]
 [fixture: task-data/description-padding-space-tab-aligned]
 [fixture: task-data/column-shared-across-sections]
+[fixture: task-data/colon-column-shared-by-the-written-names]
 [fixture: task-data/column-one-width-touching]
 [fixture: task-data/column-keyword-name-kept]
 [fixture: task-data/column-directive-before-task-kept]

@@ -2,6 +2,7 @@ import type {
   TimelineLiteral,
   TimelinePeriodStatement,
   TimelineEventStatement,
+  Token,
 } from "@mmd-toolkit/ast"
 import { util } from "prettier"
 import { appendItems } from "./collections.ts"
@@ -16,152 +17,89 @@ import {
 } from "./source.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { findTimelineKeptLines } from "./timeline-kept-lines.ts"
-import {
-  collapseRuns,
-  isReachedByWhiteSpace,
-  spaceRunEdits,
-} from "./text-runs.ts"
+import { isReachedByWhiteSpace, spaceRunEdits } from "./text-runs.ts"
 
-/** A colon that a column of its section can hold. */
-interface Colon {
-  /** Where the text before the colon ends, without its blanks. */
-  readonly contentEnd: number
-  readonly colon: number
+/** The `:` of an event, as the columns of the colons see it. */
+export interface TimelineColon {
+  readonly offset: number
+  /** The number of its line in the source. */
+  readonly line: number
+  /** The width of what its line holds before it, without the indentation. */
+  readonly width: number
+  /** The blanks written before it. */
+  readonly blanks: number
+  /** Whether printing can change the blanks before it. */
+  readonly adjustable: boolean
   /**
-   * The place of the colon in its line as written: the width of what stands
-   * before it, from the first character that is no space or tab.
+   * The first colon of the period, where the printer puts the line of this
+   * colon under it (see `alignsLaterColons`).
    */
-  readonly column: number
-  /** The blanks written before the colon. */
-  readonly written: number
-  /** The blanks that the colon gets where it stands in no column. */
-  readonly least: number
-  /** Whether the blanks of the colon are printed as written. */
-  readonly fixed: boolean
-  /**
-   * The width that printing adds between the colon before this one in the
-   * line, or the start of the line, and the blanks of this colon.
-   */
-  readonly added: number
+  readonly anchor: number | null
+  /** Where the line is one that no statement starts, which joins another. */
+  readonly joins: boolean
+  /** Where it stands on the line of the header. */
+  readonly onHeaderLine: boolean
+  /** The level of the statement where its line is printed as written. */
+  readonly writtenLevel: number | null
 }
 
-/** The colons of a printed line of periods and events, from left to right. */
-interface Line {
-  readonly section: number
-  /**
-   * Whether a statement starts the line, so that its colons can stand in a
-   * column: a line that joins the one before it is printed on that line.
-   */
-  readonly hasColumns: boolean
-  readonly colons: Colon[]
-}
-
-/** What the printer does with the whitespace of the periods and events. */
+/** What the printer does with the periods and events before the columns. */
 export interface TimelineSpacing {
   /** The edits of the runs and of the blanks, by the start of the statement. */
   readonly edits: ReadonlyMap<number, readonly TextEdit[]>
-  /** The period of a statement and the blanks before its colon, as printed. */
-  readonly periods: ReadonlyMap<number, string>
+  /** The colons of the events, in source order. */
+  readonly colons: readonly TimelineColon[]
 }
 
 const spacingBySource = new WeakMap<Source, TimelineSpacing>()
 
 /**
- * The edits of the texts and colons of periods and events (docs/timeline.md,
+ * The edits of the texts of periods and events, with each colon at its least
+ * blanks, and what the columns need to know of the colons (docs/timeline.md,
  * Periods and events). A run of spaces and tabs inside a text is one space, an
  * event starts after the one space behind its colon, and one space stands
- * before a colon, except where the written blanks put the colon in the column
- * of a colon of another line of its section.
+ * before a colon; `findTimelineColumns` adds the blanks of a column to that.
  */
 export function findTimelineSpacing(source: Source): TimelineSpacing {
   const cached = spacingBySource.get(source)
   if (cached !== undefined) return cached
-  const edits = new Map<number, TextEdit[]>()
-  const lines = readLines(source, edits)
-  const periods = new Map<number, string>()
-  const pads = choosePads(lines.lines)
-  for (const [statement, list] of lines.statements) {
-    for (const colon of list) {
-      const pad = pads.get(colon.colon)
-      if (pad === undefined || colon.fixed) continue
-      // A colon with no blank before it gets its space from the gap rule.
-      if (colon.written > 0 && pad !== colon.written) {
-        const own = edits.get(statement) ?? []
-        own.push({
-          range: [colon.contentEnd, colon.colon],
-          replacement: " ".repeat(pad),
-        })
-        edits.set(statement, own)
-      }
-    }
-  }
-  for (const [statement, period] of lines.periods) {
-    const pad = pads.get(period.colon.colon)
-    // A colon with no blank before it gets its space from the gap rule.
-    if (pad !== undefined)
-      periods.set(
-        statement,
-        period.text +
-          (period.colon.fixed
-            ? source.text.slice(period.colon.contentEnd, period.colon.colon)
-            : " ".repeat(period.colon.written > 0 ? pad : 0)),
-      )
-  }
-  const spacing = { edits, periods }
-  spacingBySource.set(source, spacing)
-  return spacing
-}
-
-/** The lines of the periods and events, and the edits inside their texts. */
-function readLines(
-  source: Source,
-  edits: Map<number, TextEdit[]>,
-): {
-  readonly lines: Line[]
-  readonly statements: Map<number, Colon[]>
-  readonly periods: Map<number, { text: string; colon: Colon }>
-} {
   const body = source.root.body
   if (body.type !== "TimelineDiagram") {
     throw new Error("prettier-plugin-mmd: spacing of a non-timeline diagram")
   }
   const kept = findTimelineKeptLines(source)
-  const lines = new Map<number, Line>()
-  const statements = new Map<number, Colon[]>()
-  const periods = new Map<number, { text: string; colon: Colon }>()
-  let section = 0
+  const edits = new Map<number, TextEdit[]>()
+  const colons: TimelineColon[] = []
+  let level = 1
+  let line = 0
+  let counted = 0
   for (const statement of body.body) {
-    if (statement.type === "TimelineSectionStatement") section++
+    if (statement.type === "TimelineSectionStatement") level = 2
     if (
       statement.type !== "TimelinePeriodStatement" &&
       statement.type !== "TimelineEventStatement"
     ) {
       continue
     }
-    if (staysOnTimelineHeaderLine(source, statement)) continue
+    const onHeaderLine = staysOnTimelineHeaderLine(source, statement)
     const first = lineStartOf(source, statement.range[0])
     // A line that is printed as written keeps its texts and blanks.
     const isVerbatim = kept.verbatim.has(first)
-    const own: Colon[] = []
-    statements.set(statement.range[0], own)
     const texts = readTexts(statement)
-    /** The edits of each text, by its start. */
-    const textChanges = new Map<number, readonly TextEdit[]>()
-    for (const [index, node] of isVerbatim ? [] : texts.entries()) {
+    /** The nodes whose blanks printing can change, by their start. */
+    const changed = new Set<number>()
+    const own: TextEdit[] = []
+    for (const [index, node] of isVerbatim || onHeaderLine
+      ? []
+      : texts.entries()) {
       const content = readContent(source, node)
       if (content === null) continue
-      textChanges.set(
-        node.range[0],
-        textEdits(source, node, content, index === 0, statement),
-      )
+      changed.add(node.range[0])
+      appendItems(own, textEdits(source, node, content, index === 0, statement))
     }
-    const inner = [...textChanges.values()].flat()
-    if (inner.length > 0) edits.set(statement.range[0], inner)
+    let anchor: number | null = null
     for (const [index, event] of statement.events.entries()) {
-      // The `:` of the event, before the directives that stand between them.
-      let colon = findTokenEndingBefore(source, event.range[0])
-      while (colon !== undefined && colon.value !== ":")
-        colon = findTokenEndingBefore(source, colon.range[0])
+      const colon = findColonBefore(source, event)
       if (colon === undefined) continue
       const before =
         index > 0
@@ -171,73 +109,94 @@ function readLines(
             : null
       const lineStart = lineStartOf(source, colon.range[0])
       const textStart = skipBlanks(source, lineStart, colon.range[0])
-      let line = lines.get(lineStart)
-      if (line === undefined) {
-        const hasColumns =
-          textStart === colon.range[0] ||
-          textStart === skipBlanks(source, first, statement.range[0])
-        line = { section, hasColumns, colons: [] }
-        lines.set(lineStart, line)
-      }
+      for (; counted < colon.range[0]; counted++)
+        if (source.text[counted] === "\n") line++
       const end = skipBlanksBack(source, colon.range[0])
-      // A colon that starts a line has the indentation before it.
-      if (end <= textStart) continue
-      const previous = line.colons.at(-1)
-      const gapStart = previous?.colon ?? textStart
-      const holdsDirective =
-        before !== null &&
-        findTriviaBetween(source, before.range[0], colon.range[0]).some(
-          (item) => item.range[1] > gapStart,
-        )
+      const startsLine = end <= textStart
+      const blanks = startsLine ? 0 : colon.range[0] - end
       const isTitle =
         statement.type === "TimelinePeriodStatement" &&
         index === 0 &&
         toAsciiLowerCase(statement.period.value) === "title"
-      const least = isTitle ? 0 : 1
-      const written = colon.range[0] - end
-      // Where a tab reaches depends on the editor, so blanks that hold one stay.
-      const fixed =
-        isVerbatim ||
-        holdsDirective ||
-        source.text.slice(end, colon.range[0]).includes("\t")
-      let added = 0
-      for (const change of before === null
-        ? []
-        : (textChanges.get(before.range[0]) ?? [])) {
-        added += change.replacement.length - (change.range[1] - change.range[0])
-      }
-      // The gap rule adds the space that is not written before a colon.
-      if (written === 0 && !holdsDirective && !isVerbatim) added += least
-      const entry: Colon = {
-        contentEnd: end,
-        colon: colon.range[0],
-        column: widthOf(source.text.slice(textStart, colon.range[0])),
-        written,
-        least: written === 0 ? 0 : least,
-        fixed,
-        added,
-      }
-      line.colons.push(entry)
-      own.push(entry)
-      if (index === 0 && statement.type === "TimelinePeriodStatement") {
-        const content = readContent(source, statement.period)
-        const text = source.text.slice(
-          skipBlanks(source, statement.period.range[0], end),
-          end,
+      // A directive before the colon on its line stays with its whitespace,
+      // and where a tab reaches depends on the editor.
+      const adjustable =
+        !startsLine &&
+        !isTitle &&
+        before !== null &&
+        changed.has(before.range[0]) &&
+        !source.text.slice(end, colon.range[0]).includes("\t") &&
+        !findTriviaBetween(source, before.range[0], colon.range[0]).some(
+          (item) => item.range[1] > textStart,
         )
-        if (!isVerbatim && content !== null)
-          periods.set(statement.range[0], {
-            text: collapseRuns(text),
-            colon: entry,
-          })
-      }
+      // A colon with no blank before it gets its space from the gap rule.
+      if (adjustable && blanks > 1)
+        own.push({ range: [end, colon.range[0]], replacement: " " })
+      colons.push({
+        offset: colon.range[0],
+        line,
+        width: widthOf(source.text.slice(textStart, colon.range[0])),
+        blanks,
+        adjustable,
+        anchor: index > 0 && source.text[textStart] === ":" ? anchor : null,
+        joins:
+          !startsLine &&
+          textStart !== skipBlanks(source, first, statement.range[0]) &&
+          source.text[textStart] !== ":",
+        onHeaderLine,
+        writtenLevel: isVerbatim ? level : null,
+      })
+      if (index === 0 && alignsLaterColons(source, statement, colon))
+        anchor = colon.range[0]
     }
+    if (own.length > 0)
+      edits.set(
+        statement.range[0],
+        own.sort((a, b) => a.range[0] - b.range[0]),
+      )
   }
-  return { lines: [...lines.values()], statements, periods }
+  const spacing = { edits, colons }
+  spacingBySource.set(source, spacing)
+  return spacing
+}
+
+/** The `:` of an event, before the directives that stand between them. */
+function findColonBefore(
+  source: Source,
+  event: TimelineLiteral,
+): Token | undefined {
+  let colon = findTokenEndingBefore(source, event.range[0])
+  while (colon !== undefined && colon.value !== ":")
+    colon = findTokenEndingBefore(source, colon.range[0])
+  return colon
+}
+
+/**
+ * Whether the later lines of a period stand under its first colon: that colon
+ * follows the period on its line (docs/timeline.md, Periods and events). A `;`
+ * that the line rule ignores between them is printed, so it is part of the
+ * text before the colon.
+ */
+export function alignsLaterColons(
+  source: Source,
+  statement: TimelinePeriodStatement | TimelineEventStatement,
+  colon: { readonly range: readonly [number, number] },
+): boolean {
+  if (statement.type !== "TimelinePeriodStatement") return false
+  if (staysOnTimelineHeaderLine(source, statement)) return false
+  let periodEnd = statement.period.range[1]
+  while (source.ignoredSemicolons.has(periodEnd)) periodEnd++
+  const written = source.text.slice(statement.period.range[0], periodEnd)
+  return (
+    colon.range[0] === periodEnd &&
+    !written.includes("\n") &&
+    !written.includes("\u2028") &&
+    !written.includes("\u2029")
+  )
 }
 
 /** The width of a text as an editor shows it, with a tab as one space. */
-function widthOf(text: string): number {
+export function widthOf(text: string): number {
   return util.getStringWidth(text.replaceAll("\t", " "))
 }
 
@@ -304,55 +263,4 @@ function textEdits(
     edits.push({ range: [node.range[0], start], replacement: "" })
   appendItems(edits, spaceRunEdits(source, start, end))
   return edits
-}
-
-/**
- * The blanks before each colon, by the offset of the colon. Where two or more
- * lines of a section have a colon in one column, and more than one blank is
- * written before one of them, the column is kept: each of these colons is put
- * in it, and one that cannot be, since the text before it takes more room as
- * printed, is not counted. Every other colon gets the least. The columns are
- * read from left to right, so that the colons that stand before a column in its
- * lines are placed when it is read (docs/timeline.md, Periods and events).
- */
-function choosePads(lines: readonly Line[]): Map<number, number> {
-  const pads = new Map<number, number>()
-  const columns = new Map<string, { line: Line; colon: Colon }[]>()
-  for (const line of lines) {
-    for (const colon of line.colons) {
-      const key = line.hasColumns
-        ? `${line.section}:${colon.column}`
-        : `none:${colon.colon}`
-      const column = columns.get(key) ?? []
-      column.push({ line, colon })
-      columns.set(key, column)
-    }
-  }
-  /** The width that printing adds to a line before the colons placed. */
-  const shifts = new Map<Line, number>()
-  const ordered = [...columns.values()].sort(
-    (a, b) => a[0].colon.column - b[0].colon.column,
-  )
-  for (const column of ordered) {
-    const members = column.map(({ line, colon }) => {
-      const shift = (shifts.get(line) ?? 0) + colon.added
-      // The blanks that put the colon in the column.
-      const blanks = colon.written - shift
-      const fits = colon.fixed
-        ? shift === 0
-        : colon.written > 0 && blanks >= colon.least
-      return { line, colon, shift, blanks, fits }
-    })
-    const placed = members.filter((member) => member.fits)
-    const isKept =
-      placed.length > 1 && placed.some(({ colon }) => colon.written > 1)
-    for (const { line, colon, shift, blanks, fits } of members) {
-      // A colon with no blank before it gets its space from the gap rule.
-      const otherwise = colon.fixed ? colon.written : colon.least
-      const pad = isKept && fits ? blanks : otherwise
-      pads.set(colon.colon, pad)
-      shifts.set(line, shift + pad - colon.written)
-    }
-  }
-  return pads
 }

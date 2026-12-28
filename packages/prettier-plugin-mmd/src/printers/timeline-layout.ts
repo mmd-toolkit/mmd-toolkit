@@ -36,7 +36,7 @@ import {
   toAsciiLowerCase,
 } from "./layout.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
-import { findTimelineSpacing } from "./timeline-spacing.ts"
+import { alignsLaterColons, findTimelineSpacing } from "./timeline-spacing.ts"
 import {
   appendSemicolonTail,
   cutNodesAt,
@@ -157,8 +157,9 @@ export function layoutTimelineStatement(
   source: Source,
   statement: TimelineStatement,
   end: number,
+  columns: TimelineColumns,
 ): AtomLayout {
-  const layout = layoutTimelineStatementUnits(source, statement, end)
+  const layout = layoutTimelineStatementUnits(source, statement, end, columns)
   // A version that reads no direction draws the text of a statement on the
   // line of the header as the text of a period, and reads a U+2028 or U+2029
   // in it differently from a space (docs/timeline.md, Header and direction).
@@ -170,11 +171,21 @@ export function layoutTimelineStatement(
     : layout
 }
 
+/**
+ * What a layout prints before the colon of an event: the spaces that its
+ * column adds, and, where the columns are measured, the mark of the colon.
+ */
+export interface TimelineColumns {
+  readonly added: ReadonlyMap<number, number>
+  readonly mark?: string
+}
+
 /** The layout of the units of a statement of a timeline. */
 function layoutTimelineStatementUnits(
   source: Source,
   statement: TimelineStatement,
   end: number,
+  columns: TimelineColumns,
 ): AtomLayout {
   const start = statement.range[0]
   switch (statement.type) {
@@ -210,7 +221,7 @@ function layoutTimelineStatementUnits(
     }
     case "TimelinePeriodStatement":
     case "TimelineEventStatement":
-      return layoutEvents(source, statement, end)
+      return layoutEvents(source, statement, end, columns)
     default:
       break
   }
@@ -367,6 +378,7 @@ function layoutEvents(
   source: Source,
   statement: TimelinePeriodStatement | TimelineEventStatement,
   end: number,
+  columns: TimelineColumns,
 ): AtomLayout {
   const start = statement.range[0]
   const atoms = collectAtoms(
@@ -409,29 +421,22 @@ function layoutEvents(
       event === statement.events[0] &&
       statement.type === "TimelinePeriodStatement"
     ) {
-      // A `;` that the line rule ignores between the period and the colon is
-      // printed, so it is part of the text before the colon.
-      const periodEnd = skipIgnoredSemicolons(source, statement.period.range[1])
-      const writtenPeriod = source.text.slice(
-        statement.period.range[0],
-        periodEnd,
-      )
-      if (
-        colon.start === periodEnd &&
-        !staysOnTimelineHeaderLine(source, statement) &&
-        !writtenPeriod.includes("\n") &&
-        !writtenPeriod.includes("\u2028") &&
-        !writtenPeriod.includes("\u2029")
-      ) {
+      if (alignsLaterColons(source, statement, { range: [colon.start, 0] })) {
         // Keep tabs as tab stops and replace each remaining span by its display
         // width, so later colons align under the first one, which stands one
         // space further where that space is added (docs/timeline.md, Periods
         // and events).
         statementPadding =
-          (findTimelineSpacing(source).periods.get(start) ?? writtenPeriod)
+          printEdited(
+            source,
+            [statement.period.range[0], colon.start],
+            findTimelineSpacing(source).edits.get(start) ?? [],
+          )
             .split("\t")
             .map((part) => " ".repeat(util.getStringWidth(part)))
-            .join("\t") + (addsSpace ? " " : "")
+            .join("\t") +
+          " ".repeat(columns.added.get(colon.start) ?? 0) +
+          (addsSpace ? " " : "")
       }
     } else if (statementPadding !== undefined) {
       alignedColons.add(colon.start)
@@ -471,7 +476,7 @@ function layoutEvents(
     isKeywordWord(statement.period.value) &&
     readsIndentationAfterWord(source, statement.period.range[1])
   return {
-    atoms: atoms.map((atom) => {
+    atoms: placeColons(atoms, colons, columns).map((atom) => {
       if (atFirstColumn && colons.has(atom.start)) {
         return { ...atom, atFirstColumn }
       }
@@ -485,6 +490,41 @@ function layoutEvents(
     joinedBefore,
     keepsJoinedLinesFlush: true,
   }
+}
+
+/** The text of a range with the edits inside it. */
+function printEdited(
+  source: Source,
+  [from, to]: readonly [number, number],
+  edits: readonly TextEdit[],
+): string {
+  let text = ""
+  let offset = from
+  for (const edit of edits) {
+    if (edit.range[0] < from || edit.range[1] > to) continue
+    text += source.text.slice(offset, edit.range[0]) + edit.replacement
+    offset = edit.range[1]
+  }
+  return text + source.text.slice(offset, to)
+}
+
+/** The atoms, with what stands before each colon of an event. */
+function placeColons(
+  atoms: readonly Atom[],
+  colons: ReadonlySet<number>,
+  columns: TimelineColumns,
+): Atom[] {
+  return atoms.map((atom) => {
+    if (!colons.has(atom.start)) return atom
+    const spaces = " ".repeat(columns.added.get(atom.start) ?? 0)
+    const mark =
+      columns.mark === undefined
+        ? ""
+        : `${columns.mark}${atom.start}${columns.mark}`
+    return spaces === "" && mark === ""
+      ? atom
+      : { ...atom, doc: [spaces, mark, ":"] }
+  })
 }
 
 /**

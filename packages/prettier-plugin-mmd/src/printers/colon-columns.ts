@@ -40,8 +40,14 @@ interface Task {
  */
 export interface ColonRow<Statement> {
   readonly task: Statement
+  /** The width of the name as printed. */
   readonly nameWidth: number
+  /**
+   * The column of the colon as written, which says whether sections share a
+   * column, and the width of the blanks before it.
+   */
   readonly column: number
+  readonly padding: number
   readonly padded: boolean
   /** Whether the name holds a tab, whose width is up to the editor. */
   readonly holdsTab: boolean
@@ -155,7 +161,7 @@ export function isPadded<Statement>(
 function isSingleSpaced<Statement>(
   section: readonly ColonRow<Statement>[],
 ): boolean {
-  return section.every((row) => row.column - row.nameWidth === 1)
+  return section.every((row) => row.padding === 1)
 }
 
 /** The width of the longest name of a section. */
@@ -306,7 +312,8 @@ export function readColonRow<Statement extends Task>(
   return {
     task,
     nameWidth,
-    column: nameWidth + padding.length,
+    column: util.getStringWidth(lastLine) + padding.length,
+    padding: padding.length,
     padded: padding !== "" && padding !== " ",
     holdsTab: name.some((line) =>
       (names.printed?.(line) ?? line).includes("\t"),

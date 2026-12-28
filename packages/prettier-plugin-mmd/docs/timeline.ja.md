@@ -400,24 +400,34 @@ Prettier は空白を 1
 宣言された `white-space` が届くテキストも、同じです。
 どちらも、`:` の前の空白 1 つは足します。
 `;` が行の終わりを決めるために書かれたまま印字する行のテキストも、同じです。
-同じ section の 2 つ以上の行で `:` が同じ位置に並び、
+となり合う行の `:` が同じ列にあり、
 そのどれかの `:` の前に空白が 2 つ以上書かれていれば、
-その位置を列とみなして保ちます。
+印字でも 1 つの列に置きます。
 書き手が、空白で `:` をそろえているからです。
-並んでいる `:` は、空白 1 つのものも含めて、その位置に置きます。
-手前のテキストが詰まって短くなった分は、`:` の前に足します。
-手前のテキストが広がって、その位置に置けない `:` は、列に数えません。
-`:` の位置は、書かれた行の、空白とタブでない最初の文字から数えた幅です。
-ディレクティブは書かれたとおりの幅で数え、全角の文字は 2、タブは 1 と数えます。
-1 行の `:` は、左から順に置きます。
-列を読むのは、文が始まる行だけです。
-見出しと同じ行と、前の行につながる行では、読みません。
+列は書かれた列です。
+どれかの行のテキストが入らないときは、すべての行が入る、
+その右の最初の列にします。
+テキストが詰まって短くなった分は、その `:` の前に足します。
+列は、印字される行で数えます。
+行の頭から字下げも含めて数え、全角の文字は 2 と数えます。
+そのため、period の最初の `:` の下に立つ行、見出しの行、
+`title` という語の period も数えます。
+`p   : x` の次の行が `: y` なら、空白は残ります。
+行がとなり合うのは、
+その列に `:` がない行（空行とコメント行を含む）が間にないときです。
+`:` は左から順に読みます。
+次の `:` は動かしません。
+見出しの行の `:`、`title` という語の後ろの `:`、
+空白とタブだけの event の後ろの `:`、
+空白を書かれたまま残すテキストの後ろの `:`、
+行のディレクティブより後ろの `:` です。
+タブを含む空白も、幅がエディタで決まるので残します。
+前の行につながる行には、列がありません。
 ほかの `:` の前の空白は 1 つです。
 これは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 詳しくは、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
-タブを含む空白も、幅がエディタで決まるので残します。
 event の `:` に区切り文字だけが続く形は、mermaid.js が拒否します。
 空白かタブだけの event も、それらを除くとこの形になるので、そのまま残します。
 末尾に空白のないテキストの後の `:` には、その前に空白を 1 つ足します。
@@ -477,9 +487,20 @@ event の行の最後のディレクティブの後の空白とタブの除去�
 [fixture: periods-and-events/text-runs-white-space-kept] [fixture:
 periods-and-events/continuation-under-a-shortened-period] [fixture:
 periods-and-events/colon-column-of-a-kept-line] [fixture:
-periods-and-events/colon-column-of-another-colon]
+periods-and-events/colon-column-of-another-colon] [fixture:
+periods-and-events/colon-column-of-continuation-lines] [fixture:
+periods-and-events/colon-column-of-the-header-line] [fixture:
+periods-and-events/colon-column-of-the-title-word] [fixture:
+periods-and-events/colon-column-after-an-empty-event] [fixture:
+periods-and-events/colon-column-tab-after-a-run] [fixture:
+periods-and-events/colon-column-kept-over-a-line-under-it] [fixture:
+periods-and-events/colon-column-ended-by-a-line-without-the-column] [fixture:
+periods-and-events/colon-column-ended-by-a-comment-line] [test: timeline: a
+U+3000 before a colon in a column of colons]
 [fixture: periods-and-events/colon-column-kept-for-every-member]
-[fixture: periods-and-events/colon-column-without-a-colon-that-cannot-be-put-in-it]
+[fixture: periods-and-events/colon-column-moved-to-fit] [fixture:
+periods-and-events/colon-column-moved-by-a-colon-that-cannot-move] [fixture:
+periods-and-events/colon-column-without-a-colon-left-of-it]
 [fixture: periods-and-events/colon-column-after-wide-characters]
 [fixture: periods-and-events/colon-column-after-a-directive]
 [fixture: periods-and-events/colon-column-behind-a-shortened-text]
@@ -532,10 +553,9 @@ mermaid.js が読むとおり、どの period のものかが分かるためで�
 タブがどこまで進むかはエディターのタブ幅によるので、整列用の空白では、
 タブをタブ位置として残し、
 全角文字を含む残りのテキストには Prettier の表示幅を使います。
-中にある指令も含め、period に書かれたテキストの幅を数えます。
-そのテキストが印字で表示されるためです。
+period は、中にある指令も含めて、印字される形の幅を数えます。
 最初の `:` の前にある、行の規則が無視する `;` も、そのテキストの一部で、
-周りの空白を書かれたまま含めて、幅に数えます。
+幅に数えます。
 行の規則が `;` を無視するには、行のその前に `style` と、
 空白を挟まずに並ぶ `:` と `#` が要るので、period の前に別の文があります。
 `style:#x` を入れた説明ブロックがその例です。

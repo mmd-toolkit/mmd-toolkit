@@ -386,26 +386,30 @@ and between two words Prettier prints one space
 `a : e : f`. A text that holds a directive or a comment, and one that a declared
 `white-space` reaches, keeps its whitespace as written (the space before its
 colon is still added), and so does every text of a line that is printed as
-written because a `;` decides its end. Where two or more lines of a section have
-a colon in one column, and more than one blank is written before one of these
-colons, the column is kept, since the author lines the colons up with the
-blanks: each of these colons is put in it, also one with one blank, and the
-blanks that a shortened text before it leaves are added before it. A colon that
-cannot be put in the column, since the text before it takes more room as
-printed, is not counted. The column of a colon is its place in the line as
-written, from the first character that is no space or tab: a directive counts as
-it is written, a wide character as two columns, and a tab as one. The colons of
-a line are placed from left to right. A column is read in the lines that a
-statement starts: not on the line of the header, and not in a line that joins
-the one before it. Every other colon gets one blank. It is a form decided under
+written because a `;` decides its end. Colons of adjacent lines that stand in
+one column, with more than one blank written before one of these colons, stand
+in one column as printed too, since the author lines them up with the blanks.
+That column is the written one, or, where the text of one of the lines does not
+fit, the first one to the right of it where each fits, and the blanks that a
+shortened text leaves are added before its colon. A column is counted as the
+line is printed: from the start of the line, its indentation included, a wide
+character as two columns. So a line under the first colon of a period, the line
+of the header, and a period that is the word `title` count too: `p   : x` with
+`: y` on the next line keeps its blanks. Lines are adjacent where no line
+without a colon in the column stands between them, a blank line or a comment
+line included. The colons are read from left to right. A colon is not moved
+where it stands on the line of the header, after the word `title`, after an
+event of only spaces and tabs, after a text that keeps its whitespace, or after
+a directive on its line, and neither are blanks that hold a tab, whose width the
+editor decides. A line that joins the one before it has no columns. Every other
+colon gets one blank. It is a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
-so do blanks that hold a tab, whose width the editor decides. Without event text
-after the colon's separator, mermaid.js rejects the event, so an event
-consisting only of spaces or tabs keeps them. A colon that follows a text
-without whitespace at its end gets one space before it, as the examples in the
-documentation of mermaid.js write every colon after a text (88 of them have a
-space before them, and none touches the text; counted as under
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+Without event text after the colon's separator, mermaid.js rejects the event, so
+an event consisting only of spaces or tabs keeps them. A colon that follows a
+text without whitespace at its end gets one space before it, as the examples in
+the documentation of mermaid.js write every colon after a text (88 of them have
+a space before them, and none touches the text; counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)):
 `2004: Facebook: Google` is printed `2004 : Facebook : Google`. A colon that no
 whitespace follows is a character of the text and stays where it is. After a
@@ -453,9 +457,20 @@ periods-and-events/text-runs-white-space-kept] [fixture:
 periods-and-events/continuation-under-a-shortened-period] [fixture:
 periods-and-events/colon-column-of-a-kept-line] [fixture:
 periods-and-events/colon-column-of-another-colon] [fixture:
+periods-and-events/colon-column-of-continuation-lines] [fixture:
+periods-and-events/colon-column-of-the-header-line] [fixture:
+periods-and-events/colon-column-of-the-title-word] [fixture:
+periods-and-events/colon-column-after-an-empty-event] [fixture:
+periods-and-events/colon-column-tab-after-a-run] [fixture:
+periods-and-events/colon-column-kept-over-a-line-under-it] [fixture:
+periods-and-events/colon-column-ended-by-a-line-without-the-column] [fixture:
+periods-and-events/colon-column-ended-by-a-comment-line] [test: timeline: a
+U+3000 before a colon in a column of colons] [fixture:
 periods-and-events/colon-column-kept-for-every-member] [fixture:
-periods-and-events/colon-column-without-a-colon-that-cannot-be-put-in-it]
-[fixture: periods-and-events/colon-column-after-wide-characters] [fixture:
+periods-and-events/colon-column-moved-to-fit] [fixture:
+periods-and-events/colon-column-moved-by-a-colon-that-cannot-move] [fixture:
+periods-and-events/colon-column-without-a-colon-left-of-it] [fixture:
+periods-and-events/colon-column-after-wide-characters] [fixture:
 periods-and-events/colon-column-after-a-directive] [fixture:
 periods-and-events/colon-column-behind-a-shortened-text] [fixture:
 periods-and-events/colon-column-of-a-joined-line-not-read]
@@ -503,17 +518,16 @@ reads it
 ([section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)). Keep
 tabs as tab stops in the alignment padding, since where a tab reaches depends on
 the tab width of the editor, and use Prettier's display width for the remaining
-text, including wide characters. Count the period's written text, including a
-directive inside it, since that is what the printer displays. A `;` that the
-line rule ignores between the period and the first colon is part of that text
-and counts in its width, with the whitespace around it as written. The rule
-needs a `style` and then a `:` and a `#` with no whitespace between them before
-the `;` on the line, so another statement stands before the period there, a
-description block that holds `style:#x` for one. The colons of the later lines
-stand at the column that the first colon would have if the period began the
-line, with the indentation of the statement before it, and the line stays whole
-(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The
-configured indentation still applies at `tabWidth: 0`.
+text, including wide characters. Count the period as it is printed, a directive
+inside it included. A `;` that the line rule ignores between the period and the
+first colon is part of that text and counts in its width. The rule needs a
+`style` and then a `:` and a `#` with no whitespace between them before the `;`
+on the line, so another statement stands before the period there, a description
+block that holds `style:#x` for one. The colons of the later lines stand at the
+column that the first colon would have if the period began the line, with the
+indentation of the statement before it, and the line stays whole (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The configured
+indentation still applies at `tabWidth: 0`.
 
 [fixture: periods-and-events/events-on-later-lines] [corpus fixture:
 timeline/docs-syntax-timeline-1b6ef8c6] [fixture:

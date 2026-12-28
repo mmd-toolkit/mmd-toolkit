@@ -11283,6 +11283,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: pie/title/white-space-font-family-direct-title-runs-kept]
   [fixture: ishikawa/node-text/white-space-font-family-direct-text-runs-kept]
   [fixture: architecture/quotes/white-space-font-family-direct-icon-text-runs-kept]
+  [fixture:
+  architecture/quotes/white-space-theme-css-selectorless-icon-text-runs-kept]
   [fixture: architecture/quotes/white-space-font-family-direct-service-title-runs-collapsed]
   [fixture: architecture/quotes/white-space-font-family-direct-group-title-runs-collapsed]
   [fixture: agentflow/containers/white-space-font-family-direct-flow-title-runs-collapsed]

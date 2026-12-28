@@ -376,18 +376,19 @@ chart are, by
 [Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)):
 the printer puts them one space after the longest name of the section, whether
 they were in one column or not, and sections share a column as those of a Gantt
-chart do ([Task data](./gantt.md#task-data)). Where the names that share a
-column all have one width, as the one name of a section of one task has, the
-colons touch them. The tasks before the first `section` are a section. A task is
-left out of the column where it runs over lines, also by a U+2028 or a U+2029,
-where a directive stands before it on its line or at the end of its description,
-and where its description is `title` or `section`, which whitespace after it
-would turn into that statement; its padding does not make the colons of its
-section be lined up. A section where a name keeps a tab, as one that holds a
-directive does, is not lined up, and neither is one where lining the colons up
-would make a line longer than `printWidth`, as in a Gantt chart: where a task of
-the column of such a section has padding, every task of that column keeps the
-whitespace before its colon as written.
+chart do ([Task data](./gantt.md#task-data)), the column of a section being the
+one that its names are written in, before their runs are printed as one space.
+Where the names that share a column all have one width, as the one name of a
+section of one task has, the colons touch them. The tasks before the first
+`section` are a section. A task is left out of the column where it runs over
+lines, also by a U+2028 or a U+2029, where a directive stands before it on its
+line or at the end of its description, and where its description is `title` or
+`section`, which whitespace after it would turn into that statement; its padding
+does not make the colons of its section be lined up. A section where a name
+keeps a tab, as one that holds a directive does, is not lined up, and neither is
+one where lining the colons up would make a line longer than `printWidth`, as in
+a Gantt chart: where a task of the column of such a section has padding, every
+task of that column keeps the whitespace before its colon as written.
 
 A task that is left out of the column keeps the whitespace before its colon
 where it is padding. One space there is left out, and so is one in a section
@@ -407,6 +408,7 @@ task-data/colon-touches-description] [fixture:
 task-data/description-padding-aligned] [fixture:
 task-data/description-padding-space-tab-aligned] [fixture:
 task-data/column-shared-across-sections] [fixture:
+task-data/colon-column-shared-by-the-written-names] [fixture:
 task-data/column-one-width-touching] [fixture:
 task-data/column-keyword-name-kept] [fixture:
 task-data/column-directive-before-task-kept] [fixture:

@@ -587,8 +587,8 @@ of its diagram type.
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
   [Task data](./gantt.md#task-data) defines when it does, and the sections that
   it leaves as written.
-- The padding that puts a colon of a timeline in the column of a colon of
-  another line stays as written.
+- Colons of a timeline that stand in one column, with padding before one of
+  them, stay in one column.
   [Periods and events](./timeline.md#periods-and-events) defines it, a form
   decided under [rule 4](#4-where-none-of-these-rules-gives-a-form) (see
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
@@ -598,7 +598,7 @@ of its diagram type.
   a line of its own under its section, a name, a colon, and data. Only a form
   that its own document gives a reason counts there, and the column of a Gantt
   chart has one (see [Task data](./gantt.md#task-data)), while the padding of a
-  timeline, which stays as written, has none. So where a name of a section has
+  timeline, which stays lined up, has none. So where a name of a section has
   padding before its colon, the colons of the section stand in one column, one
   space after its longest name, and sections share a column as those of a Gantt
   chart do. Elsewhere a colon touches the description, as step 3 of
@@ -1101,8 +1101,8 @@ as part of an HTML attribute (see
 
   [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
-- In a timeline, the padding that lines colons up stays as written: `A    : x`
-  above `Long : y` keeps its spaces, and `A    : x` alone is `A : x`.
+- In a timeline, colons that padding lines up stay lined up: `A    : x` above
+  `Long : y` stays so, and `A    : x` alone is `A : x`.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,
   one space after its longest name, where a name of the section was written with
   padding before its colon.
@@ -1321,15 +1321,16 @@ are:
   [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same);
 - the spaces and tabs at the start and at the end of a title, of the date format
   and the axis format of a Gantt chart, and of a description of a C4 diagram,
-  and at the end of a period and of an event of a timeline, of the second
-  description of an alias of a state diagram, of the name of a task of a Gantt
-  chart, and of the description of a task of a user journey, which is the spaces
-  and tabs before its first colon, and the whitespace of the specification (a
-  no-break space and U+3000 among it) at the end of the title of the Langium
-  types and of a quadrant chart, and at its start but for a U+2028 and a U+2029
-  that a directive and then text follow in a quadrant chart, and the spaces that
-  follow the directives at the start of an event of a timeline and of the
-  description of an `accDescr:` line of an eventmodeling diagram, defined in
+  and at the end of a period and at both ends of an event of a timeline, of the
+  second description of an alias of a state diagram, of the name of a task of a
+  Gantt chart, and of the description of a task of a user journey, which is the
+  spaces and tabs before its first colon, and the whitespace of the
+  specification (a no-break space and U+3000 among it) at the end of the title
+  of the Langium types and of a quadrant chart, and at its start but for a
+  U+2028 and a U+2029 that a directive and then text follow in a quadrant chart,
+  and the spaces that follow the directives at the start of an event of a
+  timeline and of the description of an `accDescr:` line of an eventmodeling
+  diagram, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 - the spaces and tabs at the end of the lines of a description block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);

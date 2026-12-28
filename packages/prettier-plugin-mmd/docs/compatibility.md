@@ -11215,6 +11215,8 @@ These stay as written:
   ishikawa/node-text/white-space-font-family-direct-text-runs-kept] [fixture:
   architecture/quotes/white-space-font-family-direct-icon-text-runs-kept]
   [fixture:
+  architecture/quotes/white-space-theme-css-selectorless-icon-text-runs-kept]
+  [fixture:
   architecture/quotes/white-space-font-family-direct-service-title-runs-collapsed]
   [fixture:
   architecture/quotes/white-space-font-family-direct-group-title-runs-collapsed]
