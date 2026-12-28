@@ -123,6 +123,22 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: bodies/header-completion-after-comment]
 [fixture: multi-line-statements/header-directive-continuation]
 
+本体の `{` の前の U+2028 と U+2029 は、前の名前やクラスの一部ではなく、
+mermaid.js がそこで空白として読むので、その空白として印字します。
+[4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、
+単位の間の空白文字にこの形を与えます。
+隙間にディレクティブかコメントがある所では残します。
+詳しくは[行区切り](./sequence.ja.md#行区切り)を参照してください。
+
+[test: U+2028 before the brace of a requirement body]
+[test: U+2029 between spaces before the brace of an element body]
+[test: U+2028 before the brace of a requirement body after a class list]
+[test: U+2028 after a directive before the brace of a requirement body stays]
+[test: U+2028 before a comment line before the brace of a requirement body stays]
+[test: U+2028 before a directive before the brace of a requirement body stays]
+[test: U+2028 before the brace of a requirement body after a quoted name,
+with no line break at the end]
+
 requirement と element の `{` は、種類のキーワード、名前、クラスの行に、
 空白 1 つの後に置きます。
 フィールドは次の行から 1 行に 1 つ置き、`}` は行に単独で置きます。
