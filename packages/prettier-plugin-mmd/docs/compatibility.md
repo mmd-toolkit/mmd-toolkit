@@ -18651,6 +18651,63 @@ gitgraph/hidden-yaml/header-closer-directive-before-left-out-colon-spaced]
 fixture: xychart/div-title-digit-after-quoted-axis-title-trailing-space] [corpus
 fixture: xychart/div-title-digit-after-axis-space-and-directive]
 
+## Directives between two statements
+
+In a diagram of any type but treemap, treeView, and Venn diagrams, a closed
+directive between the header and a statement, or between two statements, on one
+line stands on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says.
+So does one between the line that opens a body and its first statement, and one
+between two attributes of an entity in an ER diagram.
+
+[fixture: flowchart/directives/same-line-as-statements] [fixture:
+gantt/statements-one-per-line/directive-after-statement] [fixture:
+state/composite-states/split-directive-in-body] [fixture:
+er/attribute-spacing/directive-between-attributes-on-a-line] [fixture:
+sequence/directives/split-directive-gap]
+
+A directive before a `;` that separates statements is not between them: it ends
+the line of the statement before it, and the `;` becomes the line break. A
+directive after that `;` is between them.
+
+[fixture:
+flowchart/statements-one-per-line/separated-by-semicolons-meets-others]
+[fixture:
+sequence/statements-one-per-line/directive-and-space-after-semicolon-before-statement]
+
+No line of only a directive is made before the first node of a mindmap, a kanban
+board, or an ishikawa diagram, since mermaid.js rejects one there. The documents
+of [mindmap](./mindmap.md#root-on-header-line), [kanban](./kanban.md#header),
+and [ishikawa](./ishikawa.md#root-on-header-line) say what is printed there.
+
+Where the statements of a line stay on one line, the directives between them
+stay there too, as on a line of a Gantt chart that holds a `;` (see
+[Lines that hold a `;`](#lines-that-hold-a-)).
+
+[fixture: gantt/directives/directive-kept-on-a-semicolon-line]
+
+A date format, an axis format, and a tick interval of a Gantt chart that such a
+directive follows are printed without it and without the whitespace before it.
+
+[fixture: gantt/directives/directive-after-an-axis-format] [fixture:
+gantt/directives/directive-after-a-date-format]
+
+Where the whitespace beside such a directive is part of the value, it stays:
+what stands before the directive and after it ends the line of the value, so
+that mermaid.js reads the value as before. It is part of a tick interval, which
+is matched whole, of a date format of `D` or of whitespace only, and of an axis
+format whose spaces a declared `white-space` draws (see
+[Settings](./gantt.md#settings)).
+
+[fixture: gantt/directives/directive-touching-a-tick-interval] [fixture:
+gantt/directives/directive-touching-a-tick-interval-before-a-space] [fixture:
+gantt/directives/directive-after-a-tick-interval-before-a-space] [fixture:
+gantt/directives/directives-after-a-tick-interval] [fixture:
+gantt/directives/directive-after-the-date-format-d] [fixture:
+gantt/directives/directive-after-a-blank-date-format] [fixture:
+gantt/directives/directive-after-the-keyword-of-a-blank-date-format] [fixture:
+gantt/directives/directive-after-an-axis-format-with-white-space]
+
 ## Line breaks after a directive
 
 A directive within a line is a mark like a block comment, and

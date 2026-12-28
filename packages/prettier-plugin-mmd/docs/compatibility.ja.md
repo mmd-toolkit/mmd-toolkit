@@ -18776,6 +18776,66 @@ mermaid.js が、`x-axis` の題の後の空白を、
 [corpus fixture: xychart/div-title-digit-after-quoted-axis-title-trailing-space]
 [corpus fixture: xychart/div-title-digit-after-axis-space-and-directive]
 
+## 2 つの文の間のディレクティブ
+
+treemap、treeView、Venn 図を除くどの図種でも、元は同じ行で、
+ヘッダーと文の間か 2 つの文の間にある閉じたディレクティブは、
+独立した行に置きます。
+詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください。
+本体を開く行と最初の文の間のものと、
+ER 図のエンティティの 2 つの属性の間のものも同じです。
+
+[fixture: flowchart/directives/same-line-as-statements] [fixture:
+gantt/statements-one-per-line/directive-after-statement] [fixture:
+state/composite-states/split-directive-in-body] [fixture:
+er/attribute-spacing/directive-between-attributes-on-a-line] [fixture:
+sequence/directives/split-directive-gap]
+
+文を区切る `;` の前のディレクティブは、文の間にはありません。
+前の文の行末に残り、`;` が改行になります。
+その `;` の後のディレクティブは、文の間にあります。
+
+[fixture:
+flowchart/statements-one-per-line/separated-by-semicolons-meets-others]
+[fixture:
+sequence/statements-one-per-line/directive-and-space-after-semicolon-before-statement]
+
+mindmap、kanban、ishikawa の図では、
+最初のノードの前にディレクティブだけの行を作りません。
+そこでは mermaid.js がその行を拒否するためです。
+そこに何を印字するかは、[mindmap](./mindmap.ja.md#ヘッダーの行の根)、
+[kanban](./kanban.ja.md#ヘッダー)、
+[ishikawa](./ishikawa.ja.md#root-on-header-line) の文書が述べています。
+
+行の文がまとまって 1 行に残る所では、間のディレクティブもそこに残ります。
+`;` を持つ Gantt の行がそうです（[`;` を含む行](#-を含む行) を参照）。
+
+[fixture: gantt/directives/directive-kept-on-a-semicolon-line]
+
+Gantt の date format、axis format、
+tick interval の後にこのディレクティブがあるときは、ディレクティブと、
+その前の空白を含めずに印字します。
+
+[fixture: gantt/directives/directive-after-an-axis-format] [fixture:
+gantt/directives/directive-after-a-date-format]
+
+ディレクティブの隣の空白が値の一部であるときは、その空白を残します。
+ディレクティブの前と後の空白を値の行の末尾に置くので、
+mermaid.js が読む値は変わりません。
+全体が照合される tick interval、`D` か空白だけの date format、
+宣言した `white-space` がその空白を描く axis format では、
+空白は値の一部です（[設定](./gantt.ja.md#設定) を参照）。
+
+[fixture: gantt/directives/directive-touching-a-tick-interval] [fixture:
+gantt/directives/directive-touching-a-tick-interval-before-a-space] [fixture:
+gantt/directives/directive-after-a-tick-interval-before-a-space] [fixture:
+gantt/directives/directives-after-a-tick-interval] [fixture:
+gantt/directives/directive-after-the-date-format-d] [fixture:
+gantt/directives/directive-after-a-blank-date-format] [fixture:
+gantt/directives/directive-after-the-keyword-of-a-blank-date-format] [fixture:
+gantt/directives/directive-after-an-axis-format-with-white-space]
+
 ## ディレクティブの後の改行
 
 行の中のディレクティブは、ブロックコメントと同じ種類の記号です。

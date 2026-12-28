@@ -65,11 +65,12 @@ its line are several statements on one line. They go to lines of their own, as
 in the other diagrams (see
 [Statements one per line](./flowchart.md#statements-one-per-line)). The
 orientation of the header stays on the header's line (see
-[Header and orientation](#header-and-orientation)). A directive between two
-statements on a line moves with the statement after it. A `;` ends a statement
-as a line feed does and separates nothing once the statements are on lines of
-their own, so it is dropped, also where it stands first, twice in a row, or
-last. [Flowchart](./flowchart.md#semicolons) and
+[Header and orientation](#header-and-orientation)). A closed directive between
+two statements on one line stands on a line of its own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+A `;` ends a statement as a line feed does and separates nothing once the
+statements are on lines of their own, so it is dropped, also where it stands
+first, twice in a row, or last. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop a statement-ending or
 standalone top-level `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -1309,7 +1310,9 @@ directives/directive-and-comment-on-a-line]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture: xychart/directives/directive-after-the-header-then-statement]
 

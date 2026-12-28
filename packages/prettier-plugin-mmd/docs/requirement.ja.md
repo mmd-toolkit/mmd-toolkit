@@ -1429,8 +1429,10 @@ mermaid.js は同じ行に続く文を読みます。
 [fixture: statements-one-per-line/after-string-name]
 [fixture: statements-one-per-line/empty-description-blocks]
 
-2 つの文の間のディレクティブは、後ろの文と一緒に動きます。
-右側の接触か間隔は残し、左側の接触は切ります。
+1 行の 2 つの文の間にある閉じたディレクティブは、独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 文の後の閉じていないディレクティブは、配置を書かれたまま残します。
 
 [fixture: statements-one-per-line/directive-after-statement]

@@ -723,8 +723,11 @@ mermaid.js はテキストを読む前にディレクティブを取り除くの
 `int a %%{init: {}}%% PK`、
 `int%%{init: {}}%% b` は `int %%{init: {}}%% b` と印字します）。
 2 つの属性の間で行に単独で置かれたディレクティブは、その間に残します。
-同じ行に書かれた 2 つの属性の間のディレクティブは、各属性が単独の行に立つので、
-後ろの属性と一緒に次の行へ移ります。
+同じ行に書かれた 2 つの属性の間の閉じたディレクティブは、
+2 つの文の間のものと同じに、独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 
 [fixture: attribute-spacing/directive-between-attributes-on-a-line]
 [fixture: attribute-spacing/directive-inside-kept]
@@ -839,10 +842,10 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 [fixture: statements-one-per-line/empty-description-blocks]
 [corpus fixture: er/gram-empty-description-block-between-names]
 
-2 つの文の間のディレクティブは、後ろの文と一緒に置きます。
-同じ行にあった単位を整形が分けるときは、ディレクティブは、
-その隙間にあった後ろの単位と一緒に動くからです。
-詳しくは [ディレクティブ](#ディレクティブ) を参照してください。
+1 行の 2 つの文の間にある閉じたディレクティブは、独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 
 [fixture: statements-one-per-line/directive-after-statement]
 
@@ -3336,13 +3339,15 @@ mermaid.js は、
 ほかの空白文字があるときは、関係と同じに印字します。
 関係のラベルでは、
 テキストのすぐ後ろの U+2028 や U+2029 の後ろにディレクティブがあり、
-その後ろにテキストが続くとき、ディレクティブはそのテキストとともに次の行へ移り、
-U+2028 や U+2029 が前の行を終えます。
-`A ||--o{ B : y`、U+2028、`%%{x}%% z` は、`%%{x}%% z` が独立した行になります。
+その後ろにテキストが続くとき、ディレクティブは独立した行へ移り、
+そのテキストは次の行に立ちます。
+U+2028 や U+2029 は、その前の行を終えます。
+`A ||--o{ B : y`、U+2028、`%%{x}%% z` は、
+`%%{x}%%` と `z` がそれぞれ独立した行になります。
 U+2028 や U+2029 の前に空白かタブがあるときは、その文字が自分の行を始めます。
 `B : y`、空白、U+2028、`z` は、U+2028 と `z` が 2 行目になり、`B : y`、空白、
-U+2028、`%%{x}%%`、`z` は、U+2028 だけが 2 行目、
-`%%{x}%% z` が 3 行目になります。
+U+2028、`%%{x}%%`、`z` は、U+2028 だけが 2 行目、`%%{x}%%` が 3 行目、
+`z` が 4 行目になります。
 U+2028 や U+2029 の後ろにディレクティブとコメントしか続かないときは、
 行を書かれたままにします。
 文のほかの場所でも、U+2028 や U+2029 の前に空白がなく、
@@ -3358,7 +3363,7 @@ U+2028 や U+2029 の後ろにディレクティブとコメントしか続か�
 ディレクティブの後ろの空白は除き、ディレクティブは後ろの単位に接します。
 1 行にある 2 つのエンティティの間、CSS クラスのコロンの後ろ、
 `title` とそのテキストの間、関係のコロンとラベルの間では、その文字が行を終え、
-ディレクティブとその後ろのテキストは次の行に置きます。
+ディレクティブとその後ろのテキストは、次の 2 行に置きます。
 4 つ目の形は、`direction` の後ろ、`accTitle` のコロンの後ろ、
 `style` や `classDef` の文のキーワードの後ろで、隙間を書かれたままにします。
 この形は規則 2 が与えます。
@@ -3468,14 +3473,14 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 [test: U+2029 and a directive in the gap between an entity and its CSS class of an ER diagram: the spaces after the directive are left out, and the directive touches the unit that follows it]
 [test: U+2028 and a directive in the gap between the name of a subgraph and its title of an ER diagram: the spaces after the directive are left out, and the directive touches the unit that follows it]
 [test: U+2029 and a directive in the gap between the name of a subgraph and its title of an ER diagram: the spaces after the directive are left out, and the directive touches the unit that follows it]
-[test: U+2028 and a directive in the gap between an entity and another entity on its line of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line]
-[test: U+2029 and a directive in the gap between an entity and another entity on its line of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line]
-[test: U+2028 and a directive in the gap between the colons of a CSS class and its name of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line]
-[test: U+2029 and a directive in the gap between the colons of a CSS class and its name of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line]
-[test: U+2028 and a directive in the gap between the keyword of a title and its text of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line]
-[test: U+2029 and a directive in the gap between the keyword of a title and its text of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line]
-[test: U+2028 and a directive in the gap between the colon of a relationship and its label of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line]
-[test: U+2029 and a directive in the gap between the colon of a relationship and its label of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line]
+[test: U+2028 and a directive in the gap between an entity and another entity on its line of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
+[test: U+2029 and a directive in the gap between an entity and another entity on its line of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
+[test: U+2028 and a directive in the gap between the colons of a CSS class and its name of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
+[test: U+2029 and a directive in the gap between the colons of a CSS class and its name of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
+[test: U+2028 and a directive in the gap between the keyword of a title and its text of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
+[test: U+2029 and a directive in the gap between the keyword of a title and its text of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
+[test: U+2028 and a directive in the gap between the colon of a relationship and its label of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
+[test: U+2029 and a directive in the gap between the colon of a relationship and its label of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
 [test: U+2028 and a directive in the gap between the keyword of a direction and its value of an ER diagram: the gap stays as written]
 [test: U+2029 and a directive in the gap between the keyword of a direction and its value of an ER diagram: the gap stays as written]
 [test: U+2028 and a directive in the gap between the colon of an accTitle and its text of an ER diagram: the gap stays as written]
@@ -3511,6 +3516,11 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 元は同じ行にあった単位を別の行へ分けるときは、
 間の directive を次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+ただし、元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
+独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 文の後の閉じていないディレクティブは、配置を書かれたまま残します。
 
 [fixture: er/directives/whitespace-on-both-sides]
@@ -3571,7 +3581,8 @@ C  %%{init: {}}%%  D
 erDiagram
   A %%{init: {}}%% ||--o{ B : x
   C
-  %%{init: {}}%% D
+  %%{init: {}}%%
+  D
 ```
 
 ### 色

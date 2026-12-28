@@ -327,6 +327,13 @@ export interface Gap {
    * (`BlockRules.rejectsLineRightAfter`).
    */
   readonly withDirectivesAsLine: Gap | null
+  /**
+   * In a gap within one line, the items before what follows the gap as a line
+   * of their own, where they are directives and a `;` that the line rule
+   * ignores; else null. The block printer prints it where directives stand
+   * between two statements.
+   */
+  readonly leadingLine: ItemLine | null
 }
 
 /**
@@ -518,6 +525,7 @@ export function readGap(
     whitespaceLineAfter: whitespaceLineSeen,
     semicolonLineRightAfter: lines[1].parts[0]?.separates === true,
     withDirectivesAsLine: null,
+    leadingLine: null,
   }
   if (lineRightAfter.canBeEmpty) return gap
   const afterDirectives = lineRightAfter.parts.findIndex(
@@ -903,13 +911,14 @@ function readSingleLine(
     : Math.max(line.afterLastSeparator, lastDirective)
   const before = line.parts.slice(0, split)
   const after = line.parts.slice(split)
+  const leading = toRun(source, after, line.spaceAfter)
   return {
     trailing: toRun(source, before, after.length > 0 || line.spaceAfter, {
       keepsSeparatorsBeforeItems: true,
       dropsSeparatorsBeforeComments,
     }),
     lines: [],
-    leading: toRun(source, after, line.spaceAfter),
+    leading,
     leadingDirectivesOnly: false,
     leadingStartsWithCommentLine: false,
     leadingPrintsCommentLine: false,
@@ -921,6 +930,19 @@ function readSingleLine(
     whitespaceLineAfter: false,
     semicolonLineRightAfter: false,
     withDirectivesAsLine: null,
+    leadingLine:
+      leading?.printsOnlyAbsentItems === true
+        ? {
+            ...toItemLine(
+              source,
+              { ...line, parts: after },
+              leading,
+              false,
+              false,
+            ),
+            indentation: "",
+          }
+        : null,
   }
 }
 
@@ -1675,6 +1697,19 @@ function staysTouching(
 }
 
 /**
+ * Whether a space after the value of a Gantt setting is read as part of it and
+ * changes what is drawn, so that none is added or removed there.
+ */
+export function readsSpaceAfterSettingValue(statement: Node): boolean {
+  if (statement.type === "GanttTickIntervalStatement") return true
+  // `D ` is read as another format than `D`, which draws another axis.
+  return (
+    statement.type === "GanttDateFormatStatement" &&
+    ["", "D"].includes(statement.value.value.trim())
+  )
+}
+
+/**
  * The places where a directive stays touching the line that a block printer
  * prints, each an item of docs/compatibility.md, Directives at the end of a
  * line.
@@ -1786,7 +1821,6 @@ function staysTouchingAfter(
     case "FlowchartClickCallbackStatement":
     case "FlowchartClickUrlStatement":
     case "GanttSectionStatement":
-    case "GanttTickIntervalStatement":
     case "JourneySectionStatement":
     case "SequenceAutonumberStatement":
     case "TimelineSectionStatement":
@@ -1799,8 +1833,8 @@ function staysTouchingAfter(
     case "GanttTodayMarkerStatement":
       return ["", "off"].includes(statement.value.value.trim())
     case "GanttDateFormatStatement":
-      // `D ` is read as another format than `D`, which draws another axis.
-      return ["", "D"].includes(statement.value.value.trim())
+    case "GanttTickIntervalStatement":
+      return readsSpaceAfterSettingValue(statement)
     case "GanttIncludesStatement":
     case "GanttExcludesStatement":
       return statement.items.length === 0

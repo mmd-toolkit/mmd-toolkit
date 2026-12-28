@@ -5,7 +5,7 @@ import type { Atom } from "./atoms.ts"
 import { maxOf } from "./collections.ts"
 import { placeInPrinted } from "./directive-interior.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import { lineStartOf } from "./kept-lines.ts"
+import { lineStartOf, takesDirectivesOnOwnLine } from "./kept-lines.ts"
 import { significantIndentationWidth } from "./lines.ts"
 import { replaceInAtoms } from "./layout.ts"
 import type { Source } from "./source.ts"
@@ -204,13 +204,18 @@ function startsItsPrintedLine(
     isStructural(source, token),
   )
   if (before.length > 0) {
-    // A directive between the statement before it and the task moves to the
-    // line of the task, which then starts with it.
+    // A directive between the statement before it and the task goes on a line
+    // of its own, or else moves to the line of the task, which then starts with
+    // it.
+    if (kept.joined.has(lineStart)) return false
+    const directive = findTriviaBetween(
+      source,
+      before.at(-1)!.range[1],
+      offset,
+    ).find((item) => item.type === "Directive")
     return (
-      !kept.joined.has(lineStart) &&
-      !findTriviaBetween(source, before.at(-1)!.range[1], offset).some(
-        (item) => item.type === "Directive",
-      )
+      directive === undefined ||
+      takesDirectivesOnOwnLine(source, directive.range[0])
     )
   }
   return findTriviaBetween(source, lineStart, offset).length === 0

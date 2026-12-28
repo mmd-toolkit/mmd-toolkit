@@ -161,7 +161,9 @@ line of its own.
 
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
-A directive between two statements on a line moves with the statement after it.
+A closed directive between two statements on one line stands on a line of its
+own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 The nonempty one-line description block before the directive takes the colon
 form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
 used at least twice as often as any other in the examples of the pinned
@@ -1471,13 +1473,14 @@ space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 
 [fixture: directives/line-end-touching-spaced]
 
-When formatting splits units that were on the same line, a directive in their
-gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact; where the written directive touches the header, leaving
-it there, as `journey%%{wrap}%%`, joins its marker directly to the header word.
-Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, the directive moves with the following unit, keeping
-its right-side contact or separation and breaking its left contact.
+A closed directive between the header or a statement and the next statement on
+one line stands on a line of its own, also where it touches the header or a `}`:
+`journey%%{wrap}%% title T` is printed as `journey`, `%%{wrap}%%`, and `title T`
+on three lines (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+Another directive in a gap that formatting splits, such as one that is not
+closed, moves with the following unit, keeping its right-side contact or
+separation and breaking its left contact.
 
 [fixture: journey/directives/split-directive-gap]
 

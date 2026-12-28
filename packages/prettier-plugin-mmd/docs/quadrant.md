@@ -1313,8 +1313,9 @@ Keep directives in their authored gaps. Within a printed line, a directive is
 placed as under [Directives](./flowchart.md#directives): the gap is printed as
 without the directive, and the directive has a space on each side where the gap
 has a space. A directive on a line of its own stands at the level of the
-statement after it, and a directive between two statements on a line moves with
-the statement after it.
+statement after it. A closed directive between two statements on one line stands
+on a line of its own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block.
@@ -1332,7 +1333,9 @@ directives/directive-and-comment-on-a-line]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture:
 quadrant/directives/directive-between-two-statements-moves-with-the-next]

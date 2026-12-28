@@ -2092,13 +2092,15 @@ printer keeps the statements of a written line together where it holds a `;` of
 its own, an empty description block, or a member that starts with `%%` after its
 `{`, and such a line is judged whole: ``accDescr %%{init: {}}%% {} class `A` ``
 keeps its backquotes. On another line, a name after the `{` of a body is judged
-from that `{`: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed with
-`%%{init: {}}%% class B` inside the namespace. A name before a `{` is judged up
-to that `{`: ``class `A` { %%{init: {}}%% }`` is printed
-`class A { %%{init: {}}%%}`. The directives between a name inside a body and the
-`}` of that body are printed on a line of their own, so that name keeps no
-backquotes for them. A `}` that closes no body, such as one of a type argument,
-ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
+from that `{`, and a name after directives that go on a line of their own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements))
+from its own line: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed
+with `%%{init: {}}%%` and `class B` on two lines inside the namespace. A name
+before a `{` is judged up to that `{`: ``class `A` { %%{init: {}}%% }`` is
+printed `class A { %%{init: {}}%%}`. The directives between a name inside a body
+and the `}` of that body are printed on a line of their own, so that name keeps
+no backquotes for them. A `}` that closes no body, such as one of a type
+argument, ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
 
 [fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:

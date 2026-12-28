@@ -42,6 +42,8 @@ import {
   lineStartOf,
   findKeptBreaks,
   staysOnOneLine,
+  followsStructureOnItsLine,
+  takesDirectivesOnOwnLine,
 } from "./kept-lines.ts"
 import { shortestNumber } from "./number-form.ts"
 import {
@@ -2164,7 +2166,7 @@ function findLineStarts(source: Source): ReadonlySet<number> {
  */
 function findUnkeptPrintedLine(source: Source, offset: number): Range {
   let start = lineStartOf(source, offset)
-  const end = lineEndOf(source, offset)
+  let end = lineEndOf(source, offset)
   const stays = staysOnOneLine(source, start)
   const diagram = source.root.body
   const first = "body" in diagram ? diagram.body[0] : undefined
@@ -2177,6 +2179,8 @@ function findUnkeptPrintedLine(source: Source, offset: number): Range {
     !keptByHiddenForm(source, start)
   )
     start = first.range[0]
+  if (!stays && !keptByHiddenForm(source, lineStartOf(source, offset)))
+    [start, end] = cutAtDirectivesBetween(source, [start, end], offset)
   for (const token of findTokensBetween(source, start, end)) {
     if (!isStructural(source, token)) continue
     const { value, range } = token
@@ -2194,6 +2198,54 @@ function findUnkeptPrintedLine(source: Source, offset: number): Range {
       return [start, findDirectiveRunStart(source, range[0])]
   }
   return [start, end]
+}
+
+/**
+ * The part of the line `[start, end]` that holds `offset`, cut where the
+ * printer puts directives between two statements on a line of their own (see
+ * `takesDirectivesOnOwnLine`).
+ */
+function cutAtDirectivesBetween(
+  source: Source,
+  [start, end]: Range,
+  offset: number,
+): Range {
+  let from = start
+  for (const directive of source.root.directives) {
+    const [directiveStart] = directive.range
+    if (directiveStart <= from || directiveStart >= end) continue
+    const next = findTokensBetween(source, directiveStart, end).find(
+      (token) => token.type !== "Directive",
+    )
+    if (
+      next === undefined ||
+      !findStatementStarts(source).has(next.range[0]) ||
+      !followsStructureOnItsLine(source, directiveStart) ||
+      !takesDirectivesOnOwnLine(source, directiveStart)
+    )
+      continue
+    if (next.range[0] <= offset) from = next.range[0]
+    else if (directiveStart > offset) return [from, directiveStart]
+  }
+  return [from, end]
+}
+
+const statementStartsOfSources = new WeakMap<Source, ReadonlySet<number>>()
+
+/** Where the statements of each body start, found once for a source. */
+function findStatementStarts(source: Source): ReadonlySet<number> {
+  let starts = statementStartsOfSources.get(source)
+  if (starts === undefined) {
+    starts = new Set(
+      findNodes(source.root.body, () => true).flatMap((node) =>
+        "body" in node && Array.isArray(node.body)
+          ? node.body.map((statement: Node) => statement.range[0])
+          : [],
+      ),
+    )
+    statementStartsOfSources.set(source, starts)
+  }
+  return starts
 }
 
 /**

@@ -1768,9 +1768,12 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 `participant A@{`、`style} as x:# y;` は、`} as x: # y;` と印字します。
 [データブロック](#複数行の値)が書かれたまま残るときは、
 `}` の行にある `style` を数えます。
-`;` と文の間のディレクティブは、その文の行に印字します。
-そのため `participant A;%%{a;}%% participant B as style:#x` は、
-`style:#x` のままです。
+`;` と文の間の閉じたディレクティブは、独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
+そのため `participant A;%%{a;}%% participant B as style:#x` も、
+`style: #x` に印字します。
 1 行に残る文はまとめて読むので、
 `A->>B: style#59;;participant C as y:#z` は `y:#z` のままです。
 ディレクティブの中の改行も行を終えるので、`participant A as x:#y %%{a:`、改行、
@@ -2991,6 +2994,11 @@ statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+ただし、元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
+独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 
 [fixture: sequence/directives/split-directive-gap]
 
