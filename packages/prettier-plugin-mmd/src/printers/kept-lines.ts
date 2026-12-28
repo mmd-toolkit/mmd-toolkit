@@ -23,11 +23,12 @@ import { agentflowLayouts } from "./agentflow.ts"
 import { agentflowStatements, keepsNameTerminator } from "./agentflow-layout.ts"
 import { keepsLineBreakBefore, type AtomLayout } from "./atoms.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
-import { holdsVerbatimLine } from "./blocks.ts"
+import { findContentStart, holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
 import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
-import { followingOf } from "./accessibility-form.ts"
+import { followingOf, forEachNode } from "./accessibility-form.ts"
+import { findStatementAfter } from "./accessibility-lines.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import {
@@ -126,6 +127,7 @@ import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
 import { xychartBlockStatements } from "./xychart-layout.ts"
+import { treeviewBoxCharacters } from "./treeview-characters.ts"
 
 /**
  * The lines of a diagram whose statements are not split into lines of
@@ -333,6 +335,11 @@ function printedReadingOf(source: Source): LineReading {
   return reading
 }
 
+const ownSemicolonLinesByReading = new WeakMap<
+  LineReading,
+  ReadonlySet<number>
+>()
+
 /**
  * The lines that hold a `;` other than a `;` that separates statements or
  * is a statement of its own. Such a `;` is in a token, as in `A[x;]`,
@@ -355,10 +362,235 @@ function printedReadingOf(source: Source): LineReading {
  * the whitespace between those two keeps whether it is there (see
  * `isInsideStyleRuleStretch`); elsewhere on the line, whitespace between
  * tokens may change as anywhere else.
+ *
+ * Not the lines whose statements go to lines of their own as where they hold
+ * no `;` (see `splitsAsWithoutSemicolon`).
  */
 export function findLinesWithOwnSemicolons(
   source: Source,
   reading: LineReading = printedReadingOf(source),
+): ReadonlySet<number> {
+  let lines = ownSemicolonLinesByReading.get(reading)
+  if (lines === undefined) {
+    lines = new Set(
+      [...findLinesHoldingSemicolons(source, reading)].filter(
+        (line) => splitBreaksOf(source, line) === undefined,
+      ),
+    )
+    ownSemicolonLinesByReading.set(reading, lines)
+  }
+  return lines
+}
+
+/**
+ * Whether the line that starts at `line`, of a treeView, holds a character of a
+ * box drawing after a description block. mermaid.js does not look for these
+ * characters on the line of the block, and on a line of its own they are read as
+ * branches, so what follows the block stays on the line (docs/treeview.md,
+ * Statements one per line).
+ */
+export function holdsBoxTextAfterBlock(source: Source, line: number): boolean {
+  if (source.root.body.type !== "TreeviewDiagram") return false
+  const ends = statementsByLineOf(source).blockEnds.get(line)
+  return (
+    ends !== undefined &&
+    [...textRead(source, ends[0], lineEndOf(source, line))].some((character) =>
+      treeviewBoxCharacters.includes(character),
+    )
+  )
+}
+
+/**
+ * Where the statements of the line that starts at `line` go to lines of their
+ * own as where it holds no `;`, the offsets that start those lines: a statement
+ * follows a description block, and the line breaks change no reading
+ * (docs/compatibility.md, Lines that hold a `;`). Undefined otherwise.
+ */
+function splitBreaksOf(
+  source: Source,
+  line: number,
+): readonly number[] | undefined {
+  const { starts, blockEnds } = statementsByLineOf(source)
+  const ends = blockEnds.get(line) ?? []
+  const following =
+    ends.length === 0 ? undefined : findStatementAfter(source, ends[0])
+  // A `;` of a graph can be a member of a subgraph, a flow, or a `global`.
+  const { type } = source.root.body
+  if (
+    following === undefined ||
+    type === "FlowchartDiagram" ||
+    type === "AgentflowDiagram" ||
+    holdsBoxTextAfterBlock(source, line)
+  )
+    return undefined
+  const end = lineEndOf(source, line)
+  const contentStart = findContentStart(source, end)
+  const breaks = starts.slice(
+    findFirstIndex(starts, (start) => start > contentStart),
+    findFirstIndex(starts, (start) => start >= end),
+  )
+  // What follows a block goes to a line of its own, a statement or not: the
+  // `;` that stands there, or a rule of a railroad diagram.
+  for (let at of [following, ...ends]) {
+    while (at < end && isWhitespace(source.text[at])) at++
+    if (at < end && !breaks.includes(at)) breaks.push(at)
+  }
+  breaks.sort((a, b) => a - b)
+  // The printer drops a `;` that only ends what goes to a line of its own, and
+  // the line rule may then ignore another one.
+  const tokens = findTokensBetween(source, line, end)
+  const drops = tokens
+    .filter(
+      (token) =>
+        token.value === ";" &&
+        [
+          ...textRead(
+            source,
+            token.range[1],
+            breaks.find((at) => at > token.range[0]) ?? end,
+          ),
+        ].every(isWhitespace),
+    )
+    .map(({ range }) => ({ range, replacement: "" }))
+  // Where `;` separate statements, the one after `end` is dropped wherever the
+  // `end` goes, so it may as well be read.
+  const separates = semicolonRulesOf(source).kind === "separators"
+  const leftOut = findSemicolonsToLeaveOutOnSplit(source, line, [], breaks)
+  const splits =
+    leftOut !== undefined &&
+    leftOut.every((at) => {
+      const before =
+        tokens[tokens.findIndex(({ range }) => range[0] === at) - 1]
+      return (
+        separates &&
+        before?.value === "end" &&
+        [...source.text.slice(before.range[1], at)].every(isWhitespace) &&
+        drops.some(({ range }) => range[0] === at)
+      )
+    }) &&
+    findSemicolonsReadOtherwise(source, line, drops, breaks, []).ignored
+      .length === 0
+  return splits ? breaks : undefined
+}
+
+/**
+ * The `;` to leave out where the line that starts at `line`, spaced by `edits`,
+ * is broken before each of `breaks`, so that mermaid.js reads it as spaced by
+ * `editsBefore` alone, or undefined where the line stays together: where a
+ * statement would start with `%%`, and so be a comment on a line of its own,
+ * where the line rule would ignore a `;` that it reads, or where it would read
+ * one inside a text that mermaid.js does not read, which stays as written. A
+ * `;` in a comment counts too: read again, as after `#12`, it can end an
+ * entity. A U+2028 or U+2029 ends a segment for the line rule.
+ */
+export function findSemicolonsToLeaveOutOnSplit(
+  source: Source,
+  line: number,
+  edits: readonly TextEdit[],
+  breaks: readonly number[],
+  editsBefore: readonly TextEdit[] = edits,
+): readonly number[] | undefined {
+  const end = lineEndOf(source, line)
+  if (breaks.some((at) => startsAsComment(textRead(source, at, end).trim())))
+    return undefined
+  const { ignored, read } = findSemicolonsReadOtherwise(
+    source,
+    line,
+    edits,
+    breaks,
+    editsBefore,
+  )
+
+  /** Whether the `;` at `offset` lies in text that is printed as written. */
+  function staysAsWritten(offset: number): boolean {
+    return nodesAt(source, offset).some((node) =>
+      node.type.endsWith("IgnoredText"),
+    )
+  }
+
+  return ignored.length > 0 || read.some(staysAsWritten) ? undefined : read
+}
+
+/** What tells whether the statements of a line can go to lines of their own. */
+interface StatementsByLine {
+  /**
+   * The starts of what a line break can be put before: the statements, the
+   * other elements that are printed one to a line, such as the rules of a
+   * railroad diagram and the attributes of an ER entity, and the `end`
+   * keywords, in the order of the text.
+   */
+  readonly starts: readonly number[]
+  /** By line start: the ends of the description blocks that end there. */
+  readonly blockEnds: ReadonlyMap<number, readonly number[]>
+}
+
+const statementsByLineBySource = new WeakMap<Source, StatementsByLine>()
+
+/** The `StatementsByLine` of the diagram, found once. */
+function statementsByLineOf(source: Source): StatementsByLine {
+  let found = statementsByLineBySource.get(source)
+  if (found !== undefined) return found
+  const starts = new Set<number>()
+  const blockEnds = new Map<number, number[]>()
+  forEachNode(source.root.body, (node) => {
+    for (const element of elementsPrintedOnLines(node))
+      starts.add(element.range[0])
+    if (!node.type.endsWith("Statement")) return
+    const [start, end] = node.range
+    starts.add(start)
+    if (!node.type.endsWith("AccDescrBlockStatement")) return
+    const line = lineStartOf(source, end - 1)
+    const ends = blockEnds.get(line)
+    if (ends === undefined) blockEnds.set(line, [end])
+    else ends.push(end)
+  })
+  for (const token of source.root.tokens)
+    if (token.type === "Keyword" && token.value === "end")
+      starts.add(token.range[0])
+  found = {
+    starts: [...starts].sort((a, b) => a - b),
+    blockEnds,
+  }
+  statementsByLineBySource.set(source, found)
+  return found
+}
+
+/**
+ * The fields of the tree whose elements are printed one to a line. The `items`
+ * of a node are so only where they are items of a list, as of a cynefin domain.
+ */
+const fieldsPrintedOnLines = [
+  "body",
+  "attributes",
+  "members",
+  "sections",
+  "children",
+  "items",
+] as const
+
+/** The elements of `node` that the printer puts on lines of their own. */
+function elementsPrintedOnLines(node: Node): readonly Node[] {
+  const fields = node as unknown as Partial<
+    Record<(typeof fieldsPrintedOnLines)[number], readonly (Node | null)[]>
+  >
+  return fieldsPrintedOnLines.flatMap((field) => {
+    const elements = fields[field]
+    if (!Array.isArray(elements)) return []
+    return (elements as readonly (Node | null)[]).filter(
+      (element): element is Node =>
+        element !== null &&
+        (field !== "items" || element.type.endsWith("Item")),
+    )
+  })
+}
+
+/**
+ * The lines that hold a `;` that can keep their statements on them: one that
+ * ends the line, that stands before a U+2028 or U+2029, or that is not dropped.
+ */
+function findLinesHoldingSemicolons(
+  source: Source,
+  reading: LineReading,
 ): ReadonlySet<number> {
   const lines = new Set<number>()
   visitOwnSemicolons(
@@ -2805,6 +3037,42 @@ export function findSemicolonsIgnoredAfterEdits(
 }
 
 /**
+ * The `;` that the line rule reads otherwise on the line that starts at `line`,
+ * spaced by `edits` and broken before each of `lineBreaks`, than spaced by
+ * `editsBefore` alone: those that it then ignores, and those that it then
+ * reads. A U+2028 or U+2029 inside a comment ends a segment for it.
+ */
+export function findSemicolonsReadOtherwise(
+  source: Source,
+  line: number,
+  edits: readonly TextEdit[],
+  lineBreaks: readonly number[],
+  editsBefore: readonly TextEdit[] = edits,
+): {
+  readonly ignored: readonly number[]
+  readonly read: readonly number[]
+} {
+  const before = findSemicolonsIgnoredAfterEdits(
+    source,
+    line,
+    editsBefore,
+    [],
+    true,
+  )
+  const after = findSemicolonsIgnoredAfterEdits(
+    source,
+    line,
+    edits,
+    lineBreaks,
+    true,
+  )
+  return {
+    ignored: after.filter((offset) => !before.includes(offset)),
+    read: before.filter((offset) => !after.includes(offset)),
+  }
+}
+
+/**
  * Whether a token is in an empty description block, of which mermaid.js reads
  * nothing.
  */
@@ -3252,7 +3520,13 @@ export function findPrintedLineCuts(source: Source): readonly number[] {
 /** The offsets of `findPrintedLineCuts`, without the cache. */
 function readPrintedLineCuts(source: Source): readonly number[] {
   const { body } = source.root
-  if (body.type !== "RailroadDiagram") return findMovedClosingStarts(source)
+  if (body.type !== "RailroadDiagram") {
+    const cuts = [...statementsByLineOf(source).blockEnds.keys()].flatMap(
+      (line) => splitBreaksOf(source, line) ?? [],
+    )
+    appendItems(cuts, findMovedClosingStarts(source))
+    return cuts.sort((a, b) => a - b)
+  }
   const kept = withHiddenFormLines(
     source,
     findSemicolonLines(source),

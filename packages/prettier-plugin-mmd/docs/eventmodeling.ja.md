@@ -2140,13 +2140,12 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 
 閉じたディレクティブの外にあって残る `;` を含む行は、
 その行の文をまとめて残します。
-複数行の description block の最後の行に `;` があり、
-その `}` の後ろに文が続くときも同じです。
-`accDescr {x`、改行、`y;}` は、`tf 17 evt End` と同じ行に残ります。
-閉じたディレクティブの中の `;` については、
+ただし、説明ブロックの後ろに続くものは別で、`accDescr {x`、改行、
+`y;} tf 17 evt End` は、`tf 17 evt End` を自分の行に印字します。
+これと、閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
-[fixture: eventmodeling/semicolons/description-block-end-line-keeps-next-statement]
+[fixture: eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 [fixture: eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
 [fixture: eventmodeling/semicolons/native-gwt-value]
 

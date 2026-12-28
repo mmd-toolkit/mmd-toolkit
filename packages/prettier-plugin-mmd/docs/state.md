@@ -588,7 +588,9 @@ drawn as a state by every version that counts (see
 A line that holds a kept `;` keeps its statements, as in a flowchart (see
 [Statements one per line](./flowchart.md#statements-one-per-line) and
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)); in a state
-diagram, a `;` is a character of an id.
+diagram, a `;` is a character of an id. Unlike in a flowchart, what follows a
+description block can go to lines of their own, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says.
 
 [fixture: statements-one-per-line/line-with-semicolon-kept] [fixture:
 statements-one-per-line/line-with-ignored-semicolon-kept]
@@ -3452,12 +3454,12 @@ Whitespace inside a compact empty description block is the exception: no text
 there needs protecting. One such block stays as written: after a statement on a
 line that holds a `;` of its own, where only a U+2028 or a U+2029 inside the
 block keeps `{}` from joining the line with a direction line, as in
-`A : x; accDescr {`, U+2028, and `} direction LR`.
+`A : x; accDescr {`, U+2028, and `} %% direction LR`.
 
 [test: state Unicode and tab interiors] [test: state multiline Unicode interior]
 [test: state exterior separator before a word] [test: state separator with
-comment stays written] [test: state: keeps U+2028 inside an empty description
-block after a statement on a line with a `;`] [test: state: keeps U+2028 inside
+comment stays written] [test: state: prints {} for an empty description block
+with U+2028 before a direction on a `;` line] [test: state: keeps U+2028 inside
 an empty description block before a %% direction line on a `;` line] [test:
 state: prints {} for an empty description block with U+2028 on a `;` line
 without a direction] [test: state: prints {} for an empty description block with

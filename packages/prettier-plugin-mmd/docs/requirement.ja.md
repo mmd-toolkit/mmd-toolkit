@@ -1516,12 +1516,15 @@ statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
 保持する `;` を含む行は、その行の文をそのまま一緒に残します。
+ただし、分けても読みが変わらない説明ブロックの後ろに続くものは別です。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 `style`、`:`、`#` がこの順に現れ、`:` と `#` の間に空白がないとき、
 mermaid.js の行の規則は `#` の後の最後の `;` を取り除きます。
 そのため、文を別の行に移すと、規則が `;` を無視しなくなったり、
 別の `;` を無視したりします。
 `a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g` では、
-2 つ目の関係の右は `fg` ですが、`f;g` が単独の行にあると、右は `f;g` です。
+ブロックに `:` の形がなく、2 つ目の関係の右は `fg` ですが、
+`f;g` が単独の行にあると、右は `f;g` です。
 そのため、そのような行の文は同じ行に残し、文の間の空白はほかと同じに整形し、
 保持する `;` は書かれたまま残します。
 スタイルの終端を削除した行では、

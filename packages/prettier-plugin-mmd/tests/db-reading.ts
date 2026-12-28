@@ -1,3 +1,4 @@
+import { findSemicolonsIgnoredAfterEdits } from "../src/printers/kept-lines.ts"
 import { findRespellings, respellingsOf } from "../src/printers/spelling.ts"
 import { diagramTextRules } from "../src/printers/index.ts"
 import type { Source } from "../src/printers/source.ts"
@@ -254,15 +255,35 @@ const styleStatementTypes: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * The offsets of the `;` that the line rule ignores on the lines where a
+ * description block ends. A comment holds some of them, so they are not all
+ * tokens.
+ */
+function ignoredSemicolonsOnBlockLines(text: string, root: Root): number[] {
+  const source = createSource(text, root)
+  const lines = new Set<number>()
+  walk(root.body, (node) => {
+    if (!node.type.endsWith("AccDescrBlockStatement")) return
+    const { range } = node as unknown as { range: Range }
+    lines.add(text.lastIndexOf("\n", range[1] - 1) + 1)
+  })
+  return [...lines].flatMap((line) => [
+    ...findSemicolonsIgnoredAfterEdits(source, line, [], [], true),
+  ])
+}
+
+/**
  * The offsets of the `;` of a text that formatting may drop: every `;` in a
  * diagram of `semicolonSeparatorDiagramTypes`, and in the others the `;` that
  * the line rule ignores right after a `classDef` or `style` statement, and the
- * last character of such a statement, and in a mindmap the `;` that the line
- * rule ignores between the text of a node and its shape (docs/mindmap.md, Node
- * text). Every other `;`, including grammatical punctuation and text, stays.
+ * last character of such a statement, those that the line rule ignores on a
+ * line where a description block ends (docs/compatibility.md, Lines that hold
+ * a `;`), and in a mindmap the `;` that the line rule ignores between the text
+ * of a node and its shape (docs/mindmap.md, Node text). Every other `;`,
+ * including grammatical punctuation and text, stays.
  */
 function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
-  const offsets = new Set<number>()
+  const offsets = new Set(ignoredSemicolonsOnBlockLines(text, root))
   if (semicolonSeparatorDiagramTypes.has(root.body.type)) {
     for (const token of root.tokens) {
       if (token.value === ";") offsets.add(token.range[0])

@@ -354,7 +354,7 @@ rule keeps as written, is formatted, and so is the line of a subgraph header
 that holds an empty description block and the line of an `accTitle` or
 `accDescr` whose text goes to the `:` and then holds `direction`, where that
 line or the line of the text holds a `;` or a `%%`; the statements of such a
-line stay together on it (see
+line stay together on it, except what follows a description block (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A block on it
 is printed as a block. An attribute on the line of its `{` stays there where
 that line is one of these lines, after one space, also where the source has none
@@ -658,9 +658,10 @@ attribute-spacing/comment-continuation-with-multiline-value] [fixture:
 attribute-spacing/directive-continuation-tabs]
 
 A `;` outside closed directives that stays keeps the statements of its line
-together (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)),
-but it does not keep the indentation of a continuation: the continuation of an
-attribute that holds a `;` in a string is aligned as any other.
+together, except what follows a description block (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), but it does not
+keep the indentation of a continuation: the continuation of an attribute that
+holds a `;` in a string is aligned as any other.
 
 [fixture: attribute-spacing/semicolon-continuation-aligned]
 
@@ -1290,7 +1291,8 @@ of a subgraph with a dash, and a comment line after U+2028 and a statement]
 And a line that holds a kept `;` keeps its statements together: the line rule of
 mermaid.js reads the text of a line, and moving text to another line changes
 which line matches the rule and which `;` it ignores (see
-[Styles and classes](#styles-and-classes) and
+[Styles and classes](#styles-and-classes)). What follows a description block is
+the exception (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
@@ -2181,7 +2183,7 @@ is printed as any subgraph where its `end` stands on a line that does not stay
 as written and no other later line keeps it as written (see
 [Attribute blocks](#attribute-blocks)): the header stays on its line, and the
 body and `end` stand as those of any subgraph. A line that holds a `;` keeps its
-statements together there too.
+statements together there too, except what follows a description block.
 
 [fixture: subgraphs/written-line-end-after-a-statement] [fixture:
 subgraphs/written-line-end-after-a-block] [fixture:

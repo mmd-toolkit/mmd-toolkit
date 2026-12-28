@@ -93,7 +93,7 @@ statements-one-per-line/directive-between-two-statements-moves-with-the-next]
 
 A line that holds a `;` outside closed directives that stays and separates no
 statements, such as one in a string, keeps its statements and its `;`, as
-`x-axis "a;" [b] y-axis c` does (see
+`x-axis "a;" [b] y-axis c` does, except what follows a description block (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
@@ -110,11 +110,13 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-One space separates a title in quotes from the plot after it on such a line: the
-closing quote and the plot keyword already mark where the plot starts, so a
-wider gap adds no boundary. When such a line is the line of the header, the
-statements stay on the header's line. A `;` that the rule ignores at the end of
-the line is dropped. [Flowchart](./flowchart.md#semicolons) and
+What follows a description block on such a line is the exception, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. One space
+separates a title in quotes from the plot after it on such a line: the closing
+quote and the plot keyword already mark where the plot starts, so a wider gap
+adds no boundary. When such a line is the line of the header, the statements
+stay on the header's line. A `;` that the rule ignores at the end of the line is
+dropped. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop this final ignored `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form. The line that is printed has no `;` for the rule to read, so its

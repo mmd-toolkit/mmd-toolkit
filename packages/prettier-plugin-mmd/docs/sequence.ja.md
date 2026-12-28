@@ -151,11 +151,12 @@ mermaid.js は `;` を改行と同じに読むからです。
 
 [fixture: statements-one-per-line/split]
 
-説明ブロックの中の `;` や、mermaid.js の行単位の規則が無視する `;` のように、
+mermaid.js の行単位の規則が無視する `;` のように、
 閉じたディレクティブの外にあって残り、文を区切らない `;` がある行は、
-flowchart と同じく、その行の文と、
-`;` を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
-[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+flowchart と同じく、その行の文と、`;` を残します。
+ただし、説明ブロックの後ろに続くものは別です。
+詳しくは [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
@@ -1900,25 +1901,31 @@ sequenceDiagram
 [fixture: statements-one-per-line/comment-line-semicolon-trailing-whitespace]
 
 行の規則が無視しない `;` は、コメントの中に残り、行も一緒に残ります。
+ただし、説明ブロックの後ろでは、文はその `;` とともに自分の行に移ります。
+`accDescr {} A->>B: x #a;` は、`accDescr {}` と `A ->> B: x #a;` に印字します。
 
 [fixture: statements-one-per-line/comment-nonignored-semicolon-trailing-whitespace]
 
-行の規則の引き金が行のほかの文にあり（たとえば
-`accDescr {style:#x} A->>B: x #a;` の `style:#x`）、
-コメントが文字参照で終わるときは、`;` の後に空白があってもなくても、
-行は `;` ごと 1 行に残します。
-`loop` の見出しも同じです。
-`accDescr {…}` ブロックの後ろを別の行にすると、その行には `style:#` がないので、
-mermaid.js は `#a;` をコメントの終わりではなく文字参照として読みます。
-すると `end` は拒否されます。
-メッセージ、`loop` の見出し、区切り、`links` の行、
+行の規則の引き金が行のほかの文にあり、コメントが文字参照で終わるときは、
+mermaid.js は行の最後の `;` を取り除き、コメントとして読みます。
+そのほかの文が、コメントを持つ文より前の説明ブロックであるときは、
+`accDescr {style:#x} A->>B: x #a;` のように、
+文はその `;`
+を除いて自分の行に移り（[`;` を含む行](./compatibility.ja.md#-を含む行)）、
+`accDescr: style:#x` と `A ->> B: x #a` になります。
+`;` が残っていると、`style:#` のない自分の行は、文字参照 `#a;` で終わります。
+すると `end` は拒否され、メッセージ、`loop` の見出し、区切り、`links` の行、
 データブロックと `as` のある `participant` は描画が変わります。
-`details` の行は読む要素がページにあるとき、
-`properties` の行は `class` か `icon` を持つときに、描画が変わります。
-`details` と `properties` の行はどれも、ほかと同じく別の行に分けません。
+読む要素がページにある `details` の行と、
+`class` か `icon` を持つ `properties` の行も同じです。
+行が `;` ごと 1 行に残るのは、`accDescr {style:#x;} A->>B: x #a;` のように、
+mermaid.js が取り除く `;` が説明ブロックのものになる所と、
+`B->>A: style:#x;; A->>B: x #a;` のように、ほかの文が説明ブロックでない所です。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/comment-entity-after-a-block-with-its-own-semicolon-kept]
 
 コメントが `#;`、`# a;` などの文字参照でない形で終わるとき、
 `;` がコメント自身の `style:#x` の後にあるとき、コメントが `%%` で始まり、
@@ -1935,8 +1942,9 @@ mermaid.js は `#a;` をコメントの終わりではなく文字参照とし�
 文字参照の名前は、mermaid.js が読むとおりに、
 その中のディレクティブを除いて読みます。
 `x #a%%{init: {}}%%;` は文字参照 `#a;` で、
-`x #a%%{init: {}}%%b;` は `#ab;` で終わるので、これらの行は 1 行に残します。
-`x #%%{init: {}}%%;` は `#;` で終わり、文字参照ではないので、行を分けます。
+`x #a%%{init: {}}%%b;` は `#ab;` で終わるので、説明ブロックの後ろでは、
+上のとおり、これらの `;` を除きます。
+`x #%%{init: {}}%%;` は `#;` で終わり、文字参照ではないので、`;` は残ります。
 `#` コメントのディレクティブを除いた形が、文字参照でない場合に、
 文を別々の行に置く形は、
 [flowchart](./flowchart.ja.md#1-行に-1-文) と
@@ -1969,7 +1977,8 @@ mermaid.js は `#a;` をコメントの終わりではなく文字参照とし�
 の図から、閉じる行を別の行にする形を取るためです。
 `A->>B: style:#x;; end #;` は、`;` の後に空白 2 つやタブがあるときと同じに、
 2 行に印字します。
-コメントが `end #a;` のように文字参照で終わるときは、`;` の後に空白があっても、
+コメントが `end #a;` のように文字参照で終わり、
+`end` より前の説明ブロックに引き金がないときは、`;` の後に空白があっても、
 ディレクティブが名前を分けるとき（`end #a%%{init: {}}%%;`）も、
 `end` をその前のテキストの行に残します。
 `end` の前の `accDescr {…}` は、`end` を別の行にするとき、
@@ -1980,8 +1989,10 @@ mermaid.js は `#a;` をコメントの終わりではなく文字参照とし�
 `end` の前の行に、ブロックの後ろの行の規則が読む `;` が残るときも、
 書いたままにします。
 `:` の形にすると、その `;` が説明に入るためです。
-`accDescr {style:#x} end #a;` に空白 2 つが続いてテキストが終わる形は、
-1 行に残します。
+引き金を持つ説明ブロックの後ろでは、上のとおり、
+`end` は `;` を除いて自分の行に移ります。
+`accDescr {style:#x} end #a;` は、
+`accDescr: style:#x` と `end #a` に印字します。
 
 [fixture: statements-one-per-line/description-block-before-a-semicolon-and-a-moved-end-takes-the-colon]
 [fixture: statements-one-per-line/description-block-before-a-directive-and-a-moved-end-takes-the-colon]
@@ -2005,13 +2016,14 @@ mermaid.js は `#a;` をコメントの終わりではなく文字参照とし�
 `end #12;` のように `#` コメントがエンティティの形で終わり、
 その後に `%%{init: {}}%%` がある場合や、
 `and` 区切りの前で U+2028 が続く場合も同じです。
-エンティティがない `end #; %%{init: {}}%%` は、通常どおり別の行に移します。
+エンティティがない `end #; %%{init: {}}%%` も自分の行に移り、
+`end # %%{init: {}}%%` になります。
 テキストの終わりの `accDescr {style:#x} end #12; %%{init: {}}%%` は、
-1 行に残します。
+`accDescr: style:#x` と `end #12 %%{init: {}}%%` に印字します。
 
 [fixture: statements-one-per-line/end-comment-entity-before-directive]
 [fixture: statements-one-per-line/end-comment-no-entity-before-directive]
-[test: an ignored entity semicolon before U+2028 keeps end with its description block before and]
+[test: an ignored entity semicolon before U+2028 splits end from its description block before and]
 
 `;` の後にディレクティブがあり、
 `end # note #12; %%{init: {}}%%` のようにコメントの途中に文字参照がある場合は、
@@ -2180,20 +2192,20 @@ statements-one-per-line/autonumber-gap-before-a-comment-kept]
 空白と `else` が次の行に続く `end #a;` は、テキストの終わりにあるときと同じく、
 引き金の行に残します。
 `accDescr {style:#x}` の後の `end #a;` に空白、タブ、
-次の `else` 行が続くときは、`end #a;` を説明ブロックと同じ行に残します。
+次の `else` 行が続くときは、`end #a;` は `;` を除いて自分の行に移ります。
 
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-trailing-whitespace-before-a-divider]
 
 説明ブロックの `}` や、その前の `;` に接する `end` や分かれ目（`else`、`and`、
 `option`）も、空白が離すときと同じに決めます。
-`accDescr {style:#x}end #a;` は、ブロックを書いたままにして 1 行に残します。
-
+`accDescr {style:#x}end #a;` は、`accDescr: style:#x` と `end #a` に、
 コメントが別の行にしても同じに読まれる `accDescr {style: x}end #;` は、
 `accDescr: style: x` と `end #;` の 2 行に印字します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
 [flowchart](./flowchart.ja.md#1-行に-1-文) と [state](./state.ja.md#1-行に-1-文)
 の図と同じく、閉じた説明ブロックの後ろの文を自分の行に印字します。
-分かれ目も同じで、`accDescr {style:#x}else x#a;` は 1 行に残します。
+分かれ目も同じで、`accDescr {style:#x}else x#a;` は、
+`accDescr: style:#x` と `else x #a` に印字します。
 
 [fixture: statements-one-per-line/end-touching-description-block-without-trigger]
 [fixture: statements-one-per-line/end-touching-description-block-with-trigger-entity]
@@ -2205,7 +2217,8 @@ statements-one-per-line/autonumber-gap-before-a-comment-kept]
 データブロックと `as` を持つ
 `participant`（`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`）、
 `details A: https://example.com #a;`、`properties A: {…} #a;` も、
-メッセージと同じに、引き金とともに 1 行に残します。
+そのようなブロックの後ろでは、メッセージと同じに、
+その `;` を除いて自分の行に印字します。
 
 [fixture: statements-one-per-line/details-comment-entity-split-by-directive-trigger-in-other-statement]
 [fixture: statements-one-per-line/links-comment-entity-trigger-in-other-statement]

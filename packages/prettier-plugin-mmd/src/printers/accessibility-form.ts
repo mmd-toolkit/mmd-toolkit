@@ -4,7 +4,11 @@ import {
   type KeptLines,
   editsChangeSemicolons,
   findSemicolonLines,
+  holdsBoxTextAfterBlock,
   writtenReadingOf,
+  findLinesWithOwnSemicolons,
+  findSemicolonsToLeaveOutOnSplit,
+  findLinesEndedBySemicolon,
   holdsOwnSemicolonIn,
   isIgnoredByLineRule,
   isNextToSemicolon,
@@ -482,14 +486,16 @@ export function followingOf(
   kept: KeptLines | undefined,
   semicolon: number | undefined,
   percentLines: ReadonlySet<number> | undefined,
+  leavesSemicolonsOut = false,
 ): number | "trivia" | undefined {
   const end = statement.range[1]
   const line = lineStartOf(source, end - 1)
   if (!holdsStatementAfter(source, end)) {
     return commentsAfterAllowed(source, end) ? "trivia" : undefined
   }
-  // A C4 diagram keeps the statements next to an empty block on their line.
-  if (source.root.diagramType === "c4") return undefined
+  // A C4 diagram keeps its block here, but for a split that leaves a `;` out.
+  if (source.root.diagramType === "c4" && !leavesSemicolonsOut) return undefined
+  if (holdsBoxTextAfterBlock(source, line)) return undefined
   if (isFollowedByBoundPercentText(source, end)) return undefined
   const { first: start, end: limit } = printedLineOf(source, end - 1, { kept })
   const closingMoves = limit < lineEndOf(source, end)
@@ -509,7 +515,11 @@ export function followingOf(
   // next one (docs/er.md, docs/requirement.md, and docs/state.md, Statements
   // one per line).
   if ((percentLines ?? percentLinesOf(source)).has(line)) return undefined
-  if (!findSemicolonLines(source).has(line)) return end
+  if (
+    (leavesSemicolonsOut || !findLinesWithOwnSemicolons(source).has(line)) &&
+    !findLinesEndedBySemicolon(source).has(line)
+  )
+    return end
   // Propose a break if the part before the closing can split on its own.
   // rewriteDescriptionBlocks checks the line rule on the resulting lines.
   return closingMoves && !holdsOwnSemicolonIn(source, start, limit)
@@ -905,6 +915,8 @@ interface DescriptionForm {
   readonly edits: TextEdit[]
   readonly print: "rewrite" | "joined" | "defer"
   readonly split?: number
+  /** Whether the split is one that may leave a `;` of the line out. */
+  readonly leavesSemicolonsOut?: boolean
   readonly semicolon?: number
 }
 
@@ -1029,8 +1041,15 @@ export function descriptionFormOf(
     joiningChangesIgnoredSemicolon(source, from, end)
   const staysKept =
     keepsBreak && bodyTypesEndingKeywordLineAtColon.has(source.root.body.type)
+  // A line that the line rule reads is split after a block too, where the
+  // `;` that it then reads can be left out (docs/compatibility.md, Lines that
+  // hold a `;`). A graph decides this with its members.
+  const leavesSemicolonsOut =
+    kept === undefined &&
+    findLinesWithOwnSemicolons(source).has(lineStartOf(source, from)) &&
+    holdsStatementAfter(source, end)
   if (
-    (directive || semicolon !== undefined) &&
+    (directive || semicolon !== undefined || leavesSemicolonsOut) &&
     (!overLines || (!directive && endsBare)) &&
     !staysOnTimelineHeaderLine(source, statement) &&
     !staysKept
@@ -1054,6 +1073,7 @@ export function descriptionFormOf(
       kept,
       semicolon,
       percentLines,
+      leavesSemicolonsOut,
     )
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
@@ -1079,7 +1099,13 @@ export function descriptionFormOf(
         edits,
         lineBreakSpaceEdits(source, directionValueGap(source, direction)),
       )
-    return { edits, print: "rewrite", split: following, semicolon }
+    return {
+      edits,
+      print: "rewrite",
+      split: following,
+      leavesSemicolonsOut,
+      semicolon,
+    }
   }
   if (
     !kept?.joined.has(start) ||
@@ -1318,6 +1344,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
    */
   const movedParts = new Map<number, number>()
   let deferred = false
+  // Where the lines are broken whose `;` may have to be left out.
+  const splitsToRead: number[] = []
 
   /** Whether `offset` is in such a part, which is then left as it is. */
   function isDeferred(offset: number): boolean {
@@ -1371,6 +1399,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
       appendItems(changes.spacing, form.edits)
     }
     addBlockRewrite(source, line, changes, node, form, graph?.editsOnSplitLine)
+    if (form.leavesSemicolonsOut === true && form.split !== undefined)
+      splitsToRead.push(form.split)
     const splitLine = lineStartOf(source, changes.start)
     if (graph !== undefined && splitLine !== line)
       movedParts.set(splitLine, changes.start)
@@ -1383,6 +1413,58 @@ export function prepareDescriptionBlocksAndCynefinLines(
     } else if (!decideMovedSemicolons(changes, lineEndOf(source, splitLine))) {
       lines.delete(line)
     }
+  }
+
+  /**
+   * Leaves out of each line of `splitsToRead` the `;` that the line rule then
+   * reads, once for all its breaks and the `:` of its blocks, and returns the
+   * entries of the lines whose blocks stay as they are instead
+   * (docs/compatibility.md, Lines that hold a `;`).
+   */
+  function leaveOutSemicolons(): ReadonlySet<number> {
+    const held = new Set<number>()
+    const splitsByLine = new Map<number, number[]>()
+    for (const at of splitsToRead) {
+      const line = lineStartOf(source, at)
+      const splits = splitsByLine.get(line)
+      if (splits === undefined) splitsByLine.set(line, [at])
+      else splits.push(at)
+    }
+    for (const [line, splits] of splitsByLine) {
+      const end = lineEndOf(source, line)
+      const edits = [...lines.values()]
+        .flatMap((changes) => changes.rewrites)
+        .filter(
+          ({ range: [from, to] }) =>
+            line <= from &&
+            to <= end &&
+            (from !== to || !splits.includes(from)),
+        )
+      const leftOut = findSemicolonsToLeaveOutOnSplit(
+        source,
+        line,
+        edits,
+        splits,
+        [],
+      )
+      for (const offset of leftOut ?? splits) {
+        // The last entry that starts by `offset` keeps the edits in order.
+        const [key, changes] = [...lines].findLast(([at]) => at <= offset)!
+        if (leftOut === undefined) {
+          held.add(key)
+          continue
+        }
+        const edit: TextEdit = {
+          range: [offset, offset + 1],
+          replacement: "",
+        }
+        for (const list of [changes.spacing, changes.rewrites]) {
+          list.push(edit)
+          list.sort(compareEdits)
+        }
+      }
+    }
+    return held
   }
 
   /**
@@ -1595,8 +1677,9 @@ export function prepareDescriptionBlocksAndCynefinLines(
   const verbatim = new Map<number, number>()
   let text = ""
   let from = 0
+  const heldForSemicolons = leaveOutSemicolons()
   for (const [line, changes] of lines) {
-    if (leavesBlocks(line)) continue
+    if (leavesBlocks(line) || heldForSemicolons.has(line)) continue
     if (isVerbatim(line)) {
       verbatim.set(line, text.length + (line - from))
       continue
