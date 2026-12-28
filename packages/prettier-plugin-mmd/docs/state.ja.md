@@ -3496,7 +3496,8 @@ mermaid.js がその行を読む前に取り除くので、改行の後の行と
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c` は、
 `# c` と `%%{x}%% %% c` の 2 行に印字します。
 `%%` コメント行と、その前のディレクティブを飛ばした次の行に、文、`#` コメント、
-ディレクティブのどれかがあり、空行を挟まないときは、行を書かれたまま残します。
+ディレクティブ、`;` のどれかがあり、空行を挟まないときは、
+行を書かれたまま残します。
 mermaid.js は `%%` コメントを改行ごと取り除くので、
 そこにある文は `#` コメントの一部で、
 2 行に分けると mermaid.js が読む文になります（詳しくは
@@ -3511,6 +3512,9 @@ U+2029 のどれも持たない `#` コメントのときと、
 上のどれかを持つ `#` コメントは、
 単独の行にすると方向の行や別の文として読まれうるので、残します。
 
+[test: state: a hash comment after a statement and a directive with a line break, U+2028, a comment, and a hash comment line after it]
+[test: state: a hash comment line after a directive with a line break, U+2028, a comment, and a hash comment line after it]
+[test: state: a hash comment line, U+2028, a comment, and a line of a `;` after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a node named End]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement on the next line]

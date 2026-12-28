@@ -1374,18 +1374,9 @@ function findCommentRegions(
         ]
       if (
         before?.mark === "#" &&
-        // Nothing but whitespace and directives stands before it on its line,
-        // which a U+2028 or U+2029 does not end, and after it before the
+        startsReadLine(before.range[0]) &&
+        // Nothing but whitespace and directives stands between it and the
         // comment lines.
-        holdsOnlyWhitespaceAndDirectives(
-          text,
-          directiveRanges,
-          Math.max(
-            text.lastIndexOf("\n", before.range[0]),
-            text.lastIndexOf("\r", before.range[0]),
-          ) + 1,
-          before.range[0],
-        ) &&
         holdsOnlyWhitespaceAndDirectives(
           text,
           directiveRanges,
@@ -1401,6 +1392,27 @@ function findCommentRegions(
       }
       first = last + 1
     }
+  }
+
+  /**
+   * Whether only whitespace and directives stand before `offset` on the line
+   * that mermaid.js reads: a U+2028 or U+2029 does not end that line, and a line
+   * break inside a directive is removed with it.
+   */
+  function startsReadLine(offset: number): boolean {
+    let position = offset
+    while (position > 0) {
+      const directive = findCoveringRange(directiveRanges, position - 1)
+      if (directive !== undefined) {
+        position = directive[0]
+        continue
+      }
+      const character = text[position - 1]
+      if (character === "\n" || character === "\r") return true
+      if (!isWhitespace(character)) return false
+      position--
+    }
+    return true
   }
 
   /**
