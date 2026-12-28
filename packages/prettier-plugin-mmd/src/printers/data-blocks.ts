@@ -2,7 +2,7 @@ import type { Node, Range } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import { util } from "prettier"
 import { builders } from "prettier/doc"
-import type { AtomLayout } from "./atoms.ts"
+import { findLastKeptLineBreak, type AtomLayout } from "./atoms.ts"
 import { findNodes, minOf } from "./collections.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGap, readRunOnItsLine } from "./gap.ts"
@@ -402,7 +402,7 @@ export function formatDataBlocks(
     const column =
       plan === undefined
         ? undefined
-        : columnOfOpeningLine(source, block, placement, closed)
+        : columnOfOpeningLine(source, layout, block, placement, closed)
     const moved =
       plan === undefined || column === undefined
         ? undefined
@@ -412,6 +412,7 @@ export function formatDataBlocks(
         ? moved?.doc
         : (splitDataBlock(
             source,
+            layout,
             block,
             range,
             placement,
@@ -450,11 +451,12 @@ export function formatDataBlocks(
  */
 function columnOfOpeningLine(
   source: Source,
+  layout: AtomLayout,
   block: Node,
   placement: DataBlockPlacement,
   closed: { readonly end: number; readonly column: number },
 ): number {
-  if (source.text.lastIndexOf("\n", block.range[0]) < closed.end)
+  if (findLastKeptLineBreak(source, layout, closed.end, block.range[0]) === -1)
     return closed.column
   return (
     util.getAlignmentSize(placement.statement, placement.tabWidth) +
@@ -476,8 +478,8 @@ function knowsColumnOfOpeningLine(
   block: Node,
   from: number,
 ): boolean {
-  const lineFeed = source.text.lastIndexOf("\n", block.range[0])
-  if (lineFeed < from) return true
+  const lineFeed = findLastKeptLineBreak(source, layout, from, block.range[0])
+  if (lineFeed === -1) return true
   const atom =
     layout.atoms[
       findFirstIndex(layout.atoms, (candidate) => candidate.end > lineFeed)
@@ -740,7 +742,7 @@ function splitsBlocks(placement: DataBlockPlacement): boolean {
  * `standsAtDepthOfItsLine`), prints as usual, and the lines of its block move
  * with the node line, as without tabs (see `movesLines`).
  */
-function keepsStatementAsWritten(
+export function keepsStatementAsWritten(
   source: Source,
   range: Range,
   useTabs: boolean | undefined,
@@ -860,6 +862,7 @@ function printStatementAsWritten(
  */
 function splitDataBlock(
   source: Source,
+  layout: AtomLayout,
   block: Node,
   statement: Range,
   placement: DataBlockPlacement,
@@ -872,7 +875,7 @@ function splitDataBlock(
     source.text.slice(...block.range).includes("%%{") ||
     !splitsBlocks(placement) ||
     block.range[1] !== statement[1] ||
-    source.text.slice(statement[0], block.range[0]).includes("\n")
+    findLastKeptLineBreak(source, layout, statement[0], block.range[0]) !== -1
   )
     return undefined
   const entries = splitEntries(

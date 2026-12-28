@@ -609,6 +609,41 @@ function findFrameNumberRespellings(
 }
 
 /**
+ * Records one space for the spaces and tabs before an `accTitle` or an
+ * `accDescr` that follows something on its line: the `eventmodeling` header, or
+ * the `}` of an `accDescr` block (docs/eventmodeling.md, Accessibility lines).
+ */
+function findEventmodelingPaddingRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "EventmodelingDiagram") return
+  for (const [index, statement] of body.body.entries()) {
+    if (
+      statement.type !== "EventmodelingAccTitleStatement" &&
+      statement.type !== "EventmodelingAccDescrStatement" &&
+      statement.type !== "EventmodelingAccDescrBlockStatement"
+    )
+      continue
+    const end = statement.range[0]
+    let start = end
+    while (start > 0 && isSpaceOrTab(source.text[start - 1])) start--
+    if (start === end || source.text.slice(start, end) === " ") continue
+    const previous = body.body[index - 1]
+    if (
+      previous === undefined
+        ? source.text
+            .slice(source.text.lastIndexOf("\n", start - 1) + 1, start)
+            .trim() === "eventmodeling"
+        : previous.type === "EventmodelingAccDescrBlockStatement" &&
+          previous.range[1] === start
+    )
+      found.set(start, { end, text: " " })
+  }
+}
+
+/**
  * What the printer writes in place of a spelling that is printed in one form
  * (docs/compatibility.md, Spellings that are drawn the same): a keyword in the
  * case of the examples of the pinned mermaid.js, the direction of a header,
@@ -661,6 +696,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)
+    findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
     findGanttListRespellings(source, map)

@@ -45,11 +45,13 @@ const alignmentBySource = new WeakMap<Source, Alignment>()
  * whitespace.
  *
  * A task is no part of a section's tasks where the diagram keeps its line as
- * written (`kept.verbatim`), where it does not start its printed line (see
- * `startsItsPrintedLine`), where its name ends with a directive, or where its
- * name is a keyword once the directives are taken out of it. A task whose line a comment region joins to the next line is a task of
- * its section too, but the printer prints its line as written, so its colon
- * stays where it is; the colons of a section that holds one in another column
+ * written (`kept.verbatim`), where it does not start its printed line (a
+ * directive before it on the same line stays on that line, and its width counts
+ * in the name), where a directive touches its colon from the description's end,
+ * or where its name is a keyword once the directives are taken out of it. A
+ * task whose line a comment region joins to the next line is a task of its
+ * section too, but the printer prints its line as written, so its colon stays
+ * where it is; the colons of a section that holds one in another column
  * than the others get are lined up apart from the sections of that column (see
  * `holdsColonApartFrom`). A section where a printed name holds a tab is left as
  * it is: a tab reaches the next tab stop of the editor, so no width that
@@ -144,7 +146,10 @@ function findSections(
         stays,
         indentWidth,
         options,
-        { isNoName: (from, to) => isKeywordName(source, from, to) },
+        {
+          isNoName: (from, to) => isKeywordName(source, from, to),
+          countsDirectives: true,
+        },
         lineOf,
       )
       if (row !== null) sections.at(-1)!.push(row)

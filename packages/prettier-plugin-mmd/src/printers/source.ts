@@ -1374,7 +1374,7 @@ function findRemovedRanges(
 }
 
 /** The ranges in source order, with the ranges that overlap or touch merged. */
-function mergeRanges(ranges: readonly Range[]): Range[] {
+export function mergeRanges(ranges: readonly Range[]): Range[] {
   const sorted = [...ranges].sort((a, b) => a[0] - b[0] || b[1] - a[1])
   const merged: Range[] = []
   for (const range of sorted) {
@@ -1828,7 +1828,7 @@ export function findCommentEndingAt(
  * The directive of the tree that starts at `offset`, if there is one. The
  * directives stand in source order, so a lookup costs no walk over them.
  */
-function findDirectiveStartingAt(
+export function findDirectiveStartingAt(
   source: Source,
   offset: number,
 ): Directive | undefined {

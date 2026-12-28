@@ -585,10 +585,10 @@ function isCharacterOfCssName(character: string): boolean {
 }
 
 /**
- * The text with each entity replaced by its character: `#`, the decimal digits
- * of a character or `bsol`, and `;`. An entity of another name stays as
- * written. A hexadecimal color that ends a style (`fill:#333;`) is read as the
- * character of that number, which is no character of the word.
+ * The text with each entity replaced by its character, for the names that
+ * `characterOfEntity` knows, between a `#` and a `;`. An entity of another
+ * name stays as written. A hexadecimal color that ends a style (`fill:#333;`)
+ * is read as the character of that number, which is no character of the word.
  */
 export function decodeEntities(text: string): string {
   let decoded = ""
@@ -635,13 +635,28 @@ export function withoutFirstSemicolon(text: string): string {
   return text
 }
 
+/** The characters that HTML writes by these names. */
+const namedCharacters: ReadonlyMap<string, string> = new Map([
+  ["apos", "'"],
+  ["ast", "*"],
+  ["bsol", "\\"],
+  ["lpar", "("],
+  ["midast", "*"],
+  ["QUOT", '"'],
+  ["quot", '"'],
+  ["rpar", ")"],
+  ["sol", "/"],
+])
+
 /**
  * The character that the name of an entity writes, or undefined where it
- * writes none that the formatter knows: `bsol` is the `\`, and decimal digits
- * are the code of the character.
+ * writes none that the formatter knows: decimal digits are the code of the
+ * character, and the names are those of the characters that open or close a
+ * string, a comment, or `url(`, and of the `\`.
  */
-function characterOfEntity(name: string): string | undefined {
-  if (name === "bsol") return "\\"
+export function characterOfEntity(name: string): string | undefined {
+  const named = namedCharacters.get(name)
+  if (named !== undefined) return named
   if (name === "") return undefined
   for (const digit of name) if (digit < "0" || digit > "9") return undefined
   const code = Number(name)

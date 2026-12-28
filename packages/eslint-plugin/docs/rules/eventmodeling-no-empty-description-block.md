@@ -56,7 +56,7 @@ tf 01 evt Bought
 ```mmd
 %% eslint @mmd-toolkit/eventmodeling-no-empty-description-block: error
 eventmodeling accDescr {
-%% TODO
+  %% TODO
 }
 tf 01 evt Bought
 ```

@@ -1173,11 +1173,13 @@ Until it does, the document of the diagram type says what it prints.
   version that counts draws the two forms the same (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   On lines of their own, the braces show where the description starts and where
-  it ends. Three kinds of blocks keep their braces where they are written, since
-  moving them changes what is drawn:
+  it ends. Three kinds of blocks do not take this form:
   - a block of an eventmodeling diagram, which every version that counts reads
-    as text, the keyword and the braces included (see
-    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+    as text, the keyword and the braces included. A line break put between a
+    brace and the text that touches it changes what is read (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+    and the formatter puts no line break beside a brace of these blocks where
+    none was written, whether or not the brace touches its text;
   - a block that stands after the direction on the header line of a timeline
     diagram, whose lines some of the versions that count draw as the text of
     periods (see
@@ -1307,6 +1309,10 @@ are:
 - the limited ASCII space margin changes to eventmodeling block bodies, and the
   line break after the closing `}` of a data block, defined in
   [Data blocks](./eventmodeling.md#data-blocks);
+- the whitespace inside an `accDescr { }` block of an eventmodeling diagram, and
+  before an `accDescr` statement that follows something on its line, defined in
+  [Description blocks](./eventmodeling.md#description-blocks) and
+  [Accessibility lines](./eventmodeling.md#accessibility-lines);
 - the short spellings of the entity types of eventmodeling and its frame numbers
   with two digits, defined in
   [Authored spellings](./eventmodeling.md#authored-spellings);
@@ -1318,6 +1324,8 @@ are:
   spaces and tabs between the words of a style, which become one space, and the
   whitespace at the end of a style, defined in
   [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same);
+- the U+2028 and U+2029 at the end of the date format of a Gantt chart, defined
+  in [Line separators](./gantt.md#line-separators);
 - the spaces and tabs at the start and at the end of a title, of the date format
   and the axis format of a Gantt chart, and of its today marker unless it is
   `off` or blank, and of a description of a C4 diagram, and at the end of a

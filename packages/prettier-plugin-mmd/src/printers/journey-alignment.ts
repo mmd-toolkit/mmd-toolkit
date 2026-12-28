@@ -168,6 +168,7 @@ function findSections(
         options,
         {
           isNoName: (from, to) => isNamedByKeyword(source, from, to),
+          countsDirectives: false,
           // The name as printed (see `collapsesDescriptionRuns`).
           printed: collapsesDescriptionRuns(source, statement)
             ? collapseRuns
