@@ -5238,6 +5238,27 @@ interface ReadableSegment {
 }
 
 /**
+ * The ranges of the joining regions that overlap the text from `start` to
+ * `end`. The regions stand apart and in source order, and only those that
+ * overlap are walked, since a caller reads a source line by line.
+ */
+function findJoiningRegionRanges(
+  source: Source,
+  start: number,
+  end: number,
+): Range[] {
+  const regions = source.joiningRegions
+  const found: Range[] = []
+  for (
+    let index = findFirstIndex(regions, (region) => region.end > start);
+    index < regions.length && regions[index].start < end;
+    index++
+  )
+    found.push([regions[index].start, regions[index].end])
+  return found
+}
+
+/**
  * The segments that the line rule reads in the line from `start` to `end`: the
  * characters outside every directive and outside every comment region that
  * mermaid.js removes (`Source.joiningRegions`), split at the U+2028 and U+2029
@@ -5272,9 +5293,7 @@ function readSegments(
     ? source.removedBeforeLineRule
     : [
         ...findDirectiveRangesBetween(source, start, end),
-        ...source.joiningRegions
-          .filter((region) => region.start < end && start < region.end)
-          .map((region): Range => [region.start, region.end]),
+        ...findJoiningRegionRanges(source, start, end),
       ].sort((a, b) => a[0] - b[0])
   const segments: ReadableSegment[] = []
   let text = ""
@@ -6220,33 +6239,86 @@ function joinsIntoDirectionLine(
 ): boolean {
   const rule = directionLineRules.get(source.root.body.type)
   if (rule === undefined) return false
-  const [from, to] = findJoinableRange(source, lineFeed)
+  const lines = findDirectionLines(source, rule)
+  const { directions, runStarts, runEnds } = lines
+  const [from, to] = findJoinableRange(source, lineFeed, lines.openingBraces)
   const breaksAt = findBreakAfterStatement(source, lineFeed, percentLines)
-  let line = lineStartOf(source, from)
-  while (line > 0 && endsWithClosedDirective(source, line - 1))
-    line = lineStartOf(source, line - 1)
-  for (;;) {
-    const end = Math.min(lineEndOf(source, line), breaksAt)
-    for (const { text, offsets } of readSegments(source, line, end)) {
+  const { lineFeeds } = lineBreaksOf(source)
+  const start = runStarts[findFirstIndex(lineFeeds, (at) => at >= from)]
+  const end = Math.min(
+    runEnds[findFirstIndex(lineFeeds, (at) => at >= to)],
+    breaksAt,
+  )
+  const direction =
+    directions[findFirstIndex(directions, ([first]) => first >= start)]
+  return direction !== undefined && direction[1] < end
+}
+
+/** What `joinsIntoDirectionLine` asks of the lines of a source. */
+interface DirectionLines {
+  /**
+   * The offsets of the `{` punctuators, where a block can start, which ends
+   * the lines that a statement joins.
+   */
+  readonly openingBraces: readonly number[]
+  /**
+   * The offsets of the first and last characters of each `direction` with a
+   * value, every line read on its own, in source order.
+   */
+  readonly directions: readonly (readonly [number, number])[]
+  /**
+   * For each line, by its number, the offset where its run of lines starts:
+   * the lines that closed directives at their ends join.
+   */
+  readonly runStarts: readonly number[]
+  /** For each line, by its number, the offset where its run of lines ends. */
+  readonly runEnds: readonly number[]
+}
+
+/**
+ * The direction lines are read once for a source: asking about each line break
+ * of a long run of joined lines must not read the run again every time.
+ */
+const directionLinesBySource = new WeakMap<Source, DirectionLines>()
+
+/** The direction lines of a source (see `DirectionLines`). */
+function findDirectionLines(
+  source: Source,
+  rule: DirectionLineRule,
+): DirectionLines {
+  const found = directionLinesBySource.get(source)
+  if (found !== undefined) return found
+  const directions: (readonly [number, number])[] = []
+  const runStarts: number[] = []
+  const runEnds: number[] = []
+  let start = 0
+  let runStart = 0
+  for (const end of [...lineBreaksOf(source).lineFeeds, source.text.length]) {
+    runStarts.push(runStart)
+    for (const { text, offsets } of readSegments(source, start, end)) {
       const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
       for (
         let at = read.indexOf("direction");
         at !== -1;
         at = read.indexOf("direction", at + 1)
       ) {
-        const after = offsets[at + "direction".length - 1] + 1
-        if (findDirectionValueEnd(source, after, rule) !== undefined)
-          return true
+        const last = offsets[at + "direction".length - 1]
+        if (findDirectionValueEnd(source, last + 1, rule) !== undefined)
+          directions.push([offsets[at], last])
       }
     }
-    if (
-      end === breaksAt ||
-      end >= source.text.length ||
-      (end >= to && !endsWithClosedDirective(source, end))
-    )
-      return false
-    line = end + 1
+    if (end === source.text.length || !endsWithClosedDirective(source, end)) {
+      while (runEnds.length < runStarts.length) runEnds.push(end)
+      runStart = end + 1
+    }
+    start = end + 1
   }
+  const openingBraces = source.root.tokens
+    .filter((token) => token.type === "Punctuator" && token.value === "{")
+    .map((token) => token.range[0])
+  const lines = { openingBraces, directions, runStarts, runEnds }
+  directionLinesBySource.set(source, lines)
+  return lines
 }
 
 /**
@@ -6256,13 +6328,16 @@ function joinsIntoDirectionLine(
  * block stand on lines of their own. The line feed alone where no statement
  * holds it.
  */
-function findJoinableRange(source: Source, lineFeed: number): Range {
+function findJoinableRange(
+  source: Source,
+  lineFeed: number,
+  openingBraces: readonly number[],
+): Range {
   const found = findHoldingStatement(source, lineFeed)?.range
   if (found === undefined) return [lineFeed, lineFeed + 1]
-  const opening = findTokensBetween(source, lineFeed, found[1]).find(
-    (token) => token.type === "Punctuator" && token.value === "{",
-  )
-  return [found[0], opening?.range[0] ?? found[1]]
+  const opening =
+    openingBraces[findFirstIndex(openingBraces, (at) => at >= lineFeed)]
+  return [found[0], Math.min(opening ?? found[1], found[1])]
 }
 
 /**
