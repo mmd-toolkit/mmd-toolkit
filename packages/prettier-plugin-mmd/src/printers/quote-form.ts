@@ -9,7 +9,7 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
-import { findC4Adjacency } from "./c4-commas.ts"
+import { addsC4Comma, findC4Adjacency } from "./c4-commas.ts"
 import type { C4Call } from "./c4-commas.ts"
 import { findNodes } from "./collections.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
@@ -2634,7 +2634,10 @@ function respell(
   const textEnd = rule.wrapped === undefined ? stringEnd : end
   const lineEnd = lineEndOf(source, textEnd)
   const next = skipBlanksAndRemoved(source, textEnd, lineEnd)
-  const after = next < lineEnd ? source.text[next] : undefined
+  // A comma that is added after a C4 argument is what stands next, in place of
+  // the character written there.
+  const nextCharacter = next < lineEnd ? source.text[next] : undefined
+  const after = addsC4Comma(source, node, stringEnd) ? "," : nextCharacter
   if (holdsDirective && printed !== undefined) {
     printed = directiveTextWithoutQuotes(
       source,

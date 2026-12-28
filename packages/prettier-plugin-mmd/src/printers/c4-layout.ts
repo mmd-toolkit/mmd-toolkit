@@ -393,7 +393,7 @@ export function layoutC4Call(
   const namedAttributes = statement.arguments.filter(
     (argument) => argument?.type === "C4NamedAttribute",
   )
-  const atoms = splitC4KeyWords(
+  const { atoms, innerKeyStarts, keyEnds } = splitC4KeyWords(
     source,
     splitC4EmptyEntryTokens(
       source,
@@ -427,7 +427,10 @@ export function layoutC4Call(
   for (let index = 1; index < atoms.length; index++) {
     const previous = atoms[index - 1]
     const atom = atoms[index]
-    const before = source.text.slice(previous.start, previous.end)
+    // The last word of a key is no delimiter of the call, whatever it holds.
+    const before = keyEnds.has(previous.end)
+      ? ""
+      : source.text.slice(previous.start, previous.end)
     const text = source.text.slice(atom.start, atom.end)
     const gap = source.text.slice(previous.end, atom.start)
     const sensitivePrefix =
@@ -460,13 +463,7 @@ export function layoutC4Call(
     if (namedGap && breaksLine) keptBreaksBefore.add(atom.start)
     // Within a named attribute these are the words of its key, and no
     // delimiter of the call, whatever characters they hold.
-    const inKey = namedAttributes.some(
-      (argument) =>
-        argument.key !== null &&
-        argument.key.range[0] <= previous.start &&
-        atom.end <= argument.key.range[1],
-    )
-    if (inKey) {
+    if (innerKeyStarts.has(atom.start)) {
       rules.set(atom.start, "space")
       continue
     }
@@ -580,19 +577,28 @@ function findC4NullBlocks(source: Source, statement: C4Call): Atom[] {
  * or the line break with the indentation of the call. mermaid.js draws no key:
  * a key that names a field holds no whitespace, and any other stores a value
  * that nothing reads (docs/c4.md, Named attributes). A key that holds a
- * comment or a directive stays whole.
+ * comment or a directive stays whole. With the atoms come where each word but
+ * the first of a split key starts, and where each key ends.
  */
 function splitC4KeyWords(
   source: Source,
   atoms: readonly Atom[],
   namedAttributes: readonly C4NamedAttribute[],
-): Atom[] {
-  return atoms.flatMap((atom) => {
-    const isKey = namedAttributes.some(
-      (argument) =>
-        argument.key?.range[0] === atom.start &&
-        argument.key.range[1] === atom.end,
-    )
+): {
+  readonly atoms: Atom[]
+  readonly innerKeyStarts: ReadonlySet<number>
+  readonly keyEnds: ReadonlySet<number>
+} {
+  const keys = new Map(
+    namedAttributes.flatMap(({ key }) =>
+      key === null ? [] : [[key.range[0], key.range[1]] as const],
+    ),
+  )
+  const innerKeyStarts = new Set<number>()
+  const keyEnds = new Set<number>()
+  const split = atoms.flatMap((atom) => {
+    const isKey = keys.get(atom.start) === atom.end
+    if (isKey) keyEnds.add(atom.end)
     if (
       !isKey ||
       atom.protectedPrefix === true ||
@@ -611,8 +617,10 @@ function splitC4KeyWords(
       if (from < at) words.push({ start: from, end: at })
       from = at + 1
     }
+    for (const word of words.slice(1)) innerKeyStarts.add(word.start)
     return words
   })
+  return { atoms: split, innerKeyStarts, keyEnds }
 }
 
 /** Expose the padding in an opening empty-entry token (tokens/c4.md). */

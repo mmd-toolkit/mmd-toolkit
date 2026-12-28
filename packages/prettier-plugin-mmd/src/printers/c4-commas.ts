@@ -4,6 +4,7 @@ import type {
   C4RelationshipStatement,
   C4Statement,
   C4UpdateStatement,
+  Node,
   Token,
 } from "@mmd-toolkit/ast"
 import { findTokensBetween, isLineSeparator } from "./source.ts"
@@ -72,6 +73,13 @@ export function findC4Adjacency(
   return found
 }
 
+/** Whether a comma is added after the argument of `node` that ends at `end`. */
+export function addsC4Comma(source: Source, node: Node, end: number): boolean {
+  return (
+    "arguments" in node && findC4Adjacency(source, node as C4Call).ends.has(end)
+  )
+}
+
 /**
  * The commas of the calls of a C4 diagram: one is added between two arguments
  * that have none, and the one after the last argument is left out where that
@@ -119,8 +127,8 @@ function respellCall(
     const end = argument.range[1]
     const isLast = argument === last
     if (!isLast && !adjacent.has(end)) continue
-    // The token that ends the argument: the whole of a string, or the value of
-    // a named attribute.
+    // The token that ends the argument: the whole of a string or of a text
+    // without quotes, or the value of a named attribute.
     const token = findTokensBetween(source, argument.range[0], end).at(-1)
     if (token === undefined) continue
     const printed =
