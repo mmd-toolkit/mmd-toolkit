@@ -161,7 +161,7 @@ export function writtenEmbeddedTexts(
  * The text with each line terminator as `\n`, as mermaid.js reads it:
  * Prettier writes the line terminators that its option `endOfLine` says.
  */
-function withLineFeeds(text: string): string {
+export function withLineFeeds(text: string): string {
   return text.split("\r\n").join("\n").split("\r").join("\n")
 }
 
