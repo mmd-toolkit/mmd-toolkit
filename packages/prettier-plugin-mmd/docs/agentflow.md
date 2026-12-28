@@ -4354,7 +4354,7 @@ line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
 agentflow line-separator-after-the-opening-brace] [test: accessibility blocks:
 agentflow whitespace-before-line-separators-kept] [test: accessibility blocks:
 agentflow whitespace-at-the-end-of-the-text] [test: accessibility blocks:
-agentflow run-before-a-directive-in-a-flow-kept]
+agentflow run-before-a-directive-in-a-flow]
 
 ### Multiline statements and values
 

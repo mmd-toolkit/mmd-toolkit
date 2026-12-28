@@ -3179,7 +3179,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: er line-separator-after-the-opening-brace]
 [test: accessibility blocks: er whitespace-before-line-separators-kept]
 [test: accessibility blocks: er whitespace-at-the-end-of-the-text]
-[test: accessibility blocks: er run-before-a-directive-in-a-subgraph-kept]
+[test: accessibility blocks: er run-before-a-directive-in-a-subgraph]
 [test: accessibility blocks: er line joined by a comment line keeps its spaces]
 [test: accessibility blocks: er line joined by a comment line before the brace]
 

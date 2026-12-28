@@ -4641,7 +4641,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: agentflow line-separator-after-the-opening-brace]
 [test: accessibility blocks: agentflow whitespace-before-line-separators-kept]
 [test: accessibility blocks: agentflow whitespace-at-the-end-of-the-text]
-[test: accessibility blocks: agentflow run-before-a-directive-in-a-flow-kept]
+[test: accessibility blocks: agentflow run-before-a-directive-in-a-flow]
 
 ### Multiline statements and values
 
