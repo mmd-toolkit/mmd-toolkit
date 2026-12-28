@@ -53,6 +53,7 @@ import type {
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { lineEndOf } from "./kept-lines.ts"
+import { trimBlanks } from "./padded-text.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findCoveringRange,
@@ -1641,7 +1642,7 @@ function staysTouchingAfter(
     case "FlowchartDefaultLinkStyleStatement":
       return statement.interpolate !== null && statement.styles.length === 0
     case "GanttTodayMarkerStatement":
-      return ["", "off"].includes(statement.value.value.trim())
+      return ["", "off"].includes(trimBlanks(statement.value.value))
     case "GanttDateFormatStatement":
       // `D ` is read as another format than `D`, which draws another axis.
       return ["", "D"].includes(statement.value.value.trim())

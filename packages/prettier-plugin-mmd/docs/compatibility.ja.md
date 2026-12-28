@@ -9614,6 +9614,11 @@ Gantt 図の 3 つの設定は、値の前後に空白があると描かれる�
 （[`draw`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttRenderer.js#L861-L878)）。
 そのため、`todayMarker off` の後に空白が 2 つあると、
 チャートに今日が含まれる場合に線を描き、画素が異なります。
+ほかの今日のマーカーの値は、空でなければ線のスタイルです。
+両端の空白とタブがあってもなくても同じに適用されるので、除きます。
+値は文字として描かれないため、`white-space` を宣言する図でも同じです。
+10.9.8、11.7.0、11.17.2、12.0.0、12.3.0（12.x は dagre も）は、
+`todayMarker stroke:#0f0` の両端の空白があってもなくても、同じ SVG を出します。
 
 [fixture: gantt/settings/format-padding-kept-where-drawn-differently]
 [fixture: gantt/settings/trailing-whitespace-by-setting]
@@ -9804,13 +9809,14 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字し、
 書かれたテキストの Db から各テキストの両端の空白を戻して比べます。
 `tests/keyword-text-margins.ts` の関数、
 `keywordTextDbForFormattingComparison` を使います。
-タイトル、日付書式、軸の書式が、書かれたものと、
-両端の空白とタブだけが違うときは、書かれた方を採ります。
+タイトルと軸の書式が、書かれたものと、両端の空白とタブだけが違うときは、
+書かれた方を採ります。
+空白とタブを除いて `D` でも空でもない日付書式と、
+`off` でも空でもない今日のマーカーも同じです。
 C4 図のタイトルと説明も同じです。
 timeline の event、state の説明、Gantt 図のタスクの名前は、
 末尾の空白とタブだけが違うときに、書かれた方を採ります。
-ほかの違いは、セクション名、目盛りの間隔、今日のマーカーの違いも含めて、
-失敗とします。
+ほかの違いは、セクション名と目盛りの間隔の違いも含めて、失敗とします。
 固定している mermaid.js の版を上げるときは、
 それぞれの種類の両方のテキストを描き直し、SVG と画素を比べてから、
 例外を残します。
@@ -19376,7 +19382,7 @@ mermaid.js がほかのセクション名と比べる名前の一部です。
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 整形ツールは `todayMarker style:#x; ` の末尾の空白を除きます。
-`off` 以外の `todayMarker` の値の末尾と同じです。
+`off` でも空でもない `todayMarker` の値の末尾と同じです。
 行の規則が無視しない `;` はテキストの一部で、その位置に残ります。
 同じ行でその後ろに何があっても、テキストの中の連なりの扱いは変わりません。
 pie 図のタイトル `a   b;  c` の後ろに `%%{x}%%` と空白 2 つがあるときは、
@@ -22092,8 +22098,9 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
 - `tickInterval`、`section`、`todayMarker off` の値の両端の空白。
   Db が持ち、図にも描かれるので、空白 2 つの `tickInterval  1week` は、
   目盛りが既定のものになり、`section  A` は `section A` とは別のセクションです。
-  `dateFormat`、`axisFormat`、`title`、
-  ほかの `todayMarker` の値の両端の空白とタブは、
+  `dateFormat` の値と、`off` でも空でもない `todayMarker` の値の、
+  両端の空白とタブは除きます。
+  `axisFormat` と `title` の両端の空白とタブは、
   宣言された `white-space` がそのテキストに届く図のほかでは除きます。
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、キーワードと、
   それが取るものとの間の空白とタブを、空白 1 つにします。

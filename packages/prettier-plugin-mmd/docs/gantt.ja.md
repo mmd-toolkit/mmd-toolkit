@@ -950,6 +950,13 @@ mermaid.js は両端の空白とタブがあってもなくても同じに適用
 [fixture: settings/today-marker-other-value-blanks-dropped]
 [fixture: settings/today-marker-blank-value-kept]
 [fixture: settings/today-marker-unclosed-directive]
+[fixture: settings/today-marker-value-on-next-line]
+[fixture: settings/today-marker-before-comment-line]
+[fixture: settings/today-marker-at-end-of-text]
+[fixture: settings/today-marker-tab-before-value]
+[fixture: settings/today-marker-declared-white-space]
+[test: U+00A0 after the off of a today marker]
+[fixture: settings/today-marker-blank-value-directive-kept]
 
 `todayMarker` の値は `#` を含み、どの値も `%%` をテキストの文字として含みます。
 `todayMarker` の値は `;` で終わり、`dateFormat`、`axisFormat`、
@@ -958,8 +965,8 @@ mermaid.js は両端の空白とタブがあってもなくても同じに適用
 
 [fixture: settings/hash-semicolon-percent-in-values]
 
-整形するのは、キーワードと値を区切る空白 1 文字だけです。
-そこには、タブや改行で書かれていても、空白 1 つを置きます。
+キーワードと値を区切る空白 1 文字は、タブや改行で書かれていても、
+空白 1 つにします。
 
 [fixture: settings/one-space-after-keyword]
 [fixture: settings/value-on-next-line]
@@ -2482,9 +2489,10 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、[flowchart](./flowchart.ja.md#ディレクティブ) と同じく、
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
-`section`、`todayMarker off`、`tickInterval` の行以外では、
-行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
-前に空白 1 つを置いて印字し、最後のディレクティブの後の空白とタブは除きます。
+`section`、`todayMarker off`、空白とタブだけの `todayMarker`、
+`tickInterval` の行以外では、行の最後の単位の後ろのディレクティブは、
+その単位に接している場合も、前に空白 1 つを置いて印字し、
+最後のディレクティブの後の空白とタブは除きます。
 `weekday monday   %%{x}%%  ` は `weekday monday %%{x}%%` と、
 `axisFormat %d%%{x}%%` は `axisFormat %d %%{x}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
@@ -2493,7 +2501,8 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
 `x = 1; /* c */` と印字します）。
 そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その形を与えます。
-`section` の行、`tickInterval` の行、`todayMarker off` の行は、
+`section` の行、`tickInterval` の行、
+値が `off` か空白とタブだけの `todayMarker` の行は、
 ディレクティブの前後の空白とタブを書かれたまま残します。
 `section S   %%{x}%%  ` はそのままです。
 名前が空白で終わるセクションは、空白のない同じ名前のセクションとは別に描かれ、

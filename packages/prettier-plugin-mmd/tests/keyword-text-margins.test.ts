@@ -28,8 +28,8 @@ const restored: readonly DbPair[] = [
   },
   {
     name: "the whitespace at both ends of a today marker",
-    before: { todayMarker: "  off  " },
-    after: { todayMarker: "off" },
+    before: { todayMarker: "  stroke:#0f0  " },
+    after: { todayMarker: "stroke:#0f0" },
   },
   {
     name: "the whitespace at the start of a title that a directive had split",
@@ -153,6 +153,16 @@ const kept: readonly DbPair[] = [
     name: "the whitespace at the end of a tick interval, which changes the ticks",
     before: { tickInterval: "1week  " },
     after: { tickInterval: "1week" },
+  },
+  {
+    name: "the whitespace at the end of a today marker, which is another marker",
+    before: { todayMarker: "off  " },
+    after: { todayMarker: "off" },
+  },
+  {
+    name: "the whitespace at the end of a date format of D, which is another format",
+    before: { dateFormat: "D " },
+    after: { dateFormat: "D" },
   },
   {
     name: "the whitespace before a text that is no keyword text",

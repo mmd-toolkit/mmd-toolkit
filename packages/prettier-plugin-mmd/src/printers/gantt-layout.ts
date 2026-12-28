@@ -34,6 +34,7 @@ import {
   trimTextAfterKeyword,
   titleGapRule,
 } from "./statement-rules.ts"
+import { trimBlanks } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
   appendSemicolonTail,
@@ -302,7 +303,8 @@ export function layoutGanttStatement(
     text === null ? null : [text.range[0], Math.min(text.range[1], textEnd)],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
     undefined,
-    statement.type !== "GanttDateFormatStatement",
+    statement.type !== "GanttDateFormatStatement" &&
+      statement.type !== "GanttTodayMarkerStatement",
   )
   // A statement that follows a date format or an axis format on its line moves
   // to a line of its own; what follows a title stays on its line.
@@ -363,7 +365,7 @@ function textAfterKeyword(
         ? null
         : statement.value
     case "GanttTodayMarkerStatement":
-      return textRead(source, ...statement.value.range).trim() === "off"
+      return trimBlanks(textRead(source, ...statement.value.range)) === "off"
         ? null
         : statement.value
     default:

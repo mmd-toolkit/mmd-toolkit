@@ -7268,6 +7268,11 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
       "gantt\n  a : id1, 1d\n",
     ],
     [
+      "U+00A0 after the off of a today marker",
+      "gantt\ntodayMarker off\u00a0  \n",
+      "gantt\n  todayMarker off\u00a0\n",
+    ],
+    [
       "U+00A0 before the colon of a task",
       "gantt\na\u00a0: 1d\n",
       "gantt\n  a\u00a0 : 1d\n",

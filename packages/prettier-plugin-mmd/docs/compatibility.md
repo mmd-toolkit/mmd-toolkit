@@ -9462,7 +9462,12 @@ format of `D` has the axis of days only where it has no whitespace around it
 A today marker hides the line only where it is `off` as a whole
 ([`draw`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttRenderer.js#L861-L878)),
 so `todayMarker off` followed by two spaces draws the line where the chart holds
-today, and the pixels differ.
+today, and the pixels differ. Any other value of a today marker, unless it is
+blank, is the style of the line, which is applied the same with or without the
+spaces and tabs at its ends, so they are left out, also where a `white-space` is
+declared, since the value is drawn as no text. 10.9.8, 11.7.0, 11.17.2, 12.0.0,
+and 12.3.0 (12.x also with dagre) give the same SVG for
+`todayMarker stroke:#0f0` with and without spaces at its ends.
 
 [fixture: gantt/settings/format-padding-kept-where-drawn-differently] [fixture:
 gantt/settings/trailing-whitespace-by-setting]
@@ -9677,14 +9682,15 @@ usecase/direction-and-accessibility/acctitle-directives-before-text-trailing-dir
 The tests compare the Db of the printed text with the whitespace at the ends of
 its texts restored from the Db of the written text
 (`keywordTextDbForFormattingComparison` in `tests/keyword-text-margins.ts`): a
-title, a date format, or an axis format that differs from the written one only
-by the spaces and tabs at its ends takes the written text, and so does the title
-and the description of a C4 diagram; an event of a timeline, a description of a
-state, and the name of a task of a Gantt chart, only by the spaces and tabs at
-their end. Any other difference, among them one in the name of a section, in a
-tick interval, or in a today marker, fails. When the pinned mermaid.js is
-updated, draw both texts of each kind again and compare the SVG and the pixels
-before the exception stays.
+title or an axis format that differs from the written one only by the spaces and
+tabs at its ends takes the written text, as does a date format whose text
+without them is neither blank nor `D`, and a today marker whose text without
+them is neither blank nor `off`, and so does the title and the description of a
+C4 diagram; an event of a timeline, a description of a state, and the name of a
+task of a Gantt chart, only by the spaces and tabs at their end. Any other
+difference, among them one in the name of a section or in a tick interval,
+fails. When the pinned mermaid.js is updated, draw both texts of each kind again
+and compare the SVG and the pixels before the exception stays.
 
 ### Directives that hold a line break or a semicolon
 
@@ -19247,14 +19253,14 @@ changes the drawing in every version that counts where another section has the
 name without it, and the name stays as written (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The formatter leaves out the space at the end of `todayMarker style:#x; `, as at
-the end of any value of `todayMarker` other than `off`. A `;` that the line rule
-does not ignore is part of the text and stays where it is. What follows it on
-its line does not decide the runs inside the text either: a pie title
-`a   b;  c` followed by `%%{x}%%` and two spaces is printed `a b; c%%{x}%%`, as
-it is with nothing after the text. A directive inside the text before the `;`
-keeps the runs of the text, as it does in a line where nothing follows the `;`,
-and a directive that stands between the text and the `;` is a directive at the
-end of the text, whatever follows the `;`: a pie title
+the end of any value of `todayMarker` that is neither `off` nor blank. A `;`
+that the line rule does not ignore is part of the text and stays where it is.
+What follows it on its line does not decide the runs inside the text either: a
+pie title `a   b;  c` followed by `%%{x}%%` and two spaces is printed
+`a b; c%%{x}%%`, as it is with nothing after the text. A directive inside the
+text before the `;` keeps the runs of the text, as it does in a line where
+nothing follows the `;`, and a directive that stands between the text and the
+`;` is a directive at the end of the text, whatever follows the `;`: a pie title
 `a   b %%{x}%% c style:#x  ;  %%{y}%%` is printed
 `a   b %%{x}%% c style:#x; %%{y}%%`, and `a   b style:#x  %%{x}%%  ;  %%{y}%%`
 is printed `a b style:#x %%{x}%%; %%{y}%%`, as they are with nothing after the
@@ -22132,10 +22138,11 @@ See [Task data](./gantt.md#task-data), [Settings](./gantt.md#settings),
   `todayMarker off`. The Db keeps it, and it is drawn: `tickInterval  1week`
   with two spaces turns the ticks into the default ones, and `section  A` is
   another section than `section A`. The spaces and tabs at the ends of
-  `dateFormat`, `axisFormat`, `title`, and another value of `todayMarker` are
-  left out where no declared `white-space` reaches the text, and the whitespace
-  between the text of a task description and its colon is set one space after
-  the longest name of a section whose names have padding, a form decided under
+  `dateFormat`, and of a value of `todayMarker` that is neither `off` nor blank,
+  are left out, and those of `axisFormat` and `title` are left out where no
+  declared `white-space` reaches the text, and the whitespace between the text
+  of a task description and its colon is set one space after the longest name of
+  a section whose names have padding, a form decided under
   [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
   [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
   or of the sections that share a column, and one space after a name that

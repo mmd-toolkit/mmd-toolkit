@@ -21,6 +21,8 @@ type Ends =
   | "added-after-directive"
   | "end-and-start-blanks"
   | "eventmodeling-description"
+  | "both-of-date-format"
+  | "both-of-today-marker"
 
 /**
  * The keys of the Db that hold a text after a keyword, for each diagram type: a
@@ -49,10 +51,10 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
       "gantt",
       new Map<string, Ends>([
         ["axisFormat", "both"],
-        ["dateFormat", "both"],
+        ["dateFormat", "both-of-date-format"],
         ["task", "end"],
         ["title", "both"],
-        ["todayMarker", "both"],
+        ["todayMarker", "both-of-today-marker"],
       ]),
     ],
     [
@@ -149,6 +151,15 @@ function withRunsAsOneSpace(text: string): string {
 /** Whether the printed text differs from the written one only as `ends` permits. */
 function isSameText(ends: Ends, written: string, printed: string): boolean {
   if (ends === "both") return withoutBlanks(written) === withoutBlanks(printed)
+  // A date format of `D` and a today marker of `off` are read otherwise with
+  // whitespace around them, and a blank value is printed as written.
+  if (ends === "both-of-date-format" || ends === "both-of-today-marker") {
+    const value = withoutBlanks(written)
+    const meaningful = ends === "both-of-date-format" ? "D" : "off"
+    return (
+      value !== "" && value !== meaningful && value === withoutBlanks(printed)
+    )
+  }
   if (ends === "end")
     return withoutTrailingBlanks(written) === withoutTrailingBlanks(printed)
   if (ends === "end-and-start-space") {
