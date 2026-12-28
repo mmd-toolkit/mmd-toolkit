@@ -69,10 +69,12 @@ describe("formatting fixtures", () => {
           ? eventmodelingEmbeddedForFormattingComparison(
               writtenBefore,
               writtenAfter,
+              fixture.input,
             )
           : dataBlockEmbeddedForFormattingComparison(
               writtenBefore,
               writtenAfter,
+              fixture.id.startsWith("sequence/"),
             ),
       ).toEqual(writtenBefore)
       expect(

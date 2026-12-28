@@ -17,10 +17,13 @@ import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   findStyleColon,
+  holdsSeparatorBesideComma,
+  holdsSeparatorsAtEndsOnly,
   holdsSeparatorsBesideColonOnly,
-  isColonGapCharacter,
+  isSpaceTabOrSeparator,
   isHexDigit,
   readStyles,
+  trimStyle,
   paddingBeforeParenthesisEdit,
   styleRunEdits,
 } from "./style-text.ts"
@@ -327,7 +330,8 @@ export function styleUnitsCanCompact(
   end: number,
   styles: readonly Node[],
   formatsBesideDirectiveOrSemicolon = false,
-  readsSeparators = false,
+  // Whether the U+2028 and U+2029 of a style let it be printed.
+  readsSeparatorsOf?: (source: Source, style: Range) => boolean,
   ownLines?: ReadonlySet<number>,
 ): boolean {
   // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
@@ -345,8 +349,7 @@ export function styleUnitsCanCompact(
       return (
         !text.includes("\n") &&
         ((!text.includes("\u2028") && !text.includes("\u2029")) ||
-          (readsSeparators &&
-            holdsSeparatorsBesideColonOnly(source, style.range)))
+          readsSeparatorsOf?.(source, style.range) === true)
       )
     }) &&
     !(
@@ -519,6 +522,12 @@ export interface StyleListUse {
    * keep the styles as written (see `holdsSeparatorsBesideColonOnly`).
    */
   readonly readsSeparators?: boolean
+  /**
+   * The statement is a `classDef` of a block diagram: a U+2028 or U+2029 at an
+   * end of a style goes away with the spaces and tabs there, and does not keep
+   * the styles as written (see `holdsSeparatorsAtEndsOnly`).
+   */
+  readonly trimsSeparators?: boolean
 }
 
 /**
@@ -719,6 +728,7 @@ export function styleListEdits(
     dropsGapBeforeFirstColon = false,
     formatsBesideDirectiveOrSemicolon = false,
     readsSeparators = false,
+    trimsSeparators = false,
   }: StyleListUse,
   ownLines?: ReadonlySet<number>,
 ): readonly TextEdit[] {
@@ -735,7 +745,11 @@ export function styleListEdits(
       statement.range[1],
       styles,
       formatsBesideDirectiveOrSemicolon,
-      readsSeparators,
+      readsSeparators
+        ? holdsSeparatorsBesideColonOnly
+        : trimsSeparators
+          ? holdsSeparatorsAtEndsOnly
+          : undefined,
       ownLines,
     )
   ) {
@@ -747,6 +761,18 @@ export function styleListEdits(
   const readings = readStyleList(source, statement.type, styles, escapesComma)
   // A quoted `\,` can split a reading without ending a style in a treemap.
   const keptParentheses = readings.flatMap((read) => read.keptParentheses)
+  // A `,` that a comment or `url(` holds ends no style for CSS, so a U+2028 or
+  // U+2029 beside it is inside one, and keeps the styles as written.
+  if (
+    trimsSeparators &&
+    readings.some(
+      (read) =>
+        read.startsInKeptRegion &&
+        holdsSeparatorBesideComma(source, read.start - 1),
+    )
+  ) {
+    return []
+  }
   const keepsGapKinds = readsMemberText && holdsOneColon(source, from, to)
   let previousEnd = -1
   let hasFillColonBefore = false
@@ -757,7 +783,10 @@ export function styleListEdits(
       isLinkStyle && hasBlankStrokeValue(textRead(source, start, comma))
     let core: Range = keepsValue
       ? [skipBlanks(source, start, comma), comma]
-      : trimStyle(source, [start, comma], { keepsEscapedSpace: escapesComma })
+      : trimStyle(source, [start, comma], {
+          keepsEscapedSpace: escapesComma,
+          isBlank: trimsSeparators ? isSpaceTabOrSeparator : isSpaceOrTab,
+        })
     if (core[0] === core[1]) return []
     if (
       joinsStyles &&
@@ -2084,24 +2113,6 @@ export function endOfJoinedStyle(source: Source, range: Range): number {
 }
 
 /**
- * The range of a style without the spaces and tabs at its ends, except a
- * space after a backslash where `keepsEscapedSpace` is set.
- */
-function trimStyle(
-  source: Source,
-  range: Range,
-  { keepsEscapedSpace = false } = {},
-): Range {
-  let [start, end] = range
-  while (start < end && isSpaceOrTab(source.text[start])) start++
-  while (end > start && isSpaceOrTab(source.text[end - 1])) {
-    if (keepsEscapedSpace && source.text[end - 2] === "\\") break
-    end--
-  }
-  return [start, end]
-}
-
-/**
  * Adds the edit that takes the whitespace before the first `:` of a style away
  * and puts one space after it, where the value is not empty. A style without
  * a name before the `:` has no whitespace before it to take away. The space
@@ -2134,7 +2145,7 @@ export function addColonEdit(
     start,
     end,
     reading?.colon,
-    readsSeparators ? isColonGapCharacter : isSpaceOrTab,
+    readsSeparators ? isSpaceTabOrSeparator : isSpaceOrTab,
   )
   if (gap === undefined) return
   const { nameEnd, colon, valueStart } = gap
@@ -2295,12 +2306,15 @@ export function ignoredSemicolonDirectionRules(
 }
 
 /**
- * The rules of an `accTitle` or `accDescr` line: the `:` touches the keyword
- * and the text stands after one space.
+ * The rules of an `accTitle` or `accDescr` line: the `:` touches the keyword,
+ * also after the directives that stand between them, which take one space before
+ * the first, and the text stands after one space (docs/compatibility.md, A
+ * description block on one line).
  */
 export function accessibilityRules(
   source: Source,
   statement: { readonly range: Range; readonly value: Node | null },
+  rules: Map<number, GapRule> = new Map(),
 ): Map<number, GapRule> {
   const keyword = expectToken(
     findStructuralToken(source, statement.range[0]),
@@ -2311,7 +2325,9 @@ export function accessibilityRules(
     "the `:` after `accTitle` or `accDescr`",
   )
   expectValue(colon, ":")
-  const rules = new Map<number, GapRule>([[colon.range[0], "none"]])
+  const directive =
+    findTriviaBetween(source, keyword.range[1], colon.range[0]).length > 0
+  rules.set(colon.range[0], directive ? "single" : "none")
   if (statement.value !== null) rules.set(statement.value.range[0], "space")
   return rules
 }

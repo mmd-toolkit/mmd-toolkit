@@ -207,6 +207,11 @@ const printedAsSpaces: readonly Example[] = [
     "requirementDiagram\n  direction\u2028rl\n",
     "requirementDiagram\n  direction rl\n",
   ],
+  [
+    "requirement: U+2028 before the brace of a requirement",
+    "requirementDiagram\n  requirement r\u2028{\n  }\n",
+    "requirementDiagram\n  requirement r {\n  }\n",
+  ],
 ]
 
 const keptAsWritten: readonly Example[] = [
@@ -249,11 +254,6 @@ const keptAsWritten: readonly Example[] = [
     "flowchart: U+2028 before a text that holds direction",
     "flowchart LR\n  A[\u2028 direction TB]\n",
     "flowchart LR\n  A[\u2028 direction TB]\n",
-  ],
-  [
-    "requirement: U+2028 before the brace of a requirement",
-    "requirementDiagram\n  requirement r\u2028{\n  }\n",
-    "requirementDiagram\n  requirement r\u2028{\n  }\n",
   ],
   [
     "c4: U+2028 before a title that holds direction",
