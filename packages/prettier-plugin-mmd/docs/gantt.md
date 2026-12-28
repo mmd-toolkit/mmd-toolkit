@@ -681,12 +681,23 @@ removal at the end of task data.
 
 [fixture: task-data/trailing-whitespace-dropped]
 
-The tags and the items are printed as written. The whitespace inside an item is
-part of it, and so is the case of a tag: `after   a1` is the item as it stands,
-and `Done` is no tag.
+The tags and the items are printed as written, except for the runs inside a
+dependency. The whitespace inside an item is part of it, and so is the case of a
+tag: `my  id` is the id as it stands, and `Done` is no tag. In the `after` of a
+start and the `until` of an end, mermaid.js reads the keyword and the ids
+between spaces, so a run of spaces there, or one with tabs after the keyword,
+names the same tasks, and it is printed as one space, as two words of a text
+stand ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
+`after   a1   b1` is `after a1 b1`. A run between two ids that holds a tab
+stays, since a tab is no separator of ids. So does the run after a keyword that
+no id follows (ASCII letters, ASCII digits, `_`, and `-`): `after   !` is a
+dependency on no task, and `after !` is read as a date.
 
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags] [fixture:
-task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
+task-data/after-until-forms] [fixture: task-data/dependency-runs] [fixture:
+task-data/dependency-runs-directive] [fixture:
+task-data/dependency-ids-tab-kept] [fixture:
+task-data/dependency-without-id-kept] [fixture: keyword-case/tags-case-kept]
 
 An empty item is kept, since removing the comma of an empty item changes the
 SVG: the commas stay, an empty item prints nothing, and one space stands between
@@ -908,11 +919,23 @@ gantt/settings/date-format-directive-before-value-kept]
 
 The value `off` of `todayMarker` is printed as written, the whitespace at its
 ends included: `todayMarker off` followed by two spaces is another marker, which
-draws the line of today. A value of `todayMarker` other than `off` is printed as
-written too.
+draws the line of today. Another value of `todayMarker` is the style of the
+line, which mermaid.js applies the same with or without the spaces and tabs at
+its ends, so they are left out, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space after
+the keyword and nothing at the end of a line. A value of spaces and tabs only
+stays as written.
 
 [fixture: settings/trailing-whitespace-by-setting] [fixture:
-settings/today-marker-other-value-trailing-kept]
+settings/today-marker-other-value-blanks-dropped] [fixture:
+settings/today-marker-blank-value-kept] [fixture:
+settings/today-marker-unclosed-directive] [fixture:
+settings/today-marker-value-on-next-line] [fixture:
+settings/today-marker-before-comment-line] [fixture:
+settings/today-marker-at-end-of-text] [fixture:
+settings/today-marker-tab-before-value] [fixture:
+settings/today-marker-declared-white-space] [test: U+00A0 after the off of a
+today marker] [fixture: settings/today-marker-blank-value-directive-kept]
 
 The value of `todayMarker` holds `#`, and every value holds `%%`, as characters
 of the text; the value of `todayMarker` ends at a `;`, and the value of
@@ -921,9 +944,8 @@ of the text; the value of `todayMarker` ends at a `;`, and the value of
 
 [fixture: settings/hash-semicolon-percent-in-values]
 
-Only the one whitespace character that separates the keyword from its value is
-formatted: one space stands there, whatever it was written, a tab or a line
-feed.
+The one whitespace character that separates the keyword from its value is one
+space, whatever it was written, a tab or a line feed.
 
 [fixture: settings/one-space-after-keyword] [fixture:
 settings/value-on-next-line]
@@ -1113,9 +1135,11 @@ The items of an `includes` or `excludes` statement stand after the keyword and
 one space, however much whitespace was written there. What this section says of
 the whitespace in and before a list does not hold for a list with a U+FEFF
 between the start of its first item and the end of its last item or `,`: such a
-list is printed as written, as said below. Prettier prints `return    x` as
-`return x;`, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space for spaces and tabs between the keyword and its list.
+list keeps its whitespace and its commas as written, as said below, and its
+words are printed in the case that this section gives. Prettier prints
+`return    x` as `return x;`, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the keyword and its list.
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
@@ -1129,9 +1153,15 @@ separator, and the kind of separator is kept as written.
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
 
-The case of the items is kept: mermaid.js lowers it.
+The items `weekends` and the names of the seven days are printed in lower case.
+mermaid.js lowers the list before it reads it, and the examples of its
+documentation write `weekends`, `monday`, and `friday` only so
+([rule 3](./printed-form.md#3-a-spelling)); the other days, which are one set of
+words with these two, take the same form (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+Every other item keeps its case, since the examples give it no spelling.
 
-[fixture: lists/items-case-kept]
+[fixture: lists/items-case-one-form] [fixture: lists/items-other-days-one-form]
 
 A directive between the keyword and the first item, or between two items, stays
 where it is and is placed as under [Directives](#directives).
@@ -1139,9 +1169,22 @@ where it is and is placed as under [Directives](#directives).
 [fixture: lists/directive-after-keyword] [fixture:
 lists/directive-between-items] [fixture: lists/directive-in-list-runs]
 
-Commas with no item between them stay as written.
+The `,` of an empty item is left out, since it separates nothing (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)):
+`includes ,a,` is `includes a`, and `excludes a,,b` is `excludes a, b`. A list
+of commas alone keeps one, since the statement needs a list. A directive beside
+such a `,` stays where it is. A U+2028 or U+2029 beside it is left out with it,
+so that the gap is printed once in its final form: one space, or nothing at the
+end of the line.
 
-[fixture: lists/empty-items-kept]
+[test: U+2028 between two commas of a list, the second left out] [test: U+2029
+between two commas of a list, the second left out] [test: U+2028 before a comma
+that is left out at the end of a list] [test: U+2028 between the commas of a
+list of commas only] [test: U+2028 before a directive between two commas of a
+list]
+
+[fixture: lists/empty-items-left-out] [fixture:
+lists/empty-items-beside-directives]
 
 The whitespace at the end of a list is dropped unless it is the whole list text.
 Prettier removes the spaces and tabs at the end of a line.
@@ -1259,8 +1302,9 @@ sigma becomes the final `ς` when the characters before it that the conversion
 does not ignore end in a letter and no letter follows it, and U+FEFF is ignored:
 `ΑΒ`, U+FEFF, and `Σ` end in `ς`, while with a space, or any other whitespace,
 the `Σ` stands alone and becomes `σ`. So a list with a U+FEFF between its items
-is printed as written, and so is the whitespace before it, without the
-whitespace at the end of the list. The same holds wherever a U+FEFF stands
+keeps its whitespace and commas as written, and the whitespace before it,
+without the whitespace at the end of the list; its words are printed in lower
+case where this section gives that. The same holds wherever a U+FEFF stands
 between the start of the first item and the end of the last item or `,`, as
 before a `,` that ends the list and inside a directive before that end:
 `includes`, U+00A0, `a`, U+FEFF, and `b` keep the U+00A0, and `includes   a`,
@@ -1322,13 +1366,14 @@ A `weekday` or `weekend` statement stands as the keyword, one space, and the
 day, however much whitespace and how many line breaks were written between them.
 Rules 1 to 3 give a line break there no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
-The days `monday` and `friday` are printed in lower case, as the examples in the
-documentation of mermaid.js write them (see
-[Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same));
-any other day keeps the case in which it is written, and the Db lowers it.
+The day is printed in lower case: the examples in the documentation of
+mermaid.js write `monday` and `friday` so, and every other day takes the same
+form (see
+[Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: weekday-and-weekend/one-space] [fixture:
 weekday-and-weekend/day-case-one-form] [fixture:
+weekday-and-weekend/other-days-one-form] [fixture:
 weekday-and-weekend/day-on-next-line]
 
 The whitespace at the end of the line is dropped, after `inclusiveEndDates` too.
@@ -1359,7 +1404,7 @@ Output
 gantt
   weekday monday
   weekend friday
-  weekday Tuesday
+  weekday tuesday
 ```
 
 Input
@@ -2378,26 +2423,24 @@ without the directive, and the directive has a space on each side where the gap
 has a space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
 standalone directive line inside a block one level deeper than the line that
 opens it, as Prettier prints the lines inside a block. On a line other than a
-`section`, a `todayMarker`, or a `tickInterval` line, a directive after the last
-unit of the line is printed with one space before it, also where it touches that
-unit, and the spaces and tabs after the last directive are left out:
-`weekday monday   %%{x}%%  ` is printed `weekday monday %%{x}%%`, and
-`axisFormat %d%%{x}%%` is printed `axisFormat %d %%{x}%%`. A directive is a mark
-of the kind of a block comment, and Prettier prints a block comment that follows
-something on its line with one space before it and with nothing after the last
-one at the end of the line (`x = 1;   /* c */   ` is printed `x = 1; /* c */`),
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form. A
-`section` line, a `tickInterval` line, and a `todayMarker off` line keep the
-spaces and tabs before and after their directives as written:
-`section S   %%{x}%%  ` stays, since a section whose name ends with a space is
-drawn apart from a section of the same name without it, `tickInterval 1week`
-with a space after it draws the default ticks, and `todayMarker off` with a
-space after it draws the line of today (see
+`section`, a `todayMarker off`, a blank `todayMarker`, or a `tickInterval` line,
+a directive after the last unit of the line is printed with one space before it,
+also where it touches that unit, and the spaces and tabs after the last
+directive are left out: `weekday monday   %%{x}%%  ` is printed
+`weekday monday %%{x}%%`, and `axisFormat %d%%{x}%%` is printed
+`axisFormat %d %%{x}%%`. A directive is a mark of the kind of a block comment,
+and Prettier prints a block comment that follows something on its line with one
+space before it and with nothing after the last one at the end of the line
+(`x = 1;   /* c */   ` is printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form. A
+`section` line, a `tickInterval` line, and a `todayMarker` line whose value is
+`off` or blank keep the spaces and tabs before and after their directives as
+written: `section S   %%{x}%%  ` stays, since a section whose name ends with a
+space is drawn apart from a section of the same name without it,
+`tickInterval 1week` with a space after it draws the default ticks, and
+`todayMarker off` with a space after it draws the line of today (see
 [Titles and sections](#titles-and-sections) and [Settings](#settings)). A
-`todayMarker` line with another value keeps them too. Where a directive touches
-the value of such a `todayMarker` line with nothing after it, one space is
-printed before it. A keyword with no text on its line takes the next line after
-the directive, where
+keyword with no text on its line takes the next line after the directive, where
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
 does not keep the line break. `D` of `dateFormat` keeps a touching directive
 touching (see
@@ -2411,7 +2454,7 @@ directives/keyword-before-next-line-joined]
 directives/line-end-section-run-kept] [fixture:
 directives/line-end-tick-interval-run-kept] [fixture:
 directives/line-end-today-marker-run-kept] [fixture:
-directives/line-end-today-marker-other-value-run-kept]
+directives/line-end-today-marker-other-value-run-dropped]
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:

@@ -70,6 +70,7 @@ import {
 } from "./requirement-kept-lines.ts"
 import { layoutRequirementStatement } from "./requirement-layout.ts"
 import { findSequenceKeptLines } from "./sequence-kept-lines.ts"
+import { findStateKeptLines } from "./state-kept-lines.ts"
 import { layoutParticipantAt } from "./sequence.ts"
 import {
   classifySequenceStatement,
@@ -6744,8 +6745,9 @@ function changesDirectionValue(
  * starts before the gap reads a space as it reads the U+2028 or U+2029 there.
  * A statement that follows an `accDescr` block on its line moves away with the
  * direction lines that it holds, so for a gap of the block only the printed
- * line counts. A state diagram prints a line that keeps a U+2028 or U+2029 as
- * written, so there every direction line of the line counts.
+ * line counts. In a state diagram, that is so for a block that holds a text; a
+ * line that keeps a U+2028 or U+2029 is printed as written, so for any other
+ * gap every direction line of the line counts.
  */
 function holdsDirectionLineBeforeWord(
   source: Source,
@@ -6755,10 +6757,14 @@ function holdsDirectionLineBeforeWord(
   const type = source.root.body.type
   const rule = directionLineRules.get(type)
   const block =
-    rule === undefined || type === "StateDiagram"
-      ? undefined
-      : findHoldingStatement(source, from)
-  if (rule === undefined || !block?.type.endsWith("AccDescrBlockStatement")) {
+    rule === undefined ? undefined : findHoldingStatement(source, from)
+  if (
+    rule === undefined ||
+    !block?.type.endsWith("AccDescrBlockStatement") ||
+    // The kept lines of a state diagram lay out its empty blocks, so those do
+    // not ask for the kept lines.
+    (block.type === "StateAccDescrBlockStatement" && block.value === null)
+  ) {
     return printedDirectionStretchesOf(source, to).some(
       ([, direction]) => type === "StateDiagram" || direction >= to,
     )
@@ -6815,7 +6821,12 @@ function findPrintedHeaderEnd(source: Source, to: number): number {
 function findPrintedLine(source: Source, block: Node, offset: number): Range {
   const start = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
-  const kept = findStayingLines(source)
+  // The kept lines of a state diagram are no part of its line rules. They lay
+  // out its empty blocks, so those do not ask for them.
+  const kept =
+    block.type === "StateAccDescrBlockStatement" && block.value !== null
+      ? findStateKeptLines(source)
+      : findStayingLines(source)
   if (kept === null || kept.joined.has(start) || kept.verbatim.has(start))
     return [start, end]
   const next = findTokensBetween(source, block.range[1], end).find(
