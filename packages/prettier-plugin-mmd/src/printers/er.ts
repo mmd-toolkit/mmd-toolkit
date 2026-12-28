@@ -154,7 +154,7 @@ export function printEr(
     withDirectionBreaks(
       source,
       classified.statement,
-      layoutErStatement(source, classified.statement, node.range[1], depth > 1),
+      layoutErStatement(source, classified.statement, node.range[1]),
     ),
     depth,
   )

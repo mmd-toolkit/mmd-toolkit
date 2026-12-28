@@ -242,25 +242,18 @@ allows. The alignment is not the form that this row gives. The nonblank lines of
 the body of an eventmodeling `data` or `note` block are moved together, so that
 the shallowest stands one level deeper than the line that opens the block and
 each keeps its depth beside the others, where
-[Data blocks](./eventmodeling.md#data-blocks) says that no drawing changes.
-Three kinds of lines hold their indentation in the Db: the later lines of a
-string of a flowchart label written over lines; the later lines of a description
-block inside a `subgraph` of a flowchart, a swimlane diagram, or an ER diagram,
-or inside a `flow` or in the `global` body of an agentflow diagram, whose text
-mermaid.js also reads, without the whitespace at its ends, as a node of the
-subgraph or the flow, or as the text that decides the members of a later flow,
-with the columns of its later lines; and the lines of the arguments of a `click`
-call whose parentheses hold more than whitespace, written over lines outside the
-quotes, the line of its `)` among them, for which the function gets the same
-arguments. In the recorded pairs, which change the indentation of a label string
-of a flowchart, of a description block inside a `subgraph` of a flowchart, a
-swimlane diagram, or an ER diagram, inside a `flow` and in the `global` body of
-an agentflow diagram, and of the lines of a `click` call of a flowchart, every
-version that counts and accepts them draws the pair the same (see
+[Data blocks](./eventmodeling.md#data-blocks) says that no drawing changes. Two
+kinds of lines hold their indentation in the Db and are printed as written: the
+later lines of a string of a flowchart label written over lines; and the lines
+of the arguments of a `click` call whose parentheses hold more than whitespace,
+written over lines outside the quotes, the line of its `)` among them, for which
+the function gets the same arguments. In the recorded pairs, which change the
+indentation of a label string of a flowchart and of the lines of a `click` call
+of a flowchart, every version that counts and accepts them draws the pair the
+same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-These lines are printed as written. The lines of a call whose parentheses hold
-only whitespace are not among them: the Db gives such a call no arguments, as it
-gives `f()`.
+The lines of a call whose parentheses hold only whitespace are not among them:
+the Db gives such a call no arguments, as it gives `f()`.
 
 [corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
 [fixture: cynefin/hidden-forms/hidden-body-star-interior-moved] [fixture:
@@ -273,29 +266,27 @@ block, whatever its written indentation, as every line inside a block does.
 Where putting the line there changes the Db, the change is of a kind of
 exception of
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db).
-The three kinds of lines above are printed as written instead. The lines between
+The two kinds of lines above are printed as written instead. The lines between
 the `{` and the `}` of a description block stand one level deeper too, each
 because mermaid.js reads it without its indentation or removes it: its text
 lines; its comment lines (in an agentflow diagram, a line there that starts with
-`%%` is a line of text); and its directive lines. The exceptions are lines of
-the second kind above, which stay as written: inside a `subgraph` of a
-flowchart, a swimlane diagram, or an ER diagram, inside a `flow`, and in the
-`global` body of an agentflow diagram, the later lines of text, and a directive
-line between two lines of text. Also one level deeper stand the first line of
-the body of a note of a state diagram, which mermaid.js reads without its
-indentation; and a comment line among the arguments of a `click` call written
-over lines, which mermaid.js removes with its indentation. The line breaks
-between the lines of text of a description block stay, since mermaid.js keeps
-them in the value, and the empty lines among its lines follow the row Blank
-lines: a run of them becomes one, and none stands at the start or the end of the
-block, as Prettier prints the statements of a function body. In those places, a
-run of empty lines and a line of whitespace only between two lines of text stay
-as written, as lines of the second kind, while the indentation of its first line
-of text, and the empty lines, the lines of whitespace only, and the directive
-lines at the start and the end of the block, are no part of the node. The
-closing `}` of a description block stands at the level of the line of its `{`,
-and the lines between the braces stand one level deeper than that line, also
-where the `{` stands on a line of its own after the line of the keyword.
+`%%` is a line of text); and its directive lines. Inside a `subgraph`, a `flow`,
+or the `global` body, mermaid.js also adds the text of such a block to the
+members, with the columns of its later lines, which changes no drawing unless
+the text is a name of the diagram; a text that is one, as written or as it would
+be printed, keeps its whitespace (see
+[Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)).
+Also one level deeper stand the first line of the body of a note of a state
+diagram, which mermaid.js reads without its indentation; and a comment line
+among the arguments of a `click` call written over lines, which mermaid.js
+removes with its indentation. The line breaks between the lines of text of a
+description block stay, since mermaid.js keeps them in the value, and the empty
+lines among its lines follow the row Blank lines: a run of them becomes one, and
+none stands at the start or the end of the block, as Prettier prints the
+statements of a function body. The closing `}` of a description block stands at
+the level of the line of its `{`, and the lines between the braces stand one
+level deeper than that line, also where the `{` stands on a line of its own
+after the line of the keyword.
 
 The statements of an eventmodeling diagram stand at column one, and not one
 level deeper than its header. Every version of mermaid.js that counts rejects
@@ -318,7 +309,7 @@ one space before it. Values that follow one another, as the values of a CSS
 declaration do, have one space between them, so the `[` that opens the values
 that a statement takes also stands one space after a name or a title that comes
 before it: `anchor Coord   [0.3, 0.6]` is printed `anchor Coord [0.3, 0.6]`. The
-`{` that opens the values of a curve in a radar chart (`curve c{1, 2}`) is such
+`{` that opens the values of a curve in a radar chart (`curve c {1, 2}`) is such
 a bracket too, as Prettier prints `return  {a: 1}` as `return { a: 1 };`: it has
 one space before it. A bracket that opens the title or the label of a name
 touches the name, as the `[` of an index touches what it indexes and has no
@@ -1181,11 +1172,13 @@ Until it does, the document of the diagram type says what it prints.
   version that counts draws the two forms the same (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   On lines of their own, the braces show where the description starts and where
-  it ends. Three kinds of blocks keep their braces where they are written, since
-  moving them changes what is drawn:
+  it ends. Three kinds of blocks do not take this form:
   - a block of an eventmodeling diagram, which every version that counts reads
-    as text, the keyword and the braces included (see
-    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+    as text, the keyword and the braces included. A line break put between a
+    brace and the text that touches it changes what is read (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+    and the formatter puts no line break beside a brace of these blocks where
+    none was written, whether or not the brace touches its text;
   - a block that stands after the direction on the header line of a timeline
     diagram, whose lines some of the versions that count draw as the text of
     periods (see
@@ -1315,6 +1308,10 @@ are:
 - the limited ASCII space margin changes to eventmodeling block bodies, and the
   line break after the closing `}` of a data block, defined in
   [Data blocks](./eventmodeling.md#data-blocks);
+- the whitespace inside an `accDescr { }` block of an eventmodeling diagram, and
+  before an `accDescr` statement that follows something on its line, defined in
+  [Description blocks](./eventmodeling.md#description-blocks) and
+  [Accessibility lines](./eventmodeling.md#accessibility-lines);
 - the short spellings of the entity types of eventmodeling and its frame numbers
   with two digits, defined in
   [Authored spellings](./eventmodeling.md#authored-spellings);
@@ -1341,6 +1338,13 @@ are:
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 - the spaces and tabs at the end of the lines of a description block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
+- in a member that a subgraph or a flow takes from a description, the
+  indentation of the lines, the spaces and tabs at their ends, the number of
+  empty lines in a row, and the runs of spaces and tabs in a text of one line,
+  and the member being left out where it becomes equal to another of its
+  subgraph or flow, or to one of an earlier subgraph or flow or of the `global`
+  body, defined in
+  [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types
   that draw them as SVG text, defined in

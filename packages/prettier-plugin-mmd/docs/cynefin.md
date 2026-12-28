@@ -19,8 +19,9 @@ documentation write the header without the colon 3 times against none (see
 colon is removed too where a closed directive lies between it and the word, and
 the directive then ends the line, one space after the word:
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%`. The colon stays where
-a `;`, the `---` of a hidden YAML block, or a directive that is not closed
-touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
+a `;` or the `---` of a hidden YAML block touches it, and where a directive that
+is not closed touches it before a statement or a directive line. After
+`%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
 `cynefin-beta:;complex 'Kept colon'` keeps its colon. Where a space is printed
 before a directive between the colon and a `;`, as before a statement on the
 header line, the colon is removed; it stays where the `;` would follow the
@@ -61,15 +62,13 @@ printed `cynefin-beta %%{x}%% %%{%%{y}%%z`.
 
 [fixture: cynefin/header/colon-before-percent-brace-comment-dropped]
 
-A statement on the line of the header stays there where its line is
-[kept as written](./compatibility.md#a-description-block-on-one-line) for a
-description block. Where removing the colon leaves only directives or nothing
-between the header word and a statement that stays on that line, the two are
-printed with a space in place of the colon. Where a directive stood before the
-colon, a space or tab that the header or the statement is already printed with
-serves, as the one of `cynefin-beta %%{x}%%` does. Elsewhere, as on a line that
-keeps its whitespace as written, the space is printed after the directives that
-stood before the colon:
+Where removing the colon leaves only directives or nothing between the header
+word and a statement that stays on the line of the header, the two are printed
+with a space in place of the colon. Where a directive stood before the colon, a
+space or tab that the header or the statement is already printed with serves, as
+the one of `cynefin-beta %%{x}%%` does. Elsewhere, as on a line that keeps its
+whitespace as written, the space is printed after the directives that stood
+before the colon:
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta%%{wrap}%%:complex "#a;"`
 before the line `"style:""#x;"` is printed with
 `cynefin-beta%%{wrap}%% complex`. A directive that stood between the header word
@@ -86,12 +85,10 @@ cynefin/header/colon-after-directive-before-touching-value] [fixture:
 cynefin/header/colon-before-directive-on-style-line-removed] [fixture:
 cynefin/header/colon-after-directive-touching-keyword-removed]
 
-The same spacing applies when a later line of the statement keeps the whole
-statement as written. `cynefin-beta:complex "style:"accDescr{# d};` is printed
-`cynefin-beta complex "style:"accDescr{# d};`. Both
-`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` and
-`cynefin-beta%%{wrap}%%:complex "style:"accDescr{# d};` are printed
-`cynefin-beta %%{wrap}%%complex "style:"accDescr{# d};`.
+A first statement goes to the next line also where a later line of it is kept as
+written: `cynefin-beta:complex "style:"accDescr{# d};` is printed as
+`cynefin-beta` and, on the next line, `complex "style:"accDescr{# d};`. A
+directive beside the colon is placed as on a line without a `;`.
 
 [fixture: cynefin/header/colon-before-written-line-removed] [fixture:
 cynefin/header/colon-directive-before-written-line-removed] [fixture:
@@ -105,10 +102,12 @@ a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
 line of the header on a line of its own. Global directive contact, hidden
 neighbors and protected lines use their shared rules: a kept header line also
-keeps its domain and item openings on that line. A spaced colon is rejected
-rather than repaired: `cynefin-beta %%{x}%%:`, `cynefin-beta%%{x}%% :`, and
-`cynefin-beta :` are rejected by every version that counts, and
-`cynefin-beta %%{x}%%` with no colon is not changed (see
+keeps its domain and item openings on that line. A `;` on the line of the header
+does not by itself keep a statement there (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A spaced colon
+is rejected rather than repaired: `cynefin-beta %%{x}%%:`,
+`cynefin-beta%%{x}%% :`, and `cynefin-beta :` are rejected by every version that
+counts, and `cynefin-beta %%{x}%%` with no colon is not changed (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: cynefin/header/directive-no-colon-space-kept] [test: a space before a
@@ -1386,8 +1385,10 @@ semicolons/semicolon-after-yaml-opening-dashes] [fixture:
 semicolons/header-colon-before-kept-items]
 
 Where inserting a space between touching components would make mermaid.js read a
-`;` it ignores, keep the components together. On a single line, only the
-indentation, the quotes of the items, and a colon of the header change. In
+`;` it ignores, keep the components together. Items written on one line stay on
+it. Only their indentation and quotes and a colon of the header change, and the
+first item goes below the header, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. In
 `complex "style:"accDescr{# x %% y};` the `:` must reach the `#` even though
 `%%` keeps the braces. A space before `accDescr` would make mermaid.js reject
 the `;`, even with a directive after the closing brace. A space between the

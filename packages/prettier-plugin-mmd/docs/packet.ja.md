@@ -18,7 +18,8 @@
 も、見出しの行に書かれた文をそれぞれの行に印字します。
 `packet` だけは直後の境界が必要で、接着した綴りを作りません。
 その境界を除いた形は拒否されます。
-隠れた形の境界と保護された見出し・本文の組を優先します。
+隠れた形の境界と、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が残す行を優先します。
 同義の名前は、書かれたまま保ちます。
 対象にする版に `packet-beta` だけを読むものがあるためです。
 詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
@@ -88,8 +89,8 @@ packet
 セミコロンは packet の区切りではありません。
 隣接する不正な文は修復せず、共有の失敗経路で扱います。
 
-ヘッダーの行に書かれた文は、文字列の中の `;` のように、
-その行に `;` があるときは、その行に残ります（詳しくは、
+ヘッダーの行に `;` があることだけでは、文はその行に残りません。
+文字列の中の `;` も同じです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -1069,7 +1070,8 @@ packet
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 
-保護された見出しと最初の文は分離しません。
+ヘッダーと最初の文の間で改行すると、行の規則が無視する `;` が変わる場合は、
+2 つを 1 行に残します。
 style・classDef の両走査、大文字小文字、コロン・ハッシュ記号の空白、反復、
 Unicode の境界とディレクティブで再結合する条件を満たす語の読みを保ちます。
 選ばれた 1 個のセミコロンを削除すると別の 1 個が選ばれ、図が変わり得ます。
@@ -1081,7 +1083,7 @@ Unicode の境界とディレクティブで再結合する条件を満たす語
 
 [fixture: packet/semicolons/semicolons-trigger]
 
-[fixture: packet/semicolons/semicolons-header-group]
+[fixture: packet/semicolons/semicolons-header-statement-moved]
 
 [fixture: packet/semicolons/semicolons-nontrigger]
 
