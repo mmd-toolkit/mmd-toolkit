@@ -9995,6 +9995,15 @@ an architecture, C4, cynefin, info, packet, radar, railroad, timeline, treemap,
 treeView, and Wardley diagram (see the item on the `accTitle` below). A string
 of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
 
+mermaid.js draws no key of a named attribute of a C4 diagram: it holds each
+value under the name of its key, a key that names a field holds no whitespace,
+and nothing reads the value of any other key. A run in a key is therefore
+printed as one space, and a line that starts inside a key takes the indentation
+of a continuation line (see [Named attributes](./c4.md#named-attributes)).
+
+[fixture: c4/named-attributes/key-runs-one-space] [fixture:
+c4/named-attributes/key-lines-indented]
+
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
 label of a shape and the title of a composite block of a block diagram, in the
@@ -24209,7 +24218,8 @@ kanban: comment-ls-split-count] [test: a kanban diagram with other line endings]
 ## C4 argument units and physical lines
 
 C4 keeps every written argument unit and slot, including nulls, empty strings,
-ignored indices and sprites, excess arguments, and adjacent units. Bare and
+ignored indices and sprites, excess arguments, and adjacent units, between which
+a comma is added (see [Argument spacing](./c4.md#argument-spacing)). Bare and
 quoted forms are printed as [The quotes of a text](#the-quotes-of-a-text) says;
 a non-ASCII-space prefix before a bare quote or `$` stays because it selects
 bare lexing. A whitespace-only unit after a quoted argument remains a unit. See
@@ -24219,8 +24229,10 @@ the [C4 rules](./c4.md).
 c4/empty-entries/named-null-slots] [fixture: c4/number-like-text/excess-kept]
 [test: c4: tab-before-quote] [test: c4: bare-dollar-prefix]
 
-Ordinary named-attribute gaps format as `$key = "value"`, keeping key and quoted
-contents intact. The `=` gives the named attribute its value, so
+Ordinary named-attribute gaps format as `$key = "value"`, keeping the quoted
+contents intact and the key but for its whitespace (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The `=` gives the named attribute its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space on
 each side for spaces and tabs, as Prettier prints JavaScript
 `function f(a=1) {}` as `function f(a = 1) {}`.

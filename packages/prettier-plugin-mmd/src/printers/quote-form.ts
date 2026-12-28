@@ -1,9 +1,5 @@
 import type {
   AgentflowName,
-  C4BoundaryStatement,
-  C4ElementStatement,
-  C4RelationshipStatement,
-  C4UpdateStatement,
   ClassDiagram,
   ClassName,
   ClassNamespaceStatement,
@@ -13,6 +9,8 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
+import { findC4Adjacency } from "./c4-commas.ts"
+import type { C4Call } from "./c4-commas.ts"
 import { findNodes } from "./collections.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { c4BoundaryBraces, movesC4BoundaryBrace } from "./c4-layout.ts"
@@ -1699,13 +1697,6 @@ function hasOnePart(node: Node): boolean {
   return (node as AgentflowName).parts.length === 1
 }
 
-/** The statements of a C4 diagram that are calls with arguments. */
-type C4Call =
-  | C4BoundaryStatement
-  | C4ElementStatement
-  | C4RelationshipStatement
-  | C4UpdateStatement
-
 /**
  * What a value of the arguments of a C4 statement is, from its keyword and its
  * place (`c4ArgumentFields`): the field there, `""` after the listed ones,
@@ -1781,12 +1772,22 @@ function c4Text(text: string): string | undefined {
 }
 
 /**
- * Whether a name in quotes of a C4 call is not followed by a `,` right away:
- * a text without quotes would take a space after it into its value, and a
- * string after it into its text, where the string is a unit of its own.
+ * Whether a name in quotes of a C4 call is not followed by a `,` right away,
+ * in the text as written or as the printer adds one (`findC4Adjacency`): a
+ * text without quotes would take a space after it into its value.
  */
-function c4NameIsNotBeforeComma(_before: string, after: string): boolean {
-  return !after.startsWith(",")
+function c4NameIsNotBeforeComma(
+  _before: string,
+  after: string,
+  source: Source,
+  _start: number,
+  stringEnd: number,
+  node: Node,
+): boolean {
+  return (
+    !after.startsWith(",") &&
+    !findC4Adjacency(source, node as C4Call).ends.has(stringEnd)
+  )
 }
 
 /**
@@ -1799,12 +1800,23 @@ function c4NameIsNotBeforeComma(_before: string, after: string): boolean {
  * and none before a `,` that follows a text without quotes, and writes any
  * other gap as it is (docs/c4.md, Argument spacing).
  */
-function c4TextIsNotBetweenCommas(before: string, after: string): boolean {
+function c4TextIsNotBetweenCommas(
+  before: string,
+  after: string,
+  source: Source,
+  start: number,
+  _stringEnd: number,
+  node: Node,
+): boolean {
   let gap = before.length
   while (gap > 0 && isInlineWhitespace(before[gap - 1])) gap--
   const previous = before[gap - 1]
   let next = 0
   while (next < after.length && isInlineWhitespace(after[next])) next++
+  // Where the printer adds the comma before the text, it writes one space
+  // after it, in place of what stands there.
+  if (findC4Adjacency(source, node as C4Call).starts.has(start))
+    return after[next] !== ","
   return (
     after[next] !== "," ||
     previous === undefined ||
