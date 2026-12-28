@@ -504,10 +504,11 @@ the label without quotes: `set A[ %%{x}%% T ]` is printed `set A[%%{x}%% T]`. A
 label of only comments, directives, and whitespace stays as written; every
 version that counts rejects `set A[%%{x}%%]` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The whitespace after the `[` stays where the label without its directives starts
-with `%%`, which would start a comment if it touched the bracket:
-`set A[ %%{x}%%%%y]` stays as written. The padding is dropped on a line with a
-kept `;` too, apart from the stretch read by the line rule (see
+Where a label that stays without quotes starts with `%%` once its directives are
+left out, the whitespace after the `[` stays, since `%%` would start a comment
+if it touched the bracket: `set A[ %%{x}%%%%y]` stays as written, and
+`set A[ %%y; ]` is printed `set A[ %%y;]`. The padding is dropped on a line with
+a kept `;` too, apart from the stretch read by the line rule (see
 [Line rule and kept lines](#line-rule-and-kept-lines)): dropping it outside that
 stretch moves no `;`, so the line rule selects the same one. `set A[ a; ]` is
 printed `set A[a;]` and `set B[ a;b ]` is printed `set B[a;b]`. One space stays
@@ -519,7 +520,8 @@ a `#`, or a `;` inside a directive is not read by the rule, so it makes no
 stretch: `set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
 `set "style:"["#x"]%%{init:{"a":";"}}%%`.
 
-[fixture: labels/bracket-padding-line-rule-chars-in-directive]
+[fixture: labels/bracket-padding-line-rule-chars-in-directive] [fixture:
+labels/percent-after-bracket-with-semicolon]
 
 A `%%` in the middle of a line is no comment line, so the rule reads its text:
 `set "style:b"[ #x ] %% c;` is printed `set "style:b"[ #x] %% c;`, and
@@ -765,7 +767,8 @@ A `%%` that starts neither is a part of the text: `set B[x%%y]` is printed
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
 [fixture: quotes/percent-label-in-quotes] [fixture:
-labels/labels-empty-form-differs]
+quotes/percent-that-is-no-directive-in-quotes] [fixture:
+quotes/percent-line-alone-in-quotes] [fixture: labels/labels-empty-form-differs]
 
 The targets, the id, and the label of a text with targets are the same parts as
 in the other statements and take the same forms: `text "A", B "item"[Note]` is
@@ -784,9 +787,7 @@ quotes/texts-on-a-kept-line-as-written]
 
 The name of a set keeps its quotes where it holds a closed directive, as a
 string of another diagram type does (rule 2, see
-[The quotes of a text](./compatibility.md#the-quotes-of-a-text)): without the
-quotes, the directive would stand between two words that mermaid.js reads as one
-name.
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text)).
 
 [fixture: directives/directive-in-value]
 

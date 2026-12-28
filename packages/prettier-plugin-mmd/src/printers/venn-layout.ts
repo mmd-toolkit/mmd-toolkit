@@ -23,6 +23,8 @@ import { findRespellings } from "./spelling.ts"
 import {
   findStructuralToken,
   findTriviaBetween,
+  isBracketPadding,
+  textRead,
   skipRemoved,
   hasTriviaBesidesTrailingDirectives,
   isSpaceOrTab,
@@ -128,6 +130,18 @@ export function isImplicitVennUnit(unit: VennUnit): boolean {
 }
 
 /**
+ * Whether the text of a label in brackets, without the padding next to the `[`
+ * and what mermaid.js removes, starts with `%%`: the lexer reads `[%%` as the
+ * start of a comment that takes the `[`, so the padding stays
+ * (docs/venn.md, Labels).
+ */
+function startsWithPercentSigns(source: Source, range: Range): boolean {
+  let from = range[0] + 1
+  while (isBracketPadding(source.text[from])) from++
+  return textRead(source, from, range[1] - 1).startsWith("%%")
+}
+
+/**
  * Whether only spaces, tabs, and `;` stand from `from` to `end`, beside what
  * mermaid.js removes before it reads the line.
  */
@@ -213,6 +227,7 @@ export function layoutVennStatement(
     findRespellings(source).get(statement.label.range[0]) === undefined
   ) {
     trimBracketedText(source, atoms, statement.label.range, {
+      keepsLeading: startsWithPercentSigns(source, statement.label.range),
       dropsBesideTrivia: true,
     })
   }

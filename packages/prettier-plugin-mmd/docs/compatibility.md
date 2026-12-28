@@ -17865,6 +17865,8 @@ the id, and the label of a text with targets take the same forms.
 [fixture: venn/quotes/names-without-quotes] [fixture:
 venn/quotes/names-that-need-quotes] [fixture: venn/quotes/number-text-id]
 [fixture: venn/quotes/percent-label-in-quotes] [fixture:
+venn/quotes/percent-that-is-no-directive-in-quotes] [fixture:
+venn/quotes/percent-line-alone-in-quotes] [fixture:
 venn/quotes/style-values-without-quotes] [fixture: venn/quotes/labels-in-quotes]
 [fixture: venn/quotes/labels-that-stay-as-written] [fixture:
 venn/labels/labels-empty-form-differs] [fixture:

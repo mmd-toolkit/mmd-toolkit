@@ -552,9 +552,11 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 対象にするすべての版は `set A[%%{x}%%]` を拒否します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-ディレクティブを除いたラベルが `%%` で始まるときは、`[` の後の空白は残します。
+引用符で囲まないラベルが、ディレクティブを除くと `%%` で始まるときは、
+`[` の後の空白は残します。
 `%%` が括弧に接すると、コメントが始まるからです。
-`set A[ %%{x}%%%%y]` は書かれたまま残ります。
+`set A[ %%{x}%%%%y]` は書かれたまま残り、
+`set A[ %%y; ]` は `set A[ %%y;]` と印字します。
 保つ `;` のある行でも空白は落とします。
 ただし、[行の規則と保持する行](#line-rule-and-kept-lines)のとおり、
 行の規則が読む範囲は除きます。
@@ -572,6 +574,7 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 `set "style:"["#x"]%%{init:{"a":";"}}%%` になります。
 
 [fixture: labels/bracket-padding-line-rule-chars-in-directive]
+[fixture: labels/percent-after-bracket-with-semicolon]
 
 行の途中の `%%` はコメント行ではないので、規則はそのテキストを読みます。
 `set "style:b"[ #x ] %% c;` は `set "style:b"[ #x] %% c;` になり、
@@ -838,6 +841,8 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
 [fixture: quotes/percent-label-in-quotes]
+[fixture: quotes/percent-that-is-no-directive-in-quotes]
+[fixture: quotes/percent-line-alone-in-quotes]
 [fixture: labels/labels-empty-form-differs]
 
 対象のある text の対象、id、ラベルは、ほかの文の同じ部分と同じ部分なので、
@@ -860,8 +865,6 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 閉じたディレクティブを含む集合の名前は、ほかの図種の文字列と同じく、
 引用符を保ちます（規則 2。
 [テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照）。
-引用符を外すと、mermaid.js が 1 つの名前として読む語の間に、
-ディレクティブが立つように見えます。
 
 [fixture: directives/directive-in-value]
 
