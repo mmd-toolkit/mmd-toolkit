@@ -367,29 +367,32 @@ column all have one width, as the one name of a section of one task has, the
 colons touch them. The tasks before the first `section` are a section. A task is
 left out of the column where it runs over lines, also by a U+2028 or a U+2029,
 where a directive stands before it on its line or at the end of its description,
-and where its description is `title` or `section`, which whitespace after it
-would turn into that statement; its padding does not make the colons of its
-section be lined up. A section where a name holds a tab is not lined up, and
-neither is one where lining the colons up would make a line longer than
-`printWidth`, as in a Gantt chart: where a task of the column of such a section
-has padding, every task of that column keeps the whitespace before its colon as
-written.
+and where its description is `title` or `section` (a space after `title` makes
+the line a title statement, and mermaid.js rejects `section` followed by two
+spaces); its padding does not make the colons of its section be lined up. A
+section where a name holds a tab is not lined up, and neither is one where
+lining the colons up would make a line longer than `printWidth`, as in a Gantt
+chart: where a task of the column of such a section has padding, every task of
+that column keeps the whitespace before its colon as written.
 
 A task that is left out of the column keeps the whitespace before its colon
 where it is padding. One space there is left out, and so is one in a section
 where no task of the column has padding, except after a description that holds a
-directive that does not end it, or ends with a whitespace character other than a
-space or a tab (`A\u3000 : 5` with U+3000).
+directive and does not end with one, or ends with a whitespace character other
+than a space or a tab (`A\u3000 : 5` with U+3000).
 
 A directive that ends a description stands like a block comment: one space
 before it, also where a run of spaces and tabs or nothing was written, and the
-colon touching it, since the diagram shows no space there
+colon touching it, as Prettier prints a block comment before the colon of a key,
+`x = { a/* c */: 1 }` as `x = { a /* c */: 1 };`
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), so
 `B%%{init: {}}%% : 3` is printed `B %%{init: {}}%%: 3`. Each of several
-directives that end a description has one space before it. After `title` or
-`section` the directive stays touching the word, since a space would make the
-line that statement. A task that keeps its padding before the colon, as above,
-stays as written.
+directives that end a description has one space before it. Where the description
+as mermaid.js reads it, without the directives, is `title` or `section`, the
+directives stay as written: a space after `title` makes the line a title
+statement, and mermaid.js rejects `section` followed by two spaces, as in
+`section %%{x}%% %%{y}%%: 3`. A task that keeps its padding before the colon, as
+above, stays as written.
 
 In a journey that declares `white-space`, every task keeps the whitespace before
 its colon as written, whether its section has padding or not, since its CSS may
@@ -400,6 +403,10 @@ task-data/description-blank-dropped-per-section] [fixture:
 task-data/description-blank-directive-dropped] [fixture:
 task-data/description-directive-after-keyword] [fixture:
 task-data/description-two-directives] [fixture:
+task-data/description-directive-inside-keyword-kept] [fixture:
+task-data/description-directives-touching-colon] [fixture:
+task-data/description-directives-after-keyword-kept] [fixture:
+task-data/description-directive-not-ending] [fixture:
 task-data/description-run-before-directive] [fixture:
 task-data/whitespace-only-data-mixed-then-comment] [fixture:
 task-data/column-directive-at-description-end-padded-kept] [fixture:
@@ -1465,7 +1472,9 @@ journey # c
 A directive on a line of its own stands at the level of the statement after it,
 and a directive within a printed line is placed as in a flowchart: the gap is
 printed as without the directive, and the directive has a space on each side
-where the gap has a space. Within a line,
+where the gap has a space. A directive that ends the description of a task has
+one space before it and the colon touching it ([Task data](#task-data)). Within
+a line,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 follows [flowchart directives](./flowchart.md#directives), which use the
 ordinary gap once. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)

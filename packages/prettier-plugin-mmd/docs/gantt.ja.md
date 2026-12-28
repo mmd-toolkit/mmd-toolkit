@@ -738,7 +738,8 @@ mermaid.js は、コロンの後に文字のないタスクを拒否するので
 
 [fixture: task-data/whitespace-only-data]
 [fixture: task-data/whitespace-only-data-then-directive] [fixture:
-task-data/whitespace-only-data-run-then-directive]
+task-data/whitespace-only-data-run-then-directive] [fixture:
+task-data/whitespace-only-data-directive-then-semicolon-kept]
 [fixture: task-data/whitespace-only-data-on-kept-line]
 
 タスクの部分の間のディレクティブは、

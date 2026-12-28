@@ -45,6 +45,7 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   isAtLineEnd,
+  skipBlanksAndDirectives,
   isInlineWhitespace,
   isLineSeparator,
   isSpaceOrTab,
@@ -163,7 +164,10 @@ export function findBlankRemainder(
   // The lexer needs one character of whitespace after the colon of a task. A
   // directive after it touches that character.
   if (isAtLineEnd(source, end)) return { start, end: start + 1 }
-  return source.text.startsWith("%%{", end) ? { start, end, doc: first } : null
+  const rest = skipBlanksAndDirectives(source, end)
+  return rest > end && isAtLineEnd(source, rest)
+    ? { start, end, doc: first }
+    : null
 }
 
 /**

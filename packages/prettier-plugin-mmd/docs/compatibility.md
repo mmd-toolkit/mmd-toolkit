@@ -7945,20 +7945,21 @@ figure depends on), for the date format and the axis format of a Gantt chart,
 for the `accDescription` of a C4 diagram, for the last event of a line of a
 timeline and the space that a period and an event before a colon gain, for the
 description of a task of a user journey, where each directive that ends it has
-one space before it also where none was written (see
-[Task data](./journey.md#task-data)), and for the second description of a state
-alias. Trailing directives after a shape, an icon, or a class of a
-[mindmap](./mindmap.md#directives) node print with one space where spaces or
-tabs preceded them and keep touching where none did, and so do those of
-[kanban](./kanban.md#trailing-whitespace) columns and cards that have a shape or
-a data block, and of the icon lines and the class lines.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
-and tabs after the last directive, as at other line ends. The runs of spaces and
-tabs inside a date format or an axis format stay as written before the
-directives as they do without them; the runs inside the value of an `accTitle:`
-line stay as written. In a Gantt chart, a user journey, a quadrant chart, a
-sequence diagram, and a use case diagram, every version that counts draws them
-in the title that the browser shows as a tooltip (see
+one space before it also where none was written, except where the description is
+`title` or `section`, in a task that keeps its padding before the colon, and in
+a journey that declares `white-space` (see [Task data](./journey.md#task-data)),
+and for the second description of a state alias. Trailing directives after a
+shape, an icon, or a class of a [mindmap](./mindmap.md#directives) node print
+with one space where spaces or tabs preceded them and keep touching where none
+did, and so do those of [kanban](./kanban.md#trailing-whitespace) columns and
+cards that have a shape or a data block, and of the icon lines and the class
+lines. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the
+spaces and tabs after the last directive, as at other line ends. The runs of
+spaces and tabs inside a date format or an axis format stay as written before
+the directives as they do without them; the runs inside the value of an
+`accTitle:` line stay as written. In a Gantt chart, a user journey, a quadrant
+chart, a sequence diagram, and a use case diagram, every version that counts
+draws them in the title that the browser shows as a tooltip (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A whitespace character that is no space or tab, such as U+00A0 or U+3000, that
 stands before the last directive that ends the text is printed as one space in
@@ -18368,13 +18369,14 @@ value and draws otherwise (see the first rows of the table of
 [Directives at the end of a line](#directives-at-the-end-of-a-line)), so the
 directive stands after the one space there: `section %%{init: {}}%%S` is not
 changed. Before the colon of an event of a timeline the directive stands after
-one space and touches the colon, as Prettier prints a comment before the colon
-of a key: `x = { a/* c */: 1 }` is printed `x = { a /* c */: 1 };`. After the
-colon the directive has a space on each side, as in the other gaps:
-`b : %%{init: {}}%%e` is printed `b : %%{init: {}}%% e`. The text of the event
-is then read with the space that the directive gains, so the Db of the event
-differs, and the figure does not: the kind of exception for a text after a
-keyword covers the difference (see
+one space and touches the colon, and so does a directive that ends the
+description of a task of a user journey ([Task data](./journey.md#task-data)),
+as Prettier prints a comment before the colon of a key: `x = { a/* c */: 1 }` is
+printed `x = { a /* c */: 1 };`. After the colon the directive has a space on
+each side, as in the other gaps: `b : %%{init: {}}%%e` is printed
+`b : %%{init: {}}%% e`. The text of the event is then read with the space that
+the directive gains, so the Db of the event differs, and the figure does not:
+the kind of exception for a text after a keyword covers the difference (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: gantt/titles-and-sections/directive-between-keyword-and-value]

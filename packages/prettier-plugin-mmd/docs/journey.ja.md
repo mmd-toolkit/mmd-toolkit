@@ -376,7 +376,8 @@ Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクの
 複数行にわたるタスク（U+2028 か U+2029 で行が分かれるものも含む）、
 行の中で前にディレクティブがあるタスク、説明がディレクティブで終わるタスク、
 説明が `title` か `section` のタスクは、桁の対象にしません。
-`title` と `section` は、後ろに空白を足すと、その文になるためです。
+`title` は後ろに空白を足すとタイトルの文になり、
+`section` は後ろの空白が 2 つになると mermaid.js が拒否するためです。
 桁の対象にしないタスクの余白は、節の桁をそろえる理由になりません。
 名前にタブを含む節は、桁をそろえません。
 Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節も、そろえません。
@@ -386,18 +387,23 @@ Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節
 桁の対象にしないタスクは、コロンの前の空白が余白なら、書かれたままにします。
 空白 1 つは除きます。
 桁の対象にするタスクのどれにも余白がない節でも、空白 1 つは除きます。
-ただし、終わりでない所にディレクティブを含む説明と、
+ただし、途中にディレクティブを含み、ディレクティブで終わらない説明と、
 空白とタブ以外の空白文字で終わる説明（`A\u3000 : 5` の U+3000）の後では、
 残します。
 
 説明の終わりのディレクティブは、ブロックコメントと同じに置きます。
 前に空白 1 つを置き、コロンをディレクティブに接して置きます。
-図にその空白は出ません（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+Prettier も、キーのコロンの前のブロックコメントをそう印字します。
+`x = { a/* c */: 1 }` は `x = { a /* c */: 1 };`
+に印字されます（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 `B%%{init: {}}%% : 3` は `B %%{init: {}}%%: 3` と印字します。
 説明の終わりに並ぶディレクティブは、どれも前に空白を 1 つ置きます。
 空白やタブの連なりも、空白が無い所も、同じく 1 つの空白にします。
-`title` と `section` の後のディレクティブは、語に接したまま残します。
-空白を置くと、行がその文になるためです。
+mermaid.js は説明をディレクティブを除いて読みます。
+それが `title` か `section` のときは、ディレクティブを書かれたまま残します。
+`title` は後ろに空白を置くとタイトルの文になり、
+`section` は `section %%{x}%% %%{y}%%: 3` のように後ろの空白が 2 つになると、
+mermaid.js が拒否するためです。
 上のとおりコロンの前の余白を残すタスクは、書かれたままです。
 
 `white-space` を宣言する journey では、CSS が空白を描くことがあるので、
@@ -408,6 +414,10 @@ Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節
 [fixture: task-data/description-blank-directive-dropped] [fixture:
 task-data/description-directive-after-keyword] [fixture:
 task-data/description-two-directives] [fixture:
+task-data/description-directive-inside-keyword-kept] [fixture:
+task-data/description-directives-touching-colon] [fixture:
+task-data/description-directives-after-keyword-kept] [fixture:
+task-data/description-directive-not-ending] [fixture:
 task-data/description-run-before-directive] [fixture:
 task-data/whitespace-only-data-mixed-then-comment] [fixture:
 task-data/column-directive-at-description-end-padded-kept]
@@ -1526,6 +1536,8 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
+タスクの説明を終えるディレクティブは、前に空白 1 つを置き、
+コロンを接して置きます（[タスクのデータ](#タスクのデータ)）。
 行の中では、[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
 通常の隙間を一度だけ使う
 [flowchart のディレクティブ](./flowchart.ja.md#ディレクティブ)に従います。

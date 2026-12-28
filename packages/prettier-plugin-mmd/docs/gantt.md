@@ -715,6 +715,7 @@ together because of a `;` keeps that character too.
 [fixture: task-data/whitespace-only-data] [fixture:
 task-data/whitespace-only-data-then-directive] [fixture:
 task-data/whitespace-only-data-run-then-directive] [fixture:
+task-data/whitespace-only-data-directive-then-semicolon-kept] [fixture:
 task-data/whitespace-only-data-on-kept-line]
 
 A directive between the parts of a task stays where it is (see

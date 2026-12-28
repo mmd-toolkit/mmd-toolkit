@@ -1532,6 +1532,31 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A->>title:\u00a0\n  %%{y}%%\n",
   ],
   [
+    "journey: a no-break space after a directive in the data of an empty task",
+    "journey\nB:   %%{x}%%\u00a0",
+    "journey\n  B:   %%{x}%%\u00a0\n",
+  ],
+  [
+    "journey: a no-break space between a directive and a comment in an empty task",
+    "journey\nB:   %%{x}%%\u00a0# d",
+    "journey\n  B:   %%{x}%%\u00a0# d\n",
+  ],
+  [
+    "journey: U+2028 between a directive and a comment in an empty task",
+    "journey\nB:   %%{x}%%\u2028# d",
+    "journey\n  B:   %%{x}%%\u2028# d\n",
+  ],
+  [
+    "gantt: a no-break space after a directive in the data of an empty task",
+    "gantt\na :   %%{x}%%\u00a0",
+    "gantt\n  a :   %%{x}%%\u00a0\n",
+  ],
+  [
+    "gantt: U+2028 after a directive in the data of an empty task",
+    "gantt\na :   %%{x}%%\u2028",
+    "gantt\n  a :   %%{x}%%\u2028\n",
+  ],
+  [
     "U+3000 as the entire text of a note",
     "sequenceDiagram\nNote left of A:\u3000\n",
     "sequenceDiagram\n  Note left of A:\u3000\n",
