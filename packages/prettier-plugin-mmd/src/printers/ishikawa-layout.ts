@@ -258,20 +258,13 @@ export function layoutIshikawaLine(
  * written before the nodes: a node stands as many columns deep as it is right
  * of the root, one at least, under the nearest node before it that is less
  * deep. A root on the line of the header has the whitespace between the header
- * and its text as its column. Where the version reads another tree, printing
- * the nodes by depth would change what it draws, so the printer keeps the
- * written indentation then (docs/ishikawa.md, Indentation;
- * docs/compatibility.md, Forms kept for versions of mermaid.js that count). A
- * node that follows a comment-ending separator on its line is left to the
- * ordinary rules: the separator is a whitespace character in the count of one
- * reading and not in the other. A root that follows one leaves the whole
- * diagram to them, because no version that counts draws such a diagram.
+ * and its text as its column, and a U+2028 or U+2029 that ends a comment before
+ * a node counts as one column of it. Where the version reads another tree,
+ * printing the nodes by depth would change what it draws, so the printer keeps
+ * the written indentation then (docs/ishikawa.md, Indentation;
+ * docs/compatibility.md, Forms kept for versions of mermaid.js that count).
  */
 export function indentationShowsTree(lines: readonly IshikawaLine[]): boolean {
-  // Every version that counts rejects a root that follows a comment-ending
-  // separator, so the indentation of such a diagram decides no drawing.
-  if (lines.some((line) => line.depth === 1 && line.separatorWidth !== 0))
-    return true
   const [root, ...nodes] = lines
   const levels = [0]
   for (const line of nodes) {
@@ -279,12 +272,7 @@ export function indentationShowsTree(lines: readonly IshikawaLine[]): boolean {
     while (levels.length > 1 && levels[levels.length - 1] >= level) {
       levels.pop()
     }
-    if (line.separatorWidth !== 0) {
-      // Left to the ordinary rules: it stands at its depth for the lines
-      // after it, and decides nothing about the lines before it.
-      levels.length = Math.min(levels.length, line.depth - 1)
-      while (levels.length < line.depth - 1) levels.push(levels.at(-1) ?? 0)
-    } else if (levels.length + 1 !== line.depth) return false
+    if (levels.length + 1 !== line.depth) return false
     levels.push(level)
   }
   return true

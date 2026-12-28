@@ -105,13 +105,16 @@ Where it reads another tree, the nodes keep the whitespace written before them,
 and a root on the line of the header stays there: printed by depth, 11.13.0
 would draw the diagram differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A node that follows a comment-ending separator on its line is left to the
-ordinary rules, and a root that does so leaves the whole diagram to them: every
-version that counts rejects such a root, so the indentation decides no drawing
-(see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 or U+2029 that ends a comment before a node, the root too, counts as
+one of the characters written before it.
 
-[test: ishikawa: header-spaced-directive-comment-ls] [fixture:
+[test: ishikawa: ls-comment-kept-indentation-node-after-separator] [test:
+ishikawa: ps-comment-kept-indentation-node-after-separator] [test: ishikawa:
+ls-comment-kept-indentation-root-after-separator] [test: ishikawa:
+ps-comment-kept-indentation-root-after-separator] [test: ishikawa:
+ls-comment-line-kept-indentation-node-after-separator] [test: ishikawa:
+ls-comment-kept-indentation-node-after-separator-directive] [test: ishikawa:
+header-spaced-directive-comment-ls] [fixture:
 ishikawa/indentation/indent-clamped] [fixture:
 ishikawa/indentation/indent-depth] [fixture:
 ishikawa/indentation/indent-relative-zero] [fixture:
@@ -632,7 +635,9 @@ Leading directive gaps instead count toward the node's chosen depth indentation,
 excluding directive characters and removed common comment regions: retain the
 gaps while they fit, shorten from the last gap backwards when necessary, and
 supply the remainder before the first directive using configured characters.
-This keeps multiline contents and continuation columns.
+This keeps multiline contents and continuation columns. Where the written
+indentation is kept ([Indentation](#indentation)), the gaps keep the number of
+characters written instead.
 
 [fixture: ishikawa/inline-directives/directive-leading] [fixture:
 ishikawa/inline-directives/directive-leading-wide] [fixture:
@@ -641,7 +646,8 @@ ishikawa/inline-directives/directive-multiline-join] [test: ishikawa:
 ls-comment-leading-directives] [test: ishikawa:
 ps-comment-leading-directive-kept-zero] [test: ishikawa:
 leading-directive-in-joining-region] [test: ishikawa:
-joining-region-does-not-count-indentation]
+joining-region-does-not-count-indentation] [test: ishikawa:
+ls-comment-kept-indentation-node-after-separator-directive]
 
 Input (escaped):
 

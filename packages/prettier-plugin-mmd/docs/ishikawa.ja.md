@@ -115,14 +115,15 @@ Prettier が YAML の入れ子の対応の行を印字する形です。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-コメントを終わらせる区切り文字と同じ行で、その後に続くノードは、
-通常の規則に従います。
-根がそのように続く場合は、図全体が通常の規則に従います。
-対象にする版はどれもそのような根を拒否するため、
-字下げは図に影響しません（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+ノード（根を含みます）の前でコメントを終わらせる U+2028 か U+2029 は、
+そのノードの前に書かれた文字の 1 つに数えます。
 
+[test: ishikawa: ls-comment-kept-indentation-node-after-separator]
+[test: ishikawa: ps-comment-kept-indentation-node-after-separator]
+[test: ishikawa: ls-comment-kept-indentation-root-after-separator]
+[test: ishikawa: ps-comment-kept-indentation-root-after-separator]
+[test: ishikawa: ls-comment-line-kept-indentation-node-after-separator]
+[test: ishikawa: ls-comment-kept-indentation-node-after-separator-directive]
 [test: ishikawa: header-spaced-directive-comment-ls]
 [fixture: ishikawa/indentation/indent-clamped]
 [fixture: ishikawa/indentation/indent-depth]
@@ -655,6 +656,8 @@ mermaid.js はリテラルを読む前にディレクティブを除き、
 隙間は収まる間は保ち、超える分は最後の隙間から順に短くします。
 残りを最初のディレクティブの前に、設定の文字で補います。
 複数行の内容と継続列は保ちます。
+書かれた字下げを保つ図（[字下げ](#indentation)）では、
+代わりに書かれた文字数を保ちます。
 
 [fixture: ishikawa/inline-directives/directive-leading]
 [fixture: ishikawa/inline-directives/directive-leading-wide]
@@ -664,6 +667,7 @@ mermaid.js はリテラルを読む前にディレクティブを除き、
 [test: ishikawa: ps-comment-leading-directive-kept-zero]
 [test: ishikawa: leading-directive-in-joining-region]
 [test: ishikawa: joining-region-does-not-count-indentation]
+[test: ishikawa: ls-comment-kept-indentation-node-after-separator-directive]
 
 入力（エスケープ表記）:
 
