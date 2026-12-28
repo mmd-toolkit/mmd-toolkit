@@ -2123,7 +2123,6 @@ export function layoutStatement(
   source: Source,
   written: SimpleStatement,
   end: number,
-  preservesDescriptionColumns: boolean,
   read?: ReadonlySet<number>,
 ): AtomLayout {
   const statement = endingAt(written, end)
@@ -2263,12 +2262,7 @@ export function layoutStatement(
       ...layout,
       outdented: closing === null ? new Set() : new Set([closing]),
     }
-    return formatDescriptionBlock(
-      source,
-      statement,
-      descriptionLayout,
-      preservesDescriptionColumns,
-    )
+    return formatDescriptionBlock(source, statement, descriptionLayout)
   }
   if (
     statement.type === "AgentflowClickCallbackStatement" ||

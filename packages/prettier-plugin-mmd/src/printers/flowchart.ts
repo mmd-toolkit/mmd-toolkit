@@ -56,13 +56,13 @@ import { keptAsWritten } from "./layout.ts"
 export const flowchartLayouts: GraphLayouts<FlowchartStatement> =
   graphStatementLayout<FlowchartStatement>(
     findFlowchartKeptLines,
-    (source, statement, nested) => {
+    (source, statement) => {
       const end = findLayoutEnd(source, statement)
       if (printsStatementAsWritten(source, statement))
         return keptAsWritten(statement.range[0], end)
       return statement.type === "FlowchartSubgraphStatement"
         ? layoutSubgraphHeader(source, statement, end)
-        : layoutStatement(source, statement, end, nested)
+        : layoutStatement(source, statement, end)
     },
     // A `;` with spaces or tabs before it that the line rule ignored as written,
     // and reads on the split line, is left out: without them it would end an
@@ -119,7 +119,7 @@ export function printFlowchart(
       const depth = depthOf(path)
       const layout = formatDataBlocks(
         source,
-        flowchartLayouts.layout(source, statement, depth > 1),
+        flowchartLayouts.layout(source, statement),
         statement.range,
         {
           kept: findFlowchartKeptLines(source),
@@ -203,7 +203,7 @@ function printSubgraph(
   )
   const headerDoc = printAtoms(
     source,
-    flowchartLayouts.layout(source, subgraph, depth > 1),
+    flowchartLayouts.layout(source, subgraph),
     {
       statement: indentationOf(options, depth),
       continuation: indentationOf(options, depth + 1),
