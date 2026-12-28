@@ -6,6 +6,7 @@ import type {
   GanttStatement,
   GanttTaskStatement,
   Node,
+  Range,
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"

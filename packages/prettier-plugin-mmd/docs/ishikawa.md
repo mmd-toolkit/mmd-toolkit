@@ -408,14 +408,17 @@ A directive glued before the header stays glued.
 
 On the header line, a directive touching the header remains there while a
 separated root moves below; the root can move because root indentation does not
-choose a parent, so placing it below a header directive keeps the reading. A
-directive that touches the header stays touching it, with or without a same-line
-root: mermaid.js rejects the header followed by a space and the directive in
-every version that counts (see
+choose a parent, so placing it below a header directive keeps the reading. In a
+diagram with a node, on the header line or below it, a directive that touches
+the header stays touching it: before the line of a node, mermaid.js rejects the
+header followed by a space and the directive in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 while [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one
 space before a trailing directive, as Prettier prints `x = 1;/*c*/` as
-`x = 1; /*c*/`.
+`x = 1; /*c*/`. In a diagram without a node it takes that space.
+
+[fixture: ishikawa/standalone-directives/header-only-directive-spaced]
+
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: the root moves below the header as a header-line statement
