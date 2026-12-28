@@ -25329,7 +25329,8 @@ style に似たラベルと結合すると、別の文の値が変わりうる�
 [fixture: radar/semicolons/semicolon-selected-kept]
 [fixture: radar/multi-line-statements/semicolon-terminal-line]
 
-コメントやディレクティブを含むリストは、その横の改行を残し、
+コメントやディレクティブを含むリストは、
+その横の改行を残し（ほかの文字の後にあるディレクティブで終わる行の改行を除く）、
 ほかの項目の改行はつなぎます。
 詳しくは [Multi-line statements](./radar.ja.md#multi-line-statements)
 を参照してください。

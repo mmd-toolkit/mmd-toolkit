@@ -360,19 +360,18 @@ Join entry newlines where the grammar reads them as whitespace: after `{`, after
 a comma and before `}`. Positional and named lists without comments or
 directives then fit on one line, as in
 [xychart](./xychart.md#multi-line-statements) and
-[quadrant](./quadrant.md#multi-line-statements). No rule gives such a break a
-form, and the statement reads better on one line, since mermaid.js reads it the
-same without the break
-([Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Never add a newline before a comma or inside a named entry, where mermaid.js
-rejects one. Keep newlines holding comments, and those around a Root directive
-on a line of its own, and join the others of the same list, as
-[quadrant](./quadrant.md#multi-line-statements) keeps the breaks beside comments
-only: `curve t{4,`, `5,`, `%% c`, and `6}` on lines of their own are printed
-`curve t{4, 5,`, `%% c`, and `6}`. Ordinary continuation lines and comments use
-two indentation steps, while a separate `}` aligns with the line that holds the
-`{`. A comment takes the rest of its line, so joining the next entry onto it
-would put the entry into the comment.
+[quadrant](./quadrant.md#multi-line-statements).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints a line break
+after a comma, or inside brackets, as it prints a space there. Never add a
+newline before a comma or inside a named entry, where mermaid.js rejects one.
+Keep newlines holding comments, and those around a Root directive on a line of
+its own, and join the others of the same list: `curve t{4,`, `5,`, `%% c`, and
+`6}` on lines of their own are printed `curve t{4, 5,`, `%% c`, and `6}`. A `;`
+outside directives, also one in a label or in a comment, keeps every line break
+of its statement (see [Semicolons](#semicolons)). Ordinary continuation lines
+and comments use two indentation steps, while a separate `}` aligns with the
+line that holds the `{`. A comment takes the rest of its line, so joining the
+next entry onto it would put the entry into the comment.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the entries
 inside the braced list one level deeper than the statement that opens it and the
 separate `}` at the level of that statement, as Prettier prints the lines inside
@@ -392,6 +391,8 @@ Db, and every version of mermaid.js that counts draws different title text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: radar/multi-line-statements/entry-newlines-beside-comment-only]
+[fixture: radar/multi-line-statements/semicolon-in-a-label-keeps-entry-lines]
+[fixture: radar/multi-line-statements/semicolon-in-a-comment-keeps-entry-lines]
 [fixture:
 radar/multi-line-statements/entry-newlines-beside-directive-holding-semicolon]
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]

@@ -25249,7 +25249,8 @@ radar/frontmatter-yaml/frontmatter-safe] [fixture:
 radar/semicolons/semicolon-selected-kept] [fixture:
 radar/multi-line-statements/semicolon-terminal-line]
 
-In a list with comments or directives, the breaks beside them stay and the other
+In a list with comments or directives, the breaks beside them stay, but for the
+one after a directive that ends a line with other text before it, and the other
 entry newlines are joined (see
 [Multi-line statements](./radar.md#multi-line-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the properties

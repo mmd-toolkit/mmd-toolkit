@@ -394,19 +394,17 @@ radar-beta
 コメントやディレクティブのないリストは、数だけでも名前つきでも、
 [xychart](./xychart.ja.md#複数行の文) と [quadrant](./quadrant.ja.md#複数行の文)
 と同様に 1 行になります。
-こうした改行に形を与える規則はありません。
-改行がなくても mermaid.js は同じに読むので、
-文は 1 行のほうが読みやすくなります。
-理由は、次の節にあります。
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+カンマの後と括弧の中の改行を、そこの空白と同じ形に印字します。
 カンマの前や名前つき項目の途中へは、改行を追加しません。
 mermaid.js がそこの改行を拒否するためです。
 コメントのある改行と、
 それだけで 1 行に立つ `Root` ディレクティブの周りの改行は残し、
 同じリストのほかの改行はつなぎます。
-[quadrant](./quadrant.ja.md#複数行の文) も、コメントの横の改行だけを残します。
 別々の行の `curve t{4,`、`5,`、`%% c`、`6}` は、`curve t{4, 5,`、`%% c`、
 `6}` と印字します。
+ディレクティブの外の `;` は、ラベルの中やコメントの中のものも、
+その文の改行をすべて残します（[セミコロン](./radar.ja.md#semicolons)を参照）。
 普通の継続行とコメントは 2 段、別行の `}` は文の位置にそろえます。
 コメントは行の残りを取るので、次の項目をそこへ結合すると、
 項目がコメントの中に入ります。
@@ -434,6 +432,8 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 を参照してください。
 
 [fixture: radar/multi-line-statements/entry-newlines-beside-comment-only]
+[fixture: radar/multi-line-statements/semicolon-in-a-label-keeps-entry-lines]
+[fixture: radar/multi-line-statements/semicolon-in-a-comment-keeps-entry-lines]
 [fixture: radar/multi-line-statements/entry-newlines-beside-directive-holding-semicolon]
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]
 

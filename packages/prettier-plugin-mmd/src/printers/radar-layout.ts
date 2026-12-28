@@ -23,7 +23,7 @@ import {
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
-  findDirectiveRangeAt,
+  indexOutsideDirectives,
   findStructuralToken,
   findTokenStartingAt,
   findTriviaBetween,
@@ -115,7 +115,7 @@ export function layoutRadarStatement(
     case "RadarOptionsStatement": {
       // A `;` inside a directive is removed with it before mermaid.js reads
       // the lines, so it counts for nothing here.
-      const holdsSemicolon = holdsSemicolonOutsideDirectives(source, start, end)
+      const holdsSemicolon = indexOutsideDirectives(source, ";", start) < end
       // A semicolon in another statement on the final line protects that
       // line too. Keep the whole multiline statement so its value cannot
       // introduce a style trigger there (docs/radar.md, Multi-line statements).
@@ -199,20 +199,4 @@ export function layoutRadarStatement(
     },
     hidden,
   )
-}
-
-/** Whether a `;` of the range stands outside every directive. */
-function holdsSemicolonOutsideDirectives(
-  source: Source,
-  start: number,
-  end: number,
-): boolean {
-  for (let at = start; at < end; at += 1) {
-    if (
-      source.text[at] === ";" &&
-      findDirectiveRangeAt(source, at) === undefined
-    )
-      return true
-  }
-  return false
 }
