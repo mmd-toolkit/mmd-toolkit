@@ -2215,11 +2215,12 @@ the versions that count draw a different figure (see
 an ER subgraph name and its title]
 
 Empty description blocks that follow the name or the title on the line of the
-header are the first statements of the body, and stay on the line of the header,
-as written.
+header are the first statements of the body, and each stands on a line of its
+own: [rule 4](./printed-form.md#forms-decided-under-rule-4) puts each statement
+on a line of its own.
 
-[fixture: subgraphs/header-description-blocks-kept] [corpus fixture:
-er/gram-subgraph-header-blocks]
+[fixture: subgraphs/header-description-blocks-on-their-own-lines] [corpus
+fixture: er/gram-subgraph-header-blocks]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts comments and
 directives on lines of their own in a subgraph one level deeper than its
@@ -2261,7 +2262,7 @@ erDiagram
 ```
 
 Input
-([subgraphs/header-description-blocks-kept-input.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-kept-input.mmd)):
+([subgraphs/header-description-blocks-on-their-own-lines-input.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-on-their-own-lines-input.mmd)):
 
 ```mmd
 erDiagram
@@ -2278,14 +2279,17 @@ end
 ```
 
 Output
-([subgraphs/header-description-blocks-kept-output.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-kept-output.mmd)):
+([subgraphs/header-description-blocks-on-their-own-lines-output.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-on-their-own-lines-output.mmd)):
 
 ```mmd
 erDiagram
-  subgraph S accDescr {} accDescr {}
+  subgraph S
+    accDescr {}
+    accDescr {}
     A
   end
-  subgraph T[Title] accDescr {}
+  subgraph T[Title]
+    accDescr {}
     B
   end
   subgraph U

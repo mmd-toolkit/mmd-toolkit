@@ -2153,9 +2153,11 @@ Prettier は、JavaScript と CSS で、ブロックの先頭と末尾の空行�
 [test: U+2029 between an ER subgraph name and its title]
 
 名前やタイトルの後、見出しの行にある空の説明ブロックは、本体の最初の文で、
-見出しの行に書かれたまま残します。
+それぞれを自分の行に置きます。
+[規則 4](./printed-form.ja.md#規則-4-で決めた形)が、
+文を 1 つずつの行に置くからです。
 
-[fixture: subgraphs/header-description-blocks-kept]
+[fixture: subgraphs/header-description-blocks-on-their-own-lines]
 [corpus fixture: er/gram-subgraph-header-blocks]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
@@ -2199,7 +2201,7 @@ erDiagram
 ```
 
 入力
-([subgraphs/header-description-blocks-kept-input.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-kept-input.mmd)):
+([subgraphs/header-description-blocks-on-their-own-lines-input.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-on-their-own-lines-input.mmd)):
 
 ```mmd
 erDiagram
@@ -2216,14 +2218,17 @@ end
 ```
 
 出力
-([subgraphs/header-description-blocks-kept-output.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-kept-output.mmd)):
+([subgraphs/header-description-blocks-on-their-own-lines-output.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-on-their-own-lines-output.mmd)):
 
 ```mmd
 erDiagram
-  subgraph S accDescr {} accDescr {}
+  subgraph S
+    accDescr {}
+    accDescr {}
     A
   end
-  subgraph T[Title] accDescr {}
+  subgraph T[Title]
+    accDescr {}
     B
   end
   subgraph U

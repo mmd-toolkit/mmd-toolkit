@@ -649,11 +649,9 @@ export function findErSemicolonLines(source: Source): ReadonlySet<number> {
 /**
  * Finds the kept lines of an ER diagram, whose statements stay together
  * (docs/er.md, Statements one per line and Semicolons): the lines that hold
- * a `;` (see `findErSemicolonLines`), the line of a subgraph header that is
- * followed by empty description blocks, which are the first statements of the
- * body and stand on the line of the header (docs/er.md, Subgraphs), and the
- * lines of the `accTitle` and `accDescr` statements that keep the first
- * column (see `findAccessibilityLines`). A line that a `;` decides the end of
+ * a `;` (see `findErSemicolonLines`), and the lines of the `accTitle` and
+ * `accDescr` statements that keep the first column (see
+ * `findAccessibilityLines`). A line that a `;` decides the end of
  * is printed as written (see `findLinesEndedBySemicolon`), and so is a line
  * that a line break would make other statements of (see
  * `findLinesReadByTheirPlace`).
@@ -737,7 +735,6 @@ function findClosingsAfterMoved(
 function findErJoinedLines(source: Source): ReadonlySet<number> {
   return new Set([
     ...findErSemicolonLines(source),
-    ...findSubgraphHeaderLines(source, diagramOf(source).body),
     ...findAccessibilityLines(
       source,
       diagramOf(source).body,
@@ -999,26 +996,6 @@ function diagramOf(
     throw new Error("prettier-plugin-mmd: kept lines of a non-ER diagram")
   }
   return body
-}
-
-/**
- * The lines of the headers of the subgraphs with a statement of their body
- * on the line of the header: only empty description blocks may stand there.
- */
-function findSubgraphHeaderLines(
-  source: Source,
-  statements: readonly ErStatement[],
-): number[] {
-  const lines: number[] = []
-  for (const statement of statements) {
-    if (statement.type !== "ErSubgraphStatement") continue
-    const headerEnd = lineEndOf(source, statement.range[0])
-    if (statement.body.some((inner) => inner.range[0] < headerEnd)) {
-      lines.push(lineStartOf(source, statement.range[0]))
-    }
-    appendItems(lines, findSubgraphHeaderLines(source, statement.body))
-  }
-  return lines
 }
 
 /**

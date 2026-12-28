@@ -17307,11 +17307,18 @@ block is:
   out as well: mermaid.js reads the description without the whitespace at its
   ends, and such a block holds no text for it to surround. A line break inside a
   directive changes nothing of this: `accDescr { %%{x:`, a line break, and
-  `1}%% }` is printed without the two spaces. Whitespace that holds a U+2028 or
-  a U+2029 stays as written, and in a diagram type other than state only it
-  does: `accDescr {`, a U+2028, and `%%{init: {}}%% }` keeps the U+2028 and
-  leaves out the space before the `}`. A state diagram keeps such a line as
-  written as a whole, that space too (see
+  `1}%% }` is printed without the two spaces. A U+2028 or a U+2029 there is left
+  out in the same way: `accDescr {`, a U+2028, and `%%{init: {}}%% }` is printed
+  `accDescr {%%{init: {}}%%}`. It stays where taking it out would change which
+  `;` the line rule ignores: in `A[style:#x] accDescr {%%{x}%%`, a U+2028, and
+  `}; B[b;c]`, the line would then ignore the `;` of `b;c`. It also stays where
+  a space in its place would join the line with a direction line (see
+  [Line separators](./er.md#line-separators)). An empty block keeps a separator
+  in those places too. In a C4 diagram, a block that holds only directives on
+  the header line or before a boundary body keeps the whitespace after its `{`
+  and each U+2028 and U+2029 (see
+  [Empty description blocks](./c4.md#empty-description-blocks)). A state diagram
+  keeps such a line as written as a whole, the space too (see
   [Line separators](./state.md#line-separators)).
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps] [corpus fixture:
@@ -17338,7 +17345,15 @@ flowchart/accessibility-lines/empty-block-directive-with-line-break-space-remove
 graph accessibility: flowchart directive-block-line-separator] [test: graph
 accessibility: flowchart directive-block-line-separator-before] [test: graph
 accessibility: flowchart directive-block-line-separator-between] [test: graph
-accessibility: flowchart directive-block-at-text-end] [fixture:
+accessibility: flowchart directive-block-at-text-end] [test: flowchart: a
+directive that holds a line break, after U+2028] [test: ER: a directive and
+U+2028 alone] [test: ER: a directive and U+2028 before a direction line] [test:
+state: a directive and U+2028 alone] [test: flowchart: a directive and U+2028
+before a semicolon that the line rule would ignore] [fixture:
+c4/empty-description-blocks/header-directive-only-spaces-kept] [fixture:
+c4/empty-description-blocks/boundary-directive-only-opener-space-kept] [test:
+c4: a directive and U+2028 alone on the header line] [test: c4: a directive and
+U+2028 alone before a boundary body] [fixture:
 architecture/description-blocks/empty-block-directive-braces] [fixture:
 block/empty-description-blocks/empty-block-directive-braces] [fixture:
 cynefin/description-blocks/empty-block-directive-braces] [fixture:
@@ -21776,8 +21791,46 @@ Where the text starts on a line after the `{`, the whitespace between the `{`
 and that line break is left out, also where the raw body columns stay.
 `accDescr { ` followed by a line break is printed `accDescr {`, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: its row The
-end of a line leaves no spaces or tabs at the end of the line of the `{`. A
-`%% c` or a directive after the `{` stays, with the gap before it as under
+end of a line leaves no spaces or tabs at the end of the line of the `{`.
+
+A closed directive that nothing else follows on the line of the `{`, in a block
+with text, goes to a line of its own at the level of the lines of text, and the
+whitespace before it and after it is left out, also where it holds a U+2028 or a
+U+2029. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+form, as Prettier prints a comment after the `{` of a body on a line of its own
+inside the body. The directive stays on the line of the `{` on the header line
+of a timeline, in an event modeling diagram, and where a statement stands before
+`accDescr` on its line and the line rule ignores a `;` of that line. A directive
+that text follows on the line of the `{` stands on the line of that text, which
+goes to a line of its own where the braces do.
+
+[fixture:
+flowchart/multi-line-values/accdescr-block-opener-directive-trailing-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-opener-directive-after-run-moved]
+[fixture:
+flowchart/multi-line-values/accdescr-block-opener-directive-after-tab-moved]
+[fixture:
+flowchart/multi-line-values/accdescr-block-opener-directive-moved-in-subgraph]
+[fixture:
+usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
+[fixture: treeview/description-blocks/opener-directive-trailing-dropped]
+[fixture: pie/description-blocks/opener-directive-trailing-dropped] [fixture:
+c4/description-blocks/opener-directive-trailing-dropped] [fixture:
+agentflow/accessibility/global-description-opener-directive-trailing-dropped]
+[fixture:
+timeline/header-and-direction/description-block-opener-directive-on-the-header-line]
+[fixture: eventmodeling/description-blocks/opener-directive-kept] [fixture:
+radar/description-blocks/kept-with-a-line-break-after-the-brace] [test:
+flowchart: U+2028 before an opening-line description directive, on a line of its
+own] [test: flowchart: U+2029 before an opening-line description directive, on a
+line of its own] [test: flowchart: U+2028 after an opening-line description
+directive, on a line of its own] [test: flowchart: U+2029 after an opening-line
+description directive, on a line of its own] [test: flowchart: U+2028 before a
+directive in a subgraph]
+
+A `%% c` that follows the `{` with no U+2028 or U+2029 between them, and a
+directive that stays there, have the gap before them as under
 [Directives between tokens](#directives-between-tokens), where a run or a tab
 becomes one space; the whitespace after a directive at the end of the line is
 left out like the whitespace after the `{`. The spaces and tabs after a `%% c`
@@ -21796,27 +21849,14 @@ Before reading the description, mermaid.js removes the directive and consumes
 the remaining whitespace with the opening brace. Spaces after an opening-line
 directive are therefore outside both the directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
-spaces and tabs at the end of a line. A directive after the `{` is kept on the
-line of the `{`, unless text follows it there in a block whose braces go on
-lines of their own, where it stands on the line of that text. Text on the line
-of the `{` of a block that keeps its braces is spaced as any other token. This
-holds in every diagram type that has the block. In a flowchart, the opening line
-of a block over several lines stays as written where a directive and a U+2028 or
-a U+2029 stand on it before the text.
+spaces and tabs at the end of a line. Text on the line of the `{` of a block
+that keeps its braces is spaced as any other token. This holds in every diagram
+type that has the block.
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]
 [fixture:
-flowchart/multi-line-values/accdescr-block-opener-directive-trailing-dropped]
-[fixture:
-flowchart/multi-line-values/accdescr-block-opener-directive-run-collapsed]
-[fixture:
-flowchart/multi-line-values/accdescr-block-opener-directive-tab-collapsed]
-[fixture:
 flowchart/multi-line-values/accdescr-block-opener-percent-text-gap-collapsed]
-[fixture:
-usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
-[fixture: treeview/description-blocks/opener-directive-trailing-dropped]
 [fixture:
 flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 [fixture:
@@ -21829,16 +21869,10 @@ usecase/direction-and-accessibility/accdescr-block-opener-comment-mark-trailing-
 [fixture:
 class/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 [fixture: agentflow/accessibility/global-description-opener-comment-mark]
-[fixture: pie/description-blocks/opener-directive-trailing-dropped] [fixture:
-c4/description-blocks/opener-whitespace-dropped] [fixture:
-c4/description-blocks/opener-directive-trailing-dropped] [fixture:
-agentflow/accessibility/global-description-opener-whitespace-dropped] [fixture:
-agentflow/accessibility/global-description-opener-directive-trailing-dropped]
-[test: flowchart: U+2028 before an opening-line description directive] [test:
-flowchart: U+2029 before an opening-line description directive] [test:
-flowchart: U+2028 after an opening-line description directive] [test: flowchart:
-U+2029 after an opening-line description directive] [test: a no-break space and
-a U+3000 after the comment after the opening brace of a description block]
+[fixture: c4/description-blocks/opener-whitespace-dropped] [fixture:
+agentflow/accessibility/global-description-opener-whitespace-dropped] [test: a
+no-break space and a U+3000 after the comment after the opening brace of a
+description block]
 
 In the box mode of treeview, the `{` and the `}` stand at the level of the
 statement and every line of text keeps its column, the first one included, since
@@ -23298,7 +23332,26 @@ line for both the description and the statement after the comment, including its
 directives. A line break printed
 [inside an empty description before a boundary body](./c4.md#empty-description-blocks)
 also separates the continuation of the call from the line of `} {` when deciding
-their indentation.
+their indentation. In a pie chart, a gitGraph, agentflow, packet, architecture,
+radar, use case, cynefin, info, treemap, or wardley diagram, a comment that a
+U+2028 or a U+2029 puts on the line of the `{` of an accessibility description
+block goes to a line of its own, and what follows it is placed as under
+[Description block indentation](#description-block-indentation). So does one on
+the header line of a C4 diagram in a block that holds only such comments (see
+[Empty description blocks](./c4.md#empty-description-blocks)).
+
+[test: pie: U+2028 before a comment after the brace of a description block]
+[test: gitgraph: U+2028 before a comment after the brace of a description block]
+[test: agentflow: U+2028 before a comment after the brace of a description
+block] [test: packet: U+2028 before a comment after the brace of a description
+block] [test: architecture: U+2028 before a comment after the brace of a
+description block] [test: radar: U+2028 before a comment after the brace of a
+description block] [test: usecase: U+2028 before a comment after the brace of a
+description block] [test: cynefin: U+2028 before a comment after the brace of a
+description block] [test: info: U+2028 before a comment after the brace of a
+description block] [test: treemap: U+2028 before a comment after the brace of a
+description block] [test: wardley: U+2028 before a comment after the brace of a
+description block]
 
 [test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
 ps-comment-in-second-empty-block-before-inline-child] [test: c4:

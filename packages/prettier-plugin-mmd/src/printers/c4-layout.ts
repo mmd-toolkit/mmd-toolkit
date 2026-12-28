@@ -19,6 +19,8 @@ import {
   indentDescriptionLines,
   keepFirstGapLineTails,
   keptAsWritten,
+  breakBeforeClosingAfterDirectives,
+  holdsUnbrokenJoiningRegion,
   layoutCompactEmptyDescriptionBlock,
   protectSemicolonPrefixes,
   replaceInAtoms,
@@ -189,12 +191,18 @@ export function layoutC4Header(source: Source, diagram: C4Diagram): AtomLayout {
           outdented: new Set(),
           lineBreaks: "joined",
         }
-  // A header with a comment is kept whole. In a boundary the same comment
-  // is a gap and the closing brace has its own indentation.
+  // A header where a comment joins lines is kept whole, unless the comment
+  // goes to a line of its own. In a boundary the same comment is a gap and the
+  // closing brace has its own indentation.
   return indentC4BeforeBody(
     source,
     diagram.beforeBody.filter(
-      (block) => !holdsJoiningRegion(source, ...block.range),
+      (block) =>
+        !holdsUnbrokenJoiningRegion(source, {
+          range: block.range,
+          value: block.value,
+          closed: true,
+        }),
     ),
     layout,
   )
@@ -222,10 +230,15 @@ function indentC4BeforeBody(
       continue
     }
     if (!text.includes("\n")) continue
-    aligned = indentDescriptionLines(
+    const closedBlock = {
+      range: block.range,
+      value: block.value,
+      closed: true,
+    }
+    aligned = breakBeforeClosingAfterDirectives(
       source,
-      { range: block.range, value: block.value, closed: true },
-      aligned,
+      closedBlock,
+      indentDescriptionLines(source, closedBlock, aligned),
     )
   }
   return aligned

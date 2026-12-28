@@ -25,10 +25,12 @@ import {
   findLineFeedAfterDirective,
   findKeptBreaks,
   gapKeepsLineBreak,
+  editsChangeIgnoredSemicolons,
   findLinesWithOwnSemicolons,
   holdsIgnoredSemicolon,
   printsClosingOnOwnLine,
   holdsOwnSemicolonIn,
+  holdsJoiningRegion,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
@@ -36,6 +38,7 @@ import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  isLineSeparator,
   findCoveringRange,
   findDirectiveRangeAt,
   findDirectiveRangesBetween,
@@ -384,23 +387,13 @@ export function layoutCompactEmptyDescriptionBlock(
   // keeps together: the direction line would take that text. In an ER diagram
   // it also stays where it ends a `~` word (docs/er.md, Line separators).
   const [openingBrace, closingBrace] = layout.atoms.slice(-2)
-  const type = source.root.body.type
   if (
-    findErTildeBreaks(source, openingBrace.end, closingBrace.start).length >
-      0 ||
-    (includesLineSeparator(
-      source.text.slice(openingBrace.end, closingBrace.start),
-    ) &&
-      (separatorEndsTildeWord(source, openingBrace.end, closingBrace.start) ||
-        ((type === "ErDiagram" ||
-          type === "RequirementDiagram" ||
-          (type === "StateDiagram" &&
-            followsTextOnSemicolonLine(source, start))) &&
-          joinsDescriptionIntoDirectionLine(
-            source,
-            openingBrace.end,
-            closingBrace.start,
-          ))))
+    keepsSeparatorBetweenBraces(
+      source,
+      start,
+      openingBrace.end,
+      closingBrace.start,
+    )
   )
     return null
   return {
@@ -408,6 +401,61 @@ export function layoutCompactEmptyDescriptionBlock(
     rules: new Map([...layout.rules, [closing.range[0], "none"]]),
     joinedBefore: new Set([closing.range[0]]),
   }
+}
+
+/**
+ * Whether what stands between the braces of a description block without text,
+ * from `from` to `to`, stays as written for what it holds in an ER diagram, or
+ * for what a space, or nothing, in place of a U+2028 or U+2029 would make of the
+ * printed line.
+ */
+function keepsSeparatorBetweenBraces(
+  source: Source,
+  start: number,
+  from: number,
+  to: number,
+): boolean {
+  if (findErTildeBreaks(source, from, to).length > 0) return true
+  if (!includesLineSeparator(source.text.slice(from, to))) return false
+  // Without a separator, the line rule reads what stands before it and after it
+  // as one line, and can come to ignore another `;` of that line.
+  if (
+    editsChangeIgnoredSemicolons(
+      source,
+      lineStartOf(source, from),
+      findSeparatorRemovals(source, from, to),
+    )
+  )
+    return true
+  const type = source.root.body.type
+  return (
+    separatorEndsTildeWord(source, from, to) ||
+    ((type === "ErDiagram" ||
+      type === "RequirementDiagram" ||
+      (type === "StateDiagram" && followsTextOnSemicolonLine(source, start))) &&
+      joinsDescriptionIntoDirectionLine(source, from, to))
+  )
+}
+
+/**
+ * The edits that take out each U+2028 and U+2029 from `from` to `to` that no
+ * directive holds.
+ */
+function findSeparatorRemovals(
+  source: Source,
+  from: number,
+  to: number,
+): TextEdit[] {
+  const directives = findDirectiveRangesBetween(source, from, to)
+  const removals: TextEdit[] = []
+  for (let offset = from; offset < to; offset++) {
+    if (
+      isLineSeparator(source.text[offset]) &&
+      !directives.some(([start, end]) => start <= offset && offset < end)
+    )
+      removals.push({ range: [offset, offset + 1], replacement: "" })
+  }
+  return removals
 }
 
 /** Whether text stands before `offset` on a line that holds a `;`. */
@@ -653,8 +701,9 @@ export function spaceDescriptionOpening(
   )
   if (
     brace.value !== "{" ||
+    // Whitespace that breaks no line is printed as a space is.
     ![...source.text.slice(keyword.range[1], brace.range[0])].every(
-      (character) => character === " " || character === "\t",
+      (character) => character.trim() === "" && !isLineBreak(character),
     )
   )
     return layout
@@ -842,7 +891,48 @@ export function formatDescriptionBlock(
       ),
     ),
   )
-  return breakBeforeClosingAfterDirectives(source, block, described)
+  return breakBeforeClosingAfterDirectives(
+    source,
+    block,
+    dropSeparatorsBesideDirectives(source, block, described),
+  )
+}
+
+/**
+ * A closed block on one line that holds nothing but directives prints no
+ * U+2028 or U+2029 between its braces, as it prints no space there.
+ */
+function dropSeparatorsBesideDirectives(
+  source: Source,
+  block: AccDescrBlock,
+  layout: AtomLayout,
+): AtomLayout {
+  const closing = findAccDescrBlockClosing(source, block)
+  if (closing === null) return layout
+  const keyword = expectToken(
+    findTokenStartingAt(source, block.range[0]),
+    "the description keyword",
+  )
+  const opening = expectToken(
+    findDescriptionOpening(source, keyword, block.opening),
+    "the description opener",
+  )
+  const from = opening.range[1]
+  if (
+    findDirectiveRangesBetween(source, from, closing).length === 0 ||
+    // A line break inside a directive is none between the braces.
+    textRead(source, from, closing).includes("\n") ||
+    textRead(source, from, closing).trim() !== "" ||
+    keepsSeparatorBetweenBraces(source, block.range[0], from, closing)
+  )
+    return layout
+  return {
+    ...layout,
+    droppedSeparatorGaps: new Set([
+      ...(layout.droppedSeparatorGaps ?? []),
+      closing,
+    ]),
+  }
 }
 
 /** The `;` that the line rule ignores from `from` to the end of its line. */
@@ -917,9 +1007,7 @@ export function putsBracesOnOwnLines(
   )
   return !(
     touchesUnclosedDirective ||
-    findTimelineHeaderLineStatements(source).some(
-      (statement) => statement.range[0] === block.range[0],
-    ) ||
+    isOnTimelineHeaderLine(source, block) ||
     (source.root.body.type !== "AgentflowDiagram" &&
       source.text.startsWith("%%", textStart) &&
       findTriviaAt(source, textStart) === undefined) ||
@@ -942,12 +1030,33 @@ export function putsBracesOnOwnLines(
       leavesLine,
     ) ||
     // A statement before the keyword leaves the line of the text after the `{`.
-    (textRead(
-      source,
-      lineStartOf(source, block.range[0]),
-      block.range[0],
-    ).trim() !== "" &&
-      findIgnoredSemicolonsOfLine(source, opening.range[1]).length > 0)
+    followsIgnoredSemicolon(source, block, opening.range[1])
+  )
+}
+
+/**
+ * Whether the block stands after the direction on the header line of a
+ * timeline, which draws its lines.
+ */
+function isOnTimelineHeaderLine(source: Source, block: AccDescrBlock): boolean {
+  return findTimelineHeaderLineStatements(source).some(
+    (statement) => statement.range[0] === block.range[0],
+  )
+}
+
+/**
+ * Whether a statement stands before the keyword on its line and the line rule
+ * ignores a `;` on the line of `from`: the lines stay as they are there.
+ */
+function followsIgnoredSemicolon(
+  source: Source,
+  block: AccDescrBlock,
+  from: number,
+): boolean {
+  const start = lineStartOf(source, block.range[0])
+  return (
+    textRead(source, start, block.range[0]).trim() !== "" &&
+    findIgnoredSemicolonsOfLine(source, from).length > 0
   )
 }
 
@@ -1022,7 +1131,7 @@ function continuesValueWithSemicolon(source: Source, start: number): boolean {
  * indentation). Not where the braces hold only directives and their line is
  * joined to the line of the `{` (see `descriptionBraceRules`).
  */
-function breakBeforeClosingAfterDirectives(
+export function breakBeforeClosingAfterDirectives(
   source: Source,
   block: AccDescrBlock,
   layout: AtomLayout,
@@ -1049,11 +1158,17 @@ function breakBeforeClosingAfterDirectives(
   const [, written] = directives.at(-1)!
   return {
     ...layout,
-    atoms: layout.atoms.map((atom) =>
-      atom.end === closing && written < closing
-        ? { ...atom, end: written }
-        : atom,
-    ),
+    atoms: layout.atoms.flatMap((atom) => {
+      if (atom.end === closing && written < closing)
+        return [{ ...atom, end: written }]
+      // A part that is kept as written holds the `}` too.
+      if (atom.start < closing && closing < atom.end)
+        return [
+          { start: atom.start, end: written },
+          { ...atom, start: closing },
+        ]
+      return [atom]
+    }),
     breaksBefore: new Set([...(layout.breaksBefore ?? []), closing]),
   }
 }
@@ -1246,6 +1361,123 @@ function dropOpeningLineWhitespace(
 }
 
 /**
+ * Whether a comment of the block joins lines that `indentDescriptionLines`
+ * does not break again. It breaks those that the comment after the `{` joins,
+ * and those of the comment lines that stand next with no text between.
+ */
+export function holdsUnbrokenJoiningRegion(
+  source: Source,
+  block: AccDescrBlock,
+): boolean {
+  const keyword = expectToken(
+    findTokenStartingAt(source, block.range[0]),
+    "the description keyword",
+  )
+  const opening = expectToken(
+    findDescriptionOpening(source, keyword, block.opening),
+    "the description opener",
+  )
+  const moved = findItemsForOwnLine(source, block, opening.range[1])
+  return holdsJoiningRegion(source, ...block.range, (region) => {
+    const [start] = region.comment.range
+    return (
+      moved === undefined ||
+      start < moved.start ||
+      (start >= moved.end && textRead(source, moved.end, start).trim() !== "")
+    )
+  })
+}
+
+/**
+ * `atoms` with one atom that starts with what goes on a line of its own and
+ * holds the atoms from there to the end of that line: some trees hold the
+ * whitespace and the directives after a `{` as texts, and others as gaps.
+ */
+function gatherItemsForOwnLine(
+  atoms: readonly Atom[],
+  from: number,
+  moved: ItemsForOwnLine,
+): readonly Atom[] {
+  const before = atoms.filter((atom) => atom.end <= from)
+  const after = atoms.filter((atom) => atom.start > moved.lineFeed)
+  const gathered = atoms.slice(before.length, atoms.length - after.length)
+  const [first] = gathered
+  return [
+    ...before,
+    ...(first !== undefined && first.start < from
+      ? [{ start: first.start, end: from }]
+      : []),
+    {
+      start: moved.start,
+      end: Math.max(moved.end, gathered.at(-1)?.end ?? moved.end),
+    },
+    ...after,
+  ]
+}
+
+/**
+ * The closed directives and the comment after a `{` that go on a line of their
+ * own: from `start` to `end`, on the line that `lineFeed` ends.
+ */
+interface ItemsForOwnLine {
+  readonly start: number
+  readonly end: number
+  readonly lineFeed: number
+}
+
+/**
+ * What stands after the `{` on its line and goes on a line of its own
+ * (docs/printed-form.md, rule 1): closed directives that nothing else follows
+ * there, and a comment that a U+2028 or a U+2029 puts on a line. `end` is the
+ * end of the last of them, and `lineFeed` is the line break after them. A block
+ * with neither text nor a comment can be printed on one line, and the header
+ * line of a timeline draws the lines.
+ */
+function findItemsForOwnLine(
+  source: Source,
+  block: AccDescrBlock,
+  from: number,
+): ItemsForOwnLine | undefined {
+  let position = from
+  let start: number | undefined
+  let end = from
+  let separated = false
+  let comment = false
+  for (;;) {
+    while (
+      position < source.text.length &&
+      source.text[position] !== "\n" &&
+      source.text[position].trim() === ""
+    ) {
+      separated ||= isLineSeparator(source.text[position])
+      position++
+    }
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    const item = findTriviaAt(source, position)
+    if (directive !== undefined) {
+      start ??= position
+      end = position = directive[1]
+    } else if (separated && item?.type === "Comment") {
+      start ??= position
+      comment = true
+      end = position = item.range[1]
+    } else break
+  }
+  if (
+    start === undefined ||
+    source.text[position] !== "\n" ||
+    (!comment &&
+      (source.removedLineFeeds.has(position) ||
+        block.value === null ||
+        textRead(source, ...block.value.range).trim() === "")) ||
+    followsIgnoredSemicolon(source, block, lineStartOf(source, from)) ||
+    isOnTimelineHeaderLine(source, block)
+  )
+    return undefined
+  return { start, end, lineFeed: position }
+}
+
+/**
  * Align ordinary description text after LF without changing its contents or
  * line breaks. The Db setter drops this indentation. Directives and removed
  * line feeds keep their source, and atoms outside the body stay untouched
@@ -1281,10 +1513,15 @@ export function indentDescriptionLines(
   const blankLineLimits = new Map<number, BlankLineLimit>(
     layout.blankLineLimits,
   )
+  const moved = findItemsForOwnLine(source, block, opening.range[1])
   // Where the braces go on lines of their own, the text on the line of the `{`
   // starts a line of the block.
   const bracesOnOwnLines = putsBracesOnOwnLines(source, block)
-  const textOnOpeningLine = holdsTextOnOpeningLine(source, opening.range[1])
+  // What moves to a line of its own is no text of that line.
+  const textOnOpeningLine = holdsTextOnOpeningLine(
+    source,
+    moved?.end ?? opening.range[1],
+  )
   let movesOpeningLineText = bracesOnOwnLines && textOnOpeningLine
   if (closing !== null) {
     if (bracesOnOwnLines) breaksBefore.add(closing)
@@ -1299,7 +1536,11 @@ export function indentDescriptionLines(
   // The lines that keep their columns, by the start of their atom.
   const writtenColumns = new Map<number, string>()
   let atBodyStart = !textOnOpeningLine || movesOpeningLineText
-  for (const atom of layout.atoms) {
+  const bodyAtoms =
+    moved === undefined
+      ? layout.atoms
+      : gatherItemsForOwnLine(layout.atoms, opening.range[1], moved)
+  for (const atom of bodyAtoms) {
     if (atom.end <= opening.range[1] || atom.start >= bodyEnd) {
       atoms.push(atom)
       continue
@@ -1315,6 +1556,12 @@ export function indentDescriptionLines(
       continue
     const trivia = findTriviaBetween(source, atom.start, atom.end)
     let start = atom.start
+    if (start === moved?.start) {
+      breaksBefore.add(start)
+      keptBreaksBefore.add(start)
+      blankLineLimits.set(start, { first: 0, last: 1 })
+      atBodyStart = false
+    }
     if (movesOpeningLineText && start >= opening.range[1]) {
       while (isSpaceOrTab(source.text[start])) start++
       breaksBefore.add(start)
@@ -1333,15 +1580,25 @@ export function indentDescriptionLines(
       if (source.text[offset] !== "\n") continue
       // The lines of a text that stays as written are one stretch.
       if (holdsKeptMemberText(source, offset, offset + 1)) continue
+      // The line feed that ends the moved items breaks the line, also where
+      // the comment among them takes it, and so do those of the comment lines
+      // that stand next with no text between.
+      const followsMoved =
+        moved !== undefined &&
+        offset >= moved.lineFeed &&
+        textRead(source, moved.end, offset).trim() === ""
       if (
         trivia.some(
           (item) => item.range[0] <= offset && offset < item.range[1],
         ) ||
-        source.removedLineFeeds.has(offset)
+        (source.removedLineFeeds.has(offset) && !followsMoved)
       )
         continue
       if (start < offset) {
-        const end = endWithoutSpacesAndTabs(source, trivia, start, offset)
+        const end =
+          offset === moved?.lineFeed
+            ? moved.end
+            : endWithoutSpacesAndTabs(source, trivia, start, offset)
         if (start < end) atoms.push({ start, end })
       }
       start = offset + 1
