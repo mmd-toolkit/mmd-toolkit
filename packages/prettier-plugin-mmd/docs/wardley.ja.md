@@ -2286,8 +2286,13 @@ accTitle: Value と accDescr: Value は、下の段落と、
 [ディレクティブが前にある題](#title)と、
 [セミコロン](#セミコロン)の節が述べるところを除いて、共有の行配置を使います。
 空の代入も残します。
-`accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字し、
-`accTitle` の連なりは書かれたまま残します。
+`accDescr` と `accTitle` の値の中の空白とタブの連なりは、
+空白 1 つにして印字しますが、
+`accTitle` の単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
+
+[fixture: wardley/accessibility/acc-title-single-tab-kept]
+
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `accTitle` と `accDescr` のコロンはキーのコロンなので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
@@ -3290,7 +3295,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 
 ```mmd
 wardley-beta
-  accTitle: A  B
+  accTitle: A B
   accDescr: C D
 ```
 

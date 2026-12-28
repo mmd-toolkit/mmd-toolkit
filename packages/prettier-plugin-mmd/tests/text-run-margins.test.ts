@@ -35,9 +35,35 @@ const restored: readonly DbPair[] = [
     after: { title: "Sales report" },
   },
   {
+    name: "a run after the keyword of a dependency of a Gantt task",
+    diagramType: "gantt",
+    before: {
+      tasks: [{ raw: { startTime: { startData: "after \t a1  a2" } } }],
+    },
+    after: { tasks: [{ raw: { startTime: { startData: "after a1 a2" } } }] },
+  },
+  {
+    name: "a run with a tab between two ids that a directive splits",
+    diagramType: "gantt",
+    before: { tasks: [{ raw: { endTime: { data: "until a1   \ta2" } } }] },
+    after: { tasks: [{ raw: { endTime: { data: "until a1 \ta2" } } }] },
+  },
+  {
     name: "a tab in the description of the accessibility statements",
     before: { accDescr: "c \t d" },
     after: { accDescr: "c d" },
+  },
+  {
+    name: "a run in the accessibility title of a C4 diagram, which is drawn",
+    diagramType: "c4",
+    before: { accTitle: "a  b" },
+    after: { accTitle: "a b" },
+  },
+  {
+    name: "a run in the accessibility title of a timeline",
+    diagramType: "timeline",
+    before: { accTitle: "a  b" },
+    after: { accTitle: "a b" },
   },
 ]
 
@@ -62,6 +88,24 @@ const kept: readonly DbPair[] = [
     name: "a changed word",
     before: { title: "Sales  report" },
     after: { title: "Sales reports" },
+  },
+  {
+    name: "a longer run between two ids of a dependency of a Gantt task",
+    diagramType: "gantt",
+    before: { tasks: [{ raw: { startTime: { startData: "after   a1 a2" } } }] },
+    after: { tasks: [{ raw: { startTime: { startData: "after a1  a2" } } }] },
+  },
+  {
+    name: "a tab between two ids of a dependency of a Gantt task",
+    diagramType: "gantt",
+    before: { tasks: [{ raw: { startTime: { startData: "after a1\ta2" } } }] },
+    after: { tasks: [{ raw: { startTime: { startData: "after a1 a2" } } }] },
+  },
+  {
+    name: "a run after the keyword of a Gantt task that no id follows",
+    diagramType: "gantt",
+    before: { tasks: [{ raw: { startTime: { startData: "after   !" } } }] },
+    after: { tasks: [{ raw: { startTime: { startData: "after !" } } }] },
   },
   {
     name: "a run that became nothing",

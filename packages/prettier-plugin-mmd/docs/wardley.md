@@ -2769,10 +2769,14 @@ Use the shared accessibility line layout for accTitle: Value and accDescr:
 Value, retaining empty assignments, except as the paragraphs below state, as the
 [paragraph on a directive before the text](#title) states, and as the
 [Semicolons](#semicolons) section states. A run of spaces and tabs inside the
-value of an `accDescr` is printed as one space (see
+value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written. The colon of `accTitle` and
-`accDescr` is the colon of a key, so
+but a tab that stands alone in an `accTitle` stays, since the tooltip shows it,
+except before a directive that a U+2028 or a U+2029 cuts.
+
+[fixture: wardley/accessibility/acc-title-single-tab-kept]
+
+The colon of `accTitle` and `accDescr` is the colon of a key, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the form `accTitle: text`: no whitespace before the colon and one space
 after it. Where a value has text and no directive stands before its text or
@@ -4073,7 +4077,7 @@ Output
 
 ```mmd
 wardley-beta
-  accTitle: A  B
+  accTitle: A B
   accDescr: C D
 ```
 
