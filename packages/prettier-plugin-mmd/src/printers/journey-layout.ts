@@ -14,6 +14,7 @@ import {
   layoutDescriptionBlock,
   replaceInAtoms,
 } from "./layout.ts"
+import { toAsciiLowerCase } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import {
   findKeptBreaks,
@@ -29,6 +30,7 @@ import {
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
 import { alignColon } from "./colon-columns.ts"
+import { keywordsThatTakeText } from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
 import { semicolonTailEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
@@ -183,9 +185,10 @@ function titleTailEdits(
  * `A: ` is a task, with the score and the people empty, while `A:` is
  * rejected, since the data text has a character at least. The whitespace is
  * outside the range of the task, and its first character is printed as
- * written (docs/journey.md, Task data). Null when the task is not of that
- * kind, or when the line goes on after the whitespace with anything but
- * spaces and tabs, which is read by the line (see `findJourneyKeptLines`).
+ * written (docs/journey.md, Task data). A `#` comment or a directive after the
+ * whitespace touches that character. Null when the task is not of that kind, or
+ * when anything else follows on the line, which is read by the line (see
+ * `findJourneyKeptLines`).
  */
 export function findBlankRemainder(
   source: Source,
@@ -197,7 +200,11 @@ export function findBlankRemainder(
   if (first !== " " && first !== "\t") return null
   let end = start
   while (source.text[end] === " " || source.text[end] === "\t") end++
-  return isAtLineEnd(source, end) ? { start, end: start + 1 } : null
+  if (isAtLineEnd(source, end)) return { start, end: start + 1 }
+  // A comment or a directive after the whitespace touches the one character.
+  return source.text[end] === "#" || source.text.startsWith("%%{", end)
+    ? { start, end, doc: first }
+    : null
 }
 
 /**
@@ -326,7 +333,7 @@ function countDescriptionBlanks(
  * write the colon touching the description (docs/journey.md, Task data). The
  * whitespace stays after a whitespace character other than a space and a tab,
  * in a description of whitespace only, and in a description that holds a
- * directive.
+ * directive that does not end it.
  */
 function dropDescriptionBlanks(
   source: Source,
@@ -336,6 +343,22 @@ function dropDescriptionBlanks(
   const [from, to] = task.description.range
   const blanks = countDescriptionBlanks(source, task)
   const contentEnd = to - blanks
+  // A directive that ends the name stands like a block comment: one space
+  // before it, except after a keyword, which a space would make a statement,
+  // and the colon touching it (docs/journey.md, Task data).
+  const directive = findClosedDirectiveRangeEndingAt(source, contentEnd)
+  if (directive !== undefined && directive[0] > from) {
+    const before = source.text.slice(from, directive[0])
+    const edits: TextEdit[] = []
+    if (
+      !isSpaceOrTab(before.at(-1)) &&
+      !keywordsThatTakeText.has(toAsciiLowerCase(before))
+    )
+      edits.push({ range: [directive[0], directive[0]], replacement: " " })
+    if (blanks > 0) edits.push({ range: [contentEnd, to], replacement: "" })
+    if (edits.length > 0) replaceInAtoms(source, atoms, edits)
+    return
+  }
   if (
     blanks === 0 ||
     contentEnd === from ||

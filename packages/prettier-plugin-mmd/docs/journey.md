@@ -378,8 +378,16 @@ written.
 A task that is left out of the column keeps the whitespace before its colon
 where it is padding. One space there is left out, and so is one in a section
 where no task of the column has padding, except after a description that holds a
-directive or ends with a whitespace character other than a space or a tab
-(`A\u3000 : 5` with U+3000).
+directive that does not end it, or ends with a whitespace character other than a
+space or a tab (`A\u3000 : 5` with U+3000).
+
+A directive that ends a description stands like a block comment: one space
+before it, and the colon touching it, since the diagram shows no space there
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), so
+`B%%{init: {}}%% : 3` is printed `B %%{init: {}}%%: 3`. After `title` or
+`section` the directive stays touching the word, since a space would make the
+line that statement. A task that keeps its padding before the colon, as above,
+stays as written.
 
 In a journey that declares `white-space`, every task keeps the whitespace before
 its colon as written, whether its section has padding or not, since its CSS may
@@ -387,7 +395,10 @@ draw the whitespace.
 
 [fixture: task-data/description-blank-dropped] [fixture:
 task-data/description-blank-dropped-per-section] [fixture:
-task-data/description-blank-directive-kept] [fixture:
+task-data/description-blank-directive-dropped] [fixture:
+task-data/description-directive-after-keyword] [fixture:
+task-data/whitespace-only-data-mixed-then-comment] [fixture:
+task-data/column-directive-at-description-end-padded-kept] [fixture:
 task-data/description-blank-over-lines-kept] [fixture:
 task-data/colon-touches-description] [fixture:
 task-data/description-padding-aligned] [fixture:
@@ -468,8 +479,11 @@ whitespace was written, and none where it touches (see [Comments](#comments)).
 Data of whitespace only is a task with an empty score and no people, and
 mermaid.js needs a character after the colon: `A: ` is a task, and `A:` is
 rejected. So where the data is spaces and tabs only, one of them stays after the
-colon, the first one as written, and the rest is dropped. Where a comment or a
-directive follows on the line, the line is printed as written, since the
+colon, the first one as written, and the rest is dropped. A comment that starts
+with `#`, or a directive, that follows the spaces and tabs touches the one that
+stays, as `B: # d`, since the diagram does not show how many there are
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where another
+character follows on the line, the line is printed as written, since the
 whitespace is read together with it. A `%%` that starts no directive is data, so
 `A:   %% e` is printed `A: %% e`.
 

@@ -33,7 +33,10 @@ const colonsBySource = new WeakMap<
  * named by one of them has its colon against it: `title:5` is a task, and
  * `title :5` is a title (diagrams/journey.md, The statement context).
  */
-const keywordsThatTakeText: ReadonlySet<string> = new Set(["title", "section"])
+export const keywordsThatTakeText: ReadonlySet<string> = new Set([
+  "title",
+  "section",
+])
 
 /**
  * Where the printer puts the colons of the tasks of a journey: as in a Gantt

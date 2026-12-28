@@ -7078,8 +7078,8 @@ const ganttLineSeparatorExamples: readonly (readonly [
   ],
   [
     "Gantt: a task that stays as written for another reason does not take its section out of the group",
-    "gantt\nsection A\nTask A              :a1, 1d\nPadded name         : %%{init: {}}%%\nTask B long         :a2, 2d\nsection B\nOther               :a3, 1d\n",
-    "gantt\n  section A\n    Task A      : a1, 1d\n    Padded name         : %%{init: {}}%%\n    Task B long : a2, 2d\n  section B\n    Other       : a3, 1d\n",
+    "gantt\nsection A\nTask A              :a1, 1d\nPadded name         : \u00a0\nTask B long         :a2, 2d\nsection B\nOther               :a3, 1d\n",
+    "gantt\n  section A\n    Task A      : a1, 1d\n    Padded name         : \u00a0\n    Task B long : a2, 2d\n  section B\n    Other       : a3, 1d\n",
   ],
   [
     "Gantt: a task that a comment after U+2028 joins to a directive that is not closed, and a section with padding after it",
