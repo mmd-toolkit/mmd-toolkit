@@ -2464,4 +2464,16 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output:
       'agentflow-beta TB\n  A["style:#x"]\n  flow click ""  \nend;C[style:#z];;\n',
   },
+  {
+    name: "agentflow: a label over lines on a line that ends in U+00A0 after a style",
+    input:
+      "agentflow-beta TB\nconnector c [\nT\n]; classDef k fill:red\u00a0\n",
+    output:
+      "agentflow-beta TB\n  connector c [\nT\n]; classDef k fill:red\u00a0\n",
+  },
+  {
+    name: "agentflow: a shape label over lines on a line that ends in U+00A0 after a style",
+    input: "agentflow-beta TB\nA[\nT\n]; classDef c fill:red\u00a0\n",
+    output: "agentflow-beta TB\n  A[\nT\n]; classDef c fill:red\u00a0\n",
+  },
 ]

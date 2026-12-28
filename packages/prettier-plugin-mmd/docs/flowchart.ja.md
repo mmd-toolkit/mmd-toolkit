@@ -2907,11 +2907,19 @@ Prettier は `a();`、空行 3 つ、`b();` を、文の間に空行 1 つで印
 文の中の空行は、
 つなぐ改行と一緒になくなります（[複数行の文](#複数行の文)を参照）。
 `A -->`、空行 2 つ、`B` は、`A --> B` と印字します。
-コメント行の隣では改行が残り、空行の連なりは 1 つになります。
-値の中と、文が書かれたまま残る所では、空行も残します。
+コメント行の隣や自分だけの行にあるディレクティブの隣のように、
+文の部分の間の改行が残る所では、空行の連なりは 1 つになり、
+subgraph の外の `accDescr` の波括弧の中の連なりも 1 つになります。
+書かれたまま印字する文の空行と、
+subgraph の中のブロックのテキストの空行は残します（詳しくは
+[複数行の値](#複数行の値) を参照）。
 
 [fixture: blank-lines/inside-multi-line-statement]
 [fixture: blank-lines/inside-multi-line-statement-beside-comment-line]
+[fixture: blank-lines/inside-values-kept]
+[fixture: blank-lines/inside-text-kept]
+[fixture: blank-lines/inside-statement-as-written-kept]
+[fixture: blank-lines/inside-subgraph-description-kept]
 
 テキストの先頭と末尾、subgraph の先頭と末尾の空行は取り除きます。
 これらの境界は、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
@@ -2922,7 +2930,7 @@ Prettier はブロックの先頭と末尾の空行を除き、
 [fixture: blank-lines/after-frontmatter]
 
 行をまたいで書かれた値（ラベルなど）のテキストの中の空行は、
-値の一部なので残します。
+値の一部なので残します (subgraph の外の `accDescr` の波括弧の中を除きます)。
 空行によって図が変わります。
 `A["x\n\n\n y"]` は `A["x\n\n y"]` と異なって描かれます。
 
@@ -4702,7 +4710,8 @@ flowchart LR
 Prettier は `x = {a : 1}` を `x = { a: 1 };` と印字します。
 
 [fixture: accessibility-lines/tight-colon]
-[fixture: accessibility-lines/spaced-colon]
+[fixture: accessibility-lines/spaced-colon] [fixture:
+accessibility-lines/spaced-colon-after-keyword-before-directive]
 [fixture: accessibility-lines/value-runs-collapsed]
 
 その図種の理由がなければ兄弟の図種に揃えます。

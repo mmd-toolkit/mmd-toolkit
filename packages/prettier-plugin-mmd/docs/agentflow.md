@@ -3599,12 +3599,17 @@ one empty line between two properties of a JavaScript object.
 [fixture: blank-lines/data-block-entry-gap-kept]
 
 The empty lines inside a statement go with the line breaks that are joined:
-`A -->`, two empty lines, and `B` are printed as `A --> B`. Beside a directive
-on a line of its own, where the line break stays, a run of empty lines becomes
-one. In a value, and where the statement stays as written, the empty lines stay.
+`A -->`, two empty lines, and `B` are printed as `A --> B`. Where a line break
+between the parts of a statement stays, as beside a directive on a line of its
+own, a run of empty lines there becomes one. The empty lines inside a text, such
+as a string or the label of a shape, and those of a statement that is printed as
+written, stay; those of an `accDescr` block are as
+[Accessibility](#accessibility) says.
 
 [fixture: blank-lines/inside-multi-line-statement] [fixture:
-blank-lines/inside-multi-line-statement-beside-directive-line]
+blank-lines/inside-multi-line-statement-beside-directive-line] [fixture:
+blank-lines/inside-text-kept] [fixture:
+blank-lines/inside-statement-as-written-kept]
 
 Agentflow comments leave LF and do not consume following blanks; no
 blank-line-pairing divergence applies. Default size branches override ordinary
@@ -4703,6 +4708,13 @@ quotes/heading-title-over-lines-with-a-kept-body] [fixture:
 quotes/labels-after-a-comment-line] [fixture:
 quotes/labels-after-a-directive-line] [fixture:
 quotes/edge-labels-with-two-dashes] [fixture: quotes/edge-labels-with-percent]
+[fixture: quotes/flow-title-over-lines-before-a-written-end] [fixture:
+quotes/label-over-lines-before-a-direction-line] [fixture:
+quotes/connector-title-over-lines-before-a-direction-line] [fixture:
+quotes/flow-title-over-lines-before-a-direction-line] [fixture:
+quotes/label-joined-beside-a-kept-line-break] [test: agentflow: a label over
+lines on a line that ends in U+00A0 after a style] [test: agentflow: a shape
+label over lines on a line that ends in U+00A0 after a style]
 
 In a statement printed as written, a link label that touches the opening or the
 closing arrow keeps its quotes, as in `-- "box"-->`. Without them, a character

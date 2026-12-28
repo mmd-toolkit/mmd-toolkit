@@ -2763,23 +2763,28 @@ colon's spacing for spaces and tabs: it is the colon of a key (step 2 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is), and the table
 there has `accTitle: text`), so it touches the keyword and has one space after
 it. This keeps consistent outer spacing. A run of spaces and tabs inside the
-value of an `accDescr` is printed as one space (see
+value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written. Never join a next-line statement.
-mermaid.js reads the next line as a statement of its own, so joining it would
-put that statement into the title or the description, and what it declares (a
-node, a group, a junction, or an edge) would disappear. Braces after a colon
-remain line text. Where a value has text and no directive stands before its text
-or inside it, and no U+2028 or U+2029 stands inside the text, the directives
-that end it are printed as follows, by what stands before them and after them,
-except where the exclusions listed before item 1 of the [title list](#title)
-apply. A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A,
-U+202F, U+205F, U+3000, and U+FEFF. Where a U+2028 or U+2029 stands before the
-directives and a comment follows the last one, a line to which none of those
-exclusions applies is printed as under item 6 of the title list, and where item
-6 of the title list splits it, none of the items below applies to it. The colon
-touches the keyword, so a gap before it is printed as no gap even where the line
-stays as written:
+but a tab that stands alone in an `accTitle` stays, since the tooltip shows it,
+except before a directive that a U+2028 or a U+2029 cuts.
+
+[fixture: architecture/accessibility-lines/acc-title-single-tab-kept] [fixture:
+architecture/accessibility-lines/acc-title-declared-white-space-runs-collapsed]
+
+Never join a next-line statement. mermaid.js reads the next line as a statement
+of its own, so joining it would put that statement into the title or the
+description, and what it declares (a node, a group, a junction, or an edge)
+would disappear. Braces after a colon remain line text. Where a value has text
+and no directive stands before its text or inside it, and no U+2028 or U+2029
+stands inside the text, the directives that end it are printed as follows, by
+what stands before them and after them, except where the exclusions listed
+before item 1 of the [title list](#title) apply. A wide space is one of U+000B,
+U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF.
+Where a U+2028 or U+2029 stands before the directives and a comment follows the
+last one, a line to which none of those exclusions applies is printed as under
+item 6 of the title list, and where item 6 of the title list splits it, none of
+the items below applies to it. The colon touches the keyword, so a gap before it
+is printed as no gap even where the line stays as written:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no
   directive that is not closed holds a U+2028 or a U+2029, and nothing but
@@ -3586,132 +3591,131 @@ spaces inside a quoted string in an accDescr line, of an architecture diagram]
 before and after it, of an architecture diagram] [test: nothing after the `;`
 that the line rule ignores in an accDescr line, runs before it, of an
 architecture diagram] [test: two touching `;` that the line rule reads in an
-accDescr line, a run before them, of an architecture diagram] [test: released
-output that the document does not state: text after the `;` that the line rule
-ignores in an accTitle line, of an architecture diagram] [test: released output
-that the document does not state: a `;` inside the comment at the end of an
-accTitle line, a gap before the colon, spaces at the end, of an architecture
-diagram] [test: a gap before and after the colon of an accTitle line, nothing
-after the `;` that the line rule ignores, of an architecture diagram] [test:
-U+2028 before a directive that a comment touches, a line follows, in an accTitle
-line of an architecture diagram] [test: U+2028 before a directive that a comment
-touches, the text ends, in an accTitle line of an architecture diagram] [test:
-U+2028 before a directive that a comment follows after spaces, a line follows,
-in an accTitle line of an architecture diagram] [test: U+2028 before a directive
-that a comment follows after spaces, the text ends, in an accTitle line of an
-architecture diagram] [test: U+2029 before a directive that a comment touches, a
-line follows, in an accTitle line of an architecture diagram] [test: U+2029
+accDescr line, a run before them, of an architecture diagram] [test: text after
+the `;` that the line rule ignores in an accTitle line, of an architecture
+diagram] [test: released output that the document does not state: a `;` inside
+the comment at the end of an accTitle line, a gap before the colon, spaces at
+the end, of an architecture diagram] [test: a gap before and after the colon of
+an accTitle line, nothing after the `;` that the line rule ignores, of an
+architecture diagram] [test: U+2028 before a directive that a comment touches, a
+line follows, in an accTitle line of an architecture diagram] [test: U+2028
 before a directive that a comment touches, the text ends, in an accTitle line of
-an architecture diagram] [test: U+2029 before a directive that a comment follows
+an architecture diagram] [test: U+2028 before a directive that a comment follows
 after spaces, a line follows, in an accTitle line of an architecture diagram]
-[test: U+2029 before a directive that a comment follows after spaces, the text
-ends, in an accTitle line of an architecture diagram] [test: U+2028 before a
-directive that a comment touches, a line follows, in an accDescr line of an
-architecture diagram] [test: U+2028 before a directive that a comment touches,
-the text ends, in an accDescr line of an architecture diagram] [test: U+2028
+[test: U+2028 before a directive that a comment follows after spaces, the text
+ends, in an accTitle line of an architecture diagram] [test: U+2029 before a
+directive that a comment touches, a line follows, in an accTitle line of an
+architecture diagram] [test: U+2029 before a directive that a comment touches,
+the text ends, in an accTitle line of an architecture diagram] [test: U+2029
 before a directive that a comment follows after spaces, a line follows, in an
-accDescr line of an architecture diagram] [test: U+2028 before a directive that
-a comment follows after spaces, the text ends, in an accDescr line of an
-architecture diagram] [test: U+2029 before a directive that a comment touches, a
-line follows, in an accDescr line of an architecture diagram] [test: U+2029
+accTitle line of an architecture diagram] [test: U+2029 before a directive that
+a comment follows after spaces, the text ends, in an accTitle line of an
+architecture diagram] [test: U+2028 before a directive that a comment touches, a
+line follows, in an accDescr line of an architecture diagram] [test: U+2028
 before a directive that a comment touches, the text ends, in an accDescr line of
-an architecture diagram] [test: U+2029 before a directive that a comment follows
+an architecture diagram] [test: U+2028 before a directive that a comment follows
 after spaces, a line follows, in an accDescr line of an architecture diagram]
-[test: U+2029 before a directive that a comment follows after spaces, the text
-ends, in an accDescr line of an architecture diagram] [test: a U+2028 inside the
-text, a directive, and a comment after spaces, in an accTitle line of an
-architecture diagram] [test: a U+2028 inside the text, a directive that a
-comment touches, in an accTitle line of an architecture diagram] [test: a U+2029
-inside the text, a directive, and a comment after spaces, in an accDescr line of
-an architecture diagram] [test: a U+2028 inside the text, two directives that
-touch, and a comment after spaces, in an accDescr line of an architecture
-diagram] [test: a wide space before two directives that spaces separate, the
-text ends, in an accTitle line of an architecture diagram] [test: a wide space
-before two directives that spaces separate, the text ends, in an accDescr line
-of an architecture diagram] [test: a wide space before a directive that spaces
-and a comment follow, the text ends, in an accTitle line of an architecture
-diagram] [test: a wide space before a directive that spaces and a comment
-follow, the text ends, in an accDescr line of an architecture diagram] [test: a
-wide space before two directives that touch and a comment that touches the last,
-the text ends, in an accTitle line of an architecture diagram] [test: a wide
-space before two directives that touch and a comment that touches the last, the
-text ends, in an accDescr line of an architecture diagram] [test: a U+2028
-before two directives that touch, the text ends, in an accTitle line of an
-architecture diagram] [test: a U+2028 before two directives that touch, the text
-ends, in an accDescr line of an architecture diagram] [test: a U+2028 before a
-directive that spaces follow, the text ends, in an accTitle line of an
-architecture diagram] [test: a U+2028 before a directive that spaces follow, the
-text ends, in an accDescr line of an architecture diagram] [test: a U+2028
-before two directives that spaces separate, the text ends, in an accTitle line
-of an architecture diagram] [test: a U+2028 before two directives that spaces
+[test: U+2028 before a directive that a comment follows after spaces, the text
+ends, in an accDescr line of an architecture diagram] [test: U+2029 before a
+directive that a comment touches, a line follows, in an accDescr line of an
+architecture diagram] [test: U+2029 before a directive that a comment touches,
+the text ends, in an accDescr line of an architecture diagram] [test: U+2029
+before a directive that a comment follows after spaces, a line follows, in an
+accDescr line of an architecture diagram] [test: U+2029 before a directive that
+a comment follows after spaces, the text ends, in an accDescr line of an
+architecture diagram] [test: a U+2028 inside the text, a directive, and a
+comment after spaces, in an accTitle line of an architecture diagram] [test: a
+U+2028 inside the text, a directive that a comment touches, in an accTitle line
+of an architecture diagram] [test: a U+2029 inside the text, a directive, and a
+comment after spaces, in an accDescr line of an architecture diagram] [test: a
+U+2028 inside the text, two directives that touch, and a comment after spaces,
+in an accDescr line of an architecture diagram] [test: a wide space before two
+directives that spaces separate, the text ends, in an accTitle line of an
+architecture diagram] [test: a wide space before two directives that spaces
 separate, the text ends, in an accDescr line of an architecture diagram] [test:
-a directive that holds a line break, spaces before it, the text ends, in an
-accTitle line of an architecture diagram] [test: a directive that holds a line
-break, spaces before it, the text ends, in an accDescr line of an architecture
-diagram] [test: a directive that holds a U+2028, spaces before it, the text
-ends, in an accTitle line of an architecture diagram] [test: a directive that
-holds a U+2028, spaces before it, the text ends, in an accDescr line of an
-architecture diagram] [test: a U+2028 inside the text, spaces before the
-directive, the text ends, in an accTitle line of an architecture diagram] [test:
-a U+2028 inside the text, spaces before the directive, the text ends, in an
-accDescr line of an architecture diagram] [test: a value of directives only,
-spaces after the directive, the text ends, in an accTitle line of an
-architecture diagram] [test: a value of directives only, spaces after the
+a wide space before a directive that spaces and a comment follow, the text ends,
+in an accTitle line of an architecture diagram] [test: a wide space before a
+directive that spaces and a comment follow, the text ends, in an accDescr line
+of an architecture diagram] [test: a wide space before two directives that touch
+and a comment that touches the last, the text ends, in an accTitle line of an
+architecture diagram] [test: a wide space before two directives that touch and a
+comment that touches the last, the text ends, in an accDescr line of an
+architecture diagram] [test: a U+2028 before two directives that touch, the text
+ends, in an accTitle line of an architecture diagram] [test: a U+2028 before two
+directives that touch, the text ends, in an accDescr line of an architecture
+diagram] [test: a U+2028 before a directive that spaces follow, the text ends,
+in an accTitle line of an architecture diagram] [test: a U+2028 before a
+directive that spaces follow, the text ends, in an accDescr line of an
+architecture diagram] [test: a U+2028 before two directives that spaces
+separate, the text ends, in an accTitle line of an architecture diagram] [test:
+a U+2028 before two directives that spaces separate, the text ends, in an
+accDescr line of an architecture diagram] [test: a directive that holds a line
+break, spaces before it, the text ends, in an accTitle line of an architecture
+diagram] [test: a directive that holds a line break, spaces before it, the text
+ends, in an accDescr line of an architecture diagram] [test: a directive that
+holds a U+2028, spaces before it, the text ends, in an accTitle line of an
+architecture diagram] [test: a directive that holds a U+2028, spaces before it,
+the text ends, in an accDescr line of an architecture diagram] [test: a U+2028
+inside the text, spaces before the directive, the text ends, in an accTitle line
+of an architecture diagram] [test: a U+2028 inside the text, spaces before the
 directive, the text ends, in an accDescr line of an architecture diagram] [test:
-a directive inside the text, spaces before and after the last directive, the
-text ends, in an accTitle line of an architecture diagram] [test: a directive
-inside the text, spaces before and after the last directive, the text ends, in
-an accDescr line of an architecture diagram] [test: a `;` in the text, spaces
-before the directive, the text ends, in an accTitle line of an architecture
-diagram] [test: a `;` in the text, spaces before the directive, the text ends,
-in an accDescr line of an architecture diagram] [test: a `;` in the text, spaces
-between two directives, the text ends, in an accTitle line of an architecture
-diagram] [test: a `;` in the text, spaces between two directives, the text ends,
-in an accDescr line of an architecture diagram] [test: a `;` between two
-directives, spaces around it, the text ends, in an accTitle line of an
-architecture diagram] [test: a `;` between two directives, spaces around it, the
-text ends, in an accDescr line of an architecture diagram] [test: a `;` after
-the last directive, the text ends, in an accTitle line of an architecture
-diagram] [test: a `;` after the last directive, the text ends, in an accDescr
-line of an architecture diagram] [test: a U+2028 before a directive that spaces
-and a comment follow, the text ends, in an accTitle line of an architecture
-diagram] [test: a U+2028 before a directive that spaces and a comment follow, a
-comment line follows, in an accTitle line of an architecture diagram] [test: a
-U+2028 before a directive that spaces and a comment follow, an empty line
-follows, in an accTitle line of an architecture diagram] [test: a U+2028 before
-a directive that spaces and a comment follow, a line of whitespace follows, in
-an accTitle line of an architecture diagram] [test: a U+2028 before a directive
-that spaces and a comment follow, a directive line follows, in an accTitle line
-of an architecture diagram] [test: a U+2028 before a directive that spaces and a
-comment follow, a comment line and a statement follow, in an accTitle line of an
-architecture diagram] [test: a U+2028 before a directive that spaces and a
-comment follow, an empty line and a statement follow, in an accTitle line of an
-architecture diagram] [test: a U+2028 before a directive that spaces and a
-comment follow, the text ends, in an accDescr line of an architecture diagram]
-[test: a U+2028 before a directive that spaces and a comment follow, a comment
-line follows, in an accDescr line of an architecture diagram] [test: a U+2028
-before a directive that spaces and a comment follow, an empty line follows, in
+a value of directives only, spaces after the directive, the text ends, in an
+accTitle line of an architecture diagram] [test: a value of directives only,
+spaces after the directive, the text ends, in an accDescr line of an
+architecture diagram] [test: a directive inside the text, spaces before and
+after the last directive, the text ends, in an accTitle line of an architecture
+diagram] [test: a directive inside the text, spaces before and after the last
+directive, the text ends, in an accDescr line of an architecture diagram] [test:
+a `;` in the text, spaces before the directive, the text ends, in an accTitle
+line of an architecture diagram] [test: a `;` in the text, spaces before the
+directive, the text ends, in an accDescr line of an architecture diagram] [test:
+a `;` in the text, spaces between two directives, the text ends, in an accTitle
+line of an architecture diagram] [test: a `;` in the text, spaces between two
+directives, the text ends, in an accDescr line of an architecture diagram]
+[test: a `;` between two directives, spaces around it, the text ends, in an
+accTitle line of an architecture diagram] [test: a `;` between two directives,
+spaces around it, the text ends, in an accDescr line of an architecture diagram]
+[test: a `;` after the last directive, the text ends, in an accTitle line of an
+architecture diagram] [test: a `;` after the last directive, the text ends, in
 an accDescr line of an architecture diagram] [test: a U+2028 before a directive
-that spaces and a comment follow, a line of whitespace follows, in an accDescr
-line of an architecture diagram] [test: a U+2028 before a directive that spaces
-and a comment follow, a directive line follows, in an accDescr line of an
+that spaces and a comment follow, the text ends, in an accTitle line of an
 architecture diagram] [test: a U+2028 before a directive that spaces and a
-comment follow, a comment line and a statement follow, in an accDescr line of an
+comment follow, a comment line follows, in an accTitle line of an architecture
+diagram] [test: a U+2028 before a directive that spaces and a comment follow, an
+empty line follows, in an accTitle line of an architecture diagram] [test: a
+U+2028 before a directive that spaces and a comment follow, a line of whitespace
+follows, in an accTitle line of an architecture diagram] [test: a U+2028 before
+a directive that spaces and a comment follow, a directive line follows, in an
+accTitle line of an architecture diagram] [test: a U+2028 before a directive
+that spaces and a comment follow, a comment line and a statement follow, in an
+accTitle line of an architecture diagram] [test: a U+2028 before a directive
+that spaces and a comment follow, an empty line and a statement follow, in an
+accTitle line of an architecture diagram] [test: a U+2028 before a directive
+that spaces and a comment follow, the text ends, in an accDescr line of an
 architecture diagram] [test: a U+2028 before a directive that spaces and a
-comment follow, an empty line and a statement follow, in an accDescr line of an
-architecture diagram] [test: a U+2028 before two directives that a wide space
-separates, a comment after them, the text ends, in an accTitle line of an
-architecture diagram] [test: a U+2028 before two directives that a wide space
-separates, a comment after them, a comment line follows, in an accTitle line of
-an architecture diagram] [test: a U+2028 before two directives that a wide space
-separates, a comment after them, an empty line follows, in an accTitle line of
-an architecture diagram] [test: a U+2028 before two directives that a wide space
-separates, a comment after them, a line of whitespace follows, in an accTitle
+comment follow, a comment line follows, in an accDescr line of an architecture
+diagram] [test: a U+2028 before a directive that spaces and a comment follow, an
+empty line follows, in an accDescr line of an architecture diagram] [test: a
+U+2028 before a directive that spaces and a comment follow, a line of whitespace
+follows, in an accDescr line of an architecture diagram] [test: a U+2028 before
+a directive that spaces and a comment follow, a directive line follows, in an
+accDescr line of an architecture diagram] [test: a U+2028 before a directive
+that spaces and a comment follow, a comment line and a statement follow, in an
+accDescr line of an architecture diagram] [test: a U+2028 before a directive
+that spaces and a comment follow, an empty line and a statement follow, in an
+accDescr line of an architecture diagram] [test: a U+2028 before two directives
+that a wide space separates, a comment after them, the text ends, in an accTitle
 line of an architecture diagram] [test: a U+2028 before two directives that a
-wide space separates, a comment after them, a directive line follows, in an
+wide space separates, a comment after them, a comment line follows, in an
 accTitle line of an architecture diagram] [test: a U+2028 before two directives
-that a wide space separates, a comment after them, a comment line and a
-statement follow, in an accTitle line of an architecture diagram] [test: a
+that a wide space separates, a comment after them, an empty line follows, in an
+accTitle line of an architecture diagram] [test: a U+2028 before two directives
+that a wide space separates, a comment after them, a line of whitespace follows,
+in an accTitle line of an architecture diagram] [test: a U+2028 before two
+directives that a wide space separates, a comment after them, a directive line
+follows, in an accTitle line of an architecture diagram] [test: a U+2028 before
+two directives that a wide space separates, a comment after them, a comment line
+and a statement follow, in an accTitle line of an architecture diagram] [test: a
 U+2028 before two directives that a wide space separates, a comment after them,
 an empty line and a statement follow, in an accTitle line of an architecture
 diagram] [test: a U+2028 before two directives that a wide space separates, a
@@ -4022,10 +4026,10 @@ or without a space before it, is printed as a line break when a comment follows
 it, with the comment on a line of its own one level deeper so that its separate
 line does not depend on how an editor displays an invisible separator, and as
 one space when only a directive follows it and the `{` stands on a later line,
-with the directive on the line of `accDescr`; a block written with the colon has
-no space there. When a comment follows the directive, the directive and the
-comment stand on a line of their own one level deeper, as the comment does, so
-that their separate line does not depend on how an editor displays an invisible
+with the directive on the line of `accDescr`, as a block written with the colon
+does too. When a comment follows the directive, the directive and the comment
+stand on a line of their own one level deeper, as the comment does, so that
+their separate line does not depend on how an editor displays an invisible
 separator. Where the `{` follows the directive on its line, the line stays as
 written.
 

@@ -261,12 +261,19 @@ export function createFlatHiddenDiagramPrinter<
     // Judge the line without its colon after directives are removed, rather
     // than looking for a style rule in text that mermaid.js may discard.
     // Keeping the line lets the ordinary spelling and body paths retain the
-    // colon together (docs/compatibility.md, The colon after a header).
+    // colon together (docs/compatibility.md, The colon after a header). Where
+    // the statement moves to the next line, a directive that is not closed
+    // takes the line break.
     if (
-      block.continuesOpeningLine &&
       printedColon !== undefined &&
       isAfterUnclosedDirective(source, printedColon.offset) &&
-      !staysApart(opening.doc, block.lines[0].doc)
+      (block.continuesOpeningLine
+        ? !staysApart(opening.doc, block.lines[0].doc)
+        : joinsHeaderWord(
+            source,
+            [opening.doc, "\n", block.lines[0].doc],
+            [first.start, first.end],
+          ))
     )
       return print(
         path,
@@ -673,15 +680,37 @@ function staysApart(header: Doc, line: Doc): boolean {
 
 /**
  * Whether a `;` follows the header word, which starts at `range`, in the
- * printed text once mermaid.js has removed the directives. It removes them
- * twice: first those of the tree, each found by its text, since no mark ends
- * one that is not closed, which also takes the whitespace after it; then what
- * that brings together, as around a nested directive.
+ * printed text once mermaid.js has removed the directives.
  */
 function meetsSemicolon(source: Source, printed: Doc, range: Range): boolean {
+  return textAfterHeaderWord(source, printed, range)?.startsWith(";") === true
+}
+
+/**
+ * Whether the header word, which starts at `range`, joins the text after it in
+ * the printed text once mermaid.js has removed the directives.
+ */
+function joinsHeaderWord(source: Source, printed: Doc, range: Range): boolean {
+  const next = textAfterHeaderWord(source, printed, range)?.charAt(0)
+  return next !== undefined && next !== "" && !isWhitespace(next)
+}
+
+/**
+ * What follows the header word, which starts at `range`, in the printed text
+ * once mermaid.js has removed the directives, or undefined where the text does
+ * not start with the word. It removes them twice: first those of the tree, each
+ * found by its text, since no mark ends one that is not closed, which also
+ * takes the whitespace after it; then what that brings together, as around a
+ * nested directive.
+ */
+function textAfterHeaderWord(
+  source: Source,
+  printed: Doc,
+  range: Range,
+): string | undefined {
   const word = source.text.slice(...range)
   const text = printDoc(printed)
-  if (!text.startsWith(word)) return false
+  if (!text.startsWith(word)) return undefined
   let rest = text.slice(word.length)
   let from = 0
   for (const directive of source.root.directives) {
@@ -701,7 +730,7 @@ function meetsSemicolon(source: Source, printed: Doc, range: Range): boolean {
     rest = rest.slice(0, found) + rest.slice(end)
     from = found
   }
-  return textBesideDirectives(rest).startsWith(";")
+  return textBesideDirectives(rest)
 }
 
 /** The printed text on lines of any width. */

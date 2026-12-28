@@ -408,6 +408,10 @@
   `a - satisfies -> title`, `%%{y}%%` made mermaid.js reject the formatted
   diagram.
 
+  > **NOTE:**\
+  > Overturned in the next release: such a line is indented again where an empty
+  > line stands before it.
+
 - [#833](https://github.com/mmd-toolkit/mmd-toolkit/pull/833) [`5489add`](https://github.com/mmd-toolkit/mmd-toolkit/commit/5489addd99eddaaaa4285da9be325c1e78eb0a86) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `flowchart`, `swimlane`, and `agentflow-beta` formatting that changed a
   label where an `end` shares its line with other statements:
   `B["style:"];end;C[#x;]` no longer gets a space before `end`.
@@ -2899,6 +2903,11 @@
   > Overturned in 0.11.0: each line of an `eventmodeling` `data` or
   > `note` body keeps its depth beside the others, and the body moves as a
   > whole.
+
+  > **NOTE:**\
+  > Overturned in the next release: the line breaks of a `radar` curve with
+  > comments or directives are joined, except the ones that a comment or a
+  > directive needs.
 
 ### Patch Changes
 

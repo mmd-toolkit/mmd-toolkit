@@ -459,7 +459,7 @@ export function layoutTreeviewStatement(
             { start: keyword.range[0], end: keyword.range[1] },
             { start: brace.range[0], end },
           ],
-          rules: new Map(),
+          rules: new Map([[brace.range[0], "space"]]),
           outdented: new Set(),
           lineBreaks: "kept",
           joinedBefore: gapKeepsLineBreak(
