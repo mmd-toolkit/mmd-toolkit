@@ -3495,21 +3495,21 @@ mermaid.js がその行を読む前に取り除くので、改行の後の行と
 ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c` は、
 `# c` と `%%{x}%% %% c` の 2 行に印字します。
-`%%` コメント行と、その前のディレクティブを飛ばした次の行が、
-次のどれかのときに、このように印字します。
-空行か文書の終わりのとき、閉じたディレクティブだけを持つとき、
-それらの後に `#` コメントがあるときです。
-複合状態の外では、その `#` コメントが方向の行を持たないときに限ります。
-方向の行は、ディレクティブを除いて読んで、`direction` の後に `TB`、`BT`、`RL`、
-`LR` のどれかがあるか、`direction` で行が終わるものです。
-それ以外は、行を書かれたまま残します。
+`%%` コメント行と、その前のディレクティブを飛ばした次の行に、文、`#` コメント、
+ディレクティブのどれかがあり、空行を挟まないときは、行を書かれたまま残します。
 mermaid.js は `%%` コメントを改行ごと取り除くので、
 そこにある文は `#` コメントの一部で、
-2 行に分けると mermaid.js が読む文になります。
-複合状態の外で、そこにある方向の行を持つ `#` コメントは、
-分けると方向の行として読まれます（詳しくは
+2 行に分けると mermaid.js が読む文になります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください）。
+ただし、行の先頭の `#` コメントでは、次の 2 つの場合に分けて印字します。
+行の先頭とは、前に空白とディレクティブしかないことです。
+次の行が、大文字小文字を問わず `direction` を持たず、`;`、`%%`、U+2028、
+U+2029 のどれも持たない `#` コメントのときと、
+閉じたディレクティブと空白だけが文書の終わりまで続くときです。
+どちらにも、行を分けた後に mermaid.js が別の読み方をするものはありません。
+上のどれかを持つ `#` コメントは、
+単独の行にすると方向の行や別の文として読まれうるので、残します。
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a node named End]
@@ -3530,10 +3530,24 @@ mermaid.js は `%%` コメントを改行ごと取り除くので、
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with two direction keywords and no value]
 [test: state: a directive, a hash comment line, U+2028, a comment, and a hash comment line after it]
 [test: state: a directive with a line break, a hash comment line, U+2028, a comment, and a hash comment line after it]
+[test: state: a hash comment after a statement and U+2028, a comment, and a hash comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, and a comment]
 [test: state: a hash comment line, U+2028, a directive touching a comment]
 [test: state: a hash comment line, U+2028, a directive, a tab, and a comment]
 [test: state: a hash comment line, U+2029, a directive, two spaces, and a comment]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that holds direction in mixed case]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that holds a semicolon]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that holds a percent mark pair]
+[test: state: a hash comment line, U+2028, a comment, and a directive before a hash comment line]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that holds U+2028]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that holds U+2029]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line with a direction before a comment line]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that the line rule reads]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that a directive that is not closed parts]
+[test: state: a hash comment line, U+2028, a comment, and an empty line, a comment line, and a statement]
+[test: state: a hash comment line, U+2028, a comment, and directive lines and an empty line at the end of the text]
+[test: state: a hash comment line, U+2029, a comment, and a hash comment line after it]
+[test: state: a statement and a hash comment, U+2028, a comment, and a hash comment line after it]
 
 トークン、コメント、ディレクティブの中の U+2028 と U+2029 は残します。
 その文字が `:`、`:::`、`[`、`"` の前にあるときは、行のほかの隙間を、

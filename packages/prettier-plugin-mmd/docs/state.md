@@ -3263,16 +3263,19 @@ so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`
 comment that follow the character before it reads that line, so they are printed
 as on a line after a line feed, with one space between them, also where they
 were written touching: `# c`, U+2028, `%%{x}%%`, two spaces, and `%% c` print
-`# c` and `%%{x}%% %% c` on two lines. They are printed so where the line after
-the `%%` comment lines and the directives before them is empty, or the text ends
-there, or that line holds only closed directives, or a `#` comment after them.
-Outside a composite state, that `#` comment holds no direction line, which is
-`direction` before `TB`, `BT`, `RL`, or `LR`, or at the end of the line, read
-without its directives. Elsewhere the line stays as written. mermaid.js removes
-the `%%` comment with its line break, so a statement there is a part of the `#`
-comment, and with the line split in two it would be read; outside a composite
-state, a `#` comment there with a direction line would be read as that line (see
+`# c` and `%%{x}%% %% c` on two lines. The line stays as written where, after
+the `%%` comment lines and the directives before them, the next line holds a
+statement, a `#` comment, or a directive, with no empty line between. A
+statement there is a part of the `#` comment, since mermaid.js removes the `%%`
+comment with its line break, so with the line split in two it would be read (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Two such lines are printed apart all the same, where the `#` comment stands at
+the start of its line, after whitespace and directives at most: where that next
+line is a `#` comment that holds no `direction` in any case, no `;`, no `%%`,
+and no U+2028 or U+2029, and where nothing but closed directives and whitespace
+follows to the end of the text. There is nothing in them that mermaid.js could
+read another way once the lines are apart. A `#` comment that holds one of those
+could be read as a direction line or another statement on a line of its own.
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
 and a comment line after it] [test: state: a hash comment line, U+2028, a
@@ -3302,13 +3305,32 @@ comment line, U+2028, a directive, two spaces, a comment, and a hash comment
 line with a direction that a directive parts] [test: state: a hash comment line,
 U+2028, a directive, two spaces, a comment, and a hash comment line with two
 direction keywords and no value] [test: state: a directive, a hash comment line,
-U+2028, a comment, and a hash comment line after it] [test: state: a directive
-with a line break, a hash comment line, U+2028, a comment, and a hash comment
-line after it] [test: state: a hash comment line, U+2028, a directive, two
-spaces, and a comment] [test: state: a hash comment line, U+2028, a directive
-touching a comment] [test: state: a hash comment line, U+2028, a directive, a
-tab, and a comment] [test: state: a hash comment line, U+2029, a directive, two
-spaces, and a comment]
+U+2028, a comment, and a hash comment line after it] [test: state: a hash
+comment after a statement and U+2028, a comment, and a hash comment line after
+it] [test: state: a directive with a line break, a hash comment line, U+2028, a
+comment, and a hash comment line after it] [test: state: a hash comment line,
+U+2028, a directive, two spaces, and a comment] [test: state: a hash comment
+line, U+2028, a directive touching a comment] [test: state: a hash comment line,
+U+2028, a directive, a tab, and a comment] [test: state: a hash comment line,
+U+2029, a directive, two spaces, and a comment] [test: state: a hash comment
+line, U+2028, a comment, and a hash comment line that holds direction in mixed
+case] [test: state: a hash comment line, U+2028, a comment, and a hash comment
+line that holds a semicolon] [test: state: a hash comment line, U+2028, a
+comment, and a hash comment line that holds a percent mark pair] [test: state: a
+hash comment line, U+2028, a comment, and a directive before a hash comment
+line] [test: state: a hash comment line, U+2028, a comment, and a hash comment
+line that holds U+2028] [test: state: a hash comment line, U+2028, a comment,
+and a hash comment line that holds U+2029] [test: state: a hash comment line,
+U+2028, a comment, and a hash comment line with a direction before a comment
+line] [test: state: a hash comment line, U+2028, a comment, and a hash comment
+line that the line rule reads] [test: state: a hash comment line, U+2028, a
+comment, and a hash comment line that a directive that is not closed parts]
+[test: state: a hash comment line, U+2028, a comment, and an empty line, a
+comment line, and a statement] [test: state: a hash comment line, U+2028, a
+comment, and directive lines and an empty line at the end of the text] [test:
+state: a hash comment line, U+2029, a comment, and a hash comment line after it]
+[test: state: a statement and a hash comment, U+2028, a comment, and a hash
+comment line after it]
 
 A U+2028 or U+2029 inside a token, a comment, or a directive stays. Where it
 stands before a `:`, a `:::`, a `[`, or a `"`, the other gaps of its line are

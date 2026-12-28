@@ -3,7 +3,9 @@
 ---
 
 Print a `%%` comment that follows U+2028 or U+2029 on a `#` comment line of a
-state diagram on a line of its own where the next line holds no statement:
-`# c`, U+2028, `%% c`, and `# d` below become three lines. Earlier versions kept
-these lines as written so that no statement could leave the `#` comment, which
-left an invisible character where no statement follows.
+`state` diagram on a line of its own where that cannot change what mermaid.js
+reads: `# c`, U+2028, `%% c`, with `# d` on the next line, becomes three lines.
+Earlier releases kept these lines as written so that no statement could leave
+the `#` comment, but that left an invisible character where no statement
+follows. They are now printed apart there, and a statement on the next line
+still keeps them as written.

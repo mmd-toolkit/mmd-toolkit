@@ -170,7 +170,9 @@ export interface JoiningRegion {
    * Whether the lexer reads anything after the region, wherever it stands, to be
    * joined to what comes before (see `findReadEnd`). False also where an empty
    * line follows the region in a diagram type that gives the comment line a line
-   * of its own there (see `diagramBodiesWithOwnCommentLines`).
+   * of its own there (see `diagramBodiesWithOwnCommentLines`), and where what
+   * follows can stand apart from a `#` comment of a state diagram (see
+   * `splitAfterHashComments`).
    * `findCommentRegions` decides it next to `joinsText`, which looks only at
    * the line right after the region.
    */
@@ -615,6 +617,7 @@ function joinCommentFragments(
   text: string,
   root: Root,
   directiveRanges: readonly Range[],
+  apart: ReadonlySet<Comment>,
 ): TriviaComment[] {
   const { comments } = root
 
@@ -641,13 +644,8 @@ function joinCommentFragments(
 
   const joined: TriviaComment[] = []
   for (const [index, comment] of comments.entries()) {
-    if (
-      comment.mark !== null ||
-      // What a `#` comment of a state diagram reads on the next line can stand
-      // on a line of its own, where that line holds no statement.
-      (root.body.type === "StateDiagram" &&
-        holdsNoStateStatement(text, root, comment.range[0]))
-    ) {
+    // What stands after comment lines that join nothing is not joined either.
+    if (comment.mark !== null || apart.has(comments[index - 1])) {
       joined.push(toTriviaComment(comment))
       continue
     }
@@ -986,6 +984,11 @@ export function commentWithoutDirectives(
 interface CommentRegions {
   readonly all: readonly Range[]
   readonly joining: readonly JoiningRegion[]
+  /**
+   * The comment lines after a `#` comment that join nothing, since what follows
+   * them can stand apart from that comment (see `splitAfterHashComments`).
+   */
+  readonly apart: ReadonlySet<Comment>
 }
 
 /**
@@ -1340,128 +1343,88 @@ function findCommentRegions(
         joinsText: next.joinsText,
       }
   }
+  const apart = new Set<Comment>()
   if (root.body.type === "StateDiagram") splitAfterHashComments(joining)
-  return { all, joining }
+  return { all, joining, apart }
 
   /**
    * A `#` comment is read to the next line feed, so the regions that touch
-   * after one join the next line to it. Where that line holds no text, or a
-   * `#` comment with no direction line, mermaid.js reads the same with the
-   * lines apart, and the comment lines join nothing (docs/state.md, Line
-   * separators).
+   * after one join the next line to it. Where the lines can stand apart, the
+   * comment lines join nothing (docs/state.md, Line separators).
    */
   function splitAfterHashComments(found: JoiningRegion[]) {
+    // Where only closed directives and whitespace follow to the end of the text.
+    const readEnd = findReadEnd(
+      text,
+      root.directives
+        .filter((directive) => directive.closed)
+        .map((directive) => directive.range),
+      false,
+    )
     for (let first = 0; first < found.length;) {
       let last = first
       while (found[last + 1]?.start === found[last].end) last++
-      const { start } = found[first]
-      // A line feed inside a directive ends no line that mermaid.js reads.
-      let lineStart = text.lastIndexOf("\n", start - 1) + 1
-      while (lineStart > 0 && isInDirective(lineStart - 1))
-        lineStart = text.lastIndexOf("\n", lineStart - 2) + 1
+      const { comment, start } = found[first]
+      const before =
+        root.comments[
+          findFirstIndex(
+            root.comments,
+            (other) => other.range[0] >= comment.range[0],
+          ) - 1
+        ]
       if (
-        readStateLine(text, root, lineStart).trimStart().startsWith("#") &&
-        holdsNoStateStatement(text, root, found[last].end)
+        before?.mark === "#" &&
+        // Nothing but whitespace and directives stands before it on its line,
+        // which a U+2028 or U+2029 does not end, and after it before the
+        // comment lines.
+        holdsOnlyWhitespaceAndDirectives(
+          text,
+          directiveRanges,
+          Math.max(
+            text.lastIndexOf("\n", before.range[0]),
+            text.lastIndexOf("\r", before.range[0]),
+          ) + 1,
+          before.range[0],
+        ) &&
+        holdsOnlyWhitespaceAndDirectives(
+          text,
+          directiveRanges,
+          before.range[1],
+          start,
+        ) &&
+        canStandApart(found[last].end, readEnd)
       ) {
-        for (let index = first; index <= last; index++)
+        for (let index = first; index <= last; index++) {
           found[index] = { ...found[index], hasTextAfter: false }
+          apart.add(found[index].comment)
+        }
       }
       first = last + 1
     }
   }
-}
 
-/** The directive that starts at `offset`, if one does. */
-function findDirectiveAt(root: Root, offset: number): Directive | undefined {
-  const { directives } = root
-  const found =
-    directives[findFirstIndex(directives, (item) => item.range[1] > offset)]
-  return found?.range[0] === offset ? found : undefined
-}
-
-/**
- * The line from `offset` as mermaid.js reads it, without its closed
- * directives. A directive that is not closed stays in it.
- */
-function readStateLine(text: string, root: Root, offset: number): string {
-  let line = ""
-  let position = offset
-  while (position < text.length && text[position] !== "\n") {
-    const directive = findDirectiveAt(root, position)
-    if (directive?.closed === true) position = directive.range[1]
-    else line += text[position++]
-  }
-  return line
-}
-
-const compositeStatesOfRoot = new WeakMap<Root, readonly Range[]>()
-
-/** Whether `offset` lies in a composite state. */
-function isInCompositeState(root: Root, offset: number): boolean {
-  let ranges = compositeStatesOfRoot.get(root)
-  if (ranges === undefined) {
-    const outermost: Range[] = []
-    traverseNodes(root, {
-      enterNode(node) {
-        if (
-          (node.type === "StateCompositeStatement" ||
-            node.type === "StateAliasDefinitionStatement") &&
-          node.body !== null &&
-          node.range[0] >= (outermost.at(-1)?.[1] ?? 0)
-        )
-          outermost.push(node.range)
-      },
-      leaveNode() {
-        // Nothing is done on the way out.
-      },
-    })
-    ranges = outermost
-    compositeStatesOfRoot.set(root, ranges)
-  }
-  return findCoveringRange(ranges, offset) !== undefined
-}
-
-/**
- * Whether the line at `offset` of a state diagram holds nothing but closed
- * directives and whitespace, or a `#` comment after them that mermaid.js reads
- * as a comment on a line of its own: in a composite state every one, and
- * elsewhere one with no direction line.
- */
-function holdsNoStateStatement(
-  text: string,
-  root: Root,
-  offset: number,
-): boolean {
-  const line = readStateLine(text, root, offset).trimStart()
-  return (
-    line === "" ||
-    (line.startsWith("#") &&
-      (isInCompositeState(root, offset) ||
-        !holdsStateDirection(line.toLowerCase())))
-  )
-}
-
-/**
- * Whether the lower-case `line` holds `direction` before a value of a
- * direction line, or before the end of the line, where the value can follow.
- */
-function holdsStateDirection(line: string): boolean {
-  const keyword = "direction"
-  for (
-    let at = line.indexOf(keyword);
-    at !== -1;
-    at = line.indexOf(keyword, at + 1)
-  ) {
-    const after = line.slice(at + keyword.length)
-    const rest = after.trimStart()
+  /**
+   * Whether what starts at `offset`, the start of a line, can stand apart from
+   * a `#` comment: a `#` comment with no `direction`, `;`, `%%`, U+2028, or
+   * U+2029, or nothing but closed directives and whitespace up to the end of
+   * the text. A line that holds one of them could be read as a direction line or
+   * another statement once it is apart.
+   */
+  function canStandApart(offset: number, readEnd: number): boolean {
+    const lineFeed = text.indexOf("\n", offset)
+    const line = text
+      .slice(offset, lineFeed < 0 ? text.length : lineFeed)
+      .trimStart()
+      .toLowerCase()
     if (
-      rest === "" ||
-      (rest !== after &&
-        ["tb", "bt", "rl", "lr"].some((value) => rest.startsWith(value)))
+      line.startsWith("#") &&
+      ["direction", ";", "%%", "\u2028", "\u2029"].every(
+        (word) => !line.includes(word),
+      )
     )
       return true
+    return readEnd <= offset
   }
-  return false
 }
 
 /**
@@ -1565,11 +1528,16 @@ export function createSource(
     extendDirective(text, token, root.directives),
   )
   const directiveRanges = extendedDirectives.map((directive) => directive.range)
-  const comments = joinCommentFragments(text, root, directiveRanges)
-  const commentRanges = comments.map((comment) => comment.range)
   const commentRegions: CommentRegions = keepsCommentLines
-    ? { all: [], joining: [] }
+    ? { all: [], joining: [], apart: new Set() }
     : findCommentRegions(text, root, directiveRanges)
+  const comments = joinCommentFragments(
+    text,
+    root,
+    directiveRanges,
+    commentRegions.apart,
+  )
+  const commentRanges = comments.map((comment) => comment.range)
   const joiningRegions = commentRegions.joining
   const ignoredSemicolons = new Set(
     root.tokens
