@@ -32,6 +32,7 @@ import {
 import { alignColon } from "./colon-columns.ts"
 import { keywordsThatTakeText } from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
+import { trimBlanksEnd } from "./padded-text.ts"
 import { semicolonTailEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
@@ -356,8 +357,7 @@ function dropDescriptionBlanks(
   while (end > from && isSpaceOrTab(source.text[end - 1])) end--
   let directive = findClosedDirectiveRangeEndingAt(source, end)
   if (directive !== undefined && directive[0] > from) {
-    let name = textRead(source, from, nameEnd)
-    while (isSpaceOrTab(name.at(-1))) name = name.slice(0, -1)
+    const name = trimBlanksEnd(textRead(source, from, nameEnd))
     if (keywordsThatTakeText.has(toAsciiLowerCase(name))) return
     const spacings: TextEdit[] =
       end < nameEnd ? [{ range: [end, nameEnd], replacement: "" }] : []
