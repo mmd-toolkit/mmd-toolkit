@@ -3829,12 +3829,16 @@ Prettier は JavaScript のオブジェクトの 2 つのプロパティの間�
 
 文の中の空行は、つなぐ改行と一緒になくなります。
 `A -->`、空行 2 つ、`B` は、`A --> B` と印字します。
-自分だけの行にあるディレクティブの隣では改行が残り、
+自分だけの行にあるディレクティブの隣のように、文の部分の間の改行が残る所では、
 空行の連なりは 1 つになります。
-値の中と、文が書かれたまま残る所では、空行も残します。
+文字列や図形のラベルのようなテキストの中の空行と、
+書かれたまま印字する文の空行は残します。
+`accDescr` の波括弧の中の空行は、[Accessibility](#accessibility) のとおりです。
 
 [fixture: blank-lines/inside-multi-line-statement]
 [fixture: blank-lines/inside-multi-line-statement-beside-directive-line]
+[fixture: blank-lines/inside-text-kept]
+[fixture: blank-lines/inside-statement-as-written-kept]
 
 agentflowのコメントはLFを残し、後続の空行を取りません。
 空行の対応付けの既知の差異は適用しません。
@@ -5012,6 +5016,14 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
 [fixture: quotes/edge-labels-with-percent]
+[fixture: quotes/flow-title-over-lines-before-a-written-end]
+[fixture: quotes/label-over-lines-before-a-direction-line]
+[fixture: quotes/connector-title-over-lines-before-a-direction-line]
+[fixture: quotes/flow-title-over-lines-before-a-direction-line]
+[fixture: quotes/label-joined-beside-a-kept-line-break]
+[test: agentflow: a label over lines on a line that ends in U+00A0 after a
+style] [test: agentflow: a shape
+label over lines on a line that ends in U+00A0 after a style]
 
 書かれたまま印字する文では、`-- "box"-->` のように、
 リンクのラベルが開き矢印か閉じ矢印に接していれば、引用符を残します。
