@@ -9,6 +9,7 @@ import {
   printAbsentItems,
   readGap,
   beforeLineBreak,
+  keepsCommentSpacing,
 } from "./gap.ts"
 import {
   findKeptBreaks,
@@ -131,6 +132,15 @@ export interface AtomLayout {
   readonly atoms: readonly Atom[]
   /** Rules by the start of the atom after the gap. */
   readonly rules: ReadonlyMap<number, GapRule>
+  /**
+   * Whether the comments between two atoms of one line have a space before and
+   * after them, by the start of the second atom. Without an entry, each side
+   * keeps what the gap says.
+   */
+  readonly commentSpaces?: ReadonlyMap<
+    number,
+    readonly [before: boolean, after: boolean | undefined]
+  >
   /**
    * The starts of the atoms whose line, when the source breaks the line
    * before them, starts at the indentation of the statement rather than one
@@ -664,11 +674,30 @@ export function printAtoms(
         } else {
           current = [withTrailing(current, gap.trailing)]
           if (gap.leading !== null) {
-            const spaced =
+            const sides =
               gap.trailing === null
+                ? layout.commentSpaces?.get(atom.start)
+                : undefined
+            // Each side is asked on its own: the line rule can read at one
+            // end of the gap and not at the other.
+            const before =
+              sides === undefined || keepsCommentSpacing(source, previous.end)
+                ? undefined
+                : sides[0]
+            const after =
+              sides === undefined || keepsCommentSpacing(source, atom.start)
+                ? undefined
+                : sides[1]
+            const spaced =
+              before ??
+              (gap.trailing === null
                 ? gap.leading.spaceBefore
-                : gap.trailing.spaceAfter
-            current = [current, spaced ? " " : "", withLeading(gap.leading, "")]
+                : gap.trailing.spaceAfter)
+            const leading =
+              after === undefined
+                ? gap.leading
+                : { ...gap.leading, spaceAfter: after }
+            current = [current, spaced ? " " : "", withLeading(leading, "")]
           }
         }
       }

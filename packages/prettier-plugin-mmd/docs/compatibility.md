@@ -15502,21 +15502,24 @@ cynefin header is a comment that holds a U+2028 or a U+2029, with the directives
 that are not closed left out: 11.16.1 and 11.17.2 reject that header without the
 colon (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-So before another comment or a closed directive it is removed, as after a header
-without a directive. In a cynefin diagram a comment that touches that closed
-directive gets one space before it, as [Comments](./cynefin.md#comments) says:
-`cynefin-beta%%{x y:%%{a}%%%% c` is printed `cynefin-beta%%{x y%%{a}%% %% c`. A
-directive that is closed between the keyword and the colon does not keep it.
-Where only directives follow, the directive then ends the line, so one space
-stands before it
+So these three cases do not keep it before another comment or a closed
+directive: unless one of the two cases below keeps it, it is removed there, as
+after a header without a directive. In a cynefin diagram a comment that touches
+that closed directive gets one space before it, as
+[Comments](./cynefin.md#comments) says: `cynefin-beta%%{x y:%%{a}%%%% c` is
+printed `cynefin-beta%%{x y%%{a}%% %% c`. A directive that is closed between the
+keyword and the colon does not keep it. Where only directives follow, the
+directive then ends the line, so one space stands before it
 ([Directives at the end of a line](#directives-at-the-end-of-a-line)):
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%` and
-`radar-beta%%{x}%%:` is printed `radar-beta %%{x}%%`. Where nothing but blank
-lines follows a directive that is not closed, or the text ends, the colon is
-removed: `radar-beta:%%{x y` is printed `radar-beta%%{x y`. A bare `radar-beta`
-header must end before `%%`, specification whitespace, or the end of the text.
-Removing the colon before a touching hidden YAML block would put `---` against
-that bare header, which every version that counts rejects (see
+`radar-beta%%{x}%%:` is printed `radar-beta %%{x}%%`. A closed directive that
+follows one that is not closed takes the space too: `cynefin-beta%%{x y%%{a}%%:`
+is printed `cynefin-beta%%{x y %%{a}%%`. Where nothing but blank lines follows a
+directive that is not closed, or the text ends, the colon is removed:
+`radar-beta:%%{x y` is printed `radar-beta%%{x y`. A bare `radar-beta` header
+must end before `%%`, specification whitespace, or the end of the text. Removing
+the colon before a touching hidden YAML block would put `---` against that bare
+header, which every version that counts rejects (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 so the colon stays. A radar header with spaces or tabs before a closed
 directive, before the colon, or on both sides is printed the same way:
@@ -15552,7 +15555,10 @@ directive does not count as a gap. mermaid.js also removes the whitespace after
 an unclosed directive.
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed,
 and neither are `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
-`"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. A space or tab
+`"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. Nor are
+`cynefin-beta%%{x y:%%{z w%%{wrap}%%complex "style:"accDescr{# d}` and
+`radar-beta%%{x y:%%{z w%%{wrap}%%axis A`, whose statement would move to the
+next line, where the unclosed directive takes the line break. A space or tab
 before the unclosed directive keeps the words apart, so
 `radar-beta %%{x y:%%{wrap}%%axis a["classDef:#x;;"]` loses its colon. A
 directive printed on the next line also leaves a line break between the words:
@@ -15579,6 +15585,16 @@ printed with `cynefin-beta %%{x y %%{wrap}%%complex "A;"`. The whitespace after
 a directive that is not closed is printed as written, and no space is added to
 it before the next directive.
 
+[fixture: cynefin/header/colon-after-unclosed-and-closed-directives-removed]
+[fixture:
+cynefin/header/colon-at-end-after-unclosed-and-closed-directives-removed]
+[fixture:
+cynefin/header/colon-after-closed-unclosed-and-closed-directives-removed]
+[fixture:
+cynefin/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
+[fixture: radar/header/colon-after-unclosed-and-closed-directives-removed]
+[fixture:
+radar/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
 [fixture: cynefin/header/colon-before-unclosed-directive-and-statement-removed]
 [fixture:
 cynefin/header/colon-between-unclosed-and-closed-directives-before-statement-removed]
@@ -26314,9 +26330,10 @@ moves with the following unit, except where
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
 it on a line of its own. Common-value intervals override this ordinary
 placement. Comments keep their marks and contents; native line comments include
-LS/PS. A block comment `/*…*/` between two units of a line is printed as
-written. When units split, intervening inline comments and directives move with
-the following unit in source order, except the directives that
+LS/PS. A block comment `/*…*/` between two units of a line has the spaces that
+[Comments](./eventmodeling.md#comments) gives it. When units split, intervening
+inline comments and directives move with the following unit in source order,
+except the directives that
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
 on a line of their own.
 

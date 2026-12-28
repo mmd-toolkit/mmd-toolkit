@@ -2670,6 +2670,15 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [fixture: comments/after-keyword-and-string-values]
 [fixture: comments/after-string-name]
 
+前に空白を足すと、
+mermaid.js の行の規則が無視する `;` が変わる `#` のコメントは、
+接したままにします。
+`a - satisfies -> "style:x"#c;` は書かれたままです。
+`:` と `#` の間に空白が入ると `;` は無視されなくなり、書かれた行を読むどの版も、
+その行を拒否します。
+
+[fixture: comments/touching-comment-with-ignored-semicolon-kept]
+
 引用符のない名前や値の後ろの `#` と `%` はテキストの文字で、
 方向の値の後ろのものは mermaid.js が読まないテキストです。
 どちらもそのまま残します。
