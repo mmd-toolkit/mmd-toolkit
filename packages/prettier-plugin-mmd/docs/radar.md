@@ -362,24 +362,25 @@ directives then fit on one line, as in
 [xychart](./xychart.md#multi-line-statements) and
 [quadrant](./quadrant.md#multi-line-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints a line break
-after a comma, or inside brackets, as it prints a space there. Never add a
-newline before a comma or inside a named entry, where mermaid.js rejects one.
-Keep newlines holding comments, and those around a Root directive on a line of
-its own, and join the others of the same list: `curve t{4,`, `5,`, `%% c`, and
-`6}` on lines of their own are printed `curve t{4, 5,`, `%% c`, and `6}`. A `;`
-outside directives, also one in a label or in a comment, keeps every line break
-of its statement (see [Semicolons](#semicolons)). Ordinary continuation lines
-and comments use two indentation steps, while a separate `}` aligns with the
-line that holds the `{`. A comment takes the rest of its line, so joining the
-next entry onto it would put the entry into the comment.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the entries
-inside the braced list one level deeper than the statement that opens it and the
-separate `}` at the level of that statement, as Prettier prints the lines inside
-a block, with the closing line at the level of the opening line. A comment or
-Root directive line between entries of the same depth stands at their level, as
-Prettier prints a comment line at the level of the lines around it. The line
-break after a Root directive that ends a line is joined, also beside comments
-and other directives (see
+after a comma as it prints a space there. Never add a newline before a comma or
+inside a named entry, where mermaid.js rejects one. Keep newlines holding
+comments, those before a line that starts with a Root directive, and the one
+after a Root directive on a line of its own, and join the others of the same
+list, so that the lines that no comment or directive stands beside are printed
+as in a list without them: `curve t{4,`, `5,`, `%% c`, and `6}` on lines of
+their own are printed `curve t{4, 5,`, `%% c`, and `6}`. A `;` outside
+directives, also one in a label or in a comment, keeps every line break of its
+statement. Ordinary continuation lines and comments use two indentation steps,
+while a separate `}` aligns with the line that holds the `{`. A comment takes
+the rest of its line, so joining the next entry onto it would put the entry into
+the comment. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+entries inside the braced list one level deeper than the statement that opens it
+and the separate `}` at the level of that statement, as Prettier prints the
+lines inside a block, with the closing line at the level of the opening line. A
+comment or Root directive line between entries of the same depth stands at their
+level, as Prettier prints a comment line at the level of the lines around it.
+The line break after a Root directive that ends a line is joined, also beside
+comments and other directives (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
 `curve t{%%{x}%%` with `4}` on the next line is printed `curve t{%%{x}%%4}`.
 Hidden boundaries, value lines and protected semicolon segments remain written,
@@ -4172,8 +4173,9 @@ title and an accessibility line (see the paragraph after the fixtures). Text
 that no part of the layout holds stays as written. A statement over several
 lines whose lines, joined with one space or with nothing, could change which `;`
 the line rule ignores keeps the text of each segment, up to its last kept `;`,
-as written; any other statement over several lines is formatted like one on a
-single line.
+as written; any other statement over several lines keeps its line breaks where a
+`;` stands outside directives, and is otherwise formatted like one on a single
+line.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted] [fixture:

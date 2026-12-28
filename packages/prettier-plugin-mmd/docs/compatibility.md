@@ -25251,8 +25251,8 @@ radar/multi-line-statements/semicolon-terminal-line]
 
 In a list with comments or directives, the breaks beside them stay, but for the
 one after a directive that ends a line with other text before it, and the other
-entry newlines are joined (see
-[Multi-line statements](./radar.md#multi-line-statements)).
+entry newlines are joined, unless a `;` stands in the statement outside its
+directives (see [Multi-line statements](./radar.md#multi-line-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the properties
 of a braced list one level deeper than the statement that opens it and a
 separate closing brace at the level of that statement, as Prettier prints the
