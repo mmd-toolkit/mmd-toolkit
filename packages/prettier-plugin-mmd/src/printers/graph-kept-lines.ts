@@ -513,28 +513,41 @@ const DIRECTION = "direction"
 const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
 
 /**
- * Whether a statement, or a heading, of a flowchart or an agentflow diagram
- * from `start` to `end` keeps its line breaks for a direction text: with its
- * lines joined, its line could be a direction line that mermaid.js does not
- * read now. A direction statement holds one of its own, so it keeps them for a
- * second one (docs/flowchart.md, Multi-line statements).
+ * The line breaks of a flowchart or an agentflow statement, or heading, from
+ * `start` to `end` that a direction text keeps: the last one before each
+ * `direction`. With it joined, the `direction` would be on a line with the text
+ * before, which mermaid.js can read as a direction line, and the other line
+ * breaks do not put it there (docs/flowchart.md, Multi-line statements).
  */
-export function keepsBreaksForDirectionText(
+export function findDirectionTextBreaks(
   source: Source,
   start: number,
   end: number,
-  isDirectionStatement = false,
-): boolean {
+): number[] {
+  const { type } = source.root.body
+  if (type !== "FlowchartDiagram" && type !== "AgentflowDiagram") return []
   const texts = findDirectionTexts(source)
-  const first = findFirstIndex(texts, (text) => text.start >= start)
-  const at = first + (isDirectionStatement ? 1 : 0)
-  return at < texts.length && texts[at].start < end
+  const breaks: number[] = []
+  for (
+    let index = findFirstIndex(texts, (text) => text.start >= start);
+    index < texts.length && texts[index].start < end;
+    index++
+  ) {
+    const { lineBreak } = texts[index]
+    if (lineBreak >= start) breaks.push(lineBreak)
+  }
+  return breaks
 }
 
 /** A `direction` and a value, at their offsets in the source. */
 interface DirectionText {
   readonly start: number
   readonly valueStart: number
+  /**
+   * The line feed before `direction` in the text that mermaid.js reads, or -1
+   * where none is.
+   */
+  readonly lineBreak: number
 }
 
 const directionTextsBySource = new WeakMap<Source, readonly DirectionText[]>()
@@ -558,11 +571,14 @@ function findDirectionTexts(source: Source): readonly DirectionText[] {
       index = text.indexOf(DIRECTION, index + 1)
     ) {
       const valueStart = findDirectionValueStart(text, index + DIRECTION.length)
-      if (valueStart !== -1)
+      if (valueStart !== -1) {
+        const lineFeed = text.lastIndexOf("\n", index)
         texts.push({
           start: offsetOf(index),
           valueStart: offsetOf(valueStart),
+          lineBreak: lineFeed === -1 ? -1 : offsetOf(lineFeed),
         })
+      }
     }
     directionTextsBySource.set(source, (found = texts))
   }

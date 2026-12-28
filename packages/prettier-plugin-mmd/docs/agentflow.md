@@ -1951,13 +1951,15 @@ direction line of the comment (see [Direction](#direction)).
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
 precedes it has one space before it too. The closing pipe stands on a line of
-its own, one level deeper than the arrow (`A -->|x %% c` and `    | B`). Where
-the comment holds a `;`, the characters before it are printed as one space in
-the same way, and the spaces and tabs after the `;` are dropped under
+its own, at the level of the first line of the statement, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for a line that
+closes a bracket (`A -->|x %% c` and `| B`). Where the comment holds a `;`, the
+characters before it are printed as one space in the same way, and the spaces
+and tabs after the `;` are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as in the label of a
 vertex: `A -->|x  %% c;` and two spaces, a line break, and `| B` print
-`A -->|x %% c;` and `| B` one level deeper. Where the label goes on after the
-line break of the comment, the spaces and tabs before the comment stay.
+`A -->|x %% c;` and `| B`. Where the label goes on after the line break of the
+comment, the spaces and tabs before the comment stay.
 
 [fixture: edge-labels/label-comment-ends-label] [fixture:
 edge-labels/label-comment-semicolon-ends-label] [fixture:
@@ -2030,15 +2032,16 @@ spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
 precedes it has one space before it too. A bare label is printed in quotes (see
 [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same)),
-and the closing bracket stands on a line of its own, one level deeper than the
-vertex. Where the comment holds a `;`, the label is not quoted, the characters
-before the comment are printed as one space in the same way, and the spaces and
-tabs after the `;` are dropped under
+and the closing bracket stands on a line of its own, at the level of the first
+line of the statement, as rule 1 gives for a line that closes a bracket. Where
+the comment holds a `;`, the label is not quoted, the characters before the
+comment are printed as one space in the same way, and the spaces and tabs after
+the `;` are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): `A[x  %% c;` and two
-spaces, a line break, and `]` print `A[x %% c;` and `]` one level deeper. Where
-the label goes on after the line break of such a comment, both spaces before it
-stay. Tildes remain content. Shape spellings, entities and HTML remain authored.
-A shape written with brackets is not written as a data block, since
+spaces, a line break, and `]` print `A[x %% c;` and `]`. Where the label goes on
+after the line break of such a comment, both spaces before it stay. Tildes
+remain content. Shape spellings, entities and HTML remain authored. A shape
+written with brackets is not written as a data block, since
 `A@{ shape: circle, label: "x" }` draws another figure than `A(("x"))` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 For example, `&amp;` is not printed `&` (see
@@ -2288,12 +2291,16 @@ metadata-blocks/use-tabs-edge-continuation-moved] [fixture:
 metadata-blocks/use-tabs-directive-continuation-moved] [fixture:
 metadata-blocks/use-tabs-dropped-semicolon-moved]
 
-A block after an arrow's newline moves with its line, which stands one level
-inside the statement. Blocks of a statement that do not touch move each, and
-blocks that touch stay as written, as [Data blocks](./flowchart.md#data-blocks)
-says. The same holds for a `flow` header and a `connector`.
+A line break between an arrow and a block is joined as any other (see
+[Multiline statements and values](#multiline-statements-and-values)). A block on
+a later line of a statement, as after a directive on a line of its own, moves
+with its line, which stands one level inside the statement. Blocks of a
+statement that do not touch move each, and blocks that touch stay as written, as
+[Data blocks](./flowchart.md#data-blocks) says. The same holds for a `flow`
+header and a `connector`.
 
 [fixture: metadata-blocks/later-statement-blocks] [fixture:
+metadata-blocks/block-after-directive-line] [fixture:
 metadata-blocks/adjacent-single-line-after-kept] [fixture:
 metadata-blocks/adjacent-single-line-before-kept] [fixture:
 metadata-blocks/separate-single-line-block-moved] [fixture:
@@ -3582,6 +3589,14 @@ one empty line between two properties of a JavaScript object.
 
 [fixture: blank-lines/data-block-entry-gap-kept]
 
+The empty lines inside a statement go with the line breaks that are joined:
+`A -->`, two empty lines, and `B` are printed as `A --> B`. Where a line break
+stays, as beside a directive on a line of its own, a run of empty lines there
+becomes one.
+
+[fixture: blank-lines/inside-multi-line-statement] [fixture:
+blank-lines/inside-multi-line-statement-beside-directive-line]
+
 Agentflow comments leave LF and do not consume following blanks; no
 blank-line-pairing divergence applies. Default size branches override ordinary
 blank layout.
@@ -4394,6 +4409,8 @@ on one line. The line breaks that stay, and the first column of the lines of a
 
 [fixture: multiline-statements-and-values/direction-line-title-kept] [fixture:
 multiline-statements-and-values/direction-line-label-kept] [fixture:
+multiline-statements-and-values/direction-line-after-direction-joined] [fixture:
+multiline-statements-and-values/callback-name-line-break-kept] [fixture:
 multiline-statements-and-values/click-line-rule-after-id-kept]
 
 Reuse [Multi-line values](./flowchart.md#multi-line-values): later value columns
@@ -4661,15 +4678,19 @@ labels: `A -->|"text"| B` is printed `A -- text --> B` (see
 ends the text there. A `%%` in the label of a link starts no comment, so the
 label loses its quotes all the same: `A -->|"a%%b"| B` is printed
 `A -- a%%b --> B`. The text is put in quotes under the conditions of the title
-of a connector, and a label that is the first unit of its line, as after a
-comment line, a directive on a line of its own, or a U+2028 or U+2029, stays as
-written, since mermaid.js rejects a string there. mermaid.js reads `A["x"]` as a
-string and `A[x]` as a text, and its Db holds the `labelType` `string` for the
-first and `text` for the second, but it draws the same figure (see
+of a connector, and a label that is the first unit of its printed line, as after
+a comment line, a directive on a line of its own, or a U+2028 or U+2029, stays
+as written, since mermaid.js rejects a string there. A label that starts a line
+which is joined to the line before it (see
+[Multiline statements and values](#multiline-statements-and-values)) is printed
+as on one line. mermaid.js reads `A["x"]` as a string and `A[x]` as a text, and
+its Db holds the `labelType` `string` for the first and `text` for the second,
+but it draws the same figure (see
 [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same)).
 
 [fixture: quotes/flow-titles-in-quotes] [fixture: quotes/labels-in-quotes]
-[fixture: quotes/labels-after-a-comment-line] [fixture:
+[fixture: quotes/labels-over-lines] [fixture:
+quotes/labels-after-a-comment-line] [fixture:
 quotes/labels-after-a-directive-line] [fixture:
 quotes/edge-labels-with-two-dashes] [fixture: quotes/edge-labels-with-percent]
 

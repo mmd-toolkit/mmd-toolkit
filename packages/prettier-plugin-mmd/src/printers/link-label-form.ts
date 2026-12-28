@@ -273,7 +273,11 @@ function findStatementBreaks(source: Source, statement: Node): StatementBreaks {
  * statement that is printed as written, or one that is not joined (see
  * `gapKeepsLineBreak`).
  */
-function keepsLineBreak(source: Source, from: number, to: number): boolean {
+export function keepsLineBreak(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
   if (!source.text.slice(from, to).includes("\n")) return false
   for (
     let at = source.text.indexOf("\n", from);

@@ -2873,8 +2873,9 @@ spaces and tabs in the text of `accDescr`, which is printed as one space where
 no directive stands in the text (see [Labels](#labels)). A run inside the text
 of `accTitle` or of a note stays, including the two spaces of a note
 (`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The line
-that stays ends without whitespace; joining regions keep the whole statement as
-written, apart from the part of a block's opening line up to its `{` where
+that stays ends without spaces and tabs; joining regions keep the whole
+statement as written, apart from the part of a block's opening line up to its
+`{` where
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 formats it. No `;` separates statements in a class diagram, and the first line
 of a statement other than a direction statement holds only its keyword, so
