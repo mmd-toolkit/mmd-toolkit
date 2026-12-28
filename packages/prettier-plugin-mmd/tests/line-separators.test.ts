@@ -443,7 +443,7 @@ const examples: readonly (readonly [string, string, string])[] = [
   [
     "style trailing NBSP taken by an unclosed directive",
     "flowchart TD\nstyle A fill:red%%{x y\u00a0",
-    "flowchart TD\n  style A fill: red%%{x y\n",
+    "flowchart TD\n  style A fill: red %%{x y\n",
   ],
   [
     "U+00A0 at the start of a later note row",
@@ -2720,7 +2720,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a `;` before a statement with a direction in a directive, in a flowchart",
     'flowchart TB\nsubgraph S\nB-->click;\u2028C%%{x: "direction LR"}%%\nend\n',
-    'flowchart TB\n  subgraph S\n    B --> click; C%%{x: "direction LR"}%%\n  end\n',
+    'flowchart TB\n  subgraph S\n    B --> click; C %%{x: "direction LR"}%%\n  end\n',
   ],
   [
     "U+2028 after a `;` before a direction line, in an agentflow diagram",
@@ -8408,7 +8408,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: quoted-text-beside-closed-directive-semicolon",
     'mindmap\nRoot[x]%% c;\u2028 Child["a"]%%{a;}%%\n',
-    "mindmap\n  Root[x] %% c;\n    Child[a]%%{a;}%%\n",
+    "mindmap\n  Root[x] %% c;\n    Child[a] %%{a;}%%\n",
   ],
   [
     "mindmap: quoted-text-kept-by-semicolon-after-ls",
@@ -11172,7 +11172,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "the end of a composite block and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend%%{x}%%\u2028%% c\n",
-    "block-beta\n  block: G\n    b\n  end%%{x}%%\n  %% c\n",
+    "block-beta\n  block: G\n    b\n  end %%{x}%%\n  %% c\n",
   ],
   [
     "the end of a composite block and a directive after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
@@ -11337,7 +11337,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "an edge and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb-->c%%{x}%%\u2028%% c\n",
-    "block-beta\n  a\n  b --> c%%{x}%%\n  %% c\n",
+    "block-beta\n  a\n  b --> c %%{x}%%\n  %% c\n",
   ],
   [
     "a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
@@ -11352,7 +11352,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a node with a width and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb:2%%{x}%%\u2028%% c\n",
-    "block-beta\n  a\n  b:2%%{x}%%\n  %% c\n",
+    "block-beta\n  a\n  b:2 %%{x}%%\n  %% c\n",
   ],
   [
     "an edge with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -16253,14 +16253,14 @@ describe("an open directive with nothing after the `:` of its name", () => {
   it("a colon and no argument followed by U+2028 in a flowchart", async () => {
     await expectKept(
       "flowchart TD\n  A%%{init:\u2028",
-      "flowchart TD\n  A%%{init:\n",
+      "flowchart TD\n  A %%{init:\n",
     )
   })
 
   it("a spaced colon and no argument followed by U+2029 in a flowchart", async () => {
     await expectKept(
       "flowchart TD\n  A%%{init :\u2029",
-      "flowchart TD\n  A%%{init :\n",
+      "flowchart TD\n  A %%{init :\n",
     )
   })
 
@@ -46392,12 +46392,12 @@ describe("style semicolons", () => {
     [
       "style semicolons: requirement before U+2028",
       "requirementDiagram\nclassDef c fill:#f00%%{wrap;\u2028\n",
-      "requirementDiagram\n  classDef c fill:#f00%%{wrap;\u2028\n",
+      "requirementDiagram\n  classDef c fill:#f00 %%{wrap;\u2028\n",
     ],
     [
       "style semicolons: requirement before U+2029",
       "requirementDiagram\nclassDef c fill:#f00%%{wrap;\u2029\n",
-      "requirementDiagram\n  classDef c fill:#f00%%{wrap;\u2029\n",
+      "requirementDiagram\n  classDef c fill:#f00 %%{wrap;\u2029\n",
     ],
     [
       "style semicolons: block before U+2028",
@@ -46427,22 +46427,22 @@ describe("style semicolons", () => {
     [
       "style semicolons: venn before U+2028",
       "venn-beta\nset A\nstyle A fill:#f00%%{wrap;\u2028\n",
-      "venn-beta\n  set A\n  style A fill:#f00%%{wrap;\u2028\n",
+      "venn-beta\n  set A\n  style A fill:#f00 %%{wrap;\u2028\n",
     ],
     [
       "style semicolons: venn before U+2029",
       "venn-beta\nset A\nstyle A fill:#f00%%{wrap;\u2029\n",
-      "venn-beta\n  set A\n  style A fill:#f00%%{wrap;\u2029\n",
+      "venn-beta\n  set A\n  style A fill:#f00 %%{wrap;\u2029\n",
     ],
     [
       "style semicolons: usecase before U+2028",
       "usecase-beta\nA\nclassDef c fill:#f00%%{wrap;\u2028\n",
-      "usecase-beta\n  A\n  classDef c fill:#f00%%{wrap;\u2028\n",
+      "usecase-beta\n  A\n  classDef c fill:#f00 %%{wrap;\u2028\n",
     ],
     [
       "style semicolons: usecase before U+2029",
       "usecase-beta\nA\nclassDef c fill:#f00%%{wrap;\u2029\n",
-      "usecase-beta\n  A\n  classDef c fill:#f00%%{wrap;\u2029\n",
+      "usecase-beta\n  A\n  classDef c fill:#f00 %%{wrap;\u2029\n",
     ],
     [
       "style semicolons: block, a `;` after a `;` and U+2028 or U+2029",
@@ -47991,7 +47991,7 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "usecase accTitle: U+0085 between a `;` and a directive is no blank",
       "usecase-beta\naccTitle: a;\u0085%%{x}%%{B}\nactor A\n",
-      "usecase-beta\n  accTitle: a;\u0085%%{x}%%\n  actor A\n",
+      "usecase-beta\n  accTitle: a;\u0085 %%{x}%%\n  actor A\n",
     ],
     [
       "usecase accTitle: U+2028 between a `;` and a directive at the end of the text",
@@ -48017,6 +48017,61 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
       "usecase accDescr: a `;` that the line rule ignores and a directive over a line break",
       "usecase-beta\naccDescr: a   b style:#x  ;  %%{x\n}%%{B}\nactor A\n",
       "usecase-beta\n  accDescr: a b style:#x; %%{x\n  }%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: a `;` inside the text and a directive that touches it",
+      "usecase-beta\naccTitle: a;b%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a;b %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: a `;` that ends the text and a directive that touches it",
+      "usecase-beta\naccTitle: a;%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a; %%{x}%%\n  actor A\n",
+    ],
+    [
+      "treeView node: a `;` inside the name and a directive that touches it",
+      "treeView-beta\na;b%%{x}%%{B}\nR\n",
+      "treeView-beta\n  a;b %%{x}%%\n  R\n",
+    ],
+    [
+      "treeView node: a directive inside the name and one that touches it",
+      "treeView-beta\na %%{y}%% b%%{x}%%{B}\nR\n",
+      "treeView-beta\n  a %%{y}%% b %%{x}%%\n  R\n",
+    ],
+    [
+      "ishikawa: a directive inside the text and one that touches it",
+      "ishikawa-beta\nP\n  a %%{y}%% b%%{x}%%{B}\n  Q\n",
+      "ishikawa\n  P\n    a %%{y}%% b %%{x}%%\n    Q\n",
+    ],
+    [
+      "ishikawa: a line kept for a `;` and a directive that touches its text",
+      "ishikawa-beta\nP\n  a;b%%{x}%%{B}\n  Q\n",
+      "ishikawa\n  P\n    a;b%%{x}%%\n    Q\n",
+    ],
+    [
+      "ishikawa: a `.` that ends a text is no mark",
+      "ishikawa-beta\nP\n  a.%%{x}%%{B}\n",
+      "ishikawa\n  P\n    a. %%{x}%%\n",
+    ],
+    [
+      "ishikawa: a `:` that ends a text",
+      "ishikawa-beta\nP\n  a:%%{x}%%{B}\n",
+      "ishikawa\n  P\n    a: %%{x}%%\n",
+    ],
+    [
+      "treeView node: a `.` that ends a name",
+      "treeView-beta\na.%%{x}%%{B}\n",
+      "treeView-beta\n  a. %%{x}%%\n",
+    ],
+    [
+      "usecase accTitle: a `:` that ends the text",
+      "usecase-beta\naccTitle: A:%%{x}%%{B}\n",
+      "usecase-beta\n  accTitle: A: %%{x}%%\n",
+    ],
+    [
+      "state alias: a `:` that ends the second description",
+      'stateDiagram-v2\nstate "d" as A : x:%%{x}%%{B}\n',
+      'stateDiagram-v2\n  state "d" as A : x: %%{x}%%\n',
     ],
   ]
 
@@ -49376,7 +49431,7 @@ const kanbanCardDirectiveExamples: readonly (readonly [
   [
     "a tab after the directive that ends the text of a card",
     "kanban\n  S\n    A[x]%%{x}%%\t\n",
-    "kanban\n  S\n    A[x]%%{x}%%\n",
+    "kanban\n  S\n    A[x] %%{x}%%\n",
   ],
   [
     "a tab before the directive that ends the text of a card",
@@ -54651,7 +54706,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban class line: a directive that touches the text of a card",
     "kanban\n  S\n    A\n    :::c%%{wrap}%%  \n",
-    "kanban\n  S\n    A\n    :::c%%{wrap}%%\n",
+    "kanban\n  S\n    A\n    :::c %%{wrap}%%\n",
   ],
   [
     "kanban class line: two directives of a card",
@@ -54671,7 +54726,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban icon line: a directive that touches the text of a card",
     "kanban\n  S\n    A\n    ::icon(z)%%{wrap}%%  \n",
-    "kanban\n  S\n    A\n    ::icon(z)%%{wrap}%%\n",
+    "kanban\n  S\n    A\n    ::icon(z) %%{wrap}%%\n",
   ],
   [
     "kanban icon line: two directives of a card",
@@ -55406,7 +55461,7 @@ describe("a header colon after a directive that is not closed", () => {
   it("a header colon after a directive that is not closed, before a comment with U+2028 in a radar diagram", async () => {
     await expectKept(
       "radar-beta%%{x y:\n%% c\u2028\naxis a\n",
-      "radar-beta%%{x y\n  %% c\u2028\n  axis a\n",
+      "radar-beta %%{x y\n  %% c\u2028\n  axis a\n",
     )
   })
 })

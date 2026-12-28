@@ -688,7 +688,7 @@ Directives that touch one another at an end of such a text of a point, an axis,
 or a quadrant have one space between them where the end has a space beside it,
 and stay touching where it has none, as the formatter prints them without the
 quotes: `x-axis "%%{x}%%%%{y}%%A"` is printed `x-axis %%{x}%% %%{y}%% A`, and
-`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A%%{x}%%%%{y}%%`.
+`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A %%{x}%%%%{y}%%`.
 
 [fixture: quotes/points-and-axes-with-touching-directives]
 

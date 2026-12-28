@@ -144,6 +144,7 @@ export function printIshikawa(
 
   const rules: BlockRules<IshikawaLine> = {
     kept: keptLinesOf(),
+    lineEndStatementOf: (line) => line.node,
     printedEnd: (line) =>
       endWithoutBlanks(source, semicolonLines, line.range[0], line.range[1]),
     blankBeforeStatement: (line, gap) => {
@@ -198,10 +199,16 @@ export function printIshikawa(
       ]
     },
   }
+
+  /** Whether the line of `line` keeps a `;` of its own. */
+  function isJoined(line: IshikawaLine): boolean {
+    return rules.kept.joined.has(lineStartOf(source, line.range[0]))
+  }
+
   const block = printBlock(
     lines.map((line) => [
       placement(line).head,
-      printAtoms(source, layoutIshikawaLine(source, line), {
+      printAtoms(source, layoutIshikawaLine(source, line, isJoined(line)), {
         statement: "",
         continuation: "",
       }).doc,

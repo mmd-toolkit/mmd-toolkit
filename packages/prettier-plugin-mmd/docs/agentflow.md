@@ -65,8 +65,9 @@ printed as absent. Symbol directions stay written, a direction that stands after
 a directive which follows the header is printed like any other (`TD` as `TB`,
 and `agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%% TB`),
 and next-line LR remains a vertex. Ordinary header followers move into the body;
-directive attachment follows Directives. A directive that touches the end of the
-header, with no direction after it, stays touching it.
+directive attachment follows Directives. A directive that ends the header line
+has one space before it (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 
 [fixture: header/header-column] [fixture: header/header-direction-spelling]
 [fixture: header/header-inline-separated] [fixture:
@@ -734,8 +735,11 @@ name. Spaces and tabs after it stand at the end of the printed line or before a
 `A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the two
 spaces after U+2028 go. A name that holds a directive between its words stays as
 written up to the directives at its end. Those stand as directives after a unit
-do: with one space before the first where whitespace was written before it, and
-touching where none was, and the whitespace after the last is dropped, as
+do, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: with one space before the first, except after the name of a `connector`,
+where they keep touching where no whitespace was written, and the whitespace
+after the last is dropped, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops spaces and tabs
 at the end of a line, so `flow F   %%{init: {}}%%` followed by two spaces is
 printed `flow F %%{init: {}}%%`. Unless the line is [kept](#kept-lines), a `;`
@@ -2371,7 +2375,7 @@ or of a `flow` that has a title or a data block, is not printed where only
 directives, comments, and `end` follow it on the line. mermaid.js reads no
 element of the container there, and the block is printed on a line of its own,
 where the `;` would be an element: `flow T["Title"]accDescr {};%%{init: {}}%%`
-is printed `flow T["Title"]` with `accDescr {}%%{init: {}}%%` on the next line.
+is printed `flow T["Title"]` with `accDescr {} %%{init: {}}%%` on the next line.
 The line rule does not keep such a line either:
 `flow E["style:#x"]accDescr {};accDescr {};end` is printed on four lines. A `;`
 that is an element, such as one after a block on a line of its own or a second

@@ -2080,11 +2080,11 @@ the other `\u` forms are the characters of that number.
 | `T\u2028%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u2028%%{x}%%  `        | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u2029%%{x}%%  `        | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u0085%%{x}%%  `        | `T\u0085%%{x}%%`    | `T\u0085%%{x}%%`      | `T\u0085%%{x}%%`    |
+| `T\u0085%%{x}%%  `        | `T\u0085 %%{x}%%`   | `T\u0085 %%{x}%%`     | `T\u0085 %%{x}%%`   |
 | `T\u3000%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u2003%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u2029%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u0085%%{x}%%`          | as written          | as written            | as written          |
+| `T\u0085%%{x}%%`          | `T\u0085 %%{x}%%`   | `T\u0085 %%{x}%%`     | `T\u0085 %%{x}%%`   |
 | `T %%{x}%%\u00a0%% c`     | as written          | as written            | as written          |
 | `T %%{x}%%\u3000%% c`     | as written          | as written            | as written          |
 | `T %%{x}%%\t%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
@@ -2170,18 +2170,18 @@ a U+0085, which is no whitespace of the specification. A dash marks a form that
 the first pass prints one way and the second pass another, which has no form
 here.
 
-| Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029     | U+0085                |
-| ------------------------- | ------------------- | ----------------------------- | ------------------ | --------------------- |
-| `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | as written            |
-| `T{w}%%{x}%%  `           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085%%{x}%%`      |
-| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085%%{x}%%`      |
-| `T{w}%%{x}%%%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`              | as written         | `T\u0085%%{x}%% %% c` |
-| `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written            |
-| `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%` | as written            |
-| `T{w}%%{x}%% %%{y}%%`     | `T %%{x}%% %%{y}%%` | as written                    | as written         | as written            |
-| `T{w}%%{x}%%;`            | as written          | as written                    | as written         | as written            |
-| `T{w}%%{x}%% U`           | as written          | as written                    | as written         | as written            |
-| `T %%{x}%%{w}%% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written            |
+| Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029     | U+0085                    |
+| ------------------------- | ------------------- | ----------------------------- | ------------------ | ------------------------- |
+| `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%  `           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`              | as written         | `T\u0085%%{x}%% %% c`     |
+| `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written                |
+| `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%` | `T\u0085 %%{x}%%%%{y}%%`  |
+| `T{w}%%{x}%% %%{y}%%`     | `T %%{x}%% %%{y}%%` | as written                    | as written         | `T\u0085 %%{x}%% %%{y}%%` |
+| `T{w}%%{x}%%;`            | as written          | as written                    | as written         | as written                |
+| `T{w}%%{x}%% U`           | as written          | as written                    | as written         | as written                |
+| `T %%{x}%%{w}%% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written                |
 
 A U+2028 or a U+2029 before the last directive, or between it and a comment,
 ends the line for what follows the title where a comment follows it: the line
@@ -3078,9 +3078,12 @@ option changes the SVG. mermaid.js removes a directive and reads the text on its
 two sides joined, so a directive that touches a name stays touching
 (`A%%{init: {}}%%B` is the name `AB`, and `A%%{init: {}}%% B` is the name `A B`)
 (see [Directives between tokens](./compatibility.md#directives-between-tokens)).
-Within one printed line a directive in the gap of a title, an accessibility
-statement, or the class after `:::`, or between two of the name, the classes,
-the icon, and the `##` of the description, is placed as under
+A directive that ends the line has one space before it also where it touches a
+bare name, and stays touching a name in quotes, a class, and an icon, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says. Within one printed line a directive in the gap of a title, an
+accessibility statement, or the class after `:::`, or between two of the name,
+the classes, the icon, and the `##` of the description, is placed as under
 [Directives](./flowchart.md#directives); in the other gaps it retains contact or
 separation on each side, except between directives moved to a new directive-only
 line as described in [Statements one per line](#statements-one-per-line). When

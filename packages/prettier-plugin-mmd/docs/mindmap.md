@@ -911,13 +911,15 @@ A directive on a line of its own stands at the level of the line after it.
 every line inside a block stands at the level of the lines around it, whatever
 it holds. A directive on a line with a shape, an icon, or a class keeps whether
 whitespace is written on each side of it: where it is, one space stands there,
-and where it touches, it keeps touching. A directive right after the opener of a
-shape or right before its closer is no unit of the line but takes part in the
-text of the shape, and the paragraph on it below says what stays there. The
-directives that end the text of a shape, of an icon, or of a class are printed
-with one space before each that has spaces or tabs before it, and the spaces and
-tabs after the last one are left out, whatever the spaces and tabs at the end of
-the line (see
+and where it touches, it keeps touching, except that a directive that ends the
+line has one space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says. A directive right after the opener of a shape or right before its closer
+is no unit of the line but takes part in the text of the shape, and the
+paragraph on it below says what stays there. The directives that end the text of
+a shape, of an icon, or of a class are printed with one space before each that
+has spaces or tabs before it, and the spaces and tabs after the last one are
+left out, whatever the spaces and tabs at the end of the line (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and

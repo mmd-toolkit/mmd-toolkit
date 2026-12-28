@@ -2445,7 +2445,9 @@ A `;` at the end of a statement is kept too when a directive follows it on the
 same line: without the `;`, the whitespace before the directive would be read as
 part of the statement. Not so the `;` after a `style` or `classDef` statement
 that is the only `;` of its line: mermaid.js reads the line without it, so it is
-dropped, and the directive stays, touching the style where it touched the `;`.
+dropped, and the directive stays, with one space before it where it ends the
+line (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 Nor is a `;` kept after an empty description block that moves to a line of its
 own (see [Subgraph header](#subgraph-header)).
 

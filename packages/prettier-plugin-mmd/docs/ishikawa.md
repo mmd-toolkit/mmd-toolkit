@@ -577,13 +577,16 @@ says.
 
 In a literal that holds a directive, each run of spaces and tabs outside the
 directives is printed as one space, beside a directive too, and a directive that
-touches its neighbor stays touching: mermaid.js removes the directives before it
-reads the literal and draws the runs of what is left as one space. The contents
-of a directive stay as written. `R  %%{init: {}}%%   X` is printed
-`R %%{init: {}}%% X`, `A %%{init: {}}%% b  c` is printed `A %%{init: {}}%% b c`,
-and `A  b %%{init: {}}%%  %% c` is printed `A b %%{init: {}}%% %% c`. The runs
-of such a literal stay as written where it holds a directive that is not closed
-or a U+2028 or U+2029 that is not left out at its end (see
+touches its neighbor stays touching, except that one that ends the line has one
+space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: mermaid.js removes the directives before it reads the literal and draws
+the runs of what is left as one space. The contents of a directive stay as
+written. `R  %%{init: {}}%%   X` is printed `R %%{init: {}}%% X`,
+`A %%{init: {}}%% b  c` is printed `A %%{init: {}}%% b c`, and
+`A  b %%{init: {}}%%  %% c` is printed `A b %%{init: {}}%% %% c`. The runs of
+such a literal stay as written where it holds a directive that is not closed or
+a U+2028 or U+2029 that is not left out at its end (see
 [Trailing whitespace](#trailing-whitespace)), and where the frontmatter or the
 directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),

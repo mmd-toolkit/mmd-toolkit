@@ -581,9 +581,9 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "T%%{x}%%%%{y}%%  ",
     printed: {
       langium: "T %%{x}%%%%{y}%%",
-      quadrant: "T%%{x}%%%%{y}%%",
+      quadrant: "T %%{x}%%%%{y}%%",
       gantt: "T %%{x}%%%%{y}%%",
-      venn: "T%%{x}%%%%{y}%%",
+      venn: "T %%{x}%%%%{y}%%",
       c4: "T %%{x}%%%%{y}%%",
     },
   },
@@ -1042,7 +1042,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     'pie\ntitle T%%{x\n"a": 1\n',
-    'pie\n  title T%%{x\n"a": 1\n',
+    'pie\n  title T %%{x\n"a": 1\n',
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1392,7 +1392,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "cynefin-beta\ntitle T%%{x\n",
-    "cynefin-beta\n  title T%%{x\n",
+    "cynefin-beta\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1462,7 +1462,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     'treemap-beta\ntitle T%%{x\n"A": 1\n',
-    'treemap\ntitle T%%{x\n"A": 1\n',
+    'treemap\ntitle T %%{x\n"A": 1\n',
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1602,7 +1602,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "treeView-beta\ntitle T%%{x\nroot\n",
-    "treeView-beta\n  title T%%{x\nroot\n",
+    "treeView-beta\n  title T %%{x\nroot\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1672,7 +1672,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "info\ntitle T%%{x\n",
-    "info\n  title T%%{x\n",
+    "info\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1882,7 +1882,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "gantt\ntitle T%%{x\n",
-    "gantt\n  title T%%{x\n",
+    "gantt\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1952,7 +1952,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "journey\ntitle T%%{x\n",
-    "journey\n  title T%%{x\n",
+    "journey\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -2022,7 +2022,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "timeline\ntitle T%%{x\n",
-    "timeline\n  title T%%{x\n",
+    "timeline\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",

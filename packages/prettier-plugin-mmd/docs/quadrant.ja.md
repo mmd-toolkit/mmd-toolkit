@@ -733,7 +733,7 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 端の隣に空白がある場合は間に 1 つ空白を置き、ない場合は接したままにします。
 引用符のないテキストを整形した形と同じです。
 `x-axis "%%{x}%%%%{y}%%A"` は `x-axis %%{x}%% %%{y}%% A` と印字し、
-`x-axis "A%%{x}%%%%{y}%%"` は `x-axis A%%{x}%%%%{y}%%` と印字します。
+`x-axis "A%%{x}%%%%{y}%%"` は `x-axis A %%{x}%%%%{y}%%` と印字します。
 
 [fixture: quotes/points-and-axes-with-touching-directives]
 

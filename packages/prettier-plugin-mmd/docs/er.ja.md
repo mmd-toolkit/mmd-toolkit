@@ -416,7 +416,10 @@ mermaid.js が読まないテキスト、つまり間に何もない 2 つのバ
 `}` はその次の行に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 Prettier は、閉じる `}` の前のコメントを、ブロックの中の行に単独で印字します。
-`}` の後にあるディレクティブは、その前に書かれた空白を保ちます。
+`}` の後にあって行を終えるディレクティブは、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
 
 [fixture: attribute-blocks/directive-before-closing-brace-own-line]
 [fixture: attribute-blocks/directive-after-closing-brace-kept]
@@ -3376,7 +3379,7 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]
-[fixture: directives/after-header-touching-kept]
+[fixture: directives/after-header-touching-spaced]
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/touching-one-side]
 [fixture: directives/after-statement-at-end-of-line]

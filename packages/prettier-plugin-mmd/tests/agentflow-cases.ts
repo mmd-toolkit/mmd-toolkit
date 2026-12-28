@@ -2027,7 +2027,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       "agentflow-beta TB\nA-->click;accDescr {%%{b}%%style:#x} flow #x%%{d}%%;  \nend\n",
     output:
-      "agentflow-beta TB\n  A --> click;accDescr: %%{b}%% style:#x\n  flow #x%%{d}%%\n  end\n",
+      "agentflow-beta TB\n  A --> click;accDescr: %%{b}%% style:#x\n  flow #x %%{d}%%\n  end\n",
   },
   {
     name: "agentflow: a connector in a flow that would read its semicolon after a description block takes the colon",
@@ -2041,7 +2041,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       "agentflow-beta TB\nA-->click;style A fill:#f00,stroke:red;accDescr %%{b}%%{d} flow #x%%{d}%%;  \nend\n",
     output:
-      "agentflow-beta TB\n  A --> click;style A fill: #f00, stroke: red\n  accDescr %%{b}%%: d\n  flow #x%%{d}%%\n  end\n",
+      "agentflow-beta TB\n  A --> click;style A fill: #f00, stroke: red\n  accDescr %%{b}%%: d\n  flow #x %%{d}%%\n  end\n",
   },
   {
     name: "agentflow: spacing kept where a read semicolon would take a member from a flow",
