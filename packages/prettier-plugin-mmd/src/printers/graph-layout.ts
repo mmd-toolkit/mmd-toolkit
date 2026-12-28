@@ -585,6 +585,32 @@ export function layoutGraphAccessibility(
 }
 
 /**
+ * The rules beside the `:` of an accessibility line that trivia keeps from the
+ * compact layout: the same as in every other diagram type, unless the graph
+ * line exceptions keep the line (docs/compatibility.md, A description block on
+ * one line).
+ */
+export function addGraphColonRules(
+  source: Source,
+  statement: AgentflowStatement | FlowchartStatement,
+  end: number,
+  kept: KeptLines,
+  rules: Map<number, GapRule>,
+): void {
+  switch (statement.type) {
+    case "AgentflowAccTitleStatement":
+    case "AgentflowAccDescrStatement":
+    case "FlowchartAccTitleStatement":
+    case "FlowchartAccDescrStatement":
+      if (!keepsGraphLines(source, statement.range[0], end, kept))
+        accessibilityRules(source, statement, rules)
+      break
+    default:
+      break
+  }
+}
+
+/**
  * The atoms of an accessibility line statement before which the line feed after
  * directives at the end of a line is joined, as the line break is without the
  * directives (see `findLineFeedAfterDirective`). Empty for any other

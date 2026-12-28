@@ -712,8 +712,8 @@ Output
 
 ```mmd
 info
-  accTitle%%{wrap}%%: Access
-  accDescr%%{wrap}%%: D
+  accTitle %%{wrap}%%: Access
+  accDescr %%{wrap}%%: D
 ```
 
 ### Semicolons

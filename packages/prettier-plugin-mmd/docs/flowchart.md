@@ -4594,6 +4594,7 @@ as `x = { a: 1 };`, and removes spaces and tabs at the end of its line.
 
 [fixture: accessibility-lines/tight-colon] [fixture:
 accessibility-lines/spaced-colon] [fixture:
+accessibility-lines/spaced-colon-after-keyword-before-directive] [fixture:
 accessibility-lines/value-runs-collapsed]
 
 Follow the sibling diagram types unless the diagram has a reason of its own.

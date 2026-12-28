@@ -16,6 +16,7 @@ import {
   findCallArgumentsParentheses,
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
+  addGraphColonRules,
 } from "./graph-layout.ts"
 import {
   findFlowchartKeptLines,
@@ -297,6 +298,13 @@ export function layoutStatement(
         ? descriptionBraceRules(source, start)
         : new Map()
   addLineValueRules(source, statement, rules)
+  addGraphColonRules(
+    source,
+    statement,
+    end,
+    findFlowchartKeptLines(source),
+    rules,
+  )
   if (statement.type === "FlowchartClickCallbackStatement") {
     addBlankCallbackRule(source, statement, rules)
   }
@@ -351,10 +359,6 @@ function addLineValueRules(
   rules: Map<number, GapRule>,
 ): void {
   switch (statement.type) {
-    case "FlowchartAccTitleStatement":
-    case "FlowchartAccDescrStatement":
-      if (statement.value !== null) rules.set(statement.value.range[0], "space")
-      break
     case "FlowchartDirectionStatement": {
       let keyword = findStructuralToken(source, statement.range[0])
       while (

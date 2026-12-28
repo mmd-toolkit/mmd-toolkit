@@ -16334,12 +16334,13 @@ swimlane 図、agentflow と、`participant style;` の後の sequence 図でも
 その図種のコロンの形がディレクティブの隣に印字する空白を置きます。
 `accDescr { %%{init: {}}%% a }` は、
 どの図種でも `accDescr: %%{init: {}}%% a` と印字します。
-`accDescr %%{init: {}}%% {c}` は、flowchart、agentflow、
-swimlane の図（3 図種）では `accDescr %%{init: {}}%%: c`、
-ほかの 23 図種では `accDescr%%{init: {}}%%: c` と印字します。
+`accDescr %%{init: {}}%% {c}` は、
+eventmodeling を除くどの図種でも `accDescr %%{init: {}}%%: c` と印字します。
+eventmodeling の値はキーワードと記号を含むので、
+そこに空白を置くと値が変わります。
 どれも、同じ本文をコロンの形で書いた場合の出力です。
-空白とタブについては、コロンと本文の間の形、flowchart、agentflow、
-swimlane の図のキーワードとコロンの間の形、本文の後のディレクティブの空白は、
+空白とタブについては、コロンと本文の間の形、キーワードとコロンの間の形、
+本文の後のディレクティブの空白は、
 ディレクティブをブロックコメントとして読む
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の空白です。
 本文の後では、Prettier が行の中で何かの後にあるコメントを印字するのと同じく、
@@ -16352,9 +16353,10 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 キーワードとコロンの間では、キーのコロンは前に空白を取らないので、
 ディレクティブの前に空白を 1 つ置き、後ろには置きません。
 `x = { a/* c */: 1 }` は `x = { a /* c */: 1 };` に印字されます。
-ほかの 23 図種は、
-この形をキーワードに接して `accDescr%%{init: {}}%%: c` と印字します。
 
+[fixture: flowchart/accessibility-lines/directive-before-colon-spaced]
+[fixture: flowchart/accessibility-lines/swimlane-directive-before-colon-spaced]
+[fixture: agentflow/accessibility/directive-before-colon-spaced]
 [fixture: class/multi-line-values/block-text-on-one-line-padded]
 [fixture: class/multi-line-values/block-with-directive-before-the-text]
 [fixture: class/multi-line-values/colon-with-directive-before-the-text]
@@ -18899,7 +18901,7 @@ C4 図と venn 図の title と C4 の `accDescription` の連続する空白も
 ディレクティブがなければブロックをキーワードの行に書くときと、
 ブロックが空のときに、その行につなぎます。
 波括弧が 1 行にあるブロックは、このときコロンの形になり、
-`accDescr%%{x}%%: a` と書きます。
+`accDescr %%{x}%%: a` と書きます。
 ディレクティブがなくても `{` が自分の行に残るブロックは、残したままにします。
 class 図で、テキストに `direction TB` があるブロックがその例です。
 

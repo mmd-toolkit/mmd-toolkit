@@ -1349,10 +1349,10 @@ indent the next row, the body keeps that indentation. The preceding line
 
 [fixture: treemap/description-blocks/directive-before-text-in-kept-body]
 
-The same colon form puts a directive before the opening brace against the
-keyword. It prints `accDescr %%{init: {}}%% {c}` as `accDescr%%{init: {}}%%: c`.
-In `accDescr {%%{init: {}}%%first  word   %%{x}%%}`, the spaces between the
-words and those before the last directive each become one space, giving
+The same colon form puts one space before a directive before the opening brace.
+It prints `accDescr %%{init: {}}%% {c}` as `accDescr %%{init: {}}%%: c`. In
+`accDescr {%%{init: {}}%%first  word   %%{x}%%}`, the spaces between the words
+and those before the last directive each become one space, giving
 `accDescr: %%{init: {}}%% first word %%{x}%%`.
 
 [fixture: treemap/description-blocks/directive-before-brace-in-kept-body]
