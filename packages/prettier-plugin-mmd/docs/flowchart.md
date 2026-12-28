@@ -5720,8 +5720,8 @@ Prettier prints the statements of a function body. A block that holds no text,
 only comments and directives, has no empty line at its start or at its end
 either. Inside a subgraph the lines are printed the same way: mermaid.js also
 adds the text to the members of the subgraph, which draws nothing unless it is a
-name of the diagram, and a text that differs from a name only in spaces, tabs,
-line breaks, and which quotes it writes stays as written (see
+name of the diagram, and a text that is a name of the diagram, as written or as
+it would be printed, keeps its whitespace (see
 [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)).
 A directive that is not closed and whose argument starts with a word character,
 also on the next line, takes the whitespace after that word, line breaks

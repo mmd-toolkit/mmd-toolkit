@@ -12,7 +12,7 @@ import {
   colorFormDiagramTypes,
 } from "./color-case-differences.ts"
 import { descriptionLineEndDbForFormattingComparison } from "./description-line-end-margins.ts"
-import { descriptionMemberDbForFormattingComparison } from "./description-member-margins.ts"
+import { descriptionMemberDbForFormattingComparison } from "./description-members.ts"
 import {
   directionStatementDbForFormattingComparison,
   directionStatementDiagramTypes,
@@ -203,7 +203,7 @@ function restoreDifferences(
     )
   restored(
     "compatibility.md#description-blocks-inside-a-subgraph-or-a-flow",
-    descriptionMemberDbForFormattingComparison(before, compared),
+    descriptionMemberDbForFormattingComparison(before, compared, root),
   )
   // The line ends come before the runs: a description that lost both is
   // restored to the written text by this function.

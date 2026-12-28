@@ -4167,8 +4167,8 @@ is one empty line, and none stands at the start or at the end of the block, as
 Prettier prints the statements of a function body. Inside a flow or global body
 the lines are printed the same way: mermaid.js also adds the text to the members
 of the flow, which draws nothing unless it is a name of the diagram, and a text
-that differs from a name only in spaces, tabs, line breaks, and which quotes it
-writes stays as written (see
+that is a name of the diagram, as written or as it would be printed, keeps its
+whitespace (see
 [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)).
 A directive that is not closed is read and printed as in
 [Multi-line values](./flowchart.md#multi-line-values) of flowchart: what follows

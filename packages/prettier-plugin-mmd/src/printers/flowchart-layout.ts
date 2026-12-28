@@ -59,7 +59,6 @@ import {
   normalizeStyleList,
 } from "./statement-rules.ts"
 import { findTextEnd, semicolonTailEdits } from "./text-runs.ts"
-import { keepsMemberText } from "./member-descriptions.ts"
 
 /**
  * The node types whose text is a value, printed as written. They have no
@@ -278,7 +277,6 @@ export function layoutStatement(
   end: number,
 ): AtomLayout {
   const start = statement.range[0]
-  if (keepsMemberText(source.root.body, start)) return keptAsWritten(start, end)
   const accessibility = layoutGraphAccessibility(
     source,
     statement,

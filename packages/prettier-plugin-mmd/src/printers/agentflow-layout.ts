@@ -25,7 +25,6 @@ import {
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import { endsWithUnit } from "./graph-units.ts"
-import { keepsMemberText } from "./member-descriptions.ts"
 import {
   findAgentflowCompleteKeptLines,
   findAgentflowKeptLines,
@@ -2139,7 +2138,6 @@ export function layoutStatement(
   const start = statement.range[0]
   if (statement.type === "AgentflowConnectorStatement")
     return layoutContainerHeader(source, statement, end, read)
-  if (keepsMemberText(source.root.body, start)) return keptAsWritten(start, end)
   const accessibility = layoutGraphAccessibility(
     source,
     statement,

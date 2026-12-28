@@ -2866,8 +2866,8 @@ its own and printed as one space where the closer follows on that same line,
 since extra spaces before the closer add no information and look accidental.
 Inside a subgraph the lines are printed the same way: mermaid.js also adds the
 text to the members of the subgraph, which draws nothing unless it is a name of
-the diagram, and a text that differs from a name only in spaces, tabs, line
-breaks, and which quotes it writes stays as written (see
+the diagram, and a text that is a name of the diagram, as written or as it would
+be printed, keeps its whitespace (see
 [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)).
 A directive whose lines after the first start with `*` is the exception: the
 spaces at the start of those lines change, as

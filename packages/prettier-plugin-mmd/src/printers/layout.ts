@@ -27,6 +27,7 @@ import {
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
+import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
@@ -932,6 +933,8 @@ function spaceBeforeLineEndDirectives(
       from === offset ||
       // Indentation is set by the alignment of the lines.
       source.text[from - 1] === "\n" ||
+      // A text that stays as written keeps these blanks.
+      holdsKeptMemberText(source, from, offset) ||
       source.text.slice(from, offset) === " " ||
       !endsLineWithDirectives(source, offset, bodyEnd) ||
       // As where blanks end a line (`endWithoutSpacesAndTabs`).
@@ -1137,6 +1140,8 @@ export function indentDescriptionLines(
       offset++
     ) {
       if (source.text[offset] !== "\n") continue
+      // The lines of a text that stays as written are one stretch.
+      if (holdsKeptMemberText(source, offset, offset + 1)) continue
       if (
         trivia.some(
           (item) => item.range[0] <= offset && offset < item.range[1],

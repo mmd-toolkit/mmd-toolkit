@@ -272,9 +272,9 @@ because mermaid.js reads it without its indentation or removes it: its text
 lines; its comment lines (in an agentflow diagram, a line there that starts with
 `%%` is a line of text); and its directive lines. Inside a `subgraph`, a `flow`,
 or the `global` body, mermaid.js also adds the text of such a block to the
-members, with the columns of its later lines, which changes no drawing where no
-name of the diagram differs from the text only in such whitespace and in which
-quotes it writes; where one does, the block is kept as written (see
+members, with the columns of its later lines, which changes no drawing unless
+the text is a name of the diagram; a text that is one, as written or as it would
+be printed, keeps its whitespace (see
 [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)).
 Also one level deeper stand the first line of the body of a note of a state
 diagram, which mermaid.js reads without its indentation; and a comment line
@@ -1323,9 +1323,11 @@ are:
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 - the spaces and tabs at the end of the lines of a description block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
-- the indentation of the lines, the spaces and tabs at their ends, and the
-  number of empty lines in a row in a member that a subgraph or a flow takes
-  from a description block, defined in
+- in a member that a subgraph or a flow takes from a description, the
+  indentation of the lines, the spaces and tabs at their ends, the number of
+  empty lines in a row, and the runs of spaces and tabs in a text of one line,
+  and the member being left out where it becomes equal to one of an earlier
+  subgraph or flow, or of the `global` body, defined in
   [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types
