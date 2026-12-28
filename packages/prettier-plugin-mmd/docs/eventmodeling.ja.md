@@ -318,9 +318,7 @@ tf 01 evt Alpha
 印の両側に空白 1 個を置いて `x = a + b;` と印字します。
 規則 1 の表が、flowchart の `A-->B` を `A --> B` と印字するのと同じです。
 全参照とその順序、先頭の 0 を保ち、逆転や解決はしません。
-矢印のそばのコメントは、接して書かれていても前に空白を 1 つ置き、
-後ろは空白があるかどうかを保ちます。
-そこの空白とタブの連なりは空白 1 つで印字します。
+矢印のそばのコメントは、接して書かれていても、両側に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、2 つのものの間のコメントの、
 両側の空白とタブを空白 1 つにします。
 Prettier は `x = a/*c*/+/*d*/b;` を `x = a /*c*/ + /*d*/ b;` と印字します。
@@ -384,6 +382,13 @@ Prettier は、CSS の `margin: 1px`、改行、
 
 [fixture: eventmodeling/data-references/reference-names-acctitle-accdescr]
 
+同じ行では、角括弧の内側のコメントは、角括弧に接し、
+名前の側に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+Prettier が `f([/*c*/a/*d*/])` を `f([/*c*/ a /*d*/]);` と印字するのと同じです。
+
+[fixture: eventmodeling/data-references/reference-comment-spacing]
+
 入力（エスケープ表記）: `"eventmodeling tf 01 evt Alpha [[ \tD\t ]]"`
 
 出力
@@ -407,25 +412,23 @@ tf 01 evt Alpha [[D]]
 タグの中や横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置き、
 隠れた形の境界は保ちます。
-`` `/*a*/json/*b*/`/*c*/{x} `` は書かれたまま印字します。
-タグの中のコメントと、タグの直後のコメントは、接していれば接したまま残し、
-その前の空白とタブの連なりは、開始のバッククォートの直後でも、
-空白 1 つにします。
+同じ行では、タグの中のコメントは、隣のバッククォートには接し、
+型の語の側には空白を 1 つ置きます。
+タグの後のコメントは、両側に空白を 1 つ置きます。
+`` `/*a*/json/*b*/`/*c*/{x} `` は `` `/*a*/ json /*b*/` /*c*/ {x} ``
+と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、2 つのものの間のコメントの、
-両側の空白とタブを空白 1 つにします。
+両側の空白とタブを空白 1 つにし、それらを囲む印の横には空白を置きません。
 Prettier は `x = f(/*c*/a/*d*/);` を `x = f(/*c*/ a /*d*/);` と印字します。
 接する形は、
 対象にするどの版でも同じに描かれます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-タグの中のコメントの後の空白とタブの連なりも空白 1 つにし、次の型の語の前では、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-2 つのものの間のコメントの片側に置く空白としてこの形を与えます。
 タグの部分の間の隙間は、空白、タブ、ノーブレークスペース、U+3000、U+2028、
 U+2029 のどれを含んでいても詰めたままです。
-タグの中のコメントの前、開始のバッククォートの直後、タグの中のコメントの後、
-タグの後のコメントの前と後の、幅のある空白、U+2028、
-U+2029 （[Comments](#comments) を参照）も空白 1 つにします。
+タグの中や後のコメントの横の、幅のある空白、U+2028、
+U+2029 （ [Comments](#comments) を参照）は、空白と同じに印字します。
+つまり空白 1 つにし、バッククォートの側では何も残しません。
 それらの場所のそれぞれに、ノーブレークスペース、U+3000、U+2028、
 U+2029 の行があります。
 
@@ -498,14 +501,14 @@ JavaScript のメンバーアクセスを `a.b` と印字します。
 `x = a . b;` は `x = a.b;` になります。
 ドットは既存の識別子区間を接続する記号だからです。
 完全な識別子の綴りは、変えると図が変わるので保ちます。
-ドットの前のコメントは、接して書かれていても前に空白を 1 つ置きます。
-ドットの後ろのコメントと、ドットのそばの隠れた形は、
-その前に空白があるかどうかを保ちます。
-Prettier は `x = a./*d*/b;` を `x = a./*d*/ b;` と印字し、
-コメントはドットに接したままです。
-コメントは、後ろに空白があるかどうかも保ちます。
-そこにある空白とタブの連なりは空白 1 つに印字し、
-隠れた形の後ろに続く空白とタブも、空白 1 つにします。
+同じ行では、ドットの前のコメントは、前に空白を 1 つ置いてドットに接し、
+ドットの後ろのコメントは、ドットに接して後ろに空白を 1 つ置きます。
+別の書き方でも同じです。
+Prettier は `x = a./*d*/b;` を `x = a./*d*/ b;` と印字します。
+`title` 区間の前では、コメントの後ろに空白があるかどうかを保ち、
+ドットの後ろの行コメントは接したままです。
+ドットのそばの隠れた形は、その前に空白があるかどうかを保ちます。
+隠れた形の後ろに続く空白とタブの連なりは、空白 1 つに印字します。
 隠れた形が消費する LF の後の `title` 区間に空白を足しません。
 空白を足した形は拒否されるからです。
 詳しくは [Indentation](./eventmodeling.ja.md#indentation) を参照してください。
@@ -514,6 +517,9 @@ Prettier は `x = a./*d*/b;` を `x = a./*d*/ b;` と印字し、
 [test: eventmodeling/qualified-names/qualified-form-feed]
 
 [fixture: eventmodeling/qualified-names/qualified-lines]
+
+[fixture: eventmodeling/qualified-names/comment-after-dot-title-segment]
+[fixture: eventmodeling/qualified-names/line-comment-after-dot]
 
 [fixture: eventmodeling/qualified-names/dot-title-no-padding]
 
@@ -636,6 +642,8 @@ data 本文の規則が余白の変更を許す場合、
 [fixture: eventmodeling/declarations-and-notes/header-continuation-tabs]
 
 [fixture: eventmodeling/declarations-and-notes/header-continuation-unsafe-body]
+[fixture:
+eventmodeling/declarations-and-notes/header-continuation-unread-body]
 
 出力
 ([declarations-and-notes/header-completion-comments-output.mmd](../tests/fixtures/eventmodeling/declarations-and-notes/header-completion-comments-output.mmd)):
@@ -831,17 +839,10 @@ JSON の本文と平文の本文のそれぞれで、両方の行の余白を変
 を参照）。
 そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 本文をブロックを開く行より 1 段深く置きます。
-ノートの本文と、フレームが読まない `data` ブロックの本文は、
-Db のどの欄にもなく、mermaid.js はそのどこも描きません。
-そのため、規則 1 は、それを同じ深さに置きます。
-[pie](./pie.ja.md#description-blocks)、
-[radar](./radar.ja.md#description-blocks)、
-[cynefin](./cynefin.ja.md#description-blocks)
-が説明ブロックの行を置くのと同じです。
 整形器は、フレームが読む `data` ブロックの本文をずらします。
 これは、下の例外が定める種類の Db の変化です。
-また、ノートと、フレームが読まない `data` ブロックの本文は、
-下の決まりが本文を残す所で、書かれたまま残します。
+ノートの本文と、フレームが読まない `data` ブロックの本文は、
+この節の下の方で述べます。
 通常の見出しの継続行が残る場合は `2 * tabWidth` 個にして、
 本文をその開始行よりさらに 1 段深くします。
 [sequence](./sequence.ja.md#字下げ)と [state](./state.ja.md#字下げ)も、
@@ -858,15 +859,15 @@ mermaid.js は本文を半角空白だけで区切る（後述）ので、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-note と、どのフレームも読まない `data` ブロックは何も描きません。
-これらにも空白を使い、
-フレームが読むかどうかで本文の印字が変わらないようにします。
-`tabWidth: 0` では本文を書かれたまま残します。
+何も描かない本文も空白で下げます。
+フレームが読むかどうかにかかわらず、図の本文を同じ文字で字下げするためです。
+`tabWidth: 0` では、フレームが読む本文を書かれたまま残します。
 余白は 0 個で、後の行の余白を除くと、対象にするどの版も別の図を描くためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の、後の行を第 1 列に置く形と 2 つの空白で字下げする形の行を参照してください。
-本文が 1 行のものと、後の行のどれにも余白がない本文は、書かれたまま残します。
+フレームが読む本文のうち 1 行のものと、後の行のどれにも余白がないものは、
+書かれたまま残します。
 本文をデータ項目に分けて解析したり、JSON やコードとして整形したりはせず、
 行どうしの深さの差は、書かれたまま保ちます。
 
@@ -903,7 +904,7 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 
 [fixture: eventmodeling/data-blocks/body-zero-width]
 
-元にない行頭の空白を加えられるのは、本文の第 1 物理行だけです。
+フレームが読む本文で、元にない行頭の空白を加えられるのは、第 1 物理行だけです。
 それ以降の空でない物理行は、変更前後とも行頭に ASCII 空白が 1 個以上必要です。
 満たさない場合は本文全体を書かれたまま残します。
 全行に余白を置くと、後の行に初めて空白を加えます。
@@ -912,8 +913,6 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-ノートと、フレームが読まない `data` ブロックは何も描かないので、
-この理由はそれらには当たりません（上を参照）。
 先頭が空行でも、その次の行が第 1 物理行になるわけではありません。
 
 [fixture: eventmodeling/data-blocks/body-first-line-zero-margin]
@@ -922,13 +921,62 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 
 [fixture: eventmodeling/data-blocks/body-later-zero-margin-plain-kept]
 
-[fixture: eventmodeling/data-blocks/body-later-zero-margin-unread-kept]
-[fixture: eventmodeling/data-blocks/note-later-zero-margin-kept]
-
 [fixture: eventmodeling/data-blocks/body-after-empty-first-row-kept]
 
-空行、空白だけの行、改行、行末の空白とタブ、行頭の余白より後の文字は保ちます。
-フレームが読む `data` ブロックでは、
+何も描かない本文は、ノートの本文と、
+どのフレームも読まない `data` ブロックの本文です。
+Db のどの欄にもなく、mermaid.js はそのどこも描きません。
+空でない行は一緒にずらし、行が共に持つ空白とタブの余白を 1 段にします。
+後の行に余白がなくても、本文が `<`、`&`、`;` を含んでも同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この深さを与えます。
+[pie](./pie.ja.md#description-blocks)、
+[radar](./radar.ja.md#description-blocks)、
+[cynefin](./cynefin.ja.md#description-blocks)
+が説明ブロックの行を置くのと同じです。
+規則 1 はまた、`{` の行を含む行末の空白とタブと、
+`{` の後と `}` の前の空行を落とし、2 つの行の間の連なる空行は 1 つ残します。
+Prettier がブロックの中でするのと同じです。
+空行だけの本文は、空の行を 1 つ残します。
+本文は `{` と `}` の間の、それ自身の行に立つからです。
+空でない行がコメント行だけの本文は、
+最後のコメント行の後ろに空行が書かれていれば、そこに空行を 1 つ残します。
+空行がコメント行の前か間だけにあれば、後ろには足しません。
+対象にする版の一部は、図を読む前に、コメント行をその前の空行と一緒に取り除き、
+行の残らない本文は後の文を取り込むためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: eventmodeling/data-blocks/body-later-zero-margin-unread]
+[fixture: eventmodeling/data-blocks/note-later-zero-margin]
+[fixture: eventmodeling/data-blocks/data-unread-markup]
+[fixture: eventmodeling/data-blocks/data-later-declaration-unread]
+[fixture: eventmodeling/data-blocks/note-semicolon-indented]
+[fixture: eventmodeling/data-blocks/note-blank-lines-collapsed]
+[fixture: eventmodeling/data-blocks/note-tab-margin]
+[fixture: eventmodeling/data-blocks/note-blank-body]
+[fixture: eventmodeling/data-blocks/note-zero-width]
+[test: eventmodeling/data-blocks/body-leading-nbsp-unread]
+[fixture: eventmodeling/data-blocks/note-comment-only-blank-kept]
+[fixture: eventmodeling/data-blocks/note-comment-only-blank-before-dropped]
+[fixture: eventmodeling/data-blocks/note-comment-only-blank-between-kept]
+[fixture: eventmodeling/data-blocks/data-unread-comment-only-blank-kept]
+[fixture: eventmodeling/data-blocks/note-comment-row-trailing-blank]
+[fixture: eventmodeling/data-blocks/data-unread-ampersand]
+[fixture: eventmodeling/data-blocks/data-reset-frame-read-markup]
+[fixture: eventmodeling/data-blocks/note-opener-blanks-dropped]
+[fixture: eventmodeling/data-blocks/note-opener-blanks-no-line-dropped]
+
+そうした本文が `%%{` を含む場合と、行をずらすと `}` が第 1 列に来る場合は、
+書かれたまま残します。
+mermaid.js はディレクティブをどこに立っていても読み、
+第 1 列の `}` は本文をそこで閉じるためです。
+
+[fixture: eventmodeling/data-blocks/note-directive-kept]
+[fixture: eventmodeling/data-blocks/note-zero-width-closer-kept]
+
+フレームが読む `data` ブロックでは、空行、空白だけの行、改行、行末の空白とタブ、
+行頭の余白より後の文字を保ちます。
 これらはフレームのために Db が持つ値の文字で、
 下の余白の例外だけがそれを変えます。
 閉じ波括弧は第 1 列に残します。
@@ -954,7 +1002,8 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 
 [fixture: eventmodeling/data-blocks/block-nested-text]
 
-開きの LF の前に空白がある場合、本文が `<`、`&`、`%%{` を含む場合、
+フレームが読む `data` ブロックの本文は、開きの LF の前に空白がある場合、
+本文が `<`、`&`、`%%{` を含む場合、
 空でない行の ASCII 空白前置部分の後がタブなどの空白の場合は、
 本文全体を書かれたまま残します。
 HTML、実体参照、ディレクティブ風のテキストは、
@@ -1553,7 +1602,8 @@ GWT の節は文の一部で、ブロックの中の行ではないので、
 [journey](./journey.ja.md#コメント)、[timeline](./timeline.ja.md#コメント)、
 [block](./block.ja.md#コメント)、[quadrant](./quadrant.ja.md#コメント)、
 [gantt](./gantt.ja.md#コメント)は、コメント行を後ろの文の段に置きます。
-同じ印字行ではコメントの前の空白とタブの連なりを空白 1 つにします。
+同じ印字行ではコメントの前の空白とタブの連なりを空白 1 つにします（ドット、
+開きのバッククォート、`[[` と、同じ行の部分との間では、何も残しません）。
 ただし、ヘッダー行とフレーム文の行の title と accTitle と accDescr では、
 コメントの印の前の連なりが値に属するので、
 そのままです（[Title](#title) を参照）。
@@ -1566,8 +1616,11 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 直前の部分に接するコメントも、前に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
-[修飾名](#qualified-names)のドットの後ろの `/* */` コメントと、
-[型タグ](#type-tags)の中や直後のコメントは、接したまま残します。
+[修飾名](#qualified-names)のドットの後ろのコメントは、
+ドットに接したままにします。
+1 行の 2 つの部分の間では、コメントの後ろにも空白を 1 つ置きますが、ドット、
+[型タグ](#type-tags)のバッククォート、
+[データの参照](#data-references)の角括弧の横では、それに接します。
 `accTitle:` か `accDescr:` の行、
 またはその行のディレクティブに接するコメントも、接したまま残します。
 mermaid.js はそこの空白をアクセシビリティのテキストに読み込むので、
@@ -1589,8 +1642,61 @@ Db も持たないためです（詳しくは
 [fixture: eventmodeling/comments/entity-accdescr-touching-comment-kept]
 [fixture: eventmodeling/comments/acctitle-directive-touching-comment-kept]
 [fixture: eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
+[fixture: eventmodeling/comments/comment-touching-hidden-form-spaced]
 
-コメントの前にある幅のある空白、U+2028、U+2029 は、空白 1 つにします。
+これらの空白には、例外があと 2 つあります。
+後ろのディレクティブに接するコメントは、そのディレクティブが行の最後でなければ、
+接したままにします。
+また、コメントの横の空白を足すか落とすと、
+mermaid.js の行の規則が無視する `;` が変わる場合は、
+そこの空白を書かれたままにします。
+文の行をつなぐとそれが変わる場合は、その文のコメントの横に空白があるかどうかを、
+書かれたままにします。
+ただし、前の部分に接するコメントの前には、ほかと同じに空白を 1 つ置き、
+空白の連なりは 1 つにします。
+次の行に `{:#x;}` がある `tf/*a*/01 evt style` は、
+`tf /*a*/01 evt style` と印字します。
+[Semicolons](#semicolons) を参照してください。
+
+[fixture: eventmodeling/comments/comment-line-rule-space-after-name]
+[fixture: eventmodeling/comments/comment-line-rule-before-data-block]
+[fixture: eventmodeling/comments/comment-line-rule-two-comments]
+[fixture: eventmodeling/comments/comment-line-rule-around-arrow]
+[fixture: eventmodeling/comments/comment-line-rule-in-type-tag]
+[fixture: eventmodeling/comments/comment-line-rule-next-line]
+[fixture: eventmodeling/comments/comment-touching-directive-inside-line-kept]
+[fixture: eventmodeling/comments/comment-touching-directive-at-line-end-spaced]
+[fixture: eventmodeling/comments/comment-line-rule-lines-not-joined]
+[fixture: eventmodeling/comments/comment-line-rule-lines-not-joined-after-dot]
+
+同じ行の文の 2 つの部分の間では、コメントが 2 つ続くときも、
+note と `data` ブロックとインラインのデータの `{` の前でも、
+型タグや空のデータの後でも、この形です。
+タグの開きのバッククォートの直後の行コメントは、接したままです。
+`title` の区間の前では、コメントの後ろの側だけを書かれたままにし、
+前の側はほかの場所と同じです。
+
+[fixture: eventmodeling/comments/comment-two-in-a-row]
+[fixture: eventmodeling/comments/comment-before-note-brace]
+[fixture: eventmodeling/comments/comment-before-data-brace]
+[fixture: eventmodeling/comments/comment-before-inline-data]
+[fixture: eventmodeling/comments/comment-after-type-tag-line-end]
+[fixture: eventmodeling/comments/line-comment-after-empty-typed-data]
+[fixture: eventmodeling/comments/line-comment-after-opening-backquote]
+[fixture: eventmodeling/comments/line-comment-after-opening-backquote-of-data]
+[fixture: eventmodeling/comments/comment-before-title-after-name]
+[fixture: eventmodeling/comments/comment-before-title-after-spaced-dot]
+
+コメントの中にある `style`、`:`、`#` は、外の空白を書いても落としても、
+行の規則の読みを変えないので、空白はほかと同じです。
+ドットの後ろのコメントの後で行が終わる場合は、コメントの前に空白があれば、
+空白 1 つにします。
+
+[fixture: eventmodeling/comments/comment-holding-line-rule-marks]
+[fixture: eventmodeling/comments/comment-after-dot-before-next-line]
+
+コメントの前にある幅のある空白、U+2028、U+2029 は、空白 1 つにします（ドット、
+開きのバッククォート、`[[` と、同じ行の部分との間では、何も残しません）。
 ただし、ヘッダー行とフレーム文の行の title、accTitle、accDescr では、
 値に属するので、書かれたまま残します（[Title](#title) を参照）。
 これらの値以外では、
@@ -1636,7 +1742,8 @@ data ブロック、note、`accDescr` ブロック、スラッシュのブロッ
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-note 内の列は書かれたまま残します。
+note と、フレームが読まない `data` ブロックの中では、
+周りの行と一緒に列が動きます（[Data blocks](#data-blocks) を参照）。
 `accDescr` ブロック内の列は書かれたまま残します。
 スラッシュのブロックコメントや隠れた形の内部の列は、書かれたまま残します。
 メタデータや必須の `title` の境界を優先します。
@@ -1768,7 +1875,7 @@ note 内の列は書かれたまま残します。
 
 [fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]
 
-[fixture: eventmodeling/comments/comment-looking-line-inside-note-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-note-block]
 
 [fixture: eventmodeling/comments/comment-looking-line-inside-accdescr-block-kept]
 
@@ -2077,9 +2184,10 @@ Prettier は、JavaScript、CSS、YAML で、行末に空白を印字しませ�
 [requirement](./requirement.ja.md#トークンの間の空白) と
 [radar](./radar.ja.md#trailing-whitespace)も、行末の空白を落とします。
 物理行ごとの両端の空白の除去ではなく所有ノードで判断します。
-メタデータの値と前置部分、許容した余白変更以外の data 内部、
-ディレクティブの末尾、隠れた形・data の閉じの境界、保護区間は、
-書かれたまま保ち、コメントは [Comments](#comments) に従います。
+メタデータの値と前置部分、
+フレームが読む `data` の内部（許容した余白の変更を除く）、ディレクティブの末尾、
+隠れた形・data の閉じの境界、保護区間は、書かれたまま保ち、
+コメントは [Comments](#comments) に従います。
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 
@@ -2147,7 +2255,8 @@ entity Shop.Buy
 
 構造上の分割を加えるのは決定済みの GWT 節・項目配置です。
 値、隠れた形、メタデータ、保護境界の内容は、
-[データブロック](#data-blocks) の限定的な本文の余白の変更を除いて保ちます。
+[データブロック](#data-blocks) の限定的な本文の余白の変更と、
+同じ節が何も描かない本文に与える形を除いて保ちます。
 幅に依存する選択を避けて字句境界を明示し、行内の data に禁止 LF を足しません。
 
 [fixture: eventmodeling/long-lines/long-structural-line-no-wrap]

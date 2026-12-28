@@ -452,10 +452,15 @@ Reuse the shared compact form `accTitle: value` / `accDescr: value`: the colon
 touches its keyword, with one space before a trimmed nonempty value; empty
 values end at the colon. This keeps consistent exterior spacing without changing
 interior text or comment attachment, except that a run of spaces and tabs inside
-the value of an `accDescr` is printed as one space (see
+the value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written. An accessibility line gives the
-diagram one accessible title or description, so its colon is a key colon:
+but for a tab that stands alone in an `accTitle`, which stays, since the tooltip
+shows it, except before a directive that a U+2028 or a U+2029 cuts.
+
+[fixture: packet/accessibility-lines/acc-title-single-tab-kept]
+
+An accessibility line gives the diagram one accessible title or description, so
+its colon is a key colon:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) places it, for spaces
 and tabs, against the keyword with one space before a nonempty value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes the
@@ -488,7 +493,7 @@ Output
 
 ```mmd
 packet
-  accTitle: Access  words
+  accTitle: Access words
   accDescr: Details words
 ```
 

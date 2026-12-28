@@ -53,7 +53,8 @@ import type {
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { lineEndOf } from "./kept-lines.ts"
-import { isReachedByWhiteSpace } from "./text-runs.ts"
+import { trimBlanks } from "./padded-text.ts"
+import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
@@ -1641,7 +1642,7 @@ function staysTouchingAfter(
     case "FlowchartDefaultLinkStyleStatement":
       return statement.interpolate !== null && statement.styles.length === 0
     case "GanttTodayMarkerStatement":
-      return ["", "off"].includes(statement.value.value.trim())
+      return ["", "off"].includes(trimBlanks(statement.value.value))
     case "GanttDateFormatStatement":
       // `D ` is read as another format than `D`, which draws another axis.
       return ["", "D"].includes(statement.value.value.trim())
@@ -1786,6 +1787,15 @@ export function isSeparatedComment(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether the space beside a comment at `offset` stays as written: the line
+ * rule of mermaid.js reads there, so that writing or dropping one can change
+ * which `;` it ignores.
+ */
+export function keepsCommentSpacing(source: Source, offset: number): boolean {
+  return isInsideStyleRuleStretch(source, offset, offset)
+}
+
+/**
  * Whether the item is a comment that touches what stands before it on its
  * line, in a diagram that prints a space there: a comment after something on
  * its line has one space before it (docs/printed-form.md, The whitespace
@@ -1800,9 +1810,9 @@ function isTouchingComment(source: Source, item: GapItem): boolean {
       followsTreeDescriptionLine(source, item.range[0])) &&
     !belongsToDirective(source, item.range[0]) &&
     !followsKeptSpaceBeforeColon(source, item.range[0]) &&
-    !isInsideStyleRuleStretch(source, item.range[0], item.range[0]) &&
+    !keepsCommentSpacing(source, item.range[0]) &&
     !isOnALineReadToItsEnd(source, item.range[0]) &&
-    !isKeptInEventModel(source, item.range[0])
+    !followsEventModelMark(source, item.range[0])
   )
 }
 
@@ -2173,36 +2183,27 @@ function followsTimelineDirection(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether a comment that starts at `offset` stays as written in an event model:
- * after the dot of a qualified name, and inside the type tag of the data or
- * right after it (docs/eventmodeling.md, Qualified names, Type tags).
+ * Whether a comment at `offset` follows the dot of a qualified name or the
+ * opening backtick of a type tag in an event model, which it touches
+ * (docs/eventmodeling.md, Qualified names and Type tags).
  */
-function isKeptInEventModel(source: Source, offset: number): boolean {
+function followsEventModelMark(source: Source, offset: number): boolean {
   const statement = findStatementBefore(source.root.body, offset)
   if (statement === undefined) return false
-  let data = null
-  if (statement.type === "EventmodelingDataBlock") data = statement
-  else if (
-    statement.type === "EventmodelingTimeFrameStatement" ||
-    statement.type === "EventmodelingResetFrameStatement"
-  ) {
-    data = statement.data
+  if (source.text[offset - 1] === "`") {
+    const data = "data" in statement ? statement.data : statement
+    return (
+      data !== null &&
+      "dataType" in data &&
+      typeof data.dataType === "string" &&
+      offset < data.range[0] + data.dataType.length + 2
+    )
   }
-  // A comment after the dot of a qualified name touches the dot, as Prettier
-  // prints `a./*c*/b`.
-  if (
+  return (
     "entityIdentifier" in statement &&
     offset > statement.entityIdentifier.range[0] &&
     offset < statement.entityIdentifier.range[1] &&
     source.text[offset - 1] === "."
-  ) {
-    return true
-  }
-  return (
-    data !== null &&
-    data.dataType !== null &&
-    offset >= data.range[0] &&
-    (data.value === null || offset < data.value.range[0])
   )
 }
 
@@ -2331,8 +2332,8 @@ export function holdsLineSeparatorBesideItems(
 
 /**
  * The gap from `start` to `end` with the spaces that the next format prints
- * before its `items` once they end a line: one space for the spaces and tabs
- * before the first, and one before each closed directive that touches what
+ * before its `items` once they end a line: one space for each run of spaces and
+ * tabs before an item, and one before each closed directive that touches what
  * precedes it and does not stay so (docs/compatibility.md, Directives at the
  * end of a line).
  */
@@ -2343,18 +2344,18 @@ function spaceAsAtLineEnd(
   items: readonly AbsentItem[],
 ): string {
   let position = start
-  while (isSpaceOrTab(source.text.charAt(position))) position++
-  let spaced = position === start ? "" : " "
+  let spaced = ""
   for (const item of items) {
-    const [offset] = item.range
-    spaced += source.text.slice(position, offset)
+    const [offset, itemEnd] = item.range
+    spaced += collapseRuns(source.text.slice(position, offset))
     if (
       !item.isUnclosed &&
       !isWhitespace(source.text.charAt(offset - 1)) &&
       !staysTouching(source, item)
     )
       spaced += " "
-    position = offset
+    spaced += source.text.slice(offset, itemEnd)
+    position = itemEnd
   }
   return spaced + source.text.slice(position, end)
 }
@@ -2384,7 +2385,8 @@ function spaceAsAtLineEnd(
  * its whitespace (see `isInsideStyleRuleStretch`; null), and where it holds a
  * U+2028 or U+2029, which ends the segment that the line rule reads, so that
  * replacing it would change which `;` the rule ignores (the gap itself, if it
- * holds directives only; null, if it holds a `;`). A separator in the
+ * holds directives only, with the spaces of a line end before a colon that is
+ * left out and that no comment follows; null, if it holds a `;`). A separator in the
  * indentation of a value that `findLineFeedAfterDirectionSemicolon` joins does
  * not count. A gap that holds a `;` right after the keyword of the diagram
  * stays as written too (null), since diagram detection reads the `;`
@@ -2404,6 +2406,8 @@ export function printAbsentItems(
     readonly atLineEnd: boolean
     /** The first character printed after the gap, where it is not at `end`. */
     readonly textStart?: number
+    /** Whether the U+2028 and U+2029 of the gap are left out. */
+    readonly dropsSeparators?: boolean
   } = {
     atLineStart: false,
     atLineEnd: false,
@@ -2429,7 +2433,7 @@ export function printAbsentItems(
     beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator)
+  } else if (holdsLineSeparator && place.dropsSeparators !== true) {
     return {
       doc: replaceEndOfLine(
         endsLineWithoutColon
@@ -2437,6 +2441,7 @@ export function printAbsentItems(
           : written,
       ),
     }
+  }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except before a directive that

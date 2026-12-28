@@ -69,6 +69,7 @@ describe("formatting fixtures", () => {
           ? eventmodelingEmbeddedForFormattingComparison(
               writtenBefore,
               writtenAfter,
+              fixture.input,
             )
           : dataBlockEmbeddedForFormattingComparison(
               writtenBefore,
