@@ -9960,8 +9960,9 @@ packet diagram that are written with a single position or with a range whose two
 ends are the same and that has only whitespace and the `-` between them (`0-0`,
 which is printed as the position alone), the labels of the `set` and `union`
 statements of a Venn diagram, the links of a Wardley map and the names of its
-accelerators, deaccelerators, and evolution stages (of an accelerator and a
-deaccelerator also the spaces and tabs at the ends), the names of a treemap, and
+accelerators, deaccelerators, and evolution stages (between quotes also the
+spaces and tabs at the ends; see
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, and
 the strings and special sequences of a railroad diagram. A string of spaces and
 tabs only is printed as one space: `["   "]` is printed `[" "]`.
 

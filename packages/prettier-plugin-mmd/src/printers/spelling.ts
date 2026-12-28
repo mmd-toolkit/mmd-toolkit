@@ -33,21 +33,24 @@ import {
 import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
+import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
+import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
   findTokenStartingAt,
+  findTokensBetween,
   findTriviaAt,
+  findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
   previousRead,
   skipRemovedBeforeLineRule,
   textRead,
-  findTokensBetween,
   textReadBeforeLineRule,
 } from "./source.ts"
 
@@ -493,6 +496,60 @@ function findInertiaRespellings(
 }
 
 /**
+ * The names of a Wardley map that are only drawn, of an accelerator, a
+ * deaccelerator, and a stage of an evolution, without the spaces and tabs that
+ * the drawing does not show (docs/wardley.md, Names and quotes).
+ */
+function findDrawnNameRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "WardleyDiagram") return
+  for (const statement of body.body) {
+    const names =
+      statement.type === "WardleyAcceleratorStatement" ||
+      statement.type === "WardleyDeacceleratorStatement"
+        ? [statement.name]
+        : statement.type === "WardleyEvolutionStatement"
+          ? statement.stages.flatMap((stage) =>
+              stage.secondName === null
+                ? [stage.name]
+                : [stage.name, stage.secondName],
+            )
+          : []
+    for (const { range } of names) {
+      const [start, end] = range
+      // A comment or a directive inside a name keeps the name as written.
+      if (findTriviaBetween(source, start, end).length > 0) continue
+      const respelling = found.get(start)
+      const text = respelling?.text ?? source.text.slice(start, end)
+      const printed = withoutUndrawnBlanks(text)
+      if (printed !== text)
+        found.set(start, { ...respelling, end, text: printed })
+    }
+  }
+}
+
+/**
+ * A name with each run of spaces and tabs as one space, and between quotes with
+ * none at its ends. A string of blanks only is one space. The last blank of a
+ * string stays, as one space, after a `\`, which would escape the quote, and
+ * after a `=`, which mermaid.js reads as an attribute with the quote.
+ */
+function withoutUndrawnBlanks(name: string): string {
+  const quote = name[0]
+  if (quote !== '"' && quote !== "'") return collapseRuns(name)
+  const content = trimBlanksStart(collapseRuns(name.slice(1, -1)))
+  const trimmed = trimBlanksEnd(content)
+  if (trimmed === "") return `${quote} ${quote}`
+  let escapes = 0
+  while (trimmed.at(-1 - escapes) === "\\") escapes++
+  const ends = escapes % 2 === 1 || trimmed.endsWith("=") ? content : trimmed
+  return `${quote}${ends}${quote}`
+}
+
+/**
  * The frame numbers of an eventmodeling diagram with two digits, as the
  * examples of the pinned mermaid.js write them: zeros are added or left out at
  * the start. mermaid.js reads two spellings of one number as two names, so the
@@ -586,6 +643,8 @@ export function respellingsOf(source: Source): SourceRespellings {
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.
     findQuoteFormRespellings(source, map)
+    // The blanks of a name are decided for its printed quotes.
+    findDrawnNameRespellings(source, map)
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)

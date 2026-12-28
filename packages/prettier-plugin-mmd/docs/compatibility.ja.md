@@ -10071,8 +10071,8 @@ ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフ�
 両端が同じで間が空白と `-` だけの範囲（位置だけに印字する
 `0-0`）で書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
 Wardley マップのリンクと、accelerator、deaccelerator、
-evolution の段階の名前（accelerator と deaccelerator
-の名前は両端の空白とタブも）、treemap の名前、
+evolution の段階の名前（引用符の中の両端の空白とタブも。
+[名前と引用](./wardley.ja.md#名前と引用)を参照）、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、空白 1 つにして印字します。
 `["   "]` は `[" "]` と印字します。

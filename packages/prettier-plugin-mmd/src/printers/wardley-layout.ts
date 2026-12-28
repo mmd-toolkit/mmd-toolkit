@@ -2,12 +2,10 @@ import type {
   ArchitectureBodyItem,
   GitgraphBodyItem,
   Node,
-  StringLiteral,
   Token,
   WardleyBodyItem,
   WardleyPipelineBodyItem,
   WardleyDiagram,
-  WardleyIdentifier,
   WardleyIgnoredText,
   WardleyPipelineStatement,
 } from "@mmd-toolkit/ast"
@@ -23,21 +21,15 @@ import {
   keptAsWritten,
   layoutKeywordHeader,
   protectSemicolonPrefixes,
-  replaceInAtoms,
-  type TextEdit,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
-  findTriviaBetween,
   isStructural,
   skipRemoved,
 } from "./source.ts"
-import { collapseRuns } from "./text-runs.ts"
-import { trimBlanks } from "./padded-text.ts"
-import { findRespellings } from "./spelling.ts"
 
 /** Authored names, numbers, strings and hidden forms keep their source spans. */
 export const wardleyValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -135,57 +127,7 @@ export function layoutWardleyStatement(
           layout.atoms,
           grammaticalSemicolonsOf(source),
         )
-  const printed = [...atoms]
-  replaceInAtoms(source, printed, wardleyTextEdits(source, statement))
-  return protectHiddenGaps(source, { ...layout, atoms: printed }, hidden)
-}
-
-/**
- * The names of an accelerator, a deaccelerator, and a stage of an evolution
- * lose the spaces and tabs that the drawing does not show (docs/wardley.md,
- * Names and quotes).
- */
-function wardleyTextEdits(
-  source: Source,
-  statement: WardleyStatement,
-): TextEdit[] {
-  switch (statement.type) {
-    case "WardleyAcceleratorStatement":
-    case "WardleyDeacceleratorStatement":
-      return nameEdits(source, statement.name)
-    case "WardleyEvolutionStatement":
-      return statement.stages.flatMap((stage) => [
-        ...nameEdits(source, stage.name),
-        ...(stage.secondName === null
-          ? []
-          : nameEdits(source, stage.secondName)),
-      ])
-    default:
-      return []
-  }
-}
-
-/**
- * A name that is only drawn: each run of spaces and tabs is one space, and a
- * quoted name has none at the ends of its string. A name that holds a comment
- * or a directive, or that would be left empty, stays as written.
- */
-function nameEdits(
-  source: Source,
-  name: WardleyIdentifier | StringLiteral,
-): TextEdit[] {
-  const [start, end] = name.range
-  if (findTriviaBetween(source, start, end).length > 0) return []
-  // The quotes of a name can be added, removed, or changed.
-  const written =
-    findRespellings(source).get(start)?.text ?? source.text.slice(start, end)
-  const quoted = written.startsWith('"') || written.startsWith("'") ? 1 : 0
-  const inner = written.slice(quoted, written.length - quoted)
-  const collapsed = collapseRuns(inner)
-  const printed = quoted === 1 ? trimBlanks(collapsed) : collapsed
-  if (printed === "" || printed === inner) return []
-  const quote = written.slice(0, quoted)
-  return [{ range: [start, end], replacement: `${quote}${printed}${quote}` }]
+  return protectHiddenGaps(source, { ...layout, atoms }, hidden)
 }
 
 /**

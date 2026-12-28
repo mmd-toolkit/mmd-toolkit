@@ -216,13 +216,15 @@ export function textRunDbForFormattingComparison(
     // diagram that names `htmlLabels`.
     if (withoutRuns(written) === printed) return written
     // The name of an accelerator and of a deaccelerator of a Wardley map is
-    // drawn without the whitespace at its ends, which the formatter leaves out.
+    // drawn without the whitespace at its ends, which the formatter leaves out,
+    // but for one space that parts a `\` or a `=` from the closing quote.
     if (
       diagramType === "wardley" &&
-      endsDrawnWithout.has(withoutRepeats(path)) &&
-      withoutRuns(withoutBlanks(written)) === printed
-    )
-      return written
+      endsDrawnWithout.has(withoutRepeats(path))
+    ) {
+      const drawn = withoutRuns(withoutBlanks(written))
+      if (printed === drawn || printed === `${drawn} `) return written
+    }
     // The runs on both sides of a directive that mermaid.js removes are one run
     // in the Db, so the printed text keeps one space on each side of it.
     if (

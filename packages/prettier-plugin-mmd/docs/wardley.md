@@ -292,10 +292,13 @@ a stage of an evolution is only drawn, so it is printed with one space for each
 run of spaces and tabs in it and, in quotes, without those at its ends: the Db
 keeps them, and every version that counts draws the name without them
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); the Db of a stage
-is already without those at its ends. A declared `white-space` does not reach
-these names, since the renderer removes the style that holds it. A name that
-holds a comment or a directive stays as written, and so does a quoted name that
-would be left empty without the spaces and tabs at its ends; other string
+is already without those at its ends. A string of spaces and tabs only is one
+space, as in the other texts that are printed without runs. Between quotes, the
+space at the end stays where a `=` stands before it, or a `\` that no other `\`
+escapes: such a `\` would escape the closing quote, and mermaid.js rewrites a
+`="` inside what it reads as an HTML tag (above). A declared `white-space` does
+not reach these names, since the renderer removes the style that holds it. A
+name that holds a comment or a directive stays as written, and other string
 contents stay as written.
 
 [fixture: wardley/names-and-quotes/name-spaces] [fixture:
@@ -308,7 +311,9 @@ wardley/names-and-quotes/link-target-differing-by-a-run] [fixture:
 wardley/names-and-quotes/names-with-runs-one-space] [fixture:
 wardley/names-and-quotes/name-ends-left-out] [fixture:
 wardley/names-and-quotes/names-with-white-space-one-space] [fixture:
-wardley/names-and-quotes/quoted-names-of-blanks-kept] [fixture:
+wardley/names-and-quotes/quoted-names-of-blanks-one-space] [fixture:
+wardley/names-and-quotes/name-end-blank-before-the-quote-kept] [fixture:
+wardley/names-and-quotes/names-in-single-quotes-beside-tag-marks] [fixture:
 wardley/names-and-quotes/names-in-single-quotes-one-space] [fixture:
 wardley/names-and-quotes/components-and-anchors-differing-by-a-tab] [fixture:
 wardley/names-and-quotes/pipeline-components-differing-by-a-tab] [fixture:
