@@ -43,7 +43,7 @@ pipeline の親の進化の向きの位置は、mermaid.js が親を子の上に
 ```mmd
 %% eslint @mmd-toolkit/wardley-no-redefined-node: error
 wardley-beta
-  component API [0.6, 0.7] (build) inertia
+  component API [0.6, 0.7] (build) (inertia)
   component API [0.3, 0.8]
 ```
 
@@ -52,7 +52,7 @@ wardley-beta
 ```mmd
 %% eslint @mmd-toolkit/wardley-no-redefined-node: error
 wardley-beta
-  component API [0.6, 0.7] (build) inertia
+  component API [0.6, 0.7] (build) (inertia)
   component Database [0.3, 0.8]
 ```
 

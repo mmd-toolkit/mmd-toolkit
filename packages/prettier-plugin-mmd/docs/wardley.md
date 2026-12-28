@@ -244,24 +244,26 @@ names-and-quotes/names-that-need-quotes]
 
 Keep WardleyIdentifier and StringLiteral source spans otherwise, including
 internal spaces/tabs, hyphens, parentheses, ampersands, escapes, empty strings
-and whitespace-only strings, except for the label of a link, which prints a run
-of spaces and tabs as one space (see [Semicolon labels](#semicolon-labels)). The
-name of a component is its id in the Db, and a pipeline finds its component by
-the exact id, so a name with another run of whitespace is another name: the Db
-holds the id with the whitespace as written, and mermaid.js rejects a pipeline
-whose name differs from its component's by a tab for a space. A string of a name
-between `'` is printed between `"`, as [rule 3](./printed-form.md#3-a-spelling)
-gives (the examples in the documentation of mermaid.js write 408 of the 409
-strings of the ten diagram types that read both quotes in `"`), and
-`singleQuote` is not read. The `\'` of such a string is written `'`: between `"`
-it needs no escape. A string stays between `'` where its text holds a `"`, which
-would need an escape between `"`, as Prettier writes such a string between `'`
-in JavaScript. mermaid.js rewrites a `="…"` inside what it reads as an HTML tag,
-from a `<` to a `>`, to `='…'`, also across statements, so another quote there
-can draw another map, or make it rejected. So a string whose text ends with `=`
-stays between `'`, and after the first `="` that follows a `<`, a string that
-stays in quotes keeps the quotes that it is written with. The label of a link
-(`+'moving'>`) stays between `'`, the only quote that mermaid.js reads there.
+and whitespace-only strings, except for the label of a link (see
+[Semicolon labels](#semicolon-labels)) and the names of accelerators,
+deaccelerators, and stages of an evolution (below), which print a run of spaces
+and tabs as one space. The name of a component is its id in the Db, and a
+pipeline finds its component by the exact id, so a name with another run of
+whitespace is another name: the Db holds the id with the whitespace as written,
+and mermaid.js rejects a pipeline whose name differs from its component's by a
+tab for a space. A string of a name between `'` is printed between `"`, as
+[rule 3](./printed-form.md#3-a-spelling) gives (the examples in the
+documentation of mermaid.js write 408 of the 409 strings of the ten diagram
+types that read both quotes in `"`), and `singleQuote` is not read. The `\'` of
+such a string is written `'`: between `"` it needs no escape. A string stays
+between `'` where its text holds a `"`, which would need an escape between `"`,
+as Prettier writes such a string between `'` in JavaScript. mermaid.js rewrites
+a `="…"` inside what it reads as an HTML tag, from a `<` to a `>`, to `='…'`,
+also across statements, so another quote there can draw another map, or make it
+rejected. So a string whose text ends with `=` stays between `'`, and after the
+first `="` that follows a `<`, a string that stays in quotes keeps the quotes
+that it is written with. The label of a link (`+'moving'>`) stays between `'`,
+the only quote that mermaid.js reads there.
 
 [fixture: names-and-quotes/single-quote-sensitive-kept] [fixture:
 names-and-quotes/single-quote-names-with-marks] [fixture:
@@ -285,8 +287,20 @@ drawn without its line, which it has once the whitespace becomes alike (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A link to a component of a pipeline gets its line so in some of the versions
 that count only. An `evolve` statement that names a component of a pipeline has
-no line with either name. The names of an accelerator, a deaccelerator, and a
-stage of an evolution stay as written; string contents stay as written.
+no line with either name. The name of an accelerator, of a deaccelerator, and of
+a stage of an evolution is only drawn, so it is printed with one space for each
+run of spaces and tabs in it and, in quotes, without those at its ends: the Db
+keeps them, and every version that counts draws the name without them
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); the Db of a stage
+is already without those at its ends. A string of spaces and tabs only is one
+space, as in the other texts that are printed without runs. Between quotes, the
+space at the end stays where a `\` that no other `\` escapes stands before it,
+which would escape the closing quote, and between `"` where a `=` does, since
+mermaid.js rewrites a `="` inside what it reads as an HTML tag (above); a name
+that is written between `'` and ends so stays between `'` without the space. A
+declared `white-space` does not reach these names, since the renderer removes
+the style that holds it. A name that holds a comment or a directive stays as
+written, and other string contents stay as written.
 
 [fixture: wardley/names-and-quotes/name-spaces] [fixture:
 wardley/names-and-quotes/names-differing-by-a-run] [fixture:
@@ -295,7 +309,15 @@ wardley/names-and-quotes/pipeline-components-differing-by-a-run] [fixture:
 wardley/names-and-quotes/evolve-name-differing-by-a-run] [fixture:
 wardley/names-and-quotes/link-source-differing-by-a-run] [fixture:
 wardley/names-and-quotes/link-target-differing-by-a-run] [fixture:
-wardley/names-and-quotes/stage-names-with-runs-kept] [fixture:
+wardley/names-and-quotes/names-with-runs-one-space] [fixture:
+wardley/names-and-quotes/name-ends-left-out] [fixture:
+wardley/names-and-quotes/single-quote-equals-end-before-blanks] [fixture:
+wardley/names-and-quotes/name-run-without-the-quotes-a-tag-forbids] [fixture:
+wardley/names-and-quotes/names-with-white-space-one-space] [fixture:
+wardley/names-and-quotes/quoted-names-of-blanks-one-space] [fixture:
+wardley/names-and-quotes/name-end-blank-before-the-quote-kept] [fixture:
+wardley/names-and-quotes/names-in-single-quotes-beside-tag-marks] [fixture:
+wardley/names-and-quotes/names-in-single-quotes-one-space] [fixture:
 wardley/names-and-quotes/components-and-anchors-differing-by-a-tab] [fixture:
 wardley/names-and-quotes/pipeline-components-differing-by-a-tab] [fixture:
 wardley/names-and-quotes/link-and-evolve-names-differing-by-a-tab] [fixture:
@@ -315,8 +337,9 @@ wardley/names-and-quotes/component-names-differing-by-a-run-at-the-end]
 wardley/names-and-quotes/pipeline-components-differing-by-a-run-at-the-end]
 [fixture: wardley/names-and-quotes/link-names-differing-by-a-run-at-the-end]
 [fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run-at-the-end]
-[fixture: wardley/names-and-quotes/stage-first-name-with-a-run-kept] [fixture:
-wardley/names-and-quotes/names-differing-by-a-run-beside-directives] [fixture:
+[fixture: wardley/names-and-quotes/stage-first-name-with-a-run-one-space]
+[fixture: wardley/names-and-quotes/names-differing-by-a-run-beside-directives]
+[fixture:
 wardley/names-and-quotes/names-differing-by-a-run-beside-a-comment-and-empty-lines]
 [fixture:
 wardley/names-and-quotes/names-differing-by-a-run-at-the-end-of-the-text]
@@ -500,8 +523,10 @@ shows the coordinates and the decoration as units of their own, where `](build)`
 runs them together. Every version that counts draws the touching and the spaced
 form the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Keep bare inertia and (inertia) distinct, along with build, buy, outsource and
-market. The inertia forms can share a Db; do not supply defaults.
+A bare `inertia` is printed `(inertia)`, as the examples in the documentation of
+the pinned mermaid.js write it ([rule 3](./printed-form.md#3-a-spelling)); every
+version that counts draws the two the same. Build, buy, outsource and market
+stay as written; do not supply defaults.
 
 [fixture: wardley/decorations/decorations-all] [fixture:
 wardley/decorations/decorations-spaced] [fixture:
@@ -2744,10 +2769,14 @@ Use the shared accessibility line layout for accTitle: Value and accDescr:
 Value, retaining empty assignments, except as the paragraphs below state, as the
 [paragraph on a directive before the text](#title) states, and as the
 [Semicolons](#semicolons) section states. A run of spaces and tabs inside the
-value of an `accDescr` is printed as one space (see
+value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written. The colon of `accTitle` and
-`accDescr` is the colon of a key, so
+but a tab that stands alone in an `accTitle` stays, since the tooltip shows it,
+except before a directive that a U+2028 or a U+2029 cuts.
+
+[fixture: wardley/accessibility/acc-title-single-tab-kept]
+
+The colon of `accTitle` and `accDescr` is the colon of a key, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the form `accTitle: text`: no whitespace before the colon and one space
 after it. Where a value has text and no directive stands before its text or
@@ -4048,7 +4077,7 @@ Output
 
 ```mmd
 wardley-beta
-  accTitle: A  B
+  accTitle: A B
   accDescr: C D
 ```
 
@@ -4558,7 +4587,7 @@ Output
 
 ```mmd
 wardley-beta
-  component A very long component name with repeated words [0.123456789012345, 0.987654321098765] label [-13, 24] (build) inertia
+  component A very long component name with repeated words [0.123456789012345, 0.987654321098765] label [-13, 24] (build) (inertia)
 ```
 
 ### Frontmatter yaml

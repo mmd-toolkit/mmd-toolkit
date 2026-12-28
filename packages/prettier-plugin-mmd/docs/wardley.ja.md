@@ -270,8 +270,9 @@ mermaid.js の文書の例と同じく引用符で囲んで印字します。
 `WardleyIdentifier` と `StringLiteral` を原文の範囲のまま印字します。
 内部の空白とタブ、ハイフン、括弧、`&`、エスケープ、
 空と空白だけの文字列も保ちます。
-ただし、link のラベルは除き、中の空白とタブの連なりは空白 1 つにして印字します。
-（[セミコロンのラベル](#セミコロンのラベル)を参照）。
+ただし、link のラベル（[セミコロンのラベル](#セミコロンのラベル)を参照）と、
+`accelerator`、`deaccelerator`、evolution の段階の名前（下記）は除き、
+中の空白とタブの連なりを空白 1 つにして印字します。
 component の名前は Db の id で、pipeline は同じ id で component を探します。
 そのため、空白の連なりが違う名前は別の名前です。
 Db は書かれたとおりの空白を持つ id を保ち、mermaid.js は、
@@ -321,8 +322,26 @@ link や `evolve` 文の名前がそのように違うときは、空白を残�
 pipeline の component への link は、対象にする版の一部だけで、
 そろえると線が付きます。
 pipeline の component を指す `evolve` 文は、どちらの名前でも線が描かれません。
-`accelerator`、`deaccelerator`、evolution の段階の名前は書かれたまま残します。
-文字列の内容は書かれたまま残します。
+`accelerator` と `deaccelerator` の名前は、描かれるだけです。
+evolution の段階の名前も同じです。
+中の空白とタブの連なりは、空白 1 つにします。
+引用符の中の両端の空白とタブは、除きます。
+Db は空白を持ちます（段階の名前の両端は Db でも除かれます）。
+しかし、対象にするどの版も、中の連なりは空白 1 つとして描き、
+両端の空白とタブは描きません。
+形を決めるのは [規則 1](./printed-form.ja.md#1-記号の横の空白)です。
+描画の処理は宣言を持つ style を取り除くので、
+宣言された `white-space` はこれらの名前に届きません。
+空白とタブだけの文字列は、空白の連なりを 1 つにするほかのテキストと同じに、
+空白 1 つにします。
+引用符の中の末尾の空白は、前にほかの `\` にエスケープされていない `\` があれば、
+空白 1 つとして残します。
+その `\` が閉じる引用符をエスケープするからです。
+`"` の間では、前に `=` があるときも残します。
+`="` は、mermaid.js が HTML タグとして読む範囲で書き換えるからです（上記）。
+`'` の間に書かれ、`=` で終わる名前は、空白を残さずに `'` のままにします。
+コメントやディレクティブを含む名前は、書かれたままにします。
+ほかの文字列の内容も書かれたままにします。
 
 [fixture: wardley/names-and-quotes/name-spaces]
 [fixture: wardley/names-and-quotes/names-differing-by-a-run]
@@ -331,7 +350,16 @@ pipeline の component を指す `evolve` 文は、どちらの名前でも線�
 [fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run]
 [fixture: wardley/names-and-quotes/link-source-differing-by-a-run]
 [fixture: wardley/names-and-quotes/link-target-differing-by-a-run]
-[fixture: wardley/names-and-quotes/stage-names-with-runs-kept]
+[fixture: wardley/names-and-quotes/names-with-runs-one-space] [fixture:
+wardley/names-and-quotes/name-ends-left-out]
+[fixture: wardley/names-and-quotes/single-quote-equals-end-before-blanks]
+[fixture: wardley/names-and-quotes/name-run-without-the-quotes-a-tag-forbids]
+[fixture:
+wardley/names-and-quotes/names-with-white-space-one-space] [fixture:
+wardley/names-and-quotes/quoted-names-of-blanks-one-space]
+[fixture: wardley/names-and-quotes/name-end-blank-before-the-quote-kept]
+[fixture: wardley/names-and-quotes/names-in-single-quotes-beside-tag-marks]
+[fixture: wardley/names-and-quotes/names-in-single-quotes-one-space]
 [fixture: wardley/names-and-quotes/components-and-anchors-differing-by-a-tab]
 [fixture: wardley/names-and-quotes/pipeline-components-differing-by-a-tab]
 [fixture: wardley/names-and-quotes/link-and-evolve-names-differing-by-a-tab]
@@ -348,7 +376,7 @@ pipeline の component を指す `evolve` 文は、どちらの名前でも線�
 [fixture: wardley/names-and-quotes/pipeline-components-differing-by-a-run-at-the-end]
 [fixture: wardley/names-and-quotes/link-names-differing-by-a-run-at-the-end]
 [fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run-at-the-end]
-[fixture: wardley/names-and-quotes/stage-first-name-with-a-run-kept]
+[fixture: wardley/names-and-quotes/stage-first-name-with-a-run-one-space]
 [fixture: wardley/names-and-quotes/names-differing-by-a-run-beside-directives]
 [fixture: wardley/names-and-quotes/names-differing-by-a-run-beside-a-comment-and-empty-lines]
 [fixture: wardley/names-and-quotes/names-differing-by-a-run-at-the-end-of-the-text]
@@ -533,9 +561,11 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-括弧なしの `inertia` と `(inertia)`、`build`、`buy`、`outsource`、
-`market` を保ちます。
-inertia の両形は Db が同じになる場合があります。
+括弧なしの `inertia` は `(inertia)` と印字します。
+固定版の mermaid.js
+の文書の例がそう書くからです（[規則 3](./printed-form.ja.md#3-綴り)）。
+対象にするどの版も、2 つを同じに描きます。
+`build`、`buy`、`outsource`、`market` は書かれたまま残します。
 既定値は補いません。
 
 [fixture: wardley/decorations/decorations-all]
@@ -2256,8 +2286,13 @@ accTitle: Value と accDescr: Value は、下の段落と、
 [ディレクティブが前にある題](#title)と、
 [セミコロン](#セミコロン)の節が述べるところを除いて、共有の行配置を使います。
 空の代入も残します。
-`accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字し、
-`accTitle` の連なりは書かれたまま残します。
+`accDescr` と `accTitle` の値の中の空白とタブの連なりは、
+空白 1 つにして印字しますが、
+`accTitle` の単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
+
+[fixture: wardley/accessibility/acc-title-single-tab-kept]
+
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `accTitle` と `accDescr` のコロンはキーのコロンなので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
@@ -3260,7 +3295,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 
 ```mmd
 wardley-beta
-  accTitle: A  B
+  accTitle: A B
   accDescr: C D
 ```
 
@@ -3793,7 +3828,7 @@ flowchart も折り返しません（[折り返し](./flowchart.ja.md#折り返�
 
 ```mmd
 wardley-beta
-  component A very long component name with repeated words [0.123456789012345, 0.987654321098765] label [-13, 24] (build) inertia
+  component A very long component name with repeated words [0.123456789012345, 0.987654321098765] label [-13, 24] (build) (inertia)
 ```
 
 ### フロントマターの YAML

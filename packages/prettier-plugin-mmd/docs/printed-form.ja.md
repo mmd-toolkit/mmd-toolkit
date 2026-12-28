@@ -1205,6 +1205,11 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   `;` で区切って 1 行に書いた文は、行に分ける。
 - 文の終わりの `;` は取り除き、トップレベルでそれだけで置かれた `;` も取り除く。
 - Prettier の `printWidth` オプションにかかわらず、行を折り返さない。
+- Gantt 図では、`weekday`、`weekend`、`includes`、`excludes` の曜日名を、
+  どれも小文字で印字する。
+  規則 3 がこの形を与えるのは、例が書く `monday` と `friday` だけである。
+  その規則だけでは `Monday, Tuesday` が `monday, Tuesday` になり、
+  1 組の語が 2 通りになる。
 - flowchart では、辺のラベルは、書かれた形のまま残す。
   2 つの矢印の間のテキストか、矢印の後の `|` の間のテキストである。
 - `useTabs` では、
@@ -1279,6 +1284,14 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   この 2 つの図の種類のほかの予約語はこの大文字小文字なので、
   違う大文字小文字の予約語は、名前や別の意味があるように読める。
 
+- Gantt 図の `includes` と `excludes` の一覧では、
+  空の項目をそのコンマごと落とす。
+  `includes ,a,` は `includes a` になる。
+  このようなコンマは何も区切っていない。
+  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
+  コンマだけの一覧は、コンマ 1 つにする。
+  文には一覧が要るからである。
+
 次の形も決めた形だが、整形ツールはまだ印字しない。
 印字するまでの間は、今どう印字するかを図種の文書が書く。
 
@@ -1299,9 +1312,8 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   CSS では前の文の後に印字する。
   整形器は、architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、
   radar、railroad、Wardley の図ではこの形を印字します。
-- agentflow 図の `class` 文と、Gantt 図の `includes` と `excludes` の一覧では、
-  空の項目をそのコンマごと落とす。
-  `class ,A,,B, c` は `class A,B c` に、`includes ,a,` は `includes a` になる。
+- agentflow 図の `class` 文の一覧では、空の項目をそのコンマごと落とす。
+  `class ,A,,B, c` は `class A,B c` になる。
   このようなコンマは何も区切っていない。
   Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
   コンマだけの一覧は、コンマ 1 つにする。
@@ -1483,7 +1495,8 @@ Db を変えても描くものを変えない整形は、例外とする。
   スタイルの末尾の空白。
   [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
   が定める。
-- タイトル、Gantt 図の日付の書式と軸の書式、C4 図の説明の、
+- タイトル、Gantt 図の日付の書式と軸の書式と、
+  `off` でも空白だけでもない今日のマーカー、C4 図の説明の、
   先頭と末尾の空白とタブ。
   timeline の期間と出来事、state 図の別名の 2 つ目の説明、
   Gantt 図のタスクの名前、user journey のタスクの説明の、末尾の空白とタブ。

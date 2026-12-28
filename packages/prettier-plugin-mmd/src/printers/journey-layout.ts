@@ -13,8 +13,8 @@ import {
   keptAsWritten,
   layoutDescriptionBlock,
   replaceInAtoms,
+  type TextEdit,
 } from "./layout.ts"
-import type { TextEdit } from "./layout.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -29,8 +29,11 @@ import {
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
 import { colonEdits } from "./colon-columns.ts"
+import {
+  collapsesDescriptionRuns,
+  isNamedByKeyword,
+} from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
-import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { semicolonTailEdits, spaceRunEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
@@ -38,6 +41,7 @@ import {
   findDirectiveRangeStartingAt,
   findTriviaBetween,
   isAtLineEnd,
+  skipBlanksAndDirectives,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
@@ -184,9 +188,10 @@ function titleTailEdits(
  * `A: ` is a task, with the score and the people empty, while `A:` is
  * rejected, since the data text has a character at least. The whitespace is
  * outside the range of the task, and its first character is printed as
- * written (docs/journey.md, Task data). Null when the task is not of that
- * kind, or when the line goes on after the whitespace with anything but
- * spaces and tabs, which is read by the line (see `findJourneyKeptLines`).
+ * written (docs/journey.md, Task data). A `#` comment or a directive after the
+ * whitespace touches that character. Null when the task is not of that kind, or
+ * when anything else follows on the line, which is read by the line (see
+ * `findJourneyKeptLines`).
  */
 export function findBlankRemainder(
   source: Source,
@@ -198,7 +203,12 @@ export function findBlankRemainder(
   if (first !== " " && first !== "\t") return null
   let end = start
   while (source.text[end] === " " || source.text[end] === "\t") end++
-  return isAtLineEnd(source, end) ? { start, end: start + 1 } : null
+  if (isAtLineEnd(source, end)) return { start, end: start + 1 }
+  // A comment or a directive after the whitespace touches the one character.
+  const rest = skipBlanksAndDirectives(source, end)
+  return source.text[rest] === "#" || (rest > end && isAtLineEnd(source, rest))
+    ? { start, end, doc: first }
+    : null
 }
 
 /**
@@ -292,7 +302,7 @@ export function layoutJourneyStatement(
       ? colonEdits(source, statement, colons.spaces)
       : colons.asWritten.has(statement)
         ? []
-        : descriptionBlankEdits(source, statement)
+        : descriptionBlankEdits(source, statement, atoms)
     // A run that the edits of the colon remove or replace is left to them.
     const runs = descriptionRunEdits(source, statement).filter((run) =>
       colonChanges.every(
@@ -334,17 +344,44 @@ function countDescriptionBlanks(
  * printed: the Db keeps them as the end of the description and mermaid.js
  * draws the same task without them, and the examples in its documentation
  * write the colon touching the description (docs/journey.md, Task data). The
- * whitespace stays after a whitespace character other than a space and a tab,
- * in a description of whitespace only, and in a description that holds a
- * directive.
+ * directives that end a description stand like block comments: one space
+ * before each, and the colon touching the last. Where the description is
+ * `title` or `section` to mermaid.js, they stay as written. The
+ * whitespace also stays after a whitespace character other than a space and a
+ * tab, in a description of whitespace only, and in a description that holds a
+ * directive and does not end with one.
  */
 function descriptionBlankEdits(
   source: Source,
   task: JourneyTaskStatement,
+  atoms: Atom[],
 ): TextEdit[] {
   const [from, to] = task.description.range
   const blanks = countDescriptionBlanks(source, task)
   const contentEnd = to - blanks
+  // The range of the description ends before the last directive where nothing
+  // follows it, so the directives are looked for up to the colon.
+  const nameEnd = skipBlanksAndDirectives(source, to)
+  let end = nameEnd
+  while (end > from && isSpaceOrTab(source.text[end - 1])) end--
+  let directive = findClosedDirectiveRangeEndingAt(source, end)
+  if (directive !== undefined && directive[0] > from) {
+    if (isNamedByKeyword(source, from, nameEnd)) return []
+    const spacings: TextEdit[] =
+      end < nameEnd ? [{ range: [end, nameEnd], replacement: "" }] : []
+    while (directive !== undefined && directive[0] > from) {
+      let gapStart: number = directive[0]
+      while (gapStart > from && isSpaceOrTab(source.text[gapStart - 1]))
+        gapStart--
+      spacings.unshift({ range: [gapStart, directive[0]], replacement: " " })
+      directive = findClosedDirectiveRangeEndingAt(source, gapStart)
+    }
+    // The directives that the range leaves out are printed with the
+    // description, so that the spaces between them can be set.
+    const index = atoms.findIndex((atom) => atom.start === from)
+    atoms[index] = { ...atoms[index], end: nameEnd }
+    return spacings
+  }
   if (
     blanks === 0 ||
     contentEnd === from ||
@@ -372,23 +409,6 @@ function descriptionBlankEdits(
       })
   }
   return edits
-}
-
-/**
- * Whether the runs of spaces and tabs inside the description of a task are
- * printed as one space: mermaid.js keeps a run in the Db and draws the task
- * without it. They stay where the description holds a directive or a comment,
- * and in a journey that declares `white-space` (docs/journey.md, Task data).
- */
-export function collapsesDescriptionRuns(
-  source: Source,
-  task: JourneyTaskStatement,
-): boolean {
-  const [from, to] = task.description.range
-  return (
-    settingsDeclareWhiteSpace(source) === "none" &&
-    findTriviaBetween(source, from, to + 1).length === 0
-  )
 }
 
 /** The edits of the runs inside the description of a task. */

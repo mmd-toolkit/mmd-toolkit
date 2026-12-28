@@ -11,9 +11,8 @@ import {
 import type { KeptLines } from "./kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
-import { collapsesDescriptionRuns } from "./journey-layout.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab } from "./source.ts"
+import { findTriviaBetween, isSpaceOrTab, textRead } from "./source.ts"
 import { collapseRuns } from "./text-runs.ts"
 
 /** What the printer does with the whitespace before the colons of a journey. */
@@ -36,6 +35,37 @@ const colonsBySource = new WeakMap<
  * `title :5` is a title (diagrams/journey.md, The statement context).
  */
 const keywordsThatTakeText: ReadonlySet<string> = new Set(["title", "section"])
+
+/**
+ * Whether a space before the colon would make the task whose description stands
+ * from `from` to `to` another statement. mermaid.js reads the description
+ * without its directives, and any whitespace ends the keyword.
+ */
+export function isNamedByKeyword(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const name = textRead(source, from, to).trimEnd()
+  return keywordsThatTakeText.has(toAsciiLowerCase(name))
+}
+
+/**
+ * Whether the runs of spaces and tabs inside the description of a task are
+ * printed as one space: mermaid.js keeps a run in the Db and draws the task
+ * without it. They stay where the description holds a directive or a comment,
+ * and in a journey that declares `white-space` (docs/journey.md, Task data).
+ */
+export function collapsesDescriptionRuns(
+  source: Source,
+  task: JourneyTaskStatement,
+): boolean {
+  const [from, to] = task.description.range
+  return (
+    settingsDeclareWhiteSpace(source) === "none" &&
+    findTriviaBetween(source, from, to + 1).length === 0
+  )
+}
 
 /**
  * Where the printer puts the colons of the tasks of a journey: as in a Gantt
@@ -137,10 +167,7 @@ function findSections(
         indentWidth,
         options,
         {
-          isNoName: (from, to) =>
-            keywordsThatTakeText.has(
-              toAsciiLowerCase(source.text.slice(from, to)),
-            ),
+          isNoName: (from, to) => isNamedByKeyword(source, from, to),
           // The name as printed (see `collapsesDescriptionRuns`).
           printed: collapsesDescriptionRuns(source, statement)
             ? collapseRuns
@@ -169,10 +196,12 @@ function runsOverLines(source: Source, task: JourneyTaskStatement): boolean {
 
 /**
  * Whether the description of a task has padding before its colon: two spaces or
- * tabs at least, or a tab.
+ * tabs at least, or a tab. The whitespace before a directive that stands
+ * between the description and the colon is not before the colon.
  */
 function hasPadding(source: Source, task: JourneyTaskStatement): boolean {
   const [from, to] = task.description.range
+  if (source.text[to] !== ":") return false
   let start = to
   while (start > from && isSpaceOrTab(source.text[start - 1])) start--
   const padding = source.text.slice(start, to)

@@ -185,6 +185,7 @@ event の前に書かれたときは、
 section の名前の `:` の前の空白は、書かれたまま残します。
 `section T : Google` は section `T ` と event です。
 event を自分の行に移すと、section の行の末尾にその空白が残ってしまいます。
+行末の空白を消すエディタは、そこで section の名前を変えてしまいます。
 そのため 2 つは同じ行に残し、間の空白は書かれたままにします。
 `section T: Google` のようにその空白がなければ、event は自分の行に移します。
 [ER](./er.ja.md#1-行に-1-文) の図でも、
@@ -622,28 +623,33 @@ period に接するコメントは、ほかの接するコメントと同じく�
 
 行に `title` か `section` だけがあるとき、後ろにテキストが続かないので、
 それは period です。
-その後ろに指令だけの行が続くと（間にコメント行があってもかまいません）、
-その行は、mermaid.js が指令を取り除いた後に空になります。
-指令の前に空白があると、その空白が title や section のテキストになり、
+その後ろに、ディレクティブだけの行が続くことがあります。
+間にコメント行があっても同じです。
+その行は、mermaid.js がディレクティブを取り除いた後に空になります。
+ディレクティブの前に空白があると、その空白が title や section のテキストになり、
 対象にする版のすべてで図が変わります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-空行の後では、その空白は読まれません。
-印字はこの 2 つを分けず、次の文までの間にある指令だけの行を、
-すべて 1 列目に置きます。
-規則を 2 つにしないためです。
-語の行の終わりに指令があり、後に指令だけの行が続く場合を考えます。
-コメント行が先にあってもなくても、指令は空白 1 つの後に印字されます。
+そのため、次の文まで（文がなければ図の終わりまで）の間の、
+最初の空行より前にあるディレクティブだけの行は、1 列目に置きます。
+印字する空行の後では、その空白は読まれないので、
+ほかの period の後の行と同じように字下げします。
+mermaid.js は `%%` のコメント行（ディレクティブで始まるものを含みます）を、
+その前の空行と一緒に取り除きます。
+そのため、ディレクティブまでに `%%` のコメント行が続かない空行だけを数えます。
+語の行の終わりにディレクティブがあり、
+後にディレクティブだけの行が続く場合を考えます。
+コメント行が先にあってもなくても、ディレクティブは空白 1 つの後に印字されます。
 詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照してください。
 印字した文では、語が単独ではなくなります。
 そのため、その行はほかの period の後と同じように字下げします。
-コメント行の後に文が続く場合、指令は語に接したままです。
-語の行が書かれたまま残る場合も、指令は接したままです。
+コメント行の後に文が続く場合、ディレクティブは語に接したままです。
+語の行が書かれたまま残る場合も、ディレクティブは接したままです。
 向きのあるヘッダーの行と、`;` を持つ行がこれに当たります。
-そこでは語は単独のままで、後に続く指令だけの行は 1 列目に置きます。
+そこでは語は単独のままで、後に続くディレクティブだけの行は 1 列目に置きます。
 
 [fixture: periods-and-events/title-word-then-directive-line]
 [fixture: periods-and-events/section-word-then-directive-line]
@@ -651,6 +657,21 @@ period に接するコメントは、ほかの接するコメントと同じく�
 [fixture: periods-and-events/title-word-then-directive-line-at-the-end]
 [fixture: periods-and-events/title-word-then-comment-line-then-directive-line]
 [fixture: periods-and-events/title-word-then-empty-line-then-directive-line]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-directive-line-at-the-end]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-directive-comment-line-then-directive-line]
+[fixture: periods-and-events/title-word-then-empty-line-then-directive-comment-line-then-directive-line-at-the-end]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-directive-comment-line-then-directive-line]
+[fixture:
+periods-and-events/header-title-word-then-empty-line-then-directive-line]
+[fixture:
+periods-and-events/header-title-word-then-empty-line-then-directive-line-at-the-end]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-comment-line-then-directive-line]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-comment-line-and-empty-line-then-directive-line]
 [fixture: periods-and-events/section-word-then-comment-line-then-directive-line]
 [fixture: periods-and-events/title-word-with-directive-then-directive-line]
 [fixture: periods-and-events/section-word-with-directive-then-directive-line]
@@ -1382,13 +1403,15 @@ timeline %%{init: {}}%% TD
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンに与える形です。
 Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 テキストの両端の空白は落とします。
-`accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
+`accDescr` と `accTitle` のテキストの中の空白とタブの連なりは、
+空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` の連なりは書かれたまま残します。
 
 [fixture: accessibility-statements/colon-touches-keyword]
 [fixture: accessibility-statements/text-whitespace-dropped]
 [fixture: accessibility-statements/title-and-accessibility-runs-collapsed]
+[fixture: accessibility-statements/acc-title-tab-one-space] [fixture:
+accessibility-statements/acc-title-comment-gap-one-space]
 
 テキストと `:` が後ろの行にあるときは、キーワードの行に寄せます。
 キーのコロンの前の改行には規則 1 から 3 が形を与えず、そこでは、

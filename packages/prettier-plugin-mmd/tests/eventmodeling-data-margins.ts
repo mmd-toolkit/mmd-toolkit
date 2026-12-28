@@ -1,5 +1,8 @@
+import type { EventmodelingDiagram } from "@mmd-toolkit/ast"
+import { parse } from "@mmd-toolkit/parser"
 import type { DbSummary, JsonValue } from "@mmd-toolkit/tests"
 import { isDirectiveMove } from "./data-block-margins.ts"
+import { withLineFeeds } from "./db-reading.ts"
 import { leadingSpaces, objectOf } from "./db-values.ts"
 
 /**
@@ -37,18 +40,103 @@ export function eventmodelingDbForFormattingComparison(
 
 /**
  * Compares every authored block, including unused declarations and notes.
- * Directives and all changes beyond the permitted margin remain observable.
+ * Directives and all changes beyond the permitted margin remain observable,
+ * but in a block that no frame of `input`, the written text, reads: that one
+ * draws nothing and can change as `isUndrawnBodyChange` says. Without the
+ * input, every block is compared as one that is drawn.
  */
 export function eventmodelingEmbeddedForFormattingComparison(
   before: readonly string[],
   after: readonly string[],
+  input?: string,
 ): readonly string[] {
+  const read = input === undefined ? undefined : readDataStatements(input)
   return after.map((value, index) => {
     const previous = before[index]
-    return previous !== undefined && isAllowedMarginChange(previous, value)
+    return previous !== undefined &&
+      (isAllowedMarginChange(previous, value) ||
+        (read !== undefined &&
+          !read.some((statement) => statement.includes(previous)) &&
+          isUndrawnBodyChange(previous, value)))
       ? previous
       : value
   })
+}
+
+/**
+ * Whether a block changed only as a body that draws nothing may: its nonblank
+ * rows keep their words and their depth beside one another, while the margin
+ * they share, the spaces and tabs at the ends of the rows, and blank rows can
+ * change. A body whose nonblank rows are all comment rows keeps a blank row
+ * where it has one.
+ */
+function isUndrawnBodyChange(before: string, after: string): boolean {
+  const [rowsBefore, rowsAfter] = [before, after].map((value) => {
+    const opening = value.indexOf("\n")
+    if (
+      opening < 0 ||
+      value.slice(0, opening).trimEnd() !== "{" ||
+      value.includes("%%{")
+    )
+      return undefined
+    const close = value.lastIndexOf("\n}")
+    const lines =
+      close > opening
+        ? value
+            .slice(opening + 1, close)
+            .split("\n")
+            .map((row) => row.trimEnd())
+        : []
+    const rows = lines.filter((row) => row !== "")
+    const keepsBlank =
+      rows.every((row) => row.trimStart().startsWith("%%")) &&
+      lines.at(-1) === ""
+    const margins = rows.map((row) => row.slice(0, -row.trimStart().length))
+    const shared = margins.reduce(sharedStart, margins.at(0) ?? "")
+    return [
+      value.slice(close),
+      String(keepsBlank),
+      ...rows.map((row) => row.slice(shared.length)),
+    ]
+  })
+  return (
+    rowsBefore !== undefined &&
+    rowsAfter !== undefined &&
+    rowsBefore.length === rowsAfter.length &&
+    rowsBefore.every((row, index) => row === rowsAfter[index])
+  )
+}
+
+/**
+ * The `data` statements of `input` that a frame reads, as written: for each
+ * name that a frame refers to, the first declaration of that name.
+ */
+function readDataStatements(input: string): readonly string[] {
+  const body = parse(input).body as EventmodelingDiagram
+  const declarations = new Map<string, string>()
+  const names: string[] = []
+  for (const statement of body.body) {
+    if (statement.type === "EventmodelingDataEntityStatement") {
+      const { name } = statement.name
+      if (!declarations.has(name)) {
+        const text = input.slice(...statement.range)
+        declarations.set(name, withLineFeeds(text))
+      }
+    } else if (
+      (statement.type === "EventmodelingTimeFrameStatement" ||
+        statement.type === "EventmodelingResetFrameStatement") &&
+      statement.dataReference !== null
+    )
+      names.push(statement.dataReference.name.name)
+  }
+  return names.flatMap((name) => declarations.get(name) ?? [])
+}
+
+/** The start that two margins share. */
+function sharedStart(margin: string, other: string): string {
+  let length = 0
+  while (length < margin.length && margin[length] === other[length]) length++
+  return margin.slice(0, length)
 }
 
 /**
