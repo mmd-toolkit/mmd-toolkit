@@ -7,7 +7,7 @@ Filename: radar-no-reversed-range-incorrect-1.mmd
 Code:
   1 | radar-beta
   2 |   axis A, B, C
-  3 |   curve sales{1, 2, 3}
+  3 |   curve sales {1, 2, 3}
   4 |   min 10, max 5
     |           ^~~~~ [1]
   5 |
@@ -18,7 +18,7 @@ Code:
         Output:
           1 | radar-beta
           2 |   axis A, B, C
-          3 |   curve sales{1, 2, 3}
+          3 |   curve sales {1, 2, 3}
           4 |   min 5, max 10
           5 |
 ---

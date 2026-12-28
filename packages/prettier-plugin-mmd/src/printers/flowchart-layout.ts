@@ -276,7 +276,6 @@ export function layoutStatement(
   source: Source,
   statement: Exclude<FlowchartStatement, FlowchartSubgraphStatement>,
   end: number,
-  preservesDescriptionColumns: boolean,
 ): AtomLayout {
   const start = statement.range[0]
   const accessibility = layoutGraphAccessibility(
@@ -335,12 +334,7 @@ export function layoutStatement(
     )
   }
   if (statement.type !== "FlowchartAccDescrBlockStatement") return layout
-  return formatDescriptionBlock(
-    source,
-    statement,
-    layout,
-    preservesDescriptionColumns,
-  )
+  return formatDescriptionBlock(source, statement, layout)
 }
 
 /**
@@ -418,9 +412,9 @@ function findOutdentedAtoms(
  *   them.
  * - an `accDescr { ... }` block from the `{` to the end of its text and of
  *   the comments and directives after the text, when the text starts on a
- *   later line than the `{`: its lines keep their columns
- *   (docs/flowchart.md, Multi-line values), the
- *   first one included, and comment lines among them stay where they are.
+ *   later line than the `{`: it is one stretch here, so that no gap rule
+ *   reaches into it, and `formatDescriptionBlock` then indents its lines
+ *   (docs/flowchart.md, Multi-line values).
  *   The whitespace after the `{` is read with the `{`, so the text on the
  *   line of the `{` is spaced as any other token.
  * - a `;` that is a statement of its own: its `;` is its structure, not a

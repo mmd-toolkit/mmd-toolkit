@@ -88,6 +88,11 @@ export interface Source {
   }
   /** Whether the header colon stays, as the printed line decides. */
   readonly keepsHeaderColon?: boolean
+  /**
+   * Whether a `;` on the line of the header leaves the first statement there,
+   * since a line break would leave the header word joined to what follows.
+   */
+  readonly keepsHeaderLineWhole?: boolean
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**
