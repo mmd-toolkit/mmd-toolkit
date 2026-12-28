@@ -18,6 +18,7 @@ import { isGeneratedSubgraphId } from "./flowchart-clusters.ts"
 import type { TextEdit } from "./layout.ts"
 import { isLineBreak, printWithEdits, replaceInAtoms } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
+import { holdsKeptMemberText } from "./member-descriptions.ts"
 import { findJsonStrings, findLinkParts } from "./sequence-read-text.ts"
 import { canWrapText } from "./sequence-wrap.ts"
 import {
@@ -776,6 +777,9 @@ function readRunsOfText(
   const { end: textEnd, semicolon } = findTextEnd(source, start, end)
   const headEnd =
     semicolon === null ? textEnd : findHeadEnd(source, start, textEnd)
+  // The runs of a description that can name what a subgraph holds stay.
+  if (holdsKeptMemberText(source, start, end))
+    return { textEnd, headEnd, keeps: true, keepsHead: false, cut: [] }
   const text = source.text.slice(start, textEnd)
   const keepsHead =
     holdsRemovedBesidesSemicolons(source, start, headEnd) ||
