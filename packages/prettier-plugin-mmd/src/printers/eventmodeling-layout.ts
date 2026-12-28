@@ -65,22 +65,23 @@ import {
  * name that the frame refers to. mermaid.js draws nothing of any other `data`
  * block, nor of a note.
  */
-export const findReadData = readOnce((diagram) => {
-  const declarations = new Map<string, number>()
-  const names: string[] = []
-  for (const statement of (diagram as EventmodelingDiagram).body) {
-    if (statement.type === "EventmodelingDataEntityStatement") {
-      const { name } = statement.name
-      if (!declarations.has(name)) declarations.set(name, statement.range[0])
-    } else if (
-      (statement.type === "EventmodelingTimeFrameStatement" ||
-        statement.type === "EventmodelingResetFrameStatement") &&
-      statement.dataReference !== null
-    )
-      names.push(statement.dataReference.name.name)
-  }
-  return new Set(names.map((name) => declarations.get(name)))
-})
+export const findReadData: (diagram: Node) => ReadonlySet<number | undefined> =
+  readOnce((diagram) => {
+    const declarations = new Map<string, number>()
+    const names: string[] = []
+    for (const statement of (diagram as EventmodelingDiagram).body) {
+      if (statement.type === "EventmodelingDataEntityStatement") {
+        const { name } = statement.name
+        if (!declarations.has(name)) declarations.set(name, statement.range[0])
+      } else if (
+        (statement.type === "EventmodelingTimeFrameStatement" ||
+          statement.type === "EventmodelingResetFrameStatement") &&
+        statement.dataReference !== null
+      )
+        names.push(statement.dataReference.name.name)
+    }
+    return new Set(names.map((name) => declarations.get(name)))
+  })
 
 /** Values retain their written spelling, including leading zeroes and quotes. */
 export const eventmodelingValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
