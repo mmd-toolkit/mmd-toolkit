@@ -1129,11 +1129,12 @@ separator, and the kind of separator is kept as written.
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
 
-The items `weekends`, `monday`, and `friday` are printed in lower case:
+The items `weekends` and the names of the seven days are printed in lower case:
 mermaid.js lowers the list before it reads it, and the examples of its
-documentation write these words only so
-([rule 3](./printed-form.md#3-a-spelling)). Every other item keeps its case,
-since the examples give it no spelling.
+documentation write `weekends` and every day that they write only so
+([rule 3](./printed-form.md#3-a-spelling)), so the days, which are one set of
+words, are all printed so. Every other item keeps its case, since the examples
+give it no spelling.
 
 [fixture: lists/items-case-one-form]
 
@@ -1331,10 +1332,9 @@ A `weekday` or `weekend` statement stands as the keyword, one space, and the
 day, however much whitespace and how many line breaks were written between them.
 Rules 1 to 3 give a line break there no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
-The days `monday` and `friday` are printed in lower case, as the examples in the
-documentation of mermaid.js write them (see
-[Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same));
-any other day keeps the case in which it is written, and the Db lowers it.
+The day is printed in lower case, as the examples in the documentation of
+mermaid.js write every day that they write (see
+[Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: weekday-and-weekend/one-space] [fixture:
 weekday-and-weekend/day-case-one-form] [fixture:
@@ -1368,7 +1368,7 @@ Output
 gantt
   weekday monday
   weekend friday
-  weekday Tuesday
+  weekday tuesday
 ```
 
 Input

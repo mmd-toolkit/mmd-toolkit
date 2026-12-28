@@ -1168,10 +1168,11 @@ Db はどの区切りでも同じで、区切りの種類は書かれたまま�
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
 
-項目の `weekends`、`monday`、`friday` は小文字で印字します。
-mermaid.js はリストを小文字にしてから読み、
-ドキュメントの例はこれらの語を小文字でしか書いていないからです。
+項目の `weekends` と 7 つの曜日の名前は小文字で印字します。
+mermaid.js はリストを小文字にしてから読み、ドキュメントの例は `weekends` と、
+書く曜日のすべてを、小文字でしか書いていないからです。
 この形は[規則 3](./printed-form.ja.md#3-綴り)が与えます。
+曜日は 1 組の語なので、すべてこの形にします。
 ほかの項目は、例に綴りがないので、大文字小文字を残します。
 
 [fixture: lists/items-case-one-form]
@@ -1380,9 +1381,9 @@ gantt
 間の空白や改行がどれだけ書かれていても同じです。
 規則 1 から 3 はそこの改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
-`monday` と `friday` は、mermaid.js の文書の例のとおり、小文字で印字します。
+曜日は小文字で印字します。
+mermaid.js の文書の例は、書く曜日のすべてを小文字で書いています。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
-それ以外の日は、書かれた大文字小文字を保ち、Db が小文字にします。
 
 [fixture: weekday-and-weekend/one-space]
 [fixture: weekday-and-weekend/day-case-one-form]
@@ -1417,7 +1418,7 @@ WEEKDAY Tuesday
 gantt
   weekday monday
   weekend friday
-  weekday Tuesday
+  weekday tuesday
 ```
 
 入力

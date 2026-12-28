@@ -582,6 +582,11 @@ export function respellingsOf(source: Source): SourceRespellings {
 const ganttListWords: ReadonlySet<string> = new Set([
   "friday",
   "monday",
+  "saturday",
+  "sunday",
+  "thursday",
+  "tuesday",
+  "wednesday",
   "weekends",
 ])
 
