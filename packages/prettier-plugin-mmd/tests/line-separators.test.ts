@@ -14085,7 +14085,7 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before the colon of a C4 accTitle line with a direction after a word stays",
     "C4Context\naccTitle\u2028: x direction  LR\n",
-    "C4Context\n  accTitle\u2028: x direction  LR\n",
+    "C4Context\n  accTitle\u2028: x direction LR\n",
   ],
   [
     "U+2028 before the colon of a C4 accDescr line with a direction stays",
@@ -18761,7 +18761,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of an architecture diagram",
     "accTitle: a   b style:#red  ;  %%{x}%%  ",
-    "accTitle: a   b style:#red; %%{x}%%",
+    "accTitle: a b style:#red; %%{x}%%",
   ],
   [
     "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of an architecture diagram",
@@ -19281,7 +19281,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line that ends with a semicolon, of an architecture diagram",
     "accTitle : T  U;",
-    "accTitle: T  U;",
+    "accTitle: T U;",
   ],
   [
     "the gap before the colon of an accDescr line with a semicolon inside the last of two directives, of an architecture diagram",
@@ -23656,7 +23656,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` at the end of an accTitle line, a tab after the colon, spaces after the `;`, of an architecture diagram",
     "accTitle:\tA   B;  ",
-    "accTitle: A   B;",
+    "accTitle: A B;",
   ],
   [
     "a `;` at the end of an accDescr line, a gap before the colon, of an architecture diagram",
@@ -23726,7 +23726,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a run of spaces inside the text of an accTitle line, of an architecture diagram",
     "accTitle: A   B",
-    "accTitle: A   B",
+    "accTitle: A B",
   ],
   [
     "a run of spaces inside a quoted string in an accDescr line, of an architecture diagram",
@@ -23809,9 +23809,9 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "accDescr: a b style:#x;;",
   ],
   [
-    "released output that the document does not state: text after the `;` that the line rule ignores in an accTitle line, of an architecture diagram",
+    "text after the `;` that the line rule ignores in an accTitle line, of an architecture diagram",
     "accTitle: a   b   style:#x;   c",
-    "accTitle: a   b   style:#x;   c",
+    "accTitle: a b style:#x; c",
   ],
   [
     "released output that the document does not state: a `;` inside the comment at the end of a title, a run and spaces at the end, of an architecture diagram",
@@ -23836,7 +23836,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of an architecture diagram",
     "accTitle   :   a   b   style:#x;",
-    "accTitle: a   b   style:#x;",
+    "accTitle: a b style:#x;",
   ],
   [
     "the literal style without the trigger and a `;` at the end of a title, spaces at the end, of an architecture diagram",
@@ -28797,7 +28797,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of a radar chart",
     "accTitle: a   b style:#red  ;  %%{x}%%  ",
-    "accTitle: a   b style:#red; %%{x}%%",
+    "accTitle: a b style:#red; %%{x}%%",
   ],
   [
     "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of a radar chart",
@@ -29317,7 +29317,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line that ends with a semicolon, of a radar chart",
     "accTitle : T  U;",
-    "accTitle: T  U;",
+    "accTitle: T U;",
   ],
   [
     "the gap before the colon of an accDescr line with a semicolon inside the last of two directives, of a radar chart",
@@ -33692,7 +33692,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` at the end of an accTitle line, a tab after the colon, spaces after the `;`, of a radar chart",
     "accTitle:\tA   B;  ",
-    "accTitle: A   B;",
+    "accTitle: A B;",
   ],
   [
     "a `;` at the end of an accDescr line, a gap before the colon, of a radar chart",
@@ -33762,7 +33762,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a run of spaces inside the text of an accTitle line, of a radar chart",
     "accTitle: A   B",
-    "accTitle: A   B",
+    "accTitle: A B",
   ],
   [
     "a run of spaces inside a quoted string in an accDescr line, of a radar chart",
@@ -33845,9 +33845,9 @@ const radarDirectiveEndExamples: readonly (readonly [
     "accDescr: a b style:#x;;",
   ],
   [
-    "released output that the document does not state: text after the `;` that the line rule ignores in an accTitle line, of a radar chart",
+    "text after the `;` that the line rule ignores in an accTitle line, of a radar chart",
     "accTitle: a   b   style:#x;   c",
-    "accTitle: a   b   style:#x;   c",
+    "accTitle: a b style:#x; c",
   ],
   [
     "released output that the document does not state: a `;` inside the comment at the end of a title, a run and spaces at the end, of a radar chart",
@@ -33872,7 +33872,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of a radar chart",
     "accTitle   :   a   b   style:#x;",
-    "accTitle: a   b   style:#x;",
+    "accTitle: a b style:#x;",
   ],
   [
     "the literal style without the trigger and a `;` at the end of a title, spaces at the end, of a radar chart",
@@ -38136,7 +38136,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line that ends with a semicolon, of a Wardley map",
     "accTitle : T  U;",
-    "accTitle: T  U;",
+    "accTitle: T U;",
   ],
   [
     "the gap before the colon of an accDescr line with a semicolon inside the last of two directives, of a Wardley map",
@@ -42826,7 +42826,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` at the end of an accTitle line, a tab after the colon, spaces after the `;`, of a Wardley map",
     "accTitle:\tA   B;  ",
-    "accTitle: A   B;",
+    "accTitle: A B;",
   ],
   [
     "a `;` at the end of an accDescr line, a gap before the colon, of a Wardley map",
@@ -42886,7 +42886,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a run of spaces inside the text of an accTitle line, of a Wardley map",
     "accTitle: A   B",
-    "accTitle: A   B",
+    "accTitle: A B",
   ],
   [
     "a run of spaces inside a quoted string in an accDescr line, of a Wardley map",
@@ -42966,7 +42966,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "text after the `;` that the line rule ignores in an accTitle line, of a Wardley map",
     "accTitle: a   b   style:#x;   c",
-    "accTitle: a   b   style:#x;   c",
+    "accTitle: a b style:#x; c",
   ],
   [
     "a `;` inside the comment at the end of a title, a run and spaces at the end, of a Wardley map",
@@ -42991,7 +42991,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of a Wardley map",
     "accTitle   :   a   b   style:#x;",
-    "accTitle: a   b   style:#x;",
+    "accTitle: a b style:#x;",
   ],
   [
     "the literal style without the trigger and a `;` at the end of a title, spaces at the end, of a Wardley map",

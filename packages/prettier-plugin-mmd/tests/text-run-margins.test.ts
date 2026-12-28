@@ -21,6 +21,18 @@ const restored: readonly DbPair[] = [
     before: { accDescr: "c \t d" },
     after: { accDescr: "c d" },
   },
+  {
+    name: "a run in the accessibility title of a C4 diagram, which is drawn",
+    diagramType: "c4",
+    before: { accTitle: "a  b" },
+    after: { accTitle: "a b" },
+  },
+  {
+    name: "a run in the accessibility title of a timeline",
+    diagramType: "timeline",
+    before: { accTitle: "a  b" },
+    after: { accTitle: "a b" },
+  },
 ]
 
 /**

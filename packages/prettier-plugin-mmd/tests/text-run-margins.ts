@@ -60,7 +60,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ],
   ["block", new Set(["root.children.classes", "root.children.label"])],
   ["ishikawa", new Set(["title", "root.text", "root.children.text"])],
-  ["c4", new Set(["accDescr", ...c4NamedTextPaths, "title"])],
+  ["c4", new Set(["accDescr", "accTitle", ...c4NamedTextPaths, "title"])],
   ["classDiagram", new Set(["accDescr"])],
   [
     "cynefin",
@@ -109,7 +109,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ],
   ["stateDiagram", new Set(["accDescr"])],
   ["swimlane", new Set(["accDescr"])],
-  ["timeline", new Set(["accDescr", "title"])],
+  ["timeline", new Set(["accDescr", "accTitle", "title"])],
   [
     "treemap",
     new Set(["accDescr", "nodes.children.name", "nodes.name", "title"]),

@@ -76,6 +76,7 @@ import {
   semicolonEndedTextEdits,
   semicolonTailEdits,
 } from "./text-runs.ts"
+import { singleTabTextSlots } from "./text-slots.ts"
 import { gapKeepsLineBreak } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { isSeparatedComment, takesSpaceAtLineEnd } from "./gap.ts"
@@ -167,6 +168,8 @@ const cutDirectiveSpacedBodies: ReadonlySet<string> = new Set([
 /**
  * Those of the types above where a version that counts shows the runs inside an
  * `accTitle` in a tooltip, so that its line keeps the whitespace written there.
+ * The other types of this layout print each run inside an `accTitle` as one
+ * space.
  */
 const tooltipRunsBodies: ReadonlySet<string> = new Set([
   "GitgraphDiagram",
@@ -543,15 +546,18 @@ export function layoutCommonLine(
     )
   // A text that ends with directives prints them as at the end of a line, and
   // leaves out the whitespace at its end (docs/compatibility.md, Texts after a
-  // keyword that are drawn the same). The runs inside an `accTitle` stay. The
-  // run before the last directive holds any whitespace, a U+2028 or U+2029 too,
+  // keyword that are drawn the same). The runs inside an `accTitle` that the
+  // browser shows as a tooltip stay. The run before the last directive holds
+  // any whitespace, a U+2028 or U+2029 too,
   // which the line without blanks after the directive prints as one space too.
   if (endsInDirectives) {
     trimTextAfterKeyword(
       source,
       atoms,
       [valueStart, valueEnd],
-      statement.type.includes("AccTitle") ? "kept" : "collapsed",
+      isAccTitle(statement) && tooltipRunsBodies.has(source.root.body.type)
+        ? "kept"
+        : "collapsed",
       isWhitespace,
       undefined,
       spaceBeforeEndDirectives(source, [valueStart, valueEnd]),
@@ -559,7 +565,7 @@ export function layoutCommonLine(
   }
   // The runs inside the text are drawn as one space (docs/compatibility.md,
   // Runs of whitespace in a text that are drawn the same), except in an
-  // `accTitle`, which the browser shows as a tooltip, and whose text still ends
+  // `accTitle` that the browser shows as a tooltip, and whose text still ends
   // before the blanks that stand before an ignored `;` (see `findTextEnd`),
   // unless a `%%` follows the `;`: the oldest version that counts reads that
   // `%%` as a part of the title, with the blanks before the `;` that the line
@@ -569,8 +575,10 @@ export function layoutCommonLine(
     (atom) => atom.start === valueStart && atom.end === valueEnd,
   )
   if (printedValue !== null && valueIndex !== -1) {
-    if (!isAccTitle(statement))
-      atoms[valueIndex] = collapsedRunsAtom(source, atoms[valueIndex])
+    if (!isAccTitle(statement) || !tooltipRunsBodies.has(source.root.body.type))
+      atoms[valueIndex] = collapsedRunsAtom(source, atoms[valueIndex], {
+        singleTabs: singleTabTextSlots[statement.type] !== undefined,
+      })
     else if (!accTitleReachesComment)
       replaceInAtoms(
         source,
