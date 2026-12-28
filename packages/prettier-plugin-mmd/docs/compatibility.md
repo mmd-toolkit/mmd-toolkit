@@ -15644,12 +15644,15 @@ chart; the value of a link of a sankey diagram, not a value in quotes or
 followed by text; the score of a task of a user journey; the size after the `:`
 of a Venn set, not the numbers of a `text` or of a style; and the two
 coordinates of a point of a quadrant chart and the number of its `radius` style,
-where only the zeros at the start are left out. The Db holds a coordinate as
-text, so a change of its spelling changes the Db and not the drawing. Of the 305
-numbers in these places in the examples, 302 are in this form and 3 (all in
-xychart: `49.0`, `103.0`, and `177.0`) have a zero at the end of the fraction.
-No number that the examples write in these places has a zero at the start of its
-integer part, is a negative zero, ends with a `.`, or has an exponent, so
+where only the zeros at the start are left out; and the counts of a railroad
+ABNF repeat, where only the zeros at the start are left out, and a lower bound
+of zero with them where the `*` follows it (see
+[Repeats](./railroad.md#repeats)). The Db holds a coordinate as text, so a
+change of its spelling changes the Db and not the drawing. Of the 309 numbers in
+these places in the examples, 306 are in this form and 3 (all in xychart:
+`49.0`, `103.0`, and `177.0`) have a zero at the end of the fraction. No number
+that the examples write in these places has a zero at the start of its integer
+part, is a negative zero, ends with a `.`, or has an exponent, so
 [rule 3](./printed-form.md#3-a-spelling) gives the form without them.
 
 [fixture: pie/numbers/shortest-form] [fixture:
@@ -15663,7 +15666,9 @@ venn/sizes-and-numbers/size-spaces] [fixture: sankey/values/shortest-form]
 pie/numbers/leading-zeros] [fixture: radar/numbers/leading-zeros] [fixture:
 treemap/numbers/leading-zeros] [fixture: treemap/numbers/trailing-dot-left-out]
 [fixture: pie/numbers/number-spellings] [fixture: sankey/values/forms-kept]
-[fixture: wardley/numbers/decimal-leading-zero]
+[fixture: wardley/numbers/decimal-leading-zero] [fixture:
+railroad/repeats/abnf-zero] [fixture: railroad/repeats/abnf-spellings] [fixture:
+quadrant/styles/style-colon-padding]
 
 These numbers were also drawn with the settings that write a number as text
 (`showData` of a pie chart, `showDataLabel` of an xychart, the value labels of a
@@ -15693,12 +15698,6 @@ xychart/numbers/category-trailing-zero-kept] [fixture: sankey/values/forms-kept]
 [fixture: wardley/numbers/forms-kept] [fixture: treemap/numbers/precision]
 [fixture: gitgraph/order-numbers/precision-digits] [fixture:
 packet/numbers/number-precision]
-
-The formatter prints these spellings as written: a zero at the start of the
-integer part (`007`) in the counts of a railroad ABNF repeat.
-
-[fixture: railroad/repeats/abnf-spellings] [fixture:
-quadrant/styles/style-colon-padding]
 
 ### The direction of a header or a `direction` statement
 
@@ -26370,14 +26369,15 @@ run of spaces and tabs inside a string is printed as one space (see
 an IR, EBNF, or PEG string between `'` is printed between `"` as under
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same), and
 `singleQuote` is not read. ABNF backslash is ordinary content; the other three
-dialects have backslash escapes. ABNF repeat bounds retain leading zeroes,
-omitted bounds, exact forms and large integers; numeric values keep base-letter
-case, digits, dots and hyphens as raw text. EBNF special sequences keep their
-whole span, including exterior whitespace, with a run of spaces and tabs inside
-printed as one space. PEG predicates keep their entire authored operand rather
-than rebuilding it from a published label. Changing ABNF string backslash
-content, string HTML or entities, or the base-letter case, digits, dot notation,
-or hyphen notation of numeric values changes the drawing.
+dialects have backslash escapes. ABNF repeat bounds retain omitted bounds, exact
+forms and large integers (their spelling is under
+[Numbers in the shortest form](#numbers-in-the-shortest-form)); numeric values
+keep base-letter case, digits, dots and hyphens as raw text. EBNF special
+sequences keep their whole span, including exterior whitespace, with a run of
+spaces and tabs inside printed as one space. PEG predicates keep their entire
+authored operand rather than rebuilding it from a published label. Changing ABNF
+string backslash content, string HTML or entities, or the base-letter case,
+digits, dot notation, or hyphen notation of numeric values changes the drawing.
 
 [fixture: railroad/quotes/ir-escape] [fixture: railroad/quotes/ebnf-escape]
 [fixture: railroad/quotes/abnf-backslash] [fixture: railroad/quotes/peg-escape]
