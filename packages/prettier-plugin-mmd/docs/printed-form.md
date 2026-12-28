@@ -1326,8 +1326,9 @@ are:
 - in a member that a subgraph or a flow takes from a description, the
   indentation of the lines, the spaces and tabs at their ends, the number of
   empty lines in a row, and the runs of spaces and tabs in a text of one line,
-  and the member being left out where it becomes equal to one of an earlier
-  subgraph or flow, or of the `global` body, defined in
+  and the member being left out where it becomes equal to another of its
+  subgraph or flow, or to one of an earlier subgraph or flow or of the `global`
+  body, defined in
   [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types

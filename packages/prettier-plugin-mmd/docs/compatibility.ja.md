@@ -21637,7 +21637,8 @@ mermaid.js は説明ブロックのテキストを、端の空白を除いて、
 そのため、こうした説明は、ほかの所の説明と同じように印字します。
 行の字下げ、行末の空白とタブ、続く空行の数、
 1 行のテキストの中の空白とタブの連なりは、そのときメンバーでは変わります。
-前の subgraph か flow のものと同じになったテキストは、1 度だけ載ります。
+同じ subgraph か flow のもの、
+または前の subgraph か flow のものと同じになったテキストは、1 度だけ載ります。
 `global` の本文のものと同じになった flow のテキストは、flow に載りません。
 描画は同じで、
 [確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
@@ -21658,6 +21659,7 @@ flowchart、swimlane、ER 図の `subgraph` の中と、
 [fixture: flowchart/multi-line-values/accdescr-block-lines-beside-a-one-line-name-aligned]
 [fixture: flowchart/multi-line-values/accdescr-block-lines-unlike-a-name-over-lines-aligned]
 [fixture: flowchart/multi-line-values/accdescr-blocks-that-become-equal-in-two-subgraphs]
+[fixture: flowchart/multi-line-values/accdescr-blocks-that-become-equal-in-one-subgraph]
 [fixture: agentflow/accessibility/flow-descriptions-that-become-equal]
 [fixture: agentflow/accessibility/flow-description-that-becomes-a-global-one]
 [fixture: flowchart/accessibility-lines/top-level-text-naming-a-subgraph-collapsed]
@@ -21673,11 +21675,13 @@ mermaid.js は、メンバーと名前を、どちらも読んだ形で 1 字ず
 実体参照はプレースホルダとして読み、HTML の属性の `"` は `'` と読みます。
 subgraph と flow の名前は両端の空白を除いて読み、
 エンティティの名前は空白ごと読みます。
-複数行のテキストは、2 行目以降を字下げして印字します。
-そのため、書いた形が名前なら残し、そうでなければ、
-2 行目以降がすべて字下げされた名前とだけ、ほかの所で印字する形で、
-行ごとに比べます。
-各行の前後の空白を除き、続く空行は 1 つにします。
+複数行のテキストは、行の前後の空白とタブを変え、続く空行を 1 つにして、
+空でない 2 行目以降をブロックの行と同じだけ字下げして印字します。
+残すのは、書いた形が名前である所と、次の名前がある所です。
+それは、各行の前後の空白とタブと空行を除くとテキストと同じ行を持ち、
+空でない 2 行目以降がブロックの行以上に字下げされた名前です。
+mermaid.js が `"` を `'` と読む所がある図では、
+整形ツールはすべての `"` を `'` として比べます。
 題のない flowchart か swimlane の subgraph の名前が空白を含むと、
 id は自動で付き、空白を含みません。
 テキストの周り、つまり `:` か `{` の後の空白と、1 行目と `}` の字下げは、
@@ -21696,10 +21700,15 @@ id は自動で付き、空白を含みません。
 [fixture: agentflow/accessibility/global-member-naming-a-connector-kept]
 [fixture: agentflow/accessibility/member-naming-a-flow-kept]
 [fixture: flowchart/multi-line-values/accdescr-block-member-with-a-directive-over-lines-kept]
+[fixture: flowchart/multi-line-values/accdescr-block-member-naming-a-subgraph-after-a-directive-kept]
+[fixture: flowchart/accessibility-lines/member-naming-a-subgraph-by-a-tag-over-comments-kept]
+[fixture: flowchart/accessibility-lines/member-with-a-quote-outside-a-tag-beside-an-attribute-kept]
 [fixture: flowchart/accessibility-lines/member-with-an-entity-naming-a-subgraph-kept]
 [fixture: er/accessibility-statements/member-beside-an-entity-name-with-end-spaces-collapsed]
 [fixture: flowchart/multi-line-values/accdescr-block-lines-unlike-a-name-by-its-runs-aligned]
 [fixture: flowchart/multi-line-values/accdescr-block-lines-beside-a-partly-indented-name-aligned]
+[fixture: flowchart/multi-line-values/accdescr-block-lines-beside-a-name-indented-otherwise-aligned]
+[fixture: flowchart/accessibility-lines/member-unlike-a-name-by-quotes-outside-a-tag-collapsed]
 
 ## キーワードの綴りの state の id
 

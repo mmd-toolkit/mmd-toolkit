@@ -112,6 +112,61 @@ const rejected: MermaidOutcome = {
 const chart = "flowchart LR\n  A --> B\n"
 const otherChart = "flowchart LR\n  A --> C\n"
 
+describe("the members of a formatted subgraph or flow", () => {
+  /** The Db of `printed` as compared with that of `written`, and the latter. */
+  function compare(written: string, printed: string) {
+    const embedded = defaultEmbedded()
+    const before = dbOfText(written, embedded)
+    const after = dbOfText(printed, embedded)
+    return {
+      before,
+      compared: dbForFormattingComparison(before, after, written, printed),
+    }
+  }
+
+  it.each([
+    [
+      "a description is left out that only a name beside it resembles",
+      'agentflow-beta TB\nflow S\nconnector "a   b"[C]\nend\nflow T\naccDescr: a  b\nend\n',
+      'agentflow-beta TB\n  flow S\n    connector "a   b"["C"]\n  end\n  flow T\n  end\n',
+    ],
+    [
+      "a description is left out that a flow in global holds",
+      "agentflow-beta TB\nflow F\naccDescr: a   b\nend\nglobal\nflow G\naccDescr: a b\nend\nend\n",
+      "agentflow-beta TB\n  flow F\n  end\n  global\n    flow G\n      accDescr: a b\n    end\n  end\n",
+    ],
+    [
+      "the spaces inside a line of a block change",
+      "flowchart LR\nsubgraph s\naccDescr {a   b\nc}\nend\n",
+      "flowchart LR\n  subgraph s\n    accDescr {a b\n      c}\n  end\n",
+    ],
+  ])("are no exception where %s", (_, written, printed) => {
+    const { before, compared } = compare(written, printed)
+    expect(compared).not.toEqual(before)
+  })
+
+  it.each([
+    [
+      "global holds another global before its description",
+      "agentflow-beta TB\nflow F\naccDescr: a   b\nX\nend\nglobal\nglobal\nend\naccDescr: a b\nend\n",
+      "agentflow-beta TB\n  flow F\n    accDescr: a b\n    X\n  end\n  global\n    global\n    end\n    accDescr: a b\n  end\n",
+    ],
+    [
+      "the description of global holds an entity",
+      "agentflow-beta TB\nflow F\naccDescr: #35; a   b\nX\nend\nglobal\naccDescr: #35; a b\nend\n",
+      "agentflow-beta TB\n  flow F\n    accDescr: #35; a b\n    X\n  end\n  global\n    accDescr: #35; a b\n  end\n",
+    ],
+    [
+      "a flow is declared again after one that holds the text",
+      "agentflow-beta TB\nflow F\nX\nend\nflow G\naccDescr: a b\nY\nend\nflow F\naccDescr: a   b\nend\n",
+      "agentflow-beta TB\n  flow F\n    X\n  end\n  flow G\n    accDescr: a b\n    Y\n  end\n  flow F\n    accDescr: a b\n  end\n",
+    ],
+  ])("are an exception where %s", (_, written, printed) => {
+    const { before, compared } = compare(written, printed)
+    expect(compared).toEqual(before)
+  })
+})
+
 describe("how mermaid.js read the two texts of a pair", () => {
   it("reads both alike when both are rejected", () => {
     expect(compareReadings(rejected, rejected, chart, chart)).toBeNull()

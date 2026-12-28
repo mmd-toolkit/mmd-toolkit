@@ -2,6 +2,7 @@ import type { Node, Range } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 
 import { readOnceEach } from "./collections.ts"
+import { significantIndentationWidth } from "./lines.ts"
 import {
   findFirstIndex,
   isDigit,
@@ -9,6 +10,7 @@ import {
   isWordCharacter,
   type Source,
 } from "./source.ts"
+import { findQuotesReadAsSingle } from "./tag-attributes.ts"
 
 /** The text with each run of spaces, tabs, and line breaks as one space. */
 function asOneSpaced(text: string): string {
@@ -70,47 +72,63 @@ function asPlaceholders(text: string): string {
 }
 
 /**
- * The value as mermaid.js compares it: each entity as its placeholder, and one
- * kind of quote, since it reads the quotes of an HTML attribute as `'`
- * (common.md, HTML attribute quotes).
+ * The value as mermaid.js compares it: each entity as its placeholder and,
+ * where it reads a `"` of the diagram as `'` (common.md, HTML attribute
+ * quotes), each `"` as `'`, which keeps no fewer texts.
  */
-function asCompared(value: string): string {
-  return asPlaceholders(value.replaceAll('"', "'"))
+function asCompared(value: string, readsSingle: boolean): string {
+  return asPlaceholders(readsSingle ? value.replaceAll('"', "'") : value)
 }
 
-/** The line without the spaces and tabs at its start. */
-function withoutIndentation(line: string): string {
+/** The line without the spaces and tabs around it. */
+function withoutEnds(line: string): string {
   let start = 0
+  let end = line.length
   while (isSpaceOrTab(line[start])) start++
-  return line.slice(start)
+  while (end > start && isSpaceOrTab(line[end - 1])) end--
+  return line.slice(start, end)
 }
 
-/**
- * The lines of a text as printed elsewhere, without their indentation: without
- * the spaces and tabs around each, and with each run of empty lines as one.
- */
-function asPrintedLines(text: string): string {
-  const lines = text.split("\n").map((line) => {
-    let end = line.length
-    while (isSpaceOrTab(line[end - 1])) end--
-    return withoutIndentation(line.slice(0, end))
-  })
-  return lines
-    .filter((line, index) => line !== "" || lines[index - 1] !== "")
+/** The lines of a text that are not empty, without the spaces and tabs around. */
+function filledLines(text: string): string {
+  return text
+    .split("\n")
+    .map(withoutEnds)
+    .filter((line) => line !== "")
     .join("\n")
 }
 
 /**
- * The lines of a name without their indentation, or undefined where a printed
- * text of several lines cannot be the name: each later line of such a text is
- * indented or empty.
+ * Whether printing the text over lines in `depth` subgraphs or flows can give
+ * the name: the printer changes only the spaces and tabs around the lines and
+ * the empty lines, and indents each later line at least as the lines of the
+ * block are.
  */
-function linesOfIndentedName(name: string): string | undefined {
-  const [first, ...later] = name.split("\n")
-  return later.length > 0 &&
-    later.every((line) => line === "" || isSpaceOrTab(line[0]))
-    ? [first, ...later.map(withoutIndentation)].join("\n")
-    : undefined
+function canBePrintedAs(
+  source: Source,
+  text: string,
+  name: string,
+  depth: number,
+): boolean {
+  const level = source.blockIndentation?.useTabs
+    ? "\t"
+    : " ".repeat(
+        significantIndentationWidth(source.blockIndentation?.tabWidth ?? 2),
+      )
+  // The diagram's statements are indented once, and the lines of a block once
+  // more than its statement.
+  const indentation = level.repeat(depth + 2)
+  return (
+    filledLines(name) === filledLines(text) &&
+    name
+      .split("\n")
+      .every(
+        (line, index) =>
+          index === 0 ||
+          withoutEnds(line) === "" ||
+          line.startsWith(indentation),
+      )
+  )
 }
 
 /** Whether the statements in the node become members of it. */
@@ -135,25 +153,23 @@ function trimmedRange(source: Source, [from, to]: Range): Range {
 /**
  * The texts of the descriptions of a diagram that stay as written, in source
  * order. mermaid.js compares a member with a name character by character, so
- * a text stays where it is a name as written, or would be one as printed
+ * a text stays where it is a name as written, or could be one as printed
  * elsewhere. A text on one line is printed with its runs as one space. A text
- * over several lines is printed with its later lines indented, so it can only
- * become a name whose later lines are indented too.
+ * over several lines is printed with its later lines indented.
  */
 const findKeptTexts = readOnceEach((source: Source, diagram: Node) => {
+  const readsSingle = findQuotesReadAsSingle(source).size > 0
   const names = new Set<string>()
-  const indentedNames = new Set<string>()
-  const members: { readonly range: Range; readonly text: string }[] = []
+  const members: {
+    readonly range: Range
+    readonly text: string
+    readonly depth: number
+  }[] = []
   let depth = 0
   traverseNodes(diagram, {
     enterNode(node) {
       const name = writtenName(node)
-      if (name !== undefined) {
-        const compared = asCompared(name)
-        names.add(compared)
-        const lines = linesOfIndentedName(compared)
-        if (lines !== undefined) indentedNames.add(lines)
-      }
+      if (name !== undefined) names.add(asCompared(name, readsSingle))
       if (holdsMembers(node)) depth++
       if (
         depth > 0 &&
@@ -168,19 +184,23 @@ const findKeptTexts = readOnceEach((source: Source, diagram: Node) => {
         members.push({
           range: trimmedRange(source, node.value.range),
           text: node.value.value.trim(),
+          depth,
         })
     },
     leaveNode(node) {
       if (holdsMembers(node)) depth--
     },
   })
+  const namesOverLines = [...names].filter((name) => name.includes("\n"))
   return members
-    .filter(({ text }) => {
+    .filter(({ text, depth: holders }) => {
       if (text === asOneSpaced(text)) return false
-      const compared = asCompared(text)
+      const compared = asCompared(text, readsSingle)
       if (names.has(compared)) return true
       return compared.includes("\n")
-        ? indentedNames.has(asPrintedLines(compared))
+        ? namesOverLines.some((name) =>
+            canBePrintedAs(source, compared, name, holders),
+          )
         : names.has(asOneSpaced(compared))
     })
     .map((member) => member.range)

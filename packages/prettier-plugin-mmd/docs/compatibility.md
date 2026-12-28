@@ -21706,9 +21706,10 @@ keeps it out of the flows, and any other member draws nothing. A description is
 therefore printed there as anywhere else. The indentation of its lines, the
 spaces and tabs at their ends, the number of empty lines in a row, and the runs
 of spaces and tabs in a text of one line then differ in the members. A text that
-becomes equal to one of an earlier subgraph or flow is listed there once, and a
-text of a flow that becomes equal to one of the `global` body is left out of the
-flow. The drawing is the same, which is an exception of the kind that
+becomes equal to another of its subgraph or flow, or to one of an earlier
+subgraph or flow, is listed once, and a text of a flow that becomes equal to one
+of the `global` body is left out of the flow. The drawing is the same, which is
+an exception of the kind that
 [The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)
 defines. In the recorded pairs, which change these in a `subgraph` of a
 flowchart, a swimlane diagram, and an ER diagram, in a `flow`, and in the
@@ -21730,6 +21731,8 @@ flowchart/multi-line-values/accdescr-block-lines-beside-a-one-line-name-aligned]
 flowchart/multi-line-values/accdescr-block-lines-unlike-a-name-over-lines-aligned]
 [fixture:
 flowchart/multi-line-values/accdescr-blocks-that-become-equal-in-two-subgraphs]
+[fixture:
+flowchart/multi-line-values/accdescr-blocks-that-become-equal-in-one-subgraph]
 [fixture: agentflow/accessibility/flow-descriptions-that-become-equal] [fixture:
 agentflow/accessibility/flow-description-that-becomes-a-global-one] [fixture:
 flowchart/accessibility-lines/top-level-text-naming-a-subgraph-collapsed]
@@ -21743,15 +21746,17 @@ or an entity of an ER diagram, or for a flow or a connector, as
 with a name character by character, as it reads both: an entity as its
 placeholder, and the `"` of an HTML attribute as `'`. It reads the name of a
 subgraph or a flow without the whitespace at its ends, and the name of an entity
-with it. A text over several lines is printed with its later lines indented. It
-therefore stays where it is a name as written, and it is otherwise compared line
-by line, as printed elsewhere, only with a name whose later lines are all
-indented: without the whitespace around each line, and with each run of empty
-lines as one. A subgraph of a flowchart or a swimlane diagram without a title
-whose name holds whitespace has a generated id, which holds none. What stands
-around the text, which is the whitespace after the `:` or the `{` and the
-indentation of the first line and of the `}`, is printed as in any other
-description.
+with it. A text over several lines is printed with other spaces and tabs around
+its lines, with each run of empty lines as one, and with each later line that is
+not empty indented as the lines of its block are. It stays where it is a name as
+written, or where a name has the same lines but for the spaces and tabs around
+each and for empty lines, and indents each of its later lines that is not empty
+at least as deeply as the lines of the block are. In a diagram where mermaid.js
+reads a `"` as `'`, the formatter compares every `"` as `'`. A subgraph of a
+flowchart or a swimlane diagram without a title whose name holds whitespace has
+a generated id, which holds none. What stands around the text, which is the
+whitespace after the `:` or the `{` and the indentation of the first line and of
+the `}`, is printed as in any other description.
 
 [fixture:
 flowchart/multi-line-values/accdescr-block-member-naming-a-subgraph-kept]
@@ -21771,6 +21776,12 @@ agentflow/accessibility/global-member-naming-a-connector-kept] [fixture:
 agentflow/accessibility/member-naming-a-flow-kept] [fixture:
 flowchart/multi-line-values/accdescr-block-member-with-a-directive-over-lines-kept]
 [fixture:
+flowchart/multi-line-values/accdescr-block-member-naming-a-subgraph-after-a-directive-kept]
+[fixture:
+flowchart/accessibility-lines/member-naming-a-subgraph-by-a-tag-over-comments-kept]
+[fixture:
+flowchart/accessibility-lines/member-with-a-quote-outside-a-tag-beside-an-attribute-kept]
+[fixture:
 flowchart/accessibility-lines/member-with-an-entity-naming-a-subgraph-kept]
 [fixture:
 er/accessibility-statements/member-beside-an-entity-name-with-end-spaces-collapsed]
@@ -21778,6 +21789,10 @@ er/accessibility-statements/member-beside-an-entity-name-with-end-spaces-collaps
 flowchart/multi-line-values/accdescr-block-lines-unlike-a-name-by-its-runs-aligned]
 [fixture:
 flowchart/multi-line-values/accdescr-block-lines-beside-a-partly-indented-name-aligned]
+[fixture:
+flowchart/multi-line-values/accdescr-block-lines-beside-a-name-indented-otherwise-aligned]
+[fixture:
+flowchart/accessibility-lines/member-unlike-a-name-by-quotes-outside-a-tag-collapsed]
 
 ## State ids spelled as keywords
 

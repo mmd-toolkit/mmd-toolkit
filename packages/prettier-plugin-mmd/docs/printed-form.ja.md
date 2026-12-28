@@ -305,10 +305,9 @@ a Gantt date format with a run on each side]
 ディレクティブの行は、mermaid.js が取り除くからである。
 `subgraph`、`flow`、`global` の本文の中では、
 mermaid.js はそのブロックのテキストを 2 行目以降の列とともにメンバーにも加える。
-図の名前がそのテキストと空白や引用符の種類だけの違いでなければ、
-描くものは変わらない。
-そうした名前があるときは、
-ブロックを書かれたまま残す（詳しくは
+そのテキストが図の名前でなければ、描くものは変わらない。
+書かれたままの形か印字した形が名前であるテキストは、
+空白を書かれたまま残す（詳しくは
 [subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
 を参照）。
 state 図のノートの本文の 1 行目も、mermaid.js が字下げなしで読むので、そう置く。
@@ -1489,7 +1488,7 @@ Db を変えても描くものを変えない整形は、例外とする。
   が定める。
 - subgraph か flow が説明から取るメンバーの、行の字下げ、行末の空白とタブ、
   続く空行の数、1 行のテキストの中の空白とタブの連なりと、
-  前の subgraph か flow、
+  同じ subgraph か flow のもの、前の subgraph か flow のもの、
   または `global` の本文のものと同じになったメンバーが載らないこと。
   [subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
   が定める。
