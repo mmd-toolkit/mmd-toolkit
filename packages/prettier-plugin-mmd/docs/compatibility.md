@@ -14956,10 +14956,12 @@ the keywords below in the case shown, and every other keyword as written.
 - Venn diagram: `set`, `text`, `title`, `union`.
 - XY chart: `accDescr`, `accTitle`, `bar`, `line`, `title`, `x-axis`, `y-axis`.
 
-The days of a Gantt chart are one set of words: the examples write each day that
-they write in lower case, so every day is. No example writes `includes` and
-`inclusiveEndDates` of a Gantt chart, or `hide empty description`, `scale`, and
-`width` of a state diagram; they are printed as the grammar spells them (see
+The days of a Gantt chart are one set of words: the examples write `monday` and
+`friday` in lower case, and the other days take the same form (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). No
+example writes `includes` and `inclusiveEndDates` of a Gantt chart, or
+`hide empty description`, `scale`, and `width` of a state diagram; they are
+printed as the grammar spells them (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
 examples use the printed case of each other keyword at least twice as often as
 any other case: `Note` is written seven times and `note` once, and the rest are

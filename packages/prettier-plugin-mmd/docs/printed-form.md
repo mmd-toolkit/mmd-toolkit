@@ -1062,6 +1062,10 @@ as part of an HTML attribute (see
 - A `;` that ends a statement is dropped, and so is a `;` that stands alone at
   the top level.
 - A line is not wrapped, whatever Prettier's `printWidth` option says.
+- In a Gantt chart, every day name of `weekday`, `weekend`, `includes`, and
+  `excludes` is printed in lower case. Rule 3 gives this form for `monday` and
+  `friday` only, which the examples write; by that rule alone `Monday, Tuesday`
+  would be `monday, Tuesday`, two forms for words of one set.
 - In a flowchart, a link label keeps the form it is written in: text between two
   arrows, or text between `|` after the arrow.
 - With `useTabs`, a statement that holds a data block (`@{ … }`) of several

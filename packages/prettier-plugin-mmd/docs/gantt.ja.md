@@ -1150,7 +1150,8 @@ gantt
 空白がいくつ書かれていても同じです。
 この節がリストの中と前の空白について述べることは、最初の項目の始まりから、
 最後の項目か `,` の終わりまでの間に U+FEFF があるリストには当てはまりません。
-そのリストは、後で述べるとおり、書かれたまま印字します。
+そのリストは、後で述べるとおり、空白とコンマを書かれたまま残し、
+語はこの節の大文字小文字で印字します。
 Prettier は `return    x` を `return x;` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードとリストの間の空白とタブに空白 1 つを与えます。
@@ -1169,13 +1170,15 @@ Db はどの区切りでも同じで、区切りの種類は書かれたまま�
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
 
 項目の `weekends` と 7 つの曜日の名前は小文字で印字します。
-mermaid.js はリストを小文字にしてから読み、ドキュメントの例は `weekends` と、
-書く曜日のすべてを、小文字でしか書いていないからです。
-この形は[規則 3](./printed-form.ja.md#3-綴り)が与えます。
-曜日は 1 組の語なので、すべてこの形にします。
+mermaid.js はリストを小文字にしてから読みます。
+ドキュメントの例は、`weekends`、`monday`、
+`friday` を小文字でしか書きません（[規則 3](./printed-form.ja.md#3-綴り)）。
+ほかの曜日はこの 2 つと 1 組の語なので、同じ形にします。
+詳しくは、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 ほかの項目は、例に綴りがないので、大文字小文字を残します。
 
-[fixture: lists/items-case-one-form]
+[fixture: lists/items-case-one-form] [fixture: lists/items-other-days-one-form]
 
 キーワードと最初の項目の間と、項目の間のディレクティブは、その位置に残し、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
@@ -1189,6 +1192,14 @@ mermaid.js はリストを小文字にしてから読み、ドキュメントの
 `includes ,a,` は `includes a`、`excludes a,,b` は `excludes a, b` になります。
 `,` だけのリストは、文にリストが要るので 1 つ残します。
 その `,` の横のディレクティブは、その位置に残ります。
+横にある U+2028 と U+2029 は、`,` と一緒に除きます。
+隙間を 1 回目で最後の形（空白 1 つ、行末なら何もなし）にするためです。
+
+[test: U+2028 between two commas of a list, the second left out]
+[test: U+2029 between two commas of a list, the second left out]
+[test: U+2028 before a comma that is left out at the end of a list]
+[test: U+2028 between the commas of a list of commas only]
+[test: U+2028 before a directive between two commas of a list]
 
 [fixture: lists/empty-items-left-out]
 [fixture: lists/empty-items-beside-directives]
@@ -1314,8 +1325,9 @@ mermaid.js はリストのテキスト全体の大文字小文字を、分ける
 後ろに文字が続かないとき、語末の `ς` になり、U+FEFF は無視されます。
 `ΑΒ`、U+FEFF、`Σ` は `ς` で終わりますが、空白など、
 ほかの空白なら `Σ` は単独で `σ` になります。
-そのため、項目の間に U+FEFF があるリストは、
-その前の空白とともに書かれたまま印字し、末尾の空白だけを除きます。
+そのため、項目の間に U+FEFF があるリストは、空白とコンマを書かれたまま残し、
+その前の空白も残して、末尾の空白だけを除きます。
+語は、この節が小文字にするものを小文字で印字します。
 最初の項目の始まりから、最後の項目か `,` の終わりまでの間に U+FEFF があれば、
 リストを終える `,` の前や、その終わりより前のディレクティブの内側でも同じです。
 `includes`、U+00A0、`a`、U+FEFF、`b` は U+00A0 が残り、`includes   a`、U+FEFF、
@@ -1382,11 +1394,14 @@ gantt
 規則 1 から 3 はそこの改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 曜日は小文字で印字します。
-mermaid.js の文書の例は、書く曜日のすべてを小文字で書いています。
-（[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
+mermaid.js の文書の例は `monday` と `friday` を小文字で書き、
+ほかの曜日も同じ形にします。
+詳しくは、次の節を参照してください。
+[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 
 [fixture: weekday-and-weekend/one-space]
 [fixture: weekday-and-weekend/day-case-one-form]
+[fixture: weekday-and-weekend/other-days-one-form]
 [fixture: weekday-and-weekend/day-on-next-line]
 
 行末の空白は落とします。

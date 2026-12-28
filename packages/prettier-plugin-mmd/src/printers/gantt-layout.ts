@@ -333,6 +333,11 @@ export function layoutGanttStatement(
     rules,
     outdented: new Set(),
     lineBreaks: listOnLaterLine ? "kept" : "joined",
+    droppedSeparatorGaps:
+      statement.type === "GanttIncludesStatement" ||
+      statement.type === "GanttExcludesStatement"
+        ? findGapsBesideLeftOutCommas(source, atoms)
+        : undefined,
   }
 }
 
@@ -510,6 +515,27 @@ function taskRules(
     }
   }
   return rules
+}
+
+/**
+ * The starts of the atoms of a list before which a gap lies beside a `,` that
+ * is left out. A U+2028 or U+2029 there goes with the `,`: once the `,` is
+ * gone, the second formatting reads it as whitespace before an item or at the
+ * end of the line (docs/gantt.md, Lists).
+ */
+function findGapsBesideLeftOutCommas(
+  source: Source,
+  atoms: readonly Atom[],
+): ReadonlySet<number> {
+  const { byStart } = respellingsOf(source)
+  const starts = new Set<number>()
+  let afterLeftOut = false
+  for (const atom of atoms) {
+    const leftOut = byStart.get(atom.start)?.text === ""
+    if (leftOut || afterLeftOut) starts.add(atom.start)
+    afterLeftOut = leftOut
+  }
+  return starts
 }
 
 /**

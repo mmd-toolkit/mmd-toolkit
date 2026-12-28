@@ -1113,9 +1113,11 @@ The items of an `includes` or `excludes` statement stand after the keyword and
 one space, however much whitespace was written there. What this section says of
 the whitespace in and before a list does not hold for a list with a U+FEFF
 between the start of its first item and the end of its last item or `,`: such a
-list is printed as written, as said below. Prettier prints `return    x` as
-`return x;`, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space for spaces and tabs between the keyword and its list.
+list keeps its whitespace and its commas as written, as said below, and its
+words are printed in the case that this section gives. Prettier prints
+`return    x` as `return x;`, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the keyword and its list.
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
@@ -1129,14 +1131,15 @@ separator, and the kind of separator is kept as written.
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
 
-The items `weekends` and the names of the seven days are printed in lower case:
+The items `weekends` and the names of the seven days are printed in lower case.
 mermaid.js lowers the list before it reads it, and the examples of its
-documentation write `weekends` and every day that they write only so
-([rule 3](./printed-form.md#3-a-spelling)), so the days, which are one set of
-words, are all printed so. Every other item keeps its case, since the examples
-give it no spelling.
+documentation write `weekends`, `monday`, and `friday` only so
+([rule 3](./printed-form.md#3-a-spelling)); the other days, which are one set of
+words with these two, take the same form (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+Every other item keeps its case, since the examples give it no spelling.
 
-[fixture: lists/items-case-one-form]
+[fixture: lists/items-case-one-form] [fixture: lists/items-other-days-one-form]
 
 A directive between the keyword and the first item, or between two items, stays
 where it is and is placed as under [Directives](#directives).
@@ -1148,7 +1151,15 @@ The `,` of an empty item is left out, since it separates nothing (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)):
 `includes ,a,` is `includes a`, and `excludes a,,b` is `excludes a, b`. A list
 of commas alone keeps one, since the statement needs a list. A directive beside
-such a `,` stays where it is.
+such a `,` stays where it is. A U+2028 or U+2029 beside it is left out with it,
+so that the gap is printed once in its final form: one space, or nothing at the
+end of the line.
+
+[test: U+2028 between two commas of a list, the second left out] [test: U+2029
+between two commas of a list, the second left out] [test: U+2028 before a comma
+that is left out at the end of a list] [test: U+2028 between the commas of a
+list of commas only] [test: U+2028 before a directive between two commas of a
+list]
 
 [fixture: lists/empty-items-left-out] [fixture:
 lists/empty-items-beside-directives]
@@ -1269,8 +1280,9 @@ sigma becomes the final `ς` when the characters before it that the conversion
 does not ignore end in a letter and no letter follows it, and U+FEFF is ignored:
 `ΑΒ`, U+FEFF, and `Σ` end in `ς`, while with a space, or any other whitespace,
 the `Σ` stands alone and becomes `σ`. So a list with a U+FEFF between its items
-is printed as written, and so is the whitespace before it, without the
-whitespace at the end of the list. The same holds wherever a U+FEFF stands
+keeps its whitespace and commas as written, and the whitespace before it,
+without the whitespace at the end of the list; its words are printed in lower
+case where this section gives that. The same holds wherever a U+FEFF stands
 between the start of the first item and the end of the last item or `,`, as
 before a `,` that ends the list and inside a directive before that end:
 `includes`, U+00A0, `a`, U+FEFF, and `b` keep the U+00A0, and `includes   a`,
@@ -1332,12 +1344,14 @@ A `weekday` or `weekend` statement stands as the keyword, one space, and the
 day, however much whitespace and how many line breaks were written between them.
 Rules 1 to 3 give a line break there no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
-The day is printed in lower case, as the examples in the documentation of
-mermaid.js write every day that they write (see
+The day is printed in lower case: the examples in the documentation of
+mermaid.js write `monday` and `friday` so, and every other day takes the same
+form (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: weekday-and-weekend/one-space] [fixture:
 weekday-and-weekend/day-case-one-form] [fixture:
+weekday-and-weekend/other-days-one-form] [fixture:
 weekday-and-weekend/day-on-next-line]
 
 The whitespace at the end of the line is dropped, after `inclusiveEndDates` too.

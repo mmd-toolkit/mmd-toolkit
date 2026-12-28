@@ -15026,8 +15026,10 @@ cynefin 図と radar 図の見出しのコロンを書き換えません。
 - XY チャート: `accDescr`、`accTitle`、`bar`、`line`、`title`、`x-axis`、
   `y-axis`。
 
-Gantt 図の曜日は 1 組の語で、例は書く曜日のすべてを小文字で書くので、
-どの曜日も小文字にします。
+Gantt 図の曜日は 1 組の語です。
+例は `monday` と `friday` を小文字で書き、ほかの曜日も同じ形にします。
+詳しくは、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 Gantt 図の `includes` と `inclusiveEndDates`、
 状態遷移図の `hide empty description`、`scale`、`width` は、
 例に書かれていないので、

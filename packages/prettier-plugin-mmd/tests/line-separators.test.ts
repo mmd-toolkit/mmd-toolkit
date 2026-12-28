@@ -7283,6 +7283,31 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
       "gantt\n  includes \u0391\u0392\ufeff\u03a3\n",
     ],
     [
+      "U+2028 between two commas of a list, the second left out",
+      "gantt\nexcludes monday,\u2028,friday\n",
+      "gantt\n  excludes monday, friday\n",
+    ],
+    [
+      "U+2029 between two commas of a list, the second left out",
+      "gantt\nexcludes monday,\u2029,friday\n",
+      "gantt\n  excludes monday, friday\n",
+    ],
+    [
+      "U+2028 before a comma that is left out at the end of a list",
+      "gantt\nexcludes monday\u2028,\n",
+      "gantt\n  excludes monday\n",
+    ],
+    [
+      "U+2028 between the commas of a list of commas only",
+      "gantt\nexcludes ,\u2028,\n",
+      "gantt\n  excludes ,\n",
+    ],
+    [
+      "U+2028 before a directive between two commas of a list",
+      "gantt\nexcludes monday,\u2028%%{x}%%,friday\n",
+      "gantt\n  excludes monday, %%{x}%% friday\n",
+    ],
+    [
       "U+00A0 between the items of a list",
       "gantt\nincludes \u0391\u0392\u00a0\u03a3\n",
       "gantt\n  includes \u0391\u0392 \u03a3\n",
