@@ -38,10 +38,7 @@ import {
   replaceInAtoms,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
-import {
-  cutDirectiveGapEdits,
-  layoutDescriptionBlockEndingInSemicolon,
-} from "./common-layout.ts"
+import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
@@ -80,6 +77,7 @@ import {
 import { findTags, readAttributeQuotes } from "./tag-attributes.ts"
 import {
   collapseRunEdits,
+  cutDirectiveGapEdits,
   editsBesides,
   findTextStart,
   isTextLine,

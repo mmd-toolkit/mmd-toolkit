@@ -2342,6 +2342,8 @@ interface AccessibilityDirectiveCase {
   readonly langiumAccDescr?: string
   /** What the other types print for an `accTitle:` line; the written value when it is missing. */
   readonly otherAccTitle?: string
+  /** C4 draws the accessibility title, and no tooltip shows its runs. */
+  readonly c4AccTitle?: string
   /** What the other types print for an `accDescr:` line; the written value when it is missing. */
   readonly otherAccDescr?: string
 }
@@ -2463,6 +2465,7 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
     written: "T  %% c  ",
     langium: "T %% c",
     otherAccTitle: "T  %% c",
+    c4AccTitle: "T %% c",
     otherAccDescr: "T %% c",
   },
   {
@@ -2540,6 +2543,7 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
     name: "a tab before a comment after the text of an accessibility line",
     written: "T\t%% c",
     langium: "T %% c",
+    c4AccTitle: "T %% c",
     otherAccDescr: "T %% c",
   },
   {
@@ -2637,7 +2641,7 @@ const accessibilityLines = ["accTitle:", "accDescr:"] as const
 /** What a type prints for a line: the Langium types as one group, the others as the second. */
 function printedLine(
   row: AccessibilityDirectiveCase,
-  isLangium: boolean,
+  { name, isLangium }: { name: string; isLangium: boolean },
   line: (typeof accessibilityLines)[number],
 ): string {
   if (isLangium) {
@@ -2645,7 +2649,11 @@ function printedLine(
       line === "accDescr:" ? (row.langiumAccDescr ?? row.langium) : row.langium
     return langium ?? row.written
   }
-  const printed = line === "accTitle:" ? row.otherAccTitle : row.otherAccDescr
+  const accTitle =
+    name === "a C4 diagram"
+      ? (row.c4AccTitle ?? row.otherAccTitle)
+      : row.otherAccTitle
+  const printed = line === "accTitle:" ? accTitle : row.otherAccDescr
   return printed ?? row.written
 }
 
@@ -2664,7 +2672,10 @@ describe.each(accessibilityLines)("the %s line", (line) => {
             .replace("{line}", line)
             .replace(
               "{title}",
-              withSpaceBeforeComment(name, printedLine(row, isLangium, line)),
+              withSpaceBeforeComment(
+                name,
+                printedLine(row, { name, isLangium }, line),
+              ),
             ),
         )
       })
@@ -2673,7 +2684,7 @@ describe.each(accessibilityLines)("the %s line", (line) => {
 
   describe.each(accessibilityLineTypes)(
     "of $name",
-    ({ isLangium, input, output }) => {
+    ({ name: type, isLangium, input, output }) => {
       it.each(
         accessibilityDirectiveCases.filter(
           ({ name }) =>
@@ -2687,7 +2698,10 @@ describe.each(accessibilityLines)("the %s line", (line) => {
           input.replace("{line}", line).replace("{title}", row.written),
           output
             .replace("{line}", line)
-            .replace("{title}", printedLine(row, isLangium, line)),
+            .replace(
+              "{title}",
+              printedLine(row, { name: type, isLangium }, line),
+            ),
         )
       })
     },
@@ -3654,6 +3668,42 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
   ],
+  [
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "spaced",
+    null,
+    null,
+    null,
+    null,
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
 ]
 
 const directiveHoldingKinds: readonly (readonly [
@@ -4280,7 +4330,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a quadrant chart with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "quadrantChart\naccDescr: {line}\nx-axis L --> R\ny-axis B --> T\nA: [0.5, 0.5]\n",
     "quadrantChart\n  accDescr: {line}\n  x-axis L --> R\n  y-axis B --> T\n  A: [0.5, 0.5]\n",
@@ -4314,7 +4364,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a Gantt chart with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "gantt\naccDescr: {line}\n",
     "gantt\n  accDescr: {line}\n",
@@ -4348,7 +4398,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a user journey with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "journey\naccDescr: {line}\n",
     "journey\n  accDescr: {line}\n",
@@ -4365,7 +4415,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\naccTitle: {line}\n",
     "timeline\n  accTitle: {line}\n",
@@ -4382,7 +4432,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\naccDescr: {line}\n",
     "timeline\n  accDescr: {line}\n",
@@ -4416,7 +4466,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a sequence diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "sequenceDiagram\naccDescr: {line}\nA->>B: x\n",
     "sequenceDiagram\n  accDescr: {line}\n  A ->> B: x\n",
@@ -4433,7 +4483,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a C4 diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     'C4Context\naccTitle: {line}\nPerson(a,"A")\n',
     'C4Context\n  accTitle: {line}\n  Person(a, "A")\n',
@@ -4450,7 +4500,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a C4 diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     'C4Context\naccDescr: {line}\nPerson(a,"A")\n',
     'C4Context\n  accDescr: {line}\n  Person(a, "A")\n',
@@ -4467,7 +4517,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "a last event of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\n2020 : {line}\n",
     "timeline\n  2020 : {line}\n",
@@ -4569,7 +4619,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the axis format of a Gantt chart with a directive that holds a line break or a semicolon",
-    5,
+    1,
     false,
     "gantt\naxisFormat {line}\n",
     "gantt\n  axisFormat {line}\n",
@@ -4620,7 +4670,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescription of a C4 diagram with a directive that holds a line break or a semicolon",
-    7,
+    21,
     false,
     'C4Context\naccDescription {line}\nPerson(a,"A")\n',
     'C4Context\n  accDescription {line}\n  Person(a, "A")\n',
@@ -4688,7 +4738,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the text of an ishikawa literal with a directive that holds a line break or a semicolon",
-    10,
+    22,
     false,
     "ishikawa\n  R\n    {line}\n",
     "ishikawa\n  R\n    {line}\n",
@@ -4756,7 +4806,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the second description of a state alias with a directive that holds a line break or a semicolon",
-    13,
+    21,
     false,
     'stateDiagram-v2\nstate "d" as A : {line}\n',
     'stateDiagram-v2\n  state "d" as A : {line}\n',
@@ -5899,6 +5949,16 @@ function withoutSpacesAndTabsAtTheEnd(text: string): string {
  * a text that ends with one `;` is in a use case diagram: `usecase` holds the
  * lines of that type where they differ.
  */
+/**
+ * Whether the diagram type of a header shows the text of an `accTitle:` line as
+ * a tooltip with its runs, so that the line keeps them.
+ */
+function keepsAccTitleRuns(header: string): boolean {
+  return ["pie", "gitGraph", "gantt", "journey", "usecase-beta"].includes(
+    header,
+  )
+}
+
 const semicolonThenSeparatorRows: readonly {
   readonly name: string
   readonly written: string
@@ -6058,7 +6118,7 @@ describe.each([
           (diagram.header === "usecase-beta" ? row.usecase : undefined) ?? row
         await expectKept(
           `${diagram.header}\n${line} ${row.written}\n${diagram.body}\n`,
-          `${diagram.header}\n  ${line} ${line === "accTitle:" ? printed.accTitle : printed.accDescr}\n  ${diagram.body}\n`,
+          `${diagram.header}\n  ${line} ${line === "accTitle:" && keepsAccTitleRuns(diagram.header) ? printed.accTitle : printed.accDescr}\n  ${diagram.body}\n`,
         )
       })
     })
@@ -6185,8 +6245,9 @@ const semicolonLineTypes: readonly {
  * directive inside the text keeps the runs of the text, a directive between
  * the text and the `;` is a directive at the end of the text, whatever
  * follows the `;`, and the spaces and tabs before the `;` are not printed. A
- * `title` and an `accDescr:` line print a run of spaces as one space, and an
- * `accTitle:` line keeps it.
+ * `title` and an `accDescr:` line print a run of spaces as one space, and so
+ * does an `accTitle:` line, except where it is shown as a tooltip (see
+ * `keepsAccTitleRuns`).
  */
 const semicolonLineRows: readonly {
   readonly name: string
@@ -6233,7 +6294,7 @@ describe.each(semicolonLineTypes)(
         const printed =
           keyword === "title"
             ? row.title
-            : keyword === "accTitle:"
+            : keyword === "accTitle:" && keepsAccTitleRuns(header)
               ? row.accTitle
               : row.accDescr
         await expectKept(
@@ -6317,7 +6378,7 @@ describe.each(
         const printed =
           keyword === "title"
             ? row.title
-            : keyword === "accTitle:"
+            : keyword === "accTitle:" && keepsAccTitleRuns(header)
               ? row.accTitle
               : row.accDescr
         await expectKept(
@@ -6414,7 +6475,8 @@ describe.each(
   ({ type, header, indent, body, keywords }) => {
     describe.each(keywords)("%s", (keyword) => {
       it.each(semicolonLineSeparatorRows)("prints $name", async (row) => {
-        const words = keyword === "accTitle:" ? "a   b" : "a b"
+        const words =
+          keyword === "accTitle:" && keepsAccTitleRuns(header) ? "a   b" : "a b"
         const keptTitle =
           keyword === "title" && ["a timeline", "a Gantt chart"].includes(type)
         const printed = keptTitle

@@ -60,7 +60,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ],
   ["block", new Set(["root.children.classes", "root.children.label"])],
   ["ishikawa", new Set(["title", "root.text", "root.children.text"])],
-  ["c4", new Set(["accDescr", ...c4NamedTextPaths, "title"])],
+  ["c4", new Set(["accDescr", "accTitle", ...c4NamedTextPaths, "title"])],
   ["classDiagram", new Set(["accDescr"])],
   [
     "cynefin",
@@ -109,7 +109,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ],
   ["stateDiagram", new Set(["accDescr"])],
   ["swimlane", new Set(["accDescr"])],
-  ["timeline", new Set(["accDescr", "title"])],
+  ["timeline", new Set(["accDescr", "accTitle", "title"])],
   [
     "treemap",
     new Set(["accDescr", "nodes.children.name", "nodes.name", "title"]),
@@ -120,6 +120,51 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["wardley", new Set(["accDescr", "links.label", "title"])],
   ["xychart", new Set(["accDescr", "title"])],
 ])
+
+/**
+ * The place of the Db of a diagram type that holds a text whose runs stay as
+ * written but the one before a directive that a U+2028 or a U+2029 cuts, what
+ * is left of which ends the text (docs/compatibility.md, Directives that hold a
+ * line break or a semicolon). The places of `textRunPaths` may differ by that
+ * run alone too.
+ */
+const cutDirectiveRunPaths: ReadonlyMap<string, string> = new Map([
+  ["gantt", "axisFormat"],
+  ["stateDiagram", "states.description"],
+  ["timeline", "tasks.events"],
+])
+
+/** Where the spaces and tabs that end the text before `end` start. */
+function startOfBlanksBefore(text: string, end: number): number {
+  let start = end
+  while (start > 0 && (text[start - 1] === " " || text[start - 1] === "\t"))
+    start--
+  return start
+}
+
+/**
+ * The text to compare in place of `printed` where it is `written` with the
+ * spaces and tabs before the `}}` or `}}%%` that ends it, the rest of a cut
+ * directive, as one space: `written`, or, where the printed text also lost the
+ * spaces and tabs at its end, `written` without them, whose loss is another
+ * exception (keyword-text-margins.ts). Undefined for any other difference.
+ */
+function restoreRunBeforeCutRest(
+  written: string,
+  printed: string,
+): string | undefined {
+  const text = written.slice(0, startOfBlanksBefore(written, written.length))
+  const rest = ["}}%%", "}}"].find((end) => text.endsWith(end))
+  if (rest === undefined) return undefined
+  const end = text.length - rest.length
+  const start = startOfBlanksBefore(text, end)
+  if (start === end) return undefined
+  const collapsed = `${text.slice(0, start)} ${rest}`
+  if (printed === collapsed) return text
+  return printed === collapsed + written.slice(text.length)
+    ? written
+    : undefined
+}
 
 /** The diagram types whose texts the formatter prints without runs. */
 export const textRunDiagramTypes: ReadonlySet<string> = new Set(
@@ -195,7 +240,13 @@ export function textRunDbForFormattingComparison(
   const paths = textRunPaths.get(diagramType)
   if (before === null || after === null || paths === undefined) return after
   return restoreStrings(before, after, (written, printed, path) => {
-    if (!paths.has(withoutRepeats(path))) return printed
+    const place = withoutRepeats(path)
+    const holdsRuns = paths.has(place)
+    if (holdsRuns || cutDirectiveRunPaths.get(diagramType) === place) {
+      const restored = restoreRunBeforeCutRest(written, printed)
+      if (restored !== undefined) return restored
+    }
+    if (!holdsRuns) return printed
     // All the runs, or those at the ends alone, as in a block label of a
     // diagram that names `htmlLabels`.
     if (withoutRuns(written) === printed) return written

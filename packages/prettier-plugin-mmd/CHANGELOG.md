@@ -2710,6 +2710,10 @@
   > inside the name and the URL of a `link`, inside the strings of the JSON of
   > `links` and `properties`, and inside the text of a `details` in a `sequence`
   > diagram.
+  > Overturned in the next release: a run of two or more spaces and tabs in the
+  > `accTitle` of an `architecture`, `C4`, `cynefin`, `info`, `packet`, `radar`,
+  > `railroad`, `timeline`, `treemap`, `treeView`, or `wardley` diagram is
+  > printed as one space.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space between the `##` of a `treeview` description and its text:
   `R ##   note` and `R ##note` become `R ## note`.

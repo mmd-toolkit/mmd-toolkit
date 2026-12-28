@@ -1289,13 +1289,15 @@ The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
 spaces and tabs beside the colon of a key (Prettier prints `x = {a : 1}` as
 `x = { a: 1 };`); the text has no whitespace at its ends, and a run of spaces
-and tabs inside the text of an `accDescr` is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while that of an `accTitle` stays as written.
+and tabs inside the text of an `accDescr` or of an `accTitle` is printed as one
+space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
 accessibility-statements/text-whitespace-dropped] [fixture:
-accessibility-statements/title-and-accessibility-runs-collapsed]
+accessibility-statements/title-and-accessibility-runs-collapsed] [fixture:
+accessibility-statements/acc-title-tab-one-space] [fixture:
+accessibility-statements/acc-title-comment-gap-one-space]
 
 The text and the colon may stand on later lines, and are printed on the line of
 the keyword. Rules 1 to 3 give a line break before the colon of a key no form,

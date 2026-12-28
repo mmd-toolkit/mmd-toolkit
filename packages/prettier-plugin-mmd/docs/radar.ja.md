@@ -1991,9 +1991,13 @@ radar-beta
 Prettier は、`a = 1;` と空白 3 つを `a = 1;` と印字します。
 次行の値を結合しません。
 外側をそろえても内部の文字は書き換えません。
-ただし、`accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字します。
+ただし、`accDescr` と `accTitle` の値の中の空白とタブの連なりは、
+空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` の連なりは書かれたまま残します。
+ただし、`accTitle` の単独のタブはツールチップに出るので残します。
+
+[fixture: radar/accessibility-lines/acc-title-single-tab-kept]
+
 コロン後の波括弧は行値のままです。
 題やアクセシビリティの行のテキストの後の `;` は残します。
 mermaid.js の行の規則がその行に働かないとき、
@@ -2611,7 +2615,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: text after the `;` that the line rule ignores in an accDescr line, runs before and after it, of a radar chart]
 [test: nothing after the `;` that the line rule ignores in an accDescr line, runs before it, of a radar chart]
 [test: two touching `;` that the line rule reads in an accDescr line, a run before them, of a radar chart]
-[test: released output that the document does not state: text after the `;` that the line rule ignores in an accTitle line, of a radar chart]
+[test: text after the `;` that the line rule ignores in an accTitle line, of a radar chart]
 [test: released output that the document does not state: a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of a radar chart]
 [test: a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of a radar chart]
 [test: U+2028 before a directive that a comment touches, a line follows, in an accTitle line of a radar chart]
@@ -2828,7 +2832,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 
 ```mmd
 radar-beta
-  accTitle: Access  words
+  accTitle: Access words
   accDescr: Detail words
 ```
 

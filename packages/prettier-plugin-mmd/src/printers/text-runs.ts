@@ -31,6 +31,7 @@ import {
   findClosedDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
+  findFirstIndex,
   findTriviaBetween,
   holdsRemoved,
   isLineSeparator,
@@ -41,6 +42,8 @@ import { findEqualRangeDash, writtenWithRespellings } from "./spelling.ts"
 import { findStyledTexts, subgraphId } from "./styled-texts.ts"
 import {
   accessibilityTextSlots,
+  cutDirectiveTextSlots,
+  singleTabTextSlots,
   blankTextSlots,
   c4ArgumentFields,
   c4NameFields,
@@ -176,6 +179,15 @@ function collapseRunsKeepingTabs(text: string): string {
   )
 }
 
+/** The text with each run of spaces and tabs but a single tab as one space. */
+function collapseRunsKeepingSingleTabs(text: string): string {
+  const characters = [...text]
+  return replaceRuns(
+    characters,
+    (start, end) => end === start + 1 && characters[start] === "\t",
+  )
+}
+
 /**
  * The text with each run of spaces and tabs replaced by one space, except the
  * runs inside the parts that `findParts` finds in it. mermaid.js reads the text
@@ -247,6 +259,7 @@ interface CollapseOptions {
   readonly markdown?: boolean
   readonly endsDrawnTheSame?: boolean
   readonly tabs?: boolean
+  readonly singleTabs?: boolean
   readonly inParts?: ReadParts
   readonly keptHead?: number
 }
@@ -269,6 +282,7 @@ function findCollapse(options: CollapseOptions): (text: string) => string {
   if (options.ends === true)
     return (text) => collapseEndRuns(text, options.markdown === true)
   if (options.tabs === true) return collapseRunsKeepingTabs
+  if (options.singleTabs === true) return collapseRunsKeepingSingleTabs
   if (options.inParts === "link parts")
     return (text) => collapseRunsOutsideParts(text, findLinkParts)
   if (options.inParts === "JSON strings")
@@ -1128,6 +1142,10 @@ export function collapseRunEdits(
   if (keeps && !keepsHead) return []
   const edits: TextEdit[] = []
   const directiveEnds = new Map(cut)
+  const texts = findTexts(source)
+  const covering = findCoveringRange(texts.ranges, start, textEnd)
+  const keepsSingleTabs =
+    covering !== undefined && texts.keeps.get(covering[0]) === "single tabs"
   let position =
     cut.length === 0 && (keeps || runs === "beforeEnd") ? headEnd : start
   while (position < textEnd) {
@@ -1142,6 +1160,14 @@ export function collapseRunEdits(
     }
     let runEnd = position
     while (runEnd < textEnd && isSpaceOrTab(source.text[runEnd])) runEnd++
+    if (
+      keepsSingleTabs &&
+      runEnd === position + 1 &&
+      source.text[position] === "\t"
+    ) {
+      position = runEnd
+      continue
+    }
     // The tree holds the blanks at the end of the line in a text that a cut
     // directive stands in, and the line is printed without them.
     const endsLine =
@@ -1277,12 +1303,13 @@ type ReadParts = "link parts" | "JSON strings"
  * Which runs of a text stay although the text is not written as it is: those
  * between its words, so that only the runs at the ends are printed as one space
  * (`"between words"`), the runs of tabs alone, so that every other run is
- * printed as one space (`"tabs"`), those inside the parts that mermaid.js reads
+ * printed as one space (`"tabs"`), a tab that stands alone (`"single tabs"`,
+ * see `singleTabTextSlots`), those inside the parts that mermaid.js reads
  * (see `ReadParts`), so that every other run is printed as one space, or all of
  * them (`"all"`), as in the text of a `details` statement, which mermaid.js
  * reads as the `id` of an element of the page.
  */
-type KeptRuns = "between words" | "tabs" | "all" | ReadParts
+type KeptRuns = "between words" | "tabs" | "single tabs" | "all" | ReadParts
 
 /** A text found in the tree: its range, and what decides how it is collapsed. */
 interface FoundText {
@@ -1636,6 +1663,8 @@ function findReadRuns(node: Node, key: string): KeptRuns | undefined {
   if (linkTextSlots[node.type]?.includes(key) === true) return "link parts"
   if (jsonTextSlots[node.type]?.includes(key) === true) return "JSON strings"
   if (elementIdTextSlots[node.type]?.includes(key) === true) return "all"
+  if (singleTabTextSlots[node.type]?.includes(key) === true)
+    return "single tabs"
   return undefined
 }
 
@@ -1740,7 +1769,12 @@ function collectTexts(
           ...(keptHead === undefined ? {} : { keptHead }),
         })
       else if (accessibilityFields.includes(key))
-        found.push({ range: item.range, blank: false, unreached: true })
+        found.push({
+          range: item.range,
+          blank: false,
+          unreached: true,
+          ...(textKeeps === undefined ? {} : { keeps: textKeeps }),
+        })
       else if (unreachedFields.includes(key))
         found.push({
           range: item.range,
@@ -1823,6 +1857,100 @@ export function collapseTextAtoms(
   source: Source,
   atoms: readonly Atom[],
 ): readonly Atom[] {
+  return collapseWholeTexts(source, atoms).map((atom) =>
+    spaceCutDirectiveGaps(source, atom),
+  )
+}
+
+/**
+ * The edits that print one space for the spaces and tabs before a directive of
+ * a text that is not closed and holds a U+2028 or a U+2029.
+ */
+export function cutDirectiveGapEdits(
+  source: Source,
+  [start, end]: Range,
+): TextEdit[] {
+  return findTriviaBetween(source, start, end).flatMap((item) => {
+    const [from, to] = item.range
+    if (
+      item.type !== "Directive" ||
+      !("closed" in item) ||
+      item.closed ||
+      ![...source.text.slice(from, to)].some(isLineSeparator)
+    )
+      return []
+    let blanks = from
+    while (blanks > start && isSpaceOrTab(source.text[blanks - 1])) blanks--
+    return blanks === from
+      ? []
+      : [{ range: [blanks, from] as Range, replacement: " " }]
+  })
+}
+
+const cutDirectiveTextsOfSource = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * The ranges of the texts of `cutDirectiveTextSlots`, in source order.
+ */
+function findCutDirectiveTexts(source: Source): readonly Range[] {
+  let texts = cutDirectiveTextsOfSource.get(source)
+  if (texts === undefined) {
+    const found: Range[] = []
+    traverseNodes(source.root, {
+      enterNode(node) {
+        for (const key of cutDirectiveTextSlots[node.type] ?? []) {
+          const value = (node as unknown as Record<string, unknown>)[key]
+          for (const child of Array.isArray(value) ? value : [value]) {
+            if (child != null) found.push((child as Node).range)
+          }
+        }
+      },
+      leaveNode() {
+        // The texts are collected on the way down.
+      },
+    })
+    texts = found.sort((a, b) => a[0] - b[0])
+    cutDirectiveTextsOfSource.set(source, texts)
+  }
+  return texts
+}
+
+/**
+ * `atom` with each run of spaces and tabs before a directive that a U+2028 or a
+ * U+2029 cuts printed as one space, where the atom holds a text of
+ * `cutDirectiveTextSlots`. Such a directive is not removed whole, so the run
+ * stands inside the text, where every version draws it as one space, unless a
+ * declared `white-space` shows it (docs/compatibility.md, Directives that hold a
+ * line break or a semicolon).
+ */
+function spaceCutDirectiveGaps(source: Source, atom: Atom): Atom {
+  const gaps = cutDirectiveGapEdits(source, [atom.start, atom.end])
+  if (gaps.length === 0 || (atom.doc !== undefined && atom.edits === undefined))
+    return atom
+  const texts = findCutDirectiveTexts(source)
+  const text = texts.at(findFirstIndex(texts, ([, to]) => to > atom.start))
+  if (
+    text === undefined ||
+    text[0] >= atom.end ||
+    isReachedByWhiteSpace(source, ...text)
+  )
+    return atom
+  const edits = atom.edits ?? []
+  const added = editsBesides(edits, gaps)
+  if (added.length === 0) return atom
+  const all = [...edits, ...added].sort((a, b) => a.range[0] - b.range[0])
+  return {
+    ...atom,
+    doc: printWithEdits(source, [atom.start, atom.end], all),
+    edits: all,
+  }
+}
+
+/** The atoms that a text covers, with the runs of that text printed as one. */
+function collapseWholeTexts(
+  source: Source,
+  atoms: readonly Atom[],
+): readonly Atom[] {
   const texts = findTexts(source)
   if (texts.ranges.length === 0) return atoms
   return atoms.map((atom) => {
@@ -1846,6 +1974,7 @@ export function collapseTextAtoms(
           markdown: texts.markdowns.has(text[0]),
           endsDrawnTheSame: texts.endsDrawnTheSame.has(text[0]),
           tabs: kept === "tabs",
+          singleTabs: kept === "single tabs",
           inParts:
             kept === "link parts" || kept === "JSON strings" ? kept : undefined,
           keptHead: texts.keptHeads.get(text[0]),

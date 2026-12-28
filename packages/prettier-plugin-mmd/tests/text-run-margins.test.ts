@@ -21,6 +21,36 @@ const restored: readonly DbPair[] = [
     before: { accDescr: "c \t d" },
     after: { accDescr: "c d" },
   },
+  {
+    name: "a run in the accessibility title of a C4 diagram, which is drawn",
+    diagramType: "c4",
+    before: { accTitle: "a  b" },
+    after: { accTitle: "a b" },
+  },
+  {
+    name: "a run in the accessibility title of a timeline",
+    diagramType: "timeline",
+    before: { accTitle: "a  b" },
+    after: { accTitle: "a b" },
+  },
+  {
+    name: "a run before what is left of a cut directive in an event of a timeline",
+    diagramType: "timeline",
+    before: { tasks: [{ events: ["a  }}%%"] }] },
+    after: { tasks: [{ events: ["a }}%%"] }] },
+  },
+  {
+    name: "a run before what is left of a cut directive in the axis format of a Gantt chart",
+    diagramType: "gantt",
+    before: { axisFormat: "a  b\t }}%%" },
+    after: { axisFormat: "a  b }}%%" },
+  },
+  {
+    name: "a run before what is left of a cut directive in the description of a state",
+    diagramType: "stateDiagram",
+    before: { states: [{ description: [" a  }}"] }] },
+    after: { states: [{ description: [" a }}"] }] },
+  },
 ]
 
 /**
@@ -31,6 +61,20 @@ const restored: readonly DbPair[] = [
 const restoredWithoutEnds: readonly (DbPair & {
   readonly restored: DbSummary
 })[] = [
+  {
+    name: "a run before what is left of a cut directive, with blanks after it that were left out",
+    diagramType: "gantt",
+    before: { axisFormat: "a  }}%%  " },
+    after: { axisFormat: "a }}%%" },
+    restored: { axisFormat: "a  }}%%" },
+  },
+  {
+    name: "a run before what is left of a cut directive in a description that keeps its other runs",
+    diagramType: "c4",
+    before: { accDescr: "a  b  }}%%" },
+    after: { accDescr: "a  b }}%%" },
+    restored: { accDescr: "a  b  }}%%" },
+  },
   {
     name: "a run in a title whose ends of blanks became one space",
     before: { title: "  A  b    " },
@@ -59,6 +103,24 @@ const kept: readonly DbPair[] = [
     name: "a run in the title of the accessibility statements, which the browser shows as a tooltip",
     before: { accTitle: "a  b" },
     after: { accTitle: "a b" },
+  },
+  {
+    name: "a run inside an event of a timeline",
+    diagramType: "timeline",
+    before: { tasks: [{ events: ["a  b"] }] },
+    after: { tasks: [{ events: ["a b"] }] },
+  },
+  {
+    name: "a run inside the axis format of a Gantt chart before what is left of a cut directive",
+    diagramType: "gantt",
+    before: { axisFormat: "a  b  }}%%" },
+    after: { axisFormat: "a b }}%%" },
+  },
+  {
+    name: "a run inside the description of a state",
+    diagramType: "stateDiagram",
+    before: { states: [{ description: ["a  b"] }] },
+    after: { states: [{ description: ["a b"] }] },
   },
   {
     name: "a run in a name that other statements refer to",

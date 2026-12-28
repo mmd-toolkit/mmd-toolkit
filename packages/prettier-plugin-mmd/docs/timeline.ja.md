@@ -1325,13 +1325,15 @@ timeline %%{init: {}}%% TD
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンに与える形です。
 Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 テキストの両端の空白は落とします。
-`accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
+`accDescr` と `accTitle` のテキストの中の空白とタブの連なりは、
+空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` の連なりは書かれたまま残します。
 
 [fixture: accessibility-statements/colon-touches-keyword]
 [fixture: accessibility-statements/text-whitespace-dropped]
 [fixture: accessibility-statements/title-and-accessibility-runs-collapsed]
+[fixture: accessibility-statements/acc-title-tab-one-space] [fixture:
+accessibility-statements/acc-title-comment-gap-one-space]
 
 テキストと `:` が後ろの行にあるときは、キーワードの行に寄せます。
 キーのコロンの前の改行には規則 1 から 3 が形を与えず、そこでは、
