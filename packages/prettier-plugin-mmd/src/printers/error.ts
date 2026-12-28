@@ -13,6 +13,7 @@ const rules: BlockRules<Positioned> = {
   holdsStatements: () => false,
   isDroppedAtTopLevel: () => false,
   keepsWhitespaceLineAfterComment: false,
+  keepsDirectiveLinesUnindented: false,
 }
 
 /**
