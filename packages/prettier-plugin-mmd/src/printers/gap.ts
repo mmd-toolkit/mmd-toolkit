@@ -1786,6 +1786,15 @@ export function isSeparatedComment(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether the space beside a comment at `offset` stays as written: the line
+ * rule of mermaid.js reads there, so that writing or dropping one can change
+ * which `;` it ignores.
+ */
+export function keepsCommentSpacing(source: Source, offset: number): boolean {
+  return isInsideStyleRuleStretch(source, offset, offset)
+}
+
+/**
  * Whether the item is a comment that touches what stands before it on its
  * line, in a diagram that prints a space there: a comment after something on
  * its line has one space before it (docs/printed-form.md, The whitespace
@@ -1800,9 +1809,9 @@ function isTouchingComment(source: Source, item: GapItem): boolean {
       followsTreeDescriptionLine(source, item.range[0])) &&
     !belongsToDirective(source, item.range[0]) &&
     !followsKeptSpaceBeforeColon(source, item.range[0]) &&
-    !isInsideStyleRuleStretch(source, item.range[0], item.range[0]) &&
+    !keepsCommentSpacing(source, item.range[0]) &&
     !isOnALineReadToItsEnd(source, item.range[0]) &&
-    !isKeptInEventModel(source, item.range[0])
+    !followsEventModelMark(source, item.range[0])
   )
 }
 
@@ -2173,36 +2182,27 @@ function followsTimelineDirection(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether a comment that starts at `offset` stays as written in an event model:
- * after the dot of a qualified name, and inside the type tag of the data or
- * right after it (docs/eventmodeling.md, Qualified names, Type tags).
+ * Whether a comment at `offset` follows the dot of a qualified name or the
+ * opening backtick of a type tag in an event model, which it touches
+ * (docs/eventmodeling.md, Qualified names and Type tags).
  */
-function isKeptInEventModel(source: Source, offset: number): boolean {
+function followsEventModelMark(source: Source, offset: number): boolean {
   const statement = findStatementBefore(source.root.body, offset)
   if (statement === undefined) return false
-  let data = null
-  if (statement.type === "EventmodelingDataBlock") data = statement
-  else if (
-    statement.type === "EventmodelingTimeFrameStatement" ||
-    statement.type === "EventmodelingResetFrameStatement"
-  ) {
-    data = statement.data
+  if (source.text[offset - 1] === "`") {
+    const data = "data" in statement ? statement.data : statement
+    return (
+      data !== null &&
+      "dataType" in data &&
+      typeof data.dataType === "string" &&
+      offset < data.range[0] + data.dataType.length + 2
+    )
   }
-  // A comment after the dot of a qualified name touches the dot, as Prettier
-  // prints `a./*c*/b`.
-  if (
+  return (
     "entityIdentifier" in statement &&
     offset > statement.entityIdentifier.range[0] &&
     offset < statement.entityIdentifier.range[1] &&
     source.text[offset - 1] === "."
-  ) {
-    return true
-  }
-  return (
-    data !== null &&
-    data.dataType !== null &&
-    offset >= data.range[0] &&
-    (data.value === null || offset < data.value.range[0])
   )
 }
 

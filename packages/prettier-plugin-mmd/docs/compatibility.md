@@ -26314,9 +26314,10 @@ moves with the following unit, except where
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
 it on a line of its own. Common-value intervals override this ordinary
 placement. Comments keep their marks and contents; native line comments include
-LS/PS. A block comment `/*…*/` between two units of a line is printed as
-written. When units split, intervening inline comments and directives move with
-the following unit in source order, except the directives that
+LS/PS. A block comment `/*…*/` between two units of a line has the spaces that
+[Comments](./eventmodeling.md#comments) gives it. When units split, intervening
+inline comments and directives move with the following unit in source order,
+except the directives that
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
 on a line of their own.
 
