@@ -1369,7 +1369,7 @@ function findRemovedRanges(
 }
 
 /** The ranges in source order, with the ranges that overlap or touch merged. */
-function mergeRanges(ranges: readonly Range[]): Range[] {
+export function mergeRanges(ranges: readonly Range[]): Range[] {
   const sorted = [...ranges].sort((a, b) => a[0] - b[0] || b[1] - a[1])
   const merged: Range[] = []
   for (const range of sorted) {
@@ -1844,6 +1844,23 @@ export function findClosedDirectiveRangeStartingAt(
 ): Range | undefined {
   const directive = findDirectiveStartingAt(source, offset)
   return directive?.closed ? directive.range : undefined
+}
+
+/**
+ * The offset after the spaces, tabs, and closed directives that start at
+ * `offset`.
+ */
+export function skipBlanksAndDirectives(
+  source: Source,
+  offset: number,
+): number {
+  let end = offset
+  for (;;) {
+    while (isSpaceOrTab(source.text[end])) end++
+    const directive = findClosedDirectiveRangeStartingAt(source, end)
+    if (directive === undefined) return end
+    end = directive[1]
+  }
 }
 
 /**

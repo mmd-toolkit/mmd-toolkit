@@ -2953,12 +2953,18 @@ blank-lines/around-directive-lines]
 
 The empty lines inside a statement go with the line breaks that are joined (see
 [Multi-line statements](#multi-line-statements)): `A -->`, two empty lines, and
-`B` are printed as `A --> B`. Beside a comment line, where the line break stays,
-a run of empty lines becomes one. In a value, and where the statement stays as
-written, the empty lines stay.
+`B` are printed as `A --> B`. Where a line break between the parts of a
+statement stays, as beside a comment line or a directive on a line of its own, a
+run of empty lines there becomes one, and so does one in the text of an
+`accDescr` block outside a subgraph. A statement that is printed as written
+keeps its empty lines, and so does the text of a block inside a subgraph (see
+[Multi-line values](#multi-line-values)).
 
 [fixture: blank-lines/inside-multi-line-statement] [fixture:
-blank-lines/inside-multi-line-statement-beside-comment-line]
+blank-lines/inside-multi-line-statement-beside-comment-line] [fixture:
+blank-lines/inside-values-kept] [fixture: blank-lines/inside-text-kept]
+[fixture: blank-lines/inside-statement-as-written-kept] [fixture:
+blank-lines/inside-subgraph-description-kept]
 
 Empty lines at the start and the end of the text, and at the start and the end
 of a subgraph, are dropped. These boundaries follow
@@ -2970,8 +2976,9 @@ end of the text.
 blank-lines/after-frontmatter]
 
 Empty lines inside the text of a value written over lines, such as a label, are
-part of it and are kept. The figure changes with them: `A["x\n\n\n y"]` is drawn
-differently from `A["x\n\n y"]`.
+part of it and are kept, except in an `accDescr` block outside a subgraph. The
+figure changes with them: `A["x\n\n\n y"]` is drawn differently from
+`A["x\n\n y"]`.
 
 [fixture: blank-lines/inside-values-kept]
 
@@ -4612,6 +4619,7 @@ as `x = { a: 1 };`, and removes spaces and tabs at the end of its line.
 
 [fixture: accessibility-lines/tight-colon] [fixture:
 accessibility-lines/spaced-colon] [fixture:
+accessibility-lines/spaced-colon-after-keyword-before-directive] [fixture:
 accessibility-lines/value-runs-collapsed]
 
 Follow the sibling diagram types unless the diagram has a reason of its own.

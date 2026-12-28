@@ -713,7 +713,12 @@ mermaid.js は同じ行のコロン後の文字を値として読むので、
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`accTitle:` の値の中の連なりは、書かれたまま残します。
+`accTitle:` の値の中の連なりも空白 1 つにしますが、
+単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
+
+[fixture: cynefin/accessibility-lines/acc-title-single-tab-kept]
+
 アクセシビリティのコロンは、図の 1 つの題か説明に値を与えます。
 空白とタブについては、コロンをキーに付け、非空値の前に空白 1 個を置き、
 行末の空白とタブを除く形は、
@@ -752,7 +757,7 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 
 ```mmd
 cynefin-beta
-  accTitle: Access  Title
+  accTitle: Access Title
   accDescr: Access Description
 ```
 

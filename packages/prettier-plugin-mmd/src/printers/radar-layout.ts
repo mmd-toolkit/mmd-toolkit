@@ -23,6 +23,7 @@ import {
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  indexOutsideDirectives,
   findStructuralToken,
   findTokenStartingAt,
   findTriviaBetween,
@@ -112,12 +113,14 @@ export function layoutRadarStatement(
     case "RadarAxisStatement":
     case "RadarCurveStatement":
     case "RadarOptionsStatement": {
-      const hasSemicolon = source.text.slice(start, end).includes(";")
+      // A `;` inside a directive is removed with it before mermaid.js reads
+      // the lines, so it counts for nothing here.
+      const holdsSemicolon = indexOutsideDirectives(source, ";", start) < end
       // A semicolon in another statement on the final line protects that
       // line too. Keep the whole multiline statement so its value cannot
       // introduce a style trigger there (docs/radar.md, Multi-line statements).
       if (
-        !hasSemicolon &&
+        !holdsSemicolon &&
         findSemicolonLines(source).has(lineStartOf(source, end - 1)) &&
         spansLinesThatCannotJoin(source, start, end)
       ) {
@@ -137,7 +140,6 @@ export function layoutRadarStatement(
       const rules = new Map<number, GapRule>()
       const outdented = new Set<number>()
       const joinedBefore = new Set<number>()
-      const hasTrivia = findTriviaBetween(source, start, end).length > 0
       for (const [index, atom] of atoms.entries()) {
         const previous = atoms[index - 1]
         if (previous === undefined) continue
@@ -156,21 +158,21 @@ export function layoutRadarStatement(
           !holdsNamedEntries
         rules.set(atom.start, touches ? "none" : "space")
         if (token?.value === "}") outdented.add(atom.start)
-        // Plain entry newlines join only in a statement without trivia, so
-        // comments do not leave a partly flattened list; the line feed after
-        // directives at the end of a line joins also beside them. Hidden
-        // boundaries and textual semicolon segments keep their reading
-        // (diagrams/radar.md, Hidden forms and comments; docs/radar.md,
-        // Multi-line statements and Semicolons).
+        // An entry newline joins, except in a gap with a comment or a
+        // directive, whose line breaks stay; the line feed after directives at
+        // the end of a line joins also there. Hidden boundaries and textual
+        // semicolon segments keep their reading (diagrams/radar.md, Hidden
+        // forms and comments; docs/radar.md, Multi-line statements and
+        // Semicolons).
         if (
-          (!hasTrivia ||
+          (findTriviaBetween(source, previous.end, atom.start).length === 0 ||
             findLineFeedAfterDirective(source, previous.end, atom.start) !==
               undefined) &&
           !hidden.some(
             (item) =>
               item.range[0] === atom.start || item.range[1] === previous.end,
           ) &&
-          !hasSemicolon
+          !holdsSemicolon
         ) {
           joinedBefore.add(atom.start)
         }

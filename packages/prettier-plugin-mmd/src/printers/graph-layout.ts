@@ -629,6 +629,38 @@ export function layoutGraphAccessibility(
 }
 
 /**
+ * The rules beside the `:` of an accessibility line that trivia keeps from the
+ * compact layout: the same as in every other diagram type. Where the graph line
+ * exceptions keep the line, only the one space before the text applies, and the
+ * `:` of a later line that is joined touches the keyword (docs/compatibility.md,
+ * A description block on one line).
+ */
+export function addGraphColonRules(
+  source: Source,
+  statement: AgentflowStatement | FlowchartStatement,
+  end: number,
+  kept: KeptLines,
+  rules: Map<number, GapRule>,
+): void {
+  switch (statement.type) {
+    case "AgentflowAccTitleStatement":
+    case "AgentflowAccDescrStatement":
+    case "FlowchartAccTitleStatement":
+    case "FlowchartAccDescrStatement":
+      if (!keepsGraphLines(source, statement.range[0], end, kept)) {
+        accessibilityRules(source, statement, rules)
+      } else {
+        if (statement.value !== null)
+          rules.set(statement.value.range[0], "space")
+        addJoinedColonRule(source, statement, rules)
+      }
+      break
+    default:
+      break
+  }
+}
+
+/**
  * The atoms of an accessibility line statement before which the line feed after
  * directives at the end of a line is joined, as the line break is without the
  * directives (see `findLineFeedAfterDirective`). Empty for any other
@@ -670,7 +702,7 @@ export function findGraphAccessibilityJoins(
  * before it and a comment or a directive declines the compact form: the joined
  * line has no whitespace before the key colon (docs/printed-form.md, rule 1).
  */
-export function addJoinedColonRule(
+function addJoinedColonRule(
   source: Source,
   statement: { readonly range: Range },
   rules: Map<number, GapRule>,

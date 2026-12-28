@@ -287,9 +287,8 @@ on each side. Rule 1 gives it for spaces and tabs: the `->>` stands between two
 things, and Prettier prints `x = a+b;` as `x = a + b;`, with one space on each
 side of the mark, as the table of rule 1 prints `A-->B` in a flowchart as
 `A --> B`. Preserve every source, its order and leading zeroes; do not reverse
-or resolve references. A comment beside an arrow has one space before it, also
-where it was written touching, and keeps whether whitespace stands after it; a
-run of spaces and tabs there is printed as one space.
+or resolve references. A comment beside an arrow has one space on each side,
+also where it was written touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
 between two things one space on each side for spaces and tabs, as Prettier
 prints `x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form
@@ -347,6 +346,13 @@ counts (see
 
 [fixture: eventmodeling/data-references/reference-names-acctitle-accdescr]
 
+On one line, a comment inside the brackets touches the bracket and has one space
+on the side of the name, as Prettier prints `f([/*c*/a/*d*/])` as
+`f([/*c*/ a /*d*/]);` under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark).
+
+[fixture: eventmodeling/data-references/reference-comment-spacing]
+
 Input (escaped): `"eventmodeling tf 01 evt Alpha [[ \tD\t ]]"`.
 
 Output
@@ -367,23 +373,22 @@ Retain the presence or absence of a tag and all eight authored type words. A tag
 does not ask the formatter to parse its payload as JSON or another language; a
 directive inside or beside the tag is placed as under
 [Directives](./flowchart.md#directives), and hidden forms retain their
-boundaries. `` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment
-inside a tag or right after it stays touching where it touches, and a run of
-spaces and tabs before it becomes one space, also right after the opening
-backtick. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a
-comment between two things one space on each side for spaces and tabs, as
-Prettier prints `x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the
-touching form is drawn the same in every version that counts (see
+boundaries. On one line, a comment inside a tag touches a backquote beside it
+and has one space on the side of a type word, and a comment after the tag has
+one space on each side: `` `/*a*/json/*b*/`/*c*/{x} `` is printed
+`` `/*a*/ json /*b*/` /*c*/ {x} ``.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
+between two things one space on each side for spaces and tabs and none beside
+the mark that encloses them, as Prettier prints `x = f(/*c*/a/*d*/);` as
+`x = f(/*c*/ a /*d*/);`, and the touching form is drawn the same in every
+version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A run of spaces and tabs after a comment inside the tag becomes one space too,
-which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before
-the next type word as one side of a comment between two things, while the gaps
-between the parts of the tag itself stay tight, whichever whitespace they hold
-(spaces, tabs, a no-break space, U+3000, U+2028, or U+2029). A wide space, a
-U+2028, or a U+2029 (see [Comments](#comments)) before a comment inside the tag,
-right after the opening backtick, after a comment inside the tag, and before and
-after a comment that follows the tag also becomes one space; each of these
-places has a row for a no-break space, U+3000, U+2028, and U+2029.
+The gaps between the parts of the tag itself stay tight, whichever whitespace
+they hold (spaces, tabs, a no-break space, U+3000, U+2028, or U+2029). A wide
+space, a U+2028, or a U+2029 (see [Comments](#comments)) beside a comment inside
+the tag or after it is printed like a space: as one space, and as nothing on the
+side of a backquote; each of these places has a row for a no-break space,
+U+3000, U+2028, and U+2029.
 
 [fixture: eventmodeling/type-tags/inline-tag-parts] [fixture:
 eventmodeling/type-tags/directive-beside-tag]
@@ -456,20 +461,24 @@ Prettier prints a member access as `a.b` in JavaScript whatever whitespace
 stands around the dot, such as a space, a line break, a form feed, a no-break
 space, or U+3000 (`x = a . b;` is printed `x = a.b;`). The dot connects the
 existing identifier segments rather than starting another component. Keep each
-complete identifier's spelling because changing it changes the drawing. A
-comment before the dot has one space before it, also where it was written
-touching. A comment after the dot and a hidden form beside the dot keep whether
-whitespace stands before them: Prettier prints `x = a./*d*/b;` as
-`x = a./*d*/ b;`, with the comment touching the dot. A comment keeps whether
-whitespace stands after it. A run of spaces and tabs there is printed as one
-space, also after a hidden form. After a hidden consumed LF, a `title` segment
-gains no new padding, since the padded form is rejected (see
-[Indentation](#indentation)).
+complete identifier's spelling because changing it changes the drawing. On one
+line, a comment before the dot has one space before it and touches the dot, and
+a comment after the dot touches the dot and has one space after it, also where
+they were written otherwise: Prettier prints `x = a./*d*/b;` as
+`x = a./*d*/ b;`. Before a `title` segment the comment keeps whether whitespace
+stands after it, and a line comment after the dot stays touching it. A hidden
+form beside the dot keeps whether whitespace stands before it, and a run of
+spaces and tabs after a hidden form is printed as one space. After a hidden
+consumed LF, a `title` segment gains no new padding, since the padded form is
+rejected (see [Indentation](#indentation)).
 
 [test: eventmodeling/qualified-names/qualified-padded] [test:
 eventmodeling/qualified-names/qualified-form-feed]
 
 [fixture: eventmodeling/qualified-names/qualified-lines]
+
+[fixture: eventmodeling/qualified-names/comment-after-dot-title-segment]
+[fixture: eventmodeling/qualified-names/line-comment-after-dot]
 
 [fixture: eventmodeling/qualified-names/dot-title-no-padding]
 
@@ -589,6 +598,7 @@ version of mermaid.js that counts rejects it indented (see
 [fixture: eventmodeling/declarations-and-notes/header-continuation-tabs]
 
 [fixture: eventmodeling/declarations-and-notes/header-continuation-unsafe-body]
+[fixture: eventmodeling/declarations-and-notes/header-continuation-unread-body]
 
 Output
 ([declarations-and-notes/header-completion-comments-output.mmd](../tests/fixtures/eventmodeling/declarations-and-notes/header-completion-comments-output.mmd)):
@@ -770,37 +780,33 @@ that counts in the recorded pairs that change the margin of both lines of a JSON
 body and of both lines of a plain-text body (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body one
-level deeper than the line that opens the block. The body of a note, and of a
-`data` block that no frame reads, is in no field of the Db, and mermaid.js draws
-nothing of it, so rule 1 puts it at the same depth, as
-[pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
-[cynefin](./cynefin.md#description-blocks) put the lines of a description block.
-The formatter moves the body of a `data` block that a frame reads, a change of
-the Db of the kind that the exception below defines, and keeps the body of a
-note or of a `data` block that no frame reads as written where the rules below
-keep a body. Use `2 * tabWidth` spaces when an ordinary header continuation
-remains, putting the body one further step inside its opening line, as
-[sequence](./sequence.md#indentation) and [state](./state.md#indentation) stand
-the body of a block one level deeper than the line that opens it, and the
-continued line is that line. An authored LF that joins into the header, or an LF
-inside an inline directive, does not add this step: the step stands for a
-continuation line that the printer indents, a joined LF leaves none, and the
-lines of a directive stay as written. Native hidden header forms retain their
-boundary columns and use the ordinary one-step body rule. Use spaces even with
-`useTabs`: mermaid.js splits the body at spaces alone (see below), so a tab in
-the margin stays in the text that it measures, and every version that counts
-draws the box of a frame that reads the block at another width (see
+level deeper than the line that opens the block. The formatter moves the body of
+a `data` block that a frame reads, a change of the Db of the kind that the
+exception below defines. The body of a note, and of a `data` block that no frame
+reads, is described further down in this section. Use `2 * tabWidth` spaces when
+an ordinary header continuation remains, putting the body one further step
+inside its opening line, as [sequence](./sequence.md#indentation) and
+[state](./state.md#indentation) stand the body of a block one level deeper than
+the line that opens it, and the continued line is that line. An authored LF that
+joins into the header, or an LF inside an inline directive, does not add this
+step: the step stands for a continuation line that the printer indents, a joined
+LF leaves none, and the lines of a directive stay as written. Native hidden
+header forms retain their boundary columns and use the ordinary one-step body
+rule. Use spaces even with `useTabs`: mermaid.js splits the body at spaces alone
+(see below), so a tab in the margin stays in the text that it measures, and
+every version that counts draws the box of a frame that reads the block at
+another width (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A note and a `data` block that no frame reads draw nothing; they take spaces
-too, so that a body is printed alike whether a frame reads it or not. At
-`tabWidth: 0`, keep the body as written, since the margin there is none, and
+A body that draws nothing takes spaces too, so that the bodies of a diagram are
+indented with one character whether a frame reads them or not. At `tabWidth: 0`,
+keep the body that a frame reads as written, since the margin there is none, and
 removing the margin of a later line draws a different diagram in every version
 that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
-a later line at column one against two spaces in). A body of one line, and a
-body none of whose later lines has a margin, is kept as written. This does not
-parse the body into data fields or format it as JSON or code; the differences of
-depth between its lines stay as written.
+a later line at column one against two spaces in). A body of one line that a
+frame reads, and such a body none of whose later lines has a margin, is kept as
+written. This does not parse the body into data fields or format it as JSON or
+code; the differences of depth between its lines stay as written.
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -835,30 +841,71 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 
 [fixture: eventmodeling/data-blocks/body-zero-width]
 
-Only the first physical body line may gain a space prefix where it had none.
-Every later nonblank physical line must have at least one leading ASCII space
-both before and after the change. Otherwise keep the complete body as written: a
-margin on every line would add the first space to a later line, which can change
-the rendered label: every version that counts draws different text and geometry
-for it (see
+In a body that a frame reads, only the first physical body line may gain a space
+prefix where it had none. Every later nonblank physical line must have at least
+one leading ASCII space both before and after the change. Otherwise keep the
+complete body as written: a margin on every line would add the first space to a
+later line, which can change the rendered label: every version that counts draws
+different text and geometry for it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A note and a `data` block that no frame reads draw nothing, so this reason does
-not hold for them (above). A leading empty line does not make the next line the
-first physical line.
+A leading empty line does not make the next line the first physical line.
 
 [fixture: eventmodeling/data-blocks/body-first-line-zero-margin]
 
 [fixture: eventmodeling/data-blocks/body-later-zero-margin-kept] [fixture:
 eventmodeling/data-blocks/body-later-zero-margin-plain-kept]
 
-[fixture: eventmodeling/data-blocks/body-later-zero-margin-unread-kept]
-[fixture: eventmodeling/data-blocks/note-later-zero-margin-kept]
-
 [fixture: eventmodeling/data-blocks/body-after-empty-first-row-kept]
 
-Keep blank and whitespace-only lines, line breaks, trailing spaces and tabs, and
-every character after each line's leading margin. In a `data` block that a frame
-reads, they are characters of the value that the Db holds for the frame, which
+Bodies that draw nothing are those of a note and of a `data` block that no frame
+reads: no field of the Db holds them, and mermaid.js draws nothing of them.
+Their nonblank lines move together, so that the margin of spaces and tabs that
+they share becomes one level, also where a later line has no margin and where
+the body holds `<`, `&`, or `;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that depth, as
+[pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
+[cynefin](./cynefin.md#description-blocks) put the lines of a description block.
+It also drops the spaces and tabs at the ends of the lines, that of `{`
+included, and the blank lines after `{` and before `}`, and keeps one blank line
+of a run between two lines, as Prettier does in a block. A body of blank lines
+alone keeps one empty line, since a body stands on lines of its own between `{`
+and `}`. A body whose nonblank lines are all comment lines keeps one blank line
+after the last of them where one is written there, and gets none where the blank
+lines stand only before or between them: some of the versions that count drop
+the comment lines, with the blank lines before each, before they read the
+diagram, and a body with no line left takes in the statements after it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: eventmodeling/data-blocks/body-later-zero-margin-unread] [fixture:
+eventmodeling/data-blocks/note-later-zero-margin] [fixture:
+eventmodeling/data-blocks/data-unread-markup] [fixture:
+eventmodeling/data-blocks/data-later-declaration-unread] [fixture:
+eventmodeling/data-blocks/note-semicolon-indented] [fixture:
+eventmodeling/data-blocks/note-blank-lines-collapsed] [fixture:
+eventmodeling/data-blocks/note-tab-margin] [fixture:
+eventmodeling/data-blocks/note-blank-body] [fixture:
+eventmodeling/data-blocks/note-zero-width] [test:
+eventmodeling/data-blocks/body-leading-nbsp-unread] [fixture:
+eventmodeling/data-blocks/note-comment-only-blank-kept] [fixture:
+eventmodeling/data-blocks/note-comment-only-blank-before-dropped] [fixture:
+eventmodeling/data-blocks/note-comment-only-blank-between-kept] [fixture:
+eventmodeling/data-blocks/data-unread-comment-only-blank-kept] [fixture:
+eventmodeling/data-blocks/note-comment-row-trailing-blank] [fixture:
+eventmodeling/data-blocks/data-unread-ampersand] [fixture:
+eventmodeling/data-blocks/data-reset-frame-read-markup] [fixture:
+eventmodeling/data-blocks/note-opener-blanks-dropped] [fixture:
+eventmodeling/data-blocks/note-opener-blanks-no-line-dropped]
+
+Such a body stays as written where it holds `%%{`, since mermaid.js reads a
+directive wherever it stands, and where moving the lines would bring a `}` to
+column one, which closes the body there.
+
+[fixture: eventmodeling/data-blocks/note-directive-kept] [fixture:
+eventmodeling/data-blocks/note-zero-width-closer-kept]
+
+In a `data` block that a frame reads, keep blank and whitespace-only lines, line
+breaks, trailing spaces and tabs, and every character after each line's leading
+margin: they are characters of the value that the Db holds for the frame, which
 the margin exception below alone changes. The closing brace stays at column one.
 `eventmodeling tf 01 evt Alpha [[D]] data D {`, `x` and `}` stay, since every
 version of mermaid.js that counts rejects `}` indented by two spaces (see
@@ -879,11 +926,12 @@ eventmodeling/data-blocks/block-closer-indent-unsafe]
 
 [fixture: eventmodeling/data-blocks/block-nested-text]
 
-Keep the entire body as written if the opener has padding before LF, the body
-contains `<`, `&` or `%%{`, or a nonblank line starts with a tab or other
-whitespace after its ASCII-space prefix. HTML, entities and directive-looking
-text can make indentation affect rendering. A body that holds a `;` stays as
-written too: Mermaid's native entity spellings, such as `#amp;`, end in a `;`.
+Keep the entire body of a `data` block that a frame reads as written if the
+opener has padding before LF, the body contains `<`, `&` or `%%{`, or a nonblank
+line starts with a tab or other whitespace after its ASCII-space prefix. HTML,
+entities and directive-looking text can make indentation affect rendering. A
+body that holds a `;` stays as written too: Mermaid's native entity spellings,
+such as `#amp;`, end in a `;`.
 
 [fixture: eventmodeling/data-blocks/block-interior-unchanged]
 
@@ -1467,7 +1515,8 @@ decides, as [journey](./journey.md#comments),
 [timeline](./timeline.md#comments), [block](./block.md#comments),
 [quadrant](./quadrant.md#comments), and [gantt](./gantt.md#comments) put a
 comment line at the level of the statement after it. Within a printed line, a
-run of spaces and tabs before a comment becomes one space, except in the title,
+run of spaces and tabs before a comment becomes one space (none between a dot,
+an opening backquote, or `[[` and a part on the same line), except in the title,
 the accTitle, and the accDescr of the header line and of a frame statement,
 where the run before a comment mark after the text belongs to the value (see
 [Title](#title)). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
@@ -1478,10 +1527,12 @@ on its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 A comment that touches what precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
-Prettier prints `x = 1;// c` as `x = 1; // c`. A `/* */` comment after the dot
-of a [qualified name](#qualified-names), and one inside a [type tag](#type-tags)
-or right after it, stays touching. So does a comment that touches an `accTitle:`
-or an `accDescr:` line, or a directive on such a line: mermaid.js reads a space
+Prettier prints `x = 1;// c` as `x = 1; // c`. A comment after the dot of a
+[qualified name](#qualified-names) stays touching the dot. Between two parts on
+one line, a comment has one space after it too, but beside a dot, a backquote of
+a [type tag](#type-tags), and a bracket of a [data reference](#data-references),
+which it touches. A comment that touches an `accTitle:` or an `accDescr:` line,
+or a directive on such a line, stays touching too: mermaid.js reads a space
 there into the accessibility text, which changes the `<title>` or the `<desc>`
 of the figure, as a space before a directive does (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
@@ -1496,11 +1547,59 @@ eventmodeling/comments/accdescr-touching-comment-kept] [fixture:
 eventmodeling/comments/frame-acctitle-touching-comment-kept] [fixture:
 eventmodeling/comments/entity-accdescr-touching-comment-kept] [fixture:
 eventmodeling/comments/acctitle-directive-touching-comment-kept] [fixture:
-eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
+eventmodeling/comments/acctitle-next-line-directive-comment-spaced] [fixture:
+eventmodeling/comments/comment-touching-hidden-form-spaced]
 
-A wide space, a U+2028, or a U+2029 before a comment becomes one space, except
-in the title, the accTitle, and the accDescr of the header line and of a frame
-statement, where it belongs to the value and stays as written (see
+These spaces have two more exceptions. A comment that touches a directive after
+it stays touching it, unless the directive ends the line. And where writing or
+dropping a space beside a comment would change which `;` the line rule of
+mermaid.js ignores, the whitespace there stays as written. Where joining the
+lines of the statement would change it, each comment of the statement keeps
+whether whitespace stands beside it, except that one that touches the part
+before it has one space before it as elsewhere, and a run of whitespace is one
+space: `tf/*a*/01 evt style` with `{:#x;}` on the next line is printed
+`tf /*a*/01 evt style` (see [Semicolons](#semicolons)).
+
+[fixture: eventmodeling/comments/comment-line-rule-space-after-name] [fixture:
+eventmodeling/comments/comment-line-rule-before-data-block] [fixture:
+eventmodeling/comments/comment-line-rule-two-comments] [fixture:
+eventmodeling/comments/comment-line-rule-around-arrow] [fixture:
+eventmodeling/comments/comment-line-rule-in-type-tag] [fixture:
+eventmodeling/comments/comment-line-rule-next-line] [fixture:
+eventmodeling/comments/comment-touching-directive-inside-line-kept] [fixture:
+eventmodeling/comments/comment-touching-directive-at-line-end-spaced] [fixture:
+eventmodeling/comments/comment-line-rule-lines-not-joined] [fixture:
+eventmodeling/comments/comment-line-rule-lines-not-joined-after-dot]
+
+Between two parts of a statement on one line, this holds for two comments in a
+row, before the `{` of a note, of a `data` block, and of inline data, and after
+a type tag and empty data. A line comment right after the opening backquote of a
+tag stays touching it. Before a `title` segment, only the side of the comment
+after it stays as written: the side before it is as elsewhere.
+
+[fixture: eventmodeling/comments/comment-two-in-a-row] [fixture:
+eventmodeling/comments/comment-before-note-brace] [fixture:
+eventmodeling/comments/comment-before-data-brace] [fixture:
+eventmodeling/comments/comment-before-inline-data] [fixture:
+eventmodeling/comments/comment-after-type-tag-line-end] [fixture:
+eventmodeling/comments/line-comment-after-empty-typed-data] [fixture:
+eventmodeling/comments/line-comment-after-opening-backquote] [fixture:
+eventmodeling/comments/line-comment-after-opening-backquote-of-data] [fixture:
+eventmodeling/comments/comment-before-title-after-name] [fixture:
+eventmodeling/comments/comment-before-title-after-spaced-dot]
+
+Where `style`, its `:`, and its `#` all stand inside a comment, a space outside
+it changes nothing that the line rule reads, so the spaces are as elsewhere.
+Where the line ends after a comment that follows a dot, whitespace before the
+comment is one space.
+
+[fixture: eventmodeling/comments/comment-holding-line-rule-marks] [fixture:
+eventmodeling/comments/comment-after-dot-before-next-line]
+
+A wide space, a U+2028, or a U+2029 before a comment becomes one space (none
+between a dot, an opening backquote, or `[[` and a part on the same line),
+except in the title, the accTitle, and the accDescr of the header line and of a
+frame statement, where it belongs to the value and stays as written (see
 [Title](#title)). Outside these values, the lexer of mermaid.js reads a wide
 space before a comment as whitespace between units (see
 [Native hidden forms and comments](../../spec/docs/diagrams/eventmodeling.md#native-hidden-forms-and-comments)).
@@ -1540,10 +1639,11 @@ block-body margin adjustment in [Data blocks](#data-blocks): in a `data` block
 that a frame reads, changing the indentation of a column-one comment-looking
 line changes the drawing in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Its columns in a note stay as written; its columns in an `accDescr` block stay
-as written; its columns in a slash block comment or a hidden form stay as
-written. Boundaries needed for metadata or a required `title` take precedence:
-in `entity/*anchor*/title`, the form that
+In a note, and in a `data` block that no frame reads, its column moves with the
+lines around it (see [Data blocks](#data-blocks)); its columns in an `accDescr`
+block stay as written; its columns in a slash block comment or a hidden form
+stay as written. Boundaries needed for metadata or a required `title` take
+precedence: in `entity/*anchor*/title`, the form that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs, one space on each side of the comment (`entity /*anchor*/ title`), is
 rejected in every version that counts, so the comment stays touching the `title`
@@ -1678,7 +1778,7 @@ eventmodeling/comments/comment-line-before-header-after-frontmatter]
 
 [fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]
 
-[fixture: eventmodeling/comments/comment-looking-line-inside-note-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-note-block]
 
 [fixture:
 eventmodeling/comments/comment-looking-line-inside-accdescr-block-kept]
@@ -1979,9 +2079,10 @@ JavaScript, CSS, and YAML, and
 [requirement](./requirement.md#whitespace-between-tokens) and
 [radar](./radar.md#trailing-whitespace) drop the whitespace at the end of a
 line. Decide by ownership rather than trimming every physical line. Keep
-metadata values and prefixes, data interiors apart from the permitted margin
-adjustment, directive tails, hidden/data closing boundaries and protected
-stretches; comments follow [Comments](#comments).
+metadata values and prefixes, the interiors of the `data` blocks that a frame
+reads apart from the permitted margin adjustment, directive tails, hidden/data
+closing boundaries and protected stretches; comments follow
+[Comments](#comments).
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 
@@ -2042,9 +2143,9 @@ rule keeps as written does not move:
 
 Only GWT's decided clause/item layout adds structural splits. Values, hidden
 forms, metadata and protected boundaries retain their contents, apart from the
-limited block-body margin in [Data blocks](#data-blocks). Avoiding
-width-dependent choices keeps those lexical boundaries explicit and never
-inserts a forbidden LF into inline data.
+limited block-body margin in [Data blocks](#data-blocks) and the form that it
+gives a body that draws nothing. Avoiding width-dependent choices keeps those
+lexical boundaries explicit and never inserts a forbidden LF into inline data.
 
 [fixture: eventmodeling/long-lines/long-structural-line-no-wrap] [fixture:
 eventmodeling/long-lines/break-next-to-comment] [fixture:
