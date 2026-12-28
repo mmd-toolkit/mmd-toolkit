@@ -117,8 +117,24 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["treeView", new Set(["accDescr", "title"])],
   ["usecase", new Set(["accDescr"])],
   ["venn", new Set(["subsets.label", "title"])],
-  ["wardley", new Set(["accDescr", "links.label", "title"])],
+  [
+    "wardley",
+    new Set([
+      "accDescr",
+      "accelerators.name",
+      "axes.stages",
+      "deaccelerators.name",
+      "links.label",
+      "title",
+    ]),
+  ],
   ["xychart", new Set(["accDescr", "title"])],
+])
+
+/** The names of a Wardley map that lose the whitespace at their ends. */
+const endsDrawnWithout: ReadonlySet<string> = new Set([
+  "accelerators.name",
+  "deaccelerators.name",
 ])
 
 /** The diagram types whose texts the formatter prints without runs. */
@@ -199,6 +215,14 @@ export function textRunDbForFormattingComparison(
     // All the runs, or those at the ends alone, as in a block label of a
     // diagram that names `htmlLabels`.
     if (withoutRuns(written) === printed) return written
+    // The name of an accelerator and of a deaccelerator of a Wardley map is
+    // drawn without the whitespace at its ends, which the formatter leaves out.
+    if (
+      diagramType === "wardley" &&
+      endsDrawnWithout.has(withoutRepeats(path)) &&
+      withoutRuns(withoutBlanks(written)) === printed
+    )
+      return written
     // The runs on both sides of a directive that mermaid.js removes are one run
     // in the Db, so the printed text keeps one space on each side of it.
     if (

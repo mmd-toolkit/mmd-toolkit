@@ -47,6 +47,7 @@ import {
   previousRead,
   skipRemovedBeforeLineRule,
   textRead,
+  findTokensBetween,
   textReadBeforeLineRule,
 } from "./source.ts"
 
@@ -465,6 +466,33 @@ function addRadiusForm(
 }
 
 /**
+ * A bare `inertia` of a component of a Wardley map is `(inertia)`, as the
+ * examples of the pinned mermaid.js write it (docs/wardley.md, Decorations).
+ */
+function findInertiaRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "WardleyDiagram") return
+  for (const statement of body.body) {
+    // A component of a pipeline has no decorations.
+    if (statement.type !== "WardleyComponentStatement") continue
+    for (const decoration of statement.decorations) {
+      if (decoration.type !== "WardleyInertiaDecoration") continue
+      const [start, end] = decoration.range
+      const keyword = findTokensBetween(source, start, end).findLast(
+        (token) => token.value === "inertia",
+      )!
+      found.set(keyword.range[0], {
+        end: keyword.range[1],
+        text: "(inertia)",
+      })
+    }
+  }
+}
+
+/**
  * The frame numbers of an eventmodeling diagram with two digits, as the
  * examples of the pinned mermaid.js write them: zeros are added or left out at
  * the start. mermaid.js reads two spellings of one number as two names, so the
@@ -551,6 +579,9 @@ export function respellingsOf(source: Source): SourceRespellings {
     }
     if (source.root.diagramType === "stateDiagram") {
       findRightOfRespellings(source, map)
+    }
+    if (source.root.diagramType === "wardley") {
+      findInertiaRespellings(source, map)
     }
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.

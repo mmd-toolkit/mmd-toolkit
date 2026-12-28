@@ -10070,7 +10070,9 @@ type、description、Cynefin 図の項目と遷移のラベル、gitGraph の ta
 ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフィールドと、
 両端が同じで間が空白と `-` だけの範囲（位置だけに印字する
 `0-0`）で書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
-Wardley マップのリンク、treemap の名前、
+Wardley マップのリンクと、accelerator、deaccelerator、
+evolution の段階の名前（accelerator と deaccelerator
+の名前は両端の空白とタブも）、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、空白 1 つにして印字します。
 `["   "]` は `[" "]` と印字します。
@@ -26112,6 +26114,7 @@ Markdown は埋込み整形を辞退します。
 
 [Wardley の規則](./wardley.ja.md)は名前、文字列、数の原綴、原順、
 全出現を保ちます。
+ただし、描かれるだけの名前は、規則が 1 つの形で印字します。
 次の入れ替えで、SVG が変わります:
 
 - `component` 宣言 2 つ
