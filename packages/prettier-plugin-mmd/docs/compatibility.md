@@ -774,7 +774,7 @@ drawing shows that no version that counts needs the form.
 | [timeline](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)                                                 | `title %%{x}%%` with two spaces or a tab at its end                                                                                                                                                                                                                                                                                                                                    | the line without them                                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: timeline/titles-and-sections/title-directive-only-trailing-spaces-kept] [fixture: timeline/titles-and-sections/title-directive-only-trailing-tab-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [timeline](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)                                                 | `title %%{x}%%%%{y}%%` with two spaces at its end                                                                                                                                                                                                                                                                                                                                      | the line without them                                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: timeline/titles-and-sections/title-two-directives-only-trailing-spaces-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [timeline](./timeline.md#statements-one-per-line)                                                                            | `accDescr { style:#x } a;b : e`                                                                                                                                                                                                                                                                                                                                                        | each statement on a line of its own                                                                                     | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 10.9.8 rejects the other form; 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                               | [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| [timeline](./timeline.md#periods-and-events)                                                                                 | `%%{init: {}}%%` at column one, after a line of `title` or `section`                                                                                                                                                                                                                                                                                                                   | the directive indented by two spaces                                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: timeline/periods-and-events/title-word-then-directive-line] [fixture: timeline/periods-and-events/section-word-then-directive-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [timeline](./timeline.md#periods-and-events)                                                                                 | `%%{init: {}}%%` at column one, after a line of `title` or `section` with no empty line between                                                                                                                                                                                                                                                                                        | the directive indented by two spaces                                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: timeline/periods-and-events/title-word-then-directive-line] [fixture: timeline/periods-and-events/section-word-then-directive-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [timeline](./timeline.md#periods-and-events)                                                                                 | `: e` at column one after a line of `title` or `section`, as in `section` and `: e`                                                                                                                                                                                                                                                                                                    | the line of the event indented as after any other period                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: timeline/periods-and-events/section-word-then-event-lines]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [timeline](./timeline.md#header-and-direction)                                                                               | `timeline TD accDescr {` and `}` on the next line                                                                                                                                                                                                                                                                                                                                      | `timeline TD accDescr {}`                                                                                               | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | 10.9.8 and 11.7.0 draw the other form differently                                                                                                                          | [fixture: timeline/header-and-direction/description-block-empty-over-lines-on-the-header-line-formatted]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [timeline](./timeline.md#line-separators)                                                                                    | `# c`, U+2028, `%%{x}%%`, two spaces, and `%% c`, before two comment lines                                                                                                                                                                                                                                                                                                             | a line break in place of U+2028                                                                                         | [comment line](#a-comment-line-after-u2028-or-u2029)                                       | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [test: timeline: a hash comment line, U+2028, a directive, two spaces, a comment, and two comment lines after it]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -854,6 +854,7 @@ drawing shows that no version that counts needs the form.
 | [eventmodeling](./eventmodeling.md#description-blocks)                                                                       | `accDescr {`, a space, a tab, LF, two spaces, `}`                                                                                                                                                                                                                                                                                                                                      | `accDescr {}`                                                                                                           | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different text; 12.3.0 changes Db `accDescr`                                                          | [fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [eventmodeling](./eventmodeling.md#semicolons)                                                                               | `title` after `evt %%{{native}}%%` of a `gwt` item and a line break, at column one                                                                                                                                                                                                                                                                                                     | `title` indented by two spaces                                                                                          | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.15.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                       | [fixture: eventmodeling/semicolons/protected-gwt-title-hidden-gap-remains-zero]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [eventmodeling](./eventmodeling.md#data-blocks)                                                                              | a data body with a later line at column one, as `"quantity": 2` after `"sku": "SHIRT-M",` at column one                                                                                                                                                                                                                                                                                | the body lines two spaces in                                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different text and geometry; 12.3.0 changes the Db `data` value                                       | [fixture: eventmodeling/data-blocks/body-later-zero-margin-kept] [fixture: eventmodeling/data-blocks/body-later-zero-margin-plain-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| [eventmodeling](./eventmodeling.md#data-blocks)                                                                              | a note body of a comment line and an empty line, as `{`, `%% c`, an empty line, and `}`                                                                                                                                                                                                                                                                                                | the body without the empty line                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | some of the versions that count: 11.15.0, 11.17.2, and 12.0.0 draw nothing of a later frame without the empty line                                                         | [fixture: eventmodeling/data-blocks/note-comment-only-blank-kept] [fixture: eventmodeling/data-blocks/data-unread-comment-only-blank-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [eventmodeling](./eventmodeling.md#data-blocks)                                                                              | ASCII spaces in the margin of the body of a `data` block that a frame reads, with `useTabs`                                                                                                                                                                                                                                                                                            | a tab                                                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                            | [fixture: eventmodeling/data-blocks/body-use-tabs]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [eventmodeling](./eventmodeling.md#indentation)                                                                              | `title` after `Alpha.%%{{native}}%%` and a line break, at column one                                                                                                                                                                                                                                                                                                                   | `title` indented by two spaces                                                                                          | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.15.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                       | [fixture: eventmodeling/qualified-names/hidden-before-title-segment-keep-no-prefix-space]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [eventmodeling](./eventmodeling.md#statements-one-per-line)                                                                  | `accDescr {}  title Next` on the header line, with two spaces before `title`                                                                                                                                                                                                                                                                                                           | `title Next` on a line of its own                                                                                       | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.15.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                       | [fixture: eventmodeling/statements-one-per-line/description-followed-by-common]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -5107,6 +5108,9 @@ the result of a row names an `id`, the page held a `script` element of type
 | [requirement](./sequence.md#line-separators)                                                | `requirementDiagram\nrequirement r {\nid\u2029: 1\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [requirement](./printed-form.md#4-where-none-of-these-rules-gives-a-form)                   | `requirementDiagram\n  accDescr {first\nsecond}\n  requirement r {\n    id: 1\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `requirementDiagram\n  accDescr {\n    first\n    second\n  }\n  requirement r {\n    id: 1\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [requirement](./sequence.md#line-separators)                                                | `requirementDiagram\n  accTitle:\u2028T\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `requirementDiagram\n  accTitle: T\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [requirement](./sequence.md#line-separators)                                                | `requirementDiagram\n  requirement r\u2028{\n    id: 1\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [requirement](./sequence.md#line-separators)                                                | `requirementDiagram\n  element e\u2029{\n    type: t\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `requirementDiagram\n  element e {\n    type: t\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [requirement](./sequence.md#line-separators)                                                | `requirementDiagram\n  requirement r:::a\u2028{\n    id: 1\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `requirementDiagram\n  requirement r:::a {\n    id: 1\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them the same                                                                                                                              |
 | [requirement](./compatibility.md#colors-that-are-drawn-the-same)                            | `%%{init: {"themeCSS": "[style*=\"#ABC\"] { opacity: 0.2 !important }"}}%%\nrequirementDiagram\n  element A {\n    type: t\n  }\n  style A fill: #ABC\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{init: {"themeCSS": "[style*=\"#ABC\"] { opacity: 0.2 !important }"}}%%\nrequirementDiagram\n  element A {\n    type: t\n  }\n  style A fill: #abc\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                  |
 | [flowchart](./sequence.md#line-separators)                                                  | `flowchart LR\nA\nclick A cb\u2028"tip"\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `flowchart LR\n  A\n  click A cb "tip"\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [flowchart](./sequence.md#line-separators)                                                  | `flowchart LR\nA\nclick A cb\t\u2028\t"tip"\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `flowchart LR\n  A\n  click A cb "tip"\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, and 11.17.2 reject the text only; the others draw them the same                                                                                                 |
@@ -5931,16 +5935,15 @@ printed `accDescr { x`, a line break, and an indented `y}`. It also stays where
 that line holds a `;` that the line rule ignores, so `accDescr {`, a U+2028, two
 spaces, and `a style:#x  ; c}` keeps it. A C4 block that holds a `;` can stay as
 written as a whole, as [Description blocks](./c4.md#description-blocks) says, so
-`accDescr {`, a U+2028, two spaces, `a ;`, a line break, and `c}` keeps it. A
-state diagram keeps it in further places, such as where `a {b` or `a %%{x}%%`
-follows it (see [Line separators](./state.md#line-separators)). Where the block
-is printed with the colon, one before or after the text is dropped, since
-mermaid.js removes the whitespace at both ends of the text: `accDescr {x y`, two
-spaces, a U+2028, and `}` are printed `accDescr: x y`. Only one between a
-directive and the text after it stays as written: `accDescr {%%{x}%%`, a U+2028,
-and `a}` are printed `accDescr: %%{x}%%`, the U+2028, and `a`. The lines of a
-description that keeps its columns, in a `subgraph`, a `flow`, or the `global`
-body, stay as written before a directive too.
+`accDescr {`, a U+2028, two spaces, `a ;`, a line break, and `c}` keeps it.
+Where the block is printed with the colon, one before or after the text is
+dropped, since mermaid.js removes the whitespace at both ends of the text:
+`accDescr {x y`, two spaces, a U+2028, and `}` are printed `accDescr: x y`. Only
+one between a directive and the text after it stays as written:
+`accDescr {%%{x}%%`, a U+2028, and `a}` are printed `accDescr: %%{x}%%`, the
+U+2028, and `a`. The lines of a description that keeps its columns, in a
+`subgraph`, a `flow`, or the `global` body, stay as written before a directive
+too.
 
 [test: accessibility blocks: class runs before an ignored semicolon that text
 follows] [test: accessibility blocks: class runs before an ignored semicolon in
@@ -5953,14 +5956,14 @@ blocks: pie runs before an ignored semicolon that only a directive follows]
 accessibility blocks: pie
 line-separator-kept-on-a-line-with-an-ignored-semicolon] [test: accessibility
 blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon] [test:
-accessibility blocks: state line-separator-before-a-brace-in-the-text-kept]
+accessibility blocks: state line-separator-before-a-brace-in-the-text-converted]
 [test: accessibility blocks: state
-line-separator-before-a-directive-after-the-text-kept] [test: accessibility
-blocks: state line-separators-before-and-inside-the-text-kept] [test:
-accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
-[test: accessibility blocks: pie line-separator-after-the-opening-brace] [test:
-accessibility blocks: pie
-directive-touching-the-end-of-a-text-printed-with-the-colon] [test:
+line-separator-before-a-directive-after-the-text-converted] [test: accessibility
+blocks: state line-separators-before-and-inside-the-text-converted] [test:
+accessibility blocks: state text-with-ls-converted] [test: accessibility blocks:
+pie line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: pie line-separator-after-the-opening-brace] [test: accessibility blocks:
+pie directive-touching-the-end-of-a-text-printed-with-the-colon] [test:
 accessibility blocks: pie directive-touching-a-line-of-a-block-kept] [test:
 accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept]
 
@@ -7965,19 +7968,20 @@ and of a card of a kanban board (not the id of a column or of a card, which the
 figure depends on), for the date format and the axis format of a Gantt chart,
 for the `accDescription` of a C4 diagram, for the last event of a line of a
 timeline and the space that a period and an event before a colon gain, for the
-description of a task of a user journey, except that a task whose description
-ends with a directive stays as written (see
-[Task data](./journey.md#task-data)), and for the second description of a state
-alias. Trailing directives after a shape, an icon, or a class of a
-[mindmap](./mindmap.md#directives) node print with one space where spaces or
-tabs preceded them and keep touching where none did, and so do those of
-[kanban](./kanban.md#trailing-whitespace) columns and cards that have a shape or
-a data block, and of the icon lines and the class lines.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
-and tabs after the last directive, as at other line ends. The runs of spaces and
-tabs inside a date format or an axis format stay as written before the
-directives as they do without them, but for the run of an axis format before a
-directive that a U+2028 or a U+2029 cuts, and the runs inside the value of an
+description of a task of a user journey, where each directive that ends it has
+one space before it also where none was written, except where the description is
+`title` or `section`, in a task that keeps its padding before the colon, and in
+a journey that declares `white-space` (see [Task data](./journey.md#task-data)),
+and for the second description of a state alias. Trailing directives after a
+shape, an icon, or a class of a [mindmap](./mindmap.md#directives) node print
+with one space where spaces or tabs preceded them and keep touching where none
+did, and so do those of [kanban](./kanban.md#trailing-whitespace) columns and
+cards that have a shape or a data block, and of the icon lines and the class
+lines. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the
+spaces and tabs after the last directive, as at other line ends. The runs of
+spaces and tabs inside a date format or an axis format stay as written before
+the directives as they do without them, but for the run of an axis format before
+a directive that a U+2028 or a U+2029 cuts, and the runs inside the value of an
 `accTitle:` line stay before the directives where they stay without them (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 In a Gantt chart, a user journey, a quadrant chart, a sequence diagram, and a
@@ -9047,7 +9051,7 @@ journey/titles-and-sections/title-blank-kept] [fixture:
 journey/titles-and-sections/title-hash-gap-one-space-section-kept] [fixture:
 journey/task-data/description-blank-dropped] [fixture:
 journey/task-data/description-blank-dropped-per-section] [fixture:
-journey/task-data/description-blank-directive-kept] [fixture:
+journey/task-data/description-blank-directive-dropped] [fixture:
 journey/task-data/description-blank-over-lines-kept] [fixture:
 journey/task-data/description-padding-space-tab-aligned] [fixture:
 timeline/titles-and-sections/title-padding-dropped] [fixture:
@@ -9480,8 +9484,8 @@ journey/titles-and-sections/section-padding-kept] [fixture:
 timeline/titles-and-sections/section-padding-kept]
 
 Three settings of a Gantt chart are drawn differently where whitespace stands
-around the value, and stay as written. A tick interval is matched as a whole
-against the intervals that it names
+around the value, and the values that are drawn so stay as written. A tick
+interval is matched as a whole against the intervals that it names
 ([`makeGrid`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttRenderer.js#L665-L668)),
 so a space before or after `1day` turns its ticks into the default ones. A date
 format of `D` has the axis of days only where it has no whitespace around it
@@ -9489,7 +9493,12 @@ format of `D` has the axis of days only where it has no whitespace around it
 A today marker hides the line only where it is `off` as a whole
 ([`draw`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttRenderer.js#L861-L878)),
 so `todayMarker off` followed by two spaces draws the line where the chart holds
-today, and the pixels differ.
+today, and the pixels differ. A value of a today marker that is neither `off`
+nor empty without its spaces and tabs is the style of the line, which is applied
+the same with or without the spaces and tabs at its ends, so they are left out,
+also where a `white-space` is declared, since the value is drawn as no text.
+10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (12.x also with dagre) give the same
+SVG for `todayMarker stroke:#0f0` with and without spaces at its ends.
 
 [fixture: gantt/settings/format-padding-kept-where-drawn-differently] [fixture:
 gantt/settings/trailing-whitespace-by-setting]
@@ -9704,14 +9713,15 @@ usecase/direction-and-accessibility/acctitle-directives-before-text-trailing-dir
 The tests compare the Db of the printed text with the whitespace at the ends of
 its texts restored from the Db of the written text
 (`keywordTextDbForFormattingComparison` in `tests/keyword-text-margins.ts`): a
-title, a date format, or an axis format that differs from the written one only
-by the spaces and tabs at its ends takes the written text, and so does the title
-and the description of a C4 diagram; an event of a timeline, a description of a
-state, and the name of a task of a Gantt chart, only by the spaces and tabs at
-their end. Any other difference, among them one in the name of a section, in a
-tick interval, or in a today marker, fails. When the pinned mermaid.js is
-updated, draw both texts of each kind again and compare the SVG and the pixels
-before the exception stays.
+title or an axis format that differs from the written one only by the spaces and
+tabs at its ends takes the written text, as does a date format whose text
+without them is neither blank nor `D`, and a today marker whose text without
+them is neither blank nor `off`, and so does the title and the description of a
+C4 diagram; an event of a timeline, a description of a state, and the name of a
+task of a Gantt chart, only by the spaces and tabs at their end. Any other
+difference, among them one in the name of a section or in a tick interval,
+fails. When the pinned mermaid.js is updated, draw both texts of each kind again
+and compare the SVG and the pixels before the exception stays.
 
 ### Directives that hold a line break or a semicolon
 
@@ -10033,12 +10043,14 @@ gitGraph, the literals of an ishikawa diagram, the labels of the fields of a
 packet diagram that are written with a single position or with a range whose two
 ends are the same and that has only whitespace and the `-` between them (`0-0`,
 which is printed as the position alone), the labels of the `set` and `union`
-statements of a Venn diagram, the links of a Wardley map, the names of a
-treemap, and the strings and special sequences of a railroad diagram, and the
-`accTitle` of an architecture, C4, cynefin, info, packet, radar, railroad,
-timeline, treemap, treeView, and Wardley diagram (see the item on the `accTitle`
-below). A string of spaces and tabs only is printed as one space: `["   "]` is
-printed `[" "]`.
+statements of a Venn diagram, the links of a Wardley map and the names of its
+accelerators, deaccelerators, and evolution stages (between quotes also the
+spaces and tabs at the ends; see
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, and
+the strings and special sequences of a railroad diagram, and the `accTitle` of
+an architecture, C4, cynefin, info, packet, radar, railroad, timeline, treemap,
+treeView, and Wardley diagram (see the item on the `accTitle` below). A string
+of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -10540,9 +10552,10 @@ These stay as written:
   [fixture: gantt/titles-and-sections/title-blank-kept]
 
 - A text over several lines, and a text with a comment or the text of a `%%`, a
-  directive, or a U+2028 or U+2029 in it, whose lines and marks mermaid.js reads
-  by their place; a directive that stands only at the end of the text is no such
-  mark, and the text is printed as it is without it (see
+  directive, or, outside a quadrant chart, a U+2028 or U+2029 in it, whose lines
+  and marks mermaid.js reads by their place; a directive that stands only at the
+  end of the text is no such mark, and the text is printed as it is without it
+  (see
   [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same));
   nor is a comment or the text of a `%%` that ends the text, for which the first
   table after this list gives what is printed, nor a directive at the start of
@@ -12951,12 +12964,13 @@ U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF) are printed as the
 no-break space is, and a U+2029 as the U+2028 is. mermaid.js rejects a tab, a
 vertical tab, and a form feed after a directive at the start of the label of a
 quadrant, of an axis, or of the right end of an axis of a quadrant chart, and
-formatting reports a syntax error there. The table is for a diagram that
-declares no `white-space` for its title. Where the frontmatter or directives of
-the diagram declare it for the `title` of a C4 diagram, a Gantt chart, a user
-journey, a timeline, a sequence diagram, or a Venn diagram, that `title` keeps
-what stands after its directives as written, since the space would add a blank
-that is drawn there: `title %%{x}%%A` is not changed (see
+formatting reports a syntax error there. In those labels, U+1680, U+2000 to
+U+200A, U+202F, and U+205F after a directive stay as written. The table is for a
+diagram that declares no `white-space` for its title. Where the frontmatter or
+directives of the diagram declare it for the `title` of a C4 diagram, a Gantt
+chart, a user journey, a timeline, a sequence diagram, or a Venn diagram, that
+`title` keeps what stands after its directives as written, since the space would
+add a blank that is drawn there: `title %%{x}%%A` is not changed (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 An `accDescr:` line, and the `accDescription` of a C4 diagram, are printed as
 the table gives with such a declaration too, since the browser drops the blanks
@@ -12978,7 +12992,7 @@ at their start.
 | the `accDescr:` line of a state diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the `text:`, `type:`, and `docRef:` fields of a requirement diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | as written               |
 | the title of a subgraph of a flowchart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | as written          | as written      | `%%{x}%%%%{y}%%A  b`   | as written              | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
-| the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | rejected        | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | rejected        | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | a member in the body of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | as written     | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | as written      | as written             | as written              | as written              | as written               |
 | a member line of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | as written     | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | as written          | `%%{x}%% +x  y` | as written             | `%%{x}%% %%{y}%% +x  y` | as written              | as written               |
 | the label of a relation of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | as written               |
@@ -13253,23 +13267,24 @@ space after a directive at the start of the accDescr line of a flowchart] [test:
 the other whitespace characters that are like a no-break space after a directive
 at the start of the accDescr line of a state diagram] [test: the other
 whitespace characters that are like a no-break space after a directive at the
-start of the label of a quadrant of a quadrant chart] [test: the other
+start of the label of a quadrant of a quadrant chart] [test: U+3000 and U+FEFF
+after a directive at the start of the label of a quadrant of a quadrant chart]
+[test: the other whitespace characters that are like a no-break space after a
+directive at the start of a member of a class diagram] [test: the other
 whitespace characters that are like a no-break space after a directive at the
-start of a member of a class diagram] [test: the other whitespace characters
-that are like a no-break space after a directive at the start of a member line
-of a class diagram] [test: the other whitespace characters that are like a
-no-break space after a directive at the start of the label of a relation of a
-class diagram] [test: rejects a tab, a vertical tab, and a form feed after a
-directive at the start of the label of a quadrant of a quadrant chart, as
-mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
-directive at the start of the left label of the x axis of a quadrant chart, as
-mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
-directive at the start of the right label of the x axis of a quadrant chart, as
-mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
-directive at the start of the left label of the y axis of a quadrant chart, as
-mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
-directive at the start of the right label of the y axis of a quadrant chart, as
-mermaid.js does]
+start of a member line of a class diagram] [test: the other whitespace
+characters that are like a no-break space after a directive at the start of the
+label of a relation of a class diagram] [test: rejects a tab, a vertical tab,
+and a form feed after a directive at the start of the label of a quadrant of a
+quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
+form feed after a directive at the start of the left label of the x axis of a
+quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
+form feed after a directive at the start of the right label of the x axis of a
+quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
+form feed after a directive at the start of the left label of the y axis of a
+quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
+form feed after a directive at the start of the right label of the y axis of a
+quadrant chart, as mermaid.js does]
 
 The row of the `accDescr:` line of a use case diagram is for a directive that
 follows a space or a tab after the `:`. A directive that touches the `:` is
@@ -15035,8 +15050,8 @@ the keywords below in the case shown, and every other keyword as written.
   holds no `#`.
 - Gantt chart: `accDescr`, `accTitle`, `axisFormat`, `call`, `click`,
   `dateFormat`, `excludes`, `friday`, `href`, `includes`, `inclusiveEndDates`,
-  `monday`, `section`, `tickInterval`, `title`, `todayMarker`, `weekday`,
-  `weekend`.
+  `monday`, `saturday`, `section`, `sunday`, `thursday`, `tickInterval`,
+  `title`, `todayMarker`, `tuesday`, `wednesday`, `weekday`, `weekend`.
 - User journey: `section`, `title`.
 - Kanban and mindmap: `::icon(`.
 - Quadrant chart: `accDescr`, `accTitle`, `classDef`, `quadrant-1`,
@@ -15060,7 +15075,10 @@ the keywords below in the case shown, and every other keyword as written.
 - Venn diagram: `set`, `text`, `title`, `union`.
 - XY chart: `accDescr`, `accTitle`, `bar`, `line`, `title`, `x-axis`, `y-axis`.
 
-No example writes `includes` and `inclusiveEndDates` of a Gantt chart, or
+The days of a Gantt chart are one set of words: the examples write `monday` and
+`friday` in lower case, and the other days take the same form (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). No
+example writes `includes` and `inclusiveEndDates` of a Gantt chart, or
 `hide empty description`, `scale`, and `width` of a state diagram; they are
 printed as the grammar spells them (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
@@ -15588,21 +15606,24 @@ cynefin header is a comment that holds a U+2028 or a U+2029, with the directives
 that are not closed left out: 11.16.1 and 11.17.2 reject that header without the
 colon (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-So before another comment or a closed directive it is removed, as after a header
-without a directive. In a cynefin diagram a comment that touches that closed
-directive gets one space before it, as [Comments](./cynefin.md#comments) says:
-`cynefin-beta%%{x y:%%{a}%%%% c` is printed `cynefin-beta%%{x y%%{a}%% %% c`. A
-directive that is closed between the keyword and the colon does not keep it.
-Where only directives follow, the directive then ends the line, so one space
-stands before it
+So these three cases do not keep it before another comment or a closed
+directive: unless one of the two cases below keeps it, it is removed there, as
+after a header without a directive. In a cynefin diagram a comment that touches
+that closed directive gets one space before it, as
+[Comments](./cynefin.md#comments) says: `cynefin-beta%%{x y:%%{a}%%%% c` is
+printed `cynefin-beta%%{x y%%{a}%% %% c`. A directive that is closed between the
+keyword and the colon does not keep it. Where only directives follow, the
+directive then ends the line, so one space stands before it
 ([Directives at the end of a line](#directives-at-the-end-of-a-line)):
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%` and
-`radar-beta%%{x}%%:` is printed `radar-beta %%{x}%%`. Where nothing but blank
-lines follows a directive that is not closed, or the text ends, the colon is
-removed: `radar-beta:%%{x y` is printed `radar-beta%%{x y`. A bare `radar-beta`
-header must end before `%%`, specification whitespace, or the end of the text.
-Removing the colon before a touching hidden YAML block would put `---` against
-that bare header, which every version that counts rejects (see
+`radar-beta%%{x}%%:` is printed `radar-beta %%{x}%%`. A closed directive that
+follows one that is not closed takes the space too: `cynefin-beta%%{x y%%{a}%%:`
+is printed `cynefin-beta%%{x y %%{a}%%`. Where nothing but blank lines follows a
+directive that is not closed, or the text ends, the colon is removed:
+`radar-beta:%%{x y` is printed `radar-beta%%{x y`. A bare `radar-beta` header
+must end before `%%`, specification whitespace, or the end of the text. Removing
+the colon before a touching hidden YAML block would put `---` against that bare
+header, which every version that counts rejects (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 so the colon stays. A radar header with spaces or tabs before a closed
 directive, before the colon, or on both sides is printed the same way:
@@ -15638,7 +15659,10 @@ directive does not count as a gap. mermaid.js also removes the whitespace after
 an unclosed directive.
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed,
 and neither are `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
-`"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. A space or tab
+`"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. Nor are
+`cynefin-beta%%{x y:%%{z w%%{wrap}%%complex "style:"accDescr{# d}` and
+`radar-beta%%{x y:%%{z w%%{wrap}%%axis A`, whose statement would move to the
+next line, where the unclosed directive takes the line break. A space or tab
 before the unclosed directive keeps the words apart, so
 `radar-beta %%{x y:%%{wrap}%%axis a["classDef:#x;;"]` loses its colon. A
 directive printed on the next line also leaves a line break between the words:
@@ -15665,6 +15689,16 @@ printed with `cynefin-beta %%{x y %%{wrap}%%complex "A;"`. The whitespace after
 a directive that is not closed is printed as written, and no space is added to
 it before the next directive.
 
+[fixture: cynefin/header/colon-after-unclosed-and-closed-directives-removed]
+[fixture:
+cynefin/header/colon-at-end-after-unclosed-and-closed-directives-removed]
+[fixture:
+cynefin/header/colon-after-closed-unclosed-and-closed-directives-removed]
+[fixture:
+cynefin/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
+[fixture: radar/header/colon-after-unclosed-and-closed-directives-removed]
+[fixture:
+radar/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
 [fixture: cynefin/header/colon-before-unclosed-directive-and-statement-removed]
 [fixture:
 cynefin/header/colon-between-unclosed-and-closed-directives-before-statement-removed]
@@ -16266,15 +16300,14 @@ A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
 has whitespace there. A directive before the `{` or between the `{` and the text
 of a block that is printed in the form with the colon gets the whitespace that
-the form with the colon of the diagram type prints next to a directive:
-`accDescr { %%{init: {}}%% a }` is printed `accDescr: %%{init: {}}%% a` in every
-diagram type, and `accDescr %%{init: {}}%% {c}` is printed
-`accDescr %%{init: {}}%%: c` in a flowchart, an agentflow, and a swimlane
-diagram (3 diagram types) and `accDescr%%{init: {}}%%: c` in the other 23. Each
-of these is the output of the same text written with the colon. For spaces and
-tabs, the whitespace between the colon and the text, of the form between the
-keyword and the colon of a flowchart, an agentflow, and a swimlane diagram, and
-of a directive after the text is that of
+the form with the colon prints next to a directive:
+`accDescr { %%{init: {}}%% a }` is printed `accDescr: %%{init: {}}%% a`, and
+`accDescr %%{init: {}}%% {c}` is printed `accDescr %%{init: {}}%%: c`, in every
+diagram type but an eventmodeling diagram, whose values hold the keyword and the
+marks, so that a space there changes them. Each of these is the output of the
+same text written with the colon. For spaces and tabs, the whitespace between
+the colon and the text, between the keyword and the colon, and of a directive
+after the text is that of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which reads a
 directive as a block comment. After the text it stands one space after it, as
 Prettier prints a comment after something on its line: `x = { a: 1/* c */ }` is
@@ -16283,10 +16316,13 @@ on each side, as Prettier prints a comment between two things:
 `x = { a:/* c */ 1 }` is printed `x = { a: /* c */ 1 };`. Between the keyword
 and the colon it has one space before it and none after it, since the colon of a
 key takes none before it: `x = { a/* c */: 1 }` is printed
-`x = { a /* c */: 1 };`. The other 23 diagram types print that form touching the
-keyword, `accDescr%%{init: {}}%%: c`.
+`x = { a /* c */: 1 };`.
 
-[fixture: class/multi-line-values/block-text-on-one-line-padded] [fixture:
+[fixture: flowchart/accessibility-lines/directive-before-colon-spaced] [fixture:
+flowchart/accessibility-lines/swimlane-directive-before-colon-spaced] [fixture:
+agentflow/accessibility/directive-before-colon-spaced] [fixture:
+usecase/direction-and-accessibility/directive-before-colon-spaced] [fixture:
+class/multi-line-values/block-text-on-one-line-padded] [fixture:
 class/multi-line-values/block-with-directive-before-the-text] [fixture:
 class/multi-line-values/colon-with-directive-before-the-text] [fixture:
 pie/accessibility-lines/block-with-directive-before-the-text] [fixture:
@@ -17130,14 +17166,13 @@ block is:
   swimlane diagram, so there the block keeps its braces. An agentflow diagram
   does not remove comment lines, so there the colon form is printed past any of
   them. The colon form is printed where the text holds a U+2028 or a U+2029,
-  past which the direction line does not reach, except in a state diagram, which
-  keeps the braces there too, unless a directive stands before the `{` or before
-  the text. It is also printed where the line of the block starts at the first
-  column, where the lexer reads `accDescr:` before a direction line: in an ER or
-  a requirement diagram where the first line of the block holds `direction` and
-  a value, as `accDescr {direction TB x direction}` does, and in an ER,
-  requirement, flowchart, swimlane, or agentflow diagram where a directive
-  stands before the `{` or before the text.
+  past which the direction line does not reach. It is also printed where the
+  line of the block starts at the first column, where the lexer reads
+  `accDescr:` before a direction line: in an ER or a requirement diagram where
+  the first line of the block holds `direction` and a value, as
+  `accDescr {direction TB x direction}` does, and in an ER, requirement,
+  flowchart, swimlane, or agentflow diagram where a directive stands before the
+  `{` or before the text.
 
   [test: accessibility blocks: er ls-before-direction-before-a-value-kept]
   [test: accessibility blocks: flowchart direction-before-a-value-kept] [test:
@@ -17181,8 +17216,8 @@ block is:
   accessibility blocks: agentflow
   direction-directive-at-the-first-column-converted] [test: accessibility
   blocks: er direction-directive-after-an-indentation-kept] [test: accessibility
-  blocks: state ls-before-direction-before-a-value-kept] [test: accessibility
-  blocks: class
+  blocks: state ls-before-direction-before-a-value-converted] [test:
+  accessibility blocks: class
   direction-before-a-percent-line-after-a-ls-with-a-blank-line-converted] [test:
   accessibility blocks: class
   direction-before-a-percent-and-directive-line-after-a-ps-converted] [test:
@@ -17443,13 +17478,6 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   treemap/description-blocks/block-text-with-percent-kept] [fixture:
   flowchart/accessibility-lines/block-text-with-percent] [test:
   pie/line-terminators-and-unicode/unicode-values]
-
-- The diagram is a state diagram and a U+2028 or U+2029 stands inside the text,
-  or between the text and the `}` on its line: the state diagram prints a line
-  that holds one as it is written (see
-  [State lines that hold a line separator](#state-lines-that-hold-a-line-separator)).
-
-[test: accessibility blocks: state text-with-ls-kept]
 
 - The diagram is an event modeling diagram, whose description stays as written
   (see [Description blocks](./eventmodeling.md#description-blocks)), or an
@@ -18455,13 +18483,14 @@ value and draws otherwise (see the first rows of the table of
 [Directives at the end of a line](#directives-at-the-end-of-a-line)), so the
 directive stands after the one space there: `section %%{init: {}}%%S` is not
 changed. Before the colon of an event of a timeline the directive stands after
-one space and touches the colon, as Prettier prints a comment before the colon
-of a key: `x = { a/* c */: 1 }` is printed `x = { a /* c */: 1 };`. After the
-colon the directive has a space on each side, as in the other gaps:
-`b : %%{init: {}}%%e` is printed `b : %%{init: {}}%% e`. The text of the event
-is then read with the space that the directive gains, so the Db of the event
-differs, and the figure does not: the kind of exception for a text after a
-keyword covers the difference (see
+one space and touches the colon, and so does a directive that ends the
+description of a task of a user journey ([Task data](./journey.md#task-data)),
+as Prettier prints a comment before the colon of a key: `x = { a/* c */: 1 }` is
+printed `x = { a /* c */: 1 };`. After the colon the directive has a space on
+each side, as in the other gaps: `b : %%{init: {}}%%e` is printed
+`b : %%{init: {}}%% e`. The text of the event is then read with the space that
+the directive gains, so the Db of the event differs, and the figure does not:
+the kind of exception for a text after a keyword covers the difference (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: gantt/titles-and-sections/directive-between-keyword-and-value]
@@ -18535,8 +18564,8 @@ comment beside such a mark without one, as `x = [/*c*/1];` is printed
 After the line that opens a subgraph, a directive keeps touching the id of the
 subgraph or the `]` of its title, as the table says, and takes the space after a
 name of several words. Where spaces or tabs follow the directive at the end of a
-period without events or of a `todayMarker` line, they belong to that line, and
-the gap before the directive stays as written too.
+period without events or of a `todayMarker` line whose value is `off` or blank,
+they belong to that line, and the gap before the directive stays as written too.
 
 Other places are not changed by this section. A `{` that opens a block takes the
 lines after it one level deeper, and
@@ -18562,7 +18591,7 @@ flowchart/directives/line-end-split-closing-two-directives-spaced] [fixture:
 timeline/directives/line-end-spaced-directives-touching-spaced] [fixture:
 gantt/directives/axis-format-spaced-directives-touching-spaced] [fixture:
 timeline/directives/line-end-period-blanks-kept] [fixture:
-gantt/directives/line-end-today-marker-other-value-run-kept] [fixture:
+gantt/directives/line-end-today-marker-other-value-run-dropped] [fixture:
 architecture/hidden-boundaries/suffix-space] [fixture:
 architecture/global-directives/line-end-directive-spaced] [fixture:
 architecture/global-directives/line-end-directive-touching-kept] [fixture:
@@ -18865,9 +18894,9 @@ gantt/empty-description-blocks/empty-block-after-a-directive-at-line-end]
 The `{` of an `accDescr` block on the line after such a directive is joined onto
 it where, without the directive, the block is written on the line of its
 keyword, or is empty. A block whose braces stand on one line is then written
-with the colon, as `accDescr%%{x}%%: a`. A block that keeps its `{` on a line of
-its own without the directive, as one whose text holds `direction TB` in a class
-diagram, keeps it there.
+with the colon, as `accDescr %%{x}%%: a`. A block that keeps its `{` on a line
+of its own without the directive, as one whose text holds `direction TB` in a
+class diagram, keeps it there.
 
 [fixture:
 class/empty-description-blocks/one-line-block-after-a-directive-at-line-end]
@@ -19112,7 +19141,8 @@ Prettier keeps a comment line on its own line between the parts of a statement.
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 [fixture: eventmodeling/declarations-and-notes/header-opener-comment] [fixture:
 eventmodeling/declarations-and-notes/header-directive-continuation] [fixture:
-eventmodeling/declarations-and-notes/header-continuation-unsafe-body]
+eventmodeling/declarations-and-notes/header-continuation-unsafe-body] [fixture:
+eventmodeling/declarations-and-notes/header-continuation-unread-body]
 
 GWT has no opening brace. Its continued source-frame line and intervening
 comments or directives use one ordinary continuation level inside `gwt`, keeping
@@ -19348,7 +19378,8 @@ other sections, so removing it from `section style:#x;y; ` (a space at its end)
 changes the drawing in every version that counts where another section has the
 name without it, and the name stays as written (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-The formatter also keeps the space at the end of `todayMarker style:#x; `. A `;`
+The formatter leaves out the space at the end of `todayMarker style:#x; `, as at
+the end of any value of `todayMarker` that is neither `off` nor blank. A `;`
 that the line rule does not ignore is part of the text and stays where it is.
 What follows it on its line does not decide the runs inside the text either: a
 pie title `a   b;  c` followed by `%%{x}%%` and two spaces is printed
@@ -22229,14 +22260,15 @@ See [Task data](./gantt.md#task-data), [Settings](./gantt.md#settings),
 [Titles and sections](./gantt.md#titles-and-sections), and
 [Lists](./gantt.md#lists).
 
-- The whitespace at the ends of the value of `tickInterval`, `todayMarker`, and
-  `section`. The Db keeps it, and it is drawn: `tickInterval  1week` with two
-  spaces turns the ticks into the default ones, and `section  A` is another
-  section than `section A`. The spaces and tabs at the ends of `dateFormat`,
-  `axisFormat`, and `title` are left out where no declared `white-space` reaches
-  the text, and the whitespace between the text of a task description and its
-  colon is set one space after the longest name of a section whose names have
-  padding, a form decided under
+- The whitespace at the ends of the value of `tickInterval`, `section`, and
+  `todayMarker off`. The Db keeps it, and it is drawn: `tickInterval  1week`
+  with two spaces turns the ticks into the default ones, and `section  A` is
+  another section than `section A`. The spaces and tabs at the ends of
+  `dateFormat`, and of a value of `todayMarker` that is neither `off` nor blank,
+  are left out, and those of `axisFormat` and `title` are left out where no
+  declared `white-space` reaches the text, and the whitespace between the text
+  of a task description and its colon is set one space after the longest name of
+  a section whose names have padding, a form decided under
   [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
   [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
   or of the sections that share a column, and one space after a name that
@@ -22277,11 +22309,16 @@ See [Task data](./gantt.md#task-data), [Settings](./gantt.md#settings),
   gantt/task-data/colon-space-line-rule-kept]
 
 - The whitespace inside an item of task data, the number of its items, and the
-  case of its tags: `after   a1` is one item as written, `a : 1d,` has an empty
-  item that `a : 1d` does not, and `Done` is no tag.
+  case of its tags: `my  id` is one id as written, `a : 1d,` has an empty item
+  that `a : 1d` does not, and `Done` is no tag. The runs of a dependency are the
+  exception: in the `after` of a start and the `until` of an end, a run after
+  the keyword that an id follows, and a run without a tab between two ids, is
+  printed as one space, which the Db then holds (see
+  [Task data](./gantt.md#task-data)).
 
   [fixture: gantt/task-data/inner-whitespace-kept] [fixture:
-  gantt/task-data/empty-items] [fixture: gantt/keyword-case/tags-case-kept]
+  gantt/task-data/empty-items] [fixture: gantt/task-data/dependency-runs]
+  [fixture: gantt/keyword-case/tags-case-kept]
 
 - The whitespace after the `:` of a task whose data is whitespace only, and
   after the keyword of an `includes` or `excludes` statement whose list is
@@ -22578,8 +22615,9 @@ directive at the start of an event gets after it. See
   timeline/statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 - A line of only a directive after the word `title` or `section` alone on a
-  line, which is a period: adding whitespace before the directive changes the
-  drawing in every version that counts, so it stands at the first column (see
+  line, which is a period, and before the first empty line after it: adding
+  whitespace before the directive changes the drawing in every version that
+  counts, so it stands at the first column (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
@@ -23487,14 +23525,13 @@ A space does not change the drawing of a `stroke`, a `stroke-width`, or a
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The line also stays as written at the end of the title of a user journey, of a
 sequence diagram, and of a C4 diagram, at the end of the value of `dateFormat`
-of a Gantt chart, at the end of `x-axis` of a quadrant chart, and at the end of
-the name of a section of a Gantt chart and of a user journey where the comment
-line stands at the end of the text. In the titles of the user journey, the
-sequence diagram, and the C4 diagram, mermaid.js reads U+2028 and U+2029 as
-characters of the title: with a line break in place of either the title loses
-the character, which changes its width and its name in the accessibility tree,
-and with a space in its place the title holds the comment, in every version that
-counts (see
+of a Gantt chart, and at the end of the name of a section of a Gantt chart and
+of a user journey where the comment line stands at the end of the text. In the
+titles of the user journey, the sequence diagram, and the C4 diagram, mermaid.js
+reads U+2028 and U+2029 as characters of the title: with a line break in place
+of either the title loses the character, which changes its width and its name in
+the accessibility tree, and with a space in its place the title holds the
+comment, in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
@@ -23614,14 +23651,12 @@ comment line at the end of the text] [test: a C4 title that ends with U+2029
 before a comment line at the end of the text] [test: a Gantt dateFormat that
 ends with U+2028 before a comment line at the end of the text] [test: a Gantt
 dateFormat that ends with U+2029 before a comment line at the end of the text]
-[test: a quadrant x-axis that ends with U+2028 before a comment line at the end
-of the text] [test: a quadrant x-axis that ends with U+2029 before a comment
-line at the end of the text] [test: a Gantt section name that ends with U+2028
-before a comment line at the end of the text] [test: a Gantt section name that
-ends with U+2029 before a comment line at the end of the text] [test: a user
-journey section name that ends with U+2028 before a comment line at the end of
-the text] [test: a user journey section name that ends with U+2029 before a
-comment line at the end of the text]
+[test: a Gantt section name that ends with U+2028 before a comment line at the
+end of the text] [test: a Gantt section name that ends with U+2029 before a
+comment line at the end of the text] [test: a user journey section name that
+ends with U+2028 before a comment line at the end of the text] [test: a user
+journey section name that ends with U+2029 before a comment line at the end of
+the text]
 
 In an ER diagram, what else the formatter prints on a statement of such a line,
 as the colors of a style, the words of a relationship, and the quotes of a name
@@ -25336,15 +25371,17 @@ radar/frontmatter-yaml/frontmatter-safe] [fixture:
 radar/semicolons/semicolon-selected-kept] [fixture:
 radar/multi-line-statements/semicolon-terminal-line]
 
-A list containing comments or directives keeps its other authored entry newlines
-too, so it remains a block as written.
+In a list with comments or directives, the breaks beside them stay, but for the
+one after a directive that ends a line with other text before it, and the other
+entry newlines are joined, unless a `;` stands in the statement outside its
+directives (see [Multi-line statements](./radar.md#multi-line-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the properties
 of a braced list one level deeper than the statement that opens it and a
 separate closing brace at the level of that statement, as Prettier prints the
 lines inside a block, with the closing line at the level of the opening line. A
 comment or directive line between properties of the same depth stands at their
 level, as Prettier prints a comment line at the level of the lines around it.
-Comment-free lists still compact their ordinary entry newlines.
+Comment-free lists compact all their ordinary entry newlines.
 
 [fixture: radar/multi-line-statements/entry-comment-after-comma] [fixture:
 radar/multi-line-statements/entry-global-lines]
@@ -26061,7 +26098,8 @@ ir-rejected]
 ## Wardley authored text and required line breaks
 
 The [Wardley rules](./wardley.md) preserve names and strings, numeric spellings,
-source order and every occurrence. These swaps change the SVG:
+source order and every occurrence, except where the rules print the names that
+are only drawn in one form. These swaps change the SVG:
 
 - two `component` declarations
 - two `anchor` declarations
@@ -26291,13 +26329,14 @@ final-hidden-padding] [test: cynefin Markdown: rejected]
 ## Eventmodeling terminals and source boundaries
 
 The [eventmodeling rules](./eventmodeling.md) preserve inline data and block
-contents, except for the restricted ASCII-space margin adjustment in
-[Data blocks](./eventmodeling.md#data-blocks). That adjustment moves the
-nonblank body lines together, so that the shallowest stands `tabWidth` spaces
-in, or `2 * tabWidth` after an ordinary continued header, and each keeps its
-depth beside the others, without interpreting data fields, JSON or code
-structure. Plain joined header LF and LF inside an inline directive add no step;
-native hidden header forms retain their base body rule.
+contents of a `data` block that a frame reads, except for the restricted
+ASCII-space margin adjustment in [Data blocks](./eventmodeling.md#data-blocks),
+which also says how the body of a note and of an unread `data` block is printed.
+That adjustment moves the nonblank body lines together, so that the shallowest
+stands `tabWidth` spaces in, or `2 * tabWidth` after an ordinary continued
+header, and each keeps its depth beside the others, without interpreting data
+fields, JSON or code structure. Plain joined header LF and LF inside an inline
+directive add no step; native hidden header forms retain their base body rule.
 
 [fixture: eventmodeling/declarations-and-notes/header-directive-continuation]
 [fixture:
@@ -26308,10 +26347,10 @@ eventmodeling/hidden-forms/hidden-data-tag-owners]
 
 It preserves rendering but may change raw Db values; it changes no parser,
 specification or recorded Mermaid reading. Other payload characters, quotes,
-braces, blank lines, trailing whitespace and apparent following statements
-remain as written. Tags can still format. Block-data consumes an immediately
-following LF; other whitespace is lookahead. Closing padding and LS/PS
-boundaries stay written, including at EOF. Reindenting a block closer is
+braces, blank lines, trailing whitespace and apparent following statements of
+such a body remain as written. Tags can still format. Block-data consumes an
+immediately following LF; other whitespace is lookahead. Closing padding and
+LS/PS boundaries stay written, including at EOF. Reindenting a block closer is
 rejected (see [Data blocks](./eventmodeling.md#data-blocks)). Native data is
 read directly from source rather than evaluated as embedded configuration.
 
@@ -26326,8 +26365,8 @@ eventmodeling/line-terminators-and-unicode/block-ls-boundary-stays-outside-value
 Ordinary top-level statements start at column one, keeping frames, model
 entities, data and note declarations at the same level as the required
 unindented block closers. GWT clauses and items remain nested using the
-configured indentation. Data bodies outside the margin rule keep their authored
-columns.
+configured indentation. A body that a frame reads and that lies outside the
+margin rule keeps its authored columns.
 
 [fixture: eventmodeling/indentation/mixed-top-level-blocks] [fixture:
 eventmodeling/indentation/gwt-four-spaces] [fixture:
@@ -26362,10 +26401,12 @@ Eventmodeling keeps comment lines in its Db unless the source is longer than
 `maxTextSize`, 50000 UTF-16 code units by default. At normal size a `%%` comment
 line inside a data block, a note, a description block, a slash block comment or
 a hidden form is part of that text and stays as written, apart from the
-permitted block-body margin adjustment. At or above 50000 normalized units after
-frontmatter and directive removal, retain the complete diagram text and ending.
-Below it, ordinary layout is applied only if its planned measurement stays
-strictly below 50000; adding body indentation across the limit changes the
+permitted block-body margin adjustment and, in the body of a note or of an
+unread `data` block, the spaces and tabs at the ends of the lines (see
+[Data blocks](./eventmodeling.md#data-blocks)). At or above 50000 normalized
+units after frontmatter and directive removal, retain the complete diagram text
+and ending. Below it, ordinary layout is applied only if its planned measurement
+stays strictly below 50000; adding body indentation across the limit changes the
 drawing (see [Default size branches](./eventmodeling.md#default-size-branches)),
 and the final line break stays within the same limit.
 
@@ -26401,9 +26442,10 @@ moves with the following unit, except where
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
 it on a line of its own. Common-value intervals override this ordinary
 placement. Comments keep their marks and contents; native line comments include
-LS/PS. A block comment `/*…*/` between two units of a line is printed as
-written. When units split, intervening inline comments and directives move with
-the following unit in source order, except the directives that
+LS/PS. A block comment `/*…*/` between two units of a line has the spaces that
+[Comments](./eventmodeling.md#comments) gives it. When units split, intervening
+inline comments and directives move with the following unit in source order,
+except the directives that
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
 on a line of their own.
 

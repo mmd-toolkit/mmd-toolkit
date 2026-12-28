@@ -376,7 +376,9 @@ Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクの
 複数行にわたるタスク（U+2028 か U+2029 で行が分かれるものも含む）、
 行の中で前にディレクティブがあるタスク、説明がディレクティブで終わるタスク、
 説明が `title` か `section` のタスクは、桁の対象にしません。
-`title` と `section` は、後ろに空白を足すと、その文になるためです。
+説明は、ディレクティブと、末尾の空白文字を除いて読みます。
+`title` は後ろに空白を足すとタイトルの文になり、
+`section` は後ろの空白が 2 つになると mermaid.js が拒否するためです。
 桁の対象にしないタスクの余白は、節の桁をそろえる理由になりません。
 名前にタブを含む節は、桁をそろえません。
 Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節も、そろえません。
@@ -386,16 +388,40 @@ Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節
 桁の対象にしないタスクは、コロンの前の空白が余白なら、書かれたままにします。
 空白 1 つは除きます。
 桁の対象にするタスクのどれにも余白がない節でも、空白 1 つは除きます。
-ただし、ディレクティブを含む説明と、
+ただし、途中にディレクティブを含み、ディレクティブで終わらない説明と、
 空白とタブ以外の空白文字で終わる説明（`A\u3000 : 5` の U+3000）の後では、
 残します。
+
+説明の終わりのディレクティブは、ブロックコメントと同じに置きます。
+前に空白 1 つを置き、コロンをディレクティブに接して置きます。
+Prettier も、キーのコロンの前のブロックコメントをそう印字します。
+`x = { a/* c */: 1 }` は `x = { a /* c */: 1 };`
+に印字されます（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+`B%%{init: {}}%% : 3` は `B %%{init: {}}%%: 3` と印字します。
+説明の終わりに並ぶディレクティブは、どれも前に空白を 1 つ置きます。
+空白やタブの連なりも、空白が無い所も、同じく 1 つの空白にします。
+上と同じに読んだ説明が `title` か `section` のときは、
+ディレクティブを書かれたまま残します。
+`title` は後ろに空白を置くとタイトルの文になり、
+`section` は `section %%{x}%% %%{y}%%: 3` のように後ろの空白が 2 つになると、
+mermaid.js が拒否するためです。
+上のとおりコロンの前の余白を残すタスクは、書かれたままです。
 
 `white-space` を宣言する journey では、CSS が空白を描くことがあるので、
 節に余白があってもなくても、どのタスクもコロンの前の空白を書かれたままにします。
 
 [fixture: task-data/description-blank-dropped]
 [fixture: task-data/description-blank-dropped-per-section]
-[fixture: task-data/description-blank-directive-kept]
+[fixture: task-data/description-blank-directive-dropped] [fixture:
+task-data/description-directive-after-keyword] [fixture:
+task-data/description-two-directives] [fixture:
+task-data/description-directive-inside-keyword-kept] [fixture:
+task-data/description-directives-touching-colon] [fixture:
+task-data/description-directives-after-keyword-kept] [fixture:
+task-data/description-directive-not-ending] [fixture:
+task-data/description-run-before-directive] [fixture:
+task-data/whitespace-only-data-mixed-then-comment] [fixture:
+task-data/column-directive-at-description-end-padded-kept]
 [fixture: task-data/description-blank-over-lines-kept]
 [fixture: task-data/colon-touches-description]
 [fixture: task-data/description-padding-aligned]
@@ -403,9 +429,12 @@ Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節
 [fixture: task-data/column-shared-across-sections]
 [fixture: task-data/column-one-width-touching]
 [fixture: task-data/column-keyword-name-kept]
+[fixture: task-data/column-keyword-name-with-directive-kept]
+[test: a task named section, a no-break space, and a directive]
+[test: a task named section, U+3000, and a directive]
 [fixture: task-data/column-directive-before-task-kept]
 [fixture: task-data/column-directive-in-name-aligned]
-[fixture: task-data/column-directive-at-description-end-kept]
+[fixture: task-data/column-directive-at-description-end-left-out]
 [fixture: task-data/column-over-lines-kept]
 [test: the description of a task of a user journey with a directive that
 holds a line break or a semicolon] [fixture: task-data/column-tab-in-name-kept]
@@ -487,14 +516,18 @@ mermaid.js はコロンの後に 1 文字を要求します。
 `A: ` はタスクで、`A:` は拒否されます。
 そのため、データが空白とタブだけのときは、
 コロンの後にその 1 文字（書かれた最初の 1 文字）を残し、残りは落とします。
-行の続きにコメントかディレクティブがあるときは、
-空白がそれらと一緒に読まれるので、行を書かれたまま印字します。
+空白とタブの後ろの `#` で始まるコメントと閉じたディレクティブは、
+残る 1 文字に接する形で、`B: # d` のように印字します。
+図に空白の数は出ません（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+行の続きにほかの文字があるときは、空白がそれらと一緒に読まれるので、
+行を書かれたまま印字します。
 ディレクティブを始めない `%%` はデータなので、
 `A:   %% e` は `A: %% e` と印字します。
 
 [fixture: task-data/whitespace-only-data]
 [fixture: task-data/whitespace-only-data-then-comment]
 [fixture: task-data/whitespace-only-data-then-directive]
+[fixture: task-data/whitespace-only-data-then-unclosed-directive-kept]
 [fixture: task-data/whitespace-only-data-then-percent-text]
 [fixture: task-data/whitespace-then-comment-mark-in-score-kept]
 
@@ -1508,6 +1541,8 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
+タスクの説明を終えるディレクティブは、前に空白 1 つを置き、
+コロンを接して置きます（[タスクのデータ](#タスクのデータ)）。
 行の中では、[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
 通常の隙間を一度だけ使う
 [flowchart のディレクティブ](./flowchart.ja.md#ディレクティブ)に従います。

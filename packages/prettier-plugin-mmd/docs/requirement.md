@@ -124,6 +124,21 @@ spanning that line or protected source boundaries.
 [fixture: bodies/header-completion-after-comment] [fixture:
 multi-line-statements/header-directive-continuation]
 
+A U+2028 or U+2029 before the `{` of a body is no part of the name or the class
+before it, and mermaid.js reads it as a space there, so it is printed as that
+space, as
+[section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
+whitespace character between two units. It stays where a directive or a comment
+stands in the gap (see [Line separators](./sequence.md#line-separators)).
+
+[test: U+2028 before the brace of a requirement body] [test: U+2029 between
+spaces before the brace of an element body] [test: U+2028 before the brace of a
+requirement body after a class list] [test: U+2028 after a directive before the
+brace of a requirement body stays] [test: U+2028 before a comment line before
+the brace of a requirement body stays] [test: U+2028 before a directive before
+the brace of a requirement body stays] [test: U+2028 before the brace of a
+requirement body after a quoted name, with no line break at the end]
+
 The `{` of a requirement or an element stands on the line of its keyword, name,
 and classes, after one space; the fields follow on lines of their own, and the
 `}` closes the body on a line of its own. The opening brace follows one space
@@ -2602,6 +2617,13 @@ Prettier prints `x = 1;// c` as `x = 1; // c`.
 [fixture: comments/after-closing-brace] [fixture:
 comments/after-keyword-and-string-values] [fixture: comments/after-string-name]
 
+A `#` comment stays touching where a space before it would change which `;` the
+line rule of mermaid.js ignores: `a - satisfies -> "style:x"#c;` is printed as
+written. With whitespace between the `:` and the `#`, the `;` is no longer
+ignored, and every version that reads the written line rejects it.
+
+[fixture: comments/touching-comment-with-ignored-semicolon-kept]
+
 Where an unquoted name or value stands, a `#` or a `%` is a character of the
 text, and after the value of a direction line it is text that mermaid.js does
 not read; they are kept with it.
@@ -2745,16 +2767,21 @@ goes with the comment. Where no whitespace stays after `title` on its line and
 the first line that mermaid.js reads after it holds directives with whitespace
 between them, an empty line is printed before it (see
 [Blank lines](#blank-lines)) and it is indented. Below a line of directives at
-the first column, a line that holds only directives stands there too, also with
-whitespace between them, so that the directives keep one level. A line of
-directives is also indented after `title` in quotes, and after a `title` on the
-line of a `class`, `classDef`, or `style` keyword: mermaid.js does not read the
-next line with either.
+the first column, up to an empty line, a line that holds only directives stands
+there too, also with whitespace between them, so that the directives keep one
+level. After an empty line nothing before a directive is read, and a line of
+directives is indented; mermaid.js removes a `%%` comment line with the empty
+lines before it, so an empty line counts here only where no `%%` comment line
+follows it before the directive. A line of directives is also indented after
+`title` in quotes, and after a `title` on the line of a `class`, `classDef`, or
+`style` keyword: mermaid.js does not read the next line with either.
 
 [fixture: directives/after-spaced-directive-after-title] [fixture:
 directives/empty-line-after-relationship-to-title] [fixture:
 directives/after-relationship-to-title-before-end-comment] [fixture:
 directives/spaced-directives-after-title-before-brace] [fixture:
+directives/after-title-and-empty-line] [fixture:
+directives/after-title-empty-line-and-directive-comment-line] [fixture:
 directives/spaced-directives-after-title-before-relationship] [fixture:
 directives/directive-after-title-before-comment] [fixture:
 directives/directives-after-title-around-comment] [fixture:

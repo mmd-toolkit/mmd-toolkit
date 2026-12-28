@@ -184,20 +184,22 @@ export const cutDirectiveTextSlots: TextSlots = {
  * holds one space. The title of an architecture diagram, a treeView, an info
  * diagram, and a railroad diagram is not in the Db, and nothing draws it. The
  * label of a link and the label of a flow arrow of a Wardley map are drawn the
- * same with a run and with one space. So are the label of a group and of a
- * service of an architecture diagram, which mermaid.js draws word by word, the
- * label of a `set` and of a `union` of a Venn diagram, and the class name of a
- * block diagram, which mermaid.js only writes into the `class` attribute of an
- * element. So are the texts of the blocks of a sequence diagram (`loop`, `opt`,
- * `break`, `alt` and `else`, `par` and `and`, `critical` and `option`), but for
- * a run of tabs alone between two characters, which the printer keeps because
- * the text wraps (see `wrappedTextSlots`), and the color of a `rect`, which
- * mermaid.js writes into the `fill` attribute of its rectangle, while its
- * messages, notes, boxes, and aliases are not, and the text of its `link` and
- * `links` statements is not either, since mermaid.js writes it into the `href`
- * of a link. The title of a pie chart is no such text, since 10.9.8 draws its
- * runs. A field that `textSlots` lists keeps the collapse of its runs, and a
- * field that it does not list has no other effect.
+ * same with a run and with one space. The renderer of a Wardley map removes the
+ * style that holds the declarations, so the names of its accelerators,
+ * deaccelerators, and evolution stages are not reached either. So are the label
+ * of a group and of a service of an architecture diagram, which mermaid.js
+ * draws word by word, the label of a `set` and of a `union` of a Venn diagram,
+ * and the class name of a block diagram, which mermaid.js only writes into the
+ * `class` attribute of an element. So are the texts of the blocks of a sequence
+ * diagram (`loop`, `opt`, `break`, `alt` and `else`, `par` and `and`,
+ * `critical` and `option`), but for a run of tabs alone between two characters,
+ * which the printer keeps because the text wraps (see `wrappedTextSlots`), and
+ * the color of a `rect`, which mermaid.js writes into the `fill` attribute of
+ * its rectangle, while its messages, notes, boxes, and aliases are not, and the
+ * text of its `link` and `links` statements is not either, since mermaid.js
+ * writes it into the `href` of a link. The title of a pie chart is no such
+ * text, since 10.9.8 draws its runs. A field that `textSlots` lists keeps the
+ * collapse of its runs, and a field that it does not list has no other effect.
  */
 export const unreachedTextSlots: TextSlots = {
   ArchitectureGroupStatement: ["title"],
@@ -218,7 +220,10 @@ export const unreachedTextSlots: TextSlots = {
   TreemapTitleStatement: ["value"],
   TreeviewTitleStatement: ["value"],
   VennSubsetStatement: ["label"],
+  WardleyAcceleratorStatement: ["name"],
   WardleyArrow: ["label"],
+  WardleyDeacceleratorStatement: ["name"],
+  WardleyEvolutionStage: ["name", "secondName"],
   WardleyLinkStatement: ["label"],
   WardleyTitleStatement: ["value"],
 }

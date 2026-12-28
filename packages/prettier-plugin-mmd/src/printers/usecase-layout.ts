@@ -73,6 +73,7 @@ import {
   trimmedTextEnd,
   styleUnitsCanCompact,
   leadingBlankEdits,
+  accessibilityRules,
 } from "./statement-rules.ts"
 import { findTags, readAttributeQuotes } from "./tag-attributes.ts"
 import {
@@ -706,13 +707,15 @@ function layoutUsecaseAccessibility(
       trimmedLiteralRange(source, statement.value),
     ),
   )
-  const rules = new Map<number, GapRule>()
+  const rules = accessibilityRules(source, {
+    range: statement.range,
+    value: null,
+  })
   const joinedBefore = new Set<number>()
   const atoms: Atom[] = [
     { start: keyword.range[0], end: keyword.range[1] },
     { start: separator.range[0], end: separator.range[1] },
   ]
-  rules.set(separator.range[0], "none")
   if (valueRange !== null) {
     atoms.push({ start: valueRange[0], end: valueRange[1] })
     const textEnd = trimmedTextEnd(

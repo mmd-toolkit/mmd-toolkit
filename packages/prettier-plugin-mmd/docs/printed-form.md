@@ -1076,6 +1076,10 @@ as part of an HTML attribute (see
 - A `;` that ends a statement is dropped, and so is a `;` that stands alone at
   the top level.
 - A line is not wrapped, whatever Prettier's `printWidth` option says.
+- In a Gantt chart, every day name of `weekday`, `weekend`, `includes`, and
+  `excludes` is printed in lower case. Rule 3 gives this form for `monday` and
+  `friday` only, which the examples write; by that rule alone `Monday, Tuesday`
+  would be `monday, Tuesday`, two forms for words of one set.
 - In a flowchart, a link label keeps the form it is written in: text between two
   arrows, or text between `|` after the arrow.
 - With `useTabs`, a statement that holds a data block (`@{ … }`) of several
@@ -1142,6 +1146,11 @@ as part of an HTML attribute (see
   The other keywords of these two diagram types stand in this case, so a keyword
   in another one reads as if it were a name or meant something more.
 
+- In `includes` and `excludes` of a Gantt chart, an empty item is left out with
+  its comma: `includes ,a,` is `includes a`. Such a comma separates nothing, and
+  Prettier leaves it out of the arguments of GraphQL, where it means nothing
+  either. A list of commas alone is one comma, since the statement needs a list.
+
 The following forms are decided too, and the formatter does not print them yet.
 Until it does, the document of the diagram type says what it prints.
 
@@ -1160,12 +1169,11 @@ Until it does, the document of the diagram type says what it prints.
   and after the first in CSS. The formatter prints it so in architecture,
   cynefin, eventmodeling, gitGraph, info, packet, pie, radar, railroad, and
   Wardley diagrams.
-- In the list of a `class` statement of an agentflow diagram and of `includes`
-  and `excludes` in a Gantt chart, an empty item is left out with its comma:
-  `class ,A,,B, c` is `class A,B c`, and `includes ,a,` is `includes a`. Such a
-  comma separates nothing, and Prettier leaves it out of the arguments of
-  GraphQL, where it means nothing either. A list of commas alone is one comma,
-  since the statement needs a list.
+- In the list of a `class` statement of an agentflow diagram, an empty item is
+  left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
+  separates nothing, and Prettier leaves it out of the arguments of GraphQL,
+  where it means nothing either. A list of commas alone is one comma, since the
+  statement needs a list.
 - A closed description block with text over lines has its braces on lines of
   their own: the two lines `accDescr {first` and `second}` are the four lines
   `accDescr {`, `first`, `second`, and `}`, which stand as
@@ -1319,16 +1327,17 @@ are:
   whitespace at the end of a style, defined in
   [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same);
 - the spaces and tabs at the start and at the end of a title, of the date format
-  and the axis format of a Gantt chart, and of a description of a C4 diagram,
-  and at the end of a period and of an event of a timeline, of the second
-  description of an alias of a state diagram, of the name of a task of a Gantt
-  chart, and of the description of a task of a user journey, which is the spaces
-  and tabs before its first colon, and the whitespace of the specification (a
-  no-break space and U+3000 among it) at the end of the title of the Langium
-  types and of a quadrant chart, and at its start but for a U+2028 and a U+2029
-  that a directive and then text follow in a quadrant chart, and the spaces that
-  follow the directives at the start of an event of a timeline and of the
-  description of an `accDescr:` line of an eventmodeling diagram, defined in
+  and the axis format of a Gantt chart, and of its today marker unless it is
+  `off` or blank, and of a description of a C4 diagram, and at the end of a
+  period and of an event of a timeline, of the second description of an alias of
+  a state diagram, of the name of a task of a Gantt chart, and of the
+  description of a task of a user journey, which is the spaces and tabs before
+  its first colon, and the whitespace of the specification (a no-break space and
+  U+3000 among it) at the end of the title of the Langium types and of a
+  quadrant chart, and at its start but for a U+2028 and a U+2029 that a
+  directive and then text follow in a quadrant chart, and the spaces that follow
+  the directives at the start of an event of a timeline and of the description
+  of an `accDescr:` line of an eventmodeling diagram, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 - the spaces and tabs at the end of the lines of a description block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
