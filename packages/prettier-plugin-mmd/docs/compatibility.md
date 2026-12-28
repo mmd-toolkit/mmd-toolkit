@@ -17076,8 +17076,8 @@ block is:
   accessibility blocks: agentflow
   direction-directive-at-the-first-column-converted] [test: accessibility
   blocks: er direction-directive-after-an-indentation-kept] [test: accessibility
-  blocks: state ls-before-direction-before-a-value-converted] [test: accessibility
-  blocks: class
+  blocks: state ls-before-direction-before-a-value-converted] [test:
+  accessibility blocks: class
   direction-before-a-percent-line-after-a-ls-with-a-blank-line-converted] [test:
   accessibility blocks: class
   direction-before-a-percent-and-directive-line-after-a-ps-converted] [test:
