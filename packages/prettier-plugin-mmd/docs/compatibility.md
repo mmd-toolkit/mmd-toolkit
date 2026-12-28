@@ -9983,12 +9983,14 @@ gitGraph, the literals of an ishikawa diagram, the labels of the fields of a
 packet diagram that are written with a single position or with a range whose two
 ends are the same and that has only whitespace and the `-` between them (`0-0`,
 which is printed as the position alone), the labels of the `set` and `union`
-statements of a Venn diagram, the links of a Wardley map, the names of a
-treemap, and the strings and special sequences of a railroad diagram, and the
-`accTitle` of an architecture, C4, cynefin, info, packet, radar, railroad,
-timeline, treemap, treeView, and Wardley diagram (see the item on the `accTitle`
-below). A string of spaces and tabs only is printed as one space: `["   "]` is
-printed `[" "]`.
+statements of a Venn diagram, the links of a Wardley map and the names of its
+accelerators, deaccelerators, and evolution stages (between quotes also the
+spaces and tabs at the ends; see
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, and
+the strings and special sequences of a railroad diagram, and the `accTitle` of
+an architecture, C4, cynefin, info, packet, radar, railroad, timeline, treemap,
+treeView, and Wardley diagram (see the item on the `accTitle` below). A string
+of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -26037,7 +26039,8 @@ ir-rejected]
 ## Wardley authored text and required line breaks
 
 The [Wardley rules](./wardley.md) preserve names and strings, numeric spellings,
-source order and every occurrence. These swaps change the SVG:
+source order and every occurrence, except where the rules print the names that
+are only drawn in one form. These swaps change the SVG:
 
 - two `component` declarations
 - two `anchor` declarations

@@ -90,6 +90,7 @@ import {
 import type { Respelling } from "./spelling.ts"
 import { c4ArgumentFields, c4NameFields } from "./text-slots.ts"
 import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
+import { trimBlanks } from "./padded-text.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
@@ -313,6 +314,12 @@ interface QuoteRule {
    * tab comes before, as written or as printed (see `isSeparatedComment`).
    */
   readonly beforeSpacedComment?: boolean
+  /**
+   * Whether the text is only drawn, without the spaces and tabs at its ends and
+   * with each run of them as one space: the form is decided for that text, which
+   * the second formatting reads (docs/wardley.md, Names and quotes).
+   */
+  readonly drawnWithoutRuns?: boolean
 }
 
 /** The options of a rule, besides its form and its text. */
@@ -326,6 +333,7 @@ type QuoteOptions = Pick<
   | "keepsQuotesForTab"
   | "partlyQuoted"
   | "beforeSpacedComment"
+  | "drawnWithoutRuns"
 >
 
 /** A field that the examples write without quotes. */
@@ -2021,17 +2029,27 @@ const quoteRules: Readonly<
       return field === undefined ? undefined : (shortestNumber(field) ?? field)
     }),
   },
-  WardleyAcceleratorStatement: { name: quoted(wardleyName) },
+  WardleyAcceleratorStatement: {
+    name: quoted(wardleyName, { drawnWithoutRuns: true }),
+  },
   WardleyAnchorStatement: {
     name: bare(wardleyName, { joins: touchesDashes }),
   },
   WardleyComponentStatement: {
     name: bare(wardleyName, { joins: touchesDashes }),
   },
-  WardleyDeacceleratorStatement: { name: quoted(wardleyName) },
+  WardleyDeacceleratorStatement: {
+    name: quoted(wardleyName, { drawnWithoutRuns: true }),
+  },
   WardleyEvolutionStage: {
-    name: bare(wardleyName, { joins: touchesDashes }),
-    secondName: bare(wardleyName, { joins: touchesDashes }),
+    name: bare(wardleyName, {
+      joins: touchesDashes,
+      drawnWithoutRuns: true,
+    }),
+    secondName: bare(wardleyName, {
+      joins: touchesDashes,
+      drawnWithoutRuns: true,
+    }),
   },
   WardleyEvolveStatement: {
     component: bare(wardleyName, { joins: touchesDashes }),
@@ -2577,8 +2595,12 @@ function respell(
   const runs = findRunsForm(source, item.range[0], readEnd)
   // A tab that the printer keeps is judged as written, so that it keeps the
   // quotes where no marks stand round the text.
+  const drawn = rule.drawnWithoutRuns === true
+  if (drawn) {
+    text = trimBlanks(collapseRuns(text))
+  }
   const readsAsWritten =
-    runs === "written" ||
+    (!drawn && runs === "written") ||
     (runs === "kept" && rule.keepsQuotesForTab === true && text.includes("\t"))
   const judged = holdsDirective
     ? withoutClosedDirectives(source, start + 1, stringEnd - 1)
