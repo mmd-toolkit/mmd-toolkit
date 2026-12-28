@@ -18716,6 +18716,13 @@ gantt/directives/directive-after-a-blank-date-format] [fixture:
 gantt/directives/directive-after-the-keyword-of-a-blank-date-format] [fixture:
 gantt/directives/directive-after-an-axis-format-with-white-space]
 
+Where only directives follow such a setting on its line, no statement stands
+after them, so none of this applies: they end the line, and are printed as
+[Directives at the end of a line](#directives-at-the-end-of-a-line) says.
+
+[fixture: gantt/directives/directives-ending-a-tick-interval-line] [fixture:
+gantt/directives/directives-ending-a-blank-date-format-line]
+
 ## Line breaks after a directive
 
 A directive within a line is a mark like a block comment, and

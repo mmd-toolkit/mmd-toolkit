@@ -20,7 +20,10 @@ import {
   keptAsWritten,
   layoutDescriptionBlock,
 } from "./layout.ts"
-import { readsSpaceAfterSettingValue } from "./gap.ts"
+import {
+  isFollowedByDirectivesOnly,
+  readsSpaceAfterSettingValue,
+} from "./gap.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -140,7 +143,9 @@ function findDirectivesBeforeNextStatement(
   )
     return null
   const [start, end] = statement.range
-  if (isAtLineEnd(source, end)) return null
+  // The statement ends before the last directive of the line, which may be all
+  // that follows it.
+  if (isFollowedByDirectivesOnly(source, end)) return null
   let first: number | null = null
   for (let position = end; ;) {
     while (position > start && isSpaceOrTab(source.text[position - 1]))

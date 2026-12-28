@@ -18844,6 +18844,14 @@ gantt/directives/directive-after-a-blank-date-format] [fixture:
 gantt/directives/directive-after-the-keyword-of-a-blank-date-format] [fixture:
 gantt/directives/directive-after-an-axis-format-with-white-space]
 
+そのような設定の後の行にディレクティブしかないときは、後に文がないので、
+これは当てはまりません。
+ディレクティブは行の終わりのものとして、
+[行の終わりのディレクティブ](#行の終わりのディレクティブ)のとおりに印字します。
+
+[fixture: gantt/directives/directives-ending-a-tick-interval-line]
+[fixture: gantt/directives/directives-ending-a-blank-date-format-line]
+
 ## ディレクティブの後の改行
 
 行の中のディレクティブは、ブロックコメントと同じ種類の記号です。

@@ -1921,7 +1921,10 @@ function isLeftOutColon(source: Source, offset: number): boolean {
  * Whether only directives and hidden forms, with whitespace between them,
  * follow `offset` on its line.
  */
-function isFollowedByDirectivesOnly(source: Source, offset: number): boolean {
+export function isFollowedByDirectivesOnly(
+  source: Source,
+  offset: number,
+): boolean {
   const lineEnd = lineEndOf(source, offset)
   let position = offset
   for (;;) {
