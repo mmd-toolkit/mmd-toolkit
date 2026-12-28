@@ -1637,9 +1637,13 @@ sequence/lex-single-percent-comment-line] [fixture: comments/percent-line-kept]
 A comment after a statement stays on its line. A comment that touches what
 precedes it has one space before it too, except after the numbers of
 `autonumber` and a `#` after a `title`, where mermaid.js reads it together with
-what precedes it, and after a line of one character that mermaid.js does not
-read. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-for spaces and tabs before a comment that stands after something on its line, as
+what precedes it, after a line of one character that mermaid.js does not read,
+and a `#` where a space would change which `;` the line rule of mermaid.js
+ignores: the rule ignores the last `;` of a line that holds `style` or
+`classDef`, a `:` after it, and after that `:` a `#` with no whitespace between
+the two, so `A->>B: style:a#x;` is printed `A ->> B: style:a#x;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment stays touching a
 line that holds only `(`, `)`, `/`, `<`, `>`, or `\`: 10.9.8 and 11.7.0 reject a
 space there. The whitespace before a `%%` matters after the numbers of
@@ -1651,7 +1655,11 @@ stay as written, as does whitespace before a `%%` comment after the data block
 of a participant, where it is part of the name (see
 [Whitespace between tokens](#whitespace-between-tokens)).
 
-[fixture: comments/ignored-line-touching-comment-kept] [fixture:
+[fixture: comments/hash-after-colon-and-text-touching-kept] [fixture:
+comments/hash-after-colon-and-directive-touching-kept] [fixture:
+comments/hash-after-colon-in-split-keyword-touching-kept] [fixture:
+comments/hash-without-colon-after-style-spaced] [fixture:
+comments/ignored-line-touching-comment-kept] [fixture:
 comments/ignored-unit-after-end-touching-comment-kept] [fixture:
 comments/autonumber-step-touching-comment-kept] [fixture:
 comments/autonumber-step-directive-touching-comment-kept] [fixture:

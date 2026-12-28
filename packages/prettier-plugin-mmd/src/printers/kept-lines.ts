@@ -4386,6 +4386,34 @@ export function findPotentialStyleRuleStretches(
 }
 
 /**
+ * Whether a space written at `offset` changes which `;` the line rule ignores in
+ * the printed line of `offset`, which starts at `start`.
+ */
+export function spaceChangesIgnoredSemicolons(
+  source: Source,
+  start: number,
+  offset: number,
+): boolean {
+  /** The offsets of the `;` that the rule ignores with `edits` applied. */
+  function ignored(edits: readonly TextEdit[]): number[] {
+    const segments = readSegments(
+      source,
+      lineStartOf(source, offset),
+      lineEndOf(source, offset),
+      { edits, asLineRule: true },
+    )
+    return ignoredSemicolonsIn(cutSegments(segments, [start]))
+  }
+
+  const written = ignored([])
+  const spaced = ignored([{ range: [offset, offset], replacement: " " }])
+  return (
+    written.length !== spaced.length ||
+    written.some((semicolon, index) => semicolon !== spaced[index])
+  )
+}
+
+/**
  * The offsets of the `;` that the line rule ignores in the segments of a line
  * (common.md, The `style` and `classDef` lines): in each segment the last `;`
  * when the segment holds `style`, later a `:` followed by characters that are

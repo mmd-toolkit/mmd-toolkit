@@ -1724,6 +1724,11 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 ただし、`autonumber` の番号の後と、`title` の後の `#` は、
 mermaid.js が前のものと一緒に読むので接したまま残します。
 mermaid.js が読まない 1 文字だけの行の後も、接したまま残します。
+空白を入れると mermaid.js の行の規則が無視する `;` が変わる `#` も、
+接したまま残します。
+この規則は、`style` か `classDef`、その後の `:`、
+その `:` との間に空白がない `#` がある行の、最後の `;` を無視します。
+そのため、`A->>B: style:a#x;` は `A ->> B: style:a#x;` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -1739,6 +1744,10 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 `%%` コメントの前の空白も書かれたまま残します。
 詳しくは [トークンの間の空白](#トークンの間の空白) を参照してください。
 
+[fixture: comments/hash-after-colon-and-text-touching-kept]
+[fixture: comments/hash-after-colon-and-directive-touching-kept]
+[fixture: comments/hash-after-colon-in-split-keyword-touching-kept]
+[fixture: comments/hash-without-colon-after-style-spaced]
 [fixture: comments/ignored-line-touching-comment-kept]
 [fixture: comments/ignored-unit-after-end-touching-comment-kept]
 [fixture: comments/autonumber-step-touching-comment-kept]
