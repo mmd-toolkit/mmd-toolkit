@@ -852,7 +852,7 @@ drawing shows that no version that counts needs the form.
 | [eventmodeling](./eventmodeling.md#accessibility-lines)                                                                      | `accTitle`, a space, a tab, `:`, two spaces, `A`, a tab, a space, `B`, two spaces                                                                                                                                                                                                                                                                                                      | `accTitle: A`, a tab, a space, `B`                                                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different text; 12.3.0 changes Db `accTitle`                                                          | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [eventmodeling](./eventmodeling.md#accessibility-lines)                                                                      | `accTitle:  T`, with two spaces after the `:`                                                                                                                                                                                                                                                                                                                                          | `accTitle: T`                                                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different accessible text                                                                             | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [eventmodeling](./eventmodeling.md#accessibility-lines)                                                                      | `accTitle: T` with two spaces at its end                                                                                                                                                                                                                                                                                                                                               | `accTitle: T`                                                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different accessible text                                                                             | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| [eventmodeling](./eventmodeling.md#description-blocks)                                                                       | `accDescr {`, a space, a tab, LF, two spaces, `}`                                                                                                                                                                                                                                                                                                                                      | `accDescr {}`                                                                                                           | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different text; 12.3.0 changes Db `accDescr`                                                          | [fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [eventmodeling](./eventmodeling.md#description-blocks)                                                                       | `accDescr {`, LF, `}`                                                                                                                                                                                                                                                                                                                                                                  | `accDescr {}`                                                                                                           | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different text; 12.3.0 changes Db `accDescr`                                                          | [fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.md#semicolons)                                                                               | `title` after `evt %%{{native}}%%` of a `gwt` item and a line break, at column one                                                                                                                                                                                                                                                                                                     | `title` indented by two spaces                                                                                          | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.15.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                       | [fixture: eventmodeling/semicolons/protected-gwt-title-hidden-gap-remains-zero]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [eventmodeling](./eventmodeling.md#data-blocks)                                                                              | a data body with a later line at column one, as `"quantity": 2` after `"sku": "SHIRT-M",` at column one                                                                                                                                                                                                                                                                                | the body lines two spaces in                                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw different text and geometry; 12.3.0 changes the Db `data` value                                       | [fixture: eventmodeling/data-blocks/body-later-zero-margin-kept] [fixture: eventmodeling/data-blocks/body-later-zero-margin-plain-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.md#data-blocks)                                                                              | a note body of a comment line and an empty line, as `{`, `%% c`, an empty line, and `}`                                                                                                                                                                                                                                                                                                | the body without the empty line                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | some of the versions that count: 11.15.0, 11.17.2, and 12.0.0 draw nothing of a later frame without the empty line                                                         | [fixture: eventmodeling/data-blocks/note-comment-only-blank-kept] [fixture: eventmodeling/data-blocks/data-unread-comment-only-blank-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -6084,9 +6084,9 @@ whitespace-before-line-separators-kept] [test: accessibility blocks: wardley
 whitespace-before-line-separators-kept]
 
 A diagram type that has no such block, or whose block mermaid.js rejects in
-every version that counts, is not in the table. The block of an eventmodeling
-diagram stands on the header line, and the formatter keeps it whole (see
-[Description blocks](./eventmodeling.md#description-blocks)).
+every version that counts, is not in the table. An eventmodeling diagram is not
+in it either: [Description blocks](./eventmodeling.md#description-blocks) gives
+the whole form of its block, the ends of its lines included.
 
 ## Spaces and tabs after a hidden form
 
@@ -9980,9 +9980,9 @@ Markdown as `A B`, and `<p>a   b</p>` in HTML as `<p>a b</p>`. The class names
 of a block diagram, which no text draws, are values that follow one another, and
 rule 1 gives them one space too: Prettier prints `margin: 1px    2px;` in CSS as
 `margin: 1px 2px;`. The texts are the `title` and the `accDescr` of every
-diagram type, except the `accDescr { }` block of an eventmodeling diagram (see
-[Title](./eventmodeling.md#title)) and a description inside a subgraph or a flow
-that is a name of the diagram, as written or as it would be printed (see
+diagram type (see [Title](./eventmodeling.md#title)), except a description
+inside a subgraph or a flow that is a name of the diagram, as written or as it
+would be printed (see
 [Description blocks inside a subgraph or a flow](#description-blocks-inside-a-subgraph-or-a-flow)),
 and the texts that these diagram types draw without the runs: the labels of the
 groups and services and the icon texts of an architecture diagram, the labels of
@@ -10001,11 +10001,12 @@ whitespace and the `-` between them (`0-0`, which is printed as the position
 alone), the labels of the `set` and `union` statements of a Venn diagram, the
 links of a Wardley map and the names of its accelerators, deaccelerators, and
 evolution stages (between quotes also the spaces and tabs at the ends; see
-[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, and
-the strings and special sequences of a railroad diagram, and the `accTitle` of
-an architecture, C4, cynefin, info, packet, radar, railroad, timeline, treemap,
-treeView, and Wardley diagram (see the item on the `accTitle` below). A string
-of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, the
+values of the links of a sankey diagram, and the strings and special sequences
+of a railroad diagram, and the `accTitle` of an architecture, C4, cynefin, info,
+packet, radar, railroad, timeline, treemap, treeView, and Wardley diagram (see
+the item on the `accTitle` below). A string of spaces and tabs only is printed
+as one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -10051,7 +10052,7 @@ agentflow/containers/flow-title-runs-collapsed] [fixture:
 cynefin/strings/strings-padding] [fixture:
 ishikawa/node-text/values-spacing-unsafe] [fixture:
 venn/labels/set-label-runs-collapsed] [fixture:
-wardley/flows/flow-ports-and-label]
+wardley/flows/flow-ports-and-label] [fixture: sankey/values/runs-collapsed]
 
 These stay as written:
 
@@ -10819,15 +10820,16 @@ These stay as written:
   labels of the groups and of the services of an architecture diagram, the
   labels of the `set` and `union` statements of a Venn diagram, the class names
   of a block diagram (mermaid.js only writes a class into the `class` attribute
-  of an element), the texts of the blocks of a sequence diagram and the color of
-  its `rect`, and the descriptions of the relationships of a C4 diagram. The
-  figure was the same with a run in each of them and with one space, in a
-  diagram whose settings declare `white-space`, in every version that counts for
-  the type, but for the texts of the blocks of a sequence diagram, where one of
-  the versions that count stops with an error when it draws a run and draws the
-  one space, and for the color of a `rect`, where the SVG differs only in the
-  whitespace inside the value of its `fill` attribute, which CSS reads the same
-  (see
+  of an element), the values of the links of a sankey diagram (mermaid.js draws
+  the number that it makes of them), the texts of the blocks of a sequence
+  diagram and the color of its `rect`, and the descriptions of the relationships
+  of a C4 diagram. The figure was the same with a run in each of them and with
+  one space, in a diagram whose settings declare `white-space`, in every version
+  that counts for the type, but for the texts of the blocks of a sequence
+  diagram, where one of the versions that count stops with an error when it
+  draws a run and draws the one space, and for the color of a `rect`, where the
+  SVG differs only in the whitespace inside the value of its `fill` attribute,
+  which CSS reads the same (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
   so each is printed with one space there too, but for a run of tabs alone
   between two characters of the text of a block, which stays as written as it
@@ -10936,9 +10938,9 @@ These stay as written:
   c4/argument-forms/white-space-theme-css-relationship-descr-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
-  [fixture: block/styles/white-space-theme-css-class-name-runs-collapsed]
-  [fixture: architecture/quotes/white-space-theme-css-label-runs-collapsed]
-  [fixture:
+  [fixture: sankey/values/white-space-theme-css-runs-collapsed] [fixture:
+  block/styles/white-space-theme-css-class-name-runs-collapsed] [fixture:
+  architecture/quotes/white-space-theme-css-label-runs-collapsed] [fixture:
   architecture/label-content/white-space-theme-css-bare-padding-runs-collapsed]
   [fixture:
   architecture/label-content/white-space-theme-css-whitespace-only-collapsed]
@@ -17450,7 +17452,7 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   flowchart/accessibility-lines/block-text-with-percent] [test:
   pie/line-terminators-and-unicode/unicode-values]
 
-- The diagram is an event modeling diagram, whose description stays as written
+- The diagram is an event modeling diagram, whose description keeps its block
   (see [Description blocks](./eventmodeling.md#description-blocks)), or an
   ishikawa diagram, whose form stays as written because changing `accDescr {a}`
   to `accDescr: a` changes the drawing in every version that counts (see
@@ -17666,12 +17668,11 @@ of subgraphs without quotes, and none in quotes.
 
 A text is printed without quotes where it is plain: ASCII letters, digits, `_`,
 `-`, and `.`, with spaces between them, and, in a sankey diagram, with spaces at
-its ends, which the field drops. The source and the target of a link of a sankey
-diagram may also hold `&`, `<`, `>`, `'`, `/`, and `\`, as `R&D` and `it's` do.
-The sankey lexer takes any printable character of ASCII but `"` and `,` into a
-field without quotes, and the Db of a source and of a target that holds one of
-these characters, alone or inside a text, is the same with and without quotes;
-the value of a link was not compared with them, and stays as written. A
+its ends, which the field drops. A field of a link of a sankey diagram may also
+hold `&`, `<`, `>`, `'`, `/`, and `\`, as `R&D` and `it's` do, and the value a
+`+` too. The sankey lexer takes any printable character of ASCII but `"` and `,`
+into a field without quotes, and the Db of a field that holds one of these
+characters, alone or inside a text, is the same with and without quotes. A
 character of another kind is not one that every stage reads the same: `%%`
 starts a comment or a directive, `#` starts an entity, `;` takes part in the
 line rule of `style` and `classDef` lines, and a line break ends the record. So
@@ -17679,6 +17680,7 @@ a text with any of them, or with a `,` or a `"`, stays in quotes, and so does a
 string with a directive or a comment region inside it.
 
 [fixture: sankey/quotes/plain-text-without-quotes] [fixture:
+sankey/quotes/symbol-values-without-quotes] [fixture:
 sankey/quotes/plain-text-with-spaces-without-quotes] [fixture:
 sankey/quotes/spaces-at-the-ends-left-out] [fixture:
 sankey/quotes/symbols-without-quotes] [fixture:
@@ -18788,9 +18790,9 @@ before a directive before the `{`, the lines are kept for that `;`, and no line
 break is added. A grammar that reads only spaces and tabs between `accDescr` and
 the `:` cannot keep that line break there, so in architecture, cynefin,
 gitGraph, info, packet, pie, radar, railroad, treemap, treeView, use case, and
-wardley diagrams the block stays as written, as every such block does in
-eventmodeling. The others keep the line break, a state diagram with the braces
-and the rest in the `:` form: in a flowchart,
+wardley diagrams the block stays as written, as the part from `accDescr` to the
+`{` of every such block does in eventmodeling. The others keep the line break, a
+state diagram with the braces and the rest in the `:` form: in a flowchart,
 `A["style:#x;"];; accDescr %%{x}%%` with `%%{y}%% { D; }` on the next line is
 printed with `%%{y}%%: D;` as the second line.
 
@@ -21829,7 +21831,7 @@ common terminals follow their own rules.
 
 [corpus fixture: treeview/box-block-tail-decoration-ascii-dash-control]
 [fixture:
-eventmodeling/description-blocks/description-whitespace-literal-retained]
+eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 
 ## Description blocks inside a subgraph or a flow
 
@@ -26517,17 +26519,18 @@ eventmodeling/indentation/data-declaration-column-one] [fixture:
 eventmodeling/indentation/note-column-one]
 
 Common EM terminals retain keyword, delimiter and leading ASCII padding as
-values. Preserve their complete source and preceding interval, including across
-global directives and selected semicolons. Ordinary accessibility spacing and
-shared description-block compaction do not apply, since compacting a
-whitespace-only description changes the accessible text: even a whitespace-only
-description keeps its interior (see
-[Description blocks](./eventmodeling.md#description-blocks)). Common statements
-can depend on their original connection to the header, a preceding statement or
-a consumed LF; putting them on ordinary body lines can reject input. Required
-identifier `title` likewise keeps its successful LF or hidden boundary, because
-adding a space before it is rejected (see
-[Indentation](./eventmodeling.md#indentation) and
+values. Preserve their source and preceding interval, apart from what
+[Accessibility lines](./eventmodeling.md#accessibility-lines) and
+[Description blocks](./eventmodeling.md#description-blocks) change, including
+across global directives and selected semicolons. Shared description-block
+compaction does not apply, since compacting a whitespace-only description to
+`{}` changes the accessible text: its whitespace has the form of
+[Description blocks](./eventmodeling.md#description-blocks), as that of another
+block has. Common statements can depend on their original connection to the
+header, a preceding statement or a consumed LF; putting them on ordinary body
+lines can reject input. Required identifier `title` likewise keeps its
+successful LF or hidden boundary, because adding a space before it is rejected
+(see [Indentation](./eventmodeling.md#indentation) and
 [Semicolons](./eventmodeling.md#semicolons)). A directive whose lines after the
 first start with `*` is the exception: the spaces at the start of those lines
 change, as [Directives](./flowchart.md#directives) says.
@@ -26536,7 +26539,7 @@ change, as [Directives](./flowchart.md#directives) says.
 eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]
 [fixture: eventmodeling/semicolons/metadata-across-selected-semicolon-gap-exact]
 [fixture:
-eventmodeling/description-blocks/description-whitespace-literal-retained]
+eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 [fixture:
 eventmodeling/frame-components/hidden-before-required-title-identifier-keep-zero-indentation]
 
@@ -26544,14 +26547,17 @@ Eventmodeling keeps comment lines in its Db unless the source is longer than
 `maxTextSize`, 50000 UTF-16 code units by default. At normal size a `%%` comment
 line inside a data block, a note, a description block, a slash block comment or
 a hidden form is part of that text and stays as written, apart from the
-permitted block-body margin adjustment and, in the body of a note or of an
-unread `data` block, the spaces and tabs at the ends of the lines (see
-[Data blocks](./eventmodeling.md#data-blocks)). At or above 50000 normalized
-units after frontmatter and directive removal, retain the complete diagram text
-and ending. Below it, ordinary layout is applied only if its planned measurement
-stays strictly below 50000; adding body indentation across the limit changes the
-drawing (see [Default size branches](./eventmodeling.md#default-size-branches)),
-and the final line break stays within the same limit.
+permitted block-body margin adjustment, in the body of a note or of an unread
+`data` block, the spaces and tabs at the ends of the lines (see
+[Data blocks](./eventmodeling.md#data-blocks)), and, in a description block, the
+runs of whitespace that
+[Description blocks](./eventmodeling.md#description-blocks) replaces. At or
+above 50000 normalized units after frontmatter and directive removal, retain the
+complete diagram text and ending. Below it, ordinary layout is applied only if
+its planned measurement stays strictly below 50000; adding body indentation
+across the limit changes the drawing (see
+[Default size branches](./eventmodeling.md#default-size-branches)), and the
+final line break stays within the same limit.
 
 [fixture: eventmodeling/default-size-branches/size-utf16-surrogate] [fixture:
 eventmodeling/default-size-branches/size-preserving-to-fallback-unsafe]
@@ -26578,10 +26584,13 @@ the one after a `}` that [Lines that hold a `;`](#lines-that-hold-a-) drops. A
 segment that holds a kept `;` is formatted as anywhere else, except where
 formatting could change which `;` the line rule ignores (see
 [Semicolons](./eventmodeling.md#semicolons)); value-owned padding remains
-written. There are no grammatical semicolons, so a style/classDef word alone
-does not freeze the entire line. A directive within a printed line is printed as
-under [Directives](./flowchart.md#directives); when units split, the directive
-moves with the following unit, except where
+written, apart from what
+[Accessibility lines](./eventmodeling.md#accessibility-lines) and
+[Description blocks](./eventmodeling.md#description-blocks) change. There are no
+grammatical semicolons, so a style/classDef word alone does not freeze the
+entire line. A directive within a printed line is printed as under
+[Directives](./flowchart.md#directives); when units split, the directive moves
+with the following unit, except where
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
 it on a line of its own. Common-value intervals override this ordinary
 placement. Comments keep their marks and contents; native line comments include

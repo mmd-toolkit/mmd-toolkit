@@ -877,7 +877,7 @@ railroad、swimlane、agentflow、use case。
 | [eventmodeling](./eventmodeling.ja.md#accessibility-lines)                                                               | `accTitle`、空白、タブ、`:`、空白 2 つ、`A`、タブ、空白、`B`、空白 2 つ                                                                                                                                                                                                                                                          | `accTitle: A`、タブ、空白、`B`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 が文字を違って描き、12.3.0 が Db の `accTitle` を変える                                                                   | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [eventmodeling](./eventmodeling.ja.md#accessibility-lines)                                                               | `:` の後が空白 2 つの `accTitle:  T`                                                                                                                                                                                                                                                                                             | `accTitle: T`                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                                  | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [eventmodeling](./eventmodeling.ja.md#accessibility-lines)                                                               | 末尾に空白 2 つがある `accTitle: T`                                                                                                                                                                                                                                                                                              | `accTitle: T`                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                                  | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| [eventmodeling](./eventmodeling.ja.md#description-blocks)                                                                | `accDescr {`、空白、タブ、LF、空白 2 つ、`}`                                                                                                                                                                                                                                                                                     | `accDescr {}`                                                                      | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 が文字を違って描き、12.3.0 が Db の `accDescr` を変える                                                                   | [fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [eventmodeling](./eventmodeling.ja.md#description-blocks)                                                                | `accDescr {`、LF、`}`                                                                                                                                                                                                                                                                                                            | `accDescr {}`                                                                      | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 が文字を違って描き、12.3.0 が Db の `accDescr` を変える                                                                   | [fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.ja.md#semicolons)                                                                        | `gwt` の項目の `evt %%{{native}}%%` と改行の後の、1 桁目の `title`                                                                                                                                                                                                                                                               | 空白 2 つで字下げした `title`                                                      | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                  | [fixture: eventmodeling/semicolons/protected-gwt-title-hidden-gap-remains-zero]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [eventmodeling](./eventmodeling.ja.md#data-blocks)                                                                       | data 本文の後の行が第 1 列にある形。第 1 列の `"sku": "SHIRT-M",` の後の `"quantity": 2`                                                                                                                                                                                                                                         | 本文の行を空白 2 つ下げた形                                                        | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 が別のテキストと形状を描き、12.3.0 は Db の `data` の値も変える                                                           | [fixture: eventmodeling/data-blocks/body-later-zero-margin-kept] [fixture: eventmodeling/data-blocks/body-later-zero-margin-plain-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.ja.md#data-blocks)                                                                       | コメント行と空行だけの note の本文。`{`、`%% c`、空行、`}`                                                                                                                                                                                                                                                                       | 空行を落とした本文                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の一部の版: 11.15.0、11.17.2、12.0.0 が、空行がないと後のフレームを描かない                                                                                        | [fixture: eventmodeling/data-blocks/note-comment-only-blank-kept] [fixture: eventmodeling/data-blocks/data-unread-comment-only-blank-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -6138,10 +6138,10 @@ info の図には説明が出ません（詳しくは
 
 そのようなブロックのない図種や、
 数えるどの版でも mermaid.js がブロックを拒否する図種は、表にありません。
-eventmodeling のブロックはヘッダーの行にあり、
-整形器は全体を書かれたまま残します。
-詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
-を参照してください。
+eventmodeling 図も表にありません。
+そのブロックの形は、
+行末も含めて [Description blocks](./eventmodeling.ja.md#description-blocks)
+がすべて定めます。
 
 ## 隠れた形の後の空白とタブ
 
@@ -10094,12 +10094,11 @@ HTML の `<p>a   b</p>` を `<p>a b</p>` と印字します。
 ブロック図のクラス名は、テキストとして描かれるものではなく、並んで続く値です。
 規則 1 は、並んで続く値の間にも空白 1 つを与えます。
 Prettier は、CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-対象は、すべての図種の `title` と `accDescr` です。
-ただし、
-eventmodeling 図の `accDescr { }`
-ブロックは除きます（[Title](./eventmodeling.ja.md#title) を参照）。
-書いた形か印字する形が図の名前になる、
-subgraph か flow の中の説明も除きます（詳しくは
+対象は、
+すべての図種の `title` と `accDescr` です（[Title](./eventmodeling.ja.md#title)
+を参照）。
+ただし、書いた形か印字する形が図の名前になる、
+subgraph か flow の中の説明は除きます（詳しくは
 [subgraph か flow の中の説明ブロック](#subgraph-か-flow-の中の説明ブロック)
 を参照）。
 このほかに、次の図種が連なりなしで描くテキストも対象です。
@@ -10117,9 +10116,9 @@ ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフ�
 Wardley マップのリンクと、accelerator、deaccelerator、
 evolution の段階の名前（引用符の中の両端の空白とタブも。
 [名前と引用](./wardley.ja.md#名前と引用)を参照）、treemap の名前、
-railroad 図の文字列と特殊シーケンス、そして architecture、C4、cynefin、info、
-packet、radar、railroad、timeline、treemap、treeView、
-Wardley の図の `accTitle`（下の `accTitle` の項を参照）です。
+sankey 図のリンクの値、railroad 図の文字列と特殊シーケンス、
+そして architecture、C4、cynefin、info、packet、radar、railroad、timeline、
+treemap、treeView、Wardley の図の `accTitle`（下の `accTitle` の項を参照）です。
 空白とタブだけの文字列は、空白 1 つにして印字します。
 `["   "]` は `[" "]` と印字します。
 
@@ -10169,6 +10168,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 [fixture: ishikawa/node-text/values-spacing-unsafe]
 [fixture: venn/labels/set-label-runs-collapsed]
 [fixture: wardley/flows/flow-ports-and-label]
+[fixture: sankey/values/runs-collapsed]
 
 次のものは、書かれたまま残します。
 
@@ -10903,6 +10903,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   architecture 図のグループとサービスのラベル、
   Venn 図の `set` 文と `union` 文のラベル、block 図のクラス名（mermaid.js は、
   クラスを要素の `class` 属性に書くだけです）、
+  sankey 図のリンクの値（mermaid.js は値から作った数を描きます）、
   sequence 図のブロックのテキストと `rect` の色、C4 図の関係の説明です。
   どれも、設定が `white-space` を宣言する図で、
   連なりがあるときと空白 1 つのときで、その図種で対象にするどの版でも、
@@ -11009,6 +11010,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: c4/argument-forms/white-space-theme-css-relationship-descr-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
+  [fixture: sankey/values/white-space-theme-css-runs-collapsed]
   [fixture: block/styles/white-space-theme-css-class-name-runs-collapsed]
   [fixture: architecture/quotes/white-space-theme-css-label-runs-collapsed]
   [fixture: architecture/label-content/white-space-theme-css-bare-padding-runs-collapsed]
@@ -17432,7 +17434,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [test: pie/line-terminators-and-unicode/unicode-values]
 
 - イベントモデリング図か、ishikawa 図の場合です。
-  イベントモデリング図の説明は、書かれたまま残します。
+  イベントモデリング図の説明は、ブロックの形を保ちます。
   [Description blocks](./eventmodeling.ja.md#description-blocks)
   を参照してください。
   ishikawa 図では、`accDescr {a}` を `accDescr: a` に変えると、
@@ -17653,13 +17655,12 @@ flowchart の行には、swimlane 図の例も含めて数えています。
 テキストが平易なら、引用符なしで印字します。
 平易なテキストは、ASCII の英字、数字、`_`、`-`、`.` と、それらの間の空白です。
 sankey 図では、欄が取り除く両端の空白も含みます。
-sankey 図のリンクの`source`と `target` には、`R&D` や `it's` のように、`&`、
-`<`、`>`、`'`、`/`、`\` も使えます。
+sankey 図のリンクの欄には、`R&D` や `it's` のように、`&`、`<`、`>`、`'`、`/`、
+`\` も使え、値の欄には `+` も使えます。
 sankey の字句解析器は、`"` と `,` 以外の ASCII の印字可能文字をすべて、
 引用符のない欄に取り込みます。
-これらの文字を単独で、またはテキストの中に含む`source`と `target` の Db は、
+これらの文字を単独で、またはテキストの中に含む欄の Db は、
 引用符の有無によらず同じです。
-リンクの値はこれらの文字で比較していないので、書かれたまま残します。
 ほかの種類の文字はどの処理段階でも同じに読まれるわけではありません。
 `%%` はコメントやディレクティブを始め、`#` は実体参照を始め、
 `;` は `style` と `classDef` の行の規則に関わり、改行は記録を終えます。
@@ -17667,6 +17668,7 @@ sankey の字句解析器は、`"` と `,` 以外の ASCII の印字可能文字
 ディレクティブやコメント領域を内部に含む文字列も同じにします。
 
 [fixture: sankey/quotes/plain-text-without-quotes]
+[fixture: sankey/quotes/symbol-values-without-quotes]
 [fixture: sankey/quotes/plain-text-with-spaces-without-quotes]
 [fixture: sankey/quotes/spaces-at-the-ends-left-out]
 [fixture: sankey/quotes/symbols-without-quotes]
@@ -18919,7 +18921,8 @@ mermaid.js が無視する `;` が変わる所では、`accDescr` の前で改�
 その改行をそこに残せないので、architecture、cynefin、gitGraph、info、packet、
 pie、radar、railroad、treemap、treeView、use case、wardley の図では、
 ブロックを書かれたまま残します。
-eventmodeling は、このようなブロックをどれも書かれたまま残します。
+eventmodeling は、このようなブロックのどれでも、
+`accDescr` から `{` までを書かれたまま残します。
 残りの図は改行を残し、state 図は波括弧の形で、ほかは `:` の形で印字します。
 flowchart で `A["style:#x;"];; accDescr %%{x}%%` の次の行に `%%{y}%% { D; }`
 を書いた形は、2 行目を `%%{y}%%: D;` と印字します。
@@ -21767,7 +21770,7 @@ treeview の罫線の読み方では、`{` と `}` を文の段に置き、
 Eventmodeling の共通終端トークンは、原文を値とする固有の規則に従います。
 
 [corpus fixture: treeview/box-block-tail-decoration-ascii-dash-control]
-[fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]
+[fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 
 ## subgraph か flow の中の説明ブロック
 
@@ -26685,12 +26688,14 @@ GWT の節と項目は設定の字下げで入れ子にします。
 
 共通の EM 終端トークンはキーワード、区切り、前置 ASCII 空白も値に含みます。
 大域的なディレクティブと選ばれたセミコロンを挟む場合も、
-原文全体とその前方区間を保ちます。
-空白だけの description を圧縮すると、アクセシビリティのテキストが変わるので、
-通常のアクセシビリティの空白と共有説明ブロックの圧縮は使いません。
-空白だけの description も内部を保ちます。
-詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
-を参照してください。
+[Accessibility lines](./eventmodeling.ja.md#accessibility-lines) と
+[Description blocks](./eventmodeling.ja.md#description-blocks)
+が変えるものを除き、原文全体とその前方区間を保ちます。
+空白だけの description を `{}` に圧縮すると、
+アクセシビリティのテキストが変わるので、共有説明ブロックの圧縮は使いません。
+その空白は、
+ほかのブロックと同じく
+[Description blocks](./eventmodeling.ja.md#description-blocks) の形にします。
 共通文は見出し・先行文・消費 LF との元の接続に依存する場合があり、
 普通の本文行へ置くと拒否される場合があります。
 必須の識別子の `title` の前に空白を足すと拒否されるため、
@@ -26704,7 +26709,7 @@ GWT の節と項目は設定の字下げで入れ子にします。
 [fixture: eventmodeling/header/accdescr-on-header-line-kept]
 [fixture: eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]
 [fixture: eventmodeling/semicolons/metadata-across-selected-semicolon-gap-exact]
-[fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]
+[fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 [fixture: eventmodeling/frame-components/hidden-before-required-title-identifier-keep-zero-indentation]
 
 Eventmodeling の Db は、
@@ -26713,7 +26718,9 @@ Eventmodeling の Db は、
 通常の大きさでは、データ block、note、説明ブロック、
 スラッシュのブロックコメント、隠れた形の内部の `%%` のコメント行は、
 そのテキストの一部で、許容されたブロック本文の余白変更と、
-ノートと読まれない `data` ブロックの本文の行末の空白とタブを除き、
+ノートと読まれない `data` ブロックの本文の行末の空白とタブと、
+説明ブロックで [Description blocks](./eventmodeling.ja.md#description-blocks)
+が置き換える空白の連なりを除き、
 原文どおりに保ちます（[Data blocks](./eventmodeling.ja.md#data-blocks)
 を参照）。
 フロントマターとディレクティブを除いた後の正規化した単位数が 50000
@@ -26751,7 +26758,10 @@ GWT の節・項目は範囲で終わる共有の本文経路を使います。
 保持する `;` がある区間は、行の規則が無視する `;` が変わりうる場合を除き、
 ほかと同じように整形します。
 （[セミコロン](./eventmodeling.ja.md#semicolons)）。
-値に属する空白は保ちます。
+値に属する空白は、
+[Accessibility lines](./eventmodeling.ja.md#accessibility-lines) と
+[Description blocks](./eventmodeling.ja.md#description-blocks)
+が変えるものを除いて保ちます。
 文法上のセミコロンはなく、style・classDef という語だけでは行全体を固定しません。
 同じ印字行にあるディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ) と同じに印字し、

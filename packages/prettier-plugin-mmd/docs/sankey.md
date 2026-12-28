@@ -88,10 +88,10 @@ A field without quotes is read without the whitespace at its ends, so the Db is
 the same wherever the spaces around a comma stand, except between a `:` and a
 later `#` of a line that the line rule reads (see below). The comma touches the
 fields on both sides, and the whitespace around them is dropped. The whitespace
-inside a field stays. In the source and the target of a link it is part of the
-name of a node: two sources whose names differ only by a run of spaces are two
-nodes, which the run printed as one space would make one. Every version that
-counts draws one node fewer (see
+inside the source and the target of a link stays, since it is part of the name
+of a node: two sources whose names differ only by a run of spaces are two nodes,
+which the run printed as one space would make one. Every version that counts
+draws one node fewer (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: commas/spaces-around-commas-dropped] [fixture:
@@ -211,8 +211,8 @@ style:#x;y,b,1
 ### Quotes
 
 A field is printed without quotes when its text is plain: ASCII letters, digits,
-`_`, `-`, and `.`, with spaces between them, and, in a source and a target, `&`,
-`<`, `>`, `'`, `/`, and `\` (`"R&D"` is printed `R&D`). `"a"` and `a` are the
+`_`, `-`, and `.`, with spaces between them, and `&`, `<`, `>`, `'`, `/`, and
+`\` (`"R&D"` is printed `R&D`), and, in a value, `+` too. `"a"` and `a` are the
 same id in the Db, and so are `" a"` and `a`, since mermaid.js drops the spaces
 at the ends of a field with or without quotes, and the examples in the
 documentation of mermaid.js write every source and every value without quotes,
@@ -274,7 +274,7 @@ it's,a/b,2
 x<y>,c\dir,3
 a & b,'x',4
 /,\,1
-a,b,"1&2"
+a,b,1&2
 ```
 
 ### Values
@@ -288,14 +288,26 @@ from the text. `1.0` is printed `1`, `+1` is `1`, `.5` is `0.5`, `007` is `7`,
 A value that is no plain decimal stays as written: an exponent other than zero
 (`1e3`), more than 15 digits, `1_0` and `0x1`, which mermaid.js reads as `1` and
 `0`, and a value that is no number, such as `abc`, which is read as `NaN`. A
-value in quotes is printed without them when its text is plain, and then in the
-form of the value: `"1.0"` is printed `1`, and `"+1"` stays as written, since a
-`+` is not a plain character.
+value in quotes is printed without them when its text is plain or holds, besides
+that, only spaces and the characters `-`, `.`, `&`, `<`, `>`, `'`, `/`, `\`, and
+`+`, and then in the form of the value: `"1.0"` and `"+1"` are printed `1` (see
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text)).
 
-[fixture: quotes/values-in-quotes-without-quotes]
+[fixture: quotes/values-in-quotes-without-quotes] [fixture:
+quotes/symbol-values-without-quotes]
+
+A run of spaces inside a value is printed as one space: `1  2` is printed `1 2`.
+mermaid.js makes the value a number and draws that number, so the run is drawn
+the same as one space, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between two
+words, also where the settings declare `white-space`.
+
+[fixture: values/runs-collapsed] [fixture:
+values/white-space-theme-css-runs-collapsed]
 
 A `%%` or a `#` after the value is a character of the field, not a comment, and
-stays with it, so the field is no plain decimal and stays as written.
+stays with it, so the field is no plain decimal and keeps its spelling, with
+each run of spaces as one space: `1  %% c` is printed `1 %% c`.
 
 [fixture: values/shortest-form] [fixture: values/forms-kept] [fixture:
 values/shortest-form-with-trivia] [fixture: values/text-after-the-value-kept]
