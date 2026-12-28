@@ -32,6 +32,7 @@ import { trimBlanks } from "./padded-text.ts"
 import {
   accessibilityRules,
   findCallParentheses,
+  findCallStretches,
   findCallTriviaStretches,
   readCallArguments,
   normalizeCallArguments,
@@ -320,6 +321,15 @@ export function layoutGanttStatement(
   // printed in stretches, not as one value.
   const argumentStretches =
     args === null ? [] : (findCallTriviaStretches(args) ?? [])
+  const callStretches =
+    call === null
+      ? []
+      : findCallStretches(
+          source,
+          call.name.range[1],
+          statement.range[1],
+          argumentStretches,
+        )
   const atoms = collectAtoms(
     source,
     start,
@@ -328,7 +338,7 @@ export function layoutGanttStatement(
       collectValueNodes(statement, ganttValueNodeTypes),
       textEnd,
     ).filter((value) => argumentStretches.length === 0 || value !== call?.args),
-    argumentStretches,
+    callStretches,
   )
   const text = textAfterKeyword(source, statement)
   trimTextAfterKeyword(

@@ -1619,6 +1619,9 @@ mermaid.js はディレクティブを取り除き、その両側の空白を残
 つの空白を名前とする関数を呼びます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+コメント行の後のように、名前と `(` の間に改行がある場合は、
+名前から `(` までの行も書かれたまま残します。
+そこの行頭の空白は名前の一部で、行を字下げすると名前が変わるからです。
 引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
 `f( 1,2 )` は `f(1, 2)` と印字します。
 mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の空白を除き、
@@ -1646,6 +1649,7 @@ Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置き�
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
+[fixture: click-statements/call-name-comment-line-kept]
 [fixture: click-statements/call-name-kept-arguments-spaced]
 [fixture: click-statements/call-name-middle-run-kept]
 [fixture: click-statements/call-name-and-argument-tabs-kept]

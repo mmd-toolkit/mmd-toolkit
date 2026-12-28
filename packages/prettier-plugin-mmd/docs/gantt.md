@@ -1554,10 +1554,13 @@ spaces, and `b`, and `click t1 call a  %%{x}%%()` calls the function named `a`
 and two spaces, where `click t1 call a %%{x}%%()` calls the function named `a`
 and one space (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The arguments have no whitespace at their ends or before a `,`, and one space
-after it: `f( 1,2 )` is printed `f(1, 2)`, since mermaid.js splits the arguments
-at the `,` outside quotes and trims each part, and calls the function with the
-same arguments (see
+Where a line break stands between the name and the `(`, as after a comment line,
+the lines from the name to the `(` stay as written: whitespace at the start of a
+line there is part of the name, which indenting the line would change. The
+arguments have no whitespace at their ends or before a `,`, and one space after
+it: `f( 1,2 )` is printed `f(1, 2)`, since mermaid.js splits the arguments at
+the `,` outside quotes and trims each part, and calls the function with the same
+arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 Prettier prints a comma with no whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
@@ -1575,7 +1578,8 @@ run of whitespace inside an argument without quotes stays for the same reason:
 `click A call f(a b)` gives it one space between them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: click-statements/call-name-kept-arguments-spaced] [fixture:
+[fixture: click-statements/call-name-comment-line-kept] [fixture:
+click-statements/call-name-kept-arguments-spaced] [fixture:
 click-statements/call-name-middle-run-kept] [fixture:
 click-statements/call-name-and-argument-tabs-kept] [fixture:
 click-statements/call-name-runs-around-directive-kept] [fixture:

@@ -3860,6 +3860,16 @@ Prettier が呼び出し `f(\n);` を `f();` と印字するのと同じく、�
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+引数を持つ 2 つ目の `call` の前の空の括弧にも同じ形を与えます。
+`click A call f( )call (a)` は `click A call f()call (a)` になります。
+そこのコメント行は文より 1 段深く置き、その下の `)call` は文の段に置きます。
+
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-touch]
+[fixture: whitespace-between-tokens/swimlane-second-call-blank-parentheses-touch]
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-comment-line]
+[fixture: whitespace-between-tokens/swimlane-second-call-blank-parentheses-comment-line]
+
 括弧の間の U+2028 と U+2029 は、空白とタブと同じに落とします。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
@@ -5162,7 +5172,7 @@ mermaid.js はコメント行を字下げごと取り除きます。
 `click` の後と続く値の間に空白 1 つを置きます。
 Prettier は `return  x;` を `return x;`、
 CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-引数の後の行に `direction` と値がある文は、
+引数の中の 2 行目以降に `direction` と値がある文は、
 文の全体を書かれたまま印字します（詳しくは
 [同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
 を参照）。
@@ -5185,6 +5195,10 @@ CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 [fixture: whitespace-between-tokens/swimlane-callback-arguments-comment-after-unsplit-comma-kept]
 [fixture: whitespace-between-tokens/callback-arguments-over-lines-line-rule-kept]
 [fixture: whitespace-between-tokens/swimlane-callback-arguments-over-lines-line-rule-kept]
+[fixture: whitespace-between-tokens/callback-arguments-directive-line-before-closing]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-directive-line-before-closing]
+[fixture: whitespace-between-tokens/callback-arguments-directive-line-line-rule-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-directive-line-line-rule-kept]
 
 隣にディレクティブ、`;`、コメント行、空行があるときも、
 1 行の文と同じに扱います。

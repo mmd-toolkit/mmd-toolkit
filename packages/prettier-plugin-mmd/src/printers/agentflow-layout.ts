@@ -1941,6 +1941,7 @@ function addClickKeptStretches(
   end: number,
   kept: Atom[],
   rules: Map<number, GapRule>,
+  closers: Set<number>,
   args: CallArguments | null,
 ): void {
   const idsStart = expectToken(
@@ -1955,36 +1956,29 @@ function addClickKeptStretches(
     statement.type === "AgentflowClickCallbackStatement"
       ? addBlankCallbackRule(source, statement, rules)
       : null
-  if (parentheses === null) {
-    const call = args === null ? [] : (findCallTriviaStretches(args) ?? [])
-    if (call.length < 2) {
-      keepWithSeparatorGaps(source, { start: idsStart, end }, kept, rules)
-      return
-    }
-    // Comments or directives on lines of their own split the arguments.
-    const last = call.at(-1)!
+  // Blank parentheses are left out of what is kept, so that they can touch.
+  let start = idsStart
+  if (parentheses !== null) {
     keepWithSeparatorGaps(
       source,
-      { start: idsStart, end: call[0].end },
+      { start, end: parentheses.opening.range[1] },
       kept,
       rules,
     )
-    appendItems(kept, call.slice(1, -1))
-    keepWithSeparatorGaps(source, { start: last.start, end }, kept, rules)
+    start = parentheses.closing.range[0]
+    // A `)` that starts a line closes the bracket.
+    closers.add(start)
+  }
+  const call = args === null ? [] : (findCallTriviaStretches(args) ?? [])
+  if (call.length < 2) {
+    keepWithSeparatorGaps(source, { start, end }, kept, rules)
     return
   }
-  keepWithSeparatorGaps(
-    source,
-    { start: idsStart, end: parentheses.opening.range[1] },
-    kept,
-    rules,
-  )
-  keepWithSeparatorGaps(
-    source,
-    { start: parentheses.closing.range[0], end },
-    kept,
-    rules,
-  )
+  // Comments or directives on lines of their own split the arguments.
+  const last = call.at(-1)!
+  keepWithSeparatorGaps(source, { start, end: call[0].end }, kept, rules)
+  appendItems(kept, call.slice(1, -1))
+  keepWithSeparatorGaps(source, { start: last.start, end }, kept, rules)
 }
 
 /**
@@ -2209,7 +2203,7 @@ export function layoutStatement(
       // its ids, values and retained prefixes, and the whitespace between the
       // parentheses of a call with blank arguments, which mermaid.js reads as
       // no arguments.
-      addClickKeptStretches(source, statement, end, kept, rules, call)
+      addClickKeptStretches(source, statement, end, kept, rules, closers, call)
       break
     case "AgentflowEmptyStatement":
       return keptAsWritten(start, end)

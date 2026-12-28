@@ -1993,6 +1993,33 @@ export function findCallTriviaStretches({
 }
 
 /**
+ * The stretches of a call that are printed as written: those of its arguments,
+ * `argumentStretches`, and, where a line break stands between the name, which
+ * ends at `nameEnd`, and the `(` after it, as after a comment line, everything
+ * from the name through that `(`: mermaid.js reads the name up to the `(`,
+ * whitespace at the start of a line included. The first stretch of the
+ * arguments starts at that `(` unless a second `call` holds them.
+ */
+export function findCallStretches(
+  source: Source,
+  nameEnd: number,
+  end: number,
+  argumentStretches: Atom[],
+): Atom[] {
+  const opening = findStructuralToken(source, nameEnd)
+  if (
+    opening?.value !== "(" ||
+    opening.range[0] >= end ||
+    !source.text.slice(nameEnd, opening.range[0]).includes("\n")
+  )
+    return argumentStretches
+  const [first, ...rest] = argumentStretches
+  return first?.start === opening.range[0]
+    ? [{ start: nameEnd, end: first.end }, ...rest]
+    : [{ start: nameEnd, end: opening.range[1] }, ...argumentStretches]
+}
+
+/**
  * Prints the arguments of a `click` call in one form: no whitespace at their
  * ends or before a `,`, and one space after it. mermaid.js splits the text at
  * every `,` that has an even number of `"` after it, trims each part, and

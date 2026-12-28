@@ -837,9 +837,10 @@ export function readCallbackArguments(
 }
 
 /**
- * Adds the rule of blank parentheses, `f( )`: the `)` touches the `(`, since
- * mermaid.js reads `f( )` and `f()` the same (docs/flowchart.md, Click
- * statements). Returns the parentheses where they are blank, null otherwise.
+ * Adds the rule of blank parentheses after the callback, `f( )`, also where a
+ * second `call` holds the arguments: the `)` touches the `(`, since mermaid.js
+ * reads `f( )` and `f()` the same (docs/flowchart.md, Click statements).
+ * Returns those parentheses where they are blank, null otherwise.
  */
 export function addBlankCallbackRule(
   source: Source,
@@ -847,7 +848,17 @@ export function addBlankCallbackRule(
   rules: Map<number, GapRule>,
 ): CallParentheses | null {
   const parentheses = findCallbackParentheses(source, statement)
-  if (parentheses === null || statement.arguments !== null) return null
-  rules.set(parentheses.closing.range[0], "none")
-  return parentheses
+  if (parentheses === null) return null
+  let blank = parentheses
+  if (statement.arguments !== null) {
+    const opening = findStructuralToken(source, statement.callback.range[1])!
+    if (opening.range[0] === parentheses.opening.range[0]) return null
+    const closing = expectToken(
+      findStructuralToken(source, opening.range[1]),
+      "the `)` after a callback",
+    )
+    blank = { opening, closing }
+  }
+  rules.set(blank.closing.range[0], "none")
+  return blank
 }

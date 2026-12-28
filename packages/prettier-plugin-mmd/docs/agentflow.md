@@ -5810,10 +5810,21 @@ click-statements/callback-name-and-argument-tabs-kept] [test: agentflow: U+2028
 between the parentheses of a blank callback] [test: agentflow: U+2029 between
 the parentheses of a blank callback]
 
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
+to the empty parentheses before a second `call` that holds the arguments:
+`click A call f( )call (a)` is printed `click A call f()call (a)`. A directive
+on a line of its own inside empty parentheses stands one level deeper than the
+statement, and the `)` below it at the level of the statement.
+
+[fixture: click-statements/second-call-blank-parentheses-touch] [fixture:
+click-statements/second-call-blank-parentheses-directive-line] [fixture:
+click-statements/callback-blank-parentheses-directive-line]
+
 A line break inside an argument of a call stays, since the function gets it, and
 a directive on a line of its own between two arguments or beside a parenthesis
-stands one level deeper than the statement, also where the arguments stay as
-written in a case of the list under
+stands one level deeper than the statement, and a `)` that starts a line after
+it stands at the level of the statement. The directive stands one level deeper
+also where the arguments stay as written in a case of the list under
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same).
 mermaid.js does not remove a line that starts with `%%` inside the parentheses
 of an agentflow call, so it is text of an argument: `click B call g(`, a line
@@ -5823,6 +5834,7 @@ break, `%% c`, a line break, and `)` is printed `click B call g(%% c)` (see
 [fixture: click-statements/callback-arguments-over-lines] [fixture:
 click-statements/callback-arguments-percent-lines] [fixture:
 click-statements/second-call-arguments-directive-lines] [fixture:
+click-statements/callback-arguments-directive-line-before-closing] [fixture:
 click-statements/callback-arguments-over-lines-line-rule-kept] [fixture:
 click-statements/callback-parentheses-over-lines]
 

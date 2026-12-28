@@ -3826,6 +3826,19 @@ level of the line that opens it.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
+to the empty parentheses before a second `call` that holds the arguments:
+`click A call f( )call (a)` is printed `click A call f()call (a)`. A comment
+line between them stands one level deeper than the statement, with `)call` below
+it at the level of the statement.
+
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-touch]
+[fixture:
+whitespace-between-tokens/swimlane-second-call-blank-parentheses-touch]
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-comment-line]
+[fixture:
+whitespace-between-tokens/swimlane-second-call-blank-parentheses-comment-line]
+
 A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
 [Line separators](./sequence.md#line-separators) keeps it.
 
@@ -5069,6 +5082,14 @@ whitespace-between-tokens/swimlane-callback-arguments-comment-after-unsplit-comm
 whitespace-between-tokens/callback-arguments-over-lines-line-rule-kept]
 [fixture:
 whitespace-between-tokens/swimlane-callback-arguments-over-lines-line-rule-kept]
+[fixture:
+whitespace-between-tokens/callback-arguments-directive-line-before-closing]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-directive-line-before-closing]
+[fixture:
+whitespace-between-tokens/callback-arguments-directive-line-line-rule-kept]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-directive-line-line-rule-kept]
 
 A directive, a `;`, a comment line, or an empty line beside it is treated as for
 a statement on one line.

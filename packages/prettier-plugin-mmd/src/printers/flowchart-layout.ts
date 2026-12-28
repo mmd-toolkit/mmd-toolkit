@@ -52,6 +52,7 @@ import {
 import {
   normalizeBlankLabels,
   normalizeCallArguments,
+  findCallStretches,
   findCallTriviaStretches,
   type CallArguments,
   normalizeStyleList,
@@ -424,10 +425,8 @@ function findOutdentedAtoms(
  *   spaces after the directive belong to the style. The whitespace around
  *   its commas is part of the values that mermaid.js stores, also when a
  *   style is all whitespace and has no node.
- * - the parentheses of a callback with arguments, with the arguments between
- *   them, and what stands between the name of the callback and its `(`, such as
- *   comment lines: the whitespace at the start of a line there is part of the
- *   name that mermaid.js calls (docs/flowchart.md, Whitespace between tokens).
+ * - the call of a callback: from its name through the `(` after it, and its
+ *   parentheses with the arguments between them (`findCallStretches`).
  * - an `accDescr { ... }` block from the `{` to the end of its text and of
  *   the comments and directives after the text, when the text starts on a
  *   later line than the `{`: its lines keep their columns
@@ -452,11 +451,16 @@ function findKeptStretches(
       return [{ start: findStylesStart(source, statement), end }]
     }
     case "FlowchartClickCallbackStatement":
-      return call === null
-        ? []
-        : (findCallTriviaStretches(call) ?? [
-            { start: call.call[0], end: call.call[1] },
-          ])
+      return findCallStretches(
+        source,
+        statement.callback.range[1],
+        end,
+        call === null
+          ? []
+          : (findCallTriviaStretches(call) ?? [
+              { start: call.call[0], end: call.call[1] },
+            ]),
+      )
     case "FlowchartAccDescrBlockStatement":
       return findAccDescrBlockStretches(source, statement)
     case "FlowchartEmptyStatement":
