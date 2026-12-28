@@ -560,6 +560,7 @@ says.
 relationship-spacing/comment-continuation-with-multiline-names] [fixture:
 relationship-spacing/directive-continuation-four-spaces] [fixture:
 relationship-spacing/multiline-directive-line-tail] [fixture:
+relationship-spacing/tab-at-the-line-end-before-a-comment-line] [fixture:
 requirement/relationship-spacing/directive-star-interior-moved]
 
 A line break stays where joining it changes the drawing in some of the versions

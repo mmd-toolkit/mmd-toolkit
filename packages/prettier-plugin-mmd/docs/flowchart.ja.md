@@ -2907,7 +2907,8 @@ Prettier は `a();`、空行 3 つ、`b();` を、文の間に空行 1 つで印
 文の中の空行は、
 つなぐ改行と一緒になくなります（[複数行の文](#複数行の文)を参照）。
 `A -->`、空行 2 つ、`B` は、`A --> B` と印字します。
-コメント行の隣のように改行が残る所では、そこの空行の連なりは 1 つになります。
+コメント行の隣では改行が残り、空行の連なりは 1 つになります。
+値の中と、文が書かれたまま残る所では、空行も残します。
 
 [fixture: blank-lines/inside-multi-line-statement]
 [fixture: blank-lines/inside-multi-line-statement-beside-comment-line]
@@ -5083,7 +5084,7 @@ direction の行の例は、`subgraph S[`、改行、`direction TB]` のタイ�
 そのような文のほかの改行はつなぎます。
 `subgraph s[`、`direction TB`、`]` の 3 行は、
 `subgraph s[` と `direction TB]` の 2 行に印字します。
-ただし、[Indentation](#indentation) が書かれたままにする行で終わる文は、
+ただし、[字下げ](#字下げ)が書かれたままにする行で終わる文は、
 書かれたまま印字します。
 `A -->`、`B{{`、`direction TB}}` の 3 行は変わりません。
 残る後の行は 1 行目より 1 段深く置き、形、タイトル、呼び出しの括弧の閉じ括弧か、

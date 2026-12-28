@@ -8,9 +8,16 @@ import type {
   Node,
   Token,
 } from "@mmd-toolkit/ast"
-import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
-import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
+import {
+  findAgentflowKeptLines,
+  findContainerHeaderEnd,
+} from "./agentflow-kept-lines.ts"
+import {
+  findFlowchartKeptLines,
+  findSubgraphHeaderEnd,
+} from "./flowchart-kept-lines.ts"
 import { includesLineSeparator } from "./gap.ts"
+import { holdsStatements } from "./graph-kept-lines.ts"
 import {
   findHoldingStatement,
   findKeptBreaks,
@@ -247,11 +254,23 @@ interface StatementBreaks {
 
 const statementBreaks = new WeakMap<Node, StatementBreaks>()
 
+/**
+ * Where the text that is printed as the statement ends: a subgraph and a flow
+ * print their heading apart from their body.
+ */
+function findOwnEnd(source: Source, statement: Node): number {
+  if (!holdsStatements(statement)) return statement.range[1]
+  return statement.type === "FlowchartSubgraphStatement"
+    ? findSubgraphHeaderEnd(source, statement)
+    : findContainerHeaderEnd(source, statement)
+}
+
 /** Found once for a statement: each link of a chain asks for them. */
 function findStatementBreaks(source: Source, statement: Node): StatementBreaks {
   const cached = statementBreaks.get(statement)
   if (cached !== undefined) return cached
-  const [start, end] = statement.range
+  const [start] = statement.range
+  const end = findOwnEnd(source, statement)
   const { verbatim } =
     source.root.diagramType === "agentflow"
       ? findAgentflowKeptLines(source)
