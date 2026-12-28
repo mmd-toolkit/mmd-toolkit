@@ -2901,9 +2901,16 @@ Prettier がコードでそうするのと同じです。
 Prettier は `a();`、空行 3 つ、`b();` を、文の間に空行 1 つで印字します。
 
 [fixture: blank-lines/single-kept] [fixture: blank-lines/whitespace-only-lines]
-[fixture: blank-lines/inside-multi-line-statement]
 [fixture: blank-lines/around-comment-lines]
 [fixture: blank-lines/around-directive-lines]
+
+文の中の空行は、
+つなぐ改行と一緒になくなります（[複数行の文](#複数行の文)を参照）。
+`A -->`、空行 2 つ、`B` は、`A --> B` と印字します。
+コメント行の隣のように改行が残る所では、そこの空行の連なりは 1 つになります。
+
+[fixture: blank-lines/inside-multi-line-statement]
+[fixture: blank-lines/inside-multi-line-statement-beside-comment-line]
 
 テキストの先頭と末尾、subgraph の先頭と末尾の空行は取り除きます。
 これらの境界は、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
@@ -5067,13 +5074,20 @@ Prettier は、ブロックを閉じる行を、それを開く行の段に印�
 値の中でも残します。
 空白 1 つか何も挟まずにつなぐと行の規則が無視する `;` が変わりうる所でも、
 残します（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
-`direction` と値が、つないだ行を direction の行にする所でも、残します。
+値が続く `direction` の行の前の改行も残します。
+前のテキストにつなぐと、mermaid.js がその行を direction の行と読みうるからです。
 値の中の例は、次の行に `()` を置いた `click A call cb` で、
 その改行は関数の名前の一部です。
 `subgraph a end` の後の改行も、名前が取ります。
 direction の行の例は、`subgraph S[`、改行、`direction TB]` のタイトルです。
-残る後の行は 1 行目より 1 段深く置き、形、タイトル、呼び出しの括弧の閉じ括弧、
-リンクのラベルの閉じる `|` だけの行は、括弧を閉じる行に規則 1 が与えるとおり、
+そのような文のほかの改行はつなぎます。
+`subgraph s[`、`direction TB`、`]` の 3 行は、
+`subgraph s[` と `direction TB]` の 2 行に印字します。
+ただし、[Indentation](#indentation) が書かれたままにする行で終わる文は、
+書かれたまま印字します。
+`A -->`、`B{{`、`direction TB}}` の 3 行は変わりません。
+残る後の行は 1 行目より 1 段深く置き、形、タイトル、呼び出しの括弧の閉じ括弧か、
+リンクのラベルの閉じる `|` で始まる行は、括弧を閉じる行に規則 1 が与えるとおり、
 1 行目の段に置きます。
 
 [fixture: multi-line-statements/several-comments-inside]
@@ -5083,6 +5097,8 @@ direction の行の例は、`subgraph S[`、改行、`direction TB]` のタイ�
 [fixture: multi-line-statements/direction-line-title-kept]
 [fixture: multi-line-statements/direction-line-label-kept] [fixture:
 multi-line-statements/direction-line-split-title-kept]
+[fixture: multi-line-statements/direction-line-after-direction-joined]
+[fixture: multi-line-statements/direction-line-ending-statement-kept]
 [fixture: multi-line-statements/closing-marks-after-comment-lines]
 
 `click` の文で、id より後に残る行は、コメント行の後の行のように、

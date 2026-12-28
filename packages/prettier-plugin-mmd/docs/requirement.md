@@ -546,10 +546,10 @@ relationship-spacing/directive-between-units-runs]
 A relationship written over several lines, where the line break follows
 whitespace, is printed on one line unless a comment or directive prevents
 joining. In that case, later structural parts and standalone trivia stand one
-level inside the relationship. Keep each gap's first line tail, since a
-whitespace run must start before LF to continue the relationship, and retain
-complete multiline directives and name interiors. The interior of a directive
-stays as written under
+level inside the relationship. The spaces and tabs at the end of each gap's
+first line are printed as one space, since a whitespace run must start before LF
+to continue the relationship. Retain complete multiline directives and name
+interiors. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
@@ -2356,10 +2356,11 @@ one level deeper. This applies to block headers, fields, relationships and other
 statements. The line that holds the name and the `{` of a block stands at the
 level of its statement. The whitespace inside a value follows the rules of its
 text, here as on one line (see [Fields](#fields) and
-[Accessibility statements](#accessibility-statements)). The whitespace before
-the first line break of each gap is printed as one space, since mermaid.js reads
-the line break as whitespace only after whitespace: every version that counts
-rejects `a -`, a line break, and `satisfies -> b` without it (see
+[Accessibility statements](#accessibility-statements)). The spaces and tabs
+before the first line break of each gap are printed as one space, since
+mermaid.js reads the line break as whitespace only after whitespace: every
+version that counts rejects `a -`, a line break, and `satisfies -> b` without it
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Joining regions keep their complete source. A line break stays where joining it,
 with one space or with nothing, could change which `;` the line rule ignores,

@@ -2101,13 +2101,13 @@ U+2028 と U+2029 を残します（[Direction](#direction)）。
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 前のものに接するコメントの前にも空白 1 つを置きます。
-閉じパイプは自分の行に、
-矢印より 1 段深く置きます（`A -->|x %% c` と `    | B`）。
+閉じパイプは自分の行に、文の 1 行目の段に置きます（`A -->|x %% c` と `| B`）。
+括弧を閉じる行に[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える段です。
 コメントに `;` があるときは、その前の文字も同じに空白 1 つにして印字し、
 頂点のラベルと同じに、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `;` の後の空白とタブは落とします。
-`A -->|x  %% c;` と空白 2 つ、改行、`| B` は、`A -->|x %% c;` と、
-1 段深い `| B` と印字します。
+`A -->|x  %% c;` と空白 2 つ、改行、`| B` は、
+`A -->|x %% c;` と `| B` と印字します。
 コメントの改行の後もラベルが続く場合は、コメントの前の空白とタブが残ります。
 
 [fixture: edge-labels/label-comment-ends-label]
@@ -2184,13 +2184,13 @@ U+2028 と U+2029 を残します（[Direction](#direction)）。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 前のものに接するコメントの前にも空白 1 つを置きます。
 裸のラベルは引用符で囲んで印字します。
-閉じ括弧は自分の行に、頂点より 1 段深く置きます。
+閉じ括弧は自分の行に、文の 1 行目の段に置きます。
+括弧を閉じる行に規則 1 が与える段です。
 コメントに `;` があるときは、ラベルを引用符で囲まず、
 コメントの前の文字も同じに空白 1 つにして印字し、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `;` の後の空白とタブは落とします。
-`A[x  %% c;` と空白 2 つ、改行、`]` は、`A[x %% c;` と、
-1 段深い `]` と印字します。
+`A[x  %% c;` と空白 2 つ、改行、`]` は、`A[x %% c;` と `]` と印字します。
 そのようなコメントの改行の後もラベルが続くときは、直前の空白 2 つが残ります。
 詳しくは [同じに描かれるラベル](./compatibility.ja.md#同じに描かれるラベル)
 を参照してください。
@@ -2480,7 +2480,11 @@ Prettier は、ブロックの中のすべての行を、
 [fixture: metadata-blocks/use-tabs-directive-continuation-moved]
 [fixture: metadata-blocks/use-tabs-dropped-semicolon-moved]
 
-矢印の改行後のブロックは、その行と一緒に移動します。
+矢印とブロックの間の改行は、ほかの改行と同じにつなぎます。
+詳しくは [Multiline statements and values](#multiline-statements-and-values)
+を参照してください。
+自分だけの行にあるディレクティブの後のように、文の後の行にあるブロックは、
+その行と一緒に移動します。
 その行は文より 1 段内側にあります。
 [データブロック](./flowchart.ja.md#データブロック)のとおり、
 接していない文のブロックはそれぞれ移動し、
@@ -2488,6 +2492,7 @@ Prettier は、ブロックの中のすべての行を、
 `flow` の見出しと `connector` も同じです。
 
 [fixture: metadata-blocks/later-statement-blocks]
+[fixture: metadata-blocks/block-after-directive-line]
 [fixture: metadata-blocks/adjacent-single-line-after-kept]
 [fixture: metadata-blocks/adjacent-single-line-before-kept]
 [fixture: metadata-blocks/separate-single-line-block-moved]
@@ -3822,6 +3827,14 @@ Prettier は JavaScript のオブジェクトの 2 つのプロパティの間�
 
 [fixture: blank-lines/data-block-entry-gap-kept]
 
+文の中の空行は、つなぐ改行と一緒になくなります。
+`A -->`、空行 2 つ、`B` は、`A --> B` と印字します。
+自分だけの行にあるディレクティブの隣のように改行が残る所では、
+そこの空行の連なりは 1 つになります。
+
+[fixture: blank-lines/inside-multi-line-statement]
+[fixture: blank-lines/inside-multi-line-statement-beside-directive-line]
+
 agentflowのコメントはLFを残し、後続の空行を取りません。
 空行の対応付けの既知の差異は適用しません。
 既定のサイズによる分岐が通常の空行規則に優先します。
@@ -4683,6 +4696,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 
 [fixture: multiline-statements-and-values/direction-line-title-kept]
 [fixture: multiline-statements-and-values/direction-line-label-kept]
+[fixture: multiline-statements-and-values/direction-line-after-direction-joined]
+[fixture: multiline-statements-and-values/callback-name-line-break-kept]
 [fixture: multiline-statements-and-values/click-line-rule-after-id-kept]
 
 [複数行の値](./flowchart.ja.md#複数行の値)を再利用します。
@@ -4978,15 +4993,19 @@ flow のタイトルと形のラベルも、例と同じく引用符つきで印
 `A -->|"a%%b"| B` は `A -- a%%b --> B` と印字します。
 テキストを引用符で囲む条件は、connector のタイトルと同じです。
 コメント行の後、単独の行にあるディレクティブの後、U+2028 や U+2029 の後など、
-行の最初の単位であるラベルは、mermaid.js がそこで文字列を拒否するので、
+印字の行の最初の単位であるラベルは、mermaid.js がそこで文字列を拒否するので、
 書かれたままにします。
+行の先頭にあるラベルでも、その行が前の行につながるときは、
+1 行に書いたときと同じに印字します。
+詳しくは [Multiline statements and values](#multiline-statements-and-values)
+を参照してください。
 mermaid.js は `A["x"]` を文字列、`A[x]` をテキストとして読み、
 Db の `labelType` は前者が `string`、後者が `text` ですが、
 描かれる図は同じです。
 （[同じに描かれるラベル](./compatibility.ja.md#同じに描かれるラベル)）。
 
-[fixture: quotes/flow-titles-in-quotes] [fixture: quotes/labels-in-quotes]
-[fixture: quotes/labels-after-a-comment-line]
+[fixture: quotes/labels-over-lines] [fixture: quotes/flow-titles-in-quotes]
+[fixture: quotes/labels-in-quotes] [fixture: quotes/labels-after-a-comment-line]
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
 [fixture: quotes/edge-labels-with-percent]

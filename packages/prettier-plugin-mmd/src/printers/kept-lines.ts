@@ -51,6 +51,7 @@ import {
 } from "./flowchart-kept-lines.ts"
 import { flowchartLayouts } from "./flowchart.ts"
 import {
+  findDirectionTextBreaks,
   findSeparatorsAfterWords,
   isFlowchartStyleStatement,
   isStyleStatement,
@@ -4608,17 +4609,21 @@ function findKeptBreaksWithoutTildeWords(
     styleRuleStretch(joined, joined.lastIndexOf(";")) === undefined ||
     (printsColonsSpaced &&
       lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0))
-  const joints = ["", " "]
-  let merged = joints.map(() => lines[0].segments)
+  const joints = ["", " "] as const
+  // The lines joined so far, with each joint. They grow in place, so that a
+  // statement of many lines is not copied once for each.
+  let merged = joints.map(() => copySegments(lines[0].segments))
   let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
   for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
+    for (const [index, joint] of joints.entries())
+      appendLine(merged[index], line.segments, joint)
+    // A line without a `;` cannot change which `;` are ignored: the last `;`
+    // of the joined line, and what stands before it, are those of the lines
+    // before. So the joined lines are not read again for it.
+    if (!line.segments.some((segment) => segment.text.includes(";"))) continue
     const alone = ignoredSemicolonsIn(line.segments)
     const expected = [...mergedAlone, ...alone]
-    const before = merged
-    const together = joints.map((joint, index) =>
-      joinLines(before[index], line.segments, joint),
-    )
-    const joins = together.every((segments) => {
+    const joins = merged.every((segments) => {
       const ignored = ignoredSemicolonsIn(segments)
       return (
         ignored.length === expected.length &&
@@ -4626,11 +4631,10 @@ function findKeptBreaksWithoutTildeWords(
       )
     })
     if (joins) {
-      merged = together
       mergedAlone = expected
     } else {
       kept.add(line.breakBefore!)
-      merged = joints.map(() => line.segments)
+      merged = joints.map(() => copySegments(line.segments))
       mergedAlone = alone
     }
   }
@@ -4646,8 +4650,11 @@ function findKeptBreaksWithoutTildeWords(
 
 /**
  * The line feeds of the statement from `start` to `end` that a printer cannot
- * turn into whitespace: those of `findKeptBreaksWithoutTildeWords`, and in an
- * ER diagram those that a `~` word would run on over (see `findErTildeBreaks`).
+ * turn into whitespace: those of `findKeptBreaksWithoutTildeWords`, in an ER
+ * diagram those that a `~` word would run on over (see `findErTildeBreaks`),
+ * and in a flowchart or an agentflow diagram those that a direction text keeps
+ * (see `findDirectionTextBreaks`). The layout of a statement and the rewriting
+ * of its links both ask this.
  */
 export function findKeptBreaks(
   source: Source,
@@ -4664,6 +4671,7 @@ export function findKeptBreaks(
     dropsEmptyLinesBefore,
   )
   for (const at of findErTildeBreaks(source, start, end)) kept.add(at)
+  for (const at of findDirectionTextBreaks(source, start, end)) kept.add(at)
   return kept
 }
 
@@ -5044,27 +5052,40 @@ export function gapKeepsLineBreak(
   )
 }
 
+/** A segment that `appendLine` adds the text of later lines to. */
+interface GrowingSegment extends ReadableSegment {
+  text: string
+  readonly offsets: number[]
+}
+
+/** The segments of a line, copied so that later lines can be added to them. */
+function copySegments(segments: readonly ReadableSegment[]): GrowingSegment[] {
+  return segments.map(({ text, offsets }) => ({
+    text,
+    offsets: offsets.slice(),
+  }))
+}
+
 /**
- * The segments of two sets of lines with the last segment of the first and the
- * first segment of the second joined by `joint`; an offset of -1 stands for
- * the characters of the joint, which the source does not hold.
+ * Adds a line to `lines`: the last segment of `lines` and the first segment of
+ * the line are joined by `joint`; an offset of -1 stands for the characters of
+ * the joint, which the source does not hold.
  */
-function joinLines(
-  first: readonly ReadableSegment[],
-  second: readonly ReadableSegment[],
-  joint: string,
-): ReadableSegment[] {
-  if (first.length === 0 || second.length === 0) return [...first, ...second]
-  const last = first[first.length - 1]
-  const next = second[0]
-  return [
-    ...first.slice(0, -1),
-    {
-      text: last.text + joint + next.text,
-      offsets: [...last.offsets, ...[...joint].map(() => -1), ...next.offsets],
-    },
-    ...second.slice(1),
-  ]
+function appendLine(
+  lines: GrowingSegment[],
+  line: readonly ReadableSegment[],
+  joint: "" | " ",
+): void {
+  const last = lines.at(-1)
+  const next = line.at(0)
+  if (last === undefined || next === undefined) {
+    appendItems(lines, copySegments(line))
+    return
+  }
+  last.text += joint + next.text
+  if (joint === " ") last.offsets.push(-1)
+  appendItems(last.offsets, next.offsets)
+  appendItems(lines, copySegments(line.slice(1)))
 }
 
 /**

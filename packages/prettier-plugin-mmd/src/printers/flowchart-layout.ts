@@ -22,10 +22,7 @@ import {
   findFlowchartKeptLines,
   keptHeaderSpace,
 } from "./flowchart-kept-lines.ts"
-import {
-  isFlowchartStyleStatement,
-  keepsBreaksForDirectionText,
-} from "./graph-kept-lines.ts"
+import { isFlowchartStyleStatement } from "./graph-kept-lines.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
@@ -269,20 +266,7 @@ export function layoutSubgraphHeader(
       { range: [runStart, keptEnd], replacement: " " },
     ])
   }
-  // A title on a later line that holds a direction line would take the header
-  // with it (docs/flowchart.md, Multi-line statements).
-  return {
-    atoms,
-    rules,
-    outdented: closers,
-    lineBreaks: keepsBreaksForDirectionText(
-      source,
-      subgraph.range[0],
-      headerEnd,
-    )
-      ? "kept"
-      : "joined",
-  }
+  return { atoms, rules, outdented: closers, lineBreaks: "joined" }
 }
 
 /**
@@ -338,15 +322,7 @@ export function layoutStatement(
     outdented: closers,
     // The lines of an `accDescr` block are lines of its text.
     lineBreaks:
-      statement.type === "FlowchartAccDescrBlockStatement" ||
-      keepsBreaksForDirectionText(
-        source,
-        statement.range[0],
-        end,
-        statement.type === "FlowchartDirectionStatement",
-      )
-        ? "kept"
-        : "joined",
+      statement.type === "FlowchartAccDescrBlockStatement" ? "kept" : "joined",
     joinedBefore: findGraphAccessibilityJoins(
       source,
       statement,

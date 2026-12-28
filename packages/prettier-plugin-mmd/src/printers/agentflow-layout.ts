@@ -30,10 +30,7 @@ import {
   findAgentflowCompleteKeptLines,
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
-import {
-  keepsBreaksForDirectionText,
-  makesDirectionLine,
-} from "./graph-kept-lines.ts"
+import { makesDirectionLine } from "./graph-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import {
   findLineStartBetween,
@@ -401,11 +398,6 @@ export function layoutContainerHeader(
   )
   return {
     ...layout,
-    // A title on a later line that holds a direction line would take the
-    // heading with it (docs/agentflow.md, Multiline statements and values).
-    lineBreaks: keepsBreaksForDirectionText(source, node.range[0], end)
-      ? "kept"
-      : layout.lineBreaks,
     outdented: closers,
     omittedRanges: findTokensBetween(source, node.range[0], end)
       .filter(
@@ -2262,13 +2254,7 @@ export function layoutStatement(
     lineBreaks:
       statement.type === "AgentflowAccDescrBlockStatement" ||
       (statement.type === "AgentflowDirectionStatement" &&
-        findDirectiveRangesBetween(source, start, end).length > 0) ||
-      keepsBreaksForDirectionText(
-        source,
-        start,
-        end,
-        statement.type === "AgentflowDirectionStatement",
-      )
+        findDirectiveRangesBetween(source, start, end).length > 0)
         ? "kept"
         : ranged.lineBreaks,
     outdented: closers,

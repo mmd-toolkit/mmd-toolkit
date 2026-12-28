@@ -2948,8 +2948,16 @@ prints `a();`, three empty lines, and `b();` with one empty line between the
 statements.
 
 [fixture: blank-lines/single-kept] [fixture: blank-lines/whitespace-only-lines]
+[fixture: blank-lines/around-comment-lines] [fixture:
+blank-lines/around-directive-lines]
+
+The empty lines inside a statement go with the line breaks that are joined (see
+[Multi-line statements](#multi-line-statements)): `A -->`, two empty lines, and
+`B` are printed as `A --> B`. Where a line break stays, as beside a comment
+line, a run of empty lines there becomes one.
+
 [fixture: blank-lines/inside-multi-line-statement] [fixture:
-blank-lines/around-comment-lines] [fixture: blank-lines/around-directive-lines]
+blank-lines/inside-multi-line-statement-beside-comment-line]
 
 Empty lines at the start and the end of the text, and at the start and the end
 of a subgraph, are dropped. These boundaries follow
@@ -4956,13 +4964,18 @@ inside a value, as in `click A call cb` with `()` on the next line, where it is
 part of the name of the function, and after `subgraph a end`, whose name takes
 it; where joining with one space or with nothing could change which `;` the line
 rule ignores (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)); and where a
-`direction` and a value would make the joined line a direction line, as the
-title of `subgraph S[`, a line break, and `direction TB]` would. Each later line
-of the statement stands one level deeper than the first, and a line that holds
-only the closing bracket of a shape, of a title, or of the parentheses of a
-call, or the closing `|` of a link label, stands at the level of the first line,
-as rule 1 gives for a line that closes a bracket.
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)); and before the
+line of a `direction` that a value follows, which mermaid.js could read as a
+direction line once it is joined to the text before it, as in the title of
+`subgraph S[`, a line break, and `direction TB]`. The other line breaks of such
+a statement are joined: `subgraph s[`, `direction TB`, and `]` on three lines
+are printed as `subgraph s[` and `direction TB]`. A statement that ends on a
+line which [Indentation](#indentation) keeps is printed as written, as `A -->`,
+`B{{`, and `direction TB}}` on three lines are. Each later line of the statement
+stands one level deeper than the first, and a line that starts with the closing
+bracket of a shape, of a title, or of the parentheses of a call, or with the
+closing `|` of a link label, stands at the level of the first line, as rule 1
+gives for a line that closes a bracket.
 
 [fixture: multi-line-statements/several-comments-inside] [fixture:
 multi-line-statements/directive-inside] [fixture:
@@ -4971,6 +4984,8 @@ multi-line-statements/subgraph-name-ending-end-kept] [fixture:
 multi-line-statements/direction-line-title-kept] [fixture:
 multi-line-statements/direction-line-label-kept] [fixture:
 multi-line-statements/direction-line-split-title-kept] [fixture:
+multi-line-statements/direction-line-after-direction-joined] [fixture:
+multi-line-statements/direction-line-ending-statement-kept] [fixture:
 multi-line-statements/closing-marks-after-comment-lines]
 
 In a `click` statement, a line that stays after its ids, as after a comment
