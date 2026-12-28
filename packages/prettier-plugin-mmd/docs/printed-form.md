@@ -1197,7 +1197,8 @@ as part of an HTML attribute (see
     A block stays as written too where moving a brace would take a `;` off a
     line that holds other statements and no `;` of its own that keeps them
     together (a `;` that only separates statements keeps none): formatting again
-    would then split them.
+    would then split them. An `end` that formatting puts on a line of its own is
+    no such statement.
 
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
@@ -1211,6 +1212,11 @@ as part of an HTML attribute (see
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-statement-after-closer]
     [fixture:
     radar/semicolons/block-braces-moved-semicolon-in-a-string-over-lines]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-moved-end]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-end]
+    [fixture: er/multi-line-values/accdescr-block-braces-kept-before-kept-end]
 
   - a block with a directive that is not closed on the line of its `{` or of its
     `}`, since what goes on the line of such a directive stays as written (see

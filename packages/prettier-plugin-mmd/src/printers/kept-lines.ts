@@ -7113,6 +7113,27 @@ export interface SeparatorLineRules {
 }
 
 /**
+ * Whether the block printer puts the closing at `closingStart` on a line of
+ * its own, with the kept lines of the diagram (see `splitsClosing`). Layout
+ * asks before the block is printed.
+ */
+export function printsClosingOnOwnLine(
+  source: Source,
+  closingStart: number,
+): boolean {
+  const { kept, keptClosingJoin } = separatorLineRulesOf(source)
+  return (
+    kept !== undefined &&
+    splitsClosing(
+      source,
+      completeKeptLines(source, kept),
+      closingStart,
+      keptClosingJoin,
+    )
+  )
+}
+
+/**
  * The lines kept by the diagram printer and the statements it separates
  * elsewhere. Layout asks before the block prints its gaps. The lines matter
  * where a `;` in a gap can be dropped on its own but kept with another `;`.

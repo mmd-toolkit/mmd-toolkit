@@ -1341,6 +1341,7 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     その行に文をまとめておく `;` がほかにないブロックも、書かれたまま残す。
     文を区切るだけの `;` は、文をまとめておかない。
     移すと、もう一度の整形で文が分かれるためである。
+    整形が自分の行に置く `end` は、この文に数えない。
 
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
@@ -1354,6 +1355,12 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-statement-after-closer]
     [fixture:
     radar/semicolons/block-braces-moved-semicolon-in-a-string-over-lines]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-moved-end]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-end]
+    [fixture:
+    er/multi-line-values/accdescr-block-braces-kept-before-kept-end]
 
   - 閉じていないディレクティブが `{` か `}` の行にあるブロック。
     そのようなディレクティブの行に乗るものは、

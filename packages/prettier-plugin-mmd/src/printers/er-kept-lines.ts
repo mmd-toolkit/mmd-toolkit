@@ -1446,7 +1446,9 @@ function startsWithBraceAlone(source: Source, statement: ErStatement): boolean {
   // An ER block that the parser accepts is closed.
   return (
     statement.type === "ErAccDescrBlockStatement" &&
-    putsBracesOnOwnLines(source, { ...statement, closed: true })
+    // An ER `end` stays on a line that holds a `;` (`keptClosingJoin`). The
+    // kept lines are being found here, so they are not asked for.
+    putsBracesOnOwnLines(source, { ...statement, closed: true }, () => false)
   )
 }
 

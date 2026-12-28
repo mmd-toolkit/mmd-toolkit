@@ -27,6 +27,7 @@ import {
   gapKeepsLineBreak,
   findLinesWithOwnSemicolons,
   holdsIgnoredSemicolon,
+  printsClosingOnOwnLine,
   holdsOwnSemicolonIn,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
@@ -858,11 +859,15 @@ function findIgnoredSemicolonsOfLine(source: Source, from: number): number[] {
  * where moving them changes what is drawn: on the header line of a timeline,
  * where a text that starts with `%%` on the line of the `{` would become a
  * comment, where the line rule would ignore another `;`, and where a line
- * break would become part of a directive that is not closed.
+ * break would become part of a directive that is not closed. `leavesLine`
+ * says whether the block printer puts an `end` after the `}` on a line of its
+ * own.
  */
 export function putsBracesOnOwnLines(
   source: Source,
   block: AccDescrBlock,
+  leavesLine = (closingStart: number) =>
+    printsClosingOnOwnLine(source, closingStart),
 ): boolean {
   const closing = findAccDescrBlockClosing(source, block)
   if (
@@ -929,7 +934,13 @@ export function putsBracesOnOwnLines(
             ";",
           )),
     ) ||
-    leavesStatementsWithoutSemicolon(source, block, opening, closing) ||
+    leavesStatementsWithoutSemicolon(
+      source,
+      block,
+      opening,
+      closing,
+      leavesLine,
+    ) ||
     // A statement before the keyword leaves the line of the text after the `{`.
     (textRead(
       source,
@@ -950,11 +961,25 @@ function leavesStatementsWithoutSemicolon(
   block: AccDescrBlock,
   opening: Token,
   closing: number,
+  leavesLine: (closingStart: number) => boolean,
 ): boolean {
+  // An `end` that the block printer takes off the line, and what follows it,
+  // are no statements that stay with the `}`.
+  const next = findTokensBetween(
+    source,
+    closing + 1,
+    lineEndOf(source, closing),
+  ).find((token) => token.value !== ";")
+  const afterClosing =
+    next !== undefined &&
+    toAsciiLowerCase(next.value) === "end" &&
+    leavesLine(next.range[0])
+      ? next.range[0]
+      : lineEndOf(source, closing)
   const sides = [
     // The statements after the `}` stay on a line with the `}` alone.
     {
-      statements: [closing + 1, lineEndOf(source, closing)],
+      statements: [closing + 1, afterClosing],
       moved: [lineStartOf(source, closing), closing],
     },
     // The statements before the keyword stay on a line with the `{` alone.
