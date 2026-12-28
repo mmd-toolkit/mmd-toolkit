@@ -1312,7 +1312,10 @@ text; comments follow [Comments](#comments). Decide by owner: trimming every
 physical line can change values or cause rejection. The spaces and tabs at the
 end of a line inside a multiline quoted item stay as written. A directive whose
 lines after the first start with `*` is the exception: the spaces at the start
-of those lines change, as [Directives](./flowchart.md#directives) says.
+of those lines change, as [Directives](./flowchart.md#directives) says. The line
+that opens a hidden `---` block is the other: the spaces and tabs at its end are
+removed (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 
