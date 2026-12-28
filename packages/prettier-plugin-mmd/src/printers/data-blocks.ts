@@ -19,6 +19,7 @@ import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findDirectiveRangeAt,
+  findDirectiveRangeStartingAt,
   findDirectiveRangesBetween,
   findFirstIndex,
   findTokenEndingBefore,
@@ -42,18 +43,6 @@ const movableTypes: ReadonlySet<string> = new Set([
   "KanbanDataBlock",
   "SequenceDataBlock",
   "UsecaseJsonDataBlock",
-])
-
-/**
- * The movable data blocks whose single line is padded: all but the JSON tables
- * of a use case diagram, whose `{` and `}` are the brackets of the JSON itself
- * and not the delimiters of a block (docs/usecase.md, JSON tables).
- */
-const paddedTypes: ReadonlySet<string> = new Set([
-  "FlowchartDataBlock",
-  "AgentflowDataBlock",
-  "KanbanDataBlock",
-  "SequenceDataBlock",
 ])
 
 /**
@@ -390,9 +379,9 @@ export function formatDataBlocks(
   }
   for (let index = first; index < afterLast; index++) {
     const block = all[index]
-    const brace = findJsonTableBrace(source, block, placement.kept)
+    const head = findJsonTableHead(source, block, placement.kept)
     const padded = isOneLine(source.text.slice(...block.range))
-      ? padDataBlock(source, all, index, placement.kept)
+      ? padDataBlock(source, all, index, placement.kept, head)
       : undefined
     const plan = planDataBlockMove(
       source,
@@ -400,7 +389,7 @@ export function formatDataBlocks(
       all,
       index,
       placement,
-      brace,
+      head === null ? null : head.brace,
       closed.end,
     )
     const column =
@@ -423,9 +412,12 @@ export function formatDataBlocks(
             padded,
             afterLast - first === 1,
           ) ?? padded)) ??
-      (brace === null
+      (head === null || head.brace === block.range[0] + 1
         ? undefined
-        : ["@", printAsWritten(source, brace, block.range[1])])
+        : [
+            ...printOpener(source, head),
+            printAsWritten(source, head.brace + 1, block.range[1]),
+          ])
     if (doc === undefined) continue
     const at = findUnitOfBlock(layout.atoms, block, placement.wholeLine)
     if (at === undefined) continue
@@ -526,30 +518,48 @@ function findUnitOfBlock(
 }
 
 /**
- * The offset of the `{` of a JSON table of a use case diagram that spaces or
- * tabs separate from its `@`, or null: the printer puts the `{` right after
- * the `@`, as the other data blocks have their `@{`, and the whitespace
- * between them is not in the Db (docs/usecase.md, JSON tables). A block that
- * holds a directive, or that lies on a kept line, stays as written.
+ * The `{` of a JSON table of a use case diagram, and the directives between the
+ * `@` and it, where only spaces, tabs, and closed directives stand between the
+ * two. The printer prints the `@`, the directives, and the `{` against one
+ * another, as the other data blocks have their `@{`: the whitespace between
+ * them is not in the Db (docs/usecase.md, JSON tables).
  */
-function findJsonTableBrace(
+interface JsonTableHead {
+  readonly brace: number
+  readonly directives: readonly Range[]
+}
+
+/** The head of a block that is a JSON table on no kept line, or null. */
+function findJsonTableHead(
   source: Source,
   block: Node,
   kept: KeptLines,
-): number | null {
-  if (block.type !== "UsecaseJsonDataBlock") return null
-  const text = source.text.slice(...block.range)
-  const brace = text.indexOf("{")
+): JsonTableHead | null {
   if (
-    brace <= "@".length ||
-    text.includes("%%{") ||
-    holdsKeptLine(source, block.range, kept) ||
-    !Array.from(text.slice("@".length, brace)).every(
-      (character) => character === " " || character === "\t",
-    )
+    block.type !== "UsecaseJsonDataBlock" ||
+    holdsKeptLine(source, block.range, kept)
   )
     return null
-  return block.range[0] + brace
+  const directives: Range[] = []
+  let position = block.range[0] + 1
+  for (;;) {
+    while (isSpaceOrTab(source.text[position])) position++
+    const directive = findDirectiveRangeStartingAt(source, position)
+    if (directive === undefined) break
+    directives.push(directive)
+    position = directive[1]
+  }
+  return source.text[position] === "{" ? { brace: position, directives } : null
+}
+
+/** The `@`, the directives of a JSON table, and its `{`. */
+function printOpener(source: Source, head: JsonTableHead | null): Doc[] {
+  const directives = head === null ? [] : head.directives
+  return [
+    "@",
+    ...directives.map(([start, end]) => printAsWritten(source, start, end)),
+    "{",
+  ]
 }
 
 /** Whether a text holds no line break: LF, CR, U+2028 or U+2029. */
@@ -570,7 +580,6 @@ function isOneLine(text: string): boolean {
  * `}` as the lines of a YAML flow mapping (docs/flowchart.md, Data blocks), so
  * the spaces and tabs at its ends carry no meaning. A block is padded only if
  *
- * - it is one of `paddedTypes`;
  * - it is on no kept line (see `KeptLines`);
  * - its text without its directives, which mermaid.js removes, does not start
  *   as a YAML mark (see `startsAsYamlMark`): a space before a document marker
@@ -586,29 +595,35 @@ function padDataBlock(
   blocks: readonly Node[],
   index: number,
   kept: KeptLines,
+  head: JsonTableHead | null,
 ): Doc | undefined {
   const block = blocks[index]
+  const isJsonTable = block.type === "UsecaseJsonDataBlock"
   if (
-    !paddedTypes.has(block.type) ||
+    (isJsonTable && head === null) ||
     isNameLikeDataBlock(source, block) ||
     holdsKeptLine(source, block.range, kept) ||
     touchesBlock(source, blocks, index)
   )
     return undefined
   if (
+    !isJsonTable &&
     startsAsYamlMark(
       textWithoutDirectives(source, block.range[0] + 2, block.range[1] - 1),
     )
   )
     return undefined
   const text = source.text.slice(...block.range)
-  let start = 2
+  const opener = printOpener(source, head)
+  let start = head === null ? 2 : head.brace + 1 - block.range[0]
   let end = text.length - 1
   while (start < end && (text[start] === " " || text[start] === "\t")) start++
   while (end > start && (text[end - 1] === " " || text[end - 1] === "\t")) end--
-  if (start === end) return block.type === "SequenceDataBlock" ? "@{ }" : "@{}"
-  const entries = readFlowEntries(text.slice(start, end))
-  return ["@{ ", entries?.join(", ") ?? text.slice(start, end), " }"]
+  if (start === end)
+    return block.type === "SequenceDataBlock" ? "@{ }" : [...opener, "}"]
+  const inside = text.slice(start, end)
+  const entries = isJsonTable ? null : readFlowEntries(inside)
+  return [...opener, " ", entries?.join(", ") ?? inside, " }"]
 }
 
 /**
@@ -1333,7 +1348,8 @@ function planDataBlockMove(
     if (closing > shallowest) return undefined
   }
   // The `{` and `}` of a JSON table are the brackets of the JSON itself.
-  const spaced = paddedTypes.has(block.type) ? spacedLines(body, margins) : null
+  const spaced =
+    block.type === "UsecaseJsonDataBlock" ? null : spacedLines(body, margins)
   return {
     opening,
     body,

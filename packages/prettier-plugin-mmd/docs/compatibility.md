@@ -24997,13 +24997,18 @@ usecase/stereotypes/final-gt] [fixture: usecase/stereotypes/attribute-final-gt]
 Except for padding kept with U+2028 or U+2029 (see
 [Stereotypes](./usecase.md#stereotypes)), the whitespace beside a directive
 (`%%{x}%%`) is printed as the table below gives. A directive before the `<<` has
-a space on each side. After the `<<`, a run before the directive becomes one
-space, and the whitespace after the directive is left out where none stood
-before the directive, and stays where some stood. Before the `>>`, a run after
-the directive becomes one space, and the whitespace before the directive is
-normally left out where none stood after the directive, and stays where some
-stood. Inside the text, the whitespace beside a directive stays. The versions
-that count draw the written and the printed forms the same (see
+a space on each side. A directive at an end of the text of the stereotype
+touches the `<<` or `>>` and the text, as
+[Directives between tokens](#directives-between-tokens) prints a directive where
+the form without it has no space. Inside the text, the whitespace beside a
+directive stays. Where the stereotype holds, outside its directives, a U+2028, a
+U+2029, or a `;` that the line rule ignores, the whitespace beside a directive
+at an end stays apart from this: after the `<<`, a run before the directive
+becomes one space, and the whitespace after the directive is left out where none
+stood before it, and stays where some stood; before the `>>`, a run after the
+directive becomes one space, and the whitespace before it is normally left out
+where none stood after it, and stays where some stood. The versions that count
+draw the written and the printed forms the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 In `<< role key="staff" > end %%{x}%%>>`, only the space after `<<` keeps the
@@ -25017,10 +25022,9 @@ directive touches `>>`, one space stands before the directive, as in
 usecase/stereotypes/attribute-before-gt-and-directive] [fixture:
 usecase/stereotypes/final-gt-before-directive]
 
-Where whitespace separates a directive at one end from its delimiter, the
-padding at the other end also keeps one space if it had any. For example,
-`<<  %%{x}%% role key="staff" >>` becomes `<< %%{x}%% role key="staff" >>`, and
-`<< role key="staff" %%{x}%%  >>` becomes `<< role key="staff" %%{x}%% >>`.
+For example, `<<  %%{x}%% role key="staff" >>` is printed
+`<<%%{x}%%role key="staff">>`, and `<< role key="staff" %%{x}%%  >>` is printed
+`<< role key="staff"%%{x}%%>>`.
 
 [fixture: usecase/stereotypes/attribute-leading-directive] [fixture:
 usecase/stereotypes/attribute-padded-directive]
@@ -25046,21 +25050,21 @@ text of the values that hold it is printed as in a statement without a region
 | `U <<%%{x}%%s>>`       | `U <<%%{x}%%s>>`      |
 | `U <<%%{x}%% s>>`      | `U <<%%{x}%%s>>`      |
 | `U <<%%{x}%%  s>>`     | `U <<%%{x}%%s>>`      |
-| `U << %%{x}%%s>>`      | `U << %%{x}%%s>>`     |
-| `U << %%{x}%% s>>`     | `U << %%{x}%% s>>`    |
-| `U << %%{x}%%  s>>`    | `U << %%{x}%%  s>>`   |
-| `U <<  %%{x}%%s>>`     | `U << %%{x}%%s>>`     |
-| `U <<  %%{x}%% s>>`    | `U << %%{x}%% s>>`    |
-| `U <<  %%{x}%%  s>>`   | `U << %%{x}%%  s>>`   |
+| `U << %%{x}%%s>>`      | `U <<%%{x}%%s>>`      |
+| `U << %%{x}%% s>>`     | `U <<%%{x}%%s>>`      |
+| `U << %%{x}%%  s>>`    | `U <<%%{x}%%s>>`      |
+| `U <<  %%{x}%%s>>`     | `U <<%%{x}%%s>>`      |
+| `U <<  %%{x}%% s>>`    | `U <<%%{x}%%s>>`      |
+| `U <<  %%{x}%%  s>>`   | `U <<%%{x}%%s>>`      |
 | `U <<s%%{x}%%>>`       | `U <<s%%{x}%%>>`      |
-| `U <<s%%{x}%% >>`      | `U <<s%%{x}%% >>`     |
-| `U <<s%%{x}%%  >>`     | `U <<s%%{x}%% >>`     |
+| `U <<s%%{x}%% >>`      | `U <<s%%{x}%%>>`      |
+| `U <<s%%{x}%%  >>`     | `U <<s%%{x}%%>>`      |
 | `U <<s %%{x}%%>>`      | `U <<s%%{x}%%>>`      |
-| `U <<s %%{x}%% >>`     | `U <<s %%{x}%% >>`    |
-| `U <<s %%{x}%%  >>`    | `U <<s %%{x}%% >>`    |
+| `U <<s %%{x}%% >>`     | `U <<s%%{x}%%>>`      |
+| `U <<s %%{x}%%  >>`    | `U <<s%%{x}%%>>`      |
 | `U <<s  %%{x}%%>>`     | `U <<s%%{x}%%>>`      |
-| `U <<s  %%{x}%% >>`    | `U <<s  %%{x}%% >>`   |
-| `U <<s  %%{x}%%  >>`   | `U <<s  %%{x}%% >>`   |
+| `U <<s  %%{x}%% >>`    | `U <<s%%{x}%%>>`      |
+| `U <<s  %%{x}%%  >>`   | `U <<s%%{x}%%>>`      |
 | `U <<a%%{x}%%b>>`      | `U <<a%%{x}%%b>>`     |
 | `U <<a%%{x}%% b>>`     | `U <<a%%{x}%% b>>`    |
 | `U <<a%%{x}%%  b>>`    | `U <<a%%{x}%%  b>>`   |
@@ -25070,8 +25074,8 @@ text of the values that hold it is printed as in a statement without a region
 | `U <<a  %%{x}%%b>>`    | `U <<a  %%{x}%%b>>`   |
 | `U <<a  %%{x}%% b>>`   | `U <<a  %%{x}%% b>>`  |
 | `U <<a  %%{x}%%  b>>`  | `U <<a  %%{x}%%  b>>` |
-| `U <<s\t%%{x}%%\t>>`   | `U <<s\t%%{x}%% >>`   |
-| `U <<\t%%{x}%%\ts>>`   | `U << %%{x}%%\ts>>`   |
+| `U <<s\t%%{x}%%\t>>`   | `U <<s%%{x}%%>>`      |
+| `U <<\t%%{x}%%\ts>>`   | `U <<%%{x}%%s>>`      |
 | `U\t%%{x}%%\t<<s>>`    | `U %%{x}%% <<s>>`     |
 
 [fixture: usecase/stereotypes/stereotype-padding] [fixture:

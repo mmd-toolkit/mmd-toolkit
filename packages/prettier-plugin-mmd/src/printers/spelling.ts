@@ -841,7 +841,8 @@ function findGanttListRespellings(
 }
 
 /**
- * Records `TB` for the `TD` of a direction statement of a flowchart, a
+ * Records `TB` for the `TD` of a direction statement: of a use case diagram
+ * (docs/usecase.md, Direction and accessibility), and of a flowchart, a
  * swimlane diagram, and an agentflow diagram, except where some versions that
  * count draw the two differently (docs/flowchart.md, Direction).
  */
@@ -853,21 +854,25 @@ function findDirectionStatementRespellings(
     source.root,
     (node) =>
       node.type === "FlowchartDirectionStatement" ||
-      node.type === "AgentflowDirectionStatement",
+      node.type === "AgentflowDirectionStatement" ||
+      node.type === "UsecaseDirectionStatement",
   )
   if (statements.length === 0) return
   for (const statement of statements) {
-    if (
-      (statement.type !== "FlowchartDirectionStatement" &&
-        statement.type !== "AgentflowDirectionStatement") ||
-      !isDirectionRespelledAsTB(source, statement)
-    )
-      continue
+    const respelled =
+      statement.type === "UsecaseDirectionStatement"
+        ? statement.direction === "TD"
+        : (statement.type === "FlowchartDirectionStatement" ||
+            statement.type === "AgentflowDirectionStatement") &&
+          isDirectionRespelledAsTB(source, statement)
+    if (!respelled) continue
     // The value is the first token `TD` after the text that mermaid.js does
     // not read before the statement, which can be `TD` itself.
     let token = findStructuralToken(
       source,
-      statement.textBefore?.range[1] ?? statement.range[0],
+      ("textBefore" in statement
+        ? statement.textBefore?.range[1]
+        : undefined) ?? statement.range[0],
     )
     while (token !== undefined && token.value !== "TD")
       token = findStructuralToken(source, token.range[1])
