@@ -2,23 +2,37 @@ import type {
   AgentflowArrow,
   AgentflowLabel,
   AgentflowOpeningArrow,
+  AgentflowStatement,
   FlowchartArrow,
   FlowchartLabel,
   FlowchartOpeningArrow,
+  FlowchartStatement,
   Node,
+  Range,
   Token,
 } from "@mmd-toolkit/ast"
-import { includesLineSeparator } from "./gap.ts"
 import {
+  findAgentflowKeptLines,
+  findContainerHeaderEnd,
+} from "./agentflow-kept-lines.ts"
+import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
+import { includesLineSeparator } from "./gap.ts"
+import { printsStatementAsWritten } from "./graph-written-statements.ts"
+import {
+  findHoldingStatement,
+  findKeptBreaks,
+  gapKeepsLineBreak,
   isInsideStyleRuleStretch,
   printsSeparatorGapAsSpaces,
 } from "./kept-lines.ts"
 import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findDirectiveRangeAt,
   findFirstIndex,
   isInlineWhitespace,
   isStructural,
+  mergeRanges,
   textRead,
 } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
@@ -189,10 +203,17 @@ export function findLinkLabelRespellings(
       const stretch = findStretchToNode(source, tokens, index + 1)
       const node = stretch[stretch.length - 1]
       const between = source.text.slice(arrow.range[1], node.range[0])
-      if (between.includes("\n") || between.includes("\r")) continue
-      // Keep the separator, even inside a directive. If the gap became a
-      // space, the second formatting would move the label between `|`.
-      if (includesLineSeparator(between)) {
+      // A line break that stays there is rejected after the second `|`, so the
+      // link keeps its written form.
+      if (
+        between.includes("\r") ||
+        keepsLineBreak(source, arrow.range[1], node.range[0])
+      )
+        continue
+      // Keep the separator of a gap on one line, even inside a directive. If
+      // the gap became a space, the second formatting would move the label
+      // between `|`.
+      if (includesLineSeparator(between) && !between.includes("\n")) {
         found.delete(label.range[0])
         found.set(opening.range[0], {
           end: node.range[1],
@@ -220,6 +241,87 @@ export function findLinkLabelRespellings(
       })
     }
   }
+}
+
+const statementBreaks = new WeakMap<Node, ReadonlySet<number>>()
+
+/**
+ * The line breaks of a statement that are not joined where its layout prints it
+ * (see `findKeptBreaks`); the layout of a flow that asks here is that of its
+ * heading. They are found once for a statement: each link of a chain asks for
+ * them.
+ */
+function findStatementBreaks(
+  source: Source,
+  statement: Node,
+): ReadonlySet<number> {
+  let kept = statementBreaks.get(statement)
+  if (kept === undefined) {
+    const [start, end] = statement.range
+    kept = findKeptBreaks(
+      source,
+      start,
+      statement.type === "AgentflowFlowStatement"
+        ? findContainerHeaderEnd(source, statement)
+        : end,
+    )
+    statementBreaks.set(statement, kept)
+  }
+  return kept
+}
+
+const writtenRangesBySource = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * Whether the character at `offset` stands on a line that the printer prints as
+ * written.
+ */
+function isPrintedAsWritten(source: Source, offset: number): boolean {
+  let ranges = writtenRangesBySource.get(source)
+  if (ranges === undefined) {
+    const { writtenRanges } =
+      source.root.diagramType === "agentflow"
+        ? findAgentflowKeptLines(source)
+        : findFlowchartKeptLines(source)
+    ranges = mergeRanges(writtenRanges)
+    writtenRangesBySource.set(source, ranges)
+  }
+  const next = findFirstIndex(ranges, ([start]) => start > offset)
+  return next > 0 && offset < ranges[next - 1][1]
+}
+
+/**
+ * Whether the printer keeps a line break from `from` to `to`, a place between
+ * two units of a statement or after it: one in a directive, on a line or in a
+ * statement that is printed as written, or one that is not joined (see
+ * `gapKeepsLineBreak`).
+ */
+export function keepsLineBreak(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  if (!source.text.slice(from, to).includes("\n")) return false
+  for (
+    let at = source.text.indexOf("\n", from);
+    at !== -1 && at < to;
+    at = source.text.indexOf("\n", at + 1)
+  )
+    if (
+      findDirectiveRangeAt(source, at) !== undefined ||
+      isPrintedAsWritten(source, at)
+    )
+      return true
+  const statement = findHoldingStatement(source, from)!
+  if (
+    printsStatementAsWritten(
+      source,
+      statement as AgentflowStatement | FlowchartStatement,
+    )
+  )
+    return true
+  const kept = findStatementBreaks(source, statement)
+  return gapKeepsLineBreak(source, kept, from, to)
 }
 
 /**
@@ -271,7 +373,10 @@ function isOnlyBlanksBetween(
     if (index === 0) return true
     const from = tokens[index - 1].range[1]
     return (
-      [...source.text.slice(from, token.range[0])].every(isInlineWhitespace) ||
+      ([...source.text.slice(from, token.range[0])].every(
+        (character) => character === "\n" || isInlineWhitespace(character),
+      ) &&
+        !keepsLineBreak(source, from, token.range[0])) ||
       printsSeparatorGapAsSpaces(source, from, token.range[0])
     )
   })

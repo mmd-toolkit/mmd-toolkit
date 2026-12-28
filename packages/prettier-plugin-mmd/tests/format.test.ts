@@ -74,6 +74,7 @@ describe("formatting fixtures", () => {
           : dataBlockEmbeddedForFormattingComparison(
               writtenBefore,
               writtenAfter,
+              fixture.id.startsWith("sequence/"),
             ),
       ).toEqual(writtenBefore)
       expect(

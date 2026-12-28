@@ -10,7 +10,7 @@ import {
   isWhitespace,
   skipBlanks,
 } from "./source.ts"
-import { findRespellings } from "./spelling.ts"
+import { findRespellings, writtenWithRespellings } from "./spelling.ts"
 
 /**
  * The printing of the texts of a mindmap or a kanban board where the spaces and
@@ -137,7 +137,7 @@ export function printShapeText(source: Source, shape: PaddedShape): string {
   return (
     source.text.slice(shape.range[0], label.range[0]) +
     (label.kind === "text" && trimBlanks(text) === "" ? " " : text) +
-    source.text.slice(label.range[1], shape.range[1])
+    writtenWithRespellings(source, label.range[1], shape.range[1])
   )
 }
 

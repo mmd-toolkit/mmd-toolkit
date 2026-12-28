@@ -76,7 +76,9 @@ export function findC4Adjacency(
 /** Whether a comma is added after the argument of `node` that ends at `end`. */
 export function addsC4Comma(source: Source, node: Node, end: number): boolean {
   return (
-    "arguments" in node && findC4Adjacency(source, node as C4Call).ends.has(end)
+    node.type.startsWith("C4") &&
+    "arguments" in node &&
+    findC4Adjacency(source, node as C4Call).ends.has(end)
   )
 }
 
@@ -127,8 +129,8 @@ function respellCall(
     const end = argument.range[1]
     const isLast = argument === last
     if (!isLast && !adjacent.has(end)) continue
-    // The token that ends the argument: the whole of a string or of a text
-    // without quotes, or the value of a named attribute.
+    // The last token of the argument: of a string, of a text without quotes, or
+    // of the value of a named attribute.
     const token = findTokensBetween(source, argument.range[0], end).at(-1)
     if (token === undefined) continue
     const printed =

@@ -601,7 +601,7 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 結合しない場合は、
 後続の構造部分と独立した注釈類を関係文の内側に 1 段字下げします。
 関係文を続ける空白の連続は LF より前から始まる必要があるため、
-各隙間の最初の行の末尾を保ちます。
+各隙間の最初の行の末尾の空白とタブは、空白 1 つで印字します。
 複数行のディレクティブ全体と名前の内部も保ちます。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
@@ -615,6 +615,7 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: relationship-spacing/comment-continuation-with-multiline-names]
 [fixture: relationship-spacing/directive-continuation-four-spaces]
 [fixture: relationship-spacing/multiline-directive-line-tail]
+[fixture: relationship-spacing/tab-at-the-line-end-before-a-comment-line]
 [fixture: requirement/relationship-spacing/directive-star-interior-moved]
 
 改行をつなぐと対象にする版の一部で図が変わる場合と、
@@ -2434,9 +2435,9 @@ style の文脈の改行の後で続きます。
 値の中の空白は、1 行に書いたときと同じ規則に従います。
 詳しくは[フィールド](#フィールド)と、
 [アクセシビリティの文](#アクセシビリティの文)を参照してください。
-各隙間の最初の改行の前の空白は保ちます。
-関係の `-` の後で、そのような改行の前にある空白は必要です。
-それがない `a -`、改行、`satisfies -> b` は、対象にする版のどれもが拒否します。
+各隙間の最初の改行の前の空白とタブは、空白 1 つで印字します。
+mermaid.js が改行を空白として読むのは、空白の後だけだからです。
+`a -`、改行、`satisfies -> b` は、対象にする版のどれもが拒否します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。

@@ -14,7 +14,10 @@ import {
 } from "./indentation-lines.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import type { AtomLayout } from "./atoms.ts"
-import { findIndentationStart } from "./kept-lines.ts"
+import {
+  findIndentationStart,
+  joiningChangesIgnoredSemicolon,
+} from "./kept-lines.ts"
 import { expectToken, keptAsWritten, printWithEdits } from "./layout.ts"
 import { keptWithDirectiveEnd } from "./statement-rules.ts"
 import type { TextEdit } from "./layout.ts"
@@ -157,15 +160,16 @@ export function kanbanLines(source: Source): readonly KanbanLine[] {
 
 /**
  * Every character inside a node, decoration, or opaque suffix is retained,
- * except the spaces and tabs of the text of a class line with no directive:
- * those at its ends go, and a run between two words is one space, since the
- * class text is only a list of class names, so ` hot ` and `hot` name the same
- * class (docs/kanban.md, Icons and classes). A class of only whitespace is
- * printed as one space. The spaces and tabs of the text of an icon are printed
- * the same way (see `printKanbanText`). The id of a card
- * is read with the whitespace at its end, which the `id` of the card in the SVG
- * holds, so the whitespace in the id of a card stays as written, as the
- * whitespace in the id of a column does (docs/kanban.md, Trailing whitespace).
+ * except the line breaks of an icon (see `printKanbanText`) and the spaces and
+ * tabs of the text of a class line with no directive: those at its ends go, and
+ * a run between two words is one space, since the class text is only a list of
+ * class names, so ` hot ` and `hot` name the same class (docs/kanban.md, Icons
+ * and classes). A class of only whitespace is printed as one space. The spaces
+ * and tabs of the text of an icon are printed the same way (see
+ * `printKanbanText`). The id of a card is read with the whitespace at its end,
+ * which the `id` of the card in the SVG holds, so the whitespace in the id of a
+ * card stays as written, as the whitespace in the id of a column does
+ * (docs/kanban.md, Trailing whitespace).
  */
 export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
@@ -335,13 +339,35 @@ function holdsBareId(node: KanbanLine["node"]): boolean {
 }
 
 /**
+ * Whether the value of an icon runs over lines that can be one line: it holds
+ * no `%%`, whose line would become classes of the icon, and no U+2028 or
+ * U+2029, and nothing follows it on its last line (docs/kanban.md, Multi-line
+ * values).
+ */
+function holdsJoinableLines(
+  source: Source,
+  node: KanbanIconStatement,
+): boolean {
+  const written = source.text.slice(...node.range)
+  return (
+    written.includes("\n") &&
+    !written.includes("%%") &&
+    !written.includes("\u2028") &&
+    !written.includes("\u2029") &&
+    !joiningChangesIgnoredSemicolon(source, ...node.range) &&
+    isPlainLine(source, node.range[1], node.range[1])
+  )
+}
+
+/**
  * The text of a line of a card, a column, or an icon without the spaces and
  * tabs at the ends of its icon, which mermaid.js keeps in the Db and draws
  * without (docs/compatibility.md, Mindmap texts that are drawn the same). The
  * label of a shape stays as written except for a label of nothing but
  * whitespace (see `printShapeText`), since the padding of a label is drawn once
  * the label reaches its maximum width. Undefined where the line stays as
- * written: a line that starts with a directive, one over lines, one with a
+ * written: a line that starts with a directive, one over lines other than an
+ * icon whose lines can be joined (see `holdsJoinableLines`), one with a
  * comment or a directive on the same printed line, a node with a data block, a
  * bare id or a shape alone, and the texts that `printDecoration` leaves. The id
  * of a card and of a column stays as written, with the whitespace before its
@@ -351,8 +377,23 @@ function holdsBareId(node: KanbanLine["node"]): boolean {
  */
 function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   const { node } = line
-  if (line.leading !== null || !isPlainLine(source, ...line.range))
-    return undefined
+  if (line.leading !== null) return undefined
+  if (node.type === "KanbanIconStatement" && holdsJoinableLines(source, node))
+    return printedStretch(
+      source,
+      ...node.range,
+      source.text.slice(node.range[0], node.icon.range[0]) +
+        joinDecorationWords(
+          source.text
+            .slice(...node.icon.range)
+            .split("\r")
+            .join(" ")
+            .split("\n")
+            .join(" "),
+        ) +
+        source.text.slice(node.icon.range[1], node.range[1]),
+    )
+  if (!isPlainLine(source, ...line.range)) return undefined
   if (node.type === "KanbanIconStatement")
     return printedStretch(
       source,

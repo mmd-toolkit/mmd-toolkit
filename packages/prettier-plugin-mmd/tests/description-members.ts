@@ -1,0 +1,195 @@
+import { isDeepStrictEqual } from "node:util"
+
+import type { Root } from "@mmd-toolkit/ast"
+import { parse, traverseNodes } from "@mmd-toolkit/parser"
+import type { DbSummary, JsonValue } from "@mmd-toolkit/tests"
+import { isSpaceOrTab } from "../src/printers/source.ts"
+import { objectOf } from "./db-values.ts"
+import { withoutRuns } from "./text-run-margins.ts"
+
+/** The names that a member of a subgraph or a flow can stand for. */
+function namesOf(db: DbSummary): Set<JsonValue> {
+  const summary = objectOf(db)
+  const names = new Set<JsonValue>()
+  for (const list of ["vertices", "subgraphs", "subGraphs", "entities"]) {
+    const items = summary?.[list]
+    if (!Array.isArray(items)) continue
+    for (const item of items) {
+      const named = objectOf(item)
+      const name = list === "entities" ? named?.name : named?.id
+      if (name !== undefined) names.add(name)
+    }
+  }
+  return names
+}
+
+/** The text with each line terminator as mermaid.js reads it. */
+function withLineFeeds(text: string): string {
+  return text.replaceAll("\r\n", "\n").replaceAll("\r", "\n")
+}
+
+/**
+ * A member or the text of a description, with the entities that mermaid.js
+ * holds as placeholders, the quotes that it reads as `'`, and the line
+ * terminators in one spelling.
+ */
+function asOneSpelling(text: string): string {
+  return withLineFeeds(text)
+    .replaceAll("\uFB02\u00B0\u00B0", "#")
+    .replaceAll("\uFB02\u00B0", "#")
+    .replaceAll("\u00B6\u00DF", ";")
+    .replaceAll('"', "'")
+}
+
+/** The members that are names of the diagram or come from no description. */
+function comparedMembers(
+  nodes: JsonValue | undefined,
+  names: Set<JsonValue>,
+  descriptions: Set<string>,
+): JsonValue | undefined {
+  return Array.isArray(nodes)
+    ? nodes.filter(
+        (member) =>
+          names.has(member) ||
+          typeof member !== "string" ||
+          !descriptions.has(asOneSpelling(member)),
+      )
+    : nodes
+}
+
+/** The line without the spaces and tabs around it. */
+function withoutEnds(line: string): string {
+  let start = 0
+  let end = line.length
+  while (isSpaceOrTab(line[start])) start++
+  while (end > start && isSpaceOrTab(line[end - 1])) end--
+  return line.slice(start, end)
+}
+
+/**
+ * The text of a description without what printing it elsewhere changes. A block
+ * over several lines changes the spaces and tabs around each line, and the
+ * number of empty lines in a row; a text on one line changes its runs of spaces
+ * and tabs.
+ */
+function withoutLayout(value: string): string {
+  const text = withLineFeeds(value)
+  if (!text.includes("\n")) return withoutRuns(text)
+  const lines = text.split("\n").map(withoutEnds)
+  return lines
+    .filter((line, index) => line !== "" || lines[index - 1] !== "")
+    .join("\n")
+}
+
+/** The description with its text without its layout. */
+function withoutLayoutOf({
+  holder,
+  text,
+}: MemberDescription): MemberDescription {
+  return { holder, text: withoutLayout(text) }
+}
+
+/** A description inside a subgraph, a flow, or a `global` body. */
+interface MemberDescription {
+  /** Which of these holds it, counted in source order. */
+  readonly holder: number
+  readonly text: string
+}
+
+/** The descriptions inside the subgraphs, the flows, and the `global` bodies. */
+function descriptionsOf(root: Root): MemberDescription[] {
+  const descriptions: MemberDescription[] = []
+  const holders: number[] = []
+  let count = 0
+  traverseNodes(root.body, {
+    enterNode(node) {
+      if (
+        node.type === "FlowchartSubgraphStatement" ||
+        node.type === "ErSubgraphStatement" ||
+        node.type === "AgentflowFlowStatement" ||
+        node.type === "AgentflowGlobalStatement"
+      )
+        holders.push(count++)
+      const holder = holders.at(-1)
+      if (
+        holder !== undefined &&
+        (node.type === "FlowchartAccDescrStatement" ||
+          node.type === "FlowchartAccDescrBlockStatement" ||
+          node.type === "ErAccDescrStatement" ||
+          node.type === "ErAccDescrBlockStatement" ||
+          node.type === "AgentflowAccDescrStatement" ||
+          node.type === "AgentflowAccDescrBlockStatement") &&
+        node.value !== null
+      )
+        descriptions.push({ holder, text: node.value.value.trim() })
+    },
+    leaveNode(node) {
+      if (
+        node.type === "FlowchartSubgraphStatement" ||
+        node.type === "ErSubgraphStatement" ||
+        node.type === "AgentflowFlowStatement" ||
+        node.type === "AgentflowGlobalStatement"
+      )
+        holders.pop()
+    },
+  })
+  return descriptions
+}
+
+/**
+ * Checks the members of a formatted subgraph or flow even though the text of a
+ * description block or line among them is printed as elsewhere. mermaid.js
+ * adds that text to the members, with its whitespace, and draws no node for it
+ * unless it is a name (docs/compatibility.md, Description blocks inside a
+ * subgraph or a flow). The written Db's members are restored where each
+ * description stands where it was written with the same text but for its
+ * layout, and the members that are names or come from no description are the
+ * same.
+ */
+export function descriptionMemberDbForFormattingComparison(
+  before: DbSummary | null,
+  after: DbSummary | null,
+  writtenText: string,
+  printedText: string,
+): DbSummary | null {
+  const written = objectOf(before ?? undefined)
+  const printed = objectOf(after ?? undefined)
+  const writtenDescriptions = descriptionsOf(parse(writtenText))
+  const printedDescriptions = descriptionsOf(parse(printedText))
+  if (
+    before === null ||
+    written === undefined ||
+    printed === undefined ||
+    !isDeepStrictEqual(
+      writtenDescriptions.map(withoutLayoutOf),
+      printedDescriptions.map(withoutLayoutOf),
+    )
+  )
+    return after
+  const names = namesOf(before)
+  const writtenTexts = new Set(
+    writtenDescriptions.map(({ text }) => asOneSpelling(text)),
+  )
+  const printedTexts = new Set(
+    printedDescriptions.map(({ text }) => asOneSpelling(text)),
+  )
+  const restored = { ...printed }
+  for (const list of ["subgraphs", "subGraphs"]) {
+    const from = written[list]
+    const to = printed[list]
+    if (!Array.isArray(from) || !Array.isArray(to) || from.length !== to.length)
+      continue
+    restored[list] = to.map((item, index) => {
+      const nodes = objectOf(item)?.nodes
+      const writtenNodes = objectOf(from[index])?.nodes
+      return writtenNodes !== undefined &&
+        isDeepStrictEqual(
+          comparedMembers(writtenNodes, names, writtenTexts),
+          comparedMembers(nodes, names, printedTexts),
+        )
+        ? { ...objectOf(item), nodes: writtenNodes }
+        : item
+    })
+  }
+  return restored
+}

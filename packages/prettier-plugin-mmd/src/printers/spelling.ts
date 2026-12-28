@@ -50,6 +50,7 @@ import {
   isWhitespace,
   isWordCharacter,
   previousRead,
+  skipBlanksAndDirectives,
   skipRemovedBeforeLineRule,
   textRead,
   textReadBeforeLineRule,
@@ -469,6 +470,53 @@ function addRadiusForm(
   found.set(end - value.length, { end, text: printed })
 }
 
+/** The closer that answers each opener of a shape of a kanban board. */
+const kanbanClosers = {
+  "(": ")",
+  "((": "))",
+  "[": "]",
+  "{{": "}}",
+  ")": "(",
+  "))": "((",
+  "(-": "-)",
+  "-)": "(-",
+} as const
+
+/**
+ * The closer of a shape of a kanban board that does not match its opener is the
+ * matching one, as the examples of the pinned mermaid.js write shapes. It stays
+ * after `(-` and a text without quotes, since the text takes the `-` of the
+ * matching closer, and where the id takes the dash of the opener, as in
+ * `F-)bang(-` (docs/kanban.md, Shapes).
+ */
+function findCloserRespellings(
+  source: Source,
+  node: Node,
+  found: Map<number, Respelling>,
+): void {
+  if (node.type === "KanbanShape") {
+    const { opener, closer, label, range } = node
+    // `-)` and `(-` pair too, though the id of a card takes the first dash.
+    const pairsWithIdDash =
+      opener === ")" && closer === "(-" && source.text[range[0] - 1] === "-"
+    const matching = kanbanClosers[opener]
+    const takesDash =
+      opener === "(-" && (label.kind === "text" || found.has(label.range[0]))
+    if (closer !== matching && !takesDash && !pairsWithIdDash) {
+      const start = range[1] - closer.length
+      found.set(start, { end: range[1], text: matching })
+    }
+    return
+  }
+  for (const key of visitorKeys[node.type]) {
+    const value = (node as unknown as Record<string, unknown>)[key]
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (child !== null && child !== undefined)
+        findCloserRespellings(source, child as Node, found)
+    }
+  }
+}
+
 /**
  * A bare `inertia` of a component of a Wardley map is `(inertia)`, as the
  * examples of the pinned mermaid.js write it (docs/wardley.md, Decorations).
@@ -609,6 +657,41 @@ function findFrameNumberRespellings(
 }
 
 /**
+ * Records one space for the spaces and tabs before an `accTitle` or an
+ * `accDescr` that follows something on its line: the `eventmodeling` header, or
+ * the `}` of an `accDescr` block (docs/eventmodeling.md, Accessibility lines).
+ */
+function findEventmodelingPaddingRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "EventmodelingDiagram") return
+  for (const [index, statement] of body.body.entries()) {
+    if (
+      statement.type !== "EventmodelingAccTitleStatement" &&
+      statement.type !== "EventmodelingAccDescrStatement" &&
+      statement.type !== "EventmodelingAccDescrBlockStatement"
+    )
+      continue
+    const end = statement.range[0]
+    let start = end
+    while (start > 0 && isSpaceOrTab(source.text[start - 1])) start--
+    if (start === end || source.text.slice(start, end) === " ") continue
+    const previous = body.body[index - 1]
+    if (
+      previous === undefined
+        ? source.text
+            .slice(source.text.lastIndexOf("\n", start - 1) + 1, start)
+            .trim() === "eventmodeling"
+        : previous.type === "EventmodelingAccDescrBlockStatement" &&
+          previous.range[1] === start
+    )
+      found.set(start, { end, text: " " })
+  }
+}
+
+/**
  * What the printer writes in place of a spelling that is printed in one form
  * (docs/compatibility.md, Spellings that are drawn the same): a keyword in the
  * case of the examples of the pinned mermaid.js, the direction of a header,
@@ -658,9 +741,14 @@ export function respellingsOf(source: Source): SourceRespellings {
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.
     findQuoteFormRespellings(source, map)
+    // The closer after `(-` depends on whether the text keeps its quotes.
+    if (source.root.diagramType === "kanban") {
+      findCloserRespellings(source, source.root, map)
+    }
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)
+    findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
     findGanttListRespellings(source, map)
@@ -792,6 +880,31 @@ function findDirectionStatementRespellings(
 }
 
 /**
+ * Whether the raw token is a closed `%%{ … }%%` form on the line of the header,
+ * which can stand between a header and its colon as a directive does, and the
+ * `:` after it is not followed by a comment. Without the `:`, a form on a
+ * later line would be read as a line of the body, and a comment would join the
+ * line of the header (docs/radar.md, Header).
+ */
+function isHiddenFormOfHeaderLine(
+  source: Source,
+  headerLineEnd: number,
+  token: Token,
+): boolean {
+  if (token.range[0] > headerLineEnd) return false
+  const text = source.text.slice(...token.range)
+  if (!text.startsWith("%%{") || !text.endsWith("}%%")) return false
+  const colon = findStructuralToken(source, token.range[1])
+  if (colon?.value !== ":") return true
+  // A comment or a directive between the form and the colon keeps it: the line
+  // break that leaving out the colon takes along cannot be joined beside one.
+  if (findTriviaBetween(source, token.range[1], colon.range[0]).length > 0)
+    return false
+  const next = skipBlanksAndDirectives(source, colon.range[1])
+  return !source.text.startsWith("%%", next)
+}
+
+/**
  * Records the respelling of the tokens that are respelled one by one: a
  * keyword, the direction of a header, the assignment of the EBNF notation, the
  * colon after the header of a cynefin, a gitGraph, or a radar diagram, and a
@@ -841,6 +954,8 @@ function findTokenRespellings(
     ).trim() === ""
       ? tokens.indexOf(direction)
       : -1
+  const lineBreak = source.text.indexOf("\n", headerEnd)
+  const headerLineEnd = lineBreak === -1 ? source.text.length : lineBreak
   // The colon of a header follows it, with closed directives between them, and
   // in a gitGraph a hidden YAML block too. The colon of a gitGraph stays after
   // a directive, since a version that counts rejects `gitGraph %%{x}%%` that a
@@ -854,7 +969,10 @@ function findTokenRespellings(
     (token, index) =>
       index > headerIndex &&
       token.type !== "Directive" &&
-      (type !== "gitGraph" || token.type !== "RawText"),
+      (token.type !== "RawText" ||
+        headerEnd === undefined ||
+        (type !== "gitGraph" &&
+          !isHiddenFormOfHeaderLine(source, headerLineEnd, token))),
   )
   const between = tokens.slice(headerIndex + 1, afterHeader)
   const colonIndex =
@@ -953,13 +1071,43 @@ function isTouchedAfter(source: Source, offset: number): boolean {
   const position = skipRemovedBeforeLineRule(source, offset)
   return (
     source.keepsHeaderColon === true ||
+    // A radar header is read the same before a `;` with the colon and without.
     (source.text[position] === ";" &&
+      source.root.body.type !== "RadarDiagram" &&
       !isDecidedAfterPrinting(source, offset)) ||
     source.text[position] === "-" ||
     // A directive that is not closed takes the line break, so the next
     // statement follows the colon directly, and the line cannot be split.
-    joinsNextLine(source, offset)
+    (joinsNextLine(source, offset) && !isCommentNext(source, offset))
   )
+}
+
+/**
+ * Whether a comment is the first thing after the offset in a radar or cynefin
+ * diagram, the directives that are not closed left out: no statement would
+ * join the header, so its colon needs no keeping. A cynefin header before a
+ * comment that holds a U+2028 or a U+2029 is rejected without the colon by
+ * some versions that count (docs/compatibility.md, The colon after a header).
+ */
+function isCommentNext(source: Source, offset: number): boolean {
+  const type = source.root.body.type
+  if (type !== "RadarDiagram" && type !== "CynefinDiagram") return false
+  let position = offset
+  while (position < source.text.length) {
+    const item = findTriviaAt(source, position)
+    if (item?.type === "Directive" && !item.closed) position = item.range[1]
+    else if (item === undefined && isWhitespace(source.text[position]))
+      position++
+    else
+      return (
+        item?.type === "Comment" &&
+        !(
+          type === "CynefinDiagram" &&
+          includesLineSeparator(source.text.slice(...item.range))
+        )
+      )
+  }
+  return false
 }
 
 /**
