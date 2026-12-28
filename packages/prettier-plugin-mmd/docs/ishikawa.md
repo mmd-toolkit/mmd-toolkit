@@ -1185,26 +1185,33 @@ Blank-only lines collapse, and leading separators normalize as indentation.
 ishikawa/div-header-ls-line-node] [corpus fixture:
 ishikawa/div-header-ps-line-node]
 
-An actual diagram-comment ending keeps its separator, counting it once toward
-the next node's chosen depth and supplying only the remaining characters.
-Mermaid counts U+2028 or U+2029 ending a diagram comment as one character of the
-next node's indentation, so the printed total must be the node's chosen depth
-indentation: a shallower total makes the node a sibling of the previous cause
-instead of its child, which changes the drawing in every version that counts
-(see
+A U+2028 or U+2029 that ends a diagram comment is printed as a line break. The
+comment ends there as at a line feed, and a line break is visible, where an
+editor may show the separator as a gap, as a mark, or as nothing. mermaid.js
+counts the separator as one character of the indentation of the node after it,
+so the node is printed with the whole indentation of its depth: a shallower one
+would make it a sibling of the previous cause instead of its child, which
+changes the drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The separator is kept rather than replaced with a line feed, which keeps the
-tree too. An LF comment ending instead starts a new line without contributing an
-indentation character.
+Where the written indentation is kept ([Indentation](#indentation)), a space
+stands for the separator. An empty line after the separator is printed as one
+empty line, as after a comment that a line feed ends. Where a comment that
+mermaid.js removes with its line, a `%%` comment other than a bare `%%` and one
+that starts with `%%{`, follows the separator on its line, the separator stays:
+mermaid.js removes that comment with the line feed after it, so the next line
+goes on from the separator, and a line break there would give that line another
+indentation.
 
 [fixture: ishikawa/line-separators/lf-comment-boundary] [test: ishikawa:
-ls-comment-boundary] [test: ishikawa: kept-comment-ls-before] [test: ishikawa:
-kept-comment-ps-after] [test: ishikawa: selected-comment-ls-both] [test:
-ishikawa: kept-comment-ps-wide] [test: ishikawa: selected-comment-ps-shallow]
-[test: ishikawa: ps-comment-boundary] [test: ishikawa: ls-comment-depth-unsafe]
-[test: ishikawa: ls-comment-shallower-depth] [test: ishikawa:
-ls-comment-to-lf-alternative] [test: ishikawa: ls-comment-leading-directives]
-[test: ishikawa: ps-comment-leading-directive-kept-zero] [test: ishikawa:
+ls-comment-boundary] [test: ishikawa: ls-comment-before-bare-comment] [test:
+ishikawa: ls-comment-before-braces-comment] [test: ishikawa:
+kept-comment-ls-before] [test: ishikawa: kept-comment-ps-after] [test: ishikawa:
+selected-comment-ls-both] [test: ishikawa: kept-comment-ps-wide] [test:
+ishikawa: selected-comment-ps-shallow] [test: ishikawa: ps-comment-boundary]
+[test: ishikawa: ls-comment-depth-unsafe] [test: ishikawa:
+ls-comment-shallower-depth] [test: ishikawa: ls-comment-to-lf-alternative]
+[test: ishikawa: ls-comment-leading-directives] [test: ishikawa:
+ps-comment-leading-directive-kept-zero] [test: ishikawa:
 unicode-comment-clamped] [test: ishikawa: unicode-comment-zero] [test: ishikawa:
 unicode-comment-tabs] [test: ishikawa: unicode-comment-crlf] [test: ishikawa:
 unicode-comment-blank-cr] [corpus fixture:
@@ -1234,18 +1241,17 @@ ishikawa/div-header-inline-comment-ls-node] [corpus fixture:
 ishikawa/div-header-inline-comment-ps-node] [test: ishikawa:
 common-joined-terminal-spaces]
 
-Before the first node, two LF after an LS or PS that ends a diagram comment stay
-as written, preserving Mermaid's pairing of comments and blank lines.
-
 [test: ishikawa: ls-comment-two-lf-before-root] [test: ishikawa:
-ps-comment-two-lf-before-root]
+ps-comment-two-lf-before-root] [test: ishikawa:
+joining-region-does-not-count-indentation] [test: ishikawa:
+leading-directive-in-joining-region]
 
 Input and output (escaped):
 
 ```json
 {
   "input": "ishikawa\nR\n A\n%%{}%%\u2028  B",
-  "output": "ishikawa\n  R\n    A\n      %%{}%%\u2028     B\n"
+  "output": "ishikawa\n  R\n    A\n      %%{}%%\n      B\n"
 }
 ```
 

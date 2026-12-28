@@ -23,6 +23,7 @@ import { indentationOf, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
   findCommentEndingAt,
+  findFirstIndex,
   findTokenStartingAt,
   isAtLineEnd,
   isCommentLine,
@@ -85,17 +86,20 @@ export function printIshikawa(
   const placements = new Map(
     lines.map((line) => {
       const column = significantIndentationOf(options, line.depth)
-      const width = column.length - line.separatorWidth
+      const width = column.length
       const character = options.useTabs ? "\t" : " "
-      // The separator that ends a comment before the line is printed with the
-      // comment, and the written whitespace of the line starts with it.
+      // A separator that ends a comment before the line is printed as a line
+      // break (see `triviaLineBreak`). mermaid.js counts it as a character of
+      // the indentation of the line, so a space stands for it where the written
+      // indentation is kept.
       return [
         line,
         line.leading === null
           ? {
               indentation:
                 keepsWrittenIndentation && line.indentation !== null
-                  ? line.indentation.slice(line.separatorWidth)
+                  ? " ".repeat(line.separatorWidth) +
+                    line.indentation.slice(line.separatorWidth)
                   : character.repeat(width),
               head: "",
               column,
@@ -104,9 +108,7 @@ export function printIshikawa(
               ...placeLeadingDirectives(
                 source,
                 line.leading,
-                keepsWrittenIndentation
-                  ? line.column - line.separatorWidth
-                  : width,
+                keepsWrittenIndentation ? line.column : width,
                 character,
               ),
               column,
@@ -191,10 +193,27 @@ export function printIshikawa(
       if (separator !== "\u2028" && separator !== "\u2029") return undefined
       const breaks =
         source.text.slice(separatorStart, end).split("\n").length - 1
+      const { comments } = source.root
+      const following =
+        comments[
+          findFirstIndex(comments, ({ range }) => range[0] > separatorStart)
+        ]
+      // Without the directives, as mermaid.js removes comment lines.
+      const between =
+        following && textRead(source, separatorStart, following.range[0])
+      const joins =
+        between !== undefined &&
+        !between.includes("\n") &&
+        between.trim() === "" &&
+        isCommentLine(source.text, source.root, following)
+      // A diagram comment ends at the separator as at a line feed, and a line
+      // break there is visible. A comment line after it is removed with the
+      // line feed that follows it, which joins the lines around them from the
+      // separator, so it stays there (docs/ishikawa.md, Line separators).
       return [
-        separator,
+        joins ? separator : builders.literalline,
         breaks > 0 ? builders.literalline : "",
-        breaks > 1 ? builders.literalline : "",
+        joins && breaks > 1 ? builders.literalline : "",
       ]
     },
   }

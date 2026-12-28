@@ -1209,21 +1209,30 @@ LF は [物理行](#physical-lines) の規則で、普通の節点の行を分�
 [corpus fixture: ishikawa/div-header-ls-line-node]
 [corpus fixture: ishikawa/div-header-ps-line-node]
 
-図コメントを終える区切り文字は保ち、
-次の節点の深さによる字下げに 1 文字として数え、残りだけ補います。
-Mermaid は図コメントを終える U+2028 と U+2029 を、
-次の節点の字下げの 1 文字として数えるので、
-印字する合計は節点の深さによる字下げでなければなりません。
-合計が浅いと、節点は直前の原因の子ではなく兄弟になり、
+図コメントを終える U+2028 と U+2029 は、改行として印字します。
+コメントはそこで改行と同じに終わり、改行は目に見えます。
+区切り文字は、エディタによって隙間、記号、何もなし、のどれにも表示されます。
+mermaid.js は区切り文字を次の節点の字下げの 1 文字として数えるので、
+節点は深さによる字下げの全体で印字します。
+字下げが浅いと、節点は直前の原因の子ではなく兄弟になり、
 対象にするどの版でも図が変わります（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-LF に置き換えても木は保てますが、区切りを保ちます。
-LF のコメント終端は新しい行を始め、字下げの文字としては数えません。
+書かれた字下げを保つ図（[字下げ](#indentation)）では、
+区切り文字の代わりに空白を 1 つ置きます。
+区切り文字の後の空行は、改行で終わるコメントの後と同じく、
+1 つの空行として印字します。
+区切り文字と同じ行の後ろに、
+mermaid.js が行ごと取り除くコメント（`%%` だけのものと `%%{` で始まるものを除く
+`%%` のコメント）が続くときは、区切り文字を残します。
+mermaid.js はそのコメントを後の改行ごと取り除くので、
+次の行は区切り文字の続きになり、そこに改行を置くと、その行の字下げが変わります。
 
 [fixture: ishikawa/line-separators/lf-comment-boundary]
-[test: ishikawa: ls-comment-boundary] [test: ishikawa: kept-comment-ls-before]
-[test: ishikawa: kept-comment-ps-after]
+[test: ishikawa: ls-comment-boundary]
+[test: ishikawa: ls-comment-before-bare-comment]
+[test: ishikawa: ls-comment-before-braces-comment]
+[test: ishikawa: kept-comment-ls-before] [test: ishikawa: kept-comment-ps-after]
 [test: ishikawa: selected-comment-ls-both]
 [test: ishikawa: kept-comment-ps-wide]
 [test: ishikawa: selected-comment-ps-shallow]
@@ -1263,19 +1272,17 @@ Prettier は JavaScript と CSS のブロックコメントの中の U+2028 を�
 [corpus fixture: ishikawa/div-header-inline-comment-ps-node]
 [test: ishikawa: common-joined-terminal-spaces]
 
-最初の節点の前で、図のコメントを終える LS や PS に続く 2 つの LF は、
-書かれたまま保ちます。
-Mermaid がコメントと空行を組み合わせる読み方を保つためです。
-
 [test: ishikawa: ls-comment-two-lf-before-root]
 [test: ishikawa: ps-comment-two-lf-before-root]
+[test: ishikawa: joining-region-does-not-count-indentation]
+[test: ishikawa: leading-directive-in-joining-region]
 
 入力と出力（エスケープ表記）:
 
 ```json
 {
   "input": "ishikawa\nR\n A\n%%{}%%\u2028  B",
-  "output": "ishikawa\n  R\n    A\n      %%{}%%\u2028     B\n"
+  "output": "ishikawa\n  R\n    A\n      %%{}%%\n      B\n"
 }
 ```
 

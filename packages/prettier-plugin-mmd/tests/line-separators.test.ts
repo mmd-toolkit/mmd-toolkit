@@ -46660,10 +46660,11 @@ describe("style semicolons", () => {
 
 /**
  * An ishikawa diagram whose written indentation does not show the tree keeps
- * it for the nodes, and a node after a diagram comment that ends at a
- * U+2028 keeps the separator once, with the comment: the other lines of the
- * diagram decide whether the written indentation is kept, so that one node
- * after such a comment does not re-indent the lines before it (docs/ishikawa.md,
+ * it for the nodes, also for a node after a diagram comment that ends at a
+ * U+2028, where a line break and a space take the place of the separator and
+ * of the character that it counts as: the other lines of the diagram decide
+ * whether the written indentation is kept, so that one node after such a
+ * comment does not re-indent the lines before it (docs/ishikawa.md,
  * Indentation).
  */
 describe("an ishikawa diagram with a node after a comment that ends at a line separator", () => {
@@ -46671,7 +46672,7 @@ describe("an ishikawa diagram with a node after a comment that ends at a line se
     [
       "a comment with a `{}` after the `%%`",
       "ishikawa\nR\n  A\n B\n  C\n%%{}%%\u2028 D\n",
-      "ishikawa\nR\n  A\n B\n  C\n    %%{}%%\u2028 D\n",
+      "ishikawa\nR\n  A\n B\n  C\n    %%{}%%\n  D\n",
     ],
     [
       "a plain comment",
