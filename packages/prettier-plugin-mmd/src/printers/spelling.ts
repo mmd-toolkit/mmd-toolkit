@@ -482,9 +482,10 @@ const kanbanClosers = {
 
 /**
  * The closer of a shape of a kanban board that does not match its opener is the
- * matching one, as the examples of the pinned mermaid.js write shapes. After
- * `(-` and a text without quotes it stays, since the text takes the `-` of the
- * matching closer (docs/kanban.md, Shapes).
+ * matching one, as the examples of the pinned mermaid.js write shapes. It stays
+ * after `(-` and a text without quotes, since the text takes the `-` of the
+ * matching closer, and where the id takes the dash of the opener, as in
+ * `F-)bang(-` (docs/kanban.md, Shapes).
  */
 function findCloserRespellings(
   source: Source,

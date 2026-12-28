@@ -282,13 +282,15 @@ node and its figure are the same with the matching one, so
 the documentation of mermaid.js, which write matched shapes. The pairs are
 `S[x]`, `A(y)`, `B((z))`, `C{{q}}`, `D)w(`, `E))v((`, and the dash spellings
 `F-)bang(-` and `G(-"cloud"-)`; in `F-)bang(-` the id is `F-`, and the closer
-`(-` stays. The same holds for a shape with no id (`[S]`). After the opener
+`(-` stays. The same holds for a shape with no id (`[S]`), where the opener `-)`
+is a pair of its own with `(-`: `-)x)` is printed `-)x(-`. After the opener
 `(-`, a closer stays as written where the text is printed without quotes, as in
 `D(-x)`: such a text takes the `-` of the closer `-)` as its own.
 
 [fixture: shapes/mismatched] [fixture: shapes/matching-closer] [fixture:
-shapes/closer-after-a-dash-opener] [fixture: shapes/shape-families] [fixture:
-shapes/shape-alone] [fixture: shapes/db-shape-square] [fixture:
+shapes/closer-after-a-dash-opener] [fixture:
+shapes/closer-after-a-dash-without-id] [fixture: shapes/shape-families]
+[fixture: shapes/shape-alone] [fixture: shapes/db-shape-square] [fixture:
 shapes/db-shape-round] [fixture: shapes/db-shape-circle] [fixture:
 shapes/db-shape-hexagon] [fixture: shapes/db-shape-bang] [fixture:
 shapes/db-shape-bang-alt] [fixture: shapes/db-shape-cloud] [fixture:
@@ -1725,9 +1727,10 @@ joining the lines of a label changes the drawing.
 
 The lines of an icon are printed as one line, its words one space apart:
 `::icon(fa`, a line break, and `fa-star)` is printed `::icon(fa fa-star)`.
-mermaid.js passes no icon on to what it draws
+mermaid.js draws no icon: it hands the icon of a card to the shape
 ([`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L54-L97)),
-and every version that counts draws the two forms the same (see
+which does not draw it, and every version that counts draws the two forms the
+same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between two words, as for the runs of one line (see

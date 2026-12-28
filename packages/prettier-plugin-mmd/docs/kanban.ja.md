@@ -307,18 +307,21 @@ kanban
 ダッシュの書き方 `F-)bang(-`、`G(-"cloud"-)` です。
 `F-)bang(-` の id は `F-` で、閉じの `(-` は残します。
 id のない形（`[S]`）でも同じです。
+id がなければ、開きの `-)` は `(-` と組になり、`-)x)` は `-)x(-` と印字します。
 開きの `(-` の後では、テキストを引用符なしで印字するとき、
 `D(-x)` のように閉じを書かれたまま残します。
 引用符のないテキストは、閉じ `-)` の `-` を自分の文字として読むからです。
 
 [fixture: shapes/mismatched] [fixture: shapes/matching-closer]
-[fixture: shapes/closer-after-a-dash-opener] [fixture: shapes/shape-families]
-[fixture: shapes/shape-alone] [fixture: shapes/db-shape-square]
-[fixture: shapes/db-shape-round] [fixture: shapes/db-shape-circle]
-[fixture: shapes/db-shape-hexagon] [fixture: shapes/db-shape-bang]
-[fixture: shapes/db-shape-bang-alt] [fixture: shapes/db-shape-cloud]
-[fixture: shapes/db-shape-cloud-alt] [fixture: shapes/db-shape-mismatched]
-[fixture: shapes/lex-shape-dash-bare] [fixture: shapes/lex-shape-dash-string]
+[fixture: shapes/closer-after-a-dash-opener]
+[fixture: shapes/closer-after-a-dash-without-id]
+[fixture: shapes/shape-families] [fixture: shapes/shape-alone]
+[fixture: shapes/db-shape-square] [fixture: shapes/db-shape-round]
+[fixture: shapes/db-shape-circle] [fixture: shapes/db-shape-hexagon]
+[fixture: shapes/db-shape-bang] [fixture: shapes/db-shape-bang-alt]
+[fixture: shapes/db-shape-cloud] [fixture: shapes/db-shape-cloud-alt]
+[fixture: shapes/db-shape-mismatched] [fixture: shapes/lex-shape-dash-bare]
+[fixture: shapes/lex-shape-dash-string]
 
 カードの id と形の間の空白は残します。
 `A [x]` の id は空白を含む `A ` で、
@@ -1898,9 +1901,9 @@ kanban
 
 アイコンの行は、語を空白 1 つで区切った 1 行にします。
 `::icon(fa`、改行、`fa-star)` は `::icon(fa fa-star)` と印字します。
-mermaid.js の
+mermaid.js はアイコンを描きません。
 [`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L54-L97)
-は、描くものにアイコンを渡しません。
+はカードのアイコンを図形に渡しますが、図形はそれを描かないからです。
 対象の全版は、2 つの形を同じに描きます。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
