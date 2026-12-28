@@ -5134,7 +5134,7 @@ const titleStatementTypes = [
     header: "radar-beta",
     printedHeader: "radar-beta",
     indent: "  ",
-    statement: "axis a, b\ncurve c{1, 2}",
+    statement: "axis a, b\ncurve c {1, 2}",
     printedStatement: "  axis a, b\n  curve c {1, 2}\n",
     group: "langium",
   },

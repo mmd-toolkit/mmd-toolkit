@@ -882,12 +882,9 @@ function findTokenRespellings(
       index > headerIndex &&
       token.type !== "Directive" &&
       (token.type !== "RawText" ||
+        headerEnd === undefined ||
         (type !== "gitGraph" &&
-          !isHiddenFormOfHeaderLine(
-            source,
-            tokens[headerIndex].range[1],
-            token,
-          ))),
+          !isHiddenFormOfHeaderLine(source, headerEnd, token))),
   )
   const between = tokens.slice(headerIndex + 1, afterHeader)
   const colonIndex =
