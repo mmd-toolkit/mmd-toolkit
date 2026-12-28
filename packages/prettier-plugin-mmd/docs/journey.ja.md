@@ -365,14 +365,14 @@ mermaid.js の文書の例は、このコロンを説明に接して書きます
 空白 1 つにします（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 Db は連なりを持ちますが、mermaid.js は連なりがなくても同じタスクを描くので、
 `Make   tea: 5` は `Make tea: 5` になります。
-ディレクティブ、コメント、`;`、幅がエディタで決まるタブを含む説明は、
-書かれたままにします。
+名前の中のタブも、空白 1 つにします。
+ディレクティブかコメントを含む説明は、書かれたままにします。
 `white-space` を宣言する journey の説明もすべて、書かれたままにします。
 
 [fixture: task-data/description-runs-one-space]
 [fixture: task-data/description-runs-directive-kept]
 [fixture: task-data/description-runs-white-space-kept]
-[fixture: task-data/column-tab-in-name-kept]
+[fixture: task-data/description-runs-tab-and-semicolon-one-space]
 [fixture: statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
 
 節のどれかのタスクの名前が、コロンの前に余白（2 つ以上の空白かタブ）を持つ節は、
@@ -392,7 +392,7 @@ Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクの
 説明が `title` か `section` のタスクは、桁の対象にしません。
 `title` と `section` は、後ろに空白を足すと、その文になるためです。
 桁の対象にしないタスクの余白は、節の桁をそろえる理由になりません。
-名前にタブを含む節は、桁をそろえません。
+ディレクティブを含む名前のように、名前にタブが残る節は、桁をそろえません。
 Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節も、そろえません。
 こうした節で、桁の対象にするタスクのどれかに余白があれば、
 桁の対象にするタスクはすべて、コロンの前の空白を書かれたままにします。

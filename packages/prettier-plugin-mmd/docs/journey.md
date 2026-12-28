@@ -359,14 +359,14 @@ A run of spaces and tabs inside the description is printed as one space, as
 between two words of a text
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): the Db keeps the
 run, and mermaid.js draws the task without it, so `Make   tea: 5` is
-`Make tea: 5`. A description that holds a directive, a comment, a `;`, or a tab,
-whose width the editor decides, stays as written, and so does every description
-of a journey that declares `white-space`.
+`Make tea: 5`, and a tab in the name is one space too. A description that holds
+a directive or a comment stays as written, and so does every description of a
+journey that declares `white-space`.
 
 [fixture: task-data/description-runs-one-space] [fixture:
 task-data/description-runs-directive-kept] [fixture:
 task-data/description-runs-white-space-kept] [fixture:
-task-data/column-tab-in-name-kept] [fixture:
+task-data/description-runs-tab-and-semicolon-one-space] [fixture:
 statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
 
 Where the name of a task of a section has padding before its colon (more than
@@ -383,11 +383,11 @@ left out of the column where it runs over lines, also by a U+2028 or a U+2029,
 where a directive stands before it on its line or at the end of its description,
 and where its description is `title` or `section`, which whitespace after it
 would turn into that statement; its padding does not make the colons of its
-section be lined up. A section where a name holds a tab is not lined up, and
-neither is one where lining the colons up would make a line longer than
-`printWidth`, as in a Gantt chart: where a task of the column of such a section
-has padding, every task of that column keeps the whitespace before its colon as
-written.
+section be lined up. A section where a name keeps a tab, as one that holds a
+directive does, is not lined up, and neither is one where lining the colons up
+would make a line longer than `printWidth`, as in a Gantt chart: where a task of
+the column of such a section has padding, every task of that column keeps the
+whitespace before its colon as written.
 
 A task that is left out of the column keeps the whitespace before its colon
 where it is padding. One space there is left out, and so is one in a section

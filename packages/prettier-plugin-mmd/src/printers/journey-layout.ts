@@ -31,7 +31,7 @@ import {
 import { colonEdits } from "./colon-columns.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
-import { semicolonTailEdits } from "./text-runs.ts"
+import { semicolonTailEdits, spaceRunEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
@@ -288,14 +288,19 @@ export function layoutJourneyStatement(
     replaceInAtoms(source, atoms, titleTailEdits(source, from, titleTail))
   }
   if (statement.type === "JourneyTaskStatement") {
-    replaceInAtoms(source, atoms, [
-      ...descriptionRunEdits(source, statement),
-      ...(colons.spaces.has(statement)
-        ? colonEdits(source, statement, colons.spaces)
-        : colons.asWritten.has(statement)
-          ? []
-          : descriptionBlankEdits(source, statement)),
-    ])
+    const colonChanges = colons.spaces.has(statement)
+      ? colonEdits(source, statement, colons.spaces)
+      : colons.asWritten.has(statement)
+        ? []
+        : descriptionBlankEdits(source, statement)
+    // A run that the edits of the colon remove or replace is left to them.
+    const runs = descriptionRunEdits(source, statement).filter((run) =>
+      colonChanges.every(
+        (edit) =>
+          run.range[1] <= edit.range[0] || edit.range[1] <= run.range[0],
+      ),
+    )
+    replaceInAtoms(source, atoms, [...runs, ...colonChanges])
   }
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) atoms.push(remainder)
@@ -370,36 +375,31 @@ function descriptionBlankEdits(
 }
 
 /**
- * The edits that print each run of spaces and tabs inside the description of a
- * task as one space: mermaid.js keeps the run in the Db and draws the task
- * without it. The description stays where it holds a directive, a comment, or
- * a `;` or a tab, whose width is up to the editor, and in a journey that
- * declares `white-space` (docs/journey.md, Task
- * data).
+ * Whether the runs of spaces and tabs inside the description of a task are
+ * printed as one space: mermaid.js keeps a run in the Db and draws the task
+ * without it. They stay where the description holds a directive or a comment,
+ * and in a journey that declares `white-space` (docs/journey.md, Task data).
  */
+export function collapsesDescriptionRuns(
+  source: Source,
+  task: JourneyTaskStatement,
+): boolean {
+  const [from, to] = task.description.range
+  return (
+    settingsDeclareWhiteSpace(source) === "none" &&
+    findTriviaBetween(source, from, to + 1).length === 0
+  )
+}
+
+/** The edits of the runs inside the description of a task. */
 function descriptionRunEdits(
   source: Source,
   task: JourneyTaskStatement,
 ): TextEdit[] {
+  if (!collapsesDescriptionRuns(source, task)) return []
   const [from, to] = task.description.range
   const end = to - countDescriptionBlanks(source, task)
-  if (
-    settingsDeclareWhiteSpace(source) !== "none" ||
-    findTriviaBetween(source, from, to + 1).length > 0 ||
-    source.text.slice(from, end).includes(";") ||
-    source.text.slice(from, end).includes("\t")
-  ) {
-    return []
-  }
-  const edits: TextEdit[] = []
-  for (let position = from; position < end;) {
-    let next = position
-    while (isSpaceOrTab(source.text[next])) next++
-    if (next > position && source.text.slice(position, next) !== " ")
-      edits.push({ range: [position, next], replacement: " " })
-    position = Math.max(next, position + 1)
-  }
-  return edits
+  return spaceRunEdits(source, from, end)
 }
 
 /** The gap rules of a statement, by the start of the atom after the gap. */

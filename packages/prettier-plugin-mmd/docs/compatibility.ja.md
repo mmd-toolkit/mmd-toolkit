@@ -9810,6 +9810,12 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字し、
 C4 図のタイトルと説明も同じです。
 timeline の event、state の説明、Gantt 図のタスクの名前は、
 末尾の空白とタブだけが違うときに、書かれた方を採ります。
+`tests/text-run-margins.ts` の `textRunDbForFormattingComparison` は、
+テキストが失う空白の連なりも戻します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+timeline の区切りと event では、文字が残るとき、両端の空白とタブも戻します。
 ほかの違いは、セクション名、目盛りの間隔、今日のマーカーの違いも含めて、
 失敗とします。
 固定している mermaid.js の版を上げるときは、
@@ -10067,7 +10073,8 @@ ER 図の属性の型、sequence 図のテキスト（メッセージ、ノー�
 `as` の後の説明。mermaid.js が折り返すものの、タブだけの連なりは、
 下で定めるとおり書かれたまま残します）、C4 図の引数のうち label、technology、
 type、description、Cynefin 図の項目と遷移のラベル、gitGraph の tag、
-ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフィールドと、
+ユーザージャーニーのタスク名、timeline の区切りと event、ishikawa 図のリテラル、
+packet 図の、位置を 1 つだけ書いたフィールドと、
 両端が同じで間が空白と `-` だけの範囲（位置だけに印字する
 `0-0`）で書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
 Wardley マップのリンク、treemap の名前、
@@ -10569,8 +10576,12 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   そのときの印字は、このリストの後の最初の表のとおりです。
   テキストの先頭のディレクティブも、そのような印ではありません。
   そのときの印字は、このリストの後の 2 番目の表のとおりです。
+  ユーザージャーニーのタスク名と timeline の区切りと event は、
+  U+2028 か U+2029 の横の連なりがなくても同じに描かれるので、
+  そこは空白 1 つで印字します。
 
   [fixture: pie/directives-and-semicolons/global-value]
+  [test: a run beside U+2028 in the name of a task of a user journey]
   [test: runs beside the `@` of a link with a U+2028 in its URL]
   [test: runs beside the `@` of a link with a U+2029 in its URL]
   [test: runs outside the strings of a links statement with a U+2028 in a string]
@@ -11217,6 +11228,17 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   その図種で対象にするどの版でも、
   図は同じでした（詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
   を参照）。
+
+  自身の `{ … }` の外にある `themeCSS` の宣言も、図の規則に直接あります。
+  mermaid.js は `themeCSS` をその規則の中に書くからです。
+  `themeCSS: "white-space: pre"` がそうです。
+  ユーザージャーニーのタスク名は、この宣言でも空白の連なりを残します。
+  詳しくは [タスクのデータ](./journey.ja.md#タスクのデータ)を参照してください。
+
+  [fixture: gantt/titles-and-sections/white-space-theme-css-selectorless-runs-kept]
+  [fixture: pie/title/white-space-theme-css-selectorless-runs-kept]
+  [fixture: ishikawa/node-text/white-space-theme-css-selectorless-runs-kept]
+  [fixture: journey/task-data/description-runs-white-space-selectorless-kept]
 
   図の規則に直接ある宣言は、
   図からそのプロパティを受け継ぐテキストにだけ届きます。

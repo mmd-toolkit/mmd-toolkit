@@ -396,12 +396,23 @@ mermaid.js は取り除く空白を Db に持ちますが、
 Prettier は空白を 1
 つ印字します（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 `a :   e   : f` は `a : e : f` になります。
-ディレクティブ、コメント、`;` を含むテキストは、書かれたままにします。
-宣言された `white-space` が届くテキストも、書かれたままにします。
-同じ section の別の行の `:` と同じ列に `:` を置く空白は、残します。
-別の行の何番目の `:` でもかまいません。
-書かれたままにする行の `:` も、相手に含めます。
-書き手が、それで `:` をそろえているからです。
+ディレクティブかコメントを含むテキストは、空白を書かれたままにします。
+宣言された `white-space` が届くテキストも、同じです。
+どちらも、`:` の前の空白 1 つは足します。
+`;` が行の終わりを決めるために書かれたまま印字する行のテキストも、同じです。
+同じ section の 2 つ以上の行で `:` が同じ位置に並び、
+そのどれかの `:` の前に空白が 2 つ以上書かれていれば、
+その位置を列とみなして保ちます。
+書き手が、空白で `:` をそろえているからです。
+並んでいる `:` は、空白 1 つのものも含めて、その位置に置きます。
+手前のテキストが詰まって短くなった分は、`:` の前に足します。
+手前のテキストが広がって、その位置に置けない `:` は、列に数えません。
+`:` の位置は、書かれた行の、空白とタブでない最初の文字から数えた幅です。
+ディレクティブは書かれたとおりの幅で数え、全角の文字は 2、タブは 1 と数えます。
+1 行の `:` は、左から順に置きます。
+列を読むのは、文が始まる行だけです。
+見出しと同じ行と、前の行につながる行では、読みません。
+ほかの `:` の前の空白は 1 つです。
 これは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 詳しくは、
@@ -462,11 +473,17 @@ event の行の最後のディレクティブの後の空白とタブの除去�
 [fixture: periods-and-events/text-runs-one-space]
 [fixture: periods-and-events/colon-padding-shared-column-kept]
 [fixture: periods-and-events/text-runs-directive-kept]
-[fixture: periods-and-events/text-runs-semicolon-kept]
+[fixture: periods-and-events/text-runs-semicolon-one-space]
 [fixture: periods-and-events/text-runs-white-space-kept] [fixture:
 periods-and-events/continuation-under-a-shortened-period] [fixture:
 periods-and-events/colon-column-of-a-kept-line] [fixture:
 periods-and-events/colon-column-of-another-colon]
+[fixture: periods-and-events/colon-column-kept-for-every-member]
+[fixture: periods-and-events/colon-column-without-a-colon-that-cannot-be-put-in-it]
+[fixture: periods-and-events/colon-column-after-wide-characters]
+[fixture: periods-and-events/colon-column-after-a-directive]
+[fixture: periods-and-events/colon-column-behind-a-shortened-text]
+[fixture: periods-and-events/colon-column-of-a-joined-line-not-read]
 
 [fixture: periods-and-events/colon-inside-event]
 [fixture: periods-and-events/special-characters-in-events]
@@ -1519,7 +1536,6 @@ Prettier は、キーワードとその値の間に、空白 1 つを置き、
 行をつなぐときのこれらの隙間は、空白とタブについて、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 キーと event の `:` の後ろの空白 1 つは、改行についても、規則 1 が与えます。
-event の区切りより後ろのテキストは変えません。
 テキストは `:` の行に移ります。
 行頭の空白とタブは描かれないので、
 除きます（[period と event](#period-と-event)を参照）。

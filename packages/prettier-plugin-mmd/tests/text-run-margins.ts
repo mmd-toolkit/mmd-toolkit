@@ -209,7 +209,9 @@ export function textRunDbForFormattingComparison(
     if (
       diagramType === "timeline" &&
       timelineLabelPaths.has(withoutRepeats(path)) &&
-      withoutRuns(printed) === printed &&
+      // The blanks at the end of a period can put its colon in a column.
+      withoutRuns(withoutBlanks(printed)) === withoutBlanks(printed) &&
+      withoutBlanks(printed) !== "" &&
       withoutBlanks(withoutRuns(written)) === withoutBlanks(printed)
     )
       return written

@@ -300,20 +300,23 @@ export function readColonRow<Statement extends Task>(
   const name = printedName(source, from, nameEnd, indentWidth, options.tabWidth)
   // The colon stands after the last line of the name.
   const lastLine = name[name.length - 1].slice(indentWidth)
-  const nameWidth = util.getStringWidth(names.printed?.(lastLine) ?? lastLine)
+  const printedLastLine = names.printed?.(lastLine) ?? lastLine
+  const nameWidth = util.getStringWidth(printedLastLine)
   const staysAsWritten = stays.verbatim.has(lineStartOf(source, task.range[0]))
   return {
     task,
     nameWidth,
     column: nameWidth + padding.length,
     padded: padding !== "" && padding !== " ",
-    holdsTab: name.some((line) => line.includes("\t")),
+    holdsTab: name.some((line) =>
+      (names.printed?.(line) ?? line).includes("\t"),
+    ),
     // The line that the block prints, with whatever it puts after the data,
     // from the colon on.
     widthFromColon: widthFromColonOfLine(
       printedLine,
       name.length,
-      name[name.length - 1],
+      printedLastLine,
       options,
     ),
     staysAsWritten,

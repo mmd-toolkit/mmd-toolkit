@@ -11,6 +11,7 @@ import {
 import type { KeptLines } from "./kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
+import { collapsesDescriptionRuns } from "./journey-layout.ts"
 import type { Source } from "./source.ts"
 import { isSpaceOrTab } from "./source.ts"
 import { collapseRuns } from "./text-runs.ts"
@@ -120,7 +121,6 @@ function findSections(
   lineOf: (task: JourneyTaskStatement) => Doc | undefined,
 ): ColonRow<JourneyTaskStatement>[][] {
   const sections: ColonRow<JourneyTaskStatement>[][] = [[]]
-  const declaresWhiteSpace = settingsDeclareWhiteSpace(source) !== "none"
   for (const statement of statements) {
     if (statement.type === "JourneySectionStatement") sections.push([])
     else if (
@@ -141,14 +141,10 @@ function findSections(
             keywordsThatTakeText.has(
               toAsciiLowerCase(source.text.slice(from, to)),
             ),
-          // The width of the name as printed (see `descriptionRunEdits`).
-          printed: (name) =>
-            declaresWhiteSpace ||
-            name.includes("%%") ||
-            name.includes(";") ||
-            name.includes("\t")
-              ? name
-              : collapseRuns(name),
+          // The name as printed (see `collapsesDescriptionRuns`).
+          printed: collapsesDescriptionRuns(source, statement)
+            ? collapseRuns
+            : undefined,
         },
         lineOf,
       )

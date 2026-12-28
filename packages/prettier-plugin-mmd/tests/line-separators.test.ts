@@ -8966,6 +8966,11 @@ const timelineLineSeparatorExamples: readonly (readonly [
     "timeline\n  2020 : e \u2029\n",
   ],
   [
+    "a run beside U+2028 in the name of a task of a user journey",
+    "journey\nA  \u2028B: 5\n",
+    "journey\n  A \u2028B: 5\n",
+  ],
+  [
     "U+2028 at the end of the last event of a line after one space of a run",
     "timeline\n2020 : e  \u2028  \n",
     "timeline\n  2020 : e \u2028\n",

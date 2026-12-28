@@ -383,11 +383,21 @@ text without it (see
 [Timeline lines that the whitespace decides](./compatibility.md#timeline-lines-that-the-whitespace-decides)),
 and between two words Prettier prints one space
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): `a :   e   : f` is
-`a : e : f`. A text that holds a directive, a comment, or a `;`, and one that a
-declared `white-space` reaches, stays as written. Blanks before a colon that put
-it in the column of a colon of another line of the same section, whichever colon
-of that line, also of a line that stays as written, stay, since the author lines
-the colons up with them, a form decided under
+`a : e : f`. A text that holds a directive or a comment, and one that a declared
+`white-space` reaches, keeps its whitespace as written (the space before its
+colon is still added), and so does every text of a line that is printed as
+written because a `;` decides its end. Where two or more lines of a section have
+a colon in one column, and more than one blank is written before one of these
+colons, the column is kept, since the author lines the colons up with the
+blanks: each of these colons is put in it, also one with one blank, and the
+blanks that a shortened text before it leaves are added before it. A colon that
+cannot be put in the column, since the text before it takes more room as
+printed, is not counted. The column of a colon is its place in the line as
+written, from the first character that is no space or tab: a directive counts as
+it is written, a wide character as two columns, and a tab as one. The colons of
+a line are placed from left to right. A column is read in the lines that a
+statement starts: not on the line of the header, and not in a line that joins
+the one before it. Every other colon gets one blank. It is a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
 so do blanks that hold a tab, whose width the editor decides. Without event text
@@ -438,11 +448,17 @@ the colons that no whitespace follows.
 [fixture: periods-and-events/text-runs-one-space] [fixture:
 periods-and-events/colon-padding-shared-column-kept] [fixture:
 periods-and-events/text-runs-directive-kept] [fixture:
-periods-and-events/text-runs-semicolon-kept] [fixture:
+periods-and-events/text-runs-semicolon-one-space] [fixture:
 periods-and-events/text-runs-white-space-kept] [fixture:
 periods-and-events/continuation-under-a-shortened-period] [fixture:
 periods-and-events/colon-column-of-a-kept-line] [fixture:
-periods-and-events/colon-column-of-another-colon]
+periods-and-events/colon-column-of-another-colon] [fixture:
+periods-and-events/colon-column-kept-for-every-member] [fixture:
+periods-and-events/colon-column-without-a-colon-that-cannot-be-put-in-it]
+[fixture: periods-and-events/colon-column-after-wide-characters] [fixture:
+periods-and-events/colon-column-after-a-directive] [fixture:
+periods-and-events/colon-column-behind-a-shortened-text] [fixture:
+periods-and-events/colon-column-of-a-joined-line-not-read]
 
 [fixture: periods-and-events/colon-inside-event] [fixture:
 periods-and-events/special-characters-in-events]
@@ -1472,9 +1488,8 @@ Prettier puts one space between a keyword and what it takes, and none before and
 one after a key's colon.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives those gaps for
 spaces and tabs when these lines join, and the one space after the colon of a
-key and after an event colon for line breaks too, leaving the event text beyond
-its separator unchanged. The text then goes to the line of the colon, without
-the spaces and tabs at its start, which are not drawn (see
+key and after an event colon for line breaks too. The text then goes to the line
+of the colon, without the spaces and tabs at its start, which are not drawn (see
 [Periods and events](#periods-and-events)).
 
 [fixture: multi-line-statements/value-on-next-line-joined] [fixture:

@@ -9682,10 +9682,14 @@ title, a date format, or an axis format that differs from the written one only
 by the spaces and tabs at its ends takes the written text, and so does the title
 and the description of a C4 diagram; an event of a timeline, a description of a
 state, and the name of a task of a Gantt chart, only by the spaces and tabs at
-their end. Any other difference, among them one in the name of a section, in a
-tick interval, or in a today marker, fails. When the pinned mermaid.js is
-updated, draw both texts of each kind again and compare the SVG and the pixels
-before the exception stays.
+their end. `textRunDbForFormattingComparison` in `tests/text-run-margins.ts`
+also restores the runs that the texts lose (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and, in a period and an event of a timeline that keeps a character, the spaces
+and tabs at its ends. Any other difference, among them one in the name of a
+section, in a tick interval, or in a today marker, fails. When the pinned
+mermaid.js is updated, draw both texts of each kind again and compare the SVG
+and the pixels before the exception stays.
 
 ### Directives that hold a line break or a semicolon
 
@@ -9955,7 +9959,8 @@ messages, notes, blocks, boxes, and descriptions after `as`; a run of tabs alone
 in one that mermaid.js wraps stays as written, as defined below), the labels,
 technologies, types, and descriptions among the arguments of a C4 diagram, the
 items and the labels of the transitions of a Cynefin diagram, the tags of a
-gitGraph, the literals of an ishikawa diagram, the labels of the fields of a
+gitGraph, the names of the tasks of a user journey, the periods and events of a
+timeline, the literals of an ishikawa diagram, the labels of the fields of a
 packet diagram that are written with a single position or with a range whose two
 ends are the same and that has only whitespace and the `-` between them (`0-0`,
 which is printed as the position alone), the labels of the `set` and `union`
@@ -10470,15 +10475,19 @@ These stay as written:
   nor is a comment or the text of a `%%` that ends the text, for which the first
   table after this list gives what is printed, nor a directive at the start of
   the text, for which the second table after this list gives what is printed.
+  The names of the tasks of a user journey and the periods and events of a
+  timeline are drawn the same without a run beside a U+2028 or U+2029, and are
+  printed with one space there.
 
-  [fixture: pie/directives-and-semicolons/global-value] [test: runs beside the
-  `@` of a link with a U+2028 in its URL] [test: runs beside the `@` of a link
-  with a U+2029 in its URL] [test: runs outside the strings of a links statement
-  with a U+2028 in a string] [test: runs outside the strings of a properties
+  [fixture: pie/directives-and-semicolons/global-value] [test: a run beside
+  U+2028 in the name of a task of a user journey] [test: runs beside the `@` of
+  a link with a U+2028 in its URL] [test: runs beside the `@` of a link with a
+  U+2029 in its URL] [test: runs outside the strings of a links statement with a
+  U+2028 in a string] [test: runs outside the strings of a properties statement
+  with a U+2029 in a string] [test: runs outside the strings of a links
   statement with a U+2029 in a string] [test: runs outside the strings of a
-  links statement with a U+2029 in a string] [test: runs outside the strings of
-  a properties statement with a U+2028 in a string] [test: runs inside the text
-  of a details statement with a U+2028 in it] [test: runs inside the text of a
+  properties statement with a U+2028 in a string] [test: runs inside the text of
+  a details statement with a U+2028 in it] [test: runs inside the text of a
   details statement with a U+2029 in it]
 
 - The name and the URL of a `link` of a sequence diagram, and the strings of the
@@ -11140,6 +11149,18 @@ These stay as written:
   ishikawa diagram, and an architecture diagram, in every version that counts
   for the type (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+
+  A declaration of `themeCSS` that stands outside every `{ … }` of its own
+  stands directly in the rule of the figure too, since mermaid.js writes
+  `themeCSS` into that rule: `themeCSS: "white-space: pre"` is one. The names of
+  the tasks of a user journey keep their runs under it too (see
+  [Task data](./journey.md#task-data)).
+
+  [fixture:
+  gantt/titles-and-sections/white-space-theme-css-selectorless-runs-kept]
+  [fixture: pie/title/white-space-theme-css-selectorless-runs-kept] [fixture:
+  ishikawa/node-text/white-space-theme-css-selectorless-runs-kept] [fixture:
+  journey/task-data/description-runs-white-space-selectorless-kept]
 
   A declaration that stands directly in the rule of the figure reaches only the
   texts that inherit the property from it, and not a text that mermaid.js gives

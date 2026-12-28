@@ -3022,7 +3022,7 @@ const journeyTaskColonExamples: readonly (readonly [string, string, string])[] =
     [
       "a tab, a no-break space, and a space before the first colon of a task of a user journey",
       "journey\nsection S\nMake tea\t\u00a0 : 5: Me\n",
-      "journey\n  section S\n    Make tea\t\u00a0 : 5: Me\n",
+      "journey\n  section S\n    Make tea \u00a0 : 5: Me\n",
     ],
   ]
 
