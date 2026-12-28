@@ -490,9 +490,14 @@ packet
 コロンは語に接し、両端の空白を除いた非空値の前を空白1個にします。
 空値はコロンまでです。
 内部文字列とコメントの接触を変えず、外側の空白を統一するためです。
-ただし、`accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字します。
+ただし、`accDescr` と `accTitle` の値の中の空白とタブの連なりは、
+空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` の連なりは書かれたまま残します。
+ただし、`accTitle` の単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
+
+[fixture: packet/accessibility-lines/acc-title-single-tab-kept]
+
 `accTitle` と `accDescr` の行は、図に 1 つの題や説明を与えるため、
 コロンはキーのコロンです。
 空白とタブについて、語に接するコロンと、非空値の前の空白 1 つは、
@@ -529,7 +534,7 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 
 ```mmd
 packet
-  accTitle: Access  words
+  accTitle: Access words
   accDescr: Details words
 ```
 

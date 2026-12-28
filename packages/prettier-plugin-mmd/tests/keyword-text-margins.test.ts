@@ -27,6 +27,11 @@ const restored: readonly DbPair[] = [
     after: { dateFormat: "YYYY-MM-DD", axisFormat: "%Y" },
   },
   {
+    name: "the whitespace at both ends of a today marker",
+    before: { todayMarker: "  stroke:#0f0  " },
+    after: { todayMarker: "stroke:#0f0" },
+  },
+  {
     name: "the whitespace at the start of a title that a directive had split",
     before: { title: "    Z" },
     after: { title: "  Z" },
@@ -153,6 +158,16 @@ const kept: readonly DbPair[] = [
     name: "the whitespace at the end of a today marker, which is another marker",
     before: { todayMarker: "off  " },
     after: { todayMarker: "off" },
+  },
+  {
+    name: "the whitespace of a blank today marker, which is printed as written",
+    before: { todayMarker: "  " },
+    after: { todayMarker: " " },
+  },
+  {
+    name: "the whitespace at the end of a date format of D, which is another format",
+    before: { dateFormat: "D " },
+    after: { dateFormat: "D" },
   },
   {
     name: "the whitespace before a text that is no keyword text",

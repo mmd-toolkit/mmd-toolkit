@@ -1776,7 +1776,12 @@ title Topic words
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`accTitle:` の値の中の連なりは、書かれたまま残します。
+`accTitle:` の値の中の連なりも空白 1 つにしますが、
+単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
+
+[fixture: treemap/accessibility-lines/acc-title-single-tab-kept]
+
 コロン後の波括弧は行の文字として残します。
 同じ読みのこの外側の空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 空白とタブについて与える、キーのコロンの形と、行末に空白とタブを置かない形です。
@@ -1838,7 +1843,7 @@ Prettier がブロックの中の行を印字する形です。
 
 ```mmd
 treemap
-accTitle: Access  words
+accTitle: Access words
 ```
 
 ### Description blocks

@@ -50,7 +50,12 @@ import {
   wardleySuffixes,
 } from "./wardley-layout.ts"
 import type { FlatHiddenStatement } from "./wardley-layout.ts"
-import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
+import {
+  findQuadrantKeptLines,
+  findQuadrantWordEnd,
+  isBlankAtWordEnd,
+  isTextBeforeLoneArrow,
+} from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
 import {
@@ -2479,6 +2484,8 @@ function respell(
   // Where the string ends: the label of a name that a space and a bracket
   // follow holds that space, which the printer drops (the tail of the string).
   let stringEnd = item.range[1]
+  // Where the text ends for what decides the string.
+  let readEnd = end
   // Whether the string holds directives that the text read leaves out; the
   // text is then printed as written (docs/requirement.md, Directives).
   let holdsDirective = false
@@ -2506,8 +2513,17 @@ function respell(
           written =
             token.value + withoutDroppedTail(source, token.range[1], end)
       }
-      const closing = written.lastIndexOf(written[0])
-      const tail = written.slice(closing + 1)
+      // What a quadrant chart leaves out at the end of a text is no part of
+      // the string (docs/quadrant.md, Line separators).
+      if (
+        node.type.startsWith("Quadrant") &&
+        !isTextBeforeLoneArrow(node, start)
+      )
+        readEnd = findQuadrantWordEnd(source, start, end)
+      const closing = written.slice(0, readEnd - start).lastIndexOf(written[0])
+      const tail =
+        written.slice(closing + 1, readEnd - start) +
+        withoutClosedDirectives(source, readEnd, end)
       const inner = written.slice(1, closing)
       const read =
         (node.type.startsWith("Requirement") ||
@@ -2533,6 +2549,10 @@ function respell(
         !(
           isPartly ||
           [...tail].every(isSpaceOrTab) ||
+          // The characters that the printer leaves out at the end of a text
+          // (docs/quadrant.md, Line separators).
+          (node.type.startsWith("Quadrant") &&
+            [...tail].every(isBlankAtWordEnd)) ||
           printsSeparatorGapAsSpaces(source, start + closing + 1, end)
         ) ||
         content !== read + tail
@@ -2554,7 +2574,7 @@ function respell(
   }
   // The printer writes the runs of spaces and tabs of some texts as one space,
   // and the second formatting reads the text that the first one wrote.
-  const runs = findRunsForm(source, item.range[0], item.range[1])
+  const runs = findRunsForm(source, item.range[0], readEnd)
   // A tab that the printer keeps is judged as written, so that it keeps the
   // quotes where no marks stand round the text.
   const readsAsWritten =

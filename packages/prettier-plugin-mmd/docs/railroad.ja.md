@@ -1392,9 +1392,14 @@ railroad-peg-beta
 コロンをキーワードに付け、非空値の前を通常の空白1つにします。
 空値はコロンで終えます。
 外端の空白だけを除き、内部の文字と括弧に見える行の値は保ちます。
-ただし、`accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字します。
+ただし、`accDescr` と `accTitle` の値の中の空白とタブの連なりは、
+空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` の連なりは書かれたまま残します。
+ただし、`accTitle` の単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
+
+[fixture: railroad/accessibility-lines/acc-title-single-tab-kept]
+
 次行の値は join しません。
 `accTitle:`、改行、
 `r=terminal("x");` を `accTitle: r=terminal("x");` とつなぐと、

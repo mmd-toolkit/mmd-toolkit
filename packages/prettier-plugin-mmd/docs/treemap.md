@@ -1654,19 +1654,24 @@ title Topic words
 Use the shared `accTitle: value` and `accDescr: value` layout: colon touching
 the keyword, one space before a trimmed nonempty value, and no space after an
 empty colon. Keep internal text, except that a run of spaces and tabs inside an
-`accDescr:` value is printed as one space (see
+`accDescr:` or `accTitle:` value is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while the runs inside an `accTitle:` value stay as written; braces after a colon
-remain line text. [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives these equivalent outer gaps for spaces and tabs: those of the colon of a
-key, and none at the end of a line. Trivia retains boundaries and no next-line
-value is joined. An accessibility value ends at a line terminator or at the
-first `%%`, so a statement on the next line is not part of it: mermaid.js reads
-`accTitle:` followed by a leaf line as an empty title and a separate leaf.
-Joining the leaf to the value changes the accessible text, so the line boundary
-stays. Where only directives follow the text of the value, they are printed with
-one space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out (see
+but a tab that stands alone in an `accTitle:` value stays, since the tooltip
+shows it, except before a directive that a U+2028 or a U+2029 cuts; braces after
+a colon remain line text.
+
+[fixture: treemap/accessibility-lines/acc-title-single-tab-kept]
+
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
+equivalent outer gaps for spaces and tabs: those of the colon of a key, and none
+at the end of a line. Trivia retains boundaries and no next-line value is
+joined. An accessibility value ends at a line terminator or at the first `%%`,
+so a statement on the next line is not part of it: mermaid.js reads `accTitle:`
+followed by a leaf line as an empty title and a separate leaf. Joining the leaf
+to the value changes the accessible text, so the line boundary stays. Where only
+directives follow the text of the value, they are printed with one space before
+each that has spaces or tabs before it, and the spaces and tabs after the last
+one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
@@ -1714,7 +1719,7 @@ Output
 
 ```mmd
 treemap
-accTitle: Access  words
+accTitle: Access words
 ```
 
 ### Description blocks

@@ -4,6 +4,7 @@ import type {
   QuadrantClassDefStatement,
   QuadrantPointStatement,
   QuadrantStatement,
+  Range,
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
@@ -24,10 +25,18 @@ import {
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import {
+  findQuadrantKeptLines,
+  findQuadrantWordEnd,
+  isBlankAtWordEnd,
+  isTextBeforeLoneArrow,
+} from "./quadrant-kept-lines.ts"
 import { writtenWithRespellings } from "./spelling.ts"
+import { collapseTextAtoms } from "./text-runs.ts"
 import {
   findStructuralToken,
   findTriviaBetween,
+  findDirectiveEndingAt,
   findTokensBetween,
   isStructural,
   isWhitespace,
@@ -104,9 +113,16 @@ export function layoutQuadrantStatement(
       ? statement.styles.map((style) => style.range[0])
       : [],
   )
-  const styledAtoms = atoms.map((atom) =>
-    styleStarts.has(atom.start) ? formatStyleAtom(source, atom) : atom,
-  )
+  const words = wordStarts(statement)
+  const styledAtoms = atoms.map((atom) => {
+    if (styleStarts.has(atom.start)) return formatStyleAtom(source, atom)
+    if (!words.has(atom.start)) return atom
+    return formatWordsAtom(
+      source,
+      atom,
+      isTextBeforeLoneArrow(statement, atom.start),
+    )
+  })
   return {
     atoms: keepFirstGapLineTails(source, styledAtoms, (from, to) =>
       gapKeepsLineBreak(source, keptBreaks, from, to),
@@ -115,6 +131,106 @@ export function layoutQuadrantStatement(
     outdented: new Set(),
     lineBreaks: "joined",
   }
+}
+
+/** The starts of the texts and the names of a statement. */
+function wordStarts(statement: QuadrantStatement): ReadonlySet<number> {
+  switch (statement.type) {
+    case "QuadrantAxisStatement":
+      return new Set(
+        [statement.start, statement.end].flatMap((node) =>
+          node === null ? [] : [node.range[0]],
+        ),
+      )
+    case "QuadrantPointStatement":
+      return new Set([statement.name.range[0]])
+    case "QuadrantQuadrantStatement":
+      return new Set([statement.text.range[0]])
+    default:
+      return new Set()
+  }
+}
+
+/**
+ * A text or a name without the characters at its ends that draw nothing. One
+ * that is nothing but them stays, and so does the start of one that goes on
+ * with a `-` after them. A directive that only such characters part from an end
+ * stands apart from what is left. With `keepsEnd`, the end stays. Whether the
+ * runs of what is left are one space is read without what is left out, as the
+ * next formatting reads it.
+ */
+function formatWordsAtom(source: Source, atom: Atom, keepsEnd: boolean): Atom {
+  const ranges = findPrintedWordRanges(source, atom.start, atom.end, keepsEnd)
+  if (ranges === null) return atom
+  const { leading, word, trailing } = ranges
+  const parts = [...leading, word, ...trailing]
+  const [text] = collapseTextAtoms(source, [{ start: word[0], end: word[1] }])
+  // A directive before the atom stays apart from it.
+  const followsDirective =
+    parts[0][0] > atom.start &&
+    findDirectiveEndingAt(source, atom.start) !== undefined
+  if (
+    !followsDirective &&
+    parts.length === 1 &&
+    word[0] === atom.start &&
+    word[1] === atom.end
+  ) {
+    return atom
+  }
+  return {
+    ...atom,
+    doc: [
+      followsDirective ? " " : "",
+      ...parts.map((part, index) => {
+        const printed =
+          part === word && text.doc !== undefined
+            ? text.doc
+            : writtenWithRespellings(source, part[0], part[1])
+        if (index === 0) return printed
+        // A directive that the word follows is not touched by it.
+        const spaced = part === word || part[0] > parts[index - 1][1] ? " " : ""
+        return [spaced, printed]
+      }),
+    ],
+  }
+}
+
+/** A text or a name split into what is printed of it. */
+interface PrintedWordRanges {
+  readonly leading: readonly Range[]
+  readonly word: Range
+  readonly trailing: readonly Range[]
+}
+
+/**
+ * What is printed of the text or the name from `from` to `to`
+ * (`formatWordsAtom`), or `null` where it is printed as written.
+ */
+function findPrintedWordRanges(
+  source: Source,
+  from: number,
+  to: number,
+  keepsEnd: boolean,
+): PrintedWordRanges | null {
+  const leading: Range[] = []
+  const trailing: Range[] = []
+  let start = from
+  for (;;) {
+    while (start < to && isBlankAtWordEnd(source.text[start])) start++
+    const trivia = findTriviaBetween(source, start, start + 1).at(0)
+    if (trivia?.type !== "Directive" || trivia.range[0] !== start) break
+    leading.push(trivia.range)
+    start = trivia.range[1]
+  }
+  // A text and a name start with a word, so a `-` cannot come to their start:
+  // what stands before it stays.
+  if (start > from && source.text[start] === "-") {
+    leading.length = 0
+    start = from
+  }
+  const end = keepsEnd ? to : findQuadrantWordEnd(source, start, to, trailing)
+  if (start >= end) return null
+  return { leading, word: [start, end], trailing }
 }
 
 /**
@@ -298,7 +414,38 @@ function addStyleRules(
   }
 }
 
-/** Where the printed text of a statement ends: at its last token. */
-export function findQuadrantPrintedEnd(statement: QuadrantStatement): number {
-  return statement.range[1]
+/**
+ * Where the printed text of a statement ends: at its last token, or, where
+ * that is a text whose end is not printed (`formatWordsAtom`), at the end of
+ * what is printed of it, so that what follows is printed as after the text.
+ * On a kept line, what follows the last token is printed as written.
+ */
+export function findQuadrantPrintedEnd(
+  source: Source,
+  statement: QuadrantStatement,
+): number {
+  const [start, end] = statement.range
+  const word =
+    statement.type === "QuadrantQuadrantStatement"
+      ? statement.text
+      : statement.type === "QuadrantAxisStatement"
+        ? (statement.end ?? statement.start)
+        : null
+  if (
+    word?.range[1] !== end ||
+    spansKeptBreaks(source, findKeptBreaks(source, start, end), start, end) ||
+    isOnQuadrantKeptLine(source, end - 1)
+  ) {
+    return end
+  }
+  const ranges = findPrintedWordRanges(source, word.range[0], end, false)
+  if (ranges === null) return end
+  return (ranges.trailing.at(-1) ?? ranges.word)[1]
+}
+
+/** Whether the line that holds `offset` keeps its statements together. */
+function isOnQuadrantKeptLine(source: Source, offset: number): boolean {
+  const { joined, verbatim } = findQuadrantKeptLines(source)
+  const line = lineStartOf(source, offset)
+  return joined.has(line) || verbatim.has(line)
 }
