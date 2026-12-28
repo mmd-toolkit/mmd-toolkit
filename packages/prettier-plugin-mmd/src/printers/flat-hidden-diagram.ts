@@ -214,29 +214,27 @@ export function createFlatHiddenDiagramPrinter<
       firstItem === undefined
         ? undefined
         : findLeftOutColonBefore(source, firstItem)
-    // A `;` keeps no statement on the line of the header (docs/compatibility.md,
-    // Lines that hold a `;`).
+    // A `;` changes nothing in how the line of the header is broken
+    // (docs/compatibility.md, Lines that hold a `;`).
     const headerLine = lineStartOf(source, headerTextEnd)
-    const headerBreaks =
+    // A description block on the line of a statement that moves below the
+    // header keeps nothing of the header as written, so the `:` of a header
+    // that is split is decided without it.
+    const splitSource = withoutVerbatimLine(source, headerLine)
+    const splitColon =
       firstItem === undefined
-        ? []
-        : findHeaderBreaks(
-            source,
-            [first.end, headerTextEnd],
-            firstItem.range[0],
-          )
+        ? undefined
+        : findLeftOutColonBefore(splitSource, firstItem)
     const splitsHeaderLine =
       firstItem !== undefined &&
+      source.keepsHeaderLineWhole !== true &&
       !spansLines(source, headerTextEnd, firstItem.range[0]) &&
-      headerBreaks.length > 0 &&
       findLinesWithOwnSemicolons(source).has(headerLine) &&
       !withHiddenFormLines(source, new Set(), allHidden).has(headerLine) &&
-      !breaksChangeIgnoredSemicolons(
-        source,
-        headerLine,
-        colon?.offset,
-        headerBreaks,
-      ) &&
+      !breaksChangeIgnoredSemicolons(source, headerLine, splitColon?.offset, [
+        headerTextEnd,
+        firstItem.range[0],
+      ]) &&
       layouts.keepsHeaderLine?.(source, diagram) !== true
     const block = printBody(
       items,
@@ -250,13 +248,14 @@ export function createFlatHiddenDiagramPrinter<
     // written for a later line of it that is kept as written, the line of the
     // header is one of those lines, which decides its `:`
     // (docs/compatibility.md, The colon after a header).
-    const headerSource =
-      colon !== undefined &&
-      holdsVerbatimDescriptionLine(
-        source,
-        colon.offset,
-        block.openingStretchAsWrittenEnd,
-      )
+    const headerSource = splitsHeaderLine
+      ? splitSource
+      : colon !== undefined &&
+          holdsVerbatimDescriptionLine(
+            source,
+            colon.offset,
+            block.openingStretchAsWrittenEnd,
+          )
         ? withVerbatimLine(source, lineStartOf(source, colon.offset))
         : source
     const printedColon =
@@ -294,7 +293,8 @@ export function createFlatHiddenDiagramPrinter<
     // Keeping the line lets the ordinary spelling and body paths retain the
     // colon together (docs/compatibility.md, The colon after a header). Where
     // the statement moves to the next line, a directive that is not closed
-    // takes the line break.
+    // takes the line break. A line with a `;` is then not split either, as a
+    // line without one is not.
     if (
       printedColon !== undefined &&
       isAfterUnclosedDirective(source, printedColon.offset) &&
@@ -306,12 +306,10 @@ export function createFlatHiddenDiagramPrinter<
             [first.start, first.end],
           ))
     )
-      return print(
-        path,
-        options,
-        _print,
-        withVerbatimLine(source, lineStartOf(source, printedColon.offset)),
-      )
+      return print(path, options, _print, {
+        ...withVerbatimLine(source, lineStartOf(source, printedColon.offset)),
+        keepsHeaderLineWhole: true,
+      })
     // Where the first statement stays on the line of the header and nothing
     // but directives stands between it and a `:` that is left out, the header
     // word and the statement must stay apart once mermaid.js removes the
@@ -607,10 +605,7 @@ export function createFlatHiddenDiagramPrinter<
           inlineGapBefore,
           holdsStatements: (item) => nested.has(item),
           ...(isTopLevel && splitsHeaderLine
-            ? {
-                keepsOpeningLine: false,
-                keepsDirectivesWithOpening: headerBreaks.length === 1,
-              }
+            ? { keepsOpeningLine: false }
             : {}),
         },
       )
@@ -645,46 +640,6 @@ function findLeftOutColonBefore(
     touches: findRunStart(source, statement.range[0], false) - 1 === colon,
     followsDirective: findDirectiveEndingAt(source, before) !== undefined,
   }
-}
-
-/**
- * Where the line breaks between the header, whose word ends at `wordEnd` and
- * whose text at `textEnd`, and the first statement, which starts at
- * `statement`, or nowhere where the statement stays on the line of the header.
- * Each side of the closed directives there gets one. A directive that is not
- * closed takes the line break after it, so the line breaks before it, and it is
- * printed as written with what follows it. A `:` that follows it stays
- * (docs/compatibility.md, The colon after a header) and mermaid.js would reject
- * it on the next line, so the line breaks after it instead. Where a closed
- * directive follows, the line stays: it is the form that the formatter prints
- * for a header whose `:` it leaves out there, which has to format to itself.
- */
-function findHeaderBreaks(
-  source: Source,
-  [wordEnd, textEnd]: readonly [number, number],
-  statement: number,
-): readonly number[] {
-  const unclosed = source.root.directives.find(
-    ({ range, closed }) =>
-      !closed && range[0] >= wordEnd && range[0] < statement,
-  )
-  if (unclosed === undefined) return [textEnd, statement]
-
-  /** Whether `range` stands from the directive up to the statement. */
-  function follows({ range }: { readonly range: Range }): boolean {
-    return range[0] >= unclosed!.range[0] && range[0] < statement
-  }
-
-  if (
-    source.root.directives.some(
-      (directive) => directive.closed && follows(directive),
-    )
-  )
-    return []
-  const holdsColon = source.root.tokens.some(
-    (token) => token.value === ":" && follows(token),
-  )
-  return holdsColon ? [statement] : [textEnd]
 }
 
 /**
@@ -735,6 +690,17 @@ function holdsVerbatimDescriptionLine(
       (line) => line > start && line < end,
     )
   )
+}
+
+/**
+ * The source in which no description block keeps the line that starts at
+ * `line` as written.
+ */
+function withoutVerbatimLine(source: Source, line: number): Source {
+  if (source.verbatimDescriptionLines?.has(line) !== true) return source
+  const lines = new Set(source.verbatimDescriptionLines)
+  lines.delete(line)
+  return { ...source, verbatimDescriptionLines: lines }
 }
 
 /** The source with the line that starts at `line` printed as written. */

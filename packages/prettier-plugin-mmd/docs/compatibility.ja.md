@@ -15685,9 +15685,10 @@ mermaid.js と同じようにディレクティブを取り除いて判断しま
 ヘッダーの語と次の文の間に空白、タブ、改行が残らない場合は、コロンを残します。
 ディレクティブ内の文字は、間の空白として数えません。
 mermaid.js は、閉じていないディレクティブの後ろの空白も取り除きます。
-`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` は変えません。
-行 `"style:""#x;"` の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` と、
-`radar-beta%%{x y:%%{wrap}%%axis a["b;"]` も変えません。
+行 `"style:""#x;"` の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A"`
+は変えません。
+行 `style:"]accDescr{# d};` の前の `radar-beta%%{x y:%%{wrap}%%axis a["A`
+も変えません。
 `cynefin-beta%%{x y:%%{z w%%{wrap}%%complex "style:"accDescr{# d}` と
 `radar-beta%%{x y:%%{z w%%{wrap}%%axis A` も変えません。
 どちらも文が次の行に移る形で、
@@ -15714,11 +15715,13 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 同じディレクティブの後では、`cynefin-beta:%%{wrap}%%;`、
 `cynefin-beta:%%{wrap:x ;complex`、
 `"style:#x;;"` の行の前の `cynefin-beta:%%{wrap}%%;complex` は変わりません。
-この空白は、ディレクティブが閉じていないときも、ヘッダーの語と文を離します。
-`cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;"` は
-`cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;"` と印字します。
-`"style:#x;;"` の行の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` は
-`cynefin-beta %%{x y %%{wrap}%%complex "A;"` と印字します。
+この空白は、ディレクティブが閉じていなくて、
+隠れた形が行を保つときのように文がヘッダーの行に残るときも、
+ヘッダーの語と文を離します。
+`cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;" %%{{x}}%%` は
+`cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;" %%{{x}}%%` と印字します。
+`"style:#x;;"` の行の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;" %%{{x}}%%`
+は `cynefin-beta %%{x y %%{wrap}%%complex "A;" %%{{x}}%%` と印字します。
 閉じていないディレクティブの後ろの空白は書かれたまま印字し、
 次のディレクティブの前に空白を足しません。
 
@@ -15730,8 +15733,11 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 [fixture: radar/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
 [fixture: cynefin/header/colon-before-unclosed-directive-and-statement-removed]
 [fixture: cynefin/header/colon-between-unclosed-and-closed-directives-before-statement-removed]
-[fixture: cynefin/header/colon-between-unclosed-directives-before-statement-removed]
-[fixture: cynefin/header/space-after-unclosed-directive-kept]
+[fixture: cynefin/header/colon-between-unclosed-directives-before-statement-kept]
+[fixture: cynefin/header/space-after-unclosed-directive-moved] [fixture:
+cynefin/header/colon-before-unclosed-directive-and-statement-on-hidden-line-removed]
+[fixture:
+cynefin/header/colon-before-space-directive-and-ignored-semicolons-on-hidden-line-removed]
 [fixture: cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-removed]
 [fixture: cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-removed]
 [fixture: cynefin/header/colon-before-directive-and-semicolon-removed]
@@ -15752,9 +15758,9 @@ cynefin/header/colon-before-unclosed-directive-and-semicolon-kept] [fixture:
 cynefin/header/colon-before-unclosed-and-closed-directives-and-semicolon-kept]
 [fixture: cynefin/header/colon-before-directive-semicolon-and-comment-kept]
 
-[fixture: radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
-[fixture: radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
-[fixture: radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
+[fixture: radar/header/colon-before-directive-and-kept-statement-after-unclosed-on-split-line-removed]
+[fixture: radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-on-split-line-removed]
+[fixture: radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-on-split-line-removed]
 [fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
 [fixture: radar/header/colon-with-separating-space-before-unclosed-directive-removed]
 [fixture: cynefin/header/colon-after-closed-directive-before-closed-directive-removed]
@@ -15767,17 +15773,17 @@ cynefin/header/colon-before-unclosed-and-closed-directives-and-semicolon-kept]
 [fixture: cynefin/header/colon-kept-before-statement-kept-for-later-line]
 [fixture: radar/header/colon-kept-before-statement-kept-for-later-line]
 [fixture: cynefin/header/colon-kept-for-ignored-semicolon]
-[fixture: cynefin/header/colon-before-directive-after-unclosed-kept]
-[fixture: cynefin/header/colon-before-space-and-directive-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-directive-after-unclosed-on-split-line-removed]
+[fixture: cynefin/header/colon-before-space-and-directive-after-unclosed-on-split-line-removed]
 [fixture: cynefin/header/colon-between-unclosed-directives-kept]
-[fixture: cynefin/header/colon-after-unclosed-and-closed-directives-kept]
+[fixture: cynefin/header/colon-after-unclosed-and-closed-directives-on-split-line-removed]
 [fixture: cynefin/header/colon-before-directives-for-ignored-semicolon-kept]
 [fixture: cynefin/header/colon-between-directives-on-style-line-kept]
 [fixture: cynefin/header/colon-read-by-line-rule-removed]
 [fixture: radar/header/colon-kept-for-ignored-semicolon]
-[fixture: radar/header/colon-before-space-and-directive-after-unclosed-kept]
-[fixture: radar/header/colon-after-unclosed-and-closed-directives-kept]
-[fixture: radar/header/colon-between-directives-without-gap-kept]
+[fixture: radar/header/colon-before-space-and-directive-after-unclosed-on-split-line-removed]
+[fixture: radar/header/colon-after-unclosed-and-closed-directives-on-split-line-removed]
+[fixture: radar/header/colon-between-directives-without-gap-on-split-line-removed]
 [fixture: radar/header/colon-after-directive-with-space-removed]
 [fixture: radar/header/colon-before-word-without-semicolon-removed]
 [fixture: radar/header/spaced-colon-on-style-line-removed]
@@ -19224,8 +19230,9 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 
 ヘッダーの語には規則が読むものがないため、ヘッダーの行は例外です。
 architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、radar、
-railroad、Wardley の図で、ヘッダーの行に書いた最初の文は、
-`;` のない行と同じに自分の行に移ります。
+railroad、Wardley の図では、`;` があっても、ヘッダーの行の分け方は変わりません。
+そこに書いた最初の文はヘッダーの下に移り、
+ディレクティブの周りの改行は `;` のない行と同じ所に入ります。
 `packet title a;` は、`packet` と、次の行の `title a;` に印字します。
 ヘッダーと文の間の閉じたディレクティブは、印字しないコロンより前にあるものと、
 閉じていないディレクティブより前にあるものを別にして、
@@ -19238,15 +19245,14 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 詳しくは、[ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)、
 [ヘッダー](./kanban.ja.md#ヘッダー)、
 [Root on header line](./ishikawa.ja.md#root-on-header-line)を参照してください。
-閉じていないディレクティブは後ろの改行を取り込むので、その前で改行します。
-その前の閉じたディレクティブは、`;` のない行と同じく、同じ行に残ります。
-`packet %%{a}%% %%{x y title a;` は、`packet` と、
-次の行の `%%{a}%% %%{x y title a;` に印字します。
-そのディレクティブの後ろに `:` があるときは `:` が残り、
-`:` が次の行に移ると mermaid.js が拒否するので、
-`;` のない行と同じく `:` の後ろで改行します。
-`radar-beta%%{x y:axis a["b;"]` は、`radar-beta%%{x y:` と、
-次の行の `axis a["b;"]` に印字します。
+たとえば、`packet %%{a}%% %%{x y title a;` は、`packet`、`%%{a}%% %%{x y`、
+`title a;` に印字し、`packet %%{x y%%{a}%% title a;` は、
+`packet` と `%%{x y%%{a}%% title a;` に印字します。
+ヘッダーの `:` を残すかは、
+[ヘッダーの後のコロン](#ヘッダーの後のコロン)のとおりに決めます。
+`radar-beta%%{x y:axis a["b;"]` は、`radar-beta%%{x y:` と `axis a["b;"]` に、
+`radar-beta%%{x y%%{a}%%:axis a["b;"]` は、
+`radar-beta%%{x y %%{a}%%` と `axis a["b;"]` に印字します。
 
 [fixture: architecture/semicolons/header-first-statement-moved]
 [fixture: cynefin/semicolons/header-colon-before-kept-items]
@@ -19265,6 +19271,10 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: packet/header/semicolon-line-closed-before-unclosed-directive-moved]
 [fixture: radar/header/semicolon-line-unclosed-directive-colon-moved]
 [fixture: cynefin/header/semicolon-line-unclosed-directive-colon-moved]
+[fixture: packet/header/semicolon-line-closed-after-unclosed-directive-moved]
+[fixture: radar/header/semicolon-line-colon-after-closed-directive-removed]
+[fixture: cynefin/header/semicolon-line-colon-before-closed-directive-removed]
+[fixture: pie/header/semicolon-line-unclosed-directive-after-show-data-moved]
 
 次の場合、文はヘッダーの行に残ります。
 
@@ -19274,10 +19284,10 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
   `%%{%%{wrap}%%style:#k}%% radar-beta axis b["#x;;"]` は変えません。
 - 隠れた形がその行を保つ場合（詳しくは
   [Hidden boundaries](./cynefin.ja.md#hidden-boundaries) を参照）。
-- 閉じていないディレクティブがヘッダーの語と文の間にあり、
-  その後ろに閉じたディレクティブがある場合。
-  これは整形がコロンを除いたヘッダーに印字する形で、
-  その形はもう一度整形しても変わらないようにします。
+- 改行すると、mermaid.js がディレクティブを取り除いた後に、
+  ヘッダーの語が後ろの内容とつながる場合。
+  `;` のない行でも文はヘッダーの行に残り、
+  `radar-beta%%{x y:%%{z w%%{wrap}%%axis a["b;"]` は変えません。
 - 図の種類の規則がその行を保つ場合。
   eventmodeling の図の最初の `title`、`accTitle`、
   `accDescr`（詳しくは[ヘッダー](./eventmodeling.ja.md#header)を参照）と、
@@ -19287,7 +19297,7 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: radar/header/semicolon-line-trigger-before-header-kept]
 [fixture: cynefin/hidden-boundaries/semicolon-hidden-header-directive]
 [fixture: cynefin/header/colon-between-unclosed-directives-kept]
-[fixture: cynefin/header/space-after-unclosed-directive-kept]
+[fixture: radar/header/semicolon-line-colon-between-unclosed-directives-kept]
 [fixture: eventmodeling/header/semicolon-line-first-title-kept]
 [fixture: pie/header/semicolon-line-flag-comment-directive-kept]
 

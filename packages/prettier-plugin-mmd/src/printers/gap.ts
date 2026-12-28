@@ -2330,6 +2330,36 @@ export function holdsLineSeparatorBesideItems(
 }
 
 /**
+ * The gap from `start` to `end` with the spaces that the next format prints
+ * before its `items` once they end a line: one space for the spaces and tabs
+ * before the first, and one before each closed directive that touches what
+ * precedes it and does not stay so (docs/compatibility.md, Directives at the
+ * end of a line).
+ */
+function spaceAsAtLineEnd(
+  source: Source,
+  start: number,
+  end: number,
+  items: readonly AbsentItem[],
+): string {
+  let position = start
+  while (isSpaceOrTab(source.text.charAt(position))) position++
+  let spaced = position === start ? "" : " "
+  for (const item of items) {
+    const [offset] = item.range
+    spaced += source.text.slice(position, offset)
+    if (
+      !item.isUnclosed &&
+      !isWhitespace(source.text.charAt(offset - 1)) &&
+      !staysTouching(source, item)
+    )
+      spaced += " "
+    position = offset
+  }
+  return spaced + source.text.slice(position, end)
+}
+
+/**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
  * any other item or the gap is one of those that stay as written. mermaid.js
@@ -2394,9 +2424,19 @@ export function printAbsentItems(
     findLineFeedAfterDirectionSemicolon(source, start, end) ?? end,
     items,
   )
+  const beforeLeftOutColon = isLeftOutColon(source, end)
+  const endsLineWithoutColon =
+    beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator) return { doc: replaceEndOfLine(written) }
+  } else if (holdsLineSeparator)
+    return {
+      doc: replaceEndOfLine(
+        endsLineWithoutColon
+          ? spaceAsAtLineEnd(source, start, end, items)
+          : written,
+      ),
+    }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except before a directive that
@@ -2407,9 +2447,6 @@ export function printAbsentItems(
   // prints it. Where the rule of the gap before that statement is `space`, the
   // caller gives it to this gap too, so that the directives are spaced as
   // without the colon.
-  const beforeLeftOutColon = isLeftOutColon(source, end)
-  const endsLineWithoutColon =
-    beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   const apart = beforeLeftOutColon
     ? run.spaceBefore ||
       (endsLineWithoutColon &&

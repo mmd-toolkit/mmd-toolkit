@@ -11772,12 +11772,22 @@ describe("an indented line of %% alone", () => {
     [
       "radar header colon after a tab before an unclosed directive",
       'radar-beta\t%%{x y\u2028%%{wrap}%%:axis a["style:#x;;"]',
-      'radar-beta\t%%{x y\u2028%%{wrap}%%axis a["style:#x;;"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%%\n  axis a["style:#x;;"]\n',
+    ],
+    [
+      "radar header colon after a tab before a directive that is not closed, with no `;`",
+      'radar-beta\t%%{x y\u2028%%{wrap}%%:axis a["x"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%%\n  axis a["x"]\n',
+    ],
+    [
+      "radar header colon after directives that touch, before a directive that is not closed with a U+2028",
+      'radar-beta\t%%{x y%%{wrap}%% %%{z w\u2028%%{last}%%:axis a["x;"]',
+      'radar-beta %%{x y %%{wrap}%% %%{z w\u2028%%{last}%%\n  axis a["x;"]\n',
     ],
     [
       "radar header colon before a U+2028 in a directive that is not closed",
       'radar-beta %%{x y\u2028%%{wrap}%%:axis a["style:#x;;"]\n',
-      'radar-beta %%{x y\u2028%%{wrap}%%axis a["style:#x;;"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%%\n  axis a["style:#x;;"]\n',
     ],
     [
       "radar with U+00A0 before %% alone",

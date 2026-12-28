@@ -15535,11 +15535,10 @@ unclosed directive from the colon, the colon stays if, on the line printed
 without it, no space, tab, or line break remains between the header word and the
 following statement after mermaid.js removes the directives. Text inside a
 directive does not count as a gap. mermaid.js also removes the whitespace after
-an unclosed directive.
-`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed,
-and neither are `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
-`"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. Nor are
-`cynefin-beta%%{x y:%%{z w%%{wrap}%%complex "style:"accDescr{# d}` and
+an unclosed directive. `cynefin-beta%%{x y: %%{wrap}%%complex "A"` before the
+line `"style:""#x;"` is not changed, and neither is
+`radar-beta%%{x y:%%{wrap}%%axis a["A` before the line `style:"]accDescr{# d};`.
+Nor are `cynefin-beta%%{x y:%%{z w%%{wrap}%%complex "style:"accDescr{# d}` and
 `radar-beta%%{x y:%%{z w%%{wrap}%%axis A`, whose statement would move to the
 next line, where the unclosed directive takes the line break. A space or tab
 before the unclosed directive keeps the words apart, so
@@ -15559,13 +15558,15 @@ directives, since mermaid.js then reads no diagram type: after the same
 directive, `cynefin-beta:%%{wrap}%%;`, `cynefin-beta:%%{wrap:x ;complex`, and
 `cynefin-beta:%%{wrap}%%;complex` before the line `"style:#x;;"` are not
 changed. The space also keeps the header word apart from the statement where the
-directive is not closed, so
-`cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;"` is printed
-`cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;"`, and
-`cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line `"style:#x;;"` is
-printed with `cynefin-beta %%{x y %%{wrap}%%complex "A;"`. The whitespace after
-a directive that is not closed is printed as written, and no space is added to
-it before the next directive.
+directive is not closed and the statement stays on the line of the header, as
+where a hidden form keeps the line:
+`cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;" %%{{x}}%%` is printed
+`cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;" %%{{x}}%%`, and
+`cynefin-beta%%{x y: %%{wrap}%%complex "A;" %%{{x}}%%` before the line
+`"style:#x;;"` is printed with
+`cynefin-beta %%{x y %%{wrap}%%complex "A;" %%{{x}}%%`. The whitespace after a
+directive that is not closed is printed as written, and no space is added to it
+before the next directive.
 
 [fixture: cynefin/header/colon-after-unclosed-and-closed-directives-removed]
 [fixture:
@@ -15581,8 +15582,12 @@ radar/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
 [fixture:
 cynefin/header/colon-between-unclosed-and-closed-directives-before-statement-removed]
 [fixture:
-cynefin/header/colon-between-unclosed-directives-before-statement-removed]
-[fixture: cynefin/header/space-after-unclosed-directive-kept] [fixture:
+cynefin/header/colon-between-unclosed-directives-before-statement-kept]
+[fixture: cynefin/header/space-after-unclosed-directive-moved] [fixture:
+cynefin/header/colon-before-unclosed-directive-and-statement-on-hidden-line-removed]
+[fixture:
+cynefin/header/colon-before-space-directive-and-ignored-semicolons-on-hidden-line-removed]
+[fixture:
 cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-removed]
 [fixture:
 cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-removed]
@@ -15610,11 +15615,11 @@ cynefin/header/colon-before-unclosed-and-closed-directives-and-semicolon-kept]
 [fixture: cynefin/header/colon-before-directive-semicolon-and-comment-kept]
 
 [fixture:
-radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
+radar/header/colon-before-directive-and-kept-statement-after-unclosed-on-split-line-removed]
 [fixture:
-radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
+radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-on-split-line-removed]
 [fixture:
-radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
+radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-on-split-line-removed]
 [fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
 [fixture:
 radar/header/colon-with-separating-space-before-unclosed-directive-removed]
@@ -15629,18 +15634,21 @@ radar/header/one-space-kept-where-whitespace-follows-directive] [fixture:
 cynefin/header/colon-kept-before-statement-kept-for-later-line] [fixture:
 radar/header/colon-kept-before-statement-kept-for-later-line] [fixture:
 cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
-cynefin/header/colon-before-directive-after-unclosed-kept] [fixture:
-cynefin/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
-cynefin/header/colon-between-unclosed-directives-kept] [fixture:
-cynefin/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
-cynefin/header/colon-before-directives-for-ignored-semicolon-kept] [fixture:
-cynefin/header/colon-between-directives-on-style-line-kept] [fixture:
+cynefin/header/colon-before-directive-after-unclosed-on-split-line-removed]
+[fixture:
+cynefin/header/colon-before-space-and-directive-after-unclosed-on-split-line-removed]
+[fixture: cynefin/header/colon-between-unclosed-directives-kept] [fixture:
+cynefin/header/colon-after-unclosed-and-closed-directives-on-split-line-removed]
+[fixture: cynefin/header/colon-before-directives-for-ignored-semicolon-kept]
+[fixture: cynefin/header/colon-between-directives-on-style-line-kept] [fixture:
 cynefin/header/colon-read-by-line-rule-removed] [fixture:
 radar/header/colon-kept-for-ignored-semicolon] [fixture:
-radar/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
-radar/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
-radar/header/colon-between-directives-without-gap-kept] [fixture:
-radar/header/colon-after-directive-with-space-removed] [fixture:
+radar/header/colon-before-space-and-directive-after-unclosed-on-split-line-removed]
+[fixture:
+radar/header/colon-after-unclosed-and-closed-directives-on-split-line-removed]
+[fixture:
+radar/header/colon-between-directives-without-gap-on-split-line-removed]
+[fixture: radar/header/colon-after-directive-with-space-removed] [fixture:
 radar/header/colon-before-word-without-semicolon-removed] [fixture:
 radar/header/spaced-colon-on-style-line-removed]
 
@@ -19101,28 +19109,28 @@ class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
 
 The header word holds nothing that the rule reads, so the line of the header is
-an exception. The first statement written on the line of the header of an
+an exception. A `;` changes nothing in how the line of the header of an
 architecture, cynefin, eventmodeling, gitGraph, info, packet, pie, radar,
-railroad, or Wardley diagram goes to a line of its own, as on a line without a
-`;`: `packet title a;` is printed as `packet` and `title a;` on the next line.
-The closed directives between the header and the statement, other than those
-before a `:` that is left out or before a directive that is not closed, stand on
-a line of their own, as
+railroad, or Wardley diagram is broken. The first statement written on it goes
+below the header, and the breaks around the directives stand where they stand on
+a line without a `;`: `packet title a;` is printed as `packet` and `title a;` on
+the next line. The closed directives between the header and the statement, other
+than those before a `:` that is left out or before a directive that is not
+closed, stand on a line of their own, as
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) say:
 `packet %%{init: {}}%% title a;` is printed as the three lines `packet`,
 `%%{init: {}}%%`, and `title a;`. So can a node of a mindmap, kanban, or
 ishikawa diagram written after the keyword go to a line of its own (see
 [Root on header line](./mindmap.md#root-on-header-line),
 [Header](./kanban.md#header), and
-[Root on header line](./ishikawa.md#root-on-header-line)). A directive that is
-not closed takes the line break after it, so the line breaks before it, and the
-closed directives before it stay on its line, as on a line without a `;`:
-`packet %%{a}%% %%{x y title a;` is printed as `packet` and
-`%%{a}%% %%{x y title a;` on the next line. Where a `:` follows such a
-directive, the `:` stays and mermaid.js would reject it on the next line, so the
-line breaks after it, as on a line without a `;`:
+[Root on header line](./ishikawa.md#root-on-header-line)). For example,
+`packet %%{a}%% %%{x y title a;` is printed as `packet`, `%%{a}%% %%{x y`, and
+`title a;`, and `packet %%{x y%%{a}%% title a;` as `packet` and
+`%%{x y%%{a}%% title a;`. Whether the `:` of the header stays is decided as
+[The colon after a header](#the-colon-after-a-header) says:
 `radar-beta%%{x y:axis a["b;"]` is printed as `radar-beta%%{x y:` and
-`axis a["b;"]` on the next line.
+`axis a["b;"]`, and `radar-beta%%{x y%%{a}%%:axis a["b;"]` as
+`radar-beta%%{x y %%{a}%%` and `axis a["b;"]`.
 
 [fixture: architecture/semicolons/header-first-statement-moved] [fixture:
 cynefin/semicolons/header-colon-before-kept-items] [fixture:
@@ -19140,7 +19148,11 @@ wardley/statements-one-per-line/semicolon-line-kept] [fixture:
 packet/header/semicolon-line-unclosed-directive-moved] [fixture:
 packet/header/semicolon-line-closed-before-unclosed-directive-moved] [fixture:
 radar/header/semicolon-line-unclosed-directive-colon-moved] [fixture:
-cynefin/header/semicolon-line-unclosed-directive-colon-moved]
+cynefin/header/semicolon-line-unclosed-directive-colon-moved] [fixture:
+packet/header/semicolon-line-closed-after-unclosed-directive-moved] [fixture:
+radar/header/semicolon-line-colon-after-closed-directive-removed] [fixture:
+cynefin/header/semicolon-line-colon-before-closed-directive-removed] [fixture:
+pie/header/semicolon-line-unclosed-directive-after-show-data-moved]
 
 The statement stays on the line of the header in these cases:
 
@@ -19149,10 +19161,9 @@ The statement stays on the line of the header in these cases:
   `%%{%%{wrap}%%style:#k}%% radar-beta axis b["#x;;"]` is not changed.
 - A hidden form keeps the line (see
   [Hidden boundaries](./cynefin.md#hidden-boundaries)).
-- A directive that is not closed stands between the header word and the
-  statement, and a closed directive follows it. It is the form that the
-  formatter prints for a header whose `:` it leaves out there, which has to
-  format to itself.
+- A line break would leave the header word joined to what follows once
+  mermaid.js removes the directives, so the statement stays on a line without a
+  `;` too: `radar-beta%%{x y:%%{z w%%{wrap}%%axis a["b;"]` is not changed.
 - A rule of the diagram type keeps the line, as for the first `title`,
   `accTitle`, or `accDescr` of an eventmodeling diagram (see
   [Header](./eventmodeling.md#header)), and for a pie statement after a
@@ -19162,7 +19173,7 @@ The statement stays on the line of the header in these cases:
 [fixture: radar/header/semicolon-line-trigger-before-header-kept] [fixture:
 cynefin/hidden-boundaries/semicolon-hidden-header-directive] [fixture:
 cynefin/header/colon-between-unclosed-directives-kept] [fixture:
-cynefin/header/space-after-unclosed-directive-kept] [fixture:
+radar/header/semicolon-line-colon-between-unclosed-directives-kept] [fixture:
 eventmodeling/header/semicolon-line-first-title-kept] [fixture:
 pie/header/semicolon-line-flag-comment-directive-kept]
 
