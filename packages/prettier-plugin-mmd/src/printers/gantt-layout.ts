@@ -368,7 +368,7 @@ export function layoutGanttStatement(
  * What leaves out the U+2028 and U+2029 at the end of a date format, which
  * draw nothing there, unlike those at the end of a title or an axis format:
  * where the value ends, and the edits of what follows it in the statement, in
- * which each run before a directive is one space and the last run is left out.
+ * which one space stands before each directive and the last run is left out.
  * Null where they stay: something other than directives and blanks follows the
  * statement on its line, the value is `D`, which is read otherwise with
  * whitespace after it, or nothing but blanks, and directives, is written, so
@@ -412,7 +412,8 @@ function findDateFormatSeparatorEnd(
     let runEnd = position
     while (isSpaceOrLineSeparator(source.text.charAt(runEnd))) runEnd++
     const directive = findDirectiveStartingAt(source, runEnd)
-    if (runEnd > position) {
+    // One space stands before each directive, also before one that touches.
+    if (runEnd > position || directive !== undefined) {
       edits.push({
         range: [position, runEnd],
         replacement: directive === undefined ? "" : " ",

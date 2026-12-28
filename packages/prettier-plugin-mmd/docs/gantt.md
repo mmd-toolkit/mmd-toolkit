@@ -2720,6 +2720,8 @@ Gantt: a directive and U+2028 alone as the date format] [test: Gantt: U+2028
 before a directive that ends the date format] [test: Gantt: U+2028 before two
 directives that end the date format] [test: Gantt: U+2028 after a directive that
 ends the date format] [test: Gantt: a U+2028 at the end of the date format D]
+[test: Gantt: U+2028 after a directive that touches the date format] [test:
+Gantt: U+2028 between two directives after the date format]
 
 mermaid.js reads a comment line that starts with `%` up to the next line feed,
 so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`

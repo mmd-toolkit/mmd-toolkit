@@ -2845,6 +2845,8 @@ U+2028 を空白に置き換えても、消しても、
 [test: Gantt: U+2028 before two directives that end the date format]
 [test: Gantt: U+2028 after a directive that ends the date format]
 [test: Gantt: a U+2028 at the end of the date format D]
+[test: Gantt: U+2028 after a directive that touches the date format]
+[test: Gantt: U+2028 between two directives after the date format]
 
 mermaid.js は `%` で始まるコメント行を次の改行まで読むので、
 U+2028 と U+2029 はその行を終えません。

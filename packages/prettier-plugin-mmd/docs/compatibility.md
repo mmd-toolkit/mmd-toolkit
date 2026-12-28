@@ -7705,7 +7705,8 @@ while the whitespace inside a date format and an axis format stays as written,
 and so does a text of spaces and tabs only. A no-break space, U+3000, or another
 whitespace character that is no space or tab at the start or at the end of the
 text stays too, but for a U+2028 or U+2029 at the end of a date format whose
-line ends there, which is left out (see
+line ends there, which is left out, except in a date format of `D` or where
+nothing but blanks and directives is written for it (see
 [Line separators](./gantt.md#line-separators)). The records hold a no-break
 space and U+3000 at each end of the title of a Gantt chart, a Venn diagram, a
 timeline, a user journey, a sequence diagram, and a C4 diagram, a no-break space

@@ -7107,6 +7107,16 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  dateFormat D\u2028\n",
   ],
   [
+    "Gantt: U+2028 after a directive that touches the date format",
+    "gantt\ndateFormat X%%{init: {}}%%\u2028\n",
+    "gantt\n  dateFormat X %%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: U+2028 between two directives after the date format",
+    "gantt\ndateFormat X%%{init: {}}%%\u2028%%{init: {}}%%\n",
+    "gantt\n  dateFormat X %%{init: {}}%% %%{init: {}}%%\n",
+  ],
+  [
     "U+2028 inside a Gantt date format with a run on each side",
     "gantt\ndateFormat DD  \u2028  MM YYYY\nsection S\nA : a1, 13  \u2028  01 2024, 3d\n",
     "gantt\n  dateFormat DD  \u2028  MM YYYY\n  section S\n    A : a1, 13  \u2028  01 2024, 3d\n",
