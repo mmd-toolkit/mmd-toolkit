@@ -12208,6 +12208,41 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     'classDiagram\n  namespace M {\n    namespace N {\n      class A["x direction LR"]\n    }\n  }\n',
   ],
   [
+    "U+2028 before the bracket of a class label whose line holds a direction in its members",
+    'classDiagram\nclass A\u2028["y"] { +x direction LR }\n',
+    'classDiagram\n  class A["y"] {\n    +x direction LR\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a class label whose line holds a direction in its members",
+    'classDiagram\nclass A[\u2028"y"] { +x direction LR }\n',
+    'classDiagram\n  class A["y"] {\n    +x direction LR\n  }\n',
+  ],
+  [
+    "U+2028 before the closing bracket of a class label whose line holds a direction in its members",
+    'classDiagram\nclass A["y"\u2028] { +x direction LR }\n',
+    'classDiagram\n  class A["y"] {\n    +x direction LR\n  }\n',
+  ],
+  [
+    "U+2028 before the bracket of a namespace label whose line holds a direction in its body",
+    'classDiagram\nnamespace N\u2028["y"] { class B["x direction LR"] }\n',
+    'classDiagram\n  namespace N["y"] {\n    class B["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a namespace label whose line holds a direction in its body",
+    'classDiagram\nnamespace N[\u2028"y"] { class B["x direction LR"] }\n',
+    'classDiagram\n  namespace N["y"] {\n    class B["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the class mark of a class whose line holds a direction in its members",
+    "classDiagram\nclass A\u2028:::c { +x direction LR }\n",
+    "classDiagram\n  class A:::c {\n    +x direction LR\n  }\n",
+  ],
+  [
+    "U+2029 before the name of a namespace whose line holds a direction in its body",
+    'classDiagram\nnamespace\u2029N { class A["x direction LR"] }\n',
+    'classDiagram\n  namespace N {\n    class A["x direction LR"]\n  }\n',
+  ],
+  [
     "U+2028 between direction and its value in a class diagram",
     "classDiagram\ndirection\u2028LR\n",
     "classDiagram\n  direction LR\n",
@@ -12851,6 +12886,26 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before the name of a namespace on a line that a semicolon keeps together with a direction",
     'classDiagram\nnamespace\u2028N { class A["x direction LR;"] }\n',
     'classDiagram\n  namespace\u2028N { class A["x direction LR;"]\n  }\n',
+  ],
+  [
+    "U+2028 before the name of a class with a direction in its label and in its members",
+    'classDiagram\nclass\u2028A["x direction LR"] { +y direction LR }\n',
+    'classDiagram\n  class\u2028A["x direction LR"] {\n    +y direction LR\n  }\n',
+  ],
+  [
+    "U+2028 before the name of a namespace with a direction in its label and in its body",
+    'classDiagram\nnamespace\u2028N["x direction LR"] { class A["y direction LR"] }\n',
+    'classDiagram\n  namespace\u2028N["x direction LR"] {\n    class A["y direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction, before members with a direction",
+    'classDiagram\nclass A\u2028["x direction LR"] { +y direction LR }\n',
+    'classDiagram\n  class A\u2028["x direction LR"] {\n    +y direction LR\n  }\n',
+  ],
+  [
+    "U+2028 before the name of a class with a direction in a comment on the line of its brace",
+    "classDiagram\nclass\u2028A { %% direction LR\n+x\n}\n",
+    "classDiagram\n  class\u2028A { %% direction LR\n    +x\n  }\n",
   ],
   [
     "U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays",

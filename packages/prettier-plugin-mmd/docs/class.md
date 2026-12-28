@@ -3022,10 +3022,11 @@ No line of the body of a namespace is a direction line, so a U+2028 or U+2029
 there is printed as in any other line.
 
 The statements of a namespace and the members of a class go to lines of their
-own after the `{`. So, but on a line that keeps its statements together for a
-`;`, a direction line past the `{` does not keep a U+2028 or U+2029 before it:
-the first line of `namespace`, U+2028, and `N { class A["x direction LR"] }` is
-printed `namespace N {`.
+own after the `{`. A direction line that goes to such a line does not keep a
+U+2028 or U+2029 before the `{`, and one that follows the U+2028 or U+2029 on
+the line of the `{` does: the first line of `namespace`, U+2028, and
+`N { class A["x direction LR"] }` is printed `namespace N {`, and in `class`,
+U+2028, and `A["x direction LR"] {` the U+2028 stays.
 
 [test: U+2028 before the bracket of a class label with a direction in a
 namespace body] [test: U+2028 before the bracket of a class label with a
@@ -3037,7 +3038,20 @@ U+2028 before the name of a namespace whose line holds a direction in its body]
 [test: U+2028 before the name of a labeled namespace whose line holds a
 direction in its body] [test: U+2028 before the name of a class whose line holds
 a direction in its members] [test: U+2028 before the name of a nested namespace
-whose line holds a direction in its body]
+whose line holds a direction in its body] [test: U+2028 before the bracket of a
+class label whose line holds a direction in its members] [test: U+2028 before
+the string of a class label whose line holds a direction in its members] [test:
+U+2028 before the closing bracket of a class label whose line holds a direction
+in its members] [test: U+2028 before the bracket of a namespace label whose line
+holds a direction in its body] [test: U+2028 before the string of a namespace
+label whose line holds a direction in its body] [test: U+2028 before the class
+mark of a class whose line holds a direction in its members] [test: U+2029
+before the name of a namespace whose line holds a direction in its body] [test:
+U+2028 before the name of a class with a direction in its label and in its
+members] [test: U+2028 before the name of a namespace with a direction in its
+label and in its body] [test: U+2028 before the bracket of a class label with a
+direction, before members with a direction] [test: U+2028 before the name of a
+class with a direction in a comment on the line of its brace]
 
 A U+2028 or U+2029 before a mark can stay as written beside a `direction` line,
 as [Line separators](./sequence.md#line-separators) says.

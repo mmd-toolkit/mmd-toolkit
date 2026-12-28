@@ -5955,8 +5955,9 @@ export function startsAsComment(text: string): boolean {
 
 /**
  * Whether a `direction` that the direction line of the diagram type reads
- * follows `offset` with no U+2028 or U+2029 between: the keyword, also inside a
- * word, whitespace, and a direction value. The line is read without its
+ * follows `offset` with no U+2028 or U+2029 between, on the line that `offset`
+ * is printed on: the keyword, also inside a word, whitespace, and a direction
+ * value. The line is read without its
  * directives and comment regions, as the lexer reads it. In a `style` or a
  * `classDef` statement of an ER diagram, mermaid.js reads the marks after the
  * direction line, so a gap before a mark counts there too (docs/er.md, Line
@@ -5972,7 +5973,7 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
   ) {
     return false
   }
-  const stretches = directionStretchesOf(source, offset)
+  const stretches = printedDirectionStretchesOf(source, offset)
   const stretch = stretches[findFirstIndex(stretches, ([, to]) => to >= offset)]
   return stretch !== undefined && stretch[0] <= offset
 }
@@ -6758,15 +6759,26 @@ function holdsDirectionLineBeforeWord(
       ? undefined
       : findHoldingStatement(source, from)
   if (rule === undefined || !block?.type.endsWith("AccDescrBlockStatement")) {
-    const headerEnd = findPrintedHeaderEnd(source, to)
-    return directionStretchesOf(source, to).some(
-      ([, direction]) =>
-        type === "StateDiagram" || (direction >= to && direction < headerEnd),
+    return printedDirectionStretchesOf(source, to).some(
+      ([, direction]) => type === "StateDiagram" || direction >= to,
     )
   }
   return readSegments(source, ...findPrintedLine(source, block, to)).some(
     (segment) => segmentHoldsDirection(source, segment, rule),
   )
+}
+
+/**
+ * `directionStretchesOf` for the line that a gap ending at `to` is printed on,
+ * which can end before the source line does (`findPrintedHeaderEnd`).
+ */
+function printedDirectionStretchesOf(source: Source, to: number): Range[] {
+  const headerEnd = findPrintedHeaderEnd(source, to)
+  if (headerEnd === Infinity) return directionStretchesOf(source, to)
+  // Only a class diagram has such a line, and it has a direction line.
+  const rule = directionLineRules.get("ClassDiagram")!
+  const line = lineStartOf(source, to)
+  return findDirectionStretches(source, line, rule, headerEnd)
 }
 
 /**
@@ -7005,11 +7017,15 @@ function startsInNamespaceBody(source: Source, offset: number): boolean {
   )
 }
 
-/** What `directionStretchesOf` looks up, for the line at `line`. */
+/**
+ * What `directionStretchesOf` looks up, for the line at `line`, with only a
+ * `direction` that starts before `end`.
+ */
 function findDirectionStretches(
   source: Source,
   line: number,
   rule: DirectionLineRule,
+  end = Infinity,
 ): Range[] {
   const stretches: Range[] = []
   const segments = readSegments(source, line, lineEndOf(source, line))
@@ -7019,7 +7035,10 @@ function findDirectionStretches(
     let from = read.lastIndexOf("direction")
     while (from !== -1) {
       const after = offsets[from + "direction".length - 1] + 1
-      if (findDirectionValueEnd(source, after, rule) !== undefined) {
+      if (
+        offsets[from] < end &&
+        findDirectionValueEnd(source, after, rule) !== undefined
+      ) {
         stretches.push([offsets[0], offsets[from]])
         break
       }
