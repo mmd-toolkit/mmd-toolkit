@@ -5083,7 +5083,7 @@ direction の行の例は、`subgraph S[`、改行、`direction TB]` のタイ�
 そのような文のほかの改行はつなぎます。
 `subgraph s[`、`direction TB`、`]` の 3 行は、
 `subgraph s[` と `direction TB]` の 2 行に印字します。
-ただし、[Indentation](#indentation) が書かれたままにする行で終わる文は、
+ただし、[字下げ](#字下げ)が書かれたままにする行で終わる文は、
 書かれたまま印字します。
 `A -->`、`B{{`、`direction TB}}` の 3 行は変わりません。
 残る後の行は 1 行目より 1 段深く置き、形、タイトル、呼び出しの括弧の閉じ括弧か、
