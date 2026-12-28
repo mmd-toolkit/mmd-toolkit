@@ -15479,6 +15479,17 @@ flowchart のヘッダーの `TB` は、例が `TD` を 58 回、もう一方を
 [fixture: flowchart/direction/header-tb-unlinked-subgraph-kept]
 [fixture: flowchart/link-label-form/flowchart-header-both-forms-kept]
 
+方向のない見出しは、flowchart では `TB` と同じ条件で `TD` を、
+agentflow では `TB` を付けて印字します。
+記号の向きは、
+その語で印字します（[方向](./flowchart.ja.md#方向) と
+[見出し](./agentflow.ja.md#header) を参照）。
+
+[fixture: flowchart/direction/header-no-direction]
+[fixture: agentflow/header/header-only]
+[fixture: flowchart/direction/header-symbol-v]
+[fixture: agentflow/header/header-symbol-v]
+
 ### ER 図の関係
 
 関係のカーディナリティと線は、語の大文字小文字にかかわらず、

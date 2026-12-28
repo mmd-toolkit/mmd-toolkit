@@ -1,7 +1,7 @@
 import type { Doc, ParserOptions } from "prettier"
 import { printer } from "prettier/doc"
 import type { MermaidAst } from "../parser.ts"
-import { printAsWritten } from "./lines.ts"
+import { printVerbatim } from "./lines.ts"
 import type { RootTextPlan } from "./root.ts"
 import type { Source } from "./source.ts"
 import { removeQuoteMarks } from "./tag-attributes.ts"
@@ -64,7 +64,7 @@ export function defaultSizeTextPlan(
       return doc
     return [
       frontmatterDoc ?? "",
-      printAsWritten(source, frontmatterEnd, source.text.length),
+      printVerbatim(source, frontmatterEnd, source.text.length),
     ]
   }
 }

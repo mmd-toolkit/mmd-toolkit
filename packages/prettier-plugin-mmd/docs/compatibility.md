@@ -15360,6 +15360,15 @@ outside makes some version that counts draw `TB` and `TD` differently (see
 flowchart/direction/header-tb-unlinked-subgraph-kept] [fixture:
 flowchart/link-label-form/flowchart-header-both-forms-kept]
 
+A header without a direction is printed with `TD` in a flowchart, under the same
+condition as `TB`, and with `TB` in an agentflow diagram, and a direction symbol
+is printed as its word (see [Direction](./flowchart.md#direction) and
+[Header](./agentflow.md#header)).
+
+[fixture: flowchart/direction/header-no-direction] [fixture:
+agentflow/header/header-only] [fixture: flowchart/direction/header-symbol-v]
+[fixture: agentflow/header/header-symbol-v]
+
 ### The relationships of an ER diagram
 
 The cardinalities and the line of a relationship are printed as the symbols that

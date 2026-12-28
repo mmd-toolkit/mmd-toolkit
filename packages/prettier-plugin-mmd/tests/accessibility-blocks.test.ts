@@ -1364,8 +1364,8 @@ const cases = [
   },
   {
     name: "accessibility blocks: agentflow direction-directive-at-the-first-column-converted",
-    input: "agentflow-beta\naccDescr {%%{x}%%direction}\nLR\n",
-    output: "agentflow-beta\naccDescr: %%{x}%%direction\nLR\n",
+    input: "agentflow-beta TB\naccDescr {%%{x}%%direction}\nLR\n",
+    output: "agentflow-beta TB\naccDescr: %%{x}%%direction\nLR\n",
   },
   {
     name: "accessibility blocks: er direction-directive-after-an-indentation-kept",

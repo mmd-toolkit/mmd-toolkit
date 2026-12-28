@@ -1999,28 +1999,28 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "flowchart: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
-    "flowchart\nA\u2028%% c\n%%{a;}%%\n;\n",
-    "flowchart\n  A\n  %% c\n  %%{a;}%%\n",
+    "flowchart TD\nA\u2028%% c\n%%{a;}%%\n;\n",
+    "flowchart TD\n  A\n  %% c\n  %%{a;}%%\n",
   ],
   [
     "flowchart: a comment line after U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
-    "flowchart\nA\u2029%% c\n%%{a;}%%\n;\n",
-    "flowchart\n  A\n  %% c\n  %%{a;}%%\n",
+    "flowchart TD\nA\u2029%% c\n%%{a;}%%\n;\n",
+    "flowchart TD\n  A\n  %% c\n  %%{a;}%%\n",
   ],
   [
     "flowchart: a comment line after U+2028, two directives, and a line of a semicolon: the `;` is dropped",
-    "flowchart\nA\u2028%% c\n%%{a;}%%\n%%{b}%%\n;\n",
-    "flowchart\n  A\n  %% c\n  %%{a;}%%\n  %%{b}%%\n",
+    "flowchart TD\nA\u2028%% c\n%%{a;}%%\n%%{b}%%\n;\n",
+    "flowchart TD\n  A\n  %% c\n  %%{a;}%%\n  %%{b}%%\n",
   ],
   [
     "flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a line of a semicolon: the `;` is dropped",
-    "flowchart\nA\u2028%% c\n%%{a;\n}%%\n;\n",
-    "flowchart\n  A\n  %% c\n  %%{a;\n  }%%\n",
+    "flowchart TD\nA\u2028%% c\n%%{a;\n}%%\n;\n",
+    "flowchart TD\n  A\n  %% c\n  %%{a;\n  }%%\n",
   ],
   [
     "flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a `;` after its close: the `;` is dropped",
-    "flowchart\nA\u2028%% c\n%%{a;\n}%% ;\n",
-    "flowchart\n  A\n  %% c\n  %%{a;\n  }%%\n",
+    "flowchart TD\nA\u2028%% c\n%%{a;\n}%% ;\n",
+    "flowchart TD\n  A\n  %% c\n  %%{a;\n  }%%\n",
   ],
   [
     "swimlane: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
@@ -2029,8 +2029,8 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "flowchart: a comment line after U+2028, then a directive with a `;` and a semicolon on one line: the line stays",
-    "flowchart\nA\u2028%% c\n%%{a;}%% ;\n",
-    "flowchart\n  A\u2028%% c\n%%{a;}%% ;\n",
+    "flowchart TD\nA\u2028%% c\n%%{a;}%% ;\n",
+    "flowchart TD\n  A\u2028%% c\n%%{a;}%% ;\n",
   ],
   [
     "a `classDef` line with a `;`, U+2028, and a `;`",
@@ -2045,7 +2045,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2029 between the graph keyword and its direction",
     "graph\u2029<\nA\n",
-    "graph\u2029<\n  A\n",
+    "graph RL\n  A\n",
   ],
   [
     "U+2028 before the comma of a flowchart style statement",
@@ -2154,8 +2154,8 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after the `;` of a `global` block on a line that stays for a flow block",
-    'agentflow-beta\nglobal\nZ accDescr {\n};\u2028flow F["F"]accDescr {\n};A[";"]\nend\nend\n',
-    'agentflow-beta\n  global\n    Z accDescr {\n    }; flow F["F"]accDescr {\n      };A[";"]\n    end\n  end\n',
+    'agentflow-beta TB\nglobal\nZ accDescr {\n};\u2028flow F["F"]accDescr {\n};A[";"]\nend\nend\n',
+    'agentflow-beta TB\n  global\n    Z accDescr {\n    }; flow F["F"]accDescr {\n      };A[";"]\n    end\n  end\n',
   ],
   [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
@@ -14230,13 +14230,13 @@ describe("a line separator on a text line with a semicolon that is not printed",
     ],
     [
       "agentflow keeps U+2029 in a link before a semicolon of a string",
-      'agentflow-beta\nA-->\u2029B["style:#x;\ny"]\n',
-      'agentflow-beta\n  A -->\u2029B["style:#x;\ny"]\n',
+      'agentflow-beta TB\nA-->\u2029B["style:#x;\ny"]\n',
+      'agentflow-beta TB\n  A -->\u2029B["style:#x;\ny"]\n',
     ],
     [
       "agentflow keeps U+2029 in a link after a click word",
-      'agentflow-beta\nA-->click;B-->\u2029C["style:#x"];\n',
-      'agentflow-beta\n  A --> click;B -->\u2029C["style:#x"];\n',
+      'agentflow-beta TB\nA-->click;B-->\u2029C["style:#x"];\n',
+      'agentflow-beta TB\n  A --> click;B -->\u2029C["style:#x"];\n',
     ],
     [
       "class keeps U+2029 and the semicolon of accTitle",
@@ -14340,53 +14340,53 @@ describe("a line separator on a text line with a semicolon that is not printed",
     ],
     [
       "agentflow prints a space for U+2029 after the arrow of a link",
-      'agentflow-beta\nA-->\u2029B["style:#x"];\n',
-      'agentflow-beta\n  A --> B["style:#x"]\n',
+      'agentflow-beta TB\nA-->\u2029B["style:#x"];\n',
+      'agentflow-beta TB\n  A --> B["style:#x"]\n',
     ],
     [
       "agentflow prints a space for U+2028 after the arrow when end moves with its comment",
-      'agentflow-beta\nflow F\nA-->\u2028B["x;y"]; end %% style:#x;\n',
-      'agentflow-beta\n  flow F\n    A --> B["x;y"];\n  end %% style:#x;\n',
+      'agentflow-beta TB\nflow F\nA-->\u2028B["x;y"]; end %% style:#x;\n',
+      'agentflow-beta TB\n  flow F\n    A --> B["x;y"];\n  end %% style:#x;\n',
     ],
     [
       "agentflow drops U+2028 before the title of an empty flow when end moves",
-      'agentflow-beta\nflow F\u2028["x;y"]; end %% style:#x;\n',
-      'agentflow-beta\n  flow F["x;y"];\n  end %% style:#x;\n',
+      'agentflow-beta TB\nflow F\u2028["x;y"]; end %% style:#x;\n',
+      'agentflow-beta TB\n  flow F["x;y"];\n  end %% style:#x;\n',
     ],
     [
       "agentflow drops U+2028 before the title of a flow",
-      'agentflow-beta\nflow A\u2028["style:#x"];\nend\n',
-      'agentflow-beta\n  flow A["style:#x"]\n  end\n',
+      'agentflow-beta TB\nflow A\u2028["style:#x"];\nend\n',
+      'agentflow-beta TB\n  flow A["style:#x"]\n  end\n',
     ],
     [
       "agentflow drops U+2028 before the title of a flow split from its body",
-      'agentflow-beta\nflow F\u2028["style:#x"]; A;\nend\n',
-      'agentflow-beta\n  flow F["style:#x"]\n    A\n  end\n',
+      'agentflow-beta TB\nflow F\u2028["style:#x"]; A;\nend\n',
+      'agentflow-beta TB\n  flow F["style:#x"]\n    A\n  end\n',
     ],
     [
       "agentflow prints a space for U+2029 after connector",
-      'agentflow-beta\nconnector\u2029A["style:#x"];\n',
-      'agentflow-beta\n  connector A["style:#x"]\n',
+      'agentflow-beta TB\nconnector\u2029A["style:#x"];\n',
+      'agentflow-beta TB\n  connector A["style:#x"]\n',
     ],
     [
       "agentflow prints a space for U+2029 when a connector name ends with a semicolon and spaces",
-      "agentflow-beta\nconnector\u2029A style:#x;  \n",
-      "agentflow-beta\n  connector A style:#x\n",
+      "agentflow-beta TB\nconnector\u2029A style:#x;  \n",
+      "agentflow-beta TB\n  connector A style:#x\n",
     ],
     [
       "agentflow prints a space for U+2028 before the tooltip of a callback",
-      'agentflow-beta\nA\nclick A call f(1)\u2028"style:#x";\n',
-      'agentflow-beta\n  A\n  click A call f(1) "style:#x"\n',
+      'agentflow-beta TB\nA\nclick A call f(1)\u2028"style:#x";\n',
+      'agentflow-beta TB\n  A\n  click A call f(1) "style:#x"\n',
     ],
     [
       "agentflow prints a space for U+2029 before the tooltip of a URL",
-      'agentflow-beta\nA\nclick A href "u"\u2029"style:#x";\n',
-      'agentflow-beta\n  A\n  click A href "u" "style:#x"\n',
+      'agentflow-beta TB\nA\nclick A href "u"\u2029"style:#x";\n',
+      'agentflow-beta TB\n  A\n  click A href "u" "style:#x"\n',
     ],
     [
       "agentflow prints a space for U+2028 before the direction value",
-      "agentflow-beta\ndirection\u2028TB style:#x;\n",
-      "agentflow-beta\n  direction TB style:#x\n",
+      "agentflow-beta TB\ndirection\u2028TB style:#x;\n",
+      "agentflow-beta TB\n  direction TB style:#x\n",
     ],
     [
       "class prints a space for U+2028 after style",
@@ -46416,13 +46416,13 @@ describe("style semicolons", () => {
     ],
     [
       "style semicolons: agentflow before U+2028",
-      "agentflow-beta\nA\nstyle A fill:#f00;\u2028\n",
-      "agentflow-beta\n  A\n  style A fill: #f00\n",
+      "agentflow-beta TB\nA\nstyle A fill:#f00;\u2028\n",
+      "agentflow-beta TB\n  A\n  style A fill: #f00\n",
     ],
     [
       "style semicolons: agentflow before U+2028 and a directive",
-      "agentflow-beta\nA\nstyle A fill:#f00;\u2028%%{x}%%\n",
-      "agentflow-beta\n  A\n  style A fill: #f00 %%{x}%%\n",
+      "agentflow-beta TB\nA\nstyle A fill:#f00;\u2028%%{x}%%\n",
+      "agentflow-beta TB\n  A\n  style A fill: #f00 %%{x}%%\n",
     ],
     [
       "style semicolons: venn before U+2028",
@@ -53444,8 +53444,8 @@ describe("a space after %% following a line separator", () => {
     ],
     [
       "agentflow: U+2028 before a blank comment",
-      "agentflow-beta\n  a[A]\u2028%% \n",
-      'agentflow-beta\n  a["A"] %% \n',
+      "agentflow-beta TB\n  a[A]\u2028%% \n",
+      'agentflow-beta TB\n  a["A"] %% \n',
     ],
     [
       "eventmodeling: U+2028 before a blank comment",
@@ -53509,8 +53509,8 @@ describe("the exceptions to the rule for a line that a comment line after a line
   })
   it("an agentflow diagram keeps U+2028 before a comment line in the body of a description block", async () => {
     await expectKept(
-      "agentflow-beta\naccDescr {\nx\u2028%% c\n       y\n}\n",
-      "agentflow-beta\n  accDescr {\n    x\u2028%% c\n    y\n  }\n",
+      "agentflow-beta TB\naccDescr {\nx\u2028%% c\n       y\n}\n",
+      "agentflow-beta TB\n  accDescr {\n    x\u2028%% c\n    y\n  }\n",
     )
   })
   it("an eventmodeling diagram keeps U+2028 before a comment line in the value of accTitle on the header line", async () => {
@@ -53533,8 +53533,8 @@ describe("the exceptions to the rule for a line that a comment line after a line
   })
   it("an agentflow diagram keeps U+2029 before a comment line in the body of a description block", async () => {
     await expectKept(
-      "agentflow-beta\naccDescr {\nx\u2029%% c\n       y\n}\n",
-      "agentflow-beta\n  accDescr {\n    x\u2029%% c\n    y\n  }\n",
+      "agentflow-beta TB\naccDescr {\nx\u2029%% c\n       y\n}\n",
+      "agentflow-beta TB\n  accDescr {\n    x\u2029%% c\n    y\n  }\n",
     )
   })
   it("an eventmodeling diagram keeps U+2029 before a comment line in the value of accTitle on the header line", async () => {
@@ -55468,8 +55468,8 @@ describe("a no-break space beside a line break after a directive", () => {
     ],
     [
       "an agentflow accTitle line, the no-break space after the directive",
-      "agentflow-beta\naccTitle: %%{x}%%\u00a0\nD\n",
-      "agentflow-beta\n  accTitle: %%{x}%% D\n",
+      "agentflow-beta TB\naccTitle: %%{x}%%\u00a0\nD\n",
+      "agentflow-beta TB\n  accTitle: %%{x}%% D\n",
     ],
     [
       "a flowchart accTitle line, the no-break space before a separator",
@@ -56767,48 +56767,48 @@ describe("a direction line that the printed line must keep reading", () => {
     ],
     [
       "agentflow: formats a label whose comment after U+2028 holds direction without a value",
-      'agentflow-beta\nA["x"\u2028%% direction?\u2029direction LR\n]\n',
-      'agentflow-beta\n  A["x" %% direction?\u2029direction LR\n    ]\n',
+      'agentflow-beta TB\nA["x"\u2028%% direction?\u2029direction LR\n]\n',
+      'agentflow-beta TB\n  A["x" %% direction?\u2029direction LR\n    ]\n',
     ],
     [
       "agentflow: formats a heading whose comment holds direction without a value",
-      'agentflow-beta\nflow f["x\u2028direction LR"\u2029%% direction none\n]\nA\nend\n',
-      'agentflow-beta\n  flow f["x\u2028direction LR" %% direction none\n    ]\n    A\n  end\n',
+      'agentflow-beta TB\nflow f["x\u2028direction LR"\u2029%% direction none\n]\nA\nend\n',
+      'agentflow-beta TB\n  flow f["x\u2028direction LR" %% direction none\n    ]\n    A\n  end\n',
     ],
     [
       "agentflow: formats a label whose comment follows a U+2028 of a quoted label",
-      'agentflow-beta\nA["x\u2028y"\u2029%% direction LR\n]\n',
-      'agentflow-beta\n  A["x\u2028y" %% direction LR\n    ]\n',
+      'agentflow-beta TB\nA["x\u2028y"\u2029%% direction LR\n]\n',
+      'agentflow-beta TB\n  A["x\u2028y" %% direction LR\n    ]\n',
     ],
     [
       "agentflow: formats a heading whose comment follows a U+2028 of a quoted title",
-      'agentflow-beta\nflow f["x\u2028y"\u2029%% direction LR\n]\nA\nend\n',
-      'agentflow-beta\n  flow f["x\u2028y" %% direction LR\n    ]\n    A\n  end\n',
+      'agentflow-beta TB\nflow f["x\u2028y"\u2029%% direction LR\n]\nA\nend\n',
+      'agentflow-beta TB\n  flow f["x\u2028y" %% direction LR\n    ]\n    A\n  end\n',
     ],
     [
       "agentflow: formats a label whose comment stands after a line break in the brackets",
-      "agentflow-beta\nA[\nx\u2028%% direction LR\n]\n",
-      "agentflow-beta\n  A[\n    x %% direction LR\n    ]\n",
+      "agentflow-beta TB\nA[\nx\u2028%% direction LR\n]\n",
+      "agentflow-beta TB\n  A[\n    x %% direction LR\n    ]\n",
     ],
     [
       "agentflow: formats a link label whose comment stands after a line break after the |",
-      "agentflow-beta\nA -->|\nx\u2029%% direction RL\n| B\n",
-      "agentflow-beta\n  A -->|\n    x %% direction RL\n    | B\n",
+      "agentflow-beta TB\nA -->|\nx\u2029%% direction RL\n| B\n",
+      "agentflow-beta TB\n  A -->|\n    x %% direction RL\n    | B\n",
     ],
     [
       "agentflow: formats a label whose comment with a directive follows a line break in a quoted label",
-      'agentflow-beta\nA["start\nlast"\u2028%%{init: {}}%%%% direction LR\n]\n',
-      'agentflow-beta\n  A["start\nlast" %%{init: {}}%% %% direction LR\n    ]\n',
+      'agentflow-beta TB\nA["start\nlast"\u2028%%{init: {}}%%%% direction LR\n]\n',
+      'agentflow-beta TB\n  A["start\nlast" %%{init: {}}%% %% direction LR\n    ]\n',
     ],
     [
       "agentflow: keeps a link label where the brackets of an earlier label close before the comment",
-      'agentflow-beta\nA["x\ny"]-->|z\u2028%% direction TD\n|B\n',
-      'agentflow-beta\n  A["x\ny"]-->|z\u2028%% direction TD\n|B\n',
+      'agentflow-beta TB\nA["x\ny"]-->|z\u2028%% direction TD\n|B\n',
+      'agentflow-beta TB\n  A["x\ny"]-->|z\u2028%% direction TD\n|B\n',
     ],
     [
       "agentflow: quotes a bare label before a link label that stays as written",
-      "agentflow-beta\nA[x\ny]-->|z\u2028%% direction TD\n|B\n",
-      'agentflow-beta\n  A["x\ny"]-->|z\u2028%% direction TD\n|B\n',
+      "agentflow-beta TB\nA[x\ny]-->|z\u2028%% direction TD\n|B\n",
+      'agentflow-beta TB\n  A["x\ny"]-->|z\u2028%% direction TD\n|B\n',
     ],
     [
       "ER: puts a direction line that starts with %%{ on a line of its own",
@@ -56817,8 +56817,8 @@ describe("a direction line that the printed line must keep reading", () => {
     ],
     [
       "agentflow: keeps a label as written where only the later direction in the comment has a value",
-      "agentflow-beta\nA[x\u2028%% direction? direction LR\n]\n",
-      "agentflow-beta\nA[x\u2028%% direction? direction LR\n]\n",
+      "agentflow-beta TB\nA[x\u2028%% direction? direction LR\n]\n",
+      "agentflow-beta TB\nA[x\u2028%% direction? direction LR\n]\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)

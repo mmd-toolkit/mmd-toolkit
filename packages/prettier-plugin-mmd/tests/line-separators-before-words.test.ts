@@ -482,13 +482,13 @@ const printedAfterTheKeywordWithAnIgnoredSemicolon: [string, string, string][] =
     ],
     [
       "agentflow: accTitle:",
-      "agentflow-beta\naccTitle: \u2029style:#x;\n",
-      "agentflow-beta\n  accTitle: style:#x\n",
+      "agentflow-beta TB\naccTitle: \u2029style:#x;\n",
+      "agentflow-beta TB\n  accTitle: style:#x\n",
     ],
     [
       "agentflow: accDescr:",
-      "agentflow-beta\naccDescr: \u2029style:#x;\n",
-      "agentflow-beta\n  accDescr: style:#x\n",
+      "agentflow-beta TB\naccDescr: \u2029style:#x;\n",
+      "agentflow-beta TB\n  accDescr: style:#x\n",
     ],
   ]
 

@@ -61,22 +61,25 @@ as `TB`, so every version that counts and reads it draws the two the same (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
-printed as absent. Symbol directions stay written, a direction that stands after
-a directive which follows the header is printed like any other (`TD` as `TB`,
-and `agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%% TB`),
-and next-line LR remains a vertex. Ordinary header followers move into the body;
+printed as `TB`, which the examples write 10 times and never leave out, and a
+symbol as the word it stands for (`<` as `RL`, `>` as `LR`, `^` as `BT`, `v` as
+`TB`), since the examples write words only. A direction that stands after a
+directive which follows the header is printed like any other (`TD` as `TB`, and
+`agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%% TB`), and
+next-line LR remains a vertex. Ordinary header followers move into the body;
 directive attachment follows Directives. A directive that touches the end of the
 header, with no direction after it, stays touching it.
 
 [fixture: header/header-column] [fixture: header/header-direction-spelling]
 [fixture: header/header-inline-separated] [fixture:
 header/header-next-line-direction] [fixture: header/header-symbol] [fixture:
+header/header-symbol-v] [fixture:
 header/header-direction-spelling-after-directive]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between the header keyword and a symbol direction, as Prettier
 prints `return  x` as `return x;`: `agentflow-beta<` is printed
-`agentflow-beta <`.
+`agentflow-beta RL`.
 
 [fixture: header/header-symbol-touching-spaced] [test: agentflow: U+2028 between
 the header keyword and its direction]
@@ -89,7 +92,7 @@ Output
 ([header/header-only-output.mmd](../tests/fixtures/agentflow/header/header-only-output.mmd)):
 
 ```mmd
-agentflow-beta
+agentflow-beta TB
 ```
 
 ### Indentation
@@ -3786,6 +3789,14 @@ quoted label of the fixture, which is drawn with other text and geometry (see
 [Trailing whitespace](#trailing-whitespace)).
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
+
+No spelling is replaced in a text that stays as written, since a longer spelling
+would take it across the limit: `agentflow-beta<` keeps its symbol, and
+`B -->|yy| C` keeps its pipes. A header without a direction stays without one
+where the written direction would carry the text to 50000.
+
+[fixture: default-size-branches/size-at-limit-header-and-label-kept] [fixture:
+default-size-branches/size-below-planned-header-direction-kept]
 
 Below it apply ordinary layout only when the planned printed measurement also
 remains strictly below 50000; otherwise retain the complete diagram and ending.
