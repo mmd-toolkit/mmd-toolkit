@@ -1540,7 +1540,7 @@ type DirectiveItem = TriviaDirective | Node
  */
 function staysTouching(
   source: Source,
-  item: DirectiveItem | { readonly range: Range },
+  item: DirectiveItem | { readonly range: readonly [number, number] },
 ): boolean {
   const [offset, end] = item.range
   // A directive that is not closed. A hidden form is always closed.
