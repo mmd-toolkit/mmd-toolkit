@@ -22190,11 +22190,15 @@ See [Task data](./gantt.md#task-data), [Settings](./gantt.md#settings),
   gantt/task-data/colon-space-line-rule-kept]
 
 - The whitespace inside an item of task data, the number of its items, and the
-  case of its tags: `after   a1` is one item as written, `a : 1d,` has an empty
-  item that `a : 1d` does not, and `Done` is no tag.
+  case of its tags: `my  id` is one id as written, `a : 1d,` has an empty item
+  that `a : 1d` does not, and `Done` is no tag. The runs of a dependency are the
+  exception: in the `after` of a start and the `until` of an end, a run of
+  spaces between the keyword and the ids is printed as one space, which the Db
+  then holds (see [Task data](./gantt.md#task-data)).
 
   [fixture: gantt/task-data/inner-whitespace-kept] [fixture:
-  gantt/task-data/empty-items] [fixture: gantt/keyword-case/tags-case-kept]
+  gantt/task-data/empty-items] [fixture: gantt/task-data/dependency-runs]
+  [fixture: gantt/keyword-case/tags-case-kept]
 
 - The whitespace after the `:` of a task whose data is whitespace only, and
   after the keyword of an `includes` or `excludes` statement whose list is

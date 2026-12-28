@@ -18,7 +18,9 @@ import {
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
+  replaceInAtoms,
 } from "./layout.ts"
+import type { TextEdit } from "./layout.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -44,6 +46,7 @@ import {
 import {
   findTokenEndingBefore,
   findTokensBetween,
+  findTriviaBetween,
   isAtLineEnd,
   isInlineWhitespace,
   isLineSeparator,
@@ -316,6 +319,7 @@ export function layoutGanttStatement(
   }
   if (statement.type === "GanttTaskStatement") {
     alignColon(source, statement, atoms, colonSpaces)
+    replaceInAtoms(source, atoms, dependencyRunEdits(source, statement))
   }
   const remainder = findBlankRemainder(source, statement)
   const listOnLaterLine = remainder !== null && remainder.start > end
@@ -362,6 +366,50 @@ function textAfterKeyword(
     default:
       return null
   }
+}
+
+/**
+ * The edits that print the runs of spaces and tabs inside a dependency of a
+ * task as one space: the `after` of a start and the `until` of an end, which
+ * mermaid.js reads as the keyword and ids between spaces, so that the runs name
+ * the same tasks. A run between two ids that holds a tab stays: a tab is no
+ * separator of ids. So does the data of a task of more than three items, the
+ * id of a task, and an item that holds a directive (docs/gantt.md, Task data).
+ */
+function dependencyRunEdits(
+  source: Source,
+  task: GanttTaskStatement,
+): TextEdit[] {
+  const { items } = task
+  if (items.length > 3) return []
+  const edits: TextEdit[] = []
+  for (const [keyword, item] of [
+    ["after", items[items.length - 2]],
+    ["until", items[items.length - 1]],
+  ] as const) {
+    if (item === null || item === undefined) continue
+    const [from, to] = item.range
+    if (
+      !source.text.startsWith(keyword, from) ||
+      !isSpaceOrTab(source.text[from + keyword.length]) ||
+      findTriviaBetween(source, from, to).length > 0
+    ) {
+      continue
+    }
+    for (let position = from + keyword.length; position < to;) {
+      let end = position
+      while (isSpaceOrTab(source.text[end])) end++
+      if (
+        end > position &&
+        (position === from + keyword.length ||
+          !source.text.slice(position, end).includes("\t"))
+      ) {
+        edits.push({ range: [position, end], replacement: " " })
+      }
+      position = Math.max(end, position + 1)
+    }
+  }
+  return edits
 }
 
 /**

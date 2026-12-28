@@ -22159,11 +22159,15 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
   [fixture: gantt/task-data/colon-space-line-rule-kept]
 
 - タスクのデータの項目の中の空白、項目の数、タグの大文字小文字。
-  `after   a1` は書かれたままの 1 つの項目で、
+  `my  id` は書かれたままの 1 つの id で、
   `a : 1d,` は `a : 1d` にない空の項目を持ち、`Done` はタグではありません。
+  依存の指定の連なりは例外で、開始の `after` と終了の `until` では、
+  キーワードと id の間の空白の連なりを空白 1 つにし、
+  Db もそれを持ちます（[タスクのデータ](./gantt.ja.md#タスクのデータ)を参照）。
 
   [fixture: gantt/task-data/inner-whitespace-kept]
   [fixture: gantt/task-data/empty-items]
+  [fixture: gantt/task-data/dependency-runs]
   [fixture: gantt/keyword-case/tags-case-kept]
 
 - 空白だけのデータを持つタスクの `:` の後の空白と、

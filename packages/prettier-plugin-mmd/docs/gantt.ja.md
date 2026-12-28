@@ -703,12 +703,20 @@ Prettier は、行末の空白とタブを落とすので、タスクのデー�
 
 [fixture: task-data/trailing-whitespace-dropped]
 
-タグと項目は書かれたまま印字します。
+タグと項目は、依存の指定の中の空白の連なりを除き、書かれたまま印字します。
 項目の中の空白は項目の一部で、タグの大文字小文字もそうです。
-`after   a1` はそのまま項目であり、`Done` はタグではありません。
+`my  id` はそのまま id であり、`Done` はタグではありません。
+開始の `after` と終了の `until` では、
+mermaid.js はキーワードと id を空白で区切って読むので、
+そこの空白の連なりは同じタスクを指し、
+文章の 2 語の間と同じ空白 1
+つにします（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+`after   a1   b1` は `after a1 b1` になります。
+2 つの id の間のタブを含む連なりは、タブが id の区切りではないので残します。
 
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags]
-[fixture: task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
+[fixture: task-data/after-until-forms] [fixture: task-data/dependency-runs]
+[fixture: keyword-case/tags-case-kept]
 
 空の項目は、そのコンマを除くと SVG が変わるので残します。
 `,` は残り、空の項目は何も印字せず、

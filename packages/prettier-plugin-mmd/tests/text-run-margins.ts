@@ -121,6 +121,24 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["xychart", new Set(["accDescr", "title"])],
 ])
 
+/**
+ * The places of the Db of a Gantt chart that hold the `after` of a start and
+ * the `until` of an end of a task, whose runs are printed as one space
+ * (docs/compatibility.md, Gantt lines that the whitespace decides).
+ */
+const ganttDependencyPaths: ReadonlySet<string> = new Set([
+  "tasks.raw.startTime.startData",
+  "tasks.raw.endTime.data",
+])
+
+/** Whether a text of the Db is a dependency of a task of a Gantt chart. */
+function isGanttDependency(text: string): boolean {
+  return ["after", "until"].some(
+    (keyword) =>
+      text.startsWith(keyword) && [" ", "\t"].includes(text[keyword.length]),
+  )
+}
+
 /** The diagram types whose texts the formatter prints without runs. */
 export const textRunDiagramTypes: ReadonlySet<string> = new Set(
   textRunPaths.keys(),
@@ -195,6 +213,13 @@ export function textRunDbForFormattingComparison(
   const paths = textRunPaths.get(diagramType)
   if (before === null || after === null || paths === undefined) return after
   return restoreStrings(before, after, (written, printed, path) => {
+    if (
+      diagramType === "gantt" &&
+      ganttDependencyPaths.has(withoutRepeats(path)) &&
+      isGanttDependency(written) &&
+      onlyShortensRuns(written, printed)
+    )
+      return written
     if (!paths.has(withoutRepeats(path))) return printed
     // All the runs, or those at the ends alone, as in a block label of a
     // diagram that names `htmlLabels`.
