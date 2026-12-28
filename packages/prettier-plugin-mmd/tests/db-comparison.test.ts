@@ -140,6 +140,11 @@ describe("the members of a formatted subgraph or flow", () => {
       "flowchart LR\nsubgraph s\naccDescr {a   b\nc}\nend\n",
       "flowchart LR\n  subgraph s\n    accDescr {a b\n      c}\n  end\n",
     ],
+    [
+      "a member that comes from no description changes",
+      "flowchart LR\nsubgraph s\naccTitle: x\naccDescr: d\nend\naccTitle: z\n",
+      "flowchart LR\n  subgraph s\n    accTitle: y\n    accDescr: d\n  end\n  accTitle: z\n",
+    ],
   ])("are no exception where %s", (_, written, printed) => {
     const { before, compared } = compare(written, printed)
     expect(compared).not.toEqual(before)
@@ -150,6 +155,11 @@ describe("the members of a formatted subgraph or flow", () => {
       "global holds another global before its description",
       "agentflow-beta TB\nflow F\naccDescr: a   b\nX\nend\nglobal\nglobal\nend\naccDescr: a b\nend\n",
       "agentflow-beta TB\n  flow F\n    accDescr: a b\n    X\n  end\n  global\n    global\n    end\n    accDescr: a b\n  end\n",
+    ],
+    [
+      "carriage returns end the lines",
+      "flowchart LR\rsubgraph s\raccDescr {\ra\rb\r}\rend\r",
+      "flowchart LR\r  subgraph s\r    accDescr {\r      a\r      b\r    }\r  end\r",
     ],
     [
       "the description of global holds an entity",

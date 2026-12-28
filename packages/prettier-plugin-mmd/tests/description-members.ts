@@ -23,13 +23,37 @@ function namesOf(db: DbSummary): Set<JsonValue> {
   return names
 }
 
-/** The members that are names of the diagram. */
-function namedMembers(
+/** The text with each line terminator as mermaid.js reads it. */
+function withLineFeeds(text: string): string {
+  return text.replaceAll("\r\n", "\n").replaceAll("\r", "\n")
+}
+
+/**
+ * A member or the text of a description, with the entities that mermaid.js
+ * holds as placeholders, the quotes that it reads as `'`, and the line
+ * terminators in one spelling.
+ */
+function asOneSpelling(text: string): string {
+  return withLineFeeds(text)
+    .replaceAll("\uFB02\u00B0\u00B0", "#")
+    .replaceAll("\uFB02\u00B0", "#")
+    .replaceAll("\u00B6\u00DF", ";")
+    .replaceAll('"', "'")
+}
+
+/** The members that are names of the diagram or come from no description. */
+function comparedMembers(
   nodes: JsonValue | undefined,
   names: Set<JsonValue>,
+  descriptions: Set<string>,
 ): JsonValue | undefined {
   return Array.isArray(nodes)
-    ? nodes.filter((member) => names.has(member))
+    ? nodes.filter(
+        (member) =>
+          names.has(member) ||
+          typeof member !== "string" ||
+          !descriptions.has(asOneSpelling(member)),
+      )
     : nodes
 }
 
@@ -49,20 +73,32 @@ function withoutEnds(line: string): string {
  * and tabs.
  */
 function withoutLayout(value: string): string {
-  if (!value.includes("\n")) return withoutRuns(value)
-  const lines = value.replaceAll("\r\n", "\n").split("\n").map(withoutEnds)
+  const text = withLineFeeds(value)
+  if (!text.includes("\n")) return withoutRuns(text)
+  const lines = text.split("\n").map(withoutEnds)
   return lines
     .filter((line, index) => line !== "" || lines[index - 1] !== "")
     .join("\n")
 }
 
-/**
- * The descriptions inside the subgraphs, the flows, and the `global` bodies of
- * a text, in source order: which of these holds each one, and its text without
- * its layout.
- */
-function descriptionsOf(root: Root): [number, string][] {
-  const descriptions: [number, string][] = []
+/** The description with its text without its layout. */
+function withoutLayoutOf({
+  holder,
+  text,
+}: MemberDescription): MemberDescription {
+  return { holder, text: withoutLayout(text) }
+}
+
+/** A description inside a subgraph, a flow, or a `global` body. */
+interface MemberDescription {
+  /** Which of these holds it, counted in source order. */
+  readonly holder: number
+  readonly text: string
+}
+
+/** The descriptions inside the subgraphs, the flows, and the `global` bodies. */
+function descriptionsOf(root: Root): MemberDescription[] {
+  const descriptions: MemberDescription[] = []
   const holders: number[] = []
   let count = 0
   traverseNodes(root.body, {
@@ -85,7 +121,7 @@ function descriptionsOf(root: Root): [number, string][] {
           node.type === "AgentflowAccDescrBlockStatement") &&
         node.value !== null
       )
-        descriptions.push([holder, withoutLayout(node.value.value.trim())])
+        descriptions.push({ holder, text: node.value.value.trim() })
     },
     leaveNode(node) {
       if (
@@ -107,7 +143,8 @@ function descriptionsOf(root: Root): [number, string][] {
  * unless it is a name (docs/compatibility.md, Description blocks inside a
  * subgraph or a flow). The written Db's members are restored where each
  * description stands where it was written with the same text but for its
- * layout, and the members that are names are the same.
+ * layout, and the members that are names or come from no description are the
+ * same.
  */
 export function descriptionMemberDbForFormattingComparison(
   before: DbSummary | null,
@@ -117,17 +154,25 @@ export function descriptionMemberDbForFormattingComparison(
 ): DbSummary | null {
   const written = objectOf(before ?? undefined)
   const printed = objectOf(after ?? undefined)
+  const writtenDescriptions = descriptionsOf(parse(writtenText))
+  const printedDescriptions = descriptionsOf(parse(printedText))
   if (
     before === null ||
     written === undefined ||
     printed === undefined ||
     !isDeepStrictEqual(
-      descriptionsOf(parse(writtenText)),
-      descriptionsOf(parse(printedText)),
+      writtenDescriptions.map(withoutLayoutOf),
+      printedDescriptions.map(withoutLayoutOf),
     )
   )
     return after
   const names = namesOf(before)
+  const writtenTexts = new Set(
+    writtenDescriptions.map(({ text }) => asOneSpelling(text)),
+  )
+  const printedTexts = new Set(
+    printedDescriptions.map(({ text }) => asOneSpelling(text)),
+  )
   const restored = { ...printed }
   for (const list of ["subgraphs", "subGraphs"]) {
     const from = written[list]
@@ -139,8 +184,8 @@ export function descriptionMemberDbForFormattingComparison(
       const writtenNodes = objectOf(from[index])?.nodes
       return writtenNodes !== undefined &&
         isDeepStrictEqual(
-          namedMembers(writtenNodes, names),
-          namedMembers(nodes, names),
+          comparedMembers(writtenNodes, names, writtenTexts),
+          comparedMembers(nodes, names, printedTexts),
         )
         ? { ...objectOf(item), nodes: writtenNodes }
         : item

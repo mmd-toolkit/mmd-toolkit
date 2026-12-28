@@ -99,14 +99,12 @@ function filledLines(text: string): string {
 }
 
 /**
- * Whether printing the text over lines in `depth` subgraphs or flows can give
- * the name: the printer changes only the spaces and tabs around the lines and
- * the empty lines, and indents each later line at least as the lines of the
- * block are.
+ * Whether the lines of the name are indented as the lines that the printer
+ * gives a text in `depth` subgraphs or flows can be: each later line that is
+ * not empty at least as the lines of the block are.
  */
-function canBePrintedAs(
+function isIndentedAsPrinted(
   source: Source,
-  text: string,
   name: string,
   depth: number,
 ): boolean {
@@ -118,17 +116,12 @@ function canBePrintedAs(
   // The diagram's statements are indented once, and the lines of a block once
   // more than its statement.
   const indentation = level.repeat(depth + 2)
-  return (
-    filledLines(name) === filledLines(text) &&
-    name
-      .split("\n")
-      .every(
-        (line, index) =>
-          index === 0 ||
-          withoutEnds(line) === "" ||
-          line.startsWith(indentation),
-      )
-  )
+  return name
+    .split("\n")
+    .every(
+      (line, index) =>
+        index === 0 || withoutEnds(line) === "" || line.startsWith(indentation),
+    )
 }
 
 /** Whether the statements in the node become members of it. */
@@ -191,16 +184,27 @@ const findKeptTexts = readOnceEach((source: Source, diagram: Node) => {
       if (holdsMembers(node)) depth--
     },
   })
-  const namesOverLines = [...names].filter((name) => name.includes("\n"))
+  // The names over lines by their filled lines. The printer changes only the
+  // spaces and tabs around the lines of a text and its empty lines, and a line
+  // that ends with a directive keeps the whitespace before it.
+  const namesOverLines = new Map<string, string[]>()
+  for (const name of names) {
+    if (!name.includes("\n")) continue
+    const lines = filledLines(name)
+    const same = namesOverLines.get(lines)
+    if (same === undefined) namesOverLines.set(lines, [name])
+    else same.push(name)
+  }
   return members
     .filter(({ text, depth: holders }) => {
       if (text === asOneSpaced(text)) return false
       const compared = asCompared(text, readsSingle)
       if (names.has(compared)) return true
       return compared.includes("\n")
-        ? namesOverLines.some((name) =>
-            canBePrintedAs(source, compared, name, holders),
-          )
+        ? namesOverLines
+            .get(filledLines(compared))
+            ?.some((name) => isIndentedAsPrinted(source, name, holders)) ===
+            true
         : names.has(asOneSpaced(compared))
     })
     .map((member) => member.range)

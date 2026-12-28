@@ -21729,7 +21729,7 @@ flowchart、swimlane、ER 図の `subgraph` の中と、
 [fixture: agentflow/accessibility/flow-description-that-becomes-a-global-one]
 [fixture: flowchart/accessibility-lines/top-level-text-naming-a-subgraph-collapsed]
 
-印字の仕方を変えると、テキストが別の名前になる所か、名前でなくなる所では、
+印字の仕方を変えると、テキストが別の名前になりうる所か、名前でなくなる所では、
 最初の字から最後の字まで、空白を書かれたまま残します。
 それは、書いた形か、連なりを空白 1 つにした形のテキストが、
 図が次のものに書いた名前である所です。
@@ -21758,6 +21758,8 @@ id は自動で付き、空白を含みません。
 [fixture: flowchart/accessibility-lines/swimlane-member-naming-a-subgraph-kept]
 [fixture: flowchart/multi-line-values/accdescr-block-member-naming-a-subgraph-over-lines-kept]
 [fixture: flowchart/multi-line-values/accdescr-block-member-printed-as-a-subgraph-over-lines-kept]
+[fixture: flowchart/multi-line-values/accdescr-block-member-beside-a-name-with-line-end-blanks-kept]
+[fixture: flowchart/multi-line-values/accdescr-block-member-beside-a-name-with-an-empty-line-kept]
 [fixture: er/accessibility-statements/member-naming-an-entity-kept]
 [fixture: er/accessibility-statements/member-naming-an-entity-with-attribute-quotes-kept]
 [fixture: er/accessibility-statements/member-naming-a-relationship-entity-kept]

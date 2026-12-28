@@ -21796,7 +21796,7 @@ agentflow/accessibility/flow-description-that-becomes-a-global-one] [fixture:
 flowchart/accessibility-lines/top-level-text-naming-a-subgraph-collapsed]
 
 A text keeps its whitespace, from its first character to its last, where
-printing it as elsewhere would make it another name, or none: where the text, as
+printing it as elsewhere could make it another name, or none: where the text, as
 written or with each run as one space, is a name that the diagram writes for a
 subgraph of a flowchart or a swimlane diagram that has a title, for a subgraph
 or an entity of an ER diagram, or for a flow or a connector, as
@@ -21826,6 +21826,10 @@ flowchart/accessibility-lines/one-line-block-member-naming-a-subgraph-kept]
 flowchart/multi-line-values/accdescr-block-member-naming-a-subgraph-over-lines-kept]
 [fixture:
 flowchart/multi-line-values/accdescr-block-member-printed-as-a-subgraph-over-lines-kept]
+[fixture:
+flowchart/multi-line-values/accdescr-block-member-beside-a-name-with-line-end-blanks-kept]
+[fixture:
+flowchart/multi-line-values/accdescr-block-member-beside-a-name-with-an-empty-line-kept]
 [fixture: er/accessibility-statements/member-naming-an-entity-kept] [fixture:
 er/accessibility-statements/member-naming-an-entity-with-attribute-quotes-kept]
 [fixture: er/accessibility-statements/member-naming-a-relationship-entity-kept]
