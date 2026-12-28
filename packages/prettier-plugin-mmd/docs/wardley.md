@@ -136,8 +136,8 @@ one after an anchor is rejected, and Wardley does not use semicolons as
 statement separators. Apparent statements inside values remain value text; the
 source tree already distinguishes them.
 
-A statement written on the line of the header stays there where the line holds a
-`;` in a text, such as a title (see
+A `;` on the line of the header, such as one in a title, does not by itself keep
+a statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept]

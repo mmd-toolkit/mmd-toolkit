@@ -109,8 +109,8 @@ changes the accessible text. Pie has no separator semicolon: semicolons in
 labels and common values stay text. Invalid adjacent statements are handled by
 the corpus failure path rather than repaired.
 
-A statement written on the line of the header stays there where the line holds a
-`;`, such as one in a string (see
+A `;` on the line of the header, such as one in a string, does not by itself
+keep a statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -1247,7 +1247,8 @@ directives-and-semicolons/no-stretch-formatted] [fixture:
 pie/directives-and-semicolons/block-style-colon-gap-kept] [fixture:
 directives-and-semicolons/protected-description-tab]
 
-Do not split a protected header/body group. Keep every semicolon and both
+The header and the first statement stay on one line where a line break between
+them would change which `;` the line rule ignores. Keep every semicolon and both
 style/classDef passes, case/colon-hash whitespace distinctions, Unicode segment
 bounds, directive-rejoined triggers and comment semicolons. Atomic
 keyword/number cuts remain specified failures.
@@ -1266,7 +1267,7 @@ pie/directives-and-semicolons/selected-delete-kept] [fixture:
 pie/directives-and-semicolons/selected-common] [fixture:
 pie/directives-and-semicolons/selected-two-passes] [fixture:
 pie/directives-and-semicolons/selected-nontriggers] [fixture:
-pie/directives-and-semicolons/selected-header-group] [fixture:
+pie/directives-and-semicolons/selected-header-statement-moved] [fixture:
 pie/directives-and-semicolons/selected-comment-tail] [test:
 pie/directives-and-semicolons/selected-ls-segments] [fixture:
 pie/directives-and-semicolons/global-joined-trigger] [fixture:
@@ -1280,10 +1281,11 @@ pie/directives-and-semicolons/semicolon-header-gap]
 Input (escaped): `"pie title style:#a;b"`.
 
 Output
-([directives-and-semicolons/selected-header-group-output.mmd](../tests/fixtures/pie/directives-and-semicolons/selected-header-group-output.mmd)):
+([directives-and-semicolons/selected-header-statement-moved-output.mmd](../tests/fixtures/pie/directives-and-semicolons/selected-header-statement-moved-output.mmd)):
 
 ```mmd
-pie title style:#a;b
+pie
+  title style:#a;b
 ```
 
 ### Blank lines

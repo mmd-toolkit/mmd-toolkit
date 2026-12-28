@@ -121,11 +121,11 @@ const cases: readonly MarkdownCase[] = [
     input:
       '```mermaid\n%%{wrap}%%\nradar-beta title style:#a;b\naxis global_host["style:#c;d"]\n```\n',
     output:
-      '```mermaid\n%%{wrap}%%\nradar-beta title style:#a;b\n  axis global_host["style:#c;d"]\n```\n',
+      '```mermaid\n%%{wrap}%%\nradar-beta\n  title style:#a;b\n  axis global_host["style:#c;d"]\n```\n',
     payloadInput:
       '%%{wrap}%%\nradar-beta title style:#a;b\naxis global_host["style:#c;d"]',
     payloadOutput:
-      '%%{wrap}%%\nradar-beta title style:#a;b\n  axis global_host["style:#c;d"]\n',
+      '%%{wrap}%%\nradar-beta\n  title style:#a;b\n  axis global_host["style:#c;d"]\n',
     options: {},
   },
   {
