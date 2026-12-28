@@ -290,18 +290,20 @@ function numberFormOf(
   node: Node,
   key: string,
   text: string,
+  next: string,
 ): string | undefined {
   if (node.type === "WardleyCoordinates") {
     return numberWithoutLeadingZeros(text)
   }
   // The counts of an ABNF repeat lose the zeros at their start, and a lower
-  // bound of zero is left out (docs/railroad.md, Repeats).
+  // bound of zero is left out where the `*` follows it: without it, a directive
+  // between the two would stand before the repeat (docs/railroad.md, Repeats).
   if (node.type === "RailroadRepeatExpression") {
     return numberWithoutLeadingZeros(text)
   }
   if (node.type === "RailroadRepeatRange") {
     const count = numberWithoutLeadingZeros(text)
-    return key === "minimum" && count === "0" ? "" : count
+    return key === "minimum" && count === "0" && next === "*" ? "" : count
   }
   if (numberFields[node.type]?.includes(key) !== true) return undefined
   if (node.type === "TreemapLeaf" && !isUnsigned(text)) return undefined
@@ -448,7 +450,8 @@ function collectNumbers(
         collectNumbers(source, item, found)
       } else {
         const text = source.text.slice(...item.range)
-        const printed = numberFormOf(node, key, text)
+        const next = source.text.charAt(item.range[1])
+        const printed = numberFormOf(node, key, text, next)
         if (printed !== undefined && printed !== text) {
           found.set(item.range[0], { end: item.range[1], text: printed })
         }

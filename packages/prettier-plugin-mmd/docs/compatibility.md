@@ -15329,14 +15329,14 @@ of a Venn set, not the numbers of a `text` or of a style; and the two
 coordinates of a point of a quadrant chart and the number of its `radius` style,
 where only the zeros at the start are left out; and the counts of a railroad
 ABNF repeat, where only the zeros at the start are left out, and a lower bound
-of zero with them (see [Repeats](./railroad.md#repeats)). The Db holds a
-coordinate as text, so a change of its spelling changes the Db and not the
-drawing. Of the 305 numbers in these places in the examples, 302 are in this
-form and 3 (all in xychart: `49.0`, `103.0`, and `177.0`) have a zero at the end
-of the fraction. No number that the examples write in these places has a zero at
-the start of its integer part, is a negative zero, ends with a `.`, or has an
-exponent, so [rule 3](./printed-form.md#3-a-spelling) gives the form without
-them.
+of zero with them where the `*` follows it (see
+[Repeats](./railroad.md#repeats)). The Db holds a coordinate as text, so a
+change of its spelling changes the Db and not the drawing. Of the 309 numbers in
+these places in the examples, 306 are in this form and 3 (all in xychart:
+`49.0`, `103.0`, and `177.0`) have a zero at the end of the fraction. No number
+that the examples write in these places has a zero at the start of its integer
+part, is a negative zero, ends with a `.`, or has an exponent, so
+[rule 3](./printed-form.md#3-a-spelling) gives the form without them.
 
 [fixture: pie/numbers/shortest-form] [fixture:
 xychart/numbers/range-numbers-one-form] [fixture:

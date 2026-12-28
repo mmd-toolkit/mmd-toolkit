@@ -629,20 +629,24 @@ railroad-peg-beta
 
 ### Repeats
 
-ABNF retains every count and star, including exact counts, omitted lower or
-upper bounds, zero, optional bounds and large integers. Compact only the
-ordinary gap between a complete repeat and its primary. The count modifies the
-one primary beside it, so
+ABNF retains every repeat and its star, including exact counts, also of zero,
+omitted lower or upper bounds, optional bounds and large integers. Compact only
+the ordinary gap between a complete repeat and its primary. The count modifies
+the one primary beside it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
 between them for spaces and tabs, as Prettier prints `i ++` as `i++`. Do not
 fill omitted bounds or replace the repeat with an optional group. A count is
 printed without zeros at its start (`002*004` is `2*4`, `03` is `3`), and a
-lower bound of zero is left out (`0*"large"` is `*"large"`), as
+lower bound of zero is left out (`0*"large"` is `*"large"`) unless a directive
+or a `;` stands between it and the `*`, as
 [rule 3](./printed-form.md#3-a-spelling) gives: the examples write one repeat
 with no lower bound (`*( "." label )`), none with a lower bound of `0`, and no
 count with a zero at its start. Each pair draws the same.
 
-[fixture: railroad/repeats/abnf-large]
+[fixture: railroad/repeats/abnf-large] [fixture:
+railroad/repeats/abnf-zero-before-directive-kept] [fixture:
+railroad/repeats/abnf-zero-after-element-before-directive-kept] [fixture:
+railroad/repeats/abnf-zero-before-multiline-directive-kept]
 
 [fixture: railroad/repeats/abnf-spellings]
 
