@@ -1,6 +1,7 @@
 import type {
   JourneyAccDescrBlockStatement,
   JourneyStatement,
+  JourneyTitleStatement,
   JourneyTaskStatement,
   Node,
 } from "@mmd-toolkit/ast"
@@ -34,7 +35,12 @@ import {
   isNamedByKeyword,
 } from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
-import { editsBesides, semicolonTailEdits, spaceRunEdits } from "./text-runs.ts"
+import {
+  editsBesides,
+  isReachedByWhiteSpace,
+  semicolonTailEdits,
+  spaceRunEdits,
+} from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
@@ -187,8 +193,9 @@ function titleTailEdits(
  * The whitespace that is printed after a task whose data is whitespace only:
  * `A: ` is a task, with the score and the people empty, while `A:` is
  * rejected, since the data text has a character at least. The whitespace is
- * outside the range of the task, and its first character is printed as
- * written (docs/journey.md, Task data). A `#` comment or a directive after the
+ * outside the range of the task. Of spaces and tabs, the first is printed as
+ * written; whitespace with another character is printed as one space
+ * (docs/journey.md, Task data). A `#` comment or a directive after the
  * whitespace touches that character. Null when the task is not of that kind, or
  * when anything else follows on the line, which is read by the line (see
  * `findJourneyKeptLines`).
@@ -199,16 +206,33 @@ export function findBlankRemainder(
 ): Atom | null {
   if (!endsWithNeededWhitespace(statement)) return null
   const start = statement.range[1]
-  const first = source.text[start]
-  if (first !== " " && first !== "\t") return null
   let end = start
-  while (source.text[end] === " " || source.text[end] === "\t") end++
-  if (isAtLineEnd(source, end)) return { start, end: start + 1 }
+  while (isDataWhitespace(source.text[end])) end++
+  if (end === start) return null
+  // Another whitespace character than a space or a tab, and what stands around
+  // it, is read as one space is.
+  const written = source.text.slice(start, end)
+  const isSpacesAndTabs = [...written].every(isSpaceOrTab)
+  const first = isSpacesAndTabs ? written.slice(0, 1) : " "
+  const printed = isSpacesAndTabs
+    ? { start, end: start + 1 }
+    : { start, end, doc: first }
+  if (isAtLineEnd(source, end)) return printed
   // A comment or a directive after the whitespace touches the one character.
   const rest = skipBlanksAndDirectives(source, end)
   return source.text[rest] === "#" || (rest > end && isAtLineEnd(source, rest))
     ? { start, end, doc: first }
     : null
+}
+
+/** Whether a character is whitespace that the data of a task can hold. */
+function isDataWhitespace(character: string | undefined): boolean {
+  return (
+    character !== undefined &&
+    character !== "\n" &&
+    character !== "\r" &&
+    isWhitespace(character)
+  )
 }
 
 /**
@@ -248,9 +272,17 @@ export function layoutJourneyStatement(
   }
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
+  // The indentation of a continuation line becomes part of the value. A
+  // section compares its name, and a title that a declared `white-space`
+  // reaches draws its blanks, so both keep theirs (docs/journey.md, Multi-line
+  // statements).
   const formatsTriviaLines =
     statement.type === "JourneyAccTitleStatement" ||
-    statement.type === "JourneyAccDescrStatement"
+    statement.type === "JourneyAccDescrStatement" ||
+    (statement.type === "JourneyTitleStatement" &&
+      // A title of whitespace only has no text to indent.
+      statement.value.value.trim() !== "" &&
+      !isReachedByWhiteSpace(source, ...statement.value.range))
   // Trivia prevents joining, but ordinary structural gaps still use atoms.
   // Value columns, semicolon lines and removed-line regions stay written.
   if (
@@ -259,17 +291,41 @@ export function layoutJourneyStatement(
   ) {
     return keptAsWritten(start, end)
   }
-  const atoms = collectAtoms(
+  const collected = collectAtoms(
     source,
     start,
     end,
-    collectValueNodes(statement, journeyValueNodeTypes),
+    // The line breaks, comments, and directives that start a title on a later
+    // line stand between it and its keyword, as before an accessibility title.
+    collectValueNodes(statement, journeyValueNodeTypes).map((value) =>
+      statement.type === "JourneyTitleStatement" && keepsLineBreaks
+        ? {
+            ...value,
+            range: [findTitleTextStart(source, statement), value.range[1]],
+          }
+        : value,
+    ),
     [],
+  )
+  // A directive that starts such a title leaves the indentation before it as a
+  // token of the value, which the printed line has of its own.
+  const atoms = collected.filter(
+    (atom) =>
+      statement.type !== "JourneyTitleStatement" ||
+      !keepsLineBreaks ||
+      !isIndentation(source, atom, statement.value.range[0]),
   )
   trimTextAfterKeyword(
     source,
     atoms,
-    statement.type === "JourneyTitleStatement" ? statement.value.range : null,
+    statement.type === "JourneyTitleStatement"
+      ? [
+          keepsLineBreaks
+            ? findTitleTextStart(source, statement)
+            : statement.value.range[0],
+          statement.value.range[1],
+        ]
+      : null,
     "collapsed",
     undefined,
     true,
@@ -491,4 +547,32 @@ function taskRules(
     }
   }
   return rules
+}
+
+/** Where the text of a title starts that a later line holds. */
+function findTitleTextStart(
+  source: Source,
+  statement: JourneyTitleStatement,
+): number {
+  let [position] = statement.value.range
+  for (;;) {
+    const [trivia] = findTriviaBetween(source, position, position + 1)
+    if (trivia?.range[0] === position) position = trivia.range[1]
+    else if (isBreakOrBlank(source.text[position])) position++
+    else return position
+  }
+}
+
+/** Whether a character is a space, a tab, or a part of a line break. */
+function isBreakOrBlank(character: string | undefined): boolean {
+  return isSpaceOrTab(character) || character === "\n" || character === "\r"
+}
+
+/** Whether an atom at or after `from` holds spaces and tabs only. */
+function isIndentation(source: Source, atom: Atom, from: number): boolean {
+  if (atom.start < from) return false
+  for (let position = atom.start; position < atom.end; position++) {
+    if (!isSpaceOrTab(source.text[position])) return false
+  }
+  return true
 }

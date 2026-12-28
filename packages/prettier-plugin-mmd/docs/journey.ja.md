@@ -547,9 +547,17 @@ mermaid.js はコロンの後に 1 文字を要求します。
 [fixture: task-data/whitespace-only-data-then-percent-text]
 [fixture: task-data/whitespace-then-comment-mark-in-score-kept]
 
-空白だけのデータに、改行しない空白、U+3000、U+2028、U+2029 など、
-空白とタブ以外の空白文字がある行も、その文字の隣の空白とタブを含めて、
-書かれたまま印字します。
+空白だけのデータが、空白でもタブでもない文字（改行なし空白、U+3000、U+2028、
+U+2029 など）を持つときは、空白 1 つで印字します。
+空白だけで書いた同じデータと同じ形です。
+そこでは、読み手に見えるものが mermaid.js の読みと違いうるためです。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+対象の全版は、2 つを同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [test: U+00A0 as the entire data of a journey task]
 [test: U+2028 as the entire data of a journey task]
@@ -742,13 +750,13 @@ Prettier が YAML のキーと値の間のコメント行を、値の段に印�
 [fixture: titles-and-sections/title-white-space-runs-kept]
 
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
-間にコメント行があれば、
-文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
+間にコメント行があれば行を分けたままにし、タイトルは 1 段深く、
+section は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: titles-and-sections/value-on-next-line]
-[fixture: titles-and-sections/comment-line-inside-kept]
+[fixture: titles-and-sections/comment-line-inside-title-indented]
 
 値は `:`、`%`、`%%` を文字として含み、`#` で終わります。
 
@@ -1184,10 +1192,21 @@ journey では文の区切りに `;` を使えず、
 [test: journey keeps a comment region before a description opener]
 [fixture: journey/multi-line-statements/directive-star-interior-moved]
 
-title と section では、複数行の注釈類を含む配置を元のまま保ちます。
+2 行目以降に始まり、改行を残すタイトルは、アクセシビリティのタイトルと同じく、
+その行と前のコメント行を 1 段深く表示します。
+字下げはタイトルの先頭の空白になりますが、
+図には現れません
+([確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形))。
+宣言した `white-space` がタイトルに届くときは図に現れるので、
+行を書かれたまま残します。
+空白とタブだけのタイトルも書かれたまま残します。
+section は行を書かれたまま残します。
+mermaid.js は section の名前を比べるので、字下げすると別の名前になります。
 
-[fixture: multi-line-statements/comment-line-inside-kept]
-[fixture: multi-line-statements/directive-inside-kept]
+[fixture: multi-line-statements/comment-line-inside-title-indented]
+[fixture: multi-line-statements/directive-inside-title-indented]
+[fixture: multi-line-statements/title-under-white-space-kept]
+[fixture: multi-line-statements/title-of-blanks-after-comment-line-kept]
 
 入力
 ([multi-line-statements/value-on-next-line-joined-input.mmd](../tests/fixtures/journey/multi-line-statements/value-on-next-line-joined-input.mmd)):
@@ -1213,7 +1232,7 @@ journey
 ```
 
 入力
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-title-indented-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-title-indented-input.mmd)):
 
 ```mmd
 journey
@@ -1226,13 +1245,13 @@ T
 ```
 
 出力
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-title-indented-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-title-indented-output.mmd)):
 
 ```mmd
 journey
   title
-%% c
-T
+    %% c
+    T
   accTitle:
     %% d
     T
