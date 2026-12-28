@@ -18,11 +18,11 @@ import {
 import type { Source } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import {
-  findClosedDirectiveRangeStartingAt,
+  findDirectiveRangeStartingAt,
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
-  isLabelPadding,
+  isInlineWhitespace,
   isStructural,
   textRead,
 } from "./source.ts"
@@ -44,9 +44,9 @@ function opensQuoteThatStaysOpen(source: Source, range: Range): boolean {
 
   let offset = range[0] + 1
   for (;;) {
-    const directive = findClosedDirectiveRangeStartingAt(source, offset)
+    const directive = findDirectiveRangeStartingAt(source, offset)
     if (directive !== undefined) offset = directive[1]
-    else if (isLabelPadding(source.text[offset])) offset++
+    else if (isInlineWhitespace(source.text[offset])) offset++
     else break
   }
   const quote = read(offset)
@@ -60,7 +60,7 @@ function opensQuoteThatStaysOpen(source: Source, range: Range): boolean {
   function skipDirectives(from: number): number {
     let at = from
     for (;;) {
-      const directive = findClosedDirectiveRangeStartingAt(source, at)
+      const directive = findDirectiveRangeStartingAt(source, at)
       if (directive === undefined) return at
       at = directive[1]
     }
@@ -91,8 +91,8 @@ export const architectureValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 /**
  * The hidden `%%{ }%%` forms beside a port colon touch one another and what
  * stands before them, as nothing stands on either side of that colon. The gap
- * after the last form stays, since mermaid.js rejects a form that touches what
- * follows it (docs/architecture.md, Port colons).
+ * after the last form stays, since mermaid.js rejects a form that touches the
+ * unit after it (docs/architecture.md, Port colons).
  */
 function closeGapsBeforeHiddenFormsAtPortColons(
   source: Source,
@@ -119,6 +119,9 @@ function closeGapsBeforeHiddenFormsAtPortColons(
   const textGapsBefore = new Set(layout.textGapsBefore)
   for (const [index, atom] of layout.atoms.entries()) {
     if (index === 0 || !atColon.has(atom.start)) continue
+    // A line break between two of them stays, with what stands beside it.
+    const gap = source.text.slice(layout.atoms[index - 1].end, atom.start)
+    if (gap.includes("\n")) continue
     rules.set(atom.start, "none")
     writtenGapsBefore.delete(atom.start)
     textGapsBefore.delete(atom.start)
@@ -265,7 +268,7 @@ export function layoutArchitectureStatement(
   )
     trimBracketedText(source, atoms, titleRange, {
       keepsLeading: opensQuoteThatStaysOpen(source, titleRange),
-      isPadding: isLabelPadding,
+      isPadding: isInlineWhitespace,
       // mermaid.js rejects brackets that hold nothing but a directive once the
       // padding is gone, so those stay.
       trimsBesideDirectives:

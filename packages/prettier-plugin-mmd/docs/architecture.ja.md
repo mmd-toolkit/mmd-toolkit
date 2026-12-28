@@ -537,6 +537,7 @@ mermaid.js はディレクティブを除いてからラベルを読むためで
 [fixture: label-content/open-quote-with-a-directive-quote]
 [fixture: arrow-labels/edge-label-open-quote-with-a-directive-quote]
 [fixture: label-content/open-quote-with-a-backslash-before-a-directive]
+[test: a quote in a directive that is not closed is no partner]
 
 保つ `;` のある行でも同じです。
 ただし、行の規則が読む範囲は除きます（[Semicolons](#semicolons)を参照）。
@@ -686,13 +687,13 @@ architecture-beta
 コロンの横の隠れた `%%{ }%%` の形も、同じように前のものに接します。
 `a: %%{!x}%% R` は `a:%%{!x}%% R`、
 `a %%{!x}%% :R` は `a%%{!x}%% :R` と印字します。
-コロンの横にそうした形がいくつも並ぶときは、形どうしも接します。
+コロンの横の同じ行にそうした形がいくつも並ぶときは、形どうしも接します。
 `a: %%{!x}%% %%{!y}%% R` は `a:%%{!x}%%%%{!y}%% R` と印字します。
 ほかの場所では、隠れた形の境界を保ちます。
 辺の単位の前に隠れた形があるとき、隠れた形の後に空白があるかどうかを保ち、
 続く空白とタブは空白 1 つにします。
 `a %%{!x}%%:R`、`a: %%{!x}%%R`、`a:R %%{!x}%%--` のように、
-隠れた形が後のものに接する形は、対象にするどの版でも拒否されるためです。
+隠れた形が後ろの単位に接する形は、対象にするどの版でも拒否されるためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -703,6 +704,7 @@ architecture-beta
 [fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]
 [fixture: port-colons/directive-beside-colon]
 [fixture: port-colons/hidden-forms-beside-port-colons]
+[fixture: port-colons/hidden-forms-over-lines-beside-port-colon]
 
 入力（エスケープ表記）:
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`

@@ -73,7 +73,6 @@ import {
   findTriviaAt,
   findTriviaBetween,
   isBracketPadding,
-  isLabelPadding,
   isInlineWhitespace,
   isLineSeparator,
   isStructural,
@@ -2504,7 +2503,7 @@ function respell(
   let writtenStart = start
   if (rule.wrapped !== undefined && rule.form === "bare") {
     const isPadding =
-      item.type === "ArchitectureLabel" ? isLabelPadding : isBracketPadding
+      item.type === "ArchitectureLabel" ? isInlineWhitespace : isBracketPadding
     let from = 0
     let to = written.length
     while (from < to && isPadding(written[from])) from++

@@ -208,15 +208,6 @@ export function isBracketPadding(character: string): boolean {
   return character === " " || character === "\t" || character === "\u00a0"
 }
 
-/**
- * Whether a character is whitespace that ends no line: the padding that goes
- * from the ends of a label in square brackets of an architecture diagram
- * (docs/architecture.md, Label content).
- */
-export function isLabelPadding(character: string): boolean {
-  return isWhitespace(character) && !"\n\r\u2028\u2029".includes(character)
-}
-
 /** Whether a character is a space or a tab. */
 export function isSpaceOrTab(character: string): boolean {
   return character === " " || character === "\t"
@@ -226,9 +217,11 @@ export function isSpaceOrTab(character: string): boolean {
  * Whether a character is whitespace that does not end its line: `isWhitespace`
  * without LF, CR, U+2028, and U+2029. A gap that holds one of those is written
  * as it is where this decides whether a gap is replaced (docs/c4.md, Argument
- * spacing), and a title of a diagram type that draws the whitespace at the end
- * of a text the same takes it for the blanks before its last directive (see
- * `collectTextEndEdits`).
+ * spacing), a title of a diagram type that draws the whitespace at the end of a
+ * text the same takes it for the blanks before its last directive (see
+ * `collectTextEndEdits`), and it is the padding that goes from the ends of a
+ * label in square brackets of an architecture diagram (docs/architecture.md,
+ * Label content).
  */
 export function isInlineWhitespace(character: string | undefined): boolean {
   return (

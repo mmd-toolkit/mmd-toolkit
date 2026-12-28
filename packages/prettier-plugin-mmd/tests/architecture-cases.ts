@@ -348,6 +348,14 @@ export const architectureCases: readonly ArchitectureCase[] = [
     options: {},
   },
   {
+    name: "a quote in a directive that is not closed is no partner",
+    input:
+      'architecture-beta\nservice a[ "open%%{init: {"theme":"dark"}\u2028 ]\nservice b[end"]\n',
+    output:
+      'architecture-beta\n  service a[ "open%%{init: {"theme":"dark"}\u2028]\n  service b[end"]\n',
+    options: {},
+  },
+  {
     name: "quotes in a directive of a padded quoted label are not the label's",
     input: 'architecture-beta\nservice s[ "x%%{init: {"theme":"dark"}}%%y" ]\n',
     output: 'architecture-beta\n  service s[x%%{init: {"theme":"dark"}}%%y]\n',

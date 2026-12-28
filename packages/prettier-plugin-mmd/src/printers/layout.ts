@@ -1657,10 +1657,11 @@ function findUncoveredText(
 
 /**
  * Drops the whitespace of the text in brackets, `[ API ]` (the range holds the
- * brackets), next to the brackets: the spaces, tabs, and no-break spaces that
+ * brackets), next to the brackets: the characters of `isPadding`, which
  * mermaid.js trims, so `[ API ]` and `["x" ]` read as `[API]` and `["x"]`
  * (docs/architecture.md, Label content). A text of only whitespace, one that
- * holds a comment or a directive, and one with no such space stay as written.
+ * holds a comment, one that holds a directive unless `trimsBesideDirectives` is
+ * set, and one with no such character stay as written.
  * `keepsLeading` keeps the whitespace after the `[`, for a text that would be
  * read otherwise without it.
  * The whitespace is dropped wherever an atom holds it, also inside a protected
@@ -1701,9 +1702,9 @@ export function trimBracketedText(
 
 /**
  * Drops the whitespace of each range in `pads` that an atom holds, by giving
- * that atom a replacement that leaves it out. A pad is the spaces, tabs, and
- * no-break spaces between a bracket and the text, which mermaid.js trims; a
- * range with anything else in it is left as written. A gap between two atoms is not
+ * that atom a replacement that leaves it out. A pad is the characters of
+ * `isPadding` between a bracket and the text, which mermaid.js trims; a range
+ * with anything else in it is left as written. A gap between two atoms is not
  * held by one, and is dropped by a rule of its own. Where the whitespace lies
  * between a `:` and a `#` of a line that the line rule of mermaid.js may read
  * (see `isInsideStyleRuleStretch`), one space stays: whether it is there

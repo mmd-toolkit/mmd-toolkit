@@ -494,7 +494,8 @@ after its `[`.
 quotes/tag-quote-pair-both-removed] [fixture:
 label-content/open-quote-with-a-directive-quote] [fixture:
 arrow-labels/edge-label-open-quote-with-a-directive-quote] [fixture:
-label-content/open-quote-with-a-backslash-before-a-directive]
+label-content/open-quote-with-a-backslash-before-a-directive] [test: a quote in
+a directive that is not closed is no partner]
 
 This holds on a line with a kept `;` too, apart from the stretch read by the
 line rule (see [Semicolons](#semicolons)): dropping the padding outside that
@@ -630,13 +631,13 @@ is no aligned field. A directive beside the colon is placed as under
 [Directives](./flowchart.md#directives), so it touches both sides. A hidden
 `%%{ }%%` form beside the colon touches what stands before it in the same way:
 `a: %%{!x}%% R` is printed `a:%%{!x}%% R`, and `a %%{!x}%% :R` is printed
-`a%%{!x}%% :R`. Several such forms beside the colon touch one another too:
-`a: %%{!x}%% %%{!y}%% R` is printed `a:%%{!x}%%%%{!y}%% R`. Elsewhere, hidden
-boundaries stay. Where a hidden form stands before a unit of an edge, the hidden
-form keeps whether whitespace stands after it, and a run of spaces and tabs
-there is printed as one space: a hidden form that touches what follows it, as in
-`a %%{!x}%%:R`, `a: %%{!x}%%R`, and `a:R %%{!x}%%--`, is rejected in every
-version that counts (see
+`a%%{!x}%% :R`. Several such forms beside the colon on one line touch one
+another too: `a: %%{!x}%% %%{!y}%% R` is printed `a:%%{!x}%%%%{!y}%% R`.
+Elsewhere, hidden boundaries stay. Where a hidden form stands before a unit of
+an edge, the hidden form keeps whether whitespace stands after it, and a run of
+spaces and tabs there is printed as one space: a hidden form that touches the
+unit after it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and `a:R %%{!x}%%--`, is
+rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/port-colons/side-hidden-form-gap-kept]
@@ -644,7 +645,8 @@ version that counts (see
 [fixture: architecture/port-colons/port-colons-tight] [fixture:
 architecture/port-colons/port-colon-hidden-form-gap-kept] [fixture:
 port-colons/directive-beside-colon] [fixture:
-port-colons/hidden-forms-beside-port-colons]
+port-colons/hidden-forms-beside-port-colons] [fixture:
+port-colons/hidden-forms-over-lines-beside-port-colon]
 
 Input (escaped):
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`.
