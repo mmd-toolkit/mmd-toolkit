@@ -1911,11 +1911,16 @@ mermaid.js の
 `%%` を持つアイコンは書かれたまま残します。
 行をつなぐと、コメント行の文字がアイコンの値に入るからです。
 U+2028 や U+2029 を持つアイコンも残します。
+行をつなぐと mermaid.js が無視する `;`
+が変わるアイコンも残します（`::icon(style:#x`、改行、`;y)` がそうです）。
+`)` の後にコメントやディレクティブがあるアイコンも残します。
 複数行のまま残る飾りは、最初の行だけをそろえます。
 
 [fixture: multi-line-values/labels-and-icon]
 [fixture: multi-line-values/multiline-join]
-[fixture: multi-line-values/multiline-icon-joined]
+[fixture: multi-line-values/multiline-icon-joined] [fixture:
+multi-line-values/multiline-icon-semicolon-kept] [fixture:
+multi-line-values/multiline-icon-uppercase-keyword]
 [fixture: multi-line-values/lex-label-empty-line]
 [fixture: multi-line-values/lex-label-directive-line]
 [fixture: multi-line-values/lex-metadata-blank-line]

@@ -1733,12 +1733,16 @@ so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between two words, as for the runs of one line (see
 [Icons and classes](#icons-and-classes)). An icon that holds `%%` stays as
 written, since joining the lines would put the text of a comment line into its
-value, and so does one that holds U+2028 or U+2029. Only the first line of a
-decoration that stays over lines is aligned.
+value, and so does one that holds U+2028 or U+2029, one where joining the lines
+would change which `;` mermaid.js ignores (`::icon(style:#x`, a line break, and
+`;y)`), and one with a comment or a directive after its `)`. Only the first line
+of a decoration that stays over lines is aligned.
 
 [fixture: multi-line-values/labels-and-icon] [fixture:
 multi-line-values/multiline-join] [fixture:
 multi-line-values/multiline-icon-joined] [fixture:
+multi-line-values/multiline-icon-semicolon-kept] [fixture:
+multi-line-values/multiline-icon-uppercase-keyword] [fixture:
 multi-line-values/lex-label-empty-line] [fixture:
 multi-line-values/lex-label-directive-line] [fixture:
 multi-line-values/lex-metadata-blank-line]

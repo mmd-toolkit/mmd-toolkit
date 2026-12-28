@@ -14,7 +14,10 @@ import {
 } from "./indentation-lines.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import type { AtomLayout } from "./atoms.ts"
-import { findIndentationStart } from "./kept-lines.ts"
+import {
+  findIndentationStart,
+  joiningChangesIgnoredSemicolon,
+} from "./kept-lines.ts"
 import { expectToken, keptAsWritten, printWithEdits } from "./layout.ts"
 import { keptWithDirectiveEnd } from "./statement-rules.ts"
 import type { TextEdit } from "./layout.ts"
@@ -350,6 +353,7 @@ function holdsJoinableLines(
     !written.includes("%%") &&
     !written.includes("\u2028") &&
     !written.includes("\u2029") &&
+    !joiningChangesIgnoredSemicolon(source, ...node.range) &&
     isPlainLine(source, node.range[1], node.range[1])
   )
 }
@@ -373,17 +377,19 @@ function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   const { node } = line
   if (line.leading !== null) return undefined
   if (node.type === "KanbanIconStatement" && holdsJoinableLines(source, node))
-    return (
+    return printedStretch(
+      source,
+      ...node.range,
       source.text.slice(node.range[0], node.icon.range[0]) +
-      joinDecorationWords(
-        source.text
-          .slice(...node.icon.range)
-          .split("\r")
-          .join(" ")
-          .split("\n")
-          .join(" "),
-      ) +
-      source.text.slice(node.icon.range[1], node.range[1])
+        joinDecorationWords(
+          source.text
+            .slice(...node.icon.range)
+            .split("\r")
+            .join(" ")
+            .split("\n")
+            .join(" "),
+        ) +
+        source.text.slice(node.icon.range[1], node.range[1]),
     )
   if (!isPlainLine(source, ...line.range)) return undefined
   if (node.type === "KanbanIconStatement")
