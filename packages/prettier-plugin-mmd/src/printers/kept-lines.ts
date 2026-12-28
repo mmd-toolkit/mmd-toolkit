@@ -2765,16 +2765,19 @@ export function editsChangeSemicolons(
 
 /**
  * The offsets of the `;` that the line rule ignores in the line that starts at
- * `line` once it is spaced by `edits`.
+ * `line` once it is spaced by `edits`. With `asLineRule`, a U+2028 or U+2029
+ * inside a comment ends a segment too.
  */
 export function findSemicolonsIgnoredAfterEdits(
   source: Source,
   line: number,
   edits: readonly TextEdit[],
   lineBreaks: readonly number[] = [],
+  asLineRule = false,
 ): readonly number[] {
   const segments = readSegments(source, line, lineEndOf(source, line), {
     edits: edits.toSorted(compareEdits),
+    asLineRule,
   })
   return ignoredSemicolonsIn(cutSegments(segments, lineBreaks))
 }
@@ -5738,7 +5741,7 @@ function layoutDirectionStatement(
 ): AtomLayout {
   const [, end] = statement.range
   if (statement.type === "ErDirectionStatement")
-    return layoutErStatement(source, statement, end, false)
+    return layoutErStatement(source, statement, end)
   if (statement.type === "RequirementDirectionStatement")
     return layoutRequirementStatement(source, statement, end)
   // The body of a composite state holds no direction statement that starts

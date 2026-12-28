@@ -39,7 +39,7 @@ Examples of **incorrect** code for this rule:
 %% eslint @mmd-toolkit/radar-no-duplicate-option: error
 radar-beta
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
   ticks 2, ticks 3, ticks 2
 ```
 
@@ -49,7 +49,7 @@ Examples of **correct** code for this rule:
 %% eslint @mmd-toolkit/radar-no-duplicate-option: error
 radar-beta
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
   showLegend true, ticks 3, min 0, max 5, graticule circle
 ```
 

@@ -2572,11 +2572,12 @@ description-blocks/block-ignored-semicolon-interior]
 
 For blocks that keep their braces, put one space between `accDescr` and `{`,
 even when originally touching, to distinguish the keyword from its body.
-`accDescr%%{init: {}}%%{│}` stays as written. Prettier puts one space before the
-brace that opens a block, so spaces and tabs between `accDescr` and `{` become
-one space under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join
-plain opener whitespace, align ordinary body lines one step inside the line that
-holds the `{`, and preserve trivia contents.
+`accDescr%%{init: {}}%%{│}` is printed `accDescr %%{init: {}}%% {│}`. Prettier
+puts one space before the brace that opens a block, so spaces and tabs between
+`accDescr` and `{` become one space under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join plain opener
+whitespace, align ordinary body lines one step inside the line that holds the
+`{`, and preserve trivia contents.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. A separate `}` aligns

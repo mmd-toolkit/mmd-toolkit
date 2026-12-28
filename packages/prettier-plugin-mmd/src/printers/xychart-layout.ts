@@ -1,8 +1,6 @@
 import type {
   Node,
   Token,
-  XychartAccDescrStatement,
-  XychartAccTitleStatement,
   XychartBand,
   XychartDiagram,
   XychartHeader,
@@ -36,6 +34,7 @@ import {
   findTokensBetween,
   isStructural,
 } from "./source.ts"
+import { accessibilityRules } from "./statement-rules.ts"
 
 /**
  * The node types of an XY chart whose text is a value, printed as written:
@@ -193,7 +192,7 @@ function statementRules(
       break
     case "XychartAccTitleStatement":
     case "XychartAccDescrStatement":
-      addAccessibilityRules(source, statement, rules)
+      accessibilityRules(source, statement, rules)
       break
     default:
       throw new Error(
@@ -345,28 +344,6 @@ function addClosingBracketRule(
   )
   expectValue(closing, "]")
   rules.set(closing.range[0], "none")
-}
-
-/**
- * The rules of an `accTitle` or `accDescr` line: the `:` touches the keyword
- * and the text stands after one space. A line without text ends with the `:`.
- */
-function addAccessibilityRules(
-  source: Source,
-  statement: XychartAccTitleStatement | XychartAccDescrStatement,
-  rules: Map<number, GapRule>,
-): void {
-  const keyword = expectToken(
-    findStructuralToken(source, statement.range[0]),
-    "`accTitle` or `accDescr`",
-  )
-  const colon = expectToken(
-    findStructuralToken(source, keyword.range[1]),
-    "the `:` after `accTitle` or `accDescr`",
-  )
-  expectValue(colon, ":")
-  rules.set(colon.range[0], "none")
-  if (statement.value !== null) rules.set(statement.value.range[0], "space")
 }
 
 /** Where the printed text of a statement ends: at its last token. */

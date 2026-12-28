@@ -4685,7 +4685,8 @@ flowchart LR
 Prettier は `x = {a : 1}` を `x = { a: 1 };` と印字します。
 
 [fixture: accessibility-lines/tight-colon]
-[fixture: accessibility-lines/spaced-colon]
+[fixture: accessibility-lines/spaced-colon] [fixture:
+accessibility-lines/spaced-colon-after-keyword-before-directive]
 [fixture: accessibility-lines/value-runs-collapsed]
 
 その図種の理由がなければ兄弟の図種に揃えます。
@@ -4938,8 +4939,6 @@ flowchart LR
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-`subgraph` の中の説明ブロックが波括弧を残すときは、
-その空白の連なりを書かれたまま残します。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 行の中で文字の後にある U+2028 か U+2029 にコメント行が続くときは、
@@ -4952,7 +4951,6 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-`subgraph` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -5005,7 +5003,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: swimlane whitespace-before-line-separators-kept]
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: swimlane whitespace-at-the-end-of-the-text]
-[fixture: multi-line-values/accdescr-block-subgraph-directive-run-kept]
+[fixture: multi-line-values/accdescr-block-subgraph-directive-run-one-space]
 [test: accessibility blocks: flowchart line joined by a comment line keeps its spaces]
 [test: accessibility blocks: flowchart line joined by a comment line before the brace]
 [test: accessibility blocks: swimlane line joined by a comment line keeps its spaces]
@@ -5866,34 +5864,25 @@ flowchart LR
 
 [fixture: multi-line-values/markdown-string-kept]
 
-トップレベルの `accDescr { ... }` の本文行は、
-`{` のある行より 1 段深くそろえます。
+`accDescr { ... }` の本文行は、`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js は説明から行送り後の字下げを除きます。
-トップレベルでは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
 テキストがなく、コメントとディレクティブだけのブロックも、
 頭にも終わりにも空行を置きません。
-subgraph の中では、mermaid.js はそのブロックのテキストを、端の空白を除いて、
-2 行目以降の列とともに subgraph のノードとして読み、原文もメンバーに入れます。
-2 行目以降の列、その間の空白だけの行と空行の連なり、
-その間のディレクティブの行の字下げ（mermaid.js がディレクティブを取り除いても、
-その字下げはノードに残ります）は、書かれたまま残ります。
-テキストの 1 行目と、そのようなブロックの頭と終わりのコメント行、
-ディレクティブの行は、ノードにありません。
-mermaid.js は、端の空白を除いてノードを読むからです。
-それらは、ブロックの中のすべての行と同じく、ブロックの 1 段内側に置きます。
-この段は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が上で述べたとおり与えます。
-ブロックの頭と終わりの空行と空白だけの行も、ノードにありません。
-それらは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-Prettier が関数本体の文の頭と終わりに空行を印字しない形を与えます。
+subgraph の中でも、行は同じように印字します。
+mermaid.js はそのテキストを subgraph のメンバーにも加えます。
+それは図の名前でなければ何も描かず、
+書いた形か印字する形が図の名前になるテキストは、
+空白を書かれたまま残します（詳しくは
+[subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
+を参照）。
 閉じていないディレクティブの引数が語の文字で始まるときは、次の行にあっても、
 ディレクティブはその語の後ろの空白を改行ごと取り込みます。
 詳しくは仕様の
@@ -5911,17 +5900,13 @@ Prettier が関数本体の文の頭と終わりに空行を印字しない形�
 ディレクティブが取るところまでを、書かれたまま印字します。
 `%%{x` の行、`b` の行、`}` の行が続くとき、ディレクティブの名前は `x`、
 引数は `b` で、`}` はその前の字下げとともにディレクティブの行に乗ります。
-ディレクティブの行そのものは、上で述べたとおり、
+ディレクティブの行そのものは、
 ブロックのほかのディレクティブの行と同じく印字します。
-subgraph の中では、その行はほかの同じ種類の行と同じ所に置きます。
-ブロックの頭と終わりでは、ブロックの 1 段内側に置き、
-テキストの行の間では書かれたまま残します。
-閉じ括弧が乗るディレクティブの行は、ブロックの終わりの行です。
 
-[fixture: multi-line-values/accdescr-block-subgraph-raw-membership-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-whitespace-line-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-directive-line-kept]
+[fixture: multi-line-values/accdescr-block-subgraph-member-lines-aligned]
+[fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-collapsed]
+[fixture: multi-line-values/accdescr-block-subgraph-whitespace-line-emptied]
+[fixture: multi-line-values/accdescr-block-subgraph-directive-line-aligned]
 [fixture:
 multi-line-values/accdescr-block-subgraph-two-directives-line-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-edge-blank-lines-dropped]
@@ -5945,15 +5930,11 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: multi-line-values/accdescr-block-kept]
 [fixture: multi-line-values/accdescr-block-closing-brace-aligned]
 
-そうしたブロックのコメントの内容も保ち、
-列は同じトップレベルまたは subgraph の規則に従います。
-トップレベルの説明ブロックでは、
-コメント行をブロックを開く行より 1 段深く置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
-Prettier がブロック内の各行をその深さに置くためです。
-subgraph の中では、mermaid.js はコメント行を字下げごと取り除くので、
-ノードはそれを持ちません。
-整形器はその列を残します。
+そうしたブロックのコメントの内容は保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+コメント行はブロックを開く行より 1 段深く置きます。
+Prettier がブロック内の各行をその深さに置くためで、subgraph の中でも同じです。
+mermaid.js はコメント行を字下げごと取り除くので、どの値もそれを持ちません。
 
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-aligned]
 
