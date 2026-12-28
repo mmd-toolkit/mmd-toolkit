@@ -42,6 +42,7 @@ import { findEqualRangeDash, writtenWithRespellings } from "./spelling.ts"
 import { findStyledTexts, subgraphId } from "./styled-texts.ts"
 import {
   accessibilityTextSlots,
+  singleTabTextSlots,
   blankTextSlots,
   c4ArgumentFields,
   c4NameFields,
@@ -177,6 +178,15 @@ function collapseRunsKeepingTabs(text: string): string {
   )
 }
 
+/** The text with each run of spaces and tabs but a single tab as one space. */
+function collapseRunsKeepingSingleTabs(text: string): string {
+  const characters = [...text]
+  return replaceRuns(
+    characters,
+    (start, end) => end === start + 1 && characters[start] === "\t",
+  )
+}
+
 /**
  * The text with each run of spaces and tabs replaced by one space, except the
  * runs inside the parts that `findParts` finds in it. mermaid.js reads the text
@@ -248,6 +258,7 @@ interface CollapseOptions {
   readonly markdown?: boolean
   readonly endsDrawnTheSame?: boolean
   readonly tabs?: boolean
+  readonly singleTabs?: boolean
   readonly inParts?: ReadParts
   readonly keptHead?: number
 }
@@ -270,6 +281,7 @@ function findCollapse(options: CollapseOptions): (text: string) => string {
   if (options.ends === true)
     return (text) => collapseEndRuns(text, options.markdown === true)
   if (options.tabs === true) return collapseRunsKeepingTabs
+  if (options.singleTabs === true) return collapseRunsKeepingSingleTabs
   if (options.inParts === "link parts")
     return (text) => collapseRunsOutsideParts(text, findLinkParts)
   if (options.inParts === "JSON strings")
@@ -779,8 +791,10 @@ function readRunsOfText(
       (character) =>
         character === "\n" ||
         character === "\r" ||
-        character === "\u2028" ||
-        character === "\u2029",
+        // In a quadrant chart, these are characters of a word, and a run beside
+        // one is drawn as one space, as beside any other.
+        (source.root.body.type !== "QuadrantDiagram" &&
+          (character === "\u2028" || character === "\u2029")),
     )
   const cut = findCutDirectives(source, start, textEnd, apartFromWhiteSpace)
   return {
@@ -892,9 +906,10 @@ function holdsTagStart(text: string): boolean {
 
 /**
  * Whether the text at `[start, end)` stays as written: it holds a comment, a
- * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or
- * U+2029, which are characters of the text and mark where a rule of
- * mermaid.js reads the line, or a `<` that may keep the whitespace (see
+ * directive, or a `;` that the line rule ignores, a line break, or, except in a
+ * quadrant chart, a U+2028 or U+2029, which are characters of the text and mark
+ * where a rule of mermaid.js reads the line, or a `<` that may keep the
+ * whitespace (see
  * `keepsRunsByTag`), or a setting or a style declares `white-space` for
  * it (see `isReachedByWhiteSpace`). What stands after the end of the text (see
  * `findTextEnd`) is no mark of it, and nor is a directive that ends it where a
@@ -1132,6 +1147,10 @@ export function collapseRunEdits(
   if (keeps && !keepsHead) return []
   const edits: TextEdit[] = []
   const directiveEnds = new Map(cut)
+  const texts = findTexts(source)
+  const covering = findCoveringRange(texts.ranges, start, textEnd)
+  const keepsSingleTabs =
+    covering !== undefined && texts.keeps.get(covering[0]) === "single tabs"
   let position =
     cut.length === 0 && (keeps || runs === "beforeEnd") ? headEnd : start
   while (position < textEnd) {
@@ -1146,6 +1165,14 @@ export function collapseRunEdits(
     }
     let runEnd = position
     while (runEnd < textEnd && isSpaceOrTab(source.text[runEnd])) runEnd++
+    if (
+      keepsSingleTabs &&
+      runEnd === position + 1 &&
+      source.text[position] === "\t"
+    ) {
+      position = runEnd
+      continue
+    }
     // The tree holds the blanks at the end of the line in a text that a cut
     // directive stands in, and the line is printed without them.
     const endsLine =
@@ -1281,12 +1308,13 @@ type ReadParts = "link parts" | "JSON strings"
  * Which runs of a text stay although the text is not written as it is: those
  * between its words, so that only the runs at the ends are printed as one space
  * (`"between words"`), the runs of tabs alone, so that every other run is
- * printed as one space (`"tabs"`), those inside the parts that mermaid.js reads
+ * printed as one space (`"tabs"`), a tab that stands alone (`"single tabs"`,
+ * see `singleTabTextSlots`), those inside the parts that mermaid.js reads
  * (see `ReadParts`), so that every other run is printed as one space, or all of
  * them (`"all"`), as in the text of a `details` statement, which mermaid.js
  * reads as the `id` of an element of the page.
  */
-type KeptRuns = "between words" | "tabs" | "all" | ReadParts
+type KeptRuns = "between words" | "tabs" | "single tabs" | "all" | ReadParts
 
 /** A text found in the tree: its range, and what decides how it is collapsed. */
 interface FoundText {
@@ -1640,6 +1668,8 @@ function findReadRuns(node: Node, key: string): KeptRuns | undefined {
   if (linkTextSlots[node.type]?.includes(key) === true) return "link parts"
   if (jsonTextSlots[node.type]?.includes(key) === true) return "JSON strings"
   if (elementIdTextSlots[node.type]?.includes(key) === true) return "all"
+  if (singleTabTextSlots[node.type]?.includes(key) === true)
+    return "single tabs"
   return undefined
 }
 
@@ -1744,7 +1774,12 @@ function collectTexts(
           ...(keptHead === undefined ? {} : { keptHead }),
         })
       else if (accessibilityFields.includes(key))
-        found.push({ range: item.range, blank: false, unreached: true })
+        found.push({
+          range: item.range,
+          blank: false,
+          unreached: true,
+          ...(textKeeps === undefined ? {} : { keeps: textKeeps }),
+        })
       else if (unreachedFields.includes(key))
         found.push({
           range: item.range,
@@ -1850,6 +1885,7 @@ export function collapseTextAtoms(
           markdown: texts.markdowns.has(text[0]),
           endsDrawnTheSame: texts.endsDrawnTheSame.has(text[0]),
           tabs: kept === "tabs",
+          singleTabs: kept === "single tabs",
           inParts:
             kept === "link parts" || kept === "JSON strings" ? kept : undefined,
           keptHead: texts.keptHeads.get(text[0]),

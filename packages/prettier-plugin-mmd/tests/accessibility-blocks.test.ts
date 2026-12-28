@@ -128,19 +128,19 @@ const cases = [
     output: "C4Context\n  accDescr {\u2028  a ;\nc}\n",
   },
   {
-    name: "accessibility blocks: state line-separator-before-a-brace-in-the-text-kept",
+    name: "accessibility blocks: state line-separator-before-a-brace-in-the-text-converted",
     input: "stateDiagram-v2\naccDescr {\u2028a {b}\n",
-    output: "stateDiagram-v2\n  accDescr {\u2028a {b}\n",
+    output: "stateDiagram-v2\n  accDescr: a {b\n",
   },
   {
-    name: "accessibility blocks: state line-separator-before-a-directive-after-the-text-kept",
+    name: "accessibility blocks: state line-separator-before-a-directive-after-the-text-converted",
     input: "stateDiagram-v2\naccDescr {\u2028a %%{x}%%}\n",
-    output: "stateDiagram-v2\n  accDescr {\u2028a %%{x}%%}\n",
+    output: "stateDiagram-v2\n  accDescr: a %%{x}%%\n",
   },
   {
-    name: "accessibility blocks: state line-separators-before-and-inside-the-text-kept",
+    name: "accessibility blocks: state line-separators-before-and-inside-the-text-converted",
     input: "stateDiagram-v2\naccDescr {\u2028a\u2028b}\n",
-    output: "stateDiagram-v2\n  accDescr {\u2028a\u2028b}\n",
+    output: "stateDiagram-v2\n  accDescr: a\u2028b\n",
   },
   {
     name: "accessibility blocks: agentflow line-separator-at-the-end-of-a-block-on-one-line",
@@ -326,7 +326,7 @@ const cases = [
   {
     name: "accessibility blocks: state line-separator-at-the-end-of-a-block-on-one-line",
     input: "stateDiagram-v2\naccDescr {x y  \u2028}\nA\n",
-    output: "stateDiagram-v2\n  accDescr {x y  \u2028}\n  A\n",
+    output: "stateDiagram-v2\n  accDescr: x y\n  A\n",
   },
   {
     name: "accessibility blocks: state line-separator-after-the-opening-brace",
@@ -1056,9 +1056,9 @@ const cases = [
     output: "flowchart LR\n  accDescr: x\n  %% c\n",
   },
   {
-    name: "accessibility blocks: state text-with-ls-kept",
+    name: "accessibility blocks: state text-with-ls-converted",
     input: "stateDiagram-v2\naccDescr {a\u2028b}\nA --> B",
-    output: "stateDiagram-v2\n  accDescr {a\u2028b}\n  A --> B\n",
+    output: "stateDiagram-v2\n  accDescr: a\u2028b\n  A --> B\n",
   },
   {
     name: "accessibility blocks: requirement ls-before-direction-string-kept",
@@ -1373,9 +1373,9 @@ const cases = [
     output: "erDiagram\n  accDescr {%%{init: {}}%%direction}\n  LR\n",
   },
   {
-    name: "accessibility blocks: state ls-before-direction-before-a-value-kept",
+    name: "accessibility blocks: state ls-before-direction-before-a-value-converted",
     input: "stateDiagram-v2\naccDescr {a\u2028direction}\nLR",
-    output: "stateDiagram-v2\n  accDescr {a\u2028direction}\n  LR\n",
+    output: "stateDiagram-v2\n  accDescr: a\u2028direction\n  LR\n",
   },
   {
     name: "accessibility blocks: er ls-before-a-direction-statement-that-moves-converted",
@@ -1400,9 +1400,9 @@ const cases = [
       "requirementDiagram\n  accDescr: direction\n  direction LR\n  requirement a {\n    id: 1\n  }\n",
   },
   {
-    name: "accessibility blocks: state ls-before-a-word-and-a-direction-statement-kept",
+    name: "accessibility blocks: state ls-before-a-word-and-a-direction-statement-converted",
     input: "stateDiagram-v2\naccDescr {\u2028direction} direction LR\nA",
-    output: "stateDiagram-v2\n  accDescr {\u2028direction} direction LR\n  A\n",
+    output: "stateDiagram-v2\n  accDescr: direction\n  direction LR\n  A\n",
   },
   {
     name: "accessibility blocks: requirement ls-before-a-string-on-the-line-after-the-keyword-converted",
