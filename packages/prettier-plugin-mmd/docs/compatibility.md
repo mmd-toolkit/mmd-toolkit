@@ -15485,13 +15485,14 @@ cynefin header is a comment that holds a U+2028 or a U+2029, with the directives
 that are not closed left out: 11.16.1 and 11.17.2 reject that header without the
 colon (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-So before another comment or a closed directive it is removed, as after a header
-without a directive. In a cynefin diagram a comment that touches that closed
-directive gets one space before it, as [Comments](./cynefin.md#comments) says:
-`cynefin-beta%%{x y:%%{a}%%%% c` is printed `cynefin-beta%%{x y%%{a}%% %% c`. A
-directive that is closed between the keyword and the colon does not keep it.
-Where only directives follow, the directive then ends the line, so one space
-stands before it
+So these three cases do not keep it before another comment or a closed
+directive: unless one of the two cases below keeps it, it is removed there, as
+after a header without a directive. In a cynefin diagram a comment that touches
+that closed directive gets one space before it, as
+[Comments](./cynefin.md#comments) says: `cynefin-beta%%{x y:%%{a}%%%% c` is
+printed `cynefin-beta%%{x y%%{a}%% %% c`. A directive that is closed between the
+keyword and the colon does not keep it. Where only directives follow, the
+directive then ends the line, so one space stands before it
 ([Directives at the end of a line](#directives-at-the-end-of-a-line)):
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%` and
 `radar-beta%%{x}%%:` is printed `radar-beta %%{x}%%`. A closed directive that
@@ -15568,6 +15569,8 @@ a directive that is not closed is printed as written, and no space is added to
 it before the next directive.
 
 [fixture: cynefin/header/colon-after-unclosed-and-closed-directives-removed]
+[fixture:
+cynefin/header/colon-at-end-after-unclosed-and-closed-directives-removed]
 [fixture:
 cynefin/header/colon-after-closed-unclosed-and-closed-directives-removed]
 [fixture:

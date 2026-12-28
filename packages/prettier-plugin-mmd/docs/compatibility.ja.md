@@ -15620,6 +15620,7 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 そのため、ほかのコメントや閉じたディレクティブが先に来る場合は、
+下で述べる残す場合の 2 つに当たらなければ、
 ディレクティブのない見出しと同じく除きます。
 cynefin では、その閉じたディレクティブに触れるコメントの前に、
 [コメント](./cynefin.ja.md#comments)の節のとおり空白を 1 つ置きます。
@@ -15722,6 +15723,7 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 次のディレクティブの前に空白を足しません。
 
 [fixture: cynefin/header/colon-after-unclosed-and-closed-directives-removed]
+[fixture: cynefin/header/colon-at-end-after-unclosed-and-closed-directives-removed]
 [fixture: cynefin/header/colon-after-closed-unclosed-and-closed-directives-removed]
 [fixture: cynefin/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
 [fixture: radar/header/colon-after-unclosed-and-closed-directives-removed]
