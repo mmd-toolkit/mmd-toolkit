@@ -15787,7 +15787,8 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 `"style:#x;;"` の行の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;" %%{{x}}%%`
 は `cynefin-beta %%{x y %%{wrap}%%complex "A;" %%{{x}}%%` と印字します。
 閉じていないディレクティブの後ろの空白は、書かれたまま印字します。
-空白が書かれていなければ、次の閉じたディレクティブの前に空白を 1 つ置きます。
+空白が書かれておらず、コロンの後にコメントも続かなければ、
+次の閉じたディレクティブの前に空白を 1 つ置きます。
 `radar-beta%%{x y%%{a}%%:` は `radar-beta%%{x y %%{a}%%` と印字します。
 
 [fixture: cynefin/header/colon-after-unclosed-and-closed-directives-removed]

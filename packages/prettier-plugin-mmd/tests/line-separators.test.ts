@@ -12085,6 +12085,16 @@ describe("an indented line of %% alone", () => {
       'radar-beta %%{x y\u2028%%{wrap}%% %%{last}%%\n  axis a["x"]\n',
     ],
     [
+      "a radar header with a directive that is not closed and holds a U+2028, before a colon that a comment follows",
+      'radar-beta\t%%{x y\u2028%%{wrap}%%  %%{last}%%:%% c\naxis a["x"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%% %%{last}%% %% c\n  axis a["x"]\n',
+    ],
+    [
+      "a radar header with a directive that is not closed and holds a U+2028, before two spaces and a colon that a comment follows",
+      'radar-beta%%{x y\u2028%%{a}%%\t%%{b}%%  :%% c\naxis a["x"]\n',
+      'radar-beta%%{x y\u2028%%{a}%% %%{b}%% %% c\n  axis a["x"]\n',
+    ],
+    [
       "radar header colon after directives that touch, before a directive that is not closed with a U+2028",
       'radar-beta\t%%{x y%%{wrap}%% %%{z w\u2028%%{last}%%:axis a["x;"]',
       'radar-beta %%{x y %%{wrap}%% %%{z w\u2028%%{last}%%\n  axis a["x;"]\n',

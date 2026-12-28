@@ -2331,17 +2331,19 @@ export function holdsLineSeparatorBesideItems(
 }
 
 /**
- * The gap from `start` to `end` with the spaces that the next format prints
- * before its `items` once they end a line: one space for each run of spaces and
- * tabs before an item, and one before each closed directive that touches what
- * precedes it and does not stay so (docs/compatibility.md, Directives at the
- * end of a line).
+ * The gap from `start` to `end` before a colon that is left out, with the
+ * spaces that the next format prints beside its `items` once the colon is gone:
+ * one space for each run of spaces and tabs. Where no comment follows, so that
+ * the items end the line, one also stands before each closed directive that
+ * touches what precedes it and does not stay so (docs/compatibility.md,
+ * Directives at the end of a line).
  */
-function spaceAsAtLineEnd(
+function spaceWithoutColon(
   source: Source,
   start: number,
   end: number,
   items: readonly AbsentItem[],
+  beforeComment: boolean,
 ): string {
   let position = start
   let spaced = ""
@@ -2349,6 +2351,7 @@ function spaceAsAtLineEnd(
     const [offset, itemEnd] = item.range
     spaced += collapseRuns(source.text.slice(position, offset))
     if (
+      !beforeComment &&
       !item.isUnclosed &&
       !isWhitespace(source.text.charAt(offset - 1)) &&
       !staysTouching(source, item)
@@ -2357,7 +2360,7 @@ function spaceAsAtLineEnd(
     spaced += source.text.slice(offset, itemEnd)
     position = itemEnd
   }
-  return spaced + source.text.slice(position, end)
+  return spaced + collapseRuns(source.text.slice(position, end))
 }
 
 /**
@@ -2385,8 +2388,8 @@ function spaceAsAtLineEnd(
  * its whitespace (see `isInsideStyleRuleStretch`; null), and where it holds a
  * U+2028 or U+2029, which ends the segment that the line rule reads, so that
  * replacing it would change which `;` the rule ignores (the gap itself, if it
- * holds directives only, with the spaces of a line end before a colon that is
- * left out and that no comment follows; null, if it holds a `;`). A separator in the
+ * holds directives only, with the spaces of the text without the colon before a
+ * colon that is left out; null, if it holds a `;`). A separator in the
  * indentation of a value that `findLineFeedAfterDirectionSemicolon` joins does
  * not count. A gap that holds a `;` right after the keyword of the diagram
  * stays as written too (null), since diagram detection reads the `;`
@@ -2436,8 +2439,8 @@ export function printAbsentItems(
   } else if (holdsLineSeparator && place.dropsSeparators !== true) {
     return {
       doc: replaceEndOfLine(
-        endsLineWithoutColon
-          ? spaceAsAtLineEnd(source, start, end, items)
+        beforeLeftOutColon
+          ? spaceWithoutColon(source, start, end, items, !endsLineWithoutColon)
           : written,
       ),
     }

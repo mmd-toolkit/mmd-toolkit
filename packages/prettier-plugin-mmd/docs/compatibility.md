@@ -15626,9 +15626,9 @@ where a hidden form keeps the line:
 `cynefin-beta%%{x y: %%{wrap}%%complex "A;" %%{{x}}%%` before the line
 `"style:#x;;"` is printed with
 `cynefin-beta %%{x y %%{wrap}%%complex "A;" %%{{x}}%%`. The whitespace after a
-directive that is not closed is printed as written. Where none is written, a
-closed directive after it takes one space before it: `radar-beta%%{x y%%{a}%%:`
-is printed `radar-beta%%{x y %%{a}%%`.
+directive that is not closed is printed as written. Where none is written, and
+no comment follows the colon, a closed directive after it takes one space before
+it: `radar-beta%%{x y%%{a}%%:` is printed `radar-beta%%{x y %%{a}%%`.
 
 [fixture: cynefin/header/colon-after-unclosed-and-closed-directives-removed]
 [fixture:
