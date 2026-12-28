@@ -1428,7 +1428,10 @@ U+2028, and `L --> R` is printed `x-axis L --> R`. A text or a name that is
 nothing but them stays. One that a directive touches keeps them at its start,
 and one that a comment, a directive, or a `;` follows keeps them at its end, and
 one that goes on with a `-` keeps them at its start, since a text and a name
-cannot start with `-`. One inside a text stays since
+cannot start with `-`. The characters between the quotes of a string stay as
+written, and those that follow a string are left out as those at the end of a
+text are, so `quadrant-1 "A"` followed by U+2028 is printed `quadrant-1 A`. One
+inside a text stays since
 [a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
 is printed as written, and a run of spaces and tabs beside it is printed as one
 space, as any other run is (see
@@ -1476,12 +1479,16 @@ comment] [test: U+2028 at the end of a text before a directive] [test: U+2028 at
 the end of a text before a semicolon] [test: spaces before U+2028 between the
 words of a text] [test: spaces around U+00A0 between the words of a text] [test:
 spaces before U+2028 in a string] [test: spaces before U+2028 in a title] [test:
-U+3000 and U+FEFF at the ends of a text and a name] [test: U+2028 before a `-`
-at the start of a text] [test: U+FEFF before a `-` at the start of a name]
-[test: a tab and U+2029 between the words of a text] [test: spaces after U+2028
-between the words of a text] [test: spaces beside U+2028 in a Markdown string]
-[test: spaces beside U+2028 and U+2029 in the texts of an axis] [test: spaces
-beside U+2028 in an accDescr line]
+U+3000 and U+FEFF at the ends of a text and a name] [test: U+2028 after a text
+in quotes] [test: U+00A0 after the strings of an axis] [test: U+2028 after a
+string that needs quotes] [test: U+2028 after a Markdown string] [test: U+2028
+after a text in quotes before a comment] [test: U+2028 after a text in quotes
+before a semicolon] [test: U+2028 between the quotes at the ends of strings]
+[test: U+2028 before a `-` at the start of a text] [test: U+FEFF before a `-` at
+the start of a name] [test: a tab and U+2029 between the words of a text] [test:
+spaces after U+2028 between the words of a text] [test: spaces beside U+2028 in
+a Markdown string] [test: spaces beside U+2028 and U+2029 in the texts of an
+axis] [test: spaces beside U+2028 in an accDescr line]
 
 ### Whitespace characters
 

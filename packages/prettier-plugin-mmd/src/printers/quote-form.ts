@@ -50,7 +50,10 @@ import {
   wardleySuffixes,
 } from "./wardley-layout.ts"
 import type { FlatHiddenStatement } from "./wardley-layout.ts"
-import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
+import {
+  findQuadrantKeptLines,
+  isBlankAtWordEnd,
+} from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
 import {
@@ -2533,6 +2536,10 @@ function respell(
         !(
           isPartly ||
           [...tail].every(isSpaceOrTab) ||
+          // The characters that the printer leaves out at the end of a text
+          // (docs/quadrant.md, Line separators).
+          (node.type.startsWith("Quadrant") &&
+            [...tail].every(isBlankAtWordEnd)) ||
           printsSeparatorGapAsSpaces(source, start + closing + 1, end)
         ) ||
         content !== read + tail

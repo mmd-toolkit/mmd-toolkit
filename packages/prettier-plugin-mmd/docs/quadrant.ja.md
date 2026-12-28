@@ -1511,6 +1511,9 @@ U+3000 と U+FEFF も同じです。
 ディレクティブが接する所では先頭のものを残し、コメント、ディレクティブ、
 `;` が続く所では末尾のものを残します。
 テキストと名前は `-` で始められないので、`-` が続く所では先頭のものを残します。
+文字列の引用符の中にあるものは書かれたまま残し、文字列の後に続くものは、
+テキストの末尾のものと同じに落とします。
+`quadrant-1 "A"` に U+2028 が続けば `quadrant-1 A` と印字します。
 テキストの途中のものを残すのは、
 [テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)は、
 書かれたまま印字するからです。
@@ -1568,6 +1571,13 @@ title とアクセシビリティのテキストの先頭にあり、
 [test: spaces around U+00A0 between the words of a text]
 [test: spaces before U+2028 in a string] [test: spaces before U+2028 in a title]
 [test: U+3000 and U+FEFF at the ends of a text and a name]
+[test: U+2028 after a text in quotes]
+[test: U+00A0 after the strings of an axis]
+[test: U+2028 after a string that needs quotes]
+[test: U+2028 after a Markdown string]
+[test: U+2028 after a text in quotes before a comment]
+[test: U+2028 after a text in quotes before a semicolon]
+[test: U+2028 between the quotes at the ends of strings]
 [test: U+2028 before a `-` at the start of a text]
 [test: U+FEFF before a `-` at the start of a name]
 [test: a tab and U+2029 between the words of a text]

@@ -9430,6 +9430,41 @@ const quadrantLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "U+2028 after a text in quotes",
+    'quadrantChart\nquadrant-1 "A"\u2028\n',
+    "quadrantChart\n  quadrant-1 A\n",
+  ],
+  [
+    "U+00A0 after the strings of an axis",
+    'quadrantChart\nx-axis "a"\u00a0 --> "b"\u00a0\n',
+    "quadrantChart\n  x-axis a --> b\n",
+  ],
+  [
+    "U+2028 after a string that needs quotes",
+    'quadrantChart\nquadrant-1 "a: b"\u2028\n',
+    'quadrantChart\n  quadrant-1 "a: b"\n',
+  ],
+  [
+    "U+2028 after a Markdown string",
+    'quadrantChart\nquadrant-1 "`A`"\u2028\n',
+    'quadrantChart\n  quadrant-1 "`A`"\n',
+  ],
+  [
+    "U+2028 after a text in quotes before a comment",
+    'quadrantChart\nquadrant-1 "A"\u2028%% c\n',
+    "quadrantChart\n  quadrant-1 A\u2028%% c\n",
+  ],
+  [
+    "U+2028 after a text in quotes before a semicolon",
+    'quadrantChart\nquadrant-1 "A"\u2028;\n',
+    "quadrantChart\n  quadrant-1 A\u2028;\n",
+  ],
+  [
+    "U+2028 between the quotes at the ends of strings",
+    'quadrantChart\nquadrant-1 "A\u2028"\nquadrant-2 "`\u2028B`"\n',
+    'quadrantChart\n  quadrant-1 "A\u2028"\n  quadrant-2 "`\u2028B`"\n',
+  ],
+  [
     "U+2028 before a `-` at the start of a text",
     "quadrantChart\nquadrant-1 \u2028-A\n",
     "quadrantChart\n  quadrant-1 \u2028-A\n",

@@ -5,6 +5,23 @@ import {
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 
+/**
+ * Whether the character draws nothing at the end of a text or a name of a
+ * quadrant chart: a space, a tab, or a character of a word that is no more than
+ * a space there (docs/quadrant.md, Line separators).
+ */
+export function isBlankAtWordEnd(character: string): boolean {
+  return (
+    character === " " ||
+    character === "\t" ||
+    character === "\u00a0" ||
+    character === "\u2028" ||
+    character === "\u2029" ||
+    character === "\u3000" ||
+    character === "\ufeff"
+  )
+}
+
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
 

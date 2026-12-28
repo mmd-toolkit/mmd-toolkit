@@ -26,6 +26,7 @@ import {
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import { isBlankAtWordEnd } from "./quadrant-kept-lines.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 import {
   findStructuralToken,
@@ -136,23 +137,6 @@ function wordRanges(statement: QuadrantStatement): ReadonlySet<number> {
     default:
       return new Set()
   }
-}
-
-/**
- * Whether the character draws nothing at the end of a text or a name of a
- * quadrant chart: a space, a tab, or a character of a word that is no more than
- * a space there (docs/quadrant.md, Line separators).
- */
-function isBlankAtWordEnd(character: string): boolean {
-  return (
-    character === " " ||
-    character === "\t" ||
-    character === "\u00a0" ||
-    character === "\u2028" ||
-    character === "\u2029" ||
-    character === "\u3000" ||
-    character === "\ufeff"
-  )
 }
 
 /**
