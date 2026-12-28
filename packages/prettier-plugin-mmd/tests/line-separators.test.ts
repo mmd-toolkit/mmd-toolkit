@@ -57994,3 +57994,9 @@ describe("a line break after a directive and an ignored `;` before the value of 
     await expectKept(input, output)
   })
 })
+
+describe("the error pseudo-diagram with a line separator", () => {
+  it("a comment after a U+2028 in the error pseudo-diagram", async () => {
+    await expectKept("error \u2028  %% c\n", "error\n  %% c\n")
+  })
+})

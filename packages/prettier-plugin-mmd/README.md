@@ -127,10 +127,6 @@ The formatting rules of each diagram type are in its document:
   `subgraph Handle click events`: in flowchart, `click` is a reserved word. An
   empty string between tokens, as in `A-->|x""|B`, is reported too. The full
   list is in [docs/compatibility.md](./docs/compatibility.md).
-- A text of only the word `error`, with comments, directives, and line breaks
-  around it, is not changed, except that line endings follow `endOfLine`:
-  mermaid.js reads it as its `error` pseudo-diagram. In Markdown, it is left to
-  Prettier.
 
 ## Guarantees and limitations
 

@@ -24063,17 +24063,29 @@ Prettier はすべての行の末尾の空白を取り除きます。
 ## error 擬似図
 
 mermaid.js が受理する `error` 擬似図は、`error` という語と、
-その周りのコメント・ディレクティブ・改行だけでできたテキストで、
-整形するものがありません。
-印字処理は、フロントマターを含め、テキスト全体を書かれたまま印字します。
-単独のファイルで変わりうるのは改行コードだけで、
-他の言語と同じく Prettier の `endOfLine` オプションに従います。
-Markdown では、コードブロックを Prettier に任せます。
+その周りのコメント・ディレクティブ・改行だけでできたテキストです。
+mermaid.js はそこから何も読まないので、全図種に共通する規則で整形します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+行末の空白とタブを落とし、続く空行は 1 つにします。
+語の後の、独立した行のコメントとディレクティブは、語より 1 段深く置き、
+語と最初の 1 つの間の空行は落とします。
+どの図のヘッダーの後とも同じです。
+語と同じ行にあるものは、その行に残します。
+語は書かれたままです。
+語より前の行が図のテキストに含まれることがあります。
+それはブロックで、ソースの先頭にないため、フロントマターではありません。
+詳しくは仕様の[判定](../../spec/docs/common.ja.md#detection)を参照してください。
+その行は字下げと語の間の空白を保ちます。
+ブロックより前の空行は 1 つ残すので、ブロックはフロントマターでないままです。
 
-[fixture: error/as-written/frontmatter-kept]
-[fixture: error/as-written/trailing-whitespace-and-comment-kept]
-[fixture: error/as-written/directive-kept]
-[fixture: error/as-written/frontmatter-delimiter-padding-kept]
+[fixture: error/layout/frontmatter-formatted]
+[fixture: error/layout/trailing-whitespace-and-empty-lines]
+[fixture: error/layout/directive-kept]
+[fixture: error/layout/directive-on-the-line-of-the-word]
+[fixture: error/layout/frontmatter-delimiter-padding]
+[fixture: error/layout/multiline-directive-after-the-word]
+[test: a comment after a U+2028 in the error pseudo-diagram]
+[fixture: error/layout/block-that-is-no-frontmatter]
 [corpus fixture: common/error-pseudo-diagram]
 [corpus fixture: common/error-comment-inside]
 
