@@ -10116,9 +10116,9 @@ ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフ�
 Wardley マップのリンクと、accelerator、deaccelerator、
 evolution の段階の名前（引用符の中の両端の空白とタブも。
 [名前と引用](./wardley.ja.md#名前と引用)を参照）、treemap の名前、
-railroad 図の文字列と特殊シーケンス、そして architecture、C4、cynefin、info、
-packet、radar、railroad、timeline、treemap、treeView、
-Wardley の図の `accTitle`（下の `accTitle` の項を参照）です。
+sankey 図のリンクの値、railroad 図の文字列と特殊シーケンス、
+そして architecture、C4、cynefin、info、packet、radar、railroad、timeline、
+treemap、treeView、Wardley の図の `accTitle`（下の `accTitle` の項を参照）です。
 空白とタブだけの文字列は、空白 1 つにして印字します。
 `["   "]` は `[" "]` と印字します。
 
@@ -10168,6 +10168,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 [fixture: ishikawa/node-text/values-spacing-unsafe]
 [fixture: venn/labels/set-label-runs-collapsed]
 [fixture: wardley/flows/flow-ports-and-label]
+[fixture: sankey/values/runs-collapsed]
 
 次のものは、書かれたまま残します。
 
@@ -10902,6 +10903,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   architecture 図のグループとサービスのラベル、
   Venn 図の `set` 文と `union` 文のラベル、block 図のクラス名（mermaid.js は、
   クラスを要素の `class` 属性に書くだけです）、
+  sankey 図のリンクの値（mermaid.js は値から作った数を描きます）、
   sequence 図のブロックのテキストと `rect` の色、C4 図の関係の説明です。
   どれも、設定が `white-space` を宣言する図で、
   連なりがあるときと空白 1 つのときで、その図種で対象にするどの版でも、
@@ -11008,6 +11010,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: c4/argument-forms/white-space-theme-css-relationship-descr-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
+  [fixture: sankey/values/white-space-theme-css-runs-collapsed]
   [fixture: block/styles/white-space-theme-css-class-name-runs-collapsed]
   [fixture: architecture/quotes/white-space-theme-css-label-runs-collapsed]
   [fixture: architecture/label-content/white-space-theme-css-bare-padding-runs-collapsed]
@@ -17652,13 +17655,12 @@ flowchart の行には、swimlane 図の例も含めて数えています。
 テキストが平易なら、引用符なしで印字します。
 平易なテキストは、ASCII の英字、数字、`_`、`-`、`.` と、それらの間の空白です。
 sankey 図では、欄が取り除く両端の空白も含みます。
-sankey 図のリンクの`source`と `target` には、`R&D` や `it's` のように、`&`、
-`<`、`>`、`'`、`/`、`\` も使えます。
+sankey 図のリンクの欄には、`R&D` や `it's` のように、`&`、`<`、`>`、`'`、`/`、
+`\` も使え、値の欄には `+` も使えます。
 sankey の字句解析器は、`"` と `,` 以外の ASCII の印字可能文字をすべて、
 引用符のない欄に取り込みます。
-これらの文字を単独で、またはテキストの中に含む`source`と `target` の Db は、
+これらの文字を単独で、またはテキストの中に含む欄の Db は、
 引用符の有無によらず同じです。
-リンクの値はこれらの文字で比較していないので、書かれたまま残します。
 ほかの種類の文字はどの処理段階でも同じに読まれるわけではありません。
 `%%` はコメントやディレクティブを始め、`#` は実体参照を始め、
 `;` は `style` と `classDef` の行の規則に関わり、改行は記録を終えます。
@@ -17666,6 +17668,7 @@ sankey の字句解析器は、`"` と `,` 以外の ASCII の印字可能文字
 ディレクティブやコメント領域を内部に含む文字列も同じにします。
 
 [fixture: sankey/quotes/plain-text-without-quotes]
+[fixture: sankey/quotes/symbol-values-without-quotes]
 [fixture: sankey/quotes/plain-text-with-spaces-without-quotes]
 [fixture: sankey/quotes/spaces-at-the-ends-left-out]
 [fixture: sankey/quotes/symbols-without-quotes]

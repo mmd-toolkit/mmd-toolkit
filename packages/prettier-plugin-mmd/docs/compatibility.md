@@ -10001,11 +10001,12 @@ whitespace and the `-` between them (`0-0`, which is printed as the position
 alone), the labels of the `set` and `union` statements of a Venn diagram, the
 links of a Wardley map and the names of its accelerators, deaccelerators, and
 evolution stages (between quotes also the spaces and tabs at the ends; see
-[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, and
-the strings and special sequences of a railroad diagram, and the `accTitle` of
-an architecture, C4, cynefin, info, packet, radar, railroad, timeline, treemap,
-treeView, and Wardley diagram (see the item on the `accTitle` below). A string
-of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, the
+values of the links of a sankey diagram, and the strings and special sequences
+of a railroad diagram, and the `accTitle` of an architecture, C4, cynefin, info,
+packet, radar, railroad, timeline, treemap, treeView, and Wardley diagram (see
+the item on the `accTitle` below). A string of spaces and tabs only is printed
+as one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -10051,7 +10052,7 @@ agentflow/containers/flow-title-runs-collapsed] [fixture:
 cynefin/strings/strings-padding] [fixture:
 ishikawa/node-text/values-spacing-unsafe] [fixture:
 venn/labels/set-label-runs-collapsed] [fixture:
-wardley/flows/flow-ports-and-label]
+wardley/flows/flow-ports-and-label] [fixture: sankey/values/runs-collapsed]
 
 These stay as written:
 
@@ -10819,15 +10820,16 @@ These stay as written:
   labels of the groups and of the services of an architecture diagram, the
   labels of the `set` and `union` statements of a Venn diagram, the class names
   of a block diagram (mermaid.js only writes a class into the `class` attribute
-  of an element), the texts of the blocks of a sequence diagram and the color of
-  its `rect`, and the descriptions of the relationships of a C4 diagram. The
-  figure was the same with a run in each of them and with one space, in a
-  diagram whose settings declare `white-space`, in every version that counts for
-  the type, but for the texts of the blocks of a sequence diagram, where one of
-  the versions that count stops with an error when it draws a run and draws the
-  one space, and for the color of a `rect`, where the SVG differs only in the
-  whitespace inside the value of its `fill` attribute, which CSS reads the same
-  (see
+  of an element), the values of the links of a sankey diagram (mermaid.js draws
+  the number that it makes of them), the texts of the blocks of a sequence
+  diagram and the color of its `rect`, and the descriptions of the relationships
+  of a C4 diagram. The figure was the same with a run in each of them and with
+  one space, in a diagram whose settings declare `white-space`, in every version
+  that counts for the type, but for the texts of the blocks of a sequence
+  diagram, where one of the versions that count stops with an error when it
+  draws a run and draws the one space, and for the color of a `rect`, where the
+  SVG differs only in the whitespace inside the value of its `fill` attribute,
+  which CSS reads the same (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
   so each is printed with one space there too, but for a run of tabs alone
   between two characters of the text of a block, which stays as written as it
@@ -10936,9 +10938,9 @@ These stay as written:
   c4/argument-forms/white-space-theme-css-relationship-descr-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
-  [fixture: block/styles/white-space-theme-css-class-name-runs-collapsed]
-  [fixture: architecture/quotes/white-space-theme-css-label-runs-collapsed]
-  [fixture:
+  [fixture: sankey/values/white-space-theme-css-runs-collapsed] [fixture:
+  block/styles/white-space-theme-css-class-name-runs-collapsed] [fixture:
+  architecture/quotes/white-space-theme-css-label-runs-collapsed] [fixture:
   architecture/label-content/white-space-theme-css-bare-padding-runs-collapsed]
   [fixture:
   architecture/label-content/white-space-theme-css-whitespace-only-collapsed]
@@ -17666,12 +17668,11 @@ of subgraphs without quotes, and none in quotes.
 
 A text is printed without quotes where it is plain: ASCII letters, digits, `_`,
 `-`, and `.`, with spaces between them, and, in a sankey diagram, with spaces at
-its ends, which the field drops. The source and the target of a link of a sankey
-diagram may also hold `&`, `<`, `>`, `'`, `/`, and `\`, as `R&D` and `it's` do.
-The sankey lexer takes any printable character of ASCII but `"` and `,` into a
-field without quotes, and the Db of a source and of a target that holds one of
-these characters, alone or inside a text, is the same with and without quotes;
-the value of a link was not compared with them, and stays as written. A
+its ends, which the field drops. A field of a link of a sankey diagram may also
+hold `&`, `<`, `>`, `'`, `/`, and `\`, as `R&D` and `it's` do, and the value a
+`+` too. The sankey lexer takes any printable character of ASCII but `"` and `,`
+into a field without quotes, and the Db of a field that holds one of these
+characters, alone or inside a text, is the same with and without quotes. A
 character of another kind is not one that every stage reads the same: `%%`
 starts a comment or a directive, `#` starts an entity, `;` takes part in the
 line rule of `style` and `classDef` lines, and a line break ends the record. So
@@ -17679,6 +17680,7 @@ a text with any of them, or with a `,` or a `"`, stays in quotes, and so does a
 string with a directive or a comment region inside it.
 
 [fixture: sankey/quotes/plain-text-without-quotes] [fixture:
+sankey/quotes/symbol-values-without-quotes] [fixture:
 sankey/quotes/plain-text-with-spaces-without-quotes] [fixture:
 sankey/quotes/spaces-at-the-ends-left-out] [fixture:
 sankey/quotes/symbols-without-quotes] [fixture:
