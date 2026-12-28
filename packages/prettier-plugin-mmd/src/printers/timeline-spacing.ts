@@ -81,8 +81,11 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
     }
     /** The first colon of the period, where later lines stand under it. */
     let anchor: number | null = null
-    /** The first colon or text of the line that the loop stands on. */
-    let lineReference: { start: number; from: number } | null = null
+    /**
+     * The start of the line that the loop stands on, and its first colon; no
+     * line starts at -1.
+     */
+    let lineReference = { start: -1, from: -1 }
     for (const [index, event] of statement.events.entries()) {
       const colon = findColonBefore(source, event)
       if (colon === undefined) continue
@@ -124,7 +127,7 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
         textStart !== statementStart &&
         source.text[textStart] !== ":"
       if (!joins) {
-        if (lineReference?.start !== lineStart)
+        if (lineReference.start !== lineStart)
           lineReference = { start: lineStart, from: colon.range[0] }
         const places: TimelinePlace[] = []
         if (isFirstLine && statement.type === "TimelinePeriodStatement") {
