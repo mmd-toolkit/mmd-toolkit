@@ -3794,8 +3794,12 @@ touches both.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
-A statement written over several lines is kept as written, so it keeps the line
-break between the parentheses and a comment line there.
+So do the parentheses with a line break between them, and a comment line there
+stands one level deeper than the statement, with the `)` below it at the level
+of the statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+removes the spaces, tabs, and line breaks inside the parentheses, as Prettier
+prints the call `f(\n);` as `f();`, and gives the line of a closing bracket the
+level of the line that opens it.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
@@ -4164,25 +4168,28 @@ and tabs, as Prettier prints `f( "x" )` as `f("x");`.
 label-inner-whitespace/string-closing-touches] [fixture:
 label-inner-whitespace/quoted-string-closing-touches]
 
-Only whitespace on the line of the closing quote is dropped: a line break, a
-comment line, or a directive on that line between the quote and the bracket
-stays, a U+2028 or U+2029 there is dropped with the spaces and tabs, except
-where [Line separators](./sequence.md#line-separators) keeps it, and a bracket
-after a line break stands as a continuation line. A line break beside a comment
-line stays: mermaid.js reads `%%` as a comment only at the start of a line, and
-reads the comment to the end of its line, so the text before the comment or the
-bracket after it, joined to its line, would change what is read. A U+2028 or
-U+2029 at the start of a continuation line is read as its indentation, so it is
-replaced by the indentation that the printer gives the line: its indentation
-shows the closing bracket's column without leaving an invisible line or
-paragraph separator at the start of the line.
+A line break after the closing quote is dropped with that whitespace, as
+[Multi-line statements](#multi-line-statements) says: `A["x (y)"`, a line break,
+and `]` is printed `A["x (y)"]`. A comment line or a directive between the quote
+and the bracket stays, a U+2028 or U+2029 there is dropped with the spaces and
+tabs, except where [Line separators](./sequence.md#line-separators) keeps it,
+and a bracket after a line break that stays stands at the level of the first
+line of the statement. A line break beside a comment line stays: mermaid.js
+reads `%%` as a comment only at the start of a line, and reads the comment to
+the end of its line, so the text before the comment or the bracket after it,
+joined to its line, would change what is read. A U+2028 or U+2029 at the start
+of a continuation line is read as its indentation, so it is replaced by the
+indentation that the printer gives the line: its indentation shows the closing
+bracket's column without leaving an invisible line or paragraph separator at the
+start of the line.
 
-[fixture: label-inner-whitespace/string-closing-break-and-directive-kept] [test:
+[fixture: label-inner-whitespace/string-closing-break-and-directive] [test:
 U+2028 between the closing quote and the bracket of a flowchart label] [test:
 U+2029 between the closing quote and the bracket of a flowchart label] [test:
 U+2028 at the start of the continuation line that closes a flowchart label]
 [test: U+2029 at the start of the continuation line that closes a flowchart
-label]
+label] [test: U+2028 at the start of a continuation line after a comment line in
+a flowchart label]
 
 The closing `|` of the label of a link touches the closing quote in the same
 way: `A-->|"x (y)" |B` is printed `A -->|"x (y)"| B`, and a directive between
@@ -4428,13 +4435,15 @@ label between two arrows that starts with a question mark after U+2029] [test:
 agentflow label between two arrows that starts with a question mark after
 U+2028] [test: agentflow label between pipes after U+00A0] [test: agentflow
 label between pipes with U+00A0 after the arrow] [fixture:
-link-label-form/swimlane-line-break-kept] [fixture:
-link-label-form/agentflow-line-break-kept]
+link-label-form/swimlane-line-break-joined] [fixture:
+link-label-form/agentflow-line-break-joined] [test: swimlane link with CR after
+the closing arrow]
 
-A swimlane link stays in its written form where a line break (LF, CR, U+2028, or
-U+2029) stands between the closing arrow and the next node, even inside a
-directive. Every version of mermaid.js that counts rejects a line feed after the
-second `|` (see
+A swimlane link stays in its written form where the line break between the
+closing arrow and the next node stays, as beside a comment (see
+[Multi-line statements](#multi-line-statements)), and where a U+2028 or a U+2029
+stands between the two with no line break, even inside a directive. Every
+version of mermaid.js that counts rejects a line feed after the second `|` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 When the gap contains U+2028 or U+2029 and no LF or CR, and the label could
 otherwise move between `|`, the printer keeps the text from the opening arrow
@@ -4442,21 +4451,20 @@ through the first token of the next node as written. This is the range needed
 for the rule to hold on the first formatting. If the separator became a space,
 the second formatting could move the label between `|`.
 
-[fixture: link-label-form/swimlane-line-break-after-arrow-kept] [fixture:
-link-label-form/swimlane-line-break-after-ignored-semicolon-kept] [test:
-swimlane link with CR after the closing arrow] [test: swimlane label between two
-arrows with U+2028 after the closing arrow] [test: swimlane label between two
-arrows with U+2029 after the closing arrow] [test: swimlane link before two
-U+2028] [test: swimlane link before U+2028 and a space] [test: swimlane link
-with U+2028 inside a closed directive] [test: swimlane link with U+2028 inside
-an unclosed directive] [test: swimlane label between two arrows with a directive
-after U+2028] [test: swimlane link with a directive before U+2028] [test:
-swimlane label between two arrows with a directive between two U+2028] [test:
-swimlane link before U+2028 in a chain on a style line] [test: swimlane link
-before U+2028 on a line that loses its semicolons] [test: swimlane link before
-an ignored semicolon and U+2028] [test: swimlane link before U+2028 and a
-comment line] [test: swimlane link before U+2028 in a subgraph] [test: swimlane
-link before U+2028 and LF]
+[fixture: link-label-form/swimlane-line-break-after-arrow] [fixture:
+link-label-form/swimlane-line-break-after-ignored-semicolon] [test: swimlane
+label between two arrows with U+2028 after the closing arrow] [test: swimlane
+label between two arrows with U+2029 after the closing arrow] [test: swimlane
+link before two U+2028] [test: swimlane link before U+2028 and a space] [test:
+swimlane link with U+2028 inside a closed directive] [test: swimlane link with
+U+2028 inside an unclosed directive] [test: swimlane label between two arrows
+with a directive after U+2028] [test: swimlane link with a directive before
+U+2028] [test: swimlane label between two arrows with a directive between two
+U+2028] [test: swimlane link before U+2028 in a chain on a style line] [test:
+swimlane link before U+2028 on a line that loses its semicolons] [test: swimlane
+link before an ignored semicolon and U+2028] [test: swimlane link before U+2028
+and a comment line] [test: swimlane link before U+2028 in a subgraph] [test:
+swimlane link before U+2028 and LF]
 
 After the second `|`, mermaid.js 11.x reads at most one whitespace character. A
 directive there stands after the one space and touches the node (see
@@ -4644,17 +4652,20 @@ mermaid.js rejects `accTitle: %% actual comment` followed by
 `Comment-separated title` and the node `A` on separate lines. Keep the previous
 [Multi-line statements](#multi-line-statements) layout: continuation lines,
 including comment and directive lines, stand one level deeper than the keyword;
-the comment/directive text and the authored statement breaks remain. Other rules
-keep text with its whitespace as written, and keep a line in place because
-mermaid.js rejects moving it. Flowchart skips a comment after the colon to read
-the later value. This preserves the existing continuation rule when ordinary
-joining does not apply. A directive whose lines after the first start with `*`
-is the exception: the spaces at the start of those lines change, as
-[Directives](#directives) says.
+the comment/directive text and the line breaks beside them remain. A line break
+before the colon is joined with nothing there, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for a key
+colon. Other rules keep text with its whitespace as written, and keep a line in
+place because mermaid.js rejects moving it. Flowchart skips a comment after the
+colon to read the later value. This preserves the existing continuation rule
+when ordinary joining does not apply. A directive whose lines after the first
+start with `*` is the exception: the spaces at the start of those lines change,
+as [Directives](#directives) says.
 
 [fixture: accessibility-lines/next-line-comment-kept] [fixture:
 accessibility-lines/description-comment-continuation] [fixture:
 accessibility-lines/inline-directive-kept] [fixture:
+accessibility-lines/break-before-colon-joined] [fixture:
 accessibility-lines/next-line-directive-kept] [fixture:
 accessibility-lines/title-directive-continuation]
 
@@ -4921,30 +4932,57 @@ multi-line-values/brace-after-a-directive]
 
 ### Multi-line statements
 
-A statement written over several lines keeps its line breaks, except ordinary
-accessibility colon lines and closed empty description blocks without trivia,
-which join under [Accessibility lines](#accessibility-lines). Each later line of
-other statements stands one level deeper than the first. A line break between
-tokens needs no whitespace at the end of the line, which the printer never
-writes.
+A line break inside a statement is joined where mermaid.js reads the joined line
+the same, so a statement written over several lines is printed as it is written
+on one line: `A -->`, a line break, and `B` is printed `A --> B`, and `click A`,
+a line break, and `cb` is printed `click A cb`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the line break
+between the units of a statement, inside the brackets of a shape, and between
+the `|` of a link label and its text the form of the space, and a break after a
+keyword, as in `direction`, a line break, and `LR`, is joined as
+[section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) says. A
+data block written over lines keeps them, as [Data blocks](#data-blocks) says.
 
 [fixture: multi-line-statements/continuation-in-subgraph] [fixture:
 multi-line-statements/label-over-lines] [fixture:
-multi-line-statements/directive-inside]
+multi-line-statements/click-joined] [fixture:
+multi-line-statements/click-forms-joined]
 
-Comment lines inside it stay inside it, at the level of its later lines. Other
-rules keep text with its whitespace as written, and keep a line in place because
-mermaid.js rejects moving it.
+Where the joined line would be read otherwise, the line break stays: beside a
+comment, which takes the rest of its line; beside a directive that starts a line
+(see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+inside a value, as in `click A call cb` with `()` on the next line, where it is
+part of the name of the function, and after `subgraph a end`, whose name takes
+it; where joining with one space or with nothing could change which `;` the line
+rule ignores (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)); and where a
+`direction` and a value would make the joined line a direction line, as the
+title of `subgraph S[`, a line break, and `direction TB]` would. Each later line
+of the statement stands one level deeper than the first, and a line that holds
+only the closing bracket of a shape, of a title, or of the parentheses of a
+call, or the closing `|` of a link label, stands at the level of the first line,
+as rule 1 gives for a line that closes a bracket.
 
-[fixture: multi-line-statements/several-comments-inside]
+[fixture: multi-line-statements/several-comments-inside] [fixture:
+multi-line-statements/directive-inside] [fixture:
+multi-line-statements/callback-name-line-break-kept] [fixture:
+multi-line-statements/subgraph-name-ending-end-kept] [fixture:
+multi-line-statements/direction-line-title-kept] [fixture:
+multi-line-statements/direction-line-label-kept] [fixture:
+multi-line-statements/direction-line-split-title-kept] [fixture:
+multi-line-statements/closing-marks-after-comment-lines]
 
-A `click` statement with a line break in a gap between its parts, or in a
-comment or a directive that stands in such a gap, is kept as written, because
-mermaid.js rejects some of them when a later line is indented.
+In a `click` statement, a line that stays after its ids, as after a comment
+line, starts at the first column, since mermaid.js rejects whitespace there:
+`click A`, a comment line, and `cb` is accepted, and the same with `cb` indented
+is rejected. The comment lines, and the line after `click` or `call`, stand one
+level deeper than the statement.
 
-[fixture: multi-line-statements/click-in-subgraph-kept] [fixture:
-multi-line-statements/click-forms-kept] [fixture:
-multi-line-statements/click-comment-inside-kept]
+[fixture: multi-line-statements/click-comment-inside] [fixture:
+multi-line-statements/click-comment-after-id-and-href] [fixture:
+multi-line-statements/click-comment-after-keyword] [fixture:
+multi-line-statements/click-line-rule-after-id-kept]
 
 A line break inside a string, or between the `(` and the `)` of a call with
 arguments, is part of that value (a comment or a directive there included),
@@ -5017,7 +5055,7 @@ to its end, for the same reason (see
 line after U+2029 in a flowchart statement]
 
 Input
-([multi-line-statements/continuation-indented-input.mmd](../tests/fixtures/flowchart/multi-line-statements/continuation-indented-input.mmd)):
+([multi-line-statements/continuation-joined-input.mmd](../tests/fixtures/flowchart/multi-line-statements/continuation-joined-input.mmd)):
 
 ```mmd
 flowchart LR
@@ -5027,13 +5065,11 @@ B -->
 ```
 
 Output
-([multi-line-statements/continuation-indented-output.mmd](../tests/fixtures/flowchart/multi-line-statements/continuation-indented-output.mmd)):
+([multi-line-statements/continuation-joined-output.mmd](../tests/fixtures/flowchart/multi-line-statements/continuation-joined-output.mmd)):
 
 ```mmd
 flowchart LR
-  A -->
-    B -->
-    C
+  A --> B --> C
 ```
 
 Input
@@ -5057,7 +5093,7 @@ flowchart LR
 ```
 
 Input
-([multi-line-statements/click-kept-input.mmd](../tests/fixtures/flowchart/multi-line-statements/click-kept-input.mmd)):
+([multi-line-statements/click-joined-input.mmd](../tests/fixtures/flowchart/multi-line-statements/click-joined-input.mmd)):
 
 ```mmd
 flowchart LR
@@ -5067,13 +5103,12 @@ cb
 ```
 
 Output
-([multi-line-statements/click-kept-output.mmd](../tests/fixtures/flowchart/multi-line-statements/click-kept-output.mmd)):
+([multi-line-statements/click-joined-output.mmd](../tests/fixtures/flowchart/multi-line-statements/click-joined-output.mmd)):
 
 ```mmd
 flowchart LR
   A
-  click A
-cb
+  click A cb
 ```
 
 ### Data blocks
@@ -5270,7 +5305,7 @@ The block splits only if
 
   [fixture: data-blocks/long-text-after-kept] [fixture:
   data-blocks/long-two-blocks-kept] [fixture:
-  data-blocks/long-continuation-kept]
+  data-blocks/long-after-comment-line-kept]
 
 - it has at least two entries: the lines of a single entry would not shorten the
   line, and only add lines, so the block stays on one line, a form decided under
@@ -5432,13 +5467,15 @@ written:
 
 - The printer sets the column of the line that the `{` of the block stands on:
   the first line of the statement, a later line that starts between two units of
-  the statement, as after `A -->`, which stands one level inside the statement,
-  or the line of the `}` of a block of the statement that moved. A line break
-  inside a label or a directive starts a line whose column is as written, and so
-  does the line after a `}` that stays after its text, so a block on such a line
-  keeps its columns.
+  the statement, as after a comment line that follows `A -->`, which stands one
+  level inside the statement, or the line of the `}` of a block of the statement
+  that moved. A line break inside a label or a directive starts a line whose
+  column is as written, and so does the line after a `}` that stays after its
+  text, so a block on such a line keeps its columns.
 
   [fixture: data-blocks/later-statement-line-moved] [fixture:
+  data-blocks/later-statement-line-after-comment-moved] [fixture:
+  data-blocks/long-continuation-split] [fixture:
   data-blocks/label-line-break-before-block-kept] [fixture:
   data-blocks/directive-line-break-before-block-kept] [fixture:
   data-blocks/second-block-moved] [fixture:
@@ -6749,11 +6786,12 @@ label (see
 [fixture: subgraph-header/title-padding-dropped] [fixture:
 subgraph-header/title-interior-whitespace-dropped]
 
-A line break or a comment line in the brackets stays, as a line of the header:
-the whitespace before the line break is dropped, as at the end of any line, and
-the bracket after it stands as a continuation line. The line breaks beside a
-comment line stay for the reason that
-[Label inner whitespace](#label-inner-whitespace) gives.
+A line break in the brackets is dropped with the whitespace beside it, as
+[Multi-line statements](#multi-line-statements) says, and a comment line there
+stays, as a line of the header: the whitespace before its line breaks is
+dropped, as at the end of any line, and the bracket after it stands at the level
+of the first line. The line breaks beside a comment line stay for the reason
+that [Label inner whitespace](#label-inner-whitespace) gives.
 
 [fixture: subgraph-header/title-padding-beside-line-break]
 

@@ -8,14 +8,22 @@ import type {
   Node,
   Token,
 } from "@mmd-toolkit/ast"
+import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
 import { includesLineSeparator } from "./gap.ts"
 import {
+  findHoldingStatement,
+  findKeptBreaks,
+  gapKeepsLineBreak,
+  holdsJoiningRegion,
   isInsideStyleRuleStretch,
+  lineStartOf,
   printsSeparatorGapAsSpaces,
 } from "./kept-lines.ts"
 import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findDirectiveRangeAt,
   findFirstIndex,
   isInlineWhitespace,
   isStructural,
@@ -189,10 +197,17 @@ export function findLinkLabelRespellings(
       const stretch = findStretchToNode(source, tokens, index + 1)
       const node = stretch[stretch.length - 1]
       const between = source.text.slice(arrow.range[1], node.range[0])
-      if (between.includes("\n") || between.includes("\r")) continue
-      // Keep the separator, even inside a directive. If the gap became a
-      // space, the second formatting would move the label between `|`.
-      if (includesLineSeparator(between)) {
+      // A line break that stays there is rejected after the second `|`, so the
+      // link keeps its written form.
+      if (
+        between.includes("\r") ||
+        keepsLineBreak(source, arrow.range[1], node.range[0])
+      )
+        continue
+      // Keep the separator of a gap on one line, even inside a directive. If
+      // the gap became a space, the second formatting would move the label
+      // between `|`.
+      if (includesLineSeparator(between) && !between.includes("\n")) {
         found.delete(label.range[0])
         found.set(opening.range[0], {
           end: node.range[1],
@@ -220,6 +235,55 @@ export function findLinkLabelRespellings(
       })
     }
   }
+}
+
+/** What keeps the line breaks of a statement. */
+interface StatementBreaks {
+  /** Whether a line of the statement is printed as written. */
+  readonly asWritten: boolean
+  /** The line breaks that stay (see `findKeptBreaks`). */
+  readonly kept: ReadonlySet<number>
+}
+
+const statementBreaks = new WeakMap<Node, StatementBreaks>()
+
+/** Found once for a statement: each link of a chain asks for them. */
+function findStatementBreaks(source: Source, statement: Node): StatementBreaks {
+  const cached = statementBreaks.get(statement)
+  if (cached !== undefined) return cached
+  const [start, end] = statement.range
+  const { verbatim } =
+    source.root.diagramType === "agentflow"
+      ? findAgentflowKeptLines(source)
+      : findFlowchartKeptLines(source)
+  let asWritten = holdsJoiningRegion(source, start, end)
+  for (let at = start; !asWritten && at > -1 && at < end;) {
+    asWritten = verbatim.has(lineStartOf(source, at))
+    const lineFeed = source.text.indexOf("\n", at)
+    at = lineFeed === -1 ? -1 : lineFeed + 1
+  }
+  const found = { asWritten, kept: findKeptBreaks(source, start, end) }
+  statementBreaks.set(statement, found)
+  return found
+}
+
+/**
+ * Whether the printed statement keeps a line break from `from` to `to`, a
+ * place between two units of a link or after it: one in a directive or in a
+ * statement that is printed as written, or one that is not joined (see
+ * `gapKeepsLineBreak`).
+ */
+function keepsLineBreak(source: Source, from: number, to: number): boolean {
+  if (!source.text.slice(from, to).includes("\n")) return false
+  for (
+    let at = source.text.indexOf("\n", from);
+    at !== -1 && at < to;
+    at = source.text.indexOf("\n", at + 1)
+  )
+    if (findDirectiveRangeAt(source, at) !== undefined) return true
+  const statement = findHoldingStatement(source, from)!
+  const { asWritten, kept } = findStatementBreaks(source, statement)
+  return asWritten || gapKeepsLineBreak(source, kept, from, to)
 }
 
 /**
@@ -271,7 +335,10 @@ function isOnlyBlanksBetween(
     if (index === 0) return true
     const from = tokens[index - 1].range[1]
     return (
-      [...source.text.slice(from, token.range[0])].every(isInlineWhitespace) ||
+      ([...source.text.slice(from, token.range[0])].every(
+        (character) => character === "\n" || isInlineWhitespace(character),
+      ) &&
+        !keepsLineBreak(source, from, token.range[0])) ||
       printsSeparatorGapAsSpaces(source, from, token.range[0])
     )
   })

@@ -2357,9 +2357,9 @@ statements. The line that holds the name and the `{` of a block stands at the
 level of its statement. The whitespace inside a value follows the rules of its
 text, here as on one line (see [Fields](#fields) and
 [Accessibility statements](#accessibility-statements)). The whitespace before
-the first line break of each gap stays. After the `-` of a relation, before such
-a line break, it is needed: every version that counts rejects `a -`, a line
-break, and `satisfies -> b` without it (see
+the first line break of each gap is printed as one space, since mermaid.js reads
+the line break as whitespace only after whitespace: every version that counts
+rejects `a -`, a line break, and `satisfies -> b` without it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Joining regions keep their complete source. A line break stays where joining it,
 with one space or with nothing, could change which `;` the line rule ignores,

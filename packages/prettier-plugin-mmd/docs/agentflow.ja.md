@@ -4136,7 +4136,9 @@ direction/statement-td-member-released-by-global-title]
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-語、`TD` 以外の方向の値、前後の無視される文字と、書かれた改行を保ちます。
+語と、`TD` 以外の方向の値と、前後の無視される文字を保ちます。
+文の中の改行は、[複数行の文](./flowchart.ja.md#複数行の文)のとおりにつなぎます。
+文の中にディレクティブがあるときは、改行を残します。
 Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出現で方向を決めます。
 最後の方向らしい語へ選び直さず、通常の隙間だけを整えます。
 `direction` は値の前のキーワードです。
@@ -4319,9 +4321,11 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 
 [fixture: accessibility/next-line-percent-value]
 
-文中にディレクティブがあれば通常の結合をせず、従来の複数行の文の配置を保ちます。
-継続行とディレクティブ行をキーワードより1段深く置き、
-文字と著者の改行を保ちます。
+文中にディレクティブがあれば、短い形の空白は当てません。
+継続行とディレクティブ行をキーワードより1段深く置き、文字を保ちます。
+コロンの前の改行は、そこに何も置かずにつなぎます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンに与える形だからです。
 コメントやディレクティブの隣の改行と、その前の空白を残します。
 ただし、行の終わりのディレクティブの後の改行はつなぎます。
 詳しくは
@@ -4331,6 +4335,7 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 動かすと mermaid.js が拒否する後続の行は、元の位置に残します。
 
 [fixture: accessibility/inline-directive-kept]
+[fixture: accessibility/break-before-colon-joined]
 [fixture: accessibility/next-line-directive-kept]
 [fixture: accessibility/title-directive-continuation]
 [corpus fixture: agentflow/db-accdescr-directive-next-line]
@@ -4671,13 +4676,22 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: accessibility/next-line-values]
 [fixture: accessibility/empty-block-lines]
 
-複数行に書かれた文は改行を保ちます。
+文の中の改行は、つないだ行を mermaid.js が同じに読むなら、つなぎます。
+そのため、複数行に書かれた文は、1 行に書いたときの形で印字します。
+残る改行と、`click` の文の id より後の行が 1 列目に立つことは、
+[複数行の文](./flowchart.ja.md#複数行の文)が述べるとおりです。
+
+[fixture: multiline-statements-and-values/direction-line-title-kept]
+[fixture: multiline-statements-and-values/direction-line-label-kept]
+[fixture: multiline-statements-and-values/click-line-rule-after-id-kept]
+
 [複数行の値](./flowchart.ja.md#複数行の値)を再利用します。
 [アクセシビリティ](#accessibility) の説明本文の字下げを除き、
 値の後続行の桁位置は文字だからです。
-通常の継続トークンはさらに1段深くします。
-文字列、markdown、分割文字、Name、データ、ディレクティブ、
-複数行clickの後続行の桁位置を保ちます。
+改行を残すところでは、通常の継続トークンをさらに1段深くします。
+ただし、flowchart が最初の行の深さに印字する、閉じ括弧や `|` だけの行は別です。
+文字列、markdown、分割文字、Name、データ、
+ディレクティブの後続行の桁位置を保ちます。
 idと呼び出しの後のclickの隙間に、余分な空白単位を足すと、
 拒否される場合があります。
 詳しくは[clickの文](#click-statements)を参照してください。
@@ -4706,6 +4720,7 @@ agentflow のノードの引用符で囲んだラベルの中の U+2028 は、�
 [fixture: multiline-statements-and-values/brace-blank-kept]
 [fixture: multiline-statements-and-values/multiline-chain]
 [fixture: multiline-statements-and-values/multiline-string]
+[fixture: multiline-statements-and-values/closing-pipe-after-a-comment]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA\nclick A\ncb"`。
 
@@ -4717,8 +4732,7 @@ agentflow のノードの引用符で囲んだラベルの中の U+2028 は、�
 ```mmd
 agentflow-beta TB
   A
-  click A
-cb
+  click A cb
 ```
 
 ### Chains and line wrapping
@@ -5230,7 +5244,7 @@ agentflow-beta TB
 callの括弧前の空白は名前だからです。
 最初のclick語の後の害のない隙間と、
 隙間全体を占めるタブを整え（詳しくは [Single space gaps](#single-space-gaps)
-を参照）、ID・リスト・値以降と後続行の桁位置を保ちます。
+を参照）、ID・リスト・値以降を保ちます。
 href/callの有無、target、記号・数値・プロトタイプ名のID、穴、
 URLとtooltipの空白、引数を渡す2つ目のcallも含みます。
 tooltip 内の空白の連続は、書かれたままにします。
@@ -5941,7 +5955,7 @@ Prettier が JavaScript の `f ()` を `f();` と印字するように空白を�
 [test: agentflow: U+2028 between the parentheses of a blank callback]
 [test: agentflow: U+2029 between the parentheses of a blank callback]
 
-改行がすべて文字列の中か、引数のある呼び出しの括弧の間にある文は、
+改行がすべて文字列の中か、引数のある呼び出しの括弧の間にある click の文は、
 最初の click キーワードの後の隙間を 1 行の文と同じに整え、
 残りは書かれたままにします。
 `click   A "/u" "x` と次の行の `  y"` は、
@@ -5951,8 +5965,9 @@ Prettier が JavaScript の `f ()` を `f();` と印字するように空白を�
 Prettier が `return  x;` を `return x;` と印字する形です。
 引用符付きの tooltip が複数行にまたがる場合も同じです。
 tooltip の改行と後続行の桁位置は文字列の値なので、書かれたままにします。
-隙間に改行があるとき、または空の `f(` と `)` の間に改行があるときは、
-文を書かれたまま残します。
+click の文のほかの改行はつなぎます。
+空の `f(` と `)` の間の改行も同じです。
+[複数行の文](./flowchart.ja.md#複数行の文)が改行を残す所は除きます。
 
 [fixture: click-statements/string-over-lines-keyword-gap]
 [fixture: click-statements/callback-parentheses-over-lines]

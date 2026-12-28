@@ -11,8 +11,9 @@ import {
   addShapeRules,
   addEdgeIdAfterDataBlockRules,
   addLinkRules,
-  breaksBetweenParts,
   addBlankCallbackRule,
+  addJoinedColonRule,
+  startClickLinesAtFirstColumn,
   findCallArgumentsParentheses,
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
@@ -21,7 +22,10 @@ import {
   findFlowchartKeptLines,
   keptHeaderSpace,
 } from "./flowchart-kept-lines.ts"
-import { isFlowchartStyleStatement } from "./graph-kept-lines.ts"
+import {
+  isFlowchartStyleStatement,
+  keepsBreaksForDirectionText,
+} from "./graph-kept-lines.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
@@ -242,6 +246,7 @@ export function layoutSubgraphHeader(
     subgraph.title === null ? [] : [subgraph.name, subgraph.title]
   // The `[` of the title touches the name (docs/flowchart.md, Subgraph header).
   const rules = new Map<number, GapRule>()
+  const closers = new Set<number>()
   if (subgraph.title !== null) {
     rules.set(
       expectToken(
@@ -250,7 +255,7 @@ export function layoutSubgraphHeader(
       ).range[0],
       "none",
     )
-    addHeadingTitleRules(source, subgraph.title, rules)
+    addHeadingTitleRules(source, subgraph.title, rules, closers)
   }
   const atoms = collectAtoms(
     source,
@@ -264,7 +269,20 @@ export function layoutSubgraphHeader(
       { range: [runStart, keptEnd], replacement: " " },
     ])
   }
-  return { atoms, rules, outdented: new Set(), lineBreaks: "kept" }
+  // A title on a later line that holds a direction line would take the header
+  // with it (docs/flowchart.md, Multi-line statements).
+  return {
+    atoms,
+    rules,
+    outdented: closers,
+    lineBreaks: keepsBreaksForDirectionText(
+      source,
+      subgraph.range[0],
+      headerEnd,
+    )
+      ? "kept"
+      : "joined",
+  }
 }
 
 /**
@@ -290,26 +308,45 @@ export function layoutStatement(
   }
   const kept = findKeptStretches(source, statement, end)
   const values = collectValueNodes(statement, valueNodeTypes)
+  const closers = findOutdentedAtoms(source, statement)
   const rules: Map<number, GapRule> =
     statement.type === "FlowchartVertexStatement"
-      ? vertexStatementRules(source, statement)
+      ? vertexStatementRules(source, statement, closers)
       : statement.type === "FlowchartAccDescrBlockStatement"
         ? descriptionBraceRules(source, start)
         : new Map()
   addLineValueRules(source, statement, rules)
   if (statement.type === "FlowchartClickCallbackStatement") {
-    addBlankCallbackRule(source, statement, rules)
+    const blank = addBlankCallbackRule(source, statement, rules)
+    // A `)` on a line of its own, after a comment line, closes the bracket.
+    if (blank !== null) closers.add(blank.closing.range[0])
   }
   const atoms = collectAtoms(source, start, end, values, kept)
   normalizeBlankLabels(source, atoms, values)
   if (statement.type === "FlowchartClickCallbackStatement") {
     normalizeCallArguments(source, atoms, statement.arguments?.range ?? null)
   }
+  if (
+    statement.type === "FlowchartClickUrlStatement" ||
+    statement.type === "FlowchartClickCallbackStatement"
+  ) {
+    startClickLinesAtFirstColumn(source, statement, atoms)
+  }
   const layout: AtomLayout = {
     atoms,
     rules,
-    outdented: findOutdentedAtoms(source, statement),
-    lineBreaks: "kept",
+    outdented: closers,
+    // The lines of an `accDescr` block are lines of its text.
+    lineBreaks:
+      statement.type === "FlowchartAccDescrBlockStatement" ||
+      keepsBreaksForDirectionText(
+        source,
+        statement.range[0],
+        end,
+        statement.type === "FlowchartDirectionStatement",
+      )
+        ? "kept"
+        : "joined",
     joinedBefore: findGraphAccessibilityJoins(
       source,
       statement,
@@ -354,6 +391,7 @@ function addLineValueRules(
     case "FlowchartAccTitleStatement":
     case "FlowchartAccDescrStatement":
       if (statement.value !== null) rules.set(statement.value.range[0], "space")
+      addJoinedColonRule(source, statement, rules)
       break
     case "FlowchartDirectionStatement": {
       let keyword = findStructuralToken(source, statement.range[0])
@@ -422,18 +460,12 @@ function findOutdentedAtoms(
  *   line of the `{` is spaced as any other token.
  * - a `;` that is a statement of its own: its `;` is its structure, not a
  *   `;` that separates statements or that the line rule ignores.
- * - a click statement written over several lines. mermaid.js accepts a line
- *   break inside it, but not always whitespace after the break: `click A`
- *   and `cb` on the next line is accepted, and the same with `cb` indented
- *   is rejected. So its lines are not indented again (docs/flowchart.md,
- *   Multi-line statements).
  */
 function findKeptStretches(
   source: Source,
   statement: Exclude<FlowchartStatement, FlowchartSubgraphStatement>,
   end: number,
 ): Atom[] {
-  const whole: Atom = { start: statement.range[0], end }
   switch (statement.type) {
     case "FlowchartStyleStatement":
     case "FlowchartClassDefStatement":
@@ -447,18 +479,12 @@ function findKeptStretches(
         parentheses === null
           ? []
           : [{ start: parentheses[0], end: parentheses[1] }]
-      return breaksBetweenParts(source, statement, valueNodeTypes, stretches)
-        ? [whole]
-        : stretches
+      return stretches
     }
-    case "FlowchartClickUrlStatement":
-      return breaksBetweenParts(source, statement, valueNodeTypes, [])
-        ? [whole]
-        : []
     case "FlowchartAccDescrBlockStatement":
       return findAccDescrBlockStretches(source, statement)
     case "FlowchartEmptyStatement":
-      return [whole]
+      return [{ start: statement.range[0], end }]
     default:
       return []
   }
@@ -511,11 +537,14 @@ function findStylesStart(
 function vertexStatementRules(
   source: Source,
   statement: FlowchartStatement & { type: "FlowchartVertexStatement" },
+  closers: Set<number>,
 ): Map<number, GapRule> {
   const rules = new Map<number, GapRule>()
   walk(statement, (node) => {
-    if (node.type === "FlowchartShape") addShapeRules(source, node, rules)
-    if (node.type === "FlowchartLink") addLinkRules(source, node, rules)
+    if (node.type === "FlowchartShape")
+      addShapeRules(source, node, rules, closers)
+    if (node.type === "FlowchartLink")
+      addLinkRules(source, node, rules, closers)
   })
   addEdgeIdAfterDataBlockRules(source, statement, rules)
   return rules

@@ -1289,7 +1289,7 @@ export function nodesAt(source: Source, offset: number): Node[] {
 }
 
 /** The innermost statement that holds `offset`, if one does. */
-function findHoldingStatement(
+export function findHoldingStatement(
   source: Source,
   offset: number,
 ): Node | undefined {
@@ -4599,10 +4599,15 @@ function findKeptBreaksWithoutTildeWords(
   const lines = readStatementLines(source, start, end)
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
-  // can be joined.
+  // can be joined. So can lines that do not hold what the rule needs, in that
+  // order, even joined with nothing, which can make its word.
+  const joined = lines
+    .flatMap((line) => line.segments.map((segment) => segment.text))
+    .join("")
   const ignoresNoneWhenJoined =
-    printsColonsSpaced &&
-    lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0)
+    styleRuleStretch(joined, joined.lastIndexOf(";")) === undefined ||
+    (printsColonsSpaced &&
+      lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0))
   const joints = ["", " "]
   let merged = joints.map(() => lines[0].segments)
   let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
@@ -5006,7 +5011,10 @@ export function gapHasKeptBreak(
   from: number,
   to: number,
 ): boolean {
-  for (const offset of kept) if (from <= offset && offset < to) return true
+  if (kept.size === 0) return false
+  for (let offset = from; offset < to; offset++) {
+    if (kept.has(offset)) return true
+  }
   return false
 }
 

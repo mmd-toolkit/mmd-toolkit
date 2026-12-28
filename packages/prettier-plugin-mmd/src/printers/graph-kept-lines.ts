@@ -512,6 +512,63 @@ export function isFlowchartStyleStatement(
 const DIRECTION = "direction"
 const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
 
+/**
+ * Whether a statement, or a heading, of a flowchart or an agentflow diagram
+ * from `start` to `end` keeps its line breaks for a direction text: with its
+ * lines joined, its line could be a direction line that mermaid.js does not
+ * read now. A direction statement holds one of its own, so it keeps them for a
+ * second one (docs/flowchart.md, Multi-line statements).
+ */
+export function keepsBreaksForDirectionText(
+  source: Source,
+  start: number,
+  end: number,
+  isDirectionStatement = false,
+): boolean {
+  const texts = findDirectionTexts(source)
+  const first = findFirstIndex(texts, (text) => text.start >= start)
+  const at = first + (isDirectionStatement ? 1 : 0)
+  return at < texts.length && texts[at].start < end
+}
+
+/** A `direction` and a value, at their offsets in the source. */
+interface DirectionText {
+  readonly start: number
+  readonly valueStart: number
+}
+
+const directionTextsBySource = new WeakMap<Source, readonly DirectionText[]>()
+
+/**
+ * Each `direction` that whitespace and a direction value follow, in source
+ * order, found once for a source. mermaid.js takes the directives, the comment
+ * lines, and the `;` that the line rule ignores away before the lexer reads
+ * the text, so a `direction` that one of them splits
+ * (`direc%%{init: {}}%%tion RL`) is one, and so is one with a comment line
+ * between it and its value.
+ */
+function findDirectionTexts(source: Source): readonly DirectionText[] {
+  let found = directionTextsBySource.get(source)
+  if (found === undefined) {
+    const { text, offsetOf } = readDiagramText(source)
+    const texts: DirectionText[] = []
+    for (
+      let index = text.indexOf(DIRECTION);
+      index !== -1;
+      index = text.indexOf(DIRECTION, index + 1)
+    ) {
+      const valueStart = findDirectionValueStart(text, index + DIRECTION.length)
+      if (valueStart !== -1)
+        texts.push({
+          start: offsetOf(index),
+          valueStart: offsetOf(valueStart),
+        })
+    }
+    directionTextsBySource.set(source, (found = texts))
+  }
+  return found
+}
+
 /** The graph containers whose body is visited by the shared line rules. */
 export function holdsStatements(
   statement: Node,
@@ -2363,12 +2420,6 @@ export function findDirectionTextLines(
   source: Source,
   statements: readonly GraphStatement[],
 ): ReadonlySet<number> {
-  // mermaid.js takes the directives, the comment lines, and the `;` that the
-  // line rule ignores away before the lexer reads the text, so a `direction`
-  // that one of them splits (`direc%%{init: {}}%%tion RL`) is read as the
-  // direction text, and so is one with a comment line between it and its
-  // value. `offsetOf` gives the offset in the source of a character of `text`.
-  const { text, offsetOf } = readDiagramText(source)
   const excluded: Range[] = [
     ...collectDirectionStatementRanges(statements),
     ...source.trivia
@@ -2378,11 +2429,9 @@ export function findDirectionTextLines(
   const lines = new Set<number>()
   let nextExcluded = 0
   let excludedEnd = -Infinity
-  let index = text.indexOf(DIRECTION)
   // Keyword hits and excluded ranges advance together, visiting each range
   // once instead of testing all direction statements for every keyword.
-  while (index !== -1) {
-    const start = offsetOf(index)
+  for (const { start, valueStart } of findDirectionTexts(source)) {
     while (
       nextExcluded < excluded.length &&
       excluded[nextExcluded][0] <= start
@@ -2390,12 +2439,10 @@ export function findDirectionTextLines(
       excludedEnd = Math.max(excludedEnd, excluded[nextExcluded][1])
       nextExcluded++
     }
-    const valueStart = findDirectionValueStart(text, index + DIRECTION.length)
-    if (valueStart !== -1 && start >= excludedEnd) {
+    if (start >= excludedEnd) {
       lines.add(lineStartOf(source, start))
-      lines.add(lineStartOf(source, offsetOf(valueStart)))
+      lines.add(lineStartOf(source, valueStart))
     }
-    index = text.indexOf(DIRECTION, index + 1)
   }
   return lines
 }

@@ -30,6 +30,7 @@ import {
 } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findFirstIndex,
   isSeparatorGapCharacter,
   isSpaceOrTab,
   textReadBeforeLineRule,
@@ -306,6 +307,71 @@ function joinsGapBreak(
         layout.statementEndingGapsBefore,
       ))
   )
+}
+
+const keptLineBreaksByLayout = new WeakMap<AtomLayout, readonly number[]>()
+
+/**
+ * The offsets, in order, of the line breaks from the first atom of the layout to
+ * its last one that the printed statement keeps, those inside an atom and those
+ * of a gap that is not joined. They are found once for a layout: each data
+ * block of a statement asks for them.
+ */
+function findKeptLineBreaks(
+  source: Source,
+  layout: AtomLayout,
+): readonly number[] {
+  const cached = keptLineBreaksByLayout.get(layout)
+  if (cached !== undefined) return cached
+  const { atoms } = layout
+  const keptBreaks = findLayoutKeptBreaks(source, layout)
+  const found: number[] = []
+  let next = 0
+  let asked: number | undefined
+  let joined = false
+  for (
+    let at = source.text.indexOf("\n", atoms[0].start);
+    at !== -1 && at < atoms.at(-1)!.end;
+    at = source.text.indexOf("\n", at + 1)
+  ) {
+    while (atoms[next].end <= at) next++
+    if (atoms[next].start <= at) {
+      found.push(at)
+      continue
+    }
+    if (asked !== next) {
+      asked = next
+      const { end } = atoms[next - 1]
+      joined = joinsGapBreak(source, layout, keptBreaks, end, atoms[next].start)
+    }
+    if (!joined) found.push(at)
+  }
+  keptLineBreaksByLayout.set(layout, found)
+  return found
+}
+
+/**
+ * The offset of the last line break in the source from `from` to `to` that the
+ * printed statement keeps (see `findKeptLineBreaks`; one outside the atoms is
+ * kept), or -1 where there is none.
+ */
+export function findLastKeptLineBreak(
+  source: Source,
+  layout: AtomLayout,
+  from: number,
+  to: number,
+): number {
+  const { atoms } = layout
+  let at = source.text.lastIndexOf("\n", to - 1)
+  if (at >= atoms[0].start && at < atoms.at(-1)!.end) {
+    const kept = findKeptLineBreaks(source, layout)
+    const index = findFirstIndex(kept, (offset) => offset >= to) - 1
+    at =
+      index >= 0
+        ? kept[index]
+        : source.text.lastIndexOf("\n", atoms[0].start - 1)
+  }
+  return at >= from ? at : -1
 }
 
 /**

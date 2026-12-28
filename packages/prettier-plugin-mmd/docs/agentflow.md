@@ -3872,10 +3872,12 @@ direction/statement-td-member-released-by-global-title]
 Indentation can make a line become a direction statement before its
 accessibility text is read (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep the written keyword, a direction value other than `TD`, ignored text before
-and after it, and authored line breaks. Mermaid chooses a direction by its
-ordered direction alternatives and the last matching occurrence within that
-alternative; formatting does not replace that choice with the last
+Keep the written keyword, a direction value other than `TD`, and ignored text
+before and after it. A line break inside the statement is joined, as
+[Multi-line statements](./flowchart.md#multi-line-statements) says; where a
+directive stands in the statement, its line breaks stay. Mermaid chooses a
+direction by its ordered direction alternatives and the last matching occurrence
+within that alternative; formatting does not replace that choice with the last
 direction-looking word. Normalize only ordinary gaps. `direction` is a keyword
 before the value it takes.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space for
@@ -4046,17 +4048,19 @@ join it as such and leave the next statement separate.
 
 [fixture: accessibility/next-line-percent-value]
 
-A directive inside the statement declines ordinary joining and keeps the
-previous multiline statement layout: continuation and directive lines stand one
-level deeper than the keyword, with their text and authored line breaks
-retained. A line break next to a comment or a directive and the whitespace
-before it stay, except a line break after a directive that ends a line, which is
-joined (see
+A directive inside the statement declines compact spacing: continuation and
+directive lines stand one level deeper than the keyword, with their text
+retained. A line break before the colon is joined with nothing there, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for a key
+colon. A line break next to a comment or a directive and the whitespace before
+it stay, except a line break after a directive that ends a line, which is joined
+(see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
 text with its whitespace also stays as written, and so does the place of a later
 line that mermaid.js rejects once it is moved.
 
 [fixture: accessibility/inline-directive-kept] [fixture:
+accessibility/break-before-colon-joined] [fixture:
 accessibility/next-line-directive-kept] [fixture:
 accessibility/title-directive-continuation] [corpus fixture:
 agentflow/db-accdescr-directive-next-line] [corpus fixture:
@@ -4382,17 +4386,27 @@ trivia instead follow [Accessibility](#accessibility), joining their lines.
 [fixture: accessibility/next-line-values] [fixture:
 accessibility/empty-block-lines]
 
-A statement written over several lines keeps its line breaks. Reuse
-[Multi-line values](./flowchart.md#multi-line-values): later value columns are
-characters except for the description-body indentation described in
-[Accessibility](#accessibility). Indent ordinary continuation tokens one
-additional step; keep string/markdown/split text, Name, metadata, directive and
-multiline click continuation columns. An extra whitespace character in a click
-gap after the ids and the callback can reject (see
-[Click statements](#click-statements)). Agentflow folds only line whitespace
-immediately before the next LF after a closing brace; later blank LFs remain.
-The spaces and line breaks inside a text in quotes stay, as Prettier prints the
-content of a string as written. Keep those raw value lines, including
+A line break inside a statement is joined where mermaid.js reads the joined line
+the same, so a statement written over several lines is printed as it is written
+on one line. The line breaks that stay, and the first column of the lines of a
+`click` statement after its ids, are those of
+[Multi-line statements](./flowchart.md#multi-line-statements).
+
+[fixture: multiline-statements-and-values/direction-line-title-kept] [fixture:
+multiline-statements-and-values/direction-line-label-kept] [fixture:
+multiline-statements-and-values/click-line-rule-after-id-kept]
+
+Reuse [Multi-line values](./flowchart.md#multi-line-values): later value columns
+are characters except for the description-body indentation described in
+[Accessibility](#accessibility). Where a line break stays, indent ordinary
+continuation tokens one additional step, apart from the lines of a closing
+bracket or `|` that flowcharts print at the level of the first line; keep
+string/markdown/split text, Name, metadata and directive continuation columns.
+An extra whitespace character in a click gap after the ids and the callback can
+reject (see [Click statements](#click-statements)). Agentflow folds only line
+whitespace immediately before the next LF after a closing brace; later blank LFs
+remain. The spaces and line breaks inside a text in quotes stay, as Prettier
+prints the content of a string as written. Keep those raw value lines, including
 LS/PS/VT/FF/NBSP, and never align an opaque data closer as an accessibility
 closer. mermaid.js keeps those later blank lines, and the spaces that start the
 line after them, in the text of the vertex: the label `"a}  \n\n  b"`, written
@@ -4411,7 +4425,8 @@ a node]
 
 [fixture: multiline-statements-and-values/brace-blank-kept] [fixture:
 multiline-statements-and-values/multiline-chain] [fixture:
-multiline-statements-and-values/multiline-string]
+multiline-statements-and-values/multiline-string] [fixture:
+multiline-statements-and-values/closing-pipe-after-a-comment]
 
 Input (escaped): `"agentflow-beta TB\nA\nclick A\ncb"`.
 
@@ -4423,8 +4438,7 @@ Output
 ```mmd
 agentflow-beta TB
   A
-  click A
-cb
+  click A cb
 ```
 
 ### Chains and line wrapping
@@ -4904,16 +4918,16 @@ Reuse callback value retention from
 [Multi-line statements](./flowchart.md#multi-line-statements): whitespace before
 call parentheses belongs to its name. Normalize the harmless first click-keyword
 gap and a tab that is a whole gap (see [Single space gaps](#single-space-gaps));
-keep the id/list/value suffix and multiline columns, including href/call
-presence, targets, punctuation/numeric/prototype ids, holes, URL/tooltip
-whitespace and a second call supplying arguments. A tooltip keeps its internal
-runs of whitespace. The `title` attribute that holds the tooltip keeps the run,
-and replacing it with one space changes the tooltip that the browser shows, in
-every version that counts, with either layout. A callback and a tooltip that
-touch stay touching: `click A cb"tip"` is a callback named `cb"tip"` with no
-tooltip, so a click calls the function `cb"tip"` and the SVG has no `title`
-attribute, where `click A cb "tip"` calls `cb` and has `title="tip"` in every
-version that counts, with either layout (see
+keep the id/list/value suffix, including href/call presence, targets,
+punctuation/numeric/prototype ids, holes, URL/tooltip whitespace and a second
+call supplying arguments. A tooltip keeps its internal runs of whitespace. The
+`title` attribute that holds the tooltip keeps the run, and replacing it with
+one space changes the tooltip that the browser shows, in every version that
+counts, with either layout. A callback and a tooltip that touch stay touching:
+`click A cb"tip"` is a callback named `cb"tip"` with no tooltip, so a click
+calls the function `cb"tip"` and the SVG has no `title` attribute, where
+`click A cb "tip"` calls `cb` and has `title="tip"` in every version that
+counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Agentflow retains each erased click/empty description/string/markdown/call in
 textBeforeUrl/textBeforeTooltip with its source gaps, apart from a tab that is a
@@ -5776,16 +5790,18 @@ click-statements/callback-name-and-argument-tabs-kept] [test: agentflow: U+2028
 between the parentheses of a blank callback] [test: agentflow: U+2029 between
 the parentheses of a blank callback]
 
-A statement whose line breaks are all inside a string or between the parentheses
-of a call with arguments has its first click-keyword gap normalized like one on
-a single line, and the rest stays written: `click   A "/u" "x` and `  y"` on the
-next line is printed `click A "/u" "x` and `  y"`. Rule 1 gives one space for
-spaces and tabs between a keyword and what it takes, as Prettier prints
-`return  x;` as `return x;` (see
+A click statement whose line breaks are all inside a string or between the
+parentheses of a call with arguments has its first click-keyword gap normalized
+like one on a single line, and the rest stays written: `click   A "/u" "x` and
+`  y"` on the next line is printed `click A "/u" "x` and `  y"`. Rule 1 gives
+one space for spaces and tabs between a keyword and what it takes, as Prettier
+prints `return  x;` as `return x;` (see
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), also where a quoted
 tooltip spans lines. The tooltip's line breaks and later columns are characters
-of its string value, so they stay as written. A line break in a gap, or between
-the blank parentheses of `f(` and `)`, keeps the statement as written.
+of its string value, so they stay as written. Any other line break of a click
+statement is joined, also the one between the blank parentheses of `f(` and `)`,
+except where [Multi-line statements](./flowchart.md#multi-line-statements) keeps
+it.
 
 [fixture: click-statements/string-over-lines-keyword-gap] [fixture:
 click-statements/callback-parentheses-over-lines] [fixture:
