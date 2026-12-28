@@ -2246,8 +2246,9 @@ metadata-blocks/deep-nested-yaml] [fixture: metadata-blocks/closing-after-text]
 The other shared movement conditions and their reasons are in
 [Data blocks](./flowchart.md#data-blocks): keep inline-opening blocks and kept
 lines as written, and, with `useTabs`, the statement that holds a block of
-several lines as a whole. Keep embedded directives, zero-width indentation, and
-blocks on a line whose column the printer does not set, as written too.
+several lines as a whole; its line breaks stay, so a label or a title of it over
+several lines gets no quotes. Keep embedded directives, zero-width indentation,
+and blocks on a line whose column the printer does not set, as written too.
 Surrounding comments, directives, empty descriptions, blank lines and separators
 follow their own rules.
 
@@ -2256,6 +2257,8 @@ metadata-blocks/kept-body-line] [fixture: metadata-blocks/zero-width-kept]
 [fixture: metadata-blocks/tab-statement-space-body] [fixture:
 metadata-blocks/use-tabs-empty-lines-kept] [fixture:
 metadata-blocks/use-tabs-folded-empty-lines-kept] [fixture:
+metadata-blocks/use-tabs-multi-line-label-kept] [fixture:
+metadata-blocks/use-tabs-multi-line-connector-title-kept] [fixture:
 metadata-blocks/surrounding-trivia] [test: data blocks: agentflow U+2029] [test:
 data blocks: agentflow CRLF]
 

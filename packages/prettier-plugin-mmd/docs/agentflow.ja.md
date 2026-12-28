@@ -2429,6 +2429,7 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 [データブロック](./flowchart.ja.md#データブロック)に従います。
 開きの行に本文があるブロックと、行全体を保つ行は、書かれたまま残します。
 `useTabs` では、複数行のブロックを持つ文全体を書かれたまま印字します。
+その文の改行は残るので、複数行にわたるラベルや見出しには引用符を付けません。
 このほか、内部のディレクティブ、幅 0 の字下げ、
 整形器が桁を決めない行にあるブロックも、書かれたまま残します。
 前後のコメント、ディレクティブ、空の説明、空行、
@@ -2440,6 +2441,8 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 [fixture: metadata-blocks/tab-statement-space-body]
 [fixture: metadata-blocks/use-tabs-empty-lines-kept]
 [fixture: metadata-blocks/use-tabs-folded-empty-lines-kept]
+[fixture: metadata-blocks/use-tabs-multi-line-label-kept]
+[fixture: metadata-blocks/use-tabs-multi-line-connector-title-kept]
 [fixture: metadata-blocks/surrounding-trivia]
 [test: data blocks: agentflow U+2029] [test: data blocks: agentflow CRLF]
 

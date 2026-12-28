@@ -2916,6 +2916,7 @@ subgraph の中のブロックのテキストの空行は残します（詳し�
 
 [fixture: blank-lines/inside-multi-line-statement]
 [fixture: blank-lines/inside-multi-line-statement-beside-comment-line]
+[fixture: blank-lines/inside-multi-line-statement-beside-directive-line]
 [fixture: blank-lines/inside-values-kept]
 [fixture: blank-lines/inside-text-kept]
 [fixture: blank-lines/inside-statement-as-written-kept]
@@ -3783,12 +3784,17 @@ mermaid.js は、名前を `(` の前まで、空白も含めて読み、
 `click A call alpha beta()` は `alpha beta` を名前とする関数を呼びます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+名前と `(` の間にコメント行がある場合も、
+名前から `(` までの行は書かれたまま残します。
+そこの行頭の空白は名前の一部になるので、行を字下げすると名前が変わります。
 
 [fixture: whitespace-between-tokens/callback-name-arguments-forms-kept]
 [fixture: whitespace-between-tokens/callback-name-middle-run-kept]
 [fixture: whitespace-between-tokens/swimlane-callback-name-kept]
 [fixture: whitespace-between-tokens/callback-name-and-argument-tabs-kept]
 [fixture: whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
+[fixture: whitespace-between-tokens/callback-name-comment-line-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-name-comment-line-kept]
 
 引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
 `click A call f(  "x" ,y )` は `click A call f("x", y)` と印字します。

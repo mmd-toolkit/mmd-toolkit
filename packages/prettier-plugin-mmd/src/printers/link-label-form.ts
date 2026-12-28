@@ -2,9 +2,11 @@ import type {
   AgentflowArrow,
   AgentflowLabel,
   AgentflowOpeningArrow,
+  AgentflowStatement,
   FlowchartArrow,
   FlowchartLabel,
   FlowchartOpeningArrow,
+  FlowchartStatement,
   Node,
   Range,
   Token,
@@ -15,6 +17,7 @@ import {
 } from "./agentflow-kept-lines.ts"
 import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
 import { includesLineSeparator } from "./gap.ts"
+import { printsStatementAsWritten } from "./graph-written-statements.ts"
 import {
   findHoldingStatement,
   findKeptBreaks,
@@ -269,7 +272,10 @@ function findStatementBreaks(
 
 const writtenRangesBySource = new WeakMap<Source, readonly Range[]>()
 
-/** Whether the printer prints the character at `offset` as written. */
+/**
+ * Whether the character at `offset` stands on a line that the printer prints as
+ * written.
+ */
 function isPrintedAsWritten(source: Source, offset: number): boolean {
   let ranges = writtenRangesBySource.get(source)
   if (ranges === undefined) {
@@ -286,8 +292,9 @@ function isPrintedAsWritten(source: Source, offset: number): boolean {
 
 /**
  * Whether the printer keeps a line break from `from` to `to`, a place between
- * two units of a statement or after it: one in a directive or in what is printed
- * as written, or one that is not joined (see `gapKeepsLineBreak`).
+ * two units of a statement or after it: one in a directive, on a line or in a
+ * statement that is printed as written, or one that is not joined (see
+ * `gapKeepsLineBreak`).
  */
 export function keepsLineBreak(
   source: Source,
@@ -306,6 +313,13 @@ export function keepsLineBreak(
     )
       return true
   const statement = findHoldingStatement(source, from)!
+  if (
+    printsStatementAsWritten(
+      source,
+      statement as AgentflowStatement | FlowchartStatement,
+    )
+  )
+    return true
   const kept = findStatementBreaks(source, statement)
   return gapKeepsLineBreak(source, kept, from, to)
 }

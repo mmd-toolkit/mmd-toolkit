@@ -2962,6 +2962,7 @@ keeps its empty lines, and so does the text of a block inside a subgraph (see
 
 [fixture: blank-lines/inside-multi-line-statement] [fixture:
 blank-lines/inside-multi-line-statement-beside-comment-line] [fixture:
+blank-lines/inside-multi-line-statement-beside-directive-line] [fixture:
 blank-lines/inside-values-kept] [fixture: blank-lines/inside-text-kept]
 [fixture: blank-lines/inside-statement-as-written-kept] [fixture:
 blank-lines/inside-subgraph-description-kept]
@@ -3754,12 +3755,17 @@ two spaces, where `click A call fn()` calls `fn`, and
 `beta`, where `click A call alpha beta()` calls the function named `alpha beta`
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where a comment line stands between the name and the `(`, the lines from the
+name to the `(` stay as written too: whitespace at the start of a line there is
+part of the name, which indenting the line would change.
 
 [fixture: whitespace-between-tokens/callback-name-arguments-forms-kept]
 [fixture: whitespace-between-tokens/callback-name-middle-run-kept] [fixture:
 whitespace-between-tokens/swimlane-callback-name-kept] [fixture:
 whitespace-between-tokens/callback-name-and-argument-tabs-kept] [fixture:
 whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
+[fixture: whitespace-between-tokens/callback-name-comment-line-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-name-comment-line-kept]
 
 The arguments have no whitespace at their ends or before a `,`, and one space
 after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
