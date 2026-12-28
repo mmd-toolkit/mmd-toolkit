@@ -1063,12 +1063,12 @@ arrows/arrows-semantic-case-one-form] [fixture: arrows/semantic-colon-gaps]
 
 Never swap endpoints or translate operator families. Swapping two endpoints of a
 relationship changes the drawing. Direction and marker stay as written because
-changing them changes the drawing, with either layout; the dash count stays as
-written because changing it changes the drawing with the layout `dagre`; the dot
-count stays as written. `A---->B` printed as `A --> B` changes the minimum
-length, and `A<--B` printed as `B --> A` changes the order of source and target.
-A split arrow keeps its dash counts even where the Db length is fixed. That is
-because the layout `dagre` draws `A -- "word" ---- B` apart from
+changing them changes the drawing, with either layout. The dash count and the
+dot count stay as written; in a text that sets `layout: dagre`, changing the
+dash count changes the drawing. `A---->B` printed as `A --> B` changes the
+minimum length, and `A<--B` printed as `B --> A` changes the order of source and
+target. A split arrow keeps its dash counts even where the Db length is fixed.
+In a text that sets `layout: dagre`, `A -- "word" ---- B` is drawn apart from
 `A -- "word" -- B` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The `o` and `x` markers stay as written because replacing them with another

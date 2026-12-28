@@ -26,6 +26,7 @@ import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
+import { findNamespaceOpening } from "./class-layout.ts"
 import { followingOf } from "./accessibility-form.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
@@ -6671,9 +6672,10 @@ function staysBeforeValue(
   if (holdsLineBreakReadAsOne(source, from, to)) {
     return isGraph || keepsLineBreakOf(source, statement, from, to)
   }
-  // The value is a word, and a separator before a word stays on a direction line
-  // of an ER and a requirement diagram. An agentflow diagram, whose direction
-  // line the other separator rules do not read, can print one as a space.
+  // The value is a word. On a direction line of an ER and a requirement diagram,
+  // a separator before it stays where a `direction` follows later on the line.
+  // An agentflow diagram, whose direction line the other separator rules do not
+  // read, can print one as a space.
   return (
     includesLineSeparator(textRead(source, from, to)) &&
     !(isGraph && printsSeparatorGapAsSpaces(source, from, to))
@@ -6739,10 +6741,13 @@ function changesDirectionValue(
 
 /**
  * Whether a direction line keeps the gap from `from` to `to`, which a word
- * follows: the line of `to` holds one. A statement that follows an `accDescr`
- * block on its line moves away with the direction lines that it holds, so for a
- * gap of the block only the printed line counts. A state diagram prints a line
- * that keeps a U+2028 or U+2029 as written, so there the whole line counts.
+ * follows: the `direction` of one starts after the gap, so that a space there
+ * would give the line the text before the gap too. A direction line that
+ * starts before the gap reads a space as it reads the U+2028 or U+2029 there.
+ * A statement that follows an `accDescr` block on its line moves away with the
+ * direction lines that it holds, so for a gap of the block only the printed
+ * line counts. A state diagram prints a line that keeps a U+2028 or U+2029 as
+ * written, so there every direction line of the line counts.
  */
 function holdsDirectionLineBeforeWord(
   source: Source,
@@ -6756,7 +6761,9 @@ function holdsDirectionLineBeforeWord(
       ? undefined
       : findHoldingStatement(source, from)
   if (rule === undefined || !block?.type.endsWith("AccDescrBlockStatement"))
-    return directionStretchesOf(source, to).length > 0
+    return directionStretchesOf(source, to).some(
+      ([, direction]) => type === "StateDiagram" || direction >= to,
+    )
   return readSegments(source, ...findPrintedLine(source, block, to)).some(
     (segment) => segmentHoldsDirection(source, segment, rule),
   )
@@ -6955,6 +6962,23 @@ export function directionStretchesOf(source: Source, offset: number): Range[] {
   return stretches
 }
 
+/**
+ * Whether `offset` lies after the `{` that opens the body of a class namespace
+ * and before the end of that namespace. The lexer tries the direction line in
+ * the statement context only, and not in such a body (diagrams/class.md, The
+ * direction line).
+ */
+function startsInNamespaceBody(source: Source, offset: number): boolean {
+  return (
+    source.root.body.type === "ClassDiagram" &&
+    nodesAt(source, offset).some(
+      (node) =>
+        node.type === "ClassNamespaceStatement" &&
+        findNamespaceOpening(source, node).range[1] <= offset,
+    )
+  )
+}
+
 /** What `directionStretchesOf` looks up, for the line at `line`. */
 function findDirectionStretches(
   source: Source,
@@ -6964,6 +6988,7 @@ function findDirectionStretches(
   const stretches: Range[] = []
   const segments = readSegments(source, line, lineEndOf(source, line))
   for (const { text, offsets } of segments) {
+    if (startsInNamespaceBody(source, offsets[0])) continue
     const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
     let from = read.lastIndexOf("direction")
     while (from !== -1) {
@@ -7468,7 +7493,8 @@ function readsSegmentsForLineRule(
  *   after its value up to the end of the line, whatever they are (the
  *   specification of each diagram type, The direction line). Before a mark, only
  *   a `direction` that follows with no other separator between counts
- *   (`holdsDirectionLine`), before a word any direction line of the line. A
+ *   (`holdsDirectionLine`), before a word a direction line that
+ *   `holdsDirectionLineBeforeWord` finds. A
  *   gap of an `accDescr` block also stays where a direction line follows it
  *   with no other separator between (`joinsDescriptionIntoDirectionLine`), and
  *   so does a gap of a direction line where a direction line after it would

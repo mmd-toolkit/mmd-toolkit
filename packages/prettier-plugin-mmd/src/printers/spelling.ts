@@ -242,6 +242,7 @@ const singleQuoteTypes: ReadonlySet<string> = new Set([
  * of a Venn diagram, is not one.
  */
 const numberFields: Readonly<Record<string, readonly string[]>> = {
+  JourneyTaskStatement: ["score"],
   PieSectionStatement: ["value"],
   QuadrantPointStatement: ["x", "y"],
   RadarMaxOption: ["value"],
@@ -261,6 +262,7 @@ const numberFields: Readonly<Record<string, readonly string[]>> = {
  * `parseFloat`, so its node has a type of its own.
  */
 const numberLiteralTypes: ReadonlySet<string> = new Set([
+  "JourneyLiteral",
   "NumericLiteral",
   "QuadrantLiteral",
   "SankeyLiteral",

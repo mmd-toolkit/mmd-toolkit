@@ -436,14 +436,22 @@ since mermaid.js reads each as a name.
 [fixture: task-data/empty-score] [fixture: task-data/empty-people] [fixture:
 task-data/no-people-no-score] [fixture: task-data/empty-people-before-people]
 
-The score is printed as written; whitespace inside a person's name stays because
-changing it changes the drawing. Two people whose names differ only by a run of
-spaces are two people, and with the run printed as one space they would be one:
-every version that counts draws one person fewer in the legend (see
+The score is a number to mermaid.js, and
+[rule 3](./printed-form.md#3-a-spelling) gives it the shortest form (see
+[Numbers in the shortest form](./compatibility.md#numbers-in-the-shortest-form)):
+`05` is `5`, and `3.50` is `3.5`. A score with an exponent other than zero, such
+as `1e2`, one of more than 15 digits, and one that is no decimal number, such as
+`0x10` or `abc`, stay as written. Whitespace inside a person's name stays
+because changing it changes the drawing. Two people whose names differ only by a
+run of spaces are two people, and with the run printed as one space they would
+be one: every version that counts draws one person fewer in the legend (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: task-data/people-inner-whitespace-kept] [fixture:
-task-data/people-differing-by-a-run-kept] [fixture: task-data/score-forms-kept]
+task-data/people-differing-by-a-run-kept] [fixture:
+task-data/score-number-forms] [fixture:
+task-data/score-number-forms-with-trivia] [test: U+2028 after the score of a
+journey task]
 
 The whitespace at the end of the data is dropped. Spaces and tabs at the end of
 the data are dropped under
