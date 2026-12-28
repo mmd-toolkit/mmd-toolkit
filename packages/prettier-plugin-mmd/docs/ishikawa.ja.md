@@ -699,6 +699,20 @@ Prettier は行末の空白とタブを除きます。
 後ろにコメントが続く U+2028 と U+2029 は、
 コメントとの間にほかの空白があるときも残します。
 その文字からコメントの行が始まるからです。
+コメント行の後、テキストの終わりまでがコメント行と空白だけの行のときは、
+残さずに落とし、コメント行は自分の行に置きます。
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+の節のとおりです。
+
+[test: ishikawa: ls-comment-line-that-nothing-follows]
+[test: ishikawa: ls-comment-line-and-a-line-of-spaces-at-the-end]
+[test: ishikawa: blanks-at-the-end-of-a-joined-line]
+[test: ishikawa: ps-comment-line-that-nothing-follows]
+[test: ishikawa: two-comment-lines-that-nothing-follows]
+[test: ishikawa: ls-comment-line-before-an-empty-line-and-a-node]
+[test: ishikawa: blanks-before-the-separator-of-a-last-comment]
+[test: ishikawa: tab-before-the-separator-of-a-last-comment]
+[test: ishikawa: blanks-after-an-unclosed-directive-before-a-last-comment]
 
 [fixture: ishikawa/trailing-whitespace/trailing-colon-dropped]
 [fixture: ishikawa/trailing-whitespace/trailing-kept-semicolon]
@@ -1291,11 +1305,14 @@ Prettier は JavaScript と CSS のブロックコメントの中の U+2028 を�
 領域が結合する行は、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 の節のとおりに印字します。
-保持区間は実際のコメント終端でだけ切り、
+保持区間は実際のコメント終端と、
+後ろがコメント行と空白だけの行になるコメント行の、
+U+2028 か U+2029 の手前でだけ切り、
 完全なテキストやディレクティブの内部の区切り文字では切りません。
 そのようなコメントを終える U+2028 の代わりに改行を置くと、
 そのテキストを受け付ける対象の版では、描く図が変わります。
 
+[test: ishikawa: separator-after-a-braced-comment-before-a-last-comment]
 [test: ishikawa: ls-common-swallows]
 [corpus fixture: ishikawa/div-header-inline-comment-ls-node]
 [corpus fixture: ishikawa/div-header-inline-comment-ps-node]

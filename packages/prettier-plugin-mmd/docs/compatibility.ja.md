@@ -14472,7 +14472,6 @@ ER 図の描画は各スタイルから JavaScript が切り落とす空白を�
 色を小文字で印字します。
 色が残るのは、色の後ろにスタイルのテキストが続く所だけです。
 そこでは `;` かその文字が色に接します。
-
 block 図でも、mermaid.js はスタイルのそれぞれの値の両端から、
 その空白を取り除くので、
 そのような文字だけを挟んで `,` かスタイルの終わりが続く色は、
@@ -23429,6 +23428,9 @@ mindmap では、U+2028 か U+2029 が、
 詳しくは [行区切り文字](./mindmap.ja.md#行区切り文字) を参照してください。
 それ以外では、`%%` がノードのテキストの文字であるときも含め、
 mindmap もこの規則に従います。
+ishikawa 図では、そのような行の行末の空白とタブは、どの行末とも同じく除きます。
+詳しくは [Trailing whitespace](./ishikawa.ja.md#trailing-whitespace)
+を参照してください。
 そのようなコメント行が途中で切る図のコメントも、
 書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)を参照）。
 領域が名前の中にあるときも同じです。
@@ -24050,8 +24052,7 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
 [test: block: composite colon followed by a U+2028 comment region and a name at column one]
 
 どの文でも、文が続かず、空白でない最後の行がコメントを含むとき、
-コメント行の前の U+2028 や U+2029 は落とし（前の行に `;` があるときと、`style`、
-`classDef`、`class` ではない文の後に空白を挟んでコメントが続くときは別です。
+コメント行の前の U+2028 や U+2029 は落とし（前の行に `;` があるときは別です。
 その節が文ごとに述べます）、コメント行は自分の行に置きます。
 [行区切り文字](./block.ja.md#行区切り文字)を参照してください。
 ブロック図では、そのような行の文について、
@@ -24079,40 +24080,40 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
 [test: a node and no semicolon, a statement follows the comment line, after a U+2028: the U+2028 stays]
 [test: a node and a semicolon, a statement follows the comment line, after a U+2029: the U+2029 stays]
 [test: a node and a semicolon in a comment, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node and a comment that a space separates from it, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a node and a comment that a space separates from it, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: an edge and a comment that a space separates from it, a statement follows the comment line, after a U+2029: the U+2029 stays]
 [test: a node and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: the end of a composite block and a comment that touches it, to the end of the text, after a U+2028: the whole composite stays as written]
-[test: the end of a composite block and a comment after a space, to the end of the text, after a U+2028: the whole composite stays as written]
-[test: the end of a composite block and a directive and a comment after a space, to the end of the text, after a U+2028: the whole composite stays as written]
+[test: the end of a composite block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
+[test: the end of a composite block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
+[test: the end of a composite block and a directive and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
 [test: the end of a composite block and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
 [test: the end of a composite block and a directive after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
-[test: a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a width and a directive, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an empty block and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays]
-[test: an empty block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a block arrow and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a block arrow and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays]
+[test: an empty block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: an empty block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a block arrow and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a block arrow and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: an edge and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a node and a directive after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: an edge and a directive after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node, a directive, and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 stays]
-[test: an edge, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a node, a directive, and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a node, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: an edge, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: an edge and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a node with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a node with a width and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: an edge with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a tab before the comment, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node and a run of spaces before the comment, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node and a no-break space before the comment, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node and U+3000 before the comment, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node and a vertical tab before the comment, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node and a form feed before the comment, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node and U+FEFF before the comment, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a node and a tab before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a node and a run of spaces before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a node and a no-break space before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a node and U+3000 before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a node and a vertical tab before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a node and a form feed before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a node and U+FEFF before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
 
 行に載るものと行の終わりは、mermaid.js が取り除くものから決まります。
 図種ごとの文書には、その図種のことを書きます。

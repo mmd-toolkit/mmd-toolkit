@@ -14,6 +14,7 @@ import {
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import { isLineBreak, keptAsWritten, replaceInAtoms } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
+import { findSeparatorBeforeLastComment } from "./kept-lines.ts"
 import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
 import {
   appendSemicolonTail,
@@ -181,11 +182,15 @@ export function layoutIshikawaLine(
   // where nothing does, and the text is printed as it is in the second case, so
   // that the line is printed the same with and without the whitespace at its end
   // (docs/compatibility.md, Lines that hold a `;`).
+  // The literal can hold the U+2028 or U+2029 before a comment line that goes
+  // to a line of its own, and that comment line: the text ends before them.
+  const literalEnd =
+    findSeparatorBeforeLastComment(source, line.range[0]) ?? line.range[1]
   const tail = findSemicolonTail(source, [
     start,
-    endWithoutWhitespace(line.range[1]),
+    endWithoutWhitespace(literalEnd),
   ])
-  const textRangeEnd = endWithoutWhitespace(tail?.semicolon ?? line.range[1])
+  const textRangeEnd = endWithoutWhitespace(tail?.semicolon ?? literalEnd)
   const textEnd = trimmedTextEnd(source, start, textRangeEnd, isSpaceOrTab)
   let end = textEnd.end
   const atoms: Atom[] = []

@@ -11640,9 +11640,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b %% x;\u2028%% c\n",
   ],
   [
-    "a node and a comment that a space separates from it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a comment that a space separates from it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %% x\u2028%% c\n",
-    "block-beta\n  a\n  b %% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "an edge and a comment that a space separates from it, a statement follows the comment line, after a U+2029: the U+2029 stays",
@@ -11655,19 +11655,19 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b%% x\n  %% c\n",
   ],
   [
-    "the end of a composite block and a comment that touches it, to the end of the text, after a U+2028: the whole composite stays as written",
+    "the end of a composite block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend%% x\u2028%% c\n",
-    "block-beta\n  block:G\n  b\nend%% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end%% x\n  %% c\n",
   ],
   [
-    "the end of a composite block and a comment after a space, to the end of the text, after a U+2028: the whole composite stays as written",
+    "the end of a composite block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend %% x\u2028%% c\n",
-    "block-beta\n  block:G\n  b\nend %% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end %% x\n  %% c\n",
   ],
   [
-    "the end of a composite block and a directive and a comment after a space, to the end of the text, after a U+2028: the whole composite stays as written",
+    "the end of a composite block and a directive and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend %%{x}%% %% x\u2028%% c\n",
-    "block-beta\n  block:G\n  b\nend %%{x}%% %% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end %%{x}%%%% x\n  %% c\n",
   ],
   [
     "the end of a composite block and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
@@ -11680,14 +11680,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  block: G\n    b\n  end %%{x}%%\n  %% c\n",
   ],
   [
-    "a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\ncolumns 2 %% x\u2028%% c\n",
-    "block-beta\n  a\n  columns 2 %% x\u2028%% c\n",
+    "block-beta\n  a\n  columns 2 %% x\n  %% c\n",
   ],
   [
-    "a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\ncolumns 2%% x\u2028%% c\n",
-    "block-beta\n  a\n  columns 2%% x\u2028%% c\n",
+    "block-beta\n  a\n  columns 2%% x\n  %% c\n",
   ],
   [
     "a width and a directive, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11695,29 +11695,29 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  columns 2 %%{x}%%\n  %% c\n",
   ],
   [
-    "an empty block and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "an empty block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nspace %% x\u2028%% c\n",
-    "block-beta\n  a\n  space %% x\u2028%% c\n",
+    "block-beta\n  a\n  space %% x\n  %% c\n",
   ],
   [
-    "an empty block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an empty block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nspace%% x\u2028%% c\n",
-    "block-beta\n  a\n  space%% x\u2028%% c\n",
+    "block-beta\n  a\n  space %% x\n  %% c\n",
   ],
   [
-    "a block arrow and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a block arrow and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nar<["x"]>(right) %% x\u2028%% c\n',
-    'block-beta\n  a\n  ar<["x"]>(right) %% x\u2028%% c\n',
+    'block-beta\n  a\n  ar<["x"]>(right) %% x\n  %% c\n',
   ],
   [
-    "a block arrow and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a block arrow and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nar<["x"]>(right)%% x\u2028%% c\n',
-    'block-beta\n  a\n  ar<["x"]>(right)%% x\u2028%% c\n',
+    'block-beta\n  a\n  ar<["x"]>(right) %% x\n  %% c\n',
   ],
   [
-    "a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b["x"] %% x\n  %% c\n',
   ],
   [
     "an edge and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11735,9 +11735,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b --> c %%{x}%%\n  %% c\n",
   ],
   [
-    "a node, a directive, and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node, a directive, and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %%{x}%% %% x\u2028%% c\n",
-    "block-beta\n  a\n  b %%{x}%% %% x\u2028%% c\n",
+    "block-beta\n  a\n  b %%{x}%%%% x\n  %% c\n",
   ],
   [
     "a style statement and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11825,14 +11825,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  class a k %%{x}%% %% x\n  %% c\n",
   ],
   [
-    "a node, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %%{x}%%%% x\u2028%% c\n",
-    "block-beta\n  a\n  b %%{x}%%%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %%{x}%%%% x\n  %% c\n",
   ],
   [
-    "an edge, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb-->c %%{x}%%%% x\u2028%% c\n",
-    "block-beta\n  a\n  b-->c %%{x}%%%% x\u2028%% c\n",
+    "block-beta\n  a\n  b --> c %%{x}%%%% x\n  %% c\n",
   ],
   [
     "an edge and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11840,14 +11840,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b --> c%%{x}%%\n  %% c\n",
   ],
   [
-    "a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb:2 %% x\u2028%% c\n",
-    "block-beta\n  a\n  b:2 %% x\u2028%% c\n",
+    "block-beta\n  a\n  b:2 %% x\n  %% c\n",
   ],
   [
-    "a node with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb:2%% x\u2028%% c\n",
-    "block-beta\n  a\n  b:2%% x\u2028%% c\n",
+    "block-beta\n  a\n  b:2 %% x\n  %% c\n",
   ],
   [
     "a node with a width and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11860,39 +11860,39 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b:2 --> c%% x\n  %% c\n",
   ],
   [
-    "a node and a tab before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a tab before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\t%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\t%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a run of spaces before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a run of spaces before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb  %% x\u2028%% c\n",
-    "block-beta\n  a\n  b  %% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a no-break space before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a no-break space before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\u00a0%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\u00a0%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and U+3000 before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and U+3000 before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\u3000%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\u3000%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a vertical tab before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a vertical tab before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\u000b%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\u000b%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a form feed before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a form feed before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\f%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\f%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and U+FEFF before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and U+FEFF before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\ufeff%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\ufeff%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "a node, a comment line, and a second U+2028 and a comment, to the end of the text: the first U+2028 or U+2029 is dropped and the second stays",
@@ -11935,9 +11935,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b%% c\n  %% d\u2028%% d\n",
   ],
   [
-    "a node and a comment after a space, a comment line that holds a U+2028, to the end of the text: the first U+2028 stays",
+    "a node and a comment after a space, a comment line that holds a U+2028, to the end of the text: the first U+2028 is dropped and the second stays",
     "block-beta\na\nb %% c\u2028%% d\u2028%% d\n",
-    "block-beta\n  a\n  b %% c\u2028%% d\u2028%% d\n",
+    "block-beta\n  a\n  b %% c\n  %% d\u2028%% d\n",
   ],
   [
     "a node and a semicolon, a comment line, and a second U+2028 and a comment, to the end of the text: the first U+2028 stays",
@@ -11955,29 +11955,29 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
-    "an edge to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb-->c["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b-->c["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b --> c["x"] %% x\n  %% c\n',
   ],
   [
-    "an edge with a width to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge with a width to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb:2-->c["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b:2-->c["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b:2 --> c["x"] %% x\n  %% c\n',
   ],
   [
-    "a node with a round label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a round label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb("x")%% x\u2028%% c\n',
-    'block-beta\n  a\n  b("x")%% x\u2028%% c\n',
+    'block-beta\n  a\n  b("x") %% x\n  %% c\n',
   ],
   [
-    "an edge with a label to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge with a label to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb -- "x" --> c["y"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b -- "x" --> c["y"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b -- "x" --> c["y"] %% x\n  %% c\n',
   ],
   [
-    "a chain of edges to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a chain of edges to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb-->c-->e["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b-->c-->e["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b --> c --> e["x"] %% x\n  %% c\n',
   ],
   [
     "an edge from a node with a label to a node and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11995,9 +11995,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b e%% x\n  %% c\n",
   ],
   [
-    "a node and a comment after a space, two U+2028 before a comment line, to the end of the text: both stay",
+    "a node and a comment after a space, two U+2028 before a comment line, to the end of the text: both are dropped",
     "block-beta\na\nb %% x\u2028\u2028%% c\n",
-    "block-beta\n  a\n  b %% x\u2028\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "a node and a semicolon, two U+2028 before a comment line, to the end of the text: both stay",
@@ -12015,9 +12015,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b\n  %% c\n",
   ],
   [
-    "a node and a comment after a space, two U+2029 before a comment line, to the end of the text: both stay",
+    "a node and a comment after a space, two U+2029 before a comment line, to the end of the text: both are dropped",
     "block-beta\na\nb %% x\u2029\u2029%% c\n",
-    "block-beta\n  a\n  b %% x\u2029\u2029%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "a node and a comment that touches it, two U+2028 before a comment line, to the end of the text: both are dropped",
@@ -12043,6 +12043,21 @@ const blockLineSeparatorExamples: readonly (readonly [
     "U+2028 on a block diagram line with a space after the colon of `style:#`, where a space leaves the `;`",
     'block\nx["style: #x"]\u2028y["a;b"]\n',
     'block\n  x["style: #x"] y["a;b"]\n',
+  ],
+  [
+    "block: ls-comment-line-after-a-statement-with-percent-text",
+    "block-beta\nb %% x\u2028%% c\n",
+    "block-beta\n  b %% x\n  %% c\n",
+  ],
+  [
+    "block: ps-comment-line-after-a-label-that-percent-text-touches",
+    'block-beta\nb["x"]%% x\u2029%% c\n',
+    'block-beta\n  b["x"] %% x\n  %% c\n',
+  ],
+  [
+    "block: ls-comment-line-after-a-composite-end-with-percent-text",
+    "block-beta\nblock:G\n  b\nend %% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end %% x\n  %% c\n",
   ],
   [
     "block: color-before-a-ls-and-a-comma-in-a-style",
@@ -54339,7 +54354,7 @@ describe("a space after %% following a line separator", () => {
     [
       "ishikawa: U+2028 before a blank comment",
       "ishikawa\n  R\u2028%% \n",
-      "ishikawa\n  R\u2028%% \n",
+      "ishikawa\n  R\n  %%\n",
     ],
     [
       "timeline: U+2028 before a blank comment",

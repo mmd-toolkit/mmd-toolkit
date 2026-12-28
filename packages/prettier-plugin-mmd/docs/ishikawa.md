@@ -676,7 +676,21 @@ Unicode separator, or an ideographic space, is left out too, since
 [a whitespace character that is no space or tab](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 reads better printed as the text is with a space in its place, and the figure is
 the same. A U+2028 or U+2029 that a comment follows, also after other
-whitespace, stays: it starts the line of the comment.
+whitespace, stays: it starts the line of the comment. Where only comment lines
+and blank lines follow the comment line to the end of the text, it is left out
+instead, and the comment line stands on a line of its own, as
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+says.
+
+[test: ishikawa: ls-comment-line-that-nothing-follows] [test: ishikawa:
+ls-comment-line-and-a-line-of-spaces-at-the-end] [test: ishikawa:
+blanks-at-the-end-of-a-joined-line] [test: ishikawa:
+ps-comment-line-that-nothing-follows] [test: ishikawa:
+two-comment-lines-that-nothing-follows] [test: ishikawa:
+ls-comment-line-before-an-empty-line-and-a-node] [test: ishikawa:
+blanks-before-the-separator-of-a-last-comment] [test: ishikawa:
+tab-before-the-separator-of-a-last-comment] [test: ishikawa:
+blanks-after-an-unclosed-directive-before-a-last-comment]
 
 [fixture: ishikawa/trailing-whitespace/trailing-colon-dropped] [fixture:
 ishikawa/trailing-whitespace/trailing-kept-semicolon] [fixture:
@@ -1262,12 +1276,14 @@ comment, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
 as written, as Prettier keeps a U+2028 inside a block comment of JavaScript and
 CSS. What the region joins is printed as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
-says. Kept stretches stop only at actual comment endings, never at a separator
-inside a complete literal or directive. A line break in place of a U+2028 that
-ends such a comment draws another figure, in the versions that count that accept
-the text.
+says. Kept stretches stop at actual comment endings, and before the U+2028 or
+U+2029 of a comment line that only comment lines and blank lines follow, never
+at a separator inside a complete literal or directive. A line break in place of
+a U+2028 that ends such a comment draws another figure, in the versions that
+count that accept the text.
 
-[test: ishikawa: ls-common-swallows] [corpus fixture:
+[test: ishikawa: separator-after-a-braced-comment-before-a-last-comment] [test:
+ishikawa: ls-common-swallows] [corpus fixture:
 ishikawa/div-header-inline-comment-ls-node] [corpus fixture:
 ishikawa/div-header-inline-comment-ps-node] [test: ishikawa:
 common-joined-terminal-spaces]
