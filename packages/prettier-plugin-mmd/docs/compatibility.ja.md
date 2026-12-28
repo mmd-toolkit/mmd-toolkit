@@ -6305,9 +6305,12 @@ radar の図の `axis` のように次の文を同じ行に続けて印字でき
 [fixture: gitgraph/hidden-directives/commit-hidden-run]
 [fixture: gitgraph/header/hidden-before-direction]
 
-形の行で続く次の文、コメント、
-wardley のパイプラインを閉じる `}` の前も同じです。
-ただし、その行で形より前に `;` があるときは、書かれたまま残します。
+形の行で続く次の文かコメントの前も同じです。
+ただし、その行で形より前に行末の決まりが無視する `;` があるときは、
+書かれたまま残します。
+形の行で空白かタブの後に続く wardley のパイプラインを閉じる `}` は、
+ほかの所の `}` と同じく、
+自分の行に印字します（[pipeline](./wardley.ja.md#pipeline)を参照）。
 
 [fixture: architecture/hidden-forms/statement-after-closing-line-one-space]
 [fixture: cynefin/hidden-forms/statement-after-closing-line-one-space]
@@ -6326,10 +6329,14 @@ wardley のパイプラインを閉じる `}` の前も同じです。
 [fixture: pie/hidden-directives/inline-two-forms-padding]
 [fixture: pie/hidden-directives/closing-line-comment-padding]
 [fixture: wardley/hidden-boundaries/pipeline-closing-spaces-two-hidden-forms]
+[fixture: wardley/hidden-forms/closing-brace-after-yaml-block]
+[fixture: railroad/hidden-forms/statement-after-rule-semicolon-one-space]
+[fixture: radar/hidden-forms/statement-after-semicolon-in-string-one-space]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
 
 隠れた `---` ブロックを開く行の末尾の空白とタブは行末の空白で、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
+ディレクティブの中の改行は、その行を終えません。
 
 [fixture: architecture/hidden-forms/yaml-opening-line-spaces-dropped]
 [fixture: cynefin/hidden-forms/yaml-opening-line-spaces-dropped]
@@ -6344,6 +6351,9 @@ wardley のパイプラインを閉じる `}` の前も同じです。
 [fixture: pie/hidden-yaml/yaml-padding]
 [fixture: info/hidden-yaml/yaml-opener-padding]
 [fixture: packet/hidden-yaml/yaml-body]
+[fixture: pie/hidden-yaml/yaml-opening-line-with-directive]
+[fixture: pie/hidden-yaml/yaml-opening-line-with-directive-over-lines]
+[fixture: pie/hidden-yaml/yaml-body-line-after-directive]
 
 railroad の文、radar の図の axis、curve、オプション、cynefin の図の領域と項目、
 eventmodeling の図のフレーム、モデルのエンティティ、`gwt` 文、

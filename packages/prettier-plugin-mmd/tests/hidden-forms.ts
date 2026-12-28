@@ -6,7 +6,16 @@
  */
 export function withoutOpeningPadding(text: string): string {
   if (!text.startsWith("---")) return text
-  let end = 3
-  while (text[end] === " " || text[end] === "\t") end++
-  return text[end] === "\n" ? `---${text.slice(end)}` : text
+  // A line break inside a directive does not end the opening line.
+  let lineEnd = 0
+  while (lineEnd < text.length && text[lineEnd] !== "\n") {
+    const close = text.startsWith("%%{", lineEnd)
+      ? text.indexOf("}%%", lineEnd + 3)
+      : -1
+    lineEnd = close === -1 ? lineEnd + 1 : close + 3
+  }
+  if (lineEnd === text.length) return text
+  let blanks = lineEnd
+  while (text[blanks - 1] === " " || text[blanks - 1] === "\t") blanks--
+  return text.slice(0, blanks) + text.slice(lineEnd)
 }

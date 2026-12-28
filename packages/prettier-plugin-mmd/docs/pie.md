@@ -1026,8 +1026,8 @@ EOF (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 The same boundary rule applies to hidden YAML and hidden directives. A run of
 spaces and tabs between forms, or between a form and a statement or a comment
-that follows it on its line, is printed as one space, where no `;` stands before
-the form on that line.
+that follows it on its line, is printed as one space, where no `;` that the line
+rule ignores stands before the form on that line.
 
 [fixture: pie/hidden-yaml/yaml-section-gaps] [fixture:
 pie/hidden-yaml/yaml-body] [fixture: pie/hidden-yaml/yaml-move-gap-kept]

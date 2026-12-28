@@ -432,8 +432,7 @@ Removing HTML from a name, or replacing an entity by the text it decodes to,
 changes the name that mermaid.js stores. A pair of percent signs inside a quoted
 name is name text too, and treating it as a comment would change the name or
 leave the string unclosed. A name between `'` is printed between `"`, unless it
-holds a `'`, a `"`, a backslash, a line break, a backquote, `&`, `#`, or `<`
-(see
+holds a `'`, a `"`, a line break, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 the `"`: the examples in the documentation of mermaid.js write 408 of the 409

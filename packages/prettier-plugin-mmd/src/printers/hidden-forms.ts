@@ -6,6 +6,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  holdsIgnoredSemicolon,
   lineStartOf,
   lineEndOf,
   withHiddenFormLines,
@@ -303,12 +304,13 @@ export function hiddenBlockRules<Statement extends Node>(
 
   /**
    * Whether only spaces and tabs stand between `start` and the next statement or
-   * the `}` at `end`, or before a comment there, on a line without a `;`. They
-   * are whitespace between two things, which rule 1 prints as one space
-   * (docs/compatibility.md, Spaces and tabs after a hidden form).
+   * the `}` at `end`, or before a comment there, on a line without a `;` that
+   * the line rule ignores before `start`. They are whitespace between two
+   * things, which rule 1 prints as one space (docs/compatibility.md, Spaces and
+   * tabs after a hidden form).
    */
   function isPlainGap(start: number, end: number): boolean {
-    if (source.text.slice(lineStartOf(source, start), start).includes(";"))
+    if (holdsIgnoredSemicolon(source, lineStartOf(source, start), start))
       return false
     let offset = start
     while (offset < end && isSpaceOrTab(source.text[offset])) offset++
@@ -340,6 +342,8 @@ export function hiddenBlockRules<Statement extends Node>(
       hiddenEnds.has(start) && !isPlainGap(start, end)
         ? lineEndOf(source, start)
         : start,
+    splitsClosingAfter: (start, end) =>
+      hiddenEnds.has(start) && isPlainGap(start, end),
     keptGapEnd: (start, end, beforeStatement) => {
       if (findTriviaBetween(source, start, end).length > 0) return undefined
       const stop = hiddenGapEnd(start, end, beforeStatement)

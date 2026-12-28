@@ -6256,9 +6256,11 @@ touching: `chaotic --> %%{!x}%%   confusion` is printed
 gitgraph/hidden-directives/commit-hidden-run] [fixture:
 gitgraph/header/hidden-before-direction]
 
-The same holds before the next statement, a comment, or the `}` of a wardley
-pipeline on the line of the form, where no `;` stands before the form on that
-line; after such a `;` they stay as written.
+The same holds before the next statement or a comment on the line of the form,
+where no `;` that the line rule ignores stands before the form on that line;
+after such a `;` they stay as written. The `}` of a wardley pipeline that
+follows the form on its line, after such spaces or tabs, is printed on a line of
+its own, as a `}` stands elsewhere (see [Pipeline](./wardley.md#pipeline)).
 
 [fixture: architecture/hidden-forms/statement-after-closing-line-one-space]
 [fixture: cynefin/hidden-forms/statement-after-closing-line-one-space] [fixture:
@@ -6277,11 +6279,15 @@ pie/hidden-directives/inline-section-padding] [fixture:
 pie/hidden-directives/inline-two-forms-padding] [fixture:
 pie/hidden-directives/closing-line-comment-padding] [fixture:
 wardley/hidden-boundaries/pipeline-closing-spaces-two-hidden-forms] [fixture:
+wardley/hidden-forms/closing-brace-after-yaml-block] [fixture:
+railroad/hidden-forms/statement-after-rule-semicolon-one-space] [fixture:
+radar/hidden-forms/statement-after-semicolon-in-string-one-space] [fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
 
 The spaces and tabs at the end of the line that opens a hidden `---` block are
 whitespace at the end of a line, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out. A line
+break inside a directive does not end that line.
 
 [fixture: architecture/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
 cynefin/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
@@ -6294,7 +6300,10 @@ radar/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
 railroad/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
 wardley/hidden-forms/yaml-opening-line-spaces-dropped] [fixture:
 pie/hidden-yaml/yaml-padding] [fixture: info/hidden-yaml/yaml-opener-padding]
-[fixture: packet/hidden-yaml/yaml-body]
+[fixture: packet/hidden-yaml/yaml-body] [fixture:
+pie/hidden-yaml/yaml-opening-line-with-directive] [fixture:
+pie/hidden-yaml/yaml-opening-line-with-directive-over-lines] [fixture:
+pie/hidden-yaml/yaml-body-line-after-directive]
 
 A railroad statement, an axis, a curve, and an option of a radar chart, a domain
 and an item of a cynefin chart, and a frame, a model entity, a `gwt` statement,

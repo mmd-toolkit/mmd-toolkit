@@ -40,6 +40,7 @@ import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
+  findFirstIndex,
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
@@ -329,15 +330,35 @@ function doubleQuoted(text: string): string | undefined {
 }
 
 /**
- * A hidden YAML block without the spaces and tabs at the end of the line that
- * opens it (docs/compatibility.md, Spaces and tabs after a hidden form).
+ * The spaces and tabs at the end of the line that opens a hidden `---` block,
+ * which are left out (docs/compatibility.md, Spaces and tabs after a hidden
+ * form). A line break inside a directive does not end that line.
  */
-function withoutOpeningPadding(text: string): string {
-  let end = 3
-  while (text[end] === " " || text[end] === "\t") end++
-  return text[end] === "\n" || text[end] === "\r"
-    ? `---${text.slice(end)}`
-    : text
+function findHiddenOpeningRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { directives } = source.root
+  const forms: Range[] = []
+  collectRanges(source.root, (name) => name.endsWith("IgnoredText"), forms)
+  for (const [start, end] of forms) {
+    if (!source.text.startsWith("---", start)) continue
+    let offset = start
+    while (offset < end && source.text[offset] !== "\n") {
+      const at = offset
+      const next = findFirstIndex(directives, (item) => item.range[1] > at)
+      const directive = directives[next]?.range
+      offset =
+        directive !== undefined && directive[0] <= offset
+          ? directive[1]
+          : offset + 1
+    }
+    if (offset >= end) continue
+    const lineEnd = source.text[offset - 1] === "\r" ? offset - 1 : offset
+    let blanks = lineEnd
+    while (isSpaceOrTab(source.text[blanks - 1])) blanks--
+    if (blanks < lineEnd) found.set(blanks, { end: lineEnd, text: "" })
+  }
 }
 
 /** The fields of the statements of a Wardley map that hold a name. */
@@ -654,6 +675,7 @@ export function respellingsOf(source: Source): SourceRespellings {
   if (found === undefined) {
     const map = new Map<number, Respelling>()
     findTokenRespellings(source, map)
+    findHiddenOpeningRespellings(source, map)
     findDirectionStatementRespellings(source, map)
     if (source.root.diagramType === "er") {
       findRelationshipRespellings(source, map)
@@ -912,10 +934,6 @@ function findTokenRespellings(
   // The label of a flow of a Wardley map is between `'` only (`+'moving'>`).
   const arrows: Range[] = []
   collectRanges(source.root, (name) => name === "WardleyArrow", arrows)
-  // The hidden forms, whose `---` lines that open a YAML block stay without the
-  // spaces and tabs at their ends.
-  const hidden: Range[] = []
-  collectRanges(source.root, (name) => name.endsWith("IgnoredText"), hidden)
   tokens.forEach((token, index) => {
     const text = source.text.slice(...token.range)
     let respelled: string | undefined
@@ -981,13 +999,6 @@ function findTokenRespellings(
       respelled = names.has(token.range[0])
         ? doubleQuotedName(text)
         : doubleQuoted(text)
-    } else if (
-      text.startsWith("---") &&
-      hidden.some(
-        ([from, to]) => from <= token.range[0] && token.range[1] <= to,
-      )
-    ) {
-      respelled = withoutOpeningPadding(text)
     }
     if (respelled !== undefined && respelled !== text) {
       found.set(token.range[0], { end: token.range[1], text: respelled })

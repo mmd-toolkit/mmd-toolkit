@@ -5880,7 +5880,7 @@ export function splitsDirectionOnOneLine(
 }
 
 /** Whether a `;` that the line rule ignores lies from `from` to `to`. */
-function holdsIgnoredSemicolon(
+export function holdsIgnoredSemicolon(
   source: Source,
   from: number,
   to: number,
