@@ -22192,9 +22192,10 @@ See [Task data](./gantt.md#task-data), [Settings](./gantt.md#settings),
 - The whitespace inside an item of task data, the number of its items, and the
   case of its tags: `my  id` is one id as written, `a : 1d,` has an empty item
   that `a : 1d` does not, and `Done` is no tag. The runs of a dependency are the
-  exception: in the `after` of a start and the `until` of an end, a run of
-  spaces after the keyword or between the ids is printed as one space, which the
-  Db then holds (see [Task data](./gantt.md#task-data)).
+  exception: in the `after` of a start and the `until` of an end, a run after
+  the keyword that an id follows, and a run without a tab between two ids, is
+  printed as one space, which the Db then holds (see
+  [Task data](./gantt.md#task-data)).
 
   [fixture: gantt/task-data/inner-whitespace-kept] [fixture:
   gantt/task-data/empty-items] [fixture: gantt/task-data/dependency-runs]

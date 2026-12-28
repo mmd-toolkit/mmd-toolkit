@@ -9,7 +9,6 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
-import { appendItems } from "./collections.ts"
 import { alignColon } from "./colon-columns.ts"
 import {
   collectAtoms,
@@ -47,7 +46,6 @@ import {
 import {
   findTokenEndingBefore,
   findTokensBetween,
-  findTriviaBetween,
   isAtLineEnd,
   isInlineWhitespace,
   isLineSeparator,
@@ -371,13 +369,11 @@ function textAfterKeyword(
 }
 
 /**
- * The edits that print the runs of spaces inside a dependency of a task as one
- * space: the `after` of a start and the `until` of an end, which mermaid.js
- * reads as the keyword and ids between spaces, so that the runs name the same
- * tasks. Where no id follows the keyword, the run stays: mermaid.js reads
- * `after   !` as a dependency on no task and `after !` as a date. A run between
- * two ids that holds a tab stays: a tab is no separator of ids (docs/gantt.md,
- * Task data).
+ * The edits that print the runs inside a dependency of a task as one space: the
+ * `after` of a start and the `until` of an end, which mermaid.js reads as the
+ * keyword and ids between spaces, so that the runs name the same tasks. A run
+ * between two ids that holds a tab stays: a tab is no separator of ids
+ * (docs/gantt.md, Task data).
  */
 function dependencyRunEdits(
   source: Source,
@@ -385,38 +381,51 @@ function dependencyRunEdits(
 ): TextEdit[] {
   const { text } = source
   const edits: TextEdit[] = []
+  // A task of more items has no start and no end.
+  if (items.length > 3) return edits
   for (const [keyword, item] of [
     ["after", items.at(-2)],
     ["until", items.at(-1)],
   ] as const) {
-    if (!item || !text.startsWith(keyword, item.range[0])) continue
-    const [, end] = item.range
-    let position = item.range[0] + keyword.length
-    const directives = findTriviaBetween(source, position, end).values()
-    let directive = directives.next().value
-    const runs: TextEdit[] = []
-    let isBeforeIds = true
-    while (position < end) {
-      const start = position
-      if (start === directive?.range[0]) {
-        position = directive.range[1]
-        directive = directives.next().value
+    if (!item) continue
+    const [from, to] = item.range
+    if (!namesTasks(textRead(source, from, to), keyword)) continue
+    // The characters that mermaid.js reads before `position`, without the runs.
+    let read = 0
+    for (let position = from; position < to;) {
+      const next = skipRemoved(source, position)
+      if (next > position) {
+        position = next
         continue
       }
-      while (position < end && isSpaceOrTab(text[position])) position++
-      if (position > start) {
-        if (isBeforeIds || !text.slice(start, position).includes("\t"))
-          runs.push({ range: [start, position], replacement: " " })
+      let end = position
+      while (end < to && isSpaceOrTab(text[end])) end++
+      if (end === position) {
+        read++
+        position++
         continue
       }
-      const isIdCharacter = isWordCharacter(text[start]) || text[start] === "-"
-      if (isBeforeIds && (runs.length === 0 || !isIdCharacter)) break
-      isBeforeIds = false
-      position++
+      if (read <= keyword.length || !text.slice(position, end).includes("\t"))
+        edits.push({ range: [position, end], replacement: " " })
+      position = end
     }
-    if (!isBeforeIds) appendItems(edits, runs)
   }
   return edits
+}
+
+/**
+ * Whether the text of an item is the keyword of a dependency, whitespace, and
+ * an id. Without an id the whitespace decides what mermaid.js reads: `after   !`
+ * is a dependency on no task, and `after !` is a date.
+ */
+function namesTasks(read: string, keyword: string): boolean {
+  if (!read.startsWith(keyword)) return false
+  let first = keyword.length
+  while (isSpaceOrTab(read[first])) first++
+  return (
+    first > keyword.length &&
+    (isWordCharacter(read[first]) || read[first] === "-")
+  )
 }
 
 /**

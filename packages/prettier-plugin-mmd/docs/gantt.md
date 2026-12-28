@@ -685,13 +685,13 @@ The tags and the items are printed as written, except for the runs inside a
 dependency. The whitespace inside an item is part of it, and so is the case of a
 tag: `my  id` is the id as it stands, and `Done` is no tag. In the `after` of a
 start and the `until` of an end, mermaid.js reads the keyword and the ids
-between spaces, so a run of spaces there names the same tasks, and it is printed
-as one space, as two words of a text stand
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): `after   a1   b1`
-is `after a1 b1`. A run between two ids that holds a tab stays, since a tab is
-no separator of ids. So does the run after a keyword that no id follows (ASCII
-letters, ASCII digits, `_`, and `-`): `after   !` is a dependency on no task,
-and `after !` is read as a date.
+between spaces, so a run of spaces there, or one with tabs after the keyword,
+names the same tasks, and it is printed as one space, as two words of a text
+stand ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
+`after   a1   b1` is `after a1 b1`. A run between two ids that holds a tab
+stays, since a tab is no separator of ids. So does the run after a keyword that
+no id follows (ASCII letters, ASCII digits, `_`, and `-`): `after   !` is a
+dependency on no task, and `after !` is read as a date.
 
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags] [fixture:
 task-data/after-until-forms] [fixture: task-data/dependency-runs] [fixture:

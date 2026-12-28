@@ -132,29 +132,32 @@ const ganttDependencyKeywords: ReadonlyMap<string, string> = new Map([
 ])
 
 /**
- * Whether a dependency of a task differs from the written one only by the
- * length of the run after its keyword and of the runs of spaces between its
- * ids. A run that holds a tab parts no ids, and a keyword that no id follows
- * makes no dependency, so nothing may change there.
+ * Whether a dependency of a task differs from the written one only by shorter
+ * runs: the run after its keyword as spaces, and each run between its ids with
+ * the tabs that it had. A run that holds a tab parts no ids, and a keyword that
+ * no id follows makes no dependency, so nothing may change there.
  */
 function onlyShortensDependencyRuns(
   keyword: string,
   written: string,
   printed: string,
 ): boolean {
-  const [before, after] = [written, printed].map((text) => {
-    const [, ids] =
-      new RegExp(`^${keyword}[\\t ]+([\\w-].*)$`, "su").exec(text) ?? []
-    return ids?.replaceAll(/[\t ]+/gu, (run) =>
-      run.includes("\t") ? run : " ",
-    )
-  })
+  const before = written.match(/[\t ]+/gu) ?? []
+  const after = printed.match(/[\t ]+/gu) ?? []
   return (
-    before !== undefined &&
-    before === after &&
-    printed.startsWith(`${keyword} `) &&
-    printed.length <= written.length
+    new RegExp(`^${keyword}[\\t ]+[\\w-]`, "u").test(written) &&
+    withoutRuns(written) === withoutRuns(printed) &&
+    after.every(
+      (run, index) =>
+        run.length <= (before[index]?.length ?? 0) &&
+        countTabs(run) === (index === 0 ? 0 : countTabs(before[index] ?? "")),
+    )
   )
+}
+
+/** The number of tabs in a run of spaces and tabs. */
+function countTabs(run: string): number {
+  return run.split("\t").length - 1
 }
 
 /** The diagram types whose texts the formatter prints without runs. */

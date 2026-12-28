@@ -25,6 +25,12 @@ const restored: readonly DbPair[] = [
     after: { tasks: [{ raw: { startTime: { startData: "after a1 a2" } } }] },
   },
   {
+    name: "a run with a tab between two ids that a directive splits",
+    diagramType: "gantt",
+    before: { tasks: [{ raw: { endTime: { data: "until a1   \ta2" } } }] },
+    after: { tasks: [{ raw: { endTime: { data: "until a1 \ta2" } } }] },
+  },
+  {
     name: "a tab in the description of the accessibility statements",
     before: { accDescr: "c \t d" },
     after: { accDescr: "c d" },
@@ -52,6 +58,12 @@ const kept: readonly DbPair[] = [
     name: "a changed word",
     before: { title: "Sales  report" },
     after: { title: "Sales reports" },
+  },
+  {
+    name: "a longer run between two ids of a dependency of a Gantt task",
+    diagramType: "gantt",
+    before: { tasks: [{ raw: { startTime: { startData: "after   a1 a2" } } }] },
+    after: { tasks: [{ raw: { startTime: { startData: "after a1  a2" } } }] },
   },
   {
     name: "a tab between two ids of a dependency of a Gantt task",
