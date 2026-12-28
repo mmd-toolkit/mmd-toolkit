@@ -179,7 +179,7 @@ const examples: readonly (readonly [string, string, string])[] = [
   [
     "radar: a U+2028 inside a quoted label of an axis",
     'radar-beta\naxis North["N\u2028S"]\ncurve trial{4}\n',
-    'radar-beta\n  axis North["N\u2028S"]\n  curve trial{4}\n',
+    'radar-beta\n  axis North["N\u2028S"]\n  curve trial {4}\n',
   ],
   [
     "railroad: a U+2028 inside a string of a rule",

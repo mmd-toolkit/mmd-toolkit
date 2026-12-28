@@ -28,11 +28,13 @@ colon is removed too where a closed directive, a hidden form among them, lies
 between it and the word, and the directive then ends the line, one space after
 the word: for `radar-beta%%{wrap}%%:axis North`, the formatter prints
 `radar-beta %%{wrap}%%` and the statement on the next line. The colon stays
-where a `;`, the `---` of a hidden YAML block, or a directive that is not closed
-touches it. Spaces or tabs before a closed directive that stands before the
-colon, before the colon, or on both sides make no difference:
-`radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are
-printed `radar-beta %%{x}%%`, as are the same headers with a tab, and
+where the `---` of a hidden YAML block or a directive that is not closed touches
+it before a statement or a directive line. A `;` that touches it does not keep
+it, since mermaid.js reads the header the same before the `;` without the colon.
+Spaces or tabs before a closed directive that stands before the colon, before
+the colon, or on both sides make no difference: `radar-beta %%{x}%%:`,
+`radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are printed
+`radar-beta %%{x}%%`, as are the same headers with a tab, and
 `radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta %%{x}%%%%{y}%%`. A space
 or a tab between two directives goes the same way: `radar-beta%%{x}%% %%{y}%%:`
 is printed `radar-beta %%{x}%%%%{y}%%`. With no colon the spaces stay:
@@ -71,6 +73,19 @@ directive before it: `radar-beta %%{x}%% :%%{!x}%%` and
 directives between the colon and such a form:
 `radar-beta %%{x}%% :%%{y}%% %%{!x}%%` is printed
 `radar-beta %%{x}%%%%{y}%%%%{!x}%%`.
+
+The colon that stands on the next line, which a hidden form on the line of the
+header reads as its end, is removed with that line. It stays where a form on a
+later line comes before it, since without it that form would be read as a line
+of the body, and where a comment follows it, since the comment would then stand
+on the line of the header. It also stays where a comment stands before it, since
+the line break that would go with it cannot be joined beside a comment.
+
+[fixture: radar/header/header-hidden-colon] [fixture:
+radar/header/colon-after-two-hidden-form-lines-kept] [fixture:
+radar/header/colon-before-comment-after-hidden-form-kept] [fixture:
+radar/header/colon-after-a-comment-after-hidden-form-kept] [fixture:
+radar/header/colon-before-comment-after-directive-of-init-kept]
 
 [fixture: radar/header/colon-after-directive-space-before-comment] [fixture:
 radar/header/colon-after-two-directives-space-before-comment] [fixture:
@@ -144,7 +159,7 @@ Output
 
 ```mmd
 radar-beta
-  curve trial{4}
+  curve trial {4}
 ```
 
 ### Indentation
@@ -232,8 +247,8 @@ Output
 radar-beta
   axis North
   axis South
-  curve one{1}
-  curve two{2}
+  curve one {1}
+  curve two {2}
   ticks 7
   max 9
   min 2
@@ -321,18 +336,27 @@ radar-beta
 
 ### Curve braces
 
-Print the braces of a curve of values only tight, `c{1, 2}`, and the braces of a
-curve of named entries with one space inside each end, `c["C"]{ A: 1, B: 2 }`;
-the gap before the opening brace is empty in both. A list of named entries is
-the kind of braces that Prettier prints as an object, `{ a: 1, b: 2 }`, and a
-list of values is the kind it prints as an array, `[1, 2, 3]`. A named entry
-without a colon (`{ A 1, B 2 }`) is a named entry too. The colon of a named
-entry is the colon of a key: the entry gives its axis one value, so none stands
-before it and one follows (step 2 of
+Print the braces of a curve of values only tight inside, `c {1, 2}`, and the
+braces of a curve of named entries with one space inside each end,
+`c["C"] { A: 1, B: 2 }`, with one space before the opening brace in both. That
+brace opens the values of the curve, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space before
+it, as Prettier prints `return  {a: 1}` as `return { a: 1 };`; the examples of
+the documentation of mermaid.js write the brace against the name, but their
+spelling decides only where rule 1 gives no form. The `[` that opens the title
+of a curve touches the name. A curve named `radar-beta` with no title keeps its
+brace against the name, since mermaid.js reads the name and a space as the
+header and rejects `curve radar-beta {1}`. A list of named entries is the kind
+of braces that Prettier prints as an object, `{ a: 1, b: 2 }`, and a list of
+values is the kind it prints as an array, `[1, 2, 3]`. A named entry without a
+colon (`{ A 1, B 2 }`) is a named entry too. The colon of a named entry is the
+colon of a key: the entry gives its axis one value, so none stands before it and
+one follows (step 2 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). These are
 entry braces; description-block spacing uses the shared description rule.
 
-[fixture: radar/curve-braces/brace-tight]
+[fixture: radar/curve-braces/brace-tight] [fixture:
+radar/curve-braces/curve-named-as-the-header]
 
 [fixture: radar/curve-braces/label-before-brace]
 
@@ -351,7 +375,7 @@ Output
 
 ```mmd
 radar-beta
-  curve trial{4, 5}
+  curve trial {4, 5}
 ```
 
 ### Multi-line statements
@@ -366,7 +390,7 @@ after a comma, or inside brackets, as it prints a space there. Never add a
 newline before a comma or inside a named entry, where mermaid.js rejects one.
 Keep newlines holding comments, and those around a Root directive on a line of
 its own, and join the others of the same list: `curve t{4,`, `5,`, `%% c`, and
-`6}` on lines of their own are printed `curve t{4, 5,`, `%% c`, and `6}`. A `;`
+`6}` on lines of their own are printed `curve t {4, 5,`, `%% c`, and `6}`. A `;`
 outside directives, also one in a label or in a comment, keeps every line break
 of its statement (see [Semicolons](#semicolons)). Ordinary continuation lines
 and comments use two indentation steps, while a separate `}` aligns with the
@@ -381,13 +405,21 @@ Prettier prints a comment line at the level of the lines around it. The line
 break after a Root directive that ends a line is joined, also beside comments
 and other directives (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
-`curve t{%%{x}%%` with `4}` on the next line is printed `curve t{%%{x}%%4}`.
+`curve t{%%{x}%%` with `4}` on the next line is printed `curve t {%%{x}%%4}`.
 Hidden boundaries, value lines and protected semicolon segments remain written,
 including their continuation columns. No continuation indentation is added
-inside a protected segment; ordinary spacing still applies after it. Shared
-joining checks also keep a terminal line containing another statement's
-semicolon: joining a preceding style-like label could change that statement's
-Db, and every version of mermaid.js that counts draws different title text (see
+inside a protected segment; ordinary spacing still applies after it. So a list
+whose `}` shares its line with another statement's `;` stays as written where
+joining its lines can change which `;` the line rule of mermaid.js ignores, as
+`curve c["style:#a"]{`, `1`, and `} title tail;` on lines of their own do: rule
+1 would put that last line at the level of the opening line, which the protected
+line cannot take, and indenting the entries alone would leave the `}` by itself
+at the left edge, where it is hard to see which line it closes
+([Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form);
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Shared joining
+checks also keep a terminal line containing another statement's semicolon:
+joining a preceding style-like label could change that statement's Db, and every
+version of mermaid.js that counts draws different title text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: radar/multi-line-statements/entry-newlines-beside-comment-only]
@@ -465,7 +497,7 @@ Output
 
 ```mmd
 radar-beta
-  curve trial{4,
+  curve trial {4,
     %% entry note
     5}
 ```
@@ -505,7 +537,7 @@ Output
 ```mmd
 radar-beta
   axis North, South
-  curve trial{ North 4, South: 5 }
+  curve trial { North 4, South: 5 }
 ```
 
 ### Numbers
@@ -544,7 +576,7 @@ Output
 
 ```mmd
 radar-beta
-  curve trial{4.5, 9007199254740993, 0.12345678901234567890, 0}
+  curve trial {4.5, 9007199254740993, 0.12345678901234567890, 0}
 ```
 
 ### Options
@@ -638,7 +670,7 @@ Output
 ```mmd
 radar-beta
   axis North['single "other"'], South["double 'other'"], East[""]
-  curve trial[""]{1, 2, 3}
+  curve trial[""] {1, 2, 3}
 ```
 
 ### Title
@@ -3809,7 +3841,7 @@ radar-beta
 
 last"]
   curve trial['other
-  continuation']{4}
+  continuation'] {4}
 ```
 
 ### Source order
@@ -3852,9 +3884,9 @@ Output
 
 ```mmd
 radar-beta
-  curve trial{ South: 5, North: 4, Extra: 9, North: 6 }
+  curve trial { South: 5, North: 4, Extra: 9, North: 6 }
   axis North, South, North
-  curve trial{7}
+  curve trial {7}
 ```
 
 ### Comments
@@ -3969,7 +4001,7 @@ Output
 ```mmd
 radar-beta
   axis North%%{wrap}%%[%%{wrap}%%"N"%%{wrap}%%]
-  curve trial%%{wrap}%%{4}
+  curve trial %%{wrap}%% {4}
 ```
 
 ### Hidden forms
@@ -4116,7 +4148,7 @@ Output
 ```mmd
 radar-beta%%{}%% axis A %%{}%%
 
-  curve c{1}
+  curve c {1}
 ```
 
 ### Retained prefix
@@ -4289,7 +4321,7 @@ Output
 radar-beta
   axis North
 
-  curve trial{4}
+  curve trial {4}
 ```
 
 ### Trailing whitespace
@@ -4323,7 +4355,7 @@ Output
 ```mmd
 radar-beta
   axis North
-  curve trial{4}
+  curve trial {4}
   ticks 7
   accDescr: Detail
 ```
@@ -4424,7 +4456,7 @@ label of an axis]
 
 Input (escaped): `"radar-beta\raxis North\rcurve trial{4}\r"`.
 
-Output (escaped): `"radar-beta\n  axis North\n  curve trial{4}\n"`.
+Output (escaped): `"radar-beta\n  axis North\n  curve trial {4}\n"`.
 
 ### Final newline
 

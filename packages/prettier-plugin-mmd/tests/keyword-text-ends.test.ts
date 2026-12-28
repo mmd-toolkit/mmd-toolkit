@@ -96,7 +96,7 @@ const titleEndsDroppedExamples: readonly (readonly [string, string, string])[] =
     [
       "a no-break space and U+3000 at both ends of the title of a radar chart",
       "radar-beta\ntitle \u00a0\u3000T\u3000\u00a0\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "a no-break space and U+3000 at both ends of the title of a packet diagram",
@@ -244,7 +244,7 @@ const titleTypes: readonly TitleType[] = [
     name: "a radar chart",
     group: "langium",
     input: "radar-beta\ntitle {title}\naxis a, b\ncurve c{1, 2}\n",
-    output: "radar-beta\n  title {title}\n  axis a, b\n  curve c{1, 2}\n",
+    output: "radar-beta\n  title {title}\n  axis a, b\n  curve c {1, 2}\n",
   },
   {
     name: "a packet diagram",
@@ -1077,42 +1077,42 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T  %%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T\u0009%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u0009%%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u0009%%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T\u00a0%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u00a0%%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u00a0%%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T\u3000%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u3000%%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u3000%%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T\u2003%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2003%%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2003%%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, before a statement",
     "radar-beta\ntitle T  %%{x  y\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x  y\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x  y\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a directive that is not closed after a space in a title",
     "radar-beta\ntitle T %%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a directive that is not closed touching the text of a title",
     "radar-beta\ntitle T%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T%%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T%%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -3722,8 +3722,8 @@ const directiveHoldingKinds: readonly (readonly [
     17,
     false,
     "radar-beta\ntitle {line}\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title {line}\n  axis a, b\n  curve c{1, 2}\n",
-    "radar-beta\n  title {line}\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title {line}\n  axis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  title {line}\n  axis a, b\n  curve c {1, 2}\n",
     "",
     [
       "T %%{x}%%",
@@ -3739,8 +3739,8 @@ const directiveHoldingKinds: readonly (readonly [
     17,
     false,
     "radar-beta\naccTitle: {line}\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: {line}\n  axis a, b\n  curve c{1, 2}\n",
-    "radar-beta\n  accTitle: {line}\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: {line}\n  axis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  accTitle: {line}\n  axis a, b\n  curve c {1, 2}\n",
     "",
     [
       "T %%{x}%%",
@@ -3756,8 +3756,8 @@ const directiveHoldingKinds: readonly (readonly [
     17,
     false,
     "radar-beta\naccDescr: {line}\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: {line}\n  axis a, b\n  curve c{1, 2}\n",
-    "radar-beta\n  accDescr: {line}\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: {line}\n  axis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  accDescr: {line}\n  axis a, b\n  curve c {1, 2}\n",
     "",
     [
       "T %%{x}%%",
@@ -5121,7 +5121,7 @@ const titleStatementTypes = [
     printedHeader: "radar-beta",
     indent: "  ",
     statement: "axis a, b\ncurve c{1, 2}",
-    printedStatement: "  axis a, b\n  curve c{1, 2}\n",
+    printedStatement: "  axis a, b\n  curve c {1, 2}\n",
     group: "langium",
   },
   {
@@ -5669,7 +5669,7 @@ function named(characters: readonly string[]) {
 function radarLineLast(line: string, written: string, printed: string) {
   return {
     input: `radar-beta\naxis a, b\ncurve c{1, 2}\n${line} ${written}\n`,
-    output: `radar-beta\n  axis a, b\n  curve c{1, 2}\n  ${line} ${printed}\n`,
+    output: `radar-beta\n  axis a, b\n  curve c {1, 2}\n  ${line} ${printed}\n`,
   }
 }
 
@@ -5745,7 +5745,7 @@ describe("a U+2029 between the text of a title and a directive", () => {
   it("a radar chart: a U+2029 between the text and a directive that ends a title", async () => {
     await expectKept(
       "radar-beta\ntitle T\u2029%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c {1, 2}\n",
     )
   })
 })
@@ -5765,7 +5765,7 @@ const radarCommentCases = [
     input: (separator: string) =>
       `radar-beta\ntitle T${separator}%% c\n\naxis a, b\ncurve c{1, 2}\n`,
     output: () =>
-      "radar-beta\n  title T\n  %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T\n  %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   },
   {
     name: "a radar chart: a title, U+2028 or U+2029, a comment, and a statement with no empty line between",
@@ -5773,7 +5773,7 @@ const radarCommentCases = [
     input: (separator: string) =>
       `radar-beta\ntitle T${separator}%% c\naxis a, b\ncurve c{1, 2}\n`,
     output: (separator: string) =>
-      `radar-beta\n  title T${separator}%% c\naxis a, b\n  curve c{1, 2}\n`,
+      `radar-beta\n  title T${separator}%% c\naxis a, b\n  curve c {1, 2}\n`,
   },
   {
     name: "a radar chart: a title that ends with a `;`, U+2028 or U+2029, a comment, and a statement with no empty line between",
@@ -5781,7 +5781,7 @@ const radarCommentCases = [
     input: (separator: string) =>
       `radar-beta\ntitle T;${separator}%% c\naxis a, b\ncurve c{1, 2}\n`,
     output: (separator: string) =>
-      `radar-beta\n  title T;${separator}%% c\naxis a, b\n  curve c{1, 2}\n`,
+      `radar-beta\n  title T;${separator}%% c\naxis a, b\n  curve c {1, 2}\n`,
   },
   {
     name: "a radar chart: a title that ends with a `;`, U+2029, a comment, and an empty line",
@@ -5789,7 +5789,7 @@ const radarCommentCases = [
     input: (separator: string) =>
       `radar-beta\ntitle T;${separator}%% c\n\naxis a, b\ncurve c{1, 2}\n`,
     output: (separator: string) =>
-      `radar-beta\n  title T;${separator}%% c\n\n  axis a, b\n  curve c{1, 2}\n`,
+      `radar-beta\n  title T;${separator}%% c\n\n  axis a, b\n  curve c {1, 2}\n`,
   },
   {
     name: "a radar chart: a title that ends with a `;`, U+2029, and a comment at the end of the text",
@@ -5797,7 +5797,7 @@ const radarCommentCases = [
     input: (separator: string) =>
       `radar-beta\naxis a, b\ncurve c{1, 2}\ntitle T;${separator}%% c\n`,
     output: (separator: string) =>
-      `radar-beta\n  axis a, b\n  curve c{1, 2}\n  title T;${separator}%% c\n`,
+      `radar-beta\n  axis a, b\n  curve c {1, 2}\n  title T;${separator}%% c\n`,
   },
 ]
 
@@ -5818,7 +5818,7 @@ describe.each(radarLines)("a radar chart with the %s line", (line) => {
     async ({ separator }) => {
       await expectKept(
         `radar-beta\naxis a, b\ncurve c{1, 2}\n${line} T${separator}%% c\n`,
-        `radar-beta\n  axis a, b\n  curve c{1, 2}\n  ${line} T\n  %% c\n`,
+        `radar-beta\n  axis a, b\n  curve c {1, 2}\n  ${line} T\n  %% c\n`,
       )
     },
   )
@@ -6126,7 +6126,7 @@ const semicolonLineTypes: readonly {
     type: "a radar chart",
     header: "radar-beta",
     indent: "  ",
-    body: ["axis a, b", "curve c{1, 2}"],
+    body: ["axis a, b", "curve c {1, 2}"],
     keywords: semicolonLineKeywords,
   },
   {

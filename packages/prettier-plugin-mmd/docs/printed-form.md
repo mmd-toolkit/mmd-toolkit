@@ -318,7 +318,7 @@ one space before it. Values that follow one another, as the values of a CSS
 declaration do, have one space between them, so the `[` that opens the values
 that a statement takes also stands one space after a name or a title that comes
 before it: `anchor Coord   [0.3, 0.6]` is printed `anchor Coord [0.3, 0.6]`. The
-`{` that opens the values of a curve in a radar chart (`curve c{1, 2}`) is such
+`{` that opens the values of a curve in a radar chart (`curve c {1, 2}`) is such
 a bracket too, as Prettier prints `return  {a: 1}` as `return { a: 1 };`: it has
 one space before it. A bracket that opens the title or the label of a name
 touches the name, as the `[` of an index touches what it indexes and has no

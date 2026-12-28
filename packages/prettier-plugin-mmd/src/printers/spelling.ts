@@ -39,6 +39,7 @@ import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
+  findTriviaBetween,
   findTokenStartingAt,
   findTriviaAt,
   isSpaceOrTab,
@@ -616,6 +617,36 @@ function findDirectionStatementRespellings(
 }
 
 /**
+ * Whether the raw token is a closed `%%{ … }%%` form on the line of the header,
+ * which can stand between a header and its colon as a directive does, and the
+ * `:` after it is not followed by a comment. Without the `:`, a form on a
+ * later line would be read as a line of the body, and a comment would join the
+ * line of the header (docs/radar.md, Header).
+ */
+function isHiddenFormOfHeaderLine(
+  source: Source,
+  headerEnd: number,
+  token: Token,
+): boolean {
+  const text = source.text.slice(...token.range)
+  if (!text.startsWith("%%{") || !text.endsWith("}%%")) return false
+  if (source.text.slice(headerEnd, token.range[0]).includes("\n")) return false
+  const colon = findStructuralToken(source, token.range[1])
+  if (colon?.value !== ":") return true
+  // A comment before the colon keeps it: the line break that leaving out the
+  // colon takes along cannot be joined beside a comment.
+  if (
+    findTriviaBetween(source, headerEnd, colon.range[0]).some(
+      (item) => item.type !== "Directive",
+    )
+  )
+    return false
+  let next = colon.range[1]
+  while (isSpaceOrTab(source.text[next])) next++
+  return !source.text.startsWith("%%", next)
+}
+
+/**
  * Records the respelling of the tokens that are respelled one by one: a
  * keyword, the direction of a header, the assignment of the EBNF notation, the
  * colon after the header of a cynefin, a gitGraph, or a radar diagram, and a
@@ -678,7 +709,13 @@ function findTokenRespellings(
     (token, index) =>
       index > headerIndex &&
       token.type !== "Directive" &&
-      (type !== "gitGraph" || token.type !== "RawText"),
+      (token.type !== "RawText" ||
+        (type !== "gitGraph" &&
+          !isHiddenFormOfHeaderLine(
+            source,
+            tokens[headerIndex].range[1],
+            token,
+          ))),
   )
   const between = tokens.slice(headerIndex + 1, afterHeader)
   const colonIndex =
@@ -777,13 +814,43 @@ function isTouchedAfter(source: Source, offset: number): boolean {
   const position = skipRemovedBeforeLineRule(source, offset)
   return (
     source.keepsHeaderColon === true ||
+    // A radar header is read the same before a `;` with the colon and without.
     (source.text[position] === ";" &&
+      source.root.body.type !== "RadarDiagram" &&
       !isDecidedAfterPrinting(source, offset)) ||
     source.text[position] === "-" ||
     // A directive that is not closed takes the line break, so the next
     // statement follows the colon directly, and the line cannot be split.
-    joinsNextLine(source, offset)
+    (joinsNextLine(source, offset) && !isCommentNext(source, offset))
   )
+}
+
+/**
+ * Whether a comment is the first thing after the offset in a radar or cynefin
+ * diagram, the directives that are not closed left out: no statement would
+ * join the header, so its colon needs no keeping. A cynefin header before a
+ * comment that holds a U+2028 or a U+2029 is rejected without the colon by
+ * some versions that count (docs/compatibility.md, The colon after a header).
+ */
+function isCommentNext(source: Source, offset: number): boolean {
+  const type = source.root.body.type
+  if (type !== "RadarDiagram" && type !== "CynefinDiagram") return false
+  let position = offset
+  while (position < source.text.length) {
+    const item = findTriviaAt(source, position)
+    if (item?.type === "Directive" && !item.closed) position = item.range[1]
+    else if (item === undefined && isWhitespace(source.text[position]))
+      position++
+    else
+      return (
+        item?.type === "Comment" &&
+        !(
+          type === "CynefinDiagram" &&
+          includesLineSeparator(source.text.slice(...item.range))
+        )
+      )
+  }
+  return false
 }
 
 /**
