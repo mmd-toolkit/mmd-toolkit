@@ -1357,4 +1357,6 @@ are:
 - the case of hexadecimal colors in styles and the spacing of color functions in
   a sequence `rect` or `box` and a Venn `style`, except for colors kept for
   attribute selectors, as defined in
-  [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same).
+  [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same);
+- the whitespace before a directive that a U+2028 or a U+2029 cuts, defined in
+  [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon).

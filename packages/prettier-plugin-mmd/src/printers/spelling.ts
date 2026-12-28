@@ -34,6 +34,7 @@ import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
+import { findCutDirectiveGapRespellings } from "./text-runs.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import type { Source } from "./source.ts"
 import {
@@ -560,6 +561,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findFrameNumberRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    findCutDirectiveGapRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)

@@ -1329,7 +1329,7 @@ spaces and tabs inside the value of an `accDescr` or of an `accTitle` is printed
 as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but for a tab that stands alone in an `accTitle`, which stays, since the tooltip
-shows it, except before a directive that a U+2028 or a U+2029 cuts.
+shows it.
 
 [fixture: railroad/accessibility-lines/acc-title-single-tab-kept]
 

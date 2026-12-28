@@ -2429,7 +2429,6 @@ treeView-beta
 空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 ただし、`accTitle` の単独のタブはツールチップに出るので残します。
-U+2028 か U+2029 で切れたディレクティブの前は除きます。
 
 [fixture: treeview/accessibility-lines/acc-title-single-tab-kept]
 

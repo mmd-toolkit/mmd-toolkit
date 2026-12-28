@@ -1657,8 +1657,7 @@ empty colon. Keep internal text, except that a run of spaces and tabs inside an
 `accDescr:` or `accTitle:` value is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but a tab that stands alone in an `accTitle:` value stays, since the tooltip
-shows it, except before a directive that a U+2028 or a U+2029 cuts; braces after
-a colon remain line text.
+shows it; braces after a colon remain line text.
 
 [fixture: treemap/accessibility-lines/acc-title-single-tab-kept]
 

@@ -3668,6 +3668,42 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
   ],
+  [
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "spaced",
+    null,
+    null,
+    null,
+    null,
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
 ]
 
 const directiveHoldingKinds: readonly (readonly [
@@ -4294,7 +4330,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a quadrant chart with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "quadrantChart\naccDescr: {line}\nx-axis L --> R\ny-axis B --> T\nA: [0.5, 0.5]\n",
     "quadrantChart\n  accDescr: {line}\n  x-axis L --> R\n  y-axis B --> T\n  A: [0.5, 0.5]\n",
@@ -4328,7 +4364,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a Gantt chart with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "gantt\naccDescr: {line}\n",
     "gantt\n  accDescr: {line}\n",
@@ -4362,7 +4398,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a user journey with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "journey\naccDescr: {line}\n",
     "journey\n  accDescr: {line}\n",
@@ -4379,7 +4415,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\naccTitle: {line}\n",
     "timeline\n  accTitle: {line}\n",
@@ -4396,7 +4432,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\naccDescr: {line}\n",
     "timeline\n  accDescr: {line}\n",
@@ -4430,7 +4466,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a sequence diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "sequenceDiagram\naccDescr: {line}\nA->>B: x\n",
     "sequenceDiagram\n  accDescr: {line}\n  A ->> B: x\n",
@@ -4447,7 +4483,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a C4 diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     'C4Context\naccTitle: {line}\nPerson(a,"A")\n',
     'C4Context\n  accTitle: {line}\n  Person(a, "A")\n',
@@ -4464,7 +4500,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a C4 diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     'C4Context\naccDescr: {line}\nPerson(a,"A")\n',
     'C4Context\n  accDescr: {line}\n  Person(a, "A")\n',
@@ -4481,7 +4517,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "a last event of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\n2020 : {line}\n",
     "timeline\n  2020 : {line}\n",
@@ -4583,7 +4619,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the axis format of a Gantt chart with a directive that holds a line break or a semicolon",
-    5,
+    1,
     false,
     "gantt\naxisFormat {line}\n",
     "gantt\n  axisFormat {line}\n",
@@ -4634,7 +4670,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescription of a C4 diagram with a directive that holds a line break or a semicolon",
-    7,
+    1,
     false,
     'C4Context\naccDescription {line}\nPerson(a,"A")\n',
     'C4Context\n  accDescription {line}\n  Person(a, "A")\n',
@@ -4702,7 +4738,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the text of an ishikawa literal with a directive that holds a line break or a semicolon",
-    10,
+    22,
     false,
     "ishikawa\n  R\n    {line}\n",
     "ishikawa\n  R\n    {line}\n",
@@ -4770,7 +4806,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the second description of a state alias with a directive that holds a line break or a semicolon",
-    13,
+    21,
     false,
     'stateDiagram-v2\nstate "d" as A : {line}\n',
     'stateDiagram-v2\n  state "d" as A : {line}\n',

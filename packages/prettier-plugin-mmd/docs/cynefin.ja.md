@@ -715,7 +715,6 @@ mermaid.js は同じ行のコロン後の文字を値として読むので、
 を参照してください。
 `accTitle:` の値の中の連なりも空白 1 つにしますが、
 単独のタブはツールチップに出るので残します。
-U+2028 か U+2029 で切れたディレクティブの前は除きます。
 
 [fixture: cynefin/accessibility-lines/acc-title-single-tab-kept]
 
