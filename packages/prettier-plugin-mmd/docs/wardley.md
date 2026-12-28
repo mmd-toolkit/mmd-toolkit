@@ -294,12 +294,13 @@ keeps them, and every version that counts draws the name without them
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); the Db of a stage
 is already without those at its ends. A string of spaces and tabs only is one
 space, as in the other texts that are printed without runs. Between quotes, the
-space at the end stays where a `=` stands before it, or a `\` that no other `\`
-escapes: such a `\` would escape the closing quote, and mermaid.js rewrites a
-`="` inside what it reads as an HTML tag (above). A declared `white-space` does
-not reach these names, since the renderer removes the style that holds it. A
-name that holds a comment or a directive stays as written, and other string
-contents stay as written.
+space at the end stays where a `\` that no other `\` escapes stands before it,
+which would escape the closing quote, and between `"` where a `=` does, since
+mermaid.js rewrites a `="` inside what it reads as an HTML tag (above); a name
+that is written between `'` and ends so stays between `'` without the space. A
+declared `white-space` does not reach these names, since the renderer removes
+the style that holds it. A name that holds a comment or a directive stays as
+written, and other string contents stay as written.
 
 [fixture: wardley/names-and-quotes/name-spaces] [fixture:
 wardley/names-and-quotes/names-differing-by-a-run] [fixture:
@@ -310,6 +311,8 @@ wardley/names-and-quotes/link-source-differing-by-a-run] [fixture:
 wardley/names-and-quotes/link-target-differing-by-a-run] [fixture:
 wardley/names-and-quotes/names-with-runs-one-space] [fixture:
 wardley/names-and-quotes/name-ends-left-out] [fixture:
+wardley/names-and-quotes/single-quote-equals-end-before-blanks] [fixture:
+wardley/names-and-quotes/name-run-without-the-quotes-a-tag-forbids] [fixture:
 wardley/names-and-quotes/names-with-white-space-one-space] [fixture:
 wardley/names-and-quotes/quoted-names-of-blanks-one-space] [fixture:
 wardley/names-and-quotes/name-end-blank-before-the-quote-kept] [fixture:

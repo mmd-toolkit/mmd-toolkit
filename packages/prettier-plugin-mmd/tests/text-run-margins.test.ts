@@ -12,6 +12,24 @@ interface DbPair {
 
 const restored: readonly DbPair[] = [
   {
+    name: "the space that a drawn name of a Wardley map keeps after a `=`",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: " a=  " }] },
+    after: { accelerators: [{ name: "a= " }] },
+  },
+  {
+    name: "the space that a drawn name of a Wardley map keeps after a `\\`",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: " a  " }] },
+    after: { accelerators: [{ name: "a " }] },
+  },
+  {
+    name: "a drawn name of blanks of a Wardley map as one space",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: "\t " }] },
+    after: { accelerators: [{ name: " " }] },
+  },
+  {
     name: "a run of spaces in a title",
     before: { title: "Sales  report" },
     after: { title: "Sales report" },
@@ -64,6 +82,24 @@ const kept: readonly DbPair[] = [
     name: "a run in a name that other statements refer to",
     before: { sections: [{ label: "a  b" }] },
     after: { sections: [{ label: "a b" }] },
+  },
+  {
+    name: "a space added at the end of a drawn name of a Wardley map",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: "fast" }] },
+    after: { accelerators: [{ name: "fast " }] },
+  },
+  {
+    name: "a space in an empty drawn name of a Wardley map",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: "" }] },
+    after: { accelerators: [{ name: " " }] },
+  },
+  {
+    name: "a drawn name of blanks of a Wardley map without any",
+    diagramType: "wardley",
+    before: { accelerators: [{ name: "  " }] },
+    after: { accelerators: [{ name: "" }] },
   },
   {
     name: "a run in a diagram type that has no listed text",

@@ -334,10 +334,12 @@ Db は空白を持ちます（段階の名前の両端は Db でも除かれま�
 宣言された `white-space` はこれらの名前に届きません。
 空白とタブだけの文字列は、空白の連なりを 1 つにするほかのテキストと同じに、
 空白 1 つにします。
-引用符の中の末尾の空白は、前に `=` か、
-ほかの `\` にエスケープされていない `\` があれば、空白 1 つとして残します。
-その `\` は閉じる引用符をエスケープし、`="` は、
-mermaid.js が HTML タグとして読む範囲で書き換えるからです（上記）。
+引用符の中の末尾の空白は、前にほかの `\` にエスケープされていない `\` があれば、
+空白 1 つとして残します。
+その `\` が閉じる引用符をエスケープするからです。
+`"` の間では、前に `=` があるときも残します。
+`="` は、mermaid.js が HTML タグとして読む範囲で書き換えるからです（上記）。
+`'` の間に書かれ、`=` で終わる名前は、空白を残さずに `'` のままにします。
 コメントやディレクティブを含む名前は、書かれたままにします。
 ほかの文字列の内容も書かれたままにします。
 
@@ -349,7 +351,10 @@ mermaid.js が HTML タグとして読む範囲で書き換えるからです（
 [fixture: wardley/names-and-quotes/link-source-differing-by-a-run]
 [fixture: wardley/names-and-quotes/link-target-differing-by-a-run]
 [fixture: wardley/names-and-quotes/names-with-runs-one-space] [fixture:
-wardley/names-and-quotes/name-ends-left-out] [fixture:
+wardley/names-and-quotes/name-ends-left-out]
+[fixture: wardley/names-and-quotes/single-quote-equals-end-before-blanks]
+[fixture: wardley/names-and-quotes/name-run-without-the-quotes-a-tag-forbids]
+[fixture:
 wardley/names-and-quotes/names-with-white-space-one-space] [fixture:
 wardley/names-and-quotes/quoted-names-of-blanks-one-space]
 [fixture: wardley/names-and-quotes/name-end-blank-before-the-quote-kept]

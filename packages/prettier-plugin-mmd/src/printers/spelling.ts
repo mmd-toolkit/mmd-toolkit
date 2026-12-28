@@ -498,11 +498,13 @@ function findInertiaRespellings(
 /**
  * The names of a Wardley map that are only drawn, of an accelerator, a
  * deaccelerator, and a stage of an evolution, without the spaces and tabs that
- * the drawing does not show (docs/wardley.md, Names and quotes).
+ * the drawing does not show (docs/wardley.md, Names and quotes). Those after
+ * `tailStart` stay as written.
  */
 function findDrawnNameRespellings(
   source: Source,
   found: Map<number, Respelling>,
+  tailStart = Number.POSITIVE_INFINITY,
 ): void {
   const { body } = source.root
   if (body.type !== "WardleyDiagram") return
@@ -521,10 +523,18 @@ function findDrawnNameRespellings(
     for (const { range } of names) {
       const [start, end] = range
       // A comment or a directive inside a name keeps the name as written.
-      if (findTriviaBetween(source, start, end).length > 0) continue
+      if (
+        start >= tailStart ||
+        findTriviaBetween(source, start, end).length > 0
+      )
+        continue
       const respelling = found.get(start)
+      const written = withoutUndrawnBlanks(source.text.slice(start, end))
       const text = respelling?.text ?? source.text.slice(start, end)
-      const printed = withoutUndrawnBlanks(text)
+      // A string that ends with a `=` without its blanks stays between `'`.
+      const printed = written.endsWith("='")
+        ? written
+        : withoutUndrawnBlanks(text)
       if (printed !== text)
         found.set(start, { ...respelling, end, text: printed })
     }
@@ -535,8 +545,8 @@ function findDrawnNameRespellings(
  * A name with each run of spaces and tabs as one space, and between quotes with
  * none at its ends. A string of blanks only is one space, and an empty one stays
  * empty. The last blank of a string stays, as one space, after a `\`, which
- * would escape the quote, and after a `=`, which mermaid.js reads as an
- * attribute with the quote.
+ * would escape the quote, and between `"` after a `=`, which mermaid.js reads as
+ * an attribute with the quote.
  */
 function withoutUndrawnBlanks(name: string): string {
   const quote = name[0]
@@ -547,7 +557,9 @@ function withoutUndrawnBlanks(name: string): string {
   if (trimmed === "") return `${quote}${written}${quote}`
   let escapes = 0
   while (trimmed.at(-1 - escapes) === "\\") escapes++
-  const ends = escapes % 2 === 1 || trimmed.endsWith("=") ? content : trimmed
+  const needsBlank =
+    escapes % 2 === 1 || (quote === '"' && trimmed.endsWith("="))
+  const ends = needsBlank ? content : trimmed
   return `${quote}${ends}${quote}`
 }
 
@@ -645,8 +657,6 @@ export function respellingsOf(source: Source): SourceRespellings {
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.
     findQuoteFormRespellings(source, map)
-    // The blanks of a name are decided for its printed quotes.
-    findDrawnNameRespellings(source, map)
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)
@@ -659,6 +669,8 @@ export function respellingsOf(source: Source): SourceRespellings {
       for (const start of map.keys()) if (start >= tailStart) map.delete(start)
     // Decide added quotes with all the other respellings in place.
     const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
+    // The blanks of a name are decided for its printed quotes.
+    findDrawnNameRespellings(source, map, tailStart)
     if (source.quoteMarks !== undefined)
       markRespelledQuotes(source, map, source.quoteMarks)
     found = {

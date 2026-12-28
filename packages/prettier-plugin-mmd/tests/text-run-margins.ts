@@ -212,19 +212,24 @@ export function textRunDbForFormattingComparison(
   if (before === null || after === null || paths === undefined) return after
   return restoreStrings(before, after, (written, printed, path) => {
     if (!paths.has(withoutRepeats(path))) return printed
-    // All the runs, or those at the ends alone, as in a block label of a
-    // diagram that names `htmlLabels`.
-    if (withoutRuns(written) === printed) return written
     // The name of an accelerator and of a deaccelerator of a Wardley map is
-    // drawn without the whitespace at its ends, which the formatter leaves out,
-    // but for one space that parts a `\` or a `=` from the closing quote.
+    // drawn without the whitespace at its ends, which the formatter leaves out.
+    // One space stays at the end after a `\` or a `=`, and in a name of
+    // whitespace only. The Db holds no `\`, so it does not tell where.
     if (
       diagramType === "wardley" &&
       endsDrawnWithout.has(withoutRepeats(path))
     ) {
       const drawn = withoutRuns(withoutBlanks(written))
-      if (printed === drawn || printed === `${drawn} `) return written
+      const endsInBlank = [" ", "\t"].includes(written.slice(-1))
+      return (drawn !== "" && printed === drawn) ||
+        (endsInBlank && printed === `${drawn} `)
+        ? written
+        : printed
     }
+    // All the runs, or those at the ends alone, as in a block label of a
+    // diagram that names `htmlLabels`.
+    if (withoutRuns(written) === printed) return written
     // The runs on both sides of a directive that mermaid.js removes are one run
     // in the Db, so the printed text keeps one space on each side of it.
     if (
