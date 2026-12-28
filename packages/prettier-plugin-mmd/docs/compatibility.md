@@ -15494,12 +15494,14 @@ Where only directives follow, the directive then ends the line, so one space
 stands before it
 ([Directives at the end of a line](#directives-at-the-end-of-a-line)):
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%` and
-`radar-beta%%{x}%%:` is printed `radar-beta %%{x}%%`. Where nothing but blank
-lines follows a directive that is not closed, or the text ends, the colon is
-removed: `radar-beta:%%{x y` is printed `radar-beta%%{x y`. A bare `radar-beta`
-header must end before `%%`, specification whitespace, or the end of the text.
-Removing the colon before a touching hidden YAML block would put `---` against
-that bare header, which every version that counts rejects (see
+`radar-beta%%{x}%%:` is printed `radar-beta %%{x}%%`. A closed directive that
+follows one that is not closed takes the space too: `cynefin-beta%%{x y%%{a}%%:`
+is printed `cynefin-beta%%{x y %%{a}%%`. Where nothing but blank lines follows a
+directive that is not closed, or the text ends, the colon is removed:
+`radar-beta:%%{x y` is printed `radar-beta%%{x y`. A bare `radar-beta` header
+must end before `%%`, specification whitespace, or the end of the text. Removing
+the colon before a touching hidden YAML block would put `---` against that bare
+header, which every version that counts rejects (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 so the colon stays. A radar header with spaces or tabs before a closed
 directive, before the colon, or on both sides is printed the same way:
@@ -15535,7 +15537,10 @@ directive does not count as a gap. mermaid.js also removes the whitespace after
 an unclosed directive.
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed,
 and neither are `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
-`"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. A space or tab
+`"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. Nor are
+`cynefin-beta%%{x y:%%{z w%%{wrap}%%complex "style:"accDescr{# d}` and
+`radar-beta%%{x y:%%{z w%%{wrap}%%axis A`, whose statement would move to the
+next line, where the unclosed directive takes the line break. A space or tab
 before the unclosed directive keeps the words apart, so
 `radar-beta %%{x y:%%{wrap}%%axis a["classDef:#x;;"]` loses its colon. A
 directive printed on the next line also leaves a line break between the words:
@@ -15562,6 +15567,14 @@ printed with `cynefin-beta %%{x y %%{wrap}%%complex "A;"`. The whitespace after
 a directive that is not closed is printed as written, and no space is added to
 it before the next directive.
 
+[fixture: cynefin/header/colon-after-unclosed-and-closed-directives-removed]
+[fixture:
+cynefin/header/colon-after-closed-unclosed-and-closed-directives-removed]
+[fixture:
+cynefin/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
+[fixture: radar/header/colon-after-unclosed-and-closed-directives-removed]
+[fixture:
+radar/header/colon-before-unclosed-and-closed-directives-before-statement-kept]
 [fixture: cynefin/header/colon-before-unclosed-directive-and-statement-removed]
 [fixture:
 cynefin/header/colon-between-unclosed-and-closed-directives-before-statement-removed]

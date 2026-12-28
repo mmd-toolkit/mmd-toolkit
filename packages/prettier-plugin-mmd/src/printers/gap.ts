@@ -2400,15 +2400,19 @@ export function printAbsentItems(
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except before a directive that
-  // is not closed (see `staysTouching`). After them they take none before a
-  // statement: one that a hidden form keeps on the line touches them (see
-  // `flat-hidden-diagram.ts`), as the next format prints it. Where the rule of
-  // the gap before that statement is `space`, the caller gives it to this gap
-  // too, so that the directives are spaced as without the colon.
+  // is not closed (see `staysTouching`), and one before each closed directive
+  // that follows such a one, as the next format reads them without the colon.
+  // After them they take none before a statement: one that a hidden form keeps
+  // on the line touches them (see `flat-hidden-diagram.ts`), as the next format
+  // prints it. Where the rule of the gap before that statement is `space`, the
+  // caller gives it to this gap too, so that the directives are spaced as
+  // without the colon.
   const beforeLeftOutColon = isLeftOutColon(source, end)
+  const endsLineWithoutColon =
+    beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   const apart = beforeLeftOutColon
     ? run.spaceBefore ||
-      (!isFollowedByComment(source, end + 1) &&
+      (endsLineWithoutColon &&
         (rule === "space" ||
           items.find((item) => !item.isSemicolon)?.isUnclosed !== true))
     : rule === undefined
@@ -2423,16 +2427,23 @@ export function printAbsentItems(
   // A directive that is not closed takes the whitespace after it, which is
   // printed with it, so that whitespace is what stands before the next one.
   let endsWithTaken = false
+  let followsUnclosed = false
   for (const item of items) {
     if (
       !item.isSemicolon &&
       !endsWithTaken &&
-      (rule === "after" ? printedDirective : apart && (spacesEach || !spaced))
+      (rule === "after"
+        ? printedDirective
+        : (apart && (spacesEach || !spaced)) ||
+          (endsLineWithoutColon && followsUnclosed && !item.isUnclosed))
     ) {
       doc.push(" ")
       spaced = true
     }
-    if (!item.isSemicolon) printedDirective = true
+    if (!item.isSemicolon) {
+      printedDirective = true
+      followsUnclosed = item.isUnclosed === true
+    }
     endsWithTaken =
       item.isUnclosed && isWhitespace(source.text.charAt(item.range[1] - 1))
     doc.push(item.doc)
