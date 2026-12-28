@@ -356,17 +356,24 @@ radar-beta
 
 ### Multi-line statements
 
-In a statement without comments or directives, join entry newlines where the
-grammar reads them as whitespace: after `{`, after a comma and before `}`.
-Positional and named lists then fit on one line, as in
+Join entry newlines where the grammar reads them as whitespace: after `{`, after
+a comma and before `}`. Positional and named lists without comments or
+directives then fit on one line, as in
 [xychart](./xychart.md#multi-line-statements) and
-[quadrant](./quadrant.md#multi-line-statements). Never add a newline before a
-comma or inside a named entry, where mermaid.js rejects one. Keep newlines
-holding comments, and those around a Root directive on a line of its own;
-ordinary continuation lines and comments use two indentation steps, while a
-separate `}` aligns with the line that holds the `{`. A comment takes the rest
-of its line, so joining the next entry onto it would put the entry into the
-comment. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+[quadrant](./quadrant.md#multi-line-statements).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints a line break
+after a comma as it prints a space there. Never add a newline before a comma or
+inside a named entry, where mermaid.js rejects one. Keep newlines holding
+comments, those before a line that starts with a Root directive, and the one
+after a Root directive on a line of its own, and join the others of the same
+list, so that the lines that no comment or directive stands beside are printed
+as in a list without them: `curve t{4,`, `5,`, `%% c`, and `6}` on lines of
+their own are printed `curve t{4, 5,`, `%% c`, and `6}`. A `;` outside
+directives, also one in a label or in a comment, keeps every line break of its
+statement. Ordinary continuation lines and comments use two indentation steps,
+while a separate `}` aligns with the line that holds the `{`. A comment takes
+the rest of its line, so joining the next entry onto it would put the entry into
+the comment. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
 entries inside the braced list one level deeper than the statement that opens it
 and the separate `}` at the level of that statement, as Prettier prints the
 lines inside a block, with the closing line at the level of the opening line. A
@@ -375,16 +382,20 @@ level, as Prettier prints a comment line at the level of the lines around it.
 The line break after a Root directive that ends a line is joined, also beside
 comments and other directives (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
-`curve t{%%{x}%%` with `4}` on the next line is printed `curve t{%%{x}%%4}`. The
-other authored entry newlines of a list with comments or directives stay as
-written. Hidden boundaries, value lines and protected semicolon segments remain
-written, including their continuation columns. No continuation indentation is
-added inside a protected segment; ordinary spacing still applies after it.
-Shared joining checks also keep a terminal line containing another statement's
+`curve t{%%{x}%%` with `4}` on the next line is printed `curve t{%%{x}%%4}`.
+Hidden boundaries, value lines and protected semicolon segments remain written,
+including their continuation columns. No continuation indentation is added
+inside a protected segment; ordinary spacing still applies after it. Shared
+joining checks also keep a terminal line containing another statement's
 semicolon: joining a preceding style-like label could change that statement's
 Db, and every version of mermaid.js that counts draws different title text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
+[fixture: radar/multi-line-statements/entry-newlines-beside-comment-only]
+[fixture: radar/multi-line-statements/semicolon-in-a-label-keeps-entry-lines]
+[fixture: radar/multi-line-statements/semicolon-in-a-comment-keeps-entry-lines]
+[fixture:
+radar/multi-line-statements/entry-newlines-beside-directive-holding-semicolon]
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]
 
 [fixture: radar/multi-line-statements/entry-after-a-directive-at-line-end]
@@ -409,7 +420,8 @@ Db, and every version of mermaid.js that counts draws different title text (see
 
 [fixture: radar/multi-line-statements/named-comment-after-comma]
 
-[fixture: radar/multi-line-statements/semicolon-terminal-line]
+[fixture: radar/multi-line-statements/semicolon-terminal-line] [fixture:
+radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
 
 [fixture: radar/multi-line-statements/protected-semicolon-later-curve-label]
 
@@ -456,8 +468,7 @@ Output
 radar-beta
   curve trial{4,
     %% entry note
-    5
-  }
+    5}
 ```
 
 ### Named entries
@@ -2442,14 +2453,18 @@ the colon; where nothing follows the colon on its line,
 tabs after it, as it leaves none at the end of a line (`a = 1;` and three spaces
 is printed `a = 1;`); never join a next-line value. Consistent outer spacing
 does not rewrite internal text, except that a run of spaces and tabs inside the
-value of an `accDescr` is printed as one space (see
+value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written. Braces after a colon remain line
-text. A `;` after the text of a title or of an accessibility line stays. Where
-the line rule of mermaid.js does not apply to the line, as in `accTitle: a;` and
-`accTitle: a;;` alone on their lines, the text holds the `;`, and the text with
-and without it differs in the Db of the pinned version and in the drawn text.
-Where the rule applies to the line (see
+but for a tab that stands alone in an `accTitle`, which stays, since the tooltip
+shows it, except before a directive that a U+2028 or a U+2029 cuts.
+
+[fixture: radar/accessibility-lines/acc-title-single-tab-kept]
+
+Braces after a colon remain line text. A `;` after the text of a title or of an
+accessibility line stays. Where the line rule of mermaid.js does not apply to
+the line, as in `accTitle: a;` and `accTitle: a;;` alone on their lines, the
+text holds the `;`, and the text with and without it differs in the Db of the
+pinned version and in the drawn text. Where the rule applies to the line (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), it ignores a
 single `;`, which the text does not hold and which stays all the same
 (`accTitle: style:#red;`); where two `;` follow, it ignores the last, and
@@ -3219,154 +3234,154 @@ in an accDescr line, of a radar chart] [test: text after the `;` that the line
 rule ignores in an accDescr line, runs before and after it, of a radar chart]
 [test: nothing after the `;` that the line rule ignores in an accDescr line,
 runs before it, of a radar chart] [test: two touching `;` that the line rule
-reads in an accDescr line, a run before them, of a radar chart] [test: released
-output that the document does not state: text after the `;` that the line rule
-ignores in an accTitle line, of a radar chart] [test: released output that the
-document does not state: a `;` inside the comment at the end of an accTitle
-line, a gap before the colon, spaces at the end, of a radar chart] [test: a gap
-before and after the colon of an accTitle line, nothing after the `;` that the
-line rule ignores, of a radar chart] [test: U+2028 before a directive that a
-comment touches, a line follows, in an accTitle line of a radar chart] [test:
-U+2028 before a directive that a comment touches, the text ends, in an accTitle
+reads in an accDescr line, a run before them, of a radar chart] [test: text
+after the `;` that the line rule ignores in an accTitle line, of a radar chart]
+[test: released output that the document does not state: a `;` inside the
+comment at the end of an accTitle line, a gap before the colon, spaces at the
+end, of a radar chart] [test: a gap before and after the colon of an accTitle
+line, nothing after the `;` that the line rule ignores, of a radar chart] [test:
+U+2028 before a directive that a comment touches, a line follows, in an accTitle
+line of a radar chart] [test: U+2028 before a directive that a comment touches,
+the text ends, in an accTitle line of a radar chart] [test: U+2028 before a
+directive that a comment follows after spaces, a line follows, in an accTitle
 line of a radar chart] [test: U+2028 before a directive that a comment follows
-after spaces, a line follows, in an accTitle line of a radar chart] [test:
-U+2028 before a directive that a comment follows after spaces, the text ends, in
-an accTitle line of a radar chart] [test: U+2029 before a directive that a
-comment touches, a line follows, in an accTitle line of a radar chart] [test:
-U+2029 before a directive that a comment touches, the text ends, in an accTitle
+after spaces, the text ends, in an accTitle line of a radar chart] [test: U+2029
+before a directive that a comment touches, a line follows, in an accTitle line
+of a radar chart] [test: U+2029 before a directive that a comment touches, the
+text ends, in an accTitle line of a radar chart] [test: U+2029 before a
+directive that a comment follows after spaces, a line follows, in an accTitle
 line of a radar chart] [test: U+2029 before a directive that a comment follows
-after spaces, a line follows, in an accTitle line of a radar chart] [test:
-U+2029 before a directive that a comment follows after spaces, the text ends, in
-an accTitle line of a radar chart] [test: U+2028 before a directive that a
-comment touches, a line follows, in an accDescr line of a radar chart] [test:
-U+2028 before a directive that a comment touches, the text ends, in an accDescr
+after spaces, the text ends, in an accTitle line of a radar chart] [test: U+2028
+before a directive that a comment touches, a line follows, in an accDescr line
+of a radar chart] [test: U+2028 before a directive that a comment touches, the
+text ends, in an accDescr line of a radar chart] [test: U+2028 before a
+directive that a comment follows after spaces, a line follows, in an accDescr
 line of a radar chart] [test: U+2028 before a directive that a comment follows
-after spaces, a line follows, in an accDescr line of a radar chart] [test:
-U+2028 before a directive that a comment follows after spaces, the text ends, in
-an accDescr line of a radar chart] [test: U+2029 before a directive that a
-comment touches, a line follows, in an accDescr line of a radar chart] [test:
-U+2029 before a directive that a comment touches, the text ends, in an accDescr
+after spaces, the text ends, in an accDescr line of a radar chart] [test: U+2029
+before a directive that a comment touches, a line follows, in an accDescr line
+of a radar chart] [test: U+2029 before a directive that a comment touches, the
+text ends, in an accDescr line of a radar chart] [test: U+2029 before a
+directive that a comment follows after spaces, a line follows, in an accDescr
 line of a radar chart] [test: U+2029 before a directive that a comment follows
-after spaces, a line follows, in an accDescr line of a radar chart] [test:
-U+2029 before a directive that a comment follows after spaces, the text ends, in
-an accDescr line of a radar chart] [test: a U+2028 inside the text, a directive,
-and a comment after spaces, in an accTitle line of a radar chart] [test: a
-U+2028 inside the text, a directive that a comment touches, in an accTitle line
-of a radar chart] [test: a U+2029 inside the text, a directive, and a comment
-after spaces, in an accDescr line of a radar chart] [test: a U+2028 inside the
-text, two directives that touch, and a comment after spaces, in an accDescr line
+after spaces, the text ends, in an accDescr line of a radar chart] [test: a
+U+2028 inside the text, a directive, and a comment after spaces, in an accTitle
+line of a radar chart] [test: a U+2028 inside the text, a directive that a
+comment touches, in an accTitle line of a radar chart] [test: a U+2029 inside
+the text, a directive, and a comment after spaces, in an accDescr line of a
+radar chart] [test: a U+2028 inside the text, two directives that touch, and a
+comment after spaces, in an accDescr line of a radar chart] [test: a wide space
+before two directives that spaces separate, the text ends, in an accTitle line
 of a radar chart] [test: a wide space before two directives that spaces
-separate, the text ends, in an accTitle line of a radar chart] [test: a wide
-space before two directives that spaces separate, the text ends, in an accDescr
-line of a radar chart] [test: a wide space before a directive that spaces and a
-comment follow, the text ends, in an accTitle line of a radar chart] [test: a
-wide space before a directive that spaces and a comment follow, the text ends,
-in an accDescr line of a radar chart] [test: a wide space before two directives
-that touch and a comment that touches the last, the text ends, in an accTitle
-line of a radar chart] [test: a wide space before two directives that touch and
-a comment that touches the last, the text ends, in an accDescr line of a radar
-chart] [test: a U+2028 before two directives that touch, the text ends, in an
-accTitle line of a radar chart] [test: a U+2028 before two directives that
-touch, the text ends, in an accDescr line of a radar chart] [test: a U+2028
-before a directive that spaces follow, the text ends, in an accTitle line of a
-radar chart] [test: a U+2028 before a directive that spaces follow, the text
-ends, in an accDescr line of a radar chart] [test: a U+2028 before two
-directives that spaces separate, the text ends, in an accTitle line of a radar
+separate, the text ends, in an accDescr line of a radar chart] [test: a wide
+space before a directive that spaces and a comment follow, the text ends, in an
+accTitle line of a radar chart] [test: a wide space before a directive that
+spaces and a comment follow, the text ends, in an accDescr line of a radar
+chart] [test: a wide space before two directives that touch and a comment that
+touches the last, the text ends, in an accTitle line of a radar chart] [test: a
+wide space before two directives that touch and a comment that touches the last,
+the text ends, in an accDescr line of a radar chart] [test: a U+2028 before two
+directives that touch, the text ends, in an accTitle line of a radar chart]
+[test: a U+2028 before two directives that touch, the text ends, in an accDescr
+line of a radar chart] [test: a U+2028 before a directive that spaces follow,
+the text ends, in an accTitle line of a radar chart] [test: a U+2028 before a
+directive that spaces follow, the text ends, in an accDescr line of a radar
 chart] [test: a U+2028 before two directives that spaces separate, the text
-ends, in an accDescr line of a radar chart] [test: a directive that holds a line
-break, spaces before it, the text ends, in an accTitle line of a radar chart]
-[test: a directive that holds a line break, spaces before it, the text ends, in
-an accDescr line of a radar chart] [test: a directive that holds a U+2028,
-spaces before it, the text ends, in an accTitle line of a radar chart] [test: a
-directive that holds a U+2028, spaces before it, the text ends, in an accDescr
-line of a radar chart] [test: a U+2028 inside the text, spaces before the
-directive, the text ends, in an accTitle line of a radar chart] [test: a U+2028
-inside the text, spaces before the directive, the text ends, in an accDescr line
+ends, in an accTitle line of a radar chart] [test: a U+2028 before two
+directives that spaces separate, the text ends, in an accDescr line of a radar
+chart] [test: a directive that holds a line break, spaces before it, the text
+ends, in an accTitle line of a radar chart] [test: a directive that holds a line
+break, spaces before it, the text ends, in an accDescr line of a radar chart]
+[test: a directive that holds a U+2028, spaces before it, the text ends, in an
+accTitle line of a radar chart] [test: a directive that holds a U+2028, spaces
+before it, the text ends, in an accDescr line of a radar chart] [test: a U+2028
+inside the text, spaces before the directive, the text ends, in an accTitle line
+of a radar chart] [test: a U+2028 inside the text, spaces before the directive,
+the text ends, in an accDescr line of a radar chart] [test: a value of
+directives only, spaces after the directive, the text ends, in an accTitle line
 of a radar chart] [test: a value of directives only, spaces after the directive,
-the text ends, in an accTitle line of a radar chart] [test: a value of
-directives only, spaces after the directive, the text ends, in an accDescr line
-of a radar chart] [test: a directive inside the text, spaces before and after
-the last directive, the text ends, in an accTitle line of a radar chart] [test:
-a directive inside the text, spaces before and after the last directive, the
-text ends, in an accDescr line of a radar chart] [test: a `;` in the text,
-spaces before the directive, the text ends, in an accTitle line of a radar
-chart] [test: a `;` in the text, spaces before the directive, the text ends, in
-an accDescr line of a radar chart] [test: a `;` in the text, spaces between two
-directives, the text ends, in an accTitle line of a radar chart] [test: a `;` in
-the text, spaces between two directives, the text ends, in an accDescr line of a
-radar chart] [test: a `;` between two directives, spaces around it, the text
-ends, in an accTitle line of a radar chart] [test: a `;` between two directives,
-spaces around it, the text ends, in an accDescr line of a radar chart] [test: a
-`;` after the last directive, the text ends, in an accTitle line of a radar
-chart] [test: a `;` after the last directive, the text ends, in an accDescr line
-of a radar chart] [test: a U+2028 before a directive that spaces and a comment
-follow, the text ends, in an accTitle line of a radar chart] [test: a U+2028
-before a directive that spaces and a comment follow, a comment line follows, in
-an accTitle line of a radar chart] [test: a U+2028 before a directive that
-spaces and a comment follow, an empty line follows, in an accTitle line of a
-radar chart] [test: a U+2028 before a directive that spaces and a comment
-follow, a line of whitespace follows, in an accTitle line of a radar chart]
-[test: a U+2028 before a directive that spaces and a comment follow, a directive
-line follows, in an accTitle line of a radar chart] [test: a U+2028 before a
-directive that spaces and a comment follow, a comment line and a statement
-follow, in an accTitle line of a radar chart] [test: a U+2028 before a directive
-that spaces and a comment follow, an empty line and a statement follow, in an
-accTitle line of a radar chart] [test: a U+2028 before a directive that spaces
-and a comment follow, the text ends, in an accDescr line of a radar chart]
-[test: a U+2028 before a directive that spaces and a comment follow, a comment
-line follows, in an accDescr line of a radar chart] [test: a U+2028 before a
-directive that spaces and a comment follow, an empty line follows, in an
-accDescr line of a radar chart] [test: a U+2028 before a directive that spaces
-and a comment follow, a line of whitespace follows, in an accDescr line of a
-radar chart] [test: a U+2028 before a directive that spaces and a comment
-follow, a directive line follows, in an accDescr line of a radar chart] [test: a
-U+2028 before a directive that spaces and a comment follow, a comment line and a
-statement follow, in an accDescr line of a radar chart] [test: a U+2028 before a
-directive that spaces and a comment follow, an empty line and a statement
-follow, in an accDescr line of a radar chart] [test: a U+2028 before two
-directives that a wide space separates, a comment after them, the text ends, in
-an accTitle line of a radar chart] [test: a U+2028 before two directives that a
-wide space separates, a comment after them, a comment line follows, in an
-accTitle line of a radar chart] [test: a U+2028 before two directives that a
-wide space separates, a comment after them, an empty line follows, in an
-accTitle line of a radar chart] [test: a U+2028 before two directives that a
-wide space separates, a comment after them, a line of whitespace follows, in an
-accTitle line of a radar chart] [test: a U+2028 before two directives that a
-wide space separates, a comment after them, a directive line follows, in an
-accTitle line of a radar chart] [test: a U+2028 before two directives that a
-wide space separates, a comment after them, a comment line and a statement
-follow, in an accTitle line of a radar chart] [test: a U+2028 before two
-directives that a wide space separates, a comment after them, an empty line and
-a statement follow, in an accTitle line of a radar chart] [test: a U+2028 before
-two directives that a wide space separates, a comment after them, the text ends,
-in an accDescr line of a radar chart] [test: a U+2028 before two directives that
-a wide space separates, a comment after them, a comment line follows, in an
-accDescr line of a radar chart] [test: a U+2028 before two directives that a
-wide space separates, a comment after them, an empty line follows, in an
-accDescr line of a radar chart] [test: a U+2028 before two directives that a
-wide space separates, a comment after them, a line of whitespace follows, in an
-accDescr line of a radar chart] [test: a U+2028 before two directives that a
-wide space separates, a comment after them, a directive line follows, in an
-accDescr line of a radar chart] [test: a U+2028 before two directives that a
-wide space separates, a comment after them, a comment line and a statement
-follow, in an accDescr line of a radar chart] [test: a U+2028 before two
-directives that a wide space separates, a comment after them, an empty line and
-a statement follow, in an accDescr line of a radar chart] [test: a U+2028 before
-a directive that a wide space and a comment follow, the text ends, in an
-accTitle line of a radar chart] [test: a U+2028 before a directive that a wide
-space and a comment follow, a comment line follows, in an accTitle line of a
-radar chart] [test: a U+2028 before a directive that a wide space and a comment
+the text ends, in an accDescr line of a radar chart] [test: a directive inside
+the text, spaces before and after the last directive, the text ends, in an
+accTitle line of a radar chart] [test: a directive inside the text, spaces
+before and after the last directive, the text ends, in an accDescr line of a
+radar chart] [test: a `;` in the text, spaces before the directive, the text
+ends, in an accTitle line of a radar chart] [test: a `;` in the text, spaces
+before the directive, the text ends, in an accDescr line of a radar chart]
+[test: a `;` in the text, spaces between two directives, the text ends, in an
+accTitle line of a radar chart] [test: a `;` in the text, spaces between two
+directives, the text ends, in an accDescr line of a radar chart] [test: a `;`
+between two directives, spaces around it, the text ends, in an accTitle line of
+a radar chart] [test: a `;` between two directives, spaces around it, the text
+ends, in an accDescr line of a radar chart] [test: a `;` after the last
+directive, the text ends, in an accTitle line of a radar chart] [test: a `;`
+after the last directive, the text ends, in an accDescr line of a radar chart]
+[test: a U+2028 before a directive that spaces and a comment follow, the text
+ends, in an accTitle line of a radar chart] [test: a U+2028 before a directive
+that spaces and a comment follow, a comment line follows, in an accTitle line of
+a radar chart] [test: a U+2028 before a directive that spaces and a comment
 follow, an empty line follows, in an accTitle line of a radar chart] [test: a
-U+2028 before a directive that a wide space and a comment follow, a line of
-whitespace follows, in an accTitle line of a radar chart] [test: a U+2028 before
-a directive that a wide space and a comment follow, a directive line follows, in
-an accTitle line of a radar chart] [test: a U+2028 before a directive that a
-wide space and a comment follow, a comment line and a statement follow, in an
-accTitle line of a radar chart] [test: a U+2028 before a directive that a wide
-space and a comment follow, an empty line and a statement follow, in an accTitle
-line of a radar chart] [test: a U+2028 before a directive that a wide space and
-a comment follow, the text ends, in an accDescr line of a radar chart] [test: a
-U+2028 before a directive that a wide space and a comment follow, a comment line
+U+2028 before a directive that spaces and a comment follow, a line of whitespace
+follows, in an accTitle line of a radar chart] [test: a U+2028 before a
+directive that spaces and a comment follow, a directive line follows, in an
+accTitle line of a radar chart] [test: a U+2028 before a directive that spaces
+and a comment follow, a comment line and a statement follow, in an accTitle line
+of a radar chart] [test: a U+2028 before a directive that spaces and a comment
+follow, an empty line and a statement follow, in an accTitle line of a radar
+chart] [test: a U+2028 before a directive that spaces and a comment follow, the
+text ends, in an accDescr line of a radar chart] [test: a U+2028 before a
+directive that spaces and a comment follow, a comment line follows, in an
+accDescr line of a radar chart] [test: a U+2028 before a directive that spaces
+and a comment follow, an empty line follows, in an accDescr line of a radar
+chart] [test: a U+2028 before a directive that spaces and a comment follow, a
+line of whitespace follows, in an accDescr line of a radar chart] [test: a
+U+2028 before a directive that spaces and a comment follow, a directive line
+follows, in an accDescr line of a radar chart] [test: a U+2028 before a
+directive that spaces and a comment follow, a comment line and a statement
+follow, in an accDescr line of a radar chart] [test: a U+2028 before a directive
+that spaces and a comment follow, an empty line and a statement follow, in an
+accDescr line of a radar chart] [test: a U+2028 before two directives that a
+wide space separates, a comment after them, the text ends, in an accTitle line
+of a radar chart] [test: a U+2028 before two directives that a wide space
+separates, a comment after them, a comment line follows, in an accTitle line of
+a radar chart] [test: a U+2028 before two directives that a wide space
+separates, a comment after them, an empty line follows, in an accTitle line of a
+radar chart] [test: a U+2028 before two directives that a wide space separates,
+a comment after them, a line of whitespace follows, in an accTitle line of a
+radar chart] [test: a U+2028 before two directives that a wide space separates,
+a comment after them, a directive line follows, in an accTitle line of a radar
+chart] [test: a U+2028 before two directives that a wide space separates, a
+comment after them, a comment line and a statement follow, in an accTitle line
+of a radar chart] [test: a U+2028 before two directives that a wide space
+separates, a comment after them, an empty line and a statement follow, in an
+accTitle line of a radar chart] [test: a U+2028 before two directives that a
+wide space separates, a comment after them, the text ends, in an accDescr line
+of a radar chart] [test: a U+2028 before two directives that a wide space
+separates, a comment after them, a comment line follows, in an accDescr line of
+a radar chart] [test: a U+2028 before two directives that a wide space
+separates, a comment after them, an empty line follows, in an accDescr line of a
+radar chart] [test: a U+2028 before two directives that a wide space separates,
+a comment after them, a line of whitespace follows, in an accDescr line of a
+radar chart] [test: a U+2028 before two directives that a wide space separates,
+a comment after them, a directive line follows, in an accDescr line of a radar
+chart] [test: a U+2028 before two directives that a wide space separates, a
+comment after them, a comment line and a statement follow, in an accDescr line
+of a radar chart] [test: a U+2028 before two directives that a wide space
+separates, a comment after them, an empty line and a statement follow, in an
+accDescr line of a radar chart] [test: a U+2028 before a directive that a wide
+space and a comment follow, the text ends, in an accTitle line of a radar chart]
+[test: a U+2028 before a directive that a wide space and a comment follow, a
+comment line follows, in an accTitle line of a radar chart] [test: a U+2028
+before a directive that a wide space and a comment follow, an empty line
+follows, in an accTitle line of a radar chart] [test: a U+2028 before a
+directive that a wide space and a comment follow, a line of whitespace follows,
+in an accTitle line of a radar chart] [test: a U+2028 before a directive that a
+wide space and a comment follow, a directive line follows, in an accTitle line
+of a radar chart] [test: a U+2028 before a directive that a wide space and a
+comment follow, a comment line and a statement follow, in an accTitle line of a
+radar chart] [test: a U+2028 before a directive that a wide space and a comment
+follow, an empty line and a statement follow, in an accTitle line of a radar
+chart] [test: a U+2028 before a directive that a wide space and a comment
+follow, the text ends, in an accDescr line of a radar chart] [test: a U+2028
+before a directive that a wide space and a comment follow, a comment line
 follows, in an accDescr line of a radar chart] [test: a U+2028 before a
 directive that a wide space and a comment follow, an empty line follows, in an
 accDescr line of a radar chart] [test: a U+2028 before a directive that a wide
@@ -3595,7 +3610,7 @@ Output
 
 ```mmd
 radar-beta
-  accTitle: Access  words
+  accTitle: Access words
   accDescr: Detail words
 ```
 
@@ -4162,8 +4177,9 @@ title and an accessibility line (see the paragraph after the fixtures). Text
 that no part of the layout holds stays as written. A statement over several
 lines whose lines, joined with one space or with nothing, could change which `;`
 the line rule ignores keeps the text of each segment, up to its last kept `;`,
-as written; any other statement over several lines is formatted like one on a
-single line.
+as written; any other statement over several lines keeps its line breaks where a
+`;` stands outside directives, and is otherwise formatted like one on a single
+line.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted] [fixture:

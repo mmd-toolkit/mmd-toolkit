@@ -64,7 +64,7 @@ export function withoutIgnoredSemicolonsEnd(
 }
 
 /** The text without the spaces and tabs at its start. */
-function trimBlanksStart(text: string): string {
+export function trimBlanksStart(text: string): string {
   let start = 0
   while (start < text.length && isSpaceOrTab(text[start])) start++
   return text.slice(start)

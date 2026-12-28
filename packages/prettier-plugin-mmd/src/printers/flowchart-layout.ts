@@ -16,6 +16,7 @@ import {
   findCallArgumentsParentheses,
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
+  addGraphColonRules,
 } from "./graph-layout.ts"
 import {
   findFlowchartKeptLines,
@@ -297,6 +298,13 @@ export function layoutStatement(
         ? descriptionBraceRules(source, start)
         : new Map()
   addLineValueRules(source, statement, rules)
+  addGraphColonRules(
+    source,
+    statement,
+    end,
+    findFlowchartKeptLines(source),
+    rules,
+  )
   if (statement.type === "FlowchartClickCallbackStatement") {
     addBlankCallbackRule(source, statement, rules)
   }
@@ -336,9 +344,8 @@ export function layoutStatement(
 }
 
 /**
- * Adds the rule of the text after the keyword of an accessibility line, of the
- * direction of a `direction` statement, and of the first style of a `style`, a
- * `linkStyle`, and a `classDef`:
+ * Adds the rule of the direction of a `direction` statement and of the first
+ * style of a `style`, a `linkStyle`, and a `classDef`:
  * one space on each side of a directive between it and what stands before it,
  * as the other diagram types print the gap after an accessibility keyword and
  * as Prettier prints a block comment between two things (docs/flowchart.md,
@@ -351,10 +358,6 @@ function addLineValueRules(
   rules: Map<number, GapRule>,
 ): void {
   switch (statement.type) {
-    case "FlowchartAccTitleStatement":
-    case "FlowchartAccDescrStatement":
-      if (statement.value !== null) rules.set(statement.value.range[0], "space")
-      break
     case "FlowchartDirectionStatement": {
       let keyword = findStructuralToken(source, statement.range[0])
       while (

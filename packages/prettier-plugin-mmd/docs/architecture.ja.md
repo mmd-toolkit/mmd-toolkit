@@ -2182,8 +2182,14 @@ architecture-beta
 そこの表に `accTitle: text` があります。
 キーに接し、後ろに空白 1 個が付きます。
 これにより外側の空白を統一します。
-`accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字し、
-`accTitle` の連なりは書かれたまま残します。
+`accDescr` と `accTitle` の値の中の空白とタブの連なりは、
+空白 1 つにして印字しますが、
+`accTitle` の単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
+
+[fixture: architecture/accessibility-lines/acc-title-single-tab-kept] [fixture:
+architecture/accessibility-lines/acc-title-declared-white-space-runs-collapsed]
+
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 次行の文を取り込まず、コロン後の波括弧は行値のまま保ちます。
 mermaid.js は次の行を独立した文として読むので、つなぐと、
@@ -2785,7 +2791,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: text after the `;` that the line rule ignores in an accDescr line, runs before and after it, of an architecture diagram]
 [test: nothing after the `;` that the line rule ignores in an accDescr line, runs before it, of an architecture diagram]
 [test: two touching `;` that the line rule reads in an accDescr line, a run before them, of an architecture diagram]
-[test: released output that the document does not state: text after the `;` that the line rule ignores in an accTitle line, of an architecture diagram]
+[test: text after the `;` that the line rule ignores in an accTitle line, of an architecture diagram]
 [test: released output that the document does not state: a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of an architecture diagram]
 [test: a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of an architecture diagram]
 [test: U+2028 before a directive that a comment touches, a line follows, in an accTitle line of an architecture diagram]
@@ -3041,7 +3047,7 @@ Prettier は、そこのコメント行を残します。
 エディタの見えない区切り文字の表示に依存しないようにします。
 ディレクティブだけが続き、`{` が後の行にあれば空白 1 つで印字し、
 ディレクティブは `accDescr` の行に置きます。
-コロンで書くブロックには、そこに空白がありません。
+コロンで書くブロックでも同じです。
 ディレクティブの後にコメントが続けば、ディレクティブとコメントを、
 コメントと同じく 1 段深い独立した行に置き、独立した行であることが、
 エディタの見えない区切り文字の表示に依存しないようにします。

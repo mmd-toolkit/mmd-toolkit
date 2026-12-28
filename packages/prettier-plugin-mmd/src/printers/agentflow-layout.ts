@@ -23,6 +23,7 @@ import {
   addBlankCallbackRule,
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
+  addGraphColonRules,
 } from "./graph-layout.ts"
 import { endsWithUnit } from "./graph-units.ts"
 import {
@@ -2207,8 +2208,15 @@ export function layoutStatement(
     case "AgentflowAccTitleStatement":
     case "AgentflowAccDescrStatement":
       // One space on each side of a directive between the colon and the text,
-      // as the other diagram types print it (docs/agentflow.md, Accessibility).
-      if (statement.value !== null) rules.set(statement.value.range[0], "space")
+      // and before one between the keyword and the colon, as the other diagram
+      // types print it (docs/agentflow.md, Accessibility).
+      addGraphColonRules(
+        source,
+        statement,
+        end,
+        findAgentflowKeptLines(source),
+        rules,
+      )
       break
     case "AgentflowAccDescrBlockStatement":
       appendItems(kept, findAccDescrBlockStretches(source, statement))
