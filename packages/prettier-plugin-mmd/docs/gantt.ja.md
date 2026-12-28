@@ -1316,9 +1316,12 @@ mermaid.js が `includes` や `excludes` の後の改行を区切りとして読
 [test: U+2028 as the list on the next line]
 [test: U+2029 as the list on the next line]
 
-キーワードの行やリストの行にあるディレクティブと、
-キーワードの後で行の規則が無視する `;` は、元の位置に残します。
-mermaid.js は区切りとリストのテキストを読む前にこれらを取り除きます。
+キーワードの行やリストの行にあるディレクティブは、元の位置に残します。
+mermaid.js は区切りとリストのテキストを読む前にこれらを取り除き、
+キーワードの後で行の規則が無視する `;` も取り除きます。
+そのような `;` は、行の手前にある説明のブロックの後ろにあります。
+整形では、そのブロックを別の行にして `;` を落とします。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)にあります。
 
 [fixture: lists/blank-next-line-after-directive]
 [fixture: lists/blank-next-line-between-directives]

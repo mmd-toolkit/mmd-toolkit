@@ -499,14 +499,12 @@ mermaid.js が読むとおり、どの period のものかが分かるためで�
 全角文字を含む残りのテキストには Prettier の表示幅を使います。
 中にある指令も含め、period に書かれたテキストの幅を数えます。
 そのテキストが印字で表示されるためです。
-最初の `:` の前にある、行の規則が無視する `;` も、そのテキストの一部で、
-周りの空白を書かれたまま含めて、幅に数えます。
-行の規則が `;` を無視するには、行のその前に `style` と、
-空白を挟まずに並ぶ `:` と `#` が要るので、period の前に別の文があります。
-`style:#x` を入れた説明ブロックがその例です。
-後ろの行の `:` は、period が行の頭にあるとしたときに最初の `:` が立つ桁に、
-文の字下げを加えて立ち、行は全体を保ちます。
-詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
+最初の `:` の前にある、行の規則が無視しない `;` は period の文字で、
+幅に数えます。
+`2020 ; : a style:#y;` では規則が最後の `;` を無視し、period は `2020 ;` です。
+そこで規則が無視する `;` は、行の手前にある説明のブロックの後ろにあります。
+ブロックは `;` を落として別の行にするので、
+その `;` は幅を持ちません（[`;` を含む行](./compatibility.ja.md#-を含む行)）。
 `tabWidth: 0` でも設定した字下げを使います。
 
 [fixture: periods-and-events/events-on-later-lines]
@@ -516,6 +514,7 @@ mermaid.js が読むとおり、どの period のものかが分かるためで�
 [fixture: periods-and-events/colon-alignment-wide-period]
 [fixture: periods-and-events/colon-alignment-zero-width]
 [fixture: periods-and-events/colon-alignment-written-period]
+[fixture: periods-and-events/colon-alignment-semicolon-in-period]
 [fixture: periods-and-events/colon-alignment-ignored-semicolon]
 [fixture: periods-and-events/colon-alignment-ignored-semicolon-touching-colon]
 [fixture: periods-and-events/colon-alignment-ignored-semicolon-touching-period]
@@ -592,7 +591,8 @@ mermaid.js は `%%` のコメント行（ディレクティブで始まるもの
 そのため、その行はほかの period の後と同じように字下げします。
 コメント行の後に文が続く場合、ディレクティブは語に接したままです。
 語の行が書かれたまま残る場合も、ディレクティブは接したままです。
-向きのあるヘッダーの行と、`;` を持つ行がこれに当たります。
+向きのあるヘッダーの行と、
+`;` のために残る `accDescr {style:#x;;} section%%{x}%%` がこれに当たります。
 そこでは語は単独のままで、後に続くディレクティブだけの行は 1 列目に置きます。
 
 [fixture: periods-and-events/title-word-then-directive-line]
@@ -1008,10 +1008,11 @@ section の名前の前と、`white-space` が効く題の前では、
 [fixture: titles-and-sections/section-semicolon-directive-before-line-break]
 [fixture: titles-and-sections/section-semicolon-directive-before-space]
 
-ディレクティブがなく、行の規則が `;` を無視するときは、
-`title;` と次の行の `T` を `title; T` とつなぎます。
+ディレクティブがないとき、`title;` と次の行の `T` は `title T` とつなぎます。
+行の規則は説明のブロックの後ろの `;` を無視するので、
+ブロックは `;` を落として別の行にします。
+`title%%{wrap}%%;` と `T` も、同じように `title %%{wrap}%% T` とつなぎます。
 `;` がないときは、ディレクティブの両側に空白を置きます。
-無視される `;` がディレクティブの後ろで行を終えるときは、改行を残します。
 
 [fixture: titles-and-sections/title-semicolon-before-line-break]
 [fixture: titles-and-sections/title-directive-before-line-break]

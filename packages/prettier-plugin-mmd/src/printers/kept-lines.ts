@@ -401,6 +401,26 @@ export function holdsBoxTextAfterBlock(source: Source, line: number): boolean {
 }
 
 /**
+ * Where the statement at `offset` follows another on its line and goes to a line
+ * of its own as where the line holds no `;` (see `splitBreaksOf`), the removal
+ * of the `;` that the split drops before it. Undefined otherwise.
+ */
+export function findEditsOfSplitBefore(
+  source: Source,
+  offset: number,
+): readonly TextEdit[] | undefined {
+  const line = lineStartOf(source, offset)
+  if (!splitBreaksOf(source, line)?.includes(offset)) return undefined
+  return findTokensBetween(source, line, offset)
+    .filter(
+      ({ value, range }) =>
+        value === ";" &&
+        [...textRead(source, range[1], offset)].every(isWhitespace),
+    )
+    .map(({ range }) => ({ range, replacement: "" }))
+}
+
+/**
  * Where the statements of the line that starts at `line` go to lines of their
  * own as where it holds no `;`, the offsets that start those lines: a statement
  * follows a description block, and the line breaks change no reading
@@ -410,17 +430,17 @@ function splitBreaksOf(
   source: Source,
   line: number,
 ): readonly number[] | undefined {
-  const { starts, blockEnds } = statementsByLineOf(source)
+  const { starts, blockEnds, adjacentSemicolonLines } =
+    statementsByLineOf(source)
   const ends = blockEnds.get(line) ?? []
   const following =
     ends.length === 0 ? undefined : findStatementAfter(source, ends[0])
-  // A `;` of a graph can be a member of a subgraph, a flow, or a `global`.
   const { type } = source.root.body
+  const graph = type === "FlowchartDiagram" || type === "AgentflowDiagram"
   if (
-    following === undefined ||
-    type === "FlowchartDiagram" ||
-    type === "AgentflowDiagram" ||
-    holdsBoxTextAfterBlock(source, line)
+    (following === undefined && !graph) ||
+    holdsBoxTextAfterBlock(source, line) ||
+    adjacentSemicolonLines.has(line)
   )
     return undefined
   const end = lineEndOf(source, line)
@@ -431,11 +451,16 @@ function splitBreaksOf(
   )
   // What follows a block goes to a line of its own, a statement or not: the
   // `;` that stands there, or a rule of a railroad diagram.
-  for (let at of [following, ...ends]) {
+  for (let at of following === undefined ? [] : [following, ...ends]) {
     while (at < end && isWhitespace(source.text[at])) at++
     if (at < end && !breaks.includes(at)) breaks.push(at)
   }
   breaks.sort((a, b) => a - b)
+  if (
+    following === undefined &&
+    !breaks.some((at) => textRead(source, line, at).trimEnd().endsWith(";"))
+  )
+    return undefined
   // The printer drops a `;` that only ends what goes to a line of its own, and
   // the line rule may then ignore another one.
   const tokens = findTokensBetween(source, line, end)
@@ -522,6 +547,11 @@ interface StatementsByLine {
   readonly starts: readonly number[]
   /** By line start: the ends of the description blocks that end there. */
   readonly blockEnds: ReadonlyMap<number, readonly number[]>
+  /**
+   * The lines of `findLinesWithIgnoredSemicolonNextToSemicolon`, which no line
+   * break is put into.
+   */
+  readonly adjacentSemicolonLines: ReadonlySet<number>
 }
 
 const statementsByLineBySource = new WeakMap<Source, StatementsByLine>()
@@ -550,6 +580,8 @@ function statementsByLineOf(source: Source): StatementsByLine {
   found = {
     starts: [...starts].sort((a, b) => a - b),
     blockEnds,
+    adjacentSemicolonLines:
+      findLinesWithIgnoredSemicolonNextToSemicolon(source),
   }
   statementsByLineBySource.set(source, found)
   return found
@@ -3521,9 +3553,13 @@ export function findPrintedLineCuts(source: Source): readonly number[] {
 function readPrintedLineCuts(source: Source): readonly number[] {
   const { body } = source.root
   if (body.type !== "RailroadDiagram") {
-    const cuts = [...statementsByLineOf(source).blockEnds.keys()].flatMap(
-      (line) => splitBreaksOf(source, line) ?? [],
-    )
+    const { starts, blockEnds } = statementsByLineOf(source)
+    // Only a line with a description block is split in the other diagrams
+    // (see `splitBreaksOf`).
+    const lines = new Set(blockEnds.keys())
+    if (body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram")
+      for (const start of starts) lines.add(lineStartOf(source, start))
+    const cuts = [...lines].flatMap((line) => splitBreaksOf(source, line) ?? [])
     appendItems(cuts, findMovedClosingStarts(source))
     return cuts.sort((a, b) => a - b)
   }

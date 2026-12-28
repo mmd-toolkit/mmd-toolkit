@@ -161,7 +161,7 @@ accDescr: d ; direction LR
 
 印字器が 1 行に保つ行で、先頭の桁から中身のある説明ブロックで始まり、
 同じ区間のブロックの後ろに direction の文がある行は、字下げも元のまま保ちます。
-`accDescr {D;}` と direction 文のある行を字下げすると、
+`accDescr {style:#x;e}` と direction 文のある行を字下げすると、
 対象にするどの版でもアクセシビリティのテキストが変わります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -280,13 +280,17 @@ direction 行はそれより前へは届きません。
 [fixture: statements-one-per-line/separated-by-semicolons-meets-others]
 [fixture: statements-one-per-line/separated-by-semicolons-after-data-block]
 
-ただし、文を区切る `;` 以外の `;` を含む行は、文と `;` を行に残します。
-文の終わりの `;` は、文を区切る `;` と同じに扱います。
-`A[x;]`、`accTitle: a;b`、コメントの中の `;` などがそうした `;` です。
+`A[x;]`、`accTitle: a;b`、`%% c;d` のように、文やコメントの中の `;` があっても、
+行はまとめたままにしません。
+分けた行を mermaid.js が同じに読む場合は、文を区切る `;` で行を分けます。
+`A[x;]; B-->C` は `A[x;]` と `B --> C` に印字します。
+分けると mermaid.js が無視する `;` が変わる場合は、文と `;` を行に残します。
+`;` はその位置に残し、両側に空白があるかどうかは変えず、
+空白の連なりは空白 1 つにします。
+`E[style:#x;];F[y;]` では mermaid.js は `y` の後ろの `;` を無視し、
+`E` を単独の行にすると `x` の後ろの `;` を無視することになります。
 こうした行でも、subgraph を閉じる `end` は単独の行に移り、
 その後ろの `;` が消えることがあります（[セミコロン](#セミコロン)を参照）。
-文を別の行に分けず、`;` はその位置に残し、両側に空白があるかどうかは変えず、
-空白の連なりは空白 1 つにします。
 ここまでは、閉じたディレクティブの外の `;` についてのことです。
 閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
@@ -325,6 +329,13 @@ mermaid.js が取り除くコメント行を除いた行を読みます。
 [ラベルの内容](./architecture.ja.md#label-content)
 
 [fixture: semicolons/line-rule-chars-only-in-directive]
+
+分けた行は、行の規則が行ごとに読むので、ある文の `style` と別の文の `:` は、
+もう同じ行にありません。
+`A["style;"];B:[ #z;];D` は `A["style;"]`、`B:[#z;]`、
+`D` をそれぞれの行に印字します。
+
+[fixture: statements-one-per-line/split-line-rule-spacing]
 
 [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)が無視する `;`
 が値の中にある行は、
@@ -1291,8 +1302,8 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 
 行の中で前にディレクティブしかない `end` は、前の行につなぎません。
 文がその `end` の後に残る行でも同じです。
-`B` の行の次が `%%{x}%% end;C[#p;]` なら、ディレクティブを 1 行に置き、
-次の行を `end;C[#p;]` にします。
+`B` の行の次が `%%{x}%% end;C[style:#x;];D[y;]` なら、
+ディレクティブを 1 行に置き、次の行を `end;C[style:#x;];D[y;]` にします。
 
 [fixture: statements-one-per-line/end-after-directive-before-kept-statement]
 [fixture: statements-one-per-line/end-after-directive-with-line-break-before-kept-statement]
@@ -1467,7 +1478,8 @@ flowchart LR
   accTitle: style:#x;y;
   C[style:#x;] --> D;
   E[style:#x;];F[y;]
-  G[x;]; style H fill:#f00;
+  G[x;]
+  style H fill: #f00
   I[style:#x;] --> J; --> L
 ```
 
@@ -1784,8 +1796,10 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 [fixture: semicolons/kept-in-subgraph-with-directive]
 [fixture: semicolons/kept-in-subgraph-repeated]
 
-文の中にある `;` は、mermaid.js が一部の行で読み飛ばすもので、その位置に残し、
-その行も残します（[1 行に 1 文](#1-行に-1-文)を参照）。
+文の中にある `;` は、mermaid.js が一部の行で読み飛ばすもので、
+その位置に残します。
+その行は、
+分けても何も変わらない場合にだけ分けます（[1 行に 1 文](#1-行に-1-文)を参照）。
 
 [fixture: semicolons/compat-ignored-semicolon-in-label]
 [fixture: semicolons/compat-ignored-semicolon-in-string]
@@ -1802,12 +1816,12 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 その `end` の後ろの、最上位でそれだけで置かれた `;` は、ほかの場所と同じく、
 そこで落とします。
 ただし、ディレクティブの前の `;` は残します（次の段落を参照）。
-`subgraph S; A[x;] --> B; end ;` は、`end` を自分の行に置き、
+`subgraph S; A[style:#x;];B[y;]; end ;` は、`end` を自分の行に置き、
 その後ろに `;` を付けずに印字します。
 移した `end` の後ろに `;` を残すと、2 回目の整形がそれを落とします。
 `end` の行には、行が残すべき `;` がないからです。
 `;` の後ろに文があるときは、`end` を行に残し、`;` も一緒に残します。
-`subgraph S; A[x;] --> B; end ; C` は、そのままです。
+`subgraph S; A[style:#x;];B[y;]; end ; C` は、そのままです。
 同じ行で `;` の後ろにある `%%` は、
 行を書かれたまま残します（[1 行に 1 文](#1-行に-1-文)を参照）。
 行の規則が無視する `;` が別の `;`
@@ -2070,10 +2084,11 @@ semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped]
 `A-->click;style A fill:#f00 ; end;` の空白は残ります。
 印字した行では規則がどの `;` も無視せず、
 `#f00;` は文字参照として読まれるからです。
-`B#35 ;`、行をまたぐ文字列や入れ子の subgraph のように、
+`A-->click;B#35 ;`、行をまたぐ文字列や入れ子の subgraph のように、
 前の行にだけ `style:#x` か `classDef:#x` がある所の後や、
-`x["style: #x;"]-->b@{ shape: rect } ;`、
-`b@{ shape: rect } %%{x}%% ;` のようなディレクティブの後でも、空白を残します。
+`A-->click;x["style: #x;"]-->b@{ shape: rect } ;`、
+`A-->click;b@{ shape: rect } %%{x}%% ;` のようなディレクティブの後でも、
+空白を残します。
 `style B fill:red, ;` のように文の末尾にある空白は、文の一部です。
 agentflow では、`connector ""`、`flow ""`、`connector click F` の後ろに、
 mermaid.js が名前や click の id のために必要とする空白を残します。
@@ -2098,16 +2113,16 @@ semicolons/before-split-closing-swimlane-without-space]
 subgraph の `end` の後ろに、同じ行で、
 外側の subgraph の `end` だけが続くときは、内側の `end` も自分の行に移ります。
 外側の `end` が、後ろに何も続かないときに移るのと同じです。
-`subgraph F; subgraph G; A[x;] --> B; end end` は、各 `end` を自分の行に、
+`subgraph F; subgraph G; A-->click;B; end end` は、各 `end` を自分の行に、
 1 段ずらして置きます。
 subgraph が 3 つのときも同じです。
 その間にそれだけで置かれた `;` は、外側の subgraph の文なので、
 内側の `end` の後ろの自分の行に、ほかの行と同じように印字します。
 `end ; end` は、`end`、`;`、`end` を 3 行に印字します。
-同じ行で文が続く `end` は、その文と、間にある閉じと一緒に残ります。
-`end end ; C` は、そのままです。
+文をまとめて保つ行で文が続く `end` は、その文と、間にある閉じと一緒に残ります。
+`subgraph F; subgraph G; A-->click;B; end end ; C` の閉じは残ります。
 文の後ろにある閉じは、後ろに何も続かないとき、自分の行に移ります。
-`subgraph F; subgraph G; A[x;] --> B; end; C; end` では、
+`subgraph F; subgraph G; A-->click;B; end; C; end` では、
 最後の `end` だけがそうなります。
 閉じと単独の `;` だけが続くとき、閉じとその `;` が自分の行に移るのは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
@@ -2171,7 +2186,8 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 閉じていないディレクティブは、
 引数の後の空白を U+2028 と U+2029 も含めて取り込むので、そこでは行を分けません。
 ほかの所では、空白を置いても、規則が無視する `;` は変わりません。
-`A;`、U+2028、`B["style:#x;"]` は `A; B["style:#x;"]` と印字します。
+`A-->click;`、U+2028、
+`B["style:#x;"]` は `A --> click; B["style:#x;"]` と印字します。
 subgraph の `end` の後の U+2028 と `B["style:#x;a;"]` は、
 `end B["style:#x;a;"]` と印字します。
 
@@ -2354,16 +2370,17 @@ subgraph の文の値は、同じ subgraph で後に別の `direction` 文があ
 `accTitle`、U+2028、`: style: #abc;z` は、
 本文が `style: #abc;z` の[アクセシビリティの行](#アクセシビリティの行)で、
 ほかに文がないので、`accTitle: style: #abc;z` と印字します。
-`B["style"];accTitle`、U+2028、`: :#x;` は 2 つの文が同じ行に残るので、
-U+2028 も残します。
+`A-->click;B["style"];accTitle`、U+2028、
+`: :#x;` は 2 つの文が同じ行に残るので、U+2028 も残します。
 
 [test: the line rule at U+2028 before the colon of accTitle alone on its line]
 [test: the line rule at U+2028 before the colon of accTitle after a vertex]
 
 4 つは順序だけを見ます。
 間にあるものは、整形で変わるからです。
-`A["style"];`、U+2028、`B[x:]-->C[#z;y]` では矢印の両側に空白が入り、
-`A["style"];`、U+2028、`subgraph a: [#x;]` では `[` がコロンに接します。
+`A-->click;C["style"];`、U+2028、`B[x:]-->D[#z;y]` では矢印の両側に空白が入り、
+`A-->click;C["style"];`、U+2028、
+`subgraph a: [#x;]` では `[` がコロンに接します。
 どちらも U+2028 を残します。
 
 [test: U+2028 before a link with a colon and a hash on opposite sides]
@@ -2647,7 +2664,8 @@ Prettier は `x = a   +   b;` を `x = a + b;` と印字します。
 ディレクティブや空の説明ブロックの後の `end`、`;end;end;` の 2 つの `end`、
 swimlane 図の `end` も同じです。
 行の規則が読まない行では空白を書き、
-`B["a:"];end;C[#x;]` は `B["a:"]; end;C[#x;]` と印字します。
+`A-->click;B["a:"];end;C[#x;]` は `A --> click;B["a:"]; end;C[#x;]`
+と印字します。
 
 [fixture: semicolons/end-before-an-entity-kept-against-text]
 [fixture: semicolons/two-ends-before-an-entity-kept-against-text]
@@ -3673,7 +3691,7 @@ subgraph の `end` の後の U+2028 と U+2029 は mermaid.js にとって空白
 [test: U+2028 after the `end` of a subgraph]
 [test: U+2029 and whitespace around it after the `end` of a subgraph]
 
-残す行（`subgraph S; A[x;] --> B; end` の行など）でも、後ろに改行、次の行の文、
+残す行（`subgraph S; A-->click;B; end` の行など）でも、後ろに改行、次の行の文、
 テキストの終わりのどれが続いても、同じように落とします。
 自分の行に移った `end` の行には、それらを残す元のテキストがないからです。
 
@@ -4793,7 +4811,7 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 [fixture: accessibility-lines/title-directive-continuation]
 
 この短い形は[1行に1文](#1-行に-1-文)の規則に優先しません。
-非区切りの`;`を含む行に別の文があるときは、
+文をまとめて保つ行に別の文があるときは、
 アクセシビリティの文字と`;`の両側の空白を書かれたまま残します。
 行に 1 つだけあるアクセシビリティの文は、値が `;` を含んでいても、
 [`;` を含む行](./compatibility.ja.md#-を含む行)の述べるとおりに印字します。
@@ -7252,7 +7270,7 @@ markdown 文字列や swimlane 図でも同じで、
 空白がなければ名前は `;` の手前で終わるためで、
 `subgraph style:#x y ;  ` は `subgraph style:#x y` と印字します。
 ディレクティブが続くときは残します。
-`A["x;"];subgraph style:#x y ;` のように、
+`A-->click;subgraph style:#x y ;` のように、
 文をまとめて保つ行（[1 行に 1 文](#1-行に-1-文)を参照）でも残します。
 
 [fixture: subgraph-header/name-several-words-ignored-semicolon-and-blanks-dropped]

@@ -480,16 +480,14 @@ reads it
 tabs as tab stops in the alignment padding, since where a tab reaches depends on
 the tab width of the editor, and use Prettier's display width for the remaining
 text, including wide characters. Count the period's written text, including a
-directive inside it, since that is what the printer displays. A `;` that the
-line rule ignores between the period and the first colon is part of that text
-and counts in its width, with the whitespace around it as written. The rule
-needs a `style` and then a `:` and a `#` with no whitespace between them before
-the `;` on the line, so another statement stands before the period there, a
-description block that holds `style:#x` for one. The colons of the later lines
-stand at the column that the first colon would have if the period began the
-line, with the indentation of the statement before it, and the line stays whole
-(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The
-configured indentation still applies at `tabWidth: 0`.
+directive inside it, since that is what the printer displays. A `;` before the
+first colon that the line rule does not ignore is a character of the period and
+counts in its width: in `2020 ; : a style:#y;`, where the rule ignores the last
+`;`, the period is `2020 ;`. A `;` that the rule ignores there follows a
+description block on its line, which goes to a line of its own with the `;` left
+out, so it takes no width (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The configured
+indentation still applies at `tabWidth: 0`.
 
 [fixture: periods-and-events/events-on-later-lines] [corpus fixture:
 timeline/docs-syntax-timeline-1b6ef8c6] [fixture:
@@ -498,6 +496,7 @@ periods-and-events/colon-alignment-tabs] [fixture:
 periods-and-events/colon-alignment-wide-period] [fixture:
 periods-and-events/colon-alignment-zero-width] [fixture:
 periods-and-events/colon-alignment-written-period] [fixture:
+periods-and-events/colon-alignment-semicolon-in-period] [fixture:
 periods-and-events/colon-alignment-ignored-semicolon] [fixture:
 periods-and-events/colon-alignment-ignored-semicolon-touching-colon] [fixture:
 periods-and-events/colon-alignment-ignored-semicolon-touching-period] [fixture:
@@ -560,9 +559,10 @@ before it or without, the directive is printed after one space (see
 so the word is no longer bare in the printed text, and those lines are indented
 as those after any other period. Where a statement comes next after comment
 lines, the directive stays touching the word. It stays touching also where the
-line of the word stays as written, as a line of the header with a direction and
-a line that holds a `;` do, so there the word stays bare and the lines of only a
-directive after it stand at the first column.
+line of the word stays as written, as a line of the header with a direction does
+and as `accDescr {style:#x;;} section%%{x}%%` does for its `;`, so there the
+word stays bare and the lines of only a directive after it stand at the first
+column.
 
 [fixture: periods-and-events/title-word-then-directive-line] [fixture:
 periods-and-events/section-word-then-directive-line] [fixture:
@@ -973,10 +973,11 @@ titles-and-sections/title-white-space-semicolon-before-directive] [fixture:
 titles-and-sections/section-semicolon-directive-before-line-break] [fixture:
 titles-and-sections/section-semicolon-directive-before-space]
 
-Without the directive, `title;` and `T` on the next line join as `title; T`
-where the line rule ignores the `;`. Without the `;`, the directive gets a space
-on each side. Where the ignored `;` follows the directive and ends the line, the
-line break stays.
+Without the directive, `title;` and `T` on the next line join as `title T`: the
+line rule ignores the `;` after the description block, which goes to a line of
+its own with the `;` left out. `title%%{wrap}%%;` and `T` join as
+`title %%{wrap}%% T` in the same way. Without a `;`, the directive gets a space
+on each side.
 
 [fixture: titles-and-sections/title-semicolon-before-line-break] [fixture:
 titles-and-sections/title-directive-before-line-break] [fixture:

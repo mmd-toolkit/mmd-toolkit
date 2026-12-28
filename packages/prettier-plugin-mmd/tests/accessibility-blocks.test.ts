@@ -1074,13 +1074,14 @@ const cases = [
   },
   {
     name: "accessibility blocks: flowchart ls-before-a-direction-statement-on-its-line-kept",
-    input: 'flowchart TD\naccDescr {\u2028"D;"} direction LR\nA',
-    output: 'flowchart TD\n  accDescr {\u2028"D;"} direction LR\n  A\n',
+    input: "flowchart TD\naccDescr {\u2028style:#x} direction LR;;\nA",
+    output: "flowchart TD\n  accDescr {\u2028style:#x} direction LR;;\n  A\n",
   },
   {
     name: "accessibility blocks: agentflow ls-before-a-direction-statement-on-its-line-kept",
-    input: "agentflow-beta TB\naccDescr {\u2028D;} direction LR\nA",
-    output: "agentflow-beta TB\n  accDescr {\u2028D;} direction LR\n  A\n",
+    input: "agentflow-beta TB\naccDescr {\u2028style:#x} direction LR;;\nA",
+    output:
+      "agentflow-beta TB\n  accDescr {\u2028style:#x} direction LR;;\n  A\n",
   },
   {
     name: "accessibility blocks: requirement ls-after-a-directive-before-direction-kept",
@@ -1290,8 +1291,8 @@ const cases = [
   },
   {
     name: "accessibility blocks: flowchart direction-before-a-value-past-a-semicolon-on-a-kept-line-converted",
-    input: "flowchart TD\naccDescr {direction}\n;LR[x;]\n",
-    output: "flowchart TD\n  accDescr: direction\n  ;LR[x;]\n",
+    input: "flowchart TD\naccDescr {direction}\n;LR[style]; B[:#x;]\n",
+    output: "flowchart TD\n  accDescr: direction\n  ;LR[style]; B[:#x;]\n",
   },
   {
     name: "accessibility blocks: class direction-before-a-percent-line-after-a-ls-with-a-blank-line-converted",

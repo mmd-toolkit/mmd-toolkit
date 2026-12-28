@@ -6,6 +6,7 @@ import {
   findSemicolonLines,
   holdsBoxTextAfterBlock,
   writtenReadingOf,
+  findEditsOfSplitBefore,
   findLinesWithOwnSemicolons,
   findSemicolonsToLeaveOutOnSplit,
   findLinesEndedBySemicolon,
@@ -1076,7 +1077,7 @@ export function descriptionFormOf(
       leavesSemicolonsOut,
     )
     if (following === undefined) return undefined
-    const edits = colonEdits(source, block)
+    let edits = colonEdits(source, block)
     if (joiningChanges && !keepsBreak) {
       // The added line break takes the place of the blanks before the block.
       let gapStart = from
@@ -1085,8 +1086,21 @@ export function descriptionFormOf(
     }
     if (
       dropsSeparatorThatTheLineRuleReads(source, statement.range, start, edits)
-    )
-      return undefined
+    ) {
+      // On a line that is split, the rewrite, which is read again, takes the
+      // line break that parts the block from what precedes it.
+      const splitEdits = findEditsOfSplitBefore(source, from)
+      if (
+        !splitEdits ||
+        dropsSeparatorThatTheLineRuleReads(source, statement.range, from, edits)
+      )
+        return undefined
+      edits = [
+        ...splitEdits,
+        { range: [from, from], replacement: "\n" },
+        ...edits,
+      ]
+    }
     if (following === "trivia")
       return { edits, print: directive ? "rewrite" : "joined", semicolon }
     edits.push({ range: [following, following], replacement: "\n" })
