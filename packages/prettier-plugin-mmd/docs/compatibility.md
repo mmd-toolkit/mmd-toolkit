@@ -18579,10 +18579,10 @@ mindmap class line in a diagram whose CSS can read the class attribute (see
 [Class texts that CSS can read](#class-texts-that-css-can-read)), in an
 eventmodeling accessibility line, a hidden form in a title or an accessibility
 line of a pie chart, the `{` of an eventmodeling `data` block that a frame
-reads, an empty `%%{}%%` in an architecture diagram, and after the word `title`
-at the end of a name or a `style` value of a Venn diagram, or of a name or a
-field value of a requirement diagram, where spaces or tabs part two of the
-directives that follow it (see
+reads, an empty `%%{}%%` in an architecture diagram, and, where spaces or tabs
+part two of the directives that follow, after a name or a field value of a
+requirement diagram or a name of a Venn diagram that is the word `title`, and
+after a `style` value of a Venn diagram that ends with it (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 In architecture, cynefin, eventmodeling, info, packet, pie, radar, and Wardley
 diagrams it also stays touching after the `.` of a qualified name, the `+` of a
@@ -18657,6 +18657,7 @@ venn/directives/line-end-style-value-ending-in-title-kept] [fixture:
 venn/directives/line-end-title-name-kept] [fixture:
 requirement/directives/line-end-title-value-kept] [fixture:
 requirement/directives/line-end-title-names-kept] [fixture:
+requirement/directives/line-end-value-ending-in-title-spaced] [fixture:
 gitgraph/global-directives/header-multiline-directive-touching-kept] [fixture:
 gitgraph/global-directives/header-after-retained-yaml-touching-kept] [fixture:
 pie/hidden-directives/hidden-title-eof] [fixture:

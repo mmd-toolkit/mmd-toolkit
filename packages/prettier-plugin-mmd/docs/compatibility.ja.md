@@ -18703,9 +18703,10 @@ CSS が class 属性を読める図の mindmap の class の行の class の後�
 eventmodeling のアクセシビリティの行、
 pie の title とアクセシビリティの行の隠れた形、
 eventmodeling のフレームが読む `data` ブロックの `{`、
-architecture の図の空の `%%{}%%`、それに venn の名前か `style` の値、
-または requirement の名前か欄の値が語 `title` で終わり、
-後ろのディレクティブの 2 つを空白かタブが分ける所です（詳しくは
+architecture の図の空の `%%{}%%`、それに語 `title` の後ろで、
+後に続くディレクティブを空白かタブが分ける所です。
+この語は、requirement の名前か欄の値そのもの、venn の名前そのもの、
+venn の `style` の値の終わりのどれかです（詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 architecture、cynefin、eventmodeling、info、packet、pie、radar、
@@ -18787,6 +18788,7 @@ kanban/directives/line-end-class-line-trailing-blanks-spaced]
 [fixture: requirement/directives/line-end-title-names-kept]
 [fixture: venn/directives/line-end-title-name-kept]
 [fixture: requirement/directives/line-end-title-value-kept]
+[fixture: requirement/directives/line-end-value-ending-in-title-spaced]
 [fixture: gitgraph/global-directives/header-multiline-directive-touching-kept]
 [fixture: gitgraph/global-directives/header-after-retained-yaml-touching-kept]
 [fixture: pie/hidden-directives/hidden-title-eof]
