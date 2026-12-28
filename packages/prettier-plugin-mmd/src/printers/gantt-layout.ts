@@ -49,6 +49,7 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   isAtLineEnd,
+  skipBlanksAndDirectives,
   isInlineWhitespace,
   isLineSeparator,
   isSpaceOrTab,
@@ -125,7 +126,8 @@ export function findGanttPrintedEnd(
  * and the keyword of an `includes` or `excludes` statement whose list is
  * whitespace only (the keyword takes one whitespace character, and the list
  * text another one at least). The whitespace is outside the range of the
- * statement. A list on a later line keeps its first character on that line,
+ * statement. A directive after the whitespace of a task touches its one
+ * character. A list on a later line keeps its first character on that line,
  * with the line break in the gap before it (docs/gantt.md, Task data and
  * Lists). On the line of the colon or keyword, the whitespace ends the line, or,
  * for a list, the next statement follows it, which starts with a `#`, also
@@ -164,8 +166,13 @@ export function findBlankRemainder(
   if (first !== " " && first !== "\t") return null
   let end = start
   while (source.text[end] === " " || source.text[end] === "\t") end++
-  // The lexer needs one character of whitespace after the colon of a task.
-  return isAtLineEnd(source, end) ? { start, end: start + 1 } : null
+  // The lexer needs one character of whitespace after the colon of a task. A
+  // directive after it touches that character.
+  if (isAtLineEnd(source, end)) return { start, end: start + 1 }
+  const rest = skipBlanksAndDirectives(source, end)
+  return rest > end && isAtLineEnd(source, rest)
+    ? { start, end, doc: first }
+    : null
 }
 
 /**

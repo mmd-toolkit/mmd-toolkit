@@ -3566,7 +3566,7 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
   [
     "without",
     "without",
-    "without",
+    "written",
     "without",
     "without",
     "without",
@@ -4267,7 +4267,7 @@ const directiveHoldingKinds: readonly (readonly [
     "journey\n  section s\n    {line}\n",
     " : 5: Me",
     [
-      "T  %%{x}%% : 5: Me",
+      "T %%{x}%%: 5: Me",
       "T  %%{x}%%   : 5: Me",
       "%%{x}%% T   : 5: Me",
       "T  %%{x}%%  %% c   : 5: Me",

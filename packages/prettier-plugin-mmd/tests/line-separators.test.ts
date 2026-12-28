@@ -1542,6 +1542,41 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A->>title:\u00a0\n  %%{y}%%\n",
   ],
   [
+    "a task named section, a no-break space, and a directive",
+    "journey\nsection\u00a0%%{x}%%: 3",
+    "journey\n  section\u00a0%%{x}%%: 3\n",
+  ],
+  [
+    "a task named section, U+3000, and a directive",
+    "journey\nsection\u3000%%{x}%%: 3",
+    "journey\n  section\u3000%%{x}%%: 3\n",
+  ],
+  [
+    "journey: a no-break space after a directive in the data of an empty task",
+    "journey\nB:   %%{x}%%\u00a0",
+    "journey\n  B:   %%{x}%%\u00a0\n",
+  ],
+  [
+    "journey: a no-break space between a directive and a comment in an empty task",
+    "journey\nB:   %%{x}%%\u00a0# d",
+    "journey\n  B:   %%{x}%%\u00a0# d\n",
+  ],
+  [
+    "journey: U+2028 between a directive and a comment in an empty task",
+    "journey\nB:   %%{x}%%\u2028# d",
+    "journey\n  B:   %%{x}%%\u2028# d\n",
+  ],
+  [
+    "gantt: a no-break space after a directive in the data of an empty task",
+    "gantt\na :   %%{x}%%\u00a0",
+    "gantt\n  a :   %%{x}%%\u00a0\n",
+  ],
+  [
+    "gantt: U+2028 after a directive in the data of an empty task",
+    "gantt\na :   %%{x}%%\u2028",
+    "gantt\n  a :   %%{x}%%\u2028\n",
+  ],
+  [
     "U+3000 as the entire text of a note",
     "sequenceDiagram\nNote left of A:\u3000\n",
     "sequenceDiagram\n  Note left of A:\u3000\n",
@@ -7088,8 +7123,8 @@ const ganttLineSeparatorExamples: readonly (readonly [
   ],
   [
     "Gantt: a task that stays as written for another reason does not take its section out of the group",
-    "gantt\nsection A\nTask A              :a1, 1d\nPadded name         : %%{init: {}}%%\nTask B long         :a2, 2d\nsection B\nOther               :a3, 1d\n",
-    "gantt\n  section A\n    Task A      : a1, 1d\n    Padded name         : %%{init: {}}%%\n    Task B long : a2, 2d\n  section B\n    Other       : a3, 1d\n",
+    "gantt\nsection A\nTask A              :a1, 1d\nPadded name         : \u00a0\nTask B long         :a2, 2d\nsection B\nOther               :a3, 1d\n",
+    "gantt\n  section A\n    Task A      : a1, 1d\n    Padded name         : \u00a0\n    Task B long : a2, 2d\n  section B\n    Other       : a3, 1d\n",
   ],
   [
     "Gantt: a task that a comment after U+2028 joins to a directive that is not closed, and a section with padding after it",

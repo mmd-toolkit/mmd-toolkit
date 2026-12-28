@@ -8112,8 +8112,10 @@ ishikawa 図のノードのテキスト（連なりが書かれたままにな�
 kanban ボードのカードのテキスト（図が依存する列とカードの id は除く）、
 Gantt 図の日付書式と軸の書式、C4 図の `accDescription`、
 timeline の行の最後の event と、period およびコロンの前の event が足す空白、
-user journey
-のタスクの説明（説明の終わりにディレクティブがあるタスクは書かれたまま残します。
+user journey のタスクの説明（説明を終えるディレクティブは、
+空白を書いていなくても、前に空白を 1 つ置きます。
+説明が `title` か `section` のタスク、コロンの前の余白を残すタスク、
+`white-space` を宣言した journey は除きます。
 [タスクのデータ](./journey.ja.md#タスクのデータ)を参照）、
 別名を持つ state の 2 つ目の説明に当てはまります。
 [mindmap](./mindmap.ja.md#ディレクティブ) のノードの形、アイコン、
@@ -9188,7 +9190,7 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [fixture: journey/titles-and-sections/title-hash-gap-one-space-section-kept]
 [fixture: journey/task-data/description-blank-dropped]
 [fixture: journey/task-data/description-blank-dropped-per-section]
-[fixture: journey/task-data/description-blank-directive-kept]
+[fixture: journey/task-data/description-blank-directive-dropped]
 [fixture: journey/task-data/description-blank-over-lines-kept]
 [fixture: journey/task-data/description-padding-space-tab-aligned]
 [fixture: timeline/titles-and-sections/title-padding-dropped]
@@ -18525,6 +18527,8 @@ Gantt 図の `tickInterval` の値、`todayMarker` の `off` も同じ所です�
 `section %%{init: {}}%%S` は変えません。
 タイムラインのイベントの `:` の前では、ディレクティブを空白 1 つの後ろに置き、
 `:` に接して印字します。
+ユーザージャーニーのタスクの説明の終わりでも、
+同じ置き方をします（[タスクのデータ](./journey.ja.md#タスクのデータ)）。
 Prettier も、キーのコロンの前のコメントをそう印字します。
 `x = { a/* c */: 1 }` は `x = { a /* c */: 1 };` に印字されます。
 `:` の後では、ほかの隙間と同じに、
