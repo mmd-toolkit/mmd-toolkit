@@ -181,22 +181,32 @@ U+2028 か U+2029 だけの行が間にあっても、`{` の行を名前の行�
 [fixture: composite-states/divider-on-own-line]
 [fixture: composite-states/split-directive-in-body]
 
-`}` の直後の、行の規則が無視する `;` は、その行にほかの `;` がなければ消し、
+`}` の直後の、行の規則が無視する `;` は、その行にほかの `;` がなく、
+`;` の後ろに U+2028 と U+2029 以外の空白しかなければ消し、
 `}` は単独の行に置きます。
 `state "style:#x" as S { B --> C };` は `;` なしで印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
-ディレクティブの中の `;` も数えます。
+`state "style:#x" as S { B --> C }; %%{a}%%` のように、
+`;` の後ろに同じ行でディレクティブ、コメント、文、U+2028、
+U+2029 が続くところでは、`}` と `;` を行に残します。
+ディレクティブの中の `;` もほかの `;` です。
 その `;` が行をまとめて残すためです。
 詳しくは[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 `state "style:#x" as S { B --> C %%{a;}%% };` は `;` を残します。
-後に続く閉じが自分の行に移るときは、
-その閉じより後の `;` は別の行にあるので数えません。
+後に続く閉じが自分の行に移るときは、そこで行が終わるので、
+その閉じより後ろにあるものは数えません。
 `}; } %%{a;}%%` では、1 つ目の `;` を消します。
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-state]
 [fixture: composite-states/closing-braces-before-a-directive-with-a-semicolon]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-comment]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-statement]
+[test: a form feed after the `;` that follows the `}` of a composite state]
+[test: U+2028 after the `;` that follows the `}` of a composite state]
+[test: U+2029 after the `;` that follows the `}` of a composite state]
 
 入力
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
@@ -472,11 +482,13 @@ accDescr {}
 （[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)を参照）。
 mermaid.js の文書の例は `stateDiagram-v2` を 17 回、`stateDiagram` を 5 回使い、
 固定版の mermaid.js はどちらも同じ図に描きます。
-`state.defaultRenderer` が `dagre-d3` のとき、
-対象にする版の 1 つは 2 つを違って描くので、一方を他方に書き換えません。
+テキストが `state.defaultRenderer` を `dagre-d3` にするとき、
+対象にする版の 1 つは 2 つを違って描くので、
+そのテキストでは一方を他方に書き換えません。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+これを設定しないテキストでも、ヘッダーは書かれたまま残します。
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
 
@@ -672,10 +684,12 @@ stateDiagram-v2
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
 1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
-そこにあるディレクティブの横の改行がその例です。
+そこにあるディレクティブのすぐ後か、空白とタブを挟んだ後の改行がその例です。
 このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
+残らない改行は、文を単独の行に移すときも、空白で印字し、
+そこにあるディレクティブは書かれたまま残します。
 もう 1 つは、図で最後の方向の文であり、それがないと方向が変わるときです。
 複合状態の本体にそのような文はありません。
 mermaid.js は、そこの `%%` をコメントの始まりと読むからです。
@@ -696,8 +710,14 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [fixture: statements-one-per-line/percent-direction-default-split]
 [fixture: statements-one-per-line/percent-direction-before-later-direction-split]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-brace-direction-split]
 [test: state: keeps a direction line that starts with %% on the line of an empty block with U+2028]
+[test: state: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
+[test: state: keeps a %% direction statement over lines on a line with U+2028 after a description block]
+[fixture: statements-one-per-line/percent-direction-before-a-direction-after-an-empty-block-kept]
+[fixture: statements-one-per-line/percent-direction-before-a-direction-after-block-text-kept]
 
 ### 空行
 
@@ -1584,8 +1604,8 @@ mermaid.js 10.9.8 と 11.7.0 は、
 [fixture: descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
 説明を 2 つ以上持つ状態でも、空白の連なりは残します。
-`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
-連なりの空白をすべて描くからです。
+テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
+連なりの空白をすべて描きます。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
@@ -2223,8 +2243,8 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
 2 つ目の説明の中の空白の連なりは残します。
-`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
-連なりの空白をすべて描くからです。
+テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
+連なりの空白をすべて描きます。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
@@ -3054,6 +3074,20 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/joined-accdescr]
 [fixture: multi-line-statements/empty-line-inside-joined]
 
+文の行をつなぐ所で、つないだ文字列に方向の文があるかを読むときは、
+無視される `;` を除きます。
+mermaid.js が読み飛ばすからです。
+そのため、`accTitle:` か `accDescr:`、改行、
+`x style:#a direc;tion TB` は改行を残します。
+`classDef`、`style`、`state` の文で、
+次の行にそのような文字列があるときも改行を残します。
+
+[fixture: multi-line-statements/next-line-split-direction-title]
+[fixture: multi-line-statements/next-line-split-direction-description]
+[fixture: multi-line-statements/next-line-split-direction-classdef]
+[fixture: multi-line-statements/next-line-split-direction-style]
+[fixture: multi-line-statements/next-line-split-direction-state]
+
 `accTitle:` や `accDescr:` の次行の値は、結合すると方向文になる場合、
 改行と通常の継続行の字下げを保ちます。
 この列の理由は、
@@ -3152,6 +3186,95 @@ mermaid.js はその `state` を、方向の文を探した後に読むからで
 [fixture: multi-line-statements/next-line-direction-body-opening-after-kept-line]
 [fixture: multi-line-statements/next-line-direction-body-opening-after-brace-joined]
 [test: state: joins a classDef after a directive and a state inside a composite state]
+
+方向の文では、1 行にすると図か、文の立つ複合状態や領域が別の方向になる所、
+次の行を取り込む所、方向の行が分かれる所で、`direction` と値の間の改行を残し、
+通常の継続の字下げで印字します。
+`direction`、改行、`LR direction TB` は 2 行で印字します。
+mermaid.js が `direction LR direction TB` を方向 `TB` として読むためです。
+mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字を区別せず、
+行のどの `direction` の後にも探します。
+無視される `;` は除いて読みます。
+値の行が `LR direction` のように `direction` で終わり、
+次の行が `LR --> C` のときは、1 行にすると、
+`LR --> C` が方向の文のテキストとして取り込まれ、遷移が失われます。
+`TD` は state の方向ではないので、後の行が `LR direction TD` なら結合します。
+
+[fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
+[fixture: multi-line-statements/direction-value-before-direction-bt-kept]
+[fixture: multi-line-statements/direction-value-before-direction-rl-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-composite-state-kept]
+[fixture: multi-line-statements/direction-value-before-a-lower-case-one-after-text-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-kept]
+[fixture: multi-line-statements/direction-value-before-direction-td-joined]
+[fixture: multi-line-statements/direction-value-tried-first-before-another-joined]
+[fixture: multi-line-statements/direction-value-before-the-same-one-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-in-a-composite-state-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-second-body-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-region-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-second-body-of-a-start-state-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-start-state-of-another-state-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-state-with-the-name-of-a-region-joined]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-later-direction-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-an-empty-line-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-line-end-before-a-directive-line-kept]
+[test: state: keeps the line break after direction where U+2028 ends the line of the value and the next line starts with one]
+[fixture: multi-line-statements/direction-value-before-a-split-one-tried-first-kept]
+
+1 行にすると、無視される `;` が `direction` か値を分ける所でも、
+`direction` と値の間の改行は残します。
+`style:#a` を含む行の `direc;tion` がその形です。
+mermaid.js はその `;` を読み飛ばしますが、
+整形ツールはそのような行を構文エラーにするので、
+整形した結果をもう一度整形できなくなります。
+どの方向の文も同じです。
+`direction`、改行、`LR style:#a direc;tion LR` は改行を残します。
+後の行が `TB style:#a direc;tion LR` なら 1 行につなぎます。
+mermaid.js が `TB` を先に取るからです。
+`LR style:#a direc;tion LR direction LR` もつなぎます。
+mermaid.js が行の最後の `direction` を取るからです。
+
+[fixture: multi-line-statements/direction-value-before-a-split-same-one-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-one-with-a-split-value-kept]
+[fixture: multi-line-statements/direction-value-before-a-split-one-before-a-later-direction-statement-kept]
+[fixture: multi-line-statements/direction-value-before-a-split-one-tried-later-joined]
+[fixture: multi-line-statements/direction-value-before-a-split-one-before-a-whole-one-joined]
+[fixture: multi-line-statements/percent-direction-value-before-a-split-one-kept]
+
+`style:#a direction;` のように、`direction` の行が、
+無視される `;` で終わるときは、`direction` と値の間にディレクティブがなければ、
+値の前に空白を 1 つ置いてつなぎます。
+`;` を除いた `direction;LR` は `directionLR` となり、
+mermaid.js が方向の行として読まないためです。
+
+[fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-spaced]
+
+`direction` とその `;` の間に閉じたディレクティブがある所では、
+`;` の後の改行を空白と同じようにつなぎ、1 行に書いたときと同じ形で印字します。
+`style:#a direction %%{x}%%;`、改行、
+`LR` は `style:#a direction %%{x}%%;LR` となり、
+mermaid.js は `direction LR` と読みます。
+改行の前の U+00A0 と、値の行の字下げにある U+2028、U+2029、U+00A0 は、
+改行とともになくなります。
+改行の前に U+2028 か U+2029 がある所では、書いたとおりに残します。
+`;` がディレクティブの前にある所では、ディレクティブが行の終わりになり、
+改行は残ります。
+
+[fixture: multi-line-statements/direction-value-after-a-directive-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-a-touching-directive-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-two-directives-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-an-empty-line-joined]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-directive-that-starts-its-line-kept]
+[fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-and-a-directive-kept]
+[test: U+2028 in the indentation of the value after a directive and an ignored `;`, in a state diagram]
+[test: U+2029 in the indentation of the value after a directive and an ignored `;`, in a state diagram]
+[test: U+00A0 in the indentation of the value after a directive and an ignored `;`, in a state diagram]
+[test: U+00A0 before the line break after a directive and an ignored `;` of a direction line, in a state diagram]
+[test: U+2028 before the line break after a directive and an ignored `;` of a direction line, in a state diagram]
+[test: U+2029 before the line break after a directive and an ignored `;` of a direction line, in a state diagram]
 
 引用符の中の改行は、そこにあるディレクティブの中のものを除き、印字でも残ります。
 そのため、その後の `direction` は、引用符の中でも閉じ引用符の後でも、

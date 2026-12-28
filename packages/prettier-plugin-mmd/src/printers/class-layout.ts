@@ -51,6 +51,7 @@ import {
   normalizeCallArguments,
   normalizeStyleList,
   styleStatementRules,
+  ignoredSemicolonDirectionRules,
 } from "./statement-rules.ts"
 import {
   findStructuralToken,
@@ -375,23 +376,6 @@ export function layoutClassStatement(
       end: call?.[1] ?? opening.range[1],
     })
   }
-  // Joining a next-line accessibility value can expose class's greedy,
-  // case-sensitive direction rule. Keep the previous continuation layout;
-  // TD is value text, not a class direction (diagrams/class.md, The direction
-  // line; docs/class.md, Multi-line statements).
-  const keepsDirectionValue =
-    (statement.type === "ClassAccTitleStatement" ||
-      statement.type === "ClassAccDescrStatement") &&
-    source.text.slice(start, statement.value.range[0]).includes("\n") &&
-    holdsDirection(
-      source,
-      {
-        range: statement.range,
-        text: statement.value.value,
-        valueStart: statement.value.range[0],
-      },
-      { caseSensitive: true },
-    )
   const atoms = collectAtoms(
     source,
     start,
@@ -447,9 +431,39 @@ export function layoutClassStatement(
     ),
     rules: statementRules(source, statement),
     outdented: new Set(),
-    lineBreaks: keepsDirectionValue ? "kept" : "joined",
+    lineBreaks:
+      (statement.type === "ClassAccTitleStatement" ||
+        statement.type === "ClassAccDescrStatement") &&
+      keepsDirectionValue(source, statement)
+        ? "kept"
+        : "joined",
     joinedBefore: findSeparatorsBesideNameDots(source, statement),
   }
+}
+
+/**
+ * Whether an `accTitle` or `accDescr:` statement keeps its line breaks, since
+ * joining a value on a later line would make a direction line: class's rule is
+ * greedy and case-sensitive, and TD is value text, not a class direction
+ * (diagrams/class.md, The direction line; docs/class.md, Multi-line
+ * statements).
+ */
+export function keepsDirectionValue(
+  source: Source,
+  statement: Extract<
+    ClassStatement,
+    { type: "ClassAccTitleStatement" | "ClassAccDescrStatement" }
+  >,
+): boolean {
+  const { range, value } = statement
+  return (
+    source.text.slice(range[0], value.range[0]).includes("\n") &&
+    holdsDirection(
+      source,
+      { range, text: value.value, valueStart: value.range[0] },
+      { caseSensitive: true },
+    )
+  )
 }
 
 /**
@@ -942,6 +956,8 @@ function statementRules(
         rules.set(target.range[0], "space")
       }
       break
+    case "ClassDirectionStatement":
+      return ignoredSemicolonDirectionRules(source, statement)
     case "ClassCssClassStatement":
       rules.set(statement.idList.range[0], "space")
       rules.set(statement.cssClass.range[0], "space")

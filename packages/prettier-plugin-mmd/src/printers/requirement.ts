@@ -27,7 +27,11 @@ import {
   requirementStretchRules,
 } from "./requirement-kept-lines.ts"
 import { keepsLineTerminator } from "./accessibility-form.ts"
-import { holdsLineTerminator, printsBlockAtFirstColumn } from "./kept-lines.ts"
+import {
+  holdsLineTerminator,
+  printsBlockAtFirstColumn,
+  withDirectionBreaks,
+} from "./kept-lines.ts"
 import type {
   RequirementBlockStatement,
   RequirementBodyItem,
@@ -91,7 +95,15 @@ export function printRequirement(
       return printLine(
         source,
         options,
-        layoutRequirementStatement(source, classified.statement, node.range[1]),
+        withDirectionBreaks(
+          source,
+          classified.statement,
+          layoutRequirementStatement(
+            source,
+            classified.statement,
+            node.range[1],
+          ),
+        ),
         statementDepth,
       )
     default:

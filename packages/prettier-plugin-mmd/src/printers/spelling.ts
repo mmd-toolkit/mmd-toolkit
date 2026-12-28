@@ -12,7 +12,7 @@ import { findArrowLengthRespellings } from "./arrow-length.ts"
 import { findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import {
-  directionsKeptAsTD,
+  isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
 } from "./flowchart-clusters.ts"
 import { includesLineSeparator } from "./gap.ts"
@@ -242,6 +242,7 @@ const singleQuoteTypes: ReadonlySet<string> = new Set([
  * of a Venn diagram, is not one.
  */
 const numberFields: Readonly<Record<string, readonly string[]>> = {
+  JourneyTaskStatement: ["score"],
   PieSectionStatement: ["value"],
   QuadrantPointStatement: ["x", "y"],
   RadarMaxOption: ["value"],
@@ -261,6 +262,7 @@ const numberFields: Readonly<Record<string, readonly string[]>> = {
  * `parseFloat`, so its node has a type of its own.
  */
 const numberLiteralTypes: ReadonlySet<string> = new Set([
+  "JourneyLiteral",
   "NumericLiteral",
   "QuadrantLiteral",
   "SankeyLiteral",
@@ -593,13 +595,11 @@ function findDirectionStatementRespellings(
       node.type === "AgentflowDirectionStatement",
   )
   if (statements.length === 0) return
-  const kept = directionsKeptAsTD(source)
   for (const statement of statements) {
     if (
       (statement.type !== "FlowchartDirectionStatement" &&
         statement.type !== "AgentflowDirectionStatement") ||
-      statement.direction !== "TD" ||
-      kept.has(statement.range[0])
+      !isDirectionRespelledAsTB(source, statement)
     )
       continue
     // The value is the first token `TD` after the text that mermaid.js does

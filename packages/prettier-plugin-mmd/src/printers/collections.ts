@@ -65,3 +65,26 @@ export function readOnce<T>(read: (diagram: Node) => T): (diagram: Node) => T {
     return value
   }
 }
+
+/**
+ * A value of an object for a key, such as a statement or an offset of a
+ * source, read once, however often it is asked for.
+ */
+export function readOnceEach<Owner extends object, Key, Value>(
+  read: (owner: Owner, key: Key) => Value,
+): (owner: Owner, key: Key) => Value {
+  const values = new WeakMap<Owner, Map<Key, Value>>()
+  return (owner, key) => {
+    let ofOwner = values.get(owner)
+    if (ofOwner === undefined) {
+      ofOwner = new Map()
+      values.set(owner, ofOwner)
+    }
+    let value = ofOwner.get(key)
+    if (value === undefined) {
+      value = read(owner, key)
+      ofOwner.set(key, value)
+    }
+    return value
+  }
+}

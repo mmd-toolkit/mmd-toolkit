@@ -138,6 +138,14 @@ click 文の後ろには、同じ行に次の文を続けられます。
 [fixture: statements-one-per-line/inclusive-then-title]
 [fixture: statements-one-per-line/description-block-then-task]
 [fixture: statements-one-per-line/click-then-task]
+[fixture: statements-one-per-line/description-block-then-blank-list-with-directive]
+[fixture: statements-one-per-line/inclusive-then-blank-list-with-directive]
+[fixture: statements-one-per-line/header-then-blank-list-with-directive]
+[fixture: statements-one-per-line/weekday-then-blank-list-with-directive]
+[fixture: statements-one-per-line/weekend-then-blank-list-with-directive]
+[fixture: statements-one-per-line/click-then-blank-list-with-directive]
+[fixture: statements-one-per-line/empty-description-block-then-blank-list-with-directive]
+[fixture: statements-one-per-line/directive-then-blank-list-with-directive]
 
 `title`、`section`、`accTitle`、`accDescr:` は行の残りを取るので、
 その後ろには何も続きません。
@@ -155,6 +163,30 @@ click 文の後ろには、同じ行に次の文を続けられます。
 [fixture: statements-one-per-line/list-then-task-at-hash]
 [fixture: statements-one-per-line/today-marker-takes-hash]
 [fixture: statements-one-per-line/today-marker-then-task-at-semicolon-line-kept]
+
+空白だけのリストも `#` で終わります。
+mermaid.js が必要とする空白 2 文字は、
+その前や間にあるディレクティブとともにキーワードの後ろに残し、
+次の文は自分の行に移します（[リスト](#リスト)を参照）。
+その 2 文字の後ろのディレクティブも、次の文の行に移します。
+`#` の前のそのほかの空白は、no-break space や U+2028 も含めてリストの一部で、
+次の文を同じ行に留める理由になりません。
+2 文字の前や間のディレクティブが改行を含むときは、
+`includes` や `excludes` の文から後ろを、書かれたまま残します。
+
+[fixture: statements-one-per-line/blank-list-then-task-at-hash]
+[fixture: statements-one-per-line/blank-excludes-list-with-spaces-then-task-at-hash]
+[fixture: statements-one-per-line/header-then-blank-list-then-task-at-hash]
+[fixture: statements-one-per-line/blank-list-then-directive-and-task-at-hash]
+[fixture: statements-one-per-line/blank-list-then-directive-space-and-task-at-hash]
+[fixture: statements-one-per-line/blank-list-with-directive-between-the-whitespace-then-task-at-hash]
+[fixture: statements-one-per-line/blank-excludes-list-with-directive-before-the-whitespace-then-task-at-hash]
+[test: U+00A0 as the first whitespace of a blank list before a task at a hash]
+[test: U+00A0 after the two whitespace characters of a blank list before a task at a hash]
+[test: U+3000 after the two whitespace characters of a blank list before a task at a hash]
+[test: U+2028 as the second whitespace of a blank list before a task at a hash]
+[test: U+00A0 after a directive after a blank list before a task at a hash]
+[test: a directive after U+00A0 after a blank list before a task at a hash]
 
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 のとおりに書かれたまま残る行では、その行の上にある文は、同じ行に残ります。
@@ -1161,6 +1193,8 @@ includes と excludes のリストの末尾にも、
 mermaid.js はキーワードの後に空白 1 文字、
 リストのテキストにさらに 1 文字以上を必要とします。
 リストがキーワードと同じ行にあるときは、空白 2 文字を書かれたまま残します。
+末尾に空白がある `includes %%{init: {}}%% ` のように、
+ディレクティブがその前や間にある場合も同じです。
 ディレクティブが空白の後に続く場合も同じです。
 `includes`、空白 2 個、`%%{init: {}}%%` を残すのは、
 mermaid.js がリストを読む前にディレクティブを取り除き、
@@ -1174,6 +1208,35 @@ Prettier が `return  x` を `return x;` と印字するのと同じく、
 空白 1 個の形が拒否されるので、この 2 個の空白は残ります。
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
+
+空白だけのリストの後ろに、`#` で始まる文が同じ行で続かず、
+残す空白 2 文字の後ろにディレクティブか、U+0020 とタブ以外の空白があるか、
+その 2 文字のどちらかが U+2028 か U+2029 であるときは、
+`includes` や `excludes` の文から後ろを、書かれたまま残します。
+`includes` や `excludes` の文より前にある文は、
+ほかの所と同じく自分の行に移します（[1 行に 1 文](#1-行に-1-文)を参照）。
+ただし、`;` が行を残すときは別です。
+行にあるタスクが、
+行を残すときも別です（[タスクのデータ](#タスクのデータ)を参照）。
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+のとおりに mermaid.js が行を次の行とつなげて読むときも別です。
+
+[fixture: statements-one-per-line/description-block-then-blank-list-with-directive]
+[fixture: statements-one-per-line/inclusive-then-blank-list-with-directive]
+[fixture: statements-one-per-line/header-then-blank-list-with-directive]
+[fixture: statements-one-per-line/weekday-then-blank-list-with-directive]
+[fixture: statements-one-per-line/weekend-then-blank-list-with-directive]
+[fixture: statements-one-per-line/click-then-blank-list-with-directive]
+[fixture: statements-one-per-line/empty-description-block-then-blank-list-with-directive]
+[fixture: statements-one-per-line/directive-then-blank-list-with-directive]
+[fixture: statements-one-per-line/comment-and-empty-line-around-blank-list-with-directive]
+[fixture: statements-one-per-line/description-block-then-blank-list-at-end]
+[fixture: statements-one-per-line/semicolon-line-before-blank-list-kept]
+[test: U+2028 before a blank Gantt list with a directive]
+[fixture: statements-one-per-line/blank-list-then-blank-task-with-directive-kept]
+[test: a gantt statement before a blank list on a joined line stays]
+[test: U+00A0 at the end of a blank list at the end of its line stays]
+[test: U+2028 and a space at the end of a blank list at the end of its line stay]
 
 mermaid.js が `includes` や `excludes` の後の改行を区切りとして読むときは、
 空白だけのリストでは、その改行とリストの最初の空白 1 文字を残します。

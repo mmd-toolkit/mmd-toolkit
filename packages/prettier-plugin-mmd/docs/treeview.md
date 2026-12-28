@@ -2580,29 +2580,31 @@ a block, one level deeper than the line that opens it. A separate `}` aligns
 with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
-prints the closing line of a block, and that line is the `accDescr` line or,
+prints the closing line of a block, and that line is the `accDescr` line or a
+later line that the `{` stands on. Where a directive starts that later line, it
+stands one level inside the statement, as a directive on a line of its own does;
 where a comment or a directive stands on a line of its own before the `{`, the
-line of its own that the `{` stands on, which stands at the level of that
-comment or directive (the
+line of the `{` stands at the level of that comment or directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
-that level), except in box mode, where the `{` and the `}` stand at the level of
-the statement. Mermaid discards indentation after LF from the description. The
-body uses the configured indentation, including tabs and the positive minimum
-step at width zero. Where only [decorations](#decorations) made the text a box
-diagram, the block stands as in indentation mode. In box mode remove ordinary
-keyword/opener prefixes and place the common statement at column one, while
-keeping the authored columns of every line of text of the body, the first one
-included: indenting a plain physical line can make box syntax reject it. A
-comment line and a directive line stand one level inside the line that holds the
-`{`, as they do outside box mode. Value-owned box geometry still keeps its
-complete brace span. The first effective `}` remains the closer. Unsafe removal
-follows Branch prefixes, including common-value tabs. A mode selector that stays
-in the opener gap keeps just that gap, as described in Decorations. The
-whitespace before the `}` is no text, so the `}` stays aligned with the line
+that level). Box mode is the exception to both: there the `{` and the `}` stand
+at the level of the statement. Mermaid discards indentation after LF from the
+description. The body uses the configured indentation, including tabs and the
+positive minimum step at width zero. Where only [decorations](#decorations) made
+the text a box diagram, the block stands as in indentation mode. In box mode
+remove ordinary keyword/opener prefixes and place the common statement at column
+one, while keeping the authored columns of every line of text of the body, the
+first one included: indenting a plain physical line can make box syntax reject
+it. A comment line and a directive line stand one level inside the line that
+holds the `{`, as they do outside box mode. Value-owned box geometry still keeps
+its complete brace span. The first effective `}` remains the closer. Unsafe
+removal follows Branch prefixes, including common-value tabs. A mode selector
+that stays in the opener gap keeps just that gap, as described in Decorations.
+The whitespace before the `}` is no text, so the `}` stays aligned with the line
 that holds the `{` in every pass, also after a comment line.
 
 [fixture: treeview/description-blocks/brace-on-a-later-line-comment-only]
-[fixture: treeview/description-blocks/brace-on-a-later-line]
+[fixture: treeview/description-blocks/brace-on-a-later-line] [fixture:
+treeview/description-blocks/directive-starts-brace-line]
 
 [fixture: treeview/description-blocks/box-body-first-line-kept] [fixture:
 treeview/description-blocks/box-body-empty-line-first-dropped] [fixture:

@@ -1,5 +1,8 @@
 import type {
+  ClassDirectionStatement,
+  ClassStatement,
   ErDirectionStatement,
+  FlowchartDirectionStatement,
   ErStatement,
   Node,
   Range,
@@ -7,6 +10,7 @@ import type {
   RequirementStatement,
   Root,
   Token,
+  StateDiagram,
   StateDirectionStatement,
   StateStatement,
 } from "@mmd-toolkit/ast"
@@ -17,18 +21,28 @@ import {
 } from "./agentflow-kept-lines.ts"
 import { agentflowLayouts } from "./agentflow.ts"
 import { agentflowStatements, keepsNameTerminator } from "./agentflow-layout.ts"
+import { keepsLineBreakBefore, type AtomLayout } from "./atoms.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
+import { holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
+import { findNamespaceOpening } from "./class-layout.ts"
+import { followingOf } from "./accessibility-form.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
-import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
+import {
+  findMovedClosing,
+  readPrintedRunAfter,
+  statementStretchesOf,
+} from "./data-blocks.ts"
 import {
   erStatementLines,
   isErLineKept,
   findErTildeBreaks,
   separatorEndsTildeWord,
+  withoutTildeWords,
 } from "./er-kept-lines.ts"
+import { layoutErStatement } from "./er-layout.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
 import {
   findFlowchartKeptLines,
@@ -54,16 +68,25 @@ import {
   findRequirementKeptLines,
   isRequirementLineKept,
 } from "./requirement-kept-lines.ts"
+import { layoutRequirementStatement } from "./requirement-layout.ts"
 import { findSequenceKeptLines } from "./sequence-kept-lines.ts"
+import { layoutParticipantAt } from "./sequence.ts"
 import {
   classifySequenceStatement,
   sequenceStatements,
 } from "./sequence-statements.ts"
 import { findRespellings } from "./spelling.ts"
+import { findStateVerbatimLines } from "./state-kept-lines.ts"
+import {
+  findStatePrintedEnd,
+  isStateNameStatement,
+  layoutStateStatement,
+} from "./state-layout.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
   findDirectiveEndingAt,
+  findDirectiveRunStart,
   isHeldByComment,
   findDirectiveRangeStartingAt,
   findFirstIndex,
@@ -703,6 +726,34 @@ function staysIgnoredAlone(
   return ignoredSemicolonsIn(
     readSegments(source, holderStart, lineEndOf(source, semicolon)),
   ).includes(semicolon)
+}
+
+/**
+ * Whether a line break before `start` makes mermaid.js read a comment after it
+ * as an entity: a `;` that the line rule ignores on the written line, and reads
+ * once the text from `start` stands on a line of its own, ends `#name` where
+ * the `#` starts a comment, as in `style} as x:#59;` (common.md, `style` and
+ * `classDef` lines).
+ */
+export function readsCommentAsEntityFrom(
+  source: Source,
+  start: number,
+): boolean {
+  const end = lineEndOf(source, start)
+  const alone = ignoredSemicolonsIn(readSegments(source, start, end))
+  const comments = findTriviaBetween(source, start, end).filter(
+    (item) => item.type === "Comment",
+  )
+  return ignoredSemicolonsIn(
+    readSegments(source, lineStartOf(source, start), end),
+  ).some(
+    (semicolon) =>
+      semicolon > start &&
+      !alone.includes(semicolon) &&
+      comments.some((comment) =>
+        endsEntityName(source, semicolon, comment.range[0]),
+      ),
+  )
 }
 
 /**
@@ -1678,7 +1729,7 @@ export function isDroppedSemicolon(
       isDroppedBeforeSeparator(source, offset) ||
       (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
     ) ||
-    source.root.comments.some((comment) => comment.range[1] === offset) ||
+    followsComment(source, offset) ||
     followsLineSeparator(source, offset) ||
     separatesDirectionFromValue(source, offset) ||
     keepsStyleTerminatorBeforeComment(source, offset)
@@ -1696,6 +1747,16 @@ export function isDroppedSemicolon(
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
+}
+
+/** Whether a comment ends at `offset`. */
+function followsComment(source: Source, offset: number): boolean {
+  const { comments } = source.root
+  const index = findFirstIndex(
+    comments,
+    (comment) => comment.range[1] >= offset,
+  )
+  return comments[index]?.range[1] === offset
 }
 
 const accDescrBlocks = new WeakMap<Source, readonly Node[]>()
@@ -4676,7 +4737,8 @@ export function linesHoldKeptSemicolon(
  * (docs/compatibility.md, Line breaks after a directive). Undefined for every
  * other gap: a directive on a line of its own, a `%%` comment, a `;`, or a
  * U+2028 or a U+2029, which is printed as written (but see
- * `spaceSeparatorsBeforeJoins`). Undefined too where mermaid.js would not read
+ * `spaceSeparatorsBeforeJoins`, and `findLineFeedAfterDirectionSemicolon` for a
+ * `;` of a direction statement). Undefined too where mermaid.js would not read
  * the joined line the same (see `joinsIntoDirectionLine` and
  * `joinsTimelineComment`). `isBlank` says whether the character at `offset`,
  * beside the line feed and the directives, leaves the line joined;
@@ -4691,10 +4753,13 @@ export function findLineFeedAfterDirective(
     isAfterLineFeed,
   ) => isBlankBesideJoin(source, from, to, offset, isAfterLineFeed),
   dropsEmptyLinesBefore?: ReadonlySet<number>,
+  percentLines?: ReadonlySet<number>,
 ): number | undefined {
   let lineFeed: number | undefined
   let position = from
   const trivia = findTriviaBetween(source, from, to)
+  const afterSemicolon = findLineFeedAfterDirectionSemicolon(source, from, to)
+  if (afterSemicolon !== undefined) return afterSemicolon
   for (let index = 0; index <= trivia.length; index++) {
     const item = trivia.at(index)
     const itemStart = item?.range[0] ?? to
@@ -4721,10 +4786,65 @@ export function findLineFeedAfterDirective(
     position = item.range[1]
   }
   return lineFeed === undefined ||
-    joinsIntoDirectionLine(source, lineFeed) ||
+    joinsIntoDirectionLine(source, lineFeed, percentLines) ||
     joinsTimelineComment(source, lineFeed)
     ? undefined
     : lineFeed
+}
+
+/**
+ * The first line feed of a gap between `direction` and the value of a direction
+ * statement of a class, an ER, a requirement, or a state diagram, where closed
+ * directives on the line of `direction` are followed by a `;` that the line rule
+ * ignores. The layouts of these statements hold the rest of that line with
+ * `direction` where its line break stays (`keepFirstGapLineTails`), and the
+ * break alone would then be joined, so the gap is joined whole, as on one line
+ * (docs/class.md, Multi-line statements).
+ */
+export function findLineFeedAfterDirectionSemicolon(
+  source: Source,
+  from: number,
+  to: number,
+): number | undefined {
+  const trivia = findTriviaBetween(source, from, to)
+  const last = trivia.at(-1)
+  if (last === undefined || !trivia.every(isClosedDirective)) return undefined
+  const statement = nodesAt(source, from).find(
+    (node) =>
+      node.type === "ClassDirectionStatement" ||
+      node.type === "ErDirectionStatement" ||
+      node.type === "RequirementDirectionStatement" ||
+      node.type === "StateDirectionStatement",
+  )
+  if (statement === undefined) return undefined
+  const [gapStart, gapEnd] = directionValueGap(source, statement)
+  if (from < gapStart || to > gapEnd) return undefined
+  let lineFeed: number | undefined
+  let ignored = false
+  let position = from
+  for (const item of [...trivia, undefined]) {
+    for (let offset = position; offset < (item?.range[0] ?? to); offset++) {
+      const character = source.text[offset]
+      if (character === "\n") lineFeed ??= offset
+      else if (
+        lineFeed === undefined &&
+        offset >= last.range[1] &&
+        source.ignoredSemicolons.has(offset)
+      )
+        ignored = true
+      else if (
+        lineFeed === undefined
+          ? !isInlineWhitespace(character) && character !== "\r"
+          : !isWhitespace(character)
+      )
+        return undefined
+    }
+    if (item === undefined) break
+    // A directive after the line feed stands on a line of its own.
+    if (lineFeed !== undefined) return undefined
+    position = item.range[1]
+  }
+  return ignored ? lineFeed : undefined
 }
 
 /**
@@ -5064,6 +5184,21 @@ function withoutDroppedSemicolons(
   return segments.map((segment) => withoutOffsets(segment, dropped))
 }
 
+/**
+ * The segments of the text from `start` to `end` that a direction line is
+ * searched in: without the `;` that the line rule ignores, through which the
+ * lexer reads, so that a `direction` or a value that one of them splits is one.
+ */
+function readDirectionSegments(
+  source: Source,
+  start: number,
+  end: number,
+): ReadableSegment[] {
+  return readSegments(source, start, end).map((segment) =>
+    withoutOffsets(segment, source.ignoredSemicolons),
+  )
+}
+
 /** The characters of a line-rule segment, with their offsets in the source. */
 interface ReadableSegment {
   readonly text: string
@@ -5320,7 +5455,7 @@ interface DirectionLineRule {
 const directionStretchesBySource = new WeakMap<Source, Map<number, Range[]>>()
 
 /** A direction statement whose text before `direction` can start with `%%`. */
-type PercentDirectionStatement =
+export type PercentDirectionStatement =
   ErDirectionStatement | RequirementDirectionStatement | StateDirectionStatement
 
 /**
@@ -5354,7 +5489,7 @@ interface ReadPrinting {
  * subgraph where the direction would change without it (docs/er.md, Statements
  * one per line, docs/requirement.md, Statements one per line, and
  * docs/state.md, Statements one per line): the other direction statements give
- * its value neither as written nor as printed with spaces (`spacedDirection`).
+ * its value neither as written nor as printed (`directionWhereFree`).
  * The body of a composite state holds no such statement, since mermaid.js reads
  * a `%%` there as a comment before the direction line. Without a direction
  * statement the direction of the diagram is `TB`, and a subgraph has none. The
@@ -5403,25 +5538,12 @@ export function findPercentDirectionLines(
 
   /**
    * Whether a line of the printed statement would stay behind where its first
-   * line is a comment: a comment line stands in the statement, or a line break
-   * between `direction` and the value stays. A line break inside a directive
-   * leaves nothing behind, since mermaid.js removes the directive before the
-   * comment.
+   * line is a comment.
    */
   function isSplitByItsComment(direction: PercentDirectionStatement): boolean {
-    if (!startsWithPercents(source, direction)) return false
-    if (
-      findTriviaBetween(source, ...direction.range).some(
-        (item) => item.type === "Comment",
-      )
-    )
-      return true
-    const [keyword, value] = keywordAndValueOf(source, direction)
-    const from = keyword.range[1]
-    const to = value.range[0]
     return (
-      holdsLineBreakReadAsOne(source, from, to) &&
-      keepsLineBreakOf(source, direction.range, from, to)
+      startsWithPercents(source, direction) &&
+      isDirectionPrintedOverLines(source, direction)
     )
   }
 
@@ -5466,12 +5588,134 @@ export function findPercentDirectionLines(
       others === undefined
         ? [unset]
         : [
-            others.direction,
-            spacedDirection(source, others, printedWithoutLasts),
+            directionAsPrinted(source, others, printedWithoutLasts),
+            directionWhereFree(source, others, printedWithoutLasts),
           ]
     if (!given.includes(last.direction)) lines.push(lineOf(last))
   }
   return lines
+}
+
+/**
+ * Whether a direction statement is printed over several lines: a comment line
+ * stands in it, or a line break between `direction` and the value stays, on a
+ * line that is printed as written or where the printer of the statement keeps
+ * it. A line break inside a directive is none, since mermaid.js removes the
+ * directive before it reads the lines. One that only a `~` word keeps is not
+ * asked for, nor is one that stays for the value (`withDirectionBreaks`).
+ */
+export function isDirectionPrintedOverLines(
+  source: Source,
+  statement: PercentDirectionStatement,
+): boolean {
+  if (
+    findTriviaBetween(source, ...statement.range).some(
+      (item) => item.type === "Comment",
+    )
+  )
+    return true
+  const [from, to] = directionValueGap(source, statement)
+  // Which line breaks stay for a `~` word of an ER diagram depends on the kept
+  // lines, and those ask this.
+  const wordless = withoutTildeWords(source)
+  return (
+    holdsLineBreakReadAsOne(source, from, to) &&
+    (holdsLinePrintedAsWritten(source, statement) ||
+      keepsLineBreakBefore(
+        wordless,
+        layoutDirectionStatement(wordless, statement),
+        to,
+      ))
+  )
+}
+
+/**
+ * Whether one line would let the `direction` that ends the line of the value of
+ * a direction statement take a later line: that line starts with a value that
+ * the lexer tries no later than the value of the statement, so the direction
+ * line would end with it, and the text of that line with it (the specification
+ * of the class diagram, The direction line; ER and requirement diagrams read the
+ * same line).
+ */
+function takesLaterLine(
+  source: Source,
+  statement: PercentDirectionStatement | ClassDirectionStatement,
+): boolean {
+  const [, value] = keywordAndValueOf(source, statement)
+  const from = value.range[1]
+  const end = lineEndOf(source, from)
+  const { values, ignoresCase } = directionRuleOf(source)!
+  // Only the last `direction` before a U+2028 or a U+2029 can be followed by a
+  // value on a later line, and a direction line reaches no further back.
+  const [{ text, offsets }] = readDirectionSegments(source, from, end)
+  const read = ignoresCase ? toAsciiLowerCase(text) : text
+  const at = read.lastIndexOf("direction")
+  if (at === -1) return false
+  const taken = findDirectionValueEnd(
+    source,
+    offsets[at + "direction".length - 1] + 1,
+    {
+      ignoresCase,
+      values: values.slice(0, values.indexOf(statement.direction) + 1),
+    },
+  )
+  return taken !== undefined && taken > end
+}
+
+/**
+ * Whether a line of a direction statement is printed as written, whichever
+ * direction statements stay on their lines (see `findPercentDirectionLines`,
+ * which asks while it finds those). In ER and requirement diagrams only the
+ * lines whose end a `;` decides are read: finding the other lines that they
+ * print as written asks how the statements on them are printed, which asks
+ * this again.
+ */
+function holdsLinePrintedAsWritten(
+  source: Source,
+  statement: PercentDirectionStatement,
+): boolean {
+  const verbatim =
+    statement.type === "StateDirectionStatement"
+      ? findStateVerbatimLines(source)
+      : findLinesEndedBySemicolon(source)
+  const kept = completeKeptLines(source, {
+    joined: new Set(),
+    verbatim,
+    ownIndentation: new Set(),
+  })
+  return holdsVerbatimLine(source, kept, ...statement.range)
+}
+
+/**
+ * The layout by which the printer of the diagram prints the statement. It
+ * reads no kept line of the diagram: the kept lines ask this.
+ */
+function layoutDirectionStatement(
+  source: Source,
+  statement: PercentDirectionStatement,
+): AtomLayout {
+  const [, end] = statement.range
+  if (statement.type === "ErDirectionStatement")
+    return layoutErStatement(source, statement, end, false)
+  if (statement.type === "RequirementDirectionStatement")
+    return layoutRequirementStatement(source, statement, end)
+  // The body of a composite state holds no direction statement that starts
+  // with `%%`, so the statement is one of the diagram.
+  const { body } = source.root.body as StateDiagram
+  return layoutStateStatement(
+    source,
+    statement,
+    findStatePrintedEnd(source, statement),
+    isStateNameStatement(body[body.indexOf(statement) - 1] ?? null),
+    "",
+    false,
+  )
+}
+
+/** The text between the `direction` of a direction statement and its value. */
+export function directionValueGap(source: Source, statement: Node): Range {
+  const [keyword, value] = keywordAndValueOf(source, statement)
+  return [keyword.range[1], value.range[0]]
 }
 
 /** The `direction` of a direction statement, and its value. */
@@ -5516,8 +5760,135 @@ function holdsLineBreakReadAsOne(
 }
 
 /**
- * The value that mermaid.js takes from a direction statement that is printed
- * where its value need not stay (`lastDirections`): a space in place of the
+ * The value that mermaid.js takes from a direction statement that is not the
+ * last of its list, as it is printed: its line breaks are joined where nothing
+ * else keeps them (`withDirectionBreaks`), such as a stretch that is printed as
+ * written, which can start at a statement before it, or a `~` word of an ER
+ * diagram. Both depend on the kept lines, which ask this, so the lines are
+ * given.
+ */
+function directionAsPrinted(
+  source: Source,
+  statement: PercentDirectionStatement,
+  printed: () => ReadPrinting,
+): string {
+  const joined = directionOnOneLine(source, statement)
+  if (
+    joined === undefined ||
+    takesLaterLine(source, statement) ||
+    splitsDirectionOnOneLine(source, statement) ||
+    isDirectionPrintedOverLines(source, statement)
+  )
+    return statement.direction
+  const { kept, written } = printed()
+  const [from, to] = directionValueGap(source, statement)
+  return written().some(([start, end]) => start <= from && to <= end) ||
+    findErTildeBreaks(source, from, to, kept).length > 0
+    ? statement.direction
+    : joined
+}
+
+/**
+ * `directionAsPrinted` where the value need not stay: a U+2028 or U+2029 after
+ * it can be printed as a space then (`lastDirections`), and the lexer takes the
+ * first of the values that the space brings to it.
+ */
+function directionWhereFree(
+  source: Source,
+  statement: PercentDirectionStatement,
+  printed: () => ReadPrinting,
+): string {
+  const given = [
+    directionAsPrinted(source, statement, printed),
+    spacedDirection(source, statement, printed),
+  ]
+  return directionRuleOf(source)!.values.find((value) => given.includes(value))!
+}
+
+/**
+ * The value that mermaid.js would take from a direction statement whose value
+ * stands on a later line, if both were on one line: that of another `direction`
+ * on the line of the value, where the lexer tries it before the value that is
+ * written. `undefined` where the value stays the same.
+ */
+export function directionOnOneLine(
+  source: Source,
+  statement: PercentDirectionStatement | ClassDirectionStatement,
+): string | undefined {
+  const [, to] = directionValueGap(source, statement)
+  const { values } = directionRuleOf(source)!
+  return values
+    .slice(0, values.indexOf(statement.direction))
+    .find((value) =>
+      startsDirectionSegment(source, to, lineEndOf(source, to), [value]),
+    )
+}
+
+/**
+ * Whether a `;` that the line rule ignores splits the `direction` or the value
+ * of the direction line that one line would make of a direction statement: the
+ * lexer reads through the `;`, but the formatted text would be rejected (spec,
+ * known divergence ignored-semicolon-as-token-boundary). The lexer tries the
+ * values in order, each with its last `direction`, and the statement's own line
+ * holds no such `;`, so only what follows its value is searched.
+ */
+export function splitsDirectionOnOneLine(
+  source: Source,
+  statement: PercentDirectionStatement | ClassDirectionStatement,
+): boolean {
+  const [, written] = keywordAndValueOf(source, statement)
+  const from = written.range[1]
+  const { values, ignoresCase } = directionRuleOf(source)!
+  const [{ text, offsets }] = readDirectionSegments(
+    source,
+    from,
+    lineEndOf(source, from),
+  )
+  const read = ignoresCase ? toAsciiLowerCase(text) : text
+  const starts: number[] = []
+  for (
+    let at = read.indexOf("direction");
+    at !== -1;
+    at = read.indexOf("direction", at + 1)
+  )
+    starts.push(at)
+  for (const value of values.slice(
+    0,
+    values.indexOf(statement.direction) + 1,
+  )) {
+    for (const at of starts.toReversed()) {
+      const keywordEnd = offsets[at + "direction".length - 1] + 1
+      const end = findDirectionValueEnd(source, keywordEnd, {
+        ignoresCase,
+        values: [value],
+      })
+      if (end === undefined) continue
+      let start = skipRemoved(source, keywordEnd)
+      while (isWhitespace(source.text[start]))
+        start = skipRemoved(source, start + 1)
+      return (
+        holdsIgnoredSemicolon(source, offsets[at], keywordEnd) ||
+        holdsIgnoredSemicolon(source, start, end)
+      )
+    }
+  }
+  return false
+}
+
+/** Whether a `;` that the line rule ignores lies from `from` to `to`. */
+function holdsIgnoredSemicolon(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  for (let offset = from; offset < to; offset++)
+    if (source.ignoredSemicolons.has(offset)) return true
+  return false
+}
+
+/**
+ * The value that mermaid.js takes from a direction statement where a space is
+ * printed after its value (`lastDirections`): a space in place of the
  * U+2028 or U+2029 after the value lets a value that the lexer tries before it
  * take the line. In an ER or a requirement diagram the space is printed where
  * the printer prints the gap as spaces by all that it reads of the line, the
@@ -5563,11 +5934,12 @@ function spacedDirection(
 }
 
 /** Whether the text before `direction` starts with `%%` and no directive. */
-function startsWithPercents(
+export function startsWithPercents(
   source: Source,
   {
     textBefore,
   }:
+    | FlowchartDirectionStatement
     | ErDirectionStatement
     | RequirementDirectionStatement
     | StateDirectionStatement,
@@ -5577,7 +5949,7 @@ function startsWithPercents(
 }
 
 /** Whether a line that starts with `text` is a comment: `%%` and no directive. */
-function startsAsComment(text: string): boolean {
+export function startsAsComment(text: string): boolean {
   return text.startsWith("%%") && !text.startsWith("%%{")
 }
 
@@ -5774,7 +6146,7 @@ export function joinsIntoUnreadDirectionLine(
     findWrittenBreak(source, start, end),
     minOf([...keptBreaks].filter((at) => at > start)),
   )
-  for (const [index, segment] of readSegments(
+  for (const [index, segment] of readDirectionSegments(
     source,
     start,
     joinedEnd,
@@ -5807,14 +6179,18 @@ export function joinsIntoUnreadDirectionLine(
  * other line breaks of a statement too, such as the one after a `:` on a line
  * of its own, so every line of the statement is read (see
  * `findJoinableRange`), with the lines around that closed directives end. The
- * last of these lines ends at a description block whose follower moves to a
- * line of its own (see `findBreakAfterStatement`).
+ * last of these lines ends at a block whose follower moves to a line of its own
+ * (see `findBreakAfterStatement`).
  */
-function joinsIntoDirectionLine(source: Source, lineFeed: number): boolean {
+function joinsIntoDirectionLine(
+  source: Source,
+  lineFeed: number,
+  percentLines: ReadonlySet<number> | undefined,
+): boolean {
   const rule = directionLineRules.get(source.root.body.type)
   if (rule === undefined) return false
   const [from, to] = findJoinableRange(source, lineFeed)
-  const breaksAt = findBreakAfterStatement(source, lineFeed)
+  const breaksAt = findBreakAfterStatement(source, lineFeed, percentLines)
   let line = lineStartOf(source, from)
   while (line > 0 && endsWithClosedDirective(source, line - 1))
     line = lineStartOf(source, line - 1)
@@ -5859,25 +6235,42 @@ function findJoinableRange(source: Source, lineFeed: number): Range {
 }
 
 /**
- * Where the printer breaks the line after the statement at `offset`: at the end
- * of a description block that another statement follows on its line, and
- * nowhere (`Infinity`) otherwise. The statements stay together on a line that
- * holds a `;`, in a C4 diagram, and in a class diagram, where only an empty
- * block has a follower on its line. A follower that starts with `%%`, as
- * `%% direction TB`, stays too: on a line of its own it would be a comment.
+ * Where the printer breaks the line after the statement at `offset`: at the
+ * `}` of a description block, or of an ER attribute block, that another
+ * statement follows on its line, and nowhere (`Infinity`) otherwise. The
+ * statements stay together on a line that holds a `;`, in a C4 diagram, and in
+ * a class diagram, where only an empty block has a follower on its line. Text
+ * that starts with `%%` is a comment on a line of its own, so the rewriting of
+ * the blocks is asked whether it moves it (`followingOf`, which takes
+ * `percentLines`).
  */
-function findBreakAfterStatement(source: Source, offset: number): number {
-  const block = findHoldingStatement(source, offset)
+function findBreakAfterStatement(
+  source: Source,
+  offset: number,
+  percentLines: ReadonlySet<number> | undefined,
+): number {
+  const statement = findHoldingStatement(source, offset)
   if (
-    !block?.type.endsWith("AccDescrBlockStatement") ||
+    !(
+      statement?.type.endsWith("AccDescrBlockStatement") ||
+      statement?.type === "ErEntityStatement"
+    ) ||
+    source.text[statement.range[1] - 1] !== "}" ||
     source.root.body.type === "C4Diagram" ||
     source.root.body.type === "ClassDiagram" ||
-    findSemicolonLines(source).has(lineStartOf(source, block.range[1] - 1))
+    findSemicolonLines(source).has(lineStartOf(source, statement.range[1] - 1))
   )
     return Infinity
-  const [, end] = block.range
+  const [, end] = statement.range
   const follower = textRead(source, end, lineEndOf(source, end)).trim()
-  return follower === "" || startsAsComment(follower) ? Infinity : end
+  if (
+    follower === "" ||
+    (startsAsComment(follower) &&
+      followingOf(source, statement, undefined, undefined, percentLines) ===
+        undefined)
+  )
+    return Infinity
+  return end
 }
 
 /**
@@ -6074,10 +6467,11 @@ function directionRuleOf(source: Source): DirectionLineRule | undefined {
  * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
  * `to` makes a direction line of a line of an `accDescr` block: the gap stands
  * in the block, and a direction line follows `to` on the printed line with no
- * other such character between. The block is printed on an indented line, where
- * the lexer tries the direction line first, also in the diagram types whose
- * marks it reads before a direction line elsewhere. A line terminator before the
- * `{` stays, so a direction line that starts before it does not reach the gap.
+ * other such character between. On an indented line the lexer tries the
+ * direction line first, also in the diagram types whose marks it reads before a
+ * direction line elsewhere; a block that is printed at the first column is read
+ * before any direction line. A line terminator before the `{` stays, so a
+ * direction line that starts before it does not reach the gap.
  */
 export function joinsDescriptionIntoDirectionLine(
   source: Source,
@@ -6089,6 +6483,7 @@ export function joinsDescriptionIntoDirectionLine(
   const read = textRead(source, block.range[0], from)
   const brace = read.indexOf("{")
   if (brace !== -1 && holdsLineTerminator(read.slice(0, brace))) return false
+  if (printsBlockAtFirstColumn(source, block.range[0], false)) return false
   const [, end] = findPrintedLine(source, block, to)
   return startsDirectionSegment(source, to, end)
 }
@@ -6108,7 +6503,7 @@ export function startsDirectionSegment(
 ): boolean {
   const rule = directionRuleOf(source)
   if (rule === undefined) return false
-  const [segment] = readSegments(source, to, end)
+  const [segment] = readDirectionSegments(source, to, end)
   return segmentHoldsDirection(source, segment, {
     ...rule,
     values: values ?? rule.values,
@@ -6118,34 +6513,21 @@ export function startsDirectionSegment(
 const lastDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
- * The offsets of the direction statements of an ER or a requirement diagram
- * whose value the printed text must keep: in the diagram, and in each subgraph
- * of an ER diagram, the last one that stays a statement, since mermaid.js takes
- * its value (db-from-tree/er.md, Direction and Subgraphs;
+ * The offsets of the direction statements whose value the printed text must
+ * keep, asked for those of an ER and a requirement diagram: in the diagram, and
+ * in each subgraph of an ER diagram, the last one that stays a statement, since
+ * mermaid.js takes its value (db-from-tree/er.md, Direction and Subgraphs;
  * db-from-tree/requirement.md). Which statements become comment lines is decided
  * first (`findPercentDirectionLines`). Where the last statement becomes one and
  * has another value than the one found here, it was moved for the value that a
- * space gives the one found here (`spacedDirection`), which need not stay as
+ * space gives the one found here (`directionWhereFree`), which need not stay as
  * written then.
  */
 function lastDirections(source: Source): ReadonlySet<number> {
   const cached = lastDirectionsBySource.get(source)
   if (cached !== undefined) return cached
   const found = new Set<number>()
-  for (const node of findNodes(source.root.body, () => true)) {
-    if (
-      node.type !== "ErDiagram" &&
-      node.type !== "RequirementDiagram" &&
-      node.type !== "ErSubgraphStatement"
-    )
-      continue
-    const statements: readonly (ErStatement | RequirementStatement)[] =
-      node.body
-    const directions = statements.filter(
-      (statement) =>
-        statement.type === "ErDirectionStatement" ||
-        statement.type === "RequirementDirectionStatement",
-    )
+  for (const directions of directionLists(source)) {
     const kept = directions.findLast(
       (statement) => !isPrintedAsComment(source, statement),
     )
@@ -6158,14 +6540,50 @@ function lastDirections(source: Source): ReadonlySet<number> {
 }
 
 /**
+ * The direction statements of a class, an ER, or a requirement diagram, those
+ * of the diagram and those of each subgraph of an ER diagram apart: mermaid.js
+ * takes the last value of each.
+ */
+function directionLists(
+  source: Source,
+): readonly (readonly (
+  ClassDirectionStatement | ErDirectionStatement | RequirementDirectionStatement
+)[])[] {
+  return findNodes(source.root.body, () => true).flatMap((node) => {
+    if (
+      node.type !== "ClassDiagram" &&
+      node.type !== "ErDiagram" &&
+      node.type !== "RequirementDiagram" &&
+      node.type !== "ErSubgraphStatement"
+    )
+      return []
+    const statements: readonly (
+      ClassStatement | ErStatement | RequirementStatement
+    )[] = node.body
+    return [
+      statements.filter(
+        (statement) =>
+          statement.type === "ClassDirectionStatement" ||
+          statement.type === "ErDirectionStatement" ||
+          statement.type === "RequirementDirectionStatement",
+      ),
+    ]
+  })
+}
+
+/**
  * Whether the printer puts a direction statement on a line of its own where it
  * is a comment: its text before `direction` starts with `%%`, and its line is
- * not one that stays.
+ * not one that stays. In a class diagram no such line goes to a line of its own.
  */
 function isPrintedAsComment(
   source: Source,
-  statement: ErDirectionStatement | RequirementDirectionStatement,
+  statement:
+    | ClassDirectionStatement
+    | ErDirectionStatement
+    | RequirementDirectionStatement,
 ): boolean {
+  if (statement.type === "ClassDirectionStatement") return false
   const isLineKept =
     statement.type === "ErDirectionStatement"
       ? isErLineKept
@@ -6174,6 +6592,63 @@ function isPrintedAsComment(
     startsWithPercents(source, statement) &&
     !isLineKept(source, statement.range[0])
   )
+}
+
+/** The last direction statement of each list of a source, found once. */
+const directionListEndsBySource = new WeakMap<Source, ReadonlySet<Node>>()
+
+/**
+ * Whether the statement is the last direction statement of its list, whose value
+ * mermaid.js takes (see `directionLists`).
+ */
+function endsDirectionList(source: Source, statement: Node): boolean {
+  let ends = directionListEndsBySource.get(source)
+  if (ends === undefined) {
+    ends = new Set(directionLists(source).flatMap((list) => list.slice(-1)))
+    directionListEndsBySource.set(source, ends)
+  }
+  return ends.has(statement)
+}
+
+/**
+ * Whether the statement is a direction statement whose line breaks stay, since
+ * one line would let it take a later line (`takesLaterLine`), would split its
+ * direction line (`splitsDirectionOnOneLine`), or would give the diagram
+ * another direction (docs/class.md, Multi-line statements; docs/er.md
+ * and docs/requirement.md, Direction). Only the last statement of a list gives
+ * the direction. A statement that is printed as a comment takes nothing.
+ */
+export function keepsDirectionBreaks(
+  source: Source,
+  statement: ClassStatement | ErStatement | RequirementStatement,
+): boolean {
+  return (
+    (statement.type === "ClassDirectionStatement" ||
+      statement.type === "ErDirectionStatement" ||
+      statement.type === "RequirementDirectionStatement") &&
+    (takesLaterLine(source, statement) ||
+      splitsDirectionOnOneLine(source, statement) ||
+      (endsDirectionList(source, statement) &&
+        directionOnOneLine(source, statement) !== undefined)) &&
+    !isPrintedAsComment(source, statement)
+  )
+}
+
+/**
+ * The layout of a class, an ER, or a requirement statement as it is printed:
+ * `layout`, with the line breaks that `keepsDirectionBreaks` keeps. The
+ * functions that lay a statement out do not ask this, since the kept lines ask
+ * them (`layoutDirectionStatement`), and which statements are printed as comments
+ * depends on the kept lines.
+ */
+export function withDirectionBreaks(
+  source: Source,
+  statement: ClassStatement | ErStatement | RequirementStatement,
+  layout: AtomLayout,
+): AtomLayout {
+  return keepsDirectionBreaks(source, statement)
+    ? { ...layout, lineBreaks: "kept" }
+    : layout
 }
 
 /**
@@ -6194,9 +6669,10 @@ function staysBeforeValue(
   if (holdsLineBreakReadAsOne(source, from, to)) {
     return isGraph || keepsLineBreakOf(source, statement, from, to)
   }
-  // The value is a word, and a separator before a word stays on a direction line
-  // of an ER and a requirement diagram. An agentflow diagram, whose direction
-  // line the other separator rules do not read, can print one as a space.
+  // The value is a word. On a direction line of an ER and a requirement diagram,
+  // a separator before it stays where a `direction` follows later on the line.
+  // An agentflow diagram, whose direction line the other separator rules do not
+  // read, can print one as a space.
   return (
     includesLineSeparator(textRead(source, from, to)) &&
     !(isGraph && printsSeparatorGapAsSpaces(source, from, to))
@@ -6262,10 +6738,13 @@ function changesDirectionValue(
 
 /**
  * Whether a direction line keeps the gap from `from` to `to`, which a word
- * follows: the line of `to` holds one. A statement that follows an `accDescr`
- * block on its line moves away with the direction lines that it holds, so for a
- * gap of the block only the printed line counts. A state diagram prints a line
- * that keeps a U+2028 or U+2029 as written, so there the whole line counts.
+ * follows: the `direction` of one starts after the gap, so that a space there
+ * would give the line the text before the gap too. A direction line that
+ * starts before the gap reads a space as it reads the U+2028 or U+2029 there.
+ * A statement that follows an `accDescr` block on its line moves away with the
+ * direction lines that it holds, so for a gap of the block only the printed
+ * line counts. A state diagram prints a line that keeps a U+2028 or U+2029 as
+ * written, so there every direction line of the line counts.
  */
 function holdsDirectionLineBeforeWord(
   source: Source,
@@ -6279,7 +6758,9 @@ function holdsDirectionLineBeforeWord(
       ? undefined
       : findHoldingStatement(source, from)
   if (rule === undefined || !block?.type.endsWith("AccDescrBlockStatement"))
-    return directionStretchesOf(source, to).length > 0
+    return directionStretchesOf(source, to).some(
+      ([, direction]) => type === "StateDiagram" || direction >= to,
+    )
   return readSegments(source, ...findPrintedLine(source, block, to)).some(
     (segment) => segmentHoldsDirection(source, segment, rule),
   )
@@ -6305,6 +6786,51 @@ function findPrintedLine(source: Source, block: Node, offset: number): Range {
 }
 
 const stayingLinesBySource = new WeakMap<Source, KeptLines | null>()
+
+/**
+ * Where the printed line of `offset` starts in a sequence diagram; in another
+ * diagram, where the line of the source starts. Where the printer keeps the
+ * statements of the source line together (see `staysOnOneLine`), only a closing
+ * or a section keyword that leaves it starts another line (see
+ * `findPrintedLineCuts`). Elsewhere each statement, section keyword, and `end`
+ * starts one (see `statementStretchesOf`), whether or not a `;` stands before
+ * it. The directives right before a statement are printed on its line, and
+ * those right before a section keyword or an `end` on the line before. A `}` of
+ * a data block that goes from its row to a line of its own starts one too (see
+ * `findMovedClosing`).
+ */
+export function findPrintedStatementLineStart(
+  source: Source,
+  offset: number,
+): number {
+  const line = lineStartOf(source, offset)
+  if (source.root.body.type !== "SequenceDiagram") return line
+  const { blockIndentation } = source
+  const first =
+    (blockIndentation &&
+      findMovedClosing(
+        source,
+        offset,
+        {
+          ...blockIndentation,
+          kept: findSequenceKeptLines(source),
+          diagramStatements: sequenceStatements,
+        },
+        (at) => layoutParticipantAt(source, at),
+      )) ??
+    line
+  const starts = staysOnOneLine(source, line)
+    ? findPrintedLineCuts(source)
+    : statementStretchesOf(source, sequenceStatements).starts
+  const start = starts[findFirstIndex(starts, (at) => at > offset) - 1]
+  if (start === undefined || start <= first) return first
+  const isClosing = findLineBreakCandidates(source)
+    .get(line)
+    ?.some((token) => token.range[0] === start)
+  return isClosing
+    ? start
+    : Math.max(first, findDirectiveRunStart(source, start))
+}
 
 /**
  * Whether the diagram printer keeps the statements of the line that starts at
@@ -6433,6 +6959,23 @@ export function directionStretchesOf(source: Source, offset: number): Range[] {
   return stretches
 }
 
+/**
+ * Whether `offset` lies after the `{` that opens the body of a class namespace
+ * and before the end of that namespace. The lexer tries the direction line in
+ * the statement context only, and not in such a body (diagrams/class.md, The
+ * direction line).
+ */
+function startsInNamespaceBody(source: Source, offset: number): boolean {
+  return (
+    source.root.body.type === "ClassDiagram" &&
+    nodesAt(source, offset).some(
+      (node) =>
+        node.type === "ClassNamespaceStatement" &&
+        findNamespaceOpening(source, node).range[1] <= offset,
+    )
+  )
+}
+
 /** What `directionStretchesOf` looks up, for the line at `line`. */
 function findDirectionStretches(
   source: Source,
@@ -6442,6 +6985,7 @@ function findDirectionStretches(
   const stretches: Range[] = []
   const segments = readSegments(source, line, lineEndOf(source, line))
   for (const { text, offsets } of segments) {
+    if (startsInNamespaceBody(source, offsets[0])) continue
     const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
     let from = read.lastIndexOf("direction")
     while (from !== -1) {
@@ -6946,7 +7490,8 @@ function readsSegmentsForLineRule(
  *   after its value up to the end of the line, whatever they are (the
  *   specification of each diagram type, The direction line). Before a mark, only
  *   a `direction` that follows with no other separator between counts
- *   (`holdsDirectionLine`), before a word any direction line of the line. A
+ *   (`holdsDirectionLine`), before a word a direction line that
+ *   `holdsDirectionLineBeforeWord` finds. A
  *   gap of an `accDescr` block also stays where a direction line follows it
  *   with no other separator between (`joinsDescriptionIntoDirectionLine`), and
  *   so does a gap of a direction line where a direction line after it would

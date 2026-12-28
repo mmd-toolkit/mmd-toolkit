@@ -150,22 +150,29 @@ after `class`; and except on a line that a comment line joins, where the text up
 to the `{` stays as written, see
 [Multi-line statements](#multi-line-statements)), what follows the `{` on its
 line stays as written in a nonempty block, and the attributes after it and the
-`}` stand as those of any entity. An empty block over several lines ends the
-line with ` {}`, whatever stands after the `{` (spaces, a tab, a U+2028) or
-between the braces, but not where the `}` and the rest of the closing line would
-join the line of the `{` and be read otherwise, so that its lines stay apart.
-The line rule of mermaid.js (see
-[Semicolons](#semicolons-at-the-end-of-a-style-statement)) ignores the last `;`
-of a line that matches it, so in the joined line it can ignore another `;` than
-in the two lines: in `"style:#x"; B {`, a line break, and `} A["x;y"]`, it
-ignores the `;` after the string in the first line, and the `;` inside
-`A["x;y"]` in the joined line, which leaves the first one a separator that
-mermaid.js rejects. The lines join where the rule ignores the same `;` in both
-ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
+`}` stand as those of any entity. So they do where a line of the body stays as
+written, as `int a List~int~ b` does (see
+[Attribute spacing](#attribute-spacing)): only that line is kept. So they do too
+where a statement that holds no block follows the `}`: `1A {`, `int x`, and
+`} B[";"]` are printed `1A {`, `int x` one level deeper, and `} B[";"]` at the
+level of the entity. An empty block over several lines ends the line with ` {}`,
+whatever stands after the `{` (spaces, a tab, a U+2028) or between the braces,
+but not where the `}` and the rest of the closing line would join the line of
+the `{` and be read otherwise, so that its lines stay apart. The line rule of
+mermaid.js (see [Semicolons](#semicolons-at-the-end-of-a-style-statement))
+ignores the last `;` of a line that matches it, so in the joined line it can
+ignore another `;` than in the two lines: in `"style:#x"; B {`, a line break,
+and `} A["x;y"]`, it ignores the `;` after the string in the first line, and the
+`;` inside `A["x;y"]` in the joined line, which leaves the first one a separator
+that mermaid.js rejects. The lines join where the rule ignores the same `;` in
+both ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
 attribute block that stands before the `{` on its line, on a line that stays as
 written, keeps the lines apart too. A `~` in a name in quotes or in a directive
 does not, and the lines join: `A["x;~y"] B {`, a line break, and `}` are
-`A["x;~y"] B {}`. They stay apart too where `{}` would make a `~` word of an
+`A["x;~y"] B {}`. The lines stay apart too where a direction line after the `}`
+stays on that line, as `%% direction RL` does where it gives the direction: a
+direction line takes the whole line that it stands on, so the joined line would
+lose the entity. They stay apart too where `{}` would make a `~` word of an
 attribute before the block run on (see
 [Multi-line statements](#multi-line-statements)). Where the lines stay apart and
 only spaces, tabs, and line feeds stand between the braces, the statement is
@@ -190,12 +197,12 @@ or U+2029 after it, or the place where the line is read, and the whitespace
 after a `{` that ends its line, between the braces, and before a `}` on a later
 line is no part of any of them. `"style:#x"; B {`, U+2029, a line break, four
 spaces, and `} A["x;y"]` are printed with the `}` after the two spaces of the
-entity, and `1a B {`, two spaces, two line breaks, and `} A["x;y"]` are printed
-`1a B {`, a line break, and `} A["x;y"]` with the `}` there. A subgraph whose
-`end` line stays as written is printed as written as a whole, and its lines keep
-their written indentation, only the header standing at the indentation of the
-block: the same holds for the empty blocks in its body, at any depth, with the
-`}` at the written indentation of the line where the entity starts.
+entity, and `1a B {`, two spaces, two line breaks, and `}1b` are printed
+`1a B {`, a line break, and `}1b` with the `}` there. A subgraph whose `end`
+line stays as written is printed as written as a whole, and its lines keep their
+written indentation, only the header standing at the indentation of the block:
+the same holds for the empty blocks in its body, at any depth, with the `}` at
+the written indentation of the line where the entity starts.
 
 [test: an empty ER attribute block in a subgraph whose end line stays as
 written, with spaces after its opening brace, an empty line, and four spaces
@@ -235,7 +242,13 @@ attribute-blocks/written-line-empty-block-whitespace-only-line-dropped]
 [fixture:
 attribute-blocks/written-line-empty-block-tilde-whitespace-and-empty-line-dropped]
 [fixture:
-attribute-blocks/written-line-empty-block-in-subgraph-whitespace-dropped] [test:
+attribute-blocks/written-line-empty-block-in-subgraph-whitespace-dropped]
+[fixture:
+attribute-blocks/written-line-empty-block-before-a-kept-direction-line]
+[fixture:
+attribute-blocks/written-line-empty-block-with-a-name-and-a-class-before-a-kept-direction-line]
+[fixture:
+attribute-blocks/empty-block-joined-before-a-direction-line-that-moves] [test:
 an empty ER attribute block that stays over several lines with U+00A0 after its
 opening brace] [test: an empty ER attribute block that stays over several lines
 with U+2028 after its opening brace] [test: an empty ER attribute block that
@@ -263,7 +276,61 @@ lines with U+2028 after its opening brace, after a tilde in an attribute block]
 [test: an empty ER attribute block that stays over several lines with U+2029
 after its opening brace, after a tilde in an attribute block] [test: an empty ER
 attribute block that stays over several lines with U+2028 after its opening
-brace, after a tilde in an attribute block, in a subgraph]
+brace, after a tilde in an attribute block, in a subgraph] [fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute] [fixture:
+attribute-blocks/written-line-closing-brace-after-two-attributes] [fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-statement]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-an-ignored-semicolon]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-an-empty-description]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-replaced-percent-direction]
+[fixture: attribute-blocks/written-line-closing-brace-after-a-directive]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-of-the-opening-line]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-a-comment-line-and-an-attribute]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-empty-lines-and-attributes]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-at-the-end]
+[test: U+2028 between an attribute and the closing brace of a block on a
+number-name line, in an ER diagram] [test: U+2029 between an attribute and the
+closing brace of a block on a number-name line, in an ER diagram] [test: U+00A0
+between an attribute and the closing brace of a block on a number-name line, in
+an ER diagram] [test: U+2028 after the closing brace of a block on a number-name
+line, in an ER diagram] [fixture:
+attribute-blocks/written-line-block-with-a-kept-attribute] [fixture:
+attribute-blocks/block-with-a-kept-attribute-before-a-statement] [fixture:
+attribute-blocks/written-line-statement-after-the-closing-brace] [fixture:
+attribute-blocks/written-line-statement-after-a-closing-brace-after-an-attribute]
+[fixture:
+attribute-blocks/written-line-semicolon-in-a-comment-before-the-closing-brace]
+[fixture:
+attribute-blocks/written-line-percent-direction-after-the-closing-brace]
+[fixture: attribute-blocks/written-line-empty-block-before-a-statement]
+[fixture:
+attribute-blocks/written-line-block-after-a-description-block-before-a-statement]
+[fixture:
+attribute-blocks/written-line-block-that-opens-on-a-second-written-line]
+
+The statements that start on a line that stays as written are printed together
+with those on the later lines that they go on to. A later line inside a block or
+a subgraph, or one on which a block or a subgraph opens and none closes, is
+printed by it. A `{}` without attributes on one line counts as no block here, so
+`} D {} 1b B {` is such a line too. Where another of these later lines stays as
+written, as the line of a `}` can, all of these statements stay as written, also
+a block among them whose own `}` stands on no such line. So in `1A accDescr {`,
+`t`, `} X[";"] {`, `int y`, `} 1b B {`, `int x`, and `} C[";"]`, the line of the
+`}` of `X` stays as written, and `B` stays as written with it.
+
+[fixture:
+attribute-blocks/written-line-empty-block-on-the-opening-line-of-the-next-block]
+[fixture:
+attribute-blocks/written-line-closing-brace-on-the-opening-line-of-the-next-block]
+[fixture:
+attribute-blocks/written-line-block-before-a-statement-on-a-later-written-line]
 
 A block whose `}` stands on a line that stays as written, as in `A {`, a line
 break, and `}1b`, stays as written with that line when it holds attributes. An
@@ -273,16 +340,21 @@ empty block is printed as above.
 attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
 [fixture:
 attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-an-attribute-on-a-kept-line]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-attributes-with-tildes-kept]
 
 Apart from the spacing between the parts of an attribute, the attributes of a
 block whose `}` stands on such a line and a subgraph whose `end` stands on such
 a line are kept as written.
 
-A line that holds a `;` and stays as written for no other reason is formatted,
-and so is the line of a subgraph header that holds an empty description block
-and the line of an `accTitle` or `accDescr` whose text goes to the `:` and then
-holds `direction`, where that line or the line of the text holds a `;` or a
-`%%`; the statements of such a line stay together on it (see
+A line that holds a `;` outside closed directives that stays, and that no other
+rule keeps as written, is formatted, and so is the line of a subgraph header
+that holds an empty description block and the line of an `accTitle` or
+`accDescr` whose text goes to the `:` and then holds `direction`, where that
+line or the line of the text holds a `;` or a `%%`; the statements of such a
+line stay together on it (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A block on it
 is printed as a block. An attribute on the line of its `{` stays there where
 that line is one of these lines, after one space, also where the source has none
@@ -290,9 +362,9 @@ there, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 inside of braces on one line. The spaces and tabs after a `{` that ends its line
 are dropped. A block that holds attributes and is written on one line stays on
 one line, with one space before its `}` (`T {int a}` on such a line is
-`T { int a }`), except on a line that holds a `;`, where its `}` goes to a line
-of its own unless a statement follows it on the line or a `;` outside a
-directive stays after it (see
+`T { int a }`), except on a line that holds a `;` outside closed directives that
+stays, where its `}` goes to a line of its own unless a statement follows it on
+the line or a `;` outside a directive stays after it (see
 [Statements one per line](#statements-one-per-line)). The attributes do not stay
 on the line of the `{`, though, where printing them there would make a direction
 line of that line, which mermaid.js rejects: printing drops a U+2028 or a U+2029
@@ -305,6 +377,8 @@ attributes there.
 
 [fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
 statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
+[fixture:
+statements-one-per-line/dropped-style-semicolon-after-a-block-splits-line]
 [test: ER: keeps an attribute on the line of its `{` where U+2028 after a
 directive stays] [test: ER: keeps an attribute on the line of its `{` where
 U+2028 before a directive stays] [test: ER: keeps two attributes on the line of
@@ -583,10 +657,10 @@ attribute-spacing/directive-inside-kept] [fixture:
 attribute-spacing/comment-continuation-with-multiline-value] [fixture:
 attribute-spacing/directive-continuation-tabs]
 
-A `;` keeps the statements of its line together and stays where it is (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), but it does not
-keep the indentation of a continuation: the continuation of an attribute that
-holds a `;` in a string is aligned as any other.
+A `;` outside closed directives that stays keeps the statements of its line
+together (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)),
+but it does not keep the indentation of a continuation: the continuation of an
+attribute that holds a `;` in a string is aligned as any other.
 
 [fixture: attribute-spacing/semicolon-continuation-aligned]
 
@@ -1377,25 +1451,35 @@ A direction statement whose text before `direction` starts with `%%`, as the
 line, which mermaid.js removes. Such a statement stays on the line of the
 statement before it, and that line keeps its statements together, in two cases:
 where a comment line stands in it, or a line break between `direction` and the
-value stays, as beside a directive there, since what follows would stay behind
-where the first line is a comment, and where it is the last direction statement
-of a diagram or a subgraph and the direction would change without it. A line
-break inside a directive does not count for the first case, since mermaid.js
-removes the directive before the comment line. The direction does not change
-where the direction statement before it that stays a statement has the same
-value as written, or has it once a U+2028 or U+2029 after its value is printed
-as a space, where the other rules print it so; in the second case the space is
-printed (see [Direction](#direction)). Elsewhere this rule keeps nothing, and a
-statement that no other rule keeps goes to a line of its own, which draws the
-same. A direction statement on a line that a comment or a directive joins to
-another line stays there, and counts for that question. A direction statement
-that follows a description block that is printed with the `:` goes to a line of
-its own instead, and does not count for it. mermaid.js removes no comment line
-that starts with `%%{`, so a text that still starts so once its directives are
-removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
-way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
-written where `{}` would join the line with a direction line (see
-[Line separators](./sequence.md#line-separators)).
+value stays, as one that follows a directive there, directly or after spaces and
+tabs, since what follows would stay behind where the first line is a comment,
+and where it is the last direction statement of a diagram or a subgraph and the
+direction would change without it. A line break inside a directive does not
+count for the first case, since mermaid.js removes the directive before the
+comment line. A line break between `direction` and the value that does not stay
+is printed as a space, with the directives there as written, also where the
+statement goes to a line of its own. The direction does not change where the
+direction statement before it that stays a statement gives the same value as it
+is printed, or gives it once a U+2028 or U+2029 after its value is printed as a
+space, where the other rules print it so; in the second case the space is
+printed (see [Direction](#direction)). The line break between `direction` and
+the value of that statement counts as it is printed: it stays where another rule
+keeps it, as in text that is printed as written, for a `~` word, or beside a
+comment line (see [Multi-line statements](#multi-line-statements)), and where
+one line would take a later line or split its direction line (see
+[Direction](#direction)), and is joined in the other cases. Elsewhere this rule
+keeps nothing, and a statement that no other rule keeps goes to a line of its
+own, which draws the same. A direction statement on a line that a comment or a
+directive joins to another line stays there, and counts for that question. A
+direction statement that follows a description block that is printed with the
+`:` goes to a line of its own instead, and does not count for it. mermaid.js
+removes no comment line that starts with `%%{`, so a text that still starts so
+once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
+line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
+U+2029 is printed as written where `{}` would join the line with a direction
+line (see [Line separators](./sequence.md#line-separators)). A block that is
+printed at the first column is printed `{}` there too, since mermaid.js reads it
+before any direction line.
 
 [test: ER: keeps the second of two direction lines where the first block is
 written with the `:`] [test: ER: puts a direction line that starts with %%{ on a
@@ -1404,12 +1488,15 @@ splits on its line] [test: ER: puts a direction line on a line of its own where
 a line that a comment joins gives the same direction] [test: ER: keeps U+2028
 inside an empty description block before a direction line on its line] [test:
 ER: prints {} for an empty description block with U+2028 where the direction
-line leaves its line] [test: ER: keeps a direction line that starts with %% on
-the line of a description block] [test: ER: keeps a direction line that starts
-with %% after an attribute block] [test: ER: keeps a direction line that starts
-with %% after a name with U+2028] [test: ER: keeps a direction line that starts
-with %% on its line in a subgraph] [test: ER: puts a direction line that starts
-with %% on a line of its own where a later direction follows] [test: ER: puts a
+line leaves its line] [test: ER: prints {} for an empty description block with
+U+2028 at the first column before a title that holds a direction] [test: ER:
+keeps U+2028 inside an indented empty description block before a title that
+holds a direction] [test: ER: keeps a direction line that starts with %% on the
+line of a description block] [test: ER: keeps a direction line that starts with
+%% after an attribute block] [test: ER: keeps a direction line that starts with
+%% after a name with U+2028] [test: ER: keeps a direction line that starts with
+%% on its line in a subgraph] [test: ER: puts a direction line that starts with
+%% on a line of its own where a later direction follows] [test: ER: puts a
 direction line that starts with %% on a line of its own where it gives the
 direction that the diagram has] [test: ER: keeps a direction line with TB that
 starts with %% on its line in a subgraph] [test: ER: keeps a direction line over
@@ -1437,7 +1524,48 @@ where a comment in the block before keeps the line before] [test: ER: keeps a
 direction line that starts with %% where the line rule keeps the block before
 the line before] [test: ER: puts a direction line that starts with %% on a line
 of its own where an ignored `;` stands on a line before] [fixture:
-statements-one-per-line/percent-direction-directive-over-lines-split]
+statements-one-per-line/percent-direction-directive-over-lines-split] [fixture:
+statements-one-per-line/percent-direction-over-lines-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-after-an-attribute-block]
+[fixture:
+statements-one-per-line/percent-direction-after-an-attribute-block-with-a-directive-before-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-with-a-directive-before-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-with-a-directive-before-an-empty-block]
+[test: ER: finds the direction lines where a description with U+2028 follows an
+empty block with a directive] [fixture:
+statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
+[test: ER: prints the line break after a directive and U+2028 in a %% direction
+statement as a space, with the directive] [test: ER: moves a %% direction
+statement with a directive and U+2028 before its line break off the line of an
+empty attribute block] [fixture:
+statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-in-a-diagram-with-a-tilde-word]
+[fixture:
+statements-one-per-line/percent-direction-over-lines-after-a-tilde-word-on-a-line-with-a-semicolon-kept]
+[fixture:
+direction/value-on-a-line-with-tilde-attributes-before-a-percent-line-kept]
+[fixture:
+direction/value-on-a-line-with-tilde-attributes-before-a-percent-line-with-its-value-kept]
+[fixture: direction/value-in-text-printed-as-written-before-a-percent-line-kept]
+[fixture:
+direction/value-in-text-printed-as-written-before-a-percent-line-with-its-value-kept]
+[fixture: direction/value-after-a-comment-line-before-a-percent-line-kept]
+[fixture: direction/value-after-a-directive-before-a-percent-line-kept]
+[fixture: direction/value-that-a-tilde-word-keeps-before-a-percent-line-kept]
+[fixture:
+direction/value-that-a-tilde-word-keeps-before-a-percent-line-with-its-value-kept]
+[test: ER: keeps a direction line that starts with %% where the direction line
+before stands on a line that starts with U+2028] [test: ER: puts a direction
+line that starts with %% on a line of its own where it gives the value of a
+direction line on a line that starts with U+2028]
 
 ### Blank lines
 
@@ -2047,6 +2175,22 @@ under [Statements one per line](#statements-one-per-line).
 [fixture: subgraphs/end-on-the-line-of-a-statement] [fixture:
 subgraphs/end-case-kept] [fixture: subgraphs/entity-after-end]
 
+A subgraph whose header stands on a line that stays as written (see
+[Statements one per line](#statements-one-per-line)), as `1A subgraph s` does,
+is printed as any subgraph where its `end` stands on a line that does not stay
+as written and no other later line keeps it as written (see
+[Attribute blocks](#attribute-blocks)): the header stays on its line, and the
+body and `end` stand as those of any subgraph. A line that holds a `;` keeps its
+statements together there too.
+
+[fixture: subgraphs/written-line-end-after-a-statement] [fixture:
+subgraphs/written-line-end-after-a-block] [fixture:
+subgraphs/written-line-body-with-a-kept-attribute] [fixture:
+subgraphs/written-line-header-with-a-description-block] [fixture:
+subgraphs/written-line-end-on-a-line-with-a-semicolon] [fixture:
+subgraphs/written-line-subgraph-after-a-description-block-before-a-statement]
+[fixture: subgraphs/written-line-subgraph-that-opens-on-a-second-written-line]
+
 A subgraph without statements is printed with its `end` on the next line, the
 empty lines between the header and the `end` being dropped.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
@@ -2169,6 +2313,14 @@ direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
 [fixture: direction/case-bt-rl-kept]
 
+A U+2028 or U+2029 between `direction` and the value is printed as that one
+space too, as
+[section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
+whitespace character between two units, except where
+[Line separators](./sequence.md#line-separators) keeps it.
+
+[test: U+2028 between direction and its value in an ER diagram]
+
 A U+2028 or U+2029 in a direction line whose value is taken stays where the text
 after it, up to the next U+2028, U+2029, or line break, holds `direction` and
 then a value that mermaid.js tries before the value of the line, also where the
@@ -2242,12 +2394,146 @@ direction line after a directive that holds a line break before its value, in an
 ER diagram] [test: U+2029 in a direction line after a line break that a
 semicolon keeps before its value, in an ER diagram]
 
-A value written on a later line is printed after `direction` on one line. Rules
-1 to 3 give that line break no form, and
+A value written on a later line is printed after `direction` on one line, save
+where one line would give another direction, let the statement take a later
+line, or split its direction line, as said below. Rules 1 to 3 give that line
+break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: direction/value-on-next-line-joined] [corpus fixture:
 er/lex-direction-value-next-line]
+
+Where closed directives stand between `direction` and a `;` that the line rule
+ignores, the line breaks after the `;` are joined too, as a space is:
+`style:#a direction %%{x}%%;`, a line break, and `LR` is printed
+`style:#a direction %%{x}%%; LR`, as the statement is when written with a space
+there. A U+00A0 before the line break, and a U+2028, a U+2029, or a U+00A0 in
+the indentation of the value, go with the line break, while a U+2028 or a U+2029
+before it keeps the text as written. Where the `;` stands before the directives,
+they end the line, and the line break stays.
+
+[fixture: direction/value-after-a-directive-and-an-ignored-semicolon-joined]
+[fixture:
+direction/value-after-a-touching-directive-and-an-ignored-semicolon-joined]
+[fixture: direction/value-after-two-directives-and-an-ignored-semicolon-joined]
+[fixture:
+direction/value-after-a-directive-an-ignored-semicolon-and-an-empty-line-joined]
+[fixture:
+direction/value-after-a-directive-an-ignored-semicolon-and-a-comment-line-kept]
+[fixture:
+direction/value-after-a-directive-an-ignored-semicolon-and-a-directive-that-starts-its-line-kept]
+[fixture: direction/value-after-an-ignored-semicolon-and-a-directive-kept]
+[test: U+2028 in the indentation of the value after a directive and an ignored
+`;`, in an ER diagram] [test: U+2029 in the indentation of the value after a
+directive and an ignored `;`, in an ER diagram] [test: U+00A0 in the indentation
+of the value after a directive and an ignored `;`, in an ER diagram] [test:
+U+00A0 before the line break after a directive and an ignored `;` of a direction
+line, in an ER diagram] [test: U+2028 before the line break after a directive
+and an ignored `;` of a direction line, in an ER diagram] [test: U+2029 before
+the line break after a directive and an ignored `;` of a direction line, in an
+ER diagram]
+
+The line breaks between `direction` and the value stay where one line would give
+another direction: where the text from the value up to the next U+2028, U+2029,
+or line break holds `direction` and then a value that mermaid.js tries before
+the value of the line, also where the whitespace between the two holds a line
+break, a U+2028, or a U+2029. Directives and a `;` that the line rule ignores
+are left out. The lines that stay take the usual continuation indentation,
+without spaces or tabs at their ends. So `direction`, a line break, and
+`LR direction TB` is printed on two lines, since `direction LR direction TB`
+gives the direction `TB`, while `TB direction LR` on the later line is joined.
+
+[fixture: direction/value-before-one-tried-first-kept] [fixture:
+direction/value-before-one-tried-later-joined] [fixture:
+direction/values-before-ones-tried-first-in-subgraphs-kept] [fixture:
+direction/values-before-ones-tried-later-in-subgraphs-joined] [fixture:
+direction/value-before-one-tried-first-on-a-later-line-kept] [fixture:
+direction/value-before-one-tried-first-after-an-empty-line-kept] [fixture:
+direction/value-before-one-tried-first-with-a-directive-kept] [fixture:
+direction/value-before-one-tried-first-with-a-semicolon-kept] [fixture:
+direction/value-before-one-tried-first-after-a-description-block-kept] [fixture:
+direction/percent-value-before-one-tried-first-after-an-attribute-block-kept]
+[test: U+2028 after the value on a later line, before a `direction` with a value
+that is tried first, in an ER diagram] [test: U+2029 past a `direction` with a
+value that is tried first on the line of the value, in an ER diagram] [fixture:
+direction/value-before-a-split-one-tried-first-kept]
+
+They are not kept for the direction where the line does not give it: where
+another direction line follows among the statements of the diagram, or of the
+subgraph that holds it, and where the line starts with `%%` and is printed as a
+comment. The last direction line gives the direction, also one that starts with
+`%%`: it stays on its line where the direction would change without it (see
+[Statements one per line](#statements-one-per-line)).
+
+[fixture: direction/value-that-a-later-direction-follows-joined] [fixture:
+direction/value-before-a-percent-line-with-its-value-joined] [fixture:
+direction/value-before-a-percent-line-with-the-joined-value-joined] [fixture:
+direction/value-before-a-percent-line-with-a-third-value-joined] [fixture:
+direction/value-before-a-percent-line-on-a-semicolon-line-joined] [fixture:
+direction/percent-value-before-one-tried-first-that-is-a-comment-joined]
+[fixture:
+direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
+
+The line breaks between `direction` and the value also stay where one line would
+let a `direction` on the line of the value take a later line: where only
+whitespace and comment lines stand between that `direction` and a value on a
+later line that is, in any case, the value of the statement or one that
+mermaid.js tries before it, and no U+2028 or U+2029 stands between the value of
+the statement and that `direction`. Directives and a `;` that the line rule
+ignores are left out. On one line, mermaid.js would read the value on the later
+line as the direction, together with the rest of its line, so what that line
+states would be lost or the direction would change. This holds for every
+direction statement, also one that is not the last. A line that starts with `%%`
+and is printed as a comment takes no later line, so it is joined. So
+`direction`, a line break, `LR direction`, a line break, and a relationship that
+starts with `LR` keeps its line breaks, while `TB direction` in the place of
+`LR direction` is joined, since mermaid.js tries `TB` first.
+
+[fixture: direction/value-before-a-later-line-with-the-same-value-kept]
+[fixture:
+direction/value-before-a-later-line-with-the-same-value-in-lower-case-kept]
+[fixture:
+direction/value-before-a-later-line-with-one-tried-first-that-a-direction-follows-kept]
+[fixture: direction/value-before-a-later-line-with-one-tried-later-joined]
+[fixture: direction/value-before-the-same-value-after-an-empty-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-comment-line-kept]
+[fixture: direction/value-before-the-same-value-after-a-directive-line-kept]
+[fixture: direction/value-before-the-same-value-after-an-ignored-semicolon-kept]
+[fixture:
+direction/value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture:
+direction/value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
+[fixture:
+direction/value-before-text-and-a-later-line-with-the-same-value-joined]
+[fixture: direction/value-before-a-direction-at-the-end-of-the-text-joined]
+[fixture: direction/percent-value-before-a-later-line-with-the-same-value-kept]
+[fixture:
+direction/percent-value-before-a-later-line-with-the-same-value-that-is-a-comment-joined]
+[test: U+2028 past the `direction` that ends the line of the value, before a
+later line with that value, in an ER diagram] [test: U+2029 past the `direction`
+that ends the line of the value, before a later line with that value, in an ER
+diagram] [test: U+2028 before the `direction` that ends the line of the value,
+before a later line with that value, in an ER diagram] [test: U+2029 before the
+`direction` that ends the line of the value, before a later line with that
+value, in an ER diagram]
+
+The line breaks between `direction` and the value also stay where one line would
+split its `direction` or its value by a `;` that the line rule ignores, as
+`direc;tion` is split in a line that holds `style:#a`. mermaid.js reads through
+that `;`, but the formatter reads such a line as a syntax error, so the
+formatted text could not be formatted again. This holds for every direction
+statement. So `direction`, a line break, and `LR style:#a direc;tion LR` keeps
+its line breaks, while `TB style:#a direc;tion LR` on the later line is joined,
+since mermaid.js takes `TB` first, and so is
+`LR style:#a direc;tion LR direction LR`, since mermaid.js takes the last
+`direction` of the line.
+
+[fixture: direction/value-before-a-split-same-one-kept] [fixture:
+direction/value-before-the-same-one-with-a-split-value-kept] [fixture:
+direction/value-before-a-split-one-before-a-later-direction-statement-kept]
+[fixture: direction/value-before-a-split-one-tried-later-joined] [fixture:
+direction/value-before-a-split-one-before-a-whole-one-joined] [fixture:
+direction/percent-value-before-a-split-one-kept]
 
 A direction line with a comment, or a directive that starts a line, keeps its
 line breaks and indents structural continuations one level deeper, as
@@ -3285,12 +3571,12 @@ its name of an ER diagram: the gap stays as written] [test: U+2029 and a
 directive with a space after it in the gap between the type and the name of an
 ER attribute]
 
-A directive that is not closed is kept as written, with the text that goes on
-its line. Only the whitespace that it takes after a word argument at the end of
-a line is left out. An argument that starts with a word character ends with that
-word, also on the next line, and the directive takes the whitespace after it,
-line breaks included, so the text after it goes on the line of the directive
-(see
+A directive that is not closed is kept as written, and so is the text that goes
+on its line where that line opens no block. Only the whitespace that it takes
+after a word argument at the end of a line is left out. An argument that starts
+with a word character ends with that word, also on the next line, and the
+directive takes the whitespace after it, line breaks included, so the text after
+it goes on the line of the directive (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `A`, `%%{x`, `B`, and `C` give the entities `A` and `C`. Any other argument, as
 in `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
@@ -4211,6 +4497,12 @@ multi-line-statements/accessibility-text-joined] [fixture:
 multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/style-over-lines-joined]
 
+The line breaks between `direction` and the value stay where one line would give
+another direction, let the statement take a later line, or split its direction
+line (see [Direction](#direction)).
+
+[fixture: direction/value-before-one-tried-first-kept]
+
 A line break also stays where a `~` word of an attribute block would run on over
 it. mermaid.js reads such a word through the last `~` before a line break,
 U+2028, or U+2029, spaces included, so in
@@ -4839,9 +5131,9 @@ U+2028 before the comment of an ER attribute] [test: U+2028 before the colon of
 an accTitle line of an ER diagram with direction and a value] [test: U+2028
 before the comment of an ER attribute that holds direction and a value] [test:
 U+2028 inside an entity name] [test: U+2029 inside a role name] [test: U+2028
-before the colon of a role] [test: U+2028 between direction and its value]
-[test: U+2028 in the text after a direction] [test: U+2028 inside an attribute
-name] [test: ER: a U+2028 inside the name of an entity]
+before the colon of a role] [test: U+2028 in the text after a direction] [test:
+U+2028 inside an attribute name] [test: ER: a U+2028 inside the name of an
+entity]
 
 Whitespace that holds U+2028 or U+2029 is also kept where it ends a `~` word of
 an attribute block that would run on where a space, or nothing, stood in its

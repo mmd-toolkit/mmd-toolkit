@@ -665,6 +665,10 @@ empty string after click]
   閉じていないディレクティブがある形。
   このディレクティブは後ろのテキストを、テキストの終わりまでか、
   後の行の単語まで取り込むので、この決まりでは隣のものを動かしません。
+  名前が見出しを終えるときは、
+  名前の本文とそのディレクティブの間に `;` がなければ、
+  間のスペースとタブは書かれたままにします。
+  `connector X  %%{y` がその例です。
 
 [fixture: names-and-headings/name-heading-line-break-before-text-touches]
 [fixture: names-and-headings/name-heading-semicolon-in-name-touches-title]
@@ -679,6 +683,18 @@ empty string after click]
 [fixture: names-and-headings/name-heading-click-id-line-break-dropped-at-end-directive]
 [fixture: names-and-headings/name-heading-click-id-line-break-kept-before-statement]
 [fixture: names-and-headings/name-heading-click-id-line-break-kept-before-comment]
+[test: agentflow: a quoted connector name before an unclosed directive]
+[test: agentflow: spaces and a tab before an unclosed directive at the end of the text]
+[test: agentflow: a flow name before an unclosed directive that holds a semicolon]
+[test: agentflow: a name of two words before an unclosed directive]
+[test: agentflow: a closed and an unclosed directive after a name]
+[test: agentflow: a quoted name between a closed and an unclosed directive]
+[test: agentflow: an unclosed directive with a word argument after a name at the end of the text]
+[test: agentflow: an ignored semicolon before an unclosed directive after a name]
+[test: agentflow: a directive over two lines before an unclosed directive after a name]
+[test: agentflow: a tab before an unclosed directive on a line that ends with CRLF]
+[test: agentflow: U+2028 before the spaces before an unclosed directive after a name]
+[test: agentflow: an empty string in a name before an unclosed directive]
 
 名前を終わらせるディレクティブや、
 名前とタイトルやデータブロックの間のディレクティブは、
@@ -750,6 +766,7 @@ Prettier は、
 末尾の空白も同じように落とします。
 `flow F` の後ろに空白が 2 つあれば `flow F` と印字し、
 `flow F ;` の後ろに行が続いて `;` が改行になる場合も同じです。
+閉じていないディレクティブの前では、上で述べたとおり残します。
 ディレクティブを含む名前、複数の部分からなる名前、空白だけの名前には、
 上の規則が当てはまります。
 名前に接する `%%` は名前の一部でコメントではないので、
@@ -977,12 +994,21 @@ name that holds a directive]
 mermaid.js がディレクティブの後の空白を、名前の空白として読むためです。
 `flow Front end%%{x}%%%% c` は変えません。
 ブロックを閉じる `end` の後では、そこでもコメントの前に空白を置きます。
-そのような名前の後でプリンタが落とす `;` と、その周りの空白は、
-どんな文字でも同じに扱うので、`flow Front end ;  %% c` は、
+そのような名前の後でプリンタが落とす `;` は、その前のスペースとタブ、
+その後の空白（どんな文字でも）と一緒に落とすので、`flow Front end ;  %% c` は、
 `;` のないテキストと同じく、すぐに `flow Front end%% c` と印字し、
 2 回目の整形は何も変えません。
 プリンタが落とす `;` の連なり、
 たとえば `connector Front end ; ;  %% c` も同じです。
+複数の部分からなる名前は、キーワードの後のスペースとタブを残します。
+`connector "" I end  %% c` は変えず、
+`connector "" I end  ;%% c` も同じ形に印字し、`;` の後に空白があれば、
+コメントの前に `;` の分のスペースを 1 つ置きます。
+このようなキーワードで終わるどの名前でも、キーワードの後の、スペース、タブ、
+改行、U+2028、U+2029 のどれでもない空白文字（U+00A0 など）は残し、
+そこからコメントまでの `;` とスペースとタブを、スペース 1 つにします。
+`connector I end`、U+00A0、`;%% c` は、`connector I end`、U+00A0、スペース、
+`%% c` と印字します。
 プリンタが残す `;` は名前に付けたまま残します。
 残すのは、コメントの末尾にある、行の規則が無視する `;` が後ろに続く場合と、
 ディレクティブが後ろに続く場合です。
@@ -1053,6 +1079,11 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-quoted-click-id-semicolon-comment]
 [test: agentflow: end and a directive in a name of several parts]
+[test: agentflow: spaces after end in a name of several parts]
+[test: agentflow: spaces around a semicolon after end in a name of several parts]
+[test: agentflow: a semicolon after global in a flow name of several parts]
+[test: agentflow: a no-break space before the semicolon after end]
+[test: agentflow: a no-break space before the semicolon after end in a name of several parts]
 [fixture: names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-number-semicolon-comment]
@@ -1109,9 +1140,15 @@ id の連なりの中（`Front-end`、`Front9end`、
 `A[style:#x]-->direction; connector I %%{x}%% end  ;` の後に空白が 2 つ続くと、
 `A[style:#x] --> direction; connector I %%{x}%% end;` と印字します。
 このような名前の後で、書かれたまま文を区切る `;` を落とすときは、
-その前のスペースとタブを残し、
-後にコメントがあれば `;` の分のスペースを 1 つ置きます。
-`connector I %%{x}%% end  ;%% c` は `connector I %%{x}%% end   %% c` と印字し、
+その前のスペースとタブを残します。
+ディレクティブがキーワードから離れていて、そのスペースとタブとコメントの間に、
+整形ツールが落とす `;` しかなければ、`;` のない文の印字と同じに、
+コメントを直後に置きます。
+`connector I %%{x}%% end  ;%% c` は `connector I %%{x}%% end  %% c`
+と印字します。
+`;` の後に空白があれば、コメントの前に `;` の分のスペースを 1 つ置きます。
+`connector I %%{x}%% end;  %% c` は `connector I %%{x}%% end %% c`
+と印字します。
 行末の `connector I %%{x}%% end  ;` は 2 つのスペースを残します。
 このような名前が 1 つの部分のときは、行の規則が無視していて、
 印字する行では読まれる `;` を、後ろにスペースかタブがあれば、
@@ -1120,13 +1157,40 @@ id の連なりの中（`Front-end`、`Front9end`、
 次の行が `B` なら、`connector I %%{x}%% end` と印字します。
 書かれたまま印字する文は、その `;` を残します。
 次の行が `end;C[style:#z];;` のときの `flow I %%{x}%% end  ;  ` がその例です。
-ディレクティブがキーワードに接する名前では、落とす `;` の後のコメントと、
-キーワードに接するコメントの前に、スペースを 1 つ置きます。
+ディレクティブとキーワードの間に数字か文字列しかない `%%{x}%%9end`
+のような場合も、ディレクティブはキーワードに接します。
+部分が 1 つの名前でディレクティブがキーワードに接するときは、
+落とす `;` の後のコメントと、キーワードに接するコメントの前に、
+スペースを 1 つ置きます。
 `connector I %%{x}%%end ;  %% c` と `connector I %%{x}%%end%% c` は
 `connector I %%{x}%%end %% c` と印字します。
 行末では、その `;` の前のスペースも `;` と一緒に落とします。
+複数の部分からなる名前でディレクティブがキーワードに接するときは、
+名前のスペースとタブを残し、
+落とす `;` の分のスペースをコメントの前に 1 つ足します。
+`connector I "" %%{x}%%end  ;%% c` は `connector I "" %%{x}%%end   %% c`
+と印字します。
+そのような名前のキーワードに接するコメントの前にも、スペースを 1 つ置くので、
+`connector I "" %%{x}%%end%% c` は `connector I "" %%{x}%%end %% c`
+と印字します。
+閉じていないディレクティブを取り除くと、語がその前の id につながる場合は、
+その語はキーワードではないので、ここまでの決まりは当たりません。
+`connector I%%{x: a end;%% c` は `connector I%%{x: a end %% c` と印字します。
 
 [test: agentflow: an ignored semicolon after a name in a flow statement printed as written]
+[test: agentflow: a comment touching the semicolon after a directive and end]
+[test: agentflow: spaces after the semicolon after a directive and end]
+[test: agentflow: a tab before two semicolons after a directive and end]
+[test: agentflow: an unclosed directive before end in a name of one part]
+[test: agentflow: an unclosed directive before end in a name of several parts]
+[test: agentflow: a directive and end before an empty statement in a flow]
+[test: agentflow: spaces around the semicolon after a directive and end]
+[test: agentflow: a directive touching end in a name of several parts]
+[test: agentflow: a comment touching end that a directive touches in a name of several parts]
+[test: agentflow: a number between a directive and end]
+[test: agentflow: an unclosed directive joins end to a connector id]
+[test: agentflow: CRLF after a comment that follows a directive and end]
+[test: agentflow: a no-break space before the semicolon after a directive and end]
 [test: agentflow: a directive between I and end, a semicolon and a comment]
 [test: agentflow: a directive between I and global in a flow name]
 [test: agentflow: an empty string and a directive before end in a name]
@@ -1222,7 +1286,7 @@ connector の見出しも、flow の中の flow も同じです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`;` の後にコメントが続くとき、または何も続かないときは、ほかの名前の後と同じく、
+`;` の後にコメントが続くとき、または何も続かないときは、
 `;` とその前の空白を落とします。
 `flow Front#fin ;  %% c` は `flow Front#fin %% c` と印字します。
 文末のセミコロンは、[flowchart](./flowchart.ja.md#セミコロン)と同じく、
@@ -1488,7 +1552,7 @@ flowchart は同じ隙間に空白を 1 つ印字します。
 どの `linkStyle` でも最初のスタイルを始める `stroke:` の前では、残します。
 数える版はすべて、`linkStyle 0  fill:red` を空白 1 つの形と違う図に描き、
 `linkStyle 0  stroke:red` は、
-見た目が `handDrawn` のときに違う図に描くからです（詳しくは
+テキストが見た目を `handDrawn` にするときに違う図に描くからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
@@ -1697,7 +1761,7 @@ mermaid.js は先頭だけを読むので、`fill-opacity` も含みます。
 
 番号か `default` を指定した `linkStyle` では、`stroke:` で始まるスタイルも、
 前に空白があるかないかを保ちます。
-look が `handDrawn` のとき、その前に空白を足すと、
+テキストが look を `handDrawn` にするとき、その前に空白を足すと、
 対象にするどの版でも SVG が変わるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
@@ -1899,14 +1963,15 @@ agentflow-beta TB
 矢印や辺IDの横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 Dbの上限を超えるものも含め、ダッシュとドットの数を保ちます。
-上限未満では、矢印を短くしても長くしても、配置 `dagre` で図が変わります。
-（`A---->B` を `A --> B` にする場合）。
-上限を超える矢印も短くしません。
-`A ----------------> B` を、例が書く形の `A --> B` にすると、
-その配置で別の図になります。
+テキストが `layout: dagre` を設定するときは、
+上限未満の矢印を短くしても長くしても図が変わります（`A---->B` を `A --> B`
+にする場合）。
+そのテキストでは、上限を超える矢印も短くしません。
+`A ----------------> B` を、例が書く形の `A --> B` にすると、別の図になります。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
+これを設定しないテキストでも、数は書かれたまま保ちます。
 agentflowの矢印は`-->`、`--x`、`-.-`とその延長形だけです。
 参照辺の長さはドット数です。
 後続のxは頂点の文字になり、未対応の矢印を補いません。
@@ -3825,6 +3890,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 agentflowではセミコロンや説明の閉じ記号の後も実コメントです。
 その直前の通常の区切りセミコロンは、[Semicolons](#semicolons)のとおり落とし、
 コメントは、規則 1 が与える空白 1 つの後に置きます。
+ただし、
+名前が空白を取る所は除きます（[Names and headings](#names-and-headings)
+を参照）。
 通常サイズのコメントはLS/PSを通ってLFかEOFまで続きます。
 開始済みのID内の%%はIDの文字です。
 ラベル側の空白はラベルの節に従います。
@@ -4029,15 +4097,38 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 [方向](./flowchart.ja.md#方向)の `TD` と、
 [字下げ](./flowchart.ja.md#字下げ)の例外と同じ理由です。
 `direction` の文の `TD` は、いちばん外側の段でも `TB` と印字します。
-外とつながらない `flow` の中に、何段目であっても、
-自分の `direction` の文がなく、メンバーがあり、
-外とつながらない `flow` があるとき、外側の `flow` の `TD` は残します。
-対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
+外とつながらない `flow` の中に、何段目であっても、自分の向きがなく、
+メンバーがあり、外とつながらない `flow` があるとき、
+外側の `flow` に向きを与える文の `TD` は残します。
+同じ id の全部の `flow` の、最後の `direction` の文です。
+テキストが `layout: dagre` を設定するとき、その文の `TD` と `TB` では、
+対象にする版のすべてが内側を違って並べます。
+外側のほかの `TD` は `TB` と印字します。
 `flow` が外につながるかは、[向き](./flowchart.ja.md#方向)の subgraph と同じで、
 `flow` の id と、その中の node との接続も、
 その `flow` を外につなぐものとして数えます。
+subgraph と違い、`flow` に自分の向きがないのは、
+同じ id を持つどの `flow` にも `direction` の文がないときだけです。
+mermaid.js は後の `flow` の向きも取るからです。
 
 [fixture: direction/statement-td-holding-flow-linked-to-its-id]
+[fixture: direction/statement-td-holding-flow-with-a-later-direction]
+[fixture: direction/statement-td-before-another-in-the-outer-flow]
+[fixture: direction/statement-td-before-a-later-flow-with-the-outer-id]
+[fixture: direction/statement-td-in-a-later-flow-with-the-outer-id-kept]
+
+`flow` のメンバーは、仕様が定めるものです。
+`accTitle` と `accDescr` の文の値もそれに入ります。
+図に node `A` があるとき、`flow` の中の `accTitle: A` は、
+文 `A` と同じようにその node を `flow` に与え、`global` の中では、
+その node をすべての `flow` から外します。
+図の何も指さない値は、図に何も加えません。
+
+[fixture: direction/statement-td-holding-flow-with-title-member] [fixture:
+direction/statement-td-holding-flow-with-description-member] [fixture:
+direction/statement-td-holding-flow-with-description-block-member] [fixture:
+direction/statement-td-holding-flow-with-title-naming-no-node] [fixture:
+direction/statement-td-member-released-by-global-title]
 
 字下げでは、アクセシビリティより先に方向文を読めます。
 詳しくは
@@ -5320,7 +5411,8 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 1 行目が取り除かれると、空の行になるからです。
 1 行目が閉じていない指令で終わるときは、その指令が改行も取り除くので、
 2 行は 1 つの行になります。
-その行は、始まりを除いて書かれたままに印字します。
+その行は、`flow` も `global` も開かなければ、
+始まりを除いて書かれたままに印字します。
 詳しくは
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。

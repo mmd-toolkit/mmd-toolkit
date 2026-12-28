@@ -209,9 +209,14 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
 本体か namespace の `}` の直後の、行の規則が無視する `;` は、
-その行にほかの `;` がなければ消し、`}` は単独の行に置きます。
+その行にほかの `;` がなく、
+`;` の後ろに U+2028 と U+2029 以外の空白しかなければ消し、
+`}` は単独の行に置きます。
 `class Alpha { +style:#x };` は `;` なしで印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
+`class Alpha { +style:#x }; %%{a}%%` のように、
+`;` の後ろに同じ行でディレクティブ、U+2028、U+2029 が続くところでは、
+`}` と `;` を行に残します。
 その行に別の `;` もあるときは、ディレクティブの中のものでも、
 `}` はその前のメンバーの行に残します。
 `class Alpha { +style:#x %%{a;}%% };` は、`;` を付けたまま 1 行に印字します。
@@ -225,6 +230,14 @@ Prettier は、入れ子のブロックの閉じる行をそう印字します�
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-class]
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive-with-a-semicolon]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[fixture: member-bodies/namespace-closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[test: a form feed after the `;` that follows the `}` of a class body]
+[test: U+2028 after the `;` that follows the `}` of a class body]
+[test: U+2029 after the `;` that follows the `}` of a namespace]
+[test: a form feed after the `;` that follows the `}` of a namespace]
+[test: U+2028 after the `;` that follows the `}` of a namespace]
+[test: U+2029 after the `;` that follows the `}` of a class body]
 
 その `;` の後に、空白だけを挟んで外側の namespace の `}` が続き、
 その `}` が自分の行に移るときも、同じに落とします。
@@ -2161,7 +2174,7 @@ U+2028 か U+2029 で先に止まらない限り、テキストの終わりま�
 詳しくは
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
-それが連れていく行は、書かれたまま印字します。
+それが連れていく行は、ブロックを開かなければ、書かれたまま印字します。
 
 [fixture: directives/semicolon-after-unclosed-directive-kept]
 [fixture: directives/semicolon-on-next-line-after-unclosed-directive-kept]
@@ -2342,6 +2355,90 @@ space between a directive and the closing of a namespace]
 [test: U+2028 and a comment after a name in backquotes]
 [test: U+2028, a directive, and a comment after a name in backquotes]
 [test: U+2028, a directive, and a body with a comment after a name in backquotes]
+
+空の説明ブロックの `accDescr` か、click の文の `href` が名前に接する場合も、
+名前はバッククォートを残します。
+残さないとその語が名前の一部になり、mermaid.js が拒否するためです。
+printer は間に空白を足さず、
+``A --> `B`accDescr{}`` は ``A --> `B`accDescr {}`` と印字します。
+
+[fixture: quotes/names-that-a-word-touches-kept]
+[test: U+2028 between a name in backquotes and an empty description block]
+
+バッククォートは、``c`lass` `` のように語の途中で開くこともできます。
+開きのバッククォートに接する ASCII の英字、数字、`_` は、
+名前とつながって 1 語になります。
+外すと mermaid.js がその語を名前として読まない所でも、
+名前はバッククォートを残します。
+
+- `_blank`、`_parent`、`_self`、`_top`、`callback`、`click`、`cssClass`、
+  `href`、`link`、`note`: どこでも。
+- `class`: `class` と `namespace` の直後を除く所。
+- `namespace`: `class` の直後を除く所。
+- `classDef`、`classDiagram`、`style`: `class` と `namespace` の直後、
+  および namespace の本体を除く所。
+- `accTitle` と `accDescr` は `:` の前で、
+  `call` は印字した名前に `~` が接しない所で残します。
+  除く所は `style` と同じです。
+  printer は総称型の `~` の前には空白を置かず、間に何もない 2 つの `~` の前は、
+  空白の有無を書いたとおりに残します。
+- namespace の本体の外で、`direction` で終わる語は、
+  次のテキストが書いたとおりの `TB`、`BT`、`RL`、`LR` で始まる所。
+  これらで始まる語は、前の印字したテキストが `direction` で終わる所。
+  2 つが 1 つの direction の行として読まれるためです。
+  `direction` を含むテキストがそれより前で始まり、印字でその間に U+2028、
+  U+2029、改行のどれかがある場合は、そうした行になりません。
+  テキストの始まりは、題では `accTitle`、説明では `accDescr`、
+  クラスの文では `class`、direction の行では行の先頭、
+  文の後のコメントでは `%%`、ラベルと member では `:`、
+  `style` と `classDef` では `direction` より前の最後の `:` です。
+  関係の中の名前や、前に `:` のない style の語のような、ほかの `direction` は、
+  そこからテキストが始まるので、そうした行になります。
+  ``A --> direc`tion` `` の次に行 ``T`B` --> C`` が続くと `A --> direction` と
+  ``T`B` --> C`` を印字し、
+  ``TB`x` --> C`` が続くと ``A --> direc`tion` `` と `TBx --> C` を印字します。
+
+そのため ``A --> c`lass` `` はそのままで、
+``A --> dir`ection` `` の次に行 `TB --> C` が続く場合も同じです。
+一方、``class c`lass` `` は `class class` と印字し、
+``A --> a`ccDescr` `` は `A --> accDescr` と印字します。
+
+[fixture: quotes/names-that-complete-a-reserved-word-kept]
+[fixture: quotes/names-that-complete-a-word-read-as-a-name]
+[test: U+2028 between a partly backquoted class name and the `:` of its label]
+[test: U+2029 between `direction` and a partly backquoted class name]
+[test: U+2028 before `direction` in a label before a partly backquoted class name]
+[test: U+2029 before `direction` in a title before a partly backquoted class name]
+[test: U+2028 before `direction` in a description before a partly backquoted class name]
+[test: U+2028 between a label's `:` and `direction` before a partly backquoted class name]
+[test: U+2028 before `direction` in a member before a partly backquoted class name]
+[test: U+2028 and a directive before `direction` in a label before a partly backquoted class name]
+[test: U+2028 and a directive after a label's `:` before `direction` before a partly backquoted class name]
+[test: U+2028 in a member on the line before `direction` before a partly backquoted class name]
+[test: U+2028 in a title that a line break after a directive starts before a partly backquoted class name]
+[test: U+2029 on the line of a description that a line break after a directive starts before a partly backquoted class name]
+[test: U+2028 before `direction` in a `style` value before a partly backquoted class name]
+[test: U+2028 before `direction` in a `classDef` value before a partly backquoted class name]
+[test: U+2028 before `direction` in a member with a visibility before a partly backquoted class name]
+[test: U+2029 before `direction` in a member after a method before a partly backquoted class name]
+[test: U+2028 after a label's `:` on a line that holds `;` before a partly backquoted class name]
+[test: U+2028 before `direction` on a direction line before a partly backquoted class name]
+[test: U+2028 and a directive after a title's `:` before `direction` on the next line before a partly backquoted class name]
+[test: U+2028 before a `direction` that is a word of a `style` with no `:` before a partly backquoted class name]
+[test: U+2028 and a line break that is joined on a direction line before a partly backquoted class name]
+[test: U+2028 before a line break that stays on a direction line before a partly backquoted class name]
+[test: U+2028 in a title before a `:` that directives part from it before a partly backquoted class name]
+[test: U+2028 between `accTitle` and its `:` before a partly backquoted class name]
+[test: U+2028 before `direction` in a `class` statement before a partly backquoted class name]
+[test: U+2028 and a directive before `direction` in a `class` statement before a partly backquoted class name]
+[test: U+2028 that is printed as a space after `class` before a partly backquoted class name]
+[test: U+2028 before `direction` in a comment after a statement before a partly backquoted class name]
+[test: U+2029 before `direction` in a comment after a statement before a partly backquoted class name]
+[test: U+2028 before the last `:` of a `style` value before a partly backquoted class name]
+[fixture: quotes/name-after-a-direction-in-a-class-statement-kept]
+[fixture: quotes/name-after-a-direction-in-a-comment-kept]
+[fixture: quotes/name-after-a-direction-line-break-that-stays-unquoted]
+[fixture: quotes/name-after-a-direction-line-break-that-stays-before-a-directive-unquoted]
 
 printer は引用符を付けません。
 文法が文字列を要求する箇所では、mermaid.js は引用符のないテキストを拒否します。
@@ -2809,6 +2906,8 @@ class 図では、改行は文を終えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白、タブ、改行について、
 その後に空白を 1 つ置き、通常の次行の値をコロンの行につなげます。
 `direction` は値の前のキーワードで、その次行の値も、キーワードの行につなげます。
+ただし、下で述べるとおり、1 行にすると別の向きになる所、文が後の行を取り込む所、
+向きの行が分かれる所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -2816,6 +2915,127 @@ class 図では、改行は文を終えます。
 [fixture: multi-line-statements/acc-descr-joined]
 [fixture: multi-line-statements/empty-line-inside-joined]
 [corpus fixture: class/lex-direction-line-value-next-line]
+
+`style:#a direction;` のように、`direction` の行が、
+無視される `;` で終わるときは、`direction` と値の間にディレクティブがなく、
+つないだ行でも同じ `;` が無視されるなら、値の前に空白を 1 つ置いてつなぎます。
+`;` を除いた `direction;LR` は `directionLR` となり、
+mermaid.js が方向の行として読まないためです。
+
+[fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-spaced]
+
+`direction` とその `;` の間に閉じたディレクティブがある所では、
+`;` の後の改行を空白と同じようにつなぎ、1 行に書いたときと同じ形で印字します。
+`style:#a direction %%{x}%%;`、改行、
+`LR` は `style:#a direction %%{x}%%;LR` となり、
+mermaid.js は `direction LR` と読みます。
+改行の前の U+00A0 と、値の行の字下げにある U+2028、U+2029、U+00A0 は、
+改行とともになくなります。
+改行の前に U+2028 か U+2029 がある所では、書いたとおりに残します。
+`;` がディレクティブの前にある所では、ディレクティブが行の終わりになり、
+改行は残ります。
+
+[fixture: multi-line-statements/direction-value-after-a-directive-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-a-touching-directive-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-two-directives-and-an-ignored-semicolon-joined]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-an-empty-line-joined]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-directive-that-starts-its-line-kept]
+[fixture: multi-line-statements/direction-value-after-an-ignored-semicolon-and-a-directive-kept]
+[fixture: multi-line-statements/direction-value-after-a-directive-an-ignored-semicolon-and-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-before-another-direction-after-a-directive-and-an-ignored-semicolon-kept]
+[test: U+2028 in the indentation of the value after a directive and an ignored `;`, in a class diagram]
+[test: U+2029 in the indentation of the value after a directive and an ignored `;`, in a class diagram]
+[test: U+00A0 in the indentation of the value after a directive and an ignored `;`, in a class diagram]
+[test: U+00A0 before the line break after a directive and an ignored `;` of a direction line, in a class diagram]
+[test: U+2028 before the line break after a directive and an ignored `;` of a direction line, in a class diagram]
+[test: U+2029 before the line break after a directive and an ignored `;` of a direction line, in a class diagram]
+
+`direction` と値の間の改行は、1 行にすると別の向きになる所では残します。
+値から次の U+2028、U+2029、改行までの文字列に、`direction` と、
+その行の値より先に mermaid.js が試す値が続いている所です。
+2 つの間の空白に改行、U+2028、U+2029 があっても同じです。
+ディレクティブと、無視される `;` は除いて読みます。
+mermaid.js は `TB`、`BT`、`RL`、`LR` の順に大文字だけを試し、
+図の向きは最後の向きの指定の文が決めるので、
+この理由で改行を残すのはその文だけです。
+`%%` で始まる文も、ここではほかの文と同じに数えます。
+残した行は通常の継続の字下げにし、行末の空白とタブは付けません。
+`direction`、改行、`LR direction TB` は 2 行で印字します。
+`direction LR direction TB` の向きが `TB` になるからです。
+後の行が `TB direction LR` なら 1 行につなぎます。
+
+[fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-later-joined]
+[fixture: multi-line-statements/direction-value-before-the-same-value-joined]
+[fixture: multi-line-statements/direction-value-before-a-lower-case-value-joined]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-on-a-later-line-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-after-an-empty-line-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-directive-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-directive-in-the-keyword-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-with-a-semicolon-kept]
+[fixture: multi-line-statements/direction-value-before-one-tried-first-with-text-before-kept]
+[fixture: multi-line-statements/direction-value-before-a-later-direction-statement-joined]
+[fixture: multi-line-statements/direction-value-of-the-last-direction-statement-kept]
+[fixture: multi-line-statements/direction-value-before-a-percent-direction-statement-with-its-value-joined]
+[fixture: multi-line-statements/percent-direction-value-before-one-tried-first-kept]
+[test: U+2028 past a `direction` with a value that is tried first on the line of the value, in a class diagram]
+[test: U+2029 past a `direction` with a value that is tried first on the line of the value, in a class diagram]
+[test: U+2028 after the value on a later line, before a `direction` with a value that is tried first, in a class diagram]
+[fixture: multi-line-statements/direction-value-before-a-split-one-tried-first-kept]
+
+1 行にすると値の行の `direction` が後の行を取り込む所でも、
+`direction` と値の間の改行は残します。
+その `direction` と後の行の値との間が空白とコメント行だけで、その値が、
+文の値と同じか、mermaid.js が先に試す値であり、
+文の値とその `direction` の間に U+2028 も U+2029 もない所です。
+ディレクティブと、無視される `;` は除いて読みます。
+1 行にすると、mermaid.js は後の行の値を向きとして読み、
+その行の残りも一緒に取り込むので、その行が述べる内容が失われるか、
+向きが変わります。
+最後でない文も含め、どの向きの指定の文も同じです。
+`direction`、改行、`LR direction`、改行、`LR --> C` は改行を残します。
+`LR direction` の所が `TB direction` なら 1 行につなぎます。
+mermaid.js が `TB` を先に試すからです。
+
+[fixture: multi-line-statements/direction-value-before-a-later-line-with-the-same-value-kept]
+[fixture: multi-line-statements/direction-value-before-a-later-line-with-one-tried-first-that-a-direction-follows-kept]
+[fixture: multi-line-statements/direction-value-before-a-later-line-with-one-tried-later-joined]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-an-empty-line-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-a-comment-line-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-a-directive-line-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-an-ignored-semicolon-kept]
+[fixture:
+multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-an-ignored-semicolon-splits-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-value-after-a-direction-that-a-directive-splits-kept]
+[fixture: multi-line-statements/direction-value-before-a-later-line-with-a-lower-case-value-joined]
+[fixture: multi-line-statements/direction-value-before-text-and-a-later-line-with-the-same-value-joined]
+[fixture: multi-line-statements/direction-value-before-a-direction-at-the-end-of-the-text-joined]
+[fixture: multi-line-statements/direction-value-before-a-later-line-with-the-same-value-in-a-percent-statement-kept]
+[test: U+2028 past the `direction` that ends the line of the value, before a later line with that value, in a class diagram]
+[test: U+2029 past the `direction` that ends the line of the value, before a later line with that value, in a class diagram]
+[test: U+2028 before the `direction` that ends the line of the value, before a later line with that value, in a class diagram]
+[test: U+2029 before the `direction` that ends the line of the value, before a later line with that value, in a class diagram]
+
+1 行にすると、無視される `;` が `direction` か値を分ける所でも、
+`direction` と値の間の改行は残します。
+`style:#a` を含む行の `direc;tion` がその形です。
+mermaid.js はその `;` を読み飛ばしますが、
+整形ツールはそのような行を構文エラーにするので、
+整形した結果をもう一度整形できなくなります。
+どの向きの指定の文も同じです。
+`direction`、改行、`LR style:#a direc;tion LR` は改行を残します。
+後の行が `TB style:#a direc;tion LR` なら 1 行につなぎます。
+mermaid.js が `TB` を先に取るからです。
+`LR style:#a direc;tion LR direction LR` もつなぎます。
+mermaid.js が行の最後の `direction` を取るからです。
+
+[fixture: multi-line-statements/direction-value-before-a-split-same-one-kept]
+[fixture: multi-line-statements/direction-value-before-the-same-one-with-a-split-value-kept]
+[fixture: multi-line-statements/direction-value-before-a-split-one-before-a-later-direction-statement-kept]
+[fixture: multi-line-statements/direction-value-before-a-split-one-tried-later-joined]
+[fixture: multi-line-statements/direction-value-before-a-split-one-before-a-whole-one-joined]
+[fixture: multi-line-statements/percent-direction-value-before-a-split-one-kept]
 
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
@@ -2839,10 +3059,12 @@ class 図では、改行は文を終えます。
 ブロックの開始行の `{` までの部分を
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 が整形する場合は除きます。
-`;` があるだけでは、複数行に書かれた文をつなぐ妨げにはなりません。
-class では文の区切りに `;` を使えず、
-そのような文の最初の行にはキーワードしかないので、行をつないでも、
-行の規則が無視する `;` は変わりません。
+class では文の区切りに `;` を使えません。
+向きの指定のほかの文は、最初の行にキーワードしかないので、行をつないでも、
+行の規則が無視する `;` は変わらず、`;` があってもつなぎます。
+向きの指定の文は、上で述べたとおり、最初の行に `;` を持つことがあります。
+1 行にすると行の規則が無視する `;` が変わる所では、改行を残します。
+`style:#a direction;`、改行、`LR style:#b x;` は 2 行のままです。
 `accTitle` と `accDescr` の `:` は、キーに値を与えるコロンなので、
 通常の次行の値を同じ行につなげ、`:` の後に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -2850,6 +3072,7 @@ class では文の区切りに `;` を使えず、
 
 [test: class: a block opening before a comment region]
 [fixture: multi-line-statements/semicolon-value-joined]
+[fixture: multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: multi-line-statements/comment-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
 [fixture: multi-line-statements/comment-inside-title-kept]
@@ -2998,11 +3221,18 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 [corpus fixture: class/lex-direction-in-namespace]
 [corpus fixture: class/lex-direction-in-member-body]
 
+namespace の本体の行は方向の行にならないので、そこの U+2028 と U+2029 は、
+ほかの行と同じに印字します。
+
+[test: U+2028 before the bracket of a class label with a direction in a namespace body]
+[test: U+2028 before the bracket of a class label with a direction in a namespace body on one line]
+[test: U+2028 before the string of a note with a direction in a namespace body]
+[test: U+2028 before the label of a namespace with a direction in a namespace body]
+
 記号の前の U+2028 と U+2029 は、`direction` の行のそばでは、
 書かれたまま残ることがあります。
 どこで残すかは[行区切り](./sequence.ja.md#行区切り)のとおりです。
 
-[test: U+2028 before the bracket of a class label with a direction in a namespace stays]
 [test: U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays]
 [test: U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays]
 [test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]

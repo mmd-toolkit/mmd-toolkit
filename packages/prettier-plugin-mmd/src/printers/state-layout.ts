@@ -4,6 +4,8 @@ import type {
   Range,
   StateAliasDefinitionStatement,
   StateCompositeStatement,
+  StateDiagram,
+  StateDirectionStatement,
   StateLiteral,
   StateFloatingNoteStatement,
   StateClassDefStatement,
@@ -32,6 +34,10 @@ import {
   isInsideStyleRuleStretch,
   keepsBreakBetweenBraces,
   joinsIntoUnreadDirectionLine,
+  directionOnOneLine,
+  directionValueGap,
+  findDirectionValueEnd,
+  splitsDirectionOnOneLine,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -81,6 +87,7 @@ import {
   findEndOfStylesBefore,
   printStylesTail,
   trimmedTextDirectiveEdits,
+  ignoredSemicolonDirectionRules,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { readsStyleAsDescription } from "./style-text.ts"
@@ -493,6 +500,132 @@ function exposesDirectionLine(
 }
 
 /**
+ * Whether a direction statement whose value stands on a later line keeps that
+ * line break: on one line, mermaid.js would take the next line as text of the
+ * statement, or would give the diagram, the composite state, or the region
+ * another direction (docs/state.md, Multi-line statements).
+ */
+function keepsDirectionStatementBreak(
+  source: Source,
+  statement: StateDirectionStatement,
+): boolean {
+  // Another value of the line that the lexer tries before the written one.
+  const other = directionOnOneLine(source, statement)
+  return (
+    readsIntoNextLine(source, statement, other ?? statement.direction) ||
+    splitsDirectionOnOneLine(source, statement) ||
+    (other !== undefined && findDirectionSetters(source).has(statement))
+  )
+}
+
+/**
+ * Whether the line of the value of a direction statement ends with `direction`
+ * and the next text starts with `value`, so that the direction line of one
+ * line reads on to it (diagrams/state.md, The direction line). The run before
+ * that `direction` holds no U+2028 or U+2029.
+ */
+function readsIntoNextLine(
+  source: Source,
+  statement: StateDirectionStatement,
+  value: string,
+): boolean {
+  const [, from] = directionValueGap(source, statement)
+  const end = statement.range[1]
+  const line = textRead(source, from, end).trimEnd()
+  return (
+    toAsciiLowerCase(line).endsWith("direction") &&
+    ![...line].some(isLineSeparator) &&
+    findDirectionValueEnd(source, end, {
+      values: [value],
+      ignoresCase: true,
+    }) !== undefined
+  )
+}
+
+/** The direction statements that give a direction, found once for a source. */
+const directionSettersBySource = new WeakMap<Source, ReadonlySet<Node>>()
+
+/**
+ * The direction statements whose value mermaid.js takes: the last one of the
+ * diagram, of each region of a divided body, and of an undivided body where it
+ * is the first body of its composite state. A body is divided where a divider
+ * stands in it and a statement follows the last one
+ * (docs/db-from-tree/state.md of the tests package).
+ */
+function findDirectionSetters(source: Source): ReadonlySet<Node> {
+  const cached = directionSettersBySource.get(source)
+  if (cached !== undefined) return cached
+  const found = new Set<Node>()
+  // The ids whose first body is read; an empty id names no state.
+  const ids = new Set<string>([""])
+  // mermaid.js names the region before a divider by the number of the divider
+  // in the text.
+  const regionIds = new Map<Node, string>()
+  walk(source.root.body, (node) => {
+    if (node.type === "StateDividerStatement")
+      regionIds.set(node, `divider-id-${regionIds.size + 1}`)
+  })
+
+  /** Adds the last direction statement of `statements`. */
+  function addLast(statements: readonly StateStatement[]): void {
+    const last = statements.findLast(
+      (statement) => statement.type === "StateDirectionStatement",
+    )
+    if (last !== undefined) found.add(last)
+  }
+
+  /** Reads an undivided body, or a region, of the id `id`. */
+  function readBody(id: string, body: readonly StateStatement[]): void {
+    if (!ids.has(id)) addLast(body)
+    ids.add(id)
+    readBodiesIn(body, id)
+  }
+
+  /** Reads the bodies in `statements`, which stand in the state `parent`. */
+  function readBodiesIn(
+    statements: readonly StateStatement[],
+    parent: string,
+  ): void {
+    for (const statement of statements) {
+      if (
+        statement.type !== "StateCompositeStatement" &&
+        statement.type !== "StateAliasDefinitionStatement"
+      )
+        continue
+      const { id: written, body } = statement
+      if (body === null) continue
+      const name = written === null ? "" : textRead(source, ...written.range)
+      // `[*]` names one state for each parent.
+      const id = name === "[*]" ? `${parent}_start` : name
+      const last = body.findLast(
+        (item) => item.type === "StateDividerStatement",
+      )
+      if (last === undefined || last === body.at(-1)) {
+        readBody(id, body)
+        continue
+      }
+      ids.add(id)
+      let start = 0
+      for (const [index, item] of body.entries()) {
+        const regionId = regionIds.get(item)
+        if (regionId === undefined) continue
+        readBody(regionId, body.slice(start, index))
+        start = index + 1
+      }
+      // mermaid.js generates the id of the last region, so it equals none in
+      // the text: no id holds a line break.
+      readBody(`\n${regionIds.get(last)!}`, body.slice(start))
+    }
+  }
+
+  const { body } = source.root.body as StateDiagram
+  addLast(body)
+  readBodiesIn(body, "root")
+  directionSettersBySource.set(source, found)
+  return found
+}
+
+/**
  * Whether a `{` stands in the text between `start` and `end`, outside its
  * directives and comments: the `{` that mermaid.js reads as the body of the
  * statement before it, after a `state` that it reads no token for. It may be
@@ -625,13 +758,10 @@ export function layoutStateStatement(
       ? []
       : [printDroppedSemicolonTail(source, dropped)]),
   ]
-  const keepsDirectionValue = exposesDirectionLine(
-    source,
-    statement,
-    readEnd,
-    keptBreaks,
-    inBody,
-  )
+  const keepsDirectionValue =
+    statement.type === "StateDirectionStatement"
+      ? keepsDirectionStatementBreak(source, statement)
+      : exposesDirectionLine(source, statement, readEnd, keptBreaks, inBody)
   const atoms = collectAtoms(
     source,
     start,
@@ -1524,6 +1654,8 @@ function statementRules(
     }
   })
   switch (statement.type) {
+    case "StateDirectionStatement":
+      return ignoredSemicolonDirectionRules(source, statement)
     case "StateTransitionStatement": {
       const arrow = expectToken(
         findStructuralToken(source, statement.from.range[1]),

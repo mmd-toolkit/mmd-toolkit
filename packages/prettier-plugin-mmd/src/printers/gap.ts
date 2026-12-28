@@ -13,15 +13,19 @@ import {
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
+  findPrintedStatementLineStart,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
+  findLineFeedAfterDirectionSemicolon,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
   hasNoValue,
   isReadAsAccValueByOlderVersions,
   leavesOnlyWhitespace,
+  readsAccValueBefore,
+  readsBarePercentsAsAccValue,
   takesNoLaterAccValue,
 } from "./acc-value-join.ts"
 import {
@@ -30,7 +34,7 @@ import {
   keepsNameTerminator,
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
-import { readOnce } from "./collections.ts"
+import { readOnce, readOnceEach } from "./collections.ts"
 import { classContinuesOnNextLine } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
@@ -2136,18 +2140,19 @@ function runKindOf(character: string): "digit" | "ascii" | "other" | undefined {
 }
 
 /**
- * Whether the `#` at `offset` follows `:` in a line that holds `style` or
- * `classDef`, that `:`, the `#`, and a `;` in this order: mermaid.js drops the
- * last `;` of such a line only while no whitespace stands before the `#`
- * (common.md, `style` and `classDef` lines).
+ * Whether the `#` at `offset` follows `:` in a printed line that holds `style`
+ * or `classDef` and a `;`: mermaid.js drops the last `;` of a line that holds
+ * `style` or `classDef`, `:`, `#`, and that `;` in this order only while no
+ * whitespace stands before the `#` (common.md, `style` and `classDef` lines).
  */
 function isHashThatFreesSemicolon(source: Source, offset: number): boolean {
   if (source.text[offset] !== "#" || source.text[offset - 1] !== ":") {
     return false
   }
+  // The line ends at its line break, also inside a directive.
   const end = source.text.indexOf("\n", offset)
   const line = source.text.slice(
-    lineStartOf(source, offset),
+    findPrintedStatementLineStart(source, offset),
     end === -1 ? source.text.length : end,
   )
   return (
@@ -2349,12 +2354,14 @@ export function holdsLineSeparatorBesideItems(
  * its whitespace (see `isInsideStyleRuleStretch`; null), and where it holds a
  * U+2028 or U+2029, which ends the segment that the line rule reads, so that
  * replacing it would change which `;` the rule ignores (the gap itself, if it
- * holds directives only; null, if it holds a `;`). A gap that holds a `;` right
- * after the keyword of the diagram stays as written too (null), since diagram
- * detection reads the `;` (docs/cynefin.md, Semicolons). `place` says that
- * nothing is printed before or after the gap on its line, where the gap prints
- * no space after it and the whitespace of the source there is not that of the
- * gap; a run with a directive there stays as written (null).
+ * holds directives only; null, if it holds a `;`). A separator in the
+ * indentation of a value that `findLineFeedAfterDirectionSemicolon` joins does
+ * not count. A gap that holds a `;` right after the keyword of the diagram
+ * stays as written too (null), since diagram detection reads the `;`
+ * (docs/cynefin.md, Semicolons). `place` says that nothing is printed before or
+ * after the gap on its line, where the gap prints no space after it and the
+ * whitespace of the source there is not that of the gap; a run with a directive
+ * there stays as written (null).
  */
 export function printAbsentItems(
   source: Source,
@@ -2380,10 +2387,11 @@ export function printAbsentItems(
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
     return { doc: printBracedDirectives(source, start, end, items) }
   const written = source.text.slice(start, end)
+  // A separator in the indentation after a line feed that is joined goes with it.
   const holdsLineSeparator = holdsLineSeparatorBesideItems(
     source,
     start,
-    end,
+    findLineFeedAfterDirectionSemicolon(source, start, end) ?? end,
     items,
   )
   if (items.some((item) => item.isSemicolon)) {
@@ -2762,8 +2770,7 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
       // An accessibility line that 10.9.8 takes as a value cannot start
       // another one (docs/pie.md, Accessibility lines).
       return (
-        (node.type.endsWith("AccTitleStatement") ||
-          node.type.endsWith("AccDescrStatement")) &&
+        isAccessibilityStatement(node) &&
         bodiesReadingLaterAccValues.has(source.root.body.type) &&
         hasNoValue(node) &&
         !isReadAsAccValueByOlderVersions(source, node, {
@@ -2774,8 +2781,27 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
   }
 }
 
-/** Statements that take a value from a later line, by the end of their text. */
-const statementsTakingValues = new WeakMap<Source, ReadonlyMap<number, Node>>()
+/**
+ * Where the first text that mermaid.js reads after the statement starts. It is
+ * asked from every line of `%%` after the statement, and reading up to each
+ * line takes time in the square of their number, so it is found once.
+ */
+const findTextReadAfter = readOnceEach((source: Source, statement: Node) => {
+  let start = skipRemoved(source, statement.range[1])
+  while (start < source.text.length && isWhitespace(source.text[start]))
+    start = skipRemoved(source, start + 1)
+  return start
+})
+
+/** The statements of a diagram that take a value from a later line. */
+interface StatementsTakingValues {
+  /** By the end of their text. */
+  readonly byReadEnd: ReadonlyMap<number, Node>
+  /** In source order. */
+  readonly inOrder: readonly Node[]
+}
+
+const statementsTakingValues = new WeakMap<Source, StatementsTakingValues>()
 
 /**
  * The statement that would take the `%%` itself as a value. Look back with
@@ -2790,27 +2816,44 @@ function statementTakingValueAt(
   const { body } = source.root
   let statements = statementsTakingValues.get(source)
   if (statements === undefined) {
-    const found = new Map<number, Node>()
+    const byReadEnd = new Map<number, Node>()
     walk(body, (node) => {
       if (!takesValueFromLaterLine(source, node)) return
       // A timeline period takes its value after the word, before any events.
       const part = node.type === "TimelinePeriodStatement" ? node.period : node
-      found.set(findReadEnd(source, part.range[1]), node)
+      byReadEnd.set(findReadEnd(source, part.range[1]), node)
     })
-    statements = found
-    statementsTakingValues.set(source, found)
+    statements = { byReadEnd, inOrder: [...byReadEnd.values()] }
+    statementsTakingValues.set(source, statements)
   }
   const statement =
-    statements.get(findReadEnd(source, offset)) ??
-    findAccStatementBeforeSecondRemoval(source, statements, offset)
+    statements.byReadEnd.get(findReadEnd(source, offset)) ??
+    findAccStatementBeforeSecondRemoval(source, statements.inOrder, offset)
   // A diagram comment, unlike a removed comment line, ends an alias id
   // even when the id is empty (diagrams/state.md, The alias id context).
   if (
     statement?.type === "StateAliasDefinitionStatement" &&
-    textRead(source, statement.range[1], offset).trim() !== ""
+    findTextReadAfter(source, statement) < offset
+  )
+    return undefined
+  // An earlier line with text is the value of an accessibility line. Where a
+  // later line of `%%` alone is it, this `%%` gives the same without spaces.
+  if (
+    statement !== undefined &&
+    isAccessibilityStatement(statement) &&
+    (readsAccValueBefore(source, statement, offset) ||
+      readsBarePercentsAsAccValue(source, statement))
   )
     return undefined
   return statement
+}
+
+/** Whether the node is an `accTitle:` or `accDescr:` line. */
+function isAccessibilityStatement(node: Node): boolean {
+  return (
+    node.type.endsWith("AccTitleStatement") ||
+    node.type.endsWith("AccDescrStatement")
+  )
 }
 
 /**
@@ -2820,17 +2863,17 @@ function statementTakingValueAt(
  */
 function findAccStatementBeforeSecondRemoval(
   source: Source,
-  statements: ReadonlyMap<number, Node>,
+  statements: readonly Node[],
   offset: number,
 ): Node | undefined {
-  let found: Node | undefined
-  for (const statement of statements.values()) {
-    if (statement.range[1] > offset) break
-    found = statement
-  }
+  // None of them holds another, so their ends are in order too.
+  const next = findFirstIndex(
+    statements,
+    (statement) => statement.range[1] > offset,
+  )
+  const found = statements[next - 1] as Node | undefined
   return found !== undefined &&
-    (found.type.endsWith("AccTitleStatement") ||
-      found.type.endsWith("AccDescrStatement")) &&
+    isAccessibilityStatement(found) &&
     leavesOnlyWhitespace(source, found.range[1], offset)
     ? found
     : undefined
@@ -2878,17 +2921,41 @@ const findStatementEdges = readOnce((diagram) => {
   return { starts, simpleStatements, blockEnds, eventStarts }
 })
 
+const readEnds = new WeakMap<Source, Map<number, number>>()
+
 /**
  * Skips whitespace, comments, directives and dropped `;` backward from `offset`.
  * A `;` that the line rule ignores is absent from the text mermaid.js reads
  * even when the printer keeps it (common.md, `style` and `classDef` lines).
+ * The end before each `;` passed over is kept: it is asked from every line of
+ * `%%` below them, and walking back over them from each takes time in the square
+ * of their number.
  */
 function findReadEnd(source: Source, offset: number): number {
-  return findTextEndBefore(
-    source,
-    offset,
-    (at) => source.ignoredSemicolons.has(at) || isDroppedSemicolon(source, at),
-  )
+  let ends = readEnds.get(source)
+  if (ends === undefined) {
+    ends = new Map()
+    readEnds.set(source, ends)
+  }
+  const passed: number[] = []
+  let end = findTextEndBefore(source, offset, () => false)
+  while (end > 0) {
+    const semicolon = end - 1
+    const known = ends.get(semicolon)
+    if (known !== undefined) {
+      end = known
+      break
+    }
+    if (
+      !source.ignoredSemicolons.has(semicolon) &&
+      !isDroppedSemicolon(source, semicolon)
+    )
+      break
+    passed.push(semicolon)
+    end = findTextEndBefore(source, semicolon, () => false)
+  }
+  for (const semicolon of passed) ends.set(semicolon, end)
+  return end
 }
 
 /**
@@ -2903,9 +2970,11 @@ function isInsideStatement(source: Source, offset: number): boolean {
   const { starts, simpleStatements, blockEnds, eventStarts } =
     findStatementEdges(root.body)
   if (findCoveringRange(simpleStatements, offset) !== undefined) return true
-  let next = findReadStart(source, offset + "%%".length)
-  while (text[next] === ";" && !starts.has(next))
-    next = findReadStart(source, next + 1)
+  const next = findPastSemicolons(
+    source,
+    findReadStart(source, offset + "%%".length),
+    starts,
+  )
   if (next === text.length || starts.has(next)) return false
   if (text[next] === ":") {
     // An event starts with its `:`; its node starts with its text, which can
@@ -2922,6 +2991,41 @@ function isInsideStatement(source: Source, offset: number): boolean {
   )
 }
 
+const pastSemicolons = new WeakMap<Source, Map<number, number>>()
+
+/**
+ * The first offset that mermaid.js reads from `first` on, passing over each `;`
+ * that starts no statement. The answer of each `;` passed over is kept: it is
+ * asked from every line of `%%` above them, and walking on over them from each
+ * takes time in the square of their number.
+ */
+function findPastSemicolons(
+  source: Source,
+  first: number,
+  starts: ReadonlySet<number>,
+): number {
+  let answers = pastSemicolons.get(source)
+  if (answers === undefined) {
+    answers = new Map()
+    pastSemicolons.set(source, answers)
+  }
+  const passed: number[] = []
+  let next = first
+  while (source.text[next] === ";" && !starts.has(next)) {
+    const known = answers.get(next)
+    if (known !== undefined) {
+      next = known
+      break
+    }
+    passed.push(next)
+    next = findReadStart(source, next + 1)
+  }
+  for (const semicolon of passed) answers.set(semicolon, next)
+  return next
+}
+
+const blankLineAndTextAfter = new WeakMap<Source, Map<number, boolean>>()
+
 /**
  * Whether an empty line follows the line of the `%%` at the offset, at once or
  * after more lines of `%%` alone, and a line with anything else follows later,
@@ -2930,10 +3034,33 @@ function isInsideStatement(source: Source, offset: number): boolean {
  * (docs/compatibility.md, A line of `%%` alone).
  */
 function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
-  const { text } = source
-  let lineFeeds = 0
+  let answers = blankLineAndTextAfter.get(source)
+  if (answers === undefined) {
+    answers = new Map()
+    blankLineAndTextAfter.set(source, answers)
+  }
   // The comment at the offset can hold directives after its `%%`.
   const first = findTriviaAt(source, offset)?.range[1] ?? offset + "%%".length
+  return readsBlankLineAndText(source, first, answers)
+}
+
+/**
+ * The answer of `isFollowedByBlankLineAndText` from the end of a comment on.
+ * The end of each comment line passed over has the same answer, which
+ * `answers` keeps: it is asked from every such line, and reading on from each
+ * takes time in the square of their number.
+ */
+function readsBlankLineAndText(
+  source: Source,
+  first: number,
+  answers: Map<number, boolean>,
+): boolean {
+  const known = answers.get(first)
+  if (known !== undefined) return known
+  const { text } = source
+  const passed = [first]
+  let answer = false
+  let lineFeeds = 0
   for (let at = first; at < text.length; at++) {
     if (text[at] === "\n") {
       lineFeeds++
@@ -2953,11 +3080,21 @@ function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
     ) {
       at = trivia.range[1]
       lineFeeds = 1
+      // Only before a line feed is reading from here the same as reading on.
+      if (text[at] !== "\n") continue
+      const same = answers.get(at)
+      if (same !== undefined) {
+        answer = same
+        break
+      }
+      passed.push(at)
     } else {
-      return lineFeeds > 1
+      answer = lineFeeds > 1
+      break
     }
   }
-  return false
+  for (const end of passed) answers.set(end, answer)
+  return answer
 }
 
 /**

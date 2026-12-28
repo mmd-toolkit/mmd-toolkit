@@ -1666,6 +1666,45 @@ comments/kept] [corpus fixture: sequence/lex-percent-comment-takes-number]
 comments/after-last-statement-without-line-break] [fixture:
 comments/block-end-comment-without-line-break]
 
+Where a statement, an `else`, an `and`, an `option`, or an `end` moves to a line
+of its own, a `style`, a `classDef`, or a `;` that stays on a line before it
+does not keep a `#` touching the `:` on the new line (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
+`participant A;participant B as style:#x` is printed as `participant A` and
+`participant B as style: #x`. A `;` inside a statement, as in the data block of
+`participant style@{;} as x:#59;`, starts no line, so the `style` before it
+counts and `x:#59;` is kept. A `}` of a data block that goes from its row to a
+line of its own starts a line too: `participant A@{`, `style} as x:# y;` is
+printed with `} as x: # y;`. Where the [data block](#multi-line-values) stays as
+written, the `style` on the row of its `}` counts. A directive that stands
+between the `;` and the statement is printed on the line of the statement, so
+`participant A;%%{a;}%% participant B as style:#x` keeps `style:#x`. Statements
+that stay on one line are read together:
+`A->>B: style#59;;participant C as y:#z` keeps `y:#z`. A line break ends the
+line also inside a directive: `participant A as x:#y %%{a:`, a line break, and
+`"style;"}%%` is printed with `x: #y`.
+
+[fixture: comments/hash-after-colon-after-separator-spaced] [fixture:
+comments/hash-after-colon-after-separator-before-semicolon-kept] [fixture:
+comments/hash-after-colon-after-classdef-statement-spaced] [fixture:
+comments/hash-after-colon-after-description-block-spaced] [fixture:
+comments/hash-after-colon-after-end-that-moves-spaced] [fixture:
+comments/hash-after-colon-before-section-keyword-spaced] [fixture:
+comments/hash-after-colon-after-directive-spaced] [fixture:
+comments/hash-after-colon-semicolon-in-data-block-kept] [fixture:
+comments/hash-after-colon-after-directive-with-semicolon-kept] [fixture:
+comments/hash-after-colon-on-kept-line-kept] [fixture:
+comments/hash-after-colon-after-directive-before-separator-spaced] [fixture:
+comments/hash-after-colon-before-directive-over-lines-spaced] [test: sequence: a
+hash comment after a colon, after a separator and U+2028] [fixture:
+comments/hash-after-colon-after-data-block-closing-spaced] [fixture:
+comments/hash-after-colon-before-data-block-closing-with-tab-width-zero-kept]
+[fixture:
+comments/hash-after-colon-before-data-block-closing-with-use-tabs-kept]
+[fixture: comments/hash-after-colon-after-data-block-below-directive-kept]
+[test: sequence: a hash comment after a data block kept for a comment after
+U+2028]
+
 In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
 `option`, `break`), the text of a `box`, and the description after `as`, `%%` is
@@ -1854,10 +1893,21 @@ text before it, also where whitespace follows the `;`, and also where a
 directive splits the name (`end #a%%{init: {}}%%;`). An `accDescr {…}` block
 before the `end` is printed as `accDescr: …` where the `end` goes to a line of
 its own, also in a block that stands before the `else` or `and` of the block
-around it, and it stays as written where the `end` stays on its line.
-`accDescr {style:#x} end #a;` with two trailing spaces at the end of the text
-stays on one line.
+around it, and it stays as written where the `end` stays on its line. It also
+stays as written where a `;` that the line rule reads follows it on the line
+before the `end`, as in
+`A->>B: style:#x;;accDescr {x}; %%{init: {}}%%; end %% c;`, since the form with
+the `:` would take that `;` into the description. `accDescr {style:#x} end #a;`
+with two trailing spaces at the end of the text stays on one line.
 
+[fixture:
+statements-one-per-line/description-block-before-a-semicolon-and-a-moved-end-takes-the-colon]
+[fixture:
+statements-one-per-line/description-block-before-a-directive-and-a-moved-end-takes-the-colon]
+[fixture:
+statements-one-per-line/description-block-before-a-semicolon-after-a-directive-takes-the-colon]
+[fixture:
+statements-one-per-line/description-block-before-a-read-semicolon-keeps-its-braces]
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
 [fixture: statements-one-per-line/end-comment-two-spaces-after-separator]
@@ -2048,6 +2098,12 @@ statements-one-per-line/separator-semicolon-after-an-and-after-a-style-line-drop
 statements-one-per-line/separator-semicolon-after-an-option-after-a-style-line-dropped]
 [fixture:
 statements-one-per-line/separator-semicolon-after-a-kept-semicolon-before-a-directive-dropped]
+[test: a form feed after the `;` that follows an `end` and a directive] [test: a
+no-break space after the `;` that follows an `end` and a directive] [test: a
+form feed between two `;` after an `end` and a directive] [test: U+2028 after
+the `;` that follows an `end` and a directive] [test: U+2029 after the `;` that
+follows an `end` and a directive] [test: U+2028 between two `;` after an `end`
+and a directive]
 
 A divider that goes to a line of its own does not keep the `end` before it on
 its line, with only `;` and whitespace between the two: `A->>B: #35;; end; else`
@@ -2403,8 +2459,9 @@ characters as escapes too (see
   `"direction LR" as A`, are drawn differently. An ER diagram reads the marks of
   a `style` and a `classDef` statement after the direction line, so with a space
   `style A x:y,`, U+2028, and `:direction LR` is read as a direction line. The
-  gap stays as written also in the body of a class namespace, and in a class or
-  a C4 diagram where an earlier direction line wins. In a state diagram, a
+  gap stays as written also in a class or a C4 diagram where an earlier
+  direction line wins. No line of the body of a class namespace is a direction
+  line, so the gaps there are printed as any other. In a state diagram, a
   direction line takes the whole line once no U+2028 or U+2029 divides it, and
   `TB`, `BT`, `RL`, and `LR` are tried in this order, so the gap after a
   direction line stays where a value that is tried before its value follows:
@@ -2441,13 +2498,17 @@ characters as escapes too (see
   in place of `"D;"}` in an agentflow diagram. A flowchart keeps as a whole a
   line that holds such a text and is not a direction statement (see
   [Indentation](./flowchart.md#indentation)). A gap before a word stays as
-  written on every line of a C4, class, ER, flowchart, and requirement diagram
-  that holds a direction line, which is `direction`, whitespace, and a direction
-  value of the diagram type, also inside words and where a directive splits
-  `direction`: `class A`, U+2028, and ` direction LR`, and `A[`, U+2028, and
-  ` direction TB]` in a flowchart, are drawn differently with a space in every
-  version that counts, and `title`, U+2028, and ` direction LR` in a C4 diagram
-  is rejected with a space by every version that counts. For a gap in an
+  written in a C4, class, ER, flowchart, or requirement diagram where the
+  `direction` of a direction line stands after it on its line. A direction line
+  is `direction`, whitespace, and a direction value of the diagram type, also
+  inside words and where a directive splits `direction`. `class A`, U+2028, and
+  ` direction LR`, and `A[`, U+2028, and ` direction TB]` in a flowchart, are
+  drawn differently with a space in every version that counts, and `title`,
+  U+2028, and ` direction LR` in a C4 diagram is rejected with a space by every
+  version that counts. A direction line whose `direction` stands before the gap
+  reads a space there as it reads the character where no other `direction`
+  follows, so `direction`, U+2028, and `LR` is printed `direction LR`, and
+  `direction LR`, U+2028, and `x` is printed `direction LR x`. For a gap in an
   `accDescr` block of a class, ER, flowchart, or requirement diagram only the
   line as printed counts, so in an ER, a flowchart, or a requirement diagram
   `accDescr {`, U+2028, and `direction} direction LR` is printed
@@ -2578,26 +2639,28 @@ characters as escapes too (see
   with a colon in a swimlane style stays] [test: U+2028 before a style that
   starts with a colon in an agentflow classDef stays] [test: state multiline
   Unicode interior] [test: U+2028 before the bracket of a class label with a
-  direction in a namespace stays] [test: U+2028 before the string of a state
-  statement with a direction in a composite state is a space] [test: U+2028
-  before the colon of a state after a direction line that no later value changes
-  is a space] [test: U+2028 before the string of a flowchart accTitle line with
-  a direction stays] [test: U+2028 before the colon of a C4 accTitle line with a
-  direction stays] [test: U+2028 before the bracket of a class label with a
-  direction stays] [test: U+2028 before the colon of a line of a state after its
-  direction line] [test: U+2028 before the colon of an accTitle line of an ER
-  diagram with direction and a value] [test: U+2028 before the colon of an
-  accTitle line of a requirement diagram with direction and a value] [test:
-  U+2028 before the comment of an ER attribute that holds direction and a value]
-  [test: U+2028 between an id and an arrow] [test: U+2029 between an arrow and
-  an id] [test: U+2028 between an id and `as`] [test: U+2028 between the closing
-  quote and the bracket of a flowchart label] [test: U+2028 before the `:::` of
-  a class] [test: U+2028 before the string of a Gantt click statement] [test:
-  U+2028 before the second colon of a task] [test: U+2028 before the string of
-  the title of a quadrant chart] [test: U+2028 before the string of an accTitle
-  line of a requirement diagram] [test: U+2028 before the bracket of a plot]
-  [test: U+2028 between an id and its shape] [test: U+2028 before the colon of
-  an accTitle line of a C4 diagram] [test: U+2028 before the comment of an ER
+  direction in a namespace body] [test: U+2028 between direction and its value
+  in a class diagram] [test: U+2028 between direction and its value in a
+  flowchart subgraph] [test: U+2028 before the string of a state statement with
+  a direction in a composite state is a space] [test: U+2028 before the colon of
+  a state after a direction line that no later value changes is a space] [test:
+  U+2028 before the string of a flowchart accTitle line with a direction stays]
+  [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
+  [test: U+2028 before the bracket of a class label with a direction stays]
+  [test: U+2028 before the colon of a line of a state after its direction line]
+  [test: U+2028 before the colon of an accTitle line of an ER diagram with
+  direction and a value] [test: U+2028 before the colon of an accTitle line of a
+  requirement diagram with direction and a value] [test: U+2028 before the
+  comment of an ER attribute that holds direction and a value] [test: U+2028
+  between an id and an arrow] [test: U+2029 between an arrow and an id] [test:
+  U+2028 between an id and `as`] [test: U+2028 between the closing quote and the
+  bracket of a flowchart label] [test: U+2028 before the `:::` of a class]
+  [test: U+2028 before the string of a Gantt click statement] [test: U+2028
+  before the second colon of a task] [test: U+2028 before the string of the
+  title of a quadrant chart] [test: U+2028 before the string of an accTitle line
+  of a requirement diagram] [test: U+2028 before the bracket of a plot] [test:
+  U+2028 between an id and its shape] [test: U+2028 before the colon of an
+  accTitle line of a C4 diagram] [test: U+2028 before the comment of an ER
   attribute] [test: U+2028 before the colon of a message of a sequence diagram]
   [test: U+2028 before the bracket of a state statement] [test: U+2028 before
   the second colon of an event of a timeline] [test: agentflow: U+2028 inside
@@ -2683,20 +2746,24 @@ characters as escapes too (see
   the word that follows a directive] [test: class: U+2028 before the brace of an
   accDescr block] [test: block: U+2028 in a classDef line, before a declaration]
   [test: class: U+2028 on a line that holds direction] [test: flowchart: U+2028
-  before a text that holds direction] [test: er: U+2028 on a line that holds
-  direction] [test: requirement: U+2028 before the brace of a requirement]
-  [test: requirement: U+2028 on a line that holds direction] [test: c4: U+2028
-  before a title that holds direction] [test: state: U+2028 before a string that
-  holds direction] [test: state: U+2028 before a word] [test: state: U+2028
-  between an arrow and an id] [test: gantt: U+2028 between two words of a title]
-  [test: sequence: U+2028 between two words of the text of a message] [test:
-  timeline: U+2028 between two words of a title] [test: timeline: U+2028 in a
-  title on the line of the header] [test: timeline: U+2028 between the direction
-  and a title on the line of the header] [test: sequence: U+2028 before an as
-  that ends a participant] [test: sequence: U+2028 before an as that ends an
-  actor] [test: timeline: U+2028 before the word of a style line, where the line
-  rule cuts the rule] [test: accessibility blocks: requirement
-  ls-before-direction-string-kept] [test: accessibility blocks: er
+  before a text that holds direction] [test: er: U+2028 between direction and
+  its value] [test: requirement: U+2028 before the brace of a requirement]
+  [test: requirement: U+2028 between direction and its value] [test: U+2028
+  between the value of direction and a text in a class diagram] [test: U+2028
+  between the value of direction and a text in a flowchart subgraph] [test:
+  U+2028 between the value of direction and a text in an ER diagram] [test:
+  U+2028 between the value of direction and a text in a requirement diagram]
+  [test: c4: U+2028 before a title that holds direction] [test: state: U+2028
+  before a string that holds direction] [test: state: U+2028 before a word]
+  [test: state: U+2028 between an arrow and an id] [test: gantt: U+2028 between
+  two words of a title] [test: sequence: U+2028 between two words of the text of
+  a message] [test: timeline: U+2028 between two words of a title] [test:
+  timeline: U+2028 in a title on the line of the header] [test: timeline: U+2028
+  between the direction and a title on the line of the header] [test: sequence:
+  U+2028 before an as that ends a participant] [test: sequence: U+2028 before an
+  as that ends an actor] [test: timeline: U+2028 before the word of a style
+  line, where the line rule cuts the rule] [test: accessibility blocks:
+  requirement ls-before-direction-string-kept] [test: accessibility blocks: er
   ps-before-direction-string-kept] [test: accessibility blocks: flowchart
   ls-before-a-direction-statement-on-its-line-kept] [test: accessibility blocks:
   agentflow ls-before-a-direction-statement-on-its-line-kept] [test:
@@ -2736,7 +2803,11 @@ characters as escapes too (see
   an empty description block with U+2028 before a direction line] [test: class:
   prints {} for an empty description block with U+2029 before a direction line
   that starts with %%] [test: state: prints {} for an empty description block
-  with U+2028 before a direction line]
+  with U+2028 before a direction line] [test: U+2029 before a class label with a
+  direction in a namespace body] [test: U+2029 between direction and its value
+  in a class diagram] [test: U+2029 between direction and its value in an ER
+  diagram] [test: U+2028 after the title word of a C4 diagram before a direction
+  stays]
 
   [test: quadrant drops U+2028 at the start of a title before a point] [test:
   quadrant drops U+2029 at the start of a title before a point] [test: quadrant
@@ -2842,6 +2913,8 @@ space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 [fixture: directives/line-end-touching-spaced] [fixture:
 directives/line-end-after-a-divider-on-its-own-line-spaced] [fixture:
 directives/line-end-after-a-divider-on-its-own-line-before-a-semicolon-spaced]
+[test: a form feed after a directive that touches an `end`] [test: U+2028 after
+a directive that touches an `end`]
 
 A `;` that the line rule ignores after such a directive is dropped, unless the
 line is printed as written, and the directive has the space all the same: after
@@ -3162,12 +3235,20 @@ indenting them can make the YAML fail; blocks with multiple text lines keep
 their columns. The shared conditions also keep inline-opening blocks, directives
 inside a block, kept lines and `tabWidth: 0` unchanged. They avoid changing the
 first line's relative margin or a directive's text and preserve whole kept
-lines.
+lines. A block also stays as written where its `}`, moved to a line of its own,
+would leave a `#` comment after it to be read as an entity: in
+`participant A@{`, `style} as x:#59;`, mermaid.js drops the `;` while `style`
+stands on the line, and reads `#59;` once it does not, also with more text after
+it, as in `x:#59;x`. A `#59;` that does not start the comment, as in
+`x # a#59;`, stays a part of that comment, and the block moves.
 
 [fixture: multi-line-values/data-multiple-lines-kept] [fixture:
 multi-line-values/data-inline-and-directive-kept] [fixture:
 multi-line-values/data-kept-body-line] [fixture:
-multi-line-values/data-zero-width-kept]
+multi-line-values/data-zero-width-kept] [fixture:
+multi-line-values/data-closing-before-entity-comment-kept] [fixture:
+multi-line-values/data-closing-before-entity-inside-comment] [fixture:
+multi-line-values/data-closing-before-entity-starting-longer-comment-kept]
 
 Comments, directives, blank lines and empty description blocks around the data
 keep their own rules. CRLF and CR follow `endOfLine`; Unicode separators inside

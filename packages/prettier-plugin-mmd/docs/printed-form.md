@@ -14,7 +14,21 @@ What matters most in a printed form is that it reads well. Among the ways of
 writing that draw the same, in every version of mermaid.js that counts, the
 formatter prints the one that reads best.
 
-The rules below say which form that is. They are written down, and applied in
+Two ways of writing draw the same where everything that AGENTS.md (item 4)
+compares is the same with nothing added outside the two texts: each is drawn
+with the settings that it writes itself, in its frontmatter and its directives,
+and with the default configuration of the version otherwise, with a
+`securityLevel` of `loose`, under which a click calls a function. A difference
+that only a setting outside the text makes, one that a page passes to
+`mermaid.initialize` or a style of the CSS of the page, does not count. The
+formatter cannot read such a setting, and a page can set one that draws the
+spaces that mermaid.js passes to the drawing (`white-space: pre`), so that
+counting it would keep those spaces as written. A name by which a text finds
+something of the page, such as the function of a click or the element of a
+`details` of a sequence diagram, is compared as it is, since another name finds
+something else.
+
+The rules below say which form reads best. They are written down, and applied in
 their order, because a judgment that is made case by case differs from one
 person to the next: the same kind of mark would be printed in one way in one
 diagram type and in another way in the next. A rule is there to make a text read

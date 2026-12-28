@@ -65,16 +65,45 @@ export interface Source {
    */
   readonly trivia: readonly Trivia[]
   /**
+   * The stretches of whitespace, comments, and directives, each as long as can
+   * be, in source order. A skip passes over one at once: it is asked from every
+   * line of a long stretch, and walking the stretch from each line takes time
+   * in the square of its length.
+   */
+  readonly blankStretches: readonly Range[]
+  /**
    * The offsets of the `;` that the line rule ignores (common.md, The
    * `style` and `classDef` lines): the `IgnoredSemicolon` tokens of the
    * tree. A `;` that lies in a comment is no token, and is read with the
    * comment.
    */
   readonly ignoredSemicolons: ReadonlySet<number>
+  /**
+   * The indentation that the text is printed with, which decides whether the
+   * lines of a data block move (see `formatDataBlocks`).
+   */
+  readonly blockIndentation?: {
+    readonly tabWidth: number
+    readonly useTabs: boolean | undefined
+  }
   /** Whether the header colon stays, as the printed line decides. */
   readonly keepsHeaderColon?: boolean
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>
+  /**
+   * On a copy of the source, on which the lines of the `%%` direction
+   * statements are being found: no line is held for one (see
+   * `percentLinesOf`). A copy of such a copy is one too, so that this question
+   * and the one of `readsNoTildeWords` come to an end where each asks the
+   * other. What the printer caches for a copy is not what it prints, which is
+   * cached for the source.
+   */
+  readonly holdsNoPercentLines?: boolean
+  /**
+   * On a copy of an ER diagram, for what is asked before its `~` words are
+   * found: no word keeps anything (see `withoutTildeWords`).
+   */
+  readonly readsNoTildeWords?: boolean
   /**
    * The ranges that mermaid.js removes before the lexer of the diagram reads
    * the text, in source order and disjoint: the directives, with the
@@ -450,6 +479,33 @@ export function textReadBeforeLineRule(
   to: number,
 ): string {
   return textWithout(source, source.removedBeforeLineRule, from, to)
+}
+
+const removedLengths = new WeakMap<Source, readonly number[]>()
+
+/**
+ * The length of `textReadBeforeLineRule(source, 0, offset)`: where `offset`
+ * lies in the text that one removal leaves. The lengths of the removed ranges
+ * are added up once for a source: it is asked for every statement that can be a
+ * value, and reading up to each of them takes time in the square of their
+ * number.
+ */
+export function readOffsetBeforeLineRule(
+  source: Source,
+  offset: number,
+): number {
+  const removed = source.removedBeforeLineRule
+  let lengths = removedLengths.get(source)
+  if (lengths === undefined) {
+    const sums = [0]
+    for (const [start, end] of removed) sums.push(sums.at(-1)! + end - start)
+    lengths = sums
+    removedLengths.set(source, lengths)
+  }
+  const index = findFirstIndex(removed, (range) => range[1] > offset)
+  const range = removed[index] as Range | undefined
+  const inside = range === undefined ? 0 : Math.max(0, offset - range[0])
+  return Math.min(offset, source.text.length) - lengths[index] - inside
 }
 
 /** The text from `from` to `to` without the ranges `removed` that lie in it. */
@@ -941,12 +997,26 @@ export const diagramBodiesWithSeparatingSemicolons: ReadonlySet<string> =
     "XychartDiagram",
   ])
 
-/** Whether the physical line that starts at `offset` holds a `;`. */
-function holdsSemicolonOnLine(text: string, offset: number): boolean {
-  const lineEnd = text.indexOf("\n", offset)
-  return text
-    .slice(offset, lineEnd === -1 ? text.length : lineEnd)
-    .includes(";")
+/**
+ * Whether the physical line that starts at `offset` holds a `;` outside the
+ * directives. mermaid.js removes a directive before it reads the text, so a `;`
+ * in one is no `;` of the line.
+ */
+function holdsSemicolonOnLine(
+  text: string,
+  offset: number,
+  directiveRanges: readonly Range[],
+): boolean {
+  const lineFeed = text.indexOf("\n", offset)
+  const lineEnd = lineFeed === -1 ? text.length : lineFeed
+  for (
+    let at = text.indexOf(";", offset);
+    at !== -1 && at < lineEnd;
+    at = text.indexOf(";", at + 1)
+  ) {
+    if (findCoveringRange(directiveRanges, at) === undefined) return true
+  }
+  return false
 }
 
 /**
@@ -1157,7 +1227,8 @@ function findCommentRegions(
       : readEnd
     return (region: { readonly end: number }) =>
       region.end < statementEnd ||
-      (region.end < readEnd && holdsSemicolonOnLine(text, region.end))
+      (region.end < readEnd &&
+        holdsSemicolonOnLine(text, region.end, directiveRanges))
   }
 
   // mermaid.js removes the directives too, so directive lines are no text. They
@@ -1402,6 +1473,7 @@ export function createSource(
     keepsOpenYaml,
     quoteMarks,
     trivia,
+    blankStretches: findBlankStretches(text, trivia),
     ignoredSemicolons,
     removed: removed.all,
     removedBeforeLineRule: removed.beforeLineRule,
@@ -1412,6 +1484,34 @@ export function createSource(
       root.body.type === "MindmapDiagram" ||
       root.body.type === "IshikawaDiagram",
   }
+}
+
+/** The stretches of whitespace and `trivia` (see `Source.blankStretches`). */
+function findBlankStretches(
+  text: string,
+  trivia: readonly Trivia[],
+): readonly Range[] {
+  const stretches: [number, number][] = []
+  let next = 0
+  let position = 0
+  while (position < text.length) {
+    const item = trivia[next]
+    let end: number
+    if (item !== undefined && item.range[0] <= position) {
+      next++
+      end = Math.max(position, item.range[1])
+    } else if (isWhitespace(text[position])) {
+      end = position + 1
+    } else {
+      position++
+      continue
+    }
+    const last = stretches.at(-1)
+    if (last?.[1] === position) last[1] = end
+    else stretches.push([position, end])
+    position = end
+  }
+  return stretches
 }
 
 /**
@@ -1872,6 +1972,20 @@ export function findDirectiveEndingAt(
 }
 
 /**
+ * Where the directives that end at `end`, with the whitespace around them,
+ * start.
+ */
+export function findDirectiveRunStart(source: Source, end: number): number {
+  let start = end
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, start)
+    if (directive !== undefined) start = directive.range[0]
+    else if (isWhitespace(source.text[start - 1] ?? "")) start--
+    else return start
+  }
+}
+
+/**
  * Whether the `;` at `offset` is in a comment or right after one, which holds
  * it: it then contributes nothing to the diagram (ast.md, Comment).
  */
@@ -1894,14 +2008,7 @@ export function findTriviaAt(
 
 /** Skips whitespace, comments and directives forward from `offset`. */
 export function findReadStart(source: Source, offset: number): number {
-  let start = offset
-  while (start < source.text.length) {
-    const trivia = findTriviaAt(source, start)
-    if (trivia !== undefined) start = trivia.range[1]
-    else if (isWhitespace(source.text[start])) start++
-    else break
-  }
-  return start
+  return findCoveringRange(source.blankStretches, offset)?.[1] ?? offset
 }
 
 /**
@@ -1915,9 +2022,9 @@ export function findTextEndBefore(
 ): number {
   let end = offset
   while (end > 0) {
-    const trivia = findTriviaAt(source, end - 1)
-    if (trivia !== undefined) end = trivia.range[0]
-    else if (isWhitespace(source.text[end - 1]) || isSkipped(end - 1)) end--
+    const stretch = findCoveringRange(source.blankStretches, end - 1)
+    if (stretch !== undefined) end = stretch[0]
+    else if (isSkipped(end - 1)) end--
     else break
   }
   return end

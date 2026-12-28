@@ -36,6 +36,7 @@ import {
   lineEndOf,
   lineStartOf,
   splitsClosing,
+  printedIgnoredSemicolonsOf,
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
@@ -75,6 +76,8 @@ import {
   findTriviaAt,
   isInlineWhitespace,
   isSpaceOrTab,
+  skipBlanks,
+  isLineSeparator,
   isWhitespace,
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
@@ -403,6 +406,14 @@ export interface BlockRules<Statement extends Positioned> {
    * and a kept line inside it starts no stretch of the block around it.
    */
   readonly holdsStatements: (statement: Statement) => boolean
+  /**
+   * Whether the blocks of a stretch are printed as blocks wherever
+   * `holdsOnlyFirstAndBodyVerbatimLines` holds. Otherwise the stretch is also
+   * printed as written where its last statement holds no statements, where a
+   * body holds a verbatim line, or where the closing follows content on its
+   * line (see `holdsOnlyEdgeVerbatimLines`).
+   */
+  readonly printsBlocksAroundVerbatimLines?: boolean
   /**
    * Whether a statement that stands on a line of its own is dropped at the
    * top level, such as a `;` of its own in flowchart.
@@ -1677,8 +1688,20 @@ export function printBlock<Statement extends Positioned>(
   function staysAfterStretch(stretch: Stretch, last: Statement): boolean {
     const after = findStatementAfter(source, rules.printedEnd(last))
     if (after !== undefined) {
+      // A `;` that the printed lines ignore and a directive after the statement
+      // do not part it from the closing, which may then go to a line of its
+      // own.
       let content = after
-      while (isWhitespace(source.text[content])) content++
+      for (;;) {
+        const directive = findClosedDirectiveRangeStartingAt(source, content)
+        if (directive !== undefined) content = directive[1]
+        else if (
+          isWhitespace(source.text[content]) ||
+          printedIgnoredSemicolonsOf(source).has(content)
+        )
+          content++
+        else break
+      }
       if (content === bounds.end && !bounds.isTopLevel) {
         return findClosingJoin(stretch.end, true) !== null
       }
@@ -1791,7 +1814,7 @@ export function printBlock<Statement extends Positioned>(
   function findTailEnd(from: number, to: number): number {
     let end = to
     for (let at = to; at > from; at--) {
-      if (isSpaceOrTab(source.text[at - 1])) continue
+      if (isWhitespaceWithinLine(source.text[at - 1])) continue
       if (
         findTokenStartingAt(source, at - 1)?.value !== ";" ||
         source.ignoredSemicolons.has(at - 1) ||
@@ -1806,7 +1829,8 @@ export function printBlock<Statement extends Positioned>(
   /**
    * The start of the first directive in `[from, to)` that takes a space before
    * it at the end of a line split after `last`: only `;`, spaces, and tabs
-   * stand before it in the range, and only directives follow it.
+   * stand before it in the range, and only directives follow it, with any
+   * whitespace of the line, which the printed line drops at its end.
    */
   function findSplitLineEndDirective(
     from: number,
@@ -1819,7 +1843,12 @@ export function printBlock<Statement extends Positioned>(
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     let rest = directive?.[1] ?? position
     for (;;) {
-      rest = skipSpacesAndTabs(source, rest)
+      rest = skipBlanks(
+        source,
+        rest,
+        source.text.length,
+        isWhitespaceWithinLine,
+      )
       // A `;` that the line does not keep, or that the line rule ignores after the
       // directives, is dropped, and ends nothing.
       if (
@@ -2326,13 +2355,15 @@ export function printBlock<Statement extends Positioned>(
     extra = rules.extraIndentationOf?.(statement) ?? ""
     // A kept line starts where its content starts, so that a `;` or a
     // directive before its first statement stays on it, unless the line of
-    // the diagram starts later on the line of the source.
+    // the diagram starts later on the line of the source, or nothing keeps
+    // what stands there (`KeptLines.releases`).
     const contentStart = findContentStart(source, printedStartOf(statement))
     const contentEnd = rules.diagramLineEnd?.(contentStart)
     const start =
       (contentEnd === undefined || printedStartOf(statement) <= contentEnd) &&
       startsStretch &&
       isKept(printedStartOf(statement)) &&
+      kept.releases?.(Math.max(offset, contentStart)) !== true &&
       (rules.diagramLineEnd === undefined || contentStart >= offset)
         ? Math.max(offset, contentStart)
         : printedStartOf(statement)
@@ -2968,6 +2999,11 @@ function skipSpacesAndTabs(source: Source, offset: number): number {
   return position
 }
 
+/** Whether a character is whitespace other than LF and CR, also U+2028 and U+2029. */
+function isWhitespaceWithinLine(character: string): boolean {
+  return isInlineWhitespace(character) || isLineSeparator(character)
+}
+
 /**
  * The offset of the first character from `offset` on that is no part of the
  * directives that start at `offset` and touch each other, which mermaid.js
@@ -3016,6 +3052,46 @@ function holdsOnlyEdgeVerbatimLines(
   )
 }
 
+/**
+ * Whether the only verbatim lines of `stretch` are its first line, the lines
+ * on which the blocks of `covered` that close on a later line open, and lines
+ * in their bodies, with at least one such block: the layout prints the first
+ * line and each opening line with its statements, and each block prints its own
+ * body. A line on which such a block closes is not one of them, also where the
+ * next one opens on it, so a closing line that stays as written keeps the
+ * stretch.
+ */
+function holdsOnlyFirstAndBodyVerbatimLines<Statement extends Positioned>(
+  source: Source,
+  kept: KeptLines,
+  rules: WrittenStretchRules<Statement>,
+  stretch: Stretch,
+  covered: readonly Statement[],
+): boolean {
+  const openingEnd = lineEndOf(source, stretch.start)
+  let closesBlockLater = false
+  let outsideBodies = openingEnd + 1
+  for (const statement of covered) {
+    if (!rules.holdsStatements(statement)) continue
+    const closer = findTokenEndingBefore(source, statement.range[1])
+    if (closer === undefined) continue
+    const closingStart = lineStartOf(source, closer.range[0])
+    if (closingStart <= openingEnd) continue
+    const bodyStart = lineEndOf(source, statement.range[0]) + 1
+    const openingStart = lineStartOf(source, statement.range[0])
+    const followsClosingOnItsLine =
+      closesBlockLater && openingStart === outsideBodies
+    const checkedEnd = followsClosingOnItsLine ? bodyStart : openingStart
+    if (holdsVerbatimLine(source, kept, outsideBodies, checkedEnd)) return false
+    closesBlockLater = true
+    outsideBodies = closingStart
+  }
+  return (
+    closesBlockLater &&
+    !holdsVerbatimLine(source, kept, outsideBodies, stretch.end)
+  )
+}
+
 /** Whether the line that starts at `line` holds nothing but a `}` or an `end`. */
 function isCloserLine(source: Source, line: number): boolean {
   const text = source.text.slice(line, lineEndOf(source, line)).trim()
@@ -3039,6 +3115,7 @@ export type WrittenStretchRules<Statement extends Positioned> =
       BlockRules<Statement>,
       | "keptHeaders"
       | "keepsOpeningLine"
+      | "printsBlocksAroundVerbatimLines"
       | "joiningRegionsPrintedAsWritten"
       | "joiningRegionPrintedByLayout"
     >
@@ -3115,11 +3192,17 @@ function printsAsWritten<Statement extends Positioned>(
     (ranges.some(([start, end]) =>
       holdsVerbatimLine(source, kept, start, end),
     ) &&
-      !(
-        last !== undefined &&
-        rules.holdsStatements(last) &&
-        holdsOnlyEdgeVerbatimLines(source, kept, stretch.start, last)
-      )) ||
+      !(rules.printsBlocksAroundVerbatimLines === true
+        ? holdsOnlyFirstAndBodyVerbatimLines(
+            source,
+            kept,
+            rules,
+            stretch,
+            covered,
+          )
+        : last !== undefined &&
+          rules.holdsStatements(last) &&
+          holdsOnlyEdgeVerbatimLines(source, kept, stretch.start, last))) ||
     ranges.some(([start, end]) =>
       holdsJoiningRegion(
         source,

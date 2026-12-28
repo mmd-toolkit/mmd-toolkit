@@ -240,18 +240,59 @@ statements-one-per-line/compat-empty-description-block-before-statement]
 [fixture:
 statements-one-per-line/compat-empty-description-block-after-data-block]
 
+Text that starts with `%%` on a line of its own is a comment. So an `accDescr`
+block is not printed with the `:` where that would move one of these from the
+line of its `}` to a line of its own:
+
+- A node such as `%%b`.
+- A `%% direction` line over several lines.
+- A `%% direction` line whose direction mermaid.js takes for its subgraph,
+  unless the last direction line before it in the subgraph that does not start
+  with `%%` is printed with the same direction. A `TD` that is printed as `TB`
+  is the direction `TB` here, and one that stays `TD` is not (see
+  [Direction](#direction)).
+
+After a block that is printed with the `:`, any other `%% direction` line goes
+to a line of its own, which draws the same.
+
+[fixture:
+statements-one-per-line/percent-direction-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/swimlane-percent-direction-after-a-description-block-kept]
+[fixture: statements-one-per-line/percent-name-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/split-percent-direction-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-given-before-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-before-a-later-direction-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-after-two-directions-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-after-a-percent-direction-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-given-as-td-before-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-td-direction-given-before-after-a-description-block]
+[fixture:
+statements-one-per-line/swimlane-percent-td-direction-given-before-after-a-description-block]
+[fixture:
+statements-one-per-line/percent-direction-after-a-kept-td-after-a-description-block-kept]
+
 Statements written on one line and separated by `;` are split into lines, and
 the `;` goes with the split, since it only separates them.
 
 [fixture: statements-one-per-line/separated-by-semicolons-meets-others]
 [fixture: statements-one-per-line/separated-by-semicolons-after-data-block]
 
-A line that holds a `;` other than one that separates statements, such as the
-`;` in `A[x;]`, in `accTitle: a;b`, or in a comment, keeps its statements and
-its `;` instead: they are not split into lines of their own, and its `;` stay
-where they are, keeping whether whitespace was written on each side of them, a
-run of whitespace becoming one space. This is about a `;` outside closed
-directives; for one inside them, see
+A line that holds a `;` other than one that separates statements or ends a
+statement keeps its statements and its `;` instead: they are not split into
+lines of their own, and its `;` stay where they are, keeping whether whitespace
+was written on each side of them, a run of whitespace becoming one space. The
+`;` in `A[x;]`, in `accTitle: a;b`, and in a comment are such `;`. An `end` that
+closes a subgraph on such a line can still go to a line of its own, and a `;`
+after it be dropped, as [Semicolons](#semicolons) says. This is about a `;`
+outside closed directives; for one inside them, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed] [fixture:
@@ -259,6 +300,8 @@ statements-one-per-line/compat-semicolon-in-label-without-style-kept] [fixture:
 statements-one-per-line/inner-semicolon-kept] [fixture:
 statements-one-per-line/comment-semicolon-not-separator] [fixture:
 statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
+[fixture: semicolons/ignored-removed] [fixture:
+semicolons/closing-semicolon-after-kept-line-dropped]
 
 The statements are formatted as anywhere else. The whitespace beside a kept `;`
 is not made the same everywhere, because on such a line the `;` may be one that
@@ -3207,7 +3250,7 @@ whitespace-between-tokens/link-style-fill-opacity-after-comma-kept]
 
 A `linkStyle`, with link numbers or `default`, keeps it for a style that starts
 with `stroke:` too, since adding whitespace before `stroke:` changes the SVG in
-some of the versions that count where the look is `handDrawn` (see
+some of the versions that count where the text sets the look to `handDrawn` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/link-style-stroke-after-comma-kept]
@@ -6431,12 +6474,12 @@ flowchart %%{init: {}}%% LR
   B %%{init: {}}%% --> C
 ```
 
-A directive that is not closed is kept as written, with the text that goes on
-its line. Only the whitespace that it takes after a word argument at the end of
-a line is left out. An argument that starts with a word character ends with that
-word, also on the next line, and the directive takes the whitespace after it,
-line breaks included, so the text after it goes on the line of the directive
-(see
+A directive that is not closed is kept as written, and so is the text that goes
+on its line where that line opens no block. Only the whitespace that it takes
+after a word argument at the end of a line is left out. An argument that starts
+with a word character ends with that word, also on the next line, and the
+directive takes the whitespace after it, line breaks included, so the text after
+it goes on the line of the directive (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `A`, `%%{x`, `B`, and `C` give the nodes `A` and `C`. Any other argument, as in
 `%%{init: {}`, runs to the next U+2028 or U+2029, which the directive takes as
@@ -6474,21 +6517,30 @@ documentation write `TD` 58 times and `TB` 4 times: `flowchart TB` becomes
 figure differently with `TB` and with `TD`. The dagre layout of such a version
 takes a subgraph out of the figure and lays it out alone, in `LR` where the
 direction of the figure is `TB` and in `TB` where it is not, and it does so for
-a subgraph that has no `direction` statement of its own, has a member, and has
-no link that joins a vertex or a subgraph inside it to one outside it. So the
-header stays as written where the flowchart has such a subgraph, and is printed
-`TD` otherwise: with no subgraph, with only subgraphs that a link joins to the
-outside, that have a `direction` statement, or that are empty. The members of a
-subgraph are those that the specification defines (a vertex that an earlier
-subgraph has belongs to that one; a nested subgraph is a member of the one
-around it, so its vertices are inside both), except that the value of an
-`accTitle` or `accDescr` statement and a `;`, which the list of the
-specification holds too, are no node of the figure: a subgraph that holds only
-them is empty, also where a `click` names the same id as such a value. A link to
-the id of the subgraph itself, or from it, does not join it to the outside, and
-a `subgraph` in a label, an id, or a comment is no subgraph. A subgraph name of
-one word, without a title or quotes, after more than one whitespace character
-(see [Subgraph header](#subgraph-header)) is a generated id in this rule, as the
+a subgraph that has no direction of its own, has a member, and has no link that
+joins a vertex or a subgraph inside it to one outside it. A subgraph has no
+direction of its own here where the first subgraph with its id, in the order of
+their `end`, has no `direction` statement, whatever a later one with that id
+holds: the pinned mermaid.js takes the direction of the first one, and a later
+one adds only its members. A subgraph that holds at any depth a member with its
+own id which no earlier subgraph has (a nested subgraph, a vertex, or another
+member that the specification counts, such as the value of an `accTitle`) is an
+exception: it has no direction of its own only where no subgraph with its id has
+a `direction` statement, since the versions that draw such a figure draw it the
+same with `TB` and with `TD`, and the others reject both. So the header stays as
+written where the flowchart has such a subgraph, and is printed `TD` otherwise:
+with no subgraph, with only subgraphs that a link joins to the outside, that
+have a direction of their own, or that are empty. The members of a subgraph are
+those that the specification defines (a vertex that an earlier subgraph has
+belongs to that one; a nested subgraph is a member of the one around it, so its
+vertices are inside both), except that the value of an `accTitle` or `accDescr`
+statement and a `;`, which the list of the specification holds too, are no node
+of the figure: a subgraph that holds only them is empty, also where a `click`
+names the same id as such a value. A link to the id of the subgraph itself, or
+from it, does not join it to the outside, and a `subgraph` in a label, an id, or
+a comment is no subgraph. A subgraph name of one word, without a title or
+quotes, after more than one whitespace character (see
+[Subgraph header](#subgraph-header)) is a generated id in this rule, as the
 versions that draw the two headers differently read it. Every other version that
 counts draws the figure the same with the two, with the layout that each version
 uses by default and with the other one where it has two (see
@@ -6517,6 +6569,15 @@ direction/header-graph-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-tb-nested-inner-unlinked-kept] [fixture:
 direction/header-tb-nested-inner-linked] [fixture:
 direction/header-tb-subgraph-own-direction] [fixture:
+direction/header-tb-subgraph-holding-its-id-with-direction] [fixture:
+direction/header-tb-subgraph-holding-its-id-deeper-with-direction] [fixture:
+direction/header-tb-subgraph-holding-a-vertex-of-its-id-with-direction]
+[fixture:
+direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
+[fixture: direction/header-tb-subgraph-holding-its-id-without-direction-kept]
+[fixture: direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept]
+[fixture: direction/header-tb-later-subgraph-with-a-direction-kept] [fixture:
+direction/header-tb-earlier-subgraph-with-a-direction] [fixture:
 direction/header-tb-empty-subgraph] [fixture:
 direction/header-tb-subgraph-acc-title-only] [fixture:
 direction/header-tb-subgraph-acc-descr-only] [fixture:
@@ -6554,21 +6615,30 @@ documentation write `TB` in such a statement 3 times and `TD` never:
 the `TD` draws the two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The `TD` stays where a subgraph that no link joins to the outside holds, at any
-depth, a subgraph that has no `direction` statement of its own, has a member,
-and that no link joins to the outside, since some of the versions and layouts
-that count lay the inner one out differently with `TD` than with `TB` (see
+depth, a subgraph that has no direction of its own (as said above of the header,
+without the exception for one that holds its own id, which 12.3.0 lays out
+differently there where the text sets `layout: dagre`), has a member, and that
+no link joins to the outside, since some of the versions that count lay the
+inner one out differently with `TD` than with `TB` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-In this sentence, a link between the id of a subgraph and a node inside it, as
-`A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
+In these conditions, a link between the id of a subgraph and a node inside it,
+as `A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
 outside: every version that counts and accepts the `TD` then draws it the same
-as `TB`. A subgraph name of one word, without a title or quotes, after more than
-one whitespace character (see [Subgraph header](#subgraph-header)) is a
-generated id in some of the versions that count and the id itself in 12.x, so
-the `TD` stays where the above holds with either of the two. Where `subgraph P`
-holds `subgraph  S` and `direction TD`, and `subGraph0 --> Z` follows, the link
-joins `P` to the outside only where the id is generated, and some of the layouts
-that count lay `S` out differently with `TD`. The other values, and the text
-that mermaid.js does not read, stay as written.
+as `TB`. The `TD` stays only in the statement that gives the outer one its
+direction: the last `direction` statement of the first subgraph with its id, in
+the order of their `end`. Where that statement starts with `%%` after other text
+on its line, a split of the line makes it a comment, so the `TD` of the last
+statement before it that does not start with `%%` stays too. Every other `TD` of
+the outer one is printed `TB`, since every version that counts and reads it
+draws the two the same. A subgraph name of one word, without a title or quotes,
+after more than one whitespace character (see
+[Subgraph header](#subgraph-header)) is a generated id in some of the versions
+that count and the id itself in 12.x, so the `TD` stays where the above holds
+with either of the two. Where `subgraph P` holds `subgraph  S` and
+`direction TD`, and `subGraph0 --> Z` follows, the link joins `P` to the outside
+only where the id is generated, and where the text sets `layout: dagre`, some of
+the versions that count lay `S` out differently with `TD`. The other values, and
+the text that mermaid.js does not read, stay as written.
 
 [fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
 [fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
@@ -6617,7 +6687,21 @@ direction/swimlane-statement-td-kept-holding-subgraph] [fixture:
 direction/statement-td-holding-subgraph-with-direction] [fixture:
 direction/statement-td-holding-linked-subgraph] [fixture:
 direction/statement-td-kept-holding-deeper-subgraph] [fixture:
-direction/statement-td-in-linked-subgraph]
+direction/statement-td-in-linked-subgraph] [fixture:
+direction/swimlane-statement-td-kept-over-a-percent-direction-that-gives-none]
+[fixture: direction/statement-td-kept-holding-subgraph-with-a-later-direction]
+[fixture:
+direction/swimlane-statement-td-kept-holding-subgraph-with-a-later-direction]
+[fixture: direction/statement-td-kept-holding-subgraph-without-direction-twice]
+[fixture: direction/statement-td-holding-subgraph-with-an-earlier-direction]
+[fixture: direction/statement-td-kept-holding-subgraph-empty-first] [fixture:
+direction/statement-td-kept-holding-subgraph-first-outside] [fixture:
+direction/statement-td-kept-holding-subgraph-inside-one-with-its-id] [fixture:
+direction/statement-td-before-another-in-the-outer-subgraph] [fixture:
+direction/statement-td-after-another-kept] [fixture:
+direction/statement-td-in-a-later-subgraph-with-the-outer-id] [fixture:
+direction/statement-td-in-both-subgraphs-with-the-outer-id] [fixture:
+direction/swimlane-statement-td-before-another-in-the-outer-subgraph]
 
 In a `direction` statement mermaid.js reads the text before `direction` and
 after the value as text, which may hold labels and strings, and a `;` after the
