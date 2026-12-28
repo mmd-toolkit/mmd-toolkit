@@ -526,8 +526,15 @@ mermaid.js が `'` と読む `"` は `'` として数えます。
 `x=` の後の `"` と `Data` の前の `"` がそういう対になるので、
 `service s[ "x=" ]` は `service s[ "x="]` と印字します。
 
+ディレクティブの中の引用符は相手になりません。
+mermaid.js はディレクティブを除いてからラベルを読むためです。
+`[ "open%%{init: {"theme":"dark"}}%% ]` は、`[` の後の空白を残します。
+
 [fixture: label-content/open-quote-padding]
 [fixture: quotes/tag-quote-pair-both-removed]
+[fixture: label-content/open-quote-with-a-directive-quote]
+[fixture: arrow-labels/edge-label-open-quote-with-a-directive-quote]
+[fixture: label-content/open-quote-with-a-backslash-before-a-directive]
 
 保つ `;` のある行でも同じです。
 ただし、行の規則が読む範囲は除きます（[Semicolons](#semicolons)を参照）。
@@ -570,12 +577,16 @@ mermaid.js はディレクティブを除いてから前後の空白を取るた
 `[ %%{x}%% T ]` は `[%%{x}%% T]` と印字します。
 ディレクティブしかない括弧は、空白を除くと mermaid.js が拒否するので、
 書かれたまま残します。
-コメントを含むタイトルと、U+2028 や U+2029 を含む空白は、書かれたまま残します。
+コメントを含むタイトルは、書かれたまま残します。
+括弧の横の U+2028 と U+2029 は、テキストまでの間にあるものと合わせて残し、
+括弧とその文字の間の空白だけを除きます。
 
 [fixture: label-content/title-of-a-directive-alone-kept]
 [fixture: label-content/title-padding-with-directive-or-semicolon]
 [fixture: label-content/title-padding-in-style-rule-stretch]
 [fixture: label-content/title-padding-after-colon-without-style]
+[test: architecture/label-content/title-u2028-after-padding]
+[test: architecture/label-content/title-u2029-after-padding]
 [test: architecture/label-content/title-u2028]
 [test: architecture/label-content/title-u2029]
 [test: architecture/label-content/title-with-semicolon-u2028]
@@ -673,6 +684,8 @@ architecture-beta
 コロンの横の隠れた `%%{ }%%` の形も、同じように前のものに接します。
 `a: %%{!x}%% R` は `a:%%{!x}%% R`、
 `a %%{!x}%% :R` は `a%%{!x}%% :R` と印字します。
+コロンの横にそうした形がいくつも並ぶときは、形どうしも接します。
+`a: %%{!x}%% %%{!y}%% R` は `a:%%{!x}%%%%{!y}%% R` と印字します。
 ほかの場所では、隠れた形の境界を保ちます。
 辺の単位の前に隠れた形があるとき、隠れた形の後に空白があるかどうかを保ち、
 続く空白とタブは空白 1 つにします。
@@ -687,6 +700,7 @@ architecture-beta
 [fixture: architecture/port-colons/port-colons-tight]
 [fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]
 [fixture: port-colons/directive-beside-colon]
+[fixture: port-colons/hidden-forms-beside-port-colons]
 
 入力（エスケープ表記）:
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`
@@ -718,6 +732,8 @@ flowchart の `A-->B` が `A --> B` と印字されます。
 [決まりの文書の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
 が決めています。
 印のない線も同じ空白にします。
+ラベルや隠れた形の中の `<` と `>` は端の印ではないので、そのまま残します。
+印の前に立つ YAML ブロックも、そのまま残します。
 
 [fixture: architecture/arrow-lines/arrow-both-markers]
 
@@ -728,6 +744,10 @@ flowchart の `A-->B` が `A --> B` と印字されます。
 [fixture: architecture/arrow-lines/arrow-reversed-markers]
 
 [fixture: architecture/arrow-lines/arrow-start-marker]
+
+[fixture: architecture/arrow-lines/labels-of-a-marker-alone]
+
+[fixture: architecture/arrow-lines/yaml-block-before-the-left-marker]
 
 [corpus fixture: architecture/db-directions]
 
@@ -781,7 +801,8 @@ Prettier は `f( a )` を `f(a);` と印字します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 ディレクティブの横の空白も、グループのタイトルと同じく除きます。
-コメントがあるラベルと、U+2028 や U+2029 を含む空白は、書かれたまま残します。
+コメントがあるラベルは、書かれたまま残します。
+括弧の横の U+2028 と U+2029 は、タイトルと同じように残します。
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 

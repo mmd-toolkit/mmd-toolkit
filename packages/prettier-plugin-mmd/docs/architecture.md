@@ -483,10 +483,16 @@ printed `service s[ "open]`. A `"` that mermaid.js reads as `'`
 ([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes))
 counts as `'`: in a diagram of `title <g`, `service s[ "x=" ]`,
 `service db["Data"]`, and `%% >`, the `"` after `x=` and the one before `Data`
-are such a pair, so `service s[ "x=" ]` is printed `service s[ "x="]`.
+are such a pair, so `service s[ "x=" ]` is printed `service s[ "x="]`. A quote
+in a directive is no partner, since mermaid.js removes the directive before it
+reads the label: `[ "open%%{init: {"theme":"dark"}}%% ]` keeps the whitespace
+after its `[`.
 
 [fixture: label-content/open-quote-padding] [fixture:
-quotes/tag-quote-pair-both-removed]
+quotes/tag-quote-pair-both-removed] [fixture:
+label-content/open-quote-with-a-directive-quote] [fixture:
+arrow-labels/edge-label-open-quote-with-a-directive-quote] [fixture:
+label-content/open-quote-with-a-backslash-before-a-directive]
 
 This holds on a line with a kept `;` too, apart from the stretch read by the
 line rule (see [Semicolons](#semicolons)): dropping the padding outside that
@@ -525,13 +531,16 @@ The whitespace beside the brackets is dropped also where a directive stands
 between it and the text, since mermaid.js removes the directive before it trims:
 `[ %%{x}%% T ]` is printed `[%%{x}%% T]`. Brackets that hold nothing but
 directives stay as written, since mermaid.js rejects them without the
-whitespace. A title with a comment stays as written, and so does a padding with
-a U+2028 or U+2029 in it.
+whitespace. A title with a comment stays as written. A U+2028 or U+2029 beside a
+bracket stays, with what stands between it and the text, and only the whitespace
+between the bracket and that character is dropped.
 
 [fixture: label-content/title-of-a-directive-alone-kept] [fixture:
 label-content/title-padding-with-directive-or-semicolon] [fixture:
 label-content/title-padding-in-style-rule-stretch] [fixture:
 label-content/title-padding-after-colon-without-style] [test:
+architecture/label-content/title-u2028-after-padding] [test:
+architecture/label-content/title-u2029-after-padding] [test:
 architecture/label-content/title-u2028] [test:
 architecture/label-content/title-u2029] [test:
 architecture/label-content/title-with-semicolon-u2028] [test:
@@ -619,18 +628,21 @@ is no aligned field. A directive beside the colon is placed as under
 [Directives](./flowchart.md#directives), so it touches both sides. A hidden
 `%%{ }%%` form beside the colon touches what stands before it in the same way:
 `a: %%{!x}%% R` is printed `a:%%{!x}%% R`, and `a %%{!x}%% :R` is printed
-`a%%{!x}%% :R`. Elsewhere, hidden boundaries stay. Where a hidden form stands
-before a unit of an edge, the hidden form keeps whether whitespace stands after
-it, and a run of spaces and tabs there is printed as one space: a hidden form
-that touches what follows it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and
-`a:R %%{!x}%%--`, is rejected in every version that counts (see
+`a%%{!x}%% :R`. Several such forms beside the colon touch one another too:
+`a: %%{!x}%% %%{!y}%% R` is printed `a:%%{!x}%%%%{!y}%% R`. Elsewhere, hidden
+boundaries stay. Where a hidden form stands before a unit of an edge, the hidden
+form keeps whether whitespace stands after it, and a run of spaces and tabs
+there is printed as one space: a hidden form that touches what follows it, as in
+`a %%{!x}%%:R`, `a: %%{!x}%%R`, and `a:R %%{!x}%%--`, is rejected in every
+version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/port-colons/side-hidden-form-gap-kept]
 
 [fixture: architecture/port-colons/port-colons-tight] [fixture:
 architecture/port-colons/port-colon-hidden-form-gap-kept] [fixture:
-port-colons/directive-beside-colon]
+port-colons/directive-beside-colon] [fixture:
+port-colons/hidden-forms-beside-port-colons]
 
 Input (escaped):
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`.
@@ -658,7 +670,8 @@ mark between two things: `A-->B` in a flowchart is printed `A --> B`, and
 is written `<` and one on the right `>`: `a:B >--< T:b` is printed
 `a:B <--> T:b`
 ([section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-No-marker lines use the same spaces.
+No-marker lines use the same spaces. A `<` or `>` in a label or in a hidden form
+is no head and stays, as does a YAML block that stands before a head.
 
 [fixture: architecture/arrow-lines/arrow-both-markers]
 
@@ -669,6 +682,10 @@ No-marker lines use the same spaces.
 [fixture: architecture/arrow-lines/arrow-reversed-markers]
 
 [fixture: architecture/arrow-lines/arrow-start-marker]
+
+[fixture: architecture/arrow-lines/labels-of-a-marker-alone]
+
+[fixture: architecture/arrow-lines/yaml-block-before-the-left-marker]
 
 [corpus fixture: architecture/db-directions]
 
@@ -713,8 +730,8 @@ on the sides of the edge and the length of the label, so a run stays on every
 edge (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The padding is dropped also beside a directive, as in the title of a group. A
-label with a comment stays as written, and so does a padding with a U+2028 or
-U+2029 in it.
+label with a comment stays as written, and a U+2028 or U+2029 beside a bracket
+stays as in a title.
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 

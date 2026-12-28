@@ -803,10 +803,13 @@ function findArchitectureMarkerRespellings(
   for (const statement of body.body) {
     if (statement.type !== "ArchitectureEdgeStatement") continue
     let pastLine = false
-    for (const { range } of findTokensBetween(
+    for (const { type, range } of findTokensBetween(
       source,
       ...statement.arrow.range,
     )) {
+      // The title and the hidden forms of the arrow are `RawText`; only its
+      // own marks are `Punctuator`s.
+      if (type !== "Punctuator") continue
       const written = source.text.slice(...range)
       if (written.startsWith("-")) pastLine = true
       if (written !== "<" && written !== ">") continue

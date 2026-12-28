@@ -51,8 +51,29 @@ function opensQuoteThatStaysOpen(source: Source, range: Range): boolean {
   }
   const quote = read(offset)
   if (quote !== '"' && quote !== "'") return false
-  for (offset++; offset < range[1] - 1; offset++) {
-    if (source.text[offset] === "\\") offset++
+
+  /**
+   * The offset past the directives that start at `from`: a quote in a directive
+   * is no partner, as mermaid.js removes the directive before it looks for the
+   * label.
+   */
+  function skipDirectives(from: number): number {
+    let at = from
+    for (;;) {
+      const directive = findClosedDirectiveRangeStartingAt(source, at)
+      if (directive === undefined) return at
+      at = directive[1]
+    }
+  }
+
+  for (
+    offset = skipDirectives(offset + 1);
+    offset < range[1] - 1;
+    offset = skipDirectives(offset + 1)
+  ) {
+    // A backslash escapes the character that follows it once the directives
+    // between them are removed.
+    if (source.text[offset] === "\\") offset = skipDirectives(offset + 1)
     else if (read(offset) === quote) return false
   }
   return true
@@ -68,32 +89,41 @@ export const architectureValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 ])
 
 /**
- * A hidden `%%{ }%%` form beside a port colon touches what stands before it,
- * as nothing stands on either side of that colon. The gap after the form stays,
- * since mermaid.js rejects a form that touches what follows it
- * (docs/architecture.md, Port colons).
+ * The hidden `%%{ }%%` forms beside a port colon touch one another and what
+ * stands before them, as nothing stands on either side of that colon. The gap
+ * after the last form stays, since mermaid.js rejects a form that touches what
+ * follows it (docs/architecture.md, Port colons).
  */
 function closeGapsBeforeHiddenFormsAtPortColons(
   source: Source,
   layout: AtomLayout,
   hidden: readonly ArchitectureIgnoredText[],
 ): AtomLayout {
-  const rules = new Map(layout.rules)
-  for (const item of hidden) {
-    const [start, end] = item.range
-    if (!source.text.startsWith("%%{", start)) continue
-    const index = layout.atoms.findIndex((atom) => atom.start === start)
-    if (index <= 0) continue
-    const previous = layout.atoms[index - 1]
-    const next = layout.atoms.find((atom) => atom.start >= end)
-    if (
-      findTokenStartingAt(source, previous.start)?.value === ":" ||
-      (next !== undefined &&
-        findTokenStartingAt(source, next.start)?.value === ":")
-    )
-      rules.set(start, "none")
+  const forms = new Set(
+    hidden
+      .map((item) => item.range[0])
+      .filter((start) => source.text.startsWith("%%{", start)),
+  )
+  const atColon = new Set<number>()
+  // From each colon, the forms that stand beside it on one side.
+  for (const [index, atom] of layout.atoms.entries()) {
+    if (findTokenStartingAt(source, atom.start)?.value !== ":") continue
+    for (const step of [-1, 1]) {
+      let at = index + step
+      for (; forms.has(layout.atoms[at]?.start); at += step)
+        atColon.add(layout.atoms[at].start)
+    }
   }
-  return { ...layout, rules }
+  const rules = new Map(layout.rules)
+  const writtenGapsBefore = new Set(layout.writtenGapsBefore)
+  const textGapsBefore = new Set(layout.textGapsBefore)
+  for (const [index, atom] of layout.atoms.entries()) {
+    if (index === 0 || !atColon.has(atom.start)) continue
+    rules.set(atom.start, "none")
+    writtenGapsBefore.delete(atom.start)
+    textGapsBefore.delete(atom.start)
+  }
+  return { ...layout, rules, writtenGapsBefore, textGapsBefore }
 }
 
 /** The first atom is the authored header keyword, after any retained prefix. */

@@ -34,6 +34,18 @@ export const architectureCases: readonly ArchitectureCase[] = [
     options: {},
   },
   {
+    name: "architecture/label-content/title-u2028-after-padding",
+    input: "architecture-beta\ngroup g[ \u2028T]\n",
+    output: "architecture-beta\n  group g[\u2028T]\n",
+    options: {},
+  },
+  {
+    name: "architecture/label-content/title-u2029-after-padding",
+    input: "architecture-beta\ngroup g[ \u2029T]\n",
+    output: "architecture-beta\n  group g[\u2029T]\n",
+    options: {},
+  },
+  {
     name: "architecture/label-content/title-u2028",
     input: "architecture-beta\ngroup g(cloud)[ T\u2028]\n",
     output: "architecture-beta\n  group g(cloud)[T\u2028]\n",
