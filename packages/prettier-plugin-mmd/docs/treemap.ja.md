@@ -1488,8 +1488,9 @@ style のない `classDef` でも同じです。
 
 [fixture: treemap/description-blocks/directive-before-text-in-kept-body]
 
-同じコロンの形で、開き波かっこの前のディレクティブはキーワードに付けます。
-`accDescr %%{init: {}}%% {c}` は `accDescr%%{init: {}}%%: c` と印字します。
+同じコロンの形で、開き波かっこの前のディレクティブの前には、
+空白を 1 つ置きます。
+`accDescr %%{init: {}}%% {c}` は `accDescr %%{init: {}}%%: c` と印字します。
 `accDescr {%%{init: {}}%%first  word   %%{x}%%}` では、
 単語の間と最後のディレクティブの前の空白をそれぞれ 1 つにして、
 `accDescr: %%{init: {}}%% first word %%{x}%%` と印字します。

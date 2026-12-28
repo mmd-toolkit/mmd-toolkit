@@ -16,6 +16,7 @@ import {
   findCallArgumentsParentheses,
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
+  addGraphColonRules,
 } from "./graph-layout.ts"
 import {
   findFlowchartKeptLines,
@@ -275,7 +276,6 @@ export function layoutStatement(
   source: Source,
   statement: Exclude<FlowchartStatement, FlowchartSubgraphStatement>,
   end: number,
-  preservesDescriptionColumns: boolean,
 ): AtomLayout {
   const start = statement.range[0]
   const accessibility = layoutGraphAccessibility(
@@ -297,6 +297,13 @@ export function layoutStatement(
         ? descriptionBraceRules(source, start)
         : new Map()
   addLineValueRules(source, statement, rules)
+  addGraphColonRules(
+    source,
+    statement,
+    end,
+    findFlowchartKeptLines(source),
+    rules,
+  )
   if (statement.type === "FlowchartClickCallbackStatement") {
     addBlankCallbackRule(source, statement, rules)
   }
@@ -327,18 +334,12 @@ export function layoutStatement(
     )
   }
   if (statement.type !== "FlowchartAccDescrBlockStatement") return layout
-  return formatDescriptionBlock(
-    source,
-    statement,
-    layout,
-    preservesDescriptionColumns,
-  )
+  return formatDescriptionBlock(source, statement, layout)
 }
 
 /**
- * Adds the rule of the text after the keyword of an accessibility line, of the
- * direction of a `direction` statement, and of the first style of a `style`, a
- * `linkStyle`, and a `classDef`:
+ * Adds the rule of the direction of a `direction` statement and of the first
+ * style of a `style`, a `linkStyle`, and a `classDef`:
  * one space on each side of a directive between it and what stands before it,
  * as the other diagram types print the gap after an accessibility keyword and
  * as Prettier prints a block comment between two things (docs/flowchart.md,
@@ -351,10 +352,6 @@ function addLineValueRules(
   rules: Map<number, GapRule>,
 ): void {
   switch (statement.type) {
-    case "FlowchartAccTitleStatement":
-    case "FlowchartAccDescrStatement":
-      if (statement.value !== null) rules.set(statement.value.range[0], "space")
-      break
     case "FlowchartDirectionStatement": {
       let keyword = findStructuralToken(source, statement.range[0])
       while (
@@ -415,9 +412,9 @@ function findOutdentedAtoms(
  *   them.
  * - an `accDescr { ... }` block from the `{` to the end of its text and of
  *   the comments and directives after the text, when the text starts on a
- *   later line than the `{`: its lines keep their columns
- *   (docs/flowchart.md, Multi-line values), the
- *   first one included, and comment lines among them stay where they are.
+ *   later line than the `{`: it is one stretch here, so that no gap rule
+ *   reaches into it, and `formatDescriptionBlock` then indents its lines
+ *   (docs/flowchart.md, Multi-line values).
  *   The whitespace after the `{` is read with the `{`, so the text on the
  *   line of the `{` is spaced as any other token.
  * - a `;` that is a statement of its own: its `;` is its structure, not a
