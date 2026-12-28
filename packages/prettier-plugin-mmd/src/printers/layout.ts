@@ -860,8 +860,8 @@ function findIgnoredSemicolonsOfLine(source: Source, from: number): number[] {
  * where a text that starts with `%%` on the line of the `{` would become a
  * comment, where the line rule would ignore another `;`, and where a line
  * break would become part of a directive that is not closed. `leavesLine`
- * says whether the block printer puts an `end` after the `}` on a line of its
- * own.
+ * says whether the block printer puts an `end` or a divider after the `}` on a
+ * line of its own.
  */
 export function putsBracesOnOwnLines(
   source: Source,
@@ -963,16 +963,19 @@ function leavesStatementsWithoutSemicolon(
   closing: number,
   leavesLine: (closingStart: number) => boolean,
 ): boolean {
-  // An `end` that the block printer takes off the line, and what follows it,
-  // are no statements that stay with the `}`.
+  // An `end`, or a divider of a sequence diagram, that the block printer takes
+  // off the line, and what follows it, are no statements that stay with the `}`.
   const next = findTokensBetween(
     source,
     closing + 1,
     lineEndOf(source, closing),
-  ).find((token) => token.value !== ";")
+  ).find((token) => isStructural(source, token))
+  const word = toAsciiLowerCase(next?.value ?? "")
   const afterClosing =
     next !== undefined &&
-    toAsciiLowerCase(next.value) === "end" &&
+    (word === "end" ||
+      (source.root.body.type === "SequenceDiagram" &&
+        (word === "else" || word === "and" || word === "option"))) &&
     leavesLine(next.range[0])
       ? next.range[0]
       : lineEndOf(source, closing)
