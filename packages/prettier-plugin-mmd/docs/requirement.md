@@ -124,6 +124,21 @@ spanning that line or protected source boundaries.
 [fixture: bodies/header-completion-after-comment] [fixture:
 multi-line-statements/header-directive-continuation]
 
+A U+2028 or U+2029 before the `{` of a body is no part of the name or the class
+before it, and mermaid.js reads it as a space there, so it is printed as that
+space, as
+[section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
+whitespace character between two units. It stays where a directive or a comment
+stands in the gap (see [Line separators](./sequence.md#line-separators)).
+
+[test: U+2028 before the brace of a requirement body] [test: U+2029 between
+spaces before the brace of an element body] [test: U+2028 before the brace of a
+requirement body after a class list] [test: U+2028 after a directive before the
+brace of a requirement body stays] [test: U+2028 before a comment line before
+the brace of a requirement body stays] [test: U+2028 before a directive before
+the brace of a requirement body stays] [test: U+2028 before the brace of a
+requirement body after a quoted name, with no line break at the end]
+
 The `{` of a requirement or an element stands on the line of its keyword, name,
 and classes, after one space; the fields follow on lines of their own, and the
 `}` closes the body on a line of its own. The opening brace follows one space
@@ -546,10 +561,10 @@ relationship-spacing/directive-between-units-runs]
 A relationship written over several lines, where the line break follows
 whitespace, is printed on one line unless a comment or directive prevents
 joining. In that case, later structural parts and standalone trivia stand one
-level inside the relationship. Keep each gap's first line tail, since a
-whitespace run must start before LF to continue the relationship, and retain
-complete multiline directives and name interiors. The interior of a directive
-stays as written under
+level inside the relationship. The spaces and tabs at the end of each gap's
+first line are printed as one space, since a whitespace run must start before LF
+to continue the relationship. Retain complete multiline directives and name
+interiors. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
@@ -560,6 +575,7 @@ says.
 relationship-spacing/comment-continuation-with-multiline-names] [fixture:
 relationship-spacing/directive-continuation-four-spaces] [fixture:
 relationship-spacing/multiline-directive-line-tail] [fixture:
+relationship-spacing/tab-at-the-line-end-before-a-comment-line] [fixture:
 requirement/relationship-spacing/directive-star-interior-moved]
 
 A line break stays where joining it changes the drawing in some of the versions
@@ -2356,10 +2372,11 @@ one level deeper. This applies to block headers, fields, relationships and other
 statements. The line that holds the name and the `{` of a block stands at the
 level of its statement. The whitespace inside a value follows the rules of its
 text, here as on one line (see [Fields](#fields) and
-[Accessibility statements](#accessibility-statements)). The whitespace before
-the first line break of each gap stays. After the `-` of a relation, before such
-a line break, it is needed: every version that counts rejects `a -`, a line
-break, and `satisfies -> b` without it (see
+[Accessibility statements](#accessibility-statements)). The spaces and tabs
+before the first line break of each gap are printed as one space, since
+mermaid.js reads the line break as whitespace only after whitespace: every
+version that counts rejects `a -`, a line break, and `satisfies -> b` without it
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Joining regions keep their complete source. A line break stays where joining it,
 with one space or with nothing, could change which `;` the line rule ignores,
@@ -2752,16 +2769,21 @@ goes with the comment. Where no whitespace stays after `title` on its line and
 the first line that mermaid.js reads after it holds directives with whitespace
 between them, an empty line is printed before it (see
 [Blank lines](#blank-lines)) and it is indented. Below a line of directives at
-the first column, a line that holds only directives stands there too, also with
-whitespace between them, so that the directives keep one level. A line of
-directives is also indented after `title` in quotes, and after a `title` on the
-line of a `class`, `classDef`, or `style` keyword: mermaid.js does not read the
-next line with either.
+the first column, up to an empty line, a line that holds only directives stands
+there too, also with whitespace between them, so that the directives keep one
+level. After an empty line nothing before a directive is read, and a line of
+directives is indented; mermaid.js removes a `%%` comment line with the empty
+lines before it, so an empty line counts here only where no `%%` comment line
+follows it before the directive. A line of directives is also indented after
+`title` in quotes, and after a `title` on the line of a `class`, `classDef`, or
+`style` keyword: mermaid.js does not read the next line with either.
 
 [fixture: directives/after-spaced-directive-after-title] [fixture:
 directives/empty-line-after-relationship-to-title] [fixture:
 directives/after-relationship-to-title-before-end-comment] [fixture:
 directives/spaced-directives-after-title-before-brace] [fixture:
+directives/after-title-and-empty-line] [fixture:
+directives/after-title-empty-line-and-directive-comment-line] [fixture:
 directives/spaced-directives-after-title-before-relationship] [fixture:
 directives/directive-after-title-before-comment] [fixture:
 directives/directives-after-title-around-comment] [fixture:

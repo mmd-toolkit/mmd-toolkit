@@ -6,7 +6,7 @@ Filename: wardley-no-redefined-node-incorrect-1.mmd
 
 Code:
   1 | wardley-beta
-  2 |   component API [0.6, 0.7] (build) inertia
+  2 |   component API [0.6, 0.7] (build) (inertia)
   3 |   component API [0.3, 0.8]
     |   ^~~~~~~~~~~~~~~~~~~~~~~~ [1]
   4 |
@@ -20,7 +20,7 @@ Filename: tests/fixtures/rules/wardley-no-redefined-node/invalid/wardley/docs-in
 
 Code:
   1 | wardley-beta
-  2 |   component API [0.6, 0.7] (build) inertia
+  2 |   component API [0.6, 0.7] (build) (inertia)
   3 |   component API [0.3, 0.8]
     |   ^~~~~~~~~~~~~~~~~~~~~~~~ [1]
   4 |

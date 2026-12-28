@@ -211,6 +211,9 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 mermaid.js はその題を拒否します。
 ただし、`title` の前にテキストのある `style` の値の後では、
 値から `title` を外し、字下げを図の題として読みます。
+空行の後では、ディレクティブの前の空白は読まれないので、その行は字下げします。
+mermaid.js は `%%` のコメント行を前の空行と一緒に取り除くので、
+ディレクティブまでに `%%` のコメント行が続かない空行だけを数えます。
 
 [fixture: indentation/directive-after-set-named-title]
 [fixture: indentation/directive-after-union-ending-with-title]
@@ -221,6 +224,9 @@ mermaid.js はその題を拒否します。
 [fixture: indentation/directive-after-style-value-title]
 [fixture: indentation/directive-after-style-value-of-title-alone]
 [fixture: indentation/directive-after-title-with-directive-and-ignored-semicolon]
+[fixture:
+indentation/directive-after-title-and-empty-line] [fixture:
+indentation/directive-after-title-empty-line-and-directive-comment-line]
 
 `title` の行のディレクティブの前に空白がある場合と、
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
@@ -350,7 +356,8 @@ mermaid.js はコメント行を、その前の空行とディレクティブの
 空行は後に続く最後のコメント行の後に置きます。
 テキストの末尾には、空行は要りません。
 互いに接するディレクティブだけの行が続き、その後にコメント行がないときも、
-その行を 1 桁目に置くので ([字下げ](#indentation)を参照)、空行は要りません。
+空行までのその行を 1 桁目に置くので ([字下げ](#indentation)を参照)、
+空行は要りません。
 
 [fixture: venn/blank-lines/title-as-set-name]
 [fixture: venn/blank-lines/uppercase-title-as-set-name]

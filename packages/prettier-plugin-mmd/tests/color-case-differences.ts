@@ -1,6 +1,6 @@
 import type { DbSummary, JsonValue } from "@mmd-toolkit/tests"
 import type { DbPath } from "./db-restore.ts"
-import { restoreStrings } from "./db-restore.ts"
+import { restoreStringLists, restoreStrings } from "./db-restore.ts"
 import { objectOf } from "./db-values.ts"
 
 /**
@@ -79,6 +79,53 @@ function endOfString(text: string, quoteAt: number): number {
   return text.length
 }
 
+/** The characters of the entities with a name that open or close a region. */
+const entityNames: ReadonlyMap<string, string> = new Map([
+  ["apos", "'"],
+  ["ast", "*"],
+  ["bsol", "\\"],
+  ["lpar", "("],
+  ["midast", "*"],
+  ["QUOT", '"'],
+  ["quot", '"'],
+  ["rpar", ")"],
+  ["sol", "/"],
+])
+
+/**
+ * The text of a Db with each placeholder of an entity (`\ufb02\u00b0` and a
+ * name, or `\ufb02\u00b0\u00b0` and the decimal code of a character, and
+ * `\u00b6\u00df`) replaced by the character that CSS reads there, and the
+ * offset in the given text of each code unit.
+ */
+function withEntityCharacters(written: string): {
+  text: string
+  origins: number[]
+} {
+  let text = ""
+  const origins: number[] = []
+  let position = 0
+  while (position < written.length) {
+    let character = written[position]
+    let next = position + 1
+    const close = written.indexOf("\u00b6\u00df", position)
+    if (written.startsWith("\ufb02\u00b0", position) && close !== -1) {
+      const name = written.slice(position + 2, close)
+      const decoded = name.startsWith("\u00b0")
+        ? String.fromCodePoint(Number(name.slice(1)))
+        : entityNames.get(name)
+      if (decoded !== undefined) {
+        character = decoded
+        next = close + 2
+      }
+    }
+    for (let unit = 0; unit < character.length; unit++) origins.push(position)
+    text += character
+    position = next
+  }
+  return { text, origins }
+}
+
 /**
  * The ranges of the colors in the text of a style: a `#` and 3, 4, 6, or 8
  * hexadecimal digits that start the text or follow whitespace, a `:`, a `,`, or
@@ -89,7 +136,8 @@ function endOfString(text: string, quoteAt: number): number {
  * is no part of the color (docs/compatibility.md, Colors that are drawn the
  * same).
  */
-function colorRanges(text: string, trimsEnd = false): [number, number][] {
+function colorRanges(written: string, trimsEnd = false): [number, number][] {
+  const { text, origins } = withEntityCharacters(written)
   const ranges: [number, number][] = []
   let position = 0
   while (position < text.length) {
@@ -124,7 +172,7 @@ function colorRanges(text: string, trimsEnd = false): [number, number][] {
           ",)!".includes(after) ||
           (trimsEnd && text.slice(end).trim() === ""))
       )
-        ranges.push([position, end])
+        ranges.push([origins[position], origins[end - 1] + 1])
       position = end
     } else position++
   }
@@ -132,15 +180,34 @@ function colorRanges(text: string, trimsEnd = false): [number, number][] {
 }
 
 /**
- * The printed text of a style with the colors in the case that the written
- * text has, where the two have the same number of colors and each printed
- * color is the written one in lower case; any other text is returned as it is.
+ * The ranges of the colors in the text of the styles of a list joined by `,`.
+ * CSS reads the styles of a list as one text, so a string that holds a `,` goes
+ * on into the next one. A color can end a style, so each style is read with
+ * what stands before it and nothing after it.
+ */
+function colorRangesOfStyles(
+  styles: readonly string[],
+  trimsEnd: boolean,
+): [number, number][] {
+  let start = 0
+  return styles.flatMap((style, index) => {
+    const from = start
+    start += style.length + 1
+    const read = styles.slice(0, index + 1).join(",")
+    return colorRanges(read, trimsEnd).filter(([at]) => at >= from)
+  })
+}
+
+/**
+ * The printed styles of a list with the colors in the case that the written
+ * styles have, where the two have the same number of colors and each printed
+ * color is the written one in lower case; any other list is returned as it is.
  */
 function withWrittenColors(
-  written: string,
-  printed: string,
+  written: readonly string[],
+  printed: readonly string[],
   trimsEnd: boolean,
-): string {
+): readonly string[] {
   // A removed end is not part of the color word. Where the printed text ends
   // in CSS whitespace only (a gap before a directive can print a space in place
   // of a character), the written text loses all the whitespace at its end that
@@ -149,26 +216,34 @@ function withWrittenColors(
   // the printer removed or replaced it. A kept character of another kind at the
   // end of the printed text still belongs to the word (docs/compatibility.md,
   // Colors that are drawn the same).
-  const printedTail = printed.slice(printed.trimEnd().length)
-  const writtenText = [...printedTail].every(isSpace)
-    ? written.trimEnd()
-    : written
-  const writtenColors = colorRanges(writtenText, trimsEnd)
-  const printedColors = colorRanges(printed, trimsEnd)
+  const writtenStyles = written.map((style, index) => {
+    const printedTail = printed[index].slice(printed[index].trimEnd().length)
+    return [...printedTail].every(isSpace) ? style.trimEnd() : style
+  })
+  const writtenText = writtenStyles.join(",")
+  const printedText = printed.join(",")
+  const writtenColors = colorRangesOfStyles(writtenStyles, trimsEnd)
+  const printedColors = colorRangesOfStyles(printed, trimsEnd)
   if (writtenColors.length !== printedColors.length) return printed
   let result = ""
   let at = 0
   for (const [index, [start, end]] of printedColors.entries()) {
-    const writtenColor = written.slice(...writtenColors[index])
-    const shown = printed.slice(start, end)
+    const writtenColor = writtenText.slice(...writtenColors[index])
+    const shown = printedText.slice(start, end)
     // A color can stay as written beside one that is printed in lower case, as
     // in a `url(` that a `,` splits.
     if (shown !== writtenColor && shown !== writtenColor.toLowerCase())
       return printed
-    result += printed.slice(at, start) + writtenColor
+    result += printedText.slice(at, start) + writtenColor
     at = end
   }
-  return result + printed.slice(at)
+  result += printedText.slice(at)
+  let next = 0
+  return printed.map((style) => {
+    const from = next
+    next += style.length + 1
+    return result.slice(from, from + style.length)
+  })
 }
 
 /**
@@ -298,19 +373,26 @@ export function colorCaseDbForFormattingComparison(
   if (before === null || after === null) return after
   if (diagramType === "sequence")
     return withWrittenSequenceColors(before, after)
-  return restoreStrings(before, after, (written, printed, path) => {
-    if (!holdsStyle(path, diagramType)) return printed
-    // An ER and a block diagram draw each style without the whitespace at its
-    // ends.
-    const colors = withWrittenColors(
-      written,
-      printed,
-      diagramType === "er" || diagramType === "block",
-    )
-    // The value of a property of a Venn style holds the text of its color
-    // function as written.
-    return diagramType === "venn"
-      ? withWrittenColorFunction(written, colors)
-      : colors
-  }) as DbSummary
+  // An ER and a block diagram draw each style without the whitespace at its
+  // ends.
+  const trimsEnd = diagramType === "er" || diagramType === "block"
+  // The styles of a list are read together below, and each other style alone.
+  const restored = restoreStrings(
+    before,
+    after,
+    (written, printed, path, list) => {
+      if (list !== undefined || !holdsStyle(path, diagramType)) return printed
+      const [colors] = withWrittenColors([written], [printed], trimsEnd)
+      // The value of a property of a Venn style holds the text of its color
+      // function as written.
+      return diagramType === "venn"
+        ? withWrittenColorFunction(written, colors)
+        : colors
+    },
+  )
+  return restoreStringLists(before, restored, (written, printed, path) =>
+    holdsStyle(path, diagramType)
+      ? withWrittenColors(written, printed, trimsEnd)
+      : printed,
+  ) as DbSummary
 }

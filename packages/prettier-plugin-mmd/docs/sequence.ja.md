@@ -2484,9 +2484,12 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   のすべての規則で空白として読まれるわけではないからです（`class A`、U+2028、
   ` direction LR` は 1 つの名前で、`class A`、改行、
   ` direction LR` は文と方向になります）。
-  `{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、空白に替えると、
-  対象の版すべてで描きが変わり、requirement では一部の版で変わります）、
-  記号でも語でもないほかの文字の前、隙間にディレクティブがある所、
+  requirement の本体と element の本体の `{` の前の隙間は、
+  ほかの隙間と同じに印字します（[本体](./requirement.ja.md#本体)を参照）。
+  ほかの `{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、
+  空白に替えると、対象の版すべてで描きが変わり、
+  requirement では一部の版で変わります）、記号でも語でもないほかの文字の前、
+  隙間にディレクティブがある所、
   行の規則が `;` を無視するかを決める `:` と `#` の間（timeline の `mystyle :`、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。
@@ -2506,6 +2509,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   class 図か C4 図で手前の方向の行が勝つ所も、書かれたまま残します。
   class の namespace の本体の行は方向の行にならないので、
   そこの隙間はほかの隙間と同じに印字します。
+  クラスと namespace の見出しの、`{` より前の隙間では、記号の前でも語の前でも、
+  `{` と同じ行に残る方向の行だけを数えます（詳しくは
+  [方向の行](./class.ja.md#方向の行)を参照）。
   state 図の方向の行は、U+2028 や U+2029 で区切られていなければ行の全体を取り、
   `TB`、`BT`、`RL`、`LR` の順に試されます。
   そのため、方向の行の後ろの隙間は、
@@ -2525,8 +2531,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `accDescr` ブロックの中の隙間は、これに当たりません。
   ブロックは、行が 1 桁目を保つ場合を除いて字下げした行に印字され、
   そこでは方向の行が先に読まれます。
-  そのため flowchart、swimlane 図、agentflow 図、ER 図、requirement 図では、
-  ブロックの中の隙間は、記号の前も語の前も、印字する行で、
+  そのため flowchart、swimlane 図、agentflow 図、ER 図、requirement 図と、
+  state 図のテキストを持つブロックでは、ブロックの中の隙間は、
+  記号の前も語の前も、印字する行で、
   ほかの U+2028 か U+2029 を挟まずに方向の行が続くときに残します。
   ブロックの後ろの文は、行が文をまとめて保つ場合を除いて別の行に移るので、
   その方向の行は数えません。
@@ -2551,9 +2558,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   そこの空白を U+2028 や U+2029 と同じに読みます。
   そのため、`direction`、U+2028、`LR` は `direction LR` に、`direction LR`、
   U+2028、`x` は `direction LR x` に印字します。
-  class、ER、flowchart、requirement の図の `accDescr` ブロックの中の隙間では、
-  印字する行だけを数えます。
-  そのため ER、flowchart、requirement の図では、`accDescr {`、U+2028、
+  class、ER、flowchart、requirement の図の `accDescr` ブロックの中の隙間と、
+  state 図のテキストを持つブロックの中の隙間では、印字する行だけを数えます。
+  そのため ER、flowchart、requirement、state の図では、`accDescr {`、U+2028、
   `direction} direction LR` は、`accDescr: direction` と、
   次の行の `direction LR` に印字します。
   flowchart と swimlane で記号や語の前にある隙間は、
@@ -2633,7 +2640,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   この項目では印字しません。
   state 図では、行の U+2028 と U+2029 のどれかが、行のトークンの後で `"`、`[`、
   `:`、`:::` の前にある形でないとき、記号の前の隙間も含めて、行全体を残します。
-  ただし、`{}` に詰める空の説明ブロックの中の区切りは除きます。
+  ただし、`{}` に詰める空の説明ブロックの中の区切りと、
+  テキストを持つ閉じた `accDescr` のブロックの、
+  `{` の前と波かっこの中の区切りは除きます。
   `A`、U+2028、`: a`、U+2028、` b` は、
   書かれたまま残ります（[行区切り文字](./state.ja.md#行区切り文字)）。
   state の `classDef` 文は、書かれたまま残します。
@@ -2665,7 +2674,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ただし、sequence と C4 のタイトルでは、書かれたまま残します。
   XY チャートのタイトルと軸のタイトルはこのテキストではなく、
   その語の前の隙間は印字します。
-  state では、語の前の隙間は書かれたまま残し、記号の前の隙間は印字します。
+  state では、`accDescr` ブロックの外の語の前の隙間は書かれたまま残し、
+  記号の前の隙間は印字します。
   timeline で、方向のあるヘッダーの行にある文は、書かれたまま残します。
   方向を読まない版が、
   その文のテキストを期間のテキストとして描くからです（`timeline TD title`、
@@ -2850,7 +2860,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: accessibility blocks: er ls-before-a-word-and-a-direction-statement-that-moves-converted]
   [test: accessibility blocks: flowchart ls-before-a-word-and-a-direction-statement-that-moves-converted]
   [test: accessibility blocks: requirement ls-before-a-word-and-a-direction-statement-that-moves-converted]
-  [test: accessibility blocks: state ls-before-a-word-and-a-direction-statement-kept]
+  [test: accessibility blocks: state ls-before-a-word-and-a-direction-statement-converted]
+  [test: state: U+2028 before the brace of an accDescr block that holds a direction line stays]
+  [test: state: U+2028 after the brace of an accDescr block that holds a direction line stays]
   [test: accessibility blocks: requirement ls-before-a-string-on-the-line-after-the-keyword-converted]
   [test: accessibility blocks: er ls-between-the-keyword-and-the-brace-before-a-direction-string]
   [test: accessibility blocks: er line-break-between-the-keyword-and-the-brace-before-a-direction-string]

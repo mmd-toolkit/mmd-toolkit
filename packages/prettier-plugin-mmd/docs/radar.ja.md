@@ -31,8 +31,11 @@ mermaid.js は `radar-beta:` と `radar-beta` を同じ見出しとして読み�
 そのディレクティブが行の終わりになるので、語の後に空白を 1 つ置きます。
 `radar-beta%%{wrap}%%:axis North` は、`radar-beta %%{wrap}%%` と、
 次の行の文として印字します。
-`;`、隠れた YAML ブロックの `---`、
-閉じていないディレクティブがコロンに接するときは、コロンを残します。
+隠れた YAML ブロックの `---` がコロンに接するときと、
+閉じていないディレクティブが、文かディレクティブの行の前で接するときは、
+コロンを残します。
+接する `;` があっても残しません。
+コロンがなくても、mermaid.js は `;` の前の見出しを同じに読むためです。
 閉じたディレクティブの前、コロンの前、またはその両側に空白かタブがあっても、
 印字は同じです。
 `radar-beta %%{x}%%:`、`radar-beta%%{x}%% :`、
@@ -83,6 +86,27 @@ mermaid.js はディレクティブを読む前に取り除くので、
 コロンとこの形の間のディレクティブも同じで、
 `radar-beta %%{x}%% :%%{y}%% %%{!x}%%` は `radar-beta %%{x}%%%%{y}%%%%{!x}%%`
 と印字します。
+
+見出しの行の隠れた形は行末まで読むので、
+次の行のコロンがその後に続くことがあります。
+そのコロンは、前の改行と一緒に取り除きます。
+後の行で始まる形がコロンの前にあるときは、コロンを残します。
+取り除くと、その形が本体の行として読まれるためです。
+コロンの後にコメントか隠れた形があるときも残します。
+取り除くと、それが見出しの行に立つためです。
+隠れた形とコロンの間にコメントかディレクティブがあるときも残します。
+一緒に取り除く改行は、その横ではつなげないためです。
+`%%{init:{}}%%` が `%%%{init:{}}%%%{!}%%` を分けるように、
+ディレクティブが隠れた形を分けるときも残します。
+
+[fixture: radar/header/header-hidden-colon]
+[fixture: radar/header/colon-after-two-hidden-form-lines-kept]
+[fixture: radar/header/colon-before-comment-after-hidden-form-kept]
+[fixture: radar/header/colon-after-a-comment-after-hidden-form-kept]
+[fixture: radar/header/colon-before-comment-after-directive-of-init-kept]
+[fixture: radar/header/colon-before-directive-after-hidden-form-removed]
+[fixture: radar/header/colon-after-a-directive-after-hidden-form-kept]
+[fixture: radar/header/colon-after-a-form-that-a-directive-splits-kept]
 
 [fixture: radar/header/colon-after-directive-space-before-comment]
 [fixture: radar/header/colon-after-two-directives-space-before-comment]
@@ -156,7 +180,7 @@ mermaid.js はディレクティブを読む前に取り除くので、
 
 ```mmd
 radar-beta
-  curve trial{4}
+  curve trial {4}
 ```
 
 ### Indentation
@@ -225,7 +249,7 @@ radar-beta
 カンマのない隣接 option は別の文です。
 `ticks 7max 8` も 2 文になります。
 共通の行値は物理 EOL までのキーワードに見える文字も所有します。
-空の説明ブロックも文として残し、保護された見出しと本文の群を優先します。
+空の説明ブロックも文として残します。
 
 [fixture: radar/statements-one-per-line/all-inline-kinds]
 [fixture: radar/statements-one-per-line/line-rule-semicolon-keeps-statements-together]
@@ -251,8 +275,8 @@ radar/statements-one-per-line/semicolon-line-kept]
 radar-beta
   axis North
   axis South
-  curve one{1}
-  curve two{2}
+  curve one {1}
+  curve two {2}
   ticks 7
   max 9
   min 2
@@ -348,10 +372,19 @@ radar-beta
 
 ### Curve braces
 
-値だけの曲線の波括弧は `c{1, 2}` のように内側を詰め、
-名前と値の組の曲線の波括弧は `c["C"]{ A: 1, B: 2 }` のように、
+値だけの曲線の波括弧は `c {1, 2}` のように内側を詰め、
+名前と値の組の曲線の波括弧は `c["C"] { A: 1, B: 2 }` のように、
 内側の両端に空白を 1 つずつ置いて印字します。
-開き波括弧の前の空白は、どちらも詰めます。
+開き波括弧の前には、どちらも空白を 1 つ置きます。
+この波括弧は曲線の値を開くので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が前に空白を 1 つ置きます。
+Prettier が `return  {a: 1}` を `return { a: 1 };` と印字するのと同じです。
+mermaid.js の文書の例は波括弧を名前に接して書きますが、例の綴りで決めるのは、
+規則 1 が形を与えない所だけです。
+曲線の題を開く `[` は、名前に接したままです。
+`radar-beta` という名前で題のない曲線は、波括弧を名前に接したままにします。
+mermaid.js は名前と空白をヘッダーとして読み、
+`curve radar-beta {1}` を拒否するためです。
 名前と値の組を並べた波括弧は、
 Prettier がオブジェクト（`{ a: 1, b: 2 }`）として印字する種類で、
 値を並べた波括弧は、配列（`[1, 2, 3]`）として印字する種類です。
@@ -365,7 +398,8 @@ Prettier がオブジェクト（`{ a: 1, b: 2 }`）として印字する種類�
 これは項目の波括弧です。
 説明ブロックの空白は共有の説明規則に従います。
 
-[fixture: radar/curve-braces/brace-tight]
+[fixture: radar/curve-braces/brace-tight] [fixture:
+radar/curve-braces/curve-named-as-the-header]
 
 [fixture: radar/curve-braces/label-before-brace]
 
@@ -384,21 +418,28 @@ Prettier がオブジェクト（`{ a: 1, b: 2 }`）として印字する種類�
 
 ```mmd
 radar-beta
-  curve trial{4, 5}
+  curve trial {4, 5}
 ```
 
 ### Multi-line statements
 
-コメントやディレクティブのない文では、
 文法が空白として読む項目の改行を結合します。
 対象は `{` の後、カンマの後、`}` の前です。
-数だけのリストも名前つきリストも、
+コメントやディレクティブのないリストは、数だけでも名前つきでも、
 [xychart](./xychart.ja.md#複数行の文) と [quadrant](./quadrant.ja.md#複数行の文)
-と同様に 1 行にします。
+と同様に 1 行になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、カンマの後の改行を、
+そこの空白と同じ形に印字します。
 カンマの前や名前つき項目の途中へは、改行を追加しません。
 mermaid.js がそこの改行を拒否するためです。
-コメントのある改行と、
-それだけで 1 行に立つ `Root` ディレクティブの周りの改行は残します。
+コメントのある改行、`Root` ディレクティブで始まる行の前の改行、
+それだけで 1 行に立つ `Root` ディレクティブの後の改行は残し、
+同じリストのほかの改行はつなぎます。
+コメントやディレクティブが横にない行は、それらのないリストと同じ形になります。
+別々の行の `curve t{4,`、`5,`、`%% c`、`6}` は、`curve t {4, 5,`、`%% c`、
+`6}` と印字します。
+ディレクティブの外の `;` は、ラベルの中やコメントの中のものも、
+その文の改行をすべて残します。
 普通の継続行とコメントは 2 段、別行の `}` は文の位置にそろえます。
 コメントは行の残りを取るので、次の項目をそこへ結合すると、
 項目がコメントの中に入ります。
@@ -414,12 +455,23 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
-次の行に `4}` がある `curve t{%%{x}%%` は `curve t{%%{x}%%4}` と印字します。
-コメントやディレクティブのあるリストの、ほかの項目の改行は、
-書かれたまま残します。
+次の行に `4}` がある `curve t{%%{x}%%` は `curve t {%%{x}%%4}` と印字します。
 隠れた形の境界、値の行、セミコロンの保護区間は継続列を含め保ちます。
 保護区間内に継続の字下げを足しません。
 その後の普通の間隙には通常の空白規則を適用します。
+そのため、`}` の行に別の文の `;` があるリストは、
+行をつなぐと mermaid.js の行の規則が無視する `;` が変わりうるとき、
+書かれたまま残します。
+`curve c["style:#a"]{`、`1`、`} title tail;` の 3 行がその例です。
+規則 1 は最後の行を開く行と同じ段に置きますが、
+保護した行はその段に動かせません。
+項目の行だけを字下げすると `}` が左端に残り、
+どの行を閉じるのかが分かりにくくなります。
+この決め方は
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べます。
+`;` のある行の扱いは [`;` を含む行](./compatibility.ja.md#-を含む行)
+を参照してください。
 終端行に別の文のセミコロンがある場合も共有の結合検査で保ちます。
 前の style に似たラベルと結合すると、その文の Db が変わりうるうえ、
 対象にする版の mermaid.js のすべてがタイトルのテキストを違って描くためです。
@@ -427,6 +479,10 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[fixture: radar/multi-line-statements/entry-newlines-beside-comment-only]
+[fixture: radar/multi-line-statements/semicolon-in-a-label-keeps-entry-lines]
+[fixture: radar/multi-line-statements/semicolon-in-a-comment-keeps-entry-lines]
+[fixture: radar/multi-line-statements/entry-newlines-beside-directive-holding-semicolon]
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]
 
 [fixture: radar/multi-line-statements/entry-after-a-directive-at-line-end]
@@ -451,7 +507,8 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 
 [fixture: radar/multi-line-statements/named-comment-after-comma]
 
-[fixture: radar/multi-line-statements/semicolon-terminal-line]
+[fixture: radar/multi-line-statements/semicolon-terminal-line] [fixture:
+radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
 
 [fixture: radar/multi-line-statements/protected-semicolon-later-curve-label]
 
@@ -494,10 +551,9 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 
 ```mmd
 radar-beta
-  curve trial{4,
+  curve trial {4,
     %% entry note
-    5
-  }
+    5}
 ```
 
 ### Named entries
@@ -541,7 +597,7 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 ```mmd
 radar-beta
   axis North, South
-  curve trial{ North 4, South: 5 }
+  curve trial { North 4, South: 5 }
 ```
 
 ### Numbers
@@ -580,7 +636,7 @@ radar が拒否する指数表記や `Infinity` を出すこともあるため�
 
 ```mmd
 radar-beta
-  curve trial{4.5, 9007199254740993, 0.12345678901234567890, 0}
+  curve trial {4.5, 9007199254740993, 0.12345678901234567890, 0}
 ```
 
 ### Options
@@ -683,7 +739,7 @@ mermaid.js の文書の例は、`'` で囲んだ文字列も読む図種の文�
 ```mmd
 radar-beta
   axis North['single "other"'], South["double 'other'"], East[""]
-  curve trial[""]{1, 2, 3}
+  curve trial[""] {1, 2, 3}
 ```
 
 ### Title
@@ -1991,9 +2047,14 @@ radar-beta
 Prettier は、`a = 1;` と空白 3 つを `a = 1;` と印字します。
 次行の値を結合しません。
 外側をそろえても内部の文字は書き換えません。
-ただし、`accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字します。
+ただし、`accDescr` と `accTitle` の値の中の空白とタブの連なりは、
+空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` の連なりは書かれたまま残します。
+ただし、`accTitle` の単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
+
+[fixture: radar/accessibility-lines/acc-title-single-tab-kept]
+
 コロン後の波括弧は行値のままです。
 題やアクセシビリティの行のテキストの後の `;` は残します。
 mermaid.js の行の規則がその行に働かないとき、
@@ -2611,7 +2672,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: text after the `;` that the line rule ignores in an accDescr line, runs before and after it, of a radar chart]
 [test: nothing after the `;` that the line rule ignores in an accDescr line, runs before it, of a radar chart]
 [test: two touching `;` that the line rule reads in an accDescr line, a run before them, of a radar chart]
-[test: released output that the document does not state: text after the `;` that the line rule ignores in an accTitle line, of a radar chart]
+[test: text after the `;` that the line rule ignores in an accTitle line, of a radar chart]
 [test: released output that the document does not state: a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of a radar chart]
 [test: a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of a radar chart]
 [test: U+2028 before a directive that a comment touches, a line follows, in an accTitle line of a radar chart]
@@ -2828,7 +2889,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 
 ```mmd
 radar-beta
-  accTitle: Access  words
+  accTitle: Access words
   accDescr: Detail words
 ```
 
@@ -3057,7 +3118,7 @@ radar-beta
 
 last"]
   curve trial['other
-  continuation']{4}
+  continuation'] {4}
 ```
 
 ### Source order
@@ -3106,9 +3167,9 @@ curve の位置指定の 2 つの項目、または 2 つの `title` 行を入�
 
 ```mmd
 radar-beta
-  curve trial{ South: 5, North: 4, Extra: 9, North: 6 }
+  curve trial { South: 5, North: 4, Extra: 9, North: 6 }
   axis North, South, North
-  curve trial{7}
+  curve trial {7}
 ```
 
 ### Comments
@@ -3231,7 +3292,7 @@ JSON 整形や集約はしません。
 ```mmd
 radar-beta
   axis North%%{wrap}%%[%%{wrap}%%"N"%%{wrap}%%]
-  curve trial%%{wrap}%%{4}
+  curve trial %%{wrap}%% {4}
 ```
 
 ### Hidden forms
@@ -3388,7 +3449,7 @@ axis・curve・options は EOL が不要なので、
 ```mmd
 radar-beta%%{}%% axis A %%{}%%
 
-  curve c{1}
+  curve c {1}
 ```
 
 ### Retained prefix
@@ -3451,7 +3512,8 @@ radar-beta
 複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
 書かれたまま残します。
-それ以外の複数行の文は、1 行の文と同じように整形します。
+それ以外の複数行の文は、ディレクティブの外に `;` があれば改行を残し、
+ほかは 1 行の文と同じように整形します。
 
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
@@ -3483,7 +3545,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of a radar chart]
 [test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of a radar chart]
 
-保護された見出しと最初の文の群はまとめて残します。
+ヘッダーと最初の文の間で改行すると、行の規則が無視する `;` が変わる場合は、
+2 つを 1 行に残します。
 style・classDef の選択、2 回の除去、大小文字・コロン・ハッシュ記号の非該当形、
 Unicode の区間境界、ディレクティブ除去後の接合を保ちます。
 選択されたセミコロンの削除でも別のものが選択され、値が変わりえます。
@@ -3497,7 +3560,7 @@ radar に普通のセミコロン区切りはありません。
 
 [fixture: radar/semicolons/released-output-not-stated-semicolon-selected-kept]
 
-[fixture: radar/semicolons/semicolon-header-protected]
+[fixture: radar/semicolons/semicolon-header-moved]
 
 [fixture: radar/semicolons/semicolon-component-protected]
 
@@ -3560,7 +3623,7 @@ Prettier がコードに対してそうするのと同じです。
 radar-beta
   axis North
 
-  curve trial{4}
+  curve trial {4}
 ```
 
 ### Trailing whitespace
@@ -3596,7 +3659,7 @@ Prettier が JavaScript、CSS、YAML で行末に空白を残さないためで�
 ```mmd
 radar-beta
   axis North
-  curve trial{4}
+  curve trial {4}
   ticks 7
   accDescr: Detail
 ```
@@ -3701,7 +3764,7 @@ radar 図の軸の、引用符で囲んだラベルの中の U+2028 は、書か
 
 入力（エスケープ表記）: `"radar-beta\raxis North\rcurve trial{4}\r"`
 
-出力（エスケープ表記）: `"radar-beta\n  axis North\n  curve trial{4}\n"`
+出力（エスケープ表記）: `"radar-beta\n  axis North\n  curve trial {4}\n"`
 
 ### Final newline
 

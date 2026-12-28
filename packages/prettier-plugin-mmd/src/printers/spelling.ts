@@ -9,7 +9,7 @@ import { findKeptTailStart } from "./acc-value-join.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
-import { findNodes } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import {
   isDirectionRespelledAsTB,
@@ -33,18 +33,23 @@ import {
 import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
+import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
+import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
   findTokenStartingAt,
+  findTokensBetween,
   findTriviaAt,
+  findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
   previousRead,
+  skipBlanksAndDirectives,
   skipRemovedBeforeLineRule,
   textRead,
   textReadBeforeLineRule,
@@ -465,6 +470,101 @@ function addRadiusForm(
 }
 
 /**
+ * A bare `inertia` of a component of a Wardley map is `(inertia)`, as the
+ * examples of the pinned mermaid.js write it (docs/wardley.md, Decorations).
+ */
+function findInertiaRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "WardleyDiagram") return
+  for (const statement of body.body) {
+    // A component of a pipeline has no decorations.
+    if (statement.type !== "WardleyComponentStatement") continue
+    for (const decoration of statement.decorations) {
+      if (decoration.type !== "WardleyInertiaDecoration") continue
+      const [start, end] = decoration.range
+      const keyword = findTokensBetween(source, start, end).findLast(
+        (token) => token.value === "inertia",
+      )!
+      found.set(keyword.range[0], {
+        end: keyword.range[1],
+        text: "(inertia)",
+      })
+    }
+  }
+}
+
+/**
+ * The names of a Wardley map that are only drawn, of an accelerator, a
+ * deaccelerator, and a stage of an evolution, without the spaces and tabs that
+ * the drawing does not show (docs/wardley.md, Names and quotes). Those after
+ * `tailStart` stay as written.
+ */
+function findDrawnNameRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+  tailStart = Number.POSITIVE_INFINITY,
+): void {
+  const { body } = source.root
+  if (body.type !== "WardleyDiagram") return
+  for (const statement of body.body) {
+    const names =
+      statement.type === "WardleyAcceleratorStatement" ||
+      statement.type === "WardleyDeacceleratorStatement"
+        ? [statement.name]
+        : statement.type === "WardleyEvolutionStatement"
+          ? statement.stages.flatMap((stage) =>
+              stage.secondName === null
+                ? [stage.name]
+                : [stage.name, stage.secondName],
+            )
+          : []
+    for (const { range } of names) {
+      const [start, end] = range
+      // A comment or a directive inside a name keeps the name as written.
+      if (
+        start >= tailStart ||
+        findTriviaBetween(source, start, end).length > 0
+      )
+        continue
+      const respelling = found.get(start)
+      const written = withoutUndrawnBlanks(source.text.slice(start, end))
+      const text = respelling?.text ?? source.text.slice(start, end)
+      // A string that ends with a `=` without its blanks stays between `'`.
+      const printed = written.endsWith("='")
+        ? written
+        : withoutUndrawnBlanks(text)
+      if (printed !== text)
+        found.set(start, { ...respelling, end, text: printed })
+    }
+  }
+}
+
+/**
+ * A name with each run of spaces and tabs as one space, and between quotes with
+ * none at its ends. A string of blanks only is one space, and an empty one stays
+ * empty. The last blank of a string stays, as one space, after a `\`, which
+ * would escape the quote, and between `"` after a `=`, which mermaid.js reads as
+ * an attribute with the quote.
+ */
+function withoutUndrawnBlanks(name: string): string {
+  const quote = name[0]
+  if (quote !== '"' && quote !== "'") return collapseRuns(name)
+  const written = collapseRuns(name.slice(1, -1))
+  const content = trimBlanksStart(written)
+  const trimmed = trimBlanksEnd(content)
+  if (trimmed === "") return `${quote}${written}${quote}`
+  let escapes = 0
+  while (trimmed.at(-1 - escapes) === "\\") escapes++
+  const needsBlank =
+    escapes % 2 === 1 || (quote === '"' && trimmed.endsWith("="))
+  const ends = needsBlank ? content : trimmed
+  return `${quote}${ends}${quote}`
+}
+
+/**
  * The frame numbers of an eventmodeling diagram with two digits, as the
  * examples of the pinned mermaid.js write them: zeros are added or left out at
  * the start. mermaid.js reads two spellings of one number as two names, so the
@@ -505,6 +605,41 @@ function findFrameNumberRespellings(
     if (number === undefined || spellings.get(number)!.size > 1) continue
     const text = number.padStart(2, "0")
     if (text !== written) found.set(range[0], { end: range[1], text })
+  }
+}
+
+/**
+ * Records one space for the spaces and tabs before an `accTitle` or an
+ * `accDescr` that follows something on its line: the `eventmodeling` header, or
+ * the `}` of an `accDescr` block (docs/eventmodeling.md, Accessibility lines).
+ */
+function findEventmodelingPaddingRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "EventmodelingDiagram") return
+  for (const [index, statement] of body.body.entries()) {
+    if (
+      statement.type !== "EventmodelingAccTitleStatement" &&
+      statement.type !== "EventmodelingAccDescrStatement" &&
+      statement.type !== "EventmodelingAccDescrBlockStatement"
+    )
+      continue
+    const end = statement.range[0]
+    let start = end
+    while (start > 0 && isSpaceOrTab(source.text[start - 1])) start--
+    if (start === end || source.text.slice(start, end) === " ") continue
+    const previous = body.body[index - 1]
+    if (
+      previous === undefined
+        ? source.text
+            .slice(source.text.lastIndexOf("\n", start - 1) + 1, start)
+            .trim() === "eventmodeling"
+        : previous.type === "EventmodelingAccDescrBlockStatement" &&
+          previous.range[1] === start
+    )
+      found.set(start, { end, text: " " })
   }
 }
 
@@ -552,14 +687,19 @@ export function respellingsOf(source: Source): SourceRespellings {
     if (source.root.diagramType === "stateDiagram") {
       findRightOfRespellings(source, map)
     }
+    if (source.root.diagramType === "wardley") {
+      findInertiaRespellings(source, map)
+    }
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.
     findQuoteFormRespellings(source, map)
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)
+    findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    findGanttListRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)
@@ -567,6 +707,8 @@ export function respellingsOf(source: Source): SourceRespellings {
       for (const start of map.keys()) if (start >= tailStart) map.delete(start)
     // Decide added quotes with all the other respellings in place.
     const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
+    // The blanks of a name are decided for its printed quotes.
+    findDrawnNameRespellings(source, map, tailStart)
     if (source.quoteMarks !== undefined)
       markRespelledQuotes(source, map, source.quoteMarks)
     found = {
@@ -577,6 +719,74 @@ export function respellingsOf(source: Source): SourceRespellings {
     respellingsOfSource.set(source, found)
   }
   return found
+}
+
+/** The items of a list of a Gantt chart that the printer writes in lower case. */
+const ganttListWords: ReadonlySet<string> = new Set([
+  "friday",
+  "monday",
+  "saturday",
+  "sunday",
+  "thursday",
+  "tuesday",
+  "wednesday",
+  "weekends",
+])
+
+/**
+ * Records the respellings of the lists of `includes` and `excludes`: the case
+ * of a word that the examples write, and nothing for the `,` of an empty item,
+ * which separates nothing (docs/gantt.md, Lists). A list of commas alone keeps
+ * one, since the statement needs a list.
+ */
+function findGanttListRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "GanttDiagram") return
+  for (const statement of body.body) {
+    if (
+      statement.type !== "GanttIncludesStatement" &&
+      statement.type !== "GanttExcludesStatement"
+    )
+      continue
+    for (const item of statement.items) {
+      const text = source.text.slice(...item.range)
+      const lower = text.toLowerCase()
+      if (text !== lower && ganttListWords.has(lower))
+        found.set(item.range[0], {
+          end: item.range[1],
+          text: lower,
+        })
+    }
+    const commas: Range[] = []
+    for (
+      let token = findStructuralToken(source, statement.range[0]);
+      token !== undefined && token.range[0] < statement.range[1];
+      token = findStructuralToken(source, token.range[1])
+    ) {
+      if (token.value === ",") commas.push(token.range)
+    }
+    // A comma separates something where an item follows it and one stands
+    // before it, after the comma that was kept last.
+    let itemIndex = 0
+    let separated = 0
+    const kept = commas.filter(([start]) => {
+      const { items } = statement
+      while (itemIndex < items.length && items[itemIndex].range[0] < start)
+        itemIndex++
+      const separates = itemIndex > separated && itemIndex < items.length
+      if (separates) separated = itemIndex
+      return separates
+    })
+    if (statement.items.length === 0) appendItems(kept, commas.slice(0, 1))
+    const keptStarts = new Set(kept.map(([start]) => start))
+    for (const [start, end] of commas) {
+      if (!keptStarts.has(start))
+        found.set(start, { end, text: "", formattedOnly: true })
+    }
+  }
 }
 
 /**
@@ -613,6 +823,31 @@ function findDirectionStatementRespellings(
     if (token !== undefined && token.range[1] <= statement.range[1])
       found.set(token.range[0], { end: token.range[1], text: "TB" })
   }
+}
+
+/**
+ * Whether the raw token is a closed `%%{ … }%%` form on the line of the header,
+ * which can stand between a header and its colon as a directive does, and the
+ * `:` after it is not followed by a comment. Without the `:`, a form on a
+ * later line would be read as a line of the body, and a comment would join the
+ * line of the header (docs/radar.md, Header).
+ */
+function isHiddenFormOfHeaderLine(
+  source: Source,
+  headerLineEnd: number,
+  token: Token,
+): boolean {
+  if (token.range[0] > headerLineEnd) return false
+  const text = source.text.slice(...token.range)
+  if (!text.startsWith("%%{") || !text.endsWith("}%%")) return false
+  const colon = findStructuralToken(source, token.range[1])
+  if (colon?.value !== ":") return true
+  // A comment or a directive between the form and the colon keeps it: the line
+  // break that leaving out the colon takes along cannot be joined beside one.
+  if (findTriviaBetween(source, token.range[1], colon.range[0]).length > 0)
+    return false
+  const next = skipBlanksAndDirectives(source, colon.range[1])
+  return !source.text.startsWith("%%", next)
 }
 
 /**
@@ -665,6 +900,8 @@ function findTokenRespellings(
     ).trim() === ""
       ? tokens.indexOf(direction)
       : -1
+  const lineBreak = source.text.indexOf("\n", headerEnd)
+  const headerLineEnd = lineBreak === -1 ? source.text.length : lineBreak
   // The colon of a header follows it, with closed directives between them, and
   // in a gitGraph a hidden YAML block too. The colon of a gitGraph stays after
   // a directive, since a version that counts rejects `gitGraph %%{x}%%` that a
@@ -678,7 +915,10 @@ function findTokenRespellings(
     (token, index) =>
       index > headerIndex &&
       token.type !== "Directive" &&
-      (type !== "gitGraph" || token.type !== "RawText"),
+      (token.type !== "RawText" ||
+        headerEnd === undefined ||
+        (type !== "gitGraph" &&
+          !isHiddenFormOfHeaderLine(source, headerLineEnd, token))),
   )
   const between = tokens.slice(headerIndex + 1, afterHeader)
   const colonIndex =
@@ -777,13 +1017,43 @@ function isTouchedAfter(source: Source, offset: number): boolean {
   const position = skipRemovedBeforeLineRule(source, offset)
   return (
     source.keepsHeaderColon === true ||
+    // A radar header is read the same before a `;` with the colon and without.
     (source.text[position] === ";" &&
+      source.root.body.type !== "RadarDiagram" &&
       !isDecidedAfterPrinting(source, offset)) ||
     source.text[position] === "-" ||
     // A directive that is not closed takes the line break, so the next
     // statement follows the colon directly, and the line cannot be split.
-    joinsNextLine(source, offset)
+    (joinsNextLine(source, offset) && !isCommentNext(source, offset))
   )
+}
+
+/**
+ * Whether a comment is the first thing after the offset in a radar or cynefin
+ * diagram, the directives that are not closed left out: no statement would
+ * join the header, so its colon needs no keeping. A cynefin header before a
+ * comment that holds a U+2028 or a U+2029 is rejected without the colon by
+ * some versions that count (docs/compatibility.md, The colon after a header).
+ */
+function isCommentNext(source: Source, offset: number): boolean {
+  const type = source.root.body.type
+  if (type !== "RadarDiagram" && type !== "CynefinDiagram") return false
+  let position = offset
+  while (position < source.text.length) {
+    const item = findTriviaAt(source, position)
+    if (item?.type === "Directive" && !item.closed) position = item.range[1]
+    else if (item === undefined && isWhitespace(source.text[position]))
+      position++
+    else
+      return (
+        item?.type === "Comment" &&
+        !(
+          type === "CynefinDiagram" &&
+          includesLineSeparator(source.text.slice(...item.range))
+        )
+      )
+  }
+  return false
 }
 
 /**

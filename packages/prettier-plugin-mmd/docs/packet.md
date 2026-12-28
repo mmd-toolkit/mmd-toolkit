@@ -17,9 +17,10 @@ a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
 line of the header on a line of its own. A header at column one is easier to
 find than an indented one. Only `packet` requires a following boundary; removing
-it is rejected, so never create a glued spelling. Hidden boundaries and
-protected header/body groups take precedence. Keep the authored synonym: some
-versions that count read `packet-beta` only (see
+it is rejected, so never create a glued spelling. Hidden boundaries and the
+lines that [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps
+take precedence. Keep the authored synonym: some versions that count read
+`packet-beta` only (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -83,8 +84,8 @@ accessible text; do not split that text. Semicolons are not packet separators.
 Invalid adjacent blocks or block/common forms follow the shared failure path
 rather than being repaired.
 
-A statement written on the line of the header stays there where the line holds a
-`;`, such as one in a string (see
+A `;` on the line of the header, such as one in a string, does not by itself
+keep a statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -451,10 +452,15 @@ Reuse the shared compact form `accTitle: value` / `accDescr: value`: the colon
 touches its keyword, with one space before a trimmed nonempty value; empty
 values end at the colon. This keeps consistent exterior spacing without changing
 interior text or comment attachment, except that a run of spaces and tabs inside
-the value of an `accDescr` is printed as one space (see
+the value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written. An accessibility line gives the
-diagram one accessible title or description, so its colon is a key colon:
+but for a tab that stands alone in an `accTitle`, which stays, since the tooltip
+shows it, except before a directive that a U+2028 or a U+2029 cuts.
+
+[fixture: packet/accessibility-lines/acc-title-single-tab-kept]
+
+An accessibility line gives the diagram one accessible title or description, so
+its colon is a key colon:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) places it, for spaces
 and tabs, against the keyword with one space before a nonempty value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes the
@@ -487,7 +493,7 @@ Output
 
 ```mmd
 packet
-  accTitle: Access  words
+  accTitle: Access words
   accDescr: Details words
 ```
 
@@ -791,8 +797,8 @@ Output
 ```mmd
 packet
   0%%{wrap}%%: "Global"
-  accTitle%%{wrap}%%: Access
-  accDescr%%{wrap}%%: Detail
+  accTitle %%{wrap}%%: Access
+  accDescr %%{wrap}%%: Detail
 ```
 
 ### Hidden yaml
@@ -983,8 +989,9 @@ single line.
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted]
 
-Keep protected header/first-statement groups together. Both style/classDef
-passes, case, colon/hash whitespace, repetitions, Unicode segment bounds and
+The header and the first statement stay on one line where a line break between
+them would change which `;` the line rule ignores. Both style/classDef passes,
+case, colon/hash whitespace, repetitions, Unicode segment bounds and
 directive-rejoined triggers keep their reading. Removing one selected semicolon
 can select another and change the drawing; atomic cuts remain failures.
 
@@ -994,7 +1001,7 @@ can select another and change the drawing; atomic cuts remain failures.
 
 [fixture: packet/semicolons/semicolons-trigger]
 
-[fixture: packet/semicolons/semicolons-header-group]
+[fixture: packet/semicolons/semicolons-header-statement-moved]
 
 [fixture: packet/semicolons/semicolons-nontrigger]
 

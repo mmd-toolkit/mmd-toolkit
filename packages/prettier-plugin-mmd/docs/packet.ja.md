@@ -18,7 +18,8 @@
 も、見出しの行に書かれた文をそれぞれの行に印字します。
 `packet` だけは直後の境界が必要で、接着した綴りを作りません。
 その境界を除いた形は拒否されます。
-隠れた形の境界と保護された見出し・本文の組を優先します。
+隠れた形の境界と、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が残す行を優先します。
 同義の名前は、書かれたまま保ちます。
 対象にする版に `packet-beta` だけを読むものがあるためです。
 詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
@@ -88,8 +89,8 @@ packet
 セミコロンは packet の区切りではありません。
 隣接する不正な文は修復せず、共有の失敗経路で扱います。
 
-ヘッダーの行に書かれた文は、文字列の中の `;` のように、
-その行に `;` があるときは、その行に残ります（詳しくは、
+ヘッダーの行に `;` があることだけでは、文はその行に残りません。
+文字列の中の `;` も同じです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -490,9 +491,14 @@ packet
 コロンは語に接し、両端の空白を除いた非空値の前を空白1個にします。
 空値はコロンまでです。
 内部文字列とコメントの接触を変えず、外側の空白を統一するためです。
-ただし、`accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字します。
+ただし、`accDescr` と `accTitle` の値の中の空白とタブの連なりは、
+空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` の連なりは書かれたまま残します。
+ただし、`accTitle` の単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
+
+[fixture: packet/accessibility-lines/acc-title-single-tab-kept]
+
 `accTitle` と `accDescr` の行は、図に 1 つの題や説明を与えるため、
 コロンはキーのコロンです。
 空白とタブについて、語に接するコロンと、非空値の前の空白 1 つは、
@@ -529,7 +535,7 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 
 ```mmd
 packet
-  accTitle: Access  words
+  accTitle: Access words
   accDescr: Details words
 ```
 
@@ -861,8 +867,8 @@ Prettier がブロックの中の行をそう印字するためです。
 ```mmd
 packet
   0%%{wrap}%%: "Global"
-  accTitle%%{wrap}%%: Access
-  accDescr%%{wrap}%%: Detail
+  accTitle %%{wrap}%%: Access
+  accDescr %%{wrap}%%: Detail
 ```
 
 ### Hidden yaml
@@ -1065,7 +1071,8 @@ packet
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 
-保護された見出しと最初の文は分離しません。
+ヘッダーと最初の文の間で改行すると、行の規則が無視する `;` が変わる場合は、
+2 つを 1 行に残します。
 style・classDef の両走査、大文字小文字、コロン・ハッシュ記号の空白、反復、
 Unicode の境界とディレクティブで再結合する条件を満たす語の読みを保ちます。
 選ばれた 1 個のセミコロンを削除すると別の 1 個が選ばれ、図が変わり得ます。
@@ -1077,7 +1084,7 @@ Unicode の境界とディレクティブで再結合する条件を満たす語
 
 [fixture: packet/semicolons/semicolons-trigger]
 
-[fixture: packet/semicolons/semicolons-header-group]
+[fixture: packet/semicolons/semicolons-header-statement-moved]
 
 [fixture: packet/semicolons/semicolons-nontrigger]
 

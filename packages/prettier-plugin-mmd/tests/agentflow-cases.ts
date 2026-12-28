@@ -1242,122 +1242,122 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a no-break space before a comment that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\u00a0%% c\n]\n",
-    output: 'agentflow-beta TB\n  A["x" %% c\n    ]\n',
+    output: 'agentflow-beta TB\n  A["x" %% c\n  ]\n',
   },
   {
     name: "agentflow: U+3000 before a comment that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\u3000%% c\n]\n",
-    output: 'agentflow-beta TB\n  A["x" %% c\n    ]\n',
+    output: 'agentflow-beta TB\n  A["x" %% c\n  ]\n',
   },
   {
     name: "agentflow: U+2003 before a comment that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\u2003%% c\n]\n",
-    output: 'agentflow-beta TB\n  A["x" %% c\n    ]\n',
+    output: 'agentflow-beta TB\n  A["x" %% c\n  ]\n',
   },
   {
     name: "agentflow: U+2028 before a comment that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\u2028%% c\n]\n",
-    output: 'agentflow-beta TB\n  A["x" %% c\n    ]\n',
+    output: 'agentflow-beta TB\n  A["x" %% c\n  ]\n',
   },
   {
     name: "agentflow: U+2029 before a comment that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\u2029%% c\n]\n",
-    output: 'agentflow-beta TB\n  A["x" %% c\n    ]\n',
+    output: 'agentflow-beta TB\n  A["x" %% c\n  ]\n',
   },
   {
     name: "agentflow: a no-break space before a comment that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\u00a0%% c\n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c\n  | B\n",
   },
   {
     name: "agentflow: U+3000 before a comment that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\u3000%% c\n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c\n  | B\n",
   },
   {
     name: "agentflow: U+2003 before a comment that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\u2003%% c\n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c\n  | B\n",
   },
   {
     name: "agentflow: U+2028 before a comment that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\u2028%% c\n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c\n  | B\n",
   },
   {
     name: "agentflow: U+2029 before a comment that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\u2029%% c\n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c\n  | B\n",
   },
   {
     name: "agentflow: a tab before a comment that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\t%% c\n]\n",
-    output: 'agentflow-beta TB\n  A["x" %% c\n    ]\n',
+    output: 'agentflow-beta TB\n  A["x" %% c\n  ]\n',
   },
   {
     name: "agentflow: a no-break space before a comment with a semicolon that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\u00a0%% c;  \n]\n",
-    output: "agentflow-beta TB\n  A[x %% c;\n    ]\n",
+    output: "agentflow-beta TB\n  A[x %% c;\n  ]\n",
   },
   {
     name: "agentflow: U+3000 before a comment with a semicolon that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\u3000%% c;  \n]\n",
-    output: "agentflow-beta TB\n  A[x %% c;\n    ]\n",
+    output: "agentflow-beta TB\n  A[x %% c;\n  ]\n",
   },
   {
     name: "agentflow: U+2003 before a comment with a semicolon that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\u2003%% c;  \n]\n",
-    output: "agentflow-beta TB\n  A[x %% c;\n    ]\n",
+    output: "agentflow-beta TB\n  A[x %% c;\n  ]\n",
   },
   {
     name: "agentflow: U+2028 before a comment with a semicolon that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\u2028%% c;  \n]\n",
-    output: "agentflow-beta TB\n  A[x %% c;\n    ]\n",
+    output: "agentflow-beta TB\n  A[x %% c;\n  ]\n",
   },
   {
     name: "agentflow: U+2029 before a comment with a semicolon that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\u2029%% c;  \n]\n",
-    output: "agentflow-beta TB\n  A[x %% c;\n    ]\n",
+    output: "agentflow-beta TB\n  A[x %% c;\n  ]\n",
   },
   {
     name: "agentflow: a tab before a comment with a semicolon that ends the label of a vertex",
     input: "agentflow-beta TB\nA[x\t%% c;  \n]\n",
-    output: "agentflow-beta TB\n  A[x %% c;\n    ]\n",
+    output: "agentflow-beta TB\n  A[x %% c;\n  ]\n",
   },
   {
     name: "agentflow: a tab before a comment that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\t%% c\n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c\n  | B\n",
   },
   {
     name: "agentflow: a no-break space before a comment with a semicolon that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\u00a0%% c;  \n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c;\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c;\n  | B\n",
   },
   {
     name: "agentflow: U+3000 before a comment with a semicolon that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\u3000%% c;  \n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c;\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c;\n  | B\n",
   },
   {
     name: "agentflow: U+2003 before a comment with a semicolon that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\u2003%% c;  \n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c;\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c;\n  | B\n",
   },
   {
     name: "agentflow: U+2028 before a comment with a semicolon that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\u2028%% c;  \n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c;\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c;\n  | B\n",
   },
   {
     name: "agentflow: U+2029 before a comment with a semicolon that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\u2029%% c;  \n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c;\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c;\n  | B\n",
   },
   {
     name: "agentflow: a tab before a comment with a semicolon that ends the label of an edge",
     input: "agentflow-beta TB\nA -->|x\t%% c;  \n| B\n",
-    output: "agentflow-beta TB\n  A -->|x %% c;\n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c;\n  | B\n",
   },
   {
     name: "agentflow: U+2028 after `end ;` of a flow on a kept line, then a statement",
@@ -2463,5 +2463,17 @@ export const agentflowCases: readonly AgentflowCase[] = [
       'agentflow-beta TB\nA[style:#x]; flow click "";  \nend;C[style:#z];;\n',
     output:
       'agentflow-beta TB\n  A["style:#x"]\n  flow click ""  \nend;C[style:#z];;\n',
+  },
+  {
+    name: "agentflow: a label over lines on a line that ends in U+00A0 after a style",
+    input:
+      "agentflow-beta TB\nconnector c [\nT\n]; classDef k fill:red\u00a0\n",
+    output:
+      "agentflow-beta TB\n  connector c [\nT\n]; classDef k fill:red\u00a0\n",
+  },
+  {
+    name: "agentflow: a shape label over lines on a line that ends in U+00A0 after a style",
+    input: "agentflow-beta TB\nA[\nT\n]; classDef c fill:red\u00a0\n",
+    output: "agentflow-beta TB\n  A[\nT\n]; classDef c fill:red\u00a0\n",
   },
 ]

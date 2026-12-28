@@ -2306,12 +2306,15 @@ export function ignoredSemicolonDirectionRules(
 }
 
 /**
- * The rules of an `accTitle` or `accDescr` line: the `:` touches the keyword
- * and the text stands after one space.
+ * The rules of an `accTitle` or `accDescr` line: the `:` touches the keyword,
+ * also after the directives that stand between them, which take one space before
+ * the first, and the text stands after one space (docs/compatibility.md, A
+ * description block on one line).
  */
 export function accessibilityRules(
   source: Source,
   statement: { readonly range: Range; readonly value: Node | null },
+  rules: Map<number, GapRule> = new Map(),
 ): Map<number, GapRule> {
   const keyword = expectToken(
     findStructuralToken(source, statement.range[0]),
@@ -2322,7 +2325,9 @@ export function accessibilityRules(
     "the `:` after `accTitle` or `accDescr`",
   )
   expectValue(colon, ":")
-  const rules = new Map<number, GapRule>([[colon.range[0], "none"]])
+  const directive =
+    findTriviaBetween(source, keyword.range[1], colon.range[0]).length > 0
+  rules.set(colon.range[0], directive ? "single" : "none")
   if (statement.value !== null) rules.set(statement.value.range[0], "space")
   return rules
 }

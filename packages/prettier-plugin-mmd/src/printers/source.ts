@@ -88,6 +88,11 @@ export interface Source {
   }
   /** Whether the header colon stays, as the printed line decides. */
   readonly keepsHeaderColon?: boolean
+  /**
+   * Whether a `;` on the line of the header leaves the first statement there,
+   * since a line break would leave the header word joined to what follows.
+   */
+  readonly keepsHeaderLineWhole?: boolean
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**
@@ -1369,7 +1374,7 @@ function findRemovedRanges(
 }
 
 /** The ranges in source order, with the ranges that overlap or touch merged. */
-function mergeRanges(ranges: readonly Range[]): Range[] {
+export function mergeRanges(ranges: readonly Range[]): Range[] {
   const sorted = [...ranges].sort((a, b) => a[0] - b[0] || b[1] - a[1])
   const merged: Range[] = []
   for (const range of sorted) {
@@ -1823,7 +1828,7 @@ export function findCommentEndingAt(
  * The directive of the tree that starts at `offset`, if there is one. The
  * directives stand in source order, so a lookup costs no walk over them.
  */
-function findDirectiveStartingAt(
+export function findDirectiveStartingAt(
   source: Source,
   offset: number,
 ): Directive | undefined {
@@ -1844,6 +1849,23 @@ export function findClosedDirectiveRangeStartingAt(
 ): Range | undefined {
   const directive = findDirectiveStartingAt(source, offset)
   return directive?.closed ? directive.range : undefined
+}
+
+/**
+ * The offset after the spaces, tabs, and closed directives that start at
+ * `offset`.
+ */
+export function skipBlanksAndDirectives(
+  source: Source,
+  offset: number,
+): number {
+  let end = offset
+  for (;;) {
+    while (isSpaceOrTab(source.text[end])) end++
+    const directive = findClosedDirectiveRangeStartingAt(source, end)
+    if (directive === undefined) return end
+    end = directive[1]
+  }
 }
 
 /**

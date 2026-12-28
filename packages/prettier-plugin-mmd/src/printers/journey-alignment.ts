@@ -12,7 +12,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab } from "./source.ts"
+import { isSpaceOrTab, textRead } from "./source.ts"
 
 /** What the printer does with the whitespace before the colons of a journey. */
 export interface JourneyColons {
@@ -34,6 +34,20 @@ const colonsBySource = new WeakMap<
  * `title :5` is a title (diagrams/journey.md, The statement context).
  */
 const keywordsThatTakeText: ReadonlySet<string> = new Set(["title", "section"])
+
+/**
+ * Whether a space before the colon would make the task whose description stands
+ * from `from` to `to` another statement. mermaid.js reads the description
+ * without its directives, and any whitespace ends the keyword.
+ */
+export function isNamedByKeyword(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const name = textRead(source, from, to).trimEnd()
+  return keywordsThatTakeText.has(toAsciiLowerCase(name))
+}
 
 /**
  * Where the printer puts the colons of the tasks of a journey: as in a Gantt
@@ -134,10 +148,10 @@ function findSections(
         stays,
         indentWidth,
         options,
-        (from, to) =>
-          keywordsThatTakeText.has(
-            toAsciiLowerCase(source.text.slice(from, to)),
-          ),
+        {
+          isNoName: (from, to) => isNamedByKeyword(source, from, to),
+          countsDirectives: false,
+        },
         lineOf,
       )
       if (row !== null) sections.at(-1)!.push(row)
@@ -161,10 +175,12 @@ function runsOverLines(source: Source, task: JourneyTaskStatement): boolean {
 
 /**
  * Whether the description of a task has padding before its colon: two spaces or
- * tabs at least, or a tab.
+ * tabs at least, or a tab. The whitespace before a directive that stands
+ * between the description and the colon is not before the colon.
  */
 function hasPadding(source: Source, task: JourneyTaskStatement): boolean {
   const [from, to] = task.description.range
+  if (source.text[to] !== ":") return false
   let start = to
   while (start > from && isSpaceOrTab(source.text[start - 1])) start--
   const padding = source.text.slice(start, to)

@@ -1,12 +1,14 @@
 import type { Range } from "@mmd-toolkit/ast"
 import { appendItems } from "./collections.ts"
 import type { TextEdit } from "./layout.ts"
+import { characterOfEntity } from "./css-reading.ts"
 import type { Source } from "./source.ts"
 import {
   findTriviaAt,
   isCssWhitespace,
   isLineSeparator,
   isSpaceOrTab,
+  isWordCharacter,
   previousRead,
   skipRemoved,
   skipBlanks,
@@ -175,9 +177,10 @@ function endOfStyleMark(
   let position = start
   for (const character of mark) {
     position = skipRemoved(source, position)
-    if (position >= end || source.text[position].toLowerCase() !== character)
-      return undefined
-    position++
+    if (position >= end) return undefined
+    const [read, next] = readCssCharacter(source, position, end)
+    if (read.toLowerCase() !== character) return undefined
+    position = next
   }
   return position
 }
@@ -195,8 +198,9 @@ function endOfStyleRegion(
 ): number | undefined {
   const trivia = findTriviaAt(source, position)
   if (trivia?.type === "Directive") return Math.min(trivia.range[1], end)
-  const character = source.text[position]
-  if (character === "\\") return endOfEscape(source, position, end)
+  const [character, next] = readCssCharacter(source, position, end)
+  // The escape starts after the backslash, also one that an entity writes.
+  if (character === "\\") return endOfEscape(source, next - 1, end)
   if (character === '"' || character === "'")
     return endOfQuoted(source, position, end)
   const commentEnd = endOfComment(source, position, end)
@@ -575,13 +579,20 @@ function findStringIn(
   end: number,
 ): Range | undefined {
   const { text } = source
-  if (text[start] === '"' || text[start] === "'") return [start, end]
+
+  /** Whether CSS reads a quote at `at`. */
+  function isQuote(at: number): boolean {
+    const [character] = readCssCharacter(source, at, end)
+    return character === '"' || character === "'"
+  }
+
+  if (isQuote(start)) return [start, end]
   const urlStart = endOfStyleMark(source, start, end, "url(")
   if (urlStart === undefined) return undefined
   let quoteAt = skipRemoved(source, urlStart)
   while (quoteAt < end && isCssWhitespace(text[quoteAt]))
     quoteAt = skipRemoved(source, quoteAt + 1)
-  if (text[quoteAt] !== '"' && text[quoteAt] !== "'") return undefined
+  if (quoteAt >= end || !isQuote(quoteAt)) return undefined
   return [quoteAt, endOfQuoted(source, quoteAt, end)]
 }
 
@@ -609,13 +620,45 @@ export function isHexDigit(character: string | undefined): boolean {
   return character !== undefined && "0123456789abcdefABCDEF".includes(character)
 }
 
+/**
+ * The character that CSS reads at `position`, and the offset after it: the
+ * character there, or the one that an entity there writes, which mermaid.js
+ * turns into it before CSS reads the text (`#34;` and `#quot;` are a `"`, see
+ * `characterOfEntity`). An entity whose `;` the line rule ignores is none.
+ */
+function readCssCharacter(
+  source: Source,
+  position: number,
+  end: number,
+): readonly [character: string, next: number] {
+  const character = source.text[position]
+  if (character === "#") {
+    let name = ""
+    let index = skipRemoved(source, position + 1)
+    while (index < end && isWordCharacter(source.text[index])) {
+      name += source.text[index]
+      index = skipRemoved(source, index + 1)
+    }
+    const written =
+      index < end && source.text[index] === ";"
+        ? characterOfEntity(name)
+        : undefined
+    if (written !== undefined) return [written, index + 1]
+  }
+  return [character, position + 1]
+}
+
 /** The offset after the string that starts with the quote at `quoteAt`. */
 function endOfQuoted(source: Source, quoteAt: number, end: number): number {
-  for (let index = quoteAt + 1; index < end; index++) {
-    index = skipRemoved(source, index)
-    if (index >= end) break
-    if (source.text[index] === "\\") index = skipRemoved(source, index + 1)
-    else if (source.text[index] === source.text[quoteAt]) return index + 1
+  const [quote, start] = readCssCharacter(source, quoteAt, end)
+  let index = skipRemoved(source, start)
+  while (index < end) {
+    const [character, next] = readCssCharacter(source, index, end)
+    if (character === quote) return next
+    // The character after a backslash is part of the string.
+    index = skipRemoved(source, next)
+    if (character === "\\" && index < end)
+      index = skipRemoved(source, readCssCharacter(source, index, end)[1])
   }
   return end
 }
@@ -625,11 +668,12 @@ function endOfUrl(source: Source, from: number, end: number): number {
   for (let index = from; index < end; index++) {
     index = skipRemoved(source, index)
     if (index >= end) break
-    const character = source.text[index]
-    if (character === "\\") index = skipRemoved(source, index + 1)
+    const [character, next] = readCssCharacter(source, index, end)
+    if (character === "\\") index = skipRemoved(source, next)
     else if (character === '"' || character === "'")
       index = endOfQuoted(source, index, end) - 1
-    else if (character === ")") return index + 1
+    else if (character === ")") return next
+    else index = next - 1
   }
   return end
 }

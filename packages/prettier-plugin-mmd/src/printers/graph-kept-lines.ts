@@ -512,6 +512,84 @@ export function isFlowchartStyleStatement(
 const DIRECTION = "direction"
 const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
 
+/**
+ * The line breaks of a flowchart or an agentflow statement, or heading, from
+ * `start` to `end` that a direction text keeps: the last one before each
+ * `direction`. With it joined, the `direction` would be on a line with the text
+ * before, which mermaid.js can read as a direction line, and the other line
+ * breaks do not put it there (docs/flowchart.md, Multi-line statements).
+ */
+export function findDirectionTextBreaks(
+  source: Source,
+  start: number,
+  end: number,
+): number[] {
+  const { type } = source.root.body
+  if (type !== "FlowchartDiagram" && type !== "AgentflowDiagram") return []
+  const texts = findDirectionTexts(source)
+  const breaks: number[] = []
+  for (
+    let index = findFirstIndex(texts, (text) => text.start >= start);
+    index < texts.length && texts[index].start < end;
+    index++
+  ) {
+    const { lineBreak } = texts[index]
+    if (lineBreak >= start) breaks.push(lineBreak)
+  }
+  return breaks
+}
+
+/** A `direction` and a value, at their offsets in the source. */
+interface DirectionText {
+  readonly start: number
+  readonly valueStart: number
+  /**
+   * The line feed before `direction` in the text that mermaid.js reads, or -1
+   * where none is.
+   */
+  readonly lineBreak: number
+}
+
+const directionTextsBySource = new WeakMap<Source, readonly DirectionText[]>()
+
+/**
+ * Each `direction` that whitespace and a direction value follow, in source
+ * order, found once for a source. mermaid.js takes the directives, the comment
+ * lines, and the `;` that the line rule ignores away before the lexer reads
+ * the text, so a `direction` that one of them splits
+ * (`direc%%{init: {}}%%tion RL`) is one, and so is one with a comment line
+ * between it and its value.
+ */
+function findDirectionTexts(source: Source): readonly DirectionText[] {
+  let found = directionTextsBySource.get(source)
+  if (found === undefined) {
+    const { text, offsetOf } = readDiagramText(source)
+    const texts: DirectionText[] = []
+    let lineFeed = -1
+    let nextLineFeed = text.indexOf("\n")
+    for (
+      let index = text.indexOf(DIRECTION);
+      index !== -1;
+      index = text.indexOf(DIRECTION, index + 1)
+    ) {
+      while (nextLineFeed !== -1 && nextLineFeed < index) {
+        lineFeed = nextLineFeed
+        nextLineFeed = text.indexOf("\n", lineFeed + 1)
+      }
+      const valueStart = findDirectionValueStart(text, index + DIRECTION.length)
+      if (valueStart !== -1) {
+        texts.push({
+          start: offsetOf(index),
+          valueStart: offsetOf(valueStart),
+          lineBreak: lineFeed === -1 ? -1 : offsetOf(lineFeed),
+        })
+      }
+    }
+    directionTextsBySource.set(source, (found = texts))
+  }
+  return found
+}
+
 /** The graph containers whose body is visited by the shared line rules. */
 export function holdsStatements(
   statement: Node,
@@ -1303,11 +1381,7 @@ export function findLinesWithIgnoredSemicolonsInValues(
 
 /** A graph statement's layout and the spacing printed on a joined line. */
 export interface GraphLayouts<Statement extends GraphStatement> {
-  readonly layout: (
-    source: Source,
-    statement: Statement,
-    nested: boolean,
-  ) => AtomLayout
+  readonly layout: (source: Source, statement: Statement) => AtomLayout
   readonly keptLines: (source: Source) => GraphKeptLines<Statement>
   /** `changesGraphSemicolons` on a line. */
   readonly changesSemicolons: (
@@ -1402,7 +1476,6 @@ export function graphStatementLayout<
   layoutOf: (
     source: Source,
     statement: Statement,
-    nested: boolean,
     read?: ReadonlySet<number>,
   ) => AtomLayout,
   editsOnSplitLine: GraphLayouts<Statement>["editsOnSplitLine"],
@@ -1433,22 +1506,19 @@ export function graphStatementLayout<
     const edits = new Map<number, readonly TextEdit[]>()
     const layouts = new Map<GraphStatement, AtomLayout>()
     const lines = new Map<number, GraphStatement[]>()
-    const collected: {
-      readonly item: Statement
-      readonly inside: boolean
-    }[] = []
+    const collected: Statement[] = []
 
     /**
      * A container contributes its header. A multiline statement can end
      * on a joined line even when it starts on a line of its own.
      */
-    function collect(items: readonly Statement[], inside: boolean): void {
+    function collect(items: readonly Statement[]): void {
       for (const item of items) {
         const first = lineStartOf(source, item.range[0])
         if (joined.has(first) || item.range[1] > lineEndOf(source, first)) {
-          const layout = layoutOf(source, item, inside)
+          const layout = layoutOf(source, item)
           layouts.set(item, layout)
-          collected.push({ item, inside })
+          collected.push(item)
           const end = layout.atoms.at(-1)?.end ?? first
           for (
             let line = first;
@@ -1461,11 +1531,11 @@ export function graphStatementLayout<
             lines.set(line, members)
           }
         }
-        if (item.body !== undefined) collect(item.body, true)
+        if (item.body !== undefined) collect(item.body)
       }
     }
 
-    if (joined.size > 0) collect(statements, false)
+    if (joined.size > 0) collect(statements)
     // A closing that can start a new line is judged with its line, also
     // where nothing else stands on it.
     const closing = new Set<number>()
@@ -1609,10 +1679,10 @@ export function graphStatementLayout<
     // then laid out again where the printed line reads a `;` of it that the
     // line rule ignored as written, as when a style of the line is spaced
     // (docs/agentflow.md, Names and headings).
-    for (const { item, inside } of collected) {
+    for (const item of collected) {
       const [from, to] = item.range
       if (![...read].some((offset) => from <= offset && offset < to)) continue
-      const layout = layoutOf(source, item, inside, read)
+      const layout = layoutOf(source, item, read)
       layouts.set(item, protect(source, layout, protectedGaps))
     }
     const result = {
@@ -1652,16 +1722,16 @@ export function graphStatementLayout<
     const layouts = new Map<GraphStatement, AtomLayout>()
 
     /** The statements in the range, at any depth. */
-    function collect(items: readonly Statement[], inside: boolean): void {
+    function collect(items: readonly Statement[]): void {
       for (const item of items) {
         if (from <= item.range[0] && item.range[1] <= to) {
           members.push(item)
-          layouts.set(item, layoutOf(source, item, inside))
-        } else if (item.body !== undefined) collect(item.body, true)
+          layouts.set(item, layoutOf(source, item))
+        } else if (item.body !== undefined) collect(item.body)
       }
     }
 
-    collect(kept.statements, false)
+    collect(kept.statements)
     const { styles, gaps, colons } = findEditsOnLine(
       source,
       lineStartOf(source, from),
@@ -1678,9 +1748,8 @@ export function graphStatementLayout<
   }
 
   return {
-    layout: (source, statement, nested) =>
-      joinedLines(source).layouts.get(statement) ??
-      layoutOf(source, statement, nested),
+    layout: (source, statement) =>
+      joinedLines(source).layouts.get(statement) ?? layoutOf(source, statement),
     keptLines(source) {
       const kept = keptLinesOf(source)
       return { ...kept, ...completeKeptLines(source, kept) }
@@ -2363,12 +2432,6 @@ export function findDirectionTextLines(
   source: Source,
   statements: readonly GraphStatement[],
 ): ReadonlySet<number> {
-  // mermaid.js takes the directives, the comment lines, and the `;` that the
-  // line rule ignores away before the lexer reads the text, so a `direction`
-  // that one of them splits (`direc%%{init: {}}%%tion RL`) is read as the
-  // direction text, and so is one with a comment line between it and its
-  // value. `offsetOf` gives the offset in the source of a character of `text`.
-  const { text, offsetOf } = readDiagramText(source)
   const excluded: Range[] = [
     ...collectDirectionStatementRanges(statements),
     ...source.trivia
@@ -2378,11 +2441,9 @@ export function findDirectionTextLines(
   const lines = new Set<number>()
   let nextExcluded = 0
   let excludedEnd = -Infinity
-  let index = text.indexOf(DIRECTION)
   // Keyword hits and excluded ranges advance together, visiting each range
   // once instead of testing all direction statements for every keyword.
-  while (index !== -1) {
-    const start = offsetOf(index)
+  for (const { start, valueStart } of findDirectionTexts(source)) {
     while (
       nextExcluded < excluded.length &&
       excluded[nextExcluded][0] <= start
@@ -2390,12 +2451,10 @@ export function findDirectionTextLines(
       excludedEnd = Math.max(excludedEnd, excluded[nextExcluded][1])
       nextExcluded++
     }
-    const valueStart = findDirectionValueStart(text, index + DIRECTION.length)
-    if (valueStart !== -1 && start >= excludedEnd) {
+    if (start >= excludedEnd) {
       lines.add(lineStartOf(source, start))
-      lines.add(lineStartOf(source, offsetOf(valueStart)))
+      lines.add(lineStartOf(source, valueStart))
     }
-    index = text.indexOf(DIRECTION, index + 1)
   }
   return lines
 }

@@ -408,6 +408,10 @@
   `a - satisfies -> title`, `%%{y}%%` made mermaid.js reject the formatted
   diagram.
 
+  > **NOTE:**\
+  > Overturned in the next release: such a line is indented again where an empty
+  > line stands before it.
+
 - [#833](https://github.com/mmd-toolkit/mmd-toolkit/pull/833) [`5489add`](https://github.com/mmd-toolkit/mmd-toolkit/commit/5489addd99eddaaaa4285da9be325c1e78eb0a86) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `flowchart`, `swimlane`, and `agentflow-beta` formatting that changed a
   label where an `end` shares its line with other statements:
   `B["style:"];end;C[#x;]` no longer gets a space before `end`.
@@ -2682,11 +2686,6 @@
   > `swimlane`, `agentflow`, or `class` `classDef`, and in a `class` `classDef`
   > whose styles hold one `:`, as in `classDef k fill: rgb(1,2,3)`.
 
-  > **NOTE:**\
-  > Overturned in the next release: a U+2028 or U+2029 beside a `,` of
-  > a `block` `classDef` is left out, and the styles are printed with this
-  > spacing.
-
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a run of spaces and tabs inside a title, an `accDescr`, and the labels
   that mermaid.js draws as SVG text (the texts of a C4 statement, the strings of a
   `railroad` diagram, and others) as one space: `title Sales   report` becomes
@@ -2896,6 +2895,11 @@
   > Overturned in 0.11.0: each line of an `eventmodeling` `data` or
   > `note` body keeps its depth beside the others, and the body moves as a
   > whole.
+
+  > **NOTE:**\
+  > Overturned in the next release: the line breaks of a `radar` curve with
+  > comments or directives are joined, except the ones that a comment or a
+  > directive needs.
 
 ### Patch Changes
 
