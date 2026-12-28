@@ -9690,6 +9690,26 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "quadrantChart\n  quadrant-1 A %%{x}%%\n",
   ],
   [
+    "U+2028 after a directive that touches a text",
+    "quadrantChart\nquadrant-1 A%%{x}%%\u2028\n",
+    "quadrantChart\n  quadrant-1 A %%{x}%%\n",
+  ],
+  [
+    "U+00A0 and a semicolon after a directive that touches a text",
+    "quadrantChart\nquadrant-1 A%%{x}%%\u00a0;\n",
+    "quadrantChart\n  quadrant-1 A %%{x}%%\n",
+  ],
+  [
+    "U+00A0 after the directives that touch the texts of an axis",
+    "quadrantChart\nx-axis a%%{x}%%\u00a0--> b%%{y}%%\u00a0\n",
+    "quadrantChart\n  x-axis a %%{x}%% --> b %%{y}%%\n",
+  ],
+  [
+    "U+00A0 after a directive that touches the name of a point",
+    "quadrantChart\nA%%{x}%%\u00a0: [0.3, 0.6]\n",
+    "quadrantChart\n  A%%{x}%%: [0.3, 0.6]\n",
+  ],
+  [
     "U+2028 at the end of a text before a semicolon",
     "quadrantChart\nquadrant-1 A\u2028;\n",
     "quadrantChart\n  quadrant-1 A\n",
