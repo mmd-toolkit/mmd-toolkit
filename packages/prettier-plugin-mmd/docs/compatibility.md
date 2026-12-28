@@ -9898,6 +9898,9 @@ after the closing quote where the text stands in quotes.
 | the texts of a sequence diagram (a message, a note, the label of a block, the description after `as`)                                                                                                                                                                                                             | one space                 | one space                   |
 | the second description of a state alias                                                                                                                                                                                                                                                                           | one space                 | one space                   |
 | the quoted items and transition labels of a cynefin diagram, the tag of a gitGraph commit, the quoted axis ends of a quadrant chart, and the quoted names of a treemap                                                                                                                                            | one space                 | one space                   |
+| the quoted labels of an axis and a curve of a radar chart, of a block and of a one-bit field of a packet diagram, and of a set and a union of a Venn diagram, and the class name of a `class` line of a block diagram                                                                                             | one space                 | one space                   |
+| the quoted names of the points and quadrants of a quadrant chart, the title of a group and a service and the quoted icon text of an architecture diagram, and the strings of a railroad diagram                                                                                                                   | one space                 | one space                   |
+| the title of a `box` of a sequence diagram, the labels of links and arrows of a Wardley map, and the quoted value of a sankey link                                                                                                                                                                                | one space                 | one space                   |
 | the text of a node of an ishikawa diagram                                                                                                                                                                                                                                                                         | one space                 | one space                   |
 | the text of a node of a treeView                                                                                                                                                                                                                                                                                  | as written                | spaces after it left out    |
 | the description of a state, the label of a state transition, and a note of a state diagram                                                                                                                                                                                                                        | as written                | as written                  |
@@ -9937,18 +9940,24 @@ diagram, and in the values of requirement and element fields (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A state description, a transition label, a note, and a relation label were drawn
 with a word of sixty characters and with fifteen words before the directive,
-with two spaces and with one: 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the two
-differently, which shows in the pixels and not in the SVG but for the number of
-spaces. And it stays in the name of a section of a timeline and of a user
-journey, which mermaid.js compares: two sections whose names differ by the run
-are drawn as two, and as one once it is one space.
+with two spaces and with one: some versions that count draw the two differently,
+which shows in the pixels and not in the SVG but for the number of spaces (the
+rows are in
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+And it stays in the name of a section of a timeline and of a user journey, which
+mermaid.js compares: two sections whose names differ by the run are drawn as
+two, and as one once it is one space.
 
-[test: a run before a cut directive in a description of a state] [test: a run
-before a cut directive in a label of a state transition] [test: a run before a
-cut directive in a note of a state] [test: a run before a cut directive in a
-label of a class relation] [test: a run before a cut directive in the name of a
-section of a timeline] [test: a run before a cut directive in the name of a
-section of a journey]
+[test: a run before a cut directive in a label of a radar axis] [test: a run
+before a cut directive in a label of a packet field of one bit] [test: a run
+before a cut directive in a title of an architecture service] [test: a run
+before a cut directive in a title of a box of a sequence diagram] [test: a run
+before a cut directive in a description of a state] [test: a run before a cut
+directive in a label of a state transition] [test: a run before a cut directive
+in a note of a state] [test: a run before a cut directive in a label of a class
+relation] [test: a run before a cut directive in the name of a section of a
+timeline] [test: a run before a cut directive in the name of a section of a
+journey]
 
 In the `accTitle:` line of an architecture, cynefin, packet, radar, railroad,
 treemap, treeView, and Wardley diagram a tab that stands alone before the

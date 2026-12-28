@@ -58198,6 +58198,26 @@ describe("the run before a cut directive", () => {
       `quadrantChart\n  x-axis "L ${cut}" --> Q\n`,
     ],
     [
+      "a run before a cut directive in a label of a radar axis",
+      `radar-beta\naxis a["T  ${cut}"]\n`,
+      `radar-beta\n  axis a["T ${cut}"]\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a packet field of one bit",
+      `packet\n0: "T  ${cut}"\n`,
+      `packet\n  0: "T ${cut}"\n`,
+    ],
+    [
+      "a run before a cut directive in a title of an architecture service",
+      `architecture-beta\nservice a(cloud)[T  ${cut}]\n`,
+      `architecture-beta\n  service a(cloud)[T ${cut}]\n`,
+    ],
+    [
+      "a run before a cut directive in a title of a box of a sequence diagram",
+      `sequenceDiagram\nbox T  ${cut}\nparticipant A\nend\n`,
+      `sequenceDiagram\n  box T ${cut}\n    participant A\n  end\n`,
+    ],
+    [
       "a run before a cut directive in a quoted name of a treemap that a value follows",
       `treemap-beta\n"Q  ${cut}": 1\n`,
       `treemap\n  "Q ${cut}": 1\n`,

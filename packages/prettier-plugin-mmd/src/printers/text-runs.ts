@@ -1298,9 +1298,10 @@ function isCutDirective(source: Source, item: Trivia): boolean {
  * declared `white-space`, and in the second description of a state where the
  * settings turn HTML labels off or a style names `white-space`. The texts whose
  * other runs stay because a wrapped one is drawn differently are not in those
- * tables. The spaces and tabs that end the line of a text are left out, except
- * where it keeps its runs. What follows the text on its line decides neither
- * (docs/compatibility.md, Directives that hold a line break or a semicolon).
+ * tables. What follows the text on its line does not decide this. The spaces and
+ * tabs that end the line of a text are left out too, except where it keeps its
+ * runs (see `leaveOutBlanksEndingLine`; docs/compatibility.md, Directives that
+ * hold a line break or a semicolon).
  *
  * This decides the run before such a directive; the other runs of a `title`
  * that holds one are decided by `findCutDirectives`.
@@ -1313,7 +1314,7 @@ export function findCutDirectiveGapRespellings(
   traverseNodes(source.root, {
     enterNode(node) {
       // The lines of a description block are not read to their end.
-      if (node.type.endsWith("BlockStatement")) return
+      if (node.type.endsWith("AccDescrBlockStatement")) return
       for (const key of [
         ...(textSlots[node.type] ?? []),
         ...(accessibilityTextSlots[node.type] ?? []),
