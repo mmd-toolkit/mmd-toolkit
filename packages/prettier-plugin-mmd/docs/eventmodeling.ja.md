@@ -1596,6 +1596,7 @@ Db も持たないためです（詳しくは
 [fixture: eventmodeling/comments/entity-accdescr-touching-comment-kept]
 [fixture: eventmodeling/comments/acctitle-directive-touching-comment-kept]
 [fixture: eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
+[fixture: eventmodeling/comments/comment-touching-hidden-form-spaced]
 
 これらの空白には、例外があと 2 つあります。
 後ろのディレクティブに接するコメントは、そのディレクティブが行の最後でなければ、
@@ -1603,8 +1604,12 @@ Db も持たないためです（詳しくは
 また、コメントの横の空白を足すか落とすと、
 mermaid.js の行の規則が無視する `;` が変わる場合は、
 そこの空白を書かれたままにします。
-文の行をつなぐとそれが変わる場合は、
-その文のどのコメントの横の空白も書かれたままにします。
+文の行をつなぐとそれが変わる場合は、その文のコメントの横に空白があるかどうかを、
+書かれたままにします。
+ただし、前の部分に接するコメントの前には、ほかと同じに空白を 1 つ置き、
+空白の連なりは 1 つにします。
+次の行に `{:#x;}` がある `tf/*a*/01 evt style` は、
+`tf /*a*/01 evt style` と印字します。
 [Semicolons](#semicolons) を参照してください。
 
 [fixture: eventmodeling/comments/comment-line-rule-space-after-name]
@@ -1613,6 +1618,10 @@ mermaid.js の行の規則が無視する `;` が変わる場合は、
 [fixture: eventmodeling/comments/comment-line-rule-around-arrow]
 [fixture: eventmodeling/comments/comment-line-rule-in-type-tag]
 [fixture: eventmodeling/comments/comment-line-rule-next-line]
+[fixture: eventmodeling/comments/comment-touching-directive-inside-line-kept]
+[fixture: eventmodeling/comments/comment-touching-directive-at-line-end-spaced]
+[fixture: eventmodeling/comments/comment-line-rule-lines-not-joined]
+[fixture: eventmodeling/comments/comment-line-rule-lines-not-joined-after-dot]
 
 同じ行の文の 2 つの部分の間では、コメントが 2 つ続くときも、
 note と `data` ブロックとインラインのデータの `{` の前でも、

@@ -1508,21 +1508,29 @@ eventmodeling/comments/accdescr-touching-comment-kept] [fixture:
 eventmodeling/comments/frame-acctitle-touching-comment-kept] [fixture:
 eventmodeling/comments/entity-accdescr-touching-comment-kept] [fixture:
 eventmodeling/comments/acctitle-directive-touching-comment-kept] [fixture:
-eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
+eventmodeling/comments/acctitle-next-line-directive-comment-spaced] [fixture:
+eventmodeling/comments/comment-touching-hidden-form-spaced]
 
 These spaces have two more exceptions. A comment that touches a directive after
 it stays touching it, unless the directive ends the line. And where writing or
 dropping a space beside a comment would change which `;` the line rule of
 mermaid.js ignores, the whitespace there stays as written. Where joining the
-lines of the statement would change it, the whitespace beside every comment of
-the statement stays as written (see [Semicolons](#semicolons)).
+lines of the statement would change it, each comment of the statement keeps
+whether whitespace stands beside it, except that one that touches the part
+before it has one space before it as elsewhere, and a run of whitespace is one
+space: `tf/*a*/01 evt style` with `{:#x;}` on the next line is printed
+`tf /*a*/01 evt style` (see [Semicolons](#semicolons)).
 
 [fixture: eventmodeling/comments/comment-line-rule-space-after-name] [fixture:
 eventmodeling/comments/comment-line-rule-before-data-block] [fixture:
 eventmodeling/comments/comment-line-rule-two-comments] [fixture:
 eventmodeling/comments/comment-line-rule-around-arrow] [fixture:
 eventmodeling/comments/comment-line-rule-in-type-tag] [fixture:
-eventmodeling/comments/comment-line-rule-next-line]
+eventmodeling/comments/comment-line-rule-next-line] [fixture:
+eventmodeling/comments/comment-touching-directive-inside-line-kept] [fixture:
+eventmodeling/comments/comment-touching-directive-at-line-end-spaced] [fixture:
+eventmodeling/comments/comment-line-rule-lines-not-joined] [fixture:
+eventmodeling/comments/comment-line-rule-lines-not-joined-after-dot]
 
 Between two parts of a statement on one line, this holds for two comments in a
 row, before the `{` of a note, of a `data` block, and of inline data, and after
