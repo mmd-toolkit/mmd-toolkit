@@ -31,10 +31,12 @@ import {
   findClosedDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
+  findTriviaAt,
   findTriviaBetween,
   holdsRemoved,
   isLineSeparator,
   isSpaceOrTab,
+  isWhitespace,
   skipBlanks,
 } from "./source.ts"
 import { findEqualRangeDash, writtenWithRespellings } from "./spelling.ts"
@@ -1230,8 +1232,9 @@ function findCutDirectives(
 ): readonly Range[] {
   // A U+2028 or a U+2029 may stand right after the last directive.
   if (![...source.text.slice(start, end + 1)].some(isLineSeparator)) return []
-  // Only the value of a `title` statement: the other texts that hold such a
-  // directive keep their runs (docs/compatibility.md).
+  // Only the value of a `title` statement: in the other texts that hold such a
+  // directive, the other runs stay as written, and
+  // `findCutDirectiveGapRespellings` decides the one before the directive.
   // The text may start before the value, with the space after the keyword.
   const isTitle = findTitles(source).some(
     ([from, to]) => from < end && start < to,
@@ -1281,14 +1284,19 @@ function isCutDirective(source: Source, item: Trivia): boolean {
 
 /**
  * Records one space for the spaces and tabs before each directive that a U+2028
- * or a U+2029 cuts in a text that mermaid.js reads to the end of its line: such
- * a directive is not removed whole, so the run is one of the text, which every
- * version draws as one space, and nothing for those that then end the line. The
- * run stays where the drawing shows it: in a text that keeps it for a `<` or a
- * tooltip, under a declared `white-space`, and in the second description of a
- * state where the settings turn HTML labels off or a style names `white-space`
+ * or a U+2029 cuts in the texts of `textSlots`, `accessibilityTextSlots`, and
+ * `cutDirectiveTextSlots`: such a directive is not removed whole, so the run is
+ * one of the text, which every version draws as one space. The run stays where
+ * the drawing shows it: in a text that keeps it for a `<` or a tooltip, under a
+ * declared `white-space`, and in the second description of a state where the
+ * settings turn HTML labels off or a style names `white-space`. The texts whose
+ * other runs stay because a wrapped one is drawn differently are not in those
+ * tables. The spaces and tabs that end the line of a text are left out, except
+ * where it keeps its runs. What follows the text on its line decides neither
  * (docs/compatibility.md, Directives that hold a line break or a semicolon).
- * This is the one place that decides it for every diagram type.
+ *
+ * This decides the run before such a directive; the other runs of a `title`
+ * that holds one are decided by `findCutDirectives`.
  */
 export function findCutDirectiveGapRespellings(
   source: Source,
@@ -1325,25 +1333,28 @@ function respellCutDirectiveGaps(
   found: Map<number, Respelling>,
 ): void {
   const [start, end] = item.range
+  const directives = findTriviaBetween(source, start, end).filter((trivia) =>
+    isCutDirective(source, trivia),
+  )
+  if (directives.length === 0) return
   const texts = findTexts(source)
   const text = findCoveringRange(texts.ranges, start, end)
   const keeps =
     texts.keptApart.get(start) ??
     (text === undefined ? undefined : texts.keeps.get(text[0]))
-  if (keeps !== undefined && keeps !== "tabs" && keeps !== "single tabs") return
-  for (const directive of findTriviaBetween(source, start, end)) {
-    if (!isCutDirective(source, directive)) continue
-    const [from] = directive.range
-    if (
-      !endsItsLine(source, end) ||
-      keepsRunsByTag(source, start, end) ||
-      isReachedByWhiteSpace(source, start, end) ||
-      (node.type === "StateAliasDefinitionStatement" &&
-        (settingsDisableHtmlLabels(source) ||
-          declaresWhiteSpaceInStateStyles(source)))
-    )
-      return
-    leaveOutBlanksEndingLine(source, start, end, found)
+  if (
+    (keeps !== undefined && keeps !== "tabs" && keeps !== "single tabs") ||
+    keepsRunsByTag(source, start, end) ||
+    isReachedByWhiteSpace(source, start, end) ||
+    (node.type === "StateAliasDefinitionStatement" &&
+      (settingsDisableHtmlLabels(source) ||
+        declaresWhiteSpaceInStateStyles(source)))
+  )
+    return
+  leaveOutBlanksEndingLine(source, start, end, found)
+  for (const {
+    range: [from],
+  } of directives) {
     let blanks = from
     while (blanks > start && isSpaceOrTab(source.text[blanks - 1])) blanks--
     // The blanks at the start of the text stand after its keyword.
@@ -1358,7 +1369,11 @@ function respellCutDirectiveGaps(
 
 /**
  * Records that the spaces and tabs that end the line of the text at
- * `[start, end)` are left out, except where a comment holds them.
+ * `[start, end)` are left out, except where a comment holds them. What follows
+ * a cut directive is read as text, so the trims of the printers do not reach
+ * the end of such a line. Nothing is left out where more than whitespace, `;`,
+ * comments, and directives follows the text on its line: another text can
+ * stand there, and can hold a line break after spaces of its own.
  */
 function leaveOutBlanksEndingLine(
   source: Source,
@@ -1370,29 +1385,19 @@ function leaveOutBlanksEndingLine(
   while (
     lineEnd < source.text.length &&
     !["\n", "\r"].includes(source.text[lineEnd])
-  )
-    lineEnd++
+  ) {
+    const trivia = findTriviaAt(source, lineEnd)
+    if (trivia !== undefined) lineEnd = trivia.range[1]
+    else if (source.text[lineEnd] === ";" || isWhitespace(source.text[lineEnd]))
+      lineEnd++
+    else return
+  }
   let blanks = lineEnd
   while (blanks > start && isSpaceOrTab(source.text[blanks - 1])) blanks--
   const held = findTriviaBetween(source, start, lineEnd).some(
     (item) => item.range[0] < blanks && blanks < item.range[1],
   )
   if (blanks < lineEnd && !held) found.set(blanks, { end: lineEnd, text: "" })
-}
-
-/**
- * Whether only spaces, tabs, directives, and comments follow `offset` on its
- * line.
- */
-function endsItsLine(source: Source, offset: number): boolean {
-  let at = offset
-  for (;;) {
-    at = skipBlanks(source, at, source.text.length, isSpaceOrTab)
-    const [item] = findTriviaBetween(source, at, source.text.length)
-    if (item?.range[0] !== at) break
-    at = item.range[1]
-  }
-  return at === source.text.length || ["\n", "\r"].includes(source.text[at])
 }
 
 /**

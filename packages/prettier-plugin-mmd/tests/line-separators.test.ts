@@ -57512,8 +57512,7 @@ describe("a line break after a directive and an ignored `;` before the value of 
 })
 
 /**
- * A text that mermaid.js reads to the end of its line, with a directive that a
- * U+2028 or a U+2029 cuts after spaces and tabs (docs/compatibility.md,
+ * A text with a directive that a U+2028 or a U+2029 cuts after spaces and tabs (docs/compatibility.md,
  * Directives that hold a line break or a semicolon).
  */
 describe("the run before a cut directive", () => {
@@ -57573,21 +57572,101 @@ describe("the run before a cut directive", () => {
       'stateDiagram-v2\nstate "d" as A : T  %%{init: {\u{1F600}\u2028B\n',
       'stateDiagram-v2\n  state "d" as A : T %%{init: {\u{1F600}\u2028B\n',
     ],
+    [
+      "a run before a cut directive in a period of a timeline that an event follows",
+      `timeline\nA  %%{init: {\u2028B :\n C\n`,
+      `timeline\n  A %%{init: {\u2028B :\n C\n`,
+    ],
+    [
+      "a run before a cut directive in a period of a timeline with no event",
+      `timeline\nT  ${cut}\n`,
+      `timeline\n  T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in an event of a timeline that another follows",
+      `timeline\n2020 : e  ${cut} : f\n`,
+      `timeline\n  2020 : e ${cut} : f\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a message of a sequence diagram",
+      `sequenceDiagram\nA->>B: T  ${cut};\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a note of a sequence diagram",
+      `sequenceDiagram\nnote over A: T  ${cut};\n`,
+      `sequenceDiagram\n  Note over A: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a participant of a sequence diagram",
+      `sequenceDiagram\nparticipant A as T  ${cut};\n`,
+      `sequenceDiagram\n  participant A as T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a loop of a sequence diagram",
+      `sequenceDiagram\nloop T  ${cut};\nA->>B: x\nend\n`,
+      `sequenceDiagram\n  loop T ${cut}\n    A ->> B: x\n  end\n`,
+    ],
+    [
+      "a run before a cut directive before a ; that another statement follows",
+      `sequenceDiagram\nA->>B: T  ${cut};B->>A: y\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n  B ->> A: y\n`,
+    ],
+    [
+      "a run before a cut directive that a U+00A0 follows at the end of a line",
+      `sequenceDiagram\nA->>B: x  ${cut}\u00a0\n`,
+      `sequenceDiagram\n  A ->> B: x ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive that a U+00A0 follows in an accDescr:",
+      `flowchart LR\naccDescr: T  ${cut}\u00a0\n`,
+      `flowchart LR\n  accDescr: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive that a U+2028 follows at the end of a line",
+      `sequenceDiagram\nA->>B: T  ${cut}\u2028\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive that an ideographic space follows",
+      `sequenceDiagram\nA->>B: T  ${cut}\u3000\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a last event of a timeline that the line rule reads",
+      `timeline\n2020 : e  ${cut}style:#x;\n`,
+      `timeline\n  2020 : e ${cut}style:#x;\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted item of a cynefin diagram",
+      `cynefin-beta\ncomplex\n  "T  ${cut}"\n`,
+      `cynefin-beta\n  complex\n    "T ${cut}"\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted tag that an option follows",
+      `gitGraph\ncommit tag: "T  ${cut}" type: HIGHLIGHT\n`,
+      `gitGraph\n  commit tag: "T ${cut}" type: HIGHLIGHT\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted tag that a text over two lines follows",
+      `gitGraph\ncommit tag: "T  ${cut}" id: "A  \nB"\n`,
+      `gitGraph\n  commit tag: "T ${cut}" id: "A  \nB"\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted axis end that another follows",
+      `quadrantChart\nx-axis "L  ${cut}" --> Q\n`,
+      `quadrantChart\n  x-axis "L ${cut}" --> Q\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted name of a treemap that a value follows",
+      `treemap-beta\n"Q  ${cut}": 1\n`,
+      `treemap\n  "Q ${cut}": 1\n`,
+    ],
   ])("prints one space in %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 
   it.each([
-    [
-      "a run before a cut directive in a period of a timeline",
-      "timeline\nA  %%{init: {\u2028B :\n C\n",
-      "timeline\n  A  %%{init: {\u2028B :\n C\n",
-    ],
-    [
-      "a run before a cut directive in an event of a timeline that another follows",
-      `timeline\n2020 : e  ${cut} : f\n`,
-      `timeline\n  2020 : e  ${cut} : f\n`,
-    ],
     [
       "a run before a cut directive in a state description before a second colon",
       'stateDiagram-v2\nstate "d" as A : x : T  %%{init: {\u2028B\n',
@@ -57657,6 +57736,36 @@ describe("the run before a cut directive", () => {
       "tabs before a cut directive after a directive over lines in a loop",
       `sequenceDiagram\nloop a%%{init: {\n}}%%b\t\t${cut}\nA->>B: x\nend\n`,
       `sequenceDiagram\n  loop a%%{init: {\n}}%%b\t\t${cut}\n    A ->> B: x\n  end\n`,
+    ],
+    [
+      "a run before a cut directive in a description of a state",
+      `stateDiagram-v2\nA : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `stateDiagram-v2\n  A : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a state transition",
+      `stateDiagram-v2\nA --> B: alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `stateDiagram-v2\n  A --> B: alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a note of a state",
+      `stateDiagram-v2\nnote left of A : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `stateDiagram-v2\n  note left of A : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a class relation",
+      `classDiagram\nA --> B : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `classDiagram\n  A --> B : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in the name of a section of a timeline",
+      `timeline\nsection T  ${cut}\n2020 : e\n`,
+      `timeline\n  section T  ${cut}\n    2020 : e\n`,
+    ],
+    [
+      "a run before a cut directive in the name of a section of a journey",
+      `journey\nsection T  ${cut}\na: 1: me\n`,
+      `journey\n  section T  ${cut}\n    a: 1: me\n`,
     ],
   ])("keeps the run of %s", async (_name, input, output) => {
     await expectKept(input, output)

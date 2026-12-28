@@ -31,10 +31,11 @@ export function cutDirectiveDbForFormattingComparison(
 /**
  * The run of spaces and tabs before each directive that a U+2028 or a U+2029
  * cuts, with what a text of the Db can hold right after it: the directive as
- * written, or what is left of it after that character, up to its `}}`.
+ * written, or what is left of it after that character, up to its `}}` or to a
+ * `:` that ends the text.
  */
 function findCutDirectiveGaps(source: string): [string, string][] {
-  return parse(source).tokens.flatMap((token) => {
+  return parse(source).tokens.flatMap((token): [string, string][] => {
     if (token.type !== "Directive") return []
     const [from, to] = token.range
     // Split into code units, as the offsets count them.
@@ -51,9 +52,13 @@ function findCutDirectiveGaps(source: string): [string, string][] {
     const run = source.slice(start, from)
     const rest = source.slice(from + cut + 1).split("\n")[0]
     const end = rest.indexOf("}}")
-    return [
-      [run, source.slice(from, to)],
-      [run, end === -1 ? rest : rest.slice(0, end + 2)],
+    const colon = rest.indexOf(":")
+    const tails = [
+      source.slice(from, to),
+      end === -1 ? rest : rest.slice(0, end + 2),
+      // A text such as a period of a timeline ends before a `:`.
+      ...(colon > 0 ? [rest.slice(0, colon)] : []),
     ]
+    return tails.map((tail) => [run, tail])
   })
 }
