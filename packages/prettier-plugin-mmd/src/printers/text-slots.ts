@@ -40,6 +40,8 @@ export const textSlots: TextSlots = {
   QuadrantTitleStatement: ["value"],
   // xychart
   XychartTitleStatement: ["value"],
+  // sankey
+  SankeyLinkStatement: ["value"],
   // venn
   VennSubsetStatement: ["label"],
   VennTitleStatement: ["value"],
@@ -188,6 +190,7 @@ export const unreachedTextSlots: TextSlots = {
   PacketTitleStatement: ["value"],
   RadarTitleStatement: ["value"],
   RailroadTitleStatement: ["value"],
+  SankeyLinkStatement: ["value"],
   SequenceBreakStatement: ["text"],
   SequenceLoopStatement: ["text"],
   SequenceOptStatement: ["text"],

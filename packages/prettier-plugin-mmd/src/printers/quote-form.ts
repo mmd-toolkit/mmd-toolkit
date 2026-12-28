@@ -396,9 +396,12 @@ function sankeyName(text: string): string | undefined {
   return sankeyText(text, " -.&<>'/\\")
 }
 
-/** The value of a link of a sankey diagram. */
+/**
+ * The value of a link of a sankey diagram. It may hold the characters of a name
+ * and `+`, which `parseFloat` reads in front of a number.
+ */
 function sankeyValueField(text: string): string | undefined {
-  return sankeyText(text, " -.")
+  return sankeyText(text, " -.&<>'/\\+")
 }
 
 /**
