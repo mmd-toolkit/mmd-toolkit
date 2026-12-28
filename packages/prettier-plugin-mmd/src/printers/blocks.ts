@@ -516,12 +516,13 @@ export interface BlockRules<Statement extends Positioned> {
    * mermaid.js removes the directive and the comment lines before it, and the
    * whitespace that the printer would put before the directive would be a
    * character that the lexer takes for the statement. After an empty line
-   * the whitespace is not read, but the printer does not tell the two apart.
+   * the whitespace is not read.
    * In a timeline, a period that is the word `title` or `section` alone is a
    * period because the line after it is empty; with whitespace before the
    * directive, the word is a title or a section of that whitespace
    * (diagrams/timeline.md, Trivia between units). Every line of only
-   * directives in the gap stands at the first column, which is one rule.
+   * directives before the first empty line of the gap stands at the first
+   * column.
    */
   readonly readsDirectiveLineWhitespaceAfter?: (statement: Statement) => boolean
   /**
@@ -909,6 +910,19 @@ export function printBlock<Statement extends Positioned>(
       statement !== undefined &&
       rules.readsDirectiveLineWhitespaceAfter?.(statement) === true
     )
+  }
+
+  /**
+   * Whether the gap has an empty line that stays once mermaid.js removes the
+   * comment lines, each with the empty lines before it.
+   */
+  function hasEmptyLine(gap: Gap): boolean {
+    let stays = false
+    for (const line of gap.lines) {
+      if (line.startsWithCommentLine) stays = false
+      else if (line.blankBefore) stays = true
+    }
+    return stays || gap.blankAfter
   }
 
   /**
@@ -1403,7 +1417,7 @@ export function printBlock<Statement extends Positioned>(
     blankLinePending =
       previous !== undefined && rules.blankAfterStatement?.(previous) === true
     const printedPrevious = printedBefore(nextIndex)
-    const readsWhitespace = readsWhitespaceAfter(printedPrevious)
+    let readsWhitespace = readsWhitespaceAfter(printedPrevious)
     const rejectsLineRightAfterIt = endsRejectingStatement(gap, nextIndex)
     // The line ends after what stands after the header or a statement on its
     // line, and after each line of only items.
@@ -1455,8 +1469,13 @@ export function printBlock<Statement extends Positioned>(
       (gap.trailingEndsWithComment || stretchEndsWithComment)
     stretchEndsWithComment = false
     let afterBareMarker = false
+    const readsFromTheStart = readsWhitespace
     for (const [index, line] of gap.lines.entries()) {
       const run = beforeLineBreak(line.run)
+      // After an empty line, nothing before a directive is read. mermaid.js
+      // removes a comment line with the empty lines before it.
+      if (line.startsWithCommentLine) readsWhitespace = readsFromTheStart
+      else if (line.blankBefore) readsWhitespace = false
       const unindented: boolean =
         rules.keepsDirectiveLinesUnindented &&
         afterBareMarker &&
@@ -2538,6 +2557,7 @@ export function printBlock<Statement extends Positioned>(
             (gap.leadingDirectivesOnly &&
               ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
                 (!breaksAfterTitle &&
+                  !hasEmptyLine(gap) &&
                   readsWhitespaceAfter(printedBefore(statements.length))))) ||
               (startsLineRightAfterRejecting(gap, statements.length) &&
                 gap.leading?.spaceWithin !== true &&
@@ -2566,6 +2586,7 @@ export function printBlock<Statement extends Positioned>(
           ),
           ...(breaksAfterTitle &&
           gap.leadingDirectivesOnly &&
+          !hasEmptyLine(gap) &&
           readsWhitespaceAfter(printedBefore(statements.length))
             ? { firstColumnAfterTitle: true }
             : {}),

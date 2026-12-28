@@ -185,6 +185,7 @@ event の前に書かれたときは、
 section の名前の `:` の前の空白は、書かれたまま残します。
 `section T : Google` は section `T ` と event です。
 event を自分の行に移すと、section の行の末尾にその空白が残ってしまいます。
+行末の空白を消すエディタは、そこで section の名前を変えてしまいます。
 そのため 2 つは同じ行に残し、間の空白は書かれたままにします。
 `section T: Google` のようにその空白がなければ、event は自分の行に移します。
 [ER](./er.ja.md#1-行に-1-文) の図でも、
@@ -572,10 +573,12 @@ period に接するコメントは、ほかの接するコメントと同じく�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-空行の後では、その空白は読まれません。
-印字はこの 2 つを分けず、次の文までの間にある指令だけの行を、
-すべて 1 列目に置きます。
-規則を 2 つにしないためです。
+そのため、次の文までの間の最初の空行より前にある指令だけの行は、
+1 列目に置きます。
+空行の後では、その空白は読まれないので、
+ほかの period の後の行と同じように字下げします。
+mermaid.js はコメント行を、その前の空行と一緒に取り除きます。
+そのため、ディレクティブまでにコメント行が続かない空行だけを数えます。
 語の行の終わりに指令があり、後に指令だけの行が続く場合を考えます。
 コメント行が先にあってもなくても、指令は空白 1 つの後に印字されます。
 詳しくは
@@ -594,6 +597,12 @@ period に接するコメントは、ほかの接するコメントと同じく�
 [fixture: periods-and-events/title-word-then-directive-line-at-the-end]
 [fixture: periods-and-events/title-word-then-comment-line-then-directive-line]
 [fixture: periods-and-events/title-word-then-empty-line-then-directive-line]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-directive-line-at-the-end]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-comment-line-then-directive-line]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-comment-line-and-empty-line-then-directive-line]
 [fixture: periods-and-events/section-word-then-comment-line-then-directive-line]
 [fixture: periods-and-events/title-word-with-directive-then-directive-line]
 [fixture: periods-and-events/section-word-with-directive-then-directive-line]
