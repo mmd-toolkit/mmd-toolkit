@@ -767,7 +767,8 @@ padding rule.
 
 [fixture: stereotypes/stereotype-inner-kept] [fixture:
 stereotypes/stereotype-plain-backslash] [fixture: stereotypes/directive-padding]
-[fixture: stereotypes/directive-gap-sides] [test: usecase:
+[fixture: stereotypes/directive-gap-sides] [fixture:
+stereotypes/edge-directive-with-semicolon] [test: usecase:
 stereotype-unicode-exterior-padding] [test: usecase:
 stereotype-unicode-gap-sides]
 
@@ -1238,6 +1239,8 @@ written over several lines keep a trailing comma.
 native-metadata/metadata-newline] [fixture:
 native-metadata/trailing-comma-before-directive] [fixture:
 native-metadata/directive-before-trailing-comma] [fixture:
+native-metadata/trailing-comma-before-semicolon] [fixture:
+native-metadata/trailing-comma-in-padded-title-prefix] [fixture:
 native-metadata/metadata-key-multiline-directive] [fixture:
 native-metadata/metadata-scalar-multiline-directive]
 
@@ -1345,14 +1348,14 @@ usecase-beta
 Reuse [opaque data retention](./compatibility.md#embedded-data-is-not-checked):
 keep the JSON contents, apart from the uniform margin movement below. Format
 exterior json/id gaps and class suffixes; one ordinary gap precedes the data.
-The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. With a
-space, the `@` would read as apart from the data that it opens, so touching, the
-two read as one opening of the data, and the text reads better (see
+The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{ "a":1 }`. With
+a space, the `@` would read as apart from the data that it opens, so touching,
+the two read as one opening of the data, and the text reads better (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Every version that counts draws the two forms of the head of a json table the
 same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A closed directive between the `@` and the `{` touches both, as
+A directive between the `@` and the `{`, closed or not, touches both, as
 [Directives between tokens](./compatibility.md#directives-between-tokens) prints
 a directive where the form without it has no space: `json A @ %%{x}%% {"a":1}`
 is printed `json A @%%{x}%%{ "a":1 }`.
@@ -1362,6 +1365,8 @@ json-tables/empty-head-padding-dropped] [fixture:
 json-tables/head-beside-directive-padded] [fixture:
 json-tables/head-two-directives-padded] [fixture:
 json-tables/head-directive-over-lines] [fixture:
+json-tables/head-directive-before-multiline-body] [fixture:
+json-tables/head-unclosed-directive-padded] [fixture:
 json-tables/json-prefix-id-at-multiline-directive] [corpus fixture:
 usecase/gram-json-space-after-at]
 

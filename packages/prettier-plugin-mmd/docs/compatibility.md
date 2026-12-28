@@ -24896,15 +24896,17 @@ usecase/frontmatter-yaml/frontmatter-zero]
 Native `@{...}` metadata is parsed and validated syntax: only structural
 whitespace and the quotes of keys and scalars change, the quotes as
 [Quotes](./usecase.md#quotes) says (`'icon' : 'person'` is printed
-`icon: "person"`), with all written separators, order and duplicates retained,
-and the empty lines as [Native metadata](./usecase.md#native-metadata) says.
-Reordering the repeated `icon` of `U@{icon:'x',icon:''}` changes the drawing.
-JSON table data is opaque, including its number/escape spelling and property
-order, but the `{` of its head touches the `@`; eligible margins follow
-[JSON tables](./usecase.md#json-tables). Swapping two properties of a JSON table
-changes the drawing. Formatting fixtures without supplied effects use the shared
-null Db comparison and written-source check; the corpus uses recorded effects
-where available. The padding of a CSS declaration around its first colon follows
+`icon: "person"`). Written separators, order and duplicates are retained, except
+a trailing comma of braces printed on one line, and the empty lines are printed
+as [Native metadata](./usecase.md#native-metadata) says. Reordering the repeated
+`icon` of `U@{icon:'x',icon:''}` changes the drawing. JSON table data is opaque,
+including its number/escape spelling and property order, but the `{` of its head
+touches the `@` and its braces on one line have one space inside; eligible
+margins follow [JSON tables](./usecase.md#json-tables). Swapping two properties
+of a JSON table changes the drawing. Formatting fixtures without supplied
+effects use the shared null Db comparison and written-source check; the corpus
+uses recorded effects where available. The padding of a CSS declaration around
+its first colon follows
 [Styles that are drawn the same](#styles-that-are-drawn-the-same); the runs in a
 declaration are printed as one space as well. A run between the words of a
 usecase CSS declaration becomes one space.

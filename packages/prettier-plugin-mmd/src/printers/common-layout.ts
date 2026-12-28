@@ -55,6 +55,7 @@ import type {
 } from "./layout.ts"
 import {
   collectAtoms,
+  editsBesides,
   expectToken,
   findAccDescrBlockClosing,
   findDescriptionOpening,
@@ -70,7 +71,6 @@ import {
 } from "./statement-rules.ts"
 import {
   collapsedRunsAtom,
-  editsBesides,
   findSemicolonTail,
   findTextEnd,
   semicolonEndedTextEdits,
@@ -677,8 +677,8 @@ export function layoutDescriptionBlockEndingInSemicolon(
     textEnd,
   })
   // An atom can already hold the edits of the runs before a directive that
-  // ends a line of the block, and `replaceInAtoms` leaves such an atom as it
-  // is, so they are applied again below, with the edits of the `;`.
+  // ends a line of the block. The edits of the `;` go before them where they
+  // meet, so they are taken out and applied again below, after those.
   const earlier = layout.atoms.flatMap((atom) => atom.edits ?? [])
   const atoms = layout.atoms.map((atom) => {
     if (atom.edits === undefined) return atom

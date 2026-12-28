@@ -376,7 +376,8 @@ function endOfSpaced(
 /**
  * The `@`, the directives, and the `{` that open a block, with nothing else
  * between them, and the offset after the `{`; undefined where anything but
- * spaces, tabs, and closed directives stands between the `@` and the `{`. The
+ * spaces, tabs, and directives stands between the `@` and the `{`. A directive
+ * that is not closed ends before the `{`. The
  * formatter prints the head of a JSON table of a use case diagram so
  * (docs/usecase.md, JSON tables).
  */
@@ -386,9 +387,13 @@ function openerOf(block: string): { opener: string; end: number } | undefined {
   let position = afterSpacesAndTabs(block, "@".length)
   while (block.startsWith("%%{", position)) {
     const close = block.indexOf("}%%", position)
-    if (close === -1) return undefined
-    opener += block.slice(position, close + "}%%".length)
-    position = afterSpacesAndTabs(block, close + "}%%".length)
+    const end =
+      close === -1
+        ? block.indexOf("{", position + "%%{".length)
+        : close + "}%%".length
+    if (end === -1) return undefined
+    opener += block.slice(position, end).trimEnd()
+    position = afterSpacesAndTabs(block, end)
   }
   return block[position] === "{"
     ? { opener: `${opener}{`, end: position + 1 }

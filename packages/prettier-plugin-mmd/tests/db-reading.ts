@@ -380,7 +380,8 @@ function droppableEntryCommasOf(
 
 /**
  * The offsets of the `,` before the `}` of the metadata of a use case diagram
- * on one line, which formatting drops (docs/usecase.md, Native metadata).
+ * on one line, which formatting drops, also before a `;` that the line rule
+ * ignores (docs/usecase.md, Native metadata).
  */
 function droppableMetadataCommasOf(text: string, root: Root): number[] {
   const offsets: number[] = []
@@ -392,6 +393,7 @@ function droppableMetadataCommasOf(text: string, root: Root): number[] {
       (token) =>
         start <= token.range[0] &&
         token.range[1] < end &&
+        token.value !== ";" &&
         ![...root.comments, ...root.directives].some(
           (item) => item.range[0] === token.range[0],
         ),
@@ -533,8 +535,9 @@ function directionsPrintedAsComments(
  * Compare authored text while allowing treeview's explicitly redrawn outer box
  * structure. Only the `;` of `droppableSemicolonsOf` and the `,` of
  * `droppableMetadataCommasOf`, `droppableEntryCommasOf`, and
- * `droppableListCommasOf` may be removed from the input. Ignore common.md's whitespace (including BOM) and frontmatter;
- * describeFrontmatterChange checks its YAML separately.
+ * `droppableListCommasOf` may be removed from the input. Ignore common.md's
+ * whitespace (including BOM) and frontmatter; describeFrontmatterChange checks
+ * its YAML separately.
  */
 export function writtenTextKeptUpToSeparators(
   before: string,

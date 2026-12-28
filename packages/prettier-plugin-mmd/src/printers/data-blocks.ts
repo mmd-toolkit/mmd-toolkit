@@ -347,9 +347,9 @@ export interface DataBlockPlacement {
  * several lines that touches no other printed one level inside the statement,
  * with its closing `}` on a line of its own at the column of the statement, in
  * spaces (see `moveDataBlock`; which blocks move is decided by
- * `planDataBlockMove`). The `{` of a JSON table
- * of a use case diagram is printed right after its `@` (see
- * `findJsonTableBrace`). Where the printer indents with tabs, a statement that
+ * `planDataBlockMove`). The `{` of a JSON table of a use case diagram is
+ * printed right after its `@` and the directives between them (see
+ * `findJsonTableHead`). Where the printer indents with tabs, a statement that
  * holds a block of several lines is printed as written (see
  * `printStatementAsWritten`).
  */
@@ -389,7 +389,7 @@ export function formatDataBlocks(
       all,
       index,
       placement,
-      head === null ? null : head.brace,
+      head,
       closed.end,
     )
     const column =
@@ -519,7 +519,7 @@ function findUnitOfBlock(
 
 /**
  * The `{` of a JSON table of a use case diagram, and the directives between the
- * `@` and it, where only spaces, tabs, and closed directives stand between the
+ * `@` and it, where only spaces, tabs, and directives stand between the
  * two. The printer prints the `@`, the directives, and the `{` against one
  * another, as the other data blocks have their `@{`: the whitespace between
  * them is not in the Db (docs/usecase.md, JSON tables).
@@ -577,8 +577,10 @@ function isOneLine(text: string): boolean {
  * circle }`, and a block of nothing but spaces and tabs, or of nothing, as
  * `@{}`, or as `@{ }` in a sequence diagram, which rejects `@{}`; undefined
  * where it stays as written. These diagram types read the text inside `@{` and
- * `}` as the lines of a YAML flow mapping (docs/flowchart.md, Data blocks), so
- * the spaces and tabs at its ends carry no meaning. A block is padded only if
+ * `}` as the lines of a YAML flow mapping (docs/flowchart.md, Data blocks), and
+ * a use case diagram reads the braces of a JSON table as JSON (docs/usecase.md,
+ * JSON tables), so the spaces and tabs at its ends carry no meaning. A block
+ * is padded only if
  *
  * - it is on no kept line (see `KeptLines`);
  * - its text without its directives, which mermaid.js removes, does not start
@@ -1256,7 +1258,7 @@ function planDataBlockMove(
   blocks: readonly Node[],
   blockIndex: number,
   placement: Pick<DataBlockPlacement, "kept" | "tabWidth" | "wholeLine">,
-  brace: number | null,
+  head: JsonTableHead | null,
   from: number,
 ): DataBlockMove | undefined {
   const block = blocks[blockIndex]
@@ -1277,17 +1279,23 @@ function planDataBlockMove(
   )
     return undefined
   const rows = text.split("\n")
-  const opening = trimSpacesAndTabs(
-    brace === null ? rows[0] : `@${rows[0].slice(brace - block.range[0])}`,
+  // The `@{` of the first line, or the `{` of a JSON table, which may stand
+  // apart from its `@`.
+  const braces = trimSpacesAndTabs(
+    head === null ? rows[0] : rows[0].slice(head.brace - block.range[0]),
   )
   const last = rows.at(-1) as string
   if (
     rows.length < 2 ||
-    !opening.endsWith("{") ||
-    opening.indexOf("{") !== opening.length - 1 ||
+    !braces.endsWith("{") ||
+    braces.indexOf("{") !== braces.length - 1 ||
     !last.endsWith("}")
   )
     return undefined
+  const opening =
+    head === null
+      ? braces
+      : `@${head.directives.map((range) => source.text.slice(...range)).join("")}${braces}`
   // A sequence diagram holds one line of JSON, which it reads after tabs too;
   // a flowchart and a kanban board reject a tab before a line of YAML.
   const indents =

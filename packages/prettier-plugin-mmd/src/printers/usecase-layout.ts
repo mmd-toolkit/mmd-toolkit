@@ -36,6 +36,7 @@ import {
   protectSemicolonPrefixes,
   printWithEdits,
   replaceInAtoms,
+  editsBesides,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import {
@@ -45,6 +46,7 @@ import {
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findDirectiveRangeEndingAt,
   findDirectiveRangeStartingAt,
   findDirectiveEndingAt,
@@ -81,7 +83,6 @@ import {
 import { findTags, readAttributeQuotes } from "./tag-attributes.ts"
 import {
   collapseRunEdits,
-  editsBesides,
   findTextStart,
   isTextLine,
   semicolonEndedTextEdits,
@@ -1070,17 +1071,13 @@ function holdsSemicolonOrLineBreak(
 
 /**
  * The range of a stereotype text without the closed directives at its ends and
- * the spaces and tabs beside them.
+ * the whitespace beside them that is no line break.
  */
 function withoutEdgeDirectives(source: Source, [start, end]: Range): Range {
   let from = start
   for (;;) {
-    const directive = findDirectiveRangeStartingAt(source, from)
-    if (
-      directive === undefined ||
-      findClosedDirectiveRangeEndingAt(source, directive[1])?.[0] !== from
-    )
-      break
+    const directive = findClosedDirectiveRangeStartingAt(source, from)
+    if (directive === undefined) break
     from = skipBlanks(source, directive[1], end, isInlineWhitespace)
   }
   let to = end
@@ -1131,9 +1128,9 @@ function addElementRules(
     rules.set(opening.range[0], "space")
     // A directive at an end of the text is not printed as part of it, so that
     // the gap rules make it touch both sides (docs/usecase.md, Stereotypes).
-    // In a stereotype with an ignored `;` or a line break it stays a part of
-    // the text, and the whitespace beside it keeps its written side. A comment
-    // line follows the ordinary padding rule.
+    // In a stereotype that has an ignored `;` or a line break outside its
+    // directives it stays a part of the text, and the whitespace beside it
+    // keeps its written side. A comment line follows the ordinary padding rule.
     const keepsSides = holdsSemicolonOrLineBreak(
       source,
       opening.range[1],

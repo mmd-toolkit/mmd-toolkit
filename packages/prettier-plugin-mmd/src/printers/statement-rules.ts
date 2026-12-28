@@ -6,10 +6,10 @@ import { appendItems, minOf } from "./collections.ts"
 import type { FillOfLabel } from "./flowchart-link-styles.ts"
 import type { TextEdit } from "./layout.ts"
 import {
+  editsBesides,
   expectToken,
   expectValue,
   keptAsWritten,
-  printWithEdits,
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
@@ -34,7 +34,6 @@ import {
   staysAsWritten,
   findTextStart,
   type TextStart,
-  editsBesides,
 } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -1452,22 +1451,9 @@ export function spaceDirectivesEndingText(
     source.text.slice(from, position).trim() === ""
   )
     return
-  // The atom of a text can hold the edits that trimmed it, and
-  // `replaceInAtoms` leaves such an atom as it is, so the space joins them.
-  const index = atoms.findIndex(
-    (atom) => atom.start < position && position <= atom.end,
-  )
-  if (index === -1) return
-  const atom = atoms[index]
-  const edits = [
-    ...(atom.edits ?? []),
-    { range: [position, position] as Range, replacement: " " },
-  ].sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1])
-  atoms[index] = {
-    ...atom,
-    doc: printWithEdits(source, [atom.start, atom.end], edits),
-    edits,
-  }
+  replaceInAtoms(source, atoms, [
+    { range: [position, position], replacement: " " },
+  ])
 }
 
 /**

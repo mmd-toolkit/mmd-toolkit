@@ -865,6 +865,7 @@ LS、PS、NBSP は内部の内容になれます。
 [fixture: stereotypes/stereotype-plain-backslash]
 [fixture: stereotypes/directive-padding]
 [fixture: stereotypes/directive-gap-sides]
+[fixture: stereotypes/edge-directive-with-semicolon]
 [test: usecase: stereotype-unicode-exterior-padding]
 [test: usecase: stereotype-unicode-gap-sides]
 
@@ -1363,6 +1364,8 @@ usecase-beta
 native-metadata/metadata-newline] [fixture:
 native-metadata/trailing-comma-before-directive] [fixture:
 native-metadata/directive-before-trailing-comma]
+[fixture: native-metadata/trailing-comma-before-semicolon]
+[fixture: native-metadata/trailing-comma-in-padded-title-prefix]
 [fixture: native-metadata/metadata-key-multiline-directive]
 [fixture: native-metadata/metadata-scalar-multiline-directive]
 
@@ -1475,7 +1478,7 @@ usecase-beta
 JSON の内容を、以下の一定量の余白の移動を除いて保ちます。
 外側の json と id の隙間、および class の接尾辞を整え、
 データの前は通常の空白 1 個にします。
-`{` は `@` に接し、`json A @ {"a":1}` は `json A @{"a":1}` と印字します。
+`{` は `@` に接し、`json A @ {"a":1}` は `json A @{ "a":1 }` と印字します。
 空白があると、`@` は開くデータから離れて読めます。
 接していれば 2 つがデータの開きとして 1 つに読めて、読みやすくなります。
 詳しくは
@@ -1485,7 +1488,7 @@ JSON の内容を、以下の一定量の余白の移動を除いて保ちます
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-`@` と `{` の間の閉じたディレクティブは、両方に接します。
+`@` と `{` の間のディレクティブは、閉じていてもいなくても、両方に接します。
 ディレクティブを除いた形に空白がない所のディレクティブを、
 [トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
 のとおりに印字するからです。
@@ -1496,6 +1499,8 @@ JSON の内容を、以下の一定量の余白の移動を除いて保ちます
 [fixture: json-tables/head-beside-directive-padded] [fixture:
 json-tables/head-two-directives-padded] [fixture:
 json-tables/head-directive-over-lines]
+[fixture: json-tables/head-directive-before-multiline-body]
+[fixture: json-tables/head-unclosed-directive-padded]
 [fixture: json-tables/json-prefix-id-at-multiline-directive]
 [corpus fixture: usecase/gram-json-space-after-at]
 
