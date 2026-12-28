@@ -1181,7 +1181,7 @@ export function collectLineEndEdits(
   // touch it, which the line without the blanks after them has too (see
   // `takesSpaceAtLineEnd`).
   if (headEnd !== placeStart || keepsTouching) return null
-  const space = spaceBeforeLineEndDirectives(source, placeStart, afterPlace)
+  const space = lineEndDirectiveEdits(source, placeStart, afterPlace)
   if (space.length === 0) return null
   return afterPlace < editsEnd
     ? [...space, { range: [afterPlace, editsEnd], replacement: "" }]
@@ -1304,10 +1304,7 @@ function collectPlaceEdits(
   if (headEnd < placeStart)
     edits.push({ range: [headEnd, placeStart], replacement: " " })
   else if (!keepsTouching)
-    appendItems(
-      edits,
-      spaceBeforeLineEndDirectives(source, placeStart, afterPlace),
-    )
+    appendItems(edits, lineEndDirectiveEdits(source, placeStart, afterPlace))
   const { blanks } = findTextEnd(source, from, headEnd)
   if (blanks !== null) edits.push({ range: blanks, replacement: "" })
   if (collapsesRuns) appendItems(edits, collapseRunEdits(source, from, headEnd))
@@ -1870,7 +1867,7 @@ export function collectTextEndEdits(
     first = directive.range[0]
   }
   if (first < printedEnd)
-    appendItems(edits, spaceBeforeLineEndDirectives(source, first, printedEnd))
+    appendItems(edits, lineEndDirectiveEdits(source, first, printedEnd))
   return edits.sort((a, b) => a.range[0] - b.range[0])
 }
 
@@ -1878,7 +1875,7 @@ export function collectTextEndEdits(
  * The space before the directives in `[first, end)`, which end a printed line,
  * where they touch what precedes them and `takesSpaceAtLineEnd`.
  */
-function spaceBeforeLineEndDirectives(
+function lineEndDirectiveEdits(
   source: Source,
   first: number,
   end: number,
