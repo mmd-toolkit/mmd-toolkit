@@ -1724,11 +1724,7 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 ただし、`autonumber` の番号の後と、`title` の後の `#` は、
 mermaid.js が前のものと一緒に読むので接したまま残します。
 mermaid.js が読まない 1 文字だけの行の後も、接したまま残します。
-空白を入れると mermaid.js の行の規則が無視する `;` が変わる `#` も、
-接したまま残します。
-この規則は、`style` か `classDef`、その後の `:`、
-その `:` との間に空白がない `#` がある行の、最後の `;` を無視します。
-そのため、`A->>B: style:a#x;` は `A ->> B: style:a#x;` と印字します。
+`;` を無視する行の規則のために必要な所も、接したまま残します（後述）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -1744,10 +1740,6 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 `%%` コメントの前の空白も書かれたまま残します。
 詳しくは [トークンの間の空白](#トークンの間の空白) を参照してください。
 
-[fixture: comments/hash-after-colon-and-text-touching-kept]
-[fixture: comments/hash-after-colon-and-directive-touching-kept]
-[fixture: comments/hash-after-colon-in-split-keyword-touching-kept]
-[fixture: comments/hash-without-colon-after-style-spaced]
 [fixture: comments/ignored-line-touching-comment-kept]
 [fixture: comments/ignored-unit-after-end-touching-comment-kept]
 [fixture: comments/autonumber-step-touching-comment-kept]
@@ -1764,6 +1756,37 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [fixture: comments/after-last-statement-without-line-break]
 [fixture: comments/block-end-comment-without-line-break]
 
+行の規則が、コメントを文字参照に変える `;` を無視している所では、
+`:` の後の隙間と `#` の前の隙間を書かれたまま残します。
+詳しくは [セミコロン](./flowchart.ja.md#セミコロン) を参照してください。
+`style->>B:a#59;` は `style ->> B:a#59;` に印字します。
+空白を入れると、
+mermaid.js がコメント `#59` でなく文字参照 `#59;` を読むためです。
+文字参照にならない `;` はこの読みを生まないので、
+`A->>B: style:a#x-y;` は `A ->> B: style:a #x-y;` に印字します。
+`A->>B: style: a#x;` のように `:` の後に空白があると、
+行の規則はどの `;` も無視せず、文字参照 `#x;` は書かれたまま残ります。
+
+[fixture: comments/colon-gap-before-entity-kept]
+[fixture: comments/colon-gap-with-directive-before-entity-kept]
+[fixture: comments/colon-gap-of-alias-before-entity-kept]
+[fixture: comments/colon-gap-of-note-before-entity-kept]
+[fixture: comments/hash-after-colon-and-text-touching-kept]
+[fixture: comments/hash-after-colon-and-directive-touching-kept]
+[fixture: comments/hash-after-colon-in-split-keyword-touching-kept]
+[fixture: comments/hash-after-colon-and-classdef-text-touching-kept]
+[fixture: comments/hash-after-colon-in-note-touching-kept]
+[fixture: comments/hash-after-colon-in-block-label-touching-kept]
+[fixture: comments/hash-after-colon-in-box-title-touching-kept]
+[fixture: comments/hash-after-colon-in-link-touching-kept]
+[fixture: comments/hash-without-colon-after-style-spaced]
+[fixture: comments/hash-after-colon-without-semicolon-spaced]
+[fixture: comments/hash-after-colon-before-semicolon-without-entity-spaced]
+[fixture: comments/hash-after-colon-and-space-entity-kept]
+
+`:` の直後の `#` は、行の規則がその後の文字参照にならない `;` を無視する行でも、
+接したまま残します。
+行の組み方がその `;` で決まるためです。
 文、`else`、`and`、`option`、`end` が自分の行に移るときは、
 前の行に残る `style`、`classDef`、`;` があっても、
 移った行の `:` に付いた `#` を付けたままにはしません。
@@ -1778,10 +1801,12 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [データブロック](#複数行の値)が書かれたまま残るときは、
 `}` の行にある `style` を数えます。
 `;` と文の間のディレクティブは、その文の行に印字します。
-そのため `participant A;%%{a;}%% participant B as style:#x` は、
-`style:#x` のままです。
+そのため `participant A;%%{a;}%% participant B as style:#x;` は、
+`style:#x;` のままです。
 1 行に残る文はまとめて読むので、
-`A->>B: style#59;;participant C as y:#z` は `y:#z` のままです。
+`A->>B: style#59;;participant C as y:#z;` は `y:#z;` のままです。
+`A->>B: style#59;;participant C as y:#z` や `A->>B: x:# y; style` のように、
+`#` の後のどの `;` も無視されない所は、空白 1 つにします。
 ディレクティブの中の改行も行を終えるので、`participant A as x:#y %%{a:`、改行、
 `"style;"}%%` は `x: #y` に印字します。
 
@@ -1795,6 +1820,8 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [fixture: comments/hash-after-colon-semicolon-in-data-block-kept]
 [fixture: comments/hash-after-colon-after-directive-with-semicolon-kept]
 [fixture: comments/hash-after-colon-on-kept-line-kept]
+[fixture: comments/hash-after-colon-without-ignored-semicolon-on-kept-line-spaced]
+[fixture: comments/hash-after-colon-before-style-after-semicolon-spaced]
 [fixture: comments/hash-after-colon-after-directive-before-separator-spaced]
 [fixture: comments/hash-after-colon-before-directive-over-lines-spaced]
 [test: sequence: a hash comment after a colon, after a separator and U+2028]

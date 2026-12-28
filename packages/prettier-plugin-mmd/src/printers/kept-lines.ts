@@ -2973,6 +2973,18 @@ function commentEndSemicolonsOf(source: Source): ReadonlySet<number> {
 }
 
 /**
+ * Whether the `;` at `offset` completes the start of a comment into an entity,
+ * as in `#59;`: the printer prints such a `;` also where the line rule ignores
+ * it, and mermaid.js reads an entity there once the rule no longer does
+ * (common.md, Entities).
+ */
+function completesComment(source: Source, offset: number): boolean {
+  return source.root.comments.some((comment) =>
+    endsEntityName(source, offset, comment.range[0]),
+  )
+}
+
+/**
  * The index in `segment` of its last `;` kept by the shared rules, or -1.
  * A graph can keep more separators, as after `click`. For those lines
  * `protectJoinedLine` compares the proposed spacing with the written line.
@@ -3001,6 +3013,7 @@ function findLastKeptSemicolon(
     if (
       !isToken ||
       grammaticalSemicolonsOf(source).has(offset) ||
+      completesComment(source, offset) ||
       (keepsSeparators && !isDroppedSemicolon(source, offset, reading))
     ) {
       return index

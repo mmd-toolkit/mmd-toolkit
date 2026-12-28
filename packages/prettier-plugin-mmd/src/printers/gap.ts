@@ -2151,24 +2151,18 @@ function runKindOf(character: string): "digit" | "ascii" | "other" | undefined {
 }
 
 /**
- * Whether the `#` at `offset` stays touching for the line rule of mermaid.js
- * (common.md, `style` and `classDef` lines): where a space before it changes
- * which `;` the rule ignores in the printed line, as between the `:` and the `#`
- * of `style:a#x;`, and where it stands right after a `:` in a printed line that
- * holds `style` or `classDef` and a `;`, also where that `;` is not one that the
- * rule takes (docs/sequence.md, Comments).
+ * Whether the `#` at `offset`, right after a `:`, stays touching: a space there
+ * would change which `;` the line rule of mermaid.js ignores in the printed line
+ * (common.md, `style` and `classDef` lines; docs/sequence.md, Comments). The
+ * printer lays out a line by its ignored `;`, so this holds also where the `;`
+ * ends no entity.
  */
 function isHashThatFreesSemicolon(source: Source, offset: number): boolean {
-  if (source.text[offset] !== "#") return false
+  if (source.text[offset] !== "#" || source.text[offset - 1] !== ":") {
+    return false
+  }
   const start = findPrintedStatementLineStart(source, offset)
-  if (spaceChangesIgnoredSemicolons(source, start, offset)) return true
-  if (source.text[offset - 1] !== ":") return false
-  // The line ends at its line break, also inside a directive.
-  const end = source.text.indexOf("\n", offset)
-  const line = source.text.slice(start, end === -1 ? source.text.length : end)
-  return (
-    (line.includes("style") || line.includes("classDef")) && line.includes(";")
-  )
+  return spaceChangesIgnoredSemicolons(source, start, offset)
 }
 
 /**
