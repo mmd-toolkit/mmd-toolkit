@@ -6800,9 +6800,7 @@ function findPrintedHeaderEnd(source: Source, to: number): number {
     })
     .find((token) => to <= token.range[0])
   if (opening === undefined) return Infinity
-  const kept = findStayingLines(source)
-  const line = lineStartOf(source, to)
-  return kept === null || kept.joined.has(line) || kept.verbatim.has(line)
+  return staysOnOneLine(source, lineStartOf(source, to))
     ? Infinity
     : opening.range[1]
 }

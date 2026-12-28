@@ -3226,7 +3226,8 @@ namespace の本体の行は方向の行にならないので、そこの U+2028
 namespace の文とクラスのメンバーは `{` の後で別の行に移ります。
 そちらの行に移る方向の行は、
 `{` より前の U+2028 と U+2029 を残す理由になりません。
-`{` と同じ行で U+2028 か U+2029 より後ろにある方向の行は、残す理由になります。
+`{` と同じ行に残る方向の行は、
+ほかの行と同じに数えます（[行区切り](./sequence.ja.md#行区切り)を参照）。
 `namespace`、U+2028、
 `N { class A["x direction LR"] }` の 1 行目は `namespace N {` と印字し、
 `class`、U+2028、`A["x direction LR"] {` の U+2028 は残します。
@@ -3250,7 +3251,7 @@ namespace の文とクラスのメンバーは `{` の後で別の行に移り�
 [test: U+2028 before the name of a class with a direction in its label and in its members]
 [test: U+2028 before the name of a namespace with a direction in its label and in its body]
 [test: U+2028 before the bracket of a class label with a direction, before members with a direction]
-[test: U+2028 before the name of a class with a direction in a comment on the line of its brace]
+[test: U+2028 before the name of a class with a direction in a member after its brace on one line]
 
 記号の前の U+2028 と U+2029 は、`direction` の行のそばでは、
 書かれたまま残ることがあります。

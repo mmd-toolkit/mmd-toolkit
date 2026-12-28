@@ -2461,7 +2461,10 @@ characters as escapes too (see
   `style A x:y,`, U+2028, and `:direction LR` is read as a direction line. The
   gap stays as written also in a class or a C4 diagram where an earlier
   direction line wins. No line of the body of a class namespace is a direction
-  line, so the gaps there are printed as any other. In a state diagram, a
+  line, so the gaps there are printed as any other. In the header of a class or
+  of a namespace, before its `{`, only a direction line that stays on the line
+  of the `{` counts, for a mark as for a word (see
+  [Direction lines](./class.md#direction-lines)). In a state diagram, a
   direction line takes the whole line once no U+2028 or U+2029 divides it, and
   `TB`, `BT`, `RL`, and `LR` are tried in this order, so the gap after a
   direction line stays where a value that is tried before its value follows:

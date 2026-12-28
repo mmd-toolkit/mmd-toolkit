@@ -12903,7 +12903,7 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     'classDiagram\n  class A\u2028["x direction LR"] {\n    +y direction LR\n  }\n',
   ],
   [
-    "U+2028 before the name of a class with a direction in a comment on the line of its brace",
+    "U+2028 before the name of a class with a direction in a member after its brace on one line",
     "classDiagram\nclass\u2028A { %% direction LR\n+x\n}\n",
     "classDiagram\n  class\u2028A { %% direction LR\n    +x\n  }\n",
   ],
