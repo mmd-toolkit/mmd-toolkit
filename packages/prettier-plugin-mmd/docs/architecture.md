@@ -646,7 +646,8 @@ rejected in every version that counts (see
 architecture/port-colons/port-colon-hidden-form-gap-kept] [fixture:
 port-colons/directive-beside-colon] [fixture:
 port-colons/hidden-forms-beside-port-colons] [fixture:
-port-colons/hidden-forms-over-lines-beside-port-colon]
+port-colons/hidden-forms-over-lines-beside-port-colon] [fixture:
+port-colons/hidden-forms-beside-a-directive-over-lines]
 
 Input (escaped):
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`.

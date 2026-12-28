@@ -22,6 +22,7 @@ import {
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
+  indexOutsideDirectives,
   isInlineWhitespace,
   isStructural,
   textRead,
@@ -120,8 +121,8 @@ function closeGapsBeforeHiddenFormsAtPortColons(
   for (const [index, atom] of layout.atoms.entries()) {
     if (index === 0 || !atColon.has(atom.start)) continue
     // A line break between two of them stays, with what stands beside it.
-    const gap = source.text.slice(layout.atoms[index - 1].end, atom.start)
-    if (gap.includes("\n")) continue
+    const gapStart = layout.atoms[index - 1].end
+    if (indexOutsideDirectives(source, "\n", gapStart) < atom.start) continue
     rules.set(atom.start, "none")
     writtenGapsBefore.delete(atom.start)
     textGapsBefore.delete(atom.start)

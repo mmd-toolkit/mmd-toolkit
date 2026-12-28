@@ -705,6 +705,7 @@ architecture-beta
 [fixture: port-colons/directive-beside-colon]
 [fixture: port-colons/hidden-forms-beside-port-colons]
 [fixture: port-colons/hidden-forms-over-lines-beside-port-colon]
+[fixture: port-colons/hidden-forms-beside-a-directive-over-lines]
 
 入力（エスケープ表記）:
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`
