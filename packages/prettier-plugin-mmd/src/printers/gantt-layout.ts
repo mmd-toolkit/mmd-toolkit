@@ -9,6 +9,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
+import { appendItems } from "./collections.ts"
 import { alignColon } from "./colon-columns.ts"
 import {
   collectAtoms,
@@ -51,6 +52,7 @@ import {
   isInlineWhitespace,
   isLineSeparator,
   isSpaceOrTab,
+  isWordCharacter,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -369,45 +371,50 @@ function textAfterKeyword(
 }
 
 /**
- * The edits that print the runs of spaces and tabs inside a dependency of a
- * task as one space: the `after` of a start and the `until` of an end, which
- * mermaid.js reads as the keyword and ids between spaces, so that the runs name
- * the same tasks. A run between two ids that holds a tab stays: a tab is no
- * separator of ids. So does the data of a task of more than three items, the
- * id of a task, and an item that holds a directive (docs/gantt.md, Task data).
+ * The edits that print the runs of spaces inside a dependency of a task as one
+ * space: the `after` of a start and the `until` of an end, which mermaid.js
+ * reads as the keyword and ids between spaces, so that the runs name the same
+ * tasks. Where no id follows the keyword, the run stays: mermaid.js reads
+ * `after   !` as a dependency on no task and `after !` as a date. A run between
+ * two ids that holds a tab stays: a tab is no separator of ids (docs/gantt.md,
+ * Task data).
  */
 function dependencyRunEdits(
   source: Source,
-  task: GanttTaskStatement,
+  { items }: GanttTaskStatement,
 ): TextEdit[] {
-  const { items } = task
-  if (items.length > 3) return []
+  const { text } = source
   const edits: TextEdit[] = []
   for (const [keyword, item] of [
-    ["after", items[items.length - 2]],
-    ["until", items[items.length - 1]],
+    ["after", items.at(-2)],
+    ["until", items.at(-1)],
   ] as const) {
-    if (item === null || item === undefined) continue
-    const [from, to] = item.range
-    if (
-      !source.text.startsWith(keyword, from) ||
-      !isSpaceOrTab(source.text[from + keyword.length]) ||
-      findTriviaBetween(source, from, to).length > 0
-    ) {
-      continue
-    }
-    for (let position = from + keyword.length; position < to;) {
-      let end = position
-      while (isSpaceOrTab(source.text[end])) end++
-      if (
-        end > position &&
-        (position === from + keyword.length ||
-          !source.text.slice(position, end).includes("\t"))
-      ) {
-        edits.push({ range: [position, end], replacement: " " })
+    if (!item || !text.startsWith(keyword, item.range[0])) continue
+    const [, end] = item.range
+    let position = item.range[0] + keyword.length
+    const directives = findTriviaBetween(source, position, end).values()
+    let directive = directives.next().value
+    const runs: TextEdit[] = []
+    let isBeforeIds = true
+    while (position < end) {
+      const start = position
+      if (start === directive?.range[0]) {
+        position = directive.range[1]
+        directive = directives.next().value
+        continue
       }
-      position = Math.max(end, position + 1)
+      while (position < end && isSpaceOrTab(text[position])) position++
+      if (position > start) {
+        if (isBeforeIds || !text.slice(start, position).includes("\t"))
+          runs.push({ range: [start, position], replacement: " " })
+        continue
+      }
+      const isIdCharacter = isWordCharacter(text[start]) || text[start] === "-"
+      if (isBeforeIds && (runs.length === 0 || !isIdCharacter)) break
+      isBeforeIds = false
+      position++
     }
+    if (!isBeforeIds) appendItems(edits, runs)
   }
   return edits
 }

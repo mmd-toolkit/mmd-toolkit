@@ -689,11 +689,15 @@ between spaces, so a run of spaces there names the same tasks, and it is printed
 as one space, as two words of a text stand
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): `after   a1   b1`
 is `after a1 b1`. A run between two ids that holds a tab stays, since a tab is
-no separator of ids.
+no separator of ids. So does the run after a keyword that no id follows (ASCII
+letters, ASCII digits, `_`, and `-`): `after   !` is a dependency on no task,
+and `after !` is read as a date.
 
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags] [fixture:
 task-data/after-until-forms] [fixture: task-data/dependency-runs] [fixture:
-keyword-case/tags-case-kept]
+task-data/dependency-runs-directive] [fixture:
+task-data/dependency-ids-tab-kept] [fixture:
+task-data/dependency-without-id-kept] [fixture: keyword-case/tags-case-kept]
 
 An empty item is kept, since removing the comma of an empty item changes the
 SVG: the commas stay, an empty item prints nothing, and one space stands between

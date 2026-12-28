@@ -713,9 +713,15 @@ mermaid.js はキーワードと id を空白で区切って読むので、
 つにします（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 `after   a1   b1` は `after a1 b1` になります。
 2 つの id の間のタブを含む連なりは、タブが id の区切りではないので残します。
+後ろに id（ASCII の英字と数字、`_`、
+`-`）がないキーワードの後の連なりも残します。
+`after   !` はどのタスクも指さない依存で、`after !` は日付として読まれます。
 
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags]
 [fixture: task-data/after-until-forms] [fixture: task-data/dependency-runs]
+[fixture: task-data/dependency-runs-directive]
+[fixture: task-data/dependency-ids-tab-kept]
+[fixture: task-data/dependency-without-id-kept]
 [fixture: keyword-case/tags-case-kept]
 
 空の項目は、そのコンマを除くと SVG が変わるので残します。

@@ -126,16 +126,34 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
  * the `until` of an end of a task, whose runs are printed as one space
  * (docs/compatibility.md, Gantt lines that the whitespace decides).
  */
-const ganttDependencyPaths: ReadonlySet<string> = new Set([
-  "tasks.raw.startTime.startData",
-  "tasks.raw.endTime.data",
+const ganttDependencyKeywords: ReadonlyMap<string, string> = new Map([
+  ["tasks.raw.startTime.startData", "after"],
+  ["tasks.raw.endTime.data", "until"],
 ])
 
-/** Whether a text of the Db is a dependency of a task of a Gantt chart. */
-function isGanttDependency(text: string): boolean {
-  return ["after", "until"].some(
-    (keyword) =>
-      text.startsWith(keyword) && [" ", "\t"].includes(text[keyword.length]),
+/**
+ * Whether a dependency of a task differs from the written one only by the
+ * length of the run after its keyword and of the runs of spaces between its
+ * ids. A run that holds a tab parts no ids, and a keyword that no id follows
+ * makes no dependency, so nothing may change there.
+ */
+function onlyShortensDependencyRuns(
+  keyword: string,
+  written: string,
+  printed: string,
+): boolean {
+  const [before, after] = [written, printed].map((text) => {
+    const [, ids] =
+      new RegExp(`^${keyword}[\\t ]+([\\w-].*)$`, "su").exec(text) ?? []
+    return ids?.replaceAll(/[\t ]+/gu, (run) =>
+      run.includes("\t") ? run : " ",
+    )
+  })
+  return (
+    before !== undefined &&
+    before === after &&
+    printed.startsWith(`${keyword} `) &&
+    printed.length <= written.length
   )
 }
 
@@ -213,11 +231,13 @@ export function textRunDbForFormattingComparison(
   const paths = textRunPaths.get(diagramType)
   if (before === null || after === null || paths === undefined) return after
   return restoreStrings(before, after, (written, printed, path) => {
+    const keyword =
+      diagramType === "gantt"
+        ? ganttDependencyKeywords.get(withoutRepeats(path))
+        : undefined
     if (
-      diagramType === "gantt" &&
-      ganttDependencyPaths.has(withoutRepeats(path)) &&
-      isGanttDependency(written) &&
-      onlyShortensRuns(written, printed)
+      keyword !== undefined &&
+      onlyShortensDependencyRuns(keyword, written, printed)
     )
       return written
     if (!paths.has(withoutRepeats(path))) return printed
