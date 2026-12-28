@@ -3345,6 +3345,8 @@ Mermaid はデータブロック全体の両端の空白を除くので、最初
 テキストのある行を字下げするタブや、自分だけの行にある `}` の前のタブは、
 ここでは字下げなので、半角空白にします。
 sequence 図はブロックをタブの後でも読むためです。
+ブロックの行を読むときは、空白とタブだけの行は空の行になります。
+詳しくは[データブロック](./flowchart.ja.md#データブロック)を参照してください。
 `}` を自分の行に移すと、
 後ろの `#` のコメントが文字参照として読まれるようになるブロックも、
 書かれたまま残します。
@@ -3364,6 +3366,7 @@ mermaid.js は `style` が行にある間は `;` を落とし、
 [fixture: multi-line-values/data-closing-before-entity-starting-longer-comment-kept]
 [fixture: multi-line-values/data-tab-margin-moved]
 [fixture: multi-line-values/data-tab-before-closer-moved]
+[fixture: multi-line-values/data-tab-line-emptied]
 
 前後のコメント、ディレクティブ、空行、
 空の説明ブロックはそれぞれの規則に従います。

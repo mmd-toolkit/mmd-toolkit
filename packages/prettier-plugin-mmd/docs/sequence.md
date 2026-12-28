@@ -3252,12 +3252,14 @@ after the line of the `@{`, and `tabWidth: 0` unchanged. They avoid changing the
 first line's relative margin or a directive's text and preserve whole kept
 lines. The tabs that indent the line with text, or stand before a `}` alone on
 its line, are indentation here and become spaces, since a sequence diagram reads
-the block after tabs too. A block also stays as written where its `}`, moved to
-a line of its own, would leave a `#` comment after it to be read as an entity:
-in `participant A@{`, `style} as x:#59;`, mermaid.js drops the `;` while `style`
-stands on the line, and reads `#59;` once it does not, also with more text after
-it, as in `x:#59;x`. A `#59;` that does not start the comment, as in
-`x # a#59;`, stays a part of that comment, and the block moves.
+the block after tabs too. A line of only spaces and tabs becomes empty where the
+lines of the block are read (see [Data blocks](./flowchart.md#data-blocks)). A
+block also stays as written where its `}`, moved to a line of its own, would
+leave a `#` comment after it to be read as an entity: in `participant A@{`,
+`style} as x:#59;`, mermaid.js drops the `;` while `style` stands on the line,
+and reads `#59;` once it does not, also with more text after it, as in
+`x:#59;x`. A `#59;` that does not start the comment, as in `x # a#59;`, stays a
+part of that comment, and the block moves.
 
 [fixture: multi-line-values/data-multiple-lines-kept] [fixture:
 multi-line-values/data-inline-and-directive-kept] [fixture:
@@ -3267,7 +3269,8 @@ multi-line-values/data-closing-before-entity-comment-kept] [fixture:
 multi-line-values/data-closing-before-entity-inside-comment] [fixture:
 multi-line-values/data-closing-before-entity-starting-longer-comment-kept]
 [fixture: multi-line-values/data-tab-margin-moved] [fixture:
-multi-line-values/data-tab-before-closer-moved]
+multi-line-values/data-tab-before-closer-moved] [fixture:
+multi-line-values/data-tab-line-emptied]
 
 Comments, directives, blank lines and empty description blocks around the data
 keep their own rules. CRLF and CR follow `endOfLine`; Unicode separators inside

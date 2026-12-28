@@ -137,9 +137,30 @@ function isSameYaml(first: string, second: string): boolean {
   return a !== undefined && a === b
 }
 
+/**
+ * The text as mermaid.js hands it to YAML: between a `"` and the next one, each
+ * line break with the whitespace after it is `<br/>`.
+ */
+function withBreaksInQuotes(text: string): string {
+  const parts = text.split('"')
+  return parts
+    .map((part, index) => {
+      if (index % 2 === 0 || index === parts.length - 1) return part
+      const [first, ...rows] = part.split("\n")
+      return rows.reduce(
+        (read, row, at) =>
+          row.trimStart() === "" && at < rows.length - 1
+            ? read
+            : `${read}<br/>${row.trimStart()}`,
+        first,
+      )
+    })
+    .join('"')
+}
+
 /** The YAML value of a data block as JSON, or undefined where it is none. */
 function loadedYaml(block: string): string | undefined {
-  const inside = block.slice(2, -1)
+  const inside = withBreaksInQuotes(block.slice(2, -1))
   try {
     return JSON.stringify(
       load(inside.includes("\n") ? `${inside}\n` : `{\n${inside}\n}`),

@@ -2781,10 +2781,6 @@
   spaces indent them also with `useTabs`, and a block that moving would make
   mermaid.js read differently stays as written.
 
-  > **NOTE:**\
-  > Overturned in the next release: the lines also move where spaces
-  > follow the `@{`.
-
 - [#59](https://github.com/mmd-toolkit/mmd-toolkit/pull/59) [`4a6be00`](https://github.com/mmd-toolkit/mmd-toolkit/commit/4a6be00cd4dc012d5a75e17540419e6d81eaf4de) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a one-line `@{ ... }` with one space inside each end in `flowchart`,
   `agentflow`, `kanban`, and `sequence`. `A@{shape: rect}` now prints as
   `A@{ shape: rect }`. mermaid.js reads the same data either way. A block that
@@ -2796,10 +2792,6 @@
   > Overturned in 0.9.0: in `sequence`, a block that mermaid.js
   > 10.9.8 and 11.7.0 read as a part of the name of a participant stays as
   > written, as in `participant A@{x}`.
-
-  > **NOTE:**\
-  > Overturned in the next release: a block that touches an empty
-  > `@{}` is formatted too.
 
 - [#60](https://github.com/mmd-toolkit/mmd-toolkit/pull/60) [`f41858e`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f41858ef670c82de824f7a0f875b4968abdbf8b8) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a one-line `accDescr { ... }` with one space inside each end, as a
   one-line `@{ ... }` already is: `accDescr {a b}` now prints as

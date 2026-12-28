@@ -5189,18 +5189,35 @@ A block of one line is read where every entry is read so and has a value, no
 its ends change.
 
 [fixture: data-blocks/entry-spacing-unread-kept] [fixture:
+data-blocks/entry-spacing-valueless-entry-kept] [fixture:
+data-blocks/entry-spacing-tag-value-kept] [fixture:
 data-blocks/one-line-directive-padded]
 
-The lines of a block of several lines are read where the block moves (see below)
-and each line that holds text is such an entry, whose value may be empty, or a
-comment. A line of only spaces and tabs then becomes empty. Otherwise every line
-keeps its text: a line of a literal or folded scalar, of a text in quotes or a
-collection over several lines, or of a list can be a part of a value, and a line
-with `%%` may hold a directive. At `tabWidth: 0` a block of several lines does
-not move, so its lines stay.
+The lines of a block of several lines are read where the block moves (see
+below), no line holds an odd number of `"`, and each line that holds text is
+such an entry, whose value may be empty, or a comment. A colon in a comment ends
+no key, so a line such as `label # note  : x` is neither. A line of only spaces
+and tabs then becomes empty. Otherwise every line keeps its text: a line of a
+literal or folded scalar, of a text in quotes or a collection over several
+lines, or of a list can be a part of a value, and a line with `%%` may hold a
+directive. At `tabWidth: 0` a block of several lines does not move, so its lines
+stay.
 
 [fixture: data-blocks/entry-spacing-scalar-lines-kept] [fixture:
+data-blocks/entry-spacing-list-lines-kept] [fixture:
+data-blocks/entry-spacing-quoted-lines-kept] [fixture:
+data-blocks/entry-spacing-quoted-key-line] [fixture:
+data-blocks/entry-spacing-colon-in-comment-kept] [fixture:
 data-blocks/entry-spacing-zero-width-kept]
+
+Before mermaid.js reads the YAML of a block, it writes each line break between a
+`"` and the next one, with the whitespace after it, as `<br/>`, also where YAML
+reads those `"` as a part of a plain scalar or of a comment. A line with an odd
+number of `"` leaves such a pair open over a line break, so the lines of its
+block stay as written.
+
+[fixture: data-blocks/entry-spacing-quotes-across-lines-kept] [fixture:
+data-blocks/entry-spacing-blanks-in-quotes-kept]
 
 A block on one line is printed with one space inside each end:
 `A@{shape: circle}` and `A@{   shape: circle   }` become `A@{ shape: circle }`.
@@ -5391,7 +5408,16 @@ The block splits only if
   [fixture: data-blocks/long-entry-without-value-kept] [fixture:
   data-blocks/long-trailing-comma-kept] [fixture:
   data-blocks/long-indicator-value-kept] [fixture:
-  data-blocks/long-colon-without-space-kept]
+  data-blocks/long-colon-without-space-kept] [fixture:
+  data-blocks/long-quoted-keys-split]
+
+- no entry holds an odd number of `"`: the line break after it would stand
+  between that `"` and the next one, where mermaid.js writes `<br/>` (see
+  above). An escaped `\"` counts, and so does a `"` in a scalar in `'`;
+
+  [fixture: data-blocks/long-odd-quotes-kept] [fixture:
+  data-blocks/long-odd-escaped-quotes-kept] [fixture:
+  data-blocks/long-paired-quotes-split]
 
 - no `[`, `]`, `{` or `}` stands outside the quotes, and no comment (a `#` at
   the start or after whitespace): a flow collection in a value reads as one
@@ -5481,7 +5507,8 @@ written:
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no spaces or
 tabs at the end of a line, so those after the opener go.
 
-[fixture: data-blocks/opening-padding-trimmed]
+[fixture: data-blocks/opening-padding-trimmed] [fixture:
+data-blocks/opening-tab-trimmed]
 
 - Each body line's leading whitespace consists only of ASCII spaces. Mermaid
   rejects tab-indented YAML in flowchart and kanban, and the movement counts

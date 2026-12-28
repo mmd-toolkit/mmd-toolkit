@@ -755,9 +755,10 @@ the spaces before the block are part of the id, so `A  @{ticket: X}` has the id
 `A  `. Blocks that follow each other touch (`A[x]@{ticket: X,}@{assigned: Ada}`:
 mermaid.js joins their interiors), with a directive between them at most
 (`A@{ticket: X,}%%{init: {}}%%@{assigned: Ada}`), and a space between two blocks
-is rejected. An empty `@{}` adds nothing to that text, so a block beside one is
-formatted as a block that stands alone. The printer keeps the rest of this as
-written; a space between adjacent blocks is rejected.
+is rejected. An empty `@{}` adds nothing to that text, so the whitespace inside
+a block beside one, and its margin, are formatted as those of a block that
+stands alone. The printer keeps the rest of this as written; a space between
+adjacent blocks is rejected.
 
 [fixture: data-blocks/data-space-after-shape] [fixture:
 data-blocks/data-space-after-bare] [fixture: data-blocks/data-space-before-kept]

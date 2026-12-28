@@ -934,6 +934,8 @@ function splitDataBlock(
   )
   // The lines of a single entry would not shorten the line.
   if (entries === null || entries.length < 2) return undefined
+  // A line break after such an entry would stand inside quotes.
+  if (entries.some(leavesQuoteOpen)) return undefined
   const column = util.getAlignmentSize(placement.statement, placement.tabWidth)
   const lines: Doc[] = []
   for (const entry of entries)
@@ -1021,17 +1023,29 @@ function readFlowEntries(inside: string): readonly string[] | null {
 }
 
 /**
+ * Whether a text has an odd number of `"`. Before mermaid.js reads the YAML of
+ * a block, it writes each line break between a `"` and the next one, with the
+ * whitespace after it, as `<br/>`, whatever YAML reads those `"` as: an
+ * escaped one, one in a scalar in `'`, and one in a comment count too.
+ */
+function leavesQuoteOpen(text: string): boolean {
+  return text.split('"').length % 2 === 0
+}
+
+/**
  * The lines of a block of several lines, without their margins, each with the
  * whitespace that rule 1 gives it and none at its end, or null where not every
  * line with text is a comment or an entry of its own: a line of a literal or
  * folded scalar, of a text in quotes or a collection over several lines, or of a
  * list can be a part of a value, whose whitespace is read. A line with `%%` may
- * hold a directive, whose text stays.
+ * hold a directive, whose text stays. A line with an odd number of `"` puts a
+ * line break inside quotes as mermaid.js counts them (see `leavesQuoteOpen`).
  */
 function spacedLines(
   body: readonly string[],
   margins: readonly number[],
 ): readonly string[] | null {
+  if (body.some(leavesQuoteOpen)) return null
   const lines = body.map((row, index) => {
     const content = trimSpacesAndTabs(row.slice(margins[index]))
     if (content.includes("%%")) return null
@@ -1123,6 +1137,8 @@ function quotedScalarEnd(text: string, start: number): number {
 function plainKeyEnd(entry: string): number {
   if (startsWithIndicator(entry)) return -1
   for (let index = 0; index < entry.length; index++) {
+    // A colon in a comment ends no key.
+    if (entry[index] === "#" && isSpaceOrTab(entry[index - 1] ?? "")) return -1
     if (
       entry[index] === ":" &&
       (entry[index + 1] === undefined || isSpaceOrTab(entry[index + 1]))

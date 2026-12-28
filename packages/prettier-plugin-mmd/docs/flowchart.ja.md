@@ -5322,11 +5322,16 @@ YAML はそこでキーと値を読みます。
 それ以外は両端だけを変えます。
 
 [fixture: data-blocks/entry-spacing-unread-kept]
+[fixture: data-blocks/entry-spacing-valueless-entry-kept]
+[fixture: data-blocks/entry-spacing-tag-value-kept]
 [fixture: data-blocks/one-line-directive-padded]
 
 複数行のブロックの行を読むのは、ブロックを移動する（下を参照）場合で、
-テキストを持つ行が、どれもコメントかこのような項目のときです。
+`"` が奇数個の行がなく、テキストを持つ行が、
+どれもコメントかこのような項目のときです。
 項目の値は、空でもかまいません。
+コメントの中のコロンはキーを終えないので、`label # note  : x` のような行は、
+どちらでもありません。
 このとき、空白とタブだけの行は空の行になります。
 それ以外は、どの行のテキストも残します。
 リテラルや折り畳みのスカラーの行、
@@ -5336,7 +5341,20 @@ YAML はそこでキーと値を読みます。
 `tabWidth: 0` では複数行のブロックを移動しないので、行は残ります。
 
 [fixture: data-blocks/entry-spacing-scalar-lines-kept]
+[fixture: data-blocks/entry-spacing-list-lines-kept]
+[fixture: data-blocks/entry-spacing-quoted-lines-kept]
+[fixture: data-blocks/entry-spacing-quoted-key-line]
+[fixture: data-blocks/entry-spacing-colon-in-comment-kept]
 [fixture: data-blocks/entry-spacing-zero-width-kept]
+
+mermaid.js はブロックの YAML を読む前に、`"` と次の `"` の間の改行を、
+後ろの空白ごと `<br/>` に書き換えます。
+YAML がその `"` を、引用符なしのスカラーやコメントの一部と読む場合も同じです。
+`"` が奇数個の行があると、改行をはさんで `"` の組が開いたままになるので、
+そのブロックの行は書かれたままにします。
+
+[fixture: data-blocks/entry-spacing-quotes-across-lines-kept]
+[fixture: data-blocks/entry-spacing-blanks-in-quotes-kept]
 
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 `A@{shape: circle}` も `A@{   shape: circle   }` も `A@{ shape: circle }`
@@ -5542,6 +5560,16 @@ mermaid.js は、1 行のブロックのテキストを、
   [fixture: data-blocks/long-trailing-comma-kept]
   [fixture: data-blocks/long-indicator-value-kept]
   [fixture: data-blocks/long-colon-without-space-kept]
+  [fixture: data-blocks/long-quoted-keys-split]
+
+- `"` が奇数個の項目がないこと。
+  その後の改行が、その `"` と次の `"` の間に入り、
+  mermaid.js がそこに `<br/>` を書くためです（上を参照）。
+  エスケープした `\"` も数え、`'` で引用したスカラーの中の `"` も数えます。
+
+  [fixture: data-blocks/long-odd-quotes-kept]
+  [fixture: data-blocks/long-odd-escaped-quotes-kept]
+  [fixture: data-blocks/long-paired-quotes-split]
 
 - 引用符の外に `[`、`]`、`{`、`}` がなく、
   コメント（先頭か空白の後の `#`）がないこと。
@@ -5630,6 +5658,7 @@ YAML は、普通のスカラーと引用符のスカラーの末尾の改行と
   は行末に空白とタブを置かないので、開きの後の空白とタブは取り除きます。
 
   [fixture: data-blocks/opening-padding-trimmed]
+  [fixture: data-blocks/opening-tab-trimmed]
 
 - 本文の各行の行頭の空白が半角空白だけであること。
   Mermaid は flowchart と kanban のタブで字下げした YAML を拒否し、
