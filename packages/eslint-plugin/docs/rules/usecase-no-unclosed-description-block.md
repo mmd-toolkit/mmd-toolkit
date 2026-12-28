@@ -38,6 +38,7 @@ because the rule cannot distinguish its brace from metadata.
 
 Examples of **incorrect** code for this rule:
 
+<!-- prettier-ignore -->
 ```mmd
 %% eslint @mmd-toolkit/usecase-no-unclosed-description-block: error
 usecase-beta

@@ -57438,9 +57438,9 @@ describe("a line separator on an agentflow line with semicolons", () => {
       'agentflow-beta TB\n  flow F\n    A --> B["x;style:"];\n  end %% #x;\n',
     ],
     [
-      "agentflow: keeps U+2028 when the written line has an ignored `;`",
+      "agentflow: drops U+2028 after the `{` of a block whose first line has an ignored `;`",
       "agentflow-beta TB\naccDescr {\u2028  a style:#x  ;\nc}\n",
-      "agentflow-beta TB\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+      "agentflow-beta TB\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
     ],
     [
       "agentflow: keeps U+2028 when only a space would hide a `;`",
