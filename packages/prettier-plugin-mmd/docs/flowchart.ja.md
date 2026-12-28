@@ -3869,6 +3869,10 @@ Prettier が呼び出し `f(\n);` を `f();` と印字するのと同じく、�
 [fixture: whitespace-between-tokens/swimlane-second-call-blank-parentheses-touch]
 [fixture: whitespace-between-tokens/second-call-blank-parentheses-comment-line]
 [fixture: whitespace-between-tokens/swimlane-second-call-blank-parentheses-comment-line]
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-directive-line]
+[fixture: whitespace-between-tokens/swimlane-second-call-blank-parentheses-directive-line]
+[fixture: whitespace-between-tokens/callback-blank-parentheses-directive-line]
+[fixture: whitespace-between-tokens/swimlane-callback-blank-parentheses-directive-line]
 
 括弧の間の U+2028 と U+2029 は、空白とタブと同じに落とします。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。

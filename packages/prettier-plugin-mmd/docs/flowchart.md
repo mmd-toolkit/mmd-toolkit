@@ -3838,6 +3838,13 @@ whitespace-between-tokens/swimlane-second-call-blank-parentheses-touch]
 [fixture: whitespace-between-tokens/second-call-blank-parentheses-comment-line]
 [fixture:
 whitespace-between-tokens/swimlane-second-call-blank-parentheses-comment-line]
+[fixture:
+whitespace-between-tokens/second-call-blank-parentheses-directive-line]
+[fixture:
+whitespace-between-tokens/swimlane-second-call-blank-parentheses-directive-line]
+[fixture: whitespace-between-tokens/callback-blank-parentheses-directive-line]
+[fixture:
+whitespace-between-tokens/swimlane-callback-blank-parentheses-directive-line]
 
 A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
 [Line separators](./sequence.md#line-separators) keeps it.
