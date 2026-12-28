@@ -224,6 +224,11 @@ export interface AtomLayout {
    * `printsSeparatorGapAsSpaces`).
    */
   readonly spacedSeparatorGaps?: ReadonlySet<number>
+  /**
+   * The starts of the atoms before which a gap leaves its U+2028 and U+2029
+   * out, also beside directives, which are spaced by the rule of the gap.
+   */
+  readonly droppedSeparatorGaps?: ReadonlySet<number>
   /** Align these atoms after retained hidden LF, outside the hidden source. */
   readonly alignedGapsBefore?: ReadonlySet<number>
   /**
@@ -763,6 +768,7 @@ function inlineAtomGap(
         atLineStart: false,
         atLineEnd: false,
         textStart,
+        dropsSeparators: layout.droppedSeparatorGaps?.has(atom.start) === true,
       },
     )
   }
@@ -796,6 +802,7 @@ export function keepsSeparatorGap(
     layout.joinedBefore?.has(atom.start) !== true &&
     (layout.keptSeparatorGaps?.has(atom.start) === true ||
       (layout.spacedSeparatorGaps?.has(atom.start) !== true &&
+        layout.droppedSeparatorGaps?.has(atom.start) !== true &&
         !printsSeparatorGapAsSpaces(
           source,
           from,

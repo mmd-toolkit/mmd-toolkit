@@ -15011,8 +15011,8 @@ cynefin 図と radar 図の見出しのコロンを書き換えません。
   後の 2 つは、本文に `#` がないときだけ。
 - Gantt 図: `accDescr`、`accTitle`、`axisFormat`、`call`、`click`、
   `dateFormat`、`excludes`、`friday`、`href`、`includes`、`inclusiveEndDates`、
-  `monday`、`section`、`tickInterval`、`title`、`todayMarker`、`weekday`、
-  `weekend`。
+  `monday`、`saturday`、`section`、`sunday`、`thursday`、`tickInterval`、
+  `title`、`todayMarker`、`tuesday`、`wednesday`、`weekday`、`weekend`。
 - ユーザージャーニー: `section`、`title`。
 - kanban とマインドマップ: `::icon(`。
 - 象限図: `accDescr`、`accTitle`、`classDef`、`quadrant-1`、`quadrant-2`、
@@ -15036,6 +15036,10 @@ cynefin 図と radar 図の見出しのコロンを書き換えません。
 - XY チャート: `accDescr`、`accTitle`、`bar`、`line`、`title`、`x-axis`、
   `y-axis`。
 
+Gantt 図の曜日は 1 組の語です。
+例は `monday` と `friday` を小文字で書き、ほかの曜日も同じ形にします。
+詳しくは、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 Gantt 図の `includes` と `inclusiveEndDates`、
 状態遷移図の `hide empty description`、`scale`、`width` は、
 例に書かれていないので、

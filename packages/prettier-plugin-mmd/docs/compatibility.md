@@ -14938,8 +14938,8 @@ the keywords below in the case shown, and every other keyword as written.
   holds no `#`.
 - Gantt chart: `accDescr`, `accTitle`, `axisFormat`, `call`, `click`,
   `dateFormat`, `excludes`, `friday`, `href`, `includes`, `inclusiveEndDates`,
-  `monday`, `section`, `tickInterval`, `title`, `todayMarker`, `weekday`,
-  `weekend`.
+  `monday`, `saturday`, `section`, `sunday`, `thursday`, `tickInterval`,
+  `title`, `todayMarker`, `tuesday`, `wednesday`, `weekday`, `weekend`.
 - User journey: `section`, `title`.
 - Kanban and mindmap: `::icon(`.
 - Quadrant chart: `accDescr`, `accTitle`, `classDef`, `quadrant-1`,
@@ -14963,7 +14963,10 @@ the keywords below in the case shown, and every other keyword as written.
 - Venn diagram: `set`, `text`, `title`, `union`.
 - XY chart: `accDescr`, `accTitle`, `bar`, `line`, `title`, `x-axis`, `y-axis`.
 
-No example writes `includes` and `inclusiveEndDates` of a Gantt chart, or
+The days of a Gantt chart are one set of words: the examples write `monday` and
+`friday` in lower case, and the other days take the same form (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). No
+example writes `includes` and `inclusiveEndDates` of a Gantt chart, or
 `hide empty description`, `scale`, and `width` of a state diagram; they are
 printed as the grammar spells them (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
