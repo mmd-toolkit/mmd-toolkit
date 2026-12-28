@@ -12848,12 +12848,13 @@ U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF) are printed as the
 no-break space is, and a U+2029 as the U+2028 is. mermaid.js rejects a tab, a
 vertical tab, and a form feed after a directive at the start of the label of a
 quadrant, of an axis, or of the right end of an axis of a quadrant chart, and
-formatting reports a syntax error there. The table is for a diagram that
-declares no `white-space` for its title. Where the frontmatter or directives of
-the diagram declare it for the `title` of a C4 diagram, a Gantt chart, a user
-journey, a timeline, a sequence diagram, or a Venn diagram, that `title` keeps
-what stands after its directives as written, since the space would add a blank
-that is drawn there: `title %%{x}%%A` is not changed (see
+formatting reports a syntax error there. In those labels, U+1680, U+2000 to
+U+200A, U+202F, and U+205F after a directive stay as written. The table is for a
+diagram that declares no `white-space` for its title. Where the frontmatter or
+directives of the diagram declare it for the `title` of a C4 diagram, a Gantt
+chart, a user journey, a timeline, a sequence diagram, or a Venn diagram, that
+`title` keeps what stands after its directives as written, since the space would
+add a blank that is drawn there: `title %%{x}%%A` is not changed (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 An `accDescr:` line, and the `accDescription` of a C4 diagram, are printed as
 the table gives with such a declaration too, since the browser drops the blanks
@@ -12875,7 +12876,7 @@ at their start.
 | the `accDescr:` line of a state diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the `text:`, `type:`, and `docRef:` fields of a requirement diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | as written               |
 | the title of a subgraph of a flowchart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | as written          | as written      | `%%{x}%%%%{y}%%A  b`   | as written              | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
-| the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | rejected        | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | rejected        | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | a member in the body of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | as written     | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | as written      | as written             | as written              | as written              | as written               |
 | a member line of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | as written     | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | as written          | `%%{x}%% +x  y` | as written             | `%%{x}%% %%{y}%% +x  y` | as written              | as written               |
 | the label of a relation of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | as written               |
@@ -13150,23 +13151,24 @@ space after a directive at the start of the accDescr line of a flowchart] [test:
 the other whitespace characters that are like a no-break space after a directive
 at the start of the accDescr line of a state diagram] [test: the other
 whitespace characters that are like a no-break space after a directive at the
-start of the label of a quadrant of a quadrant chart] [test: the other
+start of the label of a quadrant of a quadrant chart] [test: U+3000 and U+FEFF
+after a directive at the start of the label of a quadrant of a quadrant chart]
+[test: the other whitespace characters that are like a no-break space after a
+directive at the start of a member of a class diagram] [test: the other
 whitespace characters that are like a no-break space after a directive at the
-start of a member of a class diagram] [test: the other whitespace characters
-that are like a no-break space after a directive at the start of a member line
-of a class diagram] [test: the other whitespace characters that are like a
-no-break space after a directive at the start of the label of a relation of a
-class diagram] [test: rejects a tab, a vertical tab, and a form feed after a
-directive at the start of the label of a quadrant of a quadrant chart, as
-mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
-directive at the start of the left label of the x axis of a quadrant chart, as
-mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
-directive at the start of the right label of the x axis of a quadrant chart, as
-mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
-directive at the start of the left label of the y axis of a quadrant chart, as
-mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
-directive at the start of the right label of the y axis of a quadrant chart, as
-mermaid.js does]
+start of a member line of a class diagram] [test: the other whitespace
+characters that are like a no-break space after a directive at the start of the
+label of a relation of a class diagram] [test: rejects a tab, a vertical tab,
+and a form feed after a directive at the start of the label of a quadrant of a
+quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
+form feed after a directive at the start of the left label of the x axis of a
+quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
+form feed after a directive at the start of the right label of the x axis of a
+quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
+form feed after a directive at the start of the left label of the y axis of a
+quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
+form feed after a directive at the start of the right label of the y axis of a
+quadrant chart, as mermaid.js does]
 
 The row of the `accDescr:` line of a use case diagram is for a directive that
 follows a space or a tab after the `:`. A directive that touches the `:` is
@@ -23384,14 +23386,13 @@ A space does not change the drawing of a `stroke`, a `stroke-width`, or a
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The line also stays as written at the end of the title of a user journey, of a
 sequence diagram, and of a C4 diagram, at the end of the value of `dateFormat`
-of a Gantt chart, at the end of `x-axis` of a quadrant chart, and at the end of
-the name of a section of a Gantt chart and of a user journey where the comment
-line stands at the end of the text. In the titles of the user journey, the
-sequence diagram, and the C4 diagram, mermaid.js reads U+2028 and U+2029 as
-characters of the title: with a line break in place of either the title loses
-the character, which changes its width and its name in the accessibility tree,
-and with a space in its place the title holds the comment, in every version that
-counts (see
+of a Gantt chart, and at the end of the name of a section of a Gantt chart and
+of a user journey where the comment line stands at the end of the text. In the
+titles of the user journey, the sequence diagram, and the C4 diagram, mermaid.js
+reads U+2028 and U+2029 as characters of the title: with a line break in place
+of either the title loses the character, which changes its width and its name in
+the accessibility tree, and with a space in its place the title holds the
+comment, in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
@@ -23511,14 +23512,12 @@ comment line at the end of the text] [test: a C4 title that ends with U+2029
 before a comment line at the end of the text] [test: a Gantt dateFormat that
 ends with U+2028 before a comment line at the end of the text] [test: a Gantt
 dateFormat that ends with U+2029 before a comment line at the end of the text]
-[test: a quadrant x-axis that ends with U+2028 before a comment line at the end
-of the text] [test: a quadrant x-axis that ends with U+2029 before a comment
-line at the end of the text] [test: a Gantt section name that ends with U+2028
-before a comment line at the end of the text] [test: a Gantt section name that
-ends with U+2029 before a comment line at the end of the text] [test: a user
-journey section name that ends with U+2028 before a comment line at the end of
-the text] [test: a user journey section name that ends with U+2029 before a
-comment line at the end of the text]
+[test: a Gantt section name that ends with U+2028 before a comment line at the
+end of the text] [test: a Gantt section name that ends with U+2029 before a
+comment line at the end of the text] [test: a user journey section name that
+ends with U+2028 before a comment line at the end of the text] [test: a user
+journey section name that ends with U+2029 before a comment line at the end of
+the text]
 
 In an ER diagram, what else the formatter prints on a statement of such a line,
 as the colors of a style, the words of a relationship, and the quotes of a name

@@ -12830,6 +12830,8 @@ U+FEFF）はノーブレークスペースと同じに、U+2029 は U+2028 と�
 quadrant chart の象限、軸、
 軸の右端のラベルの先頭のディレクティブの後ろにあるタブ、垂直タブ、
 フォームフィードは mermaid.js が拒否するので、整形は構文エラーを報告します。
+それらのラベルでは、ディレクティブの後ろの U+1680、U+2000 から U+200A、U+202F、
+U+205F は書かれたまま残します。
 表は、タイトルについて `white-space` を宣言しない図のものです。
 frontmatter かディレクティブが、C4 diagram、Gantt chart、user journey、
 timeline、sequence diagram、
@@ -12859,7 +12861,7 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 | state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | requirement 図の `text:`、`type:`、`docRef:` のフィールド                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
 | flowchart の subgraph の題                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま        | 書かれたまま    | `%%{x}%%%%{y}%%A  b`   | 書かれたまま            | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
-| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | 拒否            | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
 | class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | 書かれたまま        | `%%{x}%% +x  y` | 書かれたまま           | `%%{x}%% %%{y}%% +x  y` | 書かれたまま            | 書かれたまま             |
 | class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
@@ -13105,6 +13107,7 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 [test: the other whitespace characters that are like a no-break space after a directive at the start of the accDescr line of a flowchart]
 [test: the other whitespace characters that are like a no-break space after a directive at the start of the accDescr line of a state diagram]
 [test: the other whitespace characters that are like a no-break space after a directive at the start of the label of a quadrant of a quadrant chart]
+[test: U+3000 and U+FEFF after a directive at the start of the label of a quadrant of a quadrant chart]
 [test: the other whitespace characters that are like a no-break space after a directive at the start of a member of a class diagram]
 [test: the other whitespace characters that are like a no-break space after a directive at the start of a member line of a class diagram]
 [test: the other whitespace characters that are like a no-break space after a directive at the start of the label of a relation of a class diagram]
@@ -23422,7 +23425,7 @@ flowchart の `classDef` の値の終わりも、
 詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照してください。
 user journey、sequence 図、C4 図のタイトルの終わり、
-Gantt の `dateFormat` の値の終わり、quadrant 図の `x-axis` の終わり、
+Gantt の `dateFormat` の値の終わり、
 テキストの終わりにある Gantt と user journey のセクション名の終わりでも、
 行を書かれたまま残します。
 user journey、sequence 図、C4 図のタイトルでは、
@@ -23524,8 +23527,6 @@ mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます�
 [test: a C4 title that ends with U+2029 before a comment line at the end of the text]
 [test: a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text]
 [test: a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text]
-[test: a quadrant x-axis that ends with U+2028 before a comment line at the end of the text]
-[test: a quadrant x-axis that ends with U+2029 before a comment line at the end of the text]
 [test: a Gantt section name that ends with U+2028 before a comment line at the end of the text]
 [test: a Gantt section name that ends with U+2029 before a comment line at the end of the text]
 [test: a user journey section name that ends with U+2028 before a comment line at the end of the text]

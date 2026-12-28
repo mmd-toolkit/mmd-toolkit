@@ -1425,10 +1425,21 @@ without it
 and every version that counts that reads the written form draws the same figure.
 `quadrant-1 A` followed by U+2028 is printed `quadrant-1 A`, and `x-axis`,
 U+2028, and `L --> R` is printed `x-axis L --> R`. A text or a name that is
-nothing but them stays. One that a directive touches keeps them at its start,
-and one that a comment, a directive, or a `;` follows keeps them at its end, and
-one that goes on with a `-` keeps them at its start, since a text and a name
-cannot start with `-`. The characters between the quotes of a string stay as
+nothing but them stays, and one that goes on with a `-` keeps them at its start,
+since a text and a name cannot start with `-`. A directive that only such
+characters part from the start of a text or a name, or from the end of a text
+that ends its statement, is printed apart from them: `quadrant-1 %%{x}%%`,
+U+2028, and `A` is printed `quadrant-1 %%{x}%% A`. A text that goes on with a
+`-` stays whole, with its directives. On a line that keeps its statements
+together for a `;` ([Statements one per line](#statements-one-per-line)), these
+characters stay as written. What follows a text is printed as after any text. A
+`;` at the end of a line is dropped, so `quadrant-1 A`, U+2028, and `;` is
+printed `quadrant-1 A`, and a comment after a U+2028 or U+2029 goes to a line of
+its own, since mermaid.js removes the character with the comment. The text of an
+axis that has the arrow and no second text keeps them at its end: mermaid.js
+puts an arrow after that text, so they stand inside what is drawn, and
+`x-axis A`, U+00A0, and `-->` without the U+00A0 draws another text in every
+version that counts. The characters between the quotes of a string stay as
 written, and those that follow a string are left out as those at the end of a
 text are, so `quadrant-1 "A"` followed by U+2028 is printed `quadrant-1 A`. One
 inside a text stays since
@@ -1474,21 +1485,28 @@ the end of the text]
 [test: U+2028 at the end of the name of a point] [test: U+2029 at the start of
 the name of a point] [test: U+2028 at the start of a text] [test: U+2029 and
 spaces at the end of a text] [test: U+2028 before a class mark of a point]
-[test: U+2028 alone as a text] [test: U+2028 at the end of a text before a
-comment] [test: U+2028 at the end of a text before a directive] [test: U+2028 at
-the end of a text before a semicolon] [test: spaces before U+2028 between the
-words of a text] [test: spaces around U+00A0 between the words of a text] [test:
-spaces before U+2028 in a string] [test: spaces before U+2028 in a title] [test:
-U+3000 and U+FEFF at the ends of a text and a name] [test: U+2028 after a text
-in quotes] [test: U+00A0 after the strings of an axis] [test: U+2028 after a
-string that needs quotes] [test: U+2028 after a Markdown string] [test: U+2028
-after a text in quotes before a comment] [test: U+2028 after a text in quotes
-before a semicolon] [test: U+2028 between the quotes at the ends of strings]
-[test: U+2028 before a `-` at the start of a text] [test: U+FEFF before a `-` at
-the start of a name] [test: a tab and U+2029 between the words of a text] [test:
-spaces after U+2028 between the words of a text] [test: spaces beside U+2028 in
-a Markdown string] [test: spaces beside U+2028 and U+2029 in the texts of an
-axis] [test: spaces beside U+2028 in an accDescr line]
+[test: U+2028 at the end of a text before a directive and a U+2028] [test:
+U+2028 on both sides of a directive at the start of a text] [test: U+2028
+between a directive and a text] [test: U+00A0 before the arrow of an axis
+without a second text] [test: U+2028 at the end of the x-axis before a comment
+at the end of the text] [test: U+2029 at the end of the x-axis before a comment
+at the end of the text] [test: U+2028 at the end of a text on a line that a
+semicolon keeps together] [test: U+2028 alone as a text] [test: U+2028 at the
+end of a text before a comment] [test: U+2028 at the end of a text before a
+directive] [test: U+2028 at the end of a text before a semicolon] [test: spaces
+before U+2028 between the words of a text] [test: spaces around U+00A0 between
+the words of a text] [test: spaces before U+2028 in a string] [test: spaces
+before U+2028 in a title] [test: U+3000 and U+FEFF at the ends of a text and a
+name] [test: U+2028 after a text in quotes] [test: U+00A0 after the strings of
+an axis] [test: U+2028 after a string that needs quotes] [test: U+2028 after a
+Markdown string] [test: U+2028 after a text in quotes before a comment] [test:
+U+2028 after a text in quotes before a semicolon] [test: U+2028 between the
+quotes at the ends of strings] [test: U+2028 before a `-` at the start of a
+text] [test: U+FEFF before a `-` at the start of a name] [test: a tab and U+2029
+between the words of a text] [test: spaces after U+2028 between the words of a
+text] [test: spaces beside U+2028 in a Markdown string] [test: spaces beside
+U+2028 and U+2029 in the texts of an axis] [test: spaces beside U+2028 in an
+accDescr line]
 
 ### Whitespace characters
 

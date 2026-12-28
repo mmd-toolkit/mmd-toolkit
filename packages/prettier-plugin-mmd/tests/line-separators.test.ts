@@ -9452,12 +9452,12 @@ const quadrantLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 after a text in quotes before a comment",
     'quadrantChart\nquadrant-1 "A"\u2028%% c\n',
-    "quadrantChart\n  quadrant-1 A\u2028%% c\n",
+    "quadrantChart\n  quadrant-1 A\n  %% c\n",
   ],
   [
     "U+2028 after a text in quotes before a semicolon",
     'quadrantChart\nquadrant-1 "A"\u2028;\n',
-    "quadrantChart\n  quadrant-1 A\u2028;\n",
+    "quadrantChart\n  quadrant-1 A\n",
   ],
   [
     "U+2028 between the quotes at the ends of strings",
@@ -9525,6 +9525,21 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "quadrantChart\n  A:::c: [0.3, 0.6]\n  classDef c color: #f00\n",
   ],
   [
+    "U+2028 at the end of the x-axis before a comment at the end of the text",
+    "quadrantChart\ny-axis B --> T\nA: [0.5, 0.5]\nx-axis A --> B\u2028%% c\n",
+    "quadrantChart\n  y-axis B --> T\n  A: [0.5, 0.5]\n  x-axis A --> B\n  %% c\n",
+  ],
+  [
+    "U+2029 at the end of the x-axis before a comment at the end of the text",
+    "quadrantChart\ny-axis B --> T\nA: [0.5, 0.5]\nx-axis A --> B\u2029%% c\n",
+    "quadrantChart\n  y-axis B --> T\n  A: [0.5, 0.5]\n  x-axis A --> B\n  %% c\n",
+  ],
+  [
+    "U+2028 at the end of a text on a line that a semicolon keeps together",
+    'quadrantChart\nx-axis "style:#x";; quadrant-1 A\u2028\n',
+    'quadrantChart\n  x-axis "style:#x";; quadrant-1 A\u2028\n',
+  ],
+  [
     "U+2028 alone as a text",
     "quadrantChart\nquadrant-1 \u2028\n",
     "quadrantChart\n  quadrant-1 \u2028\n",
@@ -9532,17 +9547,37 @@ const quadrantLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 at the end of a text before a comment",
     "quadrantChart\nquadrant-1 A\u2028%% c\n",
-    "quadrantChart\n  quadrant-1 A\u2028%% c\n",
+    "quadrantChart\n  quadrant-1 A\n  %% c\n",
   ],
   [
     "U+2028 at the end of a text before a directive",
     "quadrantChart\nquadrant-1 A\u2028%%{x}%%\n",
-    "quadrantChart\n  quadrant-1 A\u2028%%{x}%%\n",
+    "quadrantChart\n  quadrant-1 A %%{x}%%\n",
   ],
   [
     "U+2028 at the end of a text before a semicolon",
     "quadrantChart\nquadrant-1 A\u2028;\n",
-    "quadrantChart\n  quadrant-1 A\u2028;\n",
+    "quadrantChart\n  quadrant-1 A\n",
+  ],
+  [
+    "U+2028 at the end of a text before a directive and a U+2028",
+    "quadrantChart\nquadrant-1 A\u2028%%{x}%%\u2028\n",
+    "quadrantChart\n  quadrant-1 A %%{x}%%\n",
+  ],
+  [
+    "U+2028 on both sides of a directive at the start of a text",
+    "quadrantChart\nquadrant-1 \u2028%%{x}%%\u2028%%{y}%%A\n",
+    "quadrantChart\n  quadrant-1 %%{x}%% %%{y}%% A\n",
+  ],
+  [
+    "U+2028 between a directive and a text",
+    "quadrantChart\nquadrant-1 %%{x}%%\u2028A\n",
+    "quadrantChart\n  quadrant-1 %%{x}%% A\n",
+  ],
+  [
+    "U+00A0 before the arrow of an axis without a second text",
+    "quadrantChart\nx-axis A\u00a0 -->\n",
+    "quadrantChart\n  x-axis A\u00a0 -->\n",
   ],
   [
     "spaces before U+2028 between the words of a text",
@@ -15506,16 +15541,6 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text",
     "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2029%% c\n",
     "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2029%% c\n",
-  ],
-  [
-    "a quadrant x-axis that ends with U+2028 before a comment line at the end of the text",
-    "quadrantChart\ny-axis B --> T\nA: [0.5, 0.5]\nx-axis A --> B\u2028%% c\n",
-    "quadrantChart\n  y-axis B --> T\n  A: [0.5, 0.5]\n  x-axis A --> B\u2028%% c\n",
-  ],
-  [
-    "a quadrant x-axis that ends with U+2029 before a comment line at the end of the text",
-    "quadrantChart\ny-axis B --> T\nA: [0.5, 0.5]\nx-axis A --> B\u2029%% c\n",
-    "quadrantChart\n  y-axis B --> T\n  A: [0.5, 0.5]\n  x-axis A --> B\u2029%% c\n",
   ],
   [
     "a Gantt section name that ends with U+2028 before a comment line at the end of the text",
@@ -52703,17 +52728,17 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "a no-break space after a directive at the start of the label of a quadrant of a quadrant chart",
     "quadrantChart\nx-axis L --> R\ny-axis B --> T\nquadrant-1 %%{x}%%\u00a0A  b\nA: [0.5, 0.5]\n",
-    "quadrantChart\n  x-axis L --> R\n  y-axis B --> T\n  quadrant-1 %%{x}%%\u00a0A b\n  A: [0.5, 0.5]\n",
+    "quadrantChart\n  x-axis L --> R\n  y-axis B --> T\n  quadrant-1 %%{x}%% A b\n  A: [0.5, 0.5]\n",
   ],
   [
     "a U+2028 after a directive at the start of the label of a quadrant of a quadrant chart",
     "quadrantChart\nx-axis L --> R\ny-axis B --> T\nquadrant-1 %%{x}%%\u2028A  b\nA: [0.5, 0.5]\n",
-    "quadrantChart\n  x-axis L --> R\n  y-axis B --> T\n  quadrant-1 %%{x}%%\u2028A b\n  A: [0.5, 0.5]\n",
+    "quadrantChart\n  x-axis L --> R\n  y-axis B --> T\n  quadrant-1 %%{x}%% A b\n  A: [0.5, 0.5]\n",
   ],
   [
     "a U+2029 after a directive at the start of the label of a quadrant of a quadrant chart",
     "quadrantChart\nx-axis L --> R\ny-axis B --> T\nquadrant-1 %%{x}%%\u2029A  b\nA: [0.5, 0.5]\n",
-    "quadrantChart\n  x-axis L --> R\n  y-axis B --> T\n  quadrant-1 %%{x}%%\u2029A b\n  A: [0.5, 0.5]\n",
+    "quadrantChart\n  x-axis L --> R\n  y-axis B --> T\n  quadrant-1 %%{x}%% A b\n  A: [0.5, 0.5]\n",
   ],
   [
     "no whitespace after a directive at the start of the label of a quadrant of a quadrant chart",
@@ -53002,8 +53027,16 @@ const directiveAtTheStartLikeANoBreakSpaceExamples: readonly (readonly [
     "quadrantChart\nx-axis L --> R\ny-axis B --> T\nquadrant-1 %%{x}%%\u00a0A  b\nA: [0.5, 0.5]\n",
     "quadrantChart\n  x-axis L --> R\n  y-axis B --> T\n  quadrant-1 %%{x}%%\u00a0A b\n  A: [0.5, 0.5]\n",
     whitespaceLikeANoBreakSpace.filter(
-      (character) => !rejectedAfterAQuadrantLabelDirective.includes(character),
+      (character) =>
+        !rejectedAfterAQuadrantLabelDirective.includes(character) &&
+        !["\u3000", "\ufeff"].includes(character),
     ),
+  ],
+  [
+    "U+3000 and U+FEFF after a directive at the start of the label of a quadrant of a quadrant chart",
+    "quadrantChart\nx-axis L --> R\ny-axis B --> T\nquadrant-1 %%{x}%%\u00a0A  b\nA: [0.5, 0.5]\n",
+    "quadrantChart\n  x-axis L --> R\n  y-axis B --> T\n  quadrant-1 %%{x}%% A b\n  A: [0.5, 0.5]\n",
+    ["\u3000", "\ufeff"],
   ],
   [
     "the other whitespace characters that are like a no-break space after a directive at the start of a member of a class diagram",

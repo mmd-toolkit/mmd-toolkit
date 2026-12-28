@@ -1508,9 +1508,22 @@ U+3000 と U+FEFF も同じです。
 `quadrant-1 A` に U+2028 が続けば `quadrant-1 A` と印字し、`x-axis`、U+2028、
 `L --> R` は `x-axis L --> R` と印字します。
 これらだけのテキストと名前は残します。
-ディレクティブが接する所では先頭のものを残し、コメント、ディレクティブ、
-`;` が続く所では末尾のものを残します。
 テキストと名前は `-` で始められないので、`-` が続く所では先頭のものを残します。
+テキストか名前の先頭、または文を終えるテキストの末尾との間に、
+こうした文字しかないディレクティブは、離して印字します。
+`quadrant-1 %%{x}%%`、U+2028、`A` は `quadrant-1 %%{x}%% A` と印字します。
+`-` が続くテキストは、ディレクティブも含めて全体を書かれたまま残します。
+`;` があるために文をまとめて保つ行では、こうした文字は書かれたまま残します。
+詳しくは [1 行 1 文](#1-行-1-文)を参照してください。
+テキストの後に続くものは、ほかのテキストの後と同じに印字します。
+行末の `;` は落とすので、`quadrant-1 A`、U+2028、
+`;` は `quadrant-1 A` と印字し、U+2028 か U+2029 の後のコメントは、
+次の行に移ります。
+mermaid.js が、その文字をコメントと一緒に取り除くためです。
+矢印があって 2 つ目のテキストがない軸のテキストは、末尾のものを残します。
+mermaid.js はそのテキストの後ろに矢印を付けるので、
+それらは描かれるものの中にあり、`x-axis A`、U+00A0、`-->` から U+00A0 を除くと、
+読む対象の版すべてで別のテキストが描かれます。
 文字列の引用符の中にあるものは書かれたまま残し、文字列の後に続くものは、
 テキストの末尾のものと同じに落とします。
 `quadrant-1 "A"` に U+2028 が続けば `quadrant-1 A` と印字します。
@@ -1563,10 +1576,18 @@ title とアクセシビリティのテキストの先頭にあり、
 [test: U+2029 at the start of the name of a point]
 [test: U+2028 at the start of a text]
 [test: U+2029 and spaces at the end of a text]
-[test: U+2028 before a class mark of a point] [test: U+2028 alone as a text]
+[test: U+2028 before a class mark of a point]
+[test: U+2028 at the end of the x-axis before a comment at the end of the text]
+[test: U+2029 at the end of the x-axis before a comment at the end of the text]
+[test: U+2028 alone as a text]
 [test: U+2028 at the end of a text before a comment]
 [test: U+2028 at the end of a text before a directive]
 [test: U+2028 at the end of a text before a semicolon]
+[test: U+2028 at the end of a text on a line that a semicolon keeps together]
+[test: U+2028 at the end of a text before a directive and a U+2028]
+[test: U+2028 on both sides of a directive at the start of a text]
+[test: U+2028 between a directive and a text]
+[test: U+00A0 before the arrow of an axis without a second text]
 [test: spaces before U+2028 between the words of a text]
 [test: spaces around U+00A0 between the words of a text]
 [test: spaces before U+2028 in a string] [test: spaces before U+2028 in a title]
