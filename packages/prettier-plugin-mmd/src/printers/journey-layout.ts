@@ -28,8 +28,9 @@ import {
   titleGapRule,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
-import { alignColon } from "./colon-columns.ts"
+import { colonEdits } from "./colon-columns.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
+import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { semicolonTailEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
@@ -287,10 +288,14 @@ export function layoutJourneyStatement(
     replaceInAtoms(source, atoms, titleTailEdits(source, from, titleTail))
   }
   if (statement.type === "JourneyTaskStatement") {
-    if (colons.spaces.has(statement))
-      alignColon(source, statement, atoms, colons.spaces)
-    else if (!colons.asWritten.has(statement))
-      dropDescriptionBlanks(source, statement, atoms)
+    replaceInAtoms(source, atoms, [
+      ...descriptionRunEdits(source, statement),
+      ...(colons.spaces.has(statement)
+        ? colonEdits(source, statement, colons.spaces)
+        : colons.asWritten.has(statement)
+          ? []
+          : descriptionBlankEdits(source, statement)),
+    ])
   }
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) atoms.push(remainder)
@@ -328,11 +333,10 @@ function countDescriptionBlanks(
  * in a description of whitespace only, and in a description that holds a
  * directive.
  */
-function dropDescriptionBlanks(
+function descriptionBlankEdits(
   source: Source,
   task: JourneyTaskStatement,
-  atoms: Atom[],
-): void {
+): TextEdit[] {
   const [from, to] = task.description.range
   const blanks = countDescriptionBlanks(source, task)
   const contentEnd = to - blanks
@@ -342,7 +346,7 @@ function dropDescriptionBlanks(
     isWhitespace(source.text[contentEnd - 1]) ||
     findTriviaBetween(source, from, to + 1).length > 0
   ) {
-    return
+    return []
   }
   const edits: TextEdit[] = [{ range: [contentEnd, to], replacement: "" }]
   // A `;` that the line rule ignores at the end of the description is read as
@@ -362,7 +366,40 @@ function dropDescriptionBlanks(
         replacement: "",
       })
   }
-  replaceInAtoms(source, atoms, edits)
+  return edits
+}
+
+/**
+ * The edits that print each run of spaces and tabs inside the description of a
+ * task as one space: mermaid.js keeps the run in the Db and draws the task
+ * without it. The description stays where it holds a directive, a comment, or
+ * a `;` or a tab, whose width is up to the editor, and in a journey that
+ * declares `white-space` (docs/journey.md, Task
+ * data).
+ */
+function descriptionRunEdits(
+  source: Source,
+  task: JourneyTaskStatement,
+): TextEdit[] {
+  const [from, to] = task.description.range
+  const end = to - countDescriptionBlanks(source, task)
+  if (
+    settingsDeclareWhiteSpace(source) !== "none" ||
+    findTriviaBetween(source, from, to + 1).length > 0 ||
+    source.text.slice(from, end).includes(";") ||
+    source.text.slice(from, end).includes("\t")
+  ) {
+    return []
+  }
+  const edits: TextEdit[] = []
+  for (let position = from; position < end;) {
+    let next = position
+    while (isSpaceOrTab(source.text[next])) next++
+    if (next > position && source.text.slice(position, next) !== " ")
+      edits.push({ range: [position, next], replacement: " " })
+    position = Math.max(next, position + 1)
+  }
+  return edits
 }
 
 /** The gap rules of a statement, by the start of the atom after the gap. */

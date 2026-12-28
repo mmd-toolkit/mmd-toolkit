@@ -385,19 +385,28 @@ timeline
 
 ### period と event
 
-期間とイベントは、行の最後のイベントの末尾の空白とタブ、`:` の前に足す空白、
-ディレクティブとイベントのテキストの間に足す空白を除き、
-テキストと `:` の間の空白も含め、書かれたまま印字します。
-mermaid.js はその空白を Db に持ちますが、空白がなくても同じテキストを描きます。
-（[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
-period の末尾の空白（`:` の前の空白）と、
-event の `:` の後ろの 1 文字を除いた両端の空白は、書かれたまま残します。
-`2004 : a` と `2004: a` は別の period で、`a :   e` の event は `  e`、
-`a : e   ` の event は `e   ` です。
-timeline の `:` をそろえるための空白は残します。
+期間とイベントのテキストの中の空白とタブの連なりは、空白 1 つにします。
+event の `:` の後ろと、`:` の前も、空白 1 つにします。
+mermaid.js は取り除く空白を Db に持ちますが、
+空白がなくても同じテキストを描きます。
+詳しくは、
+[空白で決まる timeline の行](./compatibility.ja.md#空白で決まる-timeline-の行)
+を参照してください。
+2 語の間には、
+Prettier は空白を 1
+つ印字します（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+`a :   e   : f` は `a : e : f` になります。
+ディレクティブ、コメント、`;` を含むテキストは、書かれたままにします。
+宣言された `white-space` が届くテキストも、書かれたままにします。
+同じ section の別の行の `:` と同じ列に `:` を置く空白は、残します。
+別の行の何番目の `:` でもかまいません。
+書かれたままにする行の `:` も、相手に含めます。
+書き手が、それで `:` をそろえているからです。
+これは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
-行末の `a : e   ` は `a : e` と印字し、`c : g   : h` は書かれたままにします。
+詳しくは、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
+タブを含む空白も、幅がエディタで決まるので残します。
 event の `:` に区切り文字だけが続く形は、mermaid.js が拒否します。
 空白かタブだけの event も、それらを除くとこの形になるので、そのまま残します。
 末尾に空白のないテキストの後の `:` には、その前に空白を 1 つ足します。
@@ -409,11 +418,13 @@ mermaid.js の文書の例は、
 を参照してください。
 `2004: Facebook: Google` は `2004 : Facebook : Google` と印字します。
 後ろに空白がない `:` はテキストの文字なので、そのままにします。
-period が `title` か `section` の語（大文字小文字は問いません）のときは、
+period が `title` の語（大文字小文字は問いません）のときは、
 `:` が接したままにします。
 字句解析器は `title` と空白を title のキーワードとして読みます。
 `title: x` は event `x` を持つ period で、
 `title : x` はテキスト `: x` を持つ title です。
+`section` の語と `:` の間が空白 1 つなら period のままなので、
+`section: a` は `section : a` と印字します。
 テキストと `:` の間にディレクティブがあるときは、
 隙間を書かれたままにします（[指令](#指令)を参照）。
 次の `:` との間に改行がある event も、行の最後の event です。
@@ -447,6 +458,15 @@ event の行の最後のディレクティブの後の空白とタブの除去�
 
 イベントの中の `:`、`#`、`%%` はテキストの文字で、
 後ろに空白が続かない `:` も同じです。
+
+[fixture: periods-and-events/text-runs-one-space]
+[fixture: periods-and-events/colon-padding-shared-column-kept]
+[fixture: periods-and-events/text-runs-directive-kept]
+[fixture: periods-and-events/text-runs-semicolon-kept]
+[fixture: periods-and-events/text-runs-white-space-kept] [fixture:
+periods-and-events/continuation-under-a-shortened-period] [fixture:
+periods-and-events/colon-column-of-a-kept-line] [fixture:
+periods-and-events/colon-column-of-another-colon]
 
 [fixture: periods-and-events/colon-inside-event]
 [fixture: periods-and-events/special-characters-in-events]
@@ -654,7 +674,7 @@ timeline
 
 ```mmd
 timeline
-  2002   : LinkedIn
+  2002 : LinkedIn
   2004 : Facebook
   2005 : YouTube
 ```
@@ -1500,10 +1520,12 @@ Prettier は、キーワードとその値の間に、空白 1 つを置き、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 キーと event の `:` の後ろの空白 1 つは、改行についても、規則 1 が与えます。
 event の区切りより後ろのテキストは変えません。
-テキストは `:` の行に移り、行頭の空白は event の一部としてそのまま残ります。
+テキストは `:` の行に移ります。
+行頭の空白とタブは描かれないので、
+除きます（[period と event](#period-と-event)を参照）。
 
 [fixture: multi-line-statements/value-on-next-line-joined]
-[fixture: multi-line-statements/event-text-on-next-line-keeps-its-whitespace]
+[fixture: multi-line-statements/event-text-on-next-line-drops-its-whitespace]
 
 period と event は、後ろの行の行頭に `:` を書く別の形で複数行に書け、
 その改行は残します（[period と event](#period-と-event)を参照）。
@@ -2314,8 +2336,11 @@ period、event、title、section の名前、アクセシビリティのテキ�
 
 タイトルの末尾と行の最後の event の末尾では、
 U+2028 と U+2029 は空白やタブではなくテキストの文字なので、
-その後の空白はテキスト末尾のほかの空白とタブと一緒に除き、前の空白は残します。
-タイトルでは、その前の空白を除くと、アクセシビリティのテキストが変わるためです。
+その後の空白はテキスト末尾のほかの空白とタブと一緒に除きます。
+その前の空白は、テキストの中の空白の連なりです。
+event の連なりは空白 1 つにし（[period と event](#period-と-event) を参照）、
+タイトルの連なりは残します。
+除くと、アクセシビリティのテキストが変わるためです。
 Prettier は、行末の空白とタブを落とします。
 U+2028 と U+2029 の後ろでも、
 [テキスト末尾の空白の例外](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
@@ -2323,8 +2348,8 @@ U+2028 と U+2029 の後ろでも、
 
 [test: U+2029 and spaces at the end of a timeline title]
 [test: U+2028 and spaces at the end of a timeline title]
-[test: U+2028 and spaces at the end of the last event of a line]
-[test: U+2029 and spaces at the end of the last event of a line]
+[test: U+2028 at the end of the last event of a line after one space of a run]
+[test: U+2029 at the end of the last event of a line after one space of a run]
 
 U+2028 か U+2029 の後のコメント行は、次の行をその行につなぎ、
 次の行に文があるときは、その行は最後まで書かれたまま残ります。

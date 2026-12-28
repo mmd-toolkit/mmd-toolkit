@@ -587,7 +587,8 @@ of its diagram type.
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
   [Task data](./gantt.md#task-data) defines when it does, and the sections that
   it leaves as written.
-- The padding that lines the colons of a timeline up stays as written.
+- The padding that puts a colon of a timeline in the column of a colon of
+  another line stays as written.
   [Periods and events](./timeline.md#periods-and-events) defines it, a form
   decided under [rule 4](#4-where-none-of-these-rules-gives-a-form) (see
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
@@ -1100,8 +1101,8 @@ as part of an HTML attribute (see
 
   [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
-- In a timeline, the padding that lines the colons of periods up stays as
-  written: `A    : x` above `Long : y` keeps its spaces.
+- In a timeline, the padding that lines colons up stays as written: `A    : x`
+  above `Long : y` keeps its spaces, and `A    : x` alone is `A : x`.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,
   one space after its longest name, where a name of the section was written with
   padding before its colon.

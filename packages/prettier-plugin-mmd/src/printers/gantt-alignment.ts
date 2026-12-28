@@ -144,7 +144,7 @@ function findSections(
         stays,
         indentWidth,
         options,
-        (from, to) => isKeywordName(source, from, to),
+        { isNoName: (from, to) => isKeywordName(source, from, to) },
         lineOf,
       )
       if (row !== null) sections.at(-1)!.push(row)

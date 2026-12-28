@@ -36,6 +36,7 @@ import {
   toAsciiLowerCase,
 } from "./layout.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
+import { findTimelineSpacing } from "./timeline-spacing.ts"
 import {
   appendSemicolonTail,
   cutNodesAt,
@@ -401,7 +402,7 @@ function layoutEvents(
       !(
         statement.type === "TimelinePeriodStatement" &&
         event === statement.events[0] &&
-        isKeywordWord(statement.period.value)
+        toAsciiLowerCase(statement.period.value) === "title"
       )
     if (addsSpace) rules.set(colon.start, "single")
     if (
@@ -427,7 +428,7 @@ function layoutEvents(
         // space further where that space is added (docs/timeline.md, Periods
         // and events).
         statementPadding =
-          writtenPeriod
+          (findTimelineSpacing(source).periods.get(start) ?? writtenPeriod)
             .split("\t")
             .map((part) => " ".repeat(util.getStringWidth(part)))
             .join("\t") + (addsSpace ? " " : "")
@@ -452,7 +453,8 @@ function layoutEvents(
   }
   const last = statement.events.at(-1)
   if (last !== undefined) lineEnds.push(last)
-  trimEventEnds(source, atoms, lineEnds)
+  const spacing = findTimelineSpacing(source)
+  trimEventEnds(source, atoms, lineEnds, spacing.edits.get(start) ?? [])
   // Each of these events ends a printed line, inside the statement too. The
   // directives after the range of the statement are printed by the block.
   for (const event of lineEnds) {
@@ -529,8 +531,9 @@ function trimEventEnds(
   source: Source,
   atoms: Atom[],
   events: readonly Node[],
+  spacing: readonly TextEdit[],
 ): void {
-  const edits: TextEdit[] = []
+  const edits: TextEdit[] = [...spacing]
   for (const event of events) {
     const [from, to] = event.range
     const textEnd = trimmedTextEnd(source, from, to, isSpaceOrTab)

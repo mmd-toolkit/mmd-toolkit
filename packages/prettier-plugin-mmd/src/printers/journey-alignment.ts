@@ -13,6 +13,7 @@ import { toAsciiLowerCase } from "./layout.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import type { Source } from "./source.ts"
 import { isSpaceOrTab } from "./source.ts"
+import { collapseRuns } from "./text-runs.ts"
 
 /** What the printer does with the whitespace before the colons of a journey. */
 export interface JourneyColons {
@@ -119,6 +120,7 @@ function findSections(
   lineOf: (task: JourneyTaskStatement) => Doc | undefined,
 ): ColonRow<JourneyTaskStatement>[][] {
   const sections: ColonRow<JourneyTaskStatement>[][] = [[]]
+  const declaresWhiteSpace = settingsDeclareWhiteSpace(source) !== "none"
   for (const statement of statements) {
     if (statement.type === "JourneySectionStatement") sections.push([])
     else if (
@@ -134,10 +136,20 @@ function findSections(
         stays,
         indentWidth,
         options,
-        (from, to) =>
-          keywordsThatTakeText.has(
-            toAsciiLowerCase(source.text.slice(from, to)),
-          ),
+        {
+          isNoName: (from, to) =>
+            keywordsThatTakeText.has(
+              toAsciiLowerCase(source.text.slice(from, to)),
+            ),
+          // The width of the name as printed (see `descriptionRunEdits`).
+          printed: (name) =>
+            declaresWhiteSpace ||
+            name.includes("%%") ||
+            name.includes(";") ||
+            name.includes("\t")
+              ? name
+              : collapseRuns(name),
+        },
         lineOf,
       )
       if (row !== null) sections.at(-1)!.push(row)

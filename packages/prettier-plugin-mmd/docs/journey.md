@@ -355,6 +355,20 @@ under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 So `Make tea : 5: Me` is printed `Make tea: 5: Me`.
 
+A run of spaces and tabs inside the description is printed as one space, as
+between two words of a text
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): the Db keeps the
+run, and mermaid.js draws the task without it, so `Make   tea: 5` is
+`Make tea: 5`. A description that holds a directive, a comment, a `;`, or a tab,
+whose width the editor decides, stays as written, and so does every description
+of a journey that declares `white-space`.
+
+[fixture: task-data/description-runs-one-space] [fixture:
+task-data/description-runs-directive-kept] [fixture:
+task-data/description-runs-white-space-kept] [fixture:
+task-data/column-tab-in-name-kept] [fixture:
+statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
+
 Where the name of a task of a section has padding before its colon (more than
 one space, or a tab), the colons of the section are lined up as those of a Gantt
 chart are, by

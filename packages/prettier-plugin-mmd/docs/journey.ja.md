@@ -361,6 +361,20 @@ mermaid.js の文書の例は、このコロンを説明に接して書きます
 を参照してください。
 そのため `Make tea : 5: Me` は `Make tea: 5: Me` と印字します。
 
+説明の中の空白とタブの連なりは、文章の 2 語の間と同じく、
+空白 1 つにします（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+Db は連なりを持ちますが、mermaid.js は連なりがなくても同じタスクを描くので、
+`Make   tea: 5` は `Make tea: 5` になります。
+ディレクティブ、コメント、`;`、幅がエディタで決まるタブを含む説明は、
+書かれたままにします。
+`white-space` を宣言する journey の説明もすべて、書かれたままにします。
+
+[fixture: task-data/description-runs-one-space]
+[fixture: task-data/description-runs-directive-kept]
+[fixture: task-data/description-runs-white-space-kept]
+[fixture: task-data/column-tab-in-name-kept]
+[fixture: statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
+
 節のどれかのタスクの名前が、コロンの前に余白（2 つ以上の空白かタブ）を持つ節は、
 Gantt 図と同じく、コロンの桁をそろえます。
 これは[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与える形です。

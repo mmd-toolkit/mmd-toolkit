@@ -8,6 +8,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import { lineStartOf } from "./kept-lines.ts"
 import { significantIndentationWidth } from "./lines.ts"
 import { replaceInAtoms } from "./layout.ts"
+import type { TextEdit } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findTokensBetween,
@@ -239,11 +240,21 @@ function printedName(
   ).split("\n")
 }
 
+/** How a diagram reads and prints the names of its tasks. */
+export interface TaskNames {
+  /**
+   * Whether the diagram reads the text of a name, from `from` to `nameEnd`, as
+   * something else once whitespace follows it.
+   */
+  readonly isNoName: (from: number, nameEnd: number) => boolean
+  /** A name as printed, where the diagram changes it. */
+  readonly printed?: (name: string) => string
+}
+
 /**
  * The row of a task whose line the printer may align, or null. `indentWidth` is
  * the width of the indentation that the first line of the task gets,
- * `isNoName` says whether the diagram reads the text of the name, from `from`
- * to `nameEnd`, as something else once whitespace follows it, and `lineOf` is
+ * `names` says how the diagram reads and prints the name, and `lineOf` is
  * the line that the block prints for the task where no colon is moved, or
  * undefined where the task does not start a line of the block.
  */
@@ -254,7 +265,7 @@ export function readColonRow<Statement extends Task>(
   stays: KeptLines,
   indentWidth: number,
   options: ParserOptions<MermaidAst>,
-  isNoName: (from: number, nameEnd: number) => boolean,
+  names: TaskNames,
   lineOf: (task: Statement) => Doc | undefined,
 ): ColonRow<Statement> | null {
   // A task whose name does not stand at the start of its printed line is left,
@@ -282,13 +293,14 @@ export function readColonRow<Statement extends Task>(
     )
   )
     return null
-  if (isNoName(from, nameEnd)) return null
+  if (names.isNoName(from, nameEnd)) return null
   const printedLine = lineOf(task)
   if (printedLine === undefined) return null
   const padding = source.text.slice(nameEnd, colon)
   const name = printedName(source, from, nameEnd, indentWidth, options.tabWidth)
   // The colon stands after the last line of the name.
-  const nameWidth = util.getStringWidth(name[name.length - 1]) - indentWidth
+  const lastLine = name[name.length - 1].slice(indentWidth)
+  const nameWidth = util.getStringWidth(names.printed?.(lastLine) ?? lastLine)
   const staysAsWritten = stays.verbatim.has(lineStartOf(source, task.range[0]))
   return {
     task,
@@ -343,12 +355,19 @@ export function alignColon<Statement extends Task>(
   atoms: Atom[],
   colonSpaces: ReadonlyMap<Statement, number>,
 ): void {
+  replaceInAtoms(source, atoms, colonEdits(source, task, colonSpaces))
+}
+
+/** The edit that `alignColon` makes, for a caller that has more of them. */
+export function colonEdits<Statement extends Task>(
+  source: Source,
+  task: Statement,
+  colonSpaces: ReadonlyMap<Statement, number>,
+): TextEdit[] {
   const spaces = colonSpaces.get(task)
-  if (spaces === undefined) return
+  if (spaces === undefined) return []
   const [from, colon] = task.description.range
   let nameEnd = colon
   while (nameEnd > from && isSpaceOrTab(source.text[nameEnd - 1])) nameEnd--
-  replaceInAtoms(source, atoms, [
-    { range: [nameEnd, colon], replacement: " ".repeat(spaces) },
-  ])
+  return [{ range: [nameEnd, colon], replacement: " ".repeat(spaces) }]
 }

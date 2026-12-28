@@ -7884,9 +7884,9 @@ eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
 
 A period of a timeline, and an event that another colon follows, gain one space
 at their end where they end without whitespace, which stands before that colon:
-`2004: a: b` is printed `2004 : a : b`, except after the word `title` or
-`section` as the period, where the colon keeps touching: after `title`, adding
-the space changes the drawing in every version that counts (see
+`2004: a: b` is printed `2004 : a : b`, except after the word `title` as the
+period, where the colon keeps touching: after `title`, adding the space changes
+the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The description of a task of a user journey loses the spaces and tabs before its
 first colon (`Make tea : 5: Me` is printed `Make tea: 5: Me`), except in a
@@ -22451,23 +22451,24 @@ timeline, and reads a few lines by the place they stand in, so formatting keeps
 them as they are written, except for the spaces and tabs at the ends of a title,
 at the end of the last event of a line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none at the
-end of a line, the space that a colon gets before it, and the space that a
-directive at the start of an event gets after it. See
+end of a line, the runs and the blanks around colons that the drawing does not
+show, the space that a colon gets before it, and the space that a directive at
+the start of an event gets after it. See
 [Periods and events](./timeline.md#periods-and-events),
 [Event statements](./timeline.md#event-statements), and
 [Statements one per line](./timeline.md#statements-one-per-line).
 
-- The whitespace around the colons of a period and its events. The whitespace
-  before the colon of a period and the whitespace of an event beyond the one
-  character after its colon stay as written, as does the padding that aligns the
-  colons, except the space that a directive between the colon and the text of an
-  event gets after it (`b : %%{init: {}}%%e` is printed `b : %%{init: {}}%% e`).
-  The whitespace at the end of a period is part of the text too, and so is that
-  at the end of an event that another colon follows on its line; a text without
-  it gets one space before the colon, except a period that is the word `title`
-  or `section`, and the spaces and tabs at the end of the last event of a line
-  are left out, including an event that a line break separates from the next
-  colon (see
+- The whitespace in periods and events. The Db holds the whitespace at the end
+  of a period, that of an event beyond the one character after its colon, and
+  the runs inside both, while the drawing shows none of it, so the formatter
+  prints one space where that is (see
+  [Periods and events](./timeline.md#periods-and-events), which names the texts
+  and the blanks that stay). A directive between the colon and the text of an
+  event gets a space after it (`b : %%{init: {}}%%e` is printed
+  `b : %%{init: {}}%% e`). A text without whitespace at its end gets one space
+  before the colon, except a period that is the word `title`, and the spaces and
+  tabs at the end of the last event of a line are left out, including an event
+  that a line break separates from the next colon (see
   [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
 
   [fixture: timeline/periods-and-events/period-whitespace-kept] [fixture:
