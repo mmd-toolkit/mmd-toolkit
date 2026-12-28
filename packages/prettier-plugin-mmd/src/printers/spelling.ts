@@ -533,16 +533,18 @@ function findDrawnNameRespellings(
 
 /**
  * A name with each run of spaces and tabs as one space, and between quotes with
- * none at its ends. A string of blanks only is one space. The last blank of a
- * string stays, as one space, after a `\`, which would escape the quote, and
- * after a `=`, which mermaid.js reads as an attribute with the quote.
+ * none at its ends. A string of blanks only is one space, and an empty one stays
+ * empty. The last blank of a string stays, as one space, after a `\`, which
+ * would escape the quote, and after a `=`, which mermaid.js reads as an
+ * attribute with the quote.
  */
 function withoutUndrawnBlanks(name: string): string {
   const quote = name[0]
   if (quote !== '"' && quote !== "'") return collapseRuns(name)
-  const content = trimBlanksStart(collapseRuns(name.slice(1, -1)))
+  const written = collapseRuns(name.slice(1, -1))
+  const content = trimBlanksStart(written)
   const trimmed = trimBlanksEnd(content)
-  if (trimmed === "") return `${quote} ${quote}`
+  if (trimmed === "") return `${quote}${written}${quote}`
   let escapes = 0
   while (trimmed.at(-1 - escapes) === "\\") escapes++
   const ends = escapes % 2 === 1 || trimmed.endsWith("=") ? content : trimmed
