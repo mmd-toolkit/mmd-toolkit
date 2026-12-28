@@ -2682,11 +2682,6 @@
   > `swimlane`, `agentflow`, or `class` `classDef`, and in a `class` `classDef`
   > whose styles hold one `:`, as in `classDef k fill: rgb(1,2,3)`.
 
-  > **NOTE:**\
-  > Overturned in the next release: a U+2028 or U+2029 beside a `,` of
-  > a `block` `classDef` is left out, and the styles are printed with this
-  > spacing.
-
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a run of spaces and tabs inside a title, an `accDescr`, and the labels
   that mermaid.js draws as SVG text (the texts of a C4 statement, the strings of a
   `railroad` diagram, and others) as one space: `title Sales   report` becomes

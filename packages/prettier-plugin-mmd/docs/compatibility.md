@@ -7451,8 +7451,8 @@ stands between two words stays as written: `style A fill   #f00` is printed
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space:
 the words of a style are values that follow one another, and Prettier prints
 `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A run in parentheses stays
-as written where a selector in the settings compares by value an attribute that
-holds the run (see
+as written where a selector in the settings, or one that a `classDef` of a block
+diagram writes, compares by value an attribute that holds the run (see
 [Colors that are drawn the same](#colors-that-are-drawn-the-same)). Otherwise
 CSS reads a run as one space, so the figure is the same, except where the run is
 a character of the value, and there it stays as written: inside a string (`"…"`
@@ -14278,12 +14278,13 @@ usecase/colors/colors-in-lower-case] [fixture:
 quadrant/colors/colors-in-lower-case] [fixture:
 venn/colors/colors-in-lower-case] [fixture: treemap/colors/colors-in-lower-case]
 
-A color also keeps its case where a selector in the settings compares by value
-an attribute of the drawing that the color can go into (see below). In a Venn
-`style`, these are the colors of `stroke` and `fill` where the selector compares
-the `stroke` attribute. The same rule applies when a value loses its quotes.
-Without such a selector, `style A fill: "#ABC"` is printed `style A fill: #abc`
-on the first pass.
+A color also keeps its case where a selector in the settings, or one that a
+`classDef` of a block diagram writes, compares by value an attribute of the
+drawing that the color can go into (see below). In a Venn `style`, these are the
+colors of `stroke` and `fill` where the selector compares the `stroke`
+attribute. The same rule applies when a value loses its quotes. Without such a
+selector, `style A fill: "#ABC"` is printed `style A fill: #abc` on the first
+pass.
 
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke] [fixture:
 venn/colors/quoted-color-in-lower-case]
@@ -14308,8 +14309,11 @@ reference to an element, also where a directive or a `;` that the line rule
 ignores splits the name, as in `u;rl(#ABC)`), or after a backslash (`\#ABC`).
 CSS reads the styles of a statement as one text, so a string, a comment, or
 `url(` that holds a `,` goes on into the next style, and a `#` there stays as
-written too (`--x:"a,#ABC b"`). A `;` inside the text of a style makes the color
-the placeholder of an entity, or joins it to the word after the `;`
+written too (`--x:"a,#ABC b"`). A quote, and a character of `url(` or `/*`, can
+also be written as an entity (`#34;`, `#39;`, `#quot;`, `#apos;`), which
+mermaid.js turns into that character before CSS reads it, so a `#` between two
+`#34;` is inside a string as well. A `;` inside the text of a style makes the
+color the placeholder of an entity, or joins it to the word after the `;`
 (`classDef c fill:#F9F;stroke:red` has the style `fill:#F9Fstroke:red`,
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)),
 so it stays; the `;` that ends the statement is dropped by the formatter, and
@@ -14435,13 +14439,18 @@ a color function. Every version that counts draws the two spacings differently
 with `[fill*="0,   0"]` in a sequence diagram and with `[stroke*="0,  0"]` in a
 hand-drawn Venn diagram (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-CSS applies to the whole figure, so the formatter looks for such selectors in
-the style sheets of the settings for the whole diagram. Formatting writes no
-selectors, so it finds the same ones before and after formatting. Selectors
-count as they do for `class` (see
+CSS applies to the whole figure, so the formatter looks for such selectors for
+the whole diagram: in the style sheets of the settings and, in a block diagram,
+in the styles of each `classDef`, which 11.7.0 writes into the style sheet as
+they are (see [Class texts that CSS can read](#class-texts-that-css-can-read)).
+Formatting writes no selectors, so it finds the same ones before and after
+formatting. Selectors count as they do for `class` (see
 [Class texts that CSS can read](#class-texts-that-css-can-read)), with `~=` too,
 since a space after a comma can split a word. A selector that only asks for the
 attribute (`[fill]`) matches both forms.
+
+[fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
+[fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]
 
 Where a selector compares `fill` by value, the formatter keeps every `rect`
 color and every `box` candidate that a browser can read as a color. A candidate

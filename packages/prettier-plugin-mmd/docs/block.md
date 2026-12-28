@@ -1785,11 +1785,13 @@ of a value (the vertical tab, the wide spaces, U+2028, and U+2029) separate from
 a `,` or from the end of the style: it is in lower case (see [Colors](#colors)).
 Otherwise the first character after the color decides (`fill:#F00`, a space, a
 vertical tab, and `x;` print `#f00`, while `fill:#F00`, a vertical tab, a space,
-and `x;` keep `#F00`). A color that a `;` that the line rule ignores touches
-stays as written (`#ABC;`), and so does a color that any character but a space,
-a tab, or a form feed separates from the `;`, while a color that spaces, tabs,
-or form feeds separate from the `;` is in lower case (`#abc ;`). See
-[Rows](#rows) and
+and `x;` keep `#F00`). In such a statement, a color that a `;` kept in its value
+touches stays as written (`#ABC;`), and so does a color that any character but a
+space, a tab, or a form feed separates from that `;`, while a color that spaces,
+tabs, or form feeds separate from it is in lower case (`#abc ;`). A `;` that the
+line rule ignores is no part of the value and keeps no color:
+`style A fill:#ABC;`, U+2028, `%% c`, a line break, and `,x:a;b;` print `#abc;`
+on the first line. See [Rows](#rows) and
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends). The line rule
 of mermaid.js removes the last `;` of a line that holds `style` or `classDef`, a
 later `:`, a `#` after that with no whitespace between them, and a later `;`
@@ -2215,22 +2217,29 @@ block/colors/color-directive-in-url-name-kept]
 mermaid.js takes the whitespace at the ends of each value off, also a U+2028, a
 U+2029, a no-break space, or another wide space, so a color that only such
 whitespace follows up to a `,` or the end of the style is printed in lower case
-too (`fill:#F00`, U+2028, and `,stroke:#ABC`). Where a `;` follows such a
-character, mermaid.js keeps both in the value, and the color stays as written. A
-color after a U+2028 or U+2029 that the formatter leaves out at the start of a
-style of a `classDef` is printed in lower case too (`fill:red,`, U+2028, and
-`#ABC`).
+too (`fill:#F00`, U+2028, and `,stroke:#ABC`). Where the line rule does not drop
+a `;` that follows such a character, as it never does after a U+2028 or U+2029,
+mermaid.js keeps both in the value, and the color stays as written (`fill:#F00`,
+U+2028, and `;`). A color after a U+2028 or U+2029 that the formatter leaves out
+at the start of a style of a `classDef` is printed in lower case too
+(`fill:red,`, U+2028, and `#ABC`).
 
 [test: block: color-before-a-ls-and-a-comma-in-a-style] [test: block:
 color-before-a-no-break-space-and-a-comma-in-a-style] [test: block:
-color-before-a-no-break-space-that-a-semicolon-follows-stays] [test: U+2028
-after a comma before a color that starts a style of a block classDef statement]
+color-before-a-no-break-space-that-a-semicolon-follows-stays] [test: block:
+color-before-a-ls-and-a-semicolon-in-a-style-stays] [test: block:
+color-before-an-ignored-semicolon-and-a-ls] [test: block:
+color-before-a-no-break-space-and-a-semicolon-in-a-style] [test: U+2028 after a
+comma before a color that starts a style of a block classDef statement]
 
-A color keeps its case where a selector in the settings compares by value an
-attribute that it can go into (see
+A color keeps its case where a selector in the settings, or one that a
+`classDef` writes after a `}`, compares by value an attribute that it can go
+into (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
-[fixture: colors/colors-kept-where-css-reads-fill]
+[fixture: colors/colors-kept-where-css-reads-fill] [fixture:
+colors/color-kept-where-a-class-definition-writes-a-selector] [fixture:
+colors/color-kept-where-a-class-definition-nests-a-selector]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/block/colors/colors-in-lower-case-input.mmd)):

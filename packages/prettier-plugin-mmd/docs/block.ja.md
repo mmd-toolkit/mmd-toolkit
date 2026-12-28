@@ -1957,9 +1957,12 @@ U+2029）だけが、`,` かスタイルの終わりとの間にある色で、
 それ以外では、色の後の最初の文字が決めます（`fill:#F00`、空白、垂直タブ、
 `x;` は `#f00` になり、`fill:#F00`、垂直タブ、空白、
 `x;` は `#F00` のままです）。
-行の規則が無視する `;` が接する色（`#ABC;`）と、空白、タブ、
-フォームフィード以外の文字がその `;` から離す色も書かれたまま残し、空白、タブ、
-フォームフィードが `;` から離す色は小文字にします（`#abc ;`）。
+そうした文では、値に残る `;` が接する色（`#ABC;`）と、空白、タブ、
+フォームフィード以外の文字がその `;` から離す色は、書かれたまま残します。
+空白、タブ、フォームフィードがその `;` から離す色は小文字にします（`#abc ;`）。
+行の規則が無視する `;` は値の一部ではないので、色を残しません。
+`style A fill:#ABC;`、U+2028、`%% c`、改行、`,x:a;b;` は、
+1 行目の色を `#abc;` と印字します。
 [行](#行)と
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
 mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、その後の、
@@ -2346,21 +2349,29 @@ mermaid.js は、それぞれの値の両端の空白を取り除きます。
 U+2028、U+2029、ノーブレークスペースなどの幅のある空白も取り除くので、
 そうした空白だけを挟んで `,` かスタイルの終わりが続く色も、
 小文字にします（`fill:#F00`、U+2028、`,stroke:#ABC`）。
-そうした文字の後ろに `;` が続くときは、mermaid.js が両方を値に残すので、
-色は書かれたままです。
-`classDef` のスタイルの先頭の U+2028・U+2029 は整形で取り除くので、
-その後の色も小文字にします（`fill:red,`、U+2028、`#ABC`）。
+そうした文字の後ろに、行の規則が取り除かない `;` があれば、
+色は書かれたままです（`fill:#F00`、U+2028、`;`）。
+mermaid.js が、その文字と `;` の両方を値に残すからです。
+U+2028 と U+2029 の後ろの `;` は、行の規則が取り除くことはありません。
+`classDef` のスタイルの先頭にあって整形で取り除く U+2028・U+2029 の後の色も、
+小文字にします（`fill:red,`、U+2028、`#ABC`）。
 
 [test: block: color-before-a-ls-and-a-comma-in-a-style]
 [test: block: color-before-a-no-break-space-and-a-comma-in-a-style]
 [test: block: color-before-a-no-break-space-that-a-semicolon-follows-stays]
+[test: block: color-before-a-ls-and-a-semicolon-in-a-style-stays]
+[test: block: color-before-an-ignored-semicolon-and-a-ls]
+[test: block: color-before-a-no-break-space-and-a-semicolon-in-a-style]
 [test: U+2028 after a comma before a color that starts a style of a block classDef statement]
 
-設定のセレクターが、色が入りうる属性の値を比べるときは、
+設定のセレクターか、`classDef` が `}` の後に書くセレクターが、
+色が入りうる属性の値を比べるときは、
 その色の大文字小文字を保ちます（詳しくは
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
 
 [fixture: colors/colors-kept-where-css-reads-fill]
+[fixture: colors/color-kept-where-a-class-definition-writes-a-selector]
+[fixture: colors/color-kept-where-a-class-definition-nests-a-selector]
 
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/block/colors/colors-in-lower-case-input.mmd)):

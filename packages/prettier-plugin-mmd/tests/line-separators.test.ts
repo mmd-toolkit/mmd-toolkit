@@ -11660,6 +11660,21 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill: #f00\u00a0, stroke: #abc\n",
   ],
   [
+    "block: color-before-a-ls-and-a-semicolon-in-a-style-stays",
+    "block-beta\na\nstyle a fill:#F00\u2028;\n",
+    "block-beta\n  a\n  style a fill:#F00\u2028;\n",
+  ],
+  [
+    "block: color-before-an-ignored-semicolon-and-a-ls",
+    "block-beta\na\nstyle a fill:#ABC;\u2028%% c\n,x:a;b,y:c;\n",
+    "block-beta\n  a\n  style a fill:#abc;\u2028%% c\n,x:a;b,y:c;\n",
+  ],
+  [
+    "block: color-before-a-no-break-space-and-a-semicolon-in-a-style",
+    "block-beta\na\nstyle a fill:#F00\u00a0;\n",
+    "block-beta\n  a\n  style a fill: #f00\n",
+  ],
+  [
     "block: color-before-a-no-break-space-that-a-semicolon-follows-stays",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
     "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#ABC\u00a0;\n",
