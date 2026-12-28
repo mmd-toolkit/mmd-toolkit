@@ -2484,7 +2484,6 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [ER](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)                | `erDiagram\nsubgraph S\naccDescr {a\nb}\nA\nend\nsubgraph T\naccDescr {a\n  b}\nB\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `erDiagram\n  subgraph S\n    accDescr {a\n      b}\n    A\n  end\n  subgraph T\n    accDescr {a\n      b}\n    B\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [agentflow](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)         | `agentflow-beta TB\nflow S\naccDescr {a\nb}\nX\nend\nflow T\naccDescr {a\n  b}\nY\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `agentflow-beta TB\n  flow S\n    accDescr {a\n      b}\n    X\n  end\n  flow T\n    accDescr {a\n      b}\n    Y\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 12.0.0 と 12.3.0                        | 同じに描く                                                                                                                             |
 | [agentflow](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)         | `agentflow-beta TB\nflow F\naccDescr: a   b\nX\nend\nglobal\naccDescr: a b\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `agentflow-beta TB\n  flow F\n    accDescr: a b\n    X\n  end\n  global\n    accDescr: a b\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 12.0.0 と 12.3.0                        | 同じに描く                                                                                                                             |
-| [flowchart](./printed-form.ja.md#1-記号の横の空白)                             | `flowchart LR\nA\nclick A call f(x\n  y\n    )\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `flowchart LR\nA\nclick A call f(x\n    y\n  )\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [flowchart](./compatibility.ja.md#ヘッダーの名前)                              | `graph LR\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `flowchart LR\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                              | `flowchart LR\n  A\n  style A fill:red/* a   b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `flowchart LR\n  A\n  style A fill:red/* a b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS が読まないコメントの中だけ                                                                               |
 | [flowchart](./compatibility.ja.md#説明ブロックの行末の空白)                    | `flowchart TD\naccDescr {\nx  \n  \ny  \n}\nA\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `flowchart TD\naccDescr {\nx\n\ny\n}\nA\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
@@ -13574,10 +13573,97 @@ flowchart、swimlane、agentflow、class、Gantt の図の `click` の呼び出�
 `f(x,,y)` は `f(x, , y)`、`f(,x)` は `f(, x)`、`f(x, )` は `f(x,)` になります。
 これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が定める形で、
 Prettier は JavaScript の配列 `[x,,y]` を `[x, , y]` と印字します。
-改行、コメント、ディレクティブを含む引数は、書かれたままにします。
-`f(style:#x, ;,y)` のように、
-mermaid.js が空白しか読まない部分（下の行の決まりが `;`
-を読まない）を含む引数も、同じです。
+引数の先頭と末尾の改行は、そこの空白とタブと一緒につなぎます。
+`call f(`、改行、`"x",`、改行、`"y"`、改行、
+`)` は `call f("x", "y")` と印字します。
+引数の内側の改行は、関数がそれを受け取るので残します。
+2 つの引数の間か括弧の横にあるコメント行と、行を 1 つ占めるディレクティブは、
+行を分けたまま文より 1 段深く置き、その後で行頭に来る `)` は、
+規則 1 が括弧を閉じる行に与えるとおり、文の段に置きます。
+そこにあると言えるのは、その行と横の `,` や括弧の間に、空白、タブ、改行、
+コメント、ディレクティブしかない場合です。
+コメントやディレクティブがそれ以外の所にある引数は、書かれたままにします。
+引数の内側、同じ行にほかのテキストがある所、
+横の `,` や括弧との間にほかの空白文字がある所です。
+ほかの空白文字には、mermaid.js が引数から取り除く U+00A0 などがあります。
+
+[fixture: flowchart/whitespace-between-tokens/second-call-arguments-comment-lines]
+[fixture: flowchart/whitespace-between-tokens/swimlane-second-call-arguments-comment-lines]
+[fixture: agentflow/click-statements/second-call-arguments-directive-lines]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-line-separators]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-directive-line-separators]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-inside-kept]
+[fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-inside-kept]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-after-unsplit-comma-kept]
+[fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-after-unsplit-comma-kept]
+[fixture: class/whitespace-between-tokens/callback-arguments-comment-inside-kept]
+[fixture: gantt/click-statements/call-arguments-comment-inside-kept]
+[test: U+00A0 between a comma and a comment line of a flowchart call]
+[test: U+00A0 between a parenthesis and a comment line of a flowchart call]
+[test: U+00A0 between a comma and a comment line of a Gantt call]
+
+下の一覧の場合も、引数は書かれたままにします。
+ただし、2 つの引数の間のコメント行やディレクティブの行は、この場合も字下げし、
+その次の行も字下げします。
+次の行の先頭の空白は、どの引数にも含まれないからです。
+
+- `f(style:#x, ;,y)` のように、
+  mermaid.js が空白しか読まない部分（下の行の決まりが `;`
+  を読まない）を含む引数。
+
+  [fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
+  [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
+  [fixture: class/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
+  [fixture: gantt/click-statements/call-arguments-comment-lines-line-rule-kept]
+  [fixture: agentflow/click-statements/callback-arguments-comment-lines-line-rule-kept]
+
+- `f(style:#a,`、改行、`b;)` のように、
+  つないだ行の別の `;` を行の規則が無視するようになる複数行の引数。
+
+  [fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
+  [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
+  [fixture: class/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
+  [fixture: gantt/click-statements/call-arguments-comment-lines-line-rule-kept]
+  [fixture: agentflow/click-statements/callback-arguments-comment-lines-line-rule-kept]
+
+- class 図で、つないだ行が `direction` と値を持つことになる複数行の引数。
+  mermaid.js はその行を向きの行として読みます。
+
+  [fixture: class/whitespace-between-tokens/callback-arguments-comment-lines-direction-line-kept]
+  [fixture: class/whitespace-between-tokens/callback-arguments-direction-line-kept]
+
+- U+2028 か U+2029 のある引数。
+  両端の空白も残ります。
+  空白、タブ、改行のどれでもない空白文字は、
+  [テキストの中](./printed-form.ja.md#木が丸ごと持つテキスト)では、
+  書かれたまま印字するからです。
+
+  [test: U+2028 between the arguments of a call that keeps the whitespace at their ends]
+  [test: U+2028 before a comment line between the arguments of a flowchart call]
+  [test: U+2029 between the arguments of a call that keeps the whitespace at their ends]
+  [test: U+2029 before a comment line between the arguments of a flowchart call]
+  [test: U+2028 before a line break between the arguments of a call]
+  [test: U+2028 before a comment line between the arguments of a class call]
+  [test: U+2028 before a comment line between the arguments of a Gantt call]
+  [test: U+2028 before a directive line between the arguments of an agentflow call]
+
+flowchart、swimlane、agentflow の文で、
+引数の後の行に `direction` と値があるものは、
+そのような行がいつもそうであるように、文の全体を書かれたまま印字します。
+コメント行も引数の両端の空白も残ります（詳しくは
+[字下げ](./flowchart.ja.md#字下げ)を参照）。
+Gantt 図には向きの行がないので、`f(x,`、改行、
+`direction TB)` は `f(x, direction TB)` と印字します。
+
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-direction-line-kept]
+[fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-direction-line-kept]
+[fixture: agentflow/click-statements/callback-arguments-direction-line-kept]
+[fixture: gantt/click-statements/call-arguments-over-lines]
+
+agentflow 図では、mermaid.js は括弧の中の `%%` で始まる行を取り除きません。
+その行は引数のテキストで、
+その引数の両端の改行はほかの引数と同じようにつなぐので、`f(a,`、改行、`%% c`、
+改行、`)` は `f(a, %% c)` と印字します。
 引用符の中にも外にも、引数の中にある空白の連なりは残します。
 関数は、その空白を引数の一部として受け取るからです。
 `click A call f("Alpha  Beta")` と `click A call f(a  b)` は、
@@ -13585,10 +13671,6 @@ mermaid.js が空白しか読まない部分（下の行の決まりが `;`
 `click A call f("Alpha Beta")` と `click A call f(a b)` は、
 空白 1 つを含む引数を渡します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録)を参照）。
-引数の中の U+2028 も残します。
-空白、タブ、改行のどれでもない空白文字は、
-[テキストの中](./printed-form.ja.md#木が丸ごと持つテキスト)では、
-書かれたまま印字するからです。
 
 [fixture: flowchart/whitespace-between-tokens/callback-arguments-spaced]
 [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-spaced]
@@ -13611,6 +13693,28 @@ flowchart/whitespace-between-tokens/swimlane-callback-empty-arguments-spaced]
 [fixture: agentflow/click-statements/callback-name-and-argument-tabs-kept]
 [fixture: class/whitespace-between-tokens/callback-name-and-argument-tabs-kept]
 [fixture: gantt/click-statements/call-name-and-argument-tabs-kept]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-over-lines]
+[fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-over-lines]
+[fixture: class/whitespace-between-tokens/callback-arguments-over-lines]
+[fixture: gantt/click-statements/call-arguments-over-lines]
+[fixture: agentflow/click-statements/callback-arguments-over-lines]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-lines]
+[fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines]
+[fixture: class/whitespace-between-tokens/callback-args-comment-line-indented]
+[fixture: class/whitespace-between-tokens/callback-arguments-comment-lines]
+[fixture: gantt/click-statements/callback-args-comment-line-indented]
+[fixture: gantt/click-statements/call-arguments-comment-lines]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-inside-kept]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-after-unsplit-comma-kept]
+[fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-inside-kept]
+[fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-after-unsplit-comma-kept]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-over-lines-line-rule-kept]
+[fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-over-lines-line-rule-kept]
+[fixture: class/whitespace-between-tokens/callback-arguments-over-lines-line-rule-kept]
+[fixture: gantt/click-statements/call-arguments-over-lines-line-rule-kept]
+[fixture: agentflow/click-statements/callback-arguments-over-lines-line-rule-kept]
+[fixture: class/whitespace-between-tokens/callback-arguments-direction-line-kept]
+[fixture: agentflow/click-statements/callback-arguments-percent-lines]
 
 mermaid.js の行の規則（[`;` を含む行](#-を含む行)を参照）は、
 呼び出しの行を読みます。

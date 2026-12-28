@@ -258,8 +258,8 @@ JavaScript のテンプレートリテラルの中のテキストは、書かれ
 複数行にわたる値の行も、mermaid.js がその行の空白を描く所では、
 同じく書かれたまま残る。
 Prettier がテンプレートリテラルの中の行末の空白を残すのと同じである。
-たとえば、複数行に書いた `click` の呼び出しの引数の引用符の中の行がそうで、
-呼ばれる関数は、その行を引数の一部として受け取る。
+たとえば、`click` の呼び出しの引数の内側で始まる行がそうで、
+引用符の中でも外でも、呼ばれる関数はその行を引数の一部として受け取る。
 mermaid.js がその行の空白を Db に持っても、それがなくても同じに描く所では、
 その行は、そのようなテキストではない。
 state 図のノートの本文の 2 行目以降がそうである。
@@ -272,24 +272,17 @@ eventmodeling の `data` と `note` のブロックの本文の空でない行�
 [Data blocks](./eventmodeling.ja.md#data-blocks) が描画を変えないとする所で、
 全体を一緒にずらし、いちばん浅い行をブロックを開く行より 1 段深く置いて、
 ほかの行はその行との深さの差を保つ。
-次の 2 種類の行は、書かれたまま残す。
-複数行に書いた flowchart のラベルの文字列の 2 行目以降と、
-括弧の中に空白以外がある、複数行に書いた `click` の呼び出しの引数のうち、
-引用符の外にある行（`)` の行も含む）である。
-`click` の呼び出しは、字下げによらず同じ引数を受け取る。
-flowchart のラベルの文字列と、
-flowchart の `click` の呼び出しの行の字下げを変えた対を記録していて、
+複数行に書いた flowchart のラベルの文字列の 2 行目以降は、
+字下げを Db に持つので、書かれたまま残す。
+flowchart のラベルの文字列の行の字下げを変えた対を記録していて、
 対象にする版のうち、それを受け付けるものは、
 どれもその対を同じに描く（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-括弧の中が空白だけの呼び出しの行は、これに含まれない。
-Db は、そのような呼び出しに、`f()` と同じく引数を持たせないからである。
 
-[corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
-[fixture: cynefin/hidden-forms/hidden-body-star-interior-moved] [fixture:
-er/directives/unclosed-takes-the-next-word] [test: U+2028 in a directive inside
-a Gantt date format with a run on each side]
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-moved]
+[fixture: er/directives/unclosed-takes-the-next-word]
+[test: U+2028 in a directive inside a Gantt date format with a run on each side]
 
 字下げを変えても mermaid.js が描くものが変わらない行は、
 この行のブロックの中の行で、ブロックの中のどの行とも同じく、
@@ -297,7 +290,10 @@ a Gantt date format with a run on each side]
 そう置くと Db が変わるときは、
 その変化は [確かめ方と、Db を変える整形](#確かめ方とdb-を変える整形)
 の例外の種類に当たる。
-上の 2 種類の行は、そうはせず、書かれたまま残す。
+上の文字列の行は、そうはせず、書かれたまま残す。
+書かれたまま残る `click` の呼び出しの引数も同じである（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
 説明ブロックの `{` と `}` の間の行も、1 段深く置く。
 本文の行は、mermaid.js が字下げなしで読むからである。
 コメント行は、mermaid.js が字下げごと取り除くからである。
@@ -311,7 +307,7 @@ mermaid.js はそのブロックのテキストを 2 行目以降の列ととも
 [subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
 を参照）。
 state 図のノートの本文の 1 行目も、mermaid.js が字下げなしで読むので、そう置く。
-複数行に書いた `click` の呼び出しの引数の間のコメント行も、
+`click` の呼び出しの 2 つの引数の間か括弧の横にあるコメント行も、
 mermaid.js が字下げごと取り除くので、そう置く。
 説明ブロックのテキストの行の間の改行は、mermaid.js が値に残すので、残す。
 その行の間の空行は、表の「空行」の行に従う。
