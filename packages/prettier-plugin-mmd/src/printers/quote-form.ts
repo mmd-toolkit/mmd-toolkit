@@ -389,16 +389,19 @@ function sankeyText(text: string, characters: string): string | undefined {
 
 /**
  * The source or the target of a link of a sankey diagram. Its text may hold
- * `&`, `<`, `>`, `'`, `/`, and `\` besides the characters of a value, which
- * were compared with and without quotes in the two fields.
+ * `-`, `.`, `&`, `<`, `>`, `'`, `/`, and `\`, which were compared with and
+ * without quotes in the two fields.
  */
 function sankeyName(text: string): string | undefined {
   return sankeyText(text, " -.&<>'/\\")
 }
 
-/** The value of a link of a sankey diagram. */
+/**
+ * The value of a link of a sankey diagram. It may hold the characters of a name
+ * and `+`, which `parseFloat` reads in front of a number.
+ */
 function sankeyValueField(text: string): string | undefined {
-  return sankeyText(text, " -.")
+  return sankeyText(text, " -.&<>'/\\+")
 }
 
 /**

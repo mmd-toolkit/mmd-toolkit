@@ -1291,10 +1291,13 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   次の 5 種類のブロックも、括弧を移すと描かれる物か、
   mermaid.js の行の読み方が変わるので、括弧を書かれた位置に残す。
   - eventmodeling 図のブロック。
-    対象にする版はどれも、
-    キーワードと括弧を含めてテキストとして読む（詳しくは
+    対象にする版はどれも、キーワードと括弧を含めてテキストとして読む。
+    括弧と、それに接するテキストの間に改行を入れると、
+    読まれるものが変わる（詳しくは
     [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
     を参照）。
+    波括弧がテキストに接していてもいなくても、
+    書かれていない改行をその横に入れない。
 
     [fixture: eventmodeling/blank-lines/description-block-hidden-then-space]
 
@@ -1510,6 +1513,10 @@ Db を変えても描くものを変えない整形は、例外とする。
 - eventmodeling のブロックの本体の、限られた ASCII の空白の余白の変更と、
   data ブロックの閉じる `}` の後ろの改行。
   [データブロック](./eventmodeling.ja.md#data-blocks) が定める。
+- eventmodeling 図の `accDescr { }` ブロックの中の空白と、
+  行の中で何かに続く `accDescr` 文の前の空白。
+  [Description blocks](./eventmodeling.ja.md#description-blocks) と
+  [Accessibility lines](./eventmodeling.ja.md#accessibility-lines) が定めます。
 - eventmodeling の実体の種類の短い綴りと、2 桁のフレーム番号。
   [Authored spellings](./eventmodeling.ja.md#authored-spellings) が定める。
 - 対象になる state の note の段落の、余白の変更。

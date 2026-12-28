@@ -14,6 +14,7 @@ import {
   eventmodelingDbForFormattingComparison,
   eventmodelingEmbeddedForFormattingComparison,
 } from "./eventmodeling-data-margins.ts"
+import { eventmodelingDescriptionDbForFormattingComparison } from "./eventmodeling-description-spaces.ts"
 
 interface MarkdownCase {
   readonly name: string
@@ -68,9 +69,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "eventmodeling Markdown: zero",
     input: "```mermaid\neventmodeling  accDescr: Zero\ntf 80evt Zero\n```\n",
-    output: "```mermaid\neventmodeling  accDescr: Zero\ntf 80 evt Zero\n```\n",
+    output: "```mermaid\neventmodeling accDescr: Zero\ntf 80 evt Zero\n```\n",
     payloadInput: "eventmodeling  accDescr: Zero\ntf 80evt Zero",
-    payloadOutput: "eventmodeling  accDescr: Zero\ntf 80 evt Zero\n",
+    payloadOutput: "eventmodeling accDescr: Zero\ntf 80 evt Zero\n",
     options: {
       tabWidth: 0,
     },
@@ -187,9 +188,12 @@ describe("eventmodeling in Markdown", () => {
     ).toBeNull()
     const dbBefore = dbOfText(fixture.payloadInput, embedded)
     expect(
-      eventmodelingDbForFormattingComparison(
+      eventmodelingDescriptionDbForFormattingComparison(
         dbBefore,
-        dbOfText(fixture.payloadOutput, embedded),
+        eventmodelingDbForFormattingComparison(
+          dbBefore,
+          dbOfText(fixture.payloadOutput, embedded),
+        ),
       ),
     ).toEqual(dbBefore)
     const writtenBefore = writtenEmbeddedTexts(fixture.payloadInput)
