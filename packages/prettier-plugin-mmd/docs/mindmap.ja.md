@@ -24,14 +24,37 @@ fixture の置き方と確かめ方は、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-根にはこの設定の段を使い、ほかのノードは根との書かれた文字数の差を保ちます。
+根にはこの設定の段を使います。
+自身も兄弟も下にノードを持たないノードは、親より 1 段深く置きます。
+ほかのノードは、根との書かれた文字数の差を保ちます。
 
 [fixture: mindmap/indentation/tab-width-0]
 [fixture: mindmap/indentation/tab-width-0-kept]
 [fixture: mindmap/indentation/tab-width-0-leading-directive]
 [fixture: mindmap/indentation/tab-width-0-use-tabs]
 
-印字は、どの段の幅も書かれたまま残します。
+あるノードのどの子も下にノードを持たないとき、印字はその子たちを、
+ノードより 1 段深く置きます。
+子への線の太さは、子ではなくそのノードの字下げで決まります。
+mermaid.js の
+[`generateEdges`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts#L310-L346)
+がそうします。
+対象の全版は、2 つの形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+そこで、ブロックの中の行と同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が 1 段を与えます。
+子は全部まとめて動かします。
+1 つだけ動かすと、次のノードの親が変わりうるからです。
+ディレクティブで始まる行の子が 1 つでもあれば、どの子も幅を保ちます。
+その字下げは、ディレクティブの後の空白も数えるためです。
+
+[fixture: indentation/leaf-children-at-one-level]
+[fixture: indentation/leaf-beside-a-directive-kept] [test:
+mindmap: a child of a root after a directive, on a line of its own after U+2028]
+
+ほかの段の幅は、書かれたまま残します。
 子を持つノードより上の段の幅を変えると、
 数える版のうちいくつかは違う絵を描きます。
 そのノードから子への線を、そのノードの字下げで決まる太さで描くためです。
@@ -48,7 +71,8 @@ fixture の置き方と確かめ方は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、根の段を与えます。
 ヘッダーは閉じる行のないブロックを開き、その中の行は 1 段深く立ちます。
 Prettier がブロックの中の行を印字する形です。
-ほかのノードは、根より書かれた文字数だけ深く置くので、level は変わりません。
+段の幅を残すノードは、根より書かれた文字数だけ深く置くので、
+level は変わりません。
 それ以上に、入力に書かれた字下げは残しません。
 
 [fixture: indentation/root-shifted-to-one-level]
@@ -106,9 +130,9 @@ mindmap
       On effectiveness<br/>and features
       On Automatic creation
         Uses
-            Creative techniques
-            Strategic planning
-            Argument mapping
+          Creative techniques
+          Strategic planning
+          Argument mapping
     Tools
       Pen and paper
       Mermaid
@@ -132,7 +156,7 @@ mindmap
 mindmap
   root((mindmap))
       Origins
-         Long history
+        Long history
       Research
 ```
 
@@ -153,7 +177,7 @@ mindmap
 mindmap
     root
       a
-        b
+          b
 ```
 
 ### ヘッダーの行の根
@@ -263,7 +287,7 @@ mindmap((x))
 ```mmd
 mindmap
   ((x))
-   a
+    a
 ```
 
 ### 飾り行
@@ -357,10 +381,10 @@ mindmap
 ```mmd
 mindmap
   root
-      a
-      ::icon(fa fa-book)
-      :::big
-      b
+    a
+    ::icon(fa fa-book)
+    :::big
+    b
 ```
 
 入力
@@ -639,9 +663,15 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 [fixture: quotes/dash-closer-after-a-directive-kept]
 [fixture: quotes/dash-opener-string-unquoted]
 
-閉じたディレクティブを含むノードのテキストは、引用符を保ちます。
+閉じたディレクティブを含むテキストも、ほかのテキストと同じく引用符を外します。
+`a["x%%{init: {}}%%y"]` は `a[x%%{init: {}}%%y]` と印字します。
+mermaid.js はディレクティブを取り除いてからテキストを読むので、
+上の条件はディレクティブを除いたテキストに当てはめ、
+ディレクティブは書かれた位置に残します。
+``"%%{init: {}}%%`x`"`` のように、
+除くと markdown 文字列になるテキストは引用符を保ちます。
 
-[fixture: directives/inside-a-text]
+[fixture: directives/inside-a-text] [fixture: directives/texts-that-need-quotes]
 
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/mindmap/quotes/labels-without-quotes-input.mmd)):
@@ -676,14 +706,32 @@ mindmap
 ### 複数行のテキスト
 
 形のテキスト、文字列、markdown 文字列、アイコンは、複数行にまたがれます。
-対象の全版は、形のテキストの改行を空白にすると違う描き方をします。
-後の行の行頭の空白は字下げではなくテキストの一部なので、
-行は書かれたまま印字します。
+テキストの行は書かれたまま印字します。
+対象の全版は、テキストの中の改行を空白とは違う描き方をし、
+後の行の行頭の空白は字下げではなくテキストの一部です。
+長いテキストは端の空白も描くので、端の改行も空白にしません。
 その下のノードは、上の規則のとおり段の幅を保ちます。
+
+アイコンの行は、語を空白 1 つで区切った 1 行にします。
+`::icon(x`、改行、`y)` は `::icon(x y)` と印字します。
+語はクラスの並びとして読まれるので、改行は空白 1 つと同じに描かれ、
+1 行の中の連なりと同じく、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+語の間に空白 1 つを与えます（[アイコンとクラス](#アイコンとクラス) を参照）。
+`%%` を持つアイコンは、その行がアイコンのクラスになるので残します。
+U+2028 か U+2029 を持つアイコンと、図の CSS が `class` 属性を読めて、
+版がアイコンをそこに書く場合も残します。
+行をつなぐと mermaid.js が無視する `;` が変わるアイコンと（`::icon(style:#x`、
+改行、`;y)` がそうです）、
+`)` の後にコメントやディレクティブがあるアイコンも残します。
+詳しくは、
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照してください。
 
 [fixture: multi-line-texts/shape-text] [fixture: multi-line-texts/string]
 [fixture: multi-line-texts/markdown-string] [fixture: multi-line-texts/icon]
-[fixture: multi-line-texts/rest-of-the-tree-shifted]
+[fixture: multi-line-texts/rest-of-the-tree-shifted] [fixture:
+multi-line-texts/icon-semicolon-kept] [fixture:
+multi-line-texts/icon-uppercase-keyword]
 
 入力
 ([multi-line-texts/shape-text-input.mmd](../tests/fixtures/mindmap/multi-line-texts/shape-text-input.mmd)):
@@ -725,7 +773,7 @@ mindmap
 mindmap
   root[x
   y]
-      a[p
+    a[p
    q]
 ```
 

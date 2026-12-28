@@ -36,6 +36,7 @@ import {
 } from "./kanban-text-margins.ts"
 import {
   mindmapDbForFormattingComparison,
+  mindmapLeafLevelDbForFormattingComparison,
   mindmapTextDiagramTypes,
 } from "./mindmap-text-margins.ts"
 import {
@@ -254,6 +255,11 @@ function restoreDifferences(
     restored(
       "compatibility.md#mindmap-texts-that-are-drawn-the-same",
       mindmapDbForFormattingComparison(before, compared),
+    )
+  if (mindmapTextDiagramTypes.has(type))
+    restored(
+      "mindmap.md#indentation",
+      mindmapLeafLevelDbForFormattingComparison(before, compared),
     )
   if (kanbanTextDiagramTypes.has(type))
     restored(

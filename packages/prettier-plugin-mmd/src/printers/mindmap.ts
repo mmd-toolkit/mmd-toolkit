@@ -26,15 +26,16 @@ import { findTokenStartingAt, findTriviaBetween } from "./source.ts"
  * Prints the body of a mindmap and the nodes below it, to the end of the text
  * (docs/mindmap.md).
  *
- * The indentation of a node is the level of the node in the Db, so the width
- * of a step between a node and its children is kept as written, in
- * characters. The root stands one level deeper than the header, as the
- * statements of every diagram type do, and each other line stands as many
- * characters deeper than the root as it was written; the characters are those
- * of the options, a space or a tab. An icon or a class line stands at the
- * column of its node. The tree nests the nodes, but the lines are printed in
- * source order, one after the other, so comments, directives, and empty lines
- * between them are handled as in any block (see `printBlock`).
+ * The indentation of a node is the level of the node in the Db, so the width of
+ * a step between a node and its children is kept as written, in characters, but
+ * for children that have no node below them (see `findIndentationSteps`). The
+ * root stands one level deeper than the header, as the statements of every
+ * diagram type do, and each other line stands as many characters deeper than
+ * the root as it was written; the characters are those of the options, a space
+ * or a tab. An icon or a class line stands at the column of its node. The tree
+ * nests the nodes, but the lines are printed in source order, one after the
+ * other, so comments, directives, and empty lines between them are handled as
+ * in any block (see `printBlock`).
  */
 export function printMindmap(
   path: AstPath<MermaidAst>,
@@ -130,7 +131,11 @@ function lineBlockRules(
   options: ParserOptions<MermaidAst>,
   diagram: MindmapDiagram,
 ): BlockRules<MindmapLine> {
-  const steps = findIndentationSteps(diagram)
+  const steps = findIndentationSteps(
+    source,
+    diagram,
+    significantIndentationOf(options, 1).length,
+  )
   const character = options.useTabs ? "\t" : " "
   const rootWidth = significantIndentationOf(options, 1).length
   // The shared block already supplies Prettier's configured indentation.

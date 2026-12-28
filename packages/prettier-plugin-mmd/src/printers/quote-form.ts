@@ -2569,7 +2569,8 @@ function respell(
       const read =
         (node.type.startsWith("Requirement") ||
           node.type.startsWith("Quadrant") ||
-          node.type === "KanbanShape") &&
+          node.type === "KanbanShape" ||
+          node.type === "MindmapShape") &&
         closing >= 1
           ? withoutClosedDirectives(source, start + 1, start + closing)
           : inner
@@ -2647,9 +2648,14 @@ function respell(
   const lineEnd = lineEndOf(source, textEnd)
   const next = skipBlanksAndRemoved(source, textEnd, lineEnd)
   const after = next < lineEnd ? source.text[next] : undefined
-  // The brackets of a shape of a board bound its text, so no gap of the line
-  // stands at its ends, and the directives stay as written.
-  if (holdsDirective && printed !== undefined && node.type !== "KanbanShape") {
+  // The brackets of a shape of a board or of a mind map bound its text, so no
+  // gap of the line stands at its ends, and the directives stay as written.
+  if (
+    holdsDirective &&
+    printed !== undefined &&
+    node.type !== "KanbanShape" &&
+    node.type !== "MindmapShape"
+  ) {
     printed = directiveTextWithoutQuotes(
       source,
       node,

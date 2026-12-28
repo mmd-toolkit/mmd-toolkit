@@ -22,18 +22,35 @@ with `tabWidth: 0`; `useTabs` still supplies a tab. With no character for a
 level, a node stands at the column of the root, and every version that counts
 rejects the text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
-there can be only one root. The root uses this configured level; each other node
-keeps its written character difference from the root.
+there can be only one root. The root uses this configured level. A node whose
+siblings and itself have no node below them stands one level below its parent;
+each other node keeps its written character difference from the root.
 
 [fixture: mindmap/indentation/tab-width-0] [fixture:
 mindmap/indentation/tab-width-0-kept] [fixture:
 mindmap/indentation/tab-width-0-leading-directive] [fixture:
 mindmap/indentation/tab-width-0-use-tabs]
 
-The printer keeps the width of every step as written. Above a node that has
-children, another width draws differently in some of the versions that count,
-which draw the line from that node to a child as thick as its indentation sets
-(see
+Where no child of a node has a node below it, the printer puts these children
+one level below the node. The line to a child is as thick as the indentation of
+the node sets, not as that of the child
+([`generateEdges`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts#L310-L346)),
+and every version that counts draws the two forms the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives them one
+level, as for the lines inside a block. All of them move together, since one
+moved alone can change which node is the parent of the next. They keep their
+widths where one of them stands on a line that starts with a directive, whose
+indentation counts the whitespace after the directive.
+
+[fixture: indentation/leaf-children-at-one-level] [fixture:
+indentation/leaf-beside-a-directive-kept] [test: mindmap: a child of a root
+after a directive, on a line of its own after U+2028]
+
+The printer keeps the width of every other step as written. Above a node that
+has children, another width draws differently in some of the versions that
+count, which draw the line from that node to a child as thick as its indentation
+sets (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: indentation/step-widths-kept] [fixture:
@@ -42,11 +59,12 @@ indentation/siblings-after-deeper-nodes]
 
 The indentation of the root is no part of the Db. The root stands one level
 deeper than the header, as the statements of every diagram type do, and each
-other node stands as many characters deeper than the root as it was written, so
-no level changes. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the level of the root: the header opens a block with no closing line, and
-a line inside a block stands one level deeper, as Prettier prints the lines
-inside a block. The indentation written in the input is not kept beyond that.
+other node whose step is kept stands as many characters deeper than the root as
+it was written, so its level does not change.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
+the root: the header opens a block with no closing line, and a line inside a
+block stands one level deeper, as Prettier prints the lines inside a block. The
+indentation written in the input is not kept beyond that.
 
 [fixture: indentation/root-shifted-to-one-level] [fixture:
 indentation/root-at-the-first-column] [fixture:
@@ -104,9 +122,9 @@ mindmap
       On effectiveness<br/>and features
       On Automatic creation
         Uses
-            Creative techniques
-            Strategic planning
-            Argument mapping
+          Creative techniques
+          Strategic planning
+          Argument mapping
     Tools
       Pen and paper
       Mermaid
@@ -130,7 +148,7 @@ Output
 mindmap
   root((mindmap))
       Origins
-         Long history
+        Long history
       Research
 ```
 
@@ -151,7 +169,7 @@ Output
 mindmap
     root
       a
-        b
+          b
 ```
 
 ### Root on header line
@@ -262,7 +280,7 @@ Output
 ```mmd
 mindmap
   ((x))
-   a
+    a
 ```
 
 ### Decorations
@@ -354,10 +372,10 @@ Output
 ```mmd
 mindmap
   root
-      a
-      ::icon(fa fa-book)
-      :::big
-      b
+    a
+    ::icon(fa fa-book)
+    :::big
+    b
 ```
 
 Input
@@ -616,9 +634,13 @@ quotes/labels-that-need-quotes] [fixture:
 quotes/dash-closer-after-a-directive-kept] [fixture:
 quotes/dash-opener-string-unquoted]
 
-The text of a node keeps its quotes where it holds a closed directive.
+A text that holds a closed directive loses its quotes as other texts do:
+`a["x%%{init: {}}%%y"]` is printed `a[x%%{init: {}}%%y]`. mermaid.js removes the
+directives before it reads the text, so the conditions above are those of the
+text without them, and the directives stay where they are written. A text that
+is a markdown string without them, as ``"%%{init: {}}%%`x`"``, keeps the quotes.
 
-[fixture: directives/inside-a-text]
+[fixture: directives/inside-a-text] [fixture: directives/texts-that-need-quotes]
 
 Input
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/mindmap/quotes/labels-without-quotes-input.mmd)):
@@ -652,15 +674,31 @@ mindmap
 
 ### Multi-line texts
 
-A shape text, a string, a markdown string, and an icon may go over lines. Every
-version that counts draws a shape text otherwise with a space in place of its
-line break, and the whitespace at the start of the later lines is part of the
-text, not an indentation, so the lines are printed as written, and the nodes
-below keep their steps as the rules above say.
+A shape text, a string, a markdown string, and an icon may go over lines. The
+lines of a text are printed as written: every version that counts draws a line
+break inside it otherwise than a space, the whitespace at the start of the later
+lines is part of the text, not an indentation, and a long text draws a space at
+its ends, so a line break there is not made one either. The nodes below keep
+their steps as the rules above say.
+
+The lines of an icon are printed as one line, its words one space apart, as
+`::icon(x`, a line break, and `y)` print `::icon(x y)`: the words are read as a
+list of classes, so a line break draws as one space does, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between two words, as for the runs of one line (see
+[Icons and classes](#icons-and-classes)). An icon stays as written where it
+holds `%%`, whose line would become classes of the icon, U+2028, or U+2029,
+where joining the lines would change which `;` mermaid.js ignores
+(`::icon(style:#x`, a line break, and `;y)`), where a comment or a directive
+follows its `)`, and where the CSS of the diagram can read the `class` attribute
+in a version that writes the icon there (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
 
 [fixture: multi-line-texts/shape-text] [fixture: multi-line-texts/string]
 [fixture: multi-line-texts/markdown-string] [fixture: multi-line-texts/icon]
-[fixture: multi-line-texts/rest-of-the-tree-shifted]
+[fixture: multi-line-texts/rest-of-the-tree-shifted] [fixture:
+multi-line-texts/icon-semicolon-kept] [fixture:
+multi-line-texts/icon-uppercase-keyword]
 
 Input
 ([multi-line-texts/shape-text-input.mmd](../tests/fixtures/mindmap/multi-line-texts/shape-text-input.mmd)):
@@ -702,7 +740,7 @@ Output
 mindmap
   root[x
   y]
-      a[p
+    a[p
    q]
 ```
 
