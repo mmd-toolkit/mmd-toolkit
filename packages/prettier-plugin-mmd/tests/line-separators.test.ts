@@ -7069,7 +7069,7 @@ const ganttLineSeparatorExamples: readonly (readonly [
   [
     "U+2029 and spaces at the end of a date format",
     "gantt\ndateFormat X  \u2029  \n",
-    "gantt\n  dateFormat X  \u2029\n",
+    "gantt\n  dateFormat X\n",
   ],
   [
     "U+2028 inside a Gantt date format with a run on each side",

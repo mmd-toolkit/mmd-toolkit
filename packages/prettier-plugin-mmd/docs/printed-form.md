@@ -1328,16 +1328,17 @@ are:
   [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same);
 - the spaces and tabs at the start and at the end of a title, of the date format
   and the axis format of a Gantt chart, and of its today marker unless it is
-  `off` or blank, and of a description of a C4 diagram, and at the end of a
-  period and of an event of a timeline, of the second description of an alias of
-  a state diagram, of the name of a task of a Gantt chart, and of the
-  description of a task of a user journey, which is the spaces and tabs before
-  its first colon, and the whitespace of the specification (a no-break space and
-  U+3000 among it) at the end of the title of the Langium types and of a
-  quadrant chart, and at its start but for a U+2028 and a U+2029 that a
-  directive and then text follow in a quadrant chart, and the spaces that follow
-  the directives at the start of an event of a timeline and of the description
-  of an `accDescr:` line of an eventmodeling diagram, defined in
+  `off` or blank, and of a description of a C4 diagram, the U+2028 and U+2029 at
+  the end of the date format of a Gantt chart, and at the end of a period and of
+  an event of a timeline, of the second description of an alias of a state
+  diagram, of the name of a task of a Gantt chart, and of the description of a
+  task of a user journey, which is the spaces and tabs before its first colon,
+  and the whitespace of the specification (a no-break space and U+3000 among it)
+  at the end of the title of the Langium types and of a quadrant chart, and at
+  its start but for a U+2028 and a U+2029 that a directive and then text follow
+  in a quadrant chart, and the spaces that follow the directives at the start of
+  an event of a timeline and of the description of an `accDescr:` line of an
+  eventmodeling diagram, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 - the spaces and tabs at the end of the lines of a description block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);

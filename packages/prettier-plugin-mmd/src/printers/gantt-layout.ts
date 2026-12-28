@@ -313,7 +313,12 @@ export function layoutGanttStatement(
     atoms,
     text === null ? null : [text.range[0], Math.min(text.range[1], textEnd)],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
-    undefined,
+    // A U+2028 or U+2029 at the end of a date format draws nothing, unlike one
+    // at the end of a title or an axis format (docs/gantt.md, Line
+    // separators).
+    statement.type === "GanttDateFormatStatement" && isAtLineEnd(source, end)
+      ? isSpaceOrLineSeparator
+      : undefined,
     statement.type !== "GanttDateFormatStatement" &&
       statement.type !== "GanttTodayMarkerStatement",
   )
@@ -352,6 +357,11 @@ export function layoutGanttStatement(
         ? findGapsBesideLeftOutCommas(source, atoms)
         : undefined,
   }
+}
+
+/** Whether a character is left out at the end of a date format. */
+function isSpaceOrLineSeparator(character: string): boolean {
+  return isSpaceOrTab(character) || isLineSeparator(character)
 }
 
 /**
