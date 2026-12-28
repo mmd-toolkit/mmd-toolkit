@@ -11,6 +11,11 @@ import {
   printDiagramBlock,
 } from "./blocks.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
+import {
+  findSeparatorBeforeLastComment,
+  lineEndOf,
+  lineStartOf,
+} from "./kept-lines.ts"
 import type { BlockUnit } from "./block-layout.ts"
 import {
   findBlockPrintedEnd,
@@ -165,5 +170,19 @@ function blockRules(source: Source): BlockRules<BlockUnit> {
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
+    diagramLineEnd: (offset) => findEndBeforeLastComment(source, offset),
   }
+}
+
+/**
+ * Where a line that holds no `;` ends for what it keeps together: before the
+ * U+2028 or U+2029 that starts a comment line that no statement follows
+ * (docs/block.md, Line separators).
+ */
+function findEndBeforeLastComment(source: Source, offset: number): number {
+  const separator = findSeparatorBeforeLastComment(source, offset)
+  return separator === undefined ||
+    source.text.slice(lineStartOf(source, offset), separator).includes(";")
+    ? lineEndOf(source, offset)
+    : separator
 }

@@ -1035,6 +1035,11 @@
   an editor does not show it. It still stays before an arrow and where a space
   could change the drawing.
 
+  > **NOTE:**\
+  > Overturned in the next release: before a comment line that no
+  > statement follows, the character also goes away after `%%` text in a `block`
+  > diagram and at the end of an `ishikawa` node.
+
 - [#660](https://github.com/mmd-toolkit/mmd-toolkit/pull/660) [`b260604`](https://github.com/mmd-toolkit/mmd-toolkit/commit/b260604e6c417edebe4f18ff8cc1c60ebadb2b58) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print more names, titles, and labels in one form, with or without quotes:
   `subgraph "a-"` becomes `subgraph a-`, `A[a/b]` in an `agentflow` diagram
   becomes `A["a/b"]`, a `quadrantChart` text `"A_B"` becomes `A_B`, and a Wardley
