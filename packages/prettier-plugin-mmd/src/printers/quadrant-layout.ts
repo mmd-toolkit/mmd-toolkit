@@ -105,9 +105,11 @@ export function layoutQuadrantStatement(
       ? statement.styles.map((style) => style.range[0])
       : [],
   )
-  const styledAtoms = atoms.map((atom) =>
-    styleStarts.has(atom.start) ? formatStyleAtom(source, atom) : atom,
-  )
+  const words = wordRanges(statement)
+  const styledAtoms = atoms.map((atom) => {
+    if (styleStarts.has(atom.start)) return formatStyleAtom(source, atom)
+    return words.has(atom.start) ? formatWordsAtom(source, atom) : atom
+  })
   return {
     atoms: keepFirstGapLineTails(source, styledAtoms, (from, to) =>
       gapKeepsLineBreak(source, keptBreaks, from, to),
@@ -116,6 +118,63 @@ export function layoutQuadrantStatement(
     outdented: new Set(),
     lineBreaks: "joined",
   }
+}
+
+/** The starts of the texts and the names of a statement. */
+function wordRanges(statement: QuadrantStatement): ReadonlySet<number> {
+  switch (statement.type) {
+    case "QuadrantAxisStatement":
+      return new Set(
+        [statement.start, statement.end].flatMap((node) =>
+          node === null ? [] : [node.range[0]],
+        ),
+      )
+    case "QuadrantPointStatement":
+      return new Set([statement.name.range[0]])
+    case "QuadrantQuadrantStatement":
+      return new Set([statement.text.range[0]])
+    default:
+      return new Set()
+  }
+}
+
+/**
+ * Whether the character draws nothing at the end of a text or a name of a
+ * quadrant chart: a space, a tab, or a character of a word that is no more than
+ * a space there (docs/quadrant.md, Line separators).
+ */
+function isBlankAtWordEnd(character: string): boolean {
+  return (
+    character === " " ||
+    character === "\t" ||
+    character === "\u00a0" ||
+    character === "\u2028" ||
+    character === "\u2029" ||
+    character === "\u3000" ||
+    character === "\ufeff"
+  )
+}
+
+/**
+ * A text or a name without the characters at its ends that draw nothing. One
+ * that is nothing but them stays, and so does the start of one that a directive
+ * touches or that goes on with a `-`, and the end of one that a comment, a
+ * directive, or a `;` follows: the characters keep it apart from the text.
+ */
+function formatWordsAtom(source: Source, atom: Atom): Atom {
+  let { start, end } = atom
+  if (!source.text.startsWith("%%", start - 2)) {
+    while (start < end && isBlankAtWordEnd(source.text[start])) start++
+    // A text and a name start with a word, so a `-` cannot come to their start.
+    if (source.text[start] === "-") start = atom.start
+  }
+  let next = atom.end
+  while (source.text[next] === " " || source.text[next] === "\t") next++
+  if (source.text[next] !== "%" && source.text[next] !== ";") {
+    while (end > start && isBlankAtWordEnd(source.text[end - 1])) end--
+  }
+  if (start === end || (start === atom.start && end === atom.end)) return atom
+  return { ...atom, doc: writtenWithRespellings(source, start, end) }
 }
 
 /**

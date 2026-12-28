@@ -315,10 +315,10 @@ Prettier が `return  x` を `return x;` と印字するためです。
 
 [fixture: keywords-and-texts/directive-beside-keyword]
 
-軸や象限のキーワードの直後にある U+2028 と U+2029 は、
-テキストの最初の文字なので（[行区切り文字](#行区切り文字)を参照）、
-その前に空白を 1 つ置きます。
-`title` の後にあるものは、語や記号の前のものと同じに、
+軸や象限のキーワードの直後にある U+2028 と U+2029 は、テキストの最初の文字で、
+テキストの先頭では落とします（[行区切り文字](#行区切り文字)を参照）。
+そのため、キーワードとテキストの間は空白 1 つになります。
+`title` の後でも同じで、そこでは、語や記号の前のものと同じに、
 空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: U+2028 between an axis keyword and its text]
@@ -1497,10 +1497,27 @@ quadrantChart
 
 この図種では、U+2028 と U+2029 は、U+00A0 と同じに単語の文字です。
 テキスト、名前、title、アクセシビリティのテキスト、クラスの名前の中にあります。
-テキストと名前は、両端にあっても残します。
+テキストと名前の両端では、隣の空白とタブと一緒に落とします。
+U+3000 と U+FEFF も同じです。
+こうした文字の表示はエディタによって変わるので、
+テキストはない形のほうが読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+書かれた形を読む対象の版はどれも、同じ図を描きます。
+`quadrant-1 A` に U+2028 が続けば `quadrant-1 A` と印字し、`x-axis`、U+2028、
+`L --> R` は `x-axis L --> R` と印字します。
+これらだけのテキストと名前は残します。
+ディレクティブが接する所では先頭のものを残し、コメント、ディレクティブ、
+`;` が続く所では末尾のものを残します。
+テキストと名前は `-` で始められないので、`-` が続く所では先頭のものを残します。
 テキストの途中のものを残すのは、
 [テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)は、
 書かれたまま印字するからです。
+その隣の空白とタブの連なりは、ほかの連なりと同じに空白 1 つに印字します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 title とアクセシビリティのテキストは、それらを両端で落とします。
 説明ブロックのテキストについては、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
@@ -1516,8 +1533,7 @@ title とアクセシビリティのテキストの先頭にあり、
 ここで除くのは、区切るタイトルのテキストがないディレクティブの前にある、
 目に見えない行区切り文字です。
 それらを含む隙間は、[行区切り](./sequence.ja.md#行区切り)が、
-空白とタブと同じに印字する所を除いて、書かれたまま印字し、
-それらを含むテキストも、書かれたまま印字します。
+空白とタブと同じに印字する所を除いて、書かれたまま印字します。
 対象にするどの版も、2 つの語の間の U+2028 を、テキストの 1 文字として描きます。
 `quadrant-1 a `、U+2028、`b` は、`quadrant-1 a b` より広く描かれます。
 詳しくは
@@ -1540,14 +1556,35 @@ title とアクセシビリティのテキストの先頭にあり、
 [test: U+2028 before the directive of a title of directives only at the end of the text]
 [test: U+2029 before the directive of a title of directives only at the end of the text]
 
+[test: U+2028 at the end of the name of a point]
+[test: U+2029 at the start of the name of a point]
+[test: U+2028 at the start of a text]
+[test: U+2029 and spaces at the end of a text]
+[test: U+2028 before a class mark of a point] [test: U+2028 alone as a text]
+[test: U+2028 at the end of a text before a comment]
+[test: U+2028 at the end of a text before a directive]
+[test: U+2028 at the end of a text before a semicolon]
+[test: spaces before U+2028 between the words of a text]
+[test: spaces around U+00A0 between the words of a text]
+[test: spaces before U+2028 in a string] [test: spaces before U+2028 in a title]
+[test: U+3000 and U+FEFF at the ends of a text and a name]
+[test: U+2028 before a `-` at the start of a text]
+[test: U+FEFF before a `-` at the start of a name]
+[test: a tab and U+2029 between the words of a text]
+[test: spaces after U+2028 between the words of a text]
+[test: spaces beside U+2028 in a Markdown string]
+[test: spaces beside U+2028 and U+2029 in the texts of an axis]
+[test: spaces beside U+2028 in an accDescr line]
+
 ### 空白文字
 
 空白、タブ、垂直タブ、改ページは、単位の間の空白です。
 印字が空白を選ぶ所では、空白の連なりと同じに空白 1 つにし、
 行頭と行末では落とします。
 テキスト、文字列、アクセシビリティのテキストの中では文字で、そのまま残ります。
-U+00A0、U+3000、U+FEFF は、テキスト、名前、クラスの名前の中では単語の文字で、
-そのまま残ります。
+U+00A0、U+3000、U+FEFF は単語の文字で、テキストと名前の途中と、
+クラスの名前の中では、そのまま残ります。
+テキストと名前の両端では落とします（[行区切り文字](#行区切り文字)を参照）。
 `\u00a0` を U+00A0 として表すと、`quadrant-1 a\u00a0b` を残すのは、
 対象にするどの版も、`  quadrant-1 a b` では、
 異なるテキストを描くためです（詳しくは

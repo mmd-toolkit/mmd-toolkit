@@ -301,9 +301,10 @@ A directive between the keyword and its text is placed as under
 [fixture: keywords-and-texts/directive-beside-keyword]
 
 A U+2028 or U+2029 right after an axis or quadrant keyword is the first
-character of the text (see [Line separators](#line-separators)), so one space is
-put before it, while one after `title` is printed as one space, as one before a
-word or a mark is (see [Line separators](./sequence.md#line-separators)).
+character of the text, and is left out at its start (see
+[Line separators](#line-separators)), so the keyword and the text stand one
+space apart, as after `title`, where one is printed as one space, as one before
+a word or a mark is (see [Line separators](./sequence.md#line-separators)).
 
 [test: U+2028 between an axis keyword and its text] [test: U+2029 between a
 quadrant keyword and its text] [test: U+2028 after a title keyword]
@@ -1416,11 +1417,24 @@ quadrantChart
 
 U+2028 and U+2029 are characters of a word in this diagram type, and so is
 U+00A0: they stand inside a text, a name, a title, an accessibility text, and
-the name of a class. A text and a name keep them at their ends too; one inside a
-text stays since
+the name of a class. At the ends of a text or a name they are left out, with the
+spaces and tabs beside them, and so are U+3000 and U+FEFF. An editor shows such
+a character in a way that depends on the editor, so the text reads better
+without it
+([Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
+and every version that counts that reads the written form draws the same figure.
+`quadrant-1 A` followed by U+2028 is printed `quadrant-1 A`, and `x-axis`,
+U+2028, and `L --> R` is printed `x-axis L --> R`. A text or a name that is
+nothing but them stays. One that a directive touches keeps them at its start,
+and one that a comment, a directive, or a `;` follows keeps them at its end, and
+one that goes on with a `-` keeps them at its start, since a text and a name
+cannot start with `-`. One inside a text stays since
 [a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written. A title and an accessibility text drop them at their ends
-(for the text of a description block, see
+is printed as written, and a run of spaces and tabs beside it is printed as one
+space, as any other run is (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A title and an accessibility text drop them at their ends (for the text of a
+description block, see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
 one at the start of a title or of an accessibility text that text follows stands
 in the gap after the keyword, which is printed as one space (`title`, a space,
@@ -1432,9 +1446,9 @@ directly or the text ends after it). Dropping it there removes an invisible
 line-separator character before a directive with no title text for it to
 separate. A gap that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
-are, and so is the text that holds one. Every version that counts draws a U+2028
-between two words as a character of the text: `quadrant-1 a `, U+2028, and `b`
-is drawn wider than `quadrant-1 a b` (see
+are. Every version that counts draws a U+2028 between two words as a character
+of the text: `quadrant-1 a `, U+2028, and `b` is drawn wider than
+`quadrant-1 a b` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 between the words of a text] [test: U+2029 between the words of a
@@ -1454,16 +1468,32 @@ accessibility line, in each group]
 the text] [test: U+2029 before the directive of a title of directives only at
 the end of the text]
 
+[test: U+2028 at the end of the name of a point] [test: U+2029 at the start of
+the name of a point] [test: U+2028 at the start of a text] [test: U+2029 and
+spaces at the end of a text] [test: U+2028 before a class mark of a point]
+[test: U+2028 alone as a text] [test: U+2028 at the end of a text before a
+comment] [test: U+2028 at the end of a text before a directive] [test: U+2028 at
+the end of a text before a semicolon] [test: spaces before U+2028 between the
+words of a text] [test: spaces around U+00A0 between the words of a text] [test:
+spaces before U+2028 in a string] [test: spaces before U+2028 in a title] [test:
+U+3000 and U+FEFF at the ends of a text and a name] [test: U+2028 before a `-`
+at the start of a text] [test: U+FEFF before a `-` at the start of a name]
+[test: a tab and U+2029 between the words of a text] [test: spaces after U+2028
+between the words of a text] [test: spaces beside U+2028 in a Markdown string]
+[test: spaces beside U+2028 and U+2029 in the texts of an axis] [test: spaces
+beside U+2028 in an accDescr line]
+
 ### Whitespace characters
 
 A space, a tab, a vertical tab, and a form feed are whitespace between units.
 Where the printer chooses the whitespace, a run of them becomes one space, as a
 run of spaces does, and at the start or the end of a line they are dropped.
 Inside a text, a string, and an accessibility text they are characters and stay.
-U+00A0, U+3000, and U+FEFF are characters of a word and stay in a text, a name,
-and the name of a class. The form `quadrant-1 a\u00a0b` (with `\u00a0` for
-U+00A0) stays instead of `  quadrant-1 a b`, since every version that counts
-draws different text for the latter (see
+U+00A0, U+3000, and U+FEFF are characters of a word and stay inside a text and a
+name, and in the name of a class; at the ends of a text or a name they are left
+out (see [Line separators](#line-separators)). The form `quadrant-1 a\u00a0b`
+(with `\u00a0` for U+00A0) stays instead of `  quadrant-1 a b`, since every
+version that counts draws different text for the latter (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Around the `:`, the brackets, and the comma of a point, however, and around the
 colon and the brace of an accessibility statement, mermaid.js reads them as

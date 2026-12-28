@@ -775,8 +775,10 @@ function readRunsOfText(
       (character) =>
         character === "\n" ||
         character === "\r" ||
-        character === "\u2028" ||
-        character === "\u2029",
+        // In a quadrant chart, these are characters of a word, and a run beside
+        // one is drawn as one space, as beside any other.
+        (source.root.body.type !== "QuadrantDiagram" &&
+          (character === "\u2028" || character === "\u2029")),
     )
   const cut = findCutDirectives(source, start, textEnd, apartFromWhiteSpace)
   return {
@@ -888,9 +890,10 @@ function holdsTagStart(text: string): boolean {
 
 /**
  * Whether the text at `[start, end)` stays as written: it holds a comment, a
- * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or
- * U+2029, which are characters of the text and mark where a rule of
- * mermaid.js reads the line, or a `<` that may keep the whitespace (see
+ * directive, or a `;` that the line rule ignores, a line break, or, except in a
+ * quadrant chart, a U+2028 or U+2029, which are characters of the text and mark
+ * where a rule of mermaid.js reads the line, or a `<` that may keep the
+ * whitespace (see
  * `keepsRunsByTag`), or a setting or a style declares `white-space` for
  * it (see `isReachedByWhiteSpace`). What stands after the end of the text (see
  * `findTextEnd`) is no mark of it, and nor is a directive that ends it where a
