@@ -850,12 +850,15 @@ mermaid.js は本文を半角空白だけで区切る（後述）ので、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+何も描かない本文も空白で下げます。
+フレームが読むかどうかにかかわらず、図の本文を同じ文字で字下げするためです。
 `tabWidth: 0` では、フレームが読む本文を書かれたまま残します。
 余白は 0 個で、後の行の余白を除くと、対象にするどの版も別の図を描くためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の、後の行を第 1 列に置く形と 2 つの空白で字下げする形の行を参照してください。
-本文が 1 行のものと、後の行のどれにも余白がない本文は、書かれたまま残します。
+フレームが読む本文のうち 1 行のものと、後の行のどれにも余白がないものは、
+書かれたまま残します。
 本文をデータ項目に分けて解析したり、JSON やコードとして整形したりはせず、
 行どうしの深さの差は、書かれたまま保ちます。
 
@@ -892,7 +895,7 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 
 [fixture: eventmodeling/data-blocks/body-zero-width]
 
-元にない行頭の空白を加えられるのは、本文の第 1 物理行だけです。
+フレームが読む本文で、元にない行頭の空白を加えられるのは、第 1 物理行だけです。
 それ以降の空でない物理行は、変更前後とも行頭に ASCII 空白が 1 個以上必要です。
 満たさない場合は本文全体を書かれたまま残します。
 全行に余白を置くと、後の行に初めて空白を加えます。
@@ -921,14 +924,21 @@ Db のどの欄にもなく、mermaid.js はそのどこも描きません。
 [radar](./radar.ja.md#description-blocks)、
 [cynefin](./cynefin.ja.md#description-blocks)
 が説明ブロックの行を置くのと同じです。
-規則 1 はまた、行末の空白とタブ、`{` の後と `}` の前の空行を落とし、
-2 つの行の間の連なる空行は 1 つ残します。
+規則 1 はまた、`{` の行を含む行末の空白とタブと、
+`{` の後と `}` の前の空行を落とし、2 つの行の間の連なる空行は 1 つ残します。
 Prettier がブロックの中でするのと同じです。
 空行だけの本文は、空の行を 1 つ残します。
 本文は `{` と `}` の間の、それ自身の行に立つからです。
+空でない行がコメント行だけの本文は、空行があれば、
+コメント行の後に空行を 1 つ残します。
+対象にする版の一部は、図を読む前にコメント行を取り除き、
+行の残らない本文は後の文を取り込むためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
-[fixture: eventmodeling/data-blocks/body-later-zero-margin-unread-kept]
-[fixture: eventmodeling/data-blocks/note-later-zero-margin-kept]
+[fixture: eventmodeling/data-blocks/body-later-zero-margin-unread]
+[fixture: eventmodeling/data-blocks/note-later-zero-margin]
 [fixture: eventmodeling/data-blocks/data-unread-markup]
 [fixture: eventmodeling/data-blocks/data-later-declaration-unread]
 [fixture: eventmodeling/data-blocks/note-semicolon-indented]
@@ -937,6 +947,13 @@ Prettier がブロックの中でするのと同じです。
 [fixture: eventmodeling/data-blocks/note-blank-body]
 [fixture: eventmodeling/data-blocks/note-zero-width]
 [test: eventmodeling/data-blocks/body-leading-nbsp-unread]
+[fixture: eventmodeling/data-blocks/note-comment-only-blank-kept]
+[fixture: eventmodeling/data-blocks/data-unread-comment-only-blank-kept]
+[fixture: eventmodeling/data-blocks/note-comment-row-trailing-blank]
+[fixture: eventmodeling/data-blocks/data-unread-ampersand]
+[fixture: eventmodeling/data-blocks/data-reset-frame-read-markup]
+[fixture: eventmodeling/data-blocks/note-opener-blanks-dropped]
+[fixture: eventmodeling/data-blocks/note-opener-blanks-no-line-dropped]
 
 そうした本文が `%%{` を含む場合と、行をずらすと `}` が第 1 列に来る場合は、
 書かれたまま残します。
@@ -1789,7 +1806,7 @@ note と、フレームが読まない `data` ブロックの中では、
 
 [fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]
 
-[fixture: eventmodeling/comments/comment-looking-line-inside-note-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-note-block]
 
 [fixture: eventmodeling/comments/comment-looking-line-inside-accdescr-block-kept]
 
@@ -2097,9 +2114,10 @@ Prettier は、JavaScript、CSS、YAML で、行末に空白を印字しませ�
 [requirement](./requirement.ja.md#トークンの間の空白) と
 [radar](./radar.ja.md#trailing-whitespace)も、行末の空白を落とします。
 物理行ごとの両端の空白の除去ではなく所有ノードで判断します。
-メタデータの値と前置部分、許容した余白変更以外の data 内部、
-ディレクティブの末尾、隠れた形・data の閉じの境界、保護区間は、
-書かれたまま保ち、コメントは [Comments](#comments) に従います。
+メタデータの値と前置部分、
+フレームが読む `data` の内部（許容した余白の変更を除く）、ディレクティブの末尾、
+隠れた形・data の閉じの境界、保護区間は、書かれたまま保ち、
+コメントは [Comments](#comments) に従います。
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 
@@ -2167,7 +2185,8 @@ entity Shop.Buy
 
 構造上の分割を加えるのは決定済みの GWT 節・項目配置です。
 値、隠れた形、メタデータ、保護境界の内容は、
-[データブロック](#data-blocks) の限定的な本文の余白の変更を除いて保ちます。
+[データブロック](#data-blocks) の限定的な本文の余白の変更と、
+同じ節が何も描かない本文に与える形を除いて保ちます。
 幅に依存する選択を避けて字句境界を明示し、行内の data に禁止 LF を足しません。
 
 [fixture: eventmodeling/long-lines/long-structural-line-no-wrap]

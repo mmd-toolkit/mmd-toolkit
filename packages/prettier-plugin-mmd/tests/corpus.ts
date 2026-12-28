@@ -100,7 +100,7 @@ export async function testCorpus(diagram: DiagramType): Promise<void> {
           ? eventmodelingEmbeddedForFormattingComparison(
               writtenBefore,
               writtenAfter,
-              recorded.accepted ? recorded.db : null,
+              input,
             )
           : dataBlockEmbeddedForFormattingComparison(
               writtenBefore,

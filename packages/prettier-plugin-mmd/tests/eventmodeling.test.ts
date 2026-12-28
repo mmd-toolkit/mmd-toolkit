@@ -69,7 +69,7 @@ describe("eventmodeling escaped cases", () => {
       eventmodelingEmbeddedForFormattingComparison(
         writtenBefore,
         writtenEmbeddedTexts(after),
-        dbBefore,
+        before,
       ),
     ).toEqual(writtenBefore)
     expect(await describeFrontmatterChange(before, after, options)).toBeNull()

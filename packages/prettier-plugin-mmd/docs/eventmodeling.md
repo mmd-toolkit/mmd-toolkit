@@ -788,14 +788,16 @@ rule. Use spaces even with `useTabs`: mermaid.js splits the body at spaces alone
 every version that counts draws the box of a frame that reads the block at
 another width (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-At `tabWidth: 0`, keep the body that a frame reads as written, since the margin
-there is none, and removing the margin of a later line draws a different diagram
-in every version that counts (see
+A body that draws nothing takes spaces too, so that the bodies of a diagram are
+indented with one character whether a frame reads them or not. At `tabWidth: 0`,
+keep the body that a frame reads as written, since the margin there is none, and
+removing the margin of a later line draws a different diagram in every version
+that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
-a later line at column one against two spaces in). A body of one line, and a
-body none of whose later lines has a margin, is kept as written. This does not
-parse the body into data fields or format it as JSON or code; the differences of
-depth between its lines stay as written.
+a later line at column one against two spaces in). A body of one line that a
+frame reads, and such a body none of whose later lines has a margin, is kept as
+written. This does not parse the body into data fields or format it as JSON or
+code; the differences of depth between its lines stay as written.
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -830,12 +832,12 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 
 [fixture: eventmodeling/data-blocks/body-zero-width]
 
-Only the first physical body line may gain a space prefix where it had none.
-Every later nonblank physical line must have at least one leading ASCII space
-both before and after the change. Otherwise keep the complete body as written: a
-margin on every line would add the first space to a later line, which can change
-the rendered label: every version that counts draws different text and geometry
-for it (see
+In a body that a frame reads, only the first physical body line may gain a space
+prefix where it had none. Every later nonblank physical line must have at least
+one leading ASCII space both before and after the change. Otherwise keep the
+complete body as written: a margin on every line would add the first space to a
+later line, which can change the rendered label: every version that counts draws
+different text and geometry for it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A leading empty line does not make the next line the first physical line.
 
@@ -854,13 +856,18 @@ the body holds `<`, `&`, or `;`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that depth, as
 [pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
 [cynefin](./cynefin.md#description-blocks) put the lines of a description block.
-It also drops the spaces and tabs at the ends of the lines and the blank lines
-after `{` and before `}`, and keeps one blank line of a run between two lines,
-as Prettier does in a block. A body of blank lines alone keeps one empty line,
-since a body stands on lines of its own between `{` and `}`.
+It also drops the spaces and tabs at the ends of the lines, that of `{`
+included, and the blank lines after `{` and before `}`, and keeps one blank line
+of a run between two lines, as Prettier does in a block. A body of blank lines
+alone keeps one empty line, since a body stands on lines of its own between `{`
+and `}`. A body whose nonblank lines are all comment lines keeps one blank line
+after them where it has one, since some of the versions that count drop the
+comment lines before they read the diagram, and a body with no line left takes
+in the statements after it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: eventmodeling/data-blocks/body-later-zero-margin-unread-kept]
-[fixture: eventmodeling/data-blocks/note-later-zero-margin-kept] [fixture:
+[fixture: eventmodeling/data-blocks/body-later-zero-margin-unread] [fixture:
+eventmodeling/data-blocks/note-later-zero-margin] [fixture:
 eventmodeling/data-blocks/data-unread-markup] [fixture:
 eventmodeling/data-blocks/data-later-declaration-unread] [fixture:
 eventmodeling/data-blocks/note-semicolon-indented] [fixture:
@@ -868,7 +875,14 @@ eventmodeling/data-blocks/note-blank-lines-collapsed] [fixture:
 eventmodeling/data-blocks/note-tab-margin] [fixture:
 eventmodeling/data-blocks/note-blank-body] [fixture:
 eventmodeling/data-blocks/note-zero-width] [test:
-eventmodeling/data-blocks/body-leading-nbsp-unread]
+eventmodeling/data-blocks/body-leading-nbsp-unread] [fixture:
+eventmodeling/data-blocks/note-comment-only-blank-kept] [fixture:
+eventmodeling/data-blocks/data-unread-comment-only-blank-kept] [fixture:
+eventmodeling/data-blocks/note-comment-row-trailing-blank] [fixture:
+eventmodeling/data-blocks/data-unread-ampersand] [fixture:
+eventmodeling/data-blocks/data-reset-frame-read-markup] [fixture:
+eventmodeling/data-blocks/note-opener-blanks-dropped] [fixture:
+eventmodeling/data-blocks/note-opener-blanks-no-line-dropped]
 
 Such a body stays as written where it holds `%%{`, since mermaid.js reads a
 directive wherever it stands, and where moving the lines would bring a `}` to
@@ -1701,7 +1715,7 @@ eventmodeling/comments/comment-line-before-header-after-frontmatter]
 
 [fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]
 
-[fixture: eventmodeling/comments/comment-looking-line-inside-note-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-note-block]
 
 [fixture:
 eventmodeling/comments/comment-looking-line-inside-accdescr-block-kept]
@@ -2002,9 +2016,10 @@ JavaScript, CSS, and YAML, and
 [requirement](./requirement.md#whitespace-between-tokens) and
 [radar](./radar.md#trailing-whitespace) drop the whitespace at the end of a
 line. Decide by ownership rather than trimming every physical line. Keep
-metadata values and prefixes, data interiors apart from the permitted margin
-adjustment, directive tails, hidden/data closing boundaries and protected
-stretches; comments follow [Comments](#comments).
+metadata values and prefixes, the interiors of the `data` blocks that a frame
+reads apart from the permitted margin adjustment, directive tails, hidden/data
+closing boundaries and protected stretches; comments follow
+[Comments](#comments).
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 
@@ -2065,9 +2080,9 @@ rule keeps as written does not move:
 
 Only GWT's decided clause/item layout adds structural splits. Values, hidden
 forms, metadata and protected boundaries retain their contents, apart from the
-limited block-body margin in [Data blocks](#data-blocks). Avoiding
-width-dependent choices keeps those lexical boundaries explicit and never
-inserts a forbidden LF into inline data.
+limited block-body margin in [Data blocks](#data-blocks) and the form that it
+gives a body that draws nothing. Avoiding width-dependent choices keeps those
+lexical boundaries explicit and never inserts a forbidden LF into inline data.
 
 [fixture: eventmodeling/long-lines/long-structural-line-no-wrap] [fixture:
 eventmodeling/long-lines/break-next-to-comment] [fixture:

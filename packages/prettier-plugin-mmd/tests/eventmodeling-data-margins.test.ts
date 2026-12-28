@@ -155,23 +155,51 @@ describe("eventmodeling's permitted data margins", () => {
     ).toEqual([after])
   })
 
-  it("accepts another form of a block that no frame of the Db holds", () => {
+  it("accepts another form of a block that no frame of the input reads", () => {
     const before = "{\nx  \n\n\n  <b>\n}"
     const after = "{\n  x\n\n    <b>\n}"
     expect(
-      eventmodelingEmbeddedForFormattingComparison([before], [after], {
-        frames: [],
-      }),
+      eventmodelingEmbeddedForFormattingComparison(
+        [before],
+        [after],
+        `eventmodeling\ntf 01 evt A\ndata D ${before}\n`,
+      ),
     ).toEqual([before])
   })
 
-  it("keeps the same change of a block that a frame holds visible", () => {
-    const before = "{\nx  \n\n\n  <b>\n}"
-    const after = "{\n  x\n\n    <b>\n}"
+  it("keeps a margin change of a read block with an entity visible", () => {
+    const before = "{\nx#lt;br/#gt;y\n}"
+    const after = "{\n  x#lt;br/#gt;y\n}"
     expect(
-      eventmodelingEmbeddedForFormattingComparison([before], [after], {
-        frames: [{ data: { kind: "block", value: before } }],
-      }),
+      eventmodelingEmbeddedForFormattingComparison(
+        [before],
+        [after],
+        `eventmodeling\ntf 01 evt A [[D]]\ndata D ${before}\n`,
+      ),
+    ).toEqual([after])
+  })
+
+  it("finds a read block in a text with lone carriage returns", () => {
+    const before = "{\nx#lt;br/#gt;y\n}"
+    const after = "{\n  x#lt;br/#gt;y\n}"
+    expect(
+      eventmodelingEmbeddedForFormattingComparison(
+        [before],
+        [after],
+        "eventmodeling\rtf 01 evt A [[D]]\rdata D {\rx#lt;br/#gt;y\r}\r",
+      ),
+    ).toEqual([after])
+  })
+
+  it("keeps the blank line of a body of comment lines alone visible", () => {
+    const before = "{\n%% c\n\n}"
+    const after = "{\n  %% c\n}"
+    expect(
+      eventmodelingEmbeddedForFormattingComparison(
+        [before],
+        [after],
+        `eventmodeling\nnote 01 ${before}\n`,
+      ),
     ).toEqual([after])
   })
 

@@ -523,34 +523,43 @@ function indentedDataBlock(text: string, tabWidth: number): Doc | undefined {
  * Prints a body that draws nothing one level in: the margin that its nonblank
  * lines share becomes the indentation, the spaces and tabs at the ends of the
  * lines are dropped, a run of blank lines between two lines is one, and a body
- * of blank lines is one empty line. A body that holds a directive, which
+ * of blank lines is one empty line. A body whose nonblank lines are all
+ * comment lines keeps one blank line after them where it has one. A body that
+ * holds a directive, which
  * mermaid.js reads wherever it stands, stays as written (docs/eventmodeling.md,
  * Data blocks).
  */
 function indentedUndrawnBlock(text: string, tabWidth: number): Doc | undefined {
-  // `{` and `}` with one line break between them hold no line.
+  const opening = text.indexOf("\n")
+  const closing = text.length - 2
   if (
-    text === "{\n}" ||
-    !text.startsWith("{\n") ||
+    !isSpacesAndTabs(text, 1, opening) ||
     !text.endsWith("\n}") ||
     text.includes("%%{")
   )
     return undefined
+  // `{` and `}` with one line break between them hold no line.
+  if (opening === closing) return utils.replaceEndOfLine("{\n}")
 
   const rows: string[] = []
   let blankBefore = false
-  for (const written of text.slice(2, -2).split("\n")) {
+  let hasBlank = false
+  for (const written of text.slice(opening + 1, closing).split("\n")) {
     let end = written.length
     while (end > 0 && isSpaceOrTab(written[end - 1])) end--
     const row = written.slice(0, end)
     if (row === "") {
       blankBefore = rows.length > 0
+      hasBlank = true
       continue
     }
     if (blankBefore) rows.push("")
     blankBefore = false
     rows.push(row)
   }
+  // Versions that count drop comment lines before they read the diagram, and a
+  // body with no line left takes in the statements after it.
+  if (hasBlank && rows.length > 0 && rows.every(isCommentRow)) rows.push("")
   const shared = countSharedMargin(rows.filter((row) => row !== ""))
   const indentation = " ".repeat(tabWidth)
   const indented = rows.map((row) =>
@@ -559,6 +568,18 @@ function indentedUndrawnBlock(text: string, tabWidth: number): Doc | undefined {
   // A `}` at column one would close the body there.
   if (indented.some((row) => row.startsWith("}"))) return undefined
   return utils.replaceEndOfLine(`{\n${indented.join("\n")}\n}`)
+}
+
+/** Whether a line of a body is a comment line or, between two, blank. */
+function isCommentRow(row: string): boolean {
+  return row === "" || row.trimStart().startsWith("%%")
+}
+
+/** Whether the characters from `start` to `end` are spaces and tabs. */
+function isSpacesAndTabs(text: string, start: number, end: number): boolean {
+  let offset = start
+  while (offset < end && isSpaceOrTab(text[offset])) offset++
+  return offset === end
 }
 
 /** How many spaces and tabs at the start of the rows are the same in every one. */
