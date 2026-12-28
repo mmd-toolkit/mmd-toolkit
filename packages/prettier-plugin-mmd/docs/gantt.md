@@ -499,7 +499,7 @@ the next line, which the printer prints as written, is on its own where the
 colon of that task is not in the column of the group: the printer moves the
 colons of the other tasks and leaves that one, so the colons of the section are
 in more than one column, and a second formatting would find it on its own. A
-task that stays as written for another reason, such as a name that ends with a
+task that stays as written for another reason, such as a colon that touches a
 directive, is left out of the tasks of its section, as above, and does not take
 the section out of the group.
 
@@ -568,20 +568,24 @@ task-data/colon-column-task-directive-over-lines-touching-aligned] [fixture:
 task-data/colon-column-task-directive-over-lines-padded-aligned] [fixture:
 task-data/colon-touching-task-directive-over-lines-spaced]
 
-A task keeps the whitespace before its colon as written, and is not one of the
-tasks that the others are aligned with, so its padding does not decide their
-column, and a name that touches its colon gets no space, where its name ends
-with a directive, and where a directive stands before it with no statement
-between. Its colon and its data are printed as those of any other task:
+A task with a directive before it on the same line, with no statement between,
+and a task whose name ends with a directive are tasks of their section like any
+other: the directive stays in its place, and its width is part of that of the
+name, since the colons are lined up in the text, as above. So
 `%%{init: {}}%% A task:a2,after a1,2d` is printed
-`%%{init: {}}%% A task: a2, after a1, 2d`. A task is left as written whole, its
-data too, where the printer prints its line as written (see
-[Statements one per line](#statements-one-per-line) and the data of whitespace
-only below), and where a statement stands before it on a line that stays
-together, since that line stays as it is. A statement before it on any other
-line is printed on a line of its own, with the directives around it, so the task
-then starts its line. Where the task does not start its line, its name does not
-start the line, so its colon would not line up with the others, and the
+`%%{init: {}}%% A task : a2, after a1, 2d`. A colon that touches a directive
+stays touching it, as the whitespace beside a directive stays as written
+(`b%%{init: {}}%%:1d` is printed `b%%{init: {}}%%: 1d`): such a task is not one
+of the tasks that the others are aligned with. Neither is a task with a
+directive before it that holds a line break, whose colon then stays as written.
+
+A task is left as written whole, its data too, where the printer prints its line
+as written (see [Statements one per line](#statements-one-per-line) and the data
+of whitespace only below), and where a statement stands before it on a line that
+stays together, since that line stays as it is. A statement before it on any
+other line is printed on a line of its own, with the directives around it, so
+the task then starts its line. Where the task does not start its line, its name
+does not start the line, so its colon would not line up with the others, and the
 whitespace before its colon could lie where the line rule of mermaid.js reads
 it: the rule reads the whitespace after a `:` that follows `style` or
 `classDef`, a name holds no `:`, and so a `:` before the colon of the task can
@@ -590,10 +594,11 @@ only come from a statement before it (see
 
 [fixture: task-data/colon-column-line-as-written-kept] [fixture:
 task-data/colon-column-task-after-statement-kept] [fixture:
-task-data/colon-column-name-ending-with-directive-kept] [fixture:
+task-data/colon-column-name-ending-with-directive] [fixture:
+task-data/colon-column-directive-before-counted] [fixture:
 task-data/colon-touching-name-line-as-written-kept] [fixture:
 task-data/colon-touching-task-after-statement-kept] [fixture:
-task-data/colon-touching-task-after-directive-kept] [fixture:
+task-data/colon-touching-task-after-directive] [fixture:
 task-data/colon-touching-name-ending-with-directive-kept]
 
 A task named by a word that starts a statement once whitespace follows it keeps
@@ -609,7 +614,8 @@ directives in the name taken out, as mermaid.js reads it
 (`ti%%{init: {}}%%tle:T` is the task `title`; see
 [Keywords and what follows them](../../spec/docs/diagrams/gantt.md#the-statement-context)).
 
-[fixture: task-data/colon-touching-keyword-name-kept] [fixture:
+[fixture: task-data/colon-column-keyword-and-directive] [fixture:
+task-data/colon-touching-keyword-name-kept] [fixture:
 task-data/colon-touching-keyword-name-with-directive-kept]
 
 Nothing else on the line keeps a task from being aligned: a `;` in the name or
@@ -2703,24 +2709,40 @@ keyword] [test: U+2029 inside a title] [test: U+2028 between the items of a
 list] [test: U+2028 between weekday and its day] [test: U+2028 after the colon
 of accTitle] [test: U+2028 between a click id and its part]
 
-At the end of a title, a date format, or an axis format, U+2028 and U+2029 are
-characters of the text and no spaces or tabs: the spaces after one are left out
-with the other spaces and tabs at the end of the text, and the spaces before it
-stay. Removing spaces and tabs after a final U+2028 or U+2029 leaves the drawing
-unchanged under
+At the end of a title or an axis format, U+2028 and U+2029 are characters of the
+text and no spaces or tabs: the spaces after one are left out with the other
+spaces and tabs at the end of the text, and the spaces before it stay. Removing
+spaces and tabs after a final U+2028 or U+2029 leaves the drawing unchanged
+under
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those spaces
 and tabs at the line end. A U+2028 at the end of the `title` or the axis format
 of a Gantt chart stays as written: replacing it with a space, or leaving it out,
 changes the drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A single space before U+2028 or U+2029 at the end of a title stays because
-removing it changes the drawing; in a date format, that space stays as written;
-in an axis format, it stays because removing it changes the drawing.
+A single space before U+2028 or U+2029 at the end of a title or an axis format
+stays because removing it changes the drawing.
+
+A U+2028 or U+2029 at the end of a date format whose line ends there is left out
+with the spaces and tabs around it: the chart is drawn the same without it, and
+a reader does not see it, so
+[the line reads better without it](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+A directive that ends the line stays, one space after the date format. Where a
+comment or another statement follows it on the line, and in a date format of
+`D`, which is read otherwise with whitespace after it, it stays. It also stays
+where nothing but blanks and directives is written for the date format, since
+mermaid.js would read the next line as the date format without it.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:
-Gantt: a U+2028 at the end of the axis format]
+Gantt: a U+2028 at the end of the axis format] [test: Gantt: U+2028 alone as the
+date format] [test: Gantt: U+2028 alone as the date format before a task] [test:
+Gantt: a directive and U+2028 alone as the date format] [test: Gantt: U+2028
+before a directive that ends the date format] [test: Gantt: U+2028 before two
+directives that end the date format] [test: Gantt: U+2028 after a directive that
+ends the date format] [test: Gantt: a U+2028 at the end of the date format D]
+[test: Gantt: U+2028 after a directive that touches the date format] [test:
+Gantt: U+2028 between two directives after the date format]
 
 mermaid.js reads a comment line that starts with `%` up to the next line feed,
 so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`

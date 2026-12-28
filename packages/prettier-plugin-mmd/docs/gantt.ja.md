@@ -505,7 +505,7 @@ U+2028 か U+2029 の後のコメント行が次の行につなぐタスクの�
 ほかのタスクのコロンは動かし、そのタスクは動かさないので、
 セクションのコロンが複数の桁に分かれ、
 2 回目の整形ではそれだけのセクションとして扱われるからです。
-ディレクティブで終わる名前など、ほかの理由で書かれたまま残るタスクは、
+ディレクティブに接するコロンなど、ほかの理由で書かれたまま残るタスクは、
 上のとおりセクションのタスクから外れ、セクションを組から外しません。
 
 [test: Gantt: a task that a comment after U+2028 joins to the next line, and a section with padding after it]
@@ -573,15 +573,18 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 [fixture: task-data/colon-column-task-directive-over-lines-padded-aligned]
 [fixture: task-data/colon-touching-task-directive-over-lines-spaced]
 
-次の場合、タスクはコロンの前の空白を書かれたまま残し、
-ほかのタスクがそろえる対象に含めず、コロンに接する名前にも空白を置きません。
-そのタスクの空白は、ほかのタスクの桁を決めません。
-コロンとデータは、ほかのタスクと同じように印字します。
+同じ行の前にディレクティブがあるタスク（間に文がないとき）と、
+名前がディレクティブで終わるタスクも、ほかと同じく節のタスクです。
+ディレクティブは元の位置に残り、コロンは本文の上でそろうので、
+その幅は名前の幅に入ります。
 `%%{init: {}}%% A task:a2,after a1,2d` は
-`%%{init: {}}%% A task: a2, after a1, 2d` になります。
-
-- 名前がディレクティブで終わるとき。
-- その前にディレクティブがあり、両者の間に文がないとき。
+`%%{init: {}}%% A task : a2, after a1, 2d` になります。
+ディレクティブに接するコロンは、接したままにします。
+ディレクティブの横の空白は書かれたまま残すからです（`b%%{init: {}}%%:1d` は
+`b%%{init: {}}%%: 1d` になります）。
+このタスクは、ほかのタスクがそろえる対象に含めません。
+前のディレクティブが改行を含むタスクも含めず、
+コロンの前の空白は書かれたまま残します。
 
 次の場合、タスクはデータも含めて全体を書かれたまま残します。
 その行が変わらないからです。
@@ -601,10 +604,11 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 
 [fixture: task-data/colon-column-line-as-written-kept]
 [fixture: task-data/colon-column-task-after-statement-kept]
-[fixture: task-data/colon-column-name-ending-with-directive-kept]
+[fixture: task-data/colon-column-name-ending-with-directive]
+[fixture: task-data/colon-column-directive-before-counted]
 [fixture: task-data/colon-touching-name-line-as-written-kept]
 [fixture: task-data/colon-touching-task-after-statement-kept]
-[fixture: task-data/colon-touching-task-after-directive-kept]
+[fixture: task-data/colon-touching-task-after-directive]
 [fixture: task-data/colon-touching-name-ending-with-directive-kept]
 
 空白が後ろに続くと文を始める語を名前とするタスクも、
@@ -625,6 +629,7 @@ mermaid.js が読むとおり除いて比べます（`ti%%{init: {}}%%tle:T` は
 [キーワードとその後に続くもの](../../spec/docs/diagrams/gantt.ja.md#文の文脈)
 を参照してください。
 
+[fixture: task-data/colon-column-keyword-and-directive]
 [fixture: task-data/colon-touching-keyword-name-kept]
 [fixture: task-data/colon-touching-keyword-name-with-directive-kept]
 
@@ -2827,7 +2832,7 @@ U+2028 か U+2029 の後のコメント行は、その行を次の行とつな�
 [test: U+2028 after the colon of accTitle]
 [test: U+2028 between a click id and its part]
 
-タイトル、日付書式、軸の書式の末尾では、
+タイトルと軸の書式の末尾では、
 U+2028 と U+2029 は空白やタブではなくテキストの文字なので、
 その後の空白はテキスト末尾のほかの空白とタブと一緒に除き、前の空白は残します。
 末尾の U+2028 や U+2029 の後の空白とタブは、
@@ -2839,15 +2844,32 @@ U+2028 を空白に置き換えても、消しても、
 対象にするどの版でも描画が変わります（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-タイトルの末尾の U+2028 や U+2029 の前の空白 1 つは、
+タイトルと軸の書式の末尾の U+2028 や U+2029 の前の空白 1 つは、
 除くと図が変わるので残します。
-日付書式では、その空白は書かれたまま残します。
-軸の書式では、除くと図が変わるので残します。
+
+日付書式の行がそこで終わるとき、末尾の U+2028 と U+2029 は、
+周りの空白とタブと一緒に除きます。
+除いても図は同じに描かれ、読み手にはその文字が見えないので、
+[ないほうが読みやすい行になります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
+行の後ろにコメントや別の文が続くときは残します。
+行を終えるディレクティブは、日付書式の後ろに空白 1 つで残します。
+日付書式が `D` のときも、後ろに空白があると別の読みになるので、残します。
+日付書式として空白とディレクティブしか書かれていないときも残します。
+除くと、mermaid.js が次の行を日付書式として読むからです。
 
 [test: U+2028 and spaces at the end of a title]
 [test: U+2029 and spaces at the end of a date format]
 [test: Gantt: a U+2028 at the end of the title]
 [test: Gantt: a U+2028 at the end of the axis format]
+[test: Gantt: U+2028 alone as the date format]
+[test: Gantt: U+2028 alone as the date format before a task]
+[test: Gantt: a directive and U+2028 alone as the date format]
+[test: Gantt: U+2028 before a directive that ends the date format]
+[test: Gantt: U+2028 before two directives that end the date format]
+[test: Gantt: U+2028 after a directive that ends the date format]
+[test: Gantt: a U+2028 at the end of the date format D]
+[test: Gantt: U+2028 after a directive that touches the date format]
+[test: Gantt: U+2028 between two directives after the date format]
 
 mermaid.js は `%` で始まるコメント行を次の改行まで読むので、
 U+2028 と U+2029 はその行を終えません。

@@ -55,6 +55,8 @@ import {
   skipBlanksAndDirectives,
   isInlineWhitespace,
   isLineSeparator,
+  findDirectiveEndingAt,
+  findDirectiveStartingAt,
   isSpaceOrTab,
   isWordCharacter,
   skipRemoved,
@@ -341,19 +343,27 @@ export function layoutGanttStatement(
     callStretches,
   )
   const text = textAfterKeyword(source, statement)
+  const separatorEnd = findDateFormatSeparatorEnd(source, statement, end)
   trimTextAfterKeyword(
     source,
     atoms,
-    text === null ? null : [text.range[0], Math.min(text.range[1], textEnd)],
+    text === null
+      ? null
+      : [
+          text.range[0],
+          separatorEnd?.contentEnd ?? Math.min(text.range[1], textEnd),
+        ],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
     undefined,
     statement.type !== "GanttDateFormatStatement" &&
       statement.type !== "GanttTodayMarkerStatement",
+    separatorEnd?.edits,
   )
   // A statement that follows a date format or an axis format on its line moves
   // to a line of its own; what follows a title stays on its line.
   if (
     text !== null &&
+    separatorEnd === null &&
     (statement.type !== "GanttTitleStatement" || isAtLineEnd(source, textEnd))
   )
     spaceDirectivesEndingText(source, atoms, statement, text.range[0], textEnd)
@@ -389,6 +399,71 @@ export function layoutGanttStatement(
         ? findGapsBesideLeftOutCommas(source, atoms)
         : undefined,
   }
+}
+
+/**
+ * What leaves out the U+2028 and U+2029 at the end of a date format, which
+ * draw nothing there, unlike those at the end of a title or an axis format:
+ * where the value ends, and the edits of what follows it in the statement, in
+ * which one space stands before each directive and the last run is left out.
+ * Null where they stay: something other than directives and blanks follows the
+ * statement on its line, the value is `D`, which is read otherwise with
+ * whitespace after it, or nothing but blanks, and directives, is written, so
+ * that the next line would be read as the value (docs/gantt.md, Line
+ * separators).
+ */
+function findDateFormatSeparatorEnd(
+  source: Source,
+  statement: GanttStatement,
+  end: number,
+): { contentEnd: number; edits: TextEdit[] } | null {
+  if (statement.type !== "GanttDateFormatStatement") return null
+  const [from, to] = statement.value.range
+  const read = textRead(source, from, to)
+  let readEnd = read.length
+  while (readEnd > 0 && isSpaceOrLineSeparator(read[readEnd - 1])) readEnd--
+  const value = read.slice(0, readEnd).trimStart()
+  if (value === "" || value === "D") return null
+  let lineEnd = end
+  for (;;) {
+    const directive = findDirectiveStartingAt(source, lineEnd)
+    if (directive !== undefined) lineEnd = directive.range[1]
+    else if (isSpaceOrLineSeparator(source.text.charAt(lineEnd))) lineEnd++
+    else break
+  }
+  if (!isAtLineEnd(source, lineEnd)) return null
+  let contentEnd = end
+  let holdsSeparator = false
+  while (contentEnd > from) {
+    const directive = findDirectiveEndingAt(source, contentEnd)
+    if (directive !== undefined) contentEnd = directive.range[0]
+    else if (isSpaceOrLineSeparator(source.text[contentEnd - 1])) {
+      holdsSeparator ||= isLineSeparator(source.text[contentEnd - 1])
+      contentEnd--
+    } else break
+  }
+  if (!holdsSeparator) return null
+  const edits: TextEdit[] = []
+  let position = contentEnd
+  while (position < end) {
+    let runEnd = position
+    while (isSpaceOrLineSeparator(source.text.charAt(runEnd))) runEnd++
+    const directive = findDirectiveStartingAt(source, runEnd)
+    // One space stands before each directive, also before one that touches.
+    if (runEnd > position || directive !== undefined) {
+      edits.push({
+        range: [position, runEnd],
+        replacement: directive === undefined ? "" : " ",
+      })
+    }
+    position = directive?.range[1] ?? runEnd
+  }
+  return { contentEnd, edits }
+}
+
+/** Whether a character is a space, a tab, a U+2028, or a U+2029. */
+function isSpaceOrLineSeparator(character: string): boolean {
+  return isSpaceOrTab(character) || isLineSeparator(character)
 }
 
 /**
