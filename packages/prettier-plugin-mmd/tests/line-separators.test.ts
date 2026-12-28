@@ -1532,6 +1532,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A->>title:\u00a0\n  %%{y}%%\n",
   ],
   [
+    "a task named section, a no-break space, and a directive",
+    "journey\nsection\u00a0%%{x}%%: 3",
+    "journey\n  section\u00a0%%{x}%%: 3\n",
+  ],
+  [
+    "a task named section, U+3000, and a directive",
+    "journey\nsection\u3000%%{x}%%: 3",
+    "journey\n  section\u3000%%{x}%%: 3\n",
+  ],
+  [
     "journey: a no-break space after a directive in the data of an empty task",
     "journey\nB:   %%{x}%%\u00a0",
     "journey\n  B:   %%{x}%%\u00a0\n",

@@ -376,6 +376,7 @@ Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクの
 複数行にわたるタスク（U+2028 か U+2029 で行が分かれるものも含む）、
 行の中で前にディレクティブがあるタスク、説明がディレクティブで終わるタスク、
 説明が `title` か `section` のタスクは、桁の対象にしません。
+説明は、ディレクティブと、末尾の空白文字を除いて読みます。
 `title` は後ろに空白を足すとタイトルの文になり、
 `section` は後ろの空白が 2 つになると mermaid.js が拒否するためです。
 桁の対象にしないタスクの余白は、節の桁をそろえる理由になりません。
@@ -399,8 +400,8 @@ Prettier も、キーのコロンの前のブロックコメントをそう印�
 `B%%{init: {}}%% : 3` は `B %%{init: {}}%%: 3` と印字します。
 説明の終わりに並ぶディレクティブは、どれも前に空白を 1 つ置きます。
 空白やタブの連なりも、空白が無い所も、同じく 1 つの空白にします。
-mermaid.js は説明をディレクティブを除いて読みます。
-それが `title` か `section` のときは、ディレクティブを書かれたまま残します。
+上と同じに読んだ説明が `title` か `section` のときは、
+ディレクティブを書かれたまま残します。
 `title` は後ろに空白を置くとタイトルの文になり、
 `section` は `section %%{x}%% %%{y}%%: 3` のように後ろの空白が 2 つになると、
 mermaid.js が拒否するためです。
@@ -428,6 +429,9 @@ task-data/column-directive-at-description-end-padded-kept]
 [fixture: task-data/column-shared-across-sections]
 [fixture: task-data/column-one-width-touching]
 [fixture: task-data/column-keyword-name-kept]
+[fixture: task-data/column-keyword-name-with-directive-kept]
+[test: a task named section, a no-break space, and a directive]
+[test: a task named section, U+3000, and a directive]
 [fixture: task-data/column-directive-before-task-kept]
 [fixture: task-data/column-directive-in-name-aligned]
 [fixture: task-data/column-directive-at-description-end-left-out]
@@ -512,7 +516,7 @@ mermaid.js はコロンの後に 1 文字を要求します。
 `A: ` はタスクで、`A:` は拒否されます。
 そのため、データが空白とタブだけのときは、
 コロンの後にその 1 文字（書かれた最初の 1 文字）を残し、残りは落とします。
-空白とタブの後ろの `#` で始まるコメントとディレクティブは、
+空白とタブの後ろの `#` で始まるコメントと閉じたディレクティブは、
 残る 1 文字に接する形で、`B: # d` のように印字します。
 図に空白の数は出ません（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 行の続きにほかの文字があるときは、空白がそれらと一緒に読まれるので、
@@ -523,6 +527,7 @@ mermaid.js はコロンの後に 1 文字を要求します。
 [fixture: task-data/whitespace-only-data]
 [fixture: task-data/whitespace-only-data-then-comment]
 [fixture: task-data/whitespace-only-data-then-directive]
+[fixture: task-data/whitespace-only-data-then-unclosed-directive-kept]
 [fixture: task-data/whitespace-only-data-then-percent-text]
 [fixture: task-data/whitespace-then-comment-mark-in-score-kept]
 

@@ -704,9 +704,9 @@ character stays after the colon, the first one as written, and the rest is
 dropped. Mermaid.js rejects a task with no character after its colon, so
 whitespace-only data retains one character;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the surplus
-spaces and tabs at the end of the line. A directive that follows the spaces and
-tabs touches the first of them, which stays, as `a : %%{init: {}}%%`, since the
-chart does not show how many there are
+spaces and tabs at the end of the line. A closed directive that follows the
+spaces and tabs touches the first of them, which stays, as `a : %%{init: {}}%%`,
+since the chart does not show how many there are
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where another
 character follows on the line, the line is printed as written, since the
 whitespace is read together with it. A task that ends a line which stays
@@ -714,6 +714,7 @@ together because of a `;` keeps that character too.
 
 [fixture: task-data/whitespace-only-data] [fixture:
 task-data/whitespace-only-data-then-directive] [fixture:
+task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
 task-data/whitespace-only-data-run-then-directive] [fixture:
 task-data/whitespace-only-data-directive-then-semicolon-kept] [fixture:
 task-data/whitespace-only-data-on-kept-line]

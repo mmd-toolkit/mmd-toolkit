@@ -13,7 +13,6 @@ import {
   keptAsWritten,
   layoutDescriptionBlock,
   replaceInAtoms,
-  toAsciiLowerCase,
   type TextEdit,
 } from "./layout.ts"
 import {
@@ -30,9 +29,8 @@ import {
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
 import { alignColon } from "./colon-columns.ts"
-import { keywordsThatTakeText } from "./journey-alignment.ts"
+import { isNamedByKeyword } from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
-import { trimBlanksEnd } from "./padded-text.ts"
 import { semicolonTailEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
@@ -41,7 +39,6 @@ import {
   findTriviaBetween,
   isAtLineEnd,
   skipBlanksAndDirectives,
-  textRead,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
@@ -336,8 +333,8 @@ function countDescriptionBlanks(
  * draws the same task without them, and the examples in its documentation
  * write the colon touching the description (docs/journey.md, Task data). The
  * directives that end a description stand like block comments: one space
- * before each, and the colon touching the last. Where the description as
- * mermaid.js reads it is `title` or `section`, they stay as written. The
+ * before each, and the colon touching the last. Where the description is
+ * `title` or `section` to mermaid.js, they stay as written. The
  * whitespace also stays after a whitespace character other than a space and a
  * tab, in a description of whitespace only, and in a description that holds a
  * directive and does not end with one.
@@ -357,8 +354,7 @@ function dropDescriptionBlanks(
   while (end > from && isSpaceOrTab(source.text[end - 1])) end--
   let directive = findClosedDirectiveRangeEndingAt(source, end)
   if (directive !== undefined && directive[0] > from) {
-    const name = trimBlanksEnd(textRead(source, from, nameEnd))
-    if (keywordsThatTakeText.has(toAsciiLowerCase(name))) return
+    if (isNamedByKeyword(source, from, nameEnd)) return
     const spacings: TextEdit[] =
       end < nameEnd ? [{ range: [end, nameEnd], replacement: "" }] : []
     while (directive !== undefined && directive[0] > from) {

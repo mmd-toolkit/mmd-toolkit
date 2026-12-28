@@ -367,13 +367,14 @@ column all have one width, as the one name of a section of one task has, the
 colons touch them. The tasks before the first `section` are a section. A task is
 left out of the column where it runs over lines, also by a U+2028 or a U+2029,
 where a directive stands before it on its line or at the end of its description,
-and where its description is `title` or `section` (a space after `title` makes
-the line a title statement, and mermaid.js rejects `section` followed by two
-spaces); its padding does not make the colons of its section be lined up. A
-section where a name holds a tab is not lined up, and neither is one where
-lining the colons up would make a line longer than `printWidth`, as in a Gantt
-chart: where a task of the column of such a section has padding, every task of
-that column keeps the whitespace before its colon as written.
+and where its description, read without its directives and the whitespace at its
+end, is `title` or `section` (a space after `title` makes the line a title
+statement, and mermaid.js rejects `section` followed by two spaces); its padding
+does not make the colons of its section be lined up. A section where a name
+holds a tab is not lined up, and neither is one where lining the colons up would
+make a line longer than `printWidth`, as in a Gantt chart: where a task of the
+column of such a section has padding, every task of that column keeps the
+whitespace before its colon as written.
 
 A task that is left out of the column keeps the whitespace before its colon
 where it is padding. One space there is left out, and so is one in a section
@@ -387,12 +388,11 @@ colon touching it, as Prettier prints a block comment before the colon of a key,
 `x = { a/* c */: 1 }` as `x = { a /* c */: 1 };`
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), so
 `B%%{init: {}}%% : 3` is printed `B %%{init: {}}%%: 3`. Each of several
-directives that end a description has one space before it. Where the description
-as mermaid.js reads it, without the directives, is `title` or `section`, the
-directives stay as written: a space after `title` makes the line a title
-statement, and mermaid.js rejects `section` followed by two spaces, as in
-`section %%{x}%% %%{y}%%: 3`. A task that keeps its padding before the colon, as
-above, stays as written.
+directives that end a description has one space before it. Where the
+description, read as above, is `title` or `section`, the directives stay as
+written: a space after `title` makes the line a title statement, and mermaid.js
+rejects `section` followed by two spaces, as in `section %%{x}%% %%{y}%%: 3`. A
+task that keeps its padding before the colon, as above, stays as written.
 
 In a journey that declares `white-space`, every task keeps the whitespace before
 its colon as written, whether its section has padding or not, since its CSS may
@@ -417,7 +417,9 @@ task-data/description-padding-space-tab-aligned] [fixture:
 task-data/column-shared-across-sections] [fixture:
 task-data/column-one-width-touching] [fixture:
 task-data/column-keyword-name-kept] [fixture:
-task-data/column-directive-before-task-kept] [fixture:
+task-data/column-keyword-name-with-directive-kept] [test: a task named section,
+a no-break space, and a directive] [test: a task named section, U+3000, and a
+directive] [fixture: task-data/column-directive-before-task-kept] [fixture:
 task-data/column-directive-in-name-aligned] [fixture:
 task-data/column-directive-at-description-end-left-out] [fixture:
 task-data/column-over-lines-kept] [test: the description of a task of a user
@@ -491,8 +493,8 @@ Data of whitespace only is a task with an empty score and no people, and
 mermaid.js needs a character after the colon: `A: ` is a task, and `A:` is
 rejected. So where the data is spaces and tabs only, one of them stays after the
 colon, the first one as written, and the rest is dropped. A comment that starts
-with `#`, or a directive, that follows the spaces and tabs touches the one that
-stays, as `B: # d`, since the diagram does not show how many there are
+with `#`, or a closed directive, that follows the spaces and tabs touches the
+one that stays, as `B: # d`, since the diagram does not show how many there are
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where another
 character follows on the line, the line is printed as written, since the
 whitespace is read together with it. A `%%` that starts no directive is data, so
@@ -501,6 +503,7 @@ whitespace is read together with it. A `%%` that starts no directive is data, so
 [fixture: task-data/whitespace-only-data] [fixture:
 task-data/whitespace-only-data-then-comment] [fixture:
 task-data/whitespace-only-data-then-directive] [fixture:
+task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
 task-data/whitespace-only-data-then-percent-text] [fixture:
 task-data/whitespace-then-comment-mark-in-score-kept]
 

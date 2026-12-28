@@ -729,7 +729,7 @@ mermaid.js は、コロンの後に文字のないタスクを拒否するので
 空白だけのデータにも 1 文字を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行末の余分な空白とタブを落とす形を与えます。
-空白とタブの後ろのディレクティブは、残る最初の 1 文字に接する形になり、
+空白とタブの後ろの閉じたディレクティブは、残る最初の 1 文字に接する形になり、
 `a : %%{init: {}}%%` のように印字します。
 図に空白の数は出ません（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 行の続きにほかの文字があるときは、空白がそれらと一緒に読まれるので、
@@ -738,6 +738,7 @@ mermaid.js は、コロンの後に文字のないタスクを拒否するので
 
 [fixture: task-data/whitespace-only-data]
 [fixture: task-data/whitespace-only-data-then-directive] [fixture:
+task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
 task-data/whitespace-only-data-run-then-directive] [fixture:
 task-data/whitespace-only-data-directive-then-semicolon-kept]
 [fixture: task-data/whitespace-only-data-on-kept-line]
