@@ -270,17 +270,21 @@ export function alignBlockOpeningLine(
 }
 
 /**
- * Some grammars require a non-LF whitespace run to start before a retained LF.
- * Keep each first gap-line tail, including complete trivia, while later lines
- * use ordinary continuation columns (diagrams/requirement.md, Whitespace;
- * docs/xychart.md, Multi-line statements). `keepsBreak` says, for the gap from
- * `from` to `to`, whether its line break stays: a layout that joins the other
- * line breaks leaves the atoms before them whole.
+ * Keeps each first gap-line tail, including complete trivia, with the atom
+ * before a line break that stays, so that the tail is printed as written up to
+ * its last spaces and tabs, which are printed as `space` (diagrams/
+ * requirement.md, Whitespace; docs/class.md, docs/requirement.md, and
+ * docs/xychart.md, Multi-line statements). Later lines use ordinary
+ * continuation columns. `keepsBreak` says, for the gap from `from` to `to`,
+ * whether its line break stays: a layout that joins the other line breaks
+ * leaves the atoms before them whole. Where `space` is undefined, the tail is
+ * kept whole, as a grammar that reads the run needs.
  */
 export function keepFirstGapLineTails(
   source: Source,
   atoms: readonly Atom[],
   keepsBreak: (from: number, to: number) => boolean = () => true,
+  space?: "" | " ",
 ): Atom[] {
   return atoms.map((atom, index) => {
     const next = atoms[index + 1]
@@ -288,7 +292,15 @@ export function keepFirstGapLineTails(
     for (let end = atom.end; end < next.start;) {
       const part = readGapElement(source, end)
       if (part.element.kind === "lineTerminator") {
-        return keepsBreak(atom.end, next.start) ? { ...atom, end } : atom
+        if (!keepsBreak(atom.end, next.start)) return atom
+        let from = end
+        while (from > atom.end && isSpaceOrTab(source.text[from - 1])) from--
+        const tailed = [{ ...atom, end }]
+        if (space !== undefined && from < end)
+          replaceInAtoms(source, tailed, [
+            { range: [from, end], replacement: space },
+          ])
+        return tailed[0]
       }
       end = part.end
     }
