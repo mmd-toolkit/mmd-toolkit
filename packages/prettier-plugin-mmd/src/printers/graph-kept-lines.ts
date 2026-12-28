@@ -1381,11 +1381,7 @@ export function findLinesWithIgnoredSemicolonsInValues(
 
 /** A graph statement's layout and the spacing printed on a joined line. */
 export interface GraphLayouts<Statement extends GraphStatement> {
-  readonly layout: (
-    source: Source,
-    statement: Statement,
-    nested: boolean,
-  ) => AtomLayout
+  readonly layout: (source: Source, statement: Statement) => AtomLayout
   readonly keptLines: (source: Source) => GraphKeptLines<Statement>
   /** `changesGraphSemicolons` on a line. */
   readonly changesSemicolons: (
@@ -1480,7 +1476,6 @@ export function graphStatementLayout<
   layoutOf: (
     source: Source,
     statement: Statement,
-    nested: boolean,
     read?: ReadonlySet<number>,
   ) => AtomLayout,
   editsOnSplitLine: GraphLayouts<Statement>["editsOnSplitLine"],
@@ -1511,22 +1506,19 @@ export function graphStatementLayout<
     const edits = new Map<number, readonly TextEdit[]>()
     const layouts = new Map<GraphStatement, AtomLayout>()
     const lines = new Map<number, GraphStatement[]>()
-    const collected: {
-      readonly item: Statement
-      readonly inside: boolean
-    }[] = []
+    const collected: Statement[] = []
 
     /**
      * A container contributes its header. A multiline statement can end
      * on a joined line even when it starts on a line of its own.
      */
-    function collect(items: readonly Statement[], inside: boolean): void {
+    function collect(items: readonly Statement[]): void {
       for (const item of items) {
         const first = lineStartOf(source, item.range[0])
         if (joined.has(first) || item.range[1] > lineEndOf(source, first)) {
-          const layout = layoutOf(source, item, inside)
+          const layout = layoutOf(source, item)
           layouts.set(item, layout)
-          collected.push({ item, inside })
+          collected.push(item)
           const end = layout.atoms.at(-1)?.end ?? first
           for (
             let line = first;
@@ -1539,11 +1531,11 @@ export function graphStatementLayout<
             lines.set(line, members)
           }
         }
-        if (item.body !== undefined) collect(item.body, true)
+        if (item.body !== undefined) collect(item.body)
       }
     }
 
-    if (joined.size > 0) collect(statements, false)
+    if (joined.size > 0) collect(statements)
     // A closing that can start a new line is judged with its line, also
     // where nothing else stands on it.
     const closing = new Set<number>()
@@ -1687,10 +1679,10 @@ export function graphStatementLayout<
     // then laid out again where the printed line reads a `;` of it that the
     // line rule ignored as written, as when a style of the line is spaced
     // (docs/agentflow.md, Names and headings).
-    for (const { item, inside } of collected) {
+    for (const item of collected) {
       const [from, to] = item.range
       if (![...read].some((offset) => from <= offset && offset < to)) continue
-      const layout = layoutOf(source, item, inside, read)
+      const layout = layoutOf(source, item, read)
       layouts.set(item, protect(source, layout, protectedGaps))
     }
     const result = {
@@ -1730,16 +1722,16 @@ export function graphStatementLayout<
     const layouts = new Map<GraphStatement, AtomLayout>()
 
     /** The statements in the range, at any depth. */
-    function collect(items: readonly Statement[], inside: boolean): void {
+    function collect(items: readonly Statement[]): void {
       for (const item of items) {
         if (from <= item.range[0] && item.range[1] <= to) {
           members.push(item)
-          layouts.set(item, layoutOf(source, item, inside))
-        } else if (item.body !== undefined) collect(item.body, true)
+          layouts.set(item, layoutOf(source, item))
+        } else if (item.body !== undefined) collect(item.body)
       }
     }
 
-    collect(kept.statements, false)
+    collect(kept.statements)
     const { styles, gaps, colons } = findEditsOnLine(
       source,
       lineStartOf(source, from),
@@ -1756,9 +1748,8 @@ export function graphStatementLayout<
   }
 
   return {
-    layout: (source, statement, nested) =>
-      joinedLines(source).layouts.get(statement) ??
-      layoutOf(source, statement, nested),
+    layout: (source, statement) =>
+      joinedLines(source).layouts.get(statement) ?? layoutOf(source, statement),
     keptLines(source) {
       const kept = keptLinesOf(source)
       return { ...kept, ...completeKeptLines(source, kept) }

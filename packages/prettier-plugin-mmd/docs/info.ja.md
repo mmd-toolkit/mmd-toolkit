@@ -793,8 +793,9 @@ info
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 
-条件を満たす語の移動が選択と受理を変えうるため、
-保護された見出しと本文は分離しません。
+条件を満たす語の移動は、選択と受理を変えうるため、
+ヘッダーと最初の文の間で改行すると、行の規則が無視する `;` が変わる場合は、
+2 つを 1 行に残します。
 style/classDef の両 pass、大小文字、colon と hash の空白、Unicode 境界、
 ディレクティブで再結合する条件を満たす語の読みを保ちます。
 セミコロンは info の一般的な文区切りではありません。

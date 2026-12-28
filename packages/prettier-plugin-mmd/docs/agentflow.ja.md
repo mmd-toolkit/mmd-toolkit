@@ -2429,6 +2429,7 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 [データブロック](./flowchart.ja.md#データブロック)に従います。
 開きの行に本文があるブロックと、行全体を保つ行は、書かれたまま残します。
 `useTabs` では、複数行のブロックを持つ文全体を書かれたまま印字します。
+その文の改行は残るので、複数行にわたるラベルや見出しには引用符を付けません。
 このほか、内部のディレクティブ、幅 0 の字下げ、
 整形器が桁を決めない行にあるブロックも、書かれたまま残します。
 前後のコメント、ディレクティブ、空の説明、空行、
@@ -2440,6 +2441,8 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 [fixture: metadata-blocks/tab-statement-space-body]
 [fixture: metadata-blocks/use-tabs-empty-lines-kept]
 [fixture: metadata-blocks/use-tabs-folded-empty-lines-kept]
+[fixture: metadata-blocks/use-tabs-multi-line-label-kept]
+[fixture: metadata-blocks/use-tabs-multi-line-connector-title-kept]
 [fixture: metadata-blocks/surrounding-trivia]
 [test: data blocks: agentflow U+2029] [test: data blocks: agentflow CRLF]
 
@@ -4460,50 +4463,34 @@ Prettier は `x = {  /*c*/  };` を `x = {/*c*/};` と印字します。
 [fixture: accessibility/block-left-padding-only]
 [fixture: accessibility/block-right-padding-only]
 
-トップレベルの閉じた説明ブロックの本文は`{` のある行より 1 段深くそろえます。
+閉じた説明ブロックの本文は`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-トップレベルでは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-flow または global の本文では、2 行目以降の列を元のまま残します。
-flow の中では、mermaid.js はそのブロックのテキストを、端の空白を除いて、
-2 行目以降の列とともに flow のノードとして読みます。
-2 行目以降の字下げ、2 つのテキストの行の間の空行の連なり、空白だけの行、
-ディレクティブの行は、そこで書かれたまま残します。
-そこで `%%` で始まる行は、ノードのテキストの行です。
-テキストの 1 行目と、ブロックの頭と終わりのディレクティブの行は、
-ノードにありません。
-それらは、ブロックの中のすべての行と同じく、ブロックの 1 段内側に置きます。
-この段は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が上で述べたとおり与えます。
-ブロックの頭と終わりの空行と空白だけの行もノードにありません。
-それらは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-Prettier が関数本体の文の頭と終わりに空行を印字しない形を与えます。
+flow または global の本文でも、行は同じように印字します。
+mermaid.js はそのテキストを flow のメンバーにも加えます。
+それは図の名前でなければ何も描かず、
+書いた形か印字する形が図の名前になるテキストは、
+空白を書かれたまま残します（詳しくは
+[subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
+を参照）。
 閉じていないディレクティブは、
 flowchart の [複数行の値](./flowchart.ja.md#複数行の値) と同じく読み、
 印字します。
 後ろに続くものはその行に乗って書かれたまま残り、ディレクティブの行は、
 ブロックのほかのディレクティブの行と同じく印字します。
-flow の中では、その行はほかの同じ種類の行と同じ所に置きます。
-ブロックの頭と終わりでは、ブロックの 1 段内側に置き、テキストの行の間では、
-書かれたまま残します。
-global の本文では、そのブロックのテキストが後の flow のメンバーを決めます。
-テキスト `X` は、`X` を持つ後の flow から、ノード `X` を外します。
-整形器は、2 行目以降の列とその間の空行を書かれたまま残し、1 行目を揃え、
-頭と終わりの空行を落とします。
-それらはノードのテキストにありません。
 
-[fixture: accessibility/global-description-membership-kept]
+[fixture: accessibility/global-description-member-lines-aligned]
 [fixture: accessibility/flow-description-directive-lines-at-the-ends-aligned]
 [fixture: accessibility/flow-description-blank-lines-at-the-ends-dropped]
 [fixture: accessibility/flow-description-unclosed-directive-line-before-the-closer-aligned]
 [fixture: accessibility/flow-description-directive-line-with-closer]
-[fixture: accessibility/global-description-blank-lines-kept]
+[fixture: accessibility/global-description-blank-lines-collapsed]
 [fixture: accessibility/flow-description-comment-line-at-the-start-is-text]
 [fixture: accessibility/flow-description-comment-line-at-the-end-is-text]
 [fixture: accessibility/flow-description-comment-line-between-text-lines-is-text]
@@ -4630,8 +4617,6 @@ agentflow-beta TB
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-`flow` か `global` の本体の説明ブロックが波括弧を残すときは、
-その空白の連なりを書かれたまま残します。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 テキストの先頭や末尾のものを落とす場合は、
@@ -4640,7 +4625,6 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-`flow` や `global` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -4684,7 +4668,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: agentflow line-separator-after-the-opening-brace]
 [test: accessibility blocks: agentflow whitespace-before-line-separators-kept]
 [test: accessibility blocks: agentflow whitespace-at-the-end-of-the-text]
-[test: accessibility blocks: agentflow run-before-a-directive-in-a-flow-kept]
+[test: accessibility blocks: agentflow run-before-a-directive-in-a-flow]
 
 ### Multiline statements and values
 

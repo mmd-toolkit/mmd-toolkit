@@ -2246,8 +2246,9 @@ metadata-blocks/deep-nested-yaml] [fixture: metadata-blocks/closing-after-text]
 The other shared movement conditions and their reasons are in
 [Data blocks](./flowchart.md#data-blocks): keep inline-opening blocks and kept
 lines as written, and, with `useTabs`, the statement that holds a block of
-several lines as a whole. Keep embedded directives, zero-width indentation, and
-blocks on a line whose column the printer does not set, as written too.
+several lines as a whole; its line breaks stay, so a label or a title of it over
+several lines gets no quotes. Keep embedded directives, zero-width indentation,
+and blocks on a line whose column the printer does not set, as written too.
 Surrounding comments, directives, empty descriptions, blank lines and separators
 follow their own rules.
 
@@ -2256,6 +2257,8 @@ metadata-blocks/kept-body-line] [fixture: metadata-blocks/zero-width-kept]
 [fixture: metadata-blocks/tab-statement-space-body] [fixture:
 metadata-blocks/use-tabs-empty-lines-kept] [fixture:
 metadata-blocks/use-tabs-folded-empty-lines-kept] [fixture:
+metadata-blocks/use-tabs-multi-line-label-kept] [fixture:
+metadata-blocks/use-tabs-multi-line-connector-title-kept] [fixture:
 metadata-blocks/surrounding-trivia] [test: data blocks: agentflow U+2029] [test:
 data blocks: agentflow CRLF]
 
@@ -4181,45 +4184,30 @@ accessibility/block-spaced-text] [fixture: accessibility/block-padded-text]
 [fixture: accessibility/block-left-padding-only] [fixture:
 accessibility/block-right-padding-only]
 
-At the top level, the body lines of a closed description block stand one level
-inside the line that holds the `{`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. At the top level,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+The body lines of a closed description block stand one level inside the line
+that holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this level: mermaid.js reads these lines without their indentation, so
+they are lines inside a block, one level deeper than the line that opens it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. Inside a flow or global body,
-the columns of their later lines are kept as written. In a flow, mermaid.js
-reads the text of such a block, without the whitespace at its ends, as a node of
-the flow, with the columns of its later lines. The indentation of the later
-lines, a run of empty lines, a line of whitespace only, and a directive line
-between two lines of text are kept as written there; a line that starts with
-`%%` there is a line of text of the node. The first line of text and the
-directive lines at the start and the end of the block are no part of the node,
-so they stand one level inside the block, as every line inside a block does
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level, as
-above), and the empty lines and the lines of whitespace only at the start and at
-the end of the block are dropped, as rule 1 gives it: Prettier prints no empty
-line at the start or at the end of the statements of a function body. A
-directive that is not closed is read and printed as in
+Prettier prints the statements of a function body. Inside a flow or global body
+the lines are printed the same way: mermaid.js also adds the text to the members
+of the flow, which draws nothing unless it is a name of the diagram, and a text
+that is a name of the diagram, as written or as it would be printed, keeps its
+whitespace (see
+[Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)).
+A directive that is not closed is read and printed as in
 [Multi-line values](./flowchart.md#multi-line-values) of flowchart: what follows
-it goes on its line and stays as written, the line of the directive is printed
-as any other directive line of the block, and in a flow it stands where the
-other lines of its kind do: at the start and at the end of the block one level
-inside the block, and among the lines of text as written. In a global body, the
-text of such a block decides the members of a later flow (a text `X` leaves the
-node `X` out of a later flow that holds it). The formatter keeps the columns of
-its later lines and the empty lines among them as written, and aligns its first
-line of text and drops the empty lines at its start and at its end, which the
-text of the members does not hold.
+it goes on its line and stays as written, and the line of the directive is
+printed as any other directive line of the block.
 
-[fixture: accessibility/global-description-membership-kept] [fixture:
+[fixture: accessibility/global-description-member-lines-aligned] [fixture:
 accessibility/flow-description-directive-lines-at-the-ends-aligned] [fixture:
 accessibility/flow-description-blank-lines-at-the-ends-dropped] [fixture:
 accessibility/flow-description-unclosed-directive-line-before-the-closer-aligned]
 [fixture: accessibility/flow-description-directive-line-with-closer] [fixture:
-accessibility/global-description-blank-lines-kept] [fixture:
+accessibility/global-description-blank-lines-collapsed] [fixture:
 accessibility/flow-description-comment-line-at-the-start-is-text] [fixture:
 accessibility/flow-description-comment-line-at-the-end-is-text] [fixture:
 accessibility/flow-description-comment-line-between-text-lines-is-text]
@@ -4343,35 +4331,32 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. In a description block in a `flow`
-or the `global` body that keeps its braces, the run stays as written. A U+2028
-or a U+2029 does not end a line of the text, so one between parts of the text
-stays as written, with the spaces and tabs between it and the text before it on
-its line.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
-the text are, with the exceptions at the end of the text below. The lines of a
-description that keeps its columns, in a `flow` or the `global` body, stay as
-written too. At the end of the text there are exceptions. Where only whitespace
-follows up to a `}` on a line of its own, a U+2028 or a U+2029 is dropped with
-the whitespace beside it, and the whitespace before a `;` that the line rule
-ignores is printed as one space. Where such a `;` stands on the line that holds
-both `accDescr` and the `{`, the block stays as written if a U+2028 or a U+2029
-follows it on that line, or if another `;`, with only whitespace and directives
-between them, stands before it. Where only whitespace other than a U+2028 or a
-U+2029 follows such a `;` up to a `}` on its line, the whitespace before the `;`
-is not printed; the same holds where directives stand among that whitespace and
-text stands on the line of the `{`. The block stays as written, though, after
-another `;` with only whitespace and directives between them. Where the block
-does not stay as written and no directive follows the `;`, one space stands
-before the `}` where whitespace stood on either side of the `;`. The formatter
-keeps other whitespace at the end of a line of text, such as a no-break space,
-as written where the block keeps its braces and something other than whitespace
-follows it before the `}`. Elsewhere, and where the only line of text stands on
-the line of the `{`, it prints it as it prints spaces and tabs there. At the end
-of a line of text other than the last, a no-break space and a U+3000 change the
-accessible text, so they stay as written.
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. At the end of a line of text
+other than the last, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [test: accessibility blocks: agentflow runs before an ignored semicolon that
 text follows] [test: accessibility blocks: agentflow runs before an ignored
@@ -4396,7 +4381,7 @@ line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
 agentflow line-separator-after-the-opening-brace] [test: accessibility blocks:
 agentflow whitespace-before-line-separators-kept] [test: accessibility blocks:
 agentflow whitespace-at-the-end-of-the-text] [test: accessibility blocks:
-agentflow run-before-a-directive-in-a-flow-kept]
+agentflow run-before-a-directive-in-a-flow]
 
 ### Multiline statements and values
 

@@ -18,10 +18,7 @@ import {
   layoutGraphAccessibility,
   addGraphColonRules,
 } from "./graph-layout.ts"
-import {
-  findFlowchartKeptLines,
-  keptHeaderSpace,
-} from "./flowchart-kept-lines.ts"
+import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
 import { isFlowchartStyleStatement } from "./graph-kept-lines.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
@@ -32,7 +29,6 @@ import {
   findAccDescrBlockClosing,
   findAccDescrBlockStretches,
   formatDescriptionBlock,
-  keptAsWritten,
   printWithEdits,
   replaceInAtoms,
   toAsciiLowerCase,
@@ -40,7 +36,6 @@ import {
   type TextEdit,
 } from "./layout.ts"
 import {
-  holdsJoiningRegion,
   isDroppedSemicolon,
   keepsStyleTerminator,
   lineStartOf,
@@ -212,12 +207,6 @@ export function layoutSubgraphHeader(
   subgraph: FlowchartSubgraphStatement,
   headerEnd: number,
 ): AtomLayout {
-  if (
-    holdsJoiningRegion(source, subgraph.range[0], headerEnd) ||
-    keptHeaderSpace(source, subgraph) !== undefined
-  ) {
-    return keptAsWritten(subgraph.range[0], headerEnd)
-  }
   // A block, a `;` that stays or a directive on the line stands after the
   // whitespace, which then separates them from the name: only the whitespace
   // at the end of the line is left out, before a `;` that is dropped too.
@@ -289,9 +278,6 @@ export function layoutStatement(
     findFlowchartKeptLines(source),
   )
   if (accessibility !== null) return accessibility
-  if (holdsJoiningRegion(source, start, end)) {
-    return keptAsWritten(start, end)
-  }
   const call =
     statement.type === "FlowchartClickCallbackStatement"
       ? readCallbackArguments(source, statement)
@@ -439,7 +425,9 @@ function findOutdentedAtoms(
  *   its commas is part of the values that mermaid.js stores, also when a
  *   style is all whitespace and has no node.
  * - the parentheses of a callback with arguments, with the arguments between
- *   them.
+ *   them, and what stands between the name of the callback and its `(`, such as
+ *   comment lines: the whitespace at the start of a line there is part of the
+ *   name that mermaid.js calls (docs/flowchart.md, Whitespace between tokens).
  * - an `accDescr { ... }` block from the `{` to the end of its text and of
  *   the comments and directives after the text, when the text starts on a
  *   later line than the `{`: its lines keep their columns
