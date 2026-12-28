@@ -1323,6 +1323,8 @@ are:
   spaces and tabs between the words of a style, which become one space, and the
   whitespace at the end of a style, defined in
   [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same);
+- the U+2028 and U+2029 at the end of the date format of a Gantt chart, defined
+  in [Line separators](./gantt.md#line-separators);
 - the spaces and tabs at the start and at the end of a title, of the date format
   and the axis format of a Gantt chart, and of its today marker unless it is
   `off` or blank, and of a description of a C4 diagram, and at the end of a
