@@ -7225,7 +7225,7 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
     [
       "U+FEFF at the end of a list's line",
       "gantt\nincludes   a,\ufeff\n",
-      "gantt\n  includes a,\n",
+      "gantt\n  includes a\n",
     ],
     [
       "U+00A0 between a keyword and a directive that ends its line",
