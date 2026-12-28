@@ -22094,9 +22094,14 @@ another word (`classes`, `directionX`, a name) is drawn the same on a line of
 its own, and so is a name with a U+2028 inside it (`B` U+2028 `class A a`, `B`
 U+2028 `C direction LR`), since the run of the rule stops at the separator, and
 a directive that holds the words, since mermaid.js removes it first. The
-condition reads the line and not what the other statements declare: where a
-later statement declares the entity `A` again, the two forms draw the same, and
-the line stays as written.
+condition reads the line and not what the other statements declare. Where such a
+line is split, mermaid.js 11.7.0 reads the entity `A`, which it does not read in
+the written line. The entity appears in the figure except where other statements
+declare it too, in the same order: `A direction LR` after a U+2028 and before
+`A` draws the same split and unsplit, while before `B` and `A` it does not,
+since the split line draws `A` before `B`. The line stays as written in both
+cases, so adding or removing a statement elsewhere does not change how this line
+is printed.
 
 [test: a line of two ER statements that starts with U+2028] [test: a line that
 starts with U+2029 and class, and two more statements] [test: a line that starts
@@ -22130,7 +22135,9 @@ U+2028 and class, and a name on the next line] [test: a line that starts with
 U+2028 and class, and two names in quotes] [test: a line that starts with U+2028
 and class, and a name with a class] [test: a line that starts with U+2028, a
 space, and class] [test: a line that starts with U+2028, a space, a name, and a
-direction line]
+direction line] [test: a line that starts with U+2028, a name, and a direction
+line before the name] [test: a line that starts with U+2028, a name, and a
+direction line before another name and the name]
 
 - Several attributes on a line, one of which comes after another attribute and
   holds a pair of `~` (`int a List~int~ b`). The oldest version that counts

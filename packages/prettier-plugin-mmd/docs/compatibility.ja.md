@@ -22061,8 +22061,15 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
 規則の取る範囲がその区切りで終わるので、同じです。
 語を含むディレクティブも、mermaid.js が先に取り除くので、同じです。
 条件は行だけを読み、ほかの文が何を宣言するかは読みません。
-後ろの文が実体 `A` をもう一度宣言する場合は、どちらの形も同じに描かれますが、
-行は書かれたままにします。
+このような行を分けると、mermaid.js 11.7.0 は、
+書かれた行では読まない実体 `A` を読みます。
+その実体は、ほかの文も同じ順で宣言する場合を除いて、図に現れます。
+U+2028 の後の `A direction LR` は、後ろに `A` が続くなら、
+分けても分けなくても同じに描かれます。
+後ろに `B`、`A` の順で続くなら、分けた行が `A` を `B` より前に描くので、
+同じになりません。
+行はどちらの場合も書かれたままにするので、ほかの所の文を足しても消しても、
+この行の印字は変わりません。
 
 [test: a line of two ER statements that starts with U+2028]
 [test: a line that starts with U+2029 and class, and two more statements]
@@ -22073,6 +22080,8 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
 [test: a line that starts with U+2028 and a word that starts like direction]
 [test: a line that starts with U+2028, a name, and a direction line]
 [test: a line that starts with U+2029, two names, and a direction line]
+[test: a line that starts with U+2028, a name, and a direction line before the name]
+[test: a line that starts with U+2028, a name, and a direction line before another name and the name]
 [test: a line that starts with U+2028, a relationship, and a direction line]
 [test: a direction line after a name and a name that starts with U+2028]
 [test: a line that starts with U+2028 and direction, and a value on the next line that a statement follows]
