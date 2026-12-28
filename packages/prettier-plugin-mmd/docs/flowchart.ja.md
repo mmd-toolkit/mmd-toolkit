@@ -4685,7 +4685,8 @@ flowchart LR
 Prettier は `x = {a : 1}` を `x = { a: 1 };` と印字します。
 
 [fixture: accessibility-lines/tight-colon]
-[fixture: accessibility-lines/spaced-colon]
+[fixture: accessibility-lines/spaced-colon] [fixture:
+accessibility-lines/spaced-colon-after-keyword-before-directive]
 [fixture: accessibility-lines/value-runs-collapsed]
 
 その図種の理由がなければ兄弟の図種に揃えます。

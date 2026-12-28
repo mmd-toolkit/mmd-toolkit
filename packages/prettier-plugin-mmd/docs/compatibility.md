@@ -16246,15 +16246,14 @@ A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
 has whitespace there. A directive before the `{` or between the `{` and the text
 of a block that is printed in the form with the colon gets the whitespace that
-the form with the colon of the diagram type prints next to a directive:
-`accDescr { %%{init: {}}%% a }` is printed `accDescr: %%{init: {}}%% a` in every
-diagram type, and `accDescr %%{init: {}}%% {c}` is printed
-`accDescr %%{init: {}}%%: c` in a flowchart, an agentflow, and a swimlane
-diagram (3 diagram types) and `accDescr%%{init: {}}%%: c` in the other 23. Each
-of these is the output of the same text written with the colon. For spaces and
-tabs, the whitespace between the colon and the text, of the form between the
-keyword and the colon of a flowchart, an agentflow, and a swimlane diagram, and
-of a directive after the text is that of
+the form with the colon prints next to a directive:
+`accDescr { %%{init: {}}%% a }` is printed `accDescr: %%{init: {}}%% a`, and
+`accDescr %%{init: {}}%% {c}` is printed `accDescr %%{init: {}}%%: c`, in every
+diagram type but an eventmodeling diagram, whose values hold the keyword and the
+marks, so that a space there changes them. Each of these is the output of the
+same text written with the colon. For spaces and tabs, the whitespace between
+the colon and the text, between the keyword and the colon, and of a directive
+after the text is that of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which reads a
 directive as a block comment. After the text it stands one space after it, as
 Prettier prints a comment after something on its line: `x = { a: 1/* c */ }` is
@@ -16263,10 +16262,13 @@ on each side, as Prettier prints a comment between two things:
 `x = { a:/* c */ 1 }` is printed `x = { a: /* c */ 1 };`. Between the keyword
 and the colon it has one space before it and none after it, since the colon of a
 key takes none before it: `x = { a/* c */: 1 }` is printed
-`x = { a /* c */: 1 };`. The other 23 diagram types print that form touching the
-keyword, `accDescr%%{init: {}}%%: c`.
+`x = { a /* c */: 1 };`.
 
-[fixture: class/multi-line-values/block-text-on-one-line-padded] [fixture:
+[fixture: flowchart/accessibility-lines/directive-before-colon-spaced] [fixture:
+flowchart/accessibility-lines/swimlane-directive-before-colon-spaced] [fixture:
+agentflow/accessibility/directive-before-colon-spaced] [fixture:
+usecase/direction-and-accessibility/directive-before-colon-spaced] [fixture:
+class/multi-line-values/block-text-on-one-line-padded] [fixture:
 class/multi-line-values/block-with-directive-before-the-text] [fixture:
 class/multi-line-values/colon-with-directive-before-the-text] [fixture:
 pie/accessibility-lines/block-with-directive-before-the-text] [fixture:
@@ -18838,9 +18840,9 @@ gantt/empty-description-blocks/empty-block-after-a-directive-at-line-end]
 The `{` of an `accDescr` block on the line after such a directive is joined onto
 it where, without the directive, the block is written on the line of its
 keyword, or is empty. A block whose braces stand on one line is then written
-with the colon, as `accDescr%%{x}%%: a`. A block that keeps its `{` on a line of
-its own without the directive, as one whose text holds `direction TB` in a class
-diagram, keeps it there.
+with the colon, as `accDescr %%{x}%%: a`. A block that keeps its `{` on a line
+of its own without the directive, as one whose text holds `direction TB` in a
+class diagram, keeps it there.
 
 [fixture:
 class/empty-description-blocks/one-line-block-after-a-directive-at-line-end]

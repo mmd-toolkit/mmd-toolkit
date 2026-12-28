@@ -6920,7 +6920,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "ER: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive",
     "erDiagram\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
-    "erDiagram\n  accDescr%%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
+    "erDiagram\n  accDescr %%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
   ],
   [
     "ER: moves a %% direction statement with a directive and U+2028 before its line break off the line of an empty attribute block",
@@ -8092,7 +8092,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "requirement: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive",
     "requirementDiagram\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
-    "requirementDiagram\n  accDescr%%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
+    "requirementDiagram\n  accDescr %%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
   ],
   [
     "U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram",
@@ -27292,7 +27292,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ps-comment-after-description-with-directive-before-brace",
     'C4Container\naccDescr %%{x}%% { classDef:#x };\u2029%% c\nPerson(a,"A")\n',
-    'C4Container\n  accDescr%%{x}%%: classDef:#x;\n  %% c\n  Person(a, "A")\n',
+    'C4Container\n  accDescr %%{x}%%: classDef:#x;\n  %% c\n  Person(a, "A")\n',
   ],
   [
     "c4: ls-comment-after-directive-block-without-semicolon",
@@ -55779,7 +55779,7 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
     [
       "an accDescr block of one line, the separator before the directive",
       "architecture-beta\naccDescr\u2028%%{x}%%\n{ D }\n",
-      "architecture-beta\n  accDescr%%{x}%%: D\n",
+      "architecture-beta\n  accDescr %%{x}%%: D\n",
     ],
     [
       "an accDescr block over lines, the separator after the directive",
@@ -56014,7 +56014,7 @@ describe("a no-break space beside a line break after a directive", () => {
     [
       "the brace of an accDescr block, the no-break space before the directive",
       "architecture-beta\naccDescr\u00a0%%{x}%%\n{ d }\n",
-      "architecture-beta\n  accDescr%%{x}%%: d\n",
+      "architecture-beta\n  accDescr %%{x}%%: d\n",
     ],
     [
       "an empty class body, the no-break space before the directive",
@@ -56049,17 +56049,17 @@ describe("a no-break space beside a line break after a directive", () => {
     [
       "an accDescr block, U+2028 and a line break between directives",
       "architecture-beta\naccDescr %%{x}%%\u2028\n %%{y}%% { d }\n",
-      "architecture-beta\n  accDescr%%{x}%%%%{y}%%: d\n",
+      "architecture-beta\n  accDescr %%{x}%%%%{y}%%: d\n",
     ],
     [
       "an accDescr block, a no-break space at the start of the line of a second directive",
       "architecture-beta\naccDescr %%{x}%%\n\u00a0%%{y}%% { d }\n",
-      "architecture-beta\n  accDescr%%{x}%%%%{y}%%: d\n",
+      "architecture-beta\n  accDescr %%{x}%%%%{y}%%: d\n",
     ],
     [
       "an accDescr block after a style line, a no-break space between directives",
       'radar-beta\naxis a["style:#x;"] accDescr %%{x}%%\u00a0%%{y}%%\n{ D; }\n',
-      'radar-beta\n  axis a["style:#x;"]\n  accDescr%%{x}%%%%{y}%%: D;\n',
+      'radar-beta\n  axis a["style:#x;"]\n  accDescr %%{x}%%%%{y}%%: D;\n',
     ],
     [
       "a gantt accDescr line keeps the no-break space and the line break",
@@ -57493,7 +57493,7 @@ const blockOpenings: readonly (readonly [string, string, string])[] = [
   [
     "state: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive",
     "stateDiagram-v2\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
-    "stateDiagram-v2\n  accDescr%%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
+    "stateDiagram-v2\n  accDescr %%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
   ],
   [
     "state: keeps a %% direction statement over lines on a line with U+2028 after a description block",
