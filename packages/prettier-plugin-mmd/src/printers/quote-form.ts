@@ -2574,11 +2574,7 @@ function respell(
   }
   // The printer writes the runs of spaces and tabs of some texts as one space,
   // and the second formatting reads the text that the first one wrote.
-  const runs = findRunsForm(
-    source,
-    item.range[0],
-    Math.min(item.range[1], readEnd),
-  )
+  const runs = findRunsForm(source, item.range[0], readEnd)
   // A tab that the printer keeps is judged as written, so that it keeps the
   // quotes where no marks stand round the text.
   const readsAsWritten =

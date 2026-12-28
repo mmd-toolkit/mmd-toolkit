@@ -9545,6 +9545,11 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "quadrantChart\n  quadrant-1 \u2028\n",
   ],
   [
+    "U+2028 alone as the second text of an axis",
+    "quadrantChart\nx-axis L --> \u2028\n",
+    "quadrantChart\n  x-axis L --> \u2028\n",
+  ],
+  [
     "U+2028 at the end of a text before a comment",
     "quadrantChart\nquadrant-1 A\u2028%% c\n",
     "quadrantChart\n  quadrant-1 A\n  %% c\n",

@@ -1587,6 +1587,7 @@ title とアクセシビリティのテキストの先頭にあり、
 [test: U+2028 at the end of the x-axis before a comment at the end of the text]
 [test: U+2029 at the end of the x-axis before a comment at the end of the text]
 [test: U+2028 alone as a text]
+[test: U+2028 alone as the second text of an axis]
 [test: U+2028 at the end of a text before a comment]
 [test: U+2028 at the end of a text before a directive]
 [test: U+2028 at the end of a text before a semicolon]
