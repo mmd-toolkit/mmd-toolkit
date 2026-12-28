@@ -599,6 +599,7 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: relationship-spacing/comment-continuation-with-multiline-names]
 [fixture: relationship-spacing/directive-continuation-four-spaces]
 [fixture: relationship-spacing/multiline-directive-line-tail]
+[fixture: relationship-spacing/tab-at-the-line-end-before-a-comment-line]
 [fixture: requirement/relationship-spacing/directive-star-interior-moved]
 
 改行をつなぐと対象にする版の一部で図が変わる場合と、

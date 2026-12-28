@@ -2953,8 +2953,9 @@ blank-lines/around-directive-lines]
 
 The empty lines inside a statement go with the line breaks that are joined (see
 [Multi-line statements](#multi-line-statements)): `A -->`, two empty lines, and
-`B` are printed as `A --> B`. Where a line break stays, as beside a comment
-line, a run of empty lines there becomes one.
+`B` are printed as `A --> B`. Beside a comment line, where the line break stays,
+a run of empty lines becomes one. In a value, and where the statement stays as
+written, the empty lines stay.
 
 [fixture: blank-lines/inside-multi-line-statement] [fixture:
 blank-lines/inside-multi-line-statement-beside-comment-line]

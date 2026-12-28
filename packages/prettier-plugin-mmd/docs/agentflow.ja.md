@@ -3829,8 +3829,9 @@ Prettier は JavaScript のオブジェクトの 2 つのプロパティの間�
 
 文の中の空行は、つなぐ改行と一緒になくなります。
 `A -->`、空行 2 つ、`B` は、`A --> B` と印字します。
-自分だけの行にあるディレクティブの隣のように改行が残る所では、
-そこの空行の連なりは 1 つになります。
+自分だけの行にあるディレクティブの隣では改行が残り、
+空行の連なりは 1 つになります。
+値の中と、文が書かれたまま残る所では、空行も残します。
 
 [fixture: blank-lines/inside-multi-line-statement]
 [fixture: blank-lines/inside-multi-line-statement-beside-directive-line]
@@ -5004,8 +5005,10 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 描かれる図は同じです。
 （[同じに描かれるラベル](./compatibility.ja.md#同じに描かれるラベル)）。
 
-[fixture: quotes/labels-over-lines] [fixture: quotes/flow-titles-in-quotes]
-[fixture: quotes/labels-in-quotes] [fixture: quotes/labels-after-a-comment-line]
+[fixture: quotes/labels-over-lines]
+[fixture: quotes/heading-title-over-lines-with-a-kept-body]
+[fixture: quotes/flow-titles-in-quotes] [fixture: quotes/labels-in-quotes]
+[fixture: quotes/labels-after-a-comment-line]
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
 [fixture: quotes/edge-labels-with-percent]

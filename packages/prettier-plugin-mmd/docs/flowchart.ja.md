@@ -2907,7 +2907,8 @@ Prettier は `a();`、空行 3 つ、`b();` を、文の間に空行 1 つで印
 文の中の空行は、
 つなぐ改行と一緒になくなります（[複数行の文](#複数行の文)を参照）。
 `A -->`、空行 2 つ、`B` は、`A --> B` と印字します。
-コメント行の隣のように改行が残る所では、そこの空行の連なりは 1 つになります。
+コメント行の隣では改行が残り、空行の連なりは 1 つになります。
+値の中と、文が書かれたまま残る所では、空行も残します。
 
 [fixture: blank-lines/inside-multi-line-statement]
 [fixture: blank-lines/inside-multi-line-statement-beside-comment-line]

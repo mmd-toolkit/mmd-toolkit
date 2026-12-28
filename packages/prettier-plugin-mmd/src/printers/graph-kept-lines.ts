@@ -565,14 +565,19 @@ function findDirectionTexts(source: Source): readonly DirectionText[] {
   if (found === undefined) {
     const { text, offsetOf } = readDiagramText(source)
     const texts: DirectionText[] = []
+    let lineFeed = -1
+    let nextLineFeed = text.indexOf("\n")
     for (
       let index = text.indexOf(DIRECTION);
       index !== -1;
       index = text.indexOf(DIRECTION, index + 1)
     ) {
+      while (nextLineFeed !== -1 && nextLineFeed < index) {
+        lineFeed = nextLineFeed
+        nextLineFeed = text.indexOf("\n", lineFeed + 1)
+      }
       const valueStart = findDirectionValueStart(text, index + DIRECTION.length)
       if (valueStart !== -1) {
-        const lineFeed = text.lastIndexOf("\n", index)
         texts.push({
           start: offsetOf(index),
           valueStart: offsetOf(valueStart),
