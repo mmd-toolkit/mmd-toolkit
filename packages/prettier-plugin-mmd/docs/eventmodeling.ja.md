@@ -1598,11 +1598,14 @@ Db も持たないためです（詳しくは
 [fixture: eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
 
 これらの空白には、例外があと 2 つあります。
-指令か隠れた形に接するコメントは、接したままにします。
+後ろのディレクティブに接するコメントは、そのディレクティブが行の最後でなければ、
+接したままにします。
 また、コメントの横の空白を足すか落とすと、
-mermaid.js の行の規則が無視する `;` が、その行か、
-文の行をつないだときに変わる場合は、
-そこの空白は書かれたままにします（[Semicolons](#semicolons) を参照）。
+mermaid.js の行の規則が無視する `;` が変わる場合は、
+そこの空白を書かれたままにします。
+文の行をつなぐとそれが変わる場合は、
+その文のどのコメントの横の空白も書かれたままにします。
+[Semicolons](#semicolons) を参照してください。
 
 [fixture: eventmodeling/comments/comment-line-rule-space-after-name]
 [fixture: eventmodeling/comments/comment-line-rule-before-data-block]
@@ -1625,13 +1628,14 @@ note と `data` ブロックとインラインのデータの `{` の前でも�
 [fixture: eventmodeling/comments/comment-after-type-tag-line-end]
 [fixture: eventmodeling/comments/line-comment-after-empty-typed-data]
 [fixture: eventmodeling/comments/line-comment-after-opening-backquote]
+[fixture: eventmodeling/comments/line-comment-after-opening-backquote-of-data]
 [fixture: eventmodeling/comments/comment-before-title-after-name]
 [fixture: eventmodeling/comments/comment-before-title-after-spaced-dot]
 
 コメントの中にある `style`、`:`、`#` は、外の空白を書いても落としても、
 行の規則の読みを変えないので、空白はほかと同じです。
-ドットの後ろのコメントの後で行が終わる場合は、
-コメントの前の空白は空白 1 つのままです。
+ドットの後ろのコメントの後で行が終わる場合は、コメントの前に空白があれば、
+空白 1 つにします。
 
 [fixture: eventmodeling/comments/comment-holding-line-rule-marks]
 [fixture: eventmodeling/comments/comment-after-dot-before-next-line]

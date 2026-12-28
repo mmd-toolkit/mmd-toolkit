@@ -15,7 +15,6 @@ import {
   isFirstOnItsLine,
   findPrintedStatementLineStart,
   isInsideStyleRuleStretch,
-  touchesStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
   findLineFeedAfterDirectionSemicolon,
@@ -1792,7 +1791,7 @@ export function isSeparatedComment(source: Source, offset: number): boolean {
  * which `;` it ignores.
  */
 export function keepsCommentSpacing(source: Source, offset: number): boolean {
-  return touchesStyleRuleStretch(source, offset, offset)
+  return isInsideStyleRuleStretch(source, offset, offset)
 }
 
 /**

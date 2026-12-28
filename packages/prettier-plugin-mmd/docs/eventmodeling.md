@@ -1510,11 +1510,12 @@ eventmodeling/comments/entity-accdescr-touching-comment-kept] [fixture:
 eventmodeling/comments/acctitle-directive-touching-comment-kept] [fixture:
 eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
 
-These spaces have two more exceptions. Beside a directive or a hidden form, a
-comment that touches it stays touching. And where writing or dropping a space
-beside a comment would change which `;` the line rule of mermaid.js ignores, in
-the line or in the lines of the statement joined, the whitespace there stays as
-written (see [Semicolons](#semicolons)).
+These spaces have two more exceptions. A comment that touches a directive after
+it stays touching it, unless the directive ends the line. And where writing or
+dropping a space beside a comment would change which `;` the line rule of
+mermaid.js ignores, the whitespace there stays as written. Where joining the
+lines of the statement would change it, the whitespace beside every comment of
+the statement stays as written (see [Semicolons](#semicolons)).
 
 [fixture: eventmodeling/comments/comment-line-rule-space-after-name] [fixture:
 eventmodeling/comments/comment-line-rule-before-data-block] [fixture:
@@ -1536,13 +1537,14 @@ eventmodeling/comments/comment-before-inline-data] [fixture:
 eventmodeling/comments/comment-after-type-tag-line-end] [fixture:
 eventmodeling/comments/line-comment-after-empty-typed-data] [fixture:
 eventmodeling/comments/line-comment-after-opening-backquote] [fixture:
+eventmodeling/comments/line-comment-after-opening-backquote-of-data] [fixture:
 eventmodeling/comments/comment-before-title-after-name] [fixture:
 eventmodeling/comments/comment-before-title-after-spaced-dot]
 
 Where `style`, its `:`, and its `#` all stand inside a comment, a space outside
 it changes nothing that the line rule reads, so the spaces are as elsewhere.
-Where the line ends after a comment that follows a dot, the space before the
-comment stays one space.
+Where the line ends after a comment that follows a dot, whitespace before the
+comment is one space.
 
 [fixture: eventmodeling/comments/comment-holding-line-rule-marks] [fixture:
 eventmodeling/comments/comment-after-dot-before-next-line]

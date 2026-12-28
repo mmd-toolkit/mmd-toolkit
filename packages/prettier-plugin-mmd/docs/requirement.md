@@ -2593,6 +2593,13 @@ Prettier prints `x = 1;// c` as `x = 1; // c`.
 [fixture: comments/after-closing-brace] [fixture:
 comments/after-keyword-and-string-values] [fixture: comments/after-string-name]
 
+A `#` comment stays touching where a space before it would change which `;` the
+line rule of mermaid.js ignores: `a - satisfies -> "style:x"#c;` is printed as
+written. With whitespace between the `:` and the `#`, the `;` is no longer
+ignored, and every version that reads the written line rejects it.
+
+[fixture: comments/touching-comment-with-ignored-semicolon-kept]
+
 Where an unquoted name or value stands, a `#` or a `%` is a character of the
 text, and after the value of a direction line it is text that mermaid.js does
 not read; they are kept with it.
