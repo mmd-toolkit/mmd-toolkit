@@ -288,9 +288,9 @@ from the text. `1.0` is printed `1`, `+1` is `1`, `.5` is `0.5`, `007` is `7`,
 A value that is no plain decimal stays as written: an exponent other than zero
 (`1e3`), more than 15 digits, `1_0` and `0x1`, which mermaid.js reads as `1` and
 `0`, and a value that is no number, such as `abc`, which is read as `NaN`. A
-value in quotes is printed without them when its text is plain or holds only
-symbols and `+` besides, and then in the form of the value: `"1.0"` and `"+1"`
-are printed `1` (see
+value in quotes is printed without them when its text is plain or holds, besides
+that, only spaces and the characters `-`, `.`, `&`, `<`, `>`, `'`, `/`, `\`, and
+`+`, and then in the form of the value: `"1.0"` and `"+1"` are printed `1` (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)).
 
 [fixture: quotes/values-in-quotes-without-quotes] [fixture:
@@ -306,7 +306,8 @@ words, also where the settings declare `white-space`.
 values/white-space-theme-css-runs-collapsed]
 
 A `%%` or a `#` after the value is a character of the field, not a comment, and
-stays with it, so the field is no plain decimal and stays as written.
+stays with it, so the field is no plain decimal and keeps its spelling, with
+each run of spaces as one space: `1  %% c` is printed `1 %% c`.
 
 [fixture: values/shortest-form] [fixture: values/forms-kept] [fixture:
 values/shortest-form-with-trivia] [fixture: values/text-after-the-value-kept]

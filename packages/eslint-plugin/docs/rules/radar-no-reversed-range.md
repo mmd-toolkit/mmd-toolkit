@@ -44,7 +44,7 @@ Examples of **incorrect** code for this rule:
 %% eslint @mmd-toolkit/radar-no-reversed-range: error
 radar-beta
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
   min 10, max 5
 ```
 
@@ -54,7 +54,7 @@ Examples of **correct** code for this rule:
 %% eslint @mmd-toolkit/radar-no-reversed-range: error
 radar-beta
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
   min 0, max 5
 ```
 

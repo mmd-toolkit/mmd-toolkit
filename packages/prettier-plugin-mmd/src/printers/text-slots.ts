@@ -175,9 +175,11 @@ export const accessibilityTextSlots: TextSlots = {
  * the color of a `rect`, which mermaid.js writes into the `fill` attribute of
  * its rectangle, while its messages, notes, boxes, and aliases are not, and the
  * text of its `link` and `links` statements is not either, since mermaid.js
- * writes it into the `href` of a link. The title of a pie chart is no such
- * text, since 10.9.8 draws its runs. A field that `textSlots` lists keeps the
- * collapse of its runs, and a field that it does not list has no other effect.
+ * writes it into the `href` of a link. The value of a link of a sankey diagram
+ * is not either, since mermaid.js draws the number that it reads in the value.
+ * The title of a pie chart is no such text, since 10.9.8 draws its runs. A
+ * field that `textSlots` lists keeps the collapse of its runs, and a field that
+ * it does not list has no other effect.
  */
 export const unreachedTextSlots: TextSlots = {
   ArchitectureGroupStatement: ["title"],

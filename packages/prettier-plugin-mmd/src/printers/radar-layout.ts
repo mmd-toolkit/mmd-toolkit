@@ -22,6 +22,7 @@ import {
   spansLinesThatCannotJoin,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
+import { findRespellings } from "./spelling.ts"
 import {
   indexOutsideDirectives,
   findStructuralToken,
@@ -62,7 +63,7 @@ export function layoutRadarHeader(
     diagram.textBeforeColon,
     [],
   )
-  return protectHiddenGaps(
+  const layout = protectHiddenGaps(
     source,
     {
       atoms,
@@ -72,6 +73,28 @@ export function layoutRadarHeader(
     },
     diagram.textBeforeColon,
   )
+  return colon?.value === ":" &&
+    findRespellings(source).get(colon.range[0])?.text === ""
+    ? joinLeftOutColon(layout, colon.range[0])
+    : layout
+}
+
+/**
+ * A colon that is left out can stand on a later line than the header, after a
+ * hidden form. The line break before it goes with it, since its line would
+ * otherwise stay as an empty one.
+ */
+function joinLeftOutColon(layout: AtomLayout, colon: number): AtomLayout {
+  const writtenGapsBefore = new Set(layout.writtenGapsBefore)
+  const textGapsBefore = new Set(layout.textGapsBefore)
+  writtenGapsBefore.delete(colon)
+  textGapsBefore.delete(colon)
+  return {
+    ...layout,
+    writtenGapsBefore,
+    textGapsBefore,
+    joinedBefore: new Set([colon]),
+  }
 }
 
 /**
@@ -151,10 +174,15 @@ export function layoutRadarStatement(
             (curve) =>
               curve.range[0] <= atom.start && atom.start < curve.range[1],
           )
+        // The `{` that opens the values of a curve takes one space before it
+        // (docs/radar.md, Curve braces).
         const touches =
           (token?.type === "Punctuator" ||
             before?.value === "[" ||
             before?.value === "{") &&
+          // A curve named as the header stays against its brace: the name and
+          // a space are read as the header.
+          (token?.value !== "{" || before?.value === "radar-beta") &&
           !holdsNamedEntries
         rules.set(atom.start, touches ? "none" : "space")
         if (token?.value === "}") outdented.add(atom.start)
