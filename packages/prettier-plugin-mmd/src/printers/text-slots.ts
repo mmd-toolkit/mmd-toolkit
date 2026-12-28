@@ -44,6 +44,7 @@ export const textSlots: TextSlots = {
   SankeyLinkStatement: ["value"],
   // venn
   VennSubsetStatement: ["label"],
+  VennTextStatement: ["label"],
   VennTitleStatement: ["value"],
   // block
   BlockClassStatement: ["cssClass"],

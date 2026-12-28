@@ -103,7 +103,9 @@ const textsOfStyledDiagrams: Readonly<Record<string, readonly string[]>> = {
   State: [],
   Er: ["ErAttribute"],
   Treemap: ["TreemapLeaf", "TreemapSection"],
-  Venn: ["VennSubsetStatement", "VennTitleStatement"],
+  // `style item white-space:pre` was drawn on the label of a text too: mermaid.js
+  // gives the element no `white-space`.
+  Venn: ["VennSubsetStatement", "VennTextStatement", "VennTitleStatement"],
   // The values of the fields stay as written (see `keptTextSlots`), so no style
   // changes what formatting collapses there.
   Requirement: ["RequirementElementField", "RequirementValueField"],
