@@ -275,20 +275,27 @@ kanban
 
 ### Shapes
 
-The opener and the closer of a shape are printed as written. The closer need not
-match the opener: `S[x)` is accepted, and `S[x]` would give the same Db. This
-holds for every family of shapes (`S[x]`, `A(y)`, `B((z))`, `C{{q}}`, `D)w(`,
-`E))v((`, and the dash spellings `F-)"bang"(-` and `G(-"cloud"-)`), and for a
-shape with no id (`[S]`).
+The closer of a shape is printed as the one that matches its opener: `S[x)` is
+printed `S[x]` and `A(y]` is printed `A(y)`. The closer need not match, and the
+node and its figure are the same with the matching one, so
+[rule 3](./printed-form.md#3-a-spelling) gives the spelling of the examples in
+the documentation of mermaid.js, which write matched shapes. The pairs are
+`S[x]`, `A(y)`, `B((z))`, `C{{q}}`, `D)w(`, `E))v((`, and the dash spellings
+`F-)bang(-` and `G(-"cloud"-)`; in `F-)bang(-` the id is `F-`, and the closer
+`(-` stays. The same holds for a shape with no id (`[S]`), where the opener `-)`
+is a pair of its own with `(-`: `-)x)` is printed `-)x(-`. After the opener
+`(-`, a closer stays as written where the text is printed without quotes, as in
+`D(-x)`: such a text takes the `-` of the closer `-)` as its own.
 
 [fixture: shapes/mismatched] [fixture: shapes/matching-closer] [fixture:
-shapes/shape-families] [fixture: shapes/shape-alone] [fixture:
-shapes/db-shape-square] [fixture: shapes/db-shape-round] [fixture:
-shapes/db-shape-circle] [fixture: shapes/db-shape-hexagon] [fixture:
-shapes/db-shape-bang] [fixture: shapes/db-shape-bang-alt] [fixture:
-shapes/db-shape-cloud] [fixture: shapes/db-shape-cloud-alt] [fixture:
-shapes/db-shape-mismatched] [fixture: shapes/lex-shape-dash-bare] [fixture:
-shapes/lex-shape-dash-string]
+shapes/closer-after-a-dash-opener] [fixture:
+shapes/closer-after-a-dash-without-id] [fixture: shapes/shape-families]
+[fixture: shapes/shape-alone] [fixture: shapes/db-shape-square] [fixture:
+shapes/db-shape-round] [fixture: shapes/db-shape-circle] [fixture:
+shapes/db-shape-hexagon] [fixture: shapes/db-shape-bang] [fixture:
+shapes/db-shape-bang-alt] [fixture: shapes/db-shape-cloud] [fixture:
+shapes/db-shape-cloud-alt] [fixture: shapes/db-shape-mismatched] [fixture:
+shapes/lex-shape-dash-bare] [fixture: shapes/lex-shape-dash-string]
 
 The whitespace between the id of a card and its shape stays: `A [x]` has the id
 `A ` with the space, and the `id` of the node of the card in the SVG holds it,
@@ -317,8 +324,8 @@ Output
 
 ```mmd
 kanban
-  S[x)
-    A(y]
+  S[x]
+    A(y)
     B))z((
     C{{q}}
 ```
@@ -425,18 +432,25 @@ quotes from ``C["`x y`"]`` changes the drawing in every version that counts,
 since the label is then no markdown string (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Directives between the string and the dash change nothing, since mermaid.js
-removes them before it reads the text: `card7("x"%%{init: {}}%%-)` keeps its
-quotes, and `card9(-%%{init: {}}%%"y z")` loses them.
+removes them before it reads the text: `card7(-"x"%%{init: {}}%%-)` keeps its
+quotes, and `card9(-%%{init: {}}%%"y z")` loses them. A closer `-)` that does
+not match its opener is printed as the matching one (see [Shapes](#shapes)), so
+no dash keeps the quotes there: `card10("x"-)` is printed `card10(x)`.
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:
 quotes/dash-closer-after-a-directive-kept] [fixture:
-quotes/dash-opener-string-unquoted] [fixture:
-line-rule-and-kept-lines/lex-label-style-rule-upper]
+quotes/unmatched-dash-closer] [fixture: quotes/dash-opener-string-unquoted]
+[fixture: line-rule-and-kept-lines/lex-label-style-rule-upper]
 
-A card label that holds a closed directive keeps its quotes.
+A label that holds a closed directive loses its quotes as other labels do:
+`A["x%%{init: {}}%%y"]` is printed `A[x%%{init: {}}%%y]`. mermaid.js removes the
+directives before it reads the text, so the conditions above are those of the
+text without them, and the directives stay where they are written. A text that
+is a markdown string without them, as ``"%%{init: {}}%%`x`"``, keeps the quotes.
 
-[fixture: quotes/card-label-with-a-closed-directive]
+[fixture: quotes/card-label-with-a-closed-directive] [fixture:
+quotes/directive-labels-that-need-quotes]
 
 Input
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/kanban/quotes/labels-without-quotes-input.mmd)):
@@ -1289,14 +1303,15 @@ after a shape (`S[x]   `), after an icon (`::icon(z)  `), after a data block
 class (`:::c   `). It stays where the Db keeps it and the figure depends on it:
 after the bare id of a card or of a column (`A   ` and `S   ` are ids with their
 spaces, and so is the space before a shape, and the `id` of the node of a card
-in the SVG holds it), in a comment, and inside labels, icons, data blocks,
-directives, and the continuation lines of multi-line values. This is the
-distinction of [mindmap](./mindmap.md#node-text), with the data block added, and
-with the id of a column and the id of a card kept. On a kept line the same
-holds. On the line of a column or a card that has a shape or a data block, and
-on the icon line and the class line of a column or a card, the spaces and tabs
-after the last directive are left out, and the run of spaces and tabs before
-each directive is printed as one space (see
+in the SVG holds it), in a comment, and inside labels, data blocks, directives,
+and the continuation lines of values that stay over lines (see
+[Multi-line values](#multi-line-values)). This is the distinction of
+[mindmap](./mindmap.md#node-text), with the data block added, and with the id of
+a column and the id of a card kept. On a kept line the same holds. On the line
+of a column or a card that has a shape or a data block, and on the icon line and
+the class line of a column or a card, the spaces and tabs after the last
+directive are left out, and the run of spaces and tabs before each directive is
+printed as one space (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `A[x]  %%{y}%%  ` is printed `A[x] %%{y}%%`, `A[x] %%{y}%%  %%{z}%%  ` is
 printed `A[x] %%{y}%% %%{z}%%`, and the class line `:::c  %%{y}%%  ` is printed
@@ -1394,7 +1409,7 @@ trailing-whitespace/column-icon-trailing-trim] [fixture:
 trailing-whitespace/column-class-trailing-trim] [fixture:
 trailing-whitespace/card-label-line-end-kept] [fixture:
 trailing-whitespace/column-label-line-end-kept] [fixture:
-trailing-whitespace/icon-line-end-kept] [fixture:
+trailing-whitespace/icon-lines-joined] [fixture:
 trailing-whitespace/directive-line-end-kept] [fixture:
 trailing-whitespace/lex-after-quoted-spaces] [fixture:
 trailing-whitespace/kept-line-kept]
@@ -1706,16 +1721,31 @@ kanban
 
 A label and an icon may run over several lines (the label of `A["x`, a line
 break, and ` y"]` holds the line break and the space). The printer keeps every
-line of such a value as written, with the columns of its continuation lines, a
-comment line or a directive inside it, and an empty line inside it. Only the
-first line of a decoration is aligned (see
-[Icons and classes](#icons-and-classes)). It does not join the lines of an icon;
-joining the physical lines of a label changes the drawing, so those lines stay
-too.
+line of a label as written, with the columns of its continuation lines, a
+comment line or a directive inside it, and an empty line inside it, since
+joining the lines of a label changes the drawing.
+
+The lines of an icon are printed as one line, its words one space apart:
+`::icon(fa`, a line break, and `fa-star)` is printed `::icon(fa fa-star)`.
+mermaid.js draws no icon: it hands the icon of a card to the shape
+([`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L54-L97)),
+which does not draw it, and every version that counts draws the two forms the
+same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between two words, as for the runs of one line (see
+[Icons and classes](#icons-and-classes)). An icon that holds `%%` stays as
+written, since joining the lines would put the text of a comment line into its
+value, and so does one that holds U+2028 or U+2029, one where joining the lines
+would change which `;` mermaid.js ignores (`::icon(style:#x`, a line break, and
+`;y)`), and one with a comment or a directive after its `)`. Only the first line
+of a decoration that stays over lines is aligned.
 
 [fixture: multi-line-values/labels-and-icon] [fixture:
 multi-line-values/multiline-join] [fixture:
-multi-line-values/multiline-icon-trim-unsafe] [fixture:
+multi-line-values/multiline-icon-joined] [fixture:
+multi-line-values/multiline-icon-semicolon-kept] [fixture:
+multi-line-values/multiline-icon-uppercase-keyword] [fixture:
 multi-line-values/lex-label-empty-line] [fixture:
 multi-line-values/lex-label-directive-line] [fixture:
 multi-line-values/lex-metadata-blank-line]
@@ -1764,8 +1794,7 @@ kanban
  q"]
     C["`r
  s`"]
-    ::icon(fa
-  fa-star)
+    ::icon(fa fa-star)
 ```
 
 ### Final newline

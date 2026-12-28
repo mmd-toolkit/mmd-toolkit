@@ -298,15 +298,23 @@ kanban
 
 ### 形
 
-形の開きと閉じは、書かれたまま印字します。
-閉じは開きと合っていなくてもよく、`S[x)` は受理されます。
-`S[x]` と書き換えても Db は同じです。
-どの形の族も同じです。
-`S[x]`、`A(y)`、`B((z))`、`C{{q}}`、`D)w(`、`E))v((`、
-ダッシュの書き方 `F-)"bang"(-` と `G(-"cloud"-)` です。
-id のない形（`[S]`）も同じです。
+形の閉じは、開きと合うものにして印字します。
+`S[x)` は `S[x]`、`A(y]` は `A(y)` と印字します。
+閉じは開きと合っていなくてもよく、合うものにしてもノードと図は同じなので、
+[規則 3](./printed-form.ja.md#3-綴り)が、
+開きと閉じを合わせて書く mermaid.js の文書の例の綴りを与えます。
+組は `S[x]`、`A(y)`、`B((z))`、`C{{q}}`、`D)w(`、`E))v((` と、
+ダッシュの書き方 `F-)bang(-`、`G(-"cloud"-)` です。
+`F-)bang(-` の id は `F-` で、閉じの `(-` は残します。
+id のない形（`[S]`）でも同じです。
+id がなければ、開きの `-)` は `(-` と組になり、`-)x)` は `-)x(-` と印字します。
+開きの `(-` の後では、テキストを引用符なしで印字するとき、
+`D(-x)` のように閉じを書かれたまま残します。
+引用符のないテキストは、閉じ `-)` の `-` を自分の文字として読むからです。
 
 [fixture: shapes/mismatched] [fixture: shapes/matching-closer]
+[fixture: shapes/closer-after-a-dash-opener]
+[fixture: shapes/closer-after-a-dash-without-id]
 [fixture: shapes/shape-families] [fixture: shapes/shape-alone]
 [fixture: shapes/db-shape-square] [fixture: shapes/db-shape-round]
 [fixture: shapes/db-shape-circle] [fixture: shapes/db-shape-hexagon]
@@ -345,8 +353,8 @@ kanban
 
 ```mmd
 kanban
-  S[x)
-    A(y]
+  S[x]
+    A(y)
     B))z((
     C{{q}}
 ```
@@ -472,18 +480,29 @@ markdown 文字列は書かれたまま残します。
 を参照してください。
 文字列とダッシュの間にディレクティブがあっても、変わりません。
 mermaid.js は、テキストを読む前にそれらを取り除くので、
-`card7("x"%%{init: {}}%%-)` は引用符を残し、
+`card7(-"x"%%{init: {}}%%-)` は引用符を残し、
 `card9(-%%{init: {}}%%"y z")` は引用符を外します。
+開きと合わない閉じ `-)` は合うものにして印字するので（[形](#形) を参照）、
+そこではダッシュが引用符を残す理由になりません。
+`card10("x"-)` は `card10(x)` と印字します。
 
 [fixture: quotes/labels-without-quotes]
 [fixture: quotes/labels-that-need-quotes]
 [fixture: quotes/dash-closer-after-a-directive-kept]
+[fixture: quotes/unmatched-dash-closer]
 [fixture: quotes/dash-opener-string-unquoted]
 [fixture: line-rule-and-kept-lines/lex-label-style-rule-upper]
 
-閉じたディレクティブを含むカードのラベルは、引用符を保ちます。
+閉じたディレクティブを含むラベルも、ほかのラベルと同じく引用符を外します。
+`A["x%%{init: {}}%%y"]` は `A[x%%{init: {}}%%y]` と印字します。
+mermaid.js はディレクティブを取り除いてからテキストを読むので、
+上の条件はディレクティブを除いたテキストに当てはめ、
+ディレクティブは書かれた位置に残します。
+``"%%{init: {}}%%`x`"`` のように、
+除くと markdown 文字列になるテキストは引用符を保ちます。
 
 [fixture: quotes/card-label-with-a-closed-directive]
+[fixture: quotes/directive-labels-that-need-quotes]
 
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/kanban/quotes/labels-without-quotes-input.mmd)):
@@ -1412,8 +1431,8 @@ kanban
 Db が保ち、図がその空白に依存する所では残します。
 カードか列の裸の id の後（`A   ` と `S   ` は空白を含む id で、
 形の前の空白も同じです。SVG の中のカードの node の `id` がそれを持ちます）、
-コメントの中、ラベル、アイコン、データブロック、ディレクティブの中、
-複数行の値の続きの行です。
+コメントの中、ラベル、データブロック、ディレクティブの中、
+複数行のまま残る値の続きの行です（[複数行の値](#複数行の値) を参照）。
 これは [mindmap](./mindmap.ja.md#ノードのテキスト) の区別で、
 データブロックを加え、列の id とカードの id は残します。
 保つ行でも同じです。
@@ -1532,7 +1551,7 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 [fixture: trailing-whitespace/column-class-trailing-trim]
 [fixture: trailing-whitespace/card-label-line-end-kept]
 [fixture: trailing-whitespace/column-label-line-end-kept]
-[fixture: trailing-whitespace/icon-line-end-kept]
+[fixture: trailing-whitespace/icon-lines-joined]
 [fixture: trailing-whitespace/directive-line-end-kept]
 [fixture: trailing-whitespace/lex-after-quoted-spaces]
 [fixture: trailing-whitespace/kept-line-kept]
@@ -1876,16 +1895,35 @@ kanban
 
 ラベルとアイコンは複数行にわたってよいです（`A["x`、改行、
 ` y"]` のラベルは改行と空白を持ちます）。
-印字は、そのような値のどの行も、続きの行の桁、中のコメント行やディレクティブ、
+印字は、ラベルのどの行も、続きの行の桁、中のコメント行やディレクティブ、
 中の空行も含め、書かれたまま残します。
-飾りでそろえるのは最初の行だけです（[アイコンとクラス](#アイコンとクラス)
-を参照）。
-アイコンの行はつなぎません。
-ラベルの物理行をつなぐと図が変わるので、その行もつなぎません。
+ラベルの物理行をつなぐと図が変わるからです。
+
+アイコンの行は、語を空白 1 つで区切った 1 行にします。
+`::icon(fa`、改行、`fa-star)` は `::icon(fa fa-star)` と印字します。
+mermaid.js はアイコンを描きません。
+[`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L54-L97)
+はカードのアイコンを図形に渡しますが、図形はそれを描かないからです。
+対象の全版は、2 つの形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+そこで、1 行の中の連なりと同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+語の間に空白 1 つを与えます（[アイコンとクラス](#アイコンとクラス) を参照）。
+`%%` を持つアイコンは書かれたまま残します。
+行をつなぐと、コメント行の文字がアイコンの値に入るからです。
+U+2028 や U+2029 を持つアイコンも残します。
+行をつなぐと mermaid.js が無視する `;`
+が変わるアイコンも残します（`::icon(style:#x`、改行、`;y)` がそうです）。
+`)` の後にコメントやディレクティブがあるアイコンも残します。
+複数行のまま残る飾りは、最初の行だけをそろえます。
 
 [fixture: multi-line-values/labels-and-icon]
 [fixture: multi-line-values/multiline-join]
-[fixture: multi-line-values/multiline-icon-trim-unsafe]
+[fixture: multi-line-values/multiline-icon-joined] [fixture:
+multi-line-values/multiline-icon-semicolon-kept] [fixture:
+multi-line-values/multiline-icon-uppercase-keyword]
 [fixture: multi-line-values/lex-label-empty-line]
 [fixture: multi-line-values/lex-label-directive-line]
 [fixture: multi-line-values/lex-metadata-blank-line]
@@ -1933,8 +1971,7 @@ kanban
  q"]
     C["`r
  s`"]
-    ::icon(fa
-  fa-star)
+    ::icon(fa fa-star)
 ```
 
 ### 末尾の改行
