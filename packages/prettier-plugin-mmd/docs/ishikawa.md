@@ -1196,8 +1196,8 @@ comment ends there as at a line feed, and a line break is visible, where an
 editor may show the separator as a gap, as a mark, or as nothing. mermaid.js
 counts the separator as one character of the indentation of the node after it,
 so the node is printed with the whole indentation of its depth: a shallower one
-would make it a sibling of the previous cause instead of its child, which
-changes the drawing in every version that counts (see
+would make a child of the previous cause a sibling of it, which changes the
+drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Where the written indentation is kept ([Indentation](#indentation)), the node
 keeps the number of characters that mermaid.js counts: a space is written before
@@ -1232,12 +1232,13 @@ ishikawa/div-header-comment-ls-node] [corpus fixture:
 ishikawa/div-header-comment-ps-node]
 
 Where a comment that mermaid.js removes with its line, a `%%` comment other than
-a bare `%%` and one that starts with `%%{`, follows the separator on its line,
-the separator stays: mermaid.js removes that comment with the line feed after
-it, so the next node goes on from the separator, and a line break there would
-give that node another indentation. The separator counts as one character of the
-indentation then too, so the node is printed with one character less than the
-indentation of its depth, or with its written indentation where that is kept.
+a bare `%%` and one that starts with `%%{`, follows the separator before the
+next node, on the same line or on a later one, the separator stays: mermaid.js
+removes that comment with the line feed after it, so the next node goes on from
+the separator, and a line break there would give that node another indentation.
+The separator counts as one character of the indentation then too, so the node
+is printed with one character less than the indentation of its depth, or with
+its written indentation where that is kept.
 
 [test: ishikawa: ps-comment-before-bare-comment] [test: ishikawa:
 ps-comment-before-braces-comment] [test: ishikawa:
