@@ -4832,22 +4832,20 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. In a description block in a
-`subgraph` that keeps its braces, the run stays as written. A U+2028 or a U+2029
-does not end a line of the text, so one between parts of the text stays as
-written, with the spaces and tabs between it and the text before it on its line.
-Where a comment line follows a U+2028 or a U+2029 that stands after text on its
-line, the whole block stays as written, with the spaces and tabs at the end of
-each of its lines, as a statement with such a comment line does (see
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line. Where a comment
+line follows a U+2028 or a U+2029 that stands after text on its line, the whole
+block stays as written, with the spaces and tabs at the end of each of its
+lines, as a statement with such a comment line does (see
 [Multi-line statements](#multi-line-statements)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
-the text are, with the exceptions at the end of the text below. The lines of a
-description that keeps its columns, in a `subgraph`, stay as written too. At the
-end of the text there are exceptions. Where only whitespace follows up to a `}`
-on a line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside
-it, and the whitespace before a `;` that the line rule ignores is printed as one
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
 space. Where such a `;` stands on the line that holds both `accDescr` and the
 `{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
 or if another `;`, with only whitespace and directives between them, stands
@@ -4898,7 +4896,7 @@ swimlane no-break-space-at-line-ends] [test: accessibility blocks: swimlane
 whitespace-before-line-separators-kept] [test: accessibility blocks: flowchart
 whitespace-at-the-end-of-the-text] [test: accessibility blocks: swimlane
 whitespace-at-the-end-of-the-text] [fixture:
-multi-line-values/accdescr-block-subgraph-directive-run-kept] [test:
+multi-line-values/accdescr-block-subgraph-directive-run-one-space] [test:
 accessibility blocks: flowchart line joined by a comment line keeps its spaces]
 [test: accessibility blocks: flowchart line joined by a comment line before the
 brace] [test: accessibility blocks: swimlane line joined by a comment line keeps
@@ -5710,34 +5708,24 @@ A quoted string written over several lines keeps its columns.
 
 [fixture: multi-line-values/markdown-string-kept]
 
-At the top level, align the lines of an `accDescr { ... }` body one step inside
-the line that holds the `{`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. mermaid.js discards the
-indentation after a line feed from the description. At the top level,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+Align the lines of an `accDescr { ... }` body one step inside the line that
+holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level: mermaid.js reads these lines without their indentation, so they are
+lines inside a block, one level deeper than the line that opens it. mermaid.js
+discards the indentation after a line feed from the description.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
 Prettier prints the statements of a function body. A block that holds no text,
 only comments and directives, has no empty line at its start or at its end
-either. Inside a subgraph, mermaid.js also reads the text of such a block,
-without the whitespace at its ends, as a node of the subgraph, with the columns
-of its later lines, and stores its raw text among the subgraph's members. The
-columns of the later lines, a line of whitespace only and a run of empty lines
-among them, and the indentation of a directive line among them, which stays in
-the node when mermaid.js removes the directive, stay as written. The first line
-of text, the comment lines, and the directive lines at the start and the end of
-such a block are no part of the node, which mermaid.js reads without the
-whitespace at its ends, so they stand one level inside the block, as every line
-inside a block does ([Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this level, as above). The empty lines and the lines of whitespace only at
-the start and at the end of the block are no part of the node either, and they
-are dropped, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-it: Prettier prints no empty line at the start or at the end of the statements
-of a function body. A directive that is not closed and whose argument starts
-with a word character, also on the next line, takes the whitespace after that
-word, line breaks included (the specification's
+either. Inside a subgraph the lines are printed the same way: mermaid.js also
+adds the text to the members of the subgraph, which draws nothing unless it is a
+name of the diagram, and a text that differs from a name only in spaces, tabs,
+line breaks, and which quotes it writes stays as written (see
+[Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)).
+A directive that is not closed and whose argument starts with a word character,
+also on the next line, takes the whitespace after that word, line breaks
+included (the specification's
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is)), so what
 follows it goes on the line of the directive and is printed as written, as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins).
@@ -5747,16 +5735,12 @@ which the directive takes as whitespace, or else to the end of the text (see
 a line `%%{x`, a line `b`, and a line `}`, the name of the directive is `x`, its
 argument is `b`, and the `}` goes on the line of the directive with the
 indentation before it. The line of the directive itself is printed as any other
-directive line of the block, as above. Inside a subgraph it stands where the
-other lines of its kind do: at the start and at the end of the block it stands
-one level inside the block, and among the lines of text it stays as written.
-Where the closer goes on the line of the directive, that line is at the end of
-the block.
+directive line of the block.
 
-[fixture: multi-line-values/accdescr-block-subgraph-raw-membership-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-whitespace-line-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-directive-line-kept]
+[fixture: multi-line-values/accdescr-block-subgraph-member-lines-aligned]
+[fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-collapsed]
+[fixture: multi-line-values/accdescr-block-subgraph-whitespace-line-emptied]
+[fixture: multi-line-values/accdescr-block-subgraph-directive-line-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-two-directives-line-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-edge-blank-lines-dropped]
 [fixture:
@@ -5784,13 +5768,11 @@ closing line of a block.
 [fixture: multi-line-values/accdescr-block-kept] [fixture:
 multi-line-values/accdescr-block-closing-brace-aligned]
 
-Comment contents inside such a block are kept, with their columns following the
-same top-level or subgraph rule. At the top level,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
+Comment contents inside such a block are kept.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
 lines one level deeper than the line that opens the block, as Prettier prints
-the lines inside a block. Inside a subgraph, mermaid.js removes a comment line
-with its indentation, so the node does not hold it. The formatter keeps its
-column.
+the lines inside a block, in a subgraph too: mermaid.js removes a comment line
+with its indentation, so no value holds it.
 
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-aligned]
 

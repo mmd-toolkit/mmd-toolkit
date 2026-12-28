@@ -25,6 +25,7 @@ import {
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import { endsWithUnit } from "./graph-units.ts"
+import { keepsMemberText } from "./member-descriptions.ts"
 import {
   findAgentflowCompleteKeptLines,
   findAgentflowKeptLines,
@@ -2132,13 +2133,13 @@ export function layoutStatement(
   source: Source,
   written: SimpleStatement,
   end: number,
-  preservesDescriptionColumns: boolean,
   read?: ReadonlySet<number>,
 ): AtomLayout {
   const statement = endingAt(written, end)
   const start = statement.range[0]
   if (statement.type === "AgentflowConnectorStatement")
     return layoutContainerHeader(source, statement, end, read)
+  if (keepsMemberText(source.root.body, start)) return keptAsWritten(start, end)
   const accessibility = layoutGraphAccessibility(
     source,
     statement,
@@ -2256,12 +2257,7 @@ export function layoutStatement(
       ...layout,
       outdented: closing === null ? new Set() : new Set([closing]),
     }
-    return formatDescriptionBlock(
-      source,
-      statement,
-      descriptionLayout,
-      preservesDescriptionColumns,
-    )
+    return formatDescriptionBlock(source, statement, descriptionLayout)
   }
   if (statement.type === "AgentflowClickCallbackStatement") {
     const atoms = [...layout.atoms]

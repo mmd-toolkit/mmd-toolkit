@@ -2436,6 +2436,11 @@ the result of a row names an `id`, the page held a `script` element of type
 | [flowchart](./flowchart.md#subgraph-header)                                                 | `flowchart LR\nsubgraph "S"accDescr {} ;\nA\nend\nclick S href "u"\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `flowchart LR\nsubgraph S\naccDescr {}\nA\nend\nclick S href "u"\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | draw them differently: only the cluster of the compared text holds the class `clickable`; also with `dagre` in 12.0.0 and 12.3.0                                                |
 | [flowchart](./printed-form.md#1-the-whitespace-beside-a-mark)                               | `flowchart LR\nA["first\n    second"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `flowchart LR\nA["first\n  second"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [flowchart](./printed-form.md#1-the-whitespace-beside-a-mark)                               | `flowchart LR\nsubgraph S\naccDescr {\n  first line\n    second line\n}\nA\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `flowchart LR\nsubgraph S\naccDescr {\n  first line\n  second line\n}\nA\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them the same                                                                                                                              |
+| [flowchart](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)              | `flowchart LR\nsubgraph S\naccDescr {\na\n\n\nb\n}\nA\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `flowchart LR\n  subgraph S\n    accDescr {\n      a\n\n      b\n    }\n    A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them the same                                                                                                                              |
+| [flowchart](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)              | `flowchart LR\nsubgraph S\naccDescr {\na\n %%{init: {}}%%\nb\n}\nA\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `flowchart LR\n  subgraph S\n    accDescr {\n      a\n      %%{init: {}}%%\n      b\n    }\n    A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them the same                                                                                                                              |
+| [swimlane](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)               | `swimlane-beta TB\nsubgraph S\naccDescr {\na\n\n\nb\n}\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `swimlane-beta TB\n  subgraph S\n    accDescr {\n      a\n\n      b\n    }\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
+| [agentflow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)              | `agentflow-beta TB\nglobal\naccDescr {\n  a\n b\n}\nend\nflow F\naccDescr {\n  a\n\n\n b\n}\nX\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `agentflow-beta TB\n  global\n    accDescr {\n      a\n      b\n    }\n  end\n  flow F\n    accDescr {\n      a\n\n      b\n    }\n    X\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
+| [ER](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)                     | `erDiagram\nsubgraph S\naccDescr {\n a\n\n\n   b  \n %%{init: {}}%%\n c\n}\nA\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `erDiagram\n  subgraph S\n    accDescr {\n      a\n\n      b\n      %%{init: {}}%%\n      c\n    }\n    A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [flowchart](./printed-form.md#1-the-whitespace-beside-a-mark)                               | `flowchart LR\nA\nclick A call f(x\n  y\n    )\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `flowchart LR\nA\nclick A call f(x\n    y\n  )\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [flowchart](./compatibility.md#the-names-of-a-header)                                       | `graph LR\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `flowchart LR\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [flowchart](./flowchart.md#whitespace-between-tokens)                                       | `flowchart LR\n  A\n  style A fill:red/* a   b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `flowchart LR\n  A\n  style A fill:red/* a b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only inside the CSS comment, which CSS does not read                                                                                           |
@@ -5254,6 +5259,10 @@ the result of a row names an `id`, the page held a `script` element of type
 | [gitGraph](./compatibility.md#description-block-indentation)                                | `gitGraph\n  accDescr {%% c\n    Text\n  }\n  commit\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `gitGraph\n  accDescr {\n    %% c\n    Text\n  }\n  commit\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [xychart](./printed-form.md#4-where-none-of-these-rules-gives-a-form)                       | `xychart-beta\n  accDescr {first\nsecond}\n  line [1, 2]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `xychart-beta\n  accDescr {\n    first\n    second\n  }\n  line [1, 2]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 finish drawing neither; the others draw them the same                                                                                                         |
 | [gitGraph](./printed-form.md#4-where-none-of-these-rules-gives-a-form)                      | `gitGraph\n  commit "fix"\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `gitGraph\n  commit msg: "fix"\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [flowchart](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)              | `flowchart TB\nsubgraph S\naccDescr: a   b\nA\nend\nsubgraph "a   b"[T]\nB\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `flowchart TB\n  subgraph S\n    accDescr: a b\n    A\n  end\n  subgraph "a   b"[T]\n    B\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 draws the text and rejects the compared one; the others draw them differently                                                                                            |
+| [swimlane](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)               | `swimlane-beta TB\nsubgraph S\naccDescr: a   b\nA\nend\nsubgraph "a   b"[T]\nB\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `swimlane-beta TB\n  subgraph S\n    accDescr: a b\n    A\n  end\n  subgraph "a   b"[T]\n    B\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | 11.16.1, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                                      |
+| [ER](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)                     | `erDiagram\nsubgraph S\naccDescr: a   b\nC\nend\nsubgraph "a   b"\nB\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `erDiagram\n  subgraph S\n    accDescr: a b\n    C\n  end\n  subgraph "a   b"\n    B\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them the same; the others draw them differently                                                                                                          |
+| [agentflow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow)              | `agentflow-beta TB\nflow F\naccDescr: a   b\nX\nend\nflow "a   b"\nY\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `agentflow-beta TB\n  flow F\n    accDescr: a b\n    X\n  end\n  flow "a   b"\n    Y\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 12.0.0 and 12.3.0                           | 12.0.0 and 12.3.0 draw them differently                                                                                                                                         |
 
 ## Inputs read differently from mermaid.js
 
@@ -5823,12 +5832,6 @@ text from the description, and with a no-break space at the end of the last line
 of text, alone or after a space, the figure and the Db are the same in the
 recorded pie pair and in the recorded gitGraph pair (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-The lines of a description in a `subgraph`, a `flow`, or the `global` body,
-which mermaid.js reads as the name of a node or as the text that decides the
-members of a later flow, with the columns of its later lines, stay as written,
-with the spaces and tabs at their ends except at the end of the last line of
-text (see
-[Lines inside a block](./printed-form.md#1-the-whitespace-beside-a-mark)).
 
 [test: accessibility blocks: agentflow no-break space on the line of the brace
 before a directive line] [test: accessibility blocks: class no-break space on
@@ -5846,13 +5849,13 @@ accessibility blocks: pie no-break space on the line of the brace before a
 comment line] [test: accessibility blocks: pie
 U+3000-at-the-end-of-the-last-line] [test: accessibility blocks: pie
 form-feed-at-the-end-of-the-last-line] [fixture:
-flowchart/multi-line-values/accdescr-block-subgraph-line-end-blanks-kept]
+flowchart/multi-line-values/accdescr-block-subgraph-line-end-blanks-dropped]
 [fixture:
-flowchart/multi-line-values/swimlane-accdescr-block-subgraph-line-end-blanks-kept]
+flowchart/multi-line-values/swimlane-accdescr-block-subgraph-line-end-blanks-dropped]
 [fixture:
-er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-kept]
-[fixture: agentflow/accessibility/flow-description-line-end-blanks-kept]
-[fixture: agentflow/accessibility/global-description-line-end-blanks-kept]
+er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-dropped]
+[fixture: agentflow/accessibility/flow-description-line-end-blanks-dropped]
+[fixture: agentflow/accessibility/global-description-line-end-blanks-dropped]
 [fixture:
 flowchart/multi-line-values/accdescr-block-subgraph-last-line-blanks-before-comment]
 [fixture:
@@ -5920,9 +5923,7 @@ is printed with the colon, one before or after the text is dropped, since
 mermaid.js removes the whitespace at both ends of the text: `accDescr {x y`, two
 spaces, a U+2028, and `}` are printed `accDescr: x y`. Only one between a
 directive and the text after it stays as written: `accDescr {%%{x}%%`, a U+2028,
-and `a}` are printed `accDescr: %%{x}%%`, the U+2028, and `a`. The lines of a
-description that keeps its columns, in a `subgraph`, a `flow`, or the `global`
-body, stay as written before a directive too.
+and `a}` are printed `accDescr: %%{x}%%`, the U+2028, and `a`.
 
 [test: accessibility blocks: class runs before an ignored semicolon that text
 follows] [test: accessibility blocks: class runs before an ignored semicolon in
@@ -5992,7 +5993,7 @@ accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: er run-before-directive-on-a-separator-line-kept]
 [fixture: er/accessibility-statements/block-run-before-directive-cases]
 [fixture:
-flowchart/multi-line-values/accdescr-block-subgraph-directive-run-kept]
+flowchart/multi-line-values/accdescr-block-subgraph-directive-run-one-space]
 [fixture:
 architecture/description-blocks/block-trailing-before-closed-directive]
 [fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
@@ -9944,24 +9945,28 @@ of a block diagram, which no text draws, are values that follow one another, and
 rule 1 gives them one space too: Prettier prints `margin: 1px    2px;` in CSS as
 `margin: 1px 2px;`. The texts are the `title` and the `accDescr` of every
 diagram type, except the `accDescr { }` block of an eventmodeling diagram (see
-[Title](./eventmodeling.md#title)), and the texts that these diagram types draw
-without the runs: the labels of the groups and services and the icon texts of an
-architecture diagram, the labels of a quadrant chart and a radar chart, the
-shape labels, other than those of block arrows, of a block diagram whose
-settings do not set `flowchart.htmlLabels` to false, as defined below, the
-titles of the flows of an agentflow diagram with the exceptions below, the types
-of the attributes of an ER diagram, the texts of a sequence diagram (the
-messages, notes, blocks, boxes, and descriptions after `as`; a run of tabs alone
-in one that mermaid.js wraps stays as written, as defined below), the labels,
-technologies, types, and descriptions among the arguments of a C4 diagram, the
-items and the labels of the transitions of a Cynefin diagram, the tags of a
-gitGraph, the literals of an ishikawa diagram, the labels of the fields of a
-packet diagram that are written with a single position or with a range whose two
-ends are the same and that has only whitespace and the `-` between them (`0-0`,
-which is printed as the position alone), the labels of the `set` and `union`
-statements of a Venn diagram, the links of a Wardley map, the names of a
-treemap, and the strings and special sequences of a railroad diagram. A string
-of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
+[Title](./eventmodeling.md#title)) and a description inside a subgraph or a flow
+that differs from a name of the diagram only in spaces, tabs, and line breaks
+(see
+[Description blocks inside a subgraph or a flow](#description-blocks-inside-a-subgraph-or-a-flow)),
+and the texts that these diagram types draw without the runs: the labels of the
+groups and services and the icon texts of an architecture diagram, the labels of
+a quadrant chart and a radar chart, the shape labels, other than those of block
+arrows, of a block diagram whose settings do not set `flowchart.htmlLabels` to
+false, as defined below, the titles of the flows of an agentflow diagram with
+the exceptions below, the types of the attributes of an ER diagram, the texts of
+a sequence diagram (the messages, notes, blocks, boxes, and descriptions after
+`as`; a run of tabs alone in one that mermaid.js wraps stays as written, as
+defined below), the labels, technologies, types, and descriptions among the
+arguments of a C4 diagram, the items and the labels of the transitions of a
+Cynefin diagram, the tags of a gitGraph, the literals of an ishikawa diagram,
+the labels of the fields of a packet diagram that are written with a single
+position or with a range whose two ends are the same and that has only
+whitespace and the `-` between them (`0-0`, which is printed as the position
+alone), the labels of the `set` and `union` statements of a Venn diagram, the
+links of a Wardley map, the names of a treemap, and the strings and special
+sequences of a railroad diagram. A string of spaces and tabs only is printed as
+one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -21615,14 +21620,12 @@ are dropped too, as under
 [Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block),
 where a flowchart, an agentflow diagram, a C4 diagram, a use case diagram, and a
 class diagram read the `%% c` as text of the description as well as where it is
-a comment; the `global` body of an agentflow diagram keeps them, as the lines of
-a body that mermaid.js reads as the members of a later flow keep theirs. A
-no-break space or a U+3000 after it stays as written: those five diagram types
-read the `%% c` after the `{` as text of the description and no comment, so the
-character is part of the description, and mermaid.js draws another description
-with it. Outside an agentflow diagram, a `%% c` stays on that line where
-mermaid.js reads it there as text of the description: a line of its own makes it
-a comment, which mermaid.js removes (see
+a comment. A no-break space or a U+3000 after it stays as written: those five
+diagram types read the `%% c` after the `{` as text of the description and no
+comment, so the character is part of the description, and mermaid.js draws
+another description with it. Outside an agentflow diagram, a `%% c` stays on
+that line where mermaid.js reads it there as text of the description: a line of
+its own makes it a comment, which mermaid.js removes (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Before reading the description, mermaid.js removes the directive and consumes
 the remaining whitespace with the opening brace. Spaces after an opening-line
@@ -21658,8 +21661,7 @@ c4/description-blocks/opener-comment-mark-trailing-dropped] [fixture:
 usecase/direction-and-accessibility/accdescr-block-opener-comment-mark-trailing-dropped]
 [fixture:
 class/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
-[fixture:
-agentflow/accessibility/global-description-opener-comment-mark-trailing-kept]
+[fixture: agentflow/accessibility/global-description-opener-comment-mark]
 [fixture: pie/description-blocks/opener-directive-trailing-dropped] [fixture:
 c4/description-blocks/opener-whitespace-dropped] [fixture:
 c4/description-blocks/opener-directive-trailing-dropped] [fixture:
@@ -21671,23 +21673,67 @@ flowchart: U+2028 after an opening-line description directive] [test: flowchart:
 U+2029 after an opening-line description directive] [test: a no-break space and
 a U+3000 after the comment after the opening brace of a description block]
 
-Inside a flowchart or ER subgraph and inside an agentflow `flow` or `global`
-body, the raw text also determines membership: the lines of text after the first
-keep their columns and their empty lines as written, and the first line of text,
-the comment lines, and the directive lines before the first line of text and
-after the last one are aligned as above. Changing a global body's text can
-change a later flow's members. In the box mode of treeview, the `{` and the `}`
-stand at the level of the statement and every line of text keeps its column, the
-first one included, since box syntax rejects an indented plain physical line;
-its comment lines, directive lines, empty lines, and ends of lines are printed
-as above. Eventmodeling's raw common terminals follow their own rules.
+In the box mode of treeview, the `{` and the `}` stand at the level of the
+statement and every line of text keeps its column, the first one included, since
+box syntax rejects an indented plain physical line; its comment lines, directive
+lines, empty lines, and ends of lines are printed as above. Eventmodeling's raw
+common terminals follow their own rules.
+
+[corpus fixture: treeview/box-block-tail-decoration-ascii-dash-control]
+[fixture:
+eventmodeling/description-blocks/description-whitespace-literal-retained]
+
+## Description blocks inside a subgraph or a flow
+
+Inside a subgraph of a flowchart, a swimlane diagram, or an ER diagram, and
+inside a `flow` or the `global` body of an agentflow diagram, mermaid.js adds
+the text of a description block, without the whitespace at its ends, to the
+members of the subgraph or the flow, with the columns of its later lines
+([flowchart](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/flowchart/flowDb.ts#L712-L734),
+[ER](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/er/erDb.ts#L229-L297),
+[agentflow](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1187-L1265)).
+A member that is the name of a node, a subgraph, or a flow puts it inside, or in
+a `global` body keeps it out of the flows after it, and any other member draws
+nothing. The lines of such a block are therefore printed as in any other
+description block. The indentation of its lines, the spaces and tabs at their
+ends, and the number of empty lines in a row then differ in the members and not
+in the drawing, which is an exception of the kind that
+[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)
+defines. In the recorded pairs, which change these in a `subgraph` of a
+flowchart, a swimlane diagram, and an ER diagram, in a `flow`, and in the
+`global` body, every version that counts and accepts them draws the pair the
+same (see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture:
-flowchart/multi-line-values/accdescr-block-subgraph-raw-membership-kept]
-[fixture: agentflow/accessibility/global-description-membership-kept] [corpus
-fixture: er/db-subgraph-nodes-acc-descr-block-lines] [corpus fixture:
-treeview/box-block-tail-decoration-ascii-dash-control] [fixture:
-eventmodeling/description-blocks/description-whitespace-literal-retained]
+flowchart/multi-line-values/accdescr-block-subgraph-member-lines-aligned]
+[fixture: agentflow/accessibility/global-description-member-lines-aligned]
+[fixture: agentflow/accessibility/flow-description-blank-lines-collapsed]
+[corpus fixture: er/db-subgraph-nodes-acc-descr-block-lines]
+
+The text of an `accDescr:` line is added to the members too. A description,
+written with `{ }` or with the `:`, stays as written where its text holds a run
+of spaces, a tab, or a line break and the diagram writes a name that differs
+from the text only in spaces, tabs, line breaks, and which quotes it writes
+(mermaid.js reads the `"` of an HTML attribute as `'`), as where
+`subgraph "a b"[T]` stands beside `accDescr: a b`: printing the text as
+elsewhere would change which name the member is, and the subgraph or the flow
+would no longer contain what it names.
+
+[fixture:
+flowchart/multi-line-values/accdescr-block-member-naming-a-subgraph-kept]
+[fixture: flowchart/accessibility-lines/colon-member-naming-a-subgraph-kept]
+[fixture:
+flowchart/accessibility-lines/one-line-block-member-naming-a-subgraph-kept]
+[fixture: flowchart/accessibility-lines/swimlane-member-naming-a-subgraph-kept]
+[fixture:
+flowchart/accessibility-lines/top-level-text-naming-a-subgraph-collapsed]
+[fixture: er/accessibility-statements/member-naming-an-entity-kept] [fixture:
+er/accessibility-statements/member-naming-an-entity-with-attribute-quotes-kept]
+[fixture: er/accessibility-statements/member-naming-a-relationship-entity-kept]
+[fixture: er/accessibility-statements/member-naming-a-subgraph-kept] [fixture:
+agentflow/accessibility/global-member-naming-a-connector-kept] [fixture:
+agentflow/accessibility/member-naming-a-flow-kept]
 
 ## State ids spelled as keywords
 

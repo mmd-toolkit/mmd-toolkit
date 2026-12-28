@@ -720,8 +720,7 @@ export function layoutCommonDescription(
   statement: CommonStatement,
   valueTypes: ReadonlySet<Node["type"]>,
   options: {
-    readonly preservesBodyColumns?: boolean
-    readonly keepsFirstLineColumn?: boolean
+    readonly keepsColumns?: boolean
     /** The `{` stays at the column of the statement, as box syntax needs. */
     readonly keepsOpeningAtStatement?: boolean
     /** Keep the gap where joining it changes the reading of the diagram. */

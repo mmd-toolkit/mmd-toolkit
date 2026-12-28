@@ -479,8 +479,7 @@ export function layoutTreeviewStatement(
           // Box reading rejects indented plain lines even inside a block
           // (diagrams/treeview.md, Line classification and errors).
           {
-            preservesBodyColumns: boxMode,
-            keepsFirstLineColumn: boxMode,
+            keepsColumns: boxMode,
             keepsOpeningAtStatement: boxMode,
           },
         )

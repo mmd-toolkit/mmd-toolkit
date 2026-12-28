@@ -5696,7 +5696,7 @@ function layoutDirectionStatement(
 ): AtomLayout {
   const [, end] = statement.range
   if (statement.type === "ErDirectionStatement")
-    return layoutErStatement(source, statement, end, false)
+    return layoutErStatement(source, statement, end)
   if (statement.type === "RequirementDirectionStatement")
     return layoutRequirementStatement(source, statement, end)
   // The body of a composite state holds no direction statement that starts

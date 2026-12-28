@@ -35,6 +35,7 @@ import type { Positioned } from "./blocks.ts"
 import { findStatePercentDirectionLines } from "./state-kept-lines.ts"
 import { findFlowchartPercentDirectionLines } from "./flowchart-kept-lines.ts"
 import { appendItems, readOnce } from "./collections.ts"
+import { keepsMemberText } from "./member-descriptions.ts"
 import {
   type GraphLayouts,
   type GraphStatement,
@@ -220,6 +221,7 @@ export function readDescriptionBlock(
     !isDescriptionBlock(statement) ||
     // A rewrite before layout would change what the kept text holds.
     statement.range[0] >= (findKeptTailStart(source) ?? Infinity) ||
+    keepsMemberText(source.root.body, statement.range[0]) ||
     source.verbatimDescriptionLines?.has(
       lineStartOf(source, statement.range[0]),
     ) ||

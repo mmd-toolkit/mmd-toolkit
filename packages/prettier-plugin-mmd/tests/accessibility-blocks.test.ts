@@ -1792,16 +1792,16 @@ const cases = [
     output: "usecase-beta\n  accDescr {\n    a style:#x ;\u2028  }\n",
   },
   {
-    name: "accessibility blocks: er run-before-a-directive-in-a-subgraph-kept",
+    name: "accessibility blocks: er run-before-a-directive-in-a-subgraph",
     input: "erDiagram\nsubgraph S\naccDescr {\nb  %%{x}%%\na\n}\nend\n",
     output:
-      "erDiagram\n  subgraph S\n    accDescr {\n      b  %%{x}%%\na\n    }\n  end\n",
+      "erDiagram\n  subgraph S\n    accDescr {\n      b %%{x}%%\n      a\n    }\n  end\n",
   },
   {
-    name: "accessibility blocks: agentflow run-before-a-directive-in-a-flow-kept",
+    name: "accessibility blocks: agentflow run-before-a-directive-in-a-flow",
     input: "agentflow-beta TB\nflow S\naccDescr {\nb  %%{x}%%\na\n}\nend\n",
     output:
-      "agentflow-beta TB\n  flow S\n    accDescr {\n      b  %%{x}%%\na\n    }\n  end\n",
+      "agentflow-beta TB\n  flow S\n    accDescr {\n      b %%{x}%%\n      a\n    }\n  end\n",
   },
 ]
 

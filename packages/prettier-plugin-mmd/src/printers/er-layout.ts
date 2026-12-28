@@ -53,6 +53,7 @@ import {
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import { findNodes, readOnce } from "./collections.ts"
 import type { Source } from "./source.ts"
+import { keepsMemberText } from "./member-descriptions.ts"
 import { isWordKeptAfterNumber, printedToken } from "./spelling.ts"
 import {
   accessibilityRules,
@@ -533,8 +534,8 @@ export function layoutBlockOpening(
  *   statement context); comments and directives keep line breaks while
  *   structural continuations align. The lines of an `accDescr`
  *   block keep their line breaks and align one level inside the statement,
- *   except inside subgraphs, where raw text also supplies membership
- *   (docs/er.md, Multi-line values).
+ *   except where the text could name what a subgraph holds
+ *   (`keepsMemberText`).
  * - A relationship has one space around its three units and its `:`
  *   (docs/er.md, Relationship spacing).
  * - The classes after `:::` and in the lists of `class`, `classDef`, and
@@ -545,13 +546,11 @@ export function layoutErStatement(
   source: Source,
   statement: ErSimpleStatement | ErEntityStatement,
   end: number,
-  preservesDescriptionColumns: boolean,
 ): AtomLayout {
   const start = statement.range[0]
+  if (keepsMemberText(source.root.body, start)) return keptAsWritten(start, end)
   if (statement.type === "ErAccDescrBlockStatement") {
-    return layoutDescriptionBlock(source, statement, end, erValueNodeTypes, {
-      preservesBodyColumns: preservesDescriptionColumns,
-    })
+    return layoutDescriptionBlock(source, statement, end, erValueNodeTypes)
   }
   // The line breaks after a U+2028 or U+2029 that the printer drops from the
   // end of the last style are no line breaks of the statement: only whitespace
