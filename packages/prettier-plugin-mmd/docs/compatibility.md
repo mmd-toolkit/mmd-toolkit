@@ -5932,20 +5932,21 @@ and tabs between it and the text before it on its line. One between the `{` and
 the text on the line of the `{` stands between two parts of the statement, and
 is printed as spaces and tabs are where
 [Line separators](./sequence.md#line-separators) prints it so, before a mark or
-a word: `accDescr {`, a U+2028, two spaces, `x`, a line break, and `y}` are
-printed `accDescr { x`, a line break, and an indented `y}`. It also stays where
-that line holds a `;` that the line rule ignores, so `accDescr {`, a U+2028, two
-spaces, and `a style:#x  ; c}` keeps it. A C4 block that holds a `;` can stay as
-written as a whole, as [Description blocks](./c4.md#description-blocks) says, so
-`accDescr {`, a U+2028, two spaces, `a ;`, a line break, and `c}` keeps it.
-Where the block is printed with the colon, one before or after the text is
-dropped, since mermaid.js removes the whitespace at both ends of the text:
-`accDescr {x y`, two spaces, a U+2028, and `}` are printed `accDescr: x y`. Only
-one between a directive and the text after it stays as written:
-`accDescr {%%{x}%%`, a U+2028, and `a}` are printed `accDescr: %%{x}%%`, the
-U+2028, and `a`. The lines of a description that keeps its columns, in a
-`subgraph`, a `flow`, or the `global` body, stay as written before a directive
-too.
+a word. Where the braces go on lines of their own, it is left out with the other
+whitespace there: `accDescr {`, a U+2028, two spaces, `x`, a line break, and
+`y}` are printed `accDescr {`, `x`, `y`, and `}` on four lines. It also stays
+where that line holds a `;` that the line rule ignores, so `accDescr {`, a
+U+2028, two spaces, and `a style:#x  ; c}` keeps it. A C4 block that holds a `;`
+can stay as written as a whole, as
+[Description blocks](./c4.md#description-blocks) says, so `accDescr {`, a
+U+2028, two spaces, `a ;`, a line break, and `c}` keeps it. Where the block is
+printed with the colon, one before or after the text is dropped, since
+mermaid.js removes the whitespace at both ends of the text: `accDescr {x y`, two
+spaces, a U+2028, and `}` are printed `accDescr: x y`. Only one between a
+directive and the text after it stays as written: `accDescr {%%{x}%%`, a U+2028,
+and `a}` are printed `accDescr: %%{x}%%`, the U+2028, and `a`. The lines of a
+description that keeps its columns, in a `subgraph`, a `flow`, or the `global`
+body, stay as written before a directive too.
 
 [test: accessibility blocks: class runs before an ignored semicolon that text
 follows] [test: accessibility blocks: class runs before an ignored semicolon in
@@ -21595,6 +21596,16 @@ do in a block that holds nothing else.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it.
 
+Text written on the line of the `{`, and a `}` written after the text, go to
+lines of their own where the text is over lines: `accDescr {first` and `second}`
+are printed `accDescr {`, `first`, `second`, and `}`.
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) gives
+this form and names the blocks that keep their braces where they are written.
+
+[fixture: gantt/whitespace-between-tokens/description-block-text-on-brace-lines]
+[fixture:
+flowchart/multi-line-values/block-text-on-opening-line-then-directive-line-with-closer]
+
 Where only directives stand before the `}` on its line, they make a line of the
 block at that level, and the `}` goes to the line after it, except where the
 block holds only directives and that line is joined to the line before it, as
@@ -21693,7 +21704,9 @@ the remaining whitespace with the opening brace. Spaces after an opening-line
 directive are therefore outside both the directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
 spaces and tabs at the end of a line. A directive after the `{` is kept on the
-line of the `{`. Text on the line of the `{` is spaced as any other token. This
+line of the `{`, unless text follows it there in a block whose braces go on
+lines of their own, where it stands on the line of that text. Text on the line
+of the `{` of a block that keeps its braces is spaced as any other token. This
 holds in every diagram type that has the block. In a flowchart, the opening line
 of a block over several lines stays as written where a directive and a U+2028 or
 a U+2029 stand on it before the text.
@@ -24979,8 +24992,10 @@ gitgraph/global-directives/directive-sides] [fixture:
 gitgraph/semicolons/semicolon-cross-trigger]
 
 Common title/accessibility line edges compact, but never take a value from the
-next physical line. Shared description-block layout keeps interior brace
-contacts, empty blocks and trivia, and aligns ordinary body indentation under
+next physical line. Shared description-block layout puts the braces of a block
+with text over lines on lines of their own, keeps interior brace contacts where
+the braces stay, keeps empty blocks and trivia, and aligns ordinary body
+indentation under
 [Description block indentation](#description-block-indentation). Physical EOL,
 BOM and final newline use the shared host path. Markdown trims final payload
 padding; spaces and tabs after a hidden form inside the payload stay only where

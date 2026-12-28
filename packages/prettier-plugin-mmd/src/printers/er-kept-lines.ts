@@ -64,7 +64,11 @@ import {
   skipRemoved,
   textRead,
 } from "./source.ts"
-import { expectToken, toAsciiLowerCase } from "./layout.ts"
+import {
+  expectToken,
+  putsBracesOnOwnLines,
+  toAsciiLowerCase,
+} from "./layout.ts"
 
 /** The lines that hold a `;`, of each source, found once per source. */
 const semicolonLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
@@ -1405,6 +1409,7 @@ function findAccessibilityLines(
       )
     } else if (
       isAccessibilityStatement(statement) &&
+      !startsWithBraceAlone(source, statement) &&
       holdsDirection(source, directionStatementOf(source, statement)) &&
       // A statement that the printer brings to its `:` at the first column
       // of a line of its own needs no line kept as written.
@@ -1429,6 +1434,19 @@ function isAccessibilityStatement(statement: ErStatement): statement is Extract<
     statement.type === "ErAccTitleStatement" ||
     statement.type === "ErAccDescrStatement" ||
     statement.type === "ErAccDescrBlockStatement"
+  )
+}
+
+/**
+ * Whether the statement is a block whose braces go on lines of their own: its
+ * first printed line is `accDescr {` alone, which holds no direction, and the
+ * lines after it are text of the block.
+ */
+function startsWithBraceAlone(source: Source, statement: ErStatement): boolean {
+  // An ER block that the parser accepts is closed.
+  return (
+    statement.type === "ErAccDescrBlockStatement" &&
+    putsBracesOnOwnLines(source, { ...statement, closed: true })
   )
 }
 
@@ -1473,6 +1491,7 @@ export function isDirectionBroughtToTheColon(
 ): boolean {
   return (
     isAccessibilityStatement(statement) &&
+    !startsWithBraceAlone(source, statement) &&
     holdsDirectionOnlyWhenJoined(
       source,
       directionStatementOf(source, statement),

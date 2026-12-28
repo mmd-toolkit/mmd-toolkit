@@ -5795,13 +5795,9 @@ column.
 
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-aligned]
 
-In a multiline block whose text starts on the line of the `{`, one space stands
-inside each brace where spaces or tabs were written there: extra spaces there
-add no information and look accidental, and the width of a tab depends on the
-editor. Text that touches a brace stays touching. A gap that holds a U+2028 or a
-U+2029 before the text is printed as one space, as a gap of spaces and tabs is
-(see [Line separators](./sequence.md#line-separators)), and one before the
-closing brace stays as written.
+A block with text over lines has its braces on lines of their own (see
+[Description block indentation](./compatibility.md#description-block-indentation)),
+so the whitespace between a brace and the text on its line is not printed.
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line] [fixture:
 multi-line-values/accdescr-inline-edges-tabs] [fixture:
@@ -5816,6 +5812,22 @@ opening edge of a multiline flowchart description] [test: U+2029 at the inline
 opening edge of a multiline flowchart description] [test: U+2028 at the inline
 closing edge of a multiline flowchart description] [test: U+2029 at the inline
 closing edge of a multiline flowchart description]
+
+In a multiline block that keeps its braces where they are written, and whose
+text starts on the line of the `{`, one space stands inside each brace where
+spaces or tabs were written there: extra spaces there add no information and
+look accidental, and the width of a tab depends on the editor. Text that touches
+a brace stays touching. A gap that holds a U+2028 or a U+2029 before the text is
+printed as one space, as a gap of spaces and tabs is (see
+[Line separators](./sequence.md#line-separators)), and one before the closing
+brace stays as written.
+
+[fixture: multi-line-values/accdescr-block-braces-kept-inside-spacing] [test:
+U+2028 before the text of a flowchart description block that keeps its braces]
+[test: U+2029 before the text of a flowchart description block that keeps its
+braces] [test: U+2028 before the closing brace of a flowchart description block
+that keeps its braces] [test: U+2029 before the closing brace of a flowchart
+description block that keeps its braces]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line),

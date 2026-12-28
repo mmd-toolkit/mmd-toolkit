@@ -1150,6 +1150,64 @@ as part of an HTML attribute (see
   its comma: `includes ,a,` is `includes a`. Such a comma separates nothing, and
   Prettier leaves it out of the arguments of GraphQL, where it means nothing
   either. A list of commas alone is one comma, since the statement needs a list.
+- A closed description block with text over lines has its braces on lines of
+  their own: the two lines `accDescr {first` and `second}` are the four lines
+  `accDescr {`, `first`, `second`, and `}`, which stand as
+  [rule 1](#1-the-whitespace-beside-a-mark) says for the lines of a block. Every
+  version that counts draws the two forms the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  On lines of their own, the braces show where the description starts and where
+  it ends. A block that stays as written keeps them where they are, and so do
+  the blocks of five kinds, since moving a brace changes what is drawn or how
+  mermaid.js reads the lines:
+  - a block of an eventmodeling diagram, which every version that counts reads
+    as text, the keyword and the braces included (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+
+    [fixture: eventmodeling/blank-lines/description-block-hidden-then-space]
+
+  - a block that stands after the direction on the header line of a timeline
+    diagram, whose lines some of the versions that count draw as the text of
+    periods (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+
+    [fixture:
+    timeline/header-and-direction/description-block-braces-kept-on-the-header-line]
+
+  - outside an agentflow diagram, a block with text that starts with `%%` on the
+    line of its `{`, which mermaid.js removes as a comment once it stands on a
+    line of its own with anything after the `%%` (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+    the braces stay also where the `%%` ends its line, so that the blanks that
+    formatting leaves out after it do not change which form is printed;
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
+
+  - a block where the line rule would ignore another `;` once a brace moves: one
+    whose keyword follows another statement on its line, with a `;` that the
+    rule ignores on the line of its `{`, and one whose `}` is followed on its
+    line by such a `;` that stays there or that comes after another `;` before
+    the `}` (see
+    [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
+
+  - a block with a directive that is not closed on the line of its `{` or of its
+    `}`, since what goes on the line of such a directive stays as written (see
+    [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-unclosed-directive-before-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-unclosed-directive-on-opening-line]
 
 The following forms are decided too, and the formatter does not print them yet.
 Until it does, the document of the diagram type says what it prints.
@@ -1174,26 +1232,6 @@ Until it does, the document of the diagram type says what it prints.
   separates nothing, and Prettier leaves it out of the arguments of GraphQL,
   where it means nothing either. A list of commas alone is one comma, since the
   statement needs a list.
-- A closed description block with text over lines has its braces on lines of
-  their own: the two lines `accDescr {first` and `second}` are the four lines
-  `accDescr {`, `first`, `second`, and `}`, which stand as
-  [rule 1](#1-the-whitespace-beside-a-mark) says for the lines of a block. Every
-  version that counts draws the two forms the same (see
-  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-  On lines of their own, the braces show where the description starts and where
-  it ends. Three kinds of blocks keep their braces where they are written, since
-  moving them changes what is drawn:
-  - a block of an eventmodeling diagram, which every version that counts reads
-    as text, the keyword and the braces included (see
-    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
-  - a block that stands after the direction on the header line of a timeline
-    diagram, whose lines some of the versions that count draw as the text of
-    periods (see
-    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
-  - outside an agentflow diagram, a block with text that starts with `%%` on the
-    line of its `{`, which mermaid.js removes as a comment once it stands on a
-    line of its own (see
-    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 - A direction written as `<` or `^` in the header of an agentflow diagram, whose
   word no example of an agentflow header writes, is printed as the word, as rule
   3 prints `>` and `v` as `LR` and `TB`: `agentflow-beta <` is

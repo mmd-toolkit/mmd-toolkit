@@ -1665,12 +1665,12 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 at the inline closing edge of a multiline flowchart description",
     "flowchart LR\naccDescr {  first\nsecond \u2028  }\nA\n",
-    "flowchart LR\n  accDescr { first\n    second \u2028  }\n  A\n",
+    "flowchart LR\n  accDescr {\n    first\n    second\n  }\n  A\n",
   ],
   [
     "U+2029 at the inline closing edge of a multiline flowchart description",
     "flowchart LR\naccDescr {  first\nsecond \u2029  }\nA\n",
-    "flowchart LR\n  accDescr { first\n    second \u2029  }\n  A\n",
+    "flowchart LR\n  accDescr {\n    first\n    second\n  }\n  A\n",
   ],
   [
     "U+2028 between the value of a flowchart style and its comma",
@@ -3580,12 +3580,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after the brace of an ER accDescr block with a text over two lines",
     "erDiagram\naccDescr {\u2028  x\ny}\nA\n",
-    "erDiagram\n  accDescr { x\n    y}\n  A\n",
+    "erDiagram\n  accDescr {\n    x\n    y\n  }\n  A\n",
   ],
   [
     "U+2028 after the brace of an ER accDescr block with a direction line in its text",
     'erDiagram\naccDescr {\u2028"heading"\ndirection LR}\nA\n',
-    'erDiagram\n  accDescr { "heading"\n    direction LR}\n  A\n',
+    'erDiagram\n  accDescr {\n    "heading"\n    direction LR\n  }\n  A\n',
   ],
   [
     "U+2028 after an ER type with `~` that no `~` follows",
@@ -3640,12 +3640,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 at the inline closing edge of a multiline ER description",
     "erDiagram\naccDescr {\none\ntwo\u2028  }\n",
-    "erDiagram\n  accDescr {\n    one\n    two\u2028  }\n",
+    "erDiagram\n  accDescr {\n    one\n    two\n  }\n",
   ],
   [
     "U+2029 at the inline closing edge of a multiline ER description",
     "erDiagram\naccDescr {\none\ntwo\u2029  }\n",
-    "erDiagram\n  accDescr {\n    one\n    two\u2029  }\n",
+    "erDiagram\n  accDescr {\n    one\n    two\n  }\n",
   ],
   [
     "er/statements-one-per-line/class-names-after-directive-ls",
@@ -9068,7 +9068,7 @@ const timelineLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 after the closing brace of a description block over lines on the header line",
     "timeline TD accDescr {\nalpha\n}\u2028Phase : done\n",
-    "timeline TD accDescr {\n    alpha\n  }\u2028Phase : done\n",
+    "timeline TD accDescr {\n  alpha\n}\u2028Phase : done\n",
   ],
   [
     "U+2029 between two description blocks on the header line",
@@ -9267,7 +9267,7 @@ const timelineWhitespaceExamples: readonly (readonly [
   [
     "U+00A0 after the closing brace of a description block over lines on the header line",
     "timeline TD accDescr {\nalpha\n}\u00a0Phase : done\n",
-    "timeline TD accDescr {\n    alpha\n  }\u00a0Phase : done\n",
+    "timeline TD accDescr {\n  alpha\n}\u00a0Phase : done\n",
   ],
 ]
 
@@ -13972,12 +13972,32 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 at the inline opening edge of a multiline flowchart description",
     "flowchart LR\naccDescr {  \u2028  first\nsecond  }\nA\n",
-    "flowchart LR\n  accDescr { first\n    second }\n  A\n",
+    "flowchart LR\n  accDescr {\n    first\n    second\n  }\n  A\n",
   ],
   [
     "U+2029 at the inline opening edge of a multiline flowchart description",
     "flowchart LR\naccDescr {  \u2029  first\nsecond  }\nA\n",
-    "flowchart LR\n  accDescr { first\n    second }\n  A\n",
+    "flowchart LR\n  accDescr {\n    first\n    second\n  }\n  A\n",
+  ],
+  [
+    "U+2028 before the text of a flowchart description block that keeps its braces",
+    "flowchart LR\naccDescr {  \u2028  first\nb style:#x;};\nA\n",
+    "flowchart LR\n  accDescr { first\n    b style:#x;};\n  A\n",
+  ],
+  [
+    "U+2028 before the closing brace of a flowchart description block that keeps its braces",
+    "flowchart LR\naccDescr {a\nb style:#x;\u2028};\nA\n",
+    "flowchart LR\n  accDescr {a\nb style:#x;\u2028};\n  A\n",
+  ],
+  [
+    "U+2029 before the text of a flowchart description block that keeps its braces",
+    "flowchart LR\naccDescr {  \u2029  first\nb style:#x;};\nA\n",
+    "flowchart LR\n  accDescr { first\n    b style:#x;};\n  A\n",
+  ],
+  [
+    "U+2029 before the closing brace of a flowchart description block that keeps its braces",
+    "flowchart LR\naccDescr {a\nb style:#x;\u2029};\nA\n",
+    "flowchart LR\n  accDescr {a\nb style:#x;\u2029};\n  A\n",
   ],
   [
     "U+2028 before the label of an agentflow shape",
@@ -54466,12 +54486,12 @@ describe("a no-break space and a U+3000 after the comment after the opening brac
     [
       "agentflow: a no-break space",
       "agentflow-beta TB\naccDescr { %% c\u00a0\nfirst\n}\nA\n",
-      "agentflow-beta TB\n  accDescr { %% c\u00a0\n    first\n  }\n  A\n",
+      "agentflow-beta TB\n  accDescr {\n    %% c\u00a0\n    first\n  }\n  A\n",
     ],
     [
       "agentflow: a U+3000",
       "agentflow-beta TB\naccDescr { %% c\u3000\nfirst\n}\nA\n",
-      "agentflow-beta TB\n  accDescr { %% c\u3000\n    first\n  }\n  A\n",
+      "agentflow-beta TB\n  accDescr {\n    %% c\u3000\n    first\n  }\n  A\n",
     ],
     [
       "C4: a no-break space",
@@ -54724,12 +54744,12 @@ describe("the gaps beside the braces of a description block", () => {
     [
       "gantt: a no-break space beside the braces of a description block",
       "gantt\naccDescr {\u00a0a\nb\u00a0}",
-      "gantt\n  accDescr { a\n    b }\n",
+      "gantt\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "gantt: a tab beside the braces of a description block",
       "gantt\naccDescr {\ta\nb\t}",
-      "gantt\n  accDescr { a\n    b }\n",
+      "gantt\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "flowchart: no-break spaces between the parts of a click without call",
@@ -54746,22 +54766,22 @@ describe("the gaps beside the braces of a description block of a timeline and a 
     [
       "timeline: a no-break space beside the braces of a description block",
       "timeline\naccDescr {\u00a0a\nb\u00a0}",
-      "timeline\n  accDescr { a\n    b }\n",
+      "timeline\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "timeline: a tab beside the braces of a description block",
       "timeline\naccDescr {\ta\nb\t}",
-      "timeline\n  accDescr { a\n    b }\n",
+      "timeline\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "journey: a no-break space beside the braces of a description block",
       "journey\naccDescr {\u00a0a\nb\u00a0}",
-      "journey\n  accDescr { a\n    b }\n",
+      "journey\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "journey: a tab beside the braces of a description block",
       "journey\naccDescr {\ta\nb\t}",
-      "journey\n  accDescr { a\n    b }\n",
+      "journey\n  accDescr {\n    a\n    b\n  }\n",
     ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -54773,32 +54793,32 @@ describe("a line separator beside the braces of a description block and in a cli
     [
       "gantt: U+2028 after the opening brace of a description block",
       "gantt\naccDescr {\u2028a\nb\u2028}",
-      "gantt\n  accDescr { a\n    b\u2028}\n",
+      "gantt\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "gantt: U+2029 after the opening brace of a description block",
       "gantt\naccDescr {\u2029a\nb\u2029}",
-      "gantt\n  accDescr { a\n    b\u2029}\n",
+      "gantt\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "timeline: U+2028 after the opening brace of a description block",
       "timeline\naccDescr {\u2028a\nb\u2028}",
-      "timeline\n  accDescr { a\n    b\u2028}\n",
+      "timeline\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "timeline: U+2029 after the opening brace of a description block",
       "timeline\naccDescr {\u2029a\nb\u2029}",
-      "timeline\n  accDescr { a\n    b\u2029}\n",
+      "timeline\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "journey: U+2028 after the opening brace of a description block",
       "journey\naccDescr {\u2028a\nb\u2028}",
-      "journey\n  accDescr { a\n    b\u2028}\n",
+      "journey\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "journey: U+2029 after the opening brace of a description block",
       "journey\naccDescr {\u2029a\nb\u2029}",
-      "journey\n  accDescr { a\n    b\u2029}\n",
+      "journey\n  accDescr {\n    a\n    b\n  }\n",
     ],
     [
       "flowchart: U+2028 between the id and the callback of a click without call",
@@ -55784,7 +55804,7 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
     [
       "an accDescr block over lines, the separator after the directive",
       "architecture-beta\naccDescr %%{x}%%\u2029\n{ a\n b\n}\n",
-      "architecture-beta\n  accDescr %%{x}%% { a\n    b\n  }\n",
+      "architecture-beta\n  accDescr %%{x}%% {\n    a\n    b\n  }\n",
     ],
     [
       "an empty accDescr block",
@@ -56132,27 +56152,27 @@ describe("a line separator after the `{` of a flowchart description block", () =
     [
       "flowchart: keeps U+2028 after the `{` on a line with an ignored `;`",
       "flowchart LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
-      "flowchart LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+      "flowchart LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
     ],
     [
       "swimlane: keeps U+2028 after the `{` on a line with an ignored `;`",
       "swimlane-beta LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
-      "swimlane-beta LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+      "swimlane-beta LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
     ],
     [
       "flowchart: keeps U+2029 after the `{` on a line with an ignored `;`",
       "flowchart LR\naccDescr {\u2029  a style:#x  ;\nc}\n",
-      "flowchart LR\n  accDescr {\u2029  a style:#x  ;\n    c}\n",
+      "flowchart LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
     ],
     [
       "flowchart: keeps U+2028 after the `{` with a space after the ignored `;`",
       "flowchart LR\naccDescr {\u2028  a style:#x  ; \nc}\n",
-      "flowchart LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+      "flowchart LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
     ],
     [
       "flowchart: prints U+2028 after the `{` as a space without an ignored `;`",
       "flowchart LR\naccDescr {\u2028  a  ;\nc}\n",
-      "flowchart LR\n  accDescr { a  ;\n    c}\n",
+      "flowchart LR\n  accDescr {\n    a  ;\n    c\n  }\n",
     ],
     [
       "flowchart: keeps U+2028 after the `{` on a line that is not split",

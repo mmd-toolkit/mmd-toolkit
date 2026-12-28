@@ -1289,6 +1289,72 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
   コンマだけの一覧は、コンマ 1 つにする。
   文には一覧が要るからである。
+- テキストが複数行にわたる閉じた説明ブロックは、括弧をそれぞれ単独の行に置く。
+  2 行の `accDescr {first` と `second}` は、`accDescr {`、`first`、`second`、
+  `}` の 4 行になり、
+  各行は[規則 1](#1-記号の横の空白) がブロックの行に定めるとおりに立つ。
+  対象にする版はどれも、
+  2 つの形を同じに描く（詳しくは
+  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+  を参照）。
+  括弧が単独の行にあると、説明の始まりと終わりが分かる。
+  書かれたまま残るブロックは、括弧の位置もそのままである。
+  次の 5 種類のブロックも、括弧を移すと描かれる物か、
+  mermaid.js の行の読み方が変わるので、括弧を書かれた位置に残す。
+  - eventmodeling 図のブロック。
+    対象にする版はどれも、
+    キーワードと括弧を含めてテキストとして読む（詳しくは
+    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+    を参照）。
+
+    [fixture: eventmodeling/blank-lines/description-block-hidden-then-space]
+
+  - timeline 図のヘッダ行で、向きの後に立つブロック。
+    対象にする版の一部は、
+    その各行を期間のテキストとして描く（詳しくは
+    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+    を参照）。
+
+    [fixture:
+    timeline/header-and-direction/description-block-braces-kept-on-the-header-line]
+
+  - agentflow 図を除き、`%%` で始まるテキストが `{` の行にあるブロック。
+    `%%` の後に何かある行が単独で立つと、
+    mermaid.js はそれを注釈として取り除く（詳しくは
+    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+    を参照）。
+    `%%` で行が終わるものも、括弧を残す。
+    整形が `%%` の後の空白を落としても、印字する形が変わらないようにする。
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
+
+  - 括弧を移すと、行の規則が無視する `;` が変わるブロック。
+    キーワードがほかの文と同じ行で後に続き、
+    `{` の行に無視される `;` があるものと、
+    `}` の行で `}` の後に無視される `;` があって、それがその場に残るか、
+    `}` より前の別の `;` の後にあるものである（詳しくは
+    [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
+
+  - 閉じていないディレクティブが `{` か `}` の行にあるブロック。
+    そのようなディレクティブの行に乗るものは、
+    書かれたまま残る（詳しくは
+    [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+    を参照）。
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-unclosed-directive-before-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-unclosed-directive-on-opening-line]
 
 次の形も決めた形だが、整形ツールはまだ印字しない。
 印字するまでの間は、今どう印字するかを図種の文書が書く。
@@ -1316,32 +1382,6 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
   コンマだけの一覧は、コンマ 1 つにする。
   文には一覧が要るからである。
-- テキストが複数行にわたる閉じた説明ブロックは、括弧をそれぞれ単独の行に置く。
-  2 行の `accDescr {first` と `second}` は、`accDescr {`、`first`、`second`、
-  `}` の 4 行になり、
-  各行は[規則 1](#1-記号の横の空白) がブロックの行に定めるとおりに立つ。
-  対象にする版はどれも、
-  2 つの形を同じに描く（詳しくは
-  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-  を参照）。
-  括弧が単独の行にあると、説明の始まりと終わりが分かる。
-  次の 3 種類のブロックは、括弧を移すと描かれる物が変わるので、
-  括弧を書かれた位置に残す。
-  - eventmodeling 図のブロック。
-    対象にする版はどれも、
-    キーワードと括弧を含めてテキストとして読む（詳しくは
-    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-    を参照）。
-  - timeline 図のヘッダ行で、向きの後に立つブロック。
-    対象にする版の一部は、
-    その各行を期間のテキストとして描く（詳しくは
-    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-    を参照）。
-  - agentflow 図を除き、`%%` で始まるテキストが `{` の行にあるブロック。
-    単独の行に立つと、
-    mermaid.js はそれを注釈として取り除く（詳しくは
-    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-    を参照）。
 - agentflow 図のヘッダの `<` と `^` は、
   agentflow のヘッダの例がどれも語を書かない向きである。
   この 2 つは、`>` と `v` を規則 3 が `LR` と `TB` にするのと同じく、

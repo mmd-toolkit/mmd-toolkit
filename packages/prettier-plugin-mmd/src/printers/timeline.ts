@@ -35,6 +35,9 @@ const timelineDiagram: SectionedDiagram<TimelineStatement> = {
         lineStartOf(source, statement.range[0]),
       )),
   staysOnHeaderLine: staysOnTimelineHeaderLine,
+  opensBlockOnHeaderLine: (source, statement) =>
+    statement.type === "TimelineAccDescrBlockStatement" &&
+    staysOnTimelineHeaderLine(source, statement),
 }
 
 /**

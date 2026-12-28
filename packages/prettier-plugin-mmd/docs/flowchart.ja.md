@@ -5958,14 +5958,10 @@ subgraph の中では、mermaid.js はコメント行を字下げごと取り除
 
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-aligned]
 
-複数行のブロックのテキストが `{` と同じ行から始まるときは、
-波括弧の内側に空白かタブが書かれていれば、空白を 1 つずつ置きます。
-空白を重ねてもテキストと波括弧の区切りは変わらず、
-余分な空白が誤って残ったように見え、タブの幅はエディターで決まるためです。
-波括弧に接したテキストは接したまま残します。
-テキストの前にある U+2028 か U+2029 を含む隙間は、空白とタブの隙間と同じに、
-空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
-閉じる波括弧の前にあるものは、書かれたまま残します。
+テキストが複数行にわたるブロックは、波括弧をそれぞれ単独の行に置きます。
+そのため、
+波括弧とその行のテキストの間の空白は印字しません（詳しくは
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)を参照）。
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
 [fixture: multi-line-values/accdescr-inline-edges-tabs]
@@ -5980,6 +5976,22 @@ subgraph の中では、mermaid.js はコメント行を字下げごと取り除
 [test: U+2029 at the inline opening edge of a multiline flowchart description]
 [test: U+2028 at the inline closing edge of a multiline flowchart description]
 [test: U+2029 at the inline closing edge of a multiline flowchart description]
+
+複数行のブロックのうち、波括弧を書かれた位置に残し、
+テキストが `{` と同じ行から始まるものでは、
+波括弧の内側に空白かタブが書かれていれば、空白を 1 つずつ置きます。
+空白を重ねてもテキストと波括弧の区切りは変わらず、
+余分な空白が誤って残ったように見え、タブの幅はエディターで決まるためです。
+波括弧に接したテキストは接したまま残します。
+テキストの前にある U+2028 か U+2029 を含む隙間は、空白とタブの隙間と同じに、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+閉じる波括弧の前にあるものは、書かれたまま残します。
+
+[fixture: multi-line-values/accdescr-block-braces-kept-inside-spacing]
+[test: U+2028 before the text of a flowchart description block that keeps its braces]
+[test: U+2029 before the text of a flowchart description block that keeps its braces]
+[test: U+2028 before the closing brace of a flowchart description block that keeps its braces]
+[test: U+2029 before the closing brace of a flowchart description block that keeps its braces]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従い、

@@ -2201,13 +2201,17 @@ through the `)`.
 
 [fixture: click-statements/callback-args-comment-line-kept]
 
-Where whitespace was written between the `{` of a description block over lines
-and the text on its line, or between the text on the line of its `}` and the
-`}`, one space is printed there; where none was written, the text touches the
-brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
-`accDescr {a` and `b}` stay as they are.
+A description block with text over lines has its braces on lines of their own:
+`accDescr {   a` and `b   }` are printed `accDescr {`, `a`, `b`, and `}` on four
+lines (see
+[Description block indentation](./compatibility.md#description-block-indentation)).
+In a block that keeps its braces where they are written, one space is printed
+between a brace and the text on its line where whitespace was written there;
+where none was written, the text touches the brace.
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-kept-brace-lines]
 
 [fixture:
 whitespace-between-tokens/description-block-text-on-brace-lines-directive]

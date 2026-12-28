@@ -10,6 +10,7 @@ import {
 } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
 import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
+import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import {
   findLinesEndedBySemicolon,
   findSemicolonLines,
@@ -17,6 +18,7 @@ import {
   isInsideStyleRuleStretch,
   joiningChangesIgnoredSemicolon,
   joinsDescriptionIntoDirectionLine,
+  lineEndOf,
   lineStartOf,
   semicolonSegmentEnd,
   spansLines,
@@ -851,6 +853,101 @@ export function formatDescriptionBlock(
   return breakBeforeClosingAfterDirectives(source, block, described)
 }
 
+/** The `;` that the line rule ignores from `from` to the end of its line. */
+function findIgnoredSemicolonsOfLine(source: Source, from: number): number[] {
+  const end = lineEndOf(source, from)
+  return [...source.ignoredSemicolons].filter(
+    (offset) => from <= offset && offset < end,
+  )
+}
+
+/**
+ * Whether the braces of a closed block with text over lines go on lines of
+ * their own (docs/printed-form.md, rule 4). They stay where they are written
+ * where moving them changes what is drawn: on the header line of a timeline,
+ * where a text that starts with `%%` on the line of the `{` would become a
+ * comment, where the line rule would ignore another `;`, and where a line
+ * break would become part of a directive that is not closed.
+ */
+export function putsBracesOnOwnLines(
+  source: Source,
+  block: AccDescrBlock,
+): boolean {
+  const closing = findAccDescrBlockClosing(source, block)
+  if (
+    closing === null ||
+    block.value === null ||
+    !textRead(source, ...block.value.range)
+      .trim()
+      .includes("\n")
+  )
+    return false
+  const keyword = expectToken(
+    findTokenStartingAt(source, block.range[0]),
+    "the description keyword",
+  )
+  const opening = expectToken(
+    findDescriptionOpening(source, keyword, block.opening),
+    "the description opener",
+  )
+  // mermaid.js removes the directives before it reads the comments, so a `%%`
+  // behind directives stands at the start of the text too.
+  let textStart = opening.range[1]
+  for (;;) {
+    // `\s` after the `{` covers more than spaces and tabs.
+    while (
+      textStart < source.text.length &&
+      source.text[textStart] !== "\n" &&
+      source.text[textStart].trim() === ""
+    )
+      textStart++
+    const trivia = findTriviaAt(source, textStart)
+    if (trivia?.type !== "Directive") break
+    textStart = trivia.range[1]
+  }
+  // What stands on the line of a directive that is not closed stays as written:
+  // a line break after its word would become part of it.
+  const touchesUnclosedDirective = findTriviaBetween(
+    source,
+    opening.range[1],
+    closing,
+  ).some(
+    (trivia) =>
+      trivia.type === "Directive" &&
+      !trivia.closed &&
+      (lineStartOf(source, trivia.range[0]) ===
+        lineStartOf(source, opening.range[1]) ||
+        lineStartOf(source, trivia.range[1]) === lineStartOf(source, closing)),
+  )
+  return !(
+    touchesUnclosedDirective ||
+    findTimelineHeaderLineStatements(source).some(
+      (statement) => statement.range[0] === block.range[0],
+    ) ||
+    (source.root.body.type !== "AgentflowDiagram" &&
+      source.text.startsWith("%%", textStart) &&
+      findTriviaAt(source, textStart) === undefined) ||
+    // Moving a brace changes which text stands on a line with it, and so which
+    // `;` the line rule ignores. A `;` after the `}` that is not dropped, as on
+    // a line that holds another `;`, would leave the line of the text.
+    findIgnoredSemicolonsOfLine(source, closing).some(
+      (offset) =>
+        offset > closing &&
+        (!isDroppedSemicolon(source, offset) ||
+          textRead(source, lineStartOf(source, closing), closing).includes(
+            ";",
+          )),
+    ) ||
+    // A statement before the keyword leaves the line of the text after the `{`.
+    (textRead(
+      source,
+      lineStartOf(source, block.range[0]),
+      block.range[0],
+    ).trim() !== "" &&
+      findIgnoredSemicolonsOfLine(source, opening.range[1]).length > 0)
+  )
+}
+
 /**
  * Puts the `}` of an `accDescr` block on the line after directives that stand
  * before it with no text on their line, as where the block holds no text: they
@@ -890,7 +987,7 @@ function breakBeforeClosingAfterDirectives(
         ? { ...atom, end: written }
         : atom,
     ),
-    breaksBefore: new Set([closing]),
+    breaksBefore: new Set([...(layout.breaksBefore ?? []), closing]),
   }
 }
 
@@ -1116,12 +1213,18 @@ export function indentDescriptionLines(
   const bodyEnd = closing ?? block.range[1]
   const atoms: Atom[] = []
   const keptBreaksBefore = new Set(layout.keptBreaksBefore)
+  const breaksBefore = new Set(layout.breaksBefore)
   const outdented = new Set(layout.outdented)
   const blankLineLimits = new Map<number, BlankLineLimit>(
     layout.blankLineLimits,
   )
+  // Where the braces go on lines of their own, the text on the line of the `{`
+  // starts a line of the block.
+  const bracesOnOwnLines = putsBracesOnOwnLines(source, block)
   const textOnOpeningLine = holdsTextOnOpeningLine(source, opening.range[1])
+  let movesOpeningLineText = bracesOnOwnLines && textOnOpeningLine
   if (closing !== null) {
+    if (bracesOnOwnLines) breaksBefore.add(closing)
     outdented.add(closing)
     // A block with no text has no empty line at its start either, as Prettier
     // prints a function body that holds only a comment.
@@ -1133,7 +1236,7 @@ export function indentDescriptionLines(
   // The lines that keep their columns, by the start of their atom.
   const writtenColumns = new Map<number, string>()
   let textSeen = textOnOpeningLine
-  let atBodyStart = !textOnOpeningLine
+  let atBodyStart = !textOnOpeningLine || movesOpeningLineText
   for (const atom of layout.atoms) {
     if (atom.end <= opening.range[1] || atom.start >= bodyEnd) {
       atoms.push(atom)
@@ -1150,6 +1253,16 @@ export function indentDescriptionLines(
       continue
     const trivia = findTriviaBetween(source, atom.start, atom.end)
     let start = atom.start
+    if (movesOpeningLineText && start >= opening.range[1]) {
+      while (isSpaceOrTab(source.text[start])) start++
+      breaksBefore.add(start)
+      keptBreaksBefore.add(start)
+      blankLineLimits.set(start, { first: 0, last: 1 })
+      // In the box reading the column of a line is read; this one had none.
+      if (keepsFirstLineColumn) writtenColumns.set(start, "")
+      movesOpeningLineText = false
+      atBodyStart = false
+    }
     for (
       let offset = Math.max(start, opening.range[1]);
       offset < Math.min(atom.end, bodyEnd);
@@ -1226,6 +1339,7 @@ export function indentDescriptionLines(
     keptBreaksBefore,
     outdented,
     blankLineLimits,
+    breaksBefore,
     descriptionBraces: {
       opening: opening.range[0],
       ...(closing === null ? {} : { closing }),
