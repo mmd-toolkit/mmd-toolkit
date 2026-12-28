@@ -40,9 +40,8 @@ function asPrintedElsewhere(text: string): string {
  * Whether the member is a text that can change with its whitespace: it holds
  * whitespace, and is no name of the diagram.
  */
-function isLooseText(member: JsonValue, names: Set<JsonValue>): boolean {
+function isLooseText(member: string, names: Set<JsonValue>): boolean {
   return (
-    typeof member === "string" &&
     !names.has(member) &&
     [" ", "\t", "\n"].some((character) => member.includes(character))
   )
@@ -73,15 +72,18 @@ function isLeftOut(
   names: Set<JsonValue>,
   listed: Set<JsonValue>,
 ): boolean {
-  return isLooseText(member, names) && listed.has(asPrintedElsewhere(member))
+  return (
+    typeof member === "string" &&
+    isLooseText(member, names) &&
+    listed.has(asPrintedElsewhere(member))
+  )
 }
 
 /**
  * Whether the members of a formatted subgraph or flow are the written ones but
  * for the whitespace of the texts that are no names, and for such a text that
  * is left out because it became equal to one of `listed`, the texts that are
- * listed earlier. Adds the
- * texts of this subgraph or flow to `listed`.
+ * listed earlier. Adds the texts of this subgraph or flow to `listed`.
  */
 function sameButForLooseTexts(
   written: readonly JsonValue[],
