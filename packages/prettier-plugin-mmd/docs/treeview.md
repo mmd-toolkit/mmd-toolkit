@@ -2241,19 +2241,20 @@ them U+3000) or of U+0085 is printed in a title and in an `accDescr:` line with
 each run of spaces and tabs in it as one space where a tab alone becomes one
 space (`T`, a tab, a no-break space, and `%%{x}%% %% c` are printed `T`, a
 space, a no-break space, and `%%{x}%% %% c`), and in an `accTitle:` line with
-only the run of spaces and tabs just before the directive as one space (`T`, a
-tab, a no-break space, and `%%{x}%% %% c` stay as written, and `T`, a no-break
-space, a tab, and `%%{x}%% %% c` are printed `T`, a no-break space, a space, and
-`%%{x}%% %% c`). In all three lines the whole run becomes one space where the
-column of its other characters prints one space, as the paragraph above gives
-for a run of one column, and the run stays as written before a `;` and before
-text. A run that holds a tab and a character of the column of the no-break space
-has no printed form where spaces or a tab follow the last directive, which the
-table marks with a dash. A tab before a U+0085 stays in an `accTitle:` line, and
-a tab after it becomes one space. An `accDescr:` line with a tab before a U+0085
-is printed as a title is (`accDescr: T`, a tab, and U+0085 are printed
-`accDescr: T`, a space, and U+0085): its Db has the tab where the printed line
-has a space, which mermaid.js draws the same (see
+each run of two or more spaces and tabs, and the run just before the directive,
+as one space (`T`, a tab, a no-break space, and `%%{x}%% %% c` stay as written,
+and `T`, a no-break space, a tab, and `%%{x}%% %% c` are printed `T`, a no-break
+space, a space, and `%%{x}%% %% c`). In all three lines the whole run becomes
+one space where the column of its other characters prints one space, as the
+paragraph above gives for a run of one column, and the run stays as written
+before a `;` and before text. A run that holds a tab and a character of the
+column of the no-break space has no printed form where spaces or a tab follow
+the last directive, which the table marks with a dash. A tab before a U+0085
+stays in an `accTitle:` line, and a tab after it becomes one space. An
+`accDescr:` line with a tab before a U+0085 is printed as a title is
+(`accDescr: T`, a tab, and U+0085 are printed `accDescr: T`, a space, and
+U+0085): its Db has the tab where the printed line has a space, which mermaid.js
+draws the same (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 Between the last directive and a comment, with no U+2028 or U+2029 before the
@@ -2411,13 +2412,17 @@ touches the keyword and has one space before a nonempty value. An empty value
 ends at the colon without line-end whitespace. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), these are the forms
 of a key's colon for spaces and tabs and of a line end. Print a run of spaces
-and tabs inside the value of an `accDescr` as one space (see
+and tabs inside the value of an `accDescr` or of an `accTitle` as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but not that of an `accTitle`, and retain brace-looking line values and trivia
-boundaries. The common converter permits these equivalent outer gaps. An
-`accDescr` run of spaces and tabs becomes one space. Braces after `accDescr:`
-stay as description characters because reading them as block delimiters changes
-the accessible text. Never borrow text from the next line. Where only directives
+but keep a tab that stands alone in an `accTitle`, since the tooltip shows it,
+except before a directive that a U+2028 or a U+2029 cuts.
+
+[fixture: treeview/accessibility-lines/acc-title-single-tab-kept]
+
+Retain brace-looking line values and trivia boundaries. The common converter
+permits these equivalent outer gaps. Braces after `accDescr:` stay as
+description characters because reading them as block delimiters changes the
+accessible text. Never borrow text from the next line. Where only directives
 follow the text of an `accTitle:` or `accDescr:` line, they are printed as after
 the text of a title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):

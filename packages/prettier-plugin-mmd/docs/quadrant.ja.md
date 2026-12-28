@@ -315,10 +315,10 @@ Prettier が `return  x` を `return x;` と印字するためです。
 
 [fixture: keywords-and-texts/directive-beside-keyword]
 
-軸や象限のキーワードの直後にある U+2028 と U+2029 は、
-テキストの最初の文字なので（[行区切り文字](#行区切り文字)を参照）、
-その前に空白を 1 つ置きます。
-`title` の後にあるものは、語や記号の前のものと同じに、
+軸や象限のキーワードの直後にある U+2028 と U+2029 は、テキストの最初の文字で、
+テキストの先頭では落とします（[行区切り文字](#行区切り文字)を参照）。
+そのため、キーワードとテキストの間は空白 1 つになります。
+`title` の後でも同じで、そこでは、語や記号の前のものと同じに、
 空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: U+2028 between an axis keyword and its text]
@@ -1497,10 +1497,50 @@ quadrantChart
 
 この図種では、U+2028 と U+2029 は、U+00A0 と同じに単語の文字です。
 テキスト、名前、title、アクセシビリティのテキスト、クラスの名前の中にあります。
-テキストと名前は、両端にあっても残します。
+テキストと名前の両端では、隣の空白、タブ、垂直タブ、改ページと一緒に落とします。
+U+3000 と U+FEFF も同じです。
+こうした文字の表示はエディタによって変わるので、
+テキストはない形のほうが読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+書かれた形を読む対象の版はどれも、同じ図を描きます。
+`quadrant-1 A` に U+2028 が続けば `quadrant-1 A` と印字し、`x-axis`、U+2028、
+`L --> R` は `x-axis L --> R` と印字します。
+これらだけのテキストは残します。
+取り除くと mermaid.js がその行を拒否するか、軸の 2 つ目のテキストでは、
+1 つ目の後ろに矢印が付くためです。
+テキストと名前は `-` で始められないので、`-` が続くものは `-` より前を残し、
+末尾はほかと同じに落とします。
+`quadrant-1`、空白、U+2028、`-A`、U+2028 で落とすのは、最後の U+2028 だけです。
+テキストか名前の先頭、または文を終えるテキストの末尾との間に、
+こうした文字しかないディレクティブは、離して印字します。
+`quadrant-1 %%{x}%%`、U+2028、`A` は `quadrant-1 %%{x}%% A` と印字します。
+空白とタブの連なりを空白 1 つにするかは、落とすものを除いて読みます。
+`quadrant-1 A  B %%{x}%%` に U+2028 が続けば `quadrant-1 A B %%{x}%%`
+と印字します。
+`;` が行の終わりを決める行は書かれたまま印字するので、こうした文字も残ります。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+テキストの後に続くものは、ほかのテキストの後と同じに印字します。
+行末の `;` は落とすので、`quadrant-1 A`、U+2028、
+`;` は `quadrant-1 A` と印字し、U+2028 か U+2029 の後のコメントは、
+次の行に移ります。
+mermaid.js が、その文字をコメントと一緒に取り除くためです。
+矢印があって 2 つ目のテキストがない軸のテキストは、末尾のものを残します。
+mermaid.js はそのテキストの後ろに矢印を付けるので、
+それらは描かれるものの中にあり、`x-axis A`、U+00A0、`-->` から U+00A0 を除くと、
+読む対象の版すべてで別のテキストが描かれます。
+文字列の引用符の中にあるものは書かれたまま残し、文字列の後に続くものは、
+テキストの末尾のものと同じに落とします。
+`quadrant-1 "A"` に U+2028 が続けば `quadrant-1 A` と印字します。
 テキストの途中のものを残すのは、
 [テキストの中の空白文字](./printed-form.ja.md#3-綴り)は、
 書かれたまま印字するからです。
+その隣の空白とタブの連なりは、ほかの連なりと同じに空白 1 つに印字します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 title とアクセシビリティのテキストは、それらを両端で落とします。
 説明ブロックのテキストについては、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
@@ -1516,8 +1556,7 @@ title とアクセシビリティのテキストの先頭にあり、
 ここで除くのは、区切るタイトルのテキストがないディレクティブの前にある、
 目に見えない行区切り文字です。
 それらを含む隙間は、[行区切り](./sequence.ja.md#行区切り)が、
-空白とタブと同じに印字する所を除いて、書かれたまま印字し、
-それらを含むテキストも、書かれたまま印字します。
+空白とタブと同じに印字する所を除いて、書かれたまま印字します。
 対象にするどの版も、2 つの語の間の U+2028 を、テキストの 1 文字として描きます。
 `quadrant-1 a `、U+2028、`b` は、`quadrant-1 a b` より広く描かれます。
 詳しくは
@@ -1540,14 +1579,67 @@ title とアクセシビリティのテキストの先頭にあり、
 [test: U+2028 before the directive of a title of directives only at the end of the text]
 [test: U+2029 before the directive of a title of directives only at the end of the text]
 
+[test: U+2028 at the end of the name of a point]
+[test: U+2029 at the start of the name of a point]
+[test: U+2028 at the start of a text]
+[test: U+2029 and spaces at the end of a text]
+[test: U+2028 before a class mark of a point]
+[test: U+2028 at the end of the x-axis before a comment at the end of the text]
+[test: U+2029 at the end of the x-axis before a comment at the end of the text]
+[test: U+2028 alone as a text]
+[test: U+2028 alone as the second text of an axis]
+[test: U+2028 at the end of a text before a comment]
+[test: U+2028 at the end of a text before a directive]
+[test: U+2028 at the end of a text before a semicolon]
+[test: U+2028 at the end of a text on a line that a semicolon keeps together]
+[test: U+2028 at the end of a text before a directive and a U+2028]
+[test: U+2028 on both sides of a directive at the start of a text]
+[test: U+2028 between a directive and a text]
+[test: U+00A0 before the arrow of an axis without a second text]
+[test: a form feed and U+2028 at the start of a text]
+[test: a vertical tab between two U+2028 at the end of a text]
+[test: U+2028 and a vertical tab at the start of the name of a point]
+[test: a vertical tab between two U+00A0 after a text in quotes]
+[test: a form feed between two U+2028 before the arrow of an axis with two texts]
+[test: U+00A0 before a long arrow of an axis without a second text]
+[test: U+00A0 before a longer arrow of the y-axis without a second text]
+[test: U+2028 on both sides of a `-` text]
+[test: U+2028 after a name that starts with a `-`]
+[test: a directive and U+2028 before a `-` text that U+2028 ends]
+[test: two spaces in a text that a directive and U+2028 end]
+[test: two spaces in a string that a directive and U+2028 follow]
+[test: a string before a directive that holds a quote and U+2028]
+[test: two spaces in both texts of an axis before a directive and U+2028]
+[test: two spaces in a `-` text that a directive and U+2028 end]
+[test: U+2028 after a text on a line that keeps its statements together]
+[test: spaces before U+2028 between the words of a text]
+[test: spaces around U+00A0 between the words of a text]
+[test: spaces before U+2028 in a string] [test: spaces before U+2028 in a title]
+[test: U+3000 and U+FEFF at the ends of a text and a name]
+[test: U+2028 after a text in quotes]
+[test: U+00A0 after the strings of an axis]
+[test: U+2028 after a string that needs quotes]
+[test: U+2028 after a Markdown string]
+[test: U+2028 after a text in quotes before a comment]
+[test: U+2028 after a text in quotes before a semicolon]
+[test: U+2028 between the quotes at the ends of strings]
+[test: U+2028 before a `-` at the start of a text]
+[test: U+FEFF before a `-` at the start of a name]
+[test: a tab and U+2029 between the words of a text]
+[test: spaces after U+2028 between the words of a text]
+[test: spaces beside U+2028 in a Markdown string]
+[test: spaces beside U+2028 and U+2029 in the texts of an axis]
+[test: spaces beside U+2028 in an accDescr line]
+
 ### 空白文字
 
 空白、タブ、垂直タブ、改ページは、単位の間の空白です。
 印字が空白を選ぶ所では、空白の連なりと同じに空白 1 つにし、
 行頭と行末では落とします。
 テキスト、文字列、アクセシビリティのテキストの中では文字で、そのまま残ります。
-U+00A0、U+3000、U+FEFF は、テキスト、名前、クラスの名前の中では単語の文字で、
-そのまま残ります。
+U+00A0、U+3000、U+FEFF は単語の文字で、テキストと名前の途中と、
+クラスの名前の中では、そのまま残ります。
+テキストと名前の両端では落とします（[行区切り文字](#行区切り文字)を参照）。
 `\u00a0` を U+00A0 として表すと、`quadrant-1 a\u00a0b` を残すのは、
 対象にするどの版も、`  quadrant-1 a b` では、
 異なるテキストを描くためです（詳しくは
