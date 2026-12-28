@@ -1219,20 +1219,20 @@ mermaid.js は区切り文字を次の節点の字下げの 1 文字として数
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 書かれた字下げを保つ図（[字下げ](#indentation)）では、
-区切り文字の代わりに空白を 1 つ置きます。
+mermaid.js が数える文字数を保ちます。
+区切り文字の分として書かれた字下げの前に空白を 1 つ置き、
+ディレクティブで始まる節点の前では、設定の文字で数を補います。
 区切り文字の後の空行は、改行で終わるコメントの後と同じく、
 1 つの空行として印字します。
-区切り文字と同じ行の後ろに、
-mermaid.js が行ごと取り除くコメント（`%%` だけのものと `%%{` で始まるものを除く
-`%%` のコメント）が続くときは、区切り文字を残します。
-mermaid.js はそのコメントを後の改行ごと取り除くので、
-次の行は区切り文字の続きになり、そこに改行を置くと、その行の字下げが変わります。
 
+[test: ishikawa: ps-comment-kept-indentation]
+[test: ishikawa: ls-comment-kept-indentation-tab]
+[test: ishikawa: ls-comment-kept-indentation-directive]
+[test: ishikawa: ls-comment-kept-indentation-directive-tabs]
+[test: ishikawa: ls-comment-kept-indentation-zero]
 [fixture: ishikawa/line-separators/lf-comment-boundary]
-[test: ishikawa: ls-comment-boundary]
-[test: ishikawa: ls-comment-before-bare-comment]
-[test: ishikawa: ls-comment-before-braces-comment]
-[test: ishikawa: kept-comment-ls-before] [test: ishikawa: kept-comment-ps-after]
+[test: ishikawa: ls-comment-boundary] [test: ishikawa: kept-comment-ls-before]
+[test: ishikawa: kept-comment-ps-after]
 [test: ishikawa: selected-comment-ls-both]
 [test: ishikawa: kept-comment-ps-wide]
 [test: ishikawa: selected-comment-ps-shallow]
@@ -1252,6 +1252,31 @@ mermaid.js はそのコメントを後の改行ごと取り除くので、
 [corpus fixture: ishikawa/div-header-comment-directive-value-ps]
 [corpus fixture: ishikawa/div-header-comment-ls-node]
 [corpus fixture: ishikawa/div-header-comment-ps-node]
+
+区切り文字と同じ行の後ろに、
+mermaid.js が行ごと取り除くコメント（`%%` だけのものと `%%{` で始まるものを除く
+`%%` のコメント）が続くときは、区切り文字を残します。
+mermaid.js はそのコメントを後の改行ごと取り除くので、
+次の節点は区切り文字の続きになり、そこに改行を置くと、
+その節点の字下げが変わります。
+このときも区切り文字は字下げの 1 文字に数えられるので、
+節点は深さによる字下げより 1 文字少なく印字し、
+書かれた字下げを保つ図では書かれた字下げのまま印字します。
+
+[test: ishikawa: ps-comment-before-bare-comment]
+[test: ishikawa: ps-comment-before-braces-comment]
+[test: ishikawa: ls-comment-line-after-separator]
+[test: ishikawa: ps-comment-line-after-separator-deeper]
+[test: ishikawa: ls-comment-line-after-separator-next-line]
+[test: ishikawa: ls-comment-line-after-separator-directive]
+[test: ishikawa: ls-comment-line-after-separator-semicolon]
+[test: ishikawa: ls-comment-line-after-separator-before-root]
+[test: ishikawa: ps-comment-line-after-separator-tabs]
+[test: ishikawa: ls-comment-line-after-separator-zero]
+[test: ishikawa: ls-comment-line-after-separator-kept-indentation]
+[test: ishikawa: ls-comment-line-after-separator-kept-indentation-directive]
+[test: ishikawa: ls-comment-before-bare-comment]
+[test: ishikawa: ls-comment-before-braces-comment]
 
 共通コメント領域が飲み込む接尾部と結合は、領域全体を保ちます。
 mermaid.js は、そうした領域を改行まで、コメント行として取り除きます。

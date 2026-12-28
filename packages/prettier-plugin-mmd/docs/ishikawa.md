@@ -1193,25 +1193,26 @@ so the node is printed with the whole indentation of its depth: a shallower one
 would make it a sibling of the previous cause instead of its child, which
 changes the drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the written indentation is kept ([Indentation](#indentation)), a space
-stands for the separator. An empty line after the separator is printed as one
-empty line, as after a comment that a line feed ends. Where a comment that
-mermaid.js removes with its line, a `%%` comment other than a bare `%%` and one
-that starts with `%%{`, follows the separator on its line, the separator stays:
-mermaid.js removes that comment with the line feed after it, so the next line
-goes on from the separator, and a line break there would give that line another
-indentation.
+Where the written indentation is kept ([Indentation](#indentation)), the node
+keeps the number of characters that mermaid.js counts: a space is written before
+its written indentation for the separator, and before a node that starts with
+directives the configured character makes up the number. An empty line after the
+separator is printed as one empty line, as after a comment that a line feed
+ends.
 
-[fixture: ishikawa/line-separators/lf-comment-boundary] [test: ishikawa:
-ls-comment-boundary] [test: ishikawa: ls-comment-before-bare-comment] [test:
-ishikawa: ls-comment-before-braces-comment] [test: ishikawa:
-kept-comment-ls-before] [test: ishikawa: kept-comment-ps-after] [test: ishikawa:
-selected-comment-ls-both] [test: ishikawa: kept-comment-ps-wide] [test:
-ishikawa: selected-comment-ps-shallow] [test: ishikawa: ps-comment-boundary]
-[test: ishikawa: ls-comment-depth-unsafe] [test: ishikawa:
-ls-comment-shallower-depth] [test: ishikawa: ls-comment-to-lf-alternative]
-[test: ishikawa: ls-comment-leading-directives] [test: ishikawa:
-ps-comment-leading-directive-kept-zero] [test: ishikawa:
+[test: ishikawa: ps-comment-kept-indentation] [test: ishikawa:
+ls-comment-kept-indentation-tab] [test: ishikawa:
+ls-comment-kept-indentation-directive] [test: ishikawa:
+ls-comment-kept-indentation-directive-tabs] [test: ishikawa:
+ls-comment-kept-indentation-zero] [fixture:
+ishikawa/line-separators/lf-comment-boundary] [test: ishikawa:
+ls-comment-boundary] [test: ishikawa: kept-comment-ls-before] [test: ishikawa:
+kept-comment-ps-after] [test: ishikawa: selected-comment-ls-both] [test:
+ishikawa: kept-comment-ps-wide] [test: ishikawa: selected-comment-ps-shallow]
+[test: ishikawa: ps-comment-boundary] [test: ishikawa: ls-comment-depth-unsafe]
+[test: ishikawa: ls-comment-shallower-depth] [test: ishikawa:
+ls-comment-to-lf-alternative] [test: ishikawa: ls-comment-leading-directives]
+[test: ishikawa: ps-comment-leading-directive-kept-zero] [test: ishikawa:
 unicode-comment-clamped] [test: ishikawa: unicode-comment-zero] [test: ishikawa:
 unicode-comment-tabs] [test: ishikawa: unicode-comment-crlf] [test: ishikawa:
 unicode-comment-blank-cr] [corpus fixture:
@@ -1223,6 +1224,29 @@ ishikawa/div-header-comment-directive-marker-ls] [corpus fixture:
 ishikawa/div-header-comment-directive-value-ps] [corpus fixture:
 ishikawa/div-header-comment-ls-node] [corpus fixture:
 ishikawa/div-header-comment-ps-node]
+
+Where a comment that mermaid.js removes with its line, a `%%` comment other than
+a bare `%%` and one that starts with `%%{`, follows the separator on its line,
+the separator stays: mermaid.js removes that comment with the line feed after
+it, so the next node goes on from the separator, and a line break there would
+give that node another indentation. The separator counts as one character of the
+indentation then too, so the node is printed with one character less than the
+indentation of its depth, or with its written indentation where that is kept.
+
+[test: ishikawa: ps-comment-before-bare-comment] [test: ishikawa:
+ps-comment-before-braces-comment] [test: ishikawa:
+ls-comment-line-after-separator] [test: ishikawa:
+ps-comment-line-after-separator-deeper] [test: ishikawa:
+ls-comment-line-after-separator-next-line] [test: ishikawa:
+ls-comment-line-after-separator-directive] [test: ishikawa:
+ls-comment-line-after-separator-semicolon] [test: ishikawa:
+ls-comment-line-after-separator-before-root] [test: ishikawa:
+ps-comment-line-after-separator-tabs] [test: ishikawa:
+ls-comment-line-after-separator-zero] [test: ishikawa:
+ls-comment-line-after-separator-kept-indentation] [test: ishikawa:
+ls-comment-line-after-separator-kept-indentation-directive] [test: ishikawa:
+ls-comment-before-bare-comment] [test: ishikawa:
+ls-comment-before-braces-comment]
 
 Common comment regions instead keep swallowed suffixes and joins whole.
 mermaid.js removes such a region up to its line feed as comment lines, so a

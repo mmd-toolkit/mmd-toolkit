@@ -8,6 +8,7 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   findLeadingDirectives,
   findNodeLineStart,
+  findNodeLineTextStart,
   isCommentEnd,
 } from "./indentation-lines.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
@@ -48,6 +49,11 @@ export interface IshikawaLine {
    */
   readonly column: number
   readonly separatorWidth: 0 | 1
+  /**
+   * Whether comment lines join the line of the node to that separator, which
+   * stays then.
+   */
+  readonly joinsSeparator: boolean
   readonly leading: LeadingDirectives | null
   /** A root-touching directive keeps this line with the header. */
   readonly keepsHeaderGroup: boolean
@@ -69,10 +75,13 @@ export function ishikawaLines(
   function add(node: IshikawaNode, depth: number): void {
     const textStart = node.text.range[0]
     const start = Math.max(headerEnd, findNodeLineStart(source, textStart))
-    let content = start
+    // The comment lines that join lines from the separator that starts this
+    // line are not part of it.
+    const own = Math.max(headerEnd, findNodeLineTextStart(source, textStart))
+    let content = own
     while (content < textStart && isWhitespace(source.text[content])) content++
     const indentation =
-      start === headerEnd ? null : source.text.slice(start, content)
+      start === headerEnd ? null : source.text.slice(own, content)
     let leading = findLeadingDirectives(source, content, textStart)
     // A root on the line of the header has the whitespace between the header
     // and its text as its indentation.
@@ -107,6 +116,7 @@ export function ishikawaLines(
       indentation,
       column,
       separatorWidth: isCommentEnd(source, start) ? 1 : 0,
+      joinsSeparator: isCommentEnd(source, start) && own > start,
       leading: leading.directives.length === 0 ? null : leading,
       keepsHeaderGroup,
     })

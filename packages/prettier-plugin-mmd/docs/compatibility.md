@@ -23086,7 +23086,10 @@ the text of the values that hold it is printed as in a statement without a
 region (see [Comments](./usecase.md#comments)). Where the comment line is inside
 the value of an actor's or a use case's stereotype, the whitespace between the
 U+2028 or U+2029 and the comment line is printed as one space (see
-[Stereotypes](./usecase.md#stereotypes)).
+[Stereotypes](./usecase.md#stereotypes)). In an ishikawa diagram, the
+indentation of a node on such a line is decided as that of any node, counted
+with the U+2028 or U+2029, since it decides the parent of the node (see
+[Line separators](./ishikawa.md#line-separators)).
 
 [test: mindmap/line-separators/comment-region-continuation-kept] [test:
 eventmodeling/long-lines/comment-region-continuation-one-level-deeper] [test:
@@ -23096,7 +23099,8 @@ line of an eventmodeling diagram stays as written] [test: U+2028 before a
 comment line and a directive] [test: U+2028 after a comment on the header line]
 [test: usecase: U+2028 with two spaces after it in the stereotype of an actor,
 before a comment line] [test: usecase: a comment region in a list of actors,
-spaces around it]
+spaces around it] [test: ishikawa: joining-region-does-not-count-indentation]
+[test: ishikawa: ls-comment-line-after-separator]
 
 [test: block/shapes/comment-region-keeps-the-directions-of-a-block-arrow] [test:
 er/accessibility-statements/comment-region-keeps-the-text-line] [test:
@@ -24350,8 +24354,9 @@ ishikawa/trailing-whitespace/trailing-value-dropped] [test: ishikawa:
 joined-common-region] [fixture:
 ishikawa/line-rule-and-kept-lines/line-rule-kept]
 
-A U+2028 or U+2029 that ends a diagram comment is printed as a line break, and
-the node after it takes the whole indentation of its depth (see
+A U+2028 or U+2029 that ends a diagram comment is printed as a line break,
+except before a comment line, and the indentation of the node after it is
+counted with that character, so that the node keeps its parent (see
 [Line separators](./ishikawa.md#line-separators)); common comment regions
 instead keep their swallowed suffixes and joins. Ordinary blank runs collapse to
 one, including the separating blank after diagram comments, and the empty lines

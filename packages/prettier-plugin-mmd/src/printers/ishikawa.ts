@@ -86,7 +86,8 @@ export function printIshikawa(
   const placements = new Map(
     lines.map((line) => {
       const column = significantIndentationOf(options, line.depth)
-      const width = column.length
+      // A separator that stays counts as a character of the indentation.
+      const width = column.length - (line.joinsSeparator ? 1 : 0)
       const character = options.useTabs ? "\t" : " "
       // A separator that ends a comment before the line is printed as a line
       // break (see `triviaLineBreak`). mermaid.js counts it as a character of
@@ -98,8 +99,10 @@ export function printIshikawa(
           ? {
               indentation:
                 keepsWrittenIndentation && line.indentation !== null
-                  ? " ".repeat(line.separatorWidth) +
-                    line.indentation.slice(line.separatorWidth)
+                  ? line.joinsSeparator
+                    ? line.indentation
+                    : " ".repeat(line.separatorWidth) +
+                      line.indentation.slice(line.separatorWidth)
                   : character.repeat(width),
               head: "",
               column,
@@ -108,7 +111,9 @@ export function printIshikawa(
               ...placeLeadingDirectives(
                 source,
                 line.leading,
-                keepsWrittenIndentation ? line.column : width,
+                keepsWrittenIndentation
+                  ? line.column - (line.joinsSeparator ? 1 : 0)
+                  : width,
                 character,
               ),
               column,
@@ -129,16 +134,25 @@ export function printIshikawa(
     return placed
   }
 
-  /** The kept lines, and the lines that keep their written indentation. */
+  /**
+   * The kept lines, and the lines that take the indentation of their placement:
+   * the ones that keep their written indentation, and the ones after a
+   * separator that stays.
+   */
   function keptLinesOf(): KeptLines {
     const kept = findIshikawaKeptLines(source, lines)
-    if (!keepsWrittenIndentation) return kept
     return {
       ...kept,
       ownIndentation: new Set([
         ...kept.ownIndentation,
         ...lines
-          .filter((line) => line.indentation !== null && line.leading === null)
+          .filter(
+            (line) =>
+              line.joinsSeparator ||
+              (keepsWrittenIndentation &&
+                line.indentation !== null &&
+                line.leading === null),
+          )
           .map((line) => lineStartOf(source, line.range[0])),
       ]),
     }
@@ -193,19 +207,12 @@ export function printIshikawa(
       if (separator !== "\u2028" && separator !== "\u2029") return undefined
       const breaks =
         source.text.slice(separatorStart, end).split("\n").length - 1
-      const { comments } = source.root
-      const following =
-        comments[
-          findFirstIndex(comments, ({ range }) => range[0] > separatorStart)
-        ]
-      // Without the directives, as mermaid.js removes comment lines.
-      const between =
-        following && textRead(source, separatorStart, following.range[0])
+      const { joiningRegions } = source
       const joins =
-        between !== undefined &&
-        !between.includes("\n") &&
-        between.trim() === "" &&
-        isCommentLine(source.text, source.root, following)
+        joiningRegions[
+          findFirstIndex(joiningRegions, (it) => it.start > separatorStart)
+        ]?.start ===
+        separatorStart + 1
       // A diagram comment ends at the separator as at a line feed, and a line
       // break there is visible. A comment line after it is removed with the
       // line feed that follows it, which joins the lines around them from the

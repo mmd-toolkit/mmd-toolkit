@@ -23059,6 +23059,10 @@ C4 では、
 [境界の本文の前にある空の説明の中](./c4.ja.md#空の説明ブロック)でも、
 区切りを改行として印字するときは、呼び出しの続きの行と `} {` の行を分けて、
 それぞれの字下げを決めます。
+ishikawa では、そうした行の節点の字下げは、ほかの節点と同じように、
+U+2028 か U+2029 の分を数えて決めます。
+字下げが節点の親を決めるからです。
+詳しくは[行区切り文字](./ishikawa.ja.md#line-separators)を参照してください。
 
 [test: c4: ls-comment-in-empty-block-before-inline-child]
 [test: c4: ps-comment-in-second-empty-block-before-inline-child]
@@ -23082,6 +23086,8 @@ C4 では、
 [test: accessibility blocks: quadrant line joined by a comment line before the brace]
 [test: accessibility blocks: flowchart line joined by a comment line before the brace]
 [test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
+[test: ishikawa: joining-region-does-not-count-indentation]
+[test: ishikawa: ls-comment-line-after-separator]
 
 agentflow 図をふつうの配置で印字するときは、図は既定の大きさより小さく、
 mermaid.js がコメントを残すので、そこで行は結ばれません。
@@ -24346,9 +24352,10 @@ Prettier は `if (a) {\nx();\n}` を `if (a) {\n  x();\n}\n` と印字します�
 [test: ishikawa: joined-common-region]
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-kept]
 
-図コメントを終える U+2028 と U+2029 は改行として印字し、
-次の節点は深さによる字下げの全体を取ります。
-理由は[行区切り文字](./ishikawa.ja.md#line-separators)にあります。
+図コメントを終える U+2028 と U+2029 は、
+コメント行の前を除き改行として印字します。
+次の節点の字下げは区切り文字の分を数えて決めるので、節点の親は変わりません。
+詳しくは[行区切り文字](./ishikawa.ja.md#line-separators)を参照してください。
 共通コメント領域は、飲み込む接尾部と結合を保ちます。
 図コメントの後の区切りも含め、普通の空行の連続は 1 つにします。
 最後の `%%` だけの行の後の空行は落とします。
