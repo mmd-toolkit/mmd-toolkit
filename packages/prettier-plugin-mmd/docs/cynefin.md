@@ -19,8 +19,9 @@ documentation write the header without the colon 3 times against none (see
 colon is removed too where a closed directive lies between it and the word, and
 the directive then ends the line, one space after the word:
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%`. The colon stays where
-a `;`, the `---` of a hidden YAML block, or a directive that is not closed
-touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
+a `;` or the `---` of a hidden YAML block touches it, and where a directive that
+is not closed touches it before a statement or a directive line. After
+`%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
 `cynefin-beta:;complex 'Kept colon'` keeps its colon. Where a space is printed
 before a directive between the colon and a `;`, as before a statement on the
 header line, the colon is removed; it stays where the `;` would follow the
