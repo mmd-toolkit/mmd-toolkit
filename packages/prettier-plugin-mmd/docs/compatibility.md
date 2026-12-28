@@ -25310,15 +25310,17 @@ radar/frontmatter-yaml/frontmatter-safe] [fixture:
 radar/semicolons/semicolon-selected-kept] [fixture:
 radar/multi-line-statements/semicolon-terminal-line]
 
-A list containing comments or directives keeps its other authored entry newlines
-too, so it remains a block as written.
+In a list with comments or directives, the breaks beside them stay, but for the
+one after a directive that ends a line with other text before it, and the other
+entry newlines are joined, unless a `;` stands in the statement outside its
+directives (see [Multi-line statements](./radar.md#multi-line-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the properties
 of a braced list one level deeper than the statement that opens it and a
 separate closing brace at the level of that statement, as Prettier prints the
 lines inside a block, with the closing line at the level of the opening line. A
 comment or directive line between properties of the same depth stands at their
 level, as Prettier prints a comment line at the level of the lines around it.
-Comment-free lists still compact their ordinary entry newlines.
+Comment-free lists compact all their ordinary entry newlines.
 
 [fixture: radar/multi-line-statements/entry-comment-after-comma] [fixture:
 radar/multi-line-statements/entry-global-lines]
