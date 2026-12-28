@@ -1672,9 +1672,10 @@ the gap after the `:` and the gap before the `#` stay as written (see
 [Semicolons](./flowchart.md#semicolons)): `style->>B:a#59;` is printed
 `style ->> B:a#59;`, since with a space mermaid.js would read the entity `#59;`
 instead of the comment `#59`. A `;` that completes no entity gives no such
-reading, so `A->>B: style:a#x-y;` is printed `A ->> B: style:a #x-y;`. With
-whitespace after the `:`, as in `A->>B: style: a#x;`, the line rule ignores no
-`;`, and the entity `#x;` stays as written.
+reading, so `A->>B: style:a#x-y;` is printed `A ->> B: style:a #x-y;`. Where
+whitespace stands between each `:` after the `style` and the `#`, as in
+`A->>B: style: a#x;`, the line rule ignores no `;`, and the entity `#x;` stays
+as written.
 
 [fixture: comments/colon-gap-before-entity-kept] [fixture:
 comments/colon-gap-with-directive-before-entity-kept] [fixture:
@@ -1694,10 +1695,10 @@ comments/hash-after-colon-before-semicolon-without-entity-spaced] [fixture:
 comments/hash-after-colon-and-space-entity-kept]
 
 A `#` right after the `:` also stays touching where the line rule ignores a `;`
-after it that completes no entity, since the layout of the line depends on that
-`;`. Where a statement, an `else`, an `and`, an `option`, or an `end` moves to a
-line of its own, a `style`, a `classDef`, or a `;` that stays on a line before
-it does not keep a `#` touching the `:` on the new line (see
+after it that completes no entity: `style->>B:#x-y;` is printed
+`style ->> B:#x-y;`. Where a statement, an `else`, an `and`, an `option`, or an
+`end` moves to a line of its own, a `style`, a `classDef`, or a `;` that stays
+on a line before it does not keep a `#` touching the `:` on the new line (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
 `participant A;participant B as style:#x` is printed as `participant A` and
 `participant B as style: #x`. A `;` inside a statement, as in the data block of

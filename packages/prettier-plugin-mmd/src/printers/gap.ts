@@ -2153,9 +2153,7 @@ function runKindOf(character: string): "digit" | "ascii" | "other" | undefined {
 /**
  * Whether the `#` at `offset`, right after a `:`, stays touching: a space there
  * would change which `;` the line rule of mermaid.js ignores in the printed line
- * (common.md, `style` and `classDef` lines; docs/sequence.md, Comments). The
- * printer lays out a line by its ignored `;`, so this holds also where the `;`
- * ends no entity.
+ * (common.md, `style` and `classDef` lines; docs/sequence.md, Comments).
  */
 function isHashThatFreesSemicolon(source: Source, offset: number): boolean {
   if (source.text[offset] !== "#" || source.text[offset - 1] !== ":") {
