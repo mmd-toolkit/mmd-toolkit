@@ -5128,9 +5128,9 @@ multi-line-statements/direction-line-split-title-kept]
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が JavaScript のテンプレートリテラルの中のテキストを残すのと同じく、
 その行を書かれたまま残します。
-2 つの引数の間か括弧の横にあるコメント行は、文より 1 段深く置き、
-その後で行頭に来る `)` は、規則 1 が括弧を閉じる行に与えるとおり、
-文の段に置きます。
+2 つの引数の間か括弧の横にあるコメント行やディレクティブの行は、
+文より 1 段深く置き、その後で行頭に来る `)` は、
+規則 1 が括弧を閉じる行に与えるとおり、文の段に置きます。
 mermaid.js はコメント行を字下げごと取り除きます。
 そのため `click A call f(a`、改行、`%% c`、改行、`) "t"` は 3 行のままで、
 コメント行は 1 段深く、`) "t"` は文の段に置きます。
@@ -5140,11 +5140,8 @@ mermaid.js はコメント行を字下げごと取り除きます。
 つないだ行の別の `;` を行の規則が無視するようになるなど、
 [同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
 の一覧の場合で書かれたままにする引数でも、
-2 つの引数の間のコメント行とその次の行は 1 段深く置きます。
-引数の後の行に `direction` と値がある文は、
-文の全体を書かれたまま印字します（詳しくは
-[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
-を参照）。
+2 つの引数の間のコメント行やディレクティブの行と、
+その次の行は 1 段深く置きます。
 そのような文のほかの隙間には、普通の規則を掛けます。
 `click   A "/u" "x` と次の行の `y"` は、
 1 行の文と同じように `click A "/u" "x` と `y"` になります。
@@ -5152,10 +5149,18 @@ mermaid.js はコメント行を字下げごと取り除きます。
 `click` の後と続く値の間に空白 1 つを置きます。
 Prettier は `return  x;` を `return x;`、
 CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
+引数の後の行に `direction` と値がある文は、
+文の全体を書かれたまま印字します（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
 
 [fixture: multi-line-statements/click-string-over-lines-collapsed]
 [fixture: multi-line-statements/click-callback-args-over-lines-collapsed]
 [fixture: multi-line-statements/click-callback-args-comment-line-collapsed]
+[fixture: whitespace-between-tokens/second-call-arguments-comment-lines]
+[fixture: whitespace-between-tokens/swimlane-second-call-arguments-comment-lines]
+[fixture: whitespace-between-tokens/callback-arguments-comment-line-separators]
+[fixture: whitespace-between-tokens/callback-arguments-directive-line-separators]
 [fixture: multi-line-statements/click-string-over-lines-directive-inside]
 [fixture: whitespace-between-tokens/callback-arguments-over-lines]
 [fixture: whitespace-between-tokens/swimlane-callback-arguments-over-lines]

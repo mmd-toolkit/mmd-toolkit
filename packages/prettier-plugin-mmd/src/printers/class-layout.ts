@@ -1056,14 +1056,15 @@ function addBlankCallbackRules(
   rules: Map<number, GapRule>,
 ): void {
   if (statement.arguments !== null) return
-  const opening = findStructuralToken(source, statement.callback.range[1])
-  if (opening?.value !== "(" || opening.range[0] >= statement.range[1]) return
-  const closing = expectToken(
-    findStructuralToken(source, opening.range[1]),
-    "the `)` of callback arguments",
+  const parentheses = findCallParentheses(
+    source,
+    statement.callback.range[1],
+    null,
+    statement.range[1],
   )
-  expectValue(closing, ")")
-  rules.set(closing.range[0], "none")
+  if (parentheses !== null) {
+    rules.set(parentheses.closing.range[0], "none")
+  }
 }
 
 /**

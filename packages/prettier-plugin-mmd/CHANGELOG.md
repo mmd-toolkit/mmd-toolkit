@@ -2723,10 +2723,6 @@
 - [#63](https://github.com/mmd-toolkit/mmd-toolkit/pull/63) [`dd2658b`](https://github.com/mmd-toolkit/mmd-toolkit/commit/dd2658b2c36a1406aeb5c49a922f724820ebb151) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the arguments of a call as written in `class` and `gantt` when a comment
   line stands in them, so that formatting no longer changes what mermaid.js reads.
 
-  > **NOTE:**\
-  > Overturned in the next release: such arguments are formatted, with the
-  > comment line indented on a line of its own.
-
 - [#64](https://github.com/mmd-toolkit/mmd-toolkit/pull/64) [`b817905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/b8179056e2aebd764c260fbd7fee9a65fe27d00d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Rewrite the README for users: it links to the documentation site, and one list
   leads to the formatting rules of each diagram type.
 - Updated dependencies:

@@ -5825,6 +5825,7 @@ break, `%% c`, a line break, and `)` is printed `click B call g(%% c)` (see
 
 [fixture: click-statements/callback-arguments-over-lines] [fixture:
 click-statements/callback-arguments-percent-lines] [fixture:
+click-statements/second-call-arguments-directive-lines] [fixture:
 click-statements/callback-arguments-over-lines-line-rule-kept] [fixture:
 click-statements/callback-parentheses-over-lines]
 

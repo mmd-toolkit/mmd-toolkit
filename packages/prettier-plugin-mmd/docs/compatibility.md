@@ -13515,6 +13515,15 @@ on its line, or with another whitespace character, such as a U+00A0 that
 mermaid.js trims from an argument, between it and the `,` or the parenthesis.
 
 [fixture:
+flowchart/whitespace-between-tokens/second-call-arguments-comment-lines]
+[fixture:
+flowchart/whitespace-between-tokens/swimlane-second-call-arguments-comment-lines]
+[fixture: agentflow/click-statements/second-call-arguments-directive-lines]
+[fixture:
+flowchart/whitespace-between-tokens/callback-arguments-comment-line-separators]
+[fixture:
+flowchart/whitespace-between-tokens/callback-arguments-directive-line-separators]
+[fixture:
 flowchart/whitespace-between-tokens/callback-arguments-comment-inside-kept]
 [fixture:
 flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-inside-kept]

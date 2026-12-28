@@ -13480,6 +13480,11 @@ Prettier は JavaScript の配列 `[x,,y]` を `[x, , y]` と印字します。
 横の `,` や括弧との間にほかの空白文字がある所です。
 ほかの空白文字には、mermaid.js が引数から取り除く U+00A0 などがあります。
 
+[fixture: flowchart/whitespace-between-tokens/second-call-arguments-comment-lines]
+[fixture: flowchart/whitespace-between-tokens/swimlane-second-call-arguments-comment-lines]
+[fixture: agentflow/click-statements/second-call-arguments-directive-lines]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-line-separators]
+[fixture: flowchart/whitespace-between-tokens/callback-arguments-directive-line-separators]
 [fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-inside-kept]
 [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-inside-kept]
 [fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-after-unsplit-comma-kept]

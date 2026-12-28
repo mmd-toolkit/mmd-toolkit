@@ -1835,9 +1835,11 @@ export interface CallParentheses {
 }
 
 /**
- * The parentheses of a call whose name ends at `nameEnd`: the `(` after the
- * name and the `)` after its arguments `args`, or null where no `(` follows
- * the name before `end`, the end of the statement.
+ * The parentheses of a call whose name ends at `nameEnd`: around its arguments
+ * `args`, which a flowchart and an agentflow diagram may give in the
+ * parentheses of a second `call`, and without arguments the first after the
+ * name. Null where no `(` follows the name before `end`, the end of the
+ * statement.
  */
 export function findCallParentheses(
   source: Source,
@@ -1845,7 +1847,10 @@ export function findCallParentheses(
   args: Node | null,
   end: number,
 ): CallParentheses | null {
-  const opening = findStructuralToken(source, nameEnd)
+  const opening =
+    args === null
+      ? findStructuralToken(source, nameEnd)
+      : findStructuralTokenEndingBefore(source, args.range[0])
   if (opening?.value !== "(" || opening.range[0] >= end) return null
   const closing = expectToken(
     findStructuralToken(source, args?.range[1] ?? opening.range[1]),
@@ -2011,6 +2016,15 @@ export function normalizeCallArguments(
 ): void {
   if (args === null) return
   const { range, gaps } = args
+  // In the gaps of comment and directive lines, a token of only whitespace, as
+  // the rest of the arguments after the last comment line, is no atom: it
+  // belongs to the gap, also where the arguments stay as written.
+  for (const [from, to] of gaps ?? []) {
+    const first = findFirstIndex(atoms, (atom) => atom.start >= from)
+    let last = first
+    while (last < atoms.length && atoms[last].end <= to) last++
+    atoms.splice(first, last - first)
+  }
   const written = source.text.slice(...range)
   if (written.includes("\u2028") || written.includes("\u2029")) return
   if (

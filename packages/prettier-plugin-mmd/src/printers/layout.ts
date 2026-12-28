@@ -128,9 +128,6 @@ export function collectAtoms(
     }
     if (
       isStructural(source, token) &&
-      // A token of only whitespace, as the rest of the arguments of a call
-      // after a comment line, belongs to the gap.
-      !isBlankToken(source, token) &&
       // A common literal can own exterior padding beyond its printed range.
       // Such a token already contributes its printed part through the value.
       token.range[0] >= coveredEnd
@@ -157,15 +154,6 @@ function overlapsPartly(stretch: Atom, range: Range): boolean {
 /** Whether `outer` contains the range. */
 function contains(outer: Atom, range: Range): boolean {
   return outer.start <= range[0] && range[1] <= outer.end
-}
-
-/** Whether a token holds only spaces, tabs, and line feeds. */
-function isBlankToken(source: Source, { range: [start, end] }: Token): boolean {
-  for (let offset = start; offset < end; offset++) {
-    const character = source.text[offset]
-    if (!isSpaceOrTab(character) && character !== "\n") return false
-  }
-  return true
 }
 
 /** The atom of a token. */
