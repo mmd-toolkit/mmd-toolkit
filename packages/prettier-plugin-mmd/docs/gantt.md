@@ -957,7 +957,10 @@ of the text; the value of `todayMarker` ends at a `;`, and the value of
 [fixture: settings/hash-semicolon-percent-in-values]
 
 The one whitespace character that separates the keyword from its value is one
-space, whatever it was written, a tab or a line feed.
+space, whatever it was written, a tab or a line feed. The whitespace in an axis
+format before a directive that a U+2028 or a U+2029 cuts is one space too, and
+the whitespace at the end of its line is left out (see
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
 
 [fixture: settings/one-space-after-keyword] [fixture:
 settings/value-on-next-line]
@@ -2530,7 +2533,11 @@ line breaks included, so the text after it goes on the line of the directive
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, and the directive then takes the rest of the text.
+to the end of the text, and the directive then takes the rest of the text. A
+directive that a U+2028 or a U+2029 cuts is an exception: the whitespace before
+it and at the end of its line is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
 directives/unclosed-after-statement-kept] [fixture:

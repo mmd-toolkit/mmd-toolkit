@@ -6666,7 +6666,11 @@ it goes on the line of the directive (see
 `A`, `%%{x`, `B`, and `C` give the nodes `A` and `C`. Any other argument, as in
 `%%{init: {}`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, as mermaid.js reads it.
+to the end of the text, as mermaid.js reads it. A directive that a U+2028 or a
+U+2029 cuts is an exception: the whitespace before it and at the end of its line
+is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/compat-unclosed-directive-joins-next-line] [fixture:
 directives/unclosed-after-statement-on-same-line] [fixture:

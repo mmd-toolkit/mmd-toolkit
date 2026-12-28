@@ -6879,6 +6879,10 @@ flowchart %%{init: {}}%% LR
 ディレクティブはその文字を空白として取り込むので、
 その後ろのテキストはディレクティブの行に乗ります。
 それがなければ、mermaid.js が読むとおり、引数はテキストの終わりまで続きます。
+U+2028 か U+2029 が切るディレクティブは例外で、
+その前の空白と行末の空白は
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+のとおりに印字します。
 
 [fixture: directives/compat-unclosed-directive-joins-next-line]
 [fixture: directives/unclosed-after-statement-on-same-line]

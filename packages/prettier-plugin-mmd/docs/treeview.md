@@ -2412,8 +2412,7 @@ ends at the colon without line-end whitespace. Under
 of a key's colon for spaces and tabs and of a line end. Print a run of spaces
 and tabs inside the value of an `accDescr` or of an `accTitle` as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but keep a tab that stands alone in an `accTitle`, since the tooltip shows it,
-except before a directive that a U+2028 or a U+2029 cuts.
+but keep a tab that stands alone in an `accTitle`, since the tooltip shows it.
 
 [fixture: treeview/accessibility-lines/acc-title-single-tab-kept]
 

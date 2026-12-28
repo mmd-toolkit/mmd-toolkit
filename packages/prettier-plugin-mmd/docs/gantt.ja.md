@@ -992,6 +992,10 @@ mermaid.js は両端の空白とタブがあってもなくても同じに適用
 
 キーワードと値を区切る空白 1 文字は、タブや改行で書かれていても、
 空白 1 つにします。
+軸の書式で U+2028 か U+2029 が切るディレクティブの前の空白も、空白 1 つにし、
+その行末の空白は落とします（詳しくは
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+を参照）。
 
 [fixture: settings/one-space-after-keyword]
 [fixture: settings/value-on-next-line]
@@ -2648,6 +2652,10 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 その後ろのテキストはディレクティブの行に乗ります。
 それがなければ、引数はテキストの終わりまで続き、
 ディレクティブはテキストの残りを取り込みます。
+U+2028 か U+2029 が切るディレクティブは例外で、
+その前の空白と行末の空白は
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+のとおりに印字します。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]

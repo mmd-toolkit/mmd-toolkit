@@ -153,6 +153,30 @@ export const accessibilityTextSlots: TextSlots = {
 }
 
 /**
+ * The fields, beside those of `textSlots` and `accessibilityTextSlots`, of the
+ * texts in which one space is printed for the spaces and tabs before a directive
+ * that a U+2028 or a U+2029 cuts (docs/compatibility.md, Directives that hold a
+ * line break or a semicolon): the titles whose runs their own layout prints, and
+ * the texts whose other runs stay as written.
+ */
+export const cutDirectiveTextSlots: TextSlots = {
+  ArchitectureTitleStatement: ["value"],
+  CynefinTitleStatement: ["value"],
+  GanttAxisFormatStatement: ["value"],
+  GitgraphTitleStatement: ["value"],
+  InfoTitleStatement: ["value"],
+  PacketTitleStatement: ["value"],
+  RadarTitleStatement: ["value"],
+  RailroadTitleStatement: ["value"],
+  StateAliasDefinitionStatement: ["secondDescription"],
+  TimelineEventStatement: ["events"],
+  TimelinePeriodStatement: ["period", "events"],
+  TreemapTitleStatement: ["value"],
+  TreeviewTitleStatement: ["value"],
+  WardleyTitleStatement: ["value"],
+}
+
+/**
  * The fields of the texts that no declared `white-space` reaches, since a run
  * in them is drawn the same as one space, and whose runs of spaces and tabs the
  * formatter prints as one space whatever the settings declare (docs/
