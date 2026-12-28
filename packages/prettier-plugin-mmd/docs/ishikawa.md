@@ -678,7 +678,13 @@ says.
 
 [test: ishikawa: ls-comment-line-that-nothing-follows] [test: ishikawa:
 ls-comment-line-and-a-line-of-spaces-at-the-end] [test: ishikawa:
-blanks-at-the-end-of-a-joined-line]
+blanks-at-the-end-of-a-joined-line] [test: ishikawa:
+ps-comment-line-that-nothing-follows] [test: ishikawa:
+two-comment-lines-that-nothing-follows] [test: ishikawa:
+ls-comment-line-before-an-empty-line-and-a-node] [test: ishikawa:
+blanks-before-the-separator-of-a-last-comment] [test: ishikawa:
+tab-before-the-separator-of-a-last-comment] [test: ishikawa:
+blanks-after-an-unclosed-directive-before-a-last-comment]
 
 [fixture: ishikawa/trailing-whitespace/trailing-colon-dropped] [fixture:
 ishikawa/trailing-whitespace/trailing-kept-semicolon] [fixture:
@@ -1238,7 +1244,8 @@ at a separator inside a complete literal or directive. A line break in place of
 a U+2028 that ends such a comment draws another figure, in the versions that
 count that accept the text.
 
-[test: ishikawa: ls-common-swallows] [corpus fixture:
+[test: ishikawa: separator-after-a-braced-comment-before-a-last-comment] [test:
+ishikawa: ls-common-swallows] [corpus fixture:
 ishikawa/div-header-inline-comment-ls-node] [corpus fixture:
 ishikawa/div-header-inline-comment-ps-node] [test: ishikawa:
 common-joined-terminal-spaces]

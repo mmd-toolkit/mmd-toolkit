@@ -5,11 +5,7 @@ import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import {
-  findSeparatorBeforeLastComment,
-  lineEndOf,
-  lineStartOf,
-} from "./kept-lines.ts"
+import { findSeparatorBeforeLastComment, lineStartOf } from "./kept-lines.ts"
 import { findIshikawaKeptLines } from "./ishikawa-kept-lines.ts"
 import type { IshikawaLine } from "./ishikawa-layout.ts"
 import {
@@ -32,15 +28,32 @@ import {
 } from "./source.ts"
 
 /**
+ * Where the printed line of a node ends, for the text from `start` that the
+ * line of the source, or a diagram comment, ends at `end`: at the U+2028 or
+ * U+2029 of a comment line that goes to a line of its own, where one stands
+ * before `end`, and without the spaces and tabs at the end of the printed line
+ * (docs/ishikawa.md, Trailing whitespace).
+ */
+function findPrintedLineEnd(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  const separator = findSeparatorBeforeLastComment(source, start)
+  const lineEnd = Math.min(end, separator ?? Infinity)
+  return lineEnd === separator || isAtLineEnd(source, lineEnd)
+    ? endWithoutBlanks(source, start, lineEnd)
+    : lineEnd
+}
+
+/**
  * The end of the text of a node line that ends at `end`, without the spaces and
  * tabs at its end, also on a line that is printed as written, as one that a
- * comment region joins to the lines before it (docs/ishikawa.md, Trailing
- * whitespace). `end` itself where it is not the end of a physical line, where
- * an unclosed directive ends before the spaces and tabs, which the directive
- * takes, and where a comment holds them.
+ * comment region joins to the lines before it. `end` itself where an unclosed
+ * directive ends before the spaces and tabs, which the directive takes, and
+ * where a comment holds them.
  */
 function endWithoutBlanks(source: Source, start: number, end: number): number {
-  if (!isAtLineEnd(source, end)) return end
   let trimmed = end
   while (trimmed > start && isSpaceOrTab(source.text[trimmed - 1])) trimmed--
   return source.root.directives.some(
@@ -132,15 +145,9 @@ export function printIshikawa(
 
   const rules: BlockRules<IshikawaLine> = {
     kept: keptLinesOf(),
-    printedEnd: (line) => {
-      const [start, end] = line.range
-      // The literal can hold the U+2028 or U+2029 before a comment line that
-      // goes to a line of its own.
-      return (
-        findSeparatorBeforeLastComment(source, start) ??
-        endWithoutBlanks(source, start, end)
-      )
-    },
+    // The literal can hold the U+2028 or U+2029 before a comment line that
+    // goes to a line of its own.
+    printedEnd: (line) => findPrintedLineEnd(source, ...line.range),
     blankBeforeStatement: (line, gap) => {
       if (line !== lines[0]) return gap.blankAfter
       return (
@@ -168,14 +175,8 @@ export function printIshikawa(
     keptIndentationOf: (line) => placement(line).indentation,
     // Only actual diagram-comment endings cut kept stretches, never value
     // LS/PS.
-    diagramLineEnd: (offset) => {
-      const separator = findSeparatorBeforeLastComment(source, offset)
-      if (separator !== undefined) return separator
-      const end = findNodeLineEnd(source, offset)
-      return end === lineEndOf(source, offset)
-        ? endWithoutBlanks(source, offset, end)
-        : end
-    },
+    diagramLineEnd: (offset) =>
+      findPrintedLineEnd(source, offset, findNodeLineEnd(source, offset)),
     keptInlineGapEnd: (start) => findNodeLineEnd(source, start),
     triviaLineBreak: (start, end, terminal) => {
       const separatorStart = skipIgnoredSemicolons(source, start)

@@ -703,6 +703,12 @@ Prettier は行末の空白とタブを除きます。
 [test: ishikawa: ls-comment-line-that-nothing-follows]
 [test: ishikawa: ls-comment-line-and-a-line-of-spaces-at-the-end]
 [test: ishikawa: blanks-at-the-end-of-a-joined-line]
+[test: ishikawa: ps-comment-line-that-nothing-follows]
+[test: ishikawa: two-comment-lines-that-nothing-follows]
+[test: ishikawa: ls-comment-line-before-an-empty-line-and-a-node]
+[test: ishikawa: blanks-before-the-separator-of-a-last-comment]
+[test: ishikawa: tab-before-the-separator-of-a-last-comment]
+[test: ishikawa: blanks-after-an-unclosed-directive-before-a-last-comment]
 
 [fixture: ishikawa/trailing-whitespace/trailing-colon-dropped]
 [fixture: ishikawa/trailing-whitespace/trailing-kept-semicolon]
@@ -1268,6 +1274,7 @@ U+2028 か U+2029 の手前でだけ切り、
 そのようなコメントを終える U+2028 の代わりに改行を置くと、
 そのテキストを受け付ける対象の版では、描く図が変わります。
 
+[test: ishikawa: separator-after-a-braced-comment-before-a-last-comment]
 [test: ishikawa: ls-common-swallows]
 [corpus fixture: ishikawa/div-header-inline-comment-ls-node]
 [corpus fixture: ishikawa/div-header-inline-comment-ps-node]
