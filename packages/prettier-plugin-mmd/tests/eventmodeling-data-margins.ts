@@ -90,7 +90,7 @@ function isUndrawnBodyChange(before: string, after: string): boolean {
     const rows = lines.filter((row) => row !== "")
     const keepsBlank =
       rows.every((row) => row.trimStart().startsWith("%%")) &&
-      lines.includes("")
+      lines.at(-1) === ""
     const margins = rows.map((row) => row.slice(0, -row.trimStart().length))
     const shared = margins.reduce(sharedStart, margins.at(0) ?? "")
     return [

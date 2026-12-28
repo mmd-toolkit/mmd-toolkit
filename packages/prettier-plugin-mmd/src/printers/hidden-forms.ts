@@ -55,7 +55,7 @@ export interface HiddenForms {
 }
 
 /** Whether text is spaces and tabs only, also when it is empty. */
-function isSpacesAndTabs(text: string): boolean {
+export function isSpacesAndTabs(text: string): boolean {
   return [...text].every((char) => char === " " || char === "\t")
 }
 

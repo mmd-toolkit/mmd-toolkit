@@ -929,9 +929,10 @@ Db のどの欄にもなく、mermaid.js はそのどこも描きません。
 Prettier がブロックの中でするのと同じです。
 空行だけの本文は、空の行を 1 つ残します。
 本文は `{` と `}` の間の、それ自身の行に立つからです。
-空でない行がコメント行だけの本文は、空行があれば、
-コメント行の後に空行を 1 つ残します。
-対象にする版の一部は、図を読む前にコメント行を取り除き、
+空でない行がコメント行だけの本文は、
+最後のコメント行の後ろに空行が書かれていれば、そこに空行を 1 つ残します。
+空行がコメント行の前か間だけにあれば、後ろには足しません。
+対象にする版の一部は、図を読む前に、コメント行をその前の空行と一緒に取り除き、
 行の残らない本文は後の文を取り込むためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -948,6 +949,8 @@ Prettier がブロックの中でするのと同じです。
 [fixture: eventmodeling/data-blocks/note-zero-width]
 [test: eventmodeling/data-blocks/body-leading-nbsp-unread]
 [fixture: eventmodeling/data-blocks/note-comment-only-blank-kept]
+[fixture: eventmodeling/data-blocks/note-comment-only-blank-before-dropped]
+[fixture: eventmodeling/data-blocks/note-comment-only-blank-between-kept]
 [fixture: eventmodeling/data-blocks/data-unread-comment-only-blank-kept]
 [fixture: eventmodeling/data-blocks/note-comment-row-trailing-blank]
 [fixture: eventmodeling/data-blocks/data-unread-ampersand]

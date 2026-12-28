@@ -203,6 +203,25 @@ describe("eventmodeling's permitted data margins", () => {
     ).toEqual([after])
   })
 
+  it("keeps a blank line that moves behind the comment lines of a body visible", () => {
+    const before = "{\n\n%% c\n}"
+    const text = `eventmodeling\nnote 01 ${before}\n`
+    expect(
+      eventmodelingEmbeddedForFormattingComparison(
+        [before],
+        ["{\n  %% c\n\n}"],
+        text,
+      ),
+    ).toEqual(["{\n  %% c\n\n}"])
+    expect(
+      eventmodelingEmbeddedForFormattingComparison(
+        [before],
+        ["{\n  %% c\n}"],
+        text,
+      ),
+    ).toEqual([before])
+  })
+
   it("checks every block while retaining directives, order and extra entries", () => {
     const before = ["%%{init: {}}%%", "{\nunused\n}", "{\nnote\n}"]
     const after = [

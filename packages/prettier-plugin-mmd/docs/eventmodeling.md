@@ -861,9 +861,10 @@ included, and the blank lines after `{` and before `}`, and keeps one blank line
 of a run between two lines, as Prettier does in a block. A body of blank lines
 alone keeps one empty line, since a body stands on lines of its own between `{`
 and `}`. A body whose nonblank lines are all comment lines keeps one blank line
-after them where it has one, since some of the versions that count drop the
-comment lines before they read the diagram, and a body with no line left takes
-in the statements after it (see
+after the last of them where one is written there, and gets none where the blank
+lines stand only before or between them: some of the versions that count drop
+the comment lines, with the blank lines before each, before they read the
+diagram, and a body with no line left takes in the statements after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: eventmodeling/data-blocks/body-later-zero-margin-unread] [fixture:
@@ -877,6 +878,8 @@ eventmodeling/data-blocks/note-blank-body] [fixture:
 eventmodeling/data-blocks/note-zero-width] [test:
 eventmodeling/data-blocks/body-leading-nbsp-unread] [fixture:
 eventmodeling/data-blocks/note-comment-only-blank-kept] [fixture:
+eventmodeling/data-blocks/note-comment-only-blank-before-dropped] [fixture:
+eventmodeling/data-blocks/note-comment-only-blank-between-kept] [fixture:
 eventmodeling/data-blocks/data-unread-comment-only-blank-kept] [fixture:
 eventmodeling/data-blocks/note-comment-row-trailing-blank] [fixture:
 eventmodeling/data-blocks/data-unread-ampersand] [fixture:
