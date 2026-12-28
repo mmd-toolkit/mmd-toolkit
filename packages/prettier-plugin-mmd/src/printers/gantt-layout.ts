@@ -564,7 +564,10 @@ function listRules(
     if (remainder !== null && atom.start === remainder.start) {
       rules.set(atom.start, "none")
     } else if (respellingsOf(source).byStart.get(atom.start)?.text === "") {
-      rules.set(atom.start, holdsDirective ? "space" : "none")
+      rules.set(
+        atom.start,
+        holdsDirective ? (afterDirective ? "after" : "space") : "none",
+      )
       afterDirective ||= holdsDirective
       continue
     } else if (afterDirective) {
