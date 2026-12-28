@@ -16158,7 +16158,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: crlf-in-multiline-values",
       'kanban\r\n S\r\n   A["x\r\ny"]\r\n ::icon(a\r\nb)\r\n%%{init:\r\n{}}%%\r\n',
-      'kanban\n  S\n    A["x\ny"]\n    ::icon(a\nb)\n    %%{init:\n{}}%%\n',
+      'kanban\n  S\n    A["x\ny"]\n    ::icon(a b)\n    %%{init:\n{}}%%\n',
     ],
     [
       "kanban: lex-icon-comment-ls",

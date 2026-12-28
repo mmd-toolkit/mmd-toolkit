@@ -11,6 +11,7 @@ import type {
   FlowchartSubgraphStatement,
   Range,
   Token,
+  KanbanShape,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { findNodes } from "./collections.ts"
@@ -1118,6 +1119,8 @@ function shapeText(text: string): string | undefined {
   return text !== "" &&
     text.trim() === text &&
     !text.startsWith("-") &&
+    // Without the quotes, a markdown string is read as a plain text.
+    !(text.startsWith("`") && text.endsWith("`")) &&
     ![...text].some((character) => ")](}".includes(character)) &&
     !holdsLineTerminator(text)
     ? text
@@ -1132,6 +1135,26 @@ function shapeText(text: string): string | undefined {
  */
 function dashFollows(_before: string, after: string): boolean {
   return after.startsWith("-")
+}
+
+/**
+ * `dashFollows` for a shape of a kanban board, whose closer `-)` that does not
+ * match its opener is printed as the matching one, which starts with no dash
+ * (`findCloserRespellings`).
+ */
+function kanbanDashFollows(
+  before: string,
+  after: string,
+  source: Source,
+  _start: number,
+  _end: number,
+  node: Node,
+): boolean {
+  const { opener, range } = node as KanbanShape
+  return (
+    dashFollows(before, after) &&
+    (opener === "(-" || source.text.slice(range[1] - 2, range[1]) !== "-)")
+  )
 }
 
 /** Whether a link of a Wardley map has an arrow between its names. */
@@ -1909,7 +1932,7 @@ const quoteRules: Readonly<
     }),
     title: bare(bracketedTitleText),
   },
-  KanbanShape: { label: bare(shapeText, { joins: dashFollows }) },
+  KanbanShape: { label: bare(shapeText, { joins: kanbanDashFollows }) },
   MindmapShape: { label: bare(shapeText, { joins: dashFollows }) },
   ErEntityReference: { name: bare(erName) },
   ErEntityStatement: {
@@ -2545,7 +2568,8 @@ function respell(
       const inner = written.slice(1, closing)
       const read =
         (node.type.startsWith("Requirement") ||
-          node.type.startsWith("Quadrant")) &&
+          node.type.startsWith("Quadrant") ||
+          node.type === "KanbanShape") &&
         closing >= 1
           ? withoutClosedDirectives(source, start + 1, start + closing)
           : inner
@@ -2623,7 +2647,9 @@ function respell(
   const lineEnd = lineEndOf(source, textEnd)
   const next = skipBlanksAndRemoved(source, textEnd, lineEnd)
   const after = next < lineEnd ? source.text[next] : undefined
-  if (holdsDirective && printed !== undefined) {
+  // The brackets of a shape of a board bound its text, so no gap of the line
+  // stands at its ends, and the directives stay as written.
+  if (holdsDirective && printed !== undefined && node.type !== "KanbanShape") {
     printed = directiveTextWithoutQuotes(
       source,
       node,

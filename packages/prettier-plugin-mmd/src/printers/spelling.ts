@@ -468,6 +468,52 @@ function addRadiusForm(
   found.set(end - value.length, { end, text: printed })
 }
 
+/** The closer that answers each opener of a shape of a kanban board. */
+const kanbanClosers = {
+  "(": ")",
+  "((": "))",
+  "[": "]",
+  "{{": "}}",
+  ")": "(",
+  "))": "((",
+  "(-": "-)",
+  "-)": "(-",
+} as const
+
+/**
+ * The closer of a shape of a kanban board that does not match its opener is the
+ * matching one, as the examples of the pinned mermaid.js write shapes. After
+ * `(-` and a text without quotes it stays, since the text takes the `-` of the
+ * matching closer (docs/kanban.md, Shapes).
+ */
+function findCloserRespellings(
+  source: Source,
+  node: Node,
+  found: Map<number, Respelling>,
+): void {
+  if (node.type === "KanbanShape") {
+    const { opener, closer, label, range } = node
+    // `-)` and `(-` pair too, though the id of a card takes the first dash.
+    const pairsWithIdDash =
+      opener === ")" && closer === "(-" && source.text[range[0] - 1] === "-"
+    const matching = kanbanClosers[opener]
+    const takesDash =
+      opener === "(-" && (label.kind === "text" || found.has(label.range[0]))
+    if (closer !== matching && !takesDash && !pairsWithIdDash) {
+      const start = range[1] - closer.length
+      found.set(start, { end: range[1], text: matching })
+    }
+    return
+  }
+  for (const key of visitorKeys[node.type]) {
+    const value = (node as unknown as Record<string, unknown>)[key]
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (child !== null && child !== undefined)
+        findCloserRespellings(source, child as Node, found)
+    }
+  }
+}
+
 /**
  * A bare `inertia` of a component of a Wardley map is `(inertia)`, as the
  * examples of the pinned mermaid.js write it (docs/wardley.md, Decorations).
@@ -657,6 +703,10 @@ export function respellingsOf(source: Source): SourceRespellings {
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.
     findQuoteFormRespellings(source, map)
+    // The closer after `(-` depends on whether the text keeps its quotes.
+    if (source.root.diagramType === "kanban") {
+      findCloserRespellings(source, source.root, map)
+    }
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)
