@@ -25329,8 +25329,10 @@ style に似たラベルと結合すると、別の文の値が変わりうる�
 [fixture: radar/semicolons/semicolon-selected-kept]
 [fixture: radar/multi-line-statements/semicolon-terminal-line]
 
-コメントやディレクティブを含むリストは、ほかの項目の改行も保ちます。
-そのため、ブロックは書かれたまま残ります。
+コメントやディレクティブを含むリストは、その横の改行を残し、
+ほかの項目の改行はつなぎます。
+詳しくは [Multi-line statements](./radar.ja.md#multi-line-statements)
+を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 波括弧のリストのプロパティを、そのリストを開く文より 1 段深く置き、
 独立した閉じ波括弧をその文と同じ段に置きます。
@@ -25339,7 +25341,7 @@ Prettier がブロックの中の行を印字する形です。
 同じ深さのプロパティの間のコメント行とディレクティブ行は、
 Prettier がコメント行を周りの行と同じ段に置くように、
 それらのプロパティと同じ段に置きます。
-コメントのないリストでは、普通の項目の改行は従来どおり結合します。
+コメントのないリストでは、普通の項目の改行をすべて結合します。
 
 [fixture: radar/multi-line-statements/entry-comment-after-comma]
 [fixture: radar/multi-line-statements/entry-global-lines]

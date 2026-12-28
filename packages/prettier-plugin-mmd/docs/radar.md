@@ -356,35 +356,44 @@ radar-beta
 
 ### Multi-line statements
 
-In a statement without comments or directives, join entry newlines where the
-grammar reads them as whitespace: after `{`, after a comma and before `}`.
-Positional and named lists then fit on one line, as in
+Join entry newlines where the grammar reads them as whitespace: after `{`, after
+a comma and before `}`. Positional and named lists without comments or
+directives then fit on one line, as in
 [xychart](./xychart.md#multi-line-statements) and
-[quadrant](./quadrant.md#multi-line-statements). Never add a newline before a
-comma or inside a named entry, where mermaid.js rejects one. Keep newlines
-holding comments, and those around a Root directive on a line of its own;
-ordinary continuation lines and comments use two indentation steps, while a
-separate `}` aligns with the line that holds the `{`. A comment takes the rest
-of its line, so joining the next entry onto it would put the entry into the
-comment. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
-entries inside the braced list one level deeper than the statement that opens it
-and the separate `}` at the level of that statement, as Prettier prints the
-lines inside a block, with the closing line at the level of the opening line. A
-comment or Root directive line between entries of the same depth stands at their
-level, as Prettier prints a comment line at the level of the lines around it.
-The line break after a Root directive that ends a line is joined, also beside
-comments and other directives (see
+[quadrant](./quadrant.md#multi-line-statements). No rule gives such a break a
+form, and the statement reads better on one line, since mermaid.js reads it the
+same without the break
+([Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Never add a newline before a comma or inside a named entry, where mermaid.js
+rejects one. Keep newlines holding comments, and those around a Root directive
+on a line of its own, and join the others of the same list, as
+[quadrant](./quadrant.md#multi-line-statements) keeps the breaks beside comments
+only: `curve t{4,`, `5,`, `%% c`, and `6}` on lines of their own are printed
+`curve t{4, 5,`, `%% c`, and `6}`. Ordinary continuation lines and comments use
+two indentation steps, while a separate `}` aligns with the line that holds the
+`{`. A comment takes the rest of its line, so joining the next entry onto it
+would put the entry into the comment.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the entries
+inside the braced list one level deeper than the statement that opens it and the
+separate `}` at the level of that statement, as Prettier prints the lines inside
+a block, with the closing line at the level of the opening line. A comment or
+Root directive line between entries of the same depth stands at their level, as
+Prettier prints a comment line at the level of the lines around it. The line
+break after a Root directive that ends a line is joined, also beside comments
+and other directives (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
-`curve t{%%{x}%%` with `4}` on the next line is printed `curve t{%%{x}%%4}`. The
-other authored entry newlines of a list with comments or directives stay as
-written. Hidden boundaries, value lines and protected semicolon segments remain
-written, including their continuation columns. No continuation indentation is
-added inside a protected segment; ordinary spacing still applies after it.
-Shared joining checks also keep a terminal line containing another statement's
+`curve t{%%{x}%%` with `4}` on the next line is printed `curve t{%%{x}%%4}`.
+Hidden boundaries, value lines and protected semicolon segments remain written,
+including their continuation columns. No continuation indentation is added
+inside a protected segment; ordinary spacing still applies after it. Shared
+joining checks also keep a terminal line containing another statement's
 semicolon: joining a preceding style-like label could change that statement's
 Db, and every version of mermaid.js that counts draws different title text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
+[fixture: radar/multi-line-statements/entry-newlines-beside-comment-only]
+[fixture:
+radar/multi-line-statements/entry-newlines-beside-directive-holding-semicolon]
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]
 
 [fixture: radar/multi-line-statements/entry-after-a-directive-at-line-end]
@@ -409,7 +418,8 @@ Db, and every version of mermaid.js that counts draws different title text (see
 
 [fixture: radar/multi-line-statements/named-comment-after-comma]
 
-[fixture: radar/multi-line-statements/semicolon-terminal-line]
+[fixture: radar/multi-line-statements/semicolon-terminal-line] [fixture:
+radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
 
 [fixture: radar/multi-line-statements/protected-semicolon-later-curve-label]
 
@@ -456,8 +466,7 @@ Output
 radar-beta
   curve trial{4,
     %% entry note
-    5
-  }
+    5}
 ```
 
 ### Named entries

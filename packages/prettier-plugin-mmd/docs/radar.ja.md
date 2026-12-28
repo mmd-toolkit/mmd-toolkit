@@ -389,16 +389,24 @@ radar-beta
 
 ### Multi-line statements
 
-コメントやディレクティブのない文では、
 文法が空白として読む項目の改行を結合します。
 対象は `{` の後、カンマの後、`}` の前です。
-数だけのリストも名前つきリストも、
+コメントやディレクティブのないリストは、数だけでも名前つきでも、
 [xychart](./xychart.ja.md#複数行の文) と [quadrant](./quadrant.ja.md#複数行の文)
-と同様に 1 行にします。
+と同様に 1 行になります。
+こうした改行に形を与える規則はありません。
+改行がなくても mermaid.js は同じに読むので、
+文は 1 行のほうが読みやすくなります。
+理由は、次の節にあります。
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 カンマの前や名前つき項目の途中へは、改行を追加しません。
 mermaid.js がそこの改行を拒否するためです。
 コメントのある改行と、
-それだけで 1 行に立つ `Root` ディレクティブの周りの改行は残します。
+それだけで 1 行に立つ `Root` ディレクティブの周りの改行は残し、
+同じリストのほかの改行はつなぎます。
+[quadrant](./quadrant.ja.md#複数行の文) も、コメントの横の改行だけを残します。
+別々の行の `curve t{4,`、`5,`、`%% c`、`6}` は、`curve t{4, 5,`、`%% c`、
+`6}` と印字します。
 普通の継続行とコメントは 2 段、別行の `}` は文の位置にそろえます。
 コメントは行の残りを取るので、次の項目をそこへ結合すると、
 項目がコメントの中に入ります。
@@ -415,8 +423,6 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 次の行に `4}` がある `curve t{%%{x}%%` は `curve t{%%{x}%%4}` と印字します。
-コメントやディレクティブのあるリストの、ほかの項目の改行は、
-書かれたまま残します。
 隠れた形の境界、値の行、セミコロンの保護区間は継続列を含め保ちます。
 保護区間内に継続の字下げを足しません。
 その後の普通の間隙には通常の空白規則を適用します。
@@ -427,6 +433,8 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[fixture: radar/multi-line-statements/entry-newlines-beside-comment-only]
+[fixture: radar/multi-line-statements/entry-newlines-beside-directive-holding-semicolon]
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]
 
 [fixture: radar/multi-line-statements/entry-after-a-directive-at-line-end]
@@ -451,7 +459,8 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 
 [fixture: radar/multi-line-statements/named-comment-after-comma]
 
-[fixture: radar/multi-line-statements/semicolon-terminal-line]
+[fixture: radar/multi-line-statements/semicolon-terminal-line] [fixture:
+radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
 
 [fixture: radar/multi-line-statements/protected-semicolon-later-curve-label]
 
@@ -496,8 +505,7 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 radar-beta
   curve trial{4,
     %% entry note
-    5
-  }
+    5}
 ```
 
 ### Named entries
