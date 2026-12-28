@@ -86,6 +86,8 @@ import type { Source } from "./source.ts"
 import {
   normalizeBlankLabels,
   normalizeCallArguments,
+  findCallEnd,
+  findCallTriviaStretches,
   normalizeStyleList,
   readsSpaceBefore,
 } from "./statement-rules.ts"
@@ -1975,7 +1977,25 @@ function addClickKeptStretches(
       ? addBlankCallbackRule(source, statement, rules)
       : null
   if (parentheses === null) {
-    keepWithSeparatorGaps(source, { start: idsStart, end }, kept, rules)
+    const call =
+      statement.type === "AgentflowClickCallbackStatement" &&
+      statement.arguments !== null
+        ? (findCallTriviaStretches(source, statement.arguments) ?? [])
+        : []
+    if (call.length < 2) {
+      keepWithSeparatorGaps(source, { start: idsStart, end }, kept, rules)
+      return
+    }
+    // Comments or directives on lines of their own split the arguments.
+    const last = call.at(-1)!
+    keepWithSeparatorGaps(
+      source,
+      { start: idsStart, end: call[0].end },
+      kept,
+      rules,
+    )
+    appendItems(kept, call.slice(1, -1))
+    keepWithSeparatorGaps(source, { start: last.start, end }, kept, rules)
     return
   }
   keepWithSeparatorGaps(
@@ -2250,7 +2270,12 @@ export function layoutStatement(
     source,
     start,
     end,
-    collectValueNodes(statement, agentflowValueNodeTypes),
+    // The arguments of a call are in the stretches of its click statement.
+    collectValueNodes(statement, agentflowValueNodeTypes).filter(
+      (value) =>
+        statement.type !== "AgentflowClickCallbackStatement" ||
+        value !== statement.arguments,
+    ),
     kept,
     rules,
   )
@@ -2302,7 +2327,21 @@ export function layoutStatement(
       normalizeCallArguments(source, atoms, statement.arguments?.range ?? null)
     }
     startClickLinesAtFirstColumn(source, statement, atoms)
-    return { ...layout, atoms }
+    if (
+      statement.type !== "AgentflowClickCallbackStatement" ||
+      statement.arguments === null
+    )
+      return { ...layout, atoms }
+    const closing = findCallEnd(
+      source,
+      statement.callback.range[1],
+      statement.arguments,
+    )
+    return {
+      ...layout,
+      atoms,
+      outdented: new Set([...layout.outdented, closing]),
+    }
   }
   return layout
 }

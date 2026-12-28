@@ -60,6 +60,7 @@ import {
 import {
   normalizeBlankLabels,
   normalizeCallArguments,
+  findCallTriviaStretches,
   normalizeStyleList,
 } from "./statement-rules.ts"
 import { findTextEnd, semicolonTailEdits } from "./text-runs.ts"
@@ -307,7 +308,12 @@ export function layoutStatement(
     return keptAsWritten(start, end)
   }
   const kept = findKeptStretches(source, statement, end)
-  const values = collectValueNodes(statement, valueNodeTypes)
+  // The arguments of a call are printed with their parentheses, in stretches.
+  const values = collectValueNodes(statement, valueNodeTypes).filter(
+    (value) =>
+      statement.type !== "FlowchartClickCallbackStatement" ||
+      value !== statement.arguments,
+  )
   const closers = findOutdentedAtoms(source, statement)
   const rules: Map<number, GapRule> =
     statement.type === "FlowchartVertexStatement"
@@ -320,6 +326,8 @@ export function layoutStatement(
     const blank = addBlankCallbackRule(source, statement, rules)
     // A `)` on a line of its own, after a comment line, closes the bracket.
     if (blank !== null) closers.add(blank.closing.range[0])
+    const parentheses = findCallArgumentsParentheses(source, statement)
+    if (parentheses !== null) closers.add(parentheses[1] - 1)
   }
   const atoms = collectAtoms(source, start, end, values, kept)
   normalizeBlankLabels(source, atoms, values)
@@ -475,11 +483,12 @@ function findKeptStretches(
     }
     case "FlowchartClickCallbackStatement": {
       const parentheses = findCallArgumentsParentheses(source, statement)
-      const stretches =
-        parentheses === null
-          ? []
-          : [{ start: parentheses[0], end: parentheses[1] }]
-      return stretches
+      if (parentheses === null) return []
+      return (
+        findCallTriviaStretches(source, statement.arguments!) ?? [
+          { start: parentheses[0], end: parentheses[1] },
+        ]
+      )
     }
     case "FlowchartAccDescrBlockStatement":
       return findAccDescrBlockStretches(source, statement)

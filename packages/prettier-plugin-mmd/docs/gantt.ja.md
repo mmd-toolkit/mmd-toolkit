@@ -1608,8 +1608,10 @@ mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 
 [fixture: click-statements/href-string-kept]
 
-複数行に書かれた文字列や引数は、
+複数行に書かれた文字列と、改行を含む引数は、
 書かれたまま印字します（[複数行の値](#複数行の値)を参照）。
+引数の先頭と末尾の改行は、そこの空白と一緒につなぎます。
+`call f(1,`、改行、`2)` は `call f(1, 2)` と印字します。
 mermaid.js は、リンクの文字列の中の改行を、Db の URL に記録します。
 行をつなぐとリンクが変わるので、リンクの文字列の中の改行は残します。
 
@@ -2051,8 +2053,10 @@ T
 
 ### 複数行の値
 
-呼び出しの引数と名前とリンクの文字列は、値の一部なので、
+呼び出しの名前と、引数の 1 つ 1 つと、リンクの文字列は、値の一部なので、
 中の改行と空白も含めて書かれたまま残します。
+引数の先頭と末尾の改行は値の一部ではないので、
+つなぎます（[click 文](#click-文)を参照）。
 説明本文の行は、
 [アクセシビリティの文](#アクセシビリティの文)に従って `{` のある行より 1
 段深くそろえます。
@@ -2068,6 +2072,7 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 [fixture: multi-line-values/call-arguments-kept]
 [fixture: multi-line-values/call-name-kept]
 [fixture: multi-line-values/href-string-kept]
+[fixture: multi-line-values/call-arguments-over-lines-joined]
 [fixture: multi-line-values/description-block-lines-kept]
 [fixture: multi-line-values/description-line-trailing-spaces-kept]
 
@@ -2081,7 +2086,7 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 ```mmd
 gantt
 a : id1, 1d
-click id1 call f(1,
+click id1 call f(1
   2)
 ```
 
@@ -2091,7 +2096,7 @@ click id1 call f(1,
 ```mmd
 gantt
   a : id1, 1d
-  click id1 call f(1,
+  click id1 call f(1
   2)
 ```
 
@@ -2227,7 +2232,8 @@ Prettier が関数本体の文を印字する形です。
 mermaid.js はどちらも同じ呼び出しとして読みます。
 括弧の間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおり、
 両側の括弧に接します。
-括弧の間に改行があっても同じで、そこにあるコメント行は 1 行のまま残ります。
+括弧の間に改行があっても同じで、そこにあるコメント行は文より 1 段深く置き、
+その下の `)` は文の段に置きます。
 Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 括弧の中の `//` コメントはその行に残すので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの形を与えます。
@@ -2242,9 +2248,20 @@ Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 [test: U+2028 between the parentheses of a blank Gantt callback]
 [test: U+2029 between the parentheses of a blank Gantt callback]
 
-コメント行やディレクティブを含む引数は、`)` まで書かれたまま印字します。
+呼び出しの 2 つの引数の間か括弧の横にあるコメント行と、
+行を 1 つ占めるディレクティブは、文より 1 段深く置き、
+その後で行頭に来る `)` は文の段に置きます。
+コメントかディレクティブが引数の内側にある引数は、
+`)` まで書かれたまま印字します。
+つないだ行の別の `;`
+を行の規則が無視するようになる複数行の引数も同じです（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
 
-[fixture: click-statements/callback-args-comment-line-kept]
+[fixture: click-statements/callback-args-comment-line-indented]
+[fixture: click-statements/call-arguments-comment-lines]
+[fixture: click-statements/call-arguments-over-lines]
+[fixture: click-statements/call-arguments-over-lines-line-rule-kept]
 
 複数行の説明ブロックの `{` とその行のテキストの間と、
 `}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、

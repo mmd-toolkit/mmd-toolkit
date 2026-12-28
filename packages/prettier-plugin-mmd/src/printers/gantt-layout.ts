@@ -28,7 +28,8 @@ import {
 } from "./kept-lines.ts"
 import {
   accessibilityRules,
-  findCallRangeWithTrivia,
+  findCallEnd,
+  findCallTriviaStretches,
   normalizeCallArguments,
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
@@ -288,12 +289,17 @@ export function layoutGanttStatement(
   ) {
     return keptAsWritten(start, end)
   }
+  const argumentStretches = findCallArgumentsStretches(source, statement)
+  const call = statement.type === "GanttClickStatement" ? statement.call : null
   const atoms = collectAtoms(
     source,
     start,
     textEnd,
-    cutNodesAt(collectValueNodes(statement, ganttValueNodeTypes), textEnd),
-    findCallArgumentsStretches(source, statement),
+    cutNodesAt(
+      collectValueNodes(statement, ganttValueNodeTypes),
+      textEnd,
+    ).filter((value) => argumentStretches.length === 0 || value !== call?.args),
+    argumentStretches,
   )
   const text = textAfterKeyword(source, statement)
   trimTextAfterKeyword(
@@ -330,7 +336,9 @@ export function layoutGanttStatement(
         listOnLaterLine || gapKeepsLineBreak(source, keptBreaks, from, to),
     ),
     rules,
-    outdented: new Set(),
+    outdented: new Set(
+      call === null ? [] : [findCallEnd(source, call.name.range[1], call.args)],
+    ),
     lineBreaks: listOnLaterLine ? "kept" : "joined",
   }
 }
@@ -365,8 +373,8 @@ function textAfterKeyword(
 }
 
 /**
- * The arguments of a call with a comment or a directive among them, from the
- * `(` through the `)`, printed as written (see `findCallRangeWithTrivia`).
+ * The stretches of the arguments of a call with a comment or a directive among
+ * them that are printed as written (see `findCallTriviaStretches`).
  */
 function findCallArgumentsStretches(
   source: Source,
@@ -375,8 +383,7 @@ function findCallArgumentsStretches(
   const args =
     statement.type === "GanttClickStatement" ? statement.call?.args : null
   if (args === null || args === undefined) return []
-  const call = findCallRangeWithTrivia(source, args)
-  return call === null ? [] : [{ start: call[0], end: call[1] }]
+  return findCallTriviaStretches(source, args) ?? []
 }
 
 /**
@@ -560,9 +567,16 @@ function clickRules(
   const idStarts = new Set(
     statement.ids.filter((id) => id !== null).map((id) => id.range[0]),
   )
-  const argsStart = statement.call?.args?.range[0]
+  const args = statement.call?.args
   let previousIsComma = false
   for (const [index, atom] of atoms.slice(1).entries()) {
+    // The parts of the arguments, which comment lines split, take no space; a
+    // part may start inside a token.
+    if (args && args.range[0] <= atom.start && atom.start < args.range[1]) {
+      rules.set(atom.start, "none")
+      previousIsComma = false
+      continue
+    }
     const token = expectToken(
       findTokensBetween(source, atom.start, atom.end).at(0),
       "a token of a click statement",
@@ -574,8 +588,6 @@ function clickRules(
     } else if (isPunctuator && token.value === ",") {
       rule = index === 0 ? "space" : "none"
     } else if (isPunctuator && (token.value === "(" || token.value === ")")) {
-      rule = "none"
-    } else if (atom.start === argsStart) {
       rule = "none"
     } else {
       // A keyword (`call`, `href`), the name of a call, or the string of a link.

@@ -47,7 +47,8 @@ import { appendItems } from "./collections.ts"
 import {
   addCssClassRules,
   endOfJoinedStyle,
-  findCallRangeWithTrivia,
+  findCallEnd,
+  findCallTriviaStretches,
   normalizeCallArguments,
   normalizeStyleList,
   styleStatementRules,
@@ -355,6 +356,13 @@ export function layoutClassStatement(
     ...findBlankLabelStretches(source, statement),
     ...findOpenNameStretches(source, statement),
   ]
+  // The arguments of a call with a comment or a directive among them are
+  // printed in stretches, not as one value.
+  const argumentStretches =
+    statement.type === "ClassCallbackStatement" && statement.arguments !== null
+      ? findCallTriviaStretches(source, statement.arguments)
+      : null
+  const outdented = new Set<number>()
   if (
     statement.type === "ClassCallbackStatement" &&
     statement.callback.type === "ClassLiteral"
@@ -367,21 +375,28 @@ export function layoutClassStatement(
       "the `(` after a callback name",
     )
     expectValue(opening, "(")
-    const call =
-      statement.arguments === null
-        ? null
-        : findCallRangeWithTrivia(source, statement.arguments)
+    const [head, ...rest] = argumentStretches ?? []
     kept.push({
       start: statement.callback.range[0],
-      end: call?.[1] ?? opening.range[1],
+      end: head?.end ?? opening.range[1],
     })
+    appendItems(kept, rest)
+    outdented.add(
+      findCallEnd(source, statement.callback.range[1], statement.arguments),
+    )
+  } else if (argumentStretches !== null) {
+    appendItems(kept, argumentStretches)
   }
   const atoms = collectAtoms(
     source,
     start,
     end,
     values.filter(
-      (value) => !kept.some((stretch) => containsRange(stretch, value)),
+      (value) =>
+        !kept.some((stretch) => containsRange(stretch, value)) &&
+        (argumentStretches === null ||
+          statement.type !== "ClassCallbackStatement" ||
+          value !== statement.arguments),
     ),
     kept,
   )
@@ -433,7 +448,7 @@ export function layoutClassStatement(
       "",
     ),
     rules: statementRules(source, statement),
-    outdented: new Set(),
+    outdented,
     lineBreaks:
       (statement.type === "ClassAccTitleStatement" ||
         statement.type === "ClassAccDescrStatement") &&

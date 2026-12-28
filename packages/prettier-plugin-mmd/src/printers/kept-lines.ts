@@ -7032,6 +7032,31 @@ export function findDirectionValueEnd(
   return separated ? findDirectionValueAt(source, position, rule) : undefined
 }
 
+/**
+ * Whether a `direction` that starts from `start` to `end` has after it what the
+ * direction line of the diagram type reads as its value (see
+ * `directionLineRules`).
+ */
+export function holdsDirectionLineText(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const rule = directionLineRules.get(source.root.body.type)
+  if (rule === undefined) return false
+  const keyword = "direction"
+  const written = source.text.slice(start, end)
+  for (
+    let at = written.indexOf(keyword);
+    at !== -1;
+    at = written.indexOf(keyword, at + 1)
+  ) {
+    const after = start + at + keyword.length
+    if (findDirectionValueEnd(source, after, rule) !== undefined) return true
+  }
+  return false
+}
+
 /** Where a direction value of the rule that starts at `position` ends. */
 function findDirectionValueAt(
   source: Source,

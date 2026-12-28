@@ -1544,10 +1544,12 @@ The string of a link is printed as written.
 
 [fixture: click-statements/href-string-kept]
 
-A string or an argument list written over lines is printed as written (see
-[Multi-line values](#multi-line-values)). A line break inside a link string
-stays because mermaid.js records it in the URL in the Db; joining the lines
-changes the link.
+A string written over lines is printed as written, and so is an argument that
+holds a line break (see [Multi-line values](#multi-line-values)). A line break
+at the start or the end of an argument is joined with the whitespace there:
+`call f(1,`, a line break, and `2)` is printed `call f(1, 2)`. A line break
+inside a link string stays because mermaid.js records it in the URL in the Db;
+joining the lines changes the link.
 
 [corpus fixture: gantt/gram-click-href-line-feed-inside]
 
@@ -1970,10 +1972,12 @@ T
 
 ### Multi-line values
 
-The arguments and the name of a call and the string of a link are kept as
-written, with the line breaks and the whitespace inside, since they are part of
-the value. Description-body lines instead align one step inside the line that
-holds the `{` under [Accessibility statements](#accessibility-statements).
+The name of a call, an argument, and the string of a link are kept as written,
+with the line breaks and the whitespace inside, since they are part of the
+value; a line break at the start or the end of an argument is no part of it and
+is joined (see [Click statements](#click-statements)). Description-body lines
+instead align one step inside the line that holds the `{` under
+[Accessibility statements](#accessibility-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. The spaces and tabs at
@@ -1983,7 +1987,8 @@ which also says where they stay).
 
 [fixture: multi-line-values/call-arguments-kept] [fixture:
 multi-line-values/call-name-kept] [fixture: multi-line-values/href-string-kept]
-[fixture: multi-line-values/description-block-lines-kept] [fixture:
+[fixture: multi-line-values/call-arguments-over-lines-joined] [fixture:
+multi-line-values/description-block-lines-kept] [fixture:
 multi-line-values/description-line-trailing-spaces-kept]
 
 A comment line inside such a string is part of the string.
@@ -1996,7 +2001,7 @@ Input
 ```mmd
 gantt
 a : id1, 1d
-click id1 call f(1,
+click id1 call f(1
   2)
 ```
 
@@ -2006,7 +2011,7 @@ Output
 ```mmd
 gantt
   a : id1, 1d
-  click id1 call f(1,
+  click id1 call f(1
   2)
 ```
 
@@ -2130,7 +2135,8 @@ for spaces and tabs inside parentheses, as Prettier prints `f( )` as `f();`, so
 `f(    )` is printed `f()`, and mermaid.js reads it as the same call. A
 directive between them touches both parentheses, as under
 [Directives](#directives). The same holds for the parentheses with a line break
-between them, while a comment line there stays on its own line. Prettier joins
+between them, and a comment line there stands one level deeper than the
+statement, with the `)` below it at the level of the statement. Prettier joins
 the empty parentheses in `f(\n)` into `f()`, while a `//` comment inside the
 parentheses keeps its line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these forms.
@@ -2145,10 +2151,18 @@ A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
 [test: U+2028 between the parentheses of a blank Gantt callback] [test: U+2029
 between the parentheses of a blank Gantt callback]
 
-Arguments with a comment line or a directive among them are printed as written
-through the `)`.
+A comment line, or a directive on a line of its own, between two arguments or
+beside a parenthesis of a call stands one level deeper than the statement, and a
+`)` that starts a line after it stands at the level of the statement. Arguments
+with a comment or a directive inside an argument are printed as written through
+the `)`, and so are arguments over lines where the line rule would ignore
+another `;` of the joined line (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 
-[fixture: click-statements/callback-args-comment-line-kept]
+[fixture: click-statements/callback-args-comment-line-indented] [fixture:
+click-statements/call-arguments-comment-lines] [fixture:
+click-statements/call-arguments-over-lines] [fixture:
+click-statements/call-arguments-over-lines-line-rule-kept]
 
 Where whitespace was written between the `{` of a description block over lines
 and the text on its line, or between the text on the line of its `}` and the

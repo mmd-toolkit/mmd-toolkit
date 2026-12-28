@@ -128,6 +128,9 @@ export function collectAtoms(
     }
     if (
       isStructural(source, token) &&
+      // A token of only whitespace, as the rest of the arguments of a call
+      // after a comment line, belongs to the gap.
+      !isBlankToken(source, token) &&
       // A common literal can own exterior padding beyond its printed range.
       // Such a token already contributes its printed part through the value.
       token.range[0] >= coveredEnd
@@ -154,6 +157,15 @@ function overlapsPartly(stretch: Atom, range: Range): boolean {
 /** Whether `outer` contains the range. */
 function contains(outer: Atom, range: Range): boolean {
   return outer.start <= range[0] && range[1] <= outer.end
+}
+
+/** Whether a token holds only spaces, tabs, and line feeds. */
+function isBlankToken(source: Source, { range: [start, end] }: Token): boolean {
+  for (let offset = start; offset < end; offset++) {
+    const character = source.text[offset]
+    if (!isSpaceOrTab(character) && character !== "\n") return false
+  }
+  return true
 }
 
 /** The atom of a token. */
@@ -1813,10 +1825,15 @@ export function replaceInAtoms(
 ): void {
   const byAtom = new Map<number, TextEdit[]>()
   for (const edit of edits) {
-    const index = atoms.findIndex(
-      (atom) => atom.start <= edit.range[0] && edit.range[1] <= atom.end,
+    // The atoms are in source order and do not overlap.
+    const index = findFirstIndex(atoms, (atom) => atom.end >= edit.range[1])
+    const found = atoms.at(index)
+    if (
+      found === undefined ||
+      found.start > edit.range[0] ||
+      found.doc !== undefined
     )
-    if (index === -1 || atoms[index].doc !== undefined) continue
+      continue
     if (edit.replacement === source.text.slice(...edit.range)) continue
     const list = byAtom.get(index) ?? []
     list.push(edit)
