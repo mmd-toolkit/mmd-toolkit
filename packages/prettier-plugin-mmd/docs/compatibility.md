@@ -24290,8 +24290,9 @@ whitespace at the end of every line.
 ## The error pseudo-diagram
 
 The `error` pseudo-diagram that mermaid.js accepts is a text of the word `error`
-with only comments, directives, and line breaks around it. mermaid.js reads
-nothing from it, so it is formatted by the rules that every diagram type shares:
+with only comments, directives, and line breaks around it, and, where one stands
+there, a `---` block before it. mermaid.js reads nothing from it, so it is
+formatted by the rules that every diagram type shares:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
 tabs at the ends of lines and makes a run of empty lines one. A comment or a
 directive on a line of its own after the word stands one level deeper than it,
@@ -24303,11 +24304,18 @@ such as a bare `%%` line (see the specification's
 other comment. The word stays as written. Lines before the word that belong to
 the diagram text are a block that is no frontmatter, since it does not stand at
 the start of the source (the specification's
-[Detection](../../spec/docs/common.md#diagram-detection)): they keep their
-indentation and the spaces between their words, and one of the empty lines
-before the block stays, so that the block is still no frontmatter. The comment
-and directive lines before the block stay as written, the spaces at their ends
-too, as in any diagram.
+[Detection](../../spec/docs/common.md#diagram-detection)), a bare `%%` line, or
+the lines of a directive that leaving out the directives of the source brings
+together: they keep their indentation and the spaces between their words, and
+one of the empty lines before a block stays, so that the block is still no
+frontmatter. The comment and directive lines before them stay as written, the
+spaces at their ends too, as in any diagram.
+
+The whole body is printed that way, as written but for the spaces and tabs at
+the ends of its lines and the runs of empty lines, where the word and what
+follows it cannot be told apart: where no word stands outside comments and
+directives, or something else than whitespace follows it there, as where leaving
+out the directives of the source brings another directive together.
 
 [fixture: error/layout/frontmatter-formatted] [fixture:
 error/layout/trailing-whitespace-and-empty-lines] [fixture:
@@ -24323,7 +24331,14 @@ error/layout/multiline-directive-on-a-comment-line] [fixture:
 error/layout/comment-touching-a-split-word] [fixture:
 error/layout/multiline-directive-after-the-word] [test: a comment after a U+2028
 in the error pseudo-diagram] [fixture:
-error/layout/block-that-is-no-frontmatter] [corpus fixture:
+error/layout/block-that-is-no-frontmatter] [fixture:
+error/layout/block-with-a-star-directive-kept] [fixture:
+error/layout/directive-brought-together-before-the-word] [fixture:
+error/layout/directive-brought-together-on-the-line-of-the-word] [fixture:
+error/layout/directive-brought-together-after-the-word] [fixture:
+error/layout/directive-brought-together-around-a-word] [fixture:
+error/layout/directive-brought-together-within-the-word] [fixture:
+error/layout/directive-brought-together-before-a-glued-word] [corpus fixture:
 common/error-pseudo-diagram] [corpus fixture: common/error-comment-inside]
 
 ## Kanban indentation, opaque suffixes, and kept lines

@@ -4,7 +4,7 @@ import type { MermaidAst } from "../parser.ts"
 import type { BlockRules, Positioned } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
 import type { Source } from "./source.ts"
-import { findTriviaBetween, isSpaceOrTab } from "./source.ts"
+import { findTriviaBetween, isSpaceOrTab, isWhitespace } from "./source.ts"
 
 /** The body has no statements: only comments and directives follow the word. */
 const rules: BlockRules<Positioned> = {
@@ -17,8 +17,8 @@ const rules: BlockRules<Positioned> = {
 }
 
 /**
- * The lines of `text` without the spaces and tabs at their ends and with each
- * run of empty lines as one.
+ * The lines of `text` without the spaces and tabs at their ends, with each run
+ * of empty lines as one and none at the end.
  */
 function trimmedLines(text: string): string[] {
   const lines: string[] = []
@@ -28,24 +28,30 @@ function trimmedLines(text: string): string[] {
     const trimmed = line.slice(0, end)
     if (trimmed !== "" || lines.at(-1) !== "") lines.push(trimmed)
   }
+  if (lines.at(-1) === "") lines.pop()
   return lines
 }
 
 /**
  * The end of the word `error` and the comments after it that the tree holds as
  * text of the body (the specification's Detection), each from its `%%` to the
- * last character of its line that is no space or tab. After the word, every
- * line is a comment or a directive; a `%%` line can stand before the word too,
- * where it is part of the lines that are kept. Directives split neither the
- * word nor a line.
+ * last character of its line that is no space or tab; a `%%` line can stand
+ * before the word too, where it is part of the lines that are kept. Directives
+ * split neither the word nor a line.
+ *
+ * Where no word stands outside comments and directives, or something else than
+ * whitespace follows it there, as where leaving out the directives brings
+ * another one together, the whole body is the word, with no comments
+ * (docs/compatibility.md, The error pseudo-diagram).
  */
-function readBody(
+export function readErrorBody(
   source: Source,
   start: number,
   end: number,
 ): { wordEnd: number; comments: Positioned[] } {
-  let wordEnd = end
+  let wordEnd: number | null = null
   let comments: Positioned[] = []
+  let followed = false
   // The last five characters outside comments and directives.
   let read = ""
   let position = start
@@ -55,7 +61,7 @@ function readBody(
       position = directiveEnd
       continue
     }
-    if (source.text.startsWith("%%", position) && !read.endsWith("}")) {
+    if (source.text.startsWith("%%", position)) {
       const to = findLineBreak(source, position)
       let trimmed = to
       while (
@@ -68,14 +74,20 @@ function readBody(
       position = to
       continue
     }
-    read = (read + source.text[position].toLowerCase()).slice(-5)
+    const character = source.text[position]
+    read = (read + character.toLowerCase()).slice(-5)
     position++
     if (read === "error") {
       wordEnd = position
       comments = []
+      followed = false
+    } else if (!isWhitespace(character)) {
+      followed = true
     }
   }
-  return { wordEnd, comments }
+  return wordEnd === null || followed
+    ? { wordEnd: end, comments: [] }
+    : { wordEnd, comments }
 }
 
 /** The next line feed at or after `offset` that no directive holds. */
@@ -105,9 +117,9 @@ function sourceText(
 }
 
 /**
- * Whether lines of the body stand before the word `error`: a block there is no
- * frontmatter, and it stays none only while the text before the body is as
- * written.
+ * Whether the body is more than one line, as where lines of it stand before the
+ * word `error`: a block there is no frontmatter, and it stays none only while
+ * the text before the body is as written.
  */
 export function keepsErrorPrefix(source: Source): boolean {
   const [start, end] = source.root.body.range
@@ -118,9 +130,10 @@ export function keepsErrorPrefix(source: Source): boolean {
  * Prints the `error` pseudo-diagram: the word `error` as written, and the
  * comments and directives after it as those of any diagram, those that the tree
  * holds as text among them. mermaid.js reads nothing of the body; the lines of
- * it before the word, which are a block that is no frontmatter, are printed as
- * written but for the whitespace at their ends and the runs of empty lines
- * (docs/compatibility.md, The error pseudo-diagram).
+ * it before the word are printed as written but for the whitespace at their
+ * ends and the runs of empty lines, and so is the whole body where the word
+ * cannot be told apart from what follows it (docs/compatibility.md, The error
+ * pseudo-diagram).
  */
 export function printError(
   path: AstPath<MermaidAst>,
@@ -129,7 +142,7 @@ export function printError(
   source: Source,
 ): Doc {
   const [start, end] = path.node.range
-  const { wordEnd, comments } = readBody(source, start, end)
+  const { wordEnd, comments } = readErrorBody(source, start, end)
   const lines = trimmedLines(source.text.slice(start, wordEnd))
   // A directive after the word on its line is in the header.
   let after = wordEnd

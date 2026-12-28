@@ -24238,7 +24238,8 @@ Prettier はすべての行の末尾の空白を取り除きます。
 ## error 擬似図
 
 mermaid.js が受理する `error` 擬似図は、`error` という語と、
-その周りのコメント・ディレクティブ・改行だけでできたテキストです。
+その周りのコメント・ディレクティブ・改行と、
+あれば語より前の `---` のブロックだけでできたテキストです。
 mermaid.js はそこから何も読まないので、全図種に共通する規則で整形します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 行末の空白とタブを落とし、続く空行は 1 つにします。
@@ -24251,13 +24252,19 @@ mermaid.js はそこから何も読まないので、全図種に共通する規
 ほかのコメントと同じに扱います。
 語は書かれたままです。
 語より前の行が図のテキストに含まれることがあります。
-それはブロックで、ソースの先頭にないため、フロントマターではありません。
-詳しくは、
-仕様の [判定](../../spec/docs/common.ja.md#図種の検出)を参照してください。
+ソースの先頭にないためフロントマターではないブロック（詳しくは、
+仕様の [判定](../../spec/docs/common.ja.md#図種の検出)を参照）、`%%` だけの行、
+ソースのディレクティブを除くと組み上がるディレクティブの行です。
 その行は字下げと語の間の空白を保ちます。
 ブロックより前の空行は 1 つ残すので、ブロックはフロントマターでないままです。
-ブロックより前のコメントとディレクティブの行は、行末の空白も含めて、
+その行より前のコメントとディレクティブの行は、行末の空白も含めて、
 どの図でもそうであるように、書かれたまま残します。
+
+語とその後ろを分けられないときは、本文全体を同じように印字します。
+行末の空白とタブ、続く空行のほかは、書かれたままです。
+分けられないのは、コメントとディレクティブの外に語がないときか、
+そこで語の後に空白でないものが続くときで、
+ソースのディレクティブを除くと別のディレクティブが組み上がる所がそうです。
 
 [fixture: error/layout/frontmatter-formatted]
 [fixture: error/layout/trailing-whitespace-and-empty-lines]
@@ -24274,6 +24281,13 @@ mermaid.js はそこから何も読まないので、全図種に共通する規
 [fixture: error/layout/multiline-directive-after-the-word]
 [test: a comment after a U+2028 in the error pseudo-diagram]
 [fixture: error/layout/block-that-is-no-frontmatter]
+[fixture: error/layout/block-with-a-star-directive-kept]
+[fixture: error/layout/directive-brought-together-before-the-word]
+[fixture: error/layout/directive-brought-together-on-the-line-of-the-word]
+[fixture: error/layout/directive-brought-together-after-the-word]
+[fixture: error/layout/directive-brought-together-around-a-word]
+[fixture: error/layout/directive-brought-together-within-the-word]
+[fixture: error/layout/directive-brought-together-before-a-glued-word]
 [corpus fixture: common/error-pseudo-diagram]
 [corpus fixture: common/error-comment-inside]
 
