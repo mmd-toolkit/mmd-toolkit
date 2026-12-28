@@ -81,7 +81,7 @@ that form would be read as a line of the body, and where a comment or a hidden
 form follows it, since that would then stand on the line of the header. It also
 stays where a comment or a directive stands between the form and the colon,
 since the line break that would go with it cannot be joined beside one, and
-where a directive splits the form, as `%{init:{}}%%` splits
+where a directive splits the form, as `%%{init:{}}%%` splits
 `%%%{init:{}}%%%{!}%%`.
 
 [fixture: radar/header/header-hidden-colon] [fixture:
