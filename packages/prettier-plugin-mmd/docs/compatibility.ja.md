@@ -9603,8 +9603,8 @@ timeline は同じ名前のセクションのイベントを集めます。
 [fixture: journey/titles-and-sections/section-padding-kept]
 [fixture: timeline/titles-and-sections/section-padding-kept]
 
-Gantt 図の 3 つの設定は、値の前後に空白があると描かれる図が変わるので、
-書かれたままにします。
+Gantt 図の 3 つの設定は、値の前後に空白があると描かれる図が変わり、
+そのように変わる値は書かれたままにします。
 目盛りの間隔は、指定された間隔と値全体を照合するので、
 `1day` の前か後に空白があると目盛りが既定のものになります。
 （[`makeGrid`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttRenderer.js#L665-L668)）。
@@ -9614,7 +9614,8 @@ Gantt 図の 3 つの設定は、値の前後に空白があると描かれる�
 （[`draw`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttRenderer.js#L861-L878)）。
 そのため、`todayMarker off` の後に空白が 2 つあると、
 チャートに今日が含まれる場合に線を描き、画素が異なります。
-ほかの今日のマーカーの値は、空でなければ線のスタイルです。
+両端の空白とタブを除いて `off` でも空でもない今日のマーカーの値は、
+線のスタイルです。
 両端の空白とタブがあってもなくても同じに適用されるので、除きます。
 値は文字として描かれないため、`white-space` を宣言する図でも同じです。
 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0（12.x は dagre も）は、
@@ -19382,7 +19383,8 @@ mermaid.js がほかのセクション名と比べる名前の一部です。
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 整形ツールは `todayMarker style:#x; ` の末尾の空白を除きます。
-`off` でも空でもない `todayMarker` の値の末尾と同じです。
+両端の空白とタブを除いて `off` でも空でもない `todayMarker`
+の値の末尾と同じです。
 行の規則が無視しない `;` はテキストの一部で、その位置に残ります。
 同じ行でその後ろに何があっても、テキストの中の連なりの扱いは変わりません。
 pie 図のタイトル `a   b;  c` の後ろに `%%{x}%%` と空白 2 つがあるときは、
@@ -22098,8 +22100,8 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
 - `tickInterval`、`section`、`todayMarker off` の値の両端の空白。
   Db が持ち、図にも描かれるので、空白 2 つの `tickInterval  1week` は、
   目盛りが既定のものになり、`section  A` は `section A` とは別のセクションです。
-  `dateFormat` の値と、`off` でも空でもない `todayMarker` の値の、
-  両端の空白とタブは除きます。
+  `dateFormat` の値の両端の空白とタブは除き、`todayMarker` の値の両端も、
+  除いた値が `off` でも空でもなければ除きます。
   `axisFormat` と `title` の両端の空白とタブは、
   宣言された `white-space` がそのテキストに届く図のほかでは除きます。
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、キーワードと、

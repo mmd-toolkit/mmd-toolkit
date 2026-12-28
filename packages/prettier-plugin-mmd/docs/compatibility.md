@@ -9453,8 +9453,8 @@ journey/titles-and-sections/section-padding-kept] [fixture:
 timeline/titles-and-sections/section-padding-kept]
 
 Three settings of a Gantt chart are drawn differently where whitespace stands
-around the value, and stay as written. A tick interval is matched as a whole
-against the intervals that it names
+around the value, and the values that are drawn so stay as written. A tick
+interval is matched as a whole against the intervals that it names
 ([`makeGrid`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttRenderer.js#L665-L668)),
 so a space before or after `1day` turns its ticks into the default ones. A date
 format of `D` has the axis of days only where it has no whitespace around it
@@ -9462,12 +9462,12 @@ format of `D` has the axis of days only where it has no whitespace around it
 A today marker hides the line only where it is `off` as a whole
 ([`draw`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttRenderer.js#L861-L878)),
 so `todayMarker off` followed by two spaces draws the line where the chart holds
-today, and the pixels differ. Any other value of a today marker, unless it is
-blank, is the style of the line, which is applied the same with or without the
-spaces and tabs at its ends, so they are left out, also where a `white-space` is
-declared, since the value is drawn as no text. 10.9.8, 11.7.0, 11.17.2, 12.0.0,
-and 12.3.0 (12.x also with dagre) give the same SVG for
-`todayMarker stroke:#0f0` with and without spaces at its ends.
+today, and the pixels differ. A value of a today marker that is neither `off`
+nor empty without its spaces and tabs is the style of the line, which is applied
+the same with or without the spaces and tabs at its ends, so they are left out,
+also where a `white-space` is declared, since the value is drawn as no text.
+10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (12.x also with dagre) give the same
+SVG for `todayMarker stroke:#0f0` with and without spaces at its ends.
 
 [fixture: gantt/settings/format-padding-kept-where-drawn-differently] [fixture:
 gantt/settings/trailing-whitespace-by-setting]

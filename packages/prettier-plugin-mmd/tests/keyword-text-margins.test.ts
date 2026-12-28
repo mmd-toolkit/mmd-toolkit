@@ -160,6 +160,11 @@ const kept: readonly DbPair[] = [
     after: { todayMarker: "off" },
   },
   {
+    name: "the whitespace of a blank today marker, which is printed as written",
+    before: { todayMarker: "  " },
+    after: { todayMarker: " " },
+  },
+  {
     name: "the whitespace at the end of a date format of D, which is another format",
     before: { dateFormat: "D " },
     after: { dateFormat: "D" },
