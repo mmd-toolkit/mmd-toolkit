@@ -57,6 +57,7 @@ import {
   isTextBeforeLoneArrow,
 } from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
+import { keepsLineBreak } from "./link-label-form.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
 import {
   findRequirementKeptLines,
@@ -401,16 +402,19 @@ function sankeyText(text: string, characters: string): string | undefined {
 
 /**
  * The source or the target of a link of a sankey diagram. Its text may hold
- * `&`, `<`, `>`, `'`, `/`, and `\` besides the characters of a value, which
- * were compared with and without quotes in the two fields.
+ * `-`, `.`, `&`, `<`, `>`, `'`, `/`, and `\`, which were compared with and
+ * without quotes in the two fields.
  */
 function sankeyName(text: string): string | undefined {
   return sankeyText(text, " -.&<>'/\\")
 }
 
-/** The value of a link of a sankey diagram. */
+/**
+ * The value of a link of a sankey diagram. It may hold the characters of a name
+ * and `+`, which `parseFloat` reads in front of a number.
+ */
 function sankeyValueField(text: string): string | undefined {
-  return sankeyText(text, " -.")
+  return sankeyText(text, " -.&<>'/\\+")
 }
 
 /**
@@ -2417,6 +2421,25 @@ function startsItsLine(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether the text at `offset`, inside a statement of a flowchart or an
+ * agentflow diagram, starts its printed line: it starts its line in the source,
+ * and that line is not joined to the text before it.
+ */
+function startsPrintedStatementLine(source: Source, offset: number): boolean {
+  if (!startsItsLine(source, offset)) return false
+  let index = findFirstIndex(
+    source.root.tokens,
+    (token) => token.range[1] > offset,
+  )
+  while (index > 0 && !isStructural(source, source.root.tokens[index - 1]))
+    index--
+  return (
+    index === 0 ||
+    keepsLineBreak(source, source.root.tokens[index - 1].range[1], offset)
+  )
+}
+
+/**
  * Whether the text at `offset` follows a comment region that joins lines, with
  * only whitespace, line feeds, and directives between: mermaid.js reads it as
  * part of the line that ends at the U+2028 or U+2029 before the region. Where
@@ -2647,7 +2670,7 @@ function respell(
   }
   if (
     rule.afterTextOnItsLine === true &&
-    startsItsLine(source, start) &&
+    startsPrintedStatementLine(source, start) &&
     !followsPrintedSeparatorGap(source, start)
   )
     return

@@ -2459,15 +2459,33 @@ export function printBlock<Statement extends Positioned>(
         rules.diagramLineEnd?.(offset) === offset ||
         kept.releases?.(offset) === true) &&
       gap.leading === null
+    // Where the statement leaves the line of the header, the directives between
+    // the two stand on a line of their own, as before a statement of a line
+    // without a `;`.
+    const directiveLine =
+      lines.length === 0 &&
+      rules.keepsOpeningLine === false &&
+      standsBetweenStatements(gap)
+        ? gap.leading
+        : null
+    if (directiveLine !== null)
+      pushLine({
+        doc: beforeLineBreak(directiveLine).doc,
+        ...writtenBreak,
+        blankBefore: false,
+        endsWithWhitespace: false,
+        ...itemLineFacts(directiveLine, false, true),
+      })
     pushLine({
       ...line,
-      ...writtenBreak,
+      ...(directiveLine === null ? writtenBreak : {}),
       statement,
       stopsTitle: startsWithKeptSemicolon(start),
-      doc: withLeading(gap.leading, line.doc),
+      doc: withLeading(directiveLine === null ? gap.leading : null, line.doc),
       blankBefore:
-        rules.blankBeforeStatement?.(statement, gap) ??
-        (hasBodyLines() && gap.blankAfter),
+        directiveLine === null &&
+        (rules.blankBeforeStatement?.(statement, gap) ??
+          (hasBodyLines() && gap.blankAfter)),
       ...(atFirstColumn
         ? { writtenIndentation: "" }
         : keepsIndentation

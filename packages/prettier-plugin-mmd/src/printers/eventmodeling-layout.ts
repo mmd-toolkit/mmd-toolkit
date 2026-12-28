@@ -19,7 +19,7 @@ import type {
   EventmodelingIgnoredText,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import { readOnce } from "./collections.ts"
+import { readOnce, readOnceEach } from "./collections.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { HiddenOpenBlockLayout } from "./flat-hidden-diagram.ts"
 import {
@@ -40,7 +40,7 @@ import {
   walk,
 } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
-import { printAsWritten } from "./lines.ts"
+import { indentationOf, printAsWritten } from "./lines.ts"
 import {
   findLineFeedAfterDirective,
   joiningChangesIgnoredSemicolon,
@@ -49,6 +49,7 @@ import type { Source } from "./source.ts"
 import { touchingDirectiveEdits } from "./statement-rules.ts"
 import { collapseRunEdits } from "./text-runs.ts"
 import {
+  findDirectiveRangeAt,
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
@@ -56,6 +57,7 @@ import {
   isSpaceOrTab,
   isWhitespace,
   findDirectiveRangeStartingAt,
+  textRead,
 } from "./source.ts"
 
 /**
@@ -177,10 +179,20 @@ function layoutCommonStatement(
     ReturnType<typeof classifyEventmodelingStatement>,
     { kind: "common" }
   >["statement"],
+  options: ParserOptions<MermaidAst>,
 ): AtomLayout {
   const [start, end] = statement.range
   const atoms: Atom[] = [{ start, end }]
-  if (
+  if (statement.type === "EventmodelingAccDescrBlockStatement") {
+    const text = formatDescriptionBlock(
+      source,
+      start,
+      end,
+      indentationOf(options, 1),
+    )
+    if (text !== source.text.slice(start, end))
+      atoms[0] = { start, end, doc: utils.replaceEndOfLine(text) }
+  } else if (
     statement.type === "EventmodelingTitleStatement" ||
     statement.type === "EventmodelingAccDescrStatement"
   ) {
@@ -231,6 +243,118 @@ function layoutCommonStatement(
 }
 
 /**
+ * Whether every `accDescr { }` block keeps its text from `accDescr` to the `{`
+ * as written: the diagram holds what the line rule of mermaid.js looks for, and
+ * joining lines can change which `;` it ignores (common.md, The `style` and
+ * `classDef` lines). The whole diagram is read, not the line that a join makes,
+ * since formatting moves other statements onto and off that line.
+ */
+const keepsDescriptionHeads = readOnceEach(
+  (source: Source, diagram: EventmodelingDiagram): boolean => {
+    const [start, end] = diagram.range
+    // mermaid.js removes the directives, which can join the parts of a word.
+    return (
+      holdsLineRuleTrigger(source.text.slice(start, end)) ||
+      holdsLineRuleTrigger(textRead(source, start, end))
+    )
+  },
+)
+
+/**
+ * Whether the text holds `style` or `classDef`, and a `:`, a `#`, and a `;` in
+ * this order, without which the line rule of mermaid.js ignores no `;`.
+ */
+function holdsLineRuleTrigger(text: string): boolean {
+  const colon = text.indexOf(":")
+  const hash = colon === -1 ? -1 : text.indexOf("#", colon)
+  return (
+    (text.includes("style") || text.includes("classDef")) &&
+    hash !== -1 &&
+    text.includes(";", hash)
+  )
+}
+
+/**
+ * An `accDescr { }` block with its lines one level inside, one blank line at
+ * most between them, and its spaces and tabs inside a line as one space. A run
+ * of whitespace is replaced only by another run, never written or dropped:
+ * mermaid.js reads the keyword and the braces into the description, which a
+ * browser reads with each run as one space (docs/eventmodeling.md,
+ * Description blocks).
+ */
+function formatDescriptionBlock(
+  source: Source,
+  start: number,
+  end: number,
+  indent: string,
+): string {
+  const { text } = source
+  const open = openingBraceOf(source, start, end)
+
+  // Between the keyword and the brace, a directive keeps the whole of it as
+  // written, and so does a diagram that the line rule can read.
+  const { body } = source.root
+  const keepsHead =
+    text.slice(start, open).includes("%%{") ||
+    (body.type === "EventmodelingDiagram" &&
+      keepsDescriptionHeads(source, body))
+  let result = keepsHead ? text.slice(start, open) : ""
+  for (let position = keepsHead ? open : start; position < end;) {
+    const directive = findDirectiveRangeAt(source, position)
+    if (directive !== undefined) {
+      result += text.slice(position, directive[1])
+      position = directive[1]
+      continue
+    }
+    let stop = position
+    while (stop < end && isDescriptionSpace(text[stop])) stop++
+    if (stop === position) {
+      result += text[position]
+      position++
+    } else {
+      result += spaceOfDescription(
+        text.slice(position, stop),
+        position === open + 1,
+        stop === end - 1,
+        position <= open,
+        indent,
+      )
+      position = stop
+    }
+  }
+  return result
+}
+
+/** The offset of the `{` of the block, not one of a directive before it. */
+function openingBraceOf(source: Source, start: number, end: number): number {
+  let open = start
+  while (open < end && source.text[open] !== "{") {
+    open = findDirectiveRangeAt(source, open)?.[1] ?? open + 1
+  }
+  return open
+}
+
+/** A character that `formatDescriptionBlock` may replace. */
+function isDescriptionSpace(character: string): boolean {
+  return isSpaceOrTab(character) || character === "\n"
+}
+
+/** The form of one run of whitespace of an `accDescr { }` block. */
+function spaceOfDescription(
+  run: string,
+  opensBody: boolean,
+  closesBody: boolean,
+  beforeBody: boolean,
+  indent: string,
+): string {
+  const firstBreak = run.indexOf("\n")
+  if (beforeBody || firstBreak === -1) return " "
+  if (closesBody) return "\n"
+  const blank = !opensBody && run.includes("\n", firstBreak + 1)
+  return (blank ? "\n\n" : "\n") + indent
+}
+
+/**
  * Common EM terminals include keyword, padding and delimiters in their values;
  * none can use ordinary accessibility layout or description compaction
  * (diagrams/eventmodeling.md, Common statements; docs/eventmodeling.md,
@@ -245,7 +369,7 @@ export function layoutEventmodelingStatement(
   const selected = classifyEventmodelingStatement(statement)
   switch (selected.kind) {
     case "common":
-      return layoutCommonStatement(source, selected.statement)
+      return layoutCommonStatement(source, selected.statement, options)
     case "hidden":
       return keptAsWritten(start, end)
     case "gwt": {

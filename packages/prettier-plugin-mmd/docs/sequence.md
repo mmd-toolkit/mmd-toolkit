@@ -2440,35 +2440,36 @@ characters as escapes too (see
   Elsewhere the gap stays as written, since the character is not whitespace to
   every rule of mermaid.js (`class A`, U+2028, and ` direction LR` is one name,
   while `class A`, a line break, and ` direction LR` is a statement and a
-  direction). The gap stays before a `{` (`accDescr`, U+2028, and
-  `{ direction RL }` is drawn differently with a space in every version that
-  counts in a class diagram, and in some of them in a requirement diagram) and
-  before any other character that is no mark and no word, where a directive
-  stands in the gap, and where the line rule that ignores a `;` reads the gap
-  between a `:` and a `#` (`mystyle :`, U+2028, and `x:#y;#z` in a timeline is
-  drawn differently with a space in every version that counts that accepts it;
-  see [Semicolons](./flowchart.md#semicolons)). A gap before a mark stays as
-  written too where, in a C4, class, or state diagram, or in a `style` or a
-  `classDef` statement of an ER diagram, `direction`, whitespace, and a
-  direction value of the diagram type follow the gap with no other U+2028 or
-  U+2029 between, also inside words and where a directive splits `direction`.
-  The direction line takes the whole line from the last U+2028 or U+2029 before
-  `direction`, so a space in place of the character gives it the text before the
-  gap too: a C4 `accTitle`, U+2028, and `: direction LR` is then rejected, and
-  `class A`, U+2028, and `["x direction LR"]`, and `state`, U+2028, and
-  `"direction LR" as A`, are drawn differently. An ER diagram reads the marks of
-  a `style` and a `classDef` statement after the direction line, so with a space
-  `style A x:y,`, U+2028, and `:direction LR` is read as a direction line. The
-  gap stays as written also in a class or a C4 diagram where an earlier
-  direction line wins. No line of the body of a class namespace is a direction
-  line, so the gaps there are printed as any other. In the header of a class or
-  of a namespace, before its `{`, only a direction line that stays on the line
-  of the `{` counts, for a mark as for a word (see
-  [Direction lines](./class.md#direction-lines)). In a state diagram, a
-  direction line takes the whole line once no U+2028 or U+2029 divides it, and
-  `TB`, `BT`, `RL`, and `LR` are tried in this order, so the gap after a
-  direction line stays where a value that is tried before its value follows:
-  `A : direction LR`, U+2028, and `: direction TB` stays, while
+  direction). The gap before the `{` of a requirement or element body is printed
+  as any other (see [Bodies](./requirement.md#bodies)). Before another `{`, it
+  stays (`accDescr`, U+2028, and `{ direction RL }` is drawn differently with a
+  space in every version that counts in a class diagram, and in some of them in
+  a requirement diagram) and before any other character that is no mark and no
+  word, where a directive stands in the gap, and where the line rule that
+  ignores a `;` reads the gap between a `:` and a `#` (`mystyle :`, U+2028, and
+  `x:#y;#z` in a timeline is drawn differently with a space in every version
+  that counts that accepts it; see [Semicolons](./flowchart.md#semicolons)). A
+  gap before a mark stays as written too where, in a C4, class, or state
+  diagram, or in a `style` or a `classDef` statement of an ER diagram,
+  `direction`, whitespace, and a direction value of the diagram type follow the
+  gap with no other U+2028 or U+2029 between, also inside words and where a
+  directive splits `direction`. The direction line takes the whole line from the
+  last U+2028 or U+2029 before `direction`, so a space in place of the character
+  gives it the text before the gap too: a C4 `accTitle`, U+2028, and
+  `: direction LR` is then rejected, and `class A`, U+2028, and
+  `["x direction LR"]`, and `state`, U+2028, and `"direction LR" as A`, are
+  drawn differently. An ER diagram reads the marks of a `style` and a `classDef`
+  statement after the direction line, so with a space `style A x:y,`, U+2028,
+  and `:direction LR` is read as a direction line. The gap stays as written also
+  in a class or a C4 diagram where an earlier direction line wins. No line of
+  the body of a class namespace is a direction line, so the gaps there are
+  printed as any other. In the header of a class or of a namespace, before its
+  `{`, only a direction line that stays on the line of the `{` counts, for a
+  mark as for a word (see [Direction lines](./class.md#direction-lines)). In a
+  state diagram, a direction line takes the whole line once no U+2028 or U+2029
+  divides it, and `TB`, `BT`, `RL`, and `LR` are tried in this order, so the gap
+  after a direction line stays where a value that is tried before its value
+  follows: `A : direction LR`, U+2028, and `: direction TB` stays, while
   `A : direction TB`, U+2028, and `: direction LR` is printed
   `A : direction TB : direction LR`. In the body of a composite state, the lexer
   reads `state` before a direction line, so the gap before the quoted name of a
@@ -2594,8 +2595,9 @@ characters as escapes too (see
 
   The `classDef` statement of a state diagram stays as written, and so does a
   gap inside the styles of a `classDef` or `style` statement of a class or a
-  block diagram: inside a style, a space in place of the character draws another
-  figure in some of the versions that count (see
+  block diagram, except beside a `,` of the styles of a block diagram `classDef`
+  (see [Styles](./block.md#styles)): inside a style, a space in place of the
+  character draws another figure in some of the versions that count (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The other gaps of those statements of class and block diagrams are printed as
   any other. The gaps of a statement, a member, a padding, or a line that the
@@ -2723,8 +2725,7 @@ characters as escapes too (see
   spaces beside U+2029 before the tooltip of a click] [test: U+3000 beside
   U+2028 before the tooltip of a click] [test: U+2028 before the colon in a
   classDef line of a state stays] [test: U+2029 before the colon in a classDef
-  line of a class diagram stays] [test: U+2029 before the colon in a classDef
-  line of a block diagram stays] [test: flowchart: U+2028 between the header and
+  line of a class diagram stays] [test: flowchart: U+2028 between the header and
   its direction] [test: sequence: U+2028 between the title word and its text]
   [test: c4: U+2028 between the title word and its text] [test: flowchart:
   U+2028 between an arrow and an id] [test: flowchart: U+2028 between a keyword

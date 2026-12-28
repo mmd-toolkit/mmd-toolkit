@@ -45,7 +45,7 @@ export function canReadClassAttribute(source: Source): boolean {
     can =
       readStyleSheets(source).some(({ css, startsIn }) =>
         holdsClassSelector(css, { startsIn, readsStylisComments: true }),
-      ) || holdsClassSelectorInClassDefs(source)
+      ) || holdsSelectorInClassDefs(source, "rule", holdsClassSelector)
     readsClassBySource.set(source, can)
   }
   return can
@@ -84,8 +84,8 @@ export function findAttributeColor(source: Source, node: Node): Node | null {
 }
 
 /**
- * Whether a style sheet of the settings compares by value an attribute that can
- * hold the text at `at`, a color or a `(`, in the style of `statement` that
+ * Whether the CSS of the diagram compares by value an attribute that can hold
+ * the text at `at`, a color or a `(`, in the style of `statement` that
  * starts at `from`. mermaid.js splits styles at each `,`, and a literal of a
  * class diagram holds the whole list, so the key is what stands between the
  * last `,` and the next `:`. The whitespace in it is left out, as ER,
@@ -108,7 +108,8 @@ export function canReadStyleColor(
   const isKeyUnknown =
     before[comma - 1] === "\\" ||
     (comma !== -1 &&
-      (before.includes('"') || before.includes("'")) &&
+      // An entity can write a quote.
+      [...before].some((character) => `"'#`.includes(character)) &&
       readStyles(source, from, at).at(-1)?.startsInString === true)
   const [declared = ""] = before.slice(comma + 1).split(":")
   const key = [...declared].filter((c) => !isCssWhitespace(c)).join("")
@@ -171,24 +172,34 @@ function styleColorAttributes(
 }
 
 /**
- * Whether a style sheet of the settings has an attribute selector on the
- * attribute `name` that compares the value. Such a selector can distinguish
- * the case of hexadecimal digits and the spaces in a color function.
- * Every operator counts, `~=` too: a space added after a comma splits a word
- * that it reads. A selector that only asks for the attribute (`[fill]`) does
- * not.
+ * Whether the CSS of the diagram has an attribute selector on the attribute
+ * `name` that compares the value: a style sheet of the settings, or a
+ * `classDef` of a block diagram (see `holdsSelectorInClassDefs`). Such a
+ * selector can distinguish the case of hexadecimal digits and the spaces in a
+ * color function. Every operator counts, `~=` too: a space added after a comma
+ * splits a word that it reads. A selector that only asks for the attribute
+ * (`[fill]`) does not.
  */
 function canReadColorAttribute(source: Source, name: ColorAttribute): boolean {
   let can = readsColorBySource[name].get(source)
   if (can === undefined) {
-    can = readStyleSheets(source).some(({ css, startsIn }) =>
-      holdsAttributeSelector(
+    /** Whether the CSS has such a selector. */
+    function holds(css: string, reading: CssReading): boolean {
+      return holdsAttributeSelector(
         css,
-        { startsIn, readsStylisComments: true },
+        reading,
         name,
         (index) => css.startsWith("~=", index) || readsWholeValue(css, index),
-      ),
-    )
+      )
+    }
+
+    can =
+      readStyleSheets(source).some(({ css, startsIn }) =>
+        holds(css, { startsIn, readsStylisComments: true }),
+      ) ||
+      // A selector nested in the rule of the class selects the node with `&`,
+      // or an element inside it, and these can carry the style.
+      holdsSelectorInClassDefs(source, "sheet", holds)
     readsColorBySource[name].set(source, can)
   }
   return can
@@ -207,21 +218,27 @@ export function holdsReadableClassText(source: Source, node: Node): boolean {
 }
 
 /**
- * Whether a `classDef` of a block diagram closes its rule with a `}` and then
- * holds such a selector. 11.7.0 puts the styles of a class into the style sheet
- * as they are written, so what follows the `}` is a rule of its own; the other
- * versions that count reject the value or do not read the selector
- * (docs/compatibility.md, Class texts that CSS can read). The comments are read
- * as CSS reads them and not also as stylis does: a `classDef` is one line, so a
- * `//` that stylis reads as a comment hides the rest of it, and `#10;` writes a
- * line feed only after stylis has read the text.
+ * Whether a `classDef` of a block diagram holds a selector that `holds` looks
+ * for. 11.7.0 puts the styles of a class into the style sheet as they are
+ * written, so what follows a `}` is a rule of its own; the other versions that
+ * count reject that value or do not read the selector (docs/compatibility.md,
+ * Class texts that CSS can read). Read from `rule`, only the selectors after
+ * such a `}` count, and from `sheet`, those nested in the rule of the class
+ * count too. The comments are read as CSS reads them and not also as stylis
+ * does: a `classDef` is one line, so a `//` that stylis reads as a comment
+ * hides the rest of it, and `#10;` writes a line feed only after stylis has
+ * read the text.
  */
-function holdsClassSelectorInClassDefs(source: Source): boolean {
+function holdsSelectorInClassDefs(
+  source: Source,
+  startsIn: "rule" | "sheet",
+  holds: (css: string, reading: CssReading) => boolean,
+): boolean {
   let found = false
   walk(source.root, (node) => {
     if (found || node.type !== "BlockClassDefStatement") return
-    found = holdsClassSelector(readBlockClassDef(source, node), {
-      startsIn: "rule",
+    found = holds(readBlockClassDef(source, node), {
+      startsIn,
       readsStylisComments: false,
     })
   })

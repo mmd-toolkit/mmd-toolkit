@@ -3056,7 +3056,7 @@ mermaid.js が行の最後の `direction` を取るからです。
 `accTitle` とノートのテキストの中の連なりは残り、ノートでは、
 空白 2 つも変わりません（`note "a %%{init: {}}%% b"` のテキストは、`a`、
 空白 2 つ、`b`）。
-各隙間の最初の改行の前の空白は保ちます。
+残す行の行末には空白とタブを置きません。
 コメントで結合される領域では、文全体を原文のまま残します。
 ただし、
 ブロックの開始行の `{` までの部分を
@@ -3074,6 +3074,7 @@ class では文の区切りに `;` を使えません。
 値の中の `;` は、値の文字として残ります。
 
 [test: class: a block opening before a comment region]
+[fixture: multi-line-statements/comment-line-after-direction-trimmed]
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: multi-line-statements/comment-inside-kept]
@@ -3464,8 +3465,6 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   ブロックの開始行のうち
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   が整形する部分は除きます。
-
-- 注釈を含む隙間の最初の改行の前の空白。
 
 - 閉じていないバッククォートの名前。
   テキストの終わりまで。

@@ -2484,9 +2484,12 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   のすべての規則で空白として読まれるわけではないからです（`class A`、U+2028、
   ` direction LR` は 1 つの名前で、`class A`、改行、
   ` direction LR` は文と方向になります）。
-  `{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、空白に替えると、
-  対象の版すべてで描きが変わり、requirement では一部の版で変わります）、
-  記号でも語でもないほかの文字の前、隙間にディレクティブがある所、
+  requirement の本体と element の本体の `{` の前の隙間は、
+  ほかの隙間と同じに印字します（[本体](./requirement.ja.md#本体)を参照）。
+  ほかの `{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、
+  空白に替えると、対象の版すべてで描きが変わり、
+  requirement では一部の版で変わります）、記号でも語でもないほかの文字の前、
+  隙間にディレクティブがある所、
   行の規則が `;` を無視するかを決める `:` と `#` の間（timeline の `mystyle :`、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。
@@ -2645,6 +2648,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   state の `classDef` 文は、書かれたまま残します。
   class と block の図の `classDef` 文と `style` 文の、
   スタイルの中の隙間も残します。
+  ただし、
+  block 図の `classDef` のスタイルの `,` の横は除きます（詳しくは
+  [スタイル](./block.ja.md#スタイル)を参照してください）。
   スタイルの中で空白に替えると、
   対象にする版の一部で図が変わるからです（詳しくは
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2790,7 +2796,6 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+3000 beside U+2028 before the tooltip of a click]
   [test: U+2028 before the colon in a classDef line of a state stays]
   [test: U+2029 before the colon in a classDef line of a class diagram stays]
-  [test: U+2029 before the colon in a classDef line of a block diagram stays]
   [test: flowchart: U+2028 between the header and its direction]
   [test: sequence: U+2028 between the title word and its text]
   [test: c4: U+2028 between the title word and its text]

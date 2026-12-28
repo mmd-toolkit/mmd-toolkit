@@ -2861,10 +2861,10 @@ Joining lines leaves the whitespace inside a value as it is, except for a run of
 spaces and tabs in the text of `accDescr`, which is printed as one space where
 no directive stands in the text (see [Labels](#labels)). A run inside the text
 of `accTitle` or of a note stays, including the two spaces of a note
-(`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The
-whitespace before the first line break of each gap is retained; joining regions
-keep the whole statement as written, apart from the part of a block's opening
-line up to its `{` where
+(`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The line
+that stays ends without spaces and tabs; joining regions keep the whole
+statement as written, apart from the part of a block's opening line up to its
+`{` where
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 formats it. No `;` separates statements in a class diagram, and the first line
 of a statement other than a direction statement holds only its keyword, so
@@ -2879,6 +2879,7 @@ next-line value with one space after that colon. A `;` inside the value remains
 part of it.
 
 [test: class: a block opening before a comment region] [fixture:
+multi-line-statements/comment-line-after-direction-trimmed] [fixture:
 multi-line-statements/semicolon-value-joined] [fixture:
 multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: multi-line-statements/comment-inside-kept] [fixture:
@@ -3258,8 +3259,6 @@ spaces at the start of those lines change, as
   from the part of a block's opening line that
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
   formats;
-
-- the whitespace before the first line break of a gap containing trivia;
 
 - a backquoted name that is not closed, to the end of the text;
 
