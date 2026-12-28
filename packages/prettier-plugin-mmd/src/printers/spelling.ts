@@ -40,12 +40,12 @@ import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
-  findFirstIndex,
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
   findTriviaAt,
   findTriviaBetween,
+  indexOutsideDirectives,
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
@@ -338,21 +338,11 @@ function findHiddenOpeningRespellings(
   source: Source,
   found: Map<number, Respelling>,
 ): void {
-  const { directives } = source.root
   const forms: Range[] = []
   collectRanges(source.root, (name) => name.endsWith("IgnoredText"), forms)
   for (const [start, end] of forms) {
     if (!source.text.startsWith("---", start)) continue
-    let offset = start
-    while (offset < end && source.text[offset] !== "\n") {
-      const at = offset
-      const next = findFirstIndex(directives, (item) => item.range[1] > at)
-      const directive = directives[next]?.range
-      offset =
-        directive !== undefined && directive[0] <= offset
-          ? directive[1]
-          : offset + 1
-    }
+    const offset = indexOutsideDirectives(source, "\n", start)
     if (offset >= end) continue
     const lineEnd = source.text[offset - 1] === "\r" ? offset - 1 : offset
     let blanks = lineEnd
