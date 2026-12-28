@@ -56305,6 +56305,13 @@ describe("a header colon after a directive that is not closed", () => {
     await expectKept(text, `${text}\n`)
   })
 
+  it("a header colon after a directive that is not closed, before two closed directives that touch each other", async () => {
+    await expectKept(
+      'radar-beta%%{x y\u2028%%{a}%%%%{b}%%:axis a["x"]\n',
+      'radar-beta %%{x y\u2028%%{a}%%%%{b}%%\n  axis a["x"]\n',
+    )
+  })
+
   it("a header colon after a directive that is not closed and a no-break space before a comment", async () => {
     await expectKept(
       "radar-beta%%{x y\u00a0:\n%% c\n",
