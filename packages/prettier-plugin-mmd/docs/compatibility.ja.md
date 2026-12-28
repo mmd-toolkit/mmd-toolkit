@@ -19210,10 +19210,11 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 
 ヘッダーの語には規則が読むものがないため、ヘッダーの行は例外です。
 architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、radar、
-railroad、Wardley の図で、ヘッダーの行に書いた文は、
+railroad、Wardley の図で、ヘッダーの行に書いた最初の文は、
 `;` のない行と同じに自分の行に移ります。
 `packet title a;` は、`packet` と、次の行の `title a;` に印字します。
-ヘッダーと文の間の閉じたディレクティブは、
+ヘッダーと文の間の閉じたディレクティブは、印字しないコロンより前にあるものと、
+閉じていないディレクティブより前にあるものを別にして、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)のとおり、
 自分の行に置きます。
 `packet %%{init: {}}%% title a;` は、`packet`、`%%{init: {}}%%`、
@@ -19223,6 +19224,15 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 詳しくは、[ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)、
 [ヘッダー](./kanban.ja.md#ヘッダー)、
 [Root on header line](./ishikawa.ja.md#root-on-header-line)を参照してください。
+閉じていないディレクティブは後ろの改行を取り込むので、その前で改行します。
+その前の閉じたディレクティブは、`;` のない行と同じく、同じ行に残ります。
+`packet %%{a}%% %%{x y title a;` は、`packet` と、
+次の行の `%%{a}%% %%{x y title a;` に印字します。
+そのディレクティブの後ろに `:` があるときは `:` が残り、
+`:` が次の行に移ると mermaid.js が拒否するので、
+`;` のない行と同じく `:` の後ろで改行します。
+`radar-beta%%{x y:axis a["b;"]` は、`radar-beta%%{x y:` と、
+次の行の `axis a["b;"]` に印字します。
 
 [fixture: architecture/semicolons/header-first-statement-moved]
 [fixture: cynefin/semicolons/header-colon-before-kept-items]
@@ -19237,6 +19247,10 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: radar/semicolons/semicolon-header-moved]
 [fixture: railroad/header/semicolon-line-statement-moved]
 [fixture: wardley/statements-one-per-line/semicolon-line-kept]
+[fixture: packet/header/semicolon-line-unclosed-directive-moved]
+[fixture: packet/header/semicolon-line-closed-before-unclosed-directive-moved]
+[fixture: radar/header/semicolon-line-unclosed-directive-colon-moved]
+[fixture: cynefin/header/semicolon-line-unclosed-directive-colon-moved]
 
 次の場合、文はヘッダーの行に残ります。
 
@@ -19246,8 +19260,10 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
   `%%{%%{wrap}%%style:#k}%% radar-beta axis b["#x;;"]` は変えません。
 - 隠れた形がその行を保つ場合（詳しくは
   [Hidden boundaries](./cynefin.ja.md#hidden-boundaries) を参照）。
-- 閉じていないディレクティブが、ヘッダーの語と文の間にある場合。
-  このディレクティブは、後ろの改行を取り込みます。
+- 閉じていないディレクティブがヘッダーの語と文の間にあり、
+  その後ろに閉じたディレクティブがある場合。
+  これは整形がコロンを除いたヘッダーに印字する形で、
+  その形はもう一度整形しても変わらないようにします。
 - 図の種類の規則がその行を保つ場合。
   eventmodeling の図の最初の `title`、`accTitle`、
   `accDescr`（詳しくは[ヘッダー](./eventmodeling.ja.md#header)を参照）と、
@@ -19256,7 +19272,8 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 
 [fixture: radar/header/semicolon-line-trigger-before-header-kept]
 [fixture: cynefin/hidden-boundaries/semicolon-hidden-header-directive]
-[fixture: packet/header/semicolon-line-unclosed-directive-kept]
+[fixture: cynefin/header/colon-between-unclosed-directives-kept]
+[fixture: cynefin/header/space-after-unclosed-directive-kept]
 [fixture: eventmodeling/header/semicolon-line-first-title-kept]
 [fixture: pie/header/semicolon-line-flag-comment-directive-kept]
 

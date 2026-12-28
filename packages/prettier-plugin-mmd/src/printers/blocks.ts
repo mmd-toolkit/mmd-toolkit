@@ -317,6 +317,11 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly keepsOpeningLine?: boolean | "verbatim"
   /**
+   * With `keepsOpeningLine: false`, whether the directives before the first
+   * statement stay on its line, not on a line of their own.
+   */
+  readonly keepsDirectivesWithOpening?: boolean
+  /**
    * Whether no direction line keeps a U+2028 or U+2029 between the statements,
    * as between the attributes of an ER entity: mermaid.js reads none inside
    * the block, and `keepsOpeningLine` takes the attributes off the line of the
@@ -2448,6 +2453,7 @@ export function printBlock<Statement extends Positioned>(
     const directiveLine =
       lines.length === 0 &&
       rules.keepsOpeningLine === false &&
+      rules.keepsDirectivesWithOpening !== true &&
       standsBetweenStatements(gap)
         ? gap.leading
         : null

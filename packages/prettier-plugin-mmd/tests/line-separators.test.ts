@@ -57404,3 +57404,18 @@ describe("a line break after a directive and an ignored `;` before the value of 
     await expectKept(input, output)
   })
 })
+
+describe("a U+2028 in a comment on a header line that holds a `;`", () => {
+  it.each([
+    [
+      "radar header: U+2028 in a comment after which a line break would change the ignored semicolon",
+      '%%{%%{wrap}%%style:#k}%% radar-beta axis b["#x;;"] %% c\u2028 style:#m;\n',
+    ],
+    [
+      "cynefin header: U+2028 in a comment after which a line break would change the ignored semicolon",
+      '%%{%%{wrap}%%style:#k}%% cynefin-beta complex "#x;;" %% c\u2028 style:#m;\n',
+    ],
+  ])("%s", async (_name, text) => {
+    await expectKept(text, text)
+  })
+})

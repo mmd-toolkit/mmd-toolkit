@@ -19086,18 +19086,28 @@ class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
 
 The header word holds nothing that the rule reads, so the line of the header is
-an exception. A statement written on the line of the header of an architecture,
-cynefin, eventmodeling, gitGraph, info, packet, pie, radar, railroad, or Wardley
-diagram goes to a line of its own, as on a line without a `;`: `packet title a;`
-is printed as `packet` and `title a;` on the next line. The closed directives
-between the header and the statement stand on a line of their own, as
+an exception. The first statement written on the line of the header of an
+architecture, cynefin, eventmodeling, gitGraph, info, packet, pie, radar,
+railroad, or Wardley diagram goes to a line of its own, as on a line without a
+`;`: `packet title a;` is printed as `packet` and `title a;` on the next line.
+The closed directives between the header and the statement, other than those
+before a `:` that is left out or before a directive that is not closed, stand on
+a line of their own, as
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) say:
 `packet %%{init: {}}%% title a;` is printed as the three lines `packet`,
 `%%{init: {}}%%`, and `title a;`. So can a node of a mindmap, kanban, or
 ishikawa diagram written after the keyword go to a line of its own (see
 [Root on header line](./mindmap.md#root-on-header-line),
 [Header](./kanban.md#header), and
-[Root on header line](./ishikawa.md#root-on-header-line)).
+[Root on header line](./ishikawa.md#root-on-header-line)). A directive that is
+not closed takes the line break after it, so the line breaks before it, and the
+closed directives before it stay on its line, as on a line without a `;`:
+`packet %%{a}%% %%{x y title a;` is printed as `packet` and
+`%%{a}%% %%{x y title a;` on the next line. Where a `:` follows such a
+directive, the `:` stays and mermaid.js would reject it on the next line, so the
+line breaks after it, as on a line without a `;`:
+`radar-beta%%{x y:axis a["b;"]` is printed as `radar-beta%%{x y:` and
+`axis a["b;"]` on the next line.
 
 [fixture: architecture/semicolons/header-first-statement-moved] [fixture:
 cynefin/semicolons/header-colon-before-kept-items] [fixture:
@@ -19111,7 +19121,11 @@ pie/directives-and-semicolons/selected-header-statement-moved] [fixture:
 pie/header/semicolon-line-show-data-moved] [fixture:
 radar/semicolons/semicolon-header-moved] [fixture:
 railroad/header/semicolon-line-statement-moved] [fixture:
-wardley/statements-one-per-line/semicolon-line-kept]
+wardley/statements-one-per-line/semicolon-line-kept] [fixture:
+packet/header/semicolon-line-unclosed-directive-moved] [fixture:
+packet/header/semicolon-line-closed-before-unclosed-directive-moved] [fixture:
+radar/header/semicolon-line-unclosed-directive-colon-moved] [fixture:
+cynefin/header/semicolon-line-unclosed-directive-colon-moved]
 
 The statement stays on the line of the header in these cases:
 
@@ -19121,7 +19135,9 @@ The statement stays on the line of the header in these cases:
 - A hidden form keeps the line (see
   [Hidden boundaries](./cynefin.md#hidden-boundaries)).
 - A directive that is not closed stands between the header word and the
-  statement. Such a directive takes the line break after it.
+  statement, and a closed directive follows it. It is the form that the
+  formatter prints for a header whose `:` it leaves out there, which has to
+  format to itself.
 - A rule of the diagram type keeps the line, as for the first `title`,
   `accTitle`, or `accDescr` of an eventmodeling diagram (see
   [Header](./eventmodeling.md#header)), and for a pie statement after a
@@ -19130,7 +19146,8 @@ The statement stays on the line of the header in these cases:
 
 [fixture: radar/header/semicolon-line-trigger-before-header-kept] [fixture:
 cynefin/hidden-boundaries/semicolon-hidden-header-directive] [fixture:
-packet/header/semicolon-line-unclosed-directive-kept] [fixture:
+cynefin/header/colon-between-unclosed-directives-kept] [fixture:
+cynefin/header/space-after-unclosed-directive-kept] [fixture:
 eventmodeling/header/semicolon-line-first-title-kept] [fixture:
 pie/header/semicolon-line-flag-comment-directive-kept]
 

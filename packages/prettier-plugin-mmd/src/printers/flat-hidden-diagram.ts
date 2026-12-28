@@ -215,22 +215,28 @@ export function createFlatHiddenDiagramPrinter<
         ? undefined
         : findLeftOutColonBefore(source, firstItem)
     // A `;` keeps no statement on the line of the header (docs/compatibility.md,
-    // Lines that hold a `;`). A directive that is not closed between the header
-    // word and the statement takes the line break after it.
+    // Lines that hold a `;`).
     const headerLine = lineStartOf(source, headerTextEnd)
+    const headerBreaks =
+      firstItem === undefined
+        ? []
+        : findHeaderBreaks(
+            source,
+            [first.end, headerTextEnd],
+            firstItem.range[0],
+          )
     const splitsHeaderLine =
       firstItem !== undefined &&
       !spansLines(source, headerTextEnd, firstItem.range[0]) &&
+      headerBreaks.length > 0 &&
       findLinesWithOwnSemicolons(source).has(headerLine) &&
       !withHiddenFormLines(source, new Set(), allHidden).has(headerLine) &&
-      !source.root.directives.some(
-        ({ range, closed }) =>
-          !closed && range[0] >= first.start && range[0] < firstItem.range[0],
+      !breaksChangeIgnoredSemicolons(
+        source,
+        headerLine,
+        colon?.offset,
+        headerBreaks,
       ) &&
-      !breaksChangeIgnoredSemicolons(source, headerLine, colon?.offset, [
-        headerTextEnd,
-        firstItem.range[0],
-      ]) &&
       layouts.keepsHeaderLine?.(source, diagram) !== true
     const block = printBody(
       items,
@@ -594,7 +600,10 @@ export function createFlatHiddenDiagramPrinter<
           inlineGapBefore,
           holdsStatements: (item) => nested.has(item),
           ...(isTopLevel && splitsHeaderLine
-            ? { keepsOpeningLine: false }
+            ? {
+                keepsOpeningLine: false,
+                keepsDirectivesWithOpening: headerBreaks.length === 1,
+              }
             : {}),
         },
       )
@@ -632,6 +641,46 @@ function findLeftOutColonBefore(
 }
 
 /**
+ * Where the line breaks between the header, whose word ends at `wordEnd` and
+ * whose text at `textEnd`, and the first statement, which starts at
+ * `statement`, or nowhere where the statement stays on the line of the header.
+ * Each side of the closed directives there gets one. A directive that is not
+ * closed takes the line break after it, so the line breaks before it, and it is
+ * printed as written with what follows it. A `:` that follows it stays
+ * (docs/compatibility.md, The colon after a header) and mermaid.js would reject
+ * it on the next line, so the line breaks after it instead. Where a closed
+ * directive follows, the line stays: it is the form that the formatter prints
+ * for a header whose `:` it leaves out there, which has to format to itself.
+ */
+function findHeaderBreaks(
+  source: Source,
+  [wordEnd, textEnd]: readonly [number, number],
+  statement: number,
+): readonly number[] {
+  const unclosed = source.root.directives.find(
+    ({ range, closed }) =>
+      !closed && range[0] >= wordEnd && range[0] < statement,
+  )
+  if (unclosed === undefined) return [textEnd, statement]
+
+  /** Whether `range` stands from the directive up to the statement. */
+  function follows({ range }: { readonly range: Range }): boolean {
+    return range[0] >= unclosed!.range[0] && range[0] < statement
+  }
+
+  if (
+    source.root.directives.some(
+      (directive) => directive.closed && follows(directive),
+    )
+  )
+    return []
+  const holdsColon = source.root.tokens.some(
+    (token) => token.value === ":" && follows(token),
+  )
+  return holdsColon ? [statement] : [textEnd]
+}
+
+/**
  * Whether the line breaks before `lineBreaks` change which `;` the line rule
  * ignores on the line that starts at `line`, from which the `:` at `colon` is
  * left out.
@@ -644,12 +693,19 @@ function breaksChangeIgnoredSemicolons(
 ): boolean {
   const edits: readonly TextEdit[] =
     colon === undefined ? [] : [{ range: [colon, colon + 1], replacement: "" }]
-  const unbroken = findSemicolonsIgnoredAfterEdits(source, line, edits)
+  const unbroken = findSemicolonsIgnoredAfterEdits(
+    source,
+    line,
+    edits,
+    [],
+    true,
+  )
   const broken = findSemicolonsIgnoredAfterEdits(
     source,
     line,
     edits,
     lineBreaks,
+    true,
   )
   return (
     broken.length !== unbroken.length ||

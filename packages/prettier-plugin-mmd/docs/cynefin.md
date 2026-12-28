@@ -1380,8 +1380,10 @@ semicolons/semicolon-after-yaml-opening-dashes] [fixture:
 semicolons/header-colon-before-kept-items]
 
 Where inserting a space between touching components would make mermaid.js read a
-`;` it ignores, keep the components together. On a single line, only the
-indentation, the quotes of the items, and a colon of the header change. In
+`;` it ignores, keep the components together. Items written on one line stay on
+it. Only their indentation and quotes and a colon of the header change, and the
+first item goes below the header, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. In
 `complex "style:"accDescr{# x %% y};` the `:` must reach the `#` even though
 `%%` keeps the braces. A space before `accDescr` would make mermaid.js reject
 the `;`, even with a directive after the closing brace. A space between the
