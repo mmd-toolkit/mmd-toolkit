@@ -2998,14 +2998,27 @@ function commentEndSemicolonsOf(source: Source): ReadonlySet<number> {
 }
 
 /**
+ * Whether the `;` at `offset` completes the start of a comment into an entity,
+ * as in `#59;`: the printer prints such a `;` also where the line rule ignores
+ * it, and mermaid.js reads an entity there once the rule no longer does
+ * (common.md, Entities).
+ */
+function completesComment(source: Source, offset: number): boolean {
+  const { comments } = source.root
+  const next = findFirstIndex(comments, ({ range }) => range[0] >= offset)
+  return next > 0 && endsEntityName(source, offset, comments[next - 1].range[0])
+}
+
+/**
  * The index in `segment` of its last `;` kept by the shared rules, or -1.
  * A graph can keep more separators, as after `click`. For those lines
  * `protectJoinedLine` compares the proposed spacing with the written line.
  * The shared rules drop the `;` ignored at the end of the line (see
  * `isDroppedSemicolon`) and the `;` tokens that separate statements on a line
  * that keeps no `;` of its own (see `findSemicolonLines`). A `;` inside a token
- * stays, except one that ends a comment and that the line rule ignores, which
- * the printer prints as the token that it is where no whitespace follows. The
+ * stays, except one that ends a comment without completing an entity and that
+ * the line rule ignores, which the printer prints as the token that it is where
+ * no whitespace follows. The
  * line that it prints has the rule only through the `;` that stay, so a stretch
  * is decided by those, or a second formatting would find none. `lineStart` is
  * the start of the line that holds the segment.
@@ -3026,6 +3039,7 @@ function findLastKeptSemicolon(
     if (
       !isToken ||
       grammaticalSemicolonsOf(source).has(offset) ||
+      completesComment(source, offset) ||
       (keepsSeparators && !isDroppedSemicolon(source, offset, reading))
     ) {
       return index
@@ -4408,6 +4422,36 @@ export function findPotentialStyleRuleStretches(
     }
   }
   return stretches
+}
+
+/**
+ * Whether a space written at `offset` changes which `;` the line rule ignores in
+ * the line of `offset`, read from `start` on, where its printed line starts.
+ */
+export function spaceChangesIgnoredSemicolons(
+  source: Source,
+  start: number,
+  offset: number,
+): boolean {
+  const line = lineStartOf(source, offset)
+  const written = findSemicolonsIgnoredAfterEdits(
+    source,
+    line,
+    [],
+    [start],
+    true,
+  )
+  const spaced = findSemicolonsIgnoredAfterEdits(
+    source,
+    line,
+    [{ range: [offset, offset], replacement: " " }],
+    [start],
+    true,
+  )
+  return (
+    written.length !== spaced.length ||
+    written.some((semicolon, index) => semicolon !== spaced[index])
+  )
 }
 
 /**
