@@ -28,13 +28,13 @@ colon is removed too where a closed directive, a hidden form among them, lies
 between it and the word, and the directive then ends the line, one space after
 the word: for `radar-beta%%{wrap}%%:axis North`, the formatter prints
 `radar-beta %%{wrap}%%` and the statement on the next line. The colon stays
-where the `---` of a hidden YAML block or a directive that is not closed touches
-it before a statement or a directive line. A `;` that touches it does not keep
-it, since mermaid.js reads the header the same before the `;` without the colon.
-Spaces or tabs before a closed directive that stands before the colon, before
-the colon, or on both sides make no difference: `radar-beta %%{x}%%:`,
-`radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are printed
-`radar-beta %%{x}%%`, as are the same headers with a tab, and
+where the `---` of a hidden YAML block touches it, and where a directive that is
+not closed touches it before a statement or a directive line. A `;` that touches
+it does not keep it, since mermaid.js reads the header the same before the `;`
+without the colon. Spaces or tabs before a closed directive that stands before
+the colon, before the colon, or on both sides make no difference:
+`radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are
+printed `radar-beta %%{x}%%`, as are the same headers with a tab, and
 `radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta %%{x}%%%%{y}%%`. A space
 or a tab between two directives goes the same way: `radar-beta%%{x}%% %%{y}%%:`
 is printed `radar-beta %%{x}%%%%{y}%%`. With no colon the spaces stay:
@@ -74,18 +74,24 @@ directives between the colon and such a form:
 `radar-beta %%{x}%% :%%{y}%% %%{!x}%%` is printed
 `radar-beta %%{x}%%%%{y}%%%%{!x}%%`.
 
-The colon that stands on the next line, which a hidden form on the line of the
-header reads as its end, is removed with that line. It stays where a form on a
-later line comes before it, since without it that form would be read as a line
-of the body, and where a comment follows it, since the comment would then stand
-on the line of the header. It also stays where a comment stands before it, since
-the line break that would go with it cannot be joined beside a comment.
+A hidden form on the line of the header reaches to the end of that line, so a
+colon can follow it on the next line. Such a colon is removed with its line
+break. It stays where a form on a later line comes before it, since without it
+that form would be read as a line of the body, and where a comment or a hidden
+form follows it, since that would then stand on the line of the header. It also
+stays where a comment or a directive stands between the form and the colon,
+since the line break that would go with it cannot be joined beside one, and
+where a directive splits the form, as `%{init:{}}%%` splits
+`%%%{init:{}}%%%{!}%%`.
 
 [fixture: radar/header/header-hidden-colon] [fixture:
 radar/header/colon-after-two-hidden-form-lines-kept] [fixture:
 radar/header/colon-before-comment-after-hidden-form-kept] [fixture:
 radar/header/colon-after-a-comment-after-hidden-form-kept] [fixture:
-radar/header/colon-before-comment-after-directive-of-init-kept]
+radar/header/colon-before-comment-after-directive-of-init-kept] [fixture:
+radar/header/colon-before-directive-after-hidden-form-removed] [fixture:
+radar/header/colon-after-a-directive-after-hidden-form-kept] [fixture:
+radar/header/colon-after-a-form-that-a-directive-splits-kept]
 
 [fixture: radar/header/colon-after-directive-space-before-comment] [fixture:
 radar/header/colon-after-two-directives-space-before-comment] [fixture:

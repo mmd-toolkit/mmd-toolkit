@@ -87,20 +87,26 @@ mermaid.js はディレクティブを読む前に取り除くので、
 `radar-beta %%{x}%% :%%{y}%% %%{!x}%%` は `radar-beta %%{x}%%%%{y}%%%%{!x}%%`
 と印字します。
 
-見出しの行の隠れた形は行末まで読むので、次の行に立つコロンは、
-その行ごと取り除きます。
+見出しの行の隠れた形は行末まで読むので、
+次の行のコロンがその後に続くことがあります。
+そのコロンは、前の改行と一緒に取り除きます。
 後の行で始まる形がコロンの前にあるときは、コロンを残します。
 取り除くと、その形が本体の行として読まれるためです。
-コロンの後にコメントがあるときも残します。
-取り除くと、コメントが見出しの行に立つためです。
-コロンの前にコメントがあるときも残します。
-一緒に取り除く改行は、コメントの横ではつなげないためです。
+コロンの後にコメントか隠れた形があるときも残します。
+取り除くと、それが見出しの行に立つためです。
+隠れた形とコロンの間にコメントかディレクティブがあるときも残します。
+一緒に取り除く改行は、その横ではつなげないためです。
+`%%{init:{}}%%` が `%%%{init:{}}%%%{!}%%` を分けるように、
+ディレクティブが隠れた形を分けるときも残します。
 
 [fixture: radar/header/header-hidden-colon]
 [fixture: radar/header/colon-after-two-hidden-form-lines-kept]
 [fixture: radar/header/colon-before-comment-after-hidden-form-kept]
 [fixture: radar/header/colon-after-a-comment-after-hidden-form-kept]
 [fixture: radar/header/colon-before-comment-after-directive-of-init-kept]
+[fixture: radar/header/colon-before-directive-after-hidden-form-removed]
+[fixture: radar/header/colon-after-a-directive-after-hidden-form-kept]
+[fixture: radar/header/colon-after-a-form-that-a-directive-splits-kept]
 
 [fixture: radar/header/colon-after-directive-space-before-comment]
 [fixture: radar/header/colon-after-two-directives-space-before-comment]

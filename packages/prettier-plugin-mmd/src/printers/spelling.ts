@@ -41,14 +41,15 @@ import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
-  findTriviaBetween,
   findTokenStartingAt,
   findTokensBetween,
   findTriviaAt,
+  findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
   previousRead,
+  skipBlanksAndDirectives,
   skipRemovedBeforeLineRule,
   textRead,
   textReadBeforeLineRule,
@@ -797,24 +798,19 @@ function findDirectionStatementRespellings(
  */
 function isHiddenFormOfHeaderLine(
   source: Source,
-  headerEnd: number,
+  headerLineEnd: number,
   token: Token,
 ): boolean {
+  if (token.range[0] > headerLineEnd) return false
   const text = source.text.slice(...token.range)
   if (!text.startsWith("%%{") || !text.endsWith("}%%")) return false
-  if (source.text.slice(headerEnd, token.range[0]).includes("\n")) return false
   const colon = findStructuralToken(source, token.range[1])
   if (colon?.value !== ":") return true
-  // A comment before the colon keeps it: the line break that leaving out the
-  // colon takes along cannot be joined beside a comment.
-  if (
-    findTriviaBetween(source, headerEnd, colon.range[0]).some(
-      (item) => item.type !== "Directive",
-    )
-  )
+  // A comment or a directive between the form and the colon keeps it: the line
+  // break that leaving out the colon takes along cannot be joined beside one.
+  if (findTriviaBetween(source, token.range[1], colon.range[0]).length > 0)
     return false
-  let next = colon.range[1]
-  while (isSpaceOrTab(source.text[next])) next++
+  const next = skipBlanksAndDirectives(source, colon.range[1])
   return !source.text.startsWith("%%", next)
 }
 
@@ -868,6 +864,8 @@ function findTokenRespellings(
     ).trim() === ""
       ? tokens.indexOf(direction)
       : -1
+  const lineBreak = source.text.indexOf("\n", headerEnd)
+  const headerLineEnd = lineBreak === -1 ? source.text.length : lineBreak
   // The colon of a header follows it, with closed directives between them, and
   // in a gitGraph a hidden YAML block too. The colon of a gitGraph stays after
   // a directive, since a version that counts rejects `gitGraph %%{x}%%` that a
@@ -884,7 +882,7 @@ function findTokenRespellings(
       (token.type !== "RawText" ||
         headerEnd === undefined ||
         (type !== "gitGraph" &&
-          !isHiddenFormOfHeaderLine(source, headerEnd, token))),
+          !isHiddenFormOfHeaderLine(source, headerLineEnd, token))),
   )
   const between = tokens.slice(headerIndex + 1, afterHeader)
   const colonIndex =
