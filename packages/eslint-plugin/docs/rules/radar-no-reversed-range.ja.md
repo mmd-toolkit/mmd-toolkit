@@ -43,7 +43,7 @@ mermaid.js が曲線を 1 つも描かない図も報告しない。
 %% eslint @mmd-toolkit/radar-no-reversed-range: error
 radar-beta
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
   min 10, max 5
 ```
 
@@ -53,7 +53,7 @@ radar-beta
 %% eslint @mmd-toolkit/radar-no-reversed-range: error
 radar-beta
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
   min 0, max 5
 ```
 

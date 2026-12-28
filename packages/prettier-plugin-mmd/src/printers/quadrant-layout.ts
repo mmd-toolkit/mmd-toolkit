@@ -1,7 +1,5 @@
 import type {
   Node,
-  QuadrantAccDescrStatement,
-  QuadrantAccTitleStatement,
   QuadrantAxisStatement,
   QuadrantClassDefStatement,
   QuadrantPointStatement,
@@ -43,6 +41,7 @@ import {
   isStructural,
   isWhitespace,
 } from "./source.ts"
+import { accessibilityRules } from "./statement-rules.ts"
 
 /**
  * The node types of a quadrant chart whose text is a value, printed as
@@ -300,7 +299,7 @@ function statementRules(
       break
     case "QuadrantAccTitleStatement":
     case "QuadrantAccDescrStatement":
-      addAccessibilityRules(source, statement, rules)
+      accessibilityRules(source, statement, rules)
       break
     default:
       throw new Error(
@@ -413,28 +412,6 @@ function addStyleRules(
       rules.set(token.range[0], "none")
     }
   }
-}
-
-/**
- * The rules of an `accTitle` or `accDescr` line: the `:` touches the keyword
- * and the text stands after one space.
- */
-function addAccessibilityRules(
-  source: Source,
-  statement: QuadrantAccTitleStatement | QuadrantAccDescrStatement,
-  rules: Map<number, GapRule>,
-): void {
-  const keyword = expectToken(
-    findStructuralToken(source, statement.range[0]),
-    "`accTitle` or `accDescr`",
-  )
-  const colon = expectToken(
-    findStructuralToken(source, keyword.range[1]),
-    "the `:` after `accTitle` or `accDescr`",
-  )
-  expectValue(colon, ":")
-  rules.set(colon.range[0], "none")
-  rules.set(statement.value.range[0], "space")
 }
 
 /**
