@@ -2746,7 +2746,8 @@ Value, retaining empty assignments, except as the paragraphs below state, as the
 [Semicolons](#semicolons) section states. A run of spaces and tabs inside the
 value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but a tab that stands alone in an `accTitle` stays, since the tooltip shows it.
+but a tab that stands alone in an `accTitle` stays, since the tooltip shows it,
+except before a directive that a U+2028 or a U+2029 cuts.
 
 [fixture: wardley/accessibility/acc-title-single-tab-kept]
 

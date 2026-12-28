@@ -92,12 +92,7 @@ import {
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { readsStyleAsDescription } from "./style-text.ts"
 import { declaresWhiteSpaceInStateStyles } from "./styled-texts.ts"
-import {
-  cutDirectiveGapEdits,
-  editsBesides,
-  findTextStart,
-  isReachedByWhiteSpace,
-} from "./text-runs.ts"
+import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
 
 /**
  * The node types of a state diagram whose text is a value, printed as
@@ -1098,13 +1093,9 @@ function secondDescriptionEdits(
   ) {
     return []
   }
-  const edits = [
+  return [
     ...secondDescriptionStartEdits(source, [colon.range[1], end]),
     ...collectTextEndEdits(source, colon.range[1], end, "kept"),
-  ]
-  return [
-    ...edits,
-    ...editsBesides(edits, cutDirectiveGapEdits(source, [colon.range[1], end])),
   ]
 }
 

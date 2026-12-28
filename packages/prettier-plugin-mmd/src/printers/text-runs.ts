@@ -31,7 +31,6 @@ import {
   findClosedDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
-  findFirstIndex,
   findTriviaBetween,
   holdsRemoved,
   isLineSeparator,
@@ -42,7 +41,6 @@ import { findEqualRangeDash, writtenWithRespellings } from "./spelling.ts"
 import { findStyledTexts, subgraphId } from "./styled-texts.ts"
 import {
   accessibilityTextSlots,
-  cutDirectiveTextSlots,
   singleTabTextSlots,
   blankTextSlots,
   c4ArgumentFields,
@@ -1854,100 +1852,6 @@ function findKeptRuns(
  * may be the text without the whitespace that its range takes.
  */
 export function collapseTextAtoms(
-  source: Source,
-  atoms: readonly Atom[],
-): readonly Atom[] {
-  return collapseWholeTexts(source, atoms).map((atom) =>
-    spaceCutDirectiveGaps(source, atom),
-  )
-}
-
-/**
- * The edits that print one space for the spaces and tabs before a directive of
- * a text that is not closed and holds a U+2028 or a U+2029.
- */
-export function cutDirectiveGapEdits(
-  source: Source,
-  [start, end]: Range,
-): TextEdit[] {
-  return findTriviaBetween(source, start, end).flatMap((item) => {
-    const [from, to] = item.range
-    if (
-      item.type !== "Directive" ||
-      !("closed" in item) ||
-      item.closed ||
-      ![...source.text.slice(from, to)].some(isLineSeparator)
-    )
-      return []
-    let blanks = from
-    while (blanks > start && isSpaceOrTab(source.text[blanks - 1])) blanks--
-    return blanks === from
-      ? []
-      : [{ range: [blanks, from] as Range, replacement: " " }]
-  })
-}
-
-const cutDirectiveTextsOfSource = new WeakMap<Source, readonly Range[]>()
-
-/**
- * The ranges of the texts of `cutDirectiveTextSlots`, in source order.
- */
-function findCutDirectiveTexts(source: Source): readonly Range[] {
-  let texts = cutDirectiveTextsOfSource.get(source)
-  if (texts === undefined) {
-    const found: Range[] = []
-    traverseNodes(source.root, {
-      enterNode(node) {
-        for (const key of cutDirectiveTextSlots[node.type] ?? []) {
-          const value = (node as unknown as Record<string, unknown>)[key]
-          for (const child of Array.isArray(value) ? value : [value]) {
-            if (child != null) found.push((child as Node).range)
-          }
-        }
-      },
-      leaveNode() {
-        // The texts are collected on the way down.
-      },
-    })
-    texts = found.sort((a, b) => a[0] - b[0])
-    cutDirectiveTextsOfSource.set(source, texts)
-  }
-  return texts
-}
-
-/**
- * `atom` with each run of spaces and tabs before a directive that a U+2028 or a
- * U+2029 cuts printed as one space, where the atom holds a text of
- * `cutDirectiveTextSlots`. Such a directive is not removed whole, so the run
- * stands inside the text, where every version draws it as one space, unless a
- * declared `white-space` shows it (docs/compatibility.md, Directives that hold a
- * line break or a semicolon).
- */
-function spaceCutDirectiveGaps(source: Source, atom: Atom): Atom {
-  const gaps = cutDirectiveGapEdits(source, [atom.start, atom.end])
-  if (gaps.length === 0 || (atom.doc !== undefined && atom.edits === undefined))
-    return atom
-  const texts = findCutDirectiveTexts(source)
-  const text = texts.at(findFirstIndex(texts, ([, to]) => to > atom.start))
-  if (
-    text === undefined ||
-    text[0] >= atom.end ||
-    isReachedByWhiteSpace(source, ...text)
-  )
-    return atom
-  const edits = atom.edits ?? []
-  const added = editsBesides(edits, gaps)
-  if (added.length === 0) return atom
-  const all = [...edits, ...added].sort((a, b) => a.range[0] - b.range[0])
-  return {
-    ...atom,
-    doc: printWithEdits(source, [atom.start, atom.end], all),
-    edits: all,
-  }
-}
-
-/** The atoms that a text covers, with the runs of that text printed as one. */
-function collapseWholeTexts(
   source: Source,
   atoms: readonly Atom[],
 ): readonly Atom[] {

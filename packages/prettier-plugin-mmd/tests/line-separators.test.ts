@@ -48327,36 +48327,6 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
       "venn-beta\n  title T %%{init: {}}\u2028x\n  set A\n",
     ],
     [
-      "c4 accTitle: two spaces before a directive that a U+2028 cuts, with white-space declared",
-      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\naccTitle: A  B  %%{init: {\u2028}}%%\nPerson(a, "b")\n',
-      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\n  accTitle: A  B  %%{init: {\u2028}}%%\n  Person(a, "b")\n',
-    ],
-    [
-      "c4 accDescr: two spaces before a directive that a U+2028 cuts, with white-space declared",
-      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\naccDescr: A  B  %%{init: {\u2028}}%%\nPerson(a, "b")\n',
-      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\n  accDescr: A  B %%{init: {\u2028}}%%\n  Person(a, "b")\n',
-    ],
-    [
-      "sequence details: two spaces before a directive that a U+2028 cuts stay",
-      "sequenceDiagram\nparticipant A\ndetails A: x  %%{init: {\u2028}}%%\n",
-      "sequenceDiagram\n  participant A\n  details A: x  %%{init: {\u2028}}%%\n",
-    ],
-    [
-      "sequence link: two spaces before a directive that a U+2028 cuts stay",
-      "sequenceDiagram\nparticipant A\nlink A: Docs @ https://example.test/x  %%{init: {\u2028}}%%\n",
-      "sequenceDiagram\n  participant A\n  link A: Docs @ https://example.test/x  %%{init: {\u2028}}%%\n",
-    ],
-    [
-      "sequence links: two spaces before a directive that a U+2028 cuts stay",
-      'sequenceDiagram\nparticipant A\nlinks A: {"a  b": "u"}  %%{init: {\u2028}}%%\n',
-      'sequenceDiagram\n  participant A\n  links A: {"a  b": "u"}  %%{init: {\u2028}}%%\n',
-    ],
-    [
-      "sequence message: two tabs before a directive that a U+2028 cuts stay",
-      "sequenceDiagram\nA->>B: x\t\t%%{init: {\u2028}}%%\n",
-      "sequenceDiagram\n  A ->> B: x\t\t%%{init: {\u2028}}%%\n",
-    ],
-    [
       "c4 title: a directive that a U+2028 cuts, with three spaces after it",
       'C4Context\ntitle T  %%{init: {\u2028}}   \nPerson(a, "b")\n',
       'C4Context\n  title T %%{init: {\u2028}}\n  Person(a, "b")\n',
@@ -54429,7 +54399,8 @@ describe("a directive that holds a U+2028 or U+2029 and that a closing follows e
  * accessibility line, an ishikawa node, a treeView node) print the line as the
  * same line with a directive that holds none in its place, so that the second
  * formatting prints what the first did (docs/compatibility.md, Directives that
- * hold a line break or a semicolon).
+ * hold a line break or a semicolon). One that a U+2028 cuts leaves text after
+ * it, and the line keeps the run before it.
  */
 describe("a closed directive that holds a U+2028 or U+2029 ends a line that the line-end rules read", () => {
   it.each([
@@ -54521,15 +54492,13 @@ describe("a closed directive that holds a U+2028 or U+2029 ends a line that the 
       "usecase-beta\naccTitle: T  %%{init: {\u2028}}%%  \nactor a\n",
       "usecase-beta\n  accTitle: T  %%{init: {\u2028}}%%\n  actor a\n",
     ],
+    [
+      "ishikawa root node: two spaces before a directive that a U+2028 cuts, two spaces after it",
+      "ishikawa\nR  %%{init: {\u2028}}%%  \n  A\n",
+      "ishikawa\n  R  %%{init: {\u2028}}%%\n    A\n",
+    ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
-  })
-
-  it("ishikawa root node: one space before a directive that a U+2028 cuts, where two spaces follow it", async () => {
-    await expectKept(
-      "ishikawa\nR  %%{init: {\u2028}}%%  \n  A\n",
-      "ishikawa\n  R %%{init: {\u2028}}%%\n    A\n",
-    )
   })
 })
 

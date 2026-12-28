@@ -1777,6 +1777,7 @@ title Topic words
 を参照してください。
 `accTitle:` の値の中の連なりも空白 1 つにしますが、
 単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
 
 [fixture: treemap/accessibility-lines/acc-title-single-tab-kept]
 

@@ -2185,6 +2185,7 @@ architecture-beta
 `accDescr` と `accTitle` の値の中の空白とタブの連なりは、
 空白 1 つにして印字しますが、
 `accTitle` の単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
 
 [fixture: architecture/accessibility-lines/acc-title-single-tab-kept] [fixture:
 architecture/accessibility-lines/acc-title-declared-white-space-runs-collapsed]
