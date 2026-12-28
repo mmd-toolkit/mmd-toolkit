@@ -128,8 +128,8 @@ A U+2028 or U+2029 before the `{` of a body is no part of the name or the class
 before it, and mermaid.js reads it as a space there, so it is printed as that
 space, as
 [section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
-whitespace character between two units. It stays where a directive stands in the
-gap (see [Line separators](./sequence.md#line-separators)).
+whitespace character between two units. It stays where a directive or a comment
+stands in the gap (see [Line separators](./sequence.md#line-separators)).
 
 [test: U+2028 before the brace of a requirement body] [test: U+2029 between
 spaces before the brace of an element body] [test: U+2028 before the brace of a
