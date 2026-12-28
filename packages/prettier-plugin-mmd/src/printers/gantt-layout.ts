@@ -26,6 +26,7 @@ import {
   lineStartOf,
   spansKeptBreaks,
 } from "./kept-lines.ts"
+import { trimBlanks } from "./padded-text.ts"
 import {
   accessibilityRules,
   findCallRangeWithTrivia,
@@ -302,7 +303,8 @@ export function layoutGanttStatement(
     text === null ? null : [text.range[0], Math.min(text.range[1], textEnd)],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
     undefined,
-    statement.type !== "GanttDateFormatStatement",
+    statement.type !== "GanttDateFormatStatement" &&
+      statement.type !== "GanttTodayMarkerStatement",
   )
   // A statement that follows a date format or an axis format on its line moves
   // to a line of its own; what follows a title stays on its line.
@@ -345,7 +347,10 @@ export function layoutGanttStatement(
  * two sections, and not once they are printed alike. A tick interval is
  * matched against its whole text, so a space before it turns the ticks into
  * the default ones. A date format of `D` has another axis than the same text
- * with whitespace around it (ganttRenderer.ts, `makeGrid`).
+ * with whitespace around it (ganttRenderer.ts, `makeGrid`), and a today marker
+ * of `off` with whitespace around it draws the line of today. Another value of
+ * a today marker is a style, which is applied the same without that
+ * whitespace.
  */
 function textAfterKeyword(
   source: Source,
@@ -357,6 +362,10 @@ function textAfterKeyword(
       return statement.value
     case "GanttDateFormatStatement":
       return textRead(source, ...statement.value.range).trim() === "D"
+        ? null
+        : statement.value
+    case "GanttTodayMarkerStatement":
+      return trimBlanks(textRead(source, ...statement.value.range)) === "off"
         ? null
         : statement.value
     default:

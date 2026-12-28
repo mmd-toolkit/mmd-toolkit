@@ -908,11 +908,23 @@ gantt/settings/date-format-directive-before-value-kept]
 
 The value `off` of `todayMarker` is printed as written, the whitespace at its
 ends included: `todayMarker off` followed by two spaces is another marker, which
-draws the line of today. A value of `todayMarker` other than `off` is printed as
-written too.
+draws the line of today. Another value of `todayMarker` is the style of the
+line, which mermaid.js applies the same with or without the spaces and tabs at
+its ends, so they are left out, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space after
+the keyword and nothing at the end of a line. A value of spaces and tabs only
+stays as written.
 
 [fixture: settings/trailing-whitespace-by-setting] [fixture:
-settings/today-marker-other-value-trailing-kept]
+settings/today-marker-other-value-blanks-dropped] [fixture:
+settings/today-marker-blank-value-kept] [fixture:
+settings/today-marker-unclosed-directive] [fixture:
+settings/today-marker-value-on-next-line] [fixture:
+settings/today-marker-before-comment-line] [fixture:
+settings/today-marker-at-end-of-text] [fixture:
+settings/today-marker-tab-before-value] [fixture:
+settings/today-marker-declared-white-space] [test: U+00A0 after the off of a
+today marker] [fixture: settings/today-marker-blank-value-directive-kept]
 
 The value of `todayMarker` holds `#`, and every value holds `%%`, as characters
 of the text; the value of `todayMarker` ends at a `;`, and the value of
@@ -921,9 +933,8 @@ of the text; the value of `todayMarker` ends at a `;`, and the value of
 
 [fixture: settings/hash-semicolon-percent-in-values]
 
-Only the one whitespace character that separates the keyword from its value is
-formatted: one space stands there, whatever it was written, a tab or a line
-feed.
+The one whitespace character that separates the keyword from its value is one
+space, whatever it was written, a tab or a line feed.
 
 [fixture: settings/one-space-after-keyword] [fixture:
 settings/value-on-next-line]
@@ -2378,26 +2389,24 @@ without the directive, and the directive has a space on each side where the gap
 has a space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
 standalone directive line inside a block one level deeper than the line that
 opens it, as Prettier prints the lines inside a block. On a line other than a
-`section`, a `todayMarker`, or a `tickInterval` line, a directive after the last
-unit of the line is printed with one space before it, also where it touches that
-unit, and the spaces and tabs after the last directive are left out:
-`weekday monday   %%{x}%%  ` is printed `weekday monday %%{x}%%`, and
-`axisFormat %d%%{x}%%` is printed `axisFormat %d %%{x}%%`. A directive is a mark
-of the kind of a block comment, and Prettier prints a block comment that follows
-something on its line with one space before it and with nothing after the last
-one at the end of the line (`x = 1;   /* c */   ` is printed `x = 1; /* c */`),
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form. A
-`section` line, a `tickInterval` line, and a `todayMarker off` line keep the
-spaces and tabs before and after their directives as written:
-`section S   %%{x}%%  ` stays, since a section whose name ends with a space is
-drawn apart from a section of the same name without it, `tickInterval 1week`
-with a space after it draws the default ticks, and `todayMarker off` with a
-space after it draws the line of today (see
+`section`, a `todayMarker off`, a blank `todayMarker`, or a `tickInterval` line,
+a directive after the last unit of the line is printed with one space before it,
+also where it touches that unit, and the spaces and tabs after the last
+directive are left out: `weekday monday   %%{x}%%  ` is printed
+`weekday monday %%{x}%%`, and `axisFormat %d%%{x}%%` is printed
+`axisFormat %d %%{x}%%`. A directive is a mark of the kind of a block comment,
+and Prettier prints a block comment that follows something on its line with one
+space before it and with nothing after the last one at the end of the line
+(`x = 1;   /* c */   ` is printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form. A
+`section` line, a `tickInterval` line, and a `todayMarker` line whose value is
+`off` or blank keep the spaces and tabs before and after their directives as
+written: `section S   %%{x}%%  ` stays, since a section whose name ends with a
+space is drawn apart from a section of the same name without it,
+`tickInterval 1week` with a space after it draws the default ticks, and
+`todayMarker off` with a space after it draws the line of today (see
 [Titles and sections](#titles-and-sections) and [Settings](#settings)). A
-`todayMarker` line with another value keeps them too. Where a directive touches
-the value of such a `todayMarker` line with nothing after it, one space is
-printed before it. A keyword with no text on its line takes the next line after
-the directive, where
+keyword with no text on its line takes the next line after the directive, where
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
 does not keep the line break. `D` of `dateFormat` keeps a touching directive
 touching (see
@@ -2411,7 +2420,7 @@ directives/keyword-before-next-line-joined]
 directives/line-end-section-run-kept] [fixture:
 directives/line-end-tick-interval-run-kept] [fixture:
 directives/line-end-today-marker-run-kept] [fixture:
-directives/line-end-today-marker-other-value-run-kept]
+directives/line-end-today-marker-other-value-run-dropped]
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:

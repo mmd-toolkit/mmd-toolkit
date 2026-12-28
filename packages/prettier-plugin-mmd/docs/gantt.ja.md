@@ -940,10 +940,23 @@ U+2028 か U+2029 がディレクティブから残す `}}%%` の前の連なり
 
 `todayMarker` の値 `off` は、両端の空白も含めて書かれたまま印字します。
 末尾に空白 2 つがある `todayMarker off` は別のマーカーで、今日の線を描きます。
-`off` 以外の `todayMarker` の値も、書かれたまま印字します。
+ほかの `todayMarker` の値は線のスタイルです。
+mermaid.js は両端の空白とタブがあってもなくても同じに適用するので、除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーワードの後に空白 1 つを置き、行の終わりには何も置かないからです。
+空白とタブだけの値は、書かれたままです。
 
 [fixture: settings/trailing-whitespace-by-setting]
-[fixture: settings/today-marker-other-value-trailing-kept]
+[fixture: settings/today-marker-other-value-blanks-dropped]
+[fixture: settings/today-marker-blank-value-kept]
+[fixture: settings/today-marker-unclosed-directive]
+[fixture: settings/today-marker-value-on-next-line]
+[fixture: settings/today-marker-before-comment-line]
+[fixture: settings/today-marker-at-end-of-text]
+[fixture: settings/today-marker-tab-before-value]
+[fixture: settings/today-marker-declared-white-space]
+[test: U+00A0 after the off of a today marker]
+[fixture: settings/today-marker-blank-value-directive-kept]
 
 `todayMarker` の値は `#` を含み、どの値も `%%` をテキストの文字として含みます。
 `todayMarker` の値は `;` で終わり、`dateFormat`、`axisFormat`、
@@ -952,8 +965,8 @@ U+2028 か U+2029 がディレクティブから残す `}}%%` の前の連なり
 
 [fixture: settings/hash-semicolon-percent-in-values]
 
-整形するのは、キーワードと値を区切る空白 1 文字だけです。
-そこには、タブや改行で書かれていても、空白 1 つを置きます。
+キーワードと値を区切る空白 1 文字は、タブや改行で書かれていても、
+空白 1 つにします。
 
 [fixture: settings/one-space-after-keyword]
 [fixture: settings/value-on-next-line]
@@ -2476,9 +2489,10 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、[flowchart](./flowchart.ja.md#ディレクティブ) と同じく、
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
-`section`、`todayMarker`、`tickInterval` の行以外では、
-行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
-前に空白 1 つを置いて印字し、最後のディレクティブの後の空白とタブは除きます。
+`section`、`todayMarker off`、空白とタブだけの `todayMarker`、
+`tickInterval` の行以外では、行の最後の単位の後ろのディレクティブは、
+その単位に接している場合も、前に空白 1 つを置いて印字し、
+最後のディレクティブの後の空白とタブは除きます。
 `weekday monday   %%{x}%%  ` は `weekday monday %%{x}%%` と、
 `axisFormat %d%%{x}%%` は `axisFormat %d %%{x}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
@@ -2487,7 +2501,8 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
 `x = 1; /* c */` と印字します）。
 そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その形を与えます。
-`section` の行、`tickInterval` の行、`todayMarker off` の行は、
+`section` の行、`tickInterval` の行、
+値が `off` か空白とタブだけの `todayMarker` の行は、
 ディレクティブの前後の空白とタブを書かれたまま残します。
 `section S   %%{x}%%  ` はそのままです。
 名前が空白で終わるセクションは、空白のない同じ名前のセクションとは別に描かれ、
@@ -2495,9 +2510,6 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 空白が付いた `todayMarker off` は今日の線を描くからです。
 詳しくは[タイトルとセクション](#タイトルとセクション)と、
 [設定](#設定)を参照してください。
-`off` 以外の値の `todayMarker` の行も、同じく書かれたまま残します。
-その行の値にディレクティブが接し、後ろに何もないときは、
-前に空白 1 つを置きます。
 行にテキストのないキーワードは、
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 が改行を残さないかぎり、ディレクティブの後に次の行をつなぎます。
@@ -2514,7 +2526,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: directives/line-end-section-run-kept]
 [fixture: directives/line-end-tick-interval-run-kept]
 [fixture: directives/line-end-today-marker-run-kept]
-[fixture: directives/line-end-today-marker-other-value-run-kept]
+[fixture: directives/line-end-today-marker-other-value-run-dropped]
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]

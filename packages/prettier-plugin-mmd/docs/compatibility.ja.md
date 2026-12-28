@@ -9604,8 +9604,8 @@ timeline は同じ名前のセクションのイベントを集めます。
 [fixture: journey/titles-and-sections/section-padding-kept]
 [fixture: timeline/titles-and-sections/section-padding-kept]
 
-Gantt 図の 3 つの設定は、値の前後に空白があると描かれる図が変わるので、
-書かれたままにします。
+Gantt 図の 3 つの設定は、値の前後に空白があると描かれる図が変わり、
+そのように変わる値は書かれたままにします。
 目盛りの間隔は、指定された間隔と値全体を照合するので、
 `1day` の前か後に空白があると目盛りが既定のものになります。
 （[`makeGrid`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttRenderer.js#L665-L668)）。
@@ -9615,6 +9615,12 @@ Gantt 図の 3 つの設定は、値の前後に空白があると描かれる�
 （[`draw`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttRenderer.js#L861-L878)）。
 そのため、`todayMarker off` の後に空白が 2 つあると、
 チャートに今日が含まれる場合に線を描き、画素が異なります。
+両端の空白とタブを除いて `off` でも空でもない今日のマーカーの値は、
+線のスタイルです。
+両端の空白とタブがあってもなくても同じに適用されるので、除きます。
+値は文字として描かれないため、`white-space` を宣言する図でも同じです。
+10.9.8、11.7.0、11.17.2、12.0.0、12.3.0（12.x は dagre も）は、
+`todayMarker stroke:#0f0` の両端の空白があってもなくても、同じ SVG を出します。
 
 [fixture: gantt/settings/format-padding-kept-where-drawn-differently]
 [fixture: gantt/settings/trailing-whitespace-by-setting]
@@ -9805,13 +9811,14 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字し、
 書かれたテキストの Db から各テキストの両端の空白を戻して比べます。
 `tests/keyword-text-margins.ts` の関数、
 `keywordTextDbForFormattingComparison` を使います。
-タイトル、日付書式、軸の書式が、書かれたものと、
-両端の空白とタブだけが違うときは、書かれた方を採ります。
+タイトルと軸の書式が、書かれたものと、両端の空白とタブだけが違うときは、
+書かれた方を採ります。
+空白とタブを除いて `D` でも空でもない日付書式と、
+`off` でも空でもない今日のマーカーも同じです。
 C4 図のタイトルと説明も同じです。
 timeline の event、state の説明、Gantt 図のタスクの名前は、
 末尾の空白とタブだけが違うときに、書かれた方を採ります。
-ほかの違いは、セクション名、目盛りの間隔、今日のマーカーの違いも含めて、
-失敗とします。
+ほかの違いは、セクション名と目盛りの間隔の違いも含めて、失敗とします。
 固定している mermaid.js の版を上げるときは、
 それぞれの種類の両方のテキストを描き直し、SVG と画素を比べてから、
 例外を残します。
@@ -18553,7 +18560,7 @@ Wardley の図では、修飾名の `.`、packet の欄の `+`、
 subgraph を開く行の後ろのディレクティブは、表のとおり、
 subgraph の id と題の `]` には接したままにし、
 複数の語の名前の後ろでは空白を取ります。
-イベントのない期間と `todayMarker` の行の終わりで、
+イベントのない期間と、値が `off` か空白だけの `todayMarker` の行の終わりで、
 ディレクティブの後ろに空白かタブが続く場合、それらはその行のもので、
 ディレクティブの前の隙間も書かれたままにします。
 
@@ -18582,7 +18589,7 @@ subgraph の id と題の `]` には接したままにし、
 [fixture: timeline/directives/line-end-spaced-directives-touching-spaced]
 [fixture: gantt/directives/axis-format-spaced-directives-touching-spaced]
 [fixture: timeline/directives/line-end-period-blanks-kept]
-[fixture: gantt/directives/line-end-today-marker-other-value-run-kept]
+[fixture: gantt/directives/line-end-today-marker-other-value-run-dropped]
 [fixture: architecture/hidden-boundaries/suffix-space]
 [fixture: architecture/global-directives/line-end-directive-spaced]
 [fixture: architecture/global-directives/line-end-directive-touching-kept]
@@ -19381,7 +19388,9 @@ mermaid.js がほかのセクション名と比べる名前の一部です。
 名前は書かれたままです（詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-整形ツールは `todayMarker style:#x; ` の末尾の空白も残します。
+整形ツールは `todayMarker style:#x; ` の末尾の空白を除きます。
+両端の空白とタブを除いて `off` でも空でもない `todayMarker`
+の値の末尾と同じです。
 行の規則が無視しない `;` はテキストの一部で、その位置に残ります。
 同じ行でその後ろに何があっても、テキストの中の連なりの扱いは変わりません。
 pie 図のタイトル `a   b;  c` の後ろに `%%{x}%%` と空白 2 つがあるときは、
@@ -22094,10 +22103,12 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
 [タイトルとセクション](./gantt.ja.md#タイトルとセクション)、
 [リスト](./gantt.ja.md#リスト)を参照してください。
 
-- `tickInterval`、`todayMarker`、`section` の値の両端の空白。
+- `tickInterval`、`section`、`todayMarker off` の値の両端の空白。
   Db が持ち、図にも描かれるので、空白 2 つの `tickInterval  1week` は、
   目盛りが既定のものになり、`section  A` は `section A` とは別のセクションです。
-  `dateFormat`、`axisFormat`、`title` の両端の空白とタブは、
+  `dateFormat` の値の両端の空白とタブは除き、`todayMarker` の値の両端も、
+  除いた値が `off` でも空でもなければ除きます。
+  `axisFormat` と `title` の両端の空白とタブは、
   宣言された `white-space` がそのテキストに届く図のほかでは除きます。
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、キーワードと、
   それが取るものとの間の空白とタブを、空白 1 つにします。
