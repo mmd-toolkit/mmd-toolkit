@@ -15,16 +15,14 @@ import {
 } from "./timeline-layout.ts"
 
 /** The timeline as a diagram that a `section` groups, but for its statements. */
-const timelineDiagram: Omit<
-  SectionedDiagram<TimelineStatement>,
-  "layoutStatement"
-> = {
+const timelineDiagram: SectionedDiagram<TimelineStatement> = {
   name: "timeline",
   statementsOf: (node) => (node.type === "TimelineDiagram" ? node.body : null),
   isSection: (statement) => statement.type === "TimelineSectionStatement",
   keptLines: findTimelineKeptLines,
   printedEnd: (_source, statement) => statement.range[1],
   layoutHeader: layoutTimelineHeader,
+  layoutStatement: layoutTimelineStatement,
   readsCommentsByWhitespaceBefore: false,
   // A directive on the line of the period is printed after a space, so the
   // word is no longer bare in the printed text, unless the line is one that
@@ -49,10 +47,5 @@ export function printTimeline(
   _print: (path: AstPath<MermaidAst>) => Doc,
   source: Source,
 ): Doc {
-  return printSectionedDiagram(
-    { ...timelineDiagram, layoutStatement: layoutTimelineStatement },
-    path,
-    options,
-    source,
-  )
+  return printSectionedDiagram(timelineDiagram, path, options, source)
 }

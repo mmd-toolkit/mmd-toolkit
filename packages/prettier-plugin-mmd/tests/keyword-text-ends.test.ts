@@ -3022,9 +3022,9 @@ describe("the accDescription of a C4 diagram with a comment or a directive", () 
 
 /**
  * The spaces and tabs before the first colon of a task of a user journey are
- * left out; a task with another whitespace character among them stays as
- * written (docs/compatibility.md, Texts after a keyword that are drawn the
- * same).
+ * left out. Where another whitespace character stands among them, it is kept,
+ * and each run of spaces and tabs beside it is one space (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
  */
 const journeyTaskColonExamples: readonly (readonly [string, string, string])[] =
   [

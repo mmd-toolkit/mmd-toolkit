@@ -353,8 +353,9 @@ function textStatementRules(
  * next `:`; where a text has none, one space is added, except after the word
  * `title` (`title : x` is a title with the text `: x`) and on a line that is
  * kept up to a later colon. The text of an event stands after one space, whatever
- * whitespace character was the separator after the `:` (docs/timeline.md,
- * Periods and events).
+ * whitespace character was the separator after the `:`, except before a later
+ * colon that the author lined up, where the line stays as written
+ * (docs/timeline.md, Periods and events).
  *
  * The separator may be a line break, with the text on the next line: that
  * line break is whitespace to the lexer, and the text moves to the line of

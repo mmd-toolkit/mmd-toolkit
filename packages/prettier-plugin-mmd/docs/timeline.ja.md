@@ -401,29 +401,41 @@ Prettier は空白を 1
 宣言された `white-space` が届くテキストも、同じです。
 どちらも、`:` の前の空白 1 つは足します。
 `;` が行の終わりを決めるために書かれたまま印字する行のテキストも、同じです。
-書かれた形で別の行の `:` と同じ列に立ち、
-どちらかの前に空白が 2 つ以上ある `:` は、書き手がそろえたものです。
-その行は、そういう最後の `:` までを書かれたまま印字します。
-字下げは、プリンターが与えるものです。
-列を分け合う行は 2 種類です。
-1 つの section の period の最初の行どうしは、列を period の始まりから数えます。
-1 つの period の行どうしは、行の最初の `:` から数えます。
-行の先頭の `:` はプリンターが置くので、列を分け合いません。
+書き手がコロンを列にそろえることがあり、そうした列は残します。
+
+`:` は、行をプリンターの字下げで置き、
+テキストを書かれたままとしたときの列で比べます。
+同じ列に 2 つ以上の `:` があり、そのどれかの前に空白が 2 つ以上書かれていれば、
+そろえたものです。
+その行は、どの period や section のものでもよく、
+period の最初の行と続きの行も区別しません。
+行の先頭の `:` はプリンターが置くので、どの列にも立ちません。
 全角の文字は 2 列です。
 2 つの行の間には、コメント行、空行、
 その列に `:` がない行があってもかまいません。
 書かれたまま印字する行も数えます。
-まとまりの中の `:` の前にタブがあるときは、幅をエディタが決めるので、
-そのまとまりの `:` はすべてそろえたものとして扱います。
-見出しの行のキーワードの後ろに `:` があるときも同じです。
-そこでの列は、ほかの行の字下げによって変わるからです。
+
+そろえた `:` がある行は、そういう最後の `:` までを、
+字下げの後ろに書かれたまま印字します。
+それが period の最初の `:` の下に置く後の行なら、period の最初の行も、
+その `:` まで書かれたまま印字します。
+印字した後も、列が同じ所になるようにするためです。
+
+`:` の前にタブがあると、幅をエディタが決めるので、列が分かりません。
+その `:` はそろえたものとして扱います。
+前に空白が 2 つ以上あるほかの `:` も、その列に立つ可能性があるので、
+同じように扱います。
+見出しの行のキーワードの後ろの `:` も、そろえたものとして扱います。
+その行は、方向を読まない版のために書かれたまま残すからです。
 event のテキストで始まる行は、テキストが `:` の行へ移るので、
 列を分け合いません。
+
 ほかの `:` の前の空白は 1 つです。
 これは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 詳しくは、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
+
 event の `:` に区切り文字だけが続く形は、mermaid.js が拒否します。
 空白かタブだけの event も、それらを除くとこの形になるので、そのまま残します。
 末尾に空白のないテキストの後の `:` には、その前に空白を 1 つ足します。
@@ -503,7 +515,14 @@ periods-and-events/colon-column-tab-inside-a-text]
 [test:
 timeline: a column of colons is kept where lines end with CR] [fixture:
 periods-and-events/colon-column-of-a-statement-kept-whole] [fixture:
-periods-and-events/colon-column-of-another-section-not-shared]
+periods-and-events/colon-column-across-sections-kept]
+[fixture: periods-and-events/colon-column-at-another-indentation-not-shared]
+[fixture: periods-and-events/colon-column-across-periods-kept]
+[fixture: periods-and-events/colon-column-keeps-the-first-line]
+[fixture: periods-and-events/colon-column-tab-before-the-period-colon]
+[fixture: periods-and-events/colon-column-after-a-section-on-its-line]
+[fixture: periods-and-events/colon-column-beside-a-tab-not-counted]
+[fixture: periods-and-events/colon-column-not-shared-under-a-directive]
 [fixture: periods-and-events/colon-column-after-a-text-without-a-space]
 [fixture:
 periods-and-events/colon-column-after-an-empty-text] [fixture:
@@ -527,8 +546,10 @@ event のテキストは、`:` の後ろに空白 1 つを置いて続けます�
 区切りは、書かれた文字が何であっても空白にします。
 `title` と `section` の後ろ（[title と section](#title-と-section)）と同じで、
 区切りの形を 1 つにするためです。
+そろえた後ろの `:` より前の区切り文字は、行の残りと一緒に書かれたまま残します。
 
-[fixture: periods-and-events/separator-tab]
+[fixture: periods-and-events/separator-tab] [fixture:
+periods-and-events/colon-column-separator-kept]
 
 event は、書かれた行に残します。
 period の行にある event はその行に、後ろの行に書かれた event や、
@@ -2515,7 +2536,8 @@ JavaScript のどのパーサーでも空白 1 つに印字します（スタイ
 
 U+00A0、U+3000、U+FEFF は、字句解析器にとって空白です。
 `title` の後ろや event の `:` の後ろのように、規則が空白 1 文字を読む所では、
-その代わりに空白を印字します。
+列のために書かれたまま残す行の部分の外なら（詳しくは
+[period と event](#period-と-event)）、その代わりに空白を印字します。
 字句解析器は、event の `:` の後ろの区切りを 1 文字だけ読み、
 event のテキストには入れないので、ASCII の空白に置き換えても Db は変わりません。
 Prettier は、この種類の `:` の後ろに空白 1 つを置き、

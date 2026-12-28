@@ -10651,6 +10651,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
   [fixture: pie/directives-and-semicolons/global-value]
   [test: a run beside U+2028 in the name of a task of a user journey]
+  [test: a run beside U+2029 in the name of a task of a user journey]
+  [test: a run beside U+2028 in a period of a timeline]
+  [test: a run beside U+2029 in a period of a timeline]
+  [test: a run beside U+2028 in an event of a timeline]
+  [test: a run beside U+2029 in an event of a timeline]
   [test: runs beside the `@` of a link with a U+2028 in its URL]
   [test: runs beside the `@` of a link with a U+2029 in its URL]
   [test: runs outside the strings of a links statement with a U+2028 in a string]

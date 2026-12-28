@@ -1,65 +1,72 @@
-import { util } from "prettier"
-
 /** The `:` of an event, as the columns of the colons see it. */
 export interface TimelineColon {
   readonly offset: number
   /** Where what its line holds starts: the colon is kept from there on. */
   readonly textStart: number
-  /** The columns it can share, each with the text that is counted. */
-  readonly places: readonly TimelinePlace[]
+  readonly lineStart: number
+  /**
+   * The first colon of the period, under which its line stands: its offset and
+   * where the text of its line starts; null on the first line of a statement.
+   */
+  readonly anchor: {
+    readonly colon: number
+    readonly textStart: number
+  } | null
+  /**
+   * The column it stands in where its line has the indentation that the printer
+   * gives it and its text as written; null for the colon that starts its line,
+   * which the printer places.
+   */
+  readonly column: number | null
+  /**
+   * Whether the column is not known: a tab stands before the colon, whose width
+   * depends on the editor.
+   */
+  readonly unmeasured: boolean
+  /**
+   * Whether it is on the line of the header, which stays as written since a
+   * version that reads no direction draws it as a text.
+   */
+  readonly onHeaderLine: boolean
   /** The blanks written before it. */
   readonly blanks: number
 }
 
-/** A column in a group of lines whose colons can be lined up. */
-export interface TimelinePlace {
-  /**
-   * The group: the lines of the periods of one section, counted from the
-   * period, or the lines of one period, counted from its first colon.
-   */
-  readonly group: string
-  /** The text of the line from where the group counts to the colon. */
-  readonly before: string
-  /**
-   * Whether `before` does not say where the colon stands beside the others:
-   * it is on the line of the header, after the keyword.
-   */
-  readonly onHeaderLine?: boolean
-}
-
 /**
- * The colons that the author lined up, by their offset: those that stand, as
- * written, in the column of a colon of another line of their group, where more
- * than one blank is written before one of the two. Lines between the two do not
- * matter. Every colon of a group counts as lined up where a tab stands before
- * one of them, whose width depends on the editor, and where one stands on the
- * line of the header, after the keyword (docs/timeline.md, Periods and
- * events).
+ * The colons that the author lined up, by their offset: those that stand in a
+ * column where the colon of another line stands too, and before one of the
+ * colons of that column more than one blank is written. A colon whose column is
+ * not known counts as lined up, and then so does every colon with more than one
+ * blank before it, since it may stand in its column. A colon on the line of the
+ * header counts as lined up too (docs/timeline.md, Periods and events).
  */
 export function findAlignedColons(
   colons: readonly TimelineColon[],
 ): ReadonlySet<number> {
-  /** The groups whose columns the text does not say. */
-  const unmeasured = new Set<string>()
-  /** The colons of each column of each group. */
-  const columns = new Map<string, TimelineColon[]>()
-  for (const colon of colons) {
-    for (const { group, before, onHeaderLine } of colon.places) {
-      if (onHeaderLine === true || before.includes("\t")) unmeasured.add(group)
-      const key = `${group} ${util.getStringWidth(before)}`
-      const found = columns.get(key)
-      if (found === undefined) columns.set(key, [colon])
-      else found.push(colon)
-    }
+  /** The number of colons of each column, and whether one of them is padded. */
+  const columns = new Map<number, { count: number; padded: boolean }>()
+  let hasUnmeasured = false
+  for (const { column, unmeasured, blanks } of colons) {
+    if (unmeasured) hasUnmeasured = true
+    if (column === null || unmeasured) continue
+    const found = columns.get(column) ?? { count: 0, padded: false }
+    columns.set(column, {
+      count: found.count + 1,
+      padded: found.padded || blanks > 1,
+    })
   }
   const aligned = new Set<number>()
   for (const colon of colons) {
-    if (colon.places.some(({ group }) => unmeasured.has(group)))
-      aligned.add(colon.offset)
-  }
-  for (const column of columns.values()) {
-    if (column.length < 2 || !column.some(({ blanks }) => blanks > 1)) continue
-    for (const { offset } of column) aligned.add(offset)
+    const { offset, column, unmeasured, blanks } = colon
+    const found = column === null ? undefined : columns.get(column)
+    if (
+      unmeasured ||
+      colon.onHeaderLine ||
+      (hasUnmeasured && blanks > 1) ||
+      (found !== undefined && found.count > 1 && found.padded)
+    ) {
+      aligned.add(offset)
+    }
   }
   return aligned
 }

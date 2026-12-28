@@ -9091,6 +9091,31 @@ const timelineLineSeparatorExamples: readonly (readonly [
     "journey\n  A \u2028B: 5\n",
   ],
   [
+    "a run beside U+2029 in the name of a task of a user journey",
+    "journey\nA  \u2029B: 5\n",
+    "journey\n  A \u2029B: 5\n",
+  ],
+  [
+    "a run beside U+2028 in a period of a timeline",
+    "timeline\nA  \u2028B : e\n",
+    "timeline\n  A \u2028B : e\n",
+  ],
+  [
+    "a run beside U+2029 in a period of a timeline",
+    "timeline\nA  \u2029B : e\n",
+    "timeline\n  A \u2029B : e\n",
+  ],
+  [
+    "a run beside U+2028 in an event of a timeline",
+    "timeline\nA : e  \u2028f\n",
+    "timeline\n  A : e \u2028f\n",
+  ],
+  [
+    "a run beside U+2029 in an event of a timeline",
+    "timeline\nA : e  \u2029f\n",
+    "timeline\n  A : e \u2029f\n",
+  ],
+  [
     "U+2028 at the end of the last event of a line after one space of a run",
     "timeline\n2020 : e  \u2028  \n",
     "timeline\n  2020 : e \u2028\n",

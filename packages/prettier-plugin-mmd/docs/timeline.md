@@ -387,24 +387,35 @@ and between two words Prettier prints one space
 `a : e : f`. A text that holds a directive or a comment, and one that a declared
 `white-space` reaches, keeps its whitespace as written (the space before its
 colon is still added), and so does every text of a line that is printed as
-written because a `;` decides its end. A colon that stands, as written, in the
-column of a colon of another line, with more than one blank written before one
-of the two, is lined up by the author: its line is printed as written up to the
-last such colon, after the indentation that the printer gives it. Two kinds of
-lines share columns: the first lines of the periods of one section, where a
-column is counted from the start of the period, and the lines of one period,
-where it is counted from the first colon of the line, so that a colon that
-starts a line, which the printer places, shares none. A wide character is two
-columns. Comment lines, blank lines, and lines without a colon in the column may
-stand between the two lines, and a line that is printed as written counts. Every
-colon of such a group of lines is taken as lined up where a tab stands before
-one of them, since the editor decides how wide it is, and where one stands on
-the line of the header, after the keyword, since its column there depends on the
-indentation of the other lines. A line that starts with the text of an event,
-which moves to the line of its colon, shares no column. Everywhere else, one
-blank stands before a colon. It is a form decided under
+written because a `;` decides its end. The author can line colons up into a
+column, and such a column is kept.
+
+A colon is compared at the column where it stands when its line has the
+indentation that the printer gives it and its text stays as written. Where two
+or more colons stand in one column, and more than one blank is written before
+one of them, they are lined up. Their lines may be of any periods and sections,
+first lines of periods and later lines alike. A colon that starts its line,
+which the printer places, stands in no column. A wide character is two columns.
+Comment lines, blank lines, and lines without a colon in the column may stand
+between two lines, and a line that is printed as written counts.
+
+A line with a colon that is lined up is printed as written up to the last such
+colon, after its indentation. Where it is a later line of a period that stands
+under the period's first colon, the first line of the period is printed as
+written up to that colon too, so that the column is where it was once printed.
+
+Where a tab stands before a colon, the editor decides how wide it is, so the
+column of that colon is not known. It is taken as lined up, and so is every
+other colon that has more than one blank before it, since it may stand in that
+column. A colon on the line of the header, after the keyword, is taken as lined
+up too, since that line stays as written for the versions that read no
+direction. A line that starts with the text of an event, which moves to the line
+of its colon, shares no column.
+
+Everywhere else, one blank stands before a colon. It is a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+
 Without event text after the colon's separator, mermaid.js rejects the event, so
 an event consisting only of spaces or tabs keeps them. A colon that follows a
 text without whitespace at its end gets one space before it, as the examples in
@@ -475,7 +486,14 @@ periods-and-events/colon-column-tab-inside-a-text] [test: timeline: a line with
 a comment after U+2028 shares the column of its colon] [test: timeline: a column
 of colons is kept where lines end with CR] [fixture:
 periods-and-events/colon-column-of-a-statement-kept-whole] [fixture:
-periods-and-events/colon-column-of-another-section-not-shared] [fixture:
+periods-and-events/colon-column-across-sections-kept] [fixture:
+periods-and-events/colon-column-at-another-indentation-not-shared] [fixture:
+periods-and-events/colon-column-across-periods-kept] [fixture:
+periods-and-events/colon-column-keeps-the-first-line] [fixture:
+periods-and-events/colon-column-tab-before-the-period-colon] [fixture:
+periods-and-events/colon-column-after-a-section-on-its-line] [fixture:
+periods-and-events/colon-column-beside-a-tab-not-counted] [fixture:
+periods-and-events/colon-column-not-shared-under-a-directive] [fixture:
 periods-and-events/colon-column-after-a-text-without-a-space] [fixture:
 periods-and-events/colon-column-after-an-empty-text] [fixture:
 periods-and-events/colon-column-without-a-colon-left-of-it] [fixture:
@@ -498,9 +516,11 @@ the separator that the lexer reads after the colon, whatever it is, and it is
 not in the Db; the whitespace after it is the text. A space is written whatever
 the separator was, as after `title` and `section` (see
 [Titles and sections](#titles-and-sections)), so that the separator has one
-form.
+form. Before a later colon that is lined up, the separator stays as written with
+the rest of the line.
 
-[fixture: periods-and-events/separator-tab]
+[fixture: periods-and-events/separator-tab] [fixture:
+periods-and-events/colon-column-separator-kept]
 
 An event stays on the line on which it was written: events after the period on
 its line stay on that line, and an event written on a later line, or after a
@@ -2418,13 +2438,14 @@ comment]
 ### Whitespace characters
 
 U+00A0, U+3000, and U+FEFF are whitespace to the lexer. Where a rule reads one
-whitespace character, such as the separator after `title` or after the colon of
-an event, a space is printed in its place; between statements and before a
-statement they are dropped; in a text, and in the whitespace before the colon of
-a period, they are characters of the text and stay. The lexer reads exactly one
-separator character after an event colon without including it in the event text,
-so replacing it with an ASCII space leaves the Db unchanged. Prettier prints one
-space after this kind of colon, and
+whitespace character, outside a stretch of a line that is kept for a column (see
+[Periods and events](#periods-and-events)), such as the separator after `title`
+or after the colon of an event, a space is printed in its place; between
+statements and before a statement they are dropped; in a text, and in the
+whitespace before the colon of a period, they are characters of the text and
+stay. The lexer reads exactly one separator character after an event colon
+without including it in the event text, so replacing it with an ASCII space
+leaves the Db unchanged. Prettier prints one space after this kind of colon, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form where
 the separator is a space or a tab. The examples are written as strings, in which
 `\u00a0` is U+00A0, `\u3000` is U+3000, and `\ufeff` is U+FEFF.

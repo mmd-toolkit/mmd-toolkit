@@ -10547,15 +10547,19 @@ These stay as written:
   printed with one space there.
 
   [fixture: pie/directives-and-semicolons/global-value] [test: a run beside
-  U+2028 in the name of a task of a user journey] [test: runs beside the `@` of
-  a link with a U+2028 in its URL] [test: runs beside the `@` of a link with a
-  U+2029 in its URL] [test: runs outside the strings of a links statement with a
-  U+2028 in a string] [test: runs outside the strings of a properties statement
-  with a U+2029 in a string] [test: runs outside the strings of a links
-  statement with a U+2029 in a string] [test: runs outside the strings of a
-  properties statement with a U+2028 in a string] [test: runs inside the text of
-  a details statement with a U+2028 in it] [test: runs inside the text of a
-  details statement with a U+2029 in it]
+  U+2028 in the name of a task of a user journey] [test: a run beside U+2029 in
+  the name of a task of a user journey] [test: a run beside U+2028 in a period
+  of a timeline] [test: a run beside U+2029 in a period of a timeline] [test: a
+  run beside U+2028 in an event of a timeline] [test: a run beside U+2029 in an
+  event of a timeline] [test: runs beside the `@` of a link with a U+2028 in its
+  URL] [test: runs beside the `@` of a link with a U+2029 in its URL] [test:
+  runs outside the strings of a links statement with a U+2028 in a string]
+  [test: runs outside the strings of a properties statement with a U+2029 in a
+  string] [test: runs outside the strings of a links statement with a U+2029 in
+  a string] [test: runs outside the strings of a properties statement with a
+  U+2028 in a string] [test: runs inside the text of a details statement with a
+  U+2028 in it] [test: runs inside the text of a details statement with a U+2029
+  in it]
 
 - The name and the URL of a `link` of a sequence diagram, and the strings of the
   JSON of `links` and `properties`: a run of spaces and tabs inside one stays as
