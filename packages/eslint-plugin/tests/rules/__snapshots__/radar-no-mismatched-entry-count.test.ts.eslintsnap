@@ -7,8 +7,8 @@ Filename: radar-no-mismatched-entry-count-incorrect-1.mmd
 Code:
   1 | radar-beta
   2 |   axis A, B, C
-  3 |   curve sales{1, 2}
-    |         ^~~~~~~~~~~ [1]
+  3 |   curve sales {1, 2}
+    |         ^~~~~~~~~~~~ [1]
   4 |
 
 [1] mermaid.js does not draw curve `sales`: it has 2 values, but the diagram has 3 axes.

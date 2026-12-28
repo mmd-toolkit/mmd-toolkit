@@ -91,7 +91,7 @@ function printLine(
 function statementBlockRules(source: Source): BlockRules<QuadrantStatement> {
   return {
     kept: findQuadrantKeptLines(source),
-    printedEnd: findQuadrantPrintedEnd,
+    printedEnd: (statement) => findQuadrantPrintedEnd(source, statement),
     lineEndStatementOf: (statement) => statement,
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,

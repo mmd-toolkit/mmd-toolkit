@@ -2863,10 +2863,10 @@ Joining lines leaves the whitespace inside a value as it is, except for a run of
 spaces and tabs in the text of `accDescr`, which is printed as one space where
 no directive stands in the text (see [Labels](#labels)). A run inside the text
 of `accTitle` or of a note stays, including the two spaces of a note
-(`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The
-whitespace before the first line break of each gap is retained; joining regions
-keep the whole statement as written, apart from the part of a block's opening
-line up to its `{` where
+(`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The line
+that stays ends without spaces and tabs; joining regions keep the whole
+statement as written, apart from the part of a block's opening line up to its
+`{` where
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 formats it. No `;` separates statements in a class diagram, and the first line
 of a statement other than a direction statement holds only its keyword, so
@@ -2881,6 +2881,7 @@ next-line value with one space after that colon. A `;` inside the value remains
 part of it.
 
 [test: class: a block opening before a comment region] [fixture:
+multi-line-statements/comment-line-after-direction-trimmed] [fixture:
 multi-line-statements/semicolon-value-joined] [fixture:
 multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: multi-line-statements/comment-inside-kept] [fixture:
@@ -3025,11 +3026,38 @@ class/lex-direction-in-member-body]
 No line of the body of a namespace is a direction line, so a U+2028 or U+2029
 there is printed as in any other line.
 
+The statements of a namespace and the members of a class go to lines of their
+own after the `{`. A direction line that goes to such a line does not keep a
+U+2028 or U+2029 before the `{`. One that stays on the line of the `{` counts as
+on any other line (see [Line separators](./sequence.md#line-separators)). The
+first line of `namespace`, U+2028, and `N { class A["x direction LR"] }` is
+printed `namespace N {`, and in `class`, U+2028, and `A["x direction LR"] {` the
+U+2028 stays.
+
 [test: U+2028 before the bracket of a class label with a direction in a
 namespace body] [test: U+2028 before the bracket of a class label with a
 direction in a namespace body on one line] [test: U+2028 before the string of a
 note with a direction in a namespace body] [test: U+2028 before the label of a
-namespace with a direction in a namespace body]
+namespace with a direction in a namespace body] [test: U+2028 before the name of
+a namespace on a line that a semicolon keeps together with a direction] [test:
+U+2028 before the name of a namespace whose line holds a direction in its body]
+[test: U+2028 before the name of a labeled namespace whose line holds a
+direction in its body] [test: U+2028 before the name of a class whose line holds
+a direction in its members] [test: U+2028 before the name of a nested namespace
+whose line holds a direction in its body] [test: U+2028 before the bracket of a
+class label whose line holds a direction in its members] [test: U+2028 before
+the string of a class label whose line holds a direction in its members] [test:
+U+2028 before the closing bracket of a class label whose line holds a direction
+in its members] [test: U+2028 before the bracket of a namespace label whose line
+holds a direction in its body] [test: U+2028 before the string of a namespace
+label whose line holds a direction in its body] [test: U+2028 before the class
+mark of a class whose line holds a direction in its members] [test: U+2029
+before the name of a namespace whose line holds a direction in its body] [test:
+U+2028 before the name of a class with a direction in its label and in its
+members] [test: U+2028 before the name of a namespace with a direction in its
+label and in its body] [test: U+2028 before the bracket of a class label with a
+direction, before members with a direction] [test: U+2028 before the name of a
+class with a direction in a member after its brace on one line]
 
 A U+2028 or U+2029 before a mark can stay as written beside a `direction` line,
 as [Line separators](./sequence.md#line-separators) says.
@@ -3233,8 +3261,6 @@ spaces at the start of those lines change, as
   from the part of a block's opening line that
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
   formats;
-
-- the whitespace before the first line break of a gap containing trivia;
 
 - a backquoted name that is not closed, to the end of the text;
 

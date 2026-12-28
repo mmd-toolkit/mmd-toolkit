@@ -210,10 +210,17 @@ export function layoutBlockOpening(
   return alignBlockOpeningLine(
     source,
     {
-      atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-        gapKeepsLineBreak(source, keptBreaks, from, to),
+      atoms: keepFirstGapLineTails(
+        source,
+        atoms,
+        (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+        " ",
       ),
       rules,
+      // A U+2028 or U+2029 before the `{` is no part of the name or the
+      // class before it, and mermaid.js reads it as a space there
+      // (docs/requirement.md, Bodies and Class lists).
+      spacedSeparatorGaps: new Set([opening.range[0]]),
       outdented: new Set(),
       lineBreaks: "joined",
     },
@@ -271,8 +278,11 @@ export function layoutBodyItem(
     [],
   )
   return {
-    atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+    atoms: keepFirstGapLineTails(
+      source,
+      atoms,
+      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+      " ",
     ),
     rules: new Map<number, GapRule>([
       [colon.range[0], "none"],
@@ -355,8 +365,11 @@ export function layoutRequirementStatement(
     })),
   )
   return {
-    atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+    atoms: keepFirstGapLineTails(
+      source,
+      atoms,
+      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+      " ",
     ),
     rules: statementRules(source, statement, styles.length > 0),
     outdented: new Set(),

@@ -501,12 +501,13 @@ export interface BlockRules<Statement extends Positioned> {
    * mermaid.js removes the directive and the comment lines before it, and the
    * whitespace that the printer would put before the directive would be a
    * character that the lexer takes for the statement. After an empty line
-   * the whitespace is not read, but the printer does not tell the two apart.
+   * the whitespace is not read.
    * In a timeline, a period that is the word `title` or `section` alone is a
    * period because the line after it is empty; with whitespace before the
    * directive, the word is a title or a section of that whitespace
    * (diagrams/timeline.md, Trivia between units). Every line of only
-   * directives in the gap stands at the first column, which is one rule.
+   * directives before the first empty line of the gap stands at the first
+   * column.
    */
   readonly readsDirectiveLineWhitespaceAfter?: (statement: Statement) => boolean
   /**
@@ -1376,19 +1377,21 @@ export function printBlock<Statement extends Positioned>(
    * those on lines of their own as lines. `nextIndex` is the index of the
    * statement after the gap, or the number of statements for the last gap, and
    * `atFirstColumn` says whether the line that it starts stands at the first
-   * column (see `startsAtFirstColumnRightAfter`).
+   * column (see `startsAtFirstColumnRightAfter`). Returns whether the
+   * whitespace before a directive on the line after these is read (see
+   * `readsWhitespaceAfter`).
    */
   function addItemLines(
     gap: Gap,
     nextIndex: number,
     atFirstColumn: boolean,
     movesClosedDirectivesOff = false,
-  ): void {
+  ): boolean {
     const previous = statements[nextIndex - 1]
     blankLinePending =
       previous !== undefined && rules.blankAfterStatement?.(previous) === true
     const printedPrevious = printedBefore(nextIndex)
-    const readsWhitespace = readsWhitespaceAfter(printedPrevious)
+    let readsWhitespace = readsWhitespaceAfter(printedPrevious)
     const rejectsLineRightAfterIt = endsRejectingStatement(gap, nextIndex)
     // The line ends after what stands after the header or a statement on its
     // line, and after each line of only items.
@@ -1440,8 +1443,15 @@ export function printBlock<Statement extends Positioned>(
       (gap.trailingEndsWithComment || stretchEndsWithComment)
     stretchEndsWithComment = false
     let afterBareMarker = false
+    const readsFromTheStart = readsWhitespace
     for (const [index, line] of gap.lines.entries()) {
       const run = beforeLineBreak(line.run)
+      const blankBefore = hasBodyLines() && line.blankBefore
+      // After a printed empty line, nothing before a directive is read.
+      // mermaid.js removes a line that is printed as a comment line, with the
+      // empty lines before it.
+      if (line.printsCommentLine) readsWhitespace = readsFromTheStart
+      else if (blankBefore) readsWhitespace = false
       const unindented: boolean =
         rules.keepsDirectiveLinesUnindented &&
         afterBareMarker &&
@@ -1483,7 +1493,7 @@ export function printBlock<Statement extends Positioned>(
         ...(triviaBreakBefore(line.run.range[0]) === undefined
           ? {}
           : { writtenBreakBefore: triviaBreakBefore(line.run.range[0]) }),
-        blankBefore: hasBodyLines() && line.blankBefore,
+        blankBefore,
         endsWithWhitespace: run.endsWithWhitespace,
         ...itemLineFacts(line.run, line.printsCommentLine, line.directivesOnly),
         ...(breaksAfterTitle && readsWhitespace && line.directivesOnly
@@ -1498,6 +1508,7 @@ export function printBlock<Statement extends Positioned>(
     endsAfterBareMarker = afterBareMarker
     endsAfterTakingComment = keepsWhitespaceLines
     spaceLinePending = keepsWhitespaceLines && gap.whitespaceLineAfter
+    return readsWhitespace && !(gap.blankAfter && hasBodyLines())
   }
 
   /**
@@ -2383,9 +2394,14 @@ export function printBlock<Statement extends Positioned>(
       }),
       index,
     )
-    const gap = startsStretch
-      ? readBefore
-      : withDirectivesBetweenStatementsAsLine(readBefore)
+    // The directives stay with a stretch that keeps its line, but not where the
+    // stretch leaves the line of the header.
+    const leavesHeaderLine =
+      lines.length === 0 && rules.keepsOpeningLine === false
+    const gap =
+      startsStretch && !leavesHeaderLine
+        ? readBefore
+        : withDirectivesBetweenStatementsAsLine(readBefore)
     const atFirstColumn = startsAtFirstColumnRightAfter(
       gap,
       index,
@@ -2505,7 +2521,7 @@ export function printBlock<Statement extends Positioned>(
 
   // Where the last directive is not closed, it takes the line feed after it, so
   // the line leaves no empty line behind.
-  addItemLines(
+  const readsWhitespaceAtEnd = addItemLines(
     gap,
     statements.length,
     false,
@@ -2527,8 +2543,7 @@ export function printBlock<Statement extends Positioned>(
         : keptIndentation(
             (gap.leadingDirectivesOnly &&
               ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
-                (!breaksAfterTitle &&
-                  readsWhitespaceAfter(printedBefore(statements.length))))) ||
+                (!breaksAfterTitle && readsWhitespaceAtEnd))) ||
               (startsLineRightAfterRejecting(gap, statements.length) &&
                 gap.leading?.spaceWithin !== true &&
                 (gap.leadingDirectivesOnly ||
@@ -2538,7 +2553,8 @@ export function printBlock<Statement extends Positioned>(
             gap.leadingIndentation,
           )
 
-  let endBlank = gap.blankAfter
+  // No empty line stands right after what continues the opening line.
+  let endBlank = gap.blankAfter && (!continuesOpeningLine || hasBodyLines())
   const endLine: Line | null =
     gap.leading === null
       ? null
@@ -2556,7 +2572,7 @@ export function printBlock<Statement extends Positioned>(
           ),
           ...(breaksAfterTitle &&
           gap.leadingDirectivesOnly &&
-          readsWhitespaceAfter(printedBefore(statements.length))
+          readsWhitespaceAtEnd
             ? { firstColumnAfterTitle: true }
             : {}),
         }

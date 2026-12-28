@@ -736,10 +736,11 @@ function printedColonEdits(
 ): TextEdit[] {
   const edits: TextEdit[] = []
   let from = block.keyword.range[1]
-  // In the common line form the directives before the colon touch the
-  // keyword. Graphs space these directives in their own layout.
-  for (const directive of block.beforeBrace) {
-    edits.push({ range: [from, directive.range[0]], replacement: "" })
+  // The directives before the colon take one space before the first of them
+  // and touch the colon.
+  for (const [index, directive] of block.beforeBrace.entries()) {
+    const replacement = index === 0 ? " " : ""
+    edits.push({ range: [from, directive.range[0]], replacement })
     from = directive.range[1]
   }
   const start = block.beforeText[0]?.range[0] ?? block.value[0]

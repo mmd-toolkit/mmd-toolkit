@@ -215,6 +215,9 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 mermaid.js はその題を拒否します。
 ただし、`title` の前にテキストのある `style` の値の後では、
 値から `title` を外し、字下げを図の題として読みます。
+空行の後では、ディレクティブの前の空白は読まれないので、その行は字下げします。
+mermaid.js は `%%` のコメント行を前の空行と一緒に取り除くので、
+ディレクティブまでに `%%` のコメント行が続かない空行だけを数えます。
 
 [fixture: indentation/comment-line-after-set-named-title]
 [fixture: indentation/directive-after-set-named-title-with-trailing-space]
@@ -222,6 +225,9 @@ mermaid.js はその題を拒否します。
 [fixture: indentation/directive-after-text-named-title]
 [fixture: indentation/directive-after-style-value-title]
 [fixture: indentation/directive-after-style-value-of-title-alone]
+[fixture: indentation/directive-after-title-and-empty-line]
+[fixture:
+indentation/directive-after-title-empty-line-and-directive-comment-line]
 
 `title` の行のディレクティブの前に空白がある場合と、
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
@@ -255,7 +261,12 @@ mermaid.js が次に読む行が空の場合 (テキストの末尾のコメン�
 各宣言が同じモードを有効にするためです。
 保持する組は、
 同じ行の後の宣言がモードを更新して分けても害がない場合も分けません。
-規則は構文に対して局所的で、正規化後の最終状態を探すものではないためです。
+後ろに字下げした `text item` がある `set A style A fill:red set B` の `set B`
+が、その宣言です。
+`set B` がないと、`style` を別の行に置いたとき、
+mermaid.js はその `text` の行を拒否します。
+組は `set B` があってもなくても保つので、後ろに宣言を足しても消しても、
+組の印字は変わりません。
 title は行の残りを値として取るので、title の後の文に見える語は分けられません。
 飲み込まれる断片は書かれた行の隣とともに保ちます。
 文字列の中の `;` のように、残る `;` がある行も、
@@ -354,7 +365,8 @@ mermaid.js はコメント行を、その前の空行とディレクティブの
 空行は後に続く最後のコメント行の後に置きます。
 テキストの末尾には、空行は要りません。
 互いに接するディレクティブだけの行が続き、その後にコメント行がないときも、
-その行を 1 桁目に置くので ([字下げ](#indentation)を参照)、空行は要りません。
+空行までのその行を 1 桁目に置くので ([字下げ](#indentation)を参照)、
+空行は要りません。
 
 [fixture: venn/blank-lines/title-as-set-name]
 [fixture: venn/blank-lines/uppercase-title-as-set-name]
@@ -1545,9 +1557,8 @@ venn-beta
 内部の隙間の関係を保ち、最初のディレクティブの前の字下げを決めます。
 ラベルの中のディレクティブの境界は保ちます。
 行を終えるディレクティブは、閉じていてもいなくても、
-前に空白 1 つを置きます（詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
-を参照）。
+のとおりの空白を取ります。
 埋め込みデータは整形しません。
 同じ設定を指定する行内の 2 つの `init` ディレクティブを入れ替えると、
 図が変わります。

@@ -19,7 +19,9 @@ import {
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
+  replaceInAtoms,
 } from "./layout.ts"
+import type { TextEdit } from "./layout.ts"
 import {
   isFollowedByDirectivesOnly,
   readsSpaceAfterSettingValue,
@@ -33,6 +35,7 @@ import {
   staysOnOneLine,
   takesDirectivesOnOwnLine,
 } from "./kept-lines.ts"
+import { trimBlanks } from "./padded-text.ts"
 import {
   accessibilityRules,
   findCallRangeWithTrivia,
@@ -41,6 +44,7 @@ import {
   trimTextAfterKeyword,
   titleGapRule,
 } from "./statement-rules.ts"
+import { respellingsOf } from "./spelling.ts"
 import type { Source } from "./source.ts"
 import {
   appendSemicolonTail,
@@ -54,9 +58,13 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   isAtLineEnd,
+  skipBlanksAndDirectives,
   isInlineWhitespace,
   isLineSeparator,
+  findDirectiveEndingAt,
+  findDirectiveStartingAt,
   isSpaceOrTab,
+  isWordCharacter,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -268,7 +276,8 @@ export function endsWithValueWhitespace(
  * and the keyword of an `includes` or `excludes` statement whose list is
  * whitespace only (the keyword takes one whitespace character, and the list
  * text another one at least). The whitespace is outside the range of the
- * statement. A list on a later line keeps its first character on that line,
+ * statement. A directive after the whitespace of a task touches its one
+ * character. A list on a later line keeps its first character on that line,
  * with the line break in the gap before it (docs/gantt.md, Task data and
  * Lists). On the line of the colon or keyword, the whitespace ends the line, or,
  * for a list, the next statement follows it, which starts with a `#`, also
@@ -307,8 +316,13 @@ export function findBlankRemainder(
   if (first !== " " && first !== "\t") return null
   let end = start
   while (source.text[end] === " " || source.text[end] === "\t") end++
-  // The lexer needs one character of whitespace after the colon of a task.
-  return isAtLineEnd(source, end) ? { start, end: start + 1 } : null
+  // The lexer needs one character of whitespace after the colon of a task. A
+  // directive after it touches that character.
+  if (isAtLineEnd(source, end)) return { start, end: start + 1 }
+  const rest = skipBlanksAndDirectives(source, end)
+  return rest > end && isAtLineEnd(source, rest)
+    ? { start, end, doc: first }
+    : null
 }
 
 /**
@@ -461,18 +475,27 @@ function layoutGanttText(
     findCallArgumentsStretches(source, statement),
   )
   const text = textAfterKeyword(source, statement)
+  const separatorEnd = findDateFormatSeparatorEnd(source, statement, end)
   trimTextAfterKeyword(
     source,
     atoms,
-    text === null ? null : [text.range[0], Math.min(text.range[1], textEnd)],
+    text === null
+      ? null
+      : [
+          text.range[0],
+          separatorEnd?.contentEnd ?? Math.min(text.range[1], textEnd),
+        ],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
     undefined,
-    statement.type !== "GanttDateFormatStatement",
+    statement.type !== "GanttDateFormatStatement" &&
+      statement.type !== "GanttTodayMarkerStatement",
+    separatorEnd?.edits,
   )
   // A statement that follows a date format or an axis format on its line moves
   // to a line of its own; what follows a title stays on its line.
   if (
     text !== null &&
+    separatorEnd === null &&
     (statement.type !== "GanttTitleStatement" || isAtLineEnd(source, textEnd))
   )
     spaceDirectivesEndingText(source, atoms, statement, text.range[0], textEnd)
@@ -481,6 +504,7 @@ function layoutGanttText(
   }
   if (statement.type === "GanttTaskStatement") {
     alignColon(source, statement, atoms, colonSpaces)
+    replaceInAtoms(source, atoms, dependencyRunEdits(source, statement))
   }
   const remainder = findBlankRemainder(source, statement)
   const listOnLaterLine = remainder !== null && remainder.start > end
@@ -497,7 +521,77 @@ function layoutGanttText(
     rules,
     outdented: new Set(),
     lineBreaks: listOnLaterLine ? "kept" : "joined",
+    droppedSeparatorGaps:
+      statement.type === "GanttIncludesStatement" ||
+      statement.type === "GanttExcludesStatement"
+        ? findGapsBesideLeftOutCommas(source, atoms)
+        : undefined,
   }
+}
+
+/**
+ * What leaves out the U+2028 and U+2029 at the end of a date format, which
+ * draw nothing there, unlike those at the end of a title or an axis format:
+ * where the value ends, and the edits of what follows it in the statement, in
+ * which one space stands before each directive and the last run is left out.
+ * Null where they stay: something other than directives and blanks follows the
+ * statement on its line, the value is `D`, which is read otherwise with
+ * whitespace after it, or nothing but blanks, and directives, is written, so
+ * that the next line would be read as the value (docs/gantt.md, Line
+ * separators).
+ */
+function findDateFormatSeparatorEnd(
+  source: Source,
+  statement: GanttStatement,
+  end: number,
+): { contentEnd: number; edits: TextEdit[] } | null {
+  if (statement.type !== "GanttDateFormatStatement") return null
+  const [from, to] = statement.value.range
+  const read = textRead(source, from, to)
+  let readEnd = read.length
+  while (readEnd > 0 && isSpaceOrLineSeparator(read[readEnd - 1])) readEnd--
+  const value = read.slice(0, readEnd).trimStart()
+  if (value === "" || value === "D") return null
+  let lineEnd = end
+  for (;;) {
+    const directive = findDirectiveStartingAt(source, lineEnd)
+    if (directive !== undefined) lineEnd = directive.range[1]
+    else if (isSpaceOrLineSeparator(source.text.charAt(lineEnd))) lineEnd++
+    else break
+  }
+  if (!isAtLineEnd(source, lineEnd)) return null
+  let contentEnd = end
+  let holdsSeparator = false
+  while (contentEnd > from) {
+    const directive = findDirectiveEndingAt(source, contentEnd)
+    if (directive !== undefined) contentEnd = directive.range[0]
+    else if (isSpaceOrLineSeparator(source.text[contentEnd - 1])) {
+      holdsSeparator ||= isLineSeparator(source.text[contentEnd - 1])
+      contentEnd--
+    } else break
+  }
+  if (!holdsSeparator) return null
+  const edits: TextEdit[] = []
+  let position = contentEnd
+  while (position < end) {
+    let runEnd = position
+    while (isSpaceOrLineSeparator(source.text.charAt(runEnd))) runEnd++
+    const directive = findDirectiveStartingAt(source, runEnd)
+    // One space stands before each directive, also before one that touches.
+    if (runEnd > position || directive !== undefined) {
+      edits.push({
+        range: [position, runEnd],
+        replacement: directive === undefined ? "" : " ",
+      })
+    }
+    position = directive?.range[1] ?? runEnd
+  }
+  return { contentEnd, edits }
+}
+
+/** Whether a character is a space, a tab, a U+2028, or a U+2029. */
+function isSpaceOrLineSeparator(character: string): boolean {
+  return isSpaceOrTab(character) || isLineSeparator(character)
 }
 
 /**
@@ -510,7 +604,10 @@ function layoutGanttText(
  * two sections, and not once they are printed alike. A tick interval is
  * matched against its whole text, so a space before it turns the ticks into
  * the default ones. A date format of `D` has another axis than the same text
- * with whitespace around it (ganttRenderer.ts, `makeGrid`).
+ * with whitespace around it (ganttRenderer.ts, `makeGrid`), and a today marker
+ * of `off` with whitespace around it draws the line of today. Another value of
+ * a today marker is a style, which is applied the same without that
+ * whitespace.
  */
 function textAfterKeyword(
   source: Source,
@@ -524,9 +621,73 @@ function textAfterKeyword(
       return textRead(source, ...statement.value.range).trim() === "D"
         ? null
         : statement.value
+    case "GanttTodayMarkerStatement":
+      return trimBlanks(textRead(source, ...statement.value.range)) === "off"
+        ? null
+        : statement.value
     default:
       return null
   }
+}
+
+/**
+ * The edits that print the runs inside a dependency of a task as one space: the
+ * `after` of a start and the `until` of an end, which mermaid.js reads as the
+ * keyword and ids between spaces, so that the runs name the same tasks. A run
+ * between two ids that holds a tab stays: a tab is no separator of ids
+ * (docs/gantt.md, Task data).
+ */
+function dependencyRunEdits(
+  source: Source,
+  { items }: GanttTaskStatement,
+): TextEdit[] {
+  const { text } = source
+  const edits: TextEdit[] = []
+  // A task of more items has no start and no end.
+  if (items.length > 3) return edits
+  for (const [keyword, item] of [
+    ["after", items.at(-2)],
+    ["until", items.at(-1)],
+  ] as const) {
+    if (!item) continue
+    const [from, to] = item.range
+    if (!namesTasks(textRead(source, from, to), keyword)) continue
+    // The characters that mermaid.js reads before `position`, without the runs.
+    let read = 0
+    for (let position = from; position < to;) {
+      const next = skipRemoved(source, position)
+      if (next > position) {
+        position = next
+        continue
+      }
+      let end = position
+      while (end < to && isSpaceOrTab(text[end])) end++
+      if (end === position) {
+        read++
+        position++
+        continue
+      }
+      if (read <= keyword.length || !text.slice(position, end).includes("\t"))
+        edits.push({ range: [position, end], replacement: " " })
+      position = end
+    }
+  }
+  return edits
+}
+
+/**
+ * Whether the text of an item is the keyword of a dependency, whitespace, and
+ * an id. Without an id the whitespace decides what mermaid.js reads: `after   !`
+ * is a dependency on no task, and `after !` is a date.
+ */
+function namesTasks(read: string, keyword: string): boolean {
+  if (!read.startsWith(keyword)) return false
+  let first = keyword.length
+  while (isSpaceOrTab(read[first])) first++
+  return (
+    first > keyword.length &&
+    (isWordCharacter(read[first]) || read[first] === "-")
+  )
 }
 
 /**
@@ -677,10 +838,32 @@ function taskRules(
 }
 
 /**
- * The rules of a list of `includes` or `excludes`: the first item stands
- * after one space, a `,` touches what is before it, and an item stands after
- * one space, also after a `,` (docs/gantt.md, Lists). A list of whitespace
- * only keeps its separator and one character (see `findBlankRemainder`).
+ * The starts of the atoms of a list before which a gap lies beside a `,` that
+ * is left out. A U+2028 or U+2029 there goes with the `,`: once the `,` is
+ * gone, the second formatting reads it as whitespace before an item or at the
+ * end of the line (docs/gantt.md, Lists).
+ */
+function findGapsBesideLeftOutCommas(
+  source: Source,
+  atoms: readonly Atom[],
+): ReadonlySet<number> {
+  const { byStart } = respellingsOf(source)
+  const starts = new Set<number>()
+  let afterLeftOut = false
+  for (const atom of atoms) {
+    const leftOut = byStart.get(atom.start)?.text === ""
+    if (leftOut || afterLeftOut) starts.add(atom.start)
+    afterLeftOut = leftOut
+  }
+  return starts
+}
+
+/**
+ * The rules of a list of `includes` or `excludes`: the first item stands after
+ * one space, a `,` touches what is before it, and an item stands after one
+ * space, also after a `,` (docs/gantt.md, Lists). Nothing stands before the
+ * place of a `,` that is left out. A list of whitespace only keeps its
+ * separator and one character (see `findBlankRemainder`).
  */
 function listRules(
   source: Source,
@@ -690,9 +873,25 @@ function listRules(
 ): Map<number, GapRule> {
   const rules = new Map<number, GapRule>()
   const itemStarts = new Set(statement.items.map((item) => item.range[0]))
+  // A `,` that is left out prints nothing, so one gap on its two sides holds
+  // the space. Where a directive stands before it, the gap before it does (see
+  // `findGanttListRespellings`).
+  let afterDirective = false
   for (const [index, atom] of atoms.slice(1).entries()) {
+    const holdsDirective = source.text
+      .slice(atoms[index].end, atom.start)
+      .includes("%%")
     if (remainder !== null && atom.start === remainder.start) {
       rules.set(atom.start, "none")
+    } else if (respellingsOf(source).byStart.get(atom.start)?.text === "") {
+      rules.set(
+        atom.start,
+        holdsDirective ? (afterDirective ? "after" : "space") : "none",
+      )
+      afterDirective ||= holdsDirective
+      continue
+    } else if (afterDirective) {
+      rules.set(atom.start, holdsDirective ? "after" : "none")
     } else if (itemStarts.has(atom.start) || index === 0) {
       rules.set(atom.start, "space")
     } else {
@@ -703,6 +902,7 @@ function listRules(
       expectValue(token, ",")
       rules.set(atom.start, "none")
     }
+    afterDirective = false
   }
   return rules
 }

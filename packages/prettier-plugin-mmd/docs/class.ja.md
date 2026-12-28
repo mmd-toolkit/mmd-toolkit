@@ -3060,7 +3060,7 @@ mermaid.js が行の最後の `direction` を取るからです。
 `accTitle` とノートのテキストの中の連なりは残り、ノートでは、
 空白 2 つも変わりません（`note "a %%{init: {}}%% b"` のテキストは、`a`、
 空白 2 つ、`b`）。
-各隙間の最初の改行の前の空白は保ちます。
+残す行の行末には空白とタブを置きません。
 コメントで結合される領域では、文全体を原文のまま残します。
 ただし、
 ブロックの開始行の `{` までの部分を
@@ -3078,6 +3078,7 @@ class では文の区切りに `;` を使えません。
 値の中の `;` は、値の文字として残ります。
 
 [test: class: a block opening before a comment region]
+[fixture: multi-line-statements/comment-line-after-direction-trimmed]
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: multi-line-statements/comment-inside-kept]
@@ -3230,11 +3231,35 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 
 namespace の本体の行は方向の行にならないので、そこの U+2028 と U+2029 は、
 ほかの行と同じに印字します。
+namespace の文とクラスのメンバーは `{` の後で別の行に移ります。
+そちらの行に移る方向の行は、
+`{` より前の U+2028 と U+2029 を残す理由になりません。
+`{` と同じ行に残る方向の行は、
+ほかの行と同じに数えます（[行区切り](./sequence.ja.md#行区切り)を参照）。
+`namespace`、U+2028、
+`N { class A["x direction LR"] }` の 1 行目は `namespace N {` と印字し、
+`class`、U+2028、`A["x direction LR"] {` の U+2028 は残します。
 
 [test: U+2028 before the bracket of a class label with a direction in a namespace body]
 [test: U+2028 before the bracket of a class label with a direction in a namespace body on one line]
 [test: U+2028 before the string of a note with a direction in a namespace body]
 [test: U+2028 before the label of a namespace with a direction in a namespace body]
+[test: U+2028 before the name of a namespace whose line holds a direction in its body]
+[test: U+2028 before the name of a namespace on a line that a semicolon keeps together with a direction]
+[test: U+2028 before the name of a labeled namespace whose line holds a direction in its body]
+[test: U+2028 before the name of a class whose line holds a direction in its members]
+[test: U+2028 before the name of a nested namespace whose line holds a direction in its body]
+[test: U+2028 before the bracket of a class label whose line holds a direction in its members]
+[test: U+2028 before the string of a class label whose line holds a direction in its members]
+[test: U+2028 before the closing bracket of a class label whose line holds a direction in its members]
+[test: U+2028 before the bracket of a namespace label whose line holds a direction in its body]
+[test: U+2028 before the string of a namespace label whose line holds a direction in its body]
+[test: U+2028 before the class mark of a class whose line holds a direction in its members]
+[test: U+2029 before the name of a namespace whose line holds a direction in its body]
+[test: U+2028 before the name of a class with a direction in its label and in its members]
+[test: U+2028 before the name of a namespace with a direction in its label and in its body]
+[test: U+2028 before the bracket of a class label with a direction, before members with a direction]
+[test: U+2028 before the name of a class with a direction in a member after its brace on one line]
 
 記号の前の U+2028 と U+2029 は、`direction` の行のそばでは、
 書かれたまま残ることがあります。
@@ -3444,8 +3469,6 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   ブロックの開始行のうち
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   が整形する部分は除きます。
-
-- 注釈を含む隙間の最初の改行の前の空白。
 
 - 閉じていないバッククォートの名前。
   テキストの終わりまで。

@@ -53,8 +53,10 @@ import type {
   TriviaDirective,
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
+import { findReadData } from "./eventmodeling-layout.ts"
 import { lineEndOf } from "./kept-lines.ts"
-import { isReachedByWhiteSpace } from "./text-runs.ts"
+import { trimBlanks } from "./padded-text.ts"
+import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
@@ -84,6 +86,8 @@ import {
   skipRemoved,
   standsAgainst,
   textRead,
+  findStructuralToken,
+  indexOutsideDirectives,
 } from "./source.ts"
 
 const { trim } = builders
@@ -1590,13 +1594,20 @@ function keepsHeaderTouching(source: Source, offset: number): boolean {
     case "KanbanDiagram":
       return body.body.length > 0
     // A directive on the header line that a statement follows; a hidden form is
-    // neither, and takes the space.
-    case "GitgraphDiagram":
+    // neither, and takes the space. The retained forms before the header word
+    // and a line break in a directive end no header line.
+    case "GitgraphDiagram": {
+      const header = findStructuralToken(
+        source,
+        body.textBeforeHeader.at(-1)?.range[1] ?? body.range[0],
+      )
       return (
         findHiddenFormStartingAt(source, offset) === undefined &&
-        !source.text.slice(body.range[0], offset).includes("\n") &&
+        header !== undefined &&
+        indexOutsideDirectives(source, "\n", header.range[1]) >= offset &&
         body.body.some((item) => item.type !== "GitgraphIgnoredText")
       )
+    }
     default:
       return false
   }
@@ -1717,14 +1728,29 @@ function staysTouching(
     // 10.9.8 reads as text.
     if (body.type === "PieDiagram" && !isDirectiveItem(item)) return true
   } else if (
-    // The `{` of an eventmodeling data block, and after a qualified name, the
-    // `+` of a packet, or an opening bracket, which take no whitespace where
-    // they are marks. A Wardley name may end with a `(`, which is no mark. In
-    // the other diagram types those end a text.
-    (body.type === "EventmodelingDiagram" && before === "{") ||
+    // The `{` of an eventmodeling data block that a frame reads, and after a
+    // qualified name, the `+` of a packet, or an opening bracket, which take no
+    // whitespace where they are marks. A Wardley name may end with a `(`, which
+    // is no mark. In the other diagram types those end a text.
+    (body.type === "EventmodelingDiagram" &&
+      before === "{" &&
+      preceding?.type === "EventmodelingDataEntityStatement" &&
+      findReadData(body).has(preceding.range[0])) ||
     (markBodies.has(body.type) &&
       "[(.+".includes(before) &&
       wardleyName === undefined)
+  )
+    return true
+  // The `{` that opens a description block: this rule leaves the gap after it
+  // (docs/compatibility.md, Directives at the end of a line).
+  if (opensDescriptionBlock(source, offset)) return true
+  // After a word that can start a title, a space before the directive is one of
+  // two, which mermaid.js reads as a title, where whitespace parts the
+  // directives that follow. It draws a sequence diagram the same.
+  if (
+    body.type !== "SequenceDiagram" &&
+    endsWithTitleWord(source, offset) &&
+    partsDirectivesAfter(source, end)
   )
     return true
   if (statement === undefined) return keepsHeaderTouching(source, offset)
@@ -1838,7 +1864,7 @@ function staysTouching(
     case "FlowchartDefaultLinkStyleStatement":
       return statement.interpolate !== null && statement.styles.length === 0
     case "GanttTodayMarkerStatement":
-      return ["", "off"].includes(statement.value.value.trim())
+      return ["", "off"].includes(trimBlanks(statement.value.value))
     case "GanttDateFormatStatement":
     case "GanttTickIntervalStatement":
       return readsSpaceAfterSettingValue(statement)
@@ -1889,6 +1915,36 @@ export function readsSpaceAfterSettingValue(statement: Node): boolean {
   return (
     statement.type === "GanttDateFormatStatement" &&
     ["", "D"].includes(statement.value.value.trim())
+  )
+}
+
+/**
+ * Whether spaces or tabs part two of the directives from the one that ends at
+ * `end` on.
+ */
+function partsDirectivesAfter(source: Source, end: number): boolean {
+  let reached = end
+  for (;;) {
+    let next = reached
+    while (isSpaceOrTab(source.text[next] ?? "")) next++
+    const directive = findDirectiveRangeStartingAt(source, next)
+    if (directive === undefined) return false
+    if (next > reached) return true
+    reached = directive[1]
+  }
+}
+
+/** Whether the `{` right before `offset` opens a description block. */
+function opensDescriptionBlock(source: Source, offset: number): boolean {
+  const brace = findStructuralTokenEndingBefore(source, offset)
+  if (brace?.type !== "Punctuator" || brace.range[1] !== offset) return false
+  // Directives may stand between the keyword and the `{`, and a name may be the
+  // word `accDescr`.
+  const keyword = findStructuralTokenEndingBefore(source, brace.range[0])
+  return (
+    source.text[offset - 1] === "{" &&
+    keyword?.type === "Keyword" &&
+    keyword.value.toLowerCase() === "accdescr"
   )
 }
 
@@ -2559,6 +2615,38 @@ export function holdsLineSeparatorBesideItems(
 }
 
 /**
+ * The gap from `start` to `end` before a colon that is left out, with the
+ * spaces that the next format prints beside its `items` once the colon is gone:
+ * one space for each run of spaces and tabs. Where no comment follows, so that
+ * the items end the line, one also stands before each closed directive for which
+ * `takesSpaceAtLineEnd` says so.
+ */
+function spaceWithoutColon(
+  source: Source,
+  start: number,
+  end: number,
+  items: readonly AbsentItem[],
+  beforeComment: boolean,
+): string {
+  let position = start
+  let spaced = ""
+  for (const item of items) {
+    const [offset, itemEnd] = item.range
+    spaced += collapseRuns(source.text.slice(position, offset))
+    // The items end the printed line, though a statement follows the colon.
+    if (
+      !beforeComment &&
+      !item.isUnclosed &&
+      takesSpaceAtLineEnd(source, item, findPlaceAt(source, offset))
+    )
+      spaced += " "
+    spaced += source.text.slice(offset, itemEnd)
+    position = itemEnd
+  }
+  return spaced + collapseRuns(source.text.slice(position, end))
+}
+
+/**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
  * any other item or the gap is one of those that stay as written. mermaid.js
@@ -2583,7 +2671,8 @@ export function holdsLineSeparatorBesideItems(
  * its whitespace (see `isInsideStyleRuleStretch`; null), and where it holds a
  * U+2028 or U+2029, which ends the segment that the line rule reads, so that
  * replacing it would change which `;` the rule ignores (the gap itself, if it
- * holds directives only; null, if it holds a `;`). A separator in the
+ * holds directives only, with the spaces of the text without the colon before a
+ * colon that is left out; null, if it holds a `;`). A separator in the
  * indentation of a value that `findLineFeedAfterDirectionSemicolon` joins does
  * not count. A gap that holds a `;` right after the keyword of the diagram
  * stays as written too (null), since diagram detection reads the `;`
@@ -2603,6 +2692,8 @@ export function printAbsentItems(
     readonly atLineEnd: boolean
     /** The first character printed after the gap, where it is not at `end`. */
     readonly textStart?: number
+    /** Whether the U+2028 and U+2029 of the gap are left out. */
+    readonly dropsSeparators?: boolean
   } = {
     atLineStart: false,
     atLineEnd: false,
@@ -2623,9 +2714,20 @@ export function printAbsentItems(
     findLineFeedAfterDirectionSemicolon(source, start, end) ?? end,
     items,
   )
+  const beforeLeftOutColon = isLeftOutColon(source, end)
+  const endsLineWithoutColon =
+    beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator) return { doc: replaceEndOfLine(written) }
+  } else if (holdsLineSeparator && place.dropsSeparators !== true) {
+    return {
+      doc: replaceEndOfLine(
+        beforeLeftOutColon
+          ? spaceWithoutColon(source, start, end, items, !endsLineWithoutColon)
+          : written,
+      ),
+    }
+  }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except where none of them is
@@ -2636,9 +2738,6 @@ export function printAbsentItems(
   // prints it. Where the rule of the gap before that statement is `space`, the
   // caller gives it to this gap too, so that the directives are spaced as
   // without the colon.
-  const beforeLeftOutColon = isLeftOutColon(source, end)
-  const endsLineWithoutColon =
-    beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   const apart = beforeLeftOutColon
     ? run.spaceBefore ||
       (endsLineWithoutColon &&

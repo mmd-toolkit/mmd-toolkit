@@ -534,6 +534,9 @@ function addStyledStatementRules(
         // the figure; the `classDef` takes the whitespace at the ends of each
         // style away (docs/block.md, Styles).
         keepsStringGaps: statement.type === "BlockStyleStatement",
+        // The `classDef` takes a U+2028 or U+2029 at the ends of each style
+        // away as it takes the whitespace; the `style` puts it into the figure.
+        trimsSeparators: statement.type === "BlockClassDefStatement",
       },
     )
   }

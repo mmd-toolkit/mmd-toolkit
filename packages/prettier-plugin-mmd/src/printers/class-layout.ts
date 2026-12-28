@@ -52,6 +52,7 @@ import {
   normalizeStyleList,
   styleStatementRules,
   ignoredSemicolonDirectionRules,
+  accessibilityRules,
 } from "./statement-rules.ts"
 import {
   findStructuralToken,
@@ -426,8 +427,11 @@ export function layoutClassStatement(
     })
   }
   return {
-    atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+    atoms: keepFirstGapLineTails(
+      source,
+      atoms,
+      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+      "",
     ),
     rules: statementRules(source, statement),
     outdented: new Set(),
@@ -904,7 +908,7 @@ function statementRules(
       break
     case "ClassAccTitleStatement":
     case "ClassAccDescrStatement":
-      addAccessibilityColonRules(source, statement, rules)
+      accessibilityRules(source, statement, rules)
       break
     case "ClassClassDefStatement":
       // The `,` between the names touches both of them (docs/class.md,
@@ -1117,29 +1121,4 @@ function addLabelRules(
   const semicolonLines = findClassSemicolonLines(source)
   if (semicolonLines.has(lineStartOf(source, colon.range[0]))) return
   rules.set(text.range[0], "space")
-}
-
-/**
- * Adds the rules of the `:` after `accTitle` and `accDescr`: it touches the
- * keyword and has one space after it (docs/class.md, Labels).
- */
-function addAccessibilityColonRules(
-  source: Source,
-  statement: Extract<
-    ClassSimpleStatement,
-    { type: "ClassAccTitleStatement" | "ClassAccDescrStatement" }
-  >,
-  rules: Map<number, GapRule>,
-): void {
-  const keyword = expectToken(
-    findStructuralToken(source, statement.range[0]),
-    "`accTitle` or `accDescr`",
-  )
-  const colon = expectToken(
-    findStructuralToken(source, keyword.range[1]),
-    "the `:` after `accTitle` or `accDescr`",
-  )
-  expectValue(colon, ":")
-  rules.set(colon.range[0], "none")
-  rules.set(statement.value.range[0], "space")
 }
