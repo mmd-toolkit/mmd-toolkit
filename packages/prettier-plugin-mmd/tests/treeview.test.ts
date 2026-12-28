@@ -779,6 +779,21 @@ function withEachRunOfSpacesAndTabsAsOneSpace(text: string): string {
   return result
 }
 
+/** The text with each run of two or more spaces and tabs as one space. */
+function withEachRunButASingleTabAsOneSpace(text: string): string {
+  let result = ""
+  let run = ""
+  for (const character of `${text}x`) {
+    if (character === " " || character === "\t") run += character
+    else {
+      result += run === "" || run === "\t" ? run : " "
+      result += character
+      run = ""
+    }
+  }
+  return result.slice(0, -1)
+}
+
 /** The text with the run of spaces and tabs at its end as one space. */
 function withTheLastRunOfSpacesAndTabsAsOneSpace(text: string): string {
   let end = text.length
@@ -856,7 +871,9 @@ async function expectRunsOfATabAndAnotherColumn(
             row.tab === "as written"
               ? run
               : keyword === "accTitle:"
-                ? withTheLastRunOfSpacesAndTabsAsOneSpace(run)
+                ? withTheLastRunOfSpacesAndTabsAsOneSpace(
+                    withEachRunButASingleTabAsOneSpace(run),
+                  )
                 : withEachRunOfSpacesAndTabsAsOneSpace(run)
           const form =
             printed === "as written"

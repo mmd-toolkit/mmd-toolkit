@@ -11,10 +11,10 @@ import type { TextSlots } from "./text-runs.ts"
  * prints as one space, by the type of the node that has the field
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same). The names that other statements refer to are left out: two names that
- * differ by a run are two things. So is the `accTitle`, which the browser shows
- * as a tooltip, and a text whose runs some version draws once it wraps (see
- * `endTextSlots` and `keptTextSlots`). The accessibility texts are in
- * `accessibilityTextSlots`. A type belongs to one diagram type.
+ * differ by a run are two things. So is an `accTitle` that the browser shows as
+ * a tooltip with its runs, and a text whose runs some version draws once it
+ * wraps (see `endTextSlots` and `keptTextSlots`). The accessibility texts are
+ * in `accessibilityTextSlots`. A type belongs to one diagram type.
  */
 export const textSlots: TextSlots = {
   // er
@@ -69,6 +69,9 @@ export const textSlots: TextSlots = {
   // cynefin
   CynefinDomainItem: ["label"],
   // the titles of the other diagram types
+  // C4 draws the accessibility title as a text of the figure, not only as the
+  // title of the SVG.
+  C4AccTitleStatement: ["value"],
   C4TitleStatement: ["value"],
   TimelineTitleStatement: ["value"],
 }
@@ -88,6 +91,7 @@ export const accessibilityTextSlots: TextSlots = {
   AgentflowAccDescrStatement: ["value"],
   ArchitectureAccDescrBlockStatement: ["value"],
   ArchitectureAccDescrStatement: ["value"],
+  ArchitectureAccTitleStatement: ["value"],
   C4AccDescrBlockStatement: ["value"],
   C4AccDescrStatement: ["value"],
   C4AccDescriptionStatement: ["value"],
@@ -95,6 +99,7 @@ export const accessibilityTextSlots: TextSlots = {
   ClassAccDescrStatement: ["value"],
   CynefinAccDescrBlockStatement: ["value"],
   CynefinAccDescrStatement: ["value"],
+  CynefinAccTitleStatement: ["value"],
   ErAccDescrBlockStatement: ["value"],
   ErAccDescrStatement: ["value"],
   FlowchartAccDescrBlockStatement: ["value"],
@@ -105,18 +110,22 @@ export const accessibilityTextSlots: TextSlots = {
   GitgraphAccDescrStatement: ["value"],
   InfoAccDescrBlockStatement: ["value"],
   InfoAccDescrStatement: ["value"],
+  InfoAccTitleStatement: ["value"],
   JourneyAccDescrBlockStatement: ["value"],
   JourneyAccDescrStatement: ["value"],
   PacketAccDescrBlockStatement: ["value"],
   PacketAccDescrStatement: ["value"],
+  PacketAccTitleStatement: ["value"],
   PieAccDescrBlockStatement: ["value"],
   PieAccDescrStatement: ["value"],
   QuadrantAccDescrBlockStatement: ["value"],
   QuadrantAccDescrStatement: ["value"],
   RadarAccDescrBlockStatement: ["value"],
   RadarAccDescrStatement: ["value"],
+  RadarAccTitleStatement: ["value"],
   RailroadAccDescrBlockStatement: ["value"],
   RailroadAccDescrStatement: ["value"],
+  RailroadAccTitleStatement: ["value"],
   RequirementAccDescrBlockStatement: ["value"],
   RequirementAccDescrStatement: ["value"],
   SequenceAccDescrBlockStatement: ["value"],
@@ -125,14 +134,18 @@ export const accessibilityTextSlots: TextSlots = {
   StateAccDescrStatement: ["value"],
   TimelineAccDescrBlockStatement: ["value"],
   TimelineAccDescrStatement: ["value"],
+  TimelineAccTitleStatement: ["value"],
   TreemapAccDescrBlockStatement: ["value"],
   TreemapAccDescrStatement: ["value"],
+  TreemapAccTitleStatement: ["value"],
   TreeviewAccDescrBlockStatement: ["value"],
   TreeviewAccDescrStatement: ["value"],
+  TreeviewAccTitleStatement: ["value"],
   UsecaseAccDescrBlockStatement: ["value"],
   UsecaseAccDescrStatement: ["value"],
   WardleyAccDescrBlockStatement: ["value"],
   WardleyAccDescrStatement: ["value"],
+  WardleyAccTitleStatement: ["value"],
   XychartAccDescrBlockStatement: ["value"],
   XychartAccDescrStatement: ["value"],
 }
@@ -329,6 +342,24 @@ export const wrappableTextSlots: TextSlots = {
   SequenceMessageStatement: ["text"],
   SequenceNoteStatement: ["text"],
   SequenceParticipantStatement: ["alias"],
+}
+
+/**
+ * The fields of the texts of `accessibilityTextSlots` in which a tab that
+ * stands alone stays: mermaid.js reads each run of two or more spaces and tabs
+ * as one space, but keeps a single tab, and these diagram types write the
+ * accessibility title into the `title` element of the SVG, which the browser
+ * shows as a tooltip.
+ */
+export const singleTabTextSlots: TextSlots = {
+  ArchitectureAccTitleStatement: ["value"],
+  CynefinAccTitleStatement: ["value"],
+  PacketAccTitleStatement: ["value"],
+  RadarAccTitleStatement: ["value"],
+  RailroadAccTitleStatement: ["value"],
+  TreemapAccTitleStatement: ["value"],
+  TreeviewAccTitleStatement: ["value"],
+  WardleyAccTitleStatement: ["value"],
 }
 
 /**
