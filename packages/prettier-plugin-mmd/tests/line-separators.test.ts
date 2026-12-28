@@ -9794,6 +9794,36 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "quadrantChart\nquadrant-1 %%{x}%%\u2028-A\u2028\n",
     "quadrantChart\n  quadrant-1 %%{x}%%\u2028-A\n",
   ],
+  [
+    "two spaces in a text that a directive and U+2028 end",
+    "quadrantChart\nquadrant-1 A  B %%{x}%%\u2028\n",
+    "quadrantChart\n  quadrant-1 A B %%{x}%%\n",
+  ],
+  [
+    "two spaces in a string that a directive and U+2028 follow",
+    'quadrantChart\nquadrant-1 "A  B" %%{x}%%\u2028\n',
+    "quadrantChart\n  quadrant-1 A B %%{x}%%\n",
+  ],
+  [
+    "a string before a directive that holds a quote and U+2028",
+    'quadrantChart\nquadrant-1 "A  B" %%{init: {"theme": "dark"}}%%\u2028\n',
+    'quadrantChart\n  quadrant-1 A B %%{init: {"theme": "dark"}}%%\n',
+  ],
+  [
+    "two spaces in both texts of an axis before a directive and U+2028",
+    "quadrantChart\nx-axis A  B %%{x}%%\u2028 --> C  D %%{y}%%\u2028\n",
+    "quadrantChart\n  x-axis A B %%{x}%% --> C D %%{y}%%\n",
+  ],
+  [
+    "two spaces in a `-` text that a directive and U+2028 end",
+    "quadrantChart\nquadrant-1 \u2028-A  B %%{x}%%\u2028\n",
+    "quadrantChart\n  quadrant-1 \u2028-A B %%{x}%%\n",
+  ],
+  [
+    "U+2028 after a text on a line that keeps its statements together",
+    "quadrantChart\nquadrant-1 A\u2028; title a;b\n",
+    "quadrantChart\n  quadrant-1 A; title a;b\n",
+  ],
 ]
 
 /**

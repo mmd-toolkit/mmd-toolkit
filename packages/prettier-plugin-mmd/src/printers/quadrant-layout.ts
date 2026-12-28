@@ -29,9 +29,12 @@ import {
 import type { Source } from "./source.ts"
 import {
   findQuadrantKeptLines,
+  findQuadrantWordEnd,
   isBlankAtWordEnd,
+  isTextBeforeLoneArrow,
 } from "./quadrant-kept-lines.ts"
 import { writtenWithRespellings } from "./spelling.ts"
+import { collapseTextAtoms } from "./text-runs.ts"
 import {
   findStructuralToken,
   findTriviaBetween,
@@ -115,7 +118,11 @@ export function layoutQuadrantStatement(
   const styledAtoms = atoms.map((atom) => {
     if (styleStarts.has(atom.start)) return formatStyleAtom(source, atom)
     if (!words.has(atom.start)) return atom
-    return formatWordsAtom(source, atom, isTextBeforeLoneArrow(statement, atom))
+    return formatWordsAtom(
+      source,
+      atom,
+      isTextBeforeLoneArrow(statement, atom.start),
+    )
   })
   return {
     atoms: keepFirstGapLineTails(source, styledAtoms, (from, to) =>
@@ -146,33 +153,19 @@ function wordStarts(statement: QuadrantStatement): ReadonlySet<number> {
 }
 
 /**
- * Whether the atom is the text of an axis that has the arrow and no second
- * text: mermaid.js puts an arrow after that text, so its end is not the end of
- * what is drawn (docs/quadrant.md, Line separators).
- */
-function isTextBeforeLoneArrow(
-  statement: QuadrantStatement,
-  atom: Atom,
-): boolean {
-  return (
-    statement.type === "QuadrantAxisStatement" &&
-    statement.arrow &&
-    statement.end === null &&
-    atom.start === statement.start.range[0]
-  )
-}
-
-/**
  * A text or a name without the characters at its ends that draw nothing. One
  * that is nothing but them stays, and so does the start of one that goes on
  * with a `-` after them. A directive that only such characters part from an end
- * stands apart from what is left. With `keepsEnd`, the end stays.
+ * stands apart from what is left. With `keepsEnd`, the end stays. Whether the
+ * runs of what is left are one space is read without what is left out, as the
+ * next formatting reads it.
  */
 function formatWordsAtom(source: Source, atom: Atom, keepsEnd: boolean): Atom {
   const ranges = findPrintedWordRanges(source, atom.start, atom.end, keepsEnd)
   if (ranges === null) return atom
   const { leading, word, trailing } = ranges
   const parts = [...leading, word, ...trailing]
+  const [text] = collapseTextAtoms(source, [{ start: word[0], end: word[1] }])
   // A directive before the atom stays apart from it.
   const followsDirective =
     parts[0][0] > atom.start &&
@@ -190,7 +183,10 @@ function formatWordsAtom(source: Source, atom: Atom, keepsEnd: boolean): Atom {
     doc: [
       followsDirective ? " " : "",
       ...parts.map((part, index) => {
-        const printed = writtenWithRespellings(source, part[0], part[1])
+        const printed =
+          part === word && text.doc !== undefined
+            ? text.doc
+            : writtenWithRespellings(source, part[0], part[1])
         if (index === 0) return printed
         // A directive that the word follows is not touched by it.
         const spaced = part === word || part[0] > parts[index - 1][1] ? " " : ""
@@ -220,9 +216,8 @@ function findPrintedWordRanges(
   const leading: Range[] = []
   const trailing: Range[] = []
   let start = from
-  let end = to
   for (;;) {
-    while (start < end && isBlankAtWordEnd(source.text[start])) start++
+    while (start < to && isBlankAtWordEnd(source.text[start])) start++
     const trivia = findTriviaBetween(source, start, start + 1).at(0)
     if (trivia?.type !== "Directive" || trivia.range[0] !== start) break
     leading.push(trivia.range)
@@ -234,15 +229,7 @@ function findPrintedWordRanges(
     leading.length = 0
     start = from
   }
-  if (!keepsEnd) {
-    for (;;) {
-      while (end > start && isBlankAtWordEnd(source.text[end - 1])) end--
-      const directive = findDirectiveEndingAt(source, end)
-      if (directive === undefined || directive.range[0] < start) break
-      trailing.unshift(directive.range)
-      end = directive.range[0]
-    }
-  }
+  const end = keepsEnd ? to : findQuadrantWordEnd(source, start, to, trailing)
   if (start >= end) return null
   return { leading, word: [start, end], trailing }
 }

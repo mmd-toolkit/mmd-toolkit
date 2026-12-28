@@ -1507,16 +1507,21 @@ U+3000 と U+FEFF も同じです。
 書かれた形を読む対象の版はどれも、同じ図を描きます。
 `quadrant-1 A` に U+2028 が続けば `quadrant-1 A` と印字し、`x-axis`、U+2028、
 `L --> R` は `x-axis L --> R` と印字します。
-これらだけのテキストと名前は残します。
-取り除くと mermaid.js がその行を拒否するためです。
+これらだけのテキストは残します。
+取り除くと mermaid.js がその行を拒否するか、軸の 2 つ目のテキストでは、
+1 つ目の後ろに矢印が付くためです。
 テキストと名前は `-` で始められないので、`-` が続くものは `-` より前を残し、
 末尾はほかと同じに落とします。
 `quadrant-1`、空白、U+2028、`-A`、U+2028 で落とすのは、最後の U+2028 だけです。
 テキストか名前の先頭、または文を終えるテキストの末尾との間に、
 こうした文字しかないディレクティブは、離して印字します。
 `quadrant-1 %%{x}%%`、U+2028、`A` は `quadrant-1 %%{x}%% A` と印字します。
-`;` があるために文をまとめて保つ行では、こうした文字は書かれたまま残します。
-詳しくは [1 行 1 文](#1-行-1-文)を参照してください。
+空白とタブの連なりを空白 1 つにするかは、落とすものを除いて読みます。
+`quadrant-1 A  B %%{x}%%` に U+2028 が続けば `quadrant-1 A B %%{x}%%`
+と印字します。
+`;` が行の終わりを決める行は書かれたまま印字するので、こうした文字も残ります。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
 テキストの後に続くものは、ほかのテキストの後と同じに印字します。
 行末の `;` は落とすので、`quadrant-1 A`、U+2028、
 `;` は `quadrant-1 A` と印字し、U+2028 か U+2029 の後のコメントは、
@@ -1600,6 +1605,12 @@ title とアクセシビリティのテキストの先頭にあり、
 [test: U+2028 on both sides of a `-` text]
 [test: U+2028 after a name that starts with a `-`]
 [test: a directive and U+2028 before a `-` text that U+2028 ends]
+[test: two spaces in a text that a directive and U+2028 end]
+[test: two spaces in a string that a directive and U+2028 follow]
+[test: a string before a directive that holds a quote and U+2028]
+[test: two spaces in both texts of an axis before a directive and U+2028]
+[test: two spaces in a `-` text that a directive and U+2028 end]
+[test: U+2028 after a text on a line that keeps its statements together]
 [test: spaces before U+2028 between the words of a text]
 [test: spaces around U+00A0 between the words of a text]
 [test: spaces before U+2028 in a string] [test: spaces before U+2028 in a title]
