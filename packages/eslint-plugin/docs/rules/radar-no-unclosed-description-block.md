@@ -17,8 +17,8 @@ The `recommended` configuration does not enable this rule.
 
 An `accDescr {` block runs to the first `}` after its `{`. When its own `}` is
 missing and a later statement holds a `}`, as a curve such as
-`curve sales {1, 2, 3}` does, mermaid.js closes the block there without an error:
-the statements up to it become the description and disappear.
+`curve sales {1, 2, 3}` does, mermaid.js closes the block there without an
+error: the statements up to it become the description and disappear.
 
 ## Rule Details
 
