@@ -664,14 +664,12 @@ kanban
 データブロック `@{ ... }` は、
 mermaid.js がノードの属性（`ticket` や `assigned`）の YAML として読む、
 埋め込みのテキストです。
-印字は、これを不透明なものとして、以下の一定量の字下げ、
-1 行のブロックの両端の空白、
-行が長すぎる 1 行のブロックを複数行に分ける場合を除き、区切りと中身を保ちます。
-キーのコロンは書かれたままです（`A@{ ticket : MC-1 }`
-はコロンの前の空白を残します）。
-詳しくは [木が丸ごと持つテキスト](./printed-form.ja.md#木が丸ごと持つテキスト)
-を参照してください。
-YAML を整形することも、ブロックをまとめることも、並べ替えることも、
+印字が変えるのは、
+[データブロック](./flowchart.ja.md#データブロック)に書いた所だけです。
+項目の周りで YAML がキーや値の一部として読まない空白（`A@{ ticket : MC-1 }` は
+`A@{ ticket: MC-1 }` と印字します）、1 行のブロックの両端の空白、
+以下の一定量の字下げ、行が長すぎる 1 行のブロックを複数行に分けることです。
+キー、値、区切りは保ち、ブロックをまとめることも、並べ替えることも、
 直すこともしません。
 ブロックが空（`A@{}`）でも、キーが未知か重複（`A@{ticket: X, ticket: Y}`）でも、
 YAML として正しくなくても（`A@{assigned: [a}`）、複数行にわたっても同じです。
@@ -692,17 +690,17 @@ mermaid.js は拒否します（既知の差異
 [fixture: data-blocks/db-metadata-quoted-brace]
 [fixture: data-blocks/data-line-rule-gap]
 
-`label`、`ticket`、`assigned` の値は、先頭の空白も中の空白の連なりも、
-書かれたまま残します。
+`label`、`ticket`、`assigned` の値は、引用符の中の先頭の空白と、
+語の間の空白の連なりを残します。
 値が折り返されるカードは、持っている空白のとおりに描かれます。
 単語の間に空白が 2 つある値と、先頭に空白がある値は、
 単語の間が空白 1 つで先頭に空白がない同じ値と違うものが描かれます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-値の末尾の空白も、書かれたまま残します。
+引用符付きの値の末尾の空白も、書かれたまま残します。
 
 [fixture: data-blocks/text-leading-run-kept]
-[fixture: data-blocks/text-middle-run-kept]
+[fixture: data-blocks/text-middle-run-kept] [fixture: data-blocks/entry-spacing]
 
 1 行のブロックは、[データブロック](./flowchart.ja.md#データブロック)と同じく、
 両端の内側に空白を 1 つずつ置いて印字します。
@@ -787,19 +785,24 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 [fixture: data-blocks/closing-after-folded-strip-text]
 [fixture: data-blocks/closing-after-folded-keep-text]
 
-空白だけの行も同じ量だけ動かし、空白がなくなる場合は空行にします。
+[データブロック](./flowchart.ja.md#データブロック)
+が項目ごとに読むブロックでは、空白とタブだけの行は空の行になり、
+行の末尾には空白もタブも置きません。
+ほかのブロックでは、空白だけの行も同じ量だけ動かし、
+空白がなくなる場合は空行にします。
 空行は空のままにします。
 Prettier は、空行に空白やタブを置きません。
 スカラーの外の空行を空のままにする形は、周囲の本文の行を動かすときも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-末尾空白は保ちます。
+そこでは末尾空白を保ちます。
 
 [fixture: data-blocks/scalar-blank-lines]
 [fixture: data-blocks/scalar-blank-lines-outdent]
 
 共有の条件を満たさない場合は桁を保ちます。
 開きの行に本文があると、続きの行を字下げし直した形をmermaid.js は拒否し、
-内部のディレクティブは桁を保ち、行全体を保つ行は一部だけ動かせず、
+複数行にわたるディレクティブとディレクティブだけの行は桁を保ち、
+`@{` の行より後の行全体を保つ行は一部だけ動かせず、
 `tabWidth: 0` では内側の段がありません。
 Mermaid はタブで字下げした YAML を拒否し、
 0 桁の文書の印を動かしても拒否される場合があります。
@@ -808,6 +811,7 @@ Mermaid はタブで字下げした YAML を拒否し、
 [fixture: data-blocks/directive-inside-kept]
 [fixture: data-blocks/kept-body-line] [fixture: data-blocks/zero-width-kept]
 [fixture: data-blocks/document-start-kept]
+[fixture: data-blocks/opening-padding-trimmed]
 
 `useTabs` では、使わないときと同じく、ブロックの行を空白で字下げして動かします。
 整形は Prettier に従い、Prettier は `useTabs` の指定によらず、
@@ -840,7 +844,9 @@ CRLF と CR は `endOfLine` に従い、
 mermaid.js は中身をつなぎます）、間に置けるのは、
 ディレクティブだけで（`A@{ticket: X,}%%{init: {}}%%@{assigned: Ada}`）、
 2 つのブロックの間の空白は拒否されます。
-印字は、これらを書かれたまま残します。
+空の `@{}` はそのテキストに何も足さないので、
+その隣のブロックは 1 つだけのブロックと同じく整形します。
+印字は、ほかを書かれたまま残します。
 隣り合うブロックの間に空白を置いた形は、拒否されます。
 
 [fixture: data-blocks/data-space-after-shape]
@@ -849,6 +855,7 @@ mermaid.js は中身をつなぎます）、間に置けるのは、
 [fixture: data-blocks/data-adjacent-gap]
 [fixture: data-blocks/data-adjacent-directive]
 [fixture: data-blocks/data-empty-adjacent]
+[fixture: data-blocks/beside-an-empty-block]
 
 ブロックを 2 つ持つノード（`A@{`、改行、`ticket: A,`、改行、
 `}@{assigned: Ada}`）は、どちらも書かれたまま残します。

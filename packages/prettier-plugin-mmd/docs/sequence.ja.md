@@ -733,10 +733,12 @@ id と `@{` の間のディレクティブは、
 
 [fixture: whitespace-between-tokens/data-block-space-before-after-directive]
 
-内容は、[複数行の値](#複数行の値)で対象となる余白と、
-1 行のブロックの両端の半角空白とタブを除いて保ちます。
-両端は空白 1 つずつにします。
-`participant A@{"type":"queue"}` は `participant A@{ "type":"queue" }`
+キーと値は保ちます。
+変えるのは、
+[データブロック](./flowchart.ja.md#データブロック)のとおり項目の周りで YAML
+がキーや値の一部として読まない空白、[複数行の値](#複数行の値)で対象となる余白、
+1 行のブロックの両端の半角空白とタブで、両端は空白 1 つずつにします。
+`participant A@{"type":"queue"}` は `participant A@{ "type": "queue" }`
 になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 名前と値の組を並べた波括弧と同じく、両端の内側に空白を 1 つずつ置きます。
@@ -744,6 +746,7 @@ Prettier は `x = {a:1}` を `x = { a: 1 };` と印字します。
 
 [fixture: whitespace-between-tokens/data-block-padded]
 [fixture: whitespace-between-tokens/data-block-directive-padded]
+[fixture: whitespace-between-tokens/data-block-entry-spacing]
 
 長いブロックも複数行には分けません。
 mermaid.js がその位置でブロック形式のマッピングの行を拒否するためです。
@@ -920,7 +923,7 @@ A->>B: x
 
 ```mmd
 sequenceDiagram
-  participant A@{ "type":   "queue" }
+  participant A@{ "type": "queue" }
   A ->> B: x
   )
 ```
@@ -3322,10 +3325,14 @@ Mermaid はデータブロック全体の両端の空白を除くので、最初
 キー 2 つを 0 桁に置く形は受理されますが、
 字下げすると YAML が拒否される場合があります。
 そのため、文字のある本文行が複数あるブロックは桁を保ちます。
-共有条件により、開きの行から本文が始まる形、内部のディレクティブ、
-行全体を保つ行、`tabWidth: 0` もそのまま残します。
+共有条件により、開きの行から本文が始まる形、
+複数行にわたるディレクティブやディレクティブだけの行を持つブロック、
+`@{` の行より後の行全体を保つ行、`tabWidth: 0` もそのまま残します。
 最初の行との相対的な余白やディレクティブのテキストを変えず、
 行全体の保持を守るためです。
+テキストのある行を字下げするタブや、自分だけの行にある `}` の前のタブは、
+ここでは字下げなので、半角空白にします。
+sequence 図はブロックをタブの後でも読むためです。
 `}` を自分の行に移すと、
 後ろの `#` のコメントが文字参照として読まれるようになるブロックも、
 書かれたまま残します。
@@ -3343,6 +3350,8 @@ mermaid.js は `style` が行にある間は `;` を落とし、
 [fixture: multi-line-values/data-closing-before-entity-comment-kept]
 [fixture: multi-line-values/data-closing-before-entity-inside-comment]
 [fixture: multi-line-values/data-closing-before-entity-starting-longer-comment-kept]
+[fixture: multi-line-values/data-tab-margin-moved]
+[fixture: multi-line-values/data-tab-before-closer-moved]
 
 前後のコメント、ディレクティブ、空行、
 空の説明ブロックはそれぞれの規則に従います。

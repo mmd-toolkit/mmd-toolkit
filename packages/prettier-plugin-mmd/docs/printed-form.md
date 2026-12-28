@@ -713,10 +713,13 @@ parser holds as tokens, and the whitespace between two words of a text that is
 drawn the same with a run of spaces and tabs between them as with one space,
 also where the tree holds the text whole: `title Sales   report` is printed
 `title Sales report`. It decides nothing else inside a text that the tree holds
-whole, which is the text of a label and of a string, and the body of a data
-block (`@{ … }`) that mermaid.js reads as YAML: `A@{ shape : circle }` in a
-flowchart keeps the space before its colon. What the formatter changes in such a
-text is defined in the document of its diagram type.
+whole, which is the text of a label and of a string. The body of a data block
+(`@{ … }`) that mermaid.js reads as YAML is such a text too, and whitespace that
+YAML reads there as no part of a key or a value, as beside the colon of a key,
+takes the form that [rule 1](#1-the-whitespace-beside-a-mark) gives, since
+Prettier prints YAML so: `A@{ shape : circle }` in a flowchart is printed
+`A@{ shape: circle }`. What the formatter changes in such a text, and the blocks
+whose inside stays, are defined in the document of its diagram type.
 
 ## 2. A gap of a kind that Prettier does not have
 

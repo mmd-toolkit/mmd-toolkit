@@ -718,16 +718,19 @@ A directive between the id and `@{` is placed as under
 
 [fixture: whitespace-between-tokens/data-block-space-before-after-directive]
 
-Its contents stay written except for the eligible margins in
-[Multi-line values](#multi-line-values) and the spaces and tabs at the ends of a
-block on one line, which become one space each: `participant A@{"type":"queue"}`
-becomes `participant A@{ "type":"queue" }`.
+Its keys and values stay written. It changes as
+[Data blocks](./flowchart.md#data-blocks) says in the whitespace around its
+entries that YAML reads as no part of a key or a value, in the eligible margins
+of [Multi-line values](#multi-line-values), and in the spaces and tabs at the
+ends of a block on one line, which become one space each:
+`participant A@{"type":"queue"}` becomes `participant A@{ "type": "queue" }`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 inside each end, as it gives for braces that hold names with their values:
 Prettier prints `x = {a:1}` as `x = { a: 1 };`.
 
 [fixture: whitespace-between-tokens/data-block-padded] [fixture:
-whitespace-between-tokens/data-block-directive-padded]
+whitespace-between-tokens/data-block-directive-padded] [fixture:
+whitespace-between-tokens/data-block-entry-spacing]
 
 A long block is not split over lines, since mermaid.js rejects the lines of a
 block mapping there.
@@ -903,7 +906,7 @@ Output
 
 ```mmd
 sequenceDiagram
-  participant A@{ "type":   "queue" }
+  participant A@{ "type": "queue" }
   A ->> B: x
   )
 ```
@@ -3232,12 +3235,15 @@ multi-line-values/data-closing-equal-depth]
 Mermaid trims the whole data block: the first line loses its margin, while later
 lines count from column zero. Thus two keys at column zero are accepted, but
 indenting them can make the YAML fail; blocks with multiple text lines keep
-their columns. The shared conditions also keep inline-opening blocks, directives
-inside a block, kept lines and `tabWidth: 0` unchanged. They avoid changing the
+their columns. The shared conditions also keep inline-opening blocks, blocks
+with a directive that spans lines or a line of directives alone, kept lines
+after the line of the `@{`, and `tabWidth: 0` unchanged. They avoid changing the
 first line's relative margin or a directive's text and preserve whole kept
-lines. A block also stays as written where its `}`, moved to a line of its own,
-would leave a `#` comment after it to be read as an entity: in
-`participant A@{`, `style} as x:#59;`, mermaid.js drops the `;` while `style`
+lines. The tabs that indent the line with text, or stand before a `}` alone on
+its line, are indentation here and become spaces, since a sequence diagram reads
+the block after tabs too. A block also stays as written where its `}`, moved to
+a line of its own, would leave a `#` comment after it to be read as an entity:
+in `participant A@{`, `style} as x:#59;`, mermaid.js drops the `;` while `style`
 stands on the line, and reads `#59;` once it does not, also with more text after
 it, as in `x:#59;x`. A `#59;` that does not start the comment, as in
 `x # a#59;`, stays a part of that comment, and the block moves.
@@ -3249,6 +3255,8 @@ multi-line-values/data-zero-width-kept] [fixture:
 multi-line-values/data-closing-before-entity-comment-kept] [fixture:
 multi-line-values/data-closing-before-entity-inside-comment] [fixture:
 multi-line-values/data-closing-before-entity-starting-longer-comment-kept]
+[fixture: multi-line-values/data-tab-margin-moved] [fixture:
+multi-line-values/data-tab-before-closer-moved]
 
 Comments, directives, blank lines and empty description blocks around the data
 keep their own rules. CRLF and CR follow `endOfLine`; Unicode separators inside

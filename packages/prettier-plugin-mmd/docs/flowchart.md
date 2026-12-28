@@ -5129,19 +5129,17 @@ flowchart LR
 
 ### Data blocks
 
-Keep each `@{ ... }` attached to its vertex, without formatting its YAML or
-changing its keys and values. The body of a block is one text that mermaid.js
-reads as YAML, so the whitespace beside the marks inside it is not decided by
-the rules of [How the printed form is decided](./printed-form.md): the colon of
-a key stays as written (`A@{ shape : circle }` keeps the space before its colon;
-see
+Keep each `@{ ... }` attached to its vertex, without changing its keys and
+values. The body of a block is one text that mermaid.js reads as YAML (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
-Three things change: the ends of a block on one line, the margin of an eligible
+Four things change: the whitespace around an entry that YAML reads as no part of
+its key or its value, the ends of a block on one line, the margin of an eligible
 multiline block, and a block on one line whose line is too long, which prints on
 several lines. Only whitespace, line breaks and the `,` between entries change.
 
-A `label` stays as written, with the whitespace at its ends and inside it. A
-label that wraps is drawn with the spaces that it holds, so a label with two
+A `label` keeps the whitespace that YAML reads as a part of it: inside the
+quotes of a quoted one, its ends included, and between the words of a plain one.
+A label that wraps is drawn with the spaces that it holds, so a label with two
 spaces between two words, with spaces at its start, or with spaces at its end is
 drawn differently from the same label with one space between its words and none
 at its ends, in every version that counts and reads a data block, in a flowchart
@@ -5155,6 +5153,46 @@ data-blocks/label-trailing-run-kept] [fixture: data-blocks/label-tabs-kept]
 data-blocks/label-middle-run-kept-swimlane] [fixture:
 data-blocks/label-trailing-run-kept-swimlane] [fixture:
 data-blocks/label-tabs-kept-swimlane]
+
+Each entry of a block that is read entry by entry prints as `key: value`: no
+space before its colon, one between the colon and a value, one before a comment,
+and, on one line, none before the `,` and one after it. No space or tab ends a
+line, also after a comment. The keys, the values and the text of the comments
+stay as written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives these marks this whitespace, as Prettier prints the YAML
+`{ shape : circle  , label: A }` as `{ shape: circle, label: A }` and
+`label : Alpha    # d` as `label: Alpha # d`.
+
+[fixture: data-blocks/entry-spacing-one-line] [fixture:
+data-blocks/entry-spacing-lines]
+
+An entry is read where its key is a plain or a quoted scalar and its value is a
+quoted scalar that ends on its line, or a plain scalar that starts with none of
+the characters that YAML gives a meaning (`&`, `*`, `!`, `|`, `>`, `%`, `@`, a
+backquote, `{`, `[`, and `-`, `?` or `:` before whitespace) and holds no `:`
+before whitespace or at its end. Whitespace follows the colon, or the colon ends
+the entry; on one line, a quoted key may also touch its value, as in
+`{"type":"queue"}`, where YAML reads the key and the value, while in
+`shape:rect` it reads one key, `shape:rect`.
+
+A block of one line is read where every entry is read so and has a value, no
+`[`, `]`, `{`, `}` or comment stands in it outside the quotes, and it holds no
+`%%`, which may start a directive, also not inside the quotes. Otherwise only
+its ends change.
+
+[fixture: data-blocks/entry-spacing-unread-kept] [fixture:
+data-blocks/one-line-directive-padded]
+
+The lines of a block of several lines are read where the block moves (see below)
+and each line that holds text is such an entry, whose value may be empty, or a
+comment. A line of only spaces and tabs then becomes empty. Otherwise every line
+keeps its text: a line of a literal or folded scalar, of a text in quotes or a
+collection over several lines, or of a list can be a part of a value, and a line
+with `%%` may hold a directive. At `tabWidth: 0` a block of several lines does
+not move, so its lines stay.
+
+[fixture: data-blocks/entry-spacing-scalar-lines-kept] [fixture:
+data-blocks/entry-spacing-zero-width-kept]
 
 A block on one line is printed with one space inside each end:
 `A@{shape: circle}` and `A@{   shape: circle   }` become `A@{ shape: circle }`.
@@ -5205,9 +5243,11 @@ The block stays as written
 
 - when it touches another block, with nothing or only directives between them,
   as in `}@{`: mermaid.js joins the text of two blocks that touch, so a space
-  inside one end changes the text of both;
+  inside one end changes the text of both. An empty `@{}` adds nothing to that
+  text, so `A@{label: Alpha}@{}` is padded;
 
-  [fixture: data-blocks/one-line-touching-blocks-kept]
+[fixture: data-blocks/one-line-touching-blocks-kept] [fixture:
+data-blocks/one-line-touching-empty-block-padded]
 
 - when its text, without its directives, starts at the first column with `---`
   or `...` followed by a space, a tab, or the end, or with `%`. mermaid.js reads
@@ -5279,9 +5319,9 @@ mermaid.js reads the text of a block on one line as a YAML flow mapping, whose
 entries a `,` separates, and the text of a block of several lines as a block
 mapping, whose entries stand on lines of their own (the sources above). Both
 read the same where every entry is a key and a value that the two readings read
-alike, which the conditions below ensure. The entries print as written, without
-the spaces and tabs at their ends; a line break or `,` between entries stays
-where changing it is rejected by some of the versions that count (see
+alike, which the conditions below ensure. Each entry prints as `key: value`, as
+above; a line break or `,` between entries stays where changing it is rejected
+by some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The block splits only if
 
@@ -5331,14 +5371,11 @@ The block splits only if
 
   [fixture: data-blocks/long-one-entry-kept]
 
-- every entry is a key and a value separated by a colon and whitespace, the
-  value being a quoted scalar that ends the entry or a plain scalar. A plain
-  scalar starts with none of the characters YAML gives a meaning (`&`, `*`, `!`,
-  `|`, `>`, `%`, `@`, a backquote, and `-`, `?` or `:` before whitespace), and
-  holds no `:` before whitespace or at its end, since a block mapping reads
-  those differently from a flow mapping. An entry without a value (`pos` in
-  `{ pos, h: 60 }`, which some of the versions that count reject on a line of
-  its own; see
+- every entry is read as above and has a value. A plain scalar that starts with
+  a character that YAML gives a meaning, or holds a `:` before whitespace or at
+  its end, is read differently by a block mapping than by a flow mapping. An
+  entry without a value (`pos` in `{ pos, h: 60 }`, which some of the versions
+  that count reject on a line of its own; see
   [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
   an empty entry (after a trailing `,`), a value that is an anchor or an alias,
   and an entry such as `pos:t` are none of these;
@@ -5426,28 +5463,36 @@ data-blocks/closing-after-blank-line]
 Move a block only when all these conditions hold; otherwise keep its columns as
 written:
 
-- A line break immediately follows `@{`. Mermaid counts the first line's columns
-  from the opener and later lines from the source margin: indenting `label: x`
-  after an opening line `A@{ shape: rect` makes accepted YAML fail.
+- A line break follows `@{`, after spaces and tabs at most. Mermaid counts the
+  first line's columns from the opener and later lines from the source margin:
+  indenting `label: x` after an opening line `A@{ shape: rect` makes accepted
+  YAML fail.
 
   [fixture: data-blocks/inline-opening-kept]
 
-  Whitespace between the opener and the newline also keeps the block written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no spaces or
+tabs at the end of a line, so those after the opener go.
 
-  [fixture: data-blocks/opening-padding-kept]
+[fixture: data-blocks/opening-padding-trimmed]
 
 - Each body line's leading whitespace consists only of ASCII spaces. Mermaid
   rejects tab-indented YAML in flowchart and kanban, and the movement counts
-  spaces.
+  spaces. A sequence diagram reads the one line of its block after tabs too, and
+  there the tabs become spaces (see
+  [Multi-line values](./sequence.md#multi-line-values)).
 
   [test: data blocks: JSON leading tab kept]
 
-- The block contains no `%%{`: directives retain their authored text and
-  columns. A directive whose lines after the first start with `*` is the
-  exception: the spaces at the start of those lines change, as
+- The block holds no directive that spans lines, and no line of it holds only
+  directives, or only directives and the `}`. A move would change the text of a
+  directive that spans lines. A directive whose lines after the first start with
+  `*` is the exception: the spaces at the start of those lines change, as
   [Directives](#directives) says.
 
-  [fixture: data-blocks/directive-inside-kept]
+[fixture: data-blocks/directive-on-a-value-line-moved] [fixture:
+data-blocks/directive-inside-kept] [fixture:
+data-blocks/directive-before-closer-kept] [fixture:
+data-blocks/directive-over-lines-kept]
 
 - If the shallowest text starts at column zero, no such line starts with `---`,
   `...`, or `%`. Moving a document marker or YAML directive away from column
@@ -5475,11 +5520,13 @@ written:
 
   [fixture: data-blocks/zero-width-kept]
 
-- Neither a block line nor its opening line belongs to a line kept in full,
-  including one protected by the semicolon line rule. Moving part of that line
-  would violate its preservation.
+- No line after the line of the `@{` belongs to a line kept in full, including
+  one protected by the semicolon line rule. Moving part of such a line would
+  violate its preservation. The line of the `@{` does not move with the lines of
+  the block, so it may be such a line.
 
-  [fixture: data-blocks/kept-body-line] [fixture: data-blocks/kept-opening-line]
+[fixture: data-blocks/kept-body-line] [fixture:
+data-blocks/kept-opening-line-body-moved]
 
 - The printer sets the column of the line that the `{` of the block stands on:
   the first line of the statement, a later line that starts between two units of
@@ -5498,20 +5545,22 @@ written:
   data-blocks/two-blocks-closing-after-text] [fixture:
   data-blocks/second-block-after-keep-text-kept]
 
-- The block touches no other block, with nothing or only directives between
-  them, as in `}@{`: mermaid.js reads the text of two blocks that touch as one,
-  whose columns a move would split. A block of one line in a statement with a
-  block of several lines is padded unless it touches it, with the one space
-  inside braces that hold names with their values that
+- The block touches no other block that holds a text, with nothing or only
+  directives between them, as in `}@{`: mermaid.js reads the text of two blocks
+  that touch as one, whose columns a move would split. An empty `@{}` adds
+  nothing to that text. A block of one line in a statement with a block of
+  several lines is padded unless it touches it, with the one space inside braces
+  that hold names with their values that
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces
   and tabs.
 
-  [fixture: data-blocks/touching-multiline-blocks-kept] [fixture:
-  data-blocks/adjacent-single-line-after-kept] [fixture:
-  data-blocks/adjacent-single-line-before-kept] [fixture:
-  data-blocks/separate-single-line-block-moved] [fixture:
-  data-blocks/separate-one-line-next-to-multiline-padded] [fixture:
-  data-blocks/edge-adjacent-single-line-kept]
+[fixture: data-blocks/touching-multiline-blocks-kept] [fixture:
+data-blocks/adjacent-single-line-after-kept] [fixture:
+data-blocks/adjacent-single-line-before-kept] [fixture:
+data-blocks/touching-empty-block-moved] [fixture:
+data-blocks/separate-single-line-block-moved] [fixture:
+data-blocks/separate-one-line-next-to-multiline-padded] [fixture:
+data-blocks/edge-adjacent-single-line-kept]
 
 With `useTabs`, a statement that holds a data block (`@{ … }`) of several lines
 is printed as written, the indentation of its first line included, a form
@@ -8093,12 +8142,10 @@ diagram or the input would be rejected:
   [fixture: arrow-spacing/arrow-length-kept] [fixture:
   direction/header-keyword-kept]
 
-- the content of directives and, apart from the uniform indentation and the ends
-  of a block on one line in [Data blocks](#data-blocks), of `@{ ... }` blocks,
-  which the parser does not read;
+- the content of directives and, apart from what [Data blocks](#data-blocks)
+  changes, of `@{ ... }` blocks, which the parser does not read;
 
-  [fixture: whitespace-between-tokens/compat-unknown-shape-data-block-kept]
-  [fixture: whitespace-between-tokens/data-block-kept] [fixture:
+  [fixture: data-blocks/entry-spacing-unread-kept] [fixture:
   directives/content-kept]
 
 - the lines of strings written over several lines, and of Markdown strings,

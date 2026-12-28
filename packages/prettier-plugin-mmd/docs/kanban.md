@@ -595,14 +595,14 @@ kanban
 ### Data blocks
 
 A data block `@{ ... }` is embedded text that mermaid.js reads as YAML for the
-properties of a node, such as `ticket` and `assigned`. The printer keeps it
-opaque, with its delimiters and its content retained (the colon of a key stays
-as written: `A@{ ticket : MC-1 }` keeps the space before its colon; see
-[A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)),
-apart from the uniform indentation below, the spaces at the ends of a block on
-one line, and the printing of a block on one line on lines where its line is too
-long: it does not format the YAML, and it does not merge, reorder, or repair
-blocks, whether a block is empty (`A@{}`), has an unknown or duplicate key
+properties of a node, such as `ticket` and `assigned`. The printer changes only
+what [Data blocks](./flowchart.md#data-blocks) says: the whitespace around the
+entries that YAML reads as no part of a key or a value, as in
+`A@{ ticket : MC-1 }`, printed `A@{ ticket: MC-1 }`, the spaces at the ends of a
+block on one line, the uniform indentation below, and the printing of a block on
+one line on lines where its line is too long. It keeps the keys, the values and
+the delimiters, and it does not merge, reorder, or repair blocks, whether a
+block is empty (`A@{}`), has an unknown or duplicate key
 (`A@{ticket: X, ticket: Y}`), is not valid YAML (`A@{assigned: [a}`), or runs
 over several lines. The parser accepts a block whose YAML is invalid, although
 mermaid.js rejects it (known divergence
@@ -618,16 +618,16 @@ data-blocks/db-metadata-ticket-false] [fixture:
 data-blocks/db-metadata-assigned-zero] [fixture:
 data-blocks/db-metadata-quoted-brace] [fixture: data-blocks/data-line-rule-gap]
 
-A `label`, a `ticket`, and an `assigned` value stay as written, with the spaces
-at their start and the runs of spaces inside them: a card whose value wraps is
-drawn with the spaces that it holds, so a value with two spaces between two
-words, or with spaces at its start, is drawn differently from the same value
+A `label`, a `ticket`, and an `assigned` value keep the spaces at their start
+inside quotes and the runs of spaces between their words: a card whose value
+wraps is drawn with the spaces that it holds, so a value with two spaces between
+two words, or with spaces at its start, is drawn differently from the same value
 with one space between its words and none at its start (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The spaces at the end of such a value stay as written too.
+The spaces at the end of a quoted value stay as written too.
 
 [fixture: data-blocks/text-leading-run-kept] [fixture:
-data-blocks/text-middle-run-kept]
+data-blocks/text-middle-run-kept] [fixture: data-blocks/entry-spacing]
 
 A block on one line is printed with one space inside each end, as in
 [Data blocks](./flowchart.md#data-blocks): `A@{ticket: X}` becomes
@@ -705,25 +705,28 @@ data-blocks/closing-after-keep-text] [fixture:
 data-blocks/closing-after-folded-strip-text] [fixture:
 data-blocks/closing-after-folded-keep-text]
 
-Move space-only lines by the same amount, making them empty when no spaces
-remain, and leave empty lines empty: Prettier leaves no spaces or tabs on an
-empty line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps
-an empty line outside a scalar empty when the surrounding text lines move. Keep
-trailing spaces.
+In a block that [Data blocks](./flowchart.md#data-blocks) reads entry by entry,
+a line of only spaces and tabs becomes empty, and no space or tab ends a line.
+In another block, move space-only lines by the same amount, making them empty
+when no spaces remain, and leave empty lines empty: Prettier leaves no spaces or
+tabs on an empty line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps an empty line
+outside a scalar empty when the surrounding text lines move. Keep trailing
+spaces there.
 
 [fixture: data-blocks/scalar-blank-lines] [fixture:
 data-blocks/scalar-blank-lines-outdent]
 
 Keep columns when the shared conditions fail: reindenting a continuation line
-after inline-opening text is rejected, embedded directives keep their columns,
-kept lines must stay whole, and `tabWidth: 0` supplies no inner step.
-Tab-indented YAML is rejected by Mermaid; moving column-zero document markers
-can also make it fail.
+after inline-opening text is rejected, a directive that spans lines and a line
+of directives alone keep their columns, a kept line after the line of the `@{`
+must stay whole, and `tabWidth: 0` supplies no inner step. Tab-indented YAML is
+rejected by Mermaid; moving column-zero document markers can also make it fail.
 
 [fixture: data-blocks/inline-opening-kept] [fixture:
 data-blocks/directive-inside-kept] [fixture: data-blocks/kept-body-line]
 [fixture: data-blocks/zero-width-kept] [fixture:
-data-blocks/document-start-kept]
+data-blocks/document-start-kept] [fixture: data-blocks/opening-padding-trimmed]
 
 With `useTabs`, the lines of the block move as without it, indented with spaces:
 the formatter follows Prettier, which indents YAML with spaces whatever
@@ -752,14 +755,15 @@ the spaces before the block are part of the id, so `A  @{ticket: X}` has the id
 `A  `. Blocks that follow each other touch (`A[x]@{ticket: X,}@{assigned: Ada}`:
 mermaid.js joins their interiors), with a directive between them at most
 (`A@{ticket: X,}%%{init: {}}%%@{assigned: Ada}`), and a space between two blocks
-is rejected. The printer keeps all of this as written; a space between adjacent
-blocks is rejected.
+is rejected. An empty `@{}` adds nothing to that text, so a block beside one is
+formatted as a block that stands alone. The printer keeps the rest of this as
+written; a space between adjacent blocks is rejected.
 
 [fixture: data-blocks/data-space-after-shape] [fixture:
 data-blocks/data-space-after-bare] [fixture: data-blocks/data-space-before-kept]
 [fixture: data-blocks/adjacent] [fixture: data-blocks/data-adjacent-gap]
 [fixture: data-blocks/data-adjacent-directive] [fixture:
-data-blocks/data-empty-adjacent]
+data-blocks/data-empty-adjacent] [fixture: data-blocks/beside-an-empty-block]
 
 A node with two blocks, as in `A@{`, a line break, `ticket: A,`, a line break,
 and `}@{assigned: Ada}`, keeps both as written: the blocks touch, so Mermaid
