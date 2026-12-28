@@ -46,6 +46,7 @@ import {
   findTokensBetween,
   findTriviaAt,
   findTriviaBetween,
+  indexOutsideDirectives,
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
@@ -302,7 +303,7 @@ function numberFormOf(
 }
 
 /** The characters in a string that another reading of it could use. */
-const quoteSensitive = "'\"\\\n\r\u2028\u2029`&#<"
+const quoteSensitive = "'\"\n\r\u2028\u2029`&#<"
 
 interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
@@ -327,6 +328,28 @@ function doubleQuoted(text: string): string | undefined {
   return [...content].some((character) => quoteSensitive.includes(character))
     ? undefined
     : `"${content}"`
+}
+
+/**
+ * The spaces and tabs at the end of the line that opens a hidden `---` block,
+ * which are left out (docs/compatibility.md, Spaces and tabs after a hidden
+ * form). A line break inside a directive does not end that line.
+ */
+function findHiddenOpeningRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const forms: Range[] = []
+  collectRanges(source.root, (name) => name.endsWith("IgnoredText"), forms)
+  for (const [start, end] of forms) {
+    if (!source.text.startsWith("---", start)) continue
+    const offset = indexOutsideDirectives(source, "\n", start)
+    if (offset >= end) continue
+    const lineEnd = source.text[offset - 1] === "\r" ? offset - 1 : offset
+    let blanks = lineEnd
+    while (isSpaceOrTab(source.text[blanks - 1])) blanks--
+    if (blanks < lineEnd) found.set(blanks, { end: lineEnd, text: "" })
+  }
 }
 
 /** The fields of the statements of a Wardley map that hold a name. */
@@ -725,6 +748,7 @@ export function respellingsOf(source: Source): SourceRespellings {
   if (found === undefined) {
     const map = new Map<number, Respelling>()
     findTokenRespellings(source, map)
+    findHiddenOpeningRespellings(source, map)
     findDirectionStatementRespellings(source, map)
     if (source.root.diagramType === "er") {
       findRelationshipRespellings(source, map)

@@ -13,6 +13,7 @@ import {
 import { dataBlockEmbeddedForFormattingComparison } from "./data-block-margins.ts"
 import { eventmodelingCases } from "./eventmodeling-cases.ts"
 import { loadFormatFixtures } from "./fixtures.ts"
+import { withoutOpeningPadding } from "./hidden-forms.ts"
 import {
   eventmodelingDbForFormattingComparison,
   eventmodelingEmbeddedForFormattingComparison,
@@ -28,7 +29,10 @@ function hiddenOwners(text: string): readonly (readonly [string, string])[] {
   /** Follow the authored child fields without reconstructing effective values. */
   function visit(node: Node, path: string): void {
     if (node.type === "EventmodelingIgnoredText")
-      owners.push([path, normalized.slice(...node.range)])
+      owners.push([
+        path,
+        withoutOpeningPadding(normalized.slice(...node.range)),
+      ])
     for (const key of visitorKeys[node.type]) {
       const value = (node as unknown as Record<string, unknown>)[key]
       if (Array.isArray(value))

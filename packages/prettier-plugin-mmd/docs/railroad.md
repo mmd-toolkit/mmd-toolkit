@@ -791,8 +791,8 @@ railroad/ebnf-enclosing-string-hidden]
 [fixture: railroad/quotes/ir-string-runs-collapsed]
 
 IR, EBNF and PEG allow both quote forms and backslash escapes, and a string
-between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
-backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+between `'` is printed between `"`, unless its text holds a `'`, a `"`, a line
+break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read; ABNF allows double quotes only and treats
 backslash as ordinary text. mermaid.js draws another figure when an ABNF
@@ -2066,7 +2066,10 @@ railroad-peg-beta
 
 ### Hidden forms
 
-Print each RailroadIgnoredText once, from its whole range at its AST owner.
+Print each RailroadIgnoredText once, from its whole range at its AST owner. The
+spaces and tabs at the end of the line that opens a hidden `---` block are left
+out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Preserve rule gaps, all call and list-member gaps, groups, postfixes,
 exceptions, repeat-primary gaps and predicate operands. Body openers may indent;
 interiors and closers keep their columns. Do not YAML/JSON-format native forms

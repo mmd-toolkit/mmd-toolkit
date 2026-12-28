@@ -6,6 +6,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  holdsIgnoredSemicolon,
   lineStartOf,
   lineEndOf,
   withHiddenFormLines,
@@ -301,6 +302,24 @@ export function hiddenBlockRules<Statement extends Node>(
     )
   }
 
+  /**
+   * Whether only spaces and tabs stand between `start` and the next statement or
+   * the `}` at `end`, or before a comment there, on a line without a `;` that
+   * the line rule ignores before `start`. They are whitespace between two
+   * things, which rule 1 prints as one space (docs/compatibility.md, Spaces and
+   * tabs after a hidden form).
+   */
+  function isPlainGap(start: number, end: number): boolean {
+    if (holdsIgnoredSemicolon(source, lineStartOf(source, start), start))
+      return false
+    let offset = start
+    while (offset < end && isSpaceOrTab(source.text[offset])) offset++
+    return (
+      offset === end ||
+      (source.text.startsWith("%%", offset) && source.text[offset + 2] !== "{")
+    )
+  }
+
   return {
     kept,
     printedEnd,
@@ -312,16 +331,19 @@ export function hiddenBlockRules<Statement extends Node>(
     // A hidden form keeps its closing line joined; comments on that line
     // still retain their trailing text (docs/pie.md, Comments).
     keepsTrailingWhitespaceInKeptTrivia: true,
-    // Inline successors use the joined-line path and keep their closing
-    // padding. A whitespace-only tail belongs to the following gap instead,
-    // so the same gap rule receives single-line and multiline boundaries.
+    // A form with only whitespace after it on its line ends that line, so the
+    // same gap rule receives single-line and multiline boundaries.
     diagramLineEnd: (offset) =>
       hiddenEnds.has(offset) &&
       source.text.slice(offset, lineEndOf(source, offset)).trim() === ""
         ? offset
         : undefined,
-    keptInlineGapEnd: (start) =>
-      hiddenEnds.has(start) ? lineEndOf(source, start) : start,
+    keptInlineGapEnd: (start, end) =>
+      hiddenEnds.has(start) && !isPlainGap(start, end)
+        ? lineEndOf(source, start)
+        : start,
+    splitsClosingAfter: (start, end) =>
+      hiddenEnds.has(start) && isPlainGap(start, end),
     keptGapEnd: (start, end, beforeStatement) => {
       if (findTriviaBetween(source, start, end).length > 0) return undefined
       const stop = hiddenGapEnd(start, end, beforeStatement)

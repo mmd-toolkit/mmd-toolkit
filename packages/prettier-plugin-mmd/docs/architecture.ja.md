@@ -3463,6 +3463,9 @@ architecture-beta
 `ArchitectureIgnoredText` は名前付き隙間、`textBeforeHeader`、`body`、
 `textAfter` の所有ノードごとに1回だけ保ち、
 注釈類を除いた値でなく原文の全範囲を使います。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 図固有の YAML と DIRECTIVE は不透明で、
 フロントマターや `Root` ディレクティブではありません。
 本文の開始は字下げできますが、内部列と閉じの列を保ちます。

@@ -451,8 +451,7 @@ escapes, empty values, HTML/entities and native-looking text, except that a run
 of spaces and tabs inside an item is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same))
 and a string between `'` is printed between `"`, unless its text holds a `'`, a
-`"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<`
-(see
+`"`, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -878,14 +877,16 @@ cynefin-beta
 
 Print every CynefinIgnoredText once from its source span at its AST owner:
 retained prefix, body, domain-name suffix, item prefix/suffix, transition named
-gap or common suffix. Its value omits common removals. Opening lines align with
-their containing body; interiors and closers keep their columns.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: the line
-that opens a hidden form stands at the level of the lines around it, as every
-line inside a block does, whatever it holds, and its later lines keep their
-columns, as Prettier keeps the later lines of a block comment as written where
-they do not all, the line of the closing mark included, start with `*` (in a
-block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+gap or common suffix. Its value omits common removals. The spaces and tabs at
+the end of the line that opens a hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Opening lines align with their containing body; interiors and closers keep their
+columns. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both:
+the line that opens a hidden form stands at the level of the lines around it, as
+every line inside a block does, whatever it holds, and its later lines keep
+their columns, as Prettier keeps the later lines of a block comment as written
+where they do not all, the line of the closing mark included, start with `*` (in
+a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
 whose lines all start with `*` is the exception: its lines move as
 [Directives](./flowchart.md#directives) says. Item-leading forms and the
 following label align at item depth after retained LF. Keep whole matches, later
@@ -1310,7 +1311,10 @@ text; comments follow [Comments](#comments). Decide by owner: trimming every
 physical line can change values or cause rejection. The spaces and tabs at the
 end of a line inside a multiline quoted item stay as written. A directive whose
 lines after the first start with `*` is the exception: the spaces at the start
-of those lines change, as [Directives](./flowchart.md#directives) says.
+of those lines change, as [Directives](./flowchart.md#directives) says. The line
+that opens a hidden `---` block is the other: the spaces and tabs at its end are
+removed (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 
