@@ -26,7 +26,7 @@ import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
-import { findNamespaceOpening } from "./class-layout.ts"
+import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
 import { followingOf } from "./accessibility-form.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
@@ -6757,13 +6757,42 @@ function holdsDirectionLineBeforeWord(
     rule === undefined || type === "StateDiagram"
       ? undefined
       : findHoldingStatement(source, from)
-  if (rule === undefined || !block?.type.endsWith("AccDescrBlockStatement"))
+  if (rule === undefined || !block?.type.endsWith("AccDescrBlockStatement")) {
+    const headerEnd = findPrintedHeaderEnd(source, to)
     return directionStretchesOf(source, to).some(
-      ([, direction]) => type === "StateDiagram" || direction >= to,
+      ([, direction]) =>
+        type === "StateDiagram" || (direction >= to && direction < headerEnd),
     )
+  }
   return readSegments(source, ...findPrintedLine(source, block, to)).some(
     (segment) => segmentHoldsDirection(source, segment, rule),
   )
+}
+
+/**
+ * Where the printed line of a gap that ends at `to` ends, where that gap is
+ * in the line that opens a block of a class diagram: after its `{`, as the
+ * statements of a namespace and the members of a class go to lines of their
+ * own. Otherwise, and on a kept line, the end of the source line bounds what
+ * is read, and this is `Infinity`.
+ */
+function findPrintedHeaderEnd(source: Source, to: number): number {
+  if (source.root.body.type !== "ClassDiagram") return Infinity
+  const opening = nodesAt(source, to)
+    .flatMap((node) => {
+      if (node.type === "ClassNamespaceStatement")
+        return [findNamespaceOpening(source, node)]
+      return node.type === "ClassDeclaration" && node.members !== null
+        ? [findMemberBraces(source, node).opening]
+        : []
+    })
+    .find((token) => to <= token.range[0])
+  if (opening === undefined) return Infinity
+  const kept = findStayingLines(source)
+  const line = lineStartOf(source, to)
+  return kept === null || kept.joined.has(line) || kept.verbatim.has(line)
+    ? Infinity
+    : opening.range[1]
 }
 
 /**

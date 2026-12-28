@@ -12188,6 +12188,26 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     'classDiagram\n  namespace M {\n    namespace N["x direction LR"] {\n      class A\n    }\n  }\n',
   ],
   [
+    "U+2028 before the name of a namespace whose line holds a direction in its body",
+    'classDiagram\nnamespace\u2028N { class A["x direction LR"] }\n',
+    'classDiagram\n  namespace N {\n    class A["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the name of a labeled namespace whose line holds a direction in its body",
+    'classDiagram\nnamespace\u2028N["x"] { class A["x direction LR"] }\n',
+    'classDiagram\n  namespace N["x"] {\n    class A["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the name of a class whose line holds a direction in its members",
+    "classDiagram\nclass\u2028A { +x direction LR }\n",
+    "classDiagram\n  class A {\n    +x direction LR\n  }\n",
+  ],
+  [
+    "U+2028 before the name of a nested namespace whose line holds a direction in its body",
+    'classDiagram\nnamespace M {\nnamespace\u2028N { class A["x direction LR"] } }\n',
+    'classDiagram\n  namespace M {\n    namespace N {\n      class A["x direction LR"]\n    }\n  }\n',
+  ],
+  [
     "U+2028 between direction and its value in a class diagram",
     "classDiagram\ndirection\u2028LR\n",
     "classDiagram\n  direction LR\n",
@@ -12827,6 +12847,11 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
  * separators before a mark).
  */
 const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "U+2028 before the name of a namespace on a line that a semicolon keeps together with a direction",
+    'classDiagram\nnamespace\u2028N { class A["x direction LR;"] }\n',
+    'classDiagram\n  namespace\u2028N { class A["x direction LR;"]\n  }\n',
+  ],
   [
     "U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays",
     'classDiagram\nclass A\u2028["classDef:#x direc;tion LR"]\n',

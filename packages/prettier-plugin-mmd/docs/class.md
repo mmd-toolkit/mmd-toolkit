@@ -3021,11 +3021,23 @@ class/lex-direction-in-member-body]
 No line of the body of a namespace is a direction line, so a U+2028 or U+2029
 there is printed as in any other line.
 
+The statements of a namespace and the members of a class go to lines of their
+own after the `{`. So, but on a line that keeps its statements together for a
+`;`, a direction line past the `{` does not keep a U+2028 or U+2029 before it:
+the first line of `namespace`, U+2028, and `N { class A["x direction LR"] }` is
+printed `namespace N {`.
+
 [test: U+2028 before the bracket of a class label with a direction in a
 namespace body] [test: U+2028 before the bracket of a class label with a
 direction in a namespace body on one line] [test: U+2028 before the string of a
 note with a direction in a namespace body] [test: U+2028 before the label of a
-namespace with a direction in a namespace body]
+namespace with a direction in a namespace body] [test: U+2028 before the name of
+a namespace on a line that a semicolon keeps together with a direction] [test:
+U+2028 before the name of a namespace whose line holds a direction in its body]
+[test: U+2028 before the name of a labeled namespace whose line holds a
+direction in its body] [test: U+2028 before the name of a class whose line holds
+a direction in its members] [test: U+2028 before the name of a nested namespace
+whose line holds a direction in its body]
 
 A U+2028 or U+2029 before a mark can stay as written beside a `direction` line,
 as [Line separators](./sequence.md#line-separators) says.

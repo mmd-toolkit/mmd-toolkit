@@ -3223,11 +3223,21 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 
 namespace の本体の行は方向の行にならないので、そこの U+2028 と U+2029 は、
 ほかの行と同じに印字します。
+namespace の文とクラスのメンバーは `{` の後で別の行に移るので、
+`;` があるために文をまとめて保つ行を除き、`{` より後ろの方向の行は、
+それより前の U+2028 と U+2029 を残す理由になりません。
+`namespace`、U+2028、
+`N { class A["x direction LR"] }` の 1 行目は `namespace N {` と印字します。
 
 [test: U+2028 before the bracket of a class label with a direction in a namespace body]
 [test: U+2028 before the bracket of a class label with a direction in a namespace body on one line]
 [test: U+2028 before the string of a note with a direction in a namespace body]
 [test: U+2028 before the label of a namespace with a direction in a namespace body]
+[test: U+2028 before the name of a namespace whose line holds a direction in its body]
+[test: U+2028 before the name of a namespace on a line that a semicolon keeps together with a direction]
+[test: U+2028 before the name of a labeled namespace whose line holds a direction in its body]
+[test: U+2028 before the name of a class whose line holds a direction in its members]
+[test: U+2028 before the name of a nested namespace whose line holds a direction in its body]
 
 記号の前の U+2028 と U+2029 は、`direction` の行のそばでは、
 書かれたまま残ることがあります。
