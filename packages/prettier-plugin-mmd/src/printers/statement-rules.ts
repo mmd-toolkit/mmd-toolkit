@@ -2303,7 +2303,7 @@ export function ignoredSemicolonDirectionRules(
 export function accessibilityRules(
   source: Source,
   statement: { readonly range: Range; readonly value: Node | null },
-  rules = new Map<number, GapRule>(),
+  rules: Map<number, GapRule> = new Map(),
 ): Map<number, GapRule> {
   const keyword = expectToken(
     findStructuralToken(source, statement.range[0]),

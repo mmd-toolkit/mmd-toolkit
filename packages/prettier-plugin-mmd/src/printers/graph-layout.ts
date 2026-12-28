@@ -586,9 +586,9 @@ export function layoutGraphAccessibility(
 
 /**
  * The rules beside the `:` of an accessibility line that trivia keeps from the
- * compact layout: the same as in every other diagram type, unless the graph
- * line exceptions keep the line (docs/compatibility.md, A description block on
- * one line).
+ * compact layout: the same as in every other diagram type. Where the graph line
+ * exceptions keep the line, only the one space before the text applies
+ * (docs/compatibility.md, A description block on one line).
  */
 export function addGraphColonRules(
   source: Source,
@@ -604,6 +604,8 @@ export function addGraphColonRules(
     case "FlowchartAccDescrStatement":
       if (!keepsGraphLines(source, statement.range[0], end, kept))
         accessibilityRules(source, statement, rules)
+      else if (statement.value !== null)
+        rules.set(statement.value.range[0], "space")
       break
     default:
       break

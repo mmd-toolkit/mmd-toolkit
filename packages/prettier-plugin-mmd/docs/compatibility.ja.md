@@ -16357,6 +16357,7 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [fixture: flowchart/accessibility-lines/directive-before-colon-spaced]
 [fixture: flowchart/accessibility-lines/swimlane-directive-before-colon-spaced]
 [fixture: agentflow/accessibility/directive-before-colon-spaced]
+[fixture: usecase/direction-and-accessibility/directive-before-colon-spaced]
 [fixture: class/multi-line-values/block-text-on-one-line-padded]
 [fixture: class/multi-line-values/block-with-directive-before-the-text]
 [fixture: class/multi-line-values/colon-with-directive-before-the-text]
