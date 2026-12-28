@@ -24245,19 +24245,32 @@ mermaid.js はそこから何も読まないので、全図種に共通する規
 語の後の、独立した行のコメントとディレクティブは、語より 1 段深く置き、
 語と最初の 1 つの間の空行は落とします。
 どの図のヘッダーの後とも同じです。
-語と同じ行にあるものは、その行に残します。
+語と同じ行にあるものは、その行に残し、コメントの前は空白 1 つにします。
+`%%` が始め、木が本文のテキストとして持つコメント（`%%` だけの行など。
+仕様の[判定](../../spec/docs/common.ja.md#図種の検出)を参照）も、
+ほかのコメントと同じに扱います。
 語は書かれたままです。
 語より前の行が図のテキストに含まれることがあります。
 それはブロックで、ソースの先頭にないため、フロントマターではありません。
-詳しくは仕様の[判定](../../spec/docs/common.ja.md#detection)を参照してください。
+詳しくは、
+仕様の [判定](../../spec/docs/common.ja.md#図種の検出)を参照してください。
 その行は字下げと語の間の空白を保ちます。
 ブロックより前の空行は 1 つ残すので、ブロックはフロントマターでないままです。
+ブロックより前のコメントとディレクティブの行は、行末の空白も含めて、
+どの図でもそうであるように、書かれたまま残します。
 
 [fixture: error/layout/frontmatter-formatted]
 [fixture: error/layout/trailing-whitespace-and-empty-lines]
 [fixture: error/layout/directive-kept]
 [fixture: error/layout/directive-on-the-line-of-the-word]
 [fixture: error/layout/frontmatter-delimiter-padding]
+[fixture: error/layout/comment-lines-of-the-body]
+[fixture: error/layout/comment-on-the-line-of-the-word]
+[fixture: error/layout/comment-touching-the-word]
+[fixture: error/layout/lines-before-a-block-kept]
+[fixture: error/layout/word-after-a-directive-and-a-percent-line]
+[fixture: error/layout/multiline-directive-on-a-comment-line]
+[fixture: error/layout/comment-touching-a-split-word]
 [fixture: error/layout/multiline-directive-after-the-word]
 [test: a comment after a U+2028 in the error pseudo-diagram]
 [fixture: error/layout/block-that-is-no-frontmatter]

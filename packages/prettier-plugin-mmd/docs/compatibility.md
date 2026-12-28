@@ -24296,18 +24296,31 @@ nothing from it, so it is formatted by the rules that every diagram type shares:
 tabs at the ends of lines and makes a run of empty lines one. A comment or a
 directive on a line of its own after the word stands one level deeper than it,
 and the empty lines between the word and the first of them are dropped, as after
-the header of any diagram; one on the line of the word stays on that line. The
-word stays as written. Lines before the word that belong to the diagram text are
-a block that is no frontmatter, since it does not stand at the start of the
-source (the specification's [Detection](../../spec/docs/common.md#detection)):
-they keep their indentation and the spaces between their words, and one of the
-empty lines before the block stays, so that the block is still no frontmatter.
+the header of any diagram; one on the line of the word stays on that line, with
+one space before a comment. A comment that the tree holds as text of the body,
+such as a bare `%%` line (see the specification's
+[Detection](../../spec/docs/common.md#diagram-detection)), is treated as any
+other comment. The word stays as written. Lines before the word that belong to
+the diagram text are a block that is no frontmatter, since it does not stand at
+the start of the source (the specification's
+[Detection](../../spec/docs/common.md#diagram-detection)): they keep their
+indentation and the spaces between their words, and one of the empty lines
+before the block stays, so that the block is still no frontmatter. The comment
+and directive lines before the block stay as written, the spaces at their ends
+too, as in any diagram.
 
 [fixture: error/layout/frontmatter-formatted] [fixture:
 error/layout/trailing-whitespace-and-empty-lines] [fixture:
 error/layout/directive-kept] [fixture:
 error/layout/directive-on-the-line-of-the-word] [fixture:
 error/layout/frontmatter-delimiter-padding] [fixture:
+error/layout/comment-lines-of-the-body] [fixture:
+error/layout/comment-on-the-line-of-the-word] [fixture:
+error/layout/comment-touching-the-word] [fixture:
+error/layout/lines-before-a-block-kept] [fixture:
+error/layout/word-after-a-directive-and-a-percent-line] [fixture:
+error/layout/multiline-directive-on-a-comment-line] [fixture:
+error/layout/comment-touching-a-split-word] [fixture:
 error/layout/multiline-directive-after-the-word] [test: a comment after a U+2028
 in the error pseudo-diagram] [fixture:
 error/layout/block-that-is-no-frontmatter] [corpus fixture:

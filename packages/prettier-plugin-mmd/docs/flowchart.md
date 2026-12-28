@@ -6336,9 +6336,8 @@ directives/directive-star-interior-unclosed-kept] [test: U+2028 in a directive
 whose lines start with `*`] [test: moves a line of a directive with the U+2029
 before its closer]
 
-Nothing moves in the following four, which are printed as written:
+Nothing moves in the following three, which are printed as written:
 
-- the [error pseudo-diagram](./compatibility.md#the-error-pseudo-diagram)
 - the
   [lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 - a diagram over the
@@ -6351,14 +6350,14 @@ mermaid.js takes such a directive out whole before it reads the body, so moving
 the lines inside it changes nothing that the body is kept for, and they move
 there too.
 
-[fixture: treemap/directives/directive-star-interior-in-kept-body-moved]
-[fixture: treeview/directives/directive-star-interior-in-kept-body-moved]
+[fixture: error/layout/directive-star-interior-moved] [fixture:
+treemap/directives/directive-star-interior-in-kept-body-moved] [fixture:
+treeview/directives/directive-star-interior-in-kept-body-moved]
 
 The same characters in the frontmatter are no directive and stay too, and a
 directive that stays is not taken for one that moves where both read the same.
 
-[fixture: error/as-written/directive-star-interior-kept] [fixture:
-packet/retained-prefix/prefix-directive-star-interior-kept] [fixture:
+[fixture: packet/retained-prefix/prefix-directive-star-interior-kept] [fixture:
 eventmodeling/default-size-branches/size-over-limit-directive-star-interior-kept]
 [fixture: frontmatter-yaml/directive-star-interior-after-tag-kept] [fixture:
 frontmatter-yaml/directive-star-interior-in-title-kept] [fixture:
