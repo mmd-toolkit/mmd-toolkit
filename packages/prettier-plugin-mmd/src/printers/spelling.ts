@@ -294,6 +294,15 @@ function numberFormOf(
   if (node.type === "WardleyCoordinates") {
     return numberWithoutLeadingZeros(text)
   }
+  // The counts of an ABNF repeat lose the zeros at their start, and a lower
+  // bound of zero is left out (docs/railroad.md, Repeats).
+  if (node.type === "RailroadRepeatExpression") {
+    return numberWithoutLeadingZeros(text)
+  }
+  if (node.type === "RailroadRepeatRange") {
+    const count = numberWithoutLeadingZeros(text)
+    return key === "minimum" && count === "0" ? "" : count
+  }
   if (numberFields[node.type]?.includes(key) !== true) return undefined
   if (node.type === "TreemapLeaf" && !isUnsigned(text)) return undefined
   return shortestNumber(text)

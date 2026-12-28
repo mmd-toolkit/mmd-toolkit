@@ -15442,6 +15442,8 @@ sankey 図のリンクの値（引用符で囲まれた値や、
 Venn の集合の `:` の後の大きさ（`text` や style の数は含みません）、
 quadrant 図の点の 2 つの座標と `radius` のスタイルの数です。
 `radius` の数は、整数部の先頭のゼロだけを除きます。
+railroad の ABNF の繰り返しの回数も対象で、先頭のゼロだけを除き、
+下限のゼロは下限ごと除きます（詳しくは [Repeats](./railroad.ja.md#repeats)）。
 Db は座標をテキストとして持つので、座標の綴りを変えると Db は変わりますが、
 図は変わりません。
 例にあるこれらの場所の数 305 個のうち 302 個はこの形で、
@@ -15466,6 +15468,8 @@ Db は座標をテキストとして持つので、座標の綴りを変える�
 [fixture: treemap/numbers/trailing-dot-left-out]
 [fixture: pie/numbers/number-spellings] [fixture: sankey/values/forms-kept]
 [fixture: wardley/numbers/decimal-leading-zero]
+[fixture: railroad/repeats/abnf-zero] [fixture: railroad/repeats/abnf-spellings]
+[fixture: quadrant/styles/style-colon-padding]
 
 これらの数は、数をテキストとして書く設定（円グラフの `showData`、
 XY チャートの `showDataLabel`、treemap の値のラベル、radar チャートの目盛り、
@@ -15495,12 +15499,6 @@ Wardley マップの座標は、小数 162 個のうち 76 個で小数部の末
 [fixture: treemap/numbers/precision]
 [fixture: gitgraph/order-numbers/precision-digits]
 [fixture: packet/numbers/number-precision]
-
-整形ツールは、次の綴りを書かれたまま印字します。
-整数部の先頭のゼロ（`007`）は、railroad の ABNF の繰り返しの回数にあるときです。
-
-[fixture: railroad/repeats/abnf-spellings]
-[fixture: quadrant/styles/style-colon-padding]
 
 ### ヘッダーと `direction` の文の向き
 
@@ -25989,7 +25987,7 @@ EBNF、ABNF、PEG は平坦な配置を保ちます。
 `singleQuote` は読みません。
 ABNF はバックスラッシュを普通の文字として読み、
 他の3方言はエスケープとして読みます。
-ABNF の repeat は先頭ゼロ、上下限の省略、ちょうどの回数を指定する形、
+ABNF の repeat は 上下限の省略、ちょうどの回数を指定する形、
 巨大な整数を保ちます。
 数値は基数を示す英字の大小、数字、ドット、
 ハイフンを原文のテキストとして保ちます。
