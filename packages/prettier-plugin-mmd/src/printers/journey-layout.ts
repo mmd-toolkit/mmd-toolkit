@@ -1,7 +1,6 @@
 import type {
   JourneyAccDescrBlockStatement,
   JourneyStatement,
-  JourneyTitleStatement,
   JourneyTaskStatement,
   Node,
 } from "@mmd-toolkit/ast"
@@ -24,6 +23,8 @@ import {
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import {
+  findContinuedTitleStart,
+  isIndentation,
   spaceDirectivesEndingText,
   accessibilityRules,
   titleGapRule,
@@ -301,7 +302,10 @@ export function layoutJourneyStatement(
       statement.type === "JourneyTitleStatement" && keepsLineBreaks
         ? {
             ...value,
-            range: [findTitleTextStart(source, statement), value.range[1]],
+            range: [
+              findContinuedTitleStart(source, statement.value.range),
+              value.range[1],
+            ],
           }
         : value,
     ),
@@ -321,7 +325,7 @@ export function layoutJourneyStatement(
     statement.type === "JourneyTitleStatement"
       ? [
           keepsLineBreaks
-            ? findTitleTextStart(source, statement)
+            ? findContinuedTitleStart(source, statement.value.range)
             : statement.value.range[0],
           statement.value.range[1],
         ]
@@ -547,32 +551,4 @@ function taskRules(
     }
   }
   return rules
-}
-
-/** Where the text of a title starts that a later line holds. */
-function findTitleTextStart(
-  source: Source,
-  statement: JourneyTitleStatement,
-): number {
-  let [position] = statement.value.range
-  for (;;) {
-    const [trivia] = findTriviaBetween(source, position, position + 1)
-    if (trivia?.range[0] === position) position = trivia.range[1]
-    else if (isBreakOrBlank(source.text[position])) position++
-    else return position
-  }
-}
-
-/** Whether a character is a space, a tab, or a part of a line break. */
-function isBreakOrBlank(character: string | undefined): boolean {
-  return isSpaceOrTab(character) || character === "\n" || character === "\r"
-}
-
-/** Whether an atom at or after `from` holds spaces and tabs only. */
-function isIndentation(source: Source, atom: Atom, from: number): boolean {
-  if (atom.start < from) return false
-  for (let position = atom.start; position < atom.end; position++) {
-    if (!isSpaceOrTab(source.text[position])) return false
-  }
-  return true
 }

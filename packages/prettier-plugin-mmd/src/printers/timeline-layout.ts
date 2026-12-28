@@ -44,6 +44,8 @@ import {
   isReachedByWhiteSpace,
 } from "./text-runs.ts"
 import {
+  findContinuedTitleStart,
+  isIndentation,
   spaceDirectivesEndingText,
   accessibilityRules,
   collectTextEndEdits,
@@ -57,6 +59,7 @@ import {
   findCoveringRange,
   findDirectiveEndingAt,
   findStructuralToken,
+  findTokensBetween,
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
@@ -126,6 +129,23 @@ export function layoutTimelineHeader(
     rules.set(direction.range[0], "space")
   }
   return { atoms, rules, outdented: new Set(), lineBreaks: "kept" }
+}
+
+/**
+ * One space for the spaces and tabs that a period holds before the comment on
+ * its line (docs/timeline.md, Periods and events).
+ */
+function findPeriodEndBeforeComment(
+  source: Source,
+  statement: TimelinePeriodStatement | TimelineEventStatement,
+): TextEdit[] {
+  if (statement.type !== "TimelinePeriodStatement") return []
+  const [from, to] = statement.period.range
+  const [next] = findTriviaBetween(source, to, to + 1)
+  if (next?.type !== "Comment" || next.range[0] !== to) return []
+  let end = to
+  while (end > from && isSpaceOrTab(source.text[end - 1])) end--
+  return end === to ? [] : [{ range: [end, to], replacement: " " }]
 }
 
 /** The offset after the `;` that the line rule ignores at `offset`, if any. */
@@ -232,9 +252,37 @@ function layoutTimelineStatementUnits(
   const textEnd = tail?.semicolon ?? end
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
+  // The indentation of a continuation line becomes part of the value. A title
+  // that no declared `white-space` reaches draws none of it.
+  const titleStart =
+    statement.type === "TimelineTitleStatement"
+      ? findContinuedTitleStart(source, statement.value.range)
+      : null
   const formatsTriviaLines =
     statement.type === "TimelineAccTitleStatement" ||
-    statement.type === "TimelineAccDescrStatement"
+    statement.type === "TimelineAccDescrStatement" ||
+    (statement.type === "TimelineTitleStatement" &&
+      // Only a text on a later line than the keyword is indented, and a title
+      // of whitespace only has no text.
+      source.text.slice(start, titleStart!).includes("\n") &&
+      // Not after a `;` of the line, which the title keeps on its line.
+      !findTokensBetween(source, start, titleStart!).some(
+        (token) => token.value === ";",
+      ) &&
+      statement.value.value.trim() !== "" &&
+      // A line that starts with `#` is drawn with its indentation.
+      source.text[titleStart!] !== "#" &&
+      !isReachedByWhiteSpace(source, ...statement.value.range))
+  // Where the value of a title that keeps its line breaks starts, and its text.
+  const continuedTitle =
+    keepsLineBreaks &&
+    formatsTriviaLines &&
+    statement.type === "TimelineTitleStatement"
+      ? {
+          from: statement.value.range[0],
+          text: titleStart!,
+        }
+      : null
   // Trivia prevents joining, but ordinary structural gaps still use atoms.
   // Value columns, semicolon lines and removed-line regions stay written.
   if (
@@ -243,12 +291,28 @@ function layoutTimelineStatementUnits(
   ) {
     return keptAsWritten(start, end)
   }
+  // The line breaks, comments, and directives that start a title on a later
+  // line stand between it and its keyword, as before an accessibility title.
   const atoms = collectAtoms(
     source,
     start,
     textEnd,
-    cutNodesAt(collectValueNodes(statement, timelineValueNodeTypes), textEnd),
+    cutNodesAt(
+      collectValueNodes(statement, timelineValueNodeTypes),
+      textEnd,
+    ).map((value) =>
+      continuedTitle === null
+        ? value
+        : { ...value, range: [continuedTitle.text, value.range[1]] },
+    ),
     [],
+  ).filter(
+    // A directive that starts such a title leaves the indentation before it as
+    // a token of the value, which the printed line has of its own.
+    (atom) =>
+      continuedTitle === null ||
+      atom.start >= continuedTitle.text ||
+      !isIndentation(source, atom, continuedTitle.from),
   )
   const rules = textStatementRules(source, statement)
   // Start the gap after an ignored `;`, so that a directive there gets the same
@@ -264,7 +328,7 @@ function layoutTimelineStatementUnits(
     source,
     atoms,
     statement.type === "TimelineTitleStatement"
-      ? [statement.value.range[0], textEnd]
+      ? [continuedTitle?.text ?? statement.value.range[0], textEnd]
       : null,
     "collapsed",
     undefined,
@@ -379,6 +443,7 @@ function layoutEvents(
   )
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()
+  let commentGap = false
   const alignedColons = new Set<number>()
   const colons = new Set<number>()
   const spacing = findTimelineSpacing(source)
@@ -430,8 +495,19 @@ function layoutEvents(
     } else if (statementPadding !== undefined) {
       alignedColons.add(colon.start)
     }
+    // A gap with a comment is not joined; the event stands on its own line,
+    // one level deeper.
     if (readGap(source, colon.end, event.range[0], true).breaksLine) {
-      joinedBefore.add(event.range[0])
+      const hasComment = findTriviaBetween(
+        source,
+        colon.end,
+        event.range[0],
+      ).some((item) => item.type === "Comment")
+      // Whitespace alone is the value of its event, so it takes no
+      // indentation.
+      if (!hasComment) joinedBefore.add(event.range[0])
+      else if (event.value.trim() === "") return keptAsWritten(start, end)
+      else commentGap = true
     }
     const previous = statement.events[statement.events.indexOf(event) - 1]
     if (
@@ -448,12 +524,21 @@ function layoutEvents(
       })
     } else rules.set(event.range[0], "space")
   }
-  if (joinedBefore.size > 0 && spansLinesThatCannotJoin(source, start, end)) {
+  // A gap with a comment is not joined, but its statement is still kept where
+  // joining would change the `;` that the line rule ignores.
+  if (
+    (joinedBefore.size > 0 && spansLinesThatCannotJoin(source, start, end)) ||
+    (commentGap &&
+      spansLinesThatCannotJoin(source, start, end, { ignoresTrivia: true }))
+  ) {
     return keptAsWritten(start, end)
   }
   const last = statement.events.at(-1)
   if (last !== undefined) lineEnds.push(last)
-  trimEventEnds(source, atoms, lineEnds, spacing.edits.get(start) ?? [])
+  trimEventEnds(source, atoms, lineEnds, [
+    ...(spacing.edits.get(start) ?? []),
+    ...findPeriodEndBeforeComment(source, statement),
+  ])
   // Each of these events ends a printed line, inside the statement too. The
   // directives after the range of the statement are printed by the block.
   for (const event of lineEnds) {

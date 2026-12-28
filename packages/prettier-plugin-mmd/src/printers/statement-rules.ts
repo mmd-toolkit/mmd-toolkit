@@ -2358,3 +2358,32 @@ export function findCallRangeWithTrivia(
     ? [opening.range[0], closing.range[1]]
     : null
 }
+
+/** Where the text of a title starts that a later line holds. */
+export function findContinuedTitleStart(source: Source, value: Range): number {
+  let [position] = value
+  for (;;) {
+    const [trivia] = findTriviaBetween(source, position, position + 1)
+    if (trivia?.range[0] === position) position = trivia.range[1]
+    else if (isBreakOrBlank(source.text[position])) position++
+    else return position
+  }
+}
+
+/** Whether a character is a space, a tab, or a part of a line break. */
+function isBreakOrBlank(character: string | undefined): boolean {
+  return isSpaceOrTab(character) || character === "\n" || character === "\r"
+}
+
+/** Whether an atom at or after `from` holds spaces and tabs only. */
+export function isIndentation(
+  source: Source,
+  atom: Atom,
+  from: number,
+): boolean {
+  if (atom.start < from) return false
+  for (let position = atom.start; position < atom.end; position++) {
+    if (!isSpaceOrTab(source.text[position])) return false
+  }
+  return true
+}

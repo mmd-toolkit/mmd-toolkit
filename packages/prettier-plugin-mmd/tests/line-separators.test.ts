@@ -8939,6 +8939,11 @@ it("flowchart description block before a removed comment after U+2029", async ()
 describe("characters inside comment text", () => {
   it.each([
     [
+      "timeline: a header that a comment line after U+2028 joins to a period",
+      "timeline\u2028%% c\n2020 : a\n",
+      "timeline\u2028%% c\n2020 : a\n",
+    ],
+    [
       "pie: comment-interior-nbsp-bom",
       'pie\n%% c\u00a0\ufeff d\n"A":1\n',
       'pie\n  %% c\u00a0\ufeff d\n  "A": 1\n',

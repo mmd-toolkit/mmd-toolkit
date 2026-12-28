@@ -22826,16 +22826,11 @@ event の先頭のディレクティブの後ろに空白を足します。
 
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
 
-- title のキーワードと本文の間にコメント行か、行の始めに立つ指令がある場合と、
-  section のキーワードと本文の間にコメント行か指令がある場合は、
-  値に属する空白を含めて原文のまま残します。
-  コメント行の後に続くイベントのテキストも同じです。
-  その空白は Db のテキストの一部です。
-  `a :`、コメント行、`  f` はイベント `  f` になり、
-  コメント行と `f` を 1 段深くした形は `    f` になります。
-  対象にするどの版も、
-  どちらも同じに描きます（詳しくは
-  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+- キーワードと本文の間にコメント行かディレクティブがある section は、
+  値の持つ余白も含めて、ソース全体を残します。
+  mermaid.js は section の名前を比べるので、字下げすると別の名前になります。
+  行が `#` で始まる title と、宣言された `white-space` が届く title も、
+  字下げが描画に現れるので同じです。
   1 行で `title` とその本文の間にある指令は、
   [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
   アクセシビリティ行は、
@@ -22844,7 +22839,7 @@ event の先頭のディレクティブの後ろに空白を足します。
   `;` を含む行は、
   その行の文をまとめて残します（[`;` を含む行](#-を含む行)を参照）。
 
-  [fixture: timeline/multi-line-statements/comment-line-inside-kept]
+  [fixture: timeline/titles-and-sections/title-before-hash-line-kept]
   [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]
   [fixture: timeline/titles-and-sections/directive-between-keyword-and-value]
 
