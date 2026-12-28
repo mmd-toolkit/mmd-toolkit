@@ -688,6 +688,7 @@ Prettier が `i ++` を `i++` と印字するのと同じく、
 [fixture: railroad/repeats/abnf-zero-before-directive-kept]
 [fixture: railroad/repeats/abnf-zero-after-element-before-directive-kept]
 [fixture: railroad/repeats/abnf-zero-before-multiline-directive-kept]
+[fixture: railroad/repeats/abnf-zero-before-semicolon-kept]
 
 [fixture: railroad/repeats/abnf-spellings]
 

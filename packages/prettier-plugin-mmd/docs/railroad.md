@@ -646,7 +646,8 @@ count with a zero at its start. Each pair draws the same.
 [fixture: railroad/repeats/abnf-large] [fixture:
 railroad/repeats/abnf-zero-before-directive-kept] [fixture:
 railroad/repeats/abnf-zero-after-element-before-directive-kept] [fixture:
-railroad/repeats/abnf-zero-before-multiline-directive-kept]
+railroad/repeats/abnf-zero-before-multiline-directive-kept] [fixture:
+railroad/repeats/abnf-zero-before-semicolon-kept]
 
 [fixture: railroad/repeats/abnf-spellings]
 
