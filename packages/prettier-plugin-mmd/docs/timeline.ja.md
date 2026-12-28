@@ -401,29 +401,24 @@ Prettier は空白を 1
 宣言された `white-space` が届くテキストも、同じです。
 どちらも、`:` の前の空白 1 つは足します。
 `;` が行の終わりを決めるために書かれたまま印字する行のテキストも、同じです。
-となり合う行の `:` が同じ列にあり、
-そのどれかの `:` の前に空白が 2 つ以上書かれていれば、
-印字でも 1 つの列に置きます。
-書き手が、空白で `:` をそろえているからです。
-列は書かれた列です。
-どれかの行のテキストが入らないときは、すべての行が入る、
-その右の最初の列にします。
-テキストが詰まって短くなった分は、その `:` の前に足します。
-列は、印字される行で数えます。
-行の頭から字下げも含めて数え、全角の文字は 2 と数えます。
-そのため、period の最初の `:` の下に立つ行、見出しの行、
-`title` という語の period も数えます。
-`p   : x` の次の行が `: y` なら、空白は残ります。
-行がとなり合うのは、
-その列に `:` がない行（空行とコメント行を含む）が間にないときです。
-`:` は左から順に読みます。
-次の `:` は動かしません。
-見出しの行の `:`、`title` という語の後ろの `:`、
-空白とタブだけの event の後ろの `:`、
-空白を書かれたまま残すテキストの後ろの `:`、
-行のディレクティブより後ろの `:` です。
-タブを含む空白も、幅がエディタで決まるので残します。
-前の行につながる行には、列がありません。
+書かれた形で別の行の `:` と同じ列に立ち、
+どちらかの前に空白が 2 つ以上ある `:` は、書き手がそろえたものです。
+その行は、そういう最後の `:` までを書かれたまま印字します。
+字下げは、プリンターが与えるものです。
+列を分け合う行は 2 種類です。
+1 つの section の period の最初の行どうしは、列を period の始まりから数えます。
+1 つの period の行どうしは、行の最初の `:` から数えます。
+行の先頭の `:` はプリンターが置くので、列を分け合いません。
+全角の文字は 2 列です。
+2 つの行の間には、コメント行、空行、
+その列に `:` がない行があってもかまいません。
+書かれたまま印字する行も数えます。
+まとまりの中の `:` の前にタブがあるときは、幅をエディタが決めるので、
+そのまとまりの `:` はすべてそろえたものとして扱います。
+見出しの行のキーワードの後ろに `:` があるときも同じです。
+そこでの列は、ほかの行の字下げによって変わるからです。
+event のテキストで始まる行は、テキストが `:` の行へ移るので、
+列を分け合いません。
 ほかの `:` の前の空白は 1 つです。
 これは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
@@ -432,6 +427,7 @@ Prettier は空白を 1
 event の `:` に区切り文字だけが続く形は、mermaid.js が拒否します。
 空白かタブだけの event も、それらを除くとこの形になるので、そのまま残します。
 末尾に空白のないテキストの後の `:` には、その前に空白を 1 つ足します。
+後ろのそろえた `:` まで書かれたまま残す行では、足しません。
 mermaid.js の文書の例は、
 テキストの後の `:` をすべてこう書きます（88 個が前に空白を置き、
 テキストに接するものはありません）。
@@ -494,13 +490,23 @@ periods-and-events/colon-column-of-the-header-line] [fixture:
 periods-and-events/colon-column-of-the-title-word] [fixture:
 periods-and-events/colon-column-after-an-empty-event] [fixture:
 periods-and-events/colon-column-tab-after-a-run] [fixture:
-periods-and-events/colon-column-kept-over-a-line-under-it] [fixture:
-periods-and-events/colon-column-ended-by-a-line-without-the-column] [fixture:
-periods-and-events/colon-column-ended-by-a-comment-line] [test: timeline: a
+periods-and-events/colon-column-not-shared-by-a-line-under-it] [fixture:
+periods-and-events/colon-column-over-a-line-without-the-column] [fixture:
+periods-and-events/colon-column-over-a-comment-line] [test: timeline: a
 U+3000 before a colon in a column of colons]
-[fixture: periods-and-events/colon-column-kept-for-every-member]
-[fixture: periods-and-events/colon-column-moved-to-fit] [fixture:
-periods-and-events/colon-column-moved-by-a-colon-that-cannot-move] [fixture:
+[fixture: periods-and-events/colon-column-kept-for-every-member] [fixture:
+periods-and-events/colon-column-tab-after-a-colon] [fixture:
+periods-and-events/colon-column-of-an-event-statement] [fixture:
+periods-and-events/colon-column-over-a-blank-line] [fixture:
+periods-and-events/colon-column-tab-inside-a-text]
+[test: timeline: a line with a comment after U+2028 shares the column of its colon]
+[test:
+timeline: a column of colons is kept where lines end with CR] [fixture:
+periods-and-events/colon-column-of-a-statement-kept-whole] [fixture:
+periods-and-events/colon-column-of-another-section-not-shared]
+[fixture: periods-and-events/colon-column-after-a-text-without-a-space]
+[fixture:
+periods-and-events/colon-column-after-an-empty-text] [fixture:
 periods-and-events/colon-column-without-a-colon-left-of-it]
 [fixture: periods-and-events/colon-column-after-wide-characters]
 [fixture: periods-and-events/colon-column-after-a-directive]

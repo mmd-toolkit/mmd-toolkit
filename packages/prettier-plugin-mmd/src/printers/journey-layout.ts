@@ -34,7 +34,7 @@ import {
   isNamedByKeyword,
 } from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
-import { semicolonTailEdits, spaceRunEdits } from "./text-runs.ts"
+import { editsBesides, semicolonTailEdits, spaceRunEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
@@ -304,11 +304,9 @@ export function layoutJourneyStatement(
         ? []
         : descriptionBlankEdits(source, statement, atoms)
     // A run that the edits of the colon remove or replace is left to them.
-    const runs = descriptionRunEdits(source, statement).filter((run) =>
-      colonChanges.every(
-        (edit) =>
-          run.range[1] <= edit.range[0] || edit.range[1] <= run.range[0],
-      ),
+    const runs = editsBesides(
+      colonChanges,
+      descriptionRunEdits(source, statement),
     )
     replaceInAtoms(source, atoms, [...runs, ...colonChanges])
   }

@@ -4,8 +4,9 @@ import type {
   TimelineEventStatement,
   Token,
 } from "@mmd-toolkit/ast"
-import { util } from "prettier"
 import { appendItems } from "./collections.ts"
+import { findAlignedColons } from "./timeline-columns.ts"
+import type { TimelineColon, TimelinePlace } from "./timeline-columns.ts"
 import { lineStartOf } from "./kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
@@ -19,46 +20,27 @@ import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { findTimelineKeptLines } from "./timeline-kept-lines.ts"
 import { isReachedByWhiteSpace, spaceRunEdits } from "./text-runs.ts"
 
-/** The `:` of an event, as the columns of the colons see it. */
-export interface TimelineColon {
-  readonly offset: number
-  /** The number of its line in the source. */
-  readonly line: number
-  /** The width of what its line holds before it, without the indentation. */
-  readonly width: number
-  /** The blanks written before it. */
-  readonly blanks: number
-  /** Whether printing can change the blanks before it. */
-  readonly adjustable: boolean
-  /**
-   * The first colon of the period, where the printer puts the line of this
-   * colon under it (see `alignsLaterColons`).
-   */
-  readonly anchor: number | null
-  /** Where the line is one that no statement starts, which joins another. */
-  readonly joins: boolean
-  /** Where it stands on the line of the header. */
-  readonly onHeaderLine: boolean
-  /** The level of the statement where its line is printed as written. */
-  readonly writtenLevel: number | null
-}
-
-/** What the printer does with the periods and events before the columns. */
+/** What the printer does with the periods and events. */
 export interface TimelineSpacing {
   /** The edits of the runs and of the blanks, by the start of the statement. */
   readonly edits: ReadonlyMap<number, readonly TextEdit[]>
-  /** The colons of the events, in source order. */
-  readonly colons: readonly TimelineColon[]
+  /** The colons of the events whose line is kept as written up to them. */
+  readonly keptColons: ReadonlySet<number>
+  /**
+   * The colons of them that another follows on their line: what stands between
+   * a colon and its event stays as written there too.
+   */
+  readonly keptSeparators: ReadonlySet<number>
 }
 
 const spacingBySource = new WeakMap<Source, TimelineSpacing>()
 
 /**
- * The edits of the texts of periods and events, with each colon at its least
- * blanks, and what the columns need to know of the colons (docs/timeline.md,
- * Periods and events). A run of spaces and tabs inside a text is one space, an
- * event starts after the one space behind its colon, and one space stands
- * before a colon; `findTimelineColumns` adds the blanks of a column to that.
+ * The edits of the texts of periods and events (docs/timeline.md, Periods and
+ * events). A run of spaces and tabs inside a text is one space, an event starts
+ * after the one space behind its colon, and one space stands before a colon. A
+ * line that the author lined up (`findAlignedColons`) is kept as written up to
+ * the last colon of it that stands in a column.
  */
 export function findTimelineSpacing(source: Source): TimelineSpacing {
   const cached = spacingBySource.get(source)
@@ -70,11 +52,11 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
   const kept = findTimelineKeptLines(source)
   const edits = new Map<number, TextEdit[]>()
   const colons: TimelineColon[] = []
-  let level = 1
-  let line = 0
-  let counted = 0
+  let section = 0
+  let period = 0
   for (const statement of body.body) {
-    if (statement.type === "TimelineSectionStatement") level = 2
+    if (statement.type === "TimelineSectionStatement") section++
+    if (statement.type === "TimelinePeriodStatement") period++
     if (
       statement.type !== "TimelinePeriodStatement" &&
       statement.type !== "TimelineEventStatement"
@@ -97,7 +79,10 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
       changed.add(node.range[0])
       appendItems(own, textEdits(source, node, content, index === 0, statement))
     }
+    /** The first colon of the period, where later lines stand under it. */
     let anchor: number | null = null
+    /** The first colon or text of the line that the loop stands on. */
+    let lineReference: { start: number; from: number } | null = null
     for (const [index, event] of statement.events.entries()) {
       const colon = findColonBefore(source, event)
       if (colon === undefined) continue
@@ -109,8 +94,6 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
             : null
       const lineStart = lineStartOf(source, colon.range[0])
       const textStart = skipBlanks(source, lineStart, colon.range[0])
-      for (; counted < colon.range[0]; counted++)
-        if (source.text[counted] === "\n") line++
       const end = skipBlanksBack(source, colon.range[0])
       const startsLine = end <= textStart
       const blanks = startsLine ? 0 : colon.range[0] - end
@@ -132,22 +115,40 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
       // A colon with no blank before it gets its space from the gap rule.
       if (adjustable && blanks > 1)
         own.push({ range: [end, colon.range[0]], replacement: " " })
-      colons.push({
-        offset: colon.range[0],
-        line,
-        width: widthOf(source.text.slice(textStart, colon.range[0])),
-        blanks,
-        adjustable,
-        anchor: index > 0 && source.text[textStart] === ":" ? anchor : null,
-        joins:
-          !startsLine &&
-          textStart !== skipBlanks(source, first, statement.range[0]) &&
-          source.text[textStart] !== ":",
-        onHeaderLine,
-        writtenLevel: isVerbatim ? level : null,
-      })
-      if (index === 0 && alignsLaterColons(source, statement, colon))
-        anchor = colon.range[0]
+      const isFirstLine = lineStart === first
+      const statementStart = skipBlanks(source, first, statement.range[0])
+      // A line that starts with the text of an event, which moves to the line
+      // of its colon, holds no column of its own.
+      const joins =
+        !isVerbatim &&
+        textStart !== statementStart &&
+        source.text[textStart] !== ":"
+      if (!joins) {
+        if (lineReference?.start !== lineStart)
+          lineReference = { start: lineStart, from: colon.range[0] }
+        const places: TimelinePlace[] = []
+        if (isFirstLine && statement.type === "TimelinePeriodStatement") {
+          places.push({
+            group: `section ${section}`,
+            before: source.text.slice(statement.range[0], colon.range[0]),
+            onHeaderLine,
+          })
+          if (index === 0 && alignsLaterColons(source, statement, colon))
+            anchor = colon.range[0]
+        }
+        // The colon that starts a line stands where the printer puts it.
+        const from =
+          isFirstLine && statement.type === "TimelinePeriodStatement"
+            ? anchor
+            : lineReference.from
+        if (!startsLine && from !== null && from < colon.range[0]) {
+          places.push({
+            group: `period ${period}`,
+            before: source.text.slice(from, colon.range[0]),
+          })
+        }
+        colons.push({ offset: colon.range[0], textStart, places, blanks })
+      }
     }
     if (own.length > 0)
       edits.set(
@@ -155,9 +156,50 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
         own.sort((a, b) => a.range[0] - b.range[0]),
       )
   }
-  const spacing = { edits, colons }
+  const spacing = keepAlignedLines(edits, colons)
   spacingBySource.set(source, spacing)
   return spacing
+}
+
+/**
+ * The edits without those of a line up to the last colon of it that is lined
+ * up, and the colons of that stretch.
+ */
+function keepAlignedLines(
+  edits: ReadonlyMap<number, readonly TextEdit[]>,
+  colons: readonly TimelineColon[],
+): TimelineSpacing {
+  const aligned = findAlignedColons(colons)
+  /** The stretch that stays of each line, by where its text starts. */
+  const stretches = new Map<number, number>()
+  for (const { offset, textStart } of colons)
+    if (aligned.has(offset)) stretches.set(textStart, offset)
+  const kept = [...stretches]
+  const keptColons = new Set(
+    colons
+      .filter(
+        ({ offset, textStart }) => offset <= (stretches.get(textStart) ?? -1),
+      )
+      .map(({ offset }) => offset),
+  )
+  const left = new Map<number, readonly TextEdit[]>()
+  for (const [start, own] of edits) {
+    left.set(
+      start,
+      own.filter(
+        ({ range }) =>
+          !kept.some(([from, to]) => range[0] >= from && range[1] <= to),
+      ),
+    )
+  }
+  const keptSeparators = new Set(
+    colons
+      .filter(
+        ({ offset, textStart }) => offset < (stretches.get(textStart) ?? -1),
+      )
+      .map(({ offset }) => offset),
+  )
+  return { edits: left, keptColons, keptSeparators }
 }
 
 /** The `:` of an event, before the directives that stand between them. */
@@ -193,11 +235,6 @@ export function alignsLaterColons(
     !written.includes("\u2028") &&
     !written.includes("\u2029")
   )
-}
-
-/** The width of a text as an editor shows it, with a tab as one space. */
-export function widthOf(text: string): number {
-  return util.getStringWidth(text.replaceAll("\t", " "))
 }
 
 /** The offset before the spaces and tabs that end at `offset`. */

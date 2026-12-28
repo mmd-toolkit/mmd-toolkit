@@ -588,7 +588,7 @@ of its diagram type.
   [Task data](./gantt.md#task-data) defines when it does, and the sections that
   it leaves as written.
 - Colons of a timeline that stand in one column, with padding before one of
-  them, stay in one column.
+  them, are kept as written.
   [Periods and events](./timeline.md#periods-and-events) defines it, a form
   decided under [rule 4](#4-where-none-of-these-rules-gives-a-form) (see
   [Forms decided under rule 4](#forms-decided-under-rule-4)).

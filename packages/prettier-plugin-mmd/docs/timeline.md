@@ -387,23 +387,22 @@ and between two words Prettier prints one space
 `a : e : f`. A text that holds a directive or a comment, and one that a declared
 `white-space` reaches, keeps its whitespace as written (the space before its
 colon is still added), and so does every text of a line that is printed as
-written because a `;` decides its end. Colons of adjacent lines that stand in
-one column, with more than one blank written before one of these colons, stand
-in one column as printed too, since the author lines them up with the blanks.
-That column is the written one, or, where the text of one of the lines does not
-fit, the first one to the right of it where each fits, and the blanks that a
-shortened text leaves are added before its colon. A column is counted as the
-line is printed: from the start of the line, its indentation included, a wide
-character as two columns. So a line under the first colon of a period, the line
-of the header, and a period that is the word `title` count too: `p   : x` with
-`: y` on the next line keeps its blanks. Lines are adjacent where no line
-without a colon in the column stands between them, a blank line or a comment
-line included. The colons are read from left to right. A colon is not moved
-where it stands on the line of the header, after the word `title`, after an
-event of only spaces and tabs, after a text that keeps its whitespace, or after
-a directive on its line, and neither are blanks that hold a tab, whose width the
-editor decides. A line that joins the one before it has no columns. Every other
-colon gets one blank. It is a form decided under
+written because a `;` decides its end. A colon that stands, as written, in the
+column of a colon of another line, with more than one blank written before one
+of the two, is lined up by the author: its line is printed as written up to the
+last such colon, after the indentation that the printer gives it. Two kinds of
+lines share columns: the first lines of the periods of one section, where a
+column is counted from the start of the period, and the lines of one period,
+where it is counted from the first colon of the line, so that a colon that
+starts a line, which the printer places, shares none. A wide character is two
+columns. Comment lines, blank lines, and lines without a colon in the column may
+stand between the two lines, and a line that is printed as written counts. Every
+colon of such a group of lines is taken as lined up where a tab stands before
+one of them, since the editor decides how wide it is, and where one stands on
+the line of the header, after the keyword, since its column there depends on the
+indentation of the other lines. A line that starts with the text of an event,
+which moves to the line of its colon, shares no column. Everywhere else, one
+blank stands before a colon. It is a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 Without event text after the colon's separator, mermaid.js rejects the event, so
@@ -412,19 +411,20 @@ text without whitespace at its end gets one space before it, as the examples in
 the documentation of mermaid.js write every colon after a text (88 of them have
 a space before them, and none touches the text; counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)):
-`2004: Facebook: Google` is printed `2004 : Facebook : Google`. A colon that no
-whitespace follows is a character of the text and stays where it is. After a
-period that is the word `title`, in any case, the colon keeps touching it. The
-lexer reads `title` and whitespace as the keyword of a title: `title: x` is a
-period with the event `x`, and `title : x` is a title with the text `: x`. The
-word `section` and one space before a colon is still a period, so `section: a`
-is printed `section : a`. A directive between the text and the colon keeps the
-gap as written (see [Directives](#directives)). An event that a line break
-separates from the next colon ends its line too: in `2020 : e1  ` followed by a
-line `: e2`, the whitespace after `e1` is left out. The directives that end such
-an event are printed with one space before each that has spaces or tabs before
-it, and the spaces and tabs after the last one are left out:
-`2020 : e1   %%{x}%%  ` is printed `2020 : e1 %%{x}%%` (see
+`2004: Facebook: Google` is printed `2004 : Facebook : Google`. On a line that
+is kept as written up to a later colon that the author lined up, no space is
+added. A colon that no whitespace follows is a character of the text and stays
+where it is. After a period that is the word `title`, in any case, the colon
+keeps touching it. The lexer reads `title` and whitespace as the keyword of a
+title: `title: x` is a period with the event `x`, and `title : x` is a title
+with the text `: x`. The word `section` and one space before a colon is still a
+period, so `section: a` is printed `section : a`. A directive between the text
+and the colon keeps the gap as written (see [Directives](#directives)). An event
+that a line break separates from the next colon ends its line too: in
+`2020 : e1  ` followed by a line `: e2`, the whitespace after `e1` is left out.
+The directives that end such an event are printed with one space before each
+that has spaces or tabs before it, and the spaces and tabs after the last one
+are left out: `2020 : e1   %%{x}%%  ` is printed `2020 : e1 %%{x}%%` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
@@ -463,13 +463,21 @@ periods-and-events/colon-column-of-the-header-line] [fixture:
 periods-and-events/colon-column-of-the-title-word] [fixture:
 periods-and-events/colon-column-after-an-empty-event] [fixture:
 periods-and-events/colon-column-tab-after-a-run] [fixture:
-periods-and-events/colon-column-kept-over-a-line-under-it] [fixture:
-periods-and-events/colon-column-ended-by-a-line-without-the-column] [fixture:
-periods-and-events/colon-column-ended-by-a-comment-line] [test: timeline: a
-U+3000 before a colon in a column of colons] [fixture:
+periods-and-events/colon-column-not-shared-by-a-line-under-it] [fixture:
+periods-and-events/colon-column-over-a-line-without-the-column] [fixture:
+periods-and-events/colon-column-over-a-comment-line] [test: timeline: a U+3000
+before a colon in a column of colons] [fixture:
 periods-and-events/colon-column-kept-for-every-member] [fixture:
-periods-and-events/colon-column-moved-to-fit] [fixture:
-periods-and-events/colon-column-moved-by-a-colon-that-cannot-move] [fixture:
+periods-and-events/colon-column-tab-after-a-colon] [fixture:
+periods-and-events/colon-column-of-an-event-statement] [fixture:
+periods-and-events/colon-column-over-a-blank-line] [fixture:
+periods-and-events/colon-column-tab-inside-a-text] [test: timeline: a line with
+a comment after U+2028 shares the column of its colon] [test: timeline: a column
+of colons is kept where lines end with CR] [fixture:
+periods-and-events/colon-column-of-a-statement-kept-whole] [fixture:
+periods-and-events/colon-column-of-another-section-not-shared] [fixture:
+periods-and-events/colon-column-after-a-text-without-a-space] [fixture:
+periods-and-events/colon-column-after-an-empty-text] [fixture:
 periods-and-events/colon-column-without-a-colon-left-of-it] [fixture:
 periods-and-events/colon-column-after-wide-characters] [fixture:
 periods-and-events/colon-column-after-a-directive] [fixture:

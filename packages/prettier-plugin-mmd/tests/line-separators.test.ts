@@ -14933,6 +14933,25 @@ describe("a line separator on a text line with a semicolon that is not printed",
   })
 })
 
+describe("a column of colons of a timeline", () => {
+  it.each([
+    [
+      "timeline: a line with a comment after U+2028 shares the column of its colon",
+      "timeline\nd       : z\nbb      : y\u2028%% c\nx\n",
+      "timeline\n  d       : z\n  bb      : y\u2028%% c\nx\n",
+      {},
+    ],
+    [
+      "timeline: a column of colons is kept where lines end with CR",
+      "timeline\na   : x\nccc : y\n",
+      "timeline\r  a   : x\r  ccc : y\r",
+      { endOfLine: "cr" },
+    ],
+  ] as const)("%s", async (_name, input, output, options) => {
+    await expectKept(input, output, options)
+  })
+})
+
 describe("a link label beside whitespace", () => {
   it("swimlane link with CR after the closing arrow", async () => {
     await expectKept(

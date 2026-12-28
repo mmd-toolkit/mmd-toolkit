@@ -94,8 +94,7 @@ export function isBareKeywordPeriod(statement: TimelineStatement): boolean {
 /**
  * Whether the text is the word `title` or `section` in any case, which the
  * lexer reads as the keyword of a title or a section once whitespace follows
- * it: a period of that word touches its `:` (`title: x`), and a space before
- * the `:` would make the line a title with the text `: x`.
+ * it.
  */
 export function isKeywordWord(text: string): boolean {
   return timelineKeywordWords.includes(toAsciiLowerCase(text))
@@ -157,9 +156,8 @@ export function layoutTimelineStatement(
   source: Source,
   statement: TimelineStatement,
   end: number,
-  columns: TimelineColumns,
 ): AtomLayout {
-  const layout = layoutTimelineStatementUnits(source, statement, end, columns)
+  const layout = layoutTimelineStatementUnits(source, statement, end)
   // A version that reads no direction draws the text of a statement on the
   // line of the header as the text of a period, and reads a U+2028 or U+2029
   // in it differently from a space (docs/timeline.md, Header and direction).
@@ -171,21 +169,11 @@ export function layoutTimelineStatement(
     : layout
 }
 
-/**
- * What a layout prints before the colon of an event: the spaces that its
- * column adds, and, where the columns are measured, the mark of the colon.
- */
-export interface TimelineColumns {
-  readonly added: ReadonlyMap<number, number>
-  readonly mark?: string
-}
-
 /** The layout of the units of a statement of a timeline. */
 function layoutTimelineStatementUnits(
   source: Source,
   statement: TimelineStatement,
   end: number,
-  columns: TimelineColumns,
 ): AtomLayout {
   const start = statement.range[0]
   switch (statement.type) {
@@ -221,7 +209,7 @@ function layoutTimelineStatementUnits(
     }
     case "TimelinePeriodStatement":
     case "TimelineEventStatement":
-      return layoutEvents(source, statement, end, columns)
+      return layoutEvents(source, statement, end)
     default:
       break
   }
@@ -363,7 +351,8 @@ function textStatementRules(
  * the `:` and text of every event, with the gaps between them as written. A
  * period holds the whitespace before its `:`, and so does an event before the
  * next `:`; where a text has none, one space is added, except after the word
- * `title` or `section`. The text of an event stands after one space, whatever
+ * `title` (`title : x` is a title with the text `: x`) and on a line that is
+ * kept up to a later colon. The text of an event stands after one space, whatever
  * whitespace character was the separator after the `:` (docs/timeline.md,
  * Periods and events).
  *
@@ -378,7 +367,6 @@ function layoutEvents(
   source: Source,
   statement: TimelinePeriodStatement | TimelineEventStatement,
   end: number,
-  columns: TimelineColumns,
 ): AtomLayout {
   const start = statement.range[0]
   const atoms = collectAtoms(
@@ -392,6 +380,7 @@ function layoutEvents(
   const joinedBefore = new Set<number>()
   const alignedColons = new Set<number>()
   const colons = new Set<number>()
+  const spacing = findTimelineSpacing(source)
   const lineEnds: Node[] = []
   let statementPadding: string | undefined =
     statement.type === "TimelineEventStatement" ? "" : undefined
@@ -403,11 +392,12 @@ function layoutEvents(
         `prettier-plugin-mmd: no colon before the event at offset ${event.range[0]}`,
       )
     }
-    colons.add(colon.start)
     // The text before the `:` gets one space where it ends without whitespace
     // and nothing stands between them (docs/timeline.md, Periods and events).
+    colons.add(colon.start)
     const text = atoms[eventIndex - 2]
     const addsSpace =
+      !spacing.keptColons.has(colon.start) &&
       text !== undefined &&
       skipRemoved(source, text.end) === colon.start &&
       !isWhitespace(source.text[text.end - 1]) &&
@@ -430,13 +420,11 @@ function layoutEvents(
           printEdited(
             source,
             [statement.period.range[0], colon.start],
-            findTimelineSpacing(source).edits.get(start) ?? [],
+            spacing.edits.get(start) ?? [],
           )
             .split("\t")
             .map((part) => " ".repeat(util.getStringWidth(part)))
-            .join("\t") +
-          " ".repeat(columns.added.get(colon.start) ?? 0) +
-          (addsSpace ? " " : "")
+            .join("\t") + (addsSpace ? " " : "")
       }
     } else if (statementPadding !== undefined) {
       alignedColons.add(colon.start)
@@ -451,14 +439,19 @@ function layoutEvents(
     ) {
       lineEnds.push(previous)
     }
-    rules.set(event.range[0], "space")
+    if (spacing.keptSeparators.has(colon.start)) {
+      // The colon, what stands after it, and its event are printed as one.
+      atoms.splice(eventIndex - 1, 2, {
+        start: colon.start,
+        end: atoms[eventIndex].end,
+      })
+    } else rules.set(event.range[0], "space")
   }
   if (joinedBefore.size > 0 && spansLinesThatCannotJoin(source, start, end)) {
     return keptAsWritten(start, end)
   }
   const last = statement.events.at(-1)
   if (last !== undefined) lineEnds.push(last)
-  const spacing = findTimelineSpacing(source)
   trimEventEnds(source, atoms, lineEnds, spacing.edits.get(start) ?? [])
   // Each of these events ends a printed line, inside the statement too. The
   // directives after the range of the statement are printed by the block.
@@ -476,7 +469,7 @@ function layoutEvents(
     isKeywordWord(statement.period.value) &&
     readsIndentationAfterWord(source, statement.period.range[1])
   return {
-    atoms: placeColons(atoms, colons, columns).map((atom) => {
+    atoms: atoms.map((atom) => {
       if (atFirstColumn && colons.has(atom.start)) {
         return { ...atom, atFirstColumn }
       }
@@ -506,25 +499,6 @@ function printEdited(
     offset = edit.range[1]
   }
   return text + source.text.slice(offset, to)
-}
-
-/** The atoms, with what stands before each colon of an event. */
-function placeColons(
-  atoms: readonly Atom[],
-  colons: ReadonlySet<number>,
-  columns: TimelineColumns,
-): Atom[] {
-  return atoms.map((atom) => {
-    if (!colons.has(atom.start)) return atom
-    const spaces = " ".repeat(columns.added.get(atom.start) ?? 0)
-    const mark =
-      columns.mark === undefined
-        ? ""
-        : `${columns.mark}${atom.start}${columns.mark}`
-    return spaces === "" && mark === ""
-      ? atom
-      : { ...atom, doc: [spaces, mark, ":"] }
-  })
 }
 
 /**
