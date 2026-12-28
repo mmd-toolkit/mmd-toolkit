@@ -7965,18 +7965,19 @@ and of a card of a kanban board (not the id of a column or of a card, which the
 figure depends on), for the date format and the axis format of a Gantt chart,
 for the `accDescription` of a C4 diagram, for the last event of a line of a
 timeline and the space that a period and an event before a colon gain, for the
-description of a task of a user journey, except that a task whose description
-ends with a directive stays as written (see
-[Task data](./journey.md#task-data)), and for the second description of a state
-alias. Trailing directives after a shape, an icon, or a class of a
-[mindmap](./mindmap.md#directives) node print with one space where spaces or
-tabs preceded them and keep touching where none did, and so do those of
-[kanban](./kanban.md#trailing-whitespace) columns and cards that have a shape or
-a data block, and of the icon lines and the class lines.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
-and tabs after the last directive, as at other line ends. The runs of spaces and
-tabs inside a date format or an axis format stay as written before the
-directives as they do without them, and the runs inside the value of an
+description of a task of a user journey, where each directive that ends it has
+one space before it also where none was written, except where the description is
+`title` or `section`, in a task that keeps its padding before the colon, and in
+a journey that declares `white-space` (see [Task data](./journey.md#task-data)),
+and for the second description of a state alias. Trailing directives after a
+shape, an icon, or a class of a [mindmap](./mindmap.md#directives) node print
+with one space where spaces or tabs preceded them and keep touching where none
+did, and so do those of [kanban](./kanban.md#trailing-whitespace) columns and
+cards that have a shape or a data block, and of the icon lines and the class
+lines. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the
+spaces and tabs after the last directive, as at other line ends. The runs of
+spaces and tabs inside a date format or an axis format stay as written before
+the directives as they do without them, and the runs inside the value of an
 `accTitle:` line stay before the directives where they stay without them (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 In a Gantt chart, a user journey, a quadrant chart, a sequence diagram, and a
@@ -9059,7 +9060,7 @@ journey/titles-and-sections/title-blank-kept] [fixture:
 journey/titles-and-sections/title-hash-gap-one-space-section-kept] [fixture:
 journey/task-data/description-blank-dropped] [fixture:
 journey/task-data/description-blank-dropped-per-section] [fixture:
-journey/task-data/description-blank-directive-kept] [fixture:
+journey/task-data/description-blank-directive-dropped] [fixture:
 journey/task-data/description-blank-over-lines-kept] [fixture:
 journey/task-data/description-padding-space-tab-aligned] [fixture:
 timeline/titles-and-sections/title-padding-dropped] [fixture:
@@ -9996,12 +9997,14 @@ gitGraph, the literals of an ishikawa diagram, the labels of the fields of a
 packet diagram that are written with a single position or with a range whose two
 ends are the same and that has only whitespace and the `-` between them (`0-0`,
 which is printed as the position alone), the labels of the `set` and `union`
-statements of a Venn diagram, the links of a Wardley map, the names of a
-treemap, and the strings and special sequences of a railroad diagram, and the
-`accTitle` of an architecture, C4, cynefin, info, packet, radar, railroad,
-timeline, treemap, treeView, and Wardley diagram (see the item on the `accTitle`
-below). A string of spaces and tabs only is printed as one space: `["   "]` is
-printed `[" "]`.
+statements of a Venn diagram, the links of a Wardley map and the names of its
+accelerators, deaccelerators, and evolution stages (between quotes also the
+spaces and tabs at the ends; see
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, and
+the strings and special sequences of a railroad diagram, and the `accTitle` of
+an architecture, C4, cynefin, info, packet, radar, railroad, timeline, treemap,
+treeView, and Wardley diagram (see the item on the `accTitle` below). A string
+of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -18438,13 +18441,14 @@ value and draws otherwise (see the first rows of the table of
 [Directives at the end of a line](#directives-at-the-end-of-a-line)), so the
 directive stands after the one space there: `section %%{init: {}}%%S` is not
 changed. Before the colon of an event of a timeline the directive stands after
-one space and touches the colon, as Prettier prints a comment before the colon
-of a key: `x = { a/* c */: 1 }` is printed `x = { a /* c */: 1 };`. After the
-colon the directive has a space on each side, as in the other gaps:
-`b : %%{init: {}}%%e` is printed `b : %%{init: {}}%% e`. The text of the event
-is then read with the space that the directive gains, so the Db of the event
-differs, and the figure does not: the kind of exception for a text after a
-keyword covers the difference (see
+one space and touches the colon, and so does a directive that ends the
+description of a task of a user journey ([Task data](./journey.md#task-data)),
+as Prettier prints a comment before the colon of a key: `x = { a/* c */: 1 }` is
+printed `x = { a /* c */: 1 };`. After the colon the directive has a space on
+each side, as in the other gaps: `b : %%{init: {}}%%e` is printed
+`b : %%{init: {}}%% e`. The text of the event is then read with the space that
+the directive gains, so the Db of the event differs, and the figure does not:
+the kind of exception for a text after a keyword covers the difference (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: gantt/titles-and-sections/directive-between-keyword-and-value]
@@ -25324,15 +25328,17 @@ radar/frontmatter-yaml/frontmatter-safe] [fixture:
 radar/semicolons/semicolon-selected-kept] [fixture:
 radar/multi-line-statements/semicolon-terminal-line]
 
-A list containing comments or directives keeps its other authored entry newlines
-too, so it remains a block as written.
+In a list with comments or directives, the breaks beside them stay, but for the
+one after a directive that ends a line with other text before it, and the other
+entry newlines are joined, unless a `;` stands in the statement outside its
+directives (see [Multi-line statements](./radar.md#multi-line-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the properties
 of a braced list one level deeper than the statement that opens it and a
 separate closing brace at the level of that statement, as Prettier prints the
 lines inside a block, with the closing line at the level of the opening line. A
 comment or directive line between properties of the same depth stands at their
 level, as Prettier prints a comment line at the level of the lines around it.
-Comment-free lists still compact their ordinary entry newlines.
+Comment-free lists compact all their ordinary entry newlines.
 
 [fixture: radar/multi-line-statements/entry-comment-after-comma] [fixture:
 radar/multi-line-statements/entry-global-lines]
@@ -26049,7 +26055,8 @@ ir-rejected]
 ## Wardley authored text and required line breaks
 
 The [Wardley rules](./wardley.md) preserve names and strings, numeric spellings,
-source order and every occurrence. These swaps change the SVG:
+source order and every occurrence, except where the rules print the names that
+are only drawn in one form. These swaps change the SVG:
 
 - two `component` declarations
 - two `anchor` declarations

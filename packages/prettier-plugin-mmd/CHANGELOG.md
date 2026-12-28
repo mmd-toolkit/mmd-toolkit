@@ -2896,6 +2896,11 @@
   > `note` body keeps its depth beside the others, and the body moves as a
   > whole.
 
+  > **NOTE:**\
+  > Overturned in the next release: the line breaks of a `radar` curve with
+  > comments or directives are joined, except the ones that a comment or a
+  > directive needs.
+
 ### Patch Changes
 
 - Updated dependencies:

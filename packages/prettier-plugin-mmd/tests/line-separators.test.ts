@@ -1542,6 +1542,41 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A->>title:\u00a0\n  %%{y}%%\n",
   ],
   [
+    "a task named section, a no-break space, and a directive",
+    "journey\nsection\u00a0%%{x}%%: 3",
+    "journey\n  section\u00a0%%{x}%%: 3\n",
+  ],
+  [
+    "a task named section, U+3000, and a directive",
+    "journey\nsection\u3000%%{x}%%: 3",
+    "journey\n  section\u3000%%{x}%%: 3\n",
+  ],
+  [
+    "journey: a no-break space after a directive in the data of an empty task",
+    "journey\nB:   %%{x}%%\u00a0",
+    "journey\n  B:   %%{x}%%\u00a0\n",
+  ],
+  [
+    "journey: a no-break space between a directive and a comment in an empty task",
+    "journey\nB:   %%{x}%%\u00a0# d",
+    "journey\n  B:   %%{x}%%\u00a0# d\n",
+  ],
+  [
+    "journey: U+2028 between a directive and a comment in an empty task",
+    "journey\nB:   %%{x}%%\u2028# d",
+    "journey\n  B:   %%{x}%%\u2028# d\n",
+  ],
+  [
+    "gantt: a no-break space after a directive in the data of an empty task",
+    "gantt\na :   %%{x}%%\u00a0",
+    "gantt\n  a :   %%{x}%%\u00a0\n",
+  ],
+  [
+    "gantt: U+2028 after a directive in the data of an empty task",
+    "gantt\na :   %%{x}%%\u2028",
+    "gantt\n  a :   %%{x}%%\u2028\n",
+  ],
+  [
     "U+3000 as the entire text of a note",
     "sequenceDiagram\nNote left of A:\u3000\n",
     "sequenceDiagram\n  Note left of A:\u3000\n",
@@ -7088,8 +7123,8 @@ const ganttLineSeparatorExamples: readonly (readonly [
   ],
   [
     "Gantt: a task that stays as written for another reason does not take its section out of the group",
-    "gantt\nsection A\nTask A              :a1, 1d\nPadded name         : %%{init: {}}%%\nTask B long         :a2, 2d\nsection B\nOther               :a3, 1d\n",
-    "gantt\n  section A\n    Task A      : a1, 1d\n    Padded name         : %%{init: {}}%%\n    Task B long : a2, 2d\n  section B\n    Other       : a3, 1d\n",
+    "gantt\nsection A\nTask A              :a1, 1d\nPadded name         : \u00a0\nTask B long         :a2, 2d\nsection B\nOther               :a3, 1d\n",
+    "gantt\n  section A\n    Task A      : a1, 1d\n    Padded name         : \u00a0\n    Task B long : a2, 2d\n  section B\n    Other       : a3, 1d\n",
   ],
   [
     "Gantt: a task that a comment after U+2028 joins to a directive that is not closed, and a section with padding after it",
@@ -12488,6 +12523,61 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     'classDiagram\n  namespace M {\n    namespace N["x direction LR"] {\n      class A\n    }\n  }\n',
   ],
   [
+    "U+2028 before the name of a namespace whose line holds a direction in its body",
+    'classDiagram\nnamespace\u2028N { class A["x direction LR"] }\n',
+    'classDiagram\n  namespace N {\n    class A["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the name of a labeled namespace whose line holds a direction in its body",
+    'classDiagram\nnamespace\u2028N["x"] { class A["x direction LR"] }\n',
+    'classDiagram\n  namespace N["x"] {\n    class A["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the name of a class whose line holds a direction in its members",
+    "classDiagram\nclass\u2028A { +x direction LR }\n",
+    "classDiagram\n  class A {\n    +x direction LR\n  }\n",
+  ],
+  [
+    "U+2028 before the name of a nested namespace whose line holds a direction in its body",
+    'classDiagram\nnamespace M {\nnamespace\u2028N { class A["x direction LR"] } }\n',
+    'classDiagram\n  namespace M {\n    namespace N {\n      class A["x direction LR"]\n    }\n  }\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label whose line holds a direction in its members",
+    'classDiagram\nclass A\u2028["y"] { +x direction LR }\n',
+    'classDiagram\n  class A["y"] {\n    +x direction LR\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a class label whose line holds a direction in its members",
+    'classDiagram\nclass A[\u2028"y"] { +x direction LR }\n',
+    'classDiagram\n  class A["y"] {\n    +x direction LR\n  }\n',
+  ],
+  [
+    "U+2028 before the closing bracket of a class label whose line holds a direction in its members",
+    'classDiagram\nclass A["y"\u2028] { +x direction LR }\n',
+    'classDiagram\n  class A["y"] {\n    +x direction LR\n  }\n',
+  ],
+  [
+    "U+2028 before the bracket of a namespace label whose line holds a direction in its body",
+    'classDiagram\nnamespace N\u2028["y"] { class B["x direction LR"] }\n',
+    'classDiagram\n  namespace N["y"] {\n    class B["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a namespace label whose line holds a direction in its body",
+    'classDiagram\nnamespace N[\u2028"y"] { class B["x direction LR"] }\n',
+    'classDiagram\n  namespace N["y"] {\n    class B["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the class mark of a class whose line holds a direction in its members",
+    "classDiagram\nclass A\u2028:::c { +x direction LR }\n",
+    "classDiagram\n  class A:::c {\n    +x direction LR\n  }\n",
+  ],
+  [
+    "U+2029 before the name of a namespace whose line holds a direction in its body",
+    'classDiagram\nnamespace\u2029N { class A["x direction LR"] }\n',
+    'classDiagram\n  namespace N {\n    class A["x direction LR"]\n  }\n',
+  ],
+  [
     "U+2028 between direction and its value in a class diagram",
     "classDiagram\ndirection\u2028LR\n",
     "classDiagram\n  direction LR\n",
@@ -13192,6 +13282,31 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
  * separators before a mark).
  */
 const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "U+2028 before the name of a namespace on a line that a semicolon keeps together with a direction",
+    'classDiagram\nnamespace\u2028N { class A["x direction LR;"] }\n',
+    'classDiagram\n  namespace\u2028N { class A["x direction LR;"]\n  }\n',
+  ],
+  [
+    "U+2028 before the name of a class with a direction in its label and in its members",
+    'classDiagram\nclass\u2028A["x direction LR"] { +y direction LR }\n',
+    'classDiagram\n  class\u2028A["x direction LR"] {\n    +y direction LR\n  }\n',
+  ],
+  [
+    "U+2028 before the name of a namespace with a direction in its label and in its body",
+    'classDiagram\nnamespace\u2028N["x direction LR"] { class A["y direction LR"] }\n',
+    'classDiagram\n  namespace\u2028N["x direction LR"] {\n    class A["y direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction, before members with a direction",
+    'classDiagram\nclass A\u2028["x direction LR"] { +y direction LR }\n',
+    'classDiagram\n  class A\u2028["x direction LR"] {\n    +y direction LR\n  }\n',
+  ],
+  [
+    "U+2028 before the name of a class with a direction in a member after its brace on one line",
+    "classDiagram\nclass\u2028A { %% direction LR\n+x\n}\n",
+    "classDiagram\n  class\u2028A { %% direction LR\n    +x\n  }\n",
+  ],
   [
     "U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays",
     'classDiagram\nclass A\u2028["classDef:#x direc;tion LR"]\n',

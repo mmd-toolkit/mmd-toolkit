@@ -8113,8 +8113,10 @@ ishikawa 図のノードのテキスト（連なりが書かれたままにな�
 kanban ボードのカードのテキスト（図が依存する列とカードの id は除く）、
 Gantt 図の日付書式と軸の書式、C4 図の `accDescription`、
 timeline の行の最後の event と、period およびコロンの前の event が足す空白、
-user journey
-のタスクの説明（説明の終わりにディレクティブがあるタスクは書かれたまま残します。
+user journey のタスクの説明（説明を終えるディレクティブは、
+空白を書いていなくても、前に空白を 1 つ置きます。
+説明が `title` か `section` のタスク、コロンの前の余白を残すタスク、
+`white-space` を宣言した journey は除きます。
 [タスクのデータ](./journey.ja.md#タスクのデータ)を参照）、
 別名を持つ state の 2 つ目の説明に当てはまります。
 [mindmap](./mindmap.ja.md#ディレクティブ) のノードの形、アイコン、
@@ -9198,7 +9200,7 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [fixture: journey/titles-and-sections/title-hash-gap-one-space-section-kept]
 [fixture: journey/task-data/description-blank-dropped]
 [fixture: journey/task-data/description-blank-dropped-per-section]
-[fixture: journey/task-data/description-blank-directive-kept]
+[fixture: journey/task-data/description-blank-directive-dropped]
 [fixture: journey/task-data/description-blank-over-lines-kept]
 [fixture: journey/task-data/description-padding-space-tab-aligned]
 [fixture: timeline/titles-and-sections/title-padding-dropped]
@@ -10107,9 +10109,12 @@ type、description、Cynefin 図の項目と遷移のラベル、gitGraph の ta
 ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフィールドと、
 両端が同じで間が空白と `-` だけの範囲（位置だけに印字する
 `0-0`）で書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
-Wardley マップのリンク、treemap の名前、railroad 図の文字列と特殊シーケンス、
-そして architecture、C4、cynefin、info、packet、radar、railroad、timeline、
-treemap、treeView、Wardley の図の `accTitle`（下の `accTitle` の項を参照）です。
+Wardley マップのリンクと、accelerator、deaccelerator、
+evolution の段階の名前（引用符の中の両端の空白とタブも。
+[名前と引用](./wardley.ja.md#名前と引用)を参照）、treemap の名前、
+railroad 図の文字列と特殊シーケンス、そして architecture、C4、cynefin、info、
+packet、radar、railroad、timeline、treemap、treeView、
+Wardley の図の `accTitle`（下の `accTitle` の項を参照）です。
 空白とタブだけの文字列は、空白 1 つにして印字します。
 `["   "]` は `[" "]` と印字します。
 
@@ -18535,6 +18540,8 @@ Gantt 図の `tickInterval` の値、`todayMarker` の `off` も同じ所です�
 `section %%{init: {}}%%S` は変えません。
 タイムラインのイベントの `:` の前では、ディレクティブを空白 1 つの後ろに置き、
 `:` に接して印字します。
+ユーザージャーニーのタスクの説明の終わりでも、
+同じ置き方をします（[タスクのデータ](./journey.ja.md#タスクのデータ)）。
 Prettier も、キーのコロンの前のコメントをそう印字します。
 `x = { a/* c */: 1 }` は `x = { a /* c */: 1 };` に印字されます。
 `:` の後では、ほかの隙間と同じに、
@@ -25402,8 +25409,12 @@ style に似たラベルと結合すると、別の文の値が変わりうる�
 [fixture: radar/semicolons/semicolon-selected-kept]
 [fixture: radar/multi-line-statements/semicolon-terminal-line]
 
-コメントやディレクティブを含むリストは、ほかの項目の改行も保ちます。
-そのため、ブロックは書かれたまま残ります。
+コメントやディレクティブを含むリストは、
+その横の改行を残し（ほかの文字の後にあるディレクティブで終わる行の改行を除く）、
+ほかの項目の改行はつなぎます。
+ただし、その文のディレクティブの外に `;` があれば、改行をすべて残します。
+詳しくは [Multi-line statements](./radar.ja.md#multi-line-statements)
+を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 波括弧のリストのプロパティを、そのリストを開く文より 1 段深く置き、
 独立した閉じ波括弧をその文と同じ段に置きます。
@@ -25412,7 +25423,7 @@ Prettier がブロックの中の行を印字する形です。
 同じ深さのプロパティの間のコメント行とディレクティブ行は、
 Prettier がコメント行を周りの行と同じ段に置くように、
 それらのプロパティと同じ段に置きます。
-コメントのないリストでは、普通の項目の改行は従来どおり結合します。
+コメントのないリストでは、普通の項目の改行をすべて結合します。
 
 [fixture: radar/multi-line-statements/entry-comment-after-comma]
 [fixture: radar/multi-line-statements/entry-global-lines]
@@ -26185,6 +26196,7 @@ Markdown は埋込み整形を辞退します。
 
 [Wardley の規則](./wardley.ja.md)は名前、文字列、数の原綴、原順、
 全出現を保ちます。
+ただし、描かれるだけの名前は、規則が 1 つの形で印字します。
 次の入れ替えで、SVG が変わります:
 
 - `component` 宣言 2 つ
