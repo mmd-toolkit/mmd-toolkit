@@ -37,12 +37,7 @@ import {
 } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
-import {
-  lineEndOf,
-  lineStartOf,
-  findLineFeedAfterDirective,
-  joiningChangesIgnoredSemicolon,
-} from "./kept-lines.ts"
+import { findLineFeedAfterDirective } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { touchingDirectiveEdits } from "./statement-rules.ts"
 import { collapseRunEdits } from "./text-runs.ts"
@@ -54,6 +49,7 @@ import {
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
+  textRead,
 } from "./source.ts"
 
 /**
@@ -239,47 +235,35 @@ function layoutCommonStatement(
 }
 
 /**
- * The starts of the `accDescr { }` blocks whose lines from `accDescr` to the
- * `{` stay, since joining them would change which `;` the line rule ignores. A
- * block whose text stands on one line brings the next block on the line of its
- * `{` along, so the blocks that end up on one line are judged together.
+ * Whether every `accDescr { }` block keeps its text from `accDescr` to the `{`
+ * as written: the diagram holds what the line rule of mermaid.js looks for, and
+ * joining lines can change which `;` it ignores (common.md, The `style` and
+ * `classDef` lines). The whole diagram is read, not the line that a join makes,
+ * since formatting moves other statements onto and off that line.
  */
-const findUnjoinableHeads = readOnceEach(
-  (source: Source, diagram: EventmodelingDiagram): ReadonlySet<number> => {
-    const unjoinable = new Set<number>()
-    let joined: { from: number; open: number; to: number }[] = []
-
-    /** Judges the blocks collected so far as one line. */
-    function judge(): void {
-      const last = joined.at(-1)
-      if (
-        last !== undefined &&
-        joiningChangesIgnoredSemicolon(
-          source,
-          lineStartOf(source, joined[0].from),
-          lineEndOf(source, last.open),
-        )
-      )
-        for (const { from } of joined) unjoinable.add(from)
-      joined = []
-    }
-
-    for (const statement of diagram.body) {
-      if (statement.type !== "EventmodelingAccDescrBlockStatement") continue
-      const [from, to] = statement.range
-      const previous = joined.at(-1)
-      if (
-        previous !== undefined &&
-        (lineStartOf(source, previous.open) !== lineStartOf(source, from) ||
-          source.text.slice(previous.open, previous.to).includes("\n"))
-      )
-        judge()
-      joined.push({ from, open: openingBraceOf(source, from, to), to })
-    }
-    judge()
-    return unjoinable
+const keepsDescriptionHeads = readOnceEach(
+  (source: Source, diagram: EventmodelingDiagram): boolean => {
+    const [start, end] = diagram.range
+    // mermaid.js removes the directives, which can join the parts of a word.
+    return (
+      holdsLineRuleTrigger(source.text.slice(start, end)) ||
+      holdsLineRuleTrigger(textRead(source, start, end))
+    )
   },
 )
+
+/**
+ * Whether the text holds `style` or `classDef`, and a `:` with a `#` after it,
+ * without which the line rule of mermaid.js ignores no `;`.
+ */
+function holdsLineRuleTrigger(text: string): boolean {
+  const colon = text.indexOf(":")
+  return (
+    (text.includes("style") || text.includes("classDef")) &&
+    colon !== -1 &&
+    text.includes("#", colon)
+  )
+}
 
 /**
  * An `accDescr { }` block with its lines one level inside, one blank line at
@@ -299,13 +283,12 @@ function formatDescriptionBlock(
   const open = openingBraceOf(source, start, end)
 
   // Between the keyword and the brace, a directive keeps the whole of it as
-  // written, and so do line breaks whose removal would change which `;` the
-  // line rule ignores.
+  // written, and so does a diagram that the line rule can read.
   const { body } = source.root
   const keepsHead =
     text.slice(start, open).includes("%%{") ||
     (body.type === "EventmodelingDiagram" &&
-      findUnjoinableHeads(source, body).has(start))
+      keepsDescriptionHeads(source, body))
   let result = keepsHead ? text.slice(start, open) : ""
   for (let position = keepsHead ? open : start; position < end;) {
     const directive = findDirectiveRangeAt(source, position)

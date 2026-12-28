@@ -529,10 +529,11 @@ function findEventmodelingPaddingRespellings(
     while (start > 0 && isSpaceOrTab(source.text[start - 1])) start--
     if (start === end || source.text.slice(start, end) === " ") continue
     const previous = body.body[index - 1]
-    const lineStart = source.text.lastIndexOf("\n", start - 1) + 1
     if (
       previous === undefined
-        ? source.text.slice(lineStart, start).trim() === "eventmodeling"
+        ? source.text
+            .slice(source.text.lastIndexOf("\n", start - 1) + 1, start)
+            .trim() === "eventmodeling"
         : previous.type === "EventmodelingAccDescrBlockStatement" &&
           previous.range[1] === start
     )

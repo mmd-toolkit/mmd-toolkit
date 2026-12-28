@@ -1159,12 +1159,13 @@ Until it does, the document of the diagram type says what it prints.
   version that counts draws the two forms the same (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   On lines of their own, the braces show where the description starts and where
-  it ends. Three kinds of blocks do not take this form, since it changes what is
-  drawn:
+  it ends. Three kinds of blocks do not take this form:
   - a block of an eventmodeling diagram, which every version that counts reads
-    as text, the keyword and the braces included, so a line break put between a
+    as text, the keyword and the braces included. A line break put between a
     brace and the text that touches it changes what is read (see
-    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+    and the formatter puts no line break beside a brace of these blocks where
+    none was written, whether or not the brace touches its text;
   - a block that stands after the direction on the header line of a timeline
     diagram, whose lines some of the versions that count draw as the text of
     periods (see

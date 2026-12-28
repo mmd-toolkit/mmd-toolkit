@@ -57404,3 +57404,9 @@ describe("a line break after a directive and an ignored `;` before the value of 
     await expectKept(input, output)
   })
 })
+
+it("the head of an accDescr block on a style line with U+2028", async () => {
+  const text =
+    "eventmodeling accDescr { style:#x } accDescr\n{ D; X\u2028style:#y; }\ntf 01 evt A\n"
+  await expectKept(text, text)
+})

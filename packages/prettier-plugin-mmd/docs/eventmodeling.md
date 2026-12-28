@@ -1389,15 +1389,22 @@ forms: `accDescr {     }` is printed `accDescr { }`. `{ }` and `{}` are not
 exchanged, since removing the whitespace changes the accessible text in every
 version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where a directive stands between `accDescr` and `{`, that part stays as written,
-since joining its lines can change which `;` the line rule of mermaid.js
-ignores. Its line breaks also stay where removing them would change that. That
-is judged on the whole line that the join makes, with the other blocks that are
-joined into it.
+Where a directive stands between `accDescr` and `{`, that part stays as written.
+So does that part of every block in a diagram that holds `style` or `classDef`
+and a `:` with a `#` after it, since joining lines can change which `;` the line
+rule of mermaid.js ignores. The whole diagram counts, not only the line that a
+join makes, since formatting moves other statements onto and off that line.
 
 The Db of mermaid.js holds the description with its whitespace, so this is an
 exception of the kind that changes the Db and not what is read from the figure:
-only the length and the kind of a run differ.
+only the length and the kind of a run differ. mermaid.js takes the whole text of
+the statement, the keyword and the braces included, as the description, since no
+branch of its
+[value converter](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/parser/src/language/common/valueConverter.ts#L6-L81)
+matches that rule, and draws it as no text of the figure. `accDescr { A   B }`
+and `accDescr { A B }` draw the same figure with 11.15.0, 11.16.1, 11.17.2,
+12.0.0, and 12.3.0, apart from the run in the description, and 11.14.0 and
+earlier versions reject both.
 
 [fixture:
 eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
@@ -1414,6 +1421,13 @@ eventmodeling/description-blocks/description-head-ignored-semicolon-across-two-b
 eventmodeling/description-blocks/description-head-ignored-semicolon-in-a-later-block]
 [fixture:
 eventmodeling/description-blocks/description-whitespace-only-spaces-one-space]
+[fixture:
+eventmodeling/description-blocks/description-head-style-line-with-directive-head]
+[fixture:
+eventmodeling/description-blocks/description-head-style-line-with-directive-break]
+[fixture:
+eventmodeling/description-blocks/description-head-style-after-the-block] [test:
+the head of an accDescr block on a style line with U+2028]
 
 [fixture:
 eventmodeling/description-blocks/description-closer-column-normalized-by-setter]

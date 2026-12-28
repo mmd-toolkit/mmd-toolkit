@@ -1475,18 +1475,24 @@ mermaid.js はキーワードと波括弧を説明に読み込み、
 対象にするどの版でもアクセシビリティのテキストが変わるためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-`accDescr` と `{` の間にディレクティブがある場合、
-その部分は書かれたまま残します。
-行をつなぐと、mermaid.js の行の規則が無視する `;` が変わり得るためです。
-改行を除くとそれが変わる場合も、その部分の改行を残します。
-これは、ほかのブロックもつながって 1 行になる場合は、その行全体で判定します。
+`accDescr` と `{` の間にディレクティブがあるときは、
+その部分を書かれたまま残します。
+`style` か `classDef` と、後ろに `#` のある `:` を持つ図では、
+すべてのブロックのその部分を残します。
+行をつなぐと、mermaid.js の行の規則が無視する `;` が変わりうるためです。
+整形はほかの文をその行に移したり行から出したりするので、
+つないでできる行だけでなく、図の全体を見ます。
 
-mermaid.js の Db は説明を空白ごと持つので、これは Db は変わり、
-図から読まれるものは変わらない種類の例外です。
+mermaid.js の Db は説明を空白ごと持つので、これは Db を変え、
+図から読まれるものは変えない種類の例外です。
 違うのは、連なりの長さと種類だけです。
-
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+[値の変換](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/parser/src/language/common/valueConverter.ts#L6-L81)
+のどの分岐もこの規則に当たらないので、
+mermaid.js はキーワードと波括弧を含む文の全体を説明にし、
+図の文字としては描きません。
+`accDescr { A   B }` と `accDescr { A B }` は、11.15.0、11.16.1、11.17.2、
+12.0.0、12.3.0 で、説明の中の連なりのほかは同じ図を描き、
+11.14.0 以前の版はどちらも拒否します。
 
 [fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 
@@ -1502,6 +1508,10 @@ eventmodeling/description-blocks/description-head-ignored-semicolon-across-two-b
 eventmodeling/description-blocks/description-head-ignored-semicolon-in-a-later-block]
 [fixture:
 eventmodeling/description-blocks/description-whitespace-only-spaces-one-space]
+[fixture: eventmodeling/description-blocks/description-head-style-line-with-directive-head]
+[fixture: eventmodeling/description-blocks/description-head-style-line-with-directive-break]
+[fixture: eventmodeling/description-blocks/description-head-style-after-the-block]
+[test: the head of an accDescr block on a style line with U+2028]
 
 [fixture: eventmodeling/description-blocks/description-closer-column-normalized-by-setter]
 
