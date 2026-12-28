@@ -6000,7 +6000,11 @@ whitespace before the `;` is not printed, except where the block stays as
 written: after another `;` in some diagram types, and in the C4 blocks that stay
 as written for a `;` (see [Description blocks](./c4.md#description-blocks)). The
 rules of each diagram type say what stands before the `}`, and what a directive
-or another `;` changes.
+or another `;` changes. Where the `}` of a block goes to a line of its own, such
+a `;` stays at the end of the line of the text.
+
+[fixture:
+flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped]
 
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text] [test:
 accessibility blocks: pie whitespace-at-the-end-of-the-text] [test:

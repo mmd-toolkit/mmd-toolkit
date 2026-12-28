@@ -1337,6 +1337,24 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
 
+    括弧を移すと、ほかの文のある行から `;` がなくなり、
+    その行に文をまとめておく `;` がほかにないブロックも、書かれたまま残す。
+    文を区切るだけの `;` は、文をまとめておかない。
+    移すと、もう一度の整形で文が分かれるためである。
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
+    [fixture:
+    state/multi-line-values/accdescr-block-braces-kept-semicolon-after-opener]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-separator-after-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-separator-before-keyword]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-statement-after-closer]
+    [fixture:
+    radar/semicolons/block-braces-moved-semicolon-in-a-string-over-lines]
+
   - 閉じていないディレクティブが `{` か `}` の行にあるブロック。
     そのようなディレクティブの行に乗るものは、
     書かれたまま残る（詳しくは

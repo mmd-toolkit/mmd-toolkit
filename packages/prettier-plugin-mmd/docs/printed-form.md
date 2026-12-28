@@ -1194,6 +1194,24 @@ as part of an HTML attribute (see
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
 
+    A block stays as written too where moving a brace would take a `;` off a
+    line that holds other statements and no `;` of its own that keeps them
+    together (a `;` that only separates statements keeps none): formatting again
+    would then split them.
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
+    [fixture:
+    state/multi-line-values/accdescr-block-braces-kept-semicolon-after-opener]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-separator-after-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-separator-before-keyword]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-statement-after-closer]
+    [fixture:
+    radar/semicolons/block-braces-moved-semicolon-in-a-string-over-lines]
+
   - a block with a directive that is not closed on the line of its `{` or of its
     `}`, since what goes on the line of such a directive stays as written (see
     [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).

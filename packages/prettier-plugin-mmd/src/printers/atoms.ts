@@ -594,7 +594,23 @@ export function printAtoms(
           gapOffset = gap.trailing.range[1]
         }
         if (endsTextLine && gap.leading !== null) {
-          current = [withTrailing(current, gap.leading)]
+          // Printed as where the `}` stays on the line, so the whitespace
+          // before such a `;` is left out; the line break after it takes a
+          // space that stands before the `}` there.
+          const absent =
+            gap.trailing === null && gap.lines.length === 0
+              ? printAbsentItems(
+                  source,
+                  previous.end,
+                  atom.start,
+                  gap.leading,
+                  layout.rules.get(atom.start),
+                )
+              : null
+          current =
+            absent === null
+              ? [withTrailing(current, gap.leading)]
+              : [current, absent.doc]
           gapOffset = gap.leading.range[1]
         }
         for (const [index, line] of gap.lines.entries()) {

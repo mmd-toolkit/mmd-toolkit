@@ -26,6 +26,8 @@ import {
   findKeptBreaks,
   gapKeepsLineBreak,
   findLinesWithOwnSemicolons,
+  holdsIgnoredSemicolon,
+  holdsOwnSemicolonIn,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
@@ -927,6 +929,7 @@ export function putsBracesOnOwnLines(
             ";",
           )),
     ) ||
+    leavesStatementsWithoutSemicolon(source, block, opening, closing) ||
     // A statement before the keyword leaves the line of the text after the `{`.
     (textRead(
       source,
@@ -934,6 +937,53 @@ export function putsBracesOnOwnLines(
       block.range[0],
     ).trim() !== "" &&
       findIgnoredSemicolonsOfLine(source, opening.range[1]).length > 0)
+  )
+}
+
+/**
+ * Whether moving a brace would take a `;` off a line that holds other
+ * statements and no `;` that keeps them together: the next format would then
+ * split them (docs/compatibility.md, Lines that hold a `;`).
+ */
+function leavesStatementsWithoutSemicolon(
+  source: Source,
+  block: AccDescrBlock,
+  opening: Token,
+  closing: number,
+): boolean {
+  const sides = [
+    // The statements after the `}` stay on a line with the `}` alone.
+    {
+      statements: [closing + 1, lineEndOf(source, closing)],
+      moved: [lineStartOf(source, closing), closing],
+    },
+    // The statements before the keyword stay on a line with the `{` alone.
+    {
+      statements: [lineStartOf(source, block.range[0]), block.range[0]],
+      moved: [opening.range[1], lineEndOf(source, opening.range[1])],
+    },
+  ] as const
+  return sides.some(({ statements: [start, end], moved: [from, to] }) => {
+    return (
+      textRead(source, start, end).trim() !== "" &&
+      // A `;` that only separates them does not keep them together.
+      !holdsOwnSemicolonIn(source, start, end) &&
+      !continuesValueWithSemicolon(source, start) &&
+      (textRead(source, from, to).includes(";") ||
+        // A `;` that the line rule ignores keeps a line together too.
+        holdsIgnoredSemicolon(source, from, to))
+    )
+  })
+}
+
+/** Whether a value begun on an earlier line brings a `;` to the one at `start`. */
+function continuesValueWithSemicolon(source: Source, start: number): boolean {
+  const { tokens } = source.root
+  const token = tokens[findFirstIndex(tokens, (item) => item.range[1] > start)]
+  return (
+    token !== undefined &&
+    token.range[0] < start &&
+    source.text.slice(start, token.range[1]).includes(";")
   )
 }
 
@@ -1487,9 +1537,9 @@ export function findAccDescrBlockStretches(
     valueRange[1],
     statement.range[1],
   ).at(-1)
-  const startsLater = source.text
-    .slice(brace.range[1], valueRange[0])
-    .includes("\n")
+  // mermaid.js removes the directives, so a line feed inside one starts no line
+  // of the text.
+  const startsLater = spansLines(source, brace.range[1], valueRange[0])
   if (!startsLater && (!keepsTrailingTrivia || lastTrivia === undefined))
     return []
   return [

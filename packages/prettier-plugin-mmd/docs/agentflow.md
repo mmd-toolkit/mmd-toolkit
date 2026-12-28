@@ -2557,10 +2557,13 @@ directive before its value, in an agentflow diagram]
 
 Within a statement, agentflow also keeps the separator if the line rule ignores
 a `;` on the line as written or with each U+2028 and U+2029 replaced by a space
-(see [Line separators](./sequence.md#line-separators)).
+(see [Line separators](./sequence.md#line-separators)). Where the `{` of a
+description block ends its line, the line break takes the place of a separator
+after it.
 
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
-agentflow: keeps U+2028 when only a space would hide a `;`]
+agentflow: keeps U+2028 when only a space would hide a `;`] [test: agentflow:
+drops U+2028 after the `{` of a block whose first line has an ignored `;`]
 
 As in the [flowchart](./flowchart.md#semicolons), no space is written before an
 `end` of a `flow` or of `global` that stays on its line where mermaid.js would

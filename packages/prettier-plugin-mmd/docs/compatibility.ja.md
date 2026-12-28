@@ -6055,6 +6055,9 @@ C4 で `;` のために書かれたまま残すブロックです。
 C4 については[説明ブロック](./c4.ja.md#説明ブロック)を参照してください。
 `}` の前に何が来るか、ディレクティブやもう 1 つの `;` があるとどうなるかは、
 各図種の規則に書いています。
+ブロックの `}` が単独の行に移るときも、そうした `;` は本文の行の末尾に残ります。
+
+[fixture: flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped]
 
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: pie whitespace-at-the-end-of-the-text]
