@@ -8137,7 +8137,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between an empty accessibility description with a directive over lines and a direction statement, after a relationship in a requirement diagram",
     'requirementDiagram\na - satisfies -> "b;" accDescr {%%{a}%%\n}\u2028direction LR;\n',
-    'requirementDiagram\n  a - satisfies -> "b;" accDescr { %%{a}%%\n  } direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;" accDescr {%%{a}%%\n  } direction LR;\n',
   ],
   [
     "U+2028 between an empty accessibility description over lines and a direction statement, after a relationship in a requirement diagram",
@@ -27455,7 +27455,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-directive-in-empty-block-before-boundary-body",
     'C4Context\nBoundary(b,"B") accDescr {%%{x}%%\u2028%% note\n} {\nPerson(a,"A")\n}\n',
-    'C4Context\n  Boundary(b, "B") accDescr { %%{x}%%\n    %% note\n  } {\n    Person(a, "A")\n  }\n',
+    'C4Context\n  Boundary(b, "B") accDescr {%%{x}%%\n    %% note\n  } {\n    Person(a, "A")\n  }\n',
   ],
   [
     "c4: ls-comment-in-empty-block-before-brace-on-next-line",

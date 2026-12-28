@@ -53,6 +53,7 @@ import type {
   TriviaDirective,
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
+import { findReadData } from "./eventmodeling-layout.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
@@ -85,6 +86,8 @@ import {
   skipRemoved,
   standsAgainst,
   textRead,
+  findStructuralToken,
+  indexOutsideDirectives,
 } from "./source.ts"
 
 const { trim } = builders
@@ -1569,13 +1572,20 @@ function keepsHeaderTouching(source: Source, offset: number): boolean {
     case "KanbanDiagram":
       return body.body.length > 0
     // A directive on the header line that a statement follows; a hidden form is
-    // neither, and takes the space.
-    case "GitgraphDiagram":
+    // neither, and takes the space. The retained forms before the header word
+    // and a line break in a directive end no header line.
+    case "GitgraphDiagram": {
+      const header = findStructuralToken(
+        source,
+        body.textBeforeHeader.at(-1)?.range[1] ?? body.range[0],
+      )
       return (
         findHiddenFormStartingAt(source, offset) === undefined &&
-        !source.text.slice(body.range[0], offset).includes("\n") &&
+        header !== undefined &&
+        indexOutsideDirectives(source, "\n", header.range[1]) >= offset &&
         body.body.some((item) => item.type !== "GitgraphIgnoredText")
       )
+    }
     default:
       return false
   }
@@ -1696,14 +1706,29 @@ function staysTouching(
     // 10.9.8 reads as text.
     if (body.type === "PieDiagram" && !isDirectiveItem(item)) return true
   } else if (
-    // The `{` of an eventmodeling data block, and after a qualified name, the
-    // `+` of a packet, or an opening bracket, which take no whitespace where
-    // they are marks. A Wardley name may end with a `(`, which is no mark. In
-    // the other diagram types those end a text.
-    (body.type === "EventmodelingDiagram" && before === "{") ||
+    // The `{` of an eventmodeling data block that a frame reads, and after a
+    // qualified name, the `+` of a packet, or an opening bracket, which take no
+    // whitespace where they are marks. A Wardley name may end with a `(`, which
+    // is no mark. In the other diagram types those end a text.
+    (body.type === "EventmodelingDiagram" &&
+      before === "{" &&
+      preceding?.type === "EventmodelingDataEntityStatement" &&
+      findReadData(body).has(preceding.range[0])) ||
     (markBodies.has(body.type) &&
       "[(.+".includes(before) &&
       wardleyName === undefined)
+  )
+    return true
+  // The `{` that opens a description block: this rule leaves the gap after it
+  // (docs/compatibility.md, Directives at the end of a line).
+  if (opensDescriptionBlock(source, offset)) return true
+  // After a word that can start a title, a space before the directive is one of
+  // two, which mermaid.js reads as a title, where whitespace parts the
+  // directives that follow. It draws a sequence diagram the same.
+  if (
+    body.type !== "SequenceDiagram" &&
+    endsWithTitleWord(source, offset) &&
+    partsDirectivesAfter(source, end)
   )
     return true
   if (statement === undefined) return keepsHeaderTouching(source, offset)
@@ -1860,6 +1885,36 @@ function staysTouching(
 }
 
 /**
+ * Whether spaces or tabs part two of the directives from the one that ends at
+ * `end` on.
+ */
+function partsDirectivesAfter(source: Source, end: number): boolean {
+  let reached = end
+  for (;;) {
+    let next = reached
+    while (isSpaceOrTab(source.text[next] ?? "")) next++
+    const directive = findDirectiveRangeStartingAt(source, next)
+    if (directive === undefined) return false
+    if (next > reached) return true
+    reached = directive[1]
+  }
+}
+
+/** Whether the `{` right before `offset` opens a description block. */
+function opensDescriptionBlock(source: Source, offset: number): boolean {
+  const brace = findStructuralTokenEndingBefore(source, offset)
+  if (brace?.type !== "Punctuator" || brace.range[1] !== offset) return false
+  // Directives may stand between the keyword and the `{`, and a name may be the
+  // word `accDescr`.
+  const keyword = findStructuralTokenEndingBefore(source, brace.range[0])
+  return (
+    source.text[offset - 1] === "{" &&
+    keyword?.type === "Keyword" &&
+    keyword.value.toLowerCase() === "accdescr"
+  )
+}
+
+/**
  * Whether the statement is a title or an accessibility line, whose text ends
  * with any character: a mark at its end is a part of the text. Both
  * `TitleStatement` and `AccTitleStatement` end in the first suffix, and a
@@ -1888,7 +1943,10 @@ function isLeftOutColon(source: Source, offset: number): boolean {
  * Whether only directives and hidden forms, with whitespace between them,
  * follow `offset` on its line.
  */
-function isFollowedByDirectivesOnly(source: Source, offset: number): boolean {
+export function isFollowedByDirectivesOnly(
+  source: Source,
+  offset: number,
+): boolean {
   const lineEnd = lineEndOf(source, offset)
   let position = offset
   for (;;) {

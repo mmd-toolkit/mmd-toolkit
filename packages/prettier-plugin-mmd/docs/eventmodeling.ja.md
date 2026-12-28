@@ -968,9 +968,17 @@ Prettier がブロックの中でするのと同じです。
 書かれたまま残します。
 mermaid.js はディレクティブをどこに立っていても読み、
 第 1 列の `}` は本文をそこで閉じるためです。
+`{` の行を終えるディレクティブには、その場合も、
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+のとおりに前の空白 1 つを置きます。
+`note 01 {%%{wrap}%%` は `note 01 { %%{wrap}%%` と印字します。
 
 [fixture: eventmodeling/data-blocks/note-directive-kept]
 [fixture: eventmodeling/data-blocks/note-zero-width-closer-kept]
+[fixture: eventmodeling/global-directives/note-block-open-brace-spaced]
+[fixture: eventmodeling/global-directives/unread-data-block-open-brace-spaced]
+[fixture: eventmodeling/global-directives/note-block-open-brace-blanks-spaced]
+[fixture: eventmodeling/global-directives/note-beside-read-data-open-brace-spaced]
 
 フレームが読む `data` ブロックでは、空行、空白だけの行、改行、行末の空白とタブ、
 行頭の余白より後の文字を保ちます。

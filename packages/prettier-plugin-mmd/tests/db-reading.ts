@@ -117,7 +117,7 @@ function walk(node: unknown, visit: (node: { type: string }) => void): void {
  * frontmatter, in source order: the directives and the data blocks (the nodes
  * of `DATA_BLOCK_NODE_TYPES`).
  */
-function embeddedRangesOf(root: Root): Range[] {
+export function embeddedRangesOf(root: Root): Range[] {
   const ranges: Range[] = []
   for (const directive of root.directives) ranges.push(directive.range)
   walk(root.body, (node) => {

@@ -550,12 +550,14 @@ mermaid.js に拒否されるからです。
 値に接していても前に空白 1 つを置きます（詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照）。
+引用符が残る欄の後ろでは、接したままにします。
 値の後ろのほかの指令は、前に空白が書かれているかを残します。
 空白があれば空白 1 つを置き、接していれば接したままにします。
 記録の始まりの指令は、記録との間に空白が書かれているかを残します。
 接していれば接したまま、空白があれば空白 1 つにします。
 
-[fixture: directives/after-the-value]
+[fixture: directives/after-the-value] [fixture:
+directives/line-end-quoted-field-touching-kept]
 [fixture: directives/at-the-start-of-a-record]
 
 コンマの隣の指令は、

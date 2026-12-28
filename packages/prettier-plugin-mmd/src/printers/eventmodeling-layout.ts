@@ -22,7 +22,11 @@ import type { MermaidAst } from "../parser.ts"
 import { readOnce } from "./collections.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { HiddenOpenBlockLayout } from "./flat-hidden-diagram.ts"
-import { readGap } from "./gap.ts"
+import {
+  isFollowedByDirectivesOnly,
+  readGap,
+  takesSpaceAtLineEnd,
+} from "./gap.ts"
 import { isSpacesAndTabs, protectHiddenGaps } from "./hidden-forms.ts"
 import {
   collectAtoms,
@@ -51,6 +55,7 @@ import {
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
+  findDirectiveRangeStartingAt,
 } from "./source.ts"
 
 /**
@@ -58,7 +63,7 @@ import {
  * name that the frame refers to. mermaid.js draws nothing of any other `data`
  * block, nor of a note.
  */
-const findReadData = readOnce((diagram) => {
+export const findReadData = readOnce((diagram) => {
   const declarations = new Map<string, number>()
   const names: string[] = []
   for (const statement of (diagram as EventmodelingDiagram).body) {
@@ -485,20 +490,44 @@ function layoutDataBody(
   let paddedEnd = end
   while (source.text[paddedEnd] === " " || source.text[paddedEnd] === "\t")
     paddedEnd++
-  return {
-    ...layout,
-    atoms: [
-      ...layout.atoms.slice(0, -1),
-      {
-        ...body,
-        end: paddedEnd,
-        doc:
-          bodyDoc === undefined
-            ? undefined
-            : [bodyDoc, printAsWritten(source, body.end, paddedEnd)],
-      },
-    ],
-  }
+  const atoms: Atom[] = [
+    ...layout.atoms.slice(0, -1),
+    {
+      ...body,
+      end: paddedEnd,
+      doc:
+        bodyDoc === undefined
+          ? undefined
+          : [bodyDoc, printAsWritten(source, body.end, paddedEnd)],
+    },
+  ]
+  // In a body that no frame reads, a directive that ends the line of the `{`
+  // takes the space of the end of a line (docs/compatibility.md, Directives at
+  // the end of a line).
+  if (!isRead && blockOpening !== undefined)
+    spaceOpeningDirective(source, atoms, blockOpening + 1)
+  return { ...layout, atoms }
+}
+
+/**
+ * Puts one space before a directive that ends the line of the `{` before
+ * `after`, also where spaces or tabs stand there.
+ */
+function spaceOpeningDirective(
+  source: Source,
+  atoms: Atom[],
+  after: number,
+): void {
+  let start = after
+  while (source.text[start] === " " || source.text[start] === "\t") start++
+  const directive = findDirectiveRangeStartingAt(source, start)
+  if (
+    directive !== undefined &&
+    (start === after
+      ? takesSpaceAtLineEnd(source, { range: directive })
+      : isFollowedByDirectivesOnly(source, directive[1]))
+  )
+    replaceInAtoms(source, atoms, [{ range: [after, start], replacement: " " }])
 }
 
 /**
