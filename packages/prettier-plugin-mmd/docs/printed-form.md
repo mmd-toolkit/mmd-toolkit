@@ -1159,10 +1159,11 @@ Until it does, the document of the diagram type says what it prints.
   version that counts draws the two forms the same (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   On lines of their own, the braces show where the description starts and where
-  it ends. Three kinds of blocks keep their braces where they are written, since
-  moving them changes what is drawn:
+  it ends. Three kinds of blocks do not take this form, since it changes what is
+  drawn:
   - a block of an eventmodeling diagram, which every version that counts reads
-    as text, the keyword and the braces included (see
+    as text, the keyword and the braces included, so a line break put between a
+    brace and the text that touches it changes what is read (see
     [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
   - a block that stands after the direction on the header line of a timeline
     diagram, whose lines some of the versions that count draw as the text of
@@ -1294,7 +1295,7 @@ are:
   line break after the closing `}` of a data block, defined in
   [Data blocks](./eventmodeling.md#data-blocks);
 - the whitespace inside an `accDescr { }` block of an eventmodeling diagram, and
-  between its header and an `accTitle` or an `accDescr` on its line, defined in
+  before an `accDescr` statement that follows something on its line, defined in
   [Description blocks](./eventmodeling.md#description-blocks) and
   [Accessibility lines](./eventmodeling.md#accessibility-lines);
 - the short spellings of the entity types of eventmodeling and its frame numbers

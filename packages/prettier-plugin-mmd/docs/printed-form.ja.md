@@ -1297,11 +1297,11 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
   を参照）。
   括弧が単独の行にあると、説明の始まりと終わりが分かる。
-  次の 3 種類のブロックは、括弧を移すと描かれる物が変わるので、
-  括弧を書かれた位置に残す。
+  次の 3 種類のブロックは、描かれる物が変わるので、この形にしない。
   - eventmodeling 図のブロック。
-    対象にする版はどれも、
-    キーワードと括弧を含めてテキストとして読む（詳しくは
+    対象にする版はどれも、キーワードと括弧を含めてテキストとして読むので、
+    括弧と、それに接するテキストの間に改行を入れると、
+    読まれるものが変わる（詳しくは
     [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
     を参照）。
   - timeline 図のヘッダ行で、向きの後に立つブロック。
@@ -1454,7 +1454,7 @@ Db を変えても描くものを変えない整形は、例外とする。
   data ブロックの閉じる `}` の後ろの改行。
   [データブロック](./eventmodeling.ja.md#data-blocks) が定める。
 - eventmodeling 図の `accDescr { }` ブロックの中の空白と、
-  見出しと同じ行の `accTitle` や `accDescr` の間の空白。
+  行の中で何かに続く `accDescr` 文の前の空白。
   [Description blocks](./eventmodeling.ja.md#description-blocks) と
   [Accessibility lines](./eventmodeling.ja.md#accessibility-lines) が定めます。
 - eventmodeling の実体の種類の短い綴りと、2 桁のフレーム番号。

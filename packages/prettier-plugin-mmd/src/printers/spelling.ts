@@ -507,9 +507,9 @@ function findFrameNumberRespellings(
 }
 
 /**
- * Records one space for the spaces and tabs between the `eventmodeling` header
- * and an `accTitle` or `accDescr` on its line (docs/eventmodeling.md,
- * Accessibility lines).
+ * Records one space for the spaces and tabs before an `accTitle` or an
+ * `accDescr` that follows something on its line: the `eventmodeling` header, or
+ * the `}` of an `accDescr` block (docs/eventmodeling.md, Accessibility lines).
  */
 function findEventmodelingPaddingRespellings(
   source: Source,
@@ -517,23 +517,27 @@ function findEventmodelingPaddingRespellings(
 ): void {
   const { body } = source.root
   if (body.type !== "EventmodelingDiagram") return
-  const first = body.body.at(0)
-  if (
-    first?.type !== "EventmodelingAccTitleStatement" &&
-    first?.type !== "EventmodelingAccDescrStatement" &&
-    first?.type !== "EventmodelingAccDescrBlockStatement"
-  )
-    return
-  const end = first.range[0]
-  let start = end
-  while (start > 0 && isSpaceOrTab(source.text[start - 1])) start--
-  const lineStart = source.text.lastIndexOf("\n", start - 1) + 1
-  if (
-    start < end &&
-    source.text.slice(lineStart, start).trim() === "eventmodeling" &&
-    source.text.slice(start, end) !== " "
-  )
-    found.set(start, { end, text: " " })
+  for (const [index, statement] of body.body.entries()) {
+    if (
+      statement.type !== "EventmodelingAccTitleStatement" &&
+      statement.type !== "EventmodelingAccDescrStatement" &&
+      statement.type !== "EventmodelingAccDescrBlockStatement"
+    )
+      continue
+    const end = statement.range[0]
+    let start = end
+    while (start > 0 && isSpaceOrTab(source.text[start - 1])) start--
+    if (start === end || source.text.slice(start, end) === " ") continue
+    const previous = body.body[index - 1]
+    const lineStart = source.text.lastIndexOf("\n", start - 1) + 1
+    if (
+      previous === undefined
+        ? source.text.slice(lineStart, start).trim() === "eventmodeling"
+        : previous.type === "EventmodelingAccDescrBlockStatement" &&
+          previous.range[1] === start
+    )
+      found.set(start, { end, text: " " })
+  }
 }
 
 /**

@@ -131,7 +131,8 @@ subgraph の中の subgraph を同じように置きます。
 `useTabs` では 1 段にタブを 1 個置きます。
 Prettier が JavaScript に行うのと同じです。
 値の継続列、メタデータの空白、隠れた形が消費する LF の境界は、
-[データブロック](#data-blocks) の本文の余白の変更を除いて保ちます。
+[データブロック](#data-blocks) の本文の余白の変更と、
+[Description blocks](#description-blocks) の行を除いて保ちます。
 `eventmodeling tf 01 evt Alpha.%%{{native}}%%` と改行の後の `title` は、
 第 1 列に残します。
 対象にする版の mermaid.js のすべてが、
@@ -1169,8 +1170,8 @@ data D {
 文の中で変えるのは、[Title](#title) が定めるディレクティブの後ろの空白、
 `title` と `accDescr:` の行の空白の連なりと、
 [Description blocks](#description-blocks) の形です。
-文の前で変えるのは、見出しの行の、
-見出しと `accTitle` や `accDescr`
+文の前で変えるのは、見出しか説明ブロックの `}` と、
+その行の `accTitle` や `accDescr`
 の間の連なりだけです（[Accessibility lines](#accessibility-lines) を参照）。
 ここでは共有アクセシビリティ配置を使いません。
 EM 終端トークンは、他図種の変換済みの共通の終端トークンと違い、キーワード、
@@ -1284,35 +1285,35 @@ eventmodeling/title/header-line-directive-inner-runs-kept]
 [fixture: eventmodeling/title/header-line-accdescr-inner-tabs-one-space]
 [fixture: eventmodeling/title/frame-line-accdescr-inner-spaces-one-space]
 [fixture: eventmodeling/title/frame-line-accdescr-inner-tabs-one-space]
-[fixture: eventmodeling/title/header-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/header-line-accdescr-block-inner-tabs-kept]
-[fixture: eventmodeling/title/frame-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/frame-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/header-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/header-line-accdescr-block-inner-tabs-one-space]
+[fixture: eventmodeling/title/frame-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/frame-line-accdescr-block-inner-tabs-one-space]
 [fixture: eventmodeling/title/entity-line-title-inner-spaces-one-space]
 [fixture: eventmodeling/title/entity-line-title-inner-tabs-one-space]
 [fixture: eventmodeling/title/entity-line-accdescr-inner-spaces-one-space]
 [fixture: eventmodeling/title/entity-line-accdescr-inner-tabs-one-space]
-[fixture: eventmodeling/title/entity-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/entity-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/entity-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/entity-line-accdescr-block-inner-tabs-one-space]
 [fixture: eventmodeling/title/gwt-line-title-inner-spaces-one-space]
 [fixture: eventmodeling/title/gwt-line-title-inner-tabs-one-space]
 [fixture: eventmodeling/title/gwt-line-accdescr-inner-spaces-one-space]
 [fixture: eventmodeling/title/gwt-line-accdescr-inner-tabs-one-space]
-[fixture: eventmodeling/title/gwt-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/gwt-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/gwt-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/gwt-line-accdescr-block-inner-tabs-one-space]
 [fixture: eventmodeling/title/note-line-title-inner-spaces-one-space]
 [fixture: eventmodeling/title/note-line-title-inner-tabs-one-space]
 [fixture: eventmodeling/title/note-line-accdescr-inner-spaces-one-space]
 [fixture: eventmodeling/title/note-line-accdescr-inner-tabs-one-space]
-[fixture: eventmodeling/title/note-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/note-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/note-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/note-line-accdescr-block-inner-tabs-one-space]
 [fixture: eventmodeling/title/data-line-title-inner-spaces-one-space]
 [fixture: eventmodeling/title/data-line-title-inner-tabs-one-space]
 [fixture: eventmodeling/title/data-line-accdescr-inner-spaces-one-space]
 [fixture: eventmodeling/title/data-line-accdescr-inner-tabs-one-space]
-[fixture: eventmodeling/title/data-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/data-line-accdescr-block-inner-tabs-kept]
-[fixture: eventmodeling/title/header-line-accdescr-block-lines-inner-runs-kept]
+[fixture: eventmodeling/title/data-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/data-line-accdescr-block-inner-tabs-one-space]
+[fixture: eventmodeling/title/header-line-accdescr-block-lines-inner-runs-one-space]
 
 ヘッダー行とフレーム文の行では、`title`、`accTitle:`、`accDescr:` のテキストは、
 最初の `%%` の前で終わり、
@@ -1393,7 +1394,8 @@ tf 01 evt Alpha
 例外は、`accDescr:` のテキストの先頭のディレクティブの後ろに足す空白と、
 そのテキストの前、中、行末の空白とタブで、[Title](#title) が述べます。
 見出しと、その行の `accTitle` や `accDescr` の間の空白とタブは、
-空白 1 つにします。
+`accDescr` ブロックの `}` と、
+同じ行で続く `accTitle` や `accDescr` の間も含めて、空白 1 つにします。
 行の 2 つのものの間には、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白を 1 つ置くためです。
 `accTitle` のコロンの後の空白と、テキストの中で続く空白やタブは、
@@ -1423,6 +1425,8 @@ U+2028 を空白に置き換えても、消しても、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
+[fixture: eventmodeling/title/header-line-second-statement-one-space]
+[fixture: eventmodeling/title/after-block-on-a-joined-line-one-space]
 [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]
 [test: eventmodeling: a U+2028 inside an accDescr line]
 
@@ -1458,14 +1462,16 @@ tf 01 evt Alpha accTitle:
 Prettier がブロックを
 [規則 1](./printed-form.ja.md#1-記号の横の空白)のとおりに印字し、
 他の図種が説明ブロックを印字するのと同じ形です。
-行の中の空白とタブの連なりは空白 1 つにし、
-`accDescr` と `{` の間の空白も同じです。
+行の中の空白とタブの連なりは空白 1 つにし、`accDescr` と `{` の間の空白、タブ、
+改行も同じです。
 空白の連なりは別の連なりに置き換えるだけで、足しも落としもしません。
 mermaid.js はキーワードと波括弧を説明に読み込み、
 ブラウザはその連なりをそれぞれ空白 1 つとして読むため、`{D`、改行、
 `}` のテキストは `{` に接したままです。
-テキストを持たないブロックは書かれたまま残します。
-置き換えると、
+テキストを持たないブロックも同じ形にし、
+`accDescr {     }` は `accDescr { }` と印字します。
+`{ }` と `{}` は互いに替えません。
+空白を消すと、
 対象にするどの版でもアクセシビリティのテキストが変わるためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
@@ -1473,6 +1479,7 @@ mermaid.js はキーワードと波括弧を説明に読み込み、
 その部分は書かれたまま残します。
 行をつなぐと、mermaid.js の行の規則が無視する `;` が変わり得るためです。
 改行を除くとそれが変わる場合も、その部分の改行を残します。
+これは、ほかのブロックもつながって 1 行になる場合は、その行全体で判定します。
 
 mermaid.js の Db は説明を空白ごと持つので、これは Db は変わり、
 図から読まれるものは変わらない種類の例外です。
@@ -1481,11 +1488,20 @@ mermaid.js の Db は説明を空白ごと持つので、これは Db は変わ�
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]
+[fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 
-[fixture: eventmodeling/description-blocks/description-opener-newline-unchanged]
+[fixture: eventmodeling/description-blocks/description-opener-newlines-joined]
 [fixture:
-eventmodeling/description-blocks/description-head-ignored-semicolon]
+eventmodeling/description-blocks/description-head-ignored-semicolon] [fixture:
+eventmodeling/description-blocks/description-head-style-word-before-on-the-line]
+[fixture:
+eventmodeling/description-blocks/description-head-style-word-in-a-block-before-on-the-line]
+[fixture:
+eventmodeling/description-blocks/description-head-ignored-semicolon-across-two-blocks]
+[fixture:
+eventmodeling/description-blocks/description-head-ignored-semicolon-in-a-later-block]
+[fixture:
+eventmodeling/description-blocks/description-whitespace-only-spaces-one-space]
 
 [fixture: eventmodeling/description-blocks/description-closer-column-normalized-by-setter]
 
@@ -1498,7 +1514,7 @@ eventmodeling/description-blocks/description-head-ignored-semicolon]
 入力（エスケープ表記）: `"eventmodeling accDescr\n\n{ Details }"`
 
 出力
-([description-blocks/description-opener-newline-unchanged-output.mmd](../tests/fixtures/eventmodeling/description-blocks/description-opener-newline-unchanged-output.mmd)):
+([description-blocks/description-opener-newlines-joined-output.mmd](../tests/fixtures/eventmodeling/description-blocks/description-opener-newlines-joined-output.mmd)):
 
 ```mmd
 eventmodeling accDescr { Details }
@@ -2217,7 +2233,8 @@ entity Shop.Buy
 [Description blocks](#description-blocks) の空白、
 [Title](#title) が定める `title` と `accDescr:` の行の連なり、
 [Accessibility lines](#accessibility-lines) が定める、
-見出しの行の `accTitle` や `accDescr` の前の空白を除いて保ちます。
+見出しや説明ブロックと同じ行で続く `accTitle` や `accDescr`
+の前の空白を除いて保ちます。
 幅に依存する選択を避けて字句境界を明示し、行内の data に禁止 LF を足しません。
 
 [fixture: eventmodeling/long-lines/long-structural-line-no-wrap]
@@ -2226,7 +2243,7 @@ entity Shop.Buy
 [fixture: eventmodeling/long-lines/break-next-to-percent-comment]
 [fixture: eventmodeling/comments/block-opener-on-a-later-line-after-a-comment-line]
 
-[fixture: eventmodeling/description-blocks/description-opener-newline-unchanged]
+[fixture: eventmodeling/description-blocks/description-opener-newlines-joined]
 [fixture: eventmodeling/hidden-forms/hidden-frame-required-gaps]
 [fixture: eventmodeling/hidden-forms/header-inline-gwt-item-directive]
 [fixture: eventmodeling/hidden-forms/hidden-optional-owners]

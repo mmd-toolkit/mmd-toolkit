@@ -19,7 +19,7 @@ import type {
   EventmodelingIgnoredText,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import { readOnce } from "./collections.ts"
+import { readOnce, readOnceEach } from "./collections.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { HiddenOpenBlockLayout } from "./flat-hidden-diagram.ts"
 import { readGap } from "./gap.ts"
@@ -36,8 +36,10 @@ import {
   walk,
 } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
-import { printAsWritten } from "./lines.ts"
+import { indentationOf, printAsWritten } from "./lines.ts"
 import {
+  lineEndOf,
+  lineStartOf,
   findLineFeedAfterDirective,
   joiningChangesIgnoredSemicolon,
 } from "./kept-lines.ts"
@@ -182,7 +184,7 @@ function layoutCommonStatement(
       source,
       start,
       end,
-      options.useTabs ? "\t" : " ".repeat(options.tabWidth),
+      indentationOf(options, 1),
     )
     if (text !== source.text.slice(start, end))
       atoms[0] = { start, end, doc: utils.replaceEndOfLine(text) }
@@ -237,12 +239,55 @@ function layoutCommonStatement(
 }
 
 /**
+ * The starts of the `accDescr { }` blocks whose lines from `accDescr` to the
+ * `{` stay, since joining them would change which `;` the line rule ignores. A
+ * block whose text stands on one line brings the next block on the line of its
+ * `{` along, so the blocks that end up on one line are judged together.
+ */
+const findUnjoinableHeads = readOnceEach(
+  (source: Source, diagram: EventmodelingDiagram): ReadonlySet<number> => {
+    const unjoinable = new Set<number>()
+    let joined: { from: number; open: number; to: number }[] = []
+
+    /** Judges the blocks collected so far as one line. */
+    function judge(): void {
+      const last = joined.at(-1)
+      if (
+        last !== undefined &&
+        joiningChangesIgnoredSemicolon(
+          source,
+          lineStartOf(source, joined[0].from),
+          lineEndOf(source, last.open),
+        )
+      )
+        for (const { from } of joined) unjoinable.add(from)
+      joined = []
+    }
+
+    for (const statement of diagram.body) {
+      if (statement.type !== "EventmodelingAccDescrBlockStatement") continue
+      const [from, to] = statement.range
+      const previous = joined.at(-1)
+      if (
+        previous !== undefined &&
+        (lineStartOf(source, previous.open) !== lineStartOf(source, from) ||
+          source.text.slice(previous.open, previous.to).includes("\n"))
+      )
+        judge()
+      joined.push({ from, open: openingBraceOf(source, from, to), to })
+    }
+    judge()
+    return unjoinable
+  },
+)
+
+/**
  * An `accDescr { }` block with its lines one level inside, one blank line at
  * most between them, and its spaces and tabs inside a line as one space. A run
  * of whitespace is replaced only by another run, never written or dropped:
  * mermaid.js reads the keyword and the braces into the description, which a
- * browser reads with each run as one space. A block without text stays as
- * written (docs/eventmodeling.md, Description blocks).
+ * browser reads with each run as one space (docs/eventmodeling.md,
+ * Description blocks).
  */
 function formatDescriptionBlock(
   source: Source,
@@ -251,30 +296,27 @@ function formatDescriptionBlock(
   indent: string,
 ): string {
   const { text } = source
-  // The brace of the block, not one of a directive before it.
-  let open = start
-  while (open < end && text[open] !== "{") {
-    open = findDirectiveRangeAt(source, open)?.[1] ?? open + 1
-  }
-  let body = open + 1
-  while (body < end - 1 && isWhitespace(text[body])) body++
-  if (body === end - 1) return text.slice(start, end)
+  const open = openingBraceOf(source, start, end)
 
   // Between the keyword and the brace, a directive keeps the whole of it as
   // written, and so do line breaks whose removal would change which `;` the
   // line rule ignores.
+  const { body } = source.root
   const keepsHead =
     text.slice(start, open).includes("%%{") ||
-    joiningChangesIgnoredSemicolon(source, start, open + 1)
+    (body.type === "EventmodelingDiagram" &&
+      findUnjoinableHeads(source, body).has(start))
   let result = keepsHead ? text.slice(start, open) : ""
   for (let position = keepsHead ? open : start; position < end;) {
     const directive = findDirectiveRangeAt(source, position)
-    let stop = directive === undefined ? position : directive[1]
-    while (stop < end && isDescriptionSpace(text[stop])) stop++
     if (directive !== undefined) {
       result += text.slice(position, directive[1])
       position = directive[1]
-    } else if (stop === position) {
+      continue
+    }
+    let stop = position
+    while (stop < end && isDescriptionSpace(text[stop])) stop++
+    if (stop === position) {
       result += text[position]
       position++
     } else {
@@ -291,9 +333,18 @@ function formatDescriptionBlock(
   return result
 }
 
+/** The offset of the `{` of the block, not one of a directive before it. */
+function openingBraceOf(source: Source, start: number, end: number): number {
+  let open = start
+  while (open < end && source.text[open] !== "{") {
+    open = findDirectiveRangeAt(source, open)?.[1] ?? open + 1
+  }
+  return open
+}
+
 /** A character that `formatDescriptionBlock` may replace. */
 function isDescriptionSpace(character: string): boolean {
-  return character === " " || character === "\t" || character === "\n"
+  return isSpaceOrTab(character) || character === "\n"
 }
 
 /** The form of one run of whitespace of an `accDescr { }` block. */
