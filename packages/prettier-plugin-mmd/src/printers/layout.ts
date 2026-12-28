@@ -1729,19 +1729,32 @@ export function trimBracketedText(
   source: Source,
   atoms: Atom[],
   range: Range,
-  { keepsLeading = false }: { readonly keepsLeading?: boolean } = {},
+  {
+    keepsLeading = false,
+    trimsBesideDirectives = false,
+    isPadding = isBracketPadding,
+  }: {
+    readonly keepsLeading?: boolean
+    /** Whether the diagram type trims after it has removed the directives. */
+    readonly trimsBesideDirectives?: boolean
+    /** Which characters next to the brackets are padding. */
+    readonly isPadding?: (character: string) => boolean
+  } = {},
 ): void {
   let from = range[0] + 1
   let to = range[1] - 1
-  while (from < to && isBracketPadding(source.text[from])) from++
-  while (to > from && isBracketPadding(source.text[to - 1])) to--
-  if (from === to || findTriviaBetween(source, range[0], range[1]).length > 0)
-    return
+  while (from < to && isPadding(source.text[from])) from++
+  while (to > from && isPadding(source.text[to - 1])) to--
+  const keeps = findTriviaBetween(source, range[0], range[1]).some(
+    (item) => !trimsBesideDirectives || item.type !== "Directive",
+  )
+  if (from === to || keeps) return
   const trailing: Range = [to, range[1] - 1]
   dropPaddings(
     source,
     atoms,
     keepsLeading ? [trailing] : [[range[0] + 1, from], trailing],
+    isPadding,
   )
 }
 
@@ -1761,13 +1774,14 @@ export function dropPaddings(
   source: Source,
   atoms: Atom[],
   pads: readonly Range[],
+  isPadding: (character: string) => boolean = isBracketPadding,
 ): void {
   const edits: TextEdit[] = []
   for (const pad of pads) {
     if (pad[0] >= pad[1]) continue
     // A line terminator, a comment, or a directive between the bracket and the
     // text is no padding, and stays.
-    if (!Array.from(source.text.slice(pad[0], pad[1])).every(isBracketPadding))
+    if (!Array.from(source.text.slice(pad[0], pad[1])).every(isPadding))
       continue
     edits.push({
       range: pad,

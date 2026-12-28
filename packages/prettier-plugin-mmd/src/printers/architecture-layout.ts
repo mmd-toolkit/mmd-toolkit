@@ -18,11 +18,13 @@ import {
 import type { Source } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
-  isBracketPadding,
+  isLabelPadding,
   isStructural,
+  textRead,
 } from "./source.ts"
 import { findQuotesReadAsSingle } from "./tag-attributes.ts"
 
@@ -41,7 +43,12 @@ function opensQuoteThatStaysOpen(source: Source, range: Range): boolean {
   }
 
   let offset = range[0] + 1
-  while (isBracketPadding(source.text[offset])) offset++
+  for (;;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, offset)
+    if (directive !== undefined) offset = directive[1]
+    else if (isLabelPadding(source.text[offset])) offset++
+    else break
+  }
   const quote = read(offset)
   if (quote !== '"' && quote !== "'") return false
   for (offset++; offset < range[1] - 1; offset++) {
@@ -59,6 +66,35 @@ export const architectureValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
   "ArchitectureLiteral",
   "ArchitectureIgnoredText",
 ])
+
+/**
+ * A hidden `%%{ }%%` form beside a port colon touches what stands before it,
+ * as nothing stands on either side of that colon. The gap after the form stays,
+ * since mermaid.js rejects a form that touches what follows it
+ * (docs/architecture.md, Port colons).
+ */
+function closeGapsBeforeHiddenFormsAtPortColons(
+  source: Source,
+  layout: AtomLayout,
+  hidden: readonly ArchitectureIgnoredText[],
+): AtomLayout {
+  const rules = new Map(layout.rules)
+  for (const item of hidden) {
+    const [start, end] = item.range
+    if (!source.text.startsWith("%%{", start)) continue
+    const index = layout.atoms.findIndex((atom) => atom.start === start)
+    if (index <= 0) continue
+    const previous = layout.atoms[index - 1]
+    const next = layout.atoms.find((atom) => atom.start >= end)
+    if (
+      findTokenStartingAt(source, previous.start)?.value === ":" ||
+      (next !== undefined &&
+        findTokenStartingAt(source, next.start)?.value === ":")
+    )
+      rules.set(start, "none")
+  }
+  return { ...layout, rules }
+}
 
 /** The first atom is the authored header keyword, after any retained prefix. */
 export function layoutArchitectureHeader(
@@ -199,6 +235,18 @@ export function layoutArchitectureStatement(
   )
     trimBracketedText(source, atoms, titleRange, {
       keepsLeading: opensQuoteThatStaysOpen(source, titleRange),
+      isPadding: isLabelPadding,
+      // mermaid.js rejects brackets that hold nothing but a directive once the
+      // padding is gone, so those stay.
+      trimsBesideDirectives:
+        textRead(source, titleRange[0] + 1, titleRange[1] - 1).trim() !== "",
     })
-  return protectHiddenGaps(source, { ...layout, atoms }, hidden)
+  const protectedLayout = protectHiddenGaps(
+    source,
+    { ...layout, atoms },
+    hidden,
+  )
+  return statement.type === "ArchitectureEdgeStatement"
+    ? closeGapsBeforeHiddenFormsAtPortColons(source, protectedLayout, hidden)
+    : protectedLayout
 }

@@ -412,9 +412,21 @@ quotes/labels-with-runs-without-quotes] [fixture:
 quotes/labels-with-tab-words-kept] [fixture:
 quotes/labels-with-quotes-beside-tab-words-kept]
 
-A service label that holds a closed directive keeps its quotes.
+A label that holds a closed directive loses its quotes like any other, and the
+directive stays where it stands: mermaid.js removes it before it reads the
+quotes, so `service s["x%%{init: {}}%%y"]` is printed
+`service s[x%%{init: {}}%%y]`. The text is judged without the directive, so
+`["x %%{init: {}}%%"]`, whose text ends with a space, keeps its quotes, and so
+does a label whose line holds a `;` or a `%%` outside the label. A directive
+outside the quotes, as in `["xy"%%{init: {}}%%]`, is no part of a label in
+quotes, and the label stays as written. Spaces around the quotes are no part of
+it either: `[ 'x y' ]` is printed `[x y]`.
 
-[fixture: quotes/service-label-with-a-closed-directive]
+[fixture: quotes/service-label-with-a-closed-directive] [fixture:
+quotes/closed-directive-label-with-a-space-at-its-end] [fixture:
+quotes/closed-directive-beside-a-quoted-label] [fixture:
+quotes/single-quoted-label-with-padding] [test: quotes in a directive of a
+padded quoted label are not the label's]
 
 Input
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/architecture/quotes/labels-without-quotes-input.mmd)):
@@ -441,15 +453,28 @@ architecture-beta
 ### Label content
 
 Preserve bracket interiors, except the spaces, tabs, and no-break spaces next to
-the brackets of the title of a group or a service and of the label of an arrow
-(see [Arrow labels](#arrow-labels)): mermaid.js trims them, so
-`group a(cloud)[ API ]` is printed `group a(cloud)[API]` and
+the brackets (and other whitespace, below) of the title of a group or a service
+and of the label of an arrow (see [Arrow labels](#arrow-labels)): mermaid.js
+trims them, so `group a(cloud)[ API ]` is printed `group a(cloud)[API]` and
 `service s(server)["x" ]` is printed `service s(server)["x"]`. For the spaces
 and tabs, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
 form, as Prettier prints no whitespace inside brackets (`f( a )` is printed
 `f(a);`).
 
 [fixture: label-content/title-edge-whitespace-dropped]
+
+Any other whitespace that ends no line, such as U+3000 or U+FEFF, goes from the
+same places, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says of a whitespace character that is no space or tab: the versions of
+mermaid.js that count draw the label the same without it or reject it as
+written.
+
+[test: other whitespace at the ends of a group title is dropped] [test: other
+whitespace at the ends of an arrow label is dropped] [test: other whitespace
+after a quoted service title is dropped with its quotes] [test: other whitespace
+after a quoted arrow label is dropped] [test: other whitespace before a quote
+without a partner stays]
 
 The whitespace after the `[` stays where the text starts with a `"` or `'` that
 has no partner inside the brackets: without it, the quote would open a label in
@@ -496,10 +521,15 @@ rule reads, so a `:` before it and a `;` after it make no stretch.
 [test: architecture/label-content/title-style-rule-ends-at-u2028] [test:
 architecture/label-content/title-style-rule-ends-at-u2029]
 
-A title with a comment or a directive stays as written, and so does a padding
-with a U+2028 or U+2029 in it.
+The whitespace beside the brackets is dropped also where a directive stands
+between it and the text, since mermaid.js removes the directive before it trims:
+`[ %%{x}%% T ]` is printed `[%%{x}%% T]`. Brackets that hold nothing but
+directives stay as written, since mermaid.js rejects them without the
+whitespace. A title with a comment stays as written, and so does a padding with
+a U+2028 or U+2029 in it.
 
-[fixture: label-content/title-padding-with-directive-or-semicolon] [fixture:
+[fixture: label-content/title-of-a-directive-alone-kept] [fixture:
+label-content/title-padding-with-directive-or-semicolon] [fixture:
 label-content/title-padding-in-style-rule-stretch] [fixture:
 label-content/title-padding-after-colon-without-style] [test:
 architecture/label-content/title-u2028] [test:
@@ -528,8 +558,8 @@ whitespace only is printed with one space, also where the settings declare
 and an empty label in quotes keeps its quotes. Neither is printed empty, since
 versions of mermaid.js that count reject an empty label without quotes (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A title with a comment or a directive stays as written. Physical CR/CRLF alone
-follow the shared host policy.
+A title with a comment stays as written. Physical CR/CRLF alone follow the
+shared host policy.
 
 [fixture: architecture/label-content/bare-padding]
 
@@ -586,12 +616,14 @@ colon is a colon inside a name: the side `R` is a part of how the edge names its
 end, the side `R` of the service `a`, so no whitespace stands on either side
 (step 1 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). It
 is no aligned field. A directive beside the colon is placed as under
-[Directives](./flowchart.md#directives), so it touches both sides. Keep hidden
-boundaries instead of tightening them. Where a hidden form stands before a unit
-of an edge, the hidden form keeps whether whitespace stands after it, and a run
-of spaces and tabs there is printed as one space: a hidden form that touches
-what follows it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and `a:R %%{!x}%%--`, is
-rejected in every version that counts (see
+[Directives](./flowchart.md#directives), so it touches both sides. A hidden
+`%%{ }%%` form beside the colon touches what stands before it in the same way:
+`a: %%{!x}%% R` is printed `a:%%{!x}%% R`, and `a %%{!x}%% :R` is printed
+`a%%{!x}%% :R`. Elsewhere, hidden boundaries stay. Where a hidden form stands
+before a unit of an edge, the hidden form keeps whether whitespace stands after
+it, and a run of spaces and tabs there is printed as one space: a hidden form
+that touches what follows it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and
+`a:R %%{!x}%%--`, is rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/port-colons/side-hidden-form-gap-kept]
@@ -622,9 +654,11 @@ space for spaces and tabs on each side: the line with its markers is a mark
 between two things, as the `-->` of a flowchart is, and Prettier prints a mark
 between two things with one space on each side (the row of rule 1 for another
 mark between two things: `A-->B` in a flowchart is printed `A --> B`, and
-`A<-->B` and `A---B` are printed `A <--> B` and `A --- B`). Keep both actual
-marker characters, including `>--<`; their presence flags do not specify their
-glyphs. No-marker lines use the same spaces.
+`A<-->B` and `A---B` are printed `A <--> B` and `A --- B`). A head on the left
+is written `<` and one on the right `>`: `a:B >--< T:b` is printed
+`a:B <--> T:b`
+([section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+No-marker lines use the same spaces.
 
 [fixture: architecture/arrow-lines/arrow-both-markers]
 
@@ -678,8 +712,9 @@ rejects a tab in the label. Whether a run of spaces changes the figure depends
 on the sides of the edge and the length of the label, so a run stays on every
 edge (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A label with a comment or a directive stays as written, and so does a padding
-with a U+2028 or U+2029 in it.
+The padding is dropped also beside a directive, as in the title of a group. A
+label with a comment stays as written, and so does a padding with a U+2028 or
+U+2029 in it.
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 
@@ -689,7 +724,7 @@ with a U+2028 or U+2029 in it.
 
 [fixture: architecture/arrow-labels/edge-label-padding-dropped]
 
-[fixture: architecture/arrow-labels/edge-label-directive-kept]
+[fixture: architecture/arrow-labels/edge-label-padding-beside-a-directive]
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
 
@@ -4862,10 +4897,11 @@ configured endOfLine, including in values and hidden forms. Prettier reads the
 line ending before the printer does: it turns every CR and CRLF into the line
 ending of its `endOfLine` option, inside a template literal and a comment too,
 and `endOfLine: "crlf"` prints CRLF everywhere. Keep LS/PS/NBSP/BOM in content;
-common line-value edges alone trim common whitespace. A U+2028 inside the label
-of a service of an architecture diagram stays as written: leaving it out changes
-the drawing, and replacing it with a space changes the name of the text in the
-accessibility tree, in some of the versions that count (see
+common line-value edges trim common whitespace, and the ends of a label in
+square brackets lose what [Label content](#label-content) says. A U+2028 inside
+the label of a service of an architecture diagram stays as written: leaving it
+out changes the drawing, and replacing it with a space changes the name of the
+text in the accessibility tree, in some of the versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Non-ASCII structural separators remain rejected. A leading BOM follows Prettier
 host handling rather than byte identity. Prettier keeps the BOM at the start of

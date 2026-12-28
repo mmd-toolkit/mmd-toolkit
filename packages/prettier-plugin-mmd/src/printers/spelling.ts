@@ -39,6 +39,7 @@ import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
+  findTokensBetween,
   findTokenStartingAt,
   findTriviaAt,
   isSpaceOrTab,
@@ -561,6 +562,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
     findGanttListRespellings(source, map)
+    findArchitectureMarkerRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)
@@ -681,6 +683,33 @@ function findDirectionStatementRespellings(
       token = findStructuralToken(source, token.range[1])
     if (token !== undefined && token.range[1] <= statement.range[1])
       found.set(token.range[0], { end: token.range[1], text: "TB" })
+  }
+}
+
+/**
+ * Records `<` for the marker at the start of an architecture edge and `>` for
+ * the one at its end, however each is written: mermaid.js reads only whether a
+ * marker is there (docs/architecture.md, Arrow lines).
+ */
+function findArchitectureMarkerRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "ArchitectureDiagram") return
+  for (const statement of body.body) {
+    if (statement.type !== "ArchitectureEdgeStatement") continue
+    let pastLine = false
+    for (const { range } of findTokensBetween(
+      source,
+      ...statement.arrow.range,
+    )) {
+      const written = source.text.slice(...range)
+      if (written.startsWith("-")) pastLine = true
+      if (written !== "<" && written !== ">") continue
+      const text = pastLine ? ">" : "<"
+      if (written !== text) found.set(range[0], { end: range[1], text })
+    }
   }
 }
 

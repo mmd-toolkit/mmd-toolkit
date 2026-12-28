@@ -304,4 +304,41 @@ export const architectureCases: readonly ArchitectureCase[] = [
       "architecture-beta\n  service a\n  service b\n  a:R -[Label \u2029]- L:b\n",
     options: {},
   },
+  {
+    name: "other whitespace at the ends of a group title is dropped",
+    input: "architecture-beta\ngroup g[\ufeffG\u3000]\n",
+    output: "architecture-beta\n  group g[G]\n",
+    options: {},
+  },
+  {
+    name: "other whitespace at the ends of an arrow label is dropped",
+    input:
+      "architecture-beta\nservice a\nservice b\na:R -[\u2003E\u000c]- L:b\n",
+    output: "architecture-beta\n  service a\n  service b\n  a:R -[E]- L:b\n",
+    options: {},
+  },
+  {
+    name: "other whitespace after a quoted service title is dropped with its quotes",
+    input: 'architecture-beta\nservice s(server)["x"\u3000]\n',
+    output: "architecture-beta\n  service s(server)[x]\n",
+    options: {},
+  },
+  {
+    name: "other whitespace after a quoted arrow label is dropped",
+    input: 'architecture-beta\nservice a\nservice b\na:R -["x"\u3000]- L:b\n',
+    output: 'architecture-beta\n  service a\n  service b\n  a:R -["x"]- L:b\n',
+    options: {},
+  },
+  {
+    name: "other whitespace before a quote without a partner stays",
+    input: 'architecture-beta\nservice s[\u3000"open ]\nservice db[x"]\n',
+    output: 'architecture-beta\n  service s[\u3000"open]\n  service db[x"]\n',
+    options: {},
+  },
+  {
+    name: "quotes in a directive of a padded quoted label are not the label's",
+    input: 'architecture-beta\nservice s[ "x%%{init: {"theme":"dark"}}%%y" ]\n',
+    output: 'architecture-beta\n  service s[x%%{init: {"theme":"dark"}}%%y]\n',
+    options: {},
+  },
 ]
