@@ -7975,12 +7975,13 @@ a data block, and of the icon lines and the class lines.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
 and tabs after the last directive, as at other line ends. The runs of spaces and
 tabs inside a date format or an axis format stay as written before the
-directives as they do without them, and so do the runs inside the value of an
-`accTitle:` line that the browser shows as a tooltip (see
+directives as they do without them, and the runs inside the value of an
+`accTitle:` line stay before the directives where they stay without them (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 In a Gantt chart, a user journey, a quadrant chart, a sequence diagram, and a
 use case diagram, every version that counts draws them in the title that the
-browser shows as a tooltip (see
+browser shows as a tooltip, and in a pie chart and a gitGraph some of these
+versions do (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A whitespace character that is no space or tab, such as U+00A0 or U+3000, that
 stands before the last directive that ends the text is printed as one space in
