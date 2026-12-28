@@ -1001,6 +1001,38 @@ Db は変わりますが、mermaid.js が描く図は同じです。
 [fixture: styles/style-string-runs-kept] [fixture: styles/style-url-runs-kept]
 [fixture: styles/style-hex-escape-run-spaced]
 
+`classDef` のスタイルの `,` の横にある U+2028 と U+2029 は、
+そこの空白とタブと一緒に取ります。
+`classDef c fill:red,`、U+2029、
+`stroke:blue` は `classDef c fill: red, stroke: blue` と印字します。
+対象にするどの版の mermaid.js も、
+`classDef` の各スタイルの両端の空白を取り除くので、どちらの形も同じ図になり、
+間隔は [規則 1](./printed-form.ja.md#1-記号の横の空白)が上のとおり与えます。
+`:` の横などスタイルの中にあるものと、
+コメントか `url(` の括弧の中の `,` の横にあるものは、
+スタイルを書かれたまま残します。
+`style` のスタイルの `,` の横にあるものも残します。
+対象にする版の一部で、
+空白に替えると図が変わるためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください）。
+消える文字が隣にある 16 進の色は小文字で印字し、
+スタイルを書かれたまま残すときは色も変えません。
+`fill:#F00`、U+2028、`,stroke:a`、U+2028、`b` は `#F00` を残します。
+
+[test: U+2029 before the comma of a block classDef statement]
+[test: U+2029 after the comma and before a colon in a classDef line of a block diagram]
+[test: U+2028 and U+2029 beside the comma of a block classDef statement]
+[test: U+2029 before the comma in a string of a block classDef statement]
+[test: U+2029 after the colon of a style of a block classDef statement]
+[test: U+2029 after the comma of a block style statement]
+[test: U+2028 before the comma in a comment of a block classDef statement]
+[test: U+2028 before the comma in the parentheses of url( of a block classDef statement]
+[test: U+2028 after a color that ends a block classDef statement]
+[test: U+2028 after a color of a block classDef statement whose styles stay as written]
+[test: U+2028 before a comma in a class definition that a line break joins, the color before it is printed in lower case]
+[test: U+2029 before a comma in a class definition that a line break joins, the color before it is printed in lower case]
+
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、文字列、コメント、
 `url(` にも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
@@ -2014,8 +2046,6 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 [test: U+FEFF before a comma in a class definition that a comment line breaks, the color stays as written]
 [test: U+FEFF and a character after a color in a class definition that a comment line breaks, the color stays as written]
 [test: U+FEFF between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
-[test: U+2028 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2029 before a comma in a class definition that a line break joins, the color stays as written]
 [test: U+0085 before a comma in a class definition that a comment line breaks, the color stays as written]
 [test: U+0085 and a character after a color in a class definition that a comment line breaks, the color stays as written]
 [test: U+0085 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]

@@ -363,7 +363,7 @@ export function printsStyleCommas(
       styles,
       spansKeptBreaks(source, keptBreaks, start, end) &&
         !linesHoldKeptSemicolon(source, start, end),
-      isStyle,
+      isStyle ? holdsSeparatorsBesideColonOnly : undefined,
     ) && !(isStyle && readsStyleAsDescription(source, styles))
   )
 }

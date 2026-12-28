@@ -266,14 +266,57 @@ export function holdsSeparatorsBesideColonOnly(
     if (colon === -1) return false
     const step = offset < colon ? 1 : -1
     let position = offset + step
-    while (isColonGapCharacter(text.charAt(position))) position += step
+    while (isSpaceTabOrSeparator(text.charAt(position))) position += step
     if (position !== colon) return false
   }
   return true
 }
 
+/**
+ * Whether each U+2028 and U+2029 of the style at `[start, end)` stands among
+ * the spaces and tabs at one of its ends. mermaid.js takes the whitespace at
+ * the ends of each style of a `classDef` of a block diagram away, so those
+ * characters draw as spaces do (docs/block.md, Styles).
+ */
+export function holdsSeparatorsAtEndsOnly(
+  source: Source,
+  [start, end]: readonly [number, number],
+): boolean {
+  const [from, to] = trimSpacesAndSeparators(source, [start, end])
+  return ![...source.text.slice(from, to)].some(isLineSeparator)
+}
+
+/** The range `[start, end)` without the spaces, tabs, U+2028, and U+2029 at its ends. */
+export function trimSpacesAndSeparators(
+  source: Source,
+  [start, end]: readonly [number, number],
+): [number, number] {
+  const { text } = source
+  let from = start
+  let to = end
+  while (from < to && isSpaceTabOrSeparator(text[from])) from++
+  while (to > from && isSpaceTabOrSeparator(text[to - 1])) to--
+  return [from, to]
+}
+
+/**
+ * Whether a U+2028 or U+2029 stands among the spaces and tabs beside the `,` at
+ * `comma`.
+ */
+export function holdsSeparatorBesideComma(
+  source: Source,
+  comma: number,
+): boolean {
+  const { text } = source
+  let from = comma
+  let to = comma + 1
+  while (isSpaceTabOrSeparator(text.charAt(from - 1))) from--
+  while (isSpaceTabOrSeparator(text.charAt(to))) to++
+  return [...text.slice(from, to)].some(isLineSeparator)
+}
+
 /** Whether a character is a space, a tab, U+2028, or U+2029. */
-export function isColonGapCharacter(character: string): boolean {
+export function isSpaceTabOrSeparator(character: string): boolean {
   return isSpaceOrTab(character) || isLineSeparator(character)
 }
 

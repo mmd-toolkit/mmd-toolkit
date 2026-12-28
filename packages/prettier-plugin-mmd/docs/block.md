@@ -917,6 +917,35 @@ spaces and tabs between values that follow one another, as above.
 [fixture: styles/style-string-runs-kept] [fixture: styles/style-url-runs-kept]
 [fixture: styles/style-hex-escape-run-spaced]
 
+A U+2028 or U+2029 beside the `,` of the styles of a `classDef` goes away with
+the spaces and tabs there: `classDef c fill:red,`, U+2029, `stroke:blue` is
+printed `classDef c fill: red, stroke: blue`. Every version of mermaid.js that
+counts takes the whitespace at the ends of each style of a `classDef` away, so
+both forms draw the same figure, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the spacing
+above. One inside a style, as beside the `:`, or beside a `,` in a comment or in
+the parentheses of `url(`, keeps the styles as written, and so does one beside a
+`,` of the styles of a `style`, where some of the versions that count draw
+another figure with a space (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A hexadecimal color beside one that goes away is printed in lower case, and
+where the styles stay as written, the color stays as it is: `fill:#F00`, U+2028,
+and `,stroke:a`, U+2028, `b` keeps `#F00`.
+
+[test: U+2029 before the comma of a block classDef statement] [test: U+2029
+after the comma and before a colon in a classDef line of a block diagram] [test:
+U+2028 and U+2029 beside the comma of a block classDef statement] [test: U+2029
+before the comma in a string of a block classDef statement] [test: U+2029 after
+the colon of a style of a block classDef statement] [test: U+2029 after the
+comma of a block style statement] [test: U+2028 before the comma in a comment of
+a block classDef statement] [test: U+2028 before the comma in the parentheses of
+url( of a block classDef statement] [test: U+2028 after a color that ends a
+block classDef statement] [test: U+2028 after a color of a block classDef
+statement whose styles stay as written] [test: U+2028 before a comma in a class
+definition that a line break joins, the color before it is printed in lower
+case] [test: U+2029 before a comma in a class definition that a line break
+joins, the color before it is printed in lower case]
+
 The colon of a key in a style is the first `:` that no backslash escapes and no
 string, comment, or `url(` holds: CSS reads `\:` as a character of a name, the
 text of a string or of the parentheses of `url(` as characters of a value, and
@@ -1890,29 +1919,26 @@ definition that a comment line breaks, the color stays as written] [test: U+FEFF
 and a character after a color in a class definition that a comment line breaks,
 the color stays as written] [test: U+FEFF between a color and the semicolon that
 the line rule ignores in a class definition that a comment line breaks, the
-color stays as written] [test: U+2028 before a comma in a class definition that
-a line break joins, the color stays as written] [test: U+2029 before a comma in
-a class definition that a line break joins, the color stays as written] [test:
-U+0085 before a comma in a class definition that a comment line breaks, the
-color stays as written] [test: U+0085 and a character after a color in a class
-definition that a comment line breaks, the color stays as written] [test: U+0085
+color stays as written] [test: U+0085 before a comma in a class definition that
+a comment line breaks, the color stays as written] [test: U+0085 and a character
+after a color in a class definition that a comment line breaks, the color stays
+as written] [test: U+0085 between a color and the semicolon that the line rule
+ignores in a class definition that a comment line breaks, the color stays as
+written] [test: U+180E before a comma in a class definition that a comment line
+breaks, the color stays as written] [test: U+180E and a character after a color
+in a class definition that a comment line breaks, the color stays as written]
+[test: U+180E between a color and the semicolon that the line rule ignores in a
+class definition that a comment line breaks, the color stays as written] [test:
+U+200B before a comma in a class definition that a comment line breaks, the
+color stays as written] [test: U+200B and a character after a color in a class
+definition that a comment line breaks, the color stays as written] [test: U+200B
 between a color and the semicolon that the line rule ignores in a class
-definition that a comment line breaks, the color stays as written] [test: U+180E
-before a comma in a class definition that a comment line breaks, the color stays
-as written] [test: U+180E and a character after a color in a class definition
-that a comment line breaks, the color stays as written] [test: U+180E between a
-color and the semicolon that the line rule ignores in a class definition that a
-comment line breaks, the color stays as written] [test: U+200B before a comma in
-a class definition that a comment line breaks, the color stays as written]
-[test: U+200B and a character after a color in a class definition that a comment
-line breaks, the color stays as written] [test: U+200B between a color and the
-semicolon that the line rule ignores in a class definition that a comment line
-breaks, the color stays as written] [test: U+0001 before a comma in a class
 definition that a comment line breaks, the color stays as written] [test: U+0001
-and a character after a color in a class definition that a comment line breaks,
-the color stays as written] [test: U+0001 between a color and the semicolon that
-the line rule ignores in a class definition that a comment line breaks, the
-color stays as written]
+before a comma in a class definition that a comment line breaks, the color stays
+as written] [test: U+0001 and a character after a color in a class definition
+that a comment line breaks, the color stays as written] [test: U+0001 between a
+color and the semicolon that the line rule ignores in a class definition that a
+comment line breaks, the color stays as written]
 
 A `;` alone does not prevent joining.
 

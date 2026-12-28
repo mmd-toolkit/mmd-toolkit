@@ -2639,6 +2639,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   state の `classDef` 文は、書かれたまま残します。
   class と block の図の `classDef` 文と `style` 文の、
   スタイルの中の隙間も残します。
+  ただし、
+  block 図の `classDef` のスタイルの `,` の横は除きます（詳しくは
+  [スタイル](./block.ja.md#スタイル)を参照してください）。
   スタイルの中で空白に替えると、
   対象にする版の一部で図が変わるからです（詳しくは
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2783,7 +2786,6 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+3000 beside U+2028 before the tooltip of a click]
   [test: U+2028 before the colon in a classDef line of a state stays]
   [test: U+2029 before the colon in a classDef line of a class diagram stays]
-  [test: U+2029 before the colon in a classDef line of a block diagram stays]
   [test: flowchart: U+2028 between the header and its direction]
   [test: sequence: U+2028 between the title word and its text]
   [test: c4: U+2028 between the title word and its text]

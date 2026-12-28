@@ -24,7 +24,13 @@ import {
   readDiagramText,
   textRead,
 } from "./source.ts"
-import { readsStyleAsDescription, styleColorEdits } from "./style-text.ts"
+import { styleUnitsCanCompact } from "./statement-rules.ts"
+import {
+  holdsSeparatorsAtEndsOnly,
+  readsStyleAsDescription,
+  styleColorEdits,
+  trimSpacesAndSeparators,
+} from "./style-text.ts"
 
 /**
  * The fields that hold the text of a style, by the type of the node: a
@@ -254,15 +260,32 @@ export function findColorRespellings(
         found.set(start, { end: bare.end, text: characters.join("") })
         continue
       }
-      const end = styleColorEnd(
-        source,
-        node,
-        item,
-        !Array.isArray(value) || child === value.at(-1),
-      )
+      // Where the styles of a `classDef` of a block diagram are printed, a
+      // U+2028 or U+2029 at an end of one goes away, so a color beside it is a
+      // word of its own (docs/block.md, Styles).
+      const [start, end] =
+        node.type === "BlockClassDefStatement" &&
+        styleUnitsCanCompact(
+          source,
+          node.range[0],
+          node.range[1],
+          node.styles.filter((style) => style !== null),
+          true,
+          holdsSeparatorsAtEndsOnly,
+        )
+          ? trimSpacesAndSeparators(source, item.range)
+          : [
+              item.range[0],
+              styleColorEnd(
+                source,
+                node,
+                item,
+                !Array.isArray(value) || child === value.at(-1),
+              ),
+            ]
       for (const { range, replacement } of styleColorEdits(
         source,
-        item.range[0],
+        start,
         end,
       )) {
         if (canReadStyleColor(source, node.type, item.range[0], range[0]))

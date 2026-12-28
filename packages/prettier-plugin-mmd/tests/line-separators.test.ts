@@ -541,11 +541,6 @@ const examples: readonly (readonly [string, string, string])[] = [
     "agentflow-beta TB\n  A\n  classDef c fill:red,\u2028:b\n  class A c\n",
   ],
   [
-    "U+2029 before the colon in a classDef line of a block diagram stays",
-    "block-beta\nA\nclassDef c fill:red,\u2029:b\n",
-    "block-beta\n  A\n  classDef c fill:red,\u2029:b\n",
-  ],
-  [
     "U+2028 before a mark and U+2028 before a word on a line of a state stays",
     "stateDiagram-v2\nA\u2028: a\u2028 b\n",
     "stateDiagram-v2\n  A\u2028: a\u2028 b\n",
@@ -9952,7 +9947,67 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2029 before the comma of a block classDef statement",
     "block-beta\nA\nclassDef c fill:#f00\u2029 ,color:white\n",
-    "block-beta\n  A\n  classDef c fill:#f00\u2029 ,color:white\n",
+    "block-beta\n  A\n  classDef c fill: #f00, color: white\n",
+  ],
+  [
+    "U+2029 after the comma and before a colon in a classDef line of a block diagram",
+    "block-beta\nA\nclassDef c fill:red,\u2029:b\n",
+    "block-beta\n  A\n  classDef c fill: red, : b\n",
+  ],
+  [
+    "U+2028 and U+2029 beside the comma of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red\u2028,\u2029stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red, stroke: blue\n  class A c\n",
+  ],
+  [
+    "U+2029 before the comma in a string of a block classDef statement",
+    'block-beta\nA\nclassDef c stroke:"a\u2029,b"\nclass A c\n',
+    'block-beta\n  A\n  classDef c stroke: "a, b"\n  class A c\n',
+  ],
+  [
+    "U+2029 after the colon of a style of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:\u2029red,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:\u2029red,stroke:blue\n  class A c\n",
+  ],
+  [
+    "U+2029 after the comma of a block style statement",
+    "block-beta\nA\nstyle A fill:red,\u2029stroke:blue\n",
+    "block-beta\n  A\n  style A fill:red,\u2029stroke:blue\n",
+  ],
+  [
+    "U+2028 and U+2029 among tabs beside the comma of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red\t\u2028,\u2029\tstroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red, stroke: blue\n  class A c\n",
+  ],
+  [
+    "U+2028 before a directive before the comma of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red\u2028%%{x}%%,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:red\u2028%%{x}%%,stroke:blue\n  class A c\n",
+  ],
+  [
+    "U+2028 before the comma and U+2029 after the colon of a style of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red\u2028,stroke:\u2029blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:red\u2028,stroke:\u2029blue\n  class A c\n",
+  ],
+  [
+    "U+2029 after the comma of a block classDef statement at the end of the text",
+    "block-beta\nA\nclassDef c fill:red,\u2029stroke:blue",
+    "block-beta\n  A\n  classDef c fill: red, stroke: blue\n",
+  ],
+  [
+    "U+2028 after a color that ends a block classDef statement",
+    "block-beta\nA\nclassDef c fill:#F00\u2028\n",
+    "block-beta\n  A\n  classDef c fill: #f00\n",
+  ],
+  [
+    "U+2028 after a color of a block classDef statement whose styles stay as written",
+    "block-beta\nA\nclassDef c fill:#F00\u2028,stroke:a\u2028b\n",
+    "block-beta\n  A\n  classDef c fill:#F00\u2028,stroke:a\u2028b\n",
+  ],
+  [
+    "U+2029 after the comma of a class classDef statement",
+    "classDiagram\nclass A:::c\nclassDef c fill:red,\u2029stroke:blue\n",
+    "classDiagram\n  class A:::c\n  classDef c fill:red,\u2029stroke:blue\n",
   ],
   [
     "U+2028 and a directive after the comma between the directions of a block arrow, a space after the U+2028 and after the directive",
@@ -10445,14 +10500,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\ufeff;\n",
   ],
   [
-    "U+2028 before a comma in a class definition that a line break joins, the color stays as written",
+    "U+2028 before a comma in a class definition that a line break joins, the color before it is printed in lower case",
     "block-beta\na\nclassDef c \nfill:#F00\u2028,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c fill:#F00\u2028,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
   ],
   [
-    "U+2029 before a comma in a class definition that a line break joins, the color stays as written",
+    "U+2029 before a comma in a class definition that a line break joins, the color before it is printed in lower case",
     "block-beta\na\nclassDef c \nfill:#F00\u2029,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c fill:#F00\u2029,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
   ],
   [
     "a color that a semicolon that the line rule keeps touches in a class definition of one line stays as written",
@@ -55112,7 +55167,7 @@ const styleColonAfterCommaExamples: readonly (readonly [
   [
     "block U+2028 after a comma",
     "block-beta\nA\nclassDef k fill:red,\u2028:b\nstyle A fill:red,\u2028:b\n",
-    "block-beta\n  A\n  classDef k fill:red,\u2028:b\n  style A fill:red,\u2028:b\n",
+    "block-beta\n  A\n  classDef k fill: red, : b\n  style A fill:red,\u2028:b\n",
   ],
   [
     "block U+00A0 after a comma",
