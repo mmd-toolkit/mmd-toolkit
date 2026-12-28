@@ -75,6 +75,7 @@ import {
   findTextEnd,
   semicolonEndedTextEdits,
   semicolonTailEdits,
+  blockSemicolonEndedTextEdits,
 } from "./text-runs.ts"
 import { gapKeepsLineBreak } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -685,28 +686,15 @@ export function layoutDescriptionBlockEndingInSemicolon(
     findDescriptionOpening(source, keyword, options.opening),
     "the description opener",
   )
-  // Whitespace of any kind between the text and the `;` is left out, as it is
-  // in a line, whose text the tree ends before it.
-  let gapStart = semicolon
-  while (
-    gapStart > value.range[0] &&
-    isInlineWhitespace(source.text[gapStart - 1])
-  )
-    gapStart--
-  const gap: TextEdit[] =
-    gapStart > value.range[0] && gapStart < semicolon
-      ? [{ range: [gapStart, semicolon], replacement: "" }]
-      : []
   // The text starts after the `{`, so that a directive before its first word is
   // among its marks, as it is in a line (docs/compatibility.md, Runs of
   // whitespace in a text that are drawn the same).
-  const edits = [
-    ...gap,
-    ...editsBesides(
-      gap,
-      semicolonEndedTextEdits(source, brace.range[1], textEnd, true),
-    ),
-  ]
+  const edits = blockSemicolonEndedTextEdits(
+    source,
+    value.range[0],
+    brace.range[1],
+    textEnd,
+  )
   replaceInAtoms(source, atoms, [...edits, ...editsBesides(edits, earlier)])
   return { ...layout, atoms }
 }

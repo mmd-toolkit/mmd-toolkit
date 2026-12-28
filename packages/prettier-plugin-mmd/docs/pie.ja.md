@@ -891,7 +891,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -955,7 +957,7 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: pie/accessibility-lines/block-with-directive-before-the-text]
 [test: accessibility blocks: pie U+2029-after-an-ignored-semicolon-before-the-brace-kept]
 [test: accessibility blocks: pie spaces-after-a-U+2028-before-the-brace-kept]
-[test: accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
+[test: accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-converted]
 [test: accessibility blocks: pie line joined by a comment line keeps its spaces]
 [test: accessibility blocks: pie line joined by a comment line before the brace]
 

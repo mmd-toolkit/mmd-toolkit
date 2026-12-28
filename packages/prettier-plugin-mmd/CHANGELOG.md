@@ -2795,6 +2795,10 @@
   added space, nor does a block on a line kept as written, and the blocks of
   `eventmodeling`, whose Db holds the written characters, stay as written.
 
+  > **NOTE:**\
+  > Overturned in the next release: a block whose text holds a `;` gets the
+  > spaces too, where no other `;` stands on its line.
+
 - [#60](https://github.com/mmd-toolkit/mmd-toolkit/pull/60) [`f41858e`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f41858ef670c82de824f7a0f875b4968abdbf8b8) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the ids of a `state` `class` statement and the names of a `class` diagram
   `classDef` statement without whitespace around their commas: `class A, B c` now
   prints as `class A,B c`. In `state`, whitespace before a comma ends the ids, so

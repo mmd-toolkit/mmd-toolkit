@@ -170,11 +170,13 @@ export function findStatePercentDirectionLines(
  * (docs/state.md, Line separators). A U+2028 or U+2029 before a comment line
  * that nothing but comments, directives, and whitespace follow is left out,
  * and the comment line stands on a line of its own (see
- * `findSeparatorsBeforeLastComments`).
+ * `findSeparatorsBeforeLastComments`). One between the text and the `}` of an
+ * `accDescr` block that is alone on its line is left out with that whitespace,
+ * which is no part of the description.
  */
 function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
-  const compactedInteriors: Range[] = []
+  const leftOutInteriors: Range[] = []
   const classDefLines = new Set<number>()
   const styleLines = new Map<number, StateStyleStatement>()
   // Empty descriptions have no text whose reading a separator can change.
@@ -190,12 +192,18 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
         line = lineEndOf(source, line) + 1
       }
     }
-    if (
-      node.type !== "StateAccDescrBlockStatement" ||
-      node.value !== null ||
-      !node.closed
-    )
+    if (node.type !== "StateAccDescrBlockStatement" || !node.closed) return
+    if (node.value !== null) {
+      const [start, end] = node.range
+      if (
+        !source.text.slice(start, end).includes("\n") &&
+        source.text.slice(lineStartOf(source, start), start).trim() === "" &&
+        source.text.slice(end, lineEndOf(source, end)).trim() === "" &&
+        source.text.slice(node.value.range[1], end - 1).trim() === ""
+      )
+        leftOutInteriors.push([node.value.range[1], end - 1])
       return
+    }
     const compact = layoutCompactEmptyDescriptionBlock(
       source,
       node.range[0],
@@ -204,7 +212,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     const opening = compact?.atoms.at(-2)
     const closing = compact?.atoms.at(-1)
     if (opening !== undefined && closing !== undefined)
-      compactedInteriors.push([opening.end, closing.start])
+      leftOutInteriors.push([opening.end, closing.start])
   })
   const leftOut = findSeparatorsBeforeLastComments(source)
   for (let offset = 0; offset < source.text.length; offset++) {
@@ -212,9 +220,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     if (
       (character === "\u2028" || character === "\u2029") &&
       !leftOut.some(([start, end]) => start <= offset && offset < end) &&
-      !compactedInteriors.some(
-        ([start, end]) => start <= offset && offset < end,
-      )
+      !leftOutInteriors.some(([start, end]) => start <= offset && offset < end)
     ) {
       const line = lineStartOf(source, offset)
       const gapEnd = separatorGapReadAsSpacesEnd(

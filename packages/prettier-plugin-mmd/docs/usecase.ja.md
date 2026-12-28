@@ -2352,7 +2352,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とします。
 行の規則が無視する `;` の前の空白は、そこでは空白 1 つにします。
@@ -2404,8 +2406,8 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: usecase whitespace-before-line-separators-kept]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: usecase ignored-semicolon-on-the-brace-line-then-U+2028-kept]
-[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
-[test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept]
+[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-converted]
+[test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-converted]
 [test: accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: usecase spaces-after-a-U+2028-before-the-brace-kept]
 [test: accessibility blocks: usecase line joined by a comment line keeps its spaces]

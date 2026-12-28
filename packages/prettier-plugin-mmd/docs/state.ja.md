@@ -2735,7 +2735,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -3541,6 +3543,18 @@ U+2028 とその前の空白 2 つは残します。
 [test: a second description of an alias with spaces after a U+2028]
 [test: a second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
+
+テキストを持つ説明ブロックで、`}` との間に空白しかない U+2028 か U+2029 は、
+ブロックがその行にそれだけで立つとき、例外です。
+文字はテキストの末尾の空白とともに落とし、ブロックは、
+その文字がないときと同じに印字します。
+詳しくは [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
+`accDescr { a`、U+2028、`}` は `accDescr: a` と印字します。
+同じブロックの後ろに、同じ行で `A` か `%% c` があるときは、書いたまま残します。
+
+[test: accessibility blocks: state line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: state line-separator-before-a-brace-and-a-statement-kept]
+[test: accessibility blocks: state line-separator-before-a-brace-and-a-comment-kept]
 
 複合状態の `{` の前に立つ U+2028 か U+2029 も、
 `{` の行で `{` の前に空白とディレクティブしかないときは例外です。
