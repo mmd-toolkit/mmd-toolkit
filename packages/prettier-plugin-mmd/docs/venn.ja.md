@@ -225,8 +225,7 @@ mermaid.js は `%%` のコメント行を前の空行と一緒に取り除くの
 [fixture: indentation/directive-after-text-named-title]
 [fixture: indentation/directive-after-style-value-title]
 [fixture: indentation/directive-after-style-value-of-title-alone]
-[fixture: indentation/directive-after-title-and-empty-line]
-[fixture:
+[fixture: indentation/directive-after-title-and-empty-line] [fixture:
 indentation/directive-after-title-empty-line-and-directive-comment-line]
 
 `title` の行のディレクティブの前に空白がある場合と、

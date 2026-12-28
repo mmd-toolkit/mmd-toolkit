@@ -19,6 +19,7 @@ import {
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
   findLineFeedAfterDirectionSemicolon,
+  findSeparatorBeforeLastComment,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
@@ -1975,13 +1976,15 @@ function isLeftOutColon(source: Source, offset: number): boolean {
 
 /**
  * Whether only directives and hidden forms, with whitespace between them,
- * follow `offset` on its line.
+ * follow `offset` on its line. The line also ends before a comment line that
+ * goes to a line of its own.
  */
 export function isFollowedByDirectivesOnly(
   source: Source,
   offset: number,
 ): boolean {
-  const lineEnd = lineEndOf(source, offset)
+  const lineEnd =
+    findSeparatorBeforeLastComment(source, offset) ?? lineEndOf(source, offset)
   let position = offset
   for (;;) {
     while (
@@ -2618,8 +2621,8 @@ export function holdsLineSeparatorBesideItems(
  * The gap from `start` to `end` before a colon that is left out, with the
  * spaces that the next format prints beside its `items` once the colon is gone:
  * one space for each run of spaces and tabs. Where no comment follows, so that
- * the items end the line, one also stands before each closed directive for which
- * `takesSpaceAtLineEnd` says so.
+ * the items end the line, one also stands before the first of directives that
+ * touch each other, where `takesSpaceAtLineEnd` says so.
  */
 function spaceWithoutColon(
   source: Source,
@@ -2636,8 +2639,12 @@ function spaceWithoutColon(
     // The items end the printed line, though a statement follows the colon.
     if (
       !beforeComment &&
-      !item.isUnclosed &&
-      takesSpaceAtLineEnd(source, item, findPlaceAt(source, offset))
+      !followsDirective(source, offset) &&
+      takesSpaceAtLineEnd(
+        source,
+        { range: [offset, itemEnd] },
+        findPlaceAt(source, offset),
+      )
     )
       spaced += " "
     spaced += source.text.slice(offset, itemEnd)

@@ -693,6 +693,8 @@ ls-comment-line-and-a-line-of-spaces-at-the-end] [test: ishikawa:
 blanks-at-the-end-of-a-joined-line] [test: ishikawa:
 ps-comment-line-that-nothing-follows] [test: ishikawa:
 two-comment-lines-that-nothing-follows] [test: ishikawa:
+directive-before-the-ls-of-a-last-comment] [test: ishikawa:
+directive-before-the-ps-of-a-last-comment] [test: ishikawa:
 ls-comment-line-before-an-empty-line-and-a-node] [test: ishikawa:
 blanks-before-the-separator-of-a-last-comment] [test: ishikawa:
 tab-before-the-separator-of-a-last-comment] [test: ishikawa:
