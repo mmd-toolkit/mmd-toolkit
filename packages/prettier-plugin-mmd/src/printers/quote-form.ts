@@ -43,6 +43,7 @@ import {
   findKeptBreaks,
   staysOnOneLine,
 } from "./kept-lines.ts"
+import { isLineBreak } from "./layout.ts"
 import { shortestNumber } from "./number-form.ts"
 import {
   findPipelineOpening,
@@ -860,6 +861,11 @@ function vennName(text: string): string | undefined {
     : undefined
 }
 
+/** A number of a venn diagram, which the lexer reads whole without quotes. */
+function vennNumber(text: string): string | undefined {
+  return isVennNumber(text) ? text : undefined
+}
+
 /** Whether a text is digits only, or empty. */
 function isDigits(text: string): boolean {
   return [...text].every((character) => character >= "0" && character <= "9")
@@ -917,7 +923,7 @@ function vennStyleValue(text: string): string | undefined {
  * quotes, without the spaces, tabs, and no-break spaces next to the brackets,
  * which mermaid.js trims (a text of whitespace only is a label of another
  * kind: its Db has none, and a quoted one has an empty label), and without a
- * `%%`, which a stage before the lexer reads as a comment.
+ * directive or a comment, which is no part of the text.
  */
 function vennLabel(written: string): string | undefined {
   let from = 0
@@ -925,9 +931,23 @@ function vennLabel(written: string): string | undefined {
   while (from < to && isBracketPadding(written[from])) from++
   while (to > from && isBracketPadding(written[to - 1])) to--
   const text = written.slice(from, to)
-  return text.trim() !== "" && !text.includes("%%") && !text.includes('"')
+  return text.trim() !== "" &&
+    !holdsDirectiveOrComment(text) &&
+    !text.includes('"')
     ? text
     : undefined
+}
+
+/** Whether a `%%` of a text starts a directive (`%%{`) or a comment line. */
+function holdsDirectiveOrComment(text: string): boolean {
+  for (let at = text.indexOf("%%"); at >= 0; at = text.indexOf("%%", at + 1)) {
+    let before = at - 1
+    while (before >= 0 && !isLineBreak(text[before]) && !text[before].trim())
+      before--
+    if (text[at + 2] === "{" || (before >= 0 && isLineBreak(text[before])))
+      return true
+  }
+  return false
 }
 
 /**
@@ -1023,6 +1043,11 @@ function usecaseBracketLabel(text: string): string | undefined {
       .every((word) => word !== "" && [...word].every(isWordCharacter))
     ? text
     : undefined
+}
+
+/** Whether a node has no label. */
+function hasNoLabel(node: Node): boolean {
+  return (node as Node & { label?: unknown }).label === null
 }
 
 /** Whether a node of a use case diagram has no id: its name is quoted. */
@@ -1966,7 +1991,9 @@ const quoteRules: Readonly<
   },
   VennTextStatement: {
     targets: bare(vennName),
-    id: bare(vennName),
+    // A number is read as the id without quotes too, but a label cannot follow
+    // it (docs/venn.md, Quotes).
+    id: [bare(vennName), bare(vennNumber, { when: hasNoLabel })],
     label: quoted(vennLabel, { wrapped: ["[", "]"], standsAlone: true }),
   },
   XychartBand: { categories: bare(xychartCategory) },

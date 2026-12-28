@@ -42,6 +42,7 @@ export const textSlots: TextSlots = {
   XychartTitleStatement: ["value"],
   // venn
   VennSubsetStatement: ["label"],
+  VennTextStatement: ["label"],
   VennTitleStatement: ["value"],
   // block
   BlockClassStatement: ["cssClass"],

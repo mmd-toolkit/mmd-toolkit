@@ -212,7 +212,9 @@ export function layoutVennStatement(
     statement.label !== null &&
     findRespellings(source).get(statement.label.range[0]) === undefined
   ) {
-    trimBracketedText(source, atoms, statement.label.range)
+    trimBracketedText(source, atoms, statement.label.range, {
+      dropsBesideTrivia: true,
+    })
   }
   if (statement.type === "VennTitleStatement") {
     trimTextAfterKeyword(

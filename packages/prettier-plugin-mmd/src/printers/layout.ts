@@ -1721,7 +1721,10 @@ function findUncoveredText(
  * (docs/architecture.md, Label content). A text of only whitespace, one that
  * holds a comment or a directive, and one with no such space stay as written.
  * `keepsLeading` keeps the whitespace after the `[`, for a text that would be
- * read otherwise without it.
+ * read otherwise without it. `dropsBesideTrivia` drops it also where the text
+ * holds a comment or a directive and more than those. There the whitespace
+ * after the `[` stays where the text read without them starts with `%%`, which
+ * would start a comment if it touched the bracket.
  * The whitespace is dropped wherever an atom holds it, also inside a protected
  * `;` prefix (see `protectSemicolonPrefixes` and `dropPaddings`).
  */
@@ -1729,19 +1732,31 @@ export function trimBracketedText(
   source: Source,
   atoms: Atom[],
   range: Range,
-  { keepsLeading = false }: { readonly keepsLeading?: boolean } = {},
+  {
+    keepsLeading = false,
+    dropsBesideTrivia = false,
+  }: {
+    readonly keepsLeading?: boolean
+    readonly dropsBesideTrivia?: boolean
+  } = {},
 ): void {
   let from = range[0] + 1
   let to = range[1] - 1
   while (from < to && isBracketPadding(source.text[from])) from++
   while (to > from && isBracketPadding(source.text[to - 1])) to--
-  if (from === to || findTriviaBetween(source, range[0], range[1]).length > 0)
-    return
+  if (from === to) return
+  let keepsStart = keepsLeading
+  if (findTriviaBetween(source, range[0], range[1]).length > 0) {
+    if (!dropsBesideTrivia) return
+    const read = textRead(source, from, to)
+    if ([...read].every(isWhitespace)) return
+    keepsStart ||= read.startsWith("%%")
+  }
   const trailing: Range = [to, range[1] - 1]
   dropPaddings(
     source,
     atoms,
-    keepsLeading ? [trailing] : [[range[0] + 1, from], trailing],
+    keepsStart ? [trailing] : [[range[0] + 1, from], trailing],
   )
 }
 
