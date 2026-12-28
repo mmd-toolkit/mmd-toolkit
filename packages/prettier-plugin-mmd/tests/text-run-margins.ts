@@ -121,6 +121,45 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["xychart", new Set(["accDescr", "title"])],
 ])
 
+/**
+ * The places of the Db of a Gantt chart that hold the `after` of a start and
+ * the `until` of an end of a task, whose runs are printed as one space
+ * (docs/compatibility.md, Gantt lines that the whitespace decides).
+ */
+const ganttDependencyKeywords: ReadonlyMap<string, string> = new Map([
+  ["tasks.raw.startTime.startData", "after"],
+  ["tasks.raw.endTime.data", "until"],
+])
+
+/**
+ * Whether a dependency of a task differs from the written one only by shorter
+ * runs: the run after its keyword as spaces, and each run between its ids with
+ * the tabs that it had. A run that holds a tab parts no ids, and a keyword that
+ * no id follows makes no dependency, so nothing may change there.
+ */
+function onlyShortensDependencyRuns(
+  keyword: string,
+  written: string,
+  printed: string,
+): boolean {
+  const before = written.match(/[\t ]+/gu) ?? []
+  const after = printed.match(/[\t ]+/gu) ?? []
+  return (
+    new RegExp(`^${keyword}[\\t ]+[\\w-]`, "u").test(written) &&
+    withoutRuns(written) === withoutRuns(printed) &&
+    after.every(
+      (run, index) =>
+        run.length <= (before[index]?.length ?? 0) &&
+        countTabs(run) === (index === 0 ? 0 : countTabs(before[index] ?? "")),
+    )
+  )
+}
+
+/** The number of tabs in a run of spaces and tabs. */
+function countTabs(run: string): number {
+  return run.split("\t").length - 1
+}
+
 /** The diagram types whose texts the formatter prints without runs. */
 export const textRunDiagramTypes: ReadonlySet<string> = new Set(
   textRunPaths.keys(),
@@ -195,6 +234,15 @@ export function textRunDbForFormattingComparison(
   const paths = textRunPaths.get(diagramType)
   if (before === null || after === null || paths === undefined) return after
   return restoreStrings(before, after, (written, printed, path) => {
+    const keyword =
+      diagramType === "gantt"
+        ? ganttDependencyKeywords.get(withoutRepeats(path))
+        : undefined
+    if (
+      keyword !== undefined &&
+      onlyShortensDependencyRuns(keyword, written, printed)
+    )
+      return written
     if (!paths.has(withoutRepeats(path))) return printed
     // All the runs, or those at the ends alone, as in a block label of a
     // diagram that names `htmlLabels`.
