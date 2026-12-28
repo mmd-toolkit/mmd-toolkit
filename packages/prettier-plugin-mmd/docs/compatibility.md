@@ -9983,12 +9983,14 @@ gitGraph, the literals of an ishikawa diagram, the labels of the fields of a
 packet diagram that are written with a single position or with a range whose two
 ends are the same and that has only whitespace and the `-` between them (`0-0`,
 which is printed as the position alone), the labels of the `set` and `union`
-statements of a Venn diagram, the links of a Wardley map, the names of a
-treemap, and the strings and special sequences of a railroad diagram, and the
-`accTitle` of an architecture, C4, cynefin, info, packet, radar, railroad,
-timeline, treemap, treeView, and Wardley diagram (see the item on the `accTitle`
-below). A string of spaces and tabs only is printed as one space: `["   "]` is
-printed `[" "]`.
+statements of a Venn diagram, the links of a Wardley map and the names of its
+accelerators, deaccelerators, and evolution stages (between quotes also the
+spaces and tabs at the ends; see
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, and
+the strings and special sequences of a railroad diagram, and the `accTitle` of
+an architecture, C4, cynefin, info, packet, radar, railroad, timeline, treemap,
+treeView, and Wardley diagram (see the item on the `accTitle` below). A string
+of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -25310,15 +25312,17 @@ radar/frontmatter-yaml/frontmatter-safe] [fixture:
 radar/semicolons/semicolon-selected-kept] [fixture:
 radar/multi-line-statements/semicolon-terminal-line]
 
-A list containing comments or directives keeps its other authored entry newlines
-too, so it remains a block as written.
+In a list with comments or directives, the breaks beside them stay, but for the
+one after a directive that ends a line with other text before it, and the other
+entry newlines are joined, unless a `;` stands in the statement outside its
+directives (see [Multi-line statements](./radar.md#multi-line-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the properties
 of a braced list one level deeper than the statement that opens it and a
 separate closing brace at the level of that statement, as Prettier prints the
 lines inside a block, with the closing line at the level of the opening line. A
 comment or directive line between properties of the same depth stands at their
 level, as Prettier prints a comment line at the level of the lines around it.
-Comment-free lists still compact their ordinary entry newlines.
+Comment-free lists compact all their ordinary entry newlines.
 
 [fixture: radar/multi-line-statements/entry-comment-after-comma] [fixture:
 radar/multi-line-statements/entry-global-lines]
@@ -26035,7 +26039,8 @@ ir-rejected]
 ## Wardley authored text and required line breaks
 
 The [Wardley rules](./wardley.md) preserve names and strings, numeric spellings,
-source order and every occurrence. These swaps change the SVG:
+source order and every occurrence, except where the rules print the names that
+are only drawn in one form. These swaps change the SVG:
 
 - two `component` declarations
 - two `anchor` declarations
