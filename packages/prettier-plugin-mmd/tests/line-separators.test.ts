@@ -7072,6 +7072,41 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  dateFormat X\n",
   ],
   [
+    "Gantt: U+2028 alone as the date format",
+    "gantt\ndateFormat \u2028\n",
+    "gantt\n  dateFormat \u2028\n",
+  ],
+  [
+    "Gantt: U+2028 alone as the date format before a task",
+    "gantt\ndateFormat \u2028\nA :a1, 2024-01-01, 1d\n",
+    "gantt\n  dateFormat \u2028\n  A : a1, 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: a directive and U+2028 alone as the date format",
+    "gantt\ndateFormat %%{init: {}}%%\u2028\n",
+    "gantt\n  dateFormat %%{init: {}}%%\u2028\n",
+  ],
+  [
+    "Gantt: U+2028 before a directive that ends the date format",
+    "gantt\ndateFormat X\u2028 %%{init: {}}%%\n",
+    "gantt\n  dateFormat X %%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: U+2028 before two directives that end the date format",
+    "gantt\ndateFormat X\u2028 %%{init: {}}%% %%{init: {}}%% \n",
+    "gantt\n  dateFormat X %%{init: {}}%% %%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: U+2028 after a directive that ends the date format",
+    "gantt\ndateFormat X %%{init: {}}%%\u2028\n",
+    "gantt\n  dateFormat X %%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: a U+2028 at the end of the date format D",
+    "gantt\ndateFormat D\u2028\n",
+    "gantt\n  dateFormat D\u2028\n",
+  ],
+  [
     "U+2028 inside a Gantt date format with a run on each side",
     "gantt\ndateFormat DD  \u2028  MM YYYY\nsection S\nA : a1, 13  \u2028  01 2024, 3d\n",
     "gantt\n  dateFormat DD  \u2028  MM YYYY\n  section S\n    A : a1, 13  \u2028  01 2024, 3d\n",

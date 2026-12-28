@@ -2829,12 +2829,22 @@ U+2028 を空白に置き換えても、消しても、
 除いても図は同じに描かれ、読み手にはその文字が見えないので、
 [ないほうが読みやすい行になります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 行の後ろにコメントや別の文が続くときは残します。
+行を終えるディレクティブは、日付書式の後ろに空白 1 つで残します。
 日付書式が `D` のときも、後ろに空白があると別の読みになるので、残します。
+日付書式として空白とディレクティブしか書かれていないときも残します。
+除くと、mermaid.js が次の行を日付書式として読むからです。
 
 [test: U+2028 and spaces at the end of a title]
 [test: U+2029 and spaces at the end of a date format]
 [test: Gantt: a U+2028 at the end of the title]
 [test: Gantt: a U+2028 at the end of the axis format]
+[test: Gantt: U+2028 alone as the date format]
+[test: Gantt: U+2028 alone as the date format before a task]
+[test: Gantt: a directive and U+2028 alone as the date format]
+[test: Gantt: U+2028 before a directive that ends the date format]
+[test: Gantt: U+2028 before two directives that end the date format]
+[test: Gantt: U+2028 after a directive that ends the date format]
+[test: Gantt: a U+2028 at the end of the date format D]
 
 mermaid.js は `%` で始まるコメント行を次の改行まで読むので、
 U+2028 と U+2029 はその行を終えません。

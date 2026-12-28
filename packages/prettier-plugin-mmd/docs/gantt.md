@@ -2706,12 +2706,20 @@ A U+2028 or U+2029 at the end of a date format whose line ends there is left out
 with the spaces and tabs around it: the chart is drawn the same without it, and
 a reader does not see it, so
 [the line reads better without it](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
-Where a comment or another statement follows it on the line, and in a date
-format of `D`, which is read otherwise with whitespace after it, it stays.
+A directive that ends the line stays, one space after the date format. Where a
+comment or another statement follows it on the line, and in a date format of
+`D`, which is read otherwise with whitespace after it, it stays. It also stays
+where nothing but blanks and directives is written for the date format, since
+mermaid.js would read the next line as the date format without it.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:
-Gantt: a U+2028 at the end of the axis format]
+Gantt: a U+2028 at the end of the axis format] [test: Gantt: U+2028 alone as the
+date format] [test: Gantt: U+2028 alone as the date format before a task] [test:
+Gantt: a directive and U+2028 alone as the date format] [test: Gantt: U+2028
+before a directive that ends the date format] [test: Gantt: U+2028 before two
+directives that end the date format] [test: Gantt: U+2028 after a directive that
+ends the date format] [test: Gantt: a U+2028 at the end of the date format D]
 
 mermaid.js reads a comment line that starts with `%` up to the next line feed,
 so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`
