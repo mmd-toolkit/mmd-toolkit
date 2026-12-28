@@ -866,7 +866,7 @@ function findIgnoredSemicolonsOfLine(source: Source, from: number): number[] {
 export function putsBracesOnOwnLines(
   source: Source,
   block: AccDescrBlock,
-  leavesLine = (closingStart: number) =>
+  leavesLine: (closingStart: number) => boolean = (closingStart) =>
     printsClosingOnOwnLine(source, closingStart),
 ): boolean {
   const closing = findAccDescrBlockClosing(source, block)
