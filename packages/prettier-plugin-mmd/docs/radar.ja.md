@@ -389,16 +389,23 @@ radar-beta
 
 ### Multi-line statements
 
-コメントやディレクティブのない文では、
 文法が空白として読む項目の改行を結合します。
 対象は `{` の後、カンマの後、`}` の前です。
-数だけのリストも名前つきリストも、
+コメントやディレクティブのないリストは、数だけでも名前つきでも、
 [xychart](./xychart.ja.md#複数行の文) と [quadrant](./quadrant.ja.md#複数行の文)
-と同様に 1 行にします。
+と同様に 1 行になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、カンマの後の改行を、
+そこの空白と同じ形に印字します。
 カンマの前や名前つき項目の途中へは、改行を追加しません。
 mermaid.js がそこの改行を拒否するためです。
-コメントのある改行と、
-それだけで 1 行に立つ `Root` ディレクティブの周りの改行は残します。
+コメントのある改行、`Root` ディレクティブで始まる行の前の改行、
+それだけで 1 行に立つ `Root` ディレクティブの後の改行は残し、
+同じリストのほかの改行はつなぎます。
+コメントやディレクティブが横にない行は、それらのないリストと同じ形になります。
+別々の行の `curve t{4,`、`5,`、`%% c`、`6}` は、`curve t{4, 5,`、`%% c`、
+`6}` と印字します。
+ディレクティブの外の `;` は、ラベルの中やコメントの中のものも、
+その文の改行をすべて残します。
 普通の継続行とコメントは 2 段、別行の `}` は文の位置にそろえます。
 コメントは行の残りを取るので、次の項目をそこへ結合すると、
 項目がコメントの中に入ります。
@@ -415,8 +422,6 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 次の行に `4}` がある `curve t{%%{x}%%` は `curve t{%%{x}%%4}` と印字します。
-コメントやディレクティブのあるリストの、ほかの項目の改行は、
-書かれたまま残します。
 隠れた形の境界、値の行、セミコロンの保護区間は継続列を含め保ちます。
 保護区間内に継続の字下げを足しません。
 その後の普通の間隙には通常の空白規則を適用します。
@@ -427,6 +432,10 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[fixture: radar/multi-line-statements/entry-newlines-beside-comment-only]
+[fixture: radar/multi-line-statements/semicolon-in-a-label-keeps-entry-lines]
+[fixture: radar/multi-line-statements/semicolon-in-a-comment-keeps-entry-lines]
+[fixture: radar/multi-line-statements/entry-newlines-beside-directive-holding-semicolon]
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]
 
 [fixture: radar/multi-line-statements/entry-after-a-directive-at-line-end]
@@ -451,7 +460,8 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 
 [fixture: radar/multi-line-statements/named-comment-after-comma]
 
-[fixture: radar/multi-line-statements/semicolon-terminal-line]
+[fixture: radar/multi-line-statements/semicolon-terminal-line] [fixture:
+radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
 
 [fixture: radar/multi-line-statements/protected-semicolon-later-curve-label]
 
@@ -496,8 +506,7 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 radar-beta
   curve trial{4,
     %% entry note
-    5
-  }
+    5}
 ```
 
 ### Named entries
@@ -1991,9 +2000,14 @@ radar-beta
 Prettier は、`a = 1;` と空白 3 つを `a = 1;` と印字します。
 次行の値を結合しません。
 外側をそろえても内部の文字は書き換えません。
-ただし、`accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字します。
+ただし、`accDescr` と `accTitle` の値の中の空白とタブの連なりは、
+空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` の連なりは書かれたまま残します。
+ただし、`accTitle` の単独のタブはツールチップに出るので残します。
+U+2028 か U+2029 で切れたディレクティブの前は除きます。
+
+[fixture: radar/accessibility-lines/acc-title-single-tab-kept]
+
 コロン後の波括弧は行値のままです。
 題やアクセシビリティの行のテキストの後の `;` は残します。
 mermaid.js の行の規則がその行に働かないとき、
@@ -2611,7 +2625,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: text after the `;` that the line rule ignores in an accDescr line, runs before and after it, of a radar chart]
 [test: nothing after the `;` that the line rule ignores in an accDescr line, runs before it, of a radar chart]
 [test: two touching `;` that the line rule reads in an accDescr line, a run before them, of a radar chart]
-[test: released output that the document does not state: text after the `;` that the line rule ignores in an accTitle line, of a radar chart]
+[test: text after the `;` that the line rule ignores in an accTitle line, of a radar chart]
 [test: released output that the document does not state: a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of a radar chart]
 [test: a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of a radar chart]
 [test: U+2028 before a directive that a comment touches, a line follows, in an accTitle line of a radar chart]
@@ -2828,7 +2842,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 
 ```mmd
 radar-beta
-  accTitle: Access  words
+  accTitle: Access words
   accDescr: Detail words
 ```
 
@@ -3451,7 +3465,8 @@ radar-beta
 複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
 書かれたまま残します。
-それ以外の複数行の文は、1 行の文と同じように整形します。
+それ以外の複数行の文は、ディレクティブの外に `;` があれば改行を残し、
+ほかは 1 行の文と同じように整形します。
 
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]

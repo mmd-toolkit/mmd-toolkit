@@ -37,6 +37,7 @@ import {
 import {
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
+  accessibilityRules,
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import {
@@ -591,15 +592,7 @@ function statementRules(
       break
     case "SequenceAccTitleStatement":
     case "SequenceAccDescrStatement":
-      addColonRules(
-        source,
-        expectToken(
-          findStructuralToken(source, statement.range[0]),
-          "`accTitle` or `accDescr`",
-        ),
-        statement.value,
-        rules,
-      )
+      accessibilityRules(source, statement, rules)
       break
     default:
       break

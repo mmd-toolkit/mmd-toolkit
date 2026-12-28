@@ -50,7 +50,12 @@ import {
   wardleySuffixes,
 } from "./wardley-layout.ts"
 import type { FlatHiddenStatement } from "./wardley-layout.ts"
-import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
+import {
+  findQuadrantKeptLines,
+  findQuadrantWordEnd,
+  isBlankAtWordEnd,
+  isTextBeforeLoneArrow,
+} from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
 import { keepsLineBreak } from "./link-label-form.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
@@ -86,6 +91,7 @@ import {
 import type { Respelling } from "./spelling.ts"
 import { c4ArgumentFields, c4NameFields } from "./text-slots.ts"
 import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
+import { trimBlanks } from "./padded-text.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
@@ -309,6 +315,12 @@ interface QuoteRule {
    * tab comes before, as written or as printed (see `isSeparatedComment`).
    */
   readonly beforeSpacedComment?: boolean
+  /**
+   * Whether the text is only drawn, without the spaces and tabs at its ends and
+   * with each run of them as one space: the form is decided for that text, which
+   * the second formatting reads (docs/wardley.md, Names and quotes).
+   */
+  readonly drawnWithoutRuns?: boolean
 }
 
 /** The options of a rule, besides its form and its text. */
@@ -322,6 +334,7 @@ type QuoteOptions = Pick<
   | "keepsQuotesForTab"
   | "partlyQuoted"
   | "beforeSpacedComment"
+  | "drawnWithoutRuns"
 >
 
 /** A field that the examples write without quotes. */
@@ -2017,17 +2030,27 @@ const quoteRules: Readonly<
       return field === undefined ? undefined : (shortestNumber(field) ?? field)
     }),
   },
-  WardleyAcceleratorStatement: { name: quoted(wardleyName) },
+  WardleyAcceleratorStatement: {
+    name: quoted(wardleyName, { drawnWithoutRuns: true }),
+  },
   WardleyAnchorStatement: {
     name: bare(wardleyName, { joins: touchesDashes }),
   },
   WardleyComponentStatement: {
     name: bare(wardleyName, { joins: touchesDashes }),
   },
-  WardleyDeacceleratorStatement: { name: quoted(wardleyName) },
+  WardleyDeacceleratorStatement: {
+    name: quoted(wardleyName, { drawnWithoutRuns: true }),
+  },
   WardleyEvolutionStage: {
-    name: bare(wardleyName, { joins: touchesDashes }),
-    secondName: bare(wardleyName, { joins: touchesDashes }),
+    name: bare(wardleyName, {
+      joins: touchesDashes,
+      drawnWithoutRuns: true,
+    }),
+    secondName: bare(wardleyName, {
+      joins: touchesDashes,
+      drawnWithoutRuns: true,
+    }),
   },
   WardleyEvolveStatement: {
     component: bare(wardleyName, { joins: touchesDashes }),
@@ -2499,6 +2522,8 @@ function respell(
   // Where the string ends: the label of a name that a space and a bracket
   // follow holds that space, which the printer drops (the tail of the string).
   let stringEnd = item.range[1]
+  // Where the text ends for what decides the string.
+  let readEnd = end
   // Whether the string holds directives that the text read leaves out; the
   // text is then printed as written (docs/requirement.md, Directives).
   let holdsDirective = false
@@ -2526,8 +2551,17 @@ function respell(
           written =
             token.value + withoutDroppedTail(source, token.range[1], end)
       }
-      const closing = written.lastIndexOf(written[0])
-      const tail = written.slice(closing + 1)
+      // What a quadrant chart leaves out at the end of a text is no part of
+      // the string (docs/quadrant.md, Line separators).
+      if (
+        node.type.startsWith("Quadrant") &&
+        !isTextBeforeLoneArrow(node, start)
+      )
+        readEnd = findQuadrantWordEnd(source, start, end)
+      const closing = written.slice(0, readEnd - start).lastIndexOf(written[0])
+      const tail =
+        written.slice(closing + 1, readEnd - start) +
+        withoutClosedDirectives(source, readEnd, end)
       const inner = written.slice(1, closing)
       const read =
         (node.type.startsWith("Requirement") ||
@@ -2553,6 +2587,10 @@ function respell(
         !(
           isPartly ||
           [...tail].every(isSpaceOrTab) ||
+          // The characters that the printer leaves out at the end of a text
+          // (docs/quadrant.md, Line separators).
+          (node.type.startsWith("Quadrant") &&
+            [...tail].every(isBlankAtWordEnd)) ||
           printsSeparatorGapAsSpaces(source, start + closing + 1, end)
         ) ||
         content !== read + tail
@@ -2574,11 +2612,15 @@ function respell(
   }
   // The printer writes the runs of spaces and tabs of some texts as one space,
   // and the second formatting reads the text that the first one wrote.
-  const runs = findRunsForm(source, item.range[0], item.range[1])
+  const runs = findRunsForm(source, item.range[0], readEnd)
   // A tab that the printer keeps is judged as written, so that it keeps the
   // quotes where no marks stand round the text.
+  const drawn = rule.drawnWithoutRuns === true
+  if (drawn) {
+    text = trimBlanks(collapseRuns(text))
+  }
   const readsAsWritten =
-    runs === "written" ||
+    (!drawn && runs === "written") ||
     (runs === "kept" && rule.keepsQuotesForTab === true && text.includes("\t"))
   const judged = holdsDirective
     ? withoutClosedDirectives(source, start + 1, stringEnd - 1)

@@ -26,7 +26,7 @@ import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
-import { findNamespaceOpening } from "./class-layout.ts"
+import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
 import { followingOf } from "./accessibility-form.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
@@ -71,6 +71,7 @@ import {
 } from "./requirement-kept-lines.ts"
 import { layoutRequirementStatement } from "./requirement-layout.ts"
 import { findSequenceKeptLines } from "./sequence-kept-lines.ts"
+import { findStateKeptLines } from "./state-kept-lines.ts"
 import { layoutParticipantAt } from "./sequence.ts"
 import {
   classifySequenceStatement,
@@ -5984,8 +5985,9 @@ export function startsAsComment(text: string): boolean {
 
 /**
  * Whether a `direction` that the direction line of the diagram type reads
- * follows `offset` with no U+2028 or U+2029 between: the keyword, also inside a
- * word, whitespace, and a direction value. The line is read without its
+ * follows `offset` with no U+2028 or U+2029 between, on the line that `offset`
+ * is printed on: the keyword, also inside a word, whitespace, and a direction
+ * value. The line is read without its
  * directives and comment regions, as the lexer reads it. In a `style` or a
  * `classDef` statement of an ER diagram, mermaid.js reads the marks after the
  * direction line, so a gap before a mark counts there too (docs/er.md, Line
@@ -6001,7 +6003,7 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
   ) {
     return false
   }
-  const stretches = directionStretchesOf(source, offset)
+  const stretches = printedDirectionStretchesOf(source, offset)
   const stretch = stretches[findFirstIndex(stretches, ([, to]) => to >= offset)]
   return stretch !== undefined && stretch[0] <= offset
 }
@@ -6772,8 +6774,9 @@ function changesDirectionValue(
  * starts before the gap reads a space as it reads the U+2028 or U+2029 there.
  * A statement that follows an `accDescr` block on its line moves away with the
  * direction lines that it holds, so for a gap of the block only the printed
- * line counts. A state diagram prints a line that keeps a U+2028 or U+2029 as
- * written, so there every direction line of the line counts.
+ * line counts. In a state diagram, that is so for a block that holds a text; a
+ * line that keeps a U+2028 or U+2029 is printed as written, so for any other
+ * gap every direction line of the line counts.
  */
 function holdsDirectionLineBeforeWord(
   source: Source,
@@ -6783,16 +6786,58 @@ function holdsDirectionLineBeforeWord(
   const type = source.root.body.type
   const rule = directionLineRules.get(type)
   const block =
-    rule === undefined || type === "StateDiagram"
-      ? undefined
-      : findHoldingStatement(source, from)
-  if (rule === undefined || !block?.type.endsWith("AccDescrBlockStatement"))
-    return directionStretchesOf(source, to).some(
+    rule === undefined ? undefined : findHoldingStatement(source, from)
+  if (
+    rule === undefined ||
+    !block?.type.endsWith("AccDescrBlockStatement") ||
+    // The kept lines of a state diagram lay out its empty blocks, so those do
+    // not ask for the kept lines.
+    (block.type === "StateAccDescrBlockStatement" && block.value === null)
+  ) {
+    return printedDirectionStretchesOf(source, to).some(
       ([, direction]) => type === "StateDiagram" || direction >= to,
     )
+  }
   return readSegments(source, ...findPrintedLine(source, block, to)).some(
     (segment) => segmentHoldsDirection(source, segment, rule),
   )
+}
+
+/**
+ * `directionStretchesOf` for the line that a gap ending at `to` is printed on,
+ * which can end before the source line does (`findPrintedHeaderEnd`).
+ */
+function printedDirectionStretchesOf(source: Source, to: number): Range[] {
+  const headerEnd = findPrintedHeaderEnd(source, to)
+  if (headerEnd === Infinity) return directionStretchesOf(source, to)
+  // Only a class diagram has such a line, and it has a direction line.
+  const rule = directionLineRules.get("ClassDiagram")!
+  const line = lineStartOf(source, to)
+  return findDirectionStretches(source, line, rule, headerEnd)
+}
+
+/**
+ * Where the printed line of a gap that ends at `to` ends, where that gap is
+ * in the line that opens a block of a class diagram: after its `{`, as the
+ * statements of a namespace and the members of a class go to lines of their
+ * own. Otherwise, and on a kept line, the end of the source line bounds what
+ * is read, and this is `Infinity`.
+ */
+function findPrintedHeaderEnd(source: Source, to: number): number {
+  if (source.root.body.type !== "ClassDiagram") return Infinity
+  const opening = nodesAt(source, to)
+    .flatMap((node) => {
+      if (node.type === "ClassNamespaceStatement")
+        return [findNamespaceOpening(source, node)]
+      return node.type === "ClassDeclaration" && node.members !== null
+        ? [findMemberBraces(source, node).opening]
+        : []
+    })
+    .find((token) => to <= token.range[0])
+  if (opening === undefined) return Infinity
+  return staysOnOneLine(source, lineStartOf(source, to))
+    ? Infinity
+    : opening.range[1]
 }
 
 /**
@@ -6805,7 +6850,12 @@ function holdsDirectionLineBeforeWord(
 function findPrintedLine(source: Source, block: Node, offset: number): Range {
   const start = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
-  const kept = findStayingLines(source)
+  // The kept lines of a state diagram are no part of its line rules. They lay
+  // out its empty blocks, so those do not ask for them.
+  const kept =
+    block.type === "StateAccDescrBlockStatement" && block.value !== null
+      ? findStateKeptLines(source)
+      : findStayingLines(source)
   if (kept === null || kept.joined.has(start) || kept.verbatim.has(start))
     return [start, end]
   const next = findTokensBetween(source, block.range[1], end).find(
@@ -7005,11 +7055,15 @@ function startsInNamespaceBody(source: Source, offset: number): boolean {
   )
 }
 
-/** What `directionStretchesOf` looks up, for the line at `line`. */
+/**
+ * What `directionStretchesOf` looks up, for the line at `line`, with only a
+ * `direction` that starts before `end`.
+ */
 function findDirectionStretches(
   source: Source,
   line: number,
   rule: DirectionLineRule,
+  end = Infinity,
 ): Range[] {
   const stretches: Range[] = []
   const segments = readSegments(source, line, lineEndOf(source, line))
@@ -7019,7 +7073,10 @@ function findDirectionStretches(
     let from = read.lastIndexOf("direction")
     while (from !== -1) {
       const after = offsets[from + "direction".length - 1] + 1
-      if (findDirectionValueEnd(source, after, rule) !== undefined) {
+      if (
+        offsets[from] < end &&
+        findDirectionValueEnd(source, after, rule) !== undefined
+      ) {
         stretches.push([offsets[0], offsets[from]])
         break
       }
