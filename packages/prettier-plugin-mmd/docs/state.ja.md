@@ -3495,12 +3495,19 @@ mermaid.js がその行を読む前に取り除くので、改行の後の行と
 ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c` は、
 `# c` と `%%{x}%% %% c` の 2 行に印字します。
-`%%` コメント行と、その前のディレクティブを飛ばした次の行に、文、`#` コメント、
-ディレクティブのどれかがあり、空行を挟まないときは、行を書かれたまま残します。
-そこが文のとき、mermaid.js は `%%` コメントを改行ごと取り除くので、
-その文は `#` コメントの一部です。
-2 行に分けると、
-mermaid.js が読む文になります（詳しくは
+`%%` コメント行と、その前のディレクティブを飛ばした次の行が、
+次のどれかのときに、このように印字します。
+空行か文書の終わりのとき、閉じたディレクティブだけを持つとき、
+それらの後に `#` コメントがあるときです。
+複合状態の外では、その `#` コメントが方向の行を持たないときに限ります。
+方向の行は、ディレクティブを除いて読んで、`direction` の後に `TB`、`BT`、`RL`、
+`LR` のどれかがあるか、`direction` で行が終わるものです。
+それ以外は、行を書かれたまま残します。
+mermaid.js は `%%` コメントを改行ごと取り除くので、
+そこにある文は `#` コメントの一部で、
+2 行に分けると mermaid.js が読む文になります。
+複合状態の外で、そこにある方向の行を持つ `#` コメントは、
+分けると方向の行として読まれます（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください）。
 
@@ -3512,6 +3519,17 @@ mermaid.js が読む文になります（詳しくは
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive, and a statement on the line after the directive]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a statement on one line]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line that ends with a direction keyword]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive that is not closed after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it in a composite state]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction after it in a composite state]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction that a directive parts]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with two direction keywords and no value]
+[test: state: a directive, a hash comment line, U+2028, a comment, and a hash comment line after it]
+[test: state: a directive with a line break, a hash comment line, U+2028, a comment, and a hash comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, and a comment]
 [test: state: a hash comment line, U+2028, a directive touching a comment]
 [test: state: a hash comment line, U+2028, a directive, a tab, and a comment]

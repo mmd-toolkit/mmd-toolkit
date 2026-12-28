@@ -641,7 +641,13 @@ function joinCommentFragments(
 
   const joined: TriviaComment[] = []
   for (const [index, comment] of comments.entries()) {
-    if (comment.mark !== null) {
+    if (
+      comment.mark !== null ||
+      // What a `#` comment of a state diagram reads on the next line can stand
+      // on a line of its own, where that line holds no statement.
+      (root.body.type === "StateDiagram" &&
+        holdsNoStateStatement(text, root, comment.range[0]))
+    ) {
       joined.push(toTriviaComment(comment))
       continue
     }
@@ -1334,7 +1340,128 @@ function findCommentRegions(
         joinsText: next.joinsText,
       }
   }
+  if (root.body.type === "StateDiagram") splitAfterHashComments(joining)
   return { all, joining }
+
+  /**
+   * A `#` comment is read to the next line feed, so the regions that touch
+   * after one join the next line to it. Where that line holds no text, or a
+   * `#` comment with no direction line, mermaid.js reads the same with the
+   * lines apart, and the comment lines join nothing (docs/state.md, Line
+   * separators).
+   */
+  function splitAfterHashComments(found: JoiningRegion[]) {
+    for (let first = 0; first < found.length;) {
+      let last = first
+      while (found[last + 1]?.start === found[last].end) last++
+      const { start } = found[first]
+      // A line feed inside a directive ends no line that mermaid.js reads.
+      let lineStart = text.lastIndexOf("\n", start - 1) + 1
+      while (lineStart > 0 && isInDirective(lineStart - 1))
+        lineStart = text.lastIndexOf("\n", lineStart - 2) + 1
+      if (
+        readStateLine(text, root, lineStart).trimStart().startsWith("#") &&
+        holdsNoStateStatement(text, root, found[last].end)
+      ) {
+        for (let index = first; index <= last; index++)
+          found[index] = { ...found[index], hasTextAfter: false }
+      }
+      first = last + 1
+    }
+  }
+}
+
+/** The directive that starts at `offset`, if one does. */
+function findDirectiveAt(root: Root, offset: number): Directive | undefined {
+  const { directives } = root
+  const found =
+    directives[findFirstIndex(directives, (item) => item.range[1] > offset)]
+  return found?.range[0] === offset ? found : undefined
+}
+
+/**
+ * The line from `offset` as mermaid.js reads it, without its closed
+ * directives. A directive that is not closed stays in it.
+ */
+function readStateLine(text: string, root: Root, offset: number): string {
+  let line = ""
+  let position = offset
+  while (position < text.length && text[position] !== "\n") {
+    const directive = findDirectiveAt(root, position)
+    if (directive?.closed === true) position = directive.range[1]
+    else line += text[position++]
+  }
+  return line
+}
+
+const compositeStatesOfRoot = new WeakMap<Root, readonly Range[]>()
+
+/** Whether `offset` lies in a composite state. */
+function isInCompositeState(root: Root, offset: number): boolean {
+  let ranges = compositeStatesOfRoot.get(root)
+  if (ranges === undefined) {
+    const outermost: Range[] = []
+    traverseNodes(root, {
+      enterNode(node) {
+        if (
+          (node.type === "StateCompositeStatement" ||
+            node.type === "StateAliasDefinitionStatement") &&
+          node.body !== null &&
+          node.range[0] >= (outermost.at(-1)?.[1] ?? 0)
+        )
+          outermost.push(node.range)
+      },
+      leaveNode() {
+        // Nothing is done on the way out.
+      },
+    })
+    ranges = outermost
+    compositeStatesOfRoot.set(root, ranges)
+  }
+  return findCoveringRange(ranges, offset) !== undefined
+}
+
+/**
+ * Whether the line at `offset` of a state diagram holds nothing but closed
+ * directives and whitespace, or a `#` comment after them that mermaid.js reads
+ * as a comment on a line of its own: in a composite state every one, and
+ * elsewhere one with no direction line.
+ */
+function holdsNoStateStatement(
+  text: string,
+  root: Root,
+  offset: number,
+): boolean {
+  const line = readStateLine(text, root, offset).trimStart()
+  return (
+    line === "" ||
+    (line.startsWith("#") &&
+      (isInCompositeState(root, offset) ||
+        !holdsStateDirection(line.toLowerCase())))
+  )
+}
+
+/**
+ * Whether the lower-case `line` holds `direction` before a value of a
+ * direction line, or before the end of the line, where the value can follow.
+ */
+function holdsStateDirection(line: string): boolean {
+  const keyword = "direction"
+  for (
+    let at = line.indexOf(keyword);
+    at !== -1;
+    at = line.indexOf(keyword, at + 1)
+  ) {
+    const after = line.slice(at + keyword.length)
+    const rest = after.trimStart()
+    if (
+      rest === "" ||
+      (rest !== after &&
+        ["tb", "bt", "rl", "lr"].some((value) => rest.startsWith(value)))
+    )
+      return true
+  }
+  return false
 }
 
 /**

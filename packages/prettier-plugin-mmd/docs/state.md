@@ -3263,11 +3263,15 @@ so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`
 comment that follow the character before it reads that line, so they are printed
 as on a line after a line feed, with one space between them, also where they
 were written touching: `# c`, U+2028, `%%{x}%%`, two spaces, and `%% c` print
-`# c` and `%%{x}%% %% c` on two lines. The line stays as written where, after
-the `%%` comment lines and the directives before them, the next line holds a
-statement, a `#` comment, or a directive, with no empty line between. A
-statement there is a part of the `#` comment, since mermaid.js removes the `%%`
-comment with its line break, so with the line split in two it would be read (see
+`# c` and `%%{x}%% %% c` on two lines. They are printed so where the line after
+the `%%` comment lines and the directives before them is empty, or the text ends
+there, or that line holds only closed directives, or a `#` comment after them.
+Outside a composite state, that `#` comment holds no direction line, which is
+`direction` before `TB`, `BT`, `RL`, or `LR`, or at the end of the line, read
+without its directives. Elsewhere the line stays as written. mermaid.js removes
+the `%%` comment with its line break, so a statement there is a part of the `#`
+comment, and with the line split in two it would be read; outside a composite
+state, a `#` comment there with a direction line would be read as that line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
@@ -3282,10 +3286,29 @@ and a directive after it] [test: state: a hash comment line, U+2028, a
 directive, two spaces, a comment, and a directive and a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
 and a statement after an empty line] [test: state: a hash comment line, U+2028,
-a directive, two spaces, and a comment] [test: state: a hash comment line,
-U+2028, a directive touching a comment] [test: state: a hash comment line,
-U+2028, a directive, a tab, and a comment] [test: state: a hash comment line,
-U+2029, a directive, two spaces, and a comment]
+a directive, two spaces, a comment, and a directive, and a statement on the line
+after the directive] [test: state: a hash comment line, U+2028, a directive, two
+spaces, a comment, and a directive and a statement on one line] [test: state: a
+hash comment line, U+2028, a directive, two spaces, a comment, and a hash
+comment line with a direction after it] [test: state: a hash comment line,
+U+2028, a directive, two spaces, a comment, and a hash comment line that ends
+with a direction keyword] [test: state: a hash comment line, U+2028, a
+directive, two spaces, a comment, and a directive that is not closed after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
+and a hash comment line after it in a composite state] [test: state: a hash
+comment line, U+2028, a directive, two spaces, a comment, and a hash comment
+line with a direction after it in a composite state] [test: state: a hash
+comment line, U+2028, a directive, two spaces, a comment, and a hash comment
+line with a direction that a directive parts] [test: state: a hash comment line,
+U+2028, a directive, two spaces, a comment, and a hash comment line with two
+direction keywords and no value] [test: state: a directive, a hash comment line,
+U+2028, a comment, and a hash comment line after it] [test: state: a directive
+with a line break, a hash comment line, U+2028, a comment, and a hash comment
+line after it] [test: state: a hash comment line, U+2028, a directive, two
+spaces, and a comment] [test: state: a hash comment line, U+2028, a directive
+touching a comment] [test: state: a hash comment line, U+2028, a directive, a
+tab, and a comment] [test: state: a hash comment line, U+2029, a directive, two
+spaces, and a comment]
 
 A U+2028 or U+2029 inside a token, a comment, or a directive stays. Where it
 stands before a `:`, a `:::`, a `[`, or a `"`, the other gaps of its line are
