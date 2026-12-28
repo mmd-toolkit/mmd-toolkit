@@ -2599,7 +2599,12 @@ function spaceWithoutColon(
   for (const item of items) {
     const [offset, itemEnd] = item.range
     spaced += collapseRuns(source.text.slice(position, offset))
-    if (!beforeComment && !item.isUnclosed && takesSpaceAtLineEnd(source, item))
+    // The items end the printed line, though a statement follows the colon.
+    if (
+      !beforeComment &&
+      !item.isUnclosed &&
+      takesSpaceAtLineEnd(source, item, findPlaceAt(source, offset))
+    )
       spaced += " "
     spaced += source.text.slice(offset, itemEnd)
     position = itemEnd
