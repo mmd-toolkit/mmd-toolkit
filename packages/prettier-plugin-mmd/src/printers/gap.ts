@@ -2195,7 +2195,7 @@ function followsEventModelMark(source: Source, offset: number): boolean {
     return (
       data !== null &&
       "dataType" in data &&
-      data.dataType !== null &&
+      typeof data.dataType === "string" &&
       offset < data.range[0] + data.dataType.length + 2
     )
   }
