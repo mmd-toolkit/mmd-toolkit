@@ -10,6 +10,7 @@ import {
   findSemicolonsToLeaveOutOnSplit,
   findLinesEndedBySemicolon,
   holdsOwnSemicolonIn,
+  findIgnoredByLineRule,
   isIgnoredByLineRule,
   isNextToSemicolon,
   nodesAt,
@@ -51,6 +52,7 @@ import { changesMemberLists } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
+  diagramBodiesWithSeparatingSemicolons,
   findDirectiveRangesBetween,
   findFirstIndex,
   findTokensBetween,
@@ -77,7 +79,7 @@ import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
 import { takesSpaceAfterRewrittenText } from "./gap.ts"
 import { leadingBlankEdits } from "./statement-rules.ts"
-import { collapseRunEdits, findTextStart } from "./text-runs.ts"
+import { blockSemicolonEndedTextEdits, findTextStart } from "./text-runs.ts"
 
 /**
  * The diagram types whose form with the `:` ends the text before a `%%` and
@@ -312,6 +314,33 @@ function readBlockText(
   )
   const close = parts.at(-1)
   const inner = parts.slice(open + 1, -1)
+
+  // Where a `;` separates statements, the form with the `:` drops one that ends
+  // it, and a line that the dropped `;` keeps as one is split at a second
+  // formatting. So a block that stands after a statement on its line keeps its
+  // braces there.
+  const startsItsLine =
+    !diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) ||
+    findTokensBetween(
+      source,
+      lineStartOf(source, statement.range[0]),
+      statement.range[0],
+    ).every((token) => token.type === "Directive")
+
+  /**
+   * Whether a token is a `;` that the line rule ignores in the block read
+   * alone. One that ends the text is one that the form with the `:` holds as a
+   * line does; one that the rule ignores for what stands before the block is
+   * read on a line of its own.
+   */
+  function isIgnoredInBlock(token: Token): boolean {
+    return (
+      startsItsLine &&
+      token.type === "IgnoredSemicolon" &&
+      isIgnoredByLineRule(source, token.range[0], ...statement.range)
+    )
+  }
+
   // A diagram type may put the whitespace around the text, and the line breaks
   // there, into the first and the last token of the text; a token of
   // whitespace only is no text.
@@ -319,7 +348,8 @@ function readBlockText(
     (token) => token.type === "RawText" && !isBlank(token),
   )
   const last = inner.findLastIndex(
-    (token) => token.type === "RawText" && !isBlank(token),
+    (token) =>
+      (token.type === "RawText" && !isBlank(token)) || isIgnoredInBlock(token),
   )
   const firstToken = inner.findIndex((token) => token.type === "RawText")
   const lastToken = inner.findLastIndex((token) => token.type === "RawText")
@@ -330,7 +360,10 @@ function readBlockText(
     textOf(source, close) !== "}" ||
     first === -1 ||
     inner.some(
-      (token) => token.type !== "RawText" && token.type !== "Directive",
+      (token, at) =>
+        token.type !== "RawText" &&
+        token.type !== "Directive" &&
+        !(at === last && isIgnoredInBlock(token)),
     ) ||
     parts.slice(1, open).some((token) => token.type !== "Directive") ||
     inner[firstToken].range[0] !== value.range[0] ||
@@ -736,6 +769,18 @@ function printColonForm(source: Source, block: DescriptionBlockParts): string {
 }
 
 /**
+ * Whether the line rule, reading `range` without what follows it, ignores a
+ * `;` there that it reads as written: the one before an ignored `;` that ends
+ * the text of a block, once that `;` is dropped (docs/flowchart.md,
+ * Semicolons).
+ */
+function ignoresReadSemicolonWithout(source: Source, range: Range): boolean {
+  return findIgnoredByLineRule(source, range).some(
+    (semicolon) => !source.ignoredSemicolons.has(semicolon),
+  )
+}
+
+/**
  * The printed colon form, as edits of the gaps so that the line rule still
  * sees each directive and semicolon at its source offset. A treemap can keep
  * its body as written, so its rewritten blocks need this spacing even when
@@ -764,7 +809,29 @@ function printedColonEdits(
     )
     appendItems(edits, leadingBlankEdits(source, textStart, " "))
   }
-  appendItems(edits, collapseRunEdits(source, ...block.value))
+  // A text that a `;` that the line rule ignores ends is printed as that of a
+  // line is (see `blockSemicolonEndedTextEdits`). Where a `;` separates statements,
+  // a line drops such a `;` at its end, and so does this form
+  // (docs/flowchart.md, Semicolons).
+  const ending = blockSemicolonEndedTextEdits(
+    source,
+    block.value[0],
+    block.value[0],
+    block.value[1],
+  )
+  const last = block.value[1] - 1
+  if (
+    diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) &&
+    block.afterText.length === 0 &&
+    source.ignoredSemicolons.has(last) &&
+    !isNextToSemicolon(source, last) &&
+    !ignoresReadSemicolonWithout(source, [block.keyword.range[0], last])
+  )
+    ending.push({ range: [last, last + 1], replacement: "" })
+  appendItems(
+    edits,
+    ending.toSorted((first, second) => first.range[0] - second.range[0]),
+  )
   // A trailing directive keeps one space where there was whitespace. The
   // first takes one also where it touches the text in a diagram type that
   // spaces it at the end of a line.

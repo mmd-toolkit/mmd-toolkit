@@ -507,9 +507,10 @@ trims, and the runs of spaces and tabs inside a label, which are printed as one
 space as the paragraphs below say, and a label is printed in quotes as
 [Quotes](#quotes) says: `set A[ L ]` is printed `set A["L"]`. The padding is
 also dropped where the label holds a directive or a comment line, which keeps
-the label without quotes: `set A[ %%{x}%% T ]` is printed `set A[%%{x}%% T]`. A
-label of only comments, directives, and whitespace stays as written; every
-version that counts rejects `set A[%%{x}%%]` (see
+the label without quotes: `set A[ %%{x}%% T ]` is printed `set A[%%{x}%% T]`.
+The whitespace stays where the label would be empty without it, as in
+`set A[ %%{x}%% ]` and in `set "style:#x"[ ; ]`, whose `;` mermaid.js ignores;
+every version that counts rejects `set A[%%{x}%%]` and `set "style:#x"[;]` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where a label that stays without quotes starts with `%%` once its directives are
 left out, the whitespace after the `[` stays, since `%%` would start a comment
@@ -545,7 +546,9 @@ U+2028 inside the brackets of a venn label with a semicolon] [test: U+2029
 inside the brackets of a venn label with a semicolon] [fixture:
 labels/bare-label-padding-dropped] [fixture:
 labels/comment-line-label-padding-dropped] [fixture:
-labels/directive-only-label-padding-kept]
+labels/directive-only-label-padding-kept] [fixture:
+labels/ignored-semicolon-only-label-padding-kept] [fixture:
+labels/comment-line-only-label-padding-dropped]
 
 In a label, a run of spaces and tabs is printed as one space, also inside
 quotes. Between two words of a label,

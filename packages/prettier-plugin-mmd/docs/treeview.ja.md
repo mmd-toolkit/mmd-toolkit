@@ -2835,7 +2835,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とします。
 行の規則が無視する `;` が `accDescr` と `{` のある行にあるときは、
@@ -2882,7 +2884,7 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: treeview ignored-semicolon-on-the-brace-line-then-U+2028-kept]
 [test: accessibility blocks: treeview ignored-semicolon-after-another-on-the-brace-line-kept]
 [test: accessibility blocks: treeview ignored-semicolon-after-another-with-the-brace-on-its-own-line]
-[test: accessibility blocks: treeview no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
+[test: accessibility blocks: treeview no-break-space-between-an-ignored-semicolon-and-a-directive-converted]
 [test: accessibility blocks: treeview line joined by a comment line keeps its spaces]
 [test: accessibility blocks: treeview line joined by a comment line before the brace]
 
