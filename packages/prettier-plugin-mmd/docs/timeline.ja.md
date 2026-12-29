@@ -401,10 +401,20 @@ Prettier は空白を 1
 宣言された `white-space` が届くテキストも、同じです。
 どちらも、`:` の前の空白 1 つは足します。
 `;` が行の終わりを決めるために書かれたまま印字する行のテキストも、同じです。
+ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
+そこでも空白 1 つにします。
+mermaid.js は、連なりと同じに描きます。
+詳しくは
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+を参照してください。
+そのようなディレクティブのある、event のない period でも、
+行末の空白とタブを除きます。
 書き手がコロンを列にそろえることがあり、そうした列は残します。
 
-`:` は、行をプリンターの字下げで置き、
-テキストを書かれたままとしたときの列で比べます。
+`:` は、すべての `:` とその周りを書かれたままにして印字したテキストの中の、
+その `:` が立つ列で比べます。
+行の字下げ、行の中で前にあるもの、見出しの行は、印字したテキストのものです。
+`:` の行へ移るテキストは、移った所に立ちます。
 同じ列に 2 つ以上の `:` があり、そのどれかの前に空白が 2 つ以上書かれていれば、
 そろえたものです。
 その行は、どの period や section のものでもよく、
@@ -417,6 +427,7 @@ period の最初の行と続きの行も区別しません。
 
 そろえた `:` がある行は、そういう最後の `:` までを、
 字下げの後ろに書かれたまま印字します。
+ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、空白 1 つにします。
 それが period の最初の `:` の下に置く後の行なら、period の最初の行も、
 その `:` まで書かれたまま印字します。
 印字した後も、列が同じ所になるようにするためです。
@@ -425,10 +436,11 @@ period の最初の行と続きの行も区別しません。
 その `:` はそろえたものとして扱います。
 前に空白が 2 つ以上あるほかの `:` も、その列に立つ可能性があるので、
 同じように扱います。
+タブが少なくとも 1 列進むとして、
+タブが前にある `:` が立てるどの列よりも左にある `:` は、その列に立たないので、
+そうは扱いません。
 見出しの行のキーワードの後ろの `:` も、そろえたものとして扱います。
 その行は、方向を読まない版のために書かれたまま残すからです。
-event のテキストで始まる行は、テキストが `:` の行へ移るので、
-列を分け合いません。
 
 ほかの `:` の前の空白は 1 つです。
 これは、
@@ -475,6 +487,11 @@ event の行の最後のディレクティブの後の空白とタブの除去�
 
 [corpus fixture: timeline/db-event-two-spaces]
 [corpus fixture: timeline/gram-event-empty-after-colon-space]
+[test: a run before a cut directive in a continuation event of a timeline]
+[test: a run before a cut directive in an event of a timeline that another follows]
+[test: a run before a cut directive in a period of a timeline that an event follows]
+[test: a run before a cut directive in a period of a timeline with no event]
+[test: a run before a cut directive on a line of a timeline with a lined-up colon]
 
 [fixture: periods-and-events/event-trailing-directive-blanks-dropped]
 [fixture: periods-and-events/event-two-directives-trailing-blanks-dropped]
@@ -530,7 +547,24 @@ periods-and-events/colon-column-without-a-colon-left-of-it]
 [fixture: periods-and-events/colon-column-after-wide-characters]
 [fixture: periods-and-events/colon-column-after-a-directive]
 [fixture: periods-and-events/colon-column-behind-a-shortened-text]
-[fixture: periods-and-events/colon-column-of-a-joined-line-not-read]
+[fixture: periods-and-events/colon-column-of-a-joined-line-not-read] [fixture:
+periods-and-events/colon-column-of-an-indented-header-line] [fixture:
+periods-and-events/colon-column-of-a-spaced-direction] [fixture:
+periods-and-events/colon-column-of-a-header-line-after-a-block] [fixture:
+periods-and-events/colon-column-of-an-event-moved-from-a-section-line] [fixture:
+periods-and-events/colon-column-of-an-indented-header-line-kept] [fixture:
+periods-and-events/colon-column-of-a-line-after-a-directive] [fixture:
+periods-and-events/colon-column-of-a-section-line-after-a-directive] [fixture:
+periods-and-events/colon-column-of-a-line-after-a-statement] [fixture:
+periods-and-events/colon-column-of-blanks-after-a-directive] [fixture:
+periods-and-events/colon-column-left-of-every-tab-column] [fixture:
+periods-and-events/colon-column-of-a-joined-line-read] [fixture:
+periods-and-events/colon-column-of-an-event-that-moves-with-its-blanks]
+[fixture:
+periods-and-events/colon-column-of-a-line-after-a-directive-over-lines]
+[fixture:
+periods-and-events/colon-column-left-of-every-tab-column-indented-with-tabs]
+[test: the columns of the colons of a timeline, with a later line indented with a no-break space]
 
 [fixture: periods-and-events/colon-inside-event]
 [fixture: periods-and-events/special-characters-in-events]
@@ -2249,6 +2283,10 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 指令はその文字を空白として取り込むので、その後ろのテキストは指令の行に乗ります。
 それがなければ、引数はテキストの終わりまで続き、
 指令はテキストの残りを取り込みます。
+U+2028 か U+2029 が切る指令は例外で、
+その前の空白と行末の空白は
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+のとおりに印字します。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]

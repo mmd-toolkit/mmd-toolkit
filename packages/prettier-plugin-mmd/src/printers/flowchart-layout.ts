@@ -13,7 +13,7 @@ import {
   addLinkRules,
   addBlankCallbackRule,
   startClickLinesAtFirstColumn,
-  findCallArgumentsParentheses,
+  readCallbackArguments,
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
   addGraphColonRules,
@@ -52,6 +52,9 @@ import {
 import {
   normalizeBlankLabels,
   normalizeCallArguments,
+  findCallStretches,
+  findCallTriviaStretches,
+  type CallArguments,
   normalizeStyleList,
 } from "./statement-rules.ts"
 import { findTextEnd, semicolonTailEdits } from "./text-runs.ts"
@@ -275,8 +278,17 @@ export function layoutStatement(
     findFlowchartKeptLines(source),
   )
   if (accessibility !== null) return accessibility
-  const kept = findKeptStretches(source, statement, end)
-  const values = collectValueNodes(statement, valueNodeTypes)
+  const call =
+    statement.type === "FlowchartClickCallbackStatement"
+      ? readCallbackArguments(source, statement)
+      : null
+  const kept = findKeptStretches(source, statement, end, call)
+  // The arguments of a call are printed with their parentheses, in stretches.
+  const values = collectValueNodes(statement, valueNodeTypes).filter(
+    (value) =>
+      statement.type !== "FlowchartClickCallbackStatement" ||
+      value !== statement.arguments,
+  )
   const closers = findOutdentedAtoms(source, statement)
   const rules: Map<number, GapRule> =
     statement.type === "FlowchartVertexStatement"
@@ -296,11 +308,12 @@ export function layoutStatement(
     const blank = addBlankCallbackRule(source, statement, rules)
     // A `)` on a line of its own, after a comment line, closes the bracket.
     if (blank !== null) closers.add(blank.closing.range[0])
+    if (call !== null) closers.add(call.call[1] - 1)
   }
   const atoms = collectAtoms(source, start, end, values, kept)
   normalizeBlankLabels(source, atoms, values)
   if (statement.type === "FlowchartClickCallbackStatement") {
-    normalizeCallArguments(source, atoms, statement.arguments?.range ?? null)
+    normalizeCallArguments(source, atoms, call)
   }
   if (
     statement.type === "FlowchartClickUrlStatement" ||
@@ -406,10 +419,8 @@ function findOutdentedAtoms(
  *   spaces after the directive belong to the style. The whitespace around
  *   its commas is part of the values that mermaid.js stores, also when a
  *   style is all whitespace and has no node.
- * - the parentheses of a callback with arguments, with the arguments between
- *   them, and what stands between the name of the callback and its `(`, such as
- *   comment lines: the whitespace at the start of a line there is part of the
- *   name that mermaid.js calls (docs/flowchart.md, Whitespace between tokens).
+ * - the call of a callback: from its name through the `(` after it, and its
+ *   parentheses with the arguments between them (`findCallStretches`).
  * - an `accDescr { ... }` block from the `{` to the end of its text and of
  *   the comments and directives after the text, when the text starts on a
  *   later line than the `{`: it is one stretch here, so that no gap rule
@@ -424,6 +435,7 @@ function findKeptStretches(
   source: Source,
   statement: Exclude<FlowchartStatement, FlowchartSubgraphStatement>,
   end: number,
+  call: CallArguments | null,
 ): Atom[] {
   switch (statement.type) {
     case "FlowchartStyleStatement":
@@ -432,13 +444,17 @@ function findKeptStretches(
     case "FlowchartDefaultLinkStyleStatement": {
       return [{ start: findStylesStart(source, statement), end }]
     }
-    case "FlowchartClickCallbackStatement": {
-      const start = statement.callback.range[1]
-      const opening = findStructuralToken(source, start)
-      if (opening?.value !== "(" || opening.range[0] >= end) return []
-      const parentheses = findCallArgumentsParentheses(source, statement)
-      return [{ start, end: parentheses?.[1] ?? opening.range[1] }]
-    }
+    case "FlowchartClickCallbackStatement":
+      return findCallStretches(
+        source,
+        statement.callback.range[1],
+        end,
+        call === null
+          ? []
+          : (findCallTriviaStretches(call) ?? [
+              { start: call.call[0], end: call.call[1] },
+            ]),
+      )
     case "FlowchartAccDescrBlockStatement":
       return findAccDescrBlockStretches(source, statement)
     case "FlowchartEmptyStatement":

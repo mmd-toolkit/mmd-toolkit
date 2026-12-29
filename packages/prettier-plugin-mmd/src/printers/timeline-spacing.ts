@@ -11,8 +11,10 @@ import { lineStartOf } from "./kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import { util } from "prettier"
+import { parse } from "@mmd-toolkit/parser"
 import type { Source } from "./source.ts"
 import {
+  createSource,
   findTokenEndingBefore,
   findTriviaBetween,
   isSpaceOrTab,
@@ -34,34 +36,42 @@ export interface TimelineSpacing {
   readonly keptSeparators: ReadonlySet<number>
 }
 
-const spacingBySource = new WeakMap<Source, TimelineSpacing>()
+/** A colon of an event as written, before its column is known. */
+type WrittenColon = Omit<
+  TimelineColon,
+  "column" | "unmeasured" | "leastColumn"
+> & {
+  readonly statement: number
+}
+
+/** What the printer reads of the periods and events as they are written. */
+export interface TimelineReading {
+  /** The edits of the runs and of the blanks, by the start of the statement. */
+  readonly edits: ReadonlyMap<number, readonly TextEdit[]>
+  readonly colons: readonly WrittenColon[]
+  /**
+   * Whether a line may be one that the author lined up: more than one blank is
+   * written before a colon, or a tab before one on its line.
+   */
+  readonly mayAlign: boolean
+}
 
 /**
  * The edits of the texts of periods and events (docs/timeline.md, Periods and
  * events). A run of spaces and tabs inside a text is one space, an event starts
- * after the one space behind its colon, and one space stands before a colon. A
- * line that the author lined up (`findAlignedColons`) is kept as written up to
- * the last colon of it that stands in a column.
+ * after the one space behind its colon, and one space stands before a colon.
+ * `keepAlignedLines` leaves out those of the lines that the author lined up.
  */
-export function findTimelineSpacing(source: Source): TimelineSpacing {
-  const cached = spacingBySource.get(source)
-  if (cached !== undefined) return cached
+export function readTimelineSpacing(source: Source): TimelineReading {
   const body = source.root.body
   if (body.type !== "TimelineDiagram") {
     throw new Error("prettier-plugin-mmd: spacing of a non-timeline diagram")
   }
   const kept = findTimelineKeptLines(source)
   const edits = new Map<number, TextEdit[]>()
-  const colons: TimelineColon[] = []
-  const tabWidth = source.blockIndentation?.tabWidth ?? 2
-  let section = 0
-  /** Where the name of the last section starts. */
-  let sectionName = 0
+  const colons: WrittenColon[] = []
+  let mayAlign = false
   for (const statement of body.body) {
-    if (statement.type === "TimelineSectionStatement") {
-      section++
-      sectionName = statement.name.range[0]
-    }
     if (
       statement.type !== "TimelinePeriodStatement" &&
       statement.type !== "TimelineEventStatement"
@@ -69,9 +79,10 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
       continue
     }
     const onHeaderLine = staysOnTimelineHeaderLine(source, statement)
-    const first = lineStartOf(source, statement.range[0])
     // A line that is printed as written keeps its texts and blanks.
-    const isVerbatim = kept.verbatim.has(first)
+    const isVerbatim = kept.verbatim.has(
+      lineStartOf(source, statement.range[0]),
+    )
     const texts = readTexts(statement)
     /** The nodes whose blanks printing can change, by their start. */
     const changed = new Set<number>()
@@ -84,21 +95,10 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
       changed.add(node.range[0])
       appendItems(own, textEdits(source, node, content, index === 0, statement))
     }
-    /** The indentation of the first line of the statement. */
-    const indent = (section === 0 ? 1 : 2) * tabWidth
-    const statementStart = skipBlanks(source, first, statement.range[0])
-    // Events on the line of a section stand after its name.
-    const followsSection =
-      sectionName >= first && sectionName < statement.range[0]
     /** The first colon of the period, where later lines stand under it. */
-    let anchor: Anchor | null = null
+    let anchor: (TimelineColon["anchor"] & { lineStart: number }) | null = null
     /** The line that the loop stands on; no line starts at -1. */
-    let line = {
-      start: -1,
-      textStart: 0,
-      measured: { column: 0, offset: 0 },
-      hasTab: false,
-    }
+    let line = { start: -1, textStart: 0, tabEnd: 0 }
     for (const [index, event] of statement.events.entries()) {
       const colon = findColonBefore(source, event)
       if (colon === undefined) continue
@@ -110,13 +110,22 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
             : null
       const lineStart = lineStartOf(source, colon.range[0])
       // Read once for each line, however many colons it holds.
-      const textStart =
-        line.start === lineStart
-          ? line.textStart
-          : skipBlanks(source, lineStart, colon.range[0])
+      if (line.start !== lineStart) {
+        const textStart = skipBlanks(source, lineStart, colon.range[0])
+        line = { start: lineStart, textStart, tabEnd: textStart }
+      }
+      const { textStart } = line
       const end = skipBlanksBack(source, colon.range[0])
       const startsLine = end <= textStart
       const blanks = startsLine ? 0 : colon.range[0] - end
+      // Only the part of the line after the colon before is read for a tab.
+      if (
+        blanks > 1 ||
+        source.text.slice(line.tabEnd, colon.range[0]).includes("\t")
+      ) {
+        mayAlign = true
+      }
+      line.tabEnd = colon.range[0]
       const isTitle =
         statement.type === "TimelinePeriodStatement" &&
         index === 0 &&
@@ -135,67 +144,19 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
       // A colon with no blank before it gets its space from the gap rule.
       if (adjustable && blanks > 1)
         own.push({ range: [end, colon.range[0]], replacement: " " })
-      const isFirstLine = lineStart === first
-      // A line that starts with the text of an event, which moves to the line
-      // of its colon, holds no column of its own.
-      const joins =
-        !isVerbatim &&
-        textStart !== statementStart &&
-        source.text[textStart] !== ":"
-      if (joins) continue
-      if (line.start !== lineStart) {
-        // Where the printer starts the line: under the first colon of the
-        // period, or one level deeper than the statement, or for a statement of
-        // events alone at its level. A line of the header starts with the
-        // keyword, at the first column.
-        const underPeriod =
-          !isFirstLine && statement.type === "TimelinePeriodStatement"
-        const position = onHeaderLine
-          ? { column: 0, offset: lineStart }
-          : isFirstLine && followsSection
-            ? { column: tabWidth + "section ".length, offset: sectionName }
-            : {
-                column: underPeriod
-                  ? (anchor?.column ?? indent + tabWidth)
-                  : indent,
-                offset: isFirstLine ? statement.range[0] : textStart,
-              }
-        line = {
-          start: lineStart,
-          textStart,
-          measured: position,
-          // The indentation under a colon holds the tabs written before it.
-          hasTab: underPeriod && (anchor?.hasTab ?? false),
-        }
-      }
-      const passed = source.text.slice(line.measured.offset, colon.range[0])
-      line.hasTab ||= passed.includes("\t")
-      line.measured = {
-        column: line.measured.column + util.getStringWidth(passed),
-        offset: colon.range[0],
-      }
-      if (
-        index === 0 &&
-        isFirstLine &&
-        alignsLaterColons(source, statement, colon)
-      ) {
-        anchor = {
-          column: line.measured.column,
-          hasTab: line.hasTab,
-          colon: colon.range[0],
-          textStart,
-        }
-      }
       colons.push({
         offset: colon.range[0],
         textStart,
         lineStart,
-        anchor: isFirstLine ? null : anchor,
-        column: startsLine ? null : line.measured.column,
-        unmeasured: !startsLine && line.hasTab,
+        anchor:
+          anchor !== null && anchor.lineStart !== lineStart ? anchor : null,
         onHeaderLine,
         blanks,
+        statement: statement.range[0],
       })
+      if (index === 0 && alignsLaterColons(source, statement, colon)) {
+        anchor = { colon: colon.range[0], textStart, lineStart }
+      }
     }
     if (own.length > 0)
       edits.set(
@@ -203,26 +164,146 @@ export function findTimelineSpacing(source: Source): TimelineSpacing {
         own.sort((a, b) => a.range[0] - b.range[0]),
       )
   }
-  const spacing = keepAlignedLines(source, edits, colons)
-  spacingBySource.set(source, spacing)
-  return spacing
+  return { edits, colons, mayAlign }
+}
+
+/**
+ * The spacing that changes nothing: every colon and what stands around it as
+ * written. The columns of the colons are read from what it prints.
+ */
+export function unalignedSpacing({ colons }: TimelineReading): TimelineSpacing {
+  const keptColons = new Set<number>()
+  const keptSeparators = new Set<number>()
+  for (const [index, { offset, textStart }] of colons.entries()) {
+    keptColons.add(offset)
+    if (colons[index + 1]?.textStart === textStart) keptSeparators.add(offset)
+  }
+  return { edits: new Map(), keptColons, keptSeparators }
+}
+
+/** A colon as it stands in the printed text. */
+interface PrintedColon {
+  /** The width of its line before it, or null where it starts its line. */
+  readonly column: number | null
+  /** Whether a tab that is no indentation stands before it on its line. */
+  readonly holdsTab: boolean
+  /** The least column that it can stand in, whatever the width of a tab. */
+  readonly leastColumn: number
+}
+
+/**
+ * The colons of the events of a printed timeline, in their order, which is that
+ * of the colons of the text that it was printed from.
+ */
+function readPrintedColons(
+  printed: string,
+  {
+    tabWidth,
+    useTabs,
+  }: { readonly tabWidth: number; readonly useTabs: boolean },
+): PrintedColon[] {
+  const source = createSource(printed, parse(printed))
+  const body = source.root.body
+  if (body.type !== "TimelineDiagram") {
+    throw new Error(
+      "prettier-plugin-mmd: a timeline printed as another diagram",
+    )
+  }
+  const found: PrintedColon[] = []
+  /** The line that the loop stands on, measured up to `offset`. */
+  let line = { start: -1, offset: 0, width: 0, least: 0, holdsTab: false }
+  for (const statement of body.body) {
+    if (
+      statement.type !== "TimelinePeriodStatement" &&
+      statement.type !== "TimelineEventStatement"
+    ) {
+      continue
+    }
+    for (const event of statement.events) {
+      const colon = findColonBefore(source, event)
+      if (colon === undefined) continue
+      // A line break inside a directive ends a printed line, though not a
+      // line of the source.
+      const lineStart = Math.max(
+        lineStartOf(source, colon.range[0]),
+        printed.lastIndexOf("\n", colon.range[0]) + 1,
+      )
+      if (line.start !== lineStart) {
+        let offset = lineStart
+        // The tabs that start a line are its indentation, of a known width.
+        if (useTabs) {
+          while (printed[offset] === "\t") offset++
+        }
+        const width = (offset - lineStart) * tabWidth
+        line = {
+          start: lineStart,
+          offset,
+          width,
+          least: width,
+          holdsTab: false,
+        }
+      }
+      const passed = printed.slice(line.offset, colon.range[0])
+      const width = util.getStringWidth(passed)
+      const tabs = passed.split("\t").length - 1
+      line.holdsTab ||= tabs > 0
+      line.offset = colon.range[0]
+      line.width += width
+      // `getStringWidth` gives a tab no width, and a tab takes one at least.
+      line.least += width + tabs
+      found.push({
+        column:
+          skipBlanksBack(source, colon.range[0]) <= lineStart
+            ? null
+            : line.width,
+        holdsTab: line.holdsTab,
+        leastColumn: line.least,
+      })
+    }
+  }
+  return found
 }
 
 /**
  * The edits without those of a line up to the last colon of it that is lined
- * up, and the colons of that stretch.
+ * up, and the colons of that stretch. `unaligned` is the text that
+ * `unalignedSpacing` prints, where a line may be lined up.
  */
-function keepAlignedLines(
+export function keepAlignedLines(
   source: Source,
-  edits: ReadonlyMap<number, readonly TextEdit[]>,
-  colons: readonly TimelineColon[],
+  { edits, colons }: TimelineReading,
+  unaligned: string | null,
+  options: { readonly tabWidth: number; readonly useTabs: boolean },
 ): TimelineSpacing {
-  const aligned = findAlignedColons(colons)
+  const printed =
+    unaligned === null ? null : readPrintedColons(unaligned, options)
+  if (printed !== null && printed.length !== colons.length) {
+    throw new Error("prettier-plugin-mmd: a timeline printed with other colons")
+  }
+  /** The statements whose first colon has a tab before it. */
+  const tabbed = new Set<number>()
+  const measured = colons.map((colon, index): TimelineColon => {
+    const found = printed?.[index]
+    if (found?.holdsTab === true && colon.anchor === null)
+      tabbed.add(colon.statement)
+    // The indentation under a colon holds the tabs written before it.
+    const unmeasured =
+      found !== undefined &&
+      found.column !== null &&
+      (found.holdsTab || (colon.anchor !== null && tabbed.has(colon.statement)))
+    return {
+      ...colon,
+      column: found?.column ?? null,
+      unmeasured,
+      leastColumn: found?.leastColumn ?? 0,
+    }
+  })
+  const aligned = findAlignedColons(measured)
   /** The stretch that stays of each line, by where its text starts. */
   const stretches = new Map<number, number>()
   /** Where the text of each line with a colon starts. */
   const textStarts = new Map<number, number>()
-  for (const { offset, textStart, lineStart, anchor } of colons) {
+  for (const { offset, textStart, lineStart, anchor } of measured) {
     textStarts.set(lineStart, textStart)
     if (!aligned.has(offset)) continue
     stretches.set(textStart, offset)
@@ -233,7 +314,7 @@ function keepAlignedLines(
   }
   const keptColons = new Set<number>()
   const keptSeparators = new Set<number>()
-  for (const { offset, textStart } of colons) {
+  for (const { offset, textStart } of measured) {
     const last = stretches.get(textStart) ?? -1
     if (offset <= last) keptColons.add(offset)
     if (offset < last) keptSeparators.add(offset)
@@ -242,24 +323,16 @@ function keepAlignedLines(
   for (const [start, own] of edits) {
     left.set(
       start,
-      own.filter(({ range: [from, to] }) => {
-        const textStart = textStarts.get(lineStartOf(source, from))
-        if (textStart === undefined || from < textStart) return true
+      own.filter(({ range: [, to] }) => {
+        // The line of the end of the edit: the whitespace before an event
+        // that moves to the line of its colon reaches to the text of a line.
+        const textStart = textStarts.get(lineStartOf(source, to))
+        if (textStart === undefined || to < textStart) return true
         return to > (stretches.get(textStart) ?? -1)
       }),
     )
   }
   return { edits: left, keptColons, keptSeparators }
-}
-
-/** The first colon of a period, under which its later lines stand. */
-interface Anchor {
-  readonly column: number
-  /** Whether a tab stands before it. */
-  readonly hasTab: boolean
-  readonly colon: number
-  /** Where the text of its line starts. */
-  readonly textStart: number
 }
 
 /** The `:` of an event, before the directives that stand between them. */

@@ -3767,10 +3767,11 @@ whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 [fixture: whitespace-between-tokens/callback-name-comment-line-kept] [fixture:
 whitespace-between-tokens/swimlane-callback-name-comment-line-kept]
 
-The arguments have no whitespace at their ends or before a `,`, and one space
-after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
-mermaid.js splits the arguments at the `,` outside quotes and trims each part,
-and calls the function with the same arguments (see
+The arguments have no whitespace, and no line break, at their ends or before a
+`,`, and one space after it: `click A call f(  "x" ,y )` is printed
+`click A call f("x", y)`, since mermaid.js splits the arguments at the `,`
+outside quotes and trims each part, and calls the function with the same
+arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 An empty part keeps the space after the `,` before it, except at the end of the
 arguments: `click A call f(x,,y)` is printed `click A call f(x, , y)`, and
@@ -3824,6 +3825,26 @@ prints the call `f(\n);` as `f();`, and gives the line of a closing bracket the
 level of the line that opens it.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
+
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
+to the empty parentheses before a second `call` that holds the arguments:
+`click A call f( )call (a)` is printed `click A call f()call (a)`. A comment
+line between them stands one level deeper than the statement, with `)call` below
+it at the level of the statement.
+
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-touch]
+[fixture:
+whitespace-between-tokens/swimlane-second-call-blank-parentheses-touch]
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-comment-line]
+[fixture:
+whitespace-between-tokens/swimlane-second-call-blank-parentheses-comment-line]
+[fixture:
+whitespace-between-tokens/second-call-blank-parentheses-directive-line]
+[fixture:
+whitespace-between-tokens/swimlane-second-call-blank-parentheses-directive-line]
+[fixture: whitespace-between-tokens/callback-blank-parentheses-directive-line]
+[fixture:
+whitespace-between-tokens/swimlane-callback-blank-parentheses-directive-line]
 
 A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
 [Line separators](./sequence.md#line-separators) keeps it.
@@ -5012,37 +5033,70 @@ multi-line-statements/click-comment-after-id-and-href] [fixture:
 multi-line-statements/click-comment-after-keyword] [fixture:
 multi-line-statements/click-line-rule-after-id-kept]
 
-A line break inside a string, or between the `(` and the `)` of a call with
-arguments, is part of that value (a comment or a directive there included),
-which is printed as written, and no later line of the statement is indented.
-Indenting a later line inside a string would change what a click does: in every
-version that counts, the link of `click C "x`, a line break, and `y"` goes to
-`xy`, and with four spaces before `y"` to `x`, four spaces, and `y` (see
+A line break inside a string is part of the string, which is printed as written,
+and no later line of the statement is indented. Indenting a later line inside a
+string would change what a click does: in every version that counts, the link of
+`click C "x`, a line break, and `y"` goes to `xy`, and with four spaces before
+`y"` to `x`, four spaces, and `y` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A line inside the quotes of an argument of a call written over lines changes the
-argument in the same way in every version that counts: the function gets the
-whitespace of the line with the argument, so
+A line break at the start or the end of an argument of a call is joined with the
+whitespace there, and a line break inside an argument stays: the function gets
+the whitespace of the line with the argument, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps that line as
 written, as Prettier keeps the text inside a template literal of JavaScript. A
-comment line or a `)` alone on a later line changes no argument (see
-[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)),
-and neither does the indentation of a line of the arguments outside the quotes:
-the function gets the same arguments. Those lines, the line of the `)` among
-them, stay as written. mermaid.js removes a comment line among the arguments
-with its indentation. The formatter keeps a comment line as written: in
-`click A call f(a`, a line break, `%% c`, a line break, and `) "t"`, the comment
-line and `) "t"` stay where they were written. The other gaps of such a
-statement follow the ordinary rules: `click   A "/u" "x` and `y"` on the next
-line is printed `click A "/u" "x` and `y"`, as the statement on one line would
-be. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
-for spaces and tabs after `click` and between successive values, as Prettier
-prints `return  x;` as `return x;` and the CSS declaration `margin: 1px    2px;`
-as `margin: 1px 2px;`.
+comment or directive line between two arguments, or beside a parenthesis, stands
+one level deeper than the statement, and a `)` that starts a line after it
+stands at the level of the statement, as rule 1 gives for a line that closes a
+bracket; mermaid.js removes a comment line with its indentation. So
+`click A call f(a`, a line break, `%% c`, a line break, and `) "t"` keeps its
+three lines, the comment line one level deeper and `) "t"` at the level of the
+statement. Arguments with a comment or a directive inside an argument, or beside
+other text on its line, are printed as written, and no later line of them is
+indented. Arguments that stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same),
+as where the line rule would ignore another `;` of the joined line, still have a
+comment or directive line between two arguments, and the line after it, one
+level deeper. The other gaps of such a statement follow the ordinary rules:
+`click   A "/u" "x` and `y"` on the next line is printed `click A "/u" "x` and
+`y"`, as the statement on one line would be.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space for
+spaces and tabs after `click` and between successive values, as Prettier prints
+`return  x;` as `return x;` and the CSS declaration `margin: 1px    2px;` as
+`margin: 1px 2px;`. A statement whose arguments hold `direction` and a value on
+a later line is printed as written whole (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 
 [fixture: multi-line-statements/click-string-over-lines-collapsed] [fixture:
 multi-line-statements/click-callback-args-over-lines-collapsed] [fixture:
 multi-line-statements/click-callback-args-comment-line-collapsed] [fixture:
-multi-line-statements/click-string-over-lines-directive-inside]
+whitespace-between-tokens/second-call-arguments-comment-lines] [fixture:
+whitespace-between-tokens/swimlane-second-call-arguments-comment-lines]
+[fixture: whitespace-between-tokens/callback-arguments-comment-line-separators]
+[fixture:
+whitespace-between-tokens/callback-arguments-directive-line-separators]
+[fixture: multi-line-statements/click-string-over-lines-directive-inside]
+[fixture: whitespace-between-tokens/callback-arguments-over-lines] [fixture:
+whitespace-between-tokens/swimlane-callback-arguments-over-lines] [fixture:
+whitespace-between-tokens/callback-arguments-comment-lines] [fixture:
+whitespace-between-tokens/swimlane-callback-arguments-comment-lines] [fixture:
+whitespace-between-tokens/callback-arguments-comment-inside-kept] [fixture:
+whitespace-between-tokens/callback-arguments-comment-after-unsplit-comma-kept]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-comment-inside-kept]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-comment-after-unsplit-comma-kept]
+[fixture:
+whitespace-between-tokens/callback-arguments-over-lines-line-rule-kept]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-over-lines-line-rule-kept]
+[fixture:
+whitespace-between-tokens/callback-arguments-directive-line-before-closing]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-directive-line-before-closing]
+[fixture:
+whitespace-between-tokens/callback-arguments-directive-line-line-rule-kept]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-directive-line-line-rule-kept]
 
 A directive, a `;`, a comment line, or an empty line beside it is treated as for
 a statement on one line.
@@ -5141,19 +5195,17 @@ flowchart LR
 
 ### Data blocks
 
-Keep each `@{ ... }` attached to its vertex, without formatting its YAML or
-changing its keys and values. The body of a block is one text that mermaid.js
-reads as YAML, so the whitespace beside the marks inside it is not decided by
-the rules of [How the printed form is decided](./printed-form.md): the colon of
-a key stays as written (`A@{ shape : circle }` keeps the space before its colon;
-see
+Keep each `@{ ... }` attached to its vertex, without changing its keys and
+values. The body of a block is one text that mermaid.js reads as YAML (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
-Three things change: the ends of a block on one line, the margin of an eligible
+Four things change: the whitespace around an entry that YAML reads as no part of
+its key or its value, the ends of a block on one line, the margin of an eligible
 multiline block, and a block on one line whose line is too long, which prints on
 several lines. Only whitespace, line breaks and the `,` between entries change.
 
-A `label` stays as written, with the whitespace at its ends and inside it. A
-label that wraps is drawn with the spaces that it holds, so a label with two
+A `label` keeps the whitespace that YAML reads as a part of it: inside the
+quotes of a quoted one, its ends included, and between the words of a plain one.
+A label that wraps is drawn with the spaces that it holds, so a label with two
 spaces between two words, with spaces at its start, or with spaces at its end is
 drawn differently from the same label with one space between its words and none
 at its ends, in every version that counts and reads a data block, in a flowchart
@@ -5167,6 +5219,63 @@ data-blocks/label-trailing-run-kept] [fixture: data-blocks/label-tabs-kept]
 data-blocks/label-middle-run-kept-swimlane] [fixture:
 data-blocks/label-trailing-run-kept-swimlane] [fixture:
 data-blocks/label-tabs-kept-swimlane]
+
+Each entry of a block that is read entry by entry prints as `key: value`: no
+space before its colon, one between the colon and a value, one before a comment,
+and, on one line, none before the `,` and one after it. No space or tab ends a
+line, also after a comment. The keys, the values and the text of the comments
+stay as written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives these marks this whitespace, as Prettier prints the YAML
+`{ shape : circle  , label: A }` as `{ shape: circle, label: A }` and
+`label : Alpha    # d` as `label: Alpha # d`.
+
+[fixture: data-blocks/entry-spacing-one-line] [fixture:
+data-blocks/entry-spacing-lines]
+
+An entry is read where its key is a plain or a quoted scalar and its value is a
+quoted scalar that ends on its line, or a plain scalar that starts with none of
+the characters that YAML gives a meaning (`&`, `*`, `!`, `|`, `>`, `%`, `@`, a
+backquote, `{`, `[`, and `-`, `?` or `:` before whitespace) and holds no `:`
+before whitespace or at its end. Whitespace follows the colon, or the colon ends
+the entry; on one line, a quoted key may also touch its value, as in
+`{"type":"queue"}`, where YAML reads the key and the value, while in
+`shape:rect` it reads one key, `shape:rect`.
+
+A block of one line is read where every entry is read so and has a value, no
+`[`, `]`, `{`, `}` or comment stands in it outside the quotes, and it holds no
+`%%`, which may start a directive, also not inside the quotes. Otherwise only
+its ends change.
+
+[fixture: data-blocks/entry-spacing-unread-kept] [fixture:
+data-blocks/entry-spacing-valueless-entry-kept] [fixture:
+data-blocks/entry-spacing-tag-value-kept] [fixture:
+data-blocks/one-line-directive-padded]
+
+The lines of a block of several lines are read where the block moves (see
+below), no line holds an odd number of `"`, and each line that holds text is
+such an entry, whose value may be empty, or a comment. A colon in a comment ends
+no key, so a line such as `label # note  : x` is neither. A line of only spaces
+and tabs then becomes empty. Otherwise every line keeps its text: a line of a
+literal or folded scalar, of a text in quotes or a collection over several
+lines, or of a list can be a part of a value, and a line with `%%` may hold a
+directive. At `tabWidth: 0` a block of several lines does not move, so its lines
+stay.
+
+[fixture: data-blocks/entry-spacing-scalar-lines-kept] [fixture:
+data-blocks/entry-spacing-list-lines-kept] [fixture:
+data-blocks/entry-spacing-quoted-lines-kept] [fixture:
+data-blocks/entry-spacing-quoted-key-line] [fixture:
+data-blocks/entry-spacing-colon-in-comment-kept] [fixture:
+data-blocks/entry-spacing-zero-width-kept]
+
+Before mermaid.js reads the YAML of a block, it writes each line break between a
+`"` and the next one, with the whitespace after it, as `<br/>`, also where YAML
+reads those `"` as a part of a plain scalar or of a comment. A line with an odd
+number of `"` leaves such a pair open over a line break, so every line of its
+block keeps its text.
+
+[fixture: data-blocks/entry-spacing-quotes-across-lines-kept] [fixture:
+data-blocks/entry-spacing-blanks-in-quotes-kept]
 
 A block on one line is printed with one space inside each end:
 `A@{shape: circle}` and `A@{   shape: circle   }` become `A@{ shape: circle }`.
@@ -5217,9 +5326,11 @@ The block stays as written
 
 - when it touches another block, with nothing or only directives between them,
   as in `}@{`: mermaid.js joins the text of two blocks that touch, so a space
-  inside one end changes the text of both;
+  inside one end changes the text of both. An empty `@{}` adds nothing to that
+  text, so `A@{label: Alpha}@{}` is padded;
 
-  [fixture: data-blocks/one-line-touching-blocks-kept]
+[fixture: data-blocks/one-line-touching-blocks-kept] [fixture:
+data-blocks/one-line-touching-empty-block-padded]
 
 - when its text, without its directives, starts at the first column with `---`
   or `...` followed by a space, a tab, or the end, or with `%`. mermaid.js reads
@@ -5291,9 +5402,9 @@ mermaid.js reads the text of a block on one line as a YAML flow mapping, whose
 entries a `,` separates, and the text of a block of several lines as a block
 mapping, whose entries stand on lines of their own (the sources above). Both
 read the same where every entry is a key and a value that the two readings read
-alike, which the conditions below ensure. The entries print as written, without
-the spaces and tabs at their ends; a line break or `,` between entries stays
-where changing it is rejected by some of the versions that count (see
+alike, which the conditions below ensure. Each entry prints as `key: value`, as
+above; a line break or `,` between entries stays where changing it is rejected
+by some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The block splits only if
 
@@ -5343,14 +5454,11 @@ The block splits only if
 
   [fixture: data-blocks/long-one-entry-kept]
 
-- every entry is a key and a value separated by a colon and whitespace, the
-  value being a quoted scalar that ends the entry or a plain scalar. A plain
-  scalar starts with none of the characters YAML gives a meaning (`&`, `*`, `!`,
-  `|`, `>`, `%`, `@`, a backquote, and `-`, `?` or `:` before whitespace), and
-  holds no `:` before whitespace or at its end, since a block mapping reads
-  those differently from a flow mapping. An entry without a value (`pos` in
-  `{ pos, h: 60 }`, which some of the versions that count reject on a line of
-  its own; see
+- every entry is read as above and has a value. A plain scalar that starts with
+  a character that YAML gives a meaning, or holds a `:` before whitespace or at
+  its end, is read differently by a block mapping than by a flow mapping. An
+  entry without a value (`pos` in `{ pos, h: 60 }`, which some of the versions
+  that count reject on a line of its own; see
   [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
   an empty entry (after a trailing `,`), a value that is an anchor or an alias,
   and an entry such as `pos:t` are none of these;
@@ -5358,7 +5466,16 @@ The block splits only if
   [fixture: data-blocks/long-entry-without-value-kept] [fixture:
   data-blocks/long-trailing-comma-kept] [fixture:
   data-blocks/long-indicator-value-kept] [fixture:
-  data-blocks/long-colon-without-space-kept]
+  data-blocks/long-colon-without-space-kept] [fixture:
+  data-blocks/long-quoted-keys-split]
+
+- no entry holds an odd number of `"`: the line break after it would stand
+  between that `"` and the next one, where mermaid.js writes `<br/>` (see
+  above). An escaped `\"` counts, and so does a `"` in a scalar in `'`;
+
+  [fixture: data-blocks/long-odd-quotes-kept] [fixture:
+  data-blocks/long-odd-escaped-quotes-kept] [fixture:
+  data-blocks/long-paired-quotes-split]
 
 - no `[`, `]`, `{` or `}` stands outside the quotes, and no comment (a `#` at
   the start or after whitespace): a flow collection in a value reads as one
@@ -5438,28 +5555,37 @@ data-blocks/closing-after-blank-line]
 Move a block only when all these conditions hold; otherwise keep its columns as
 written:
 
-- A line break immediately follows `@{`. Mermaid counts the first line's columns
-  from the opener and later lines from the source margin: indenting `label: x`
-  after an opening line `A@{ shape: rect` makes accepted YAML fail.
+- A line break follows `@{`, after spaces and tabs at most. Mermaid counts the
+  first line's columns from the opener and later lines from the source margin:
+  indenting `label: x` after an opening line `A@{ shape: rect` makes accepted
+  YAML fail.
 
   [fixture: data-blocks/inline-opening-kept]
 
-  Whitespace between the opener and the newline also keeps the block written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no spaces or
+tabs at the end of a line, so those after the opener go.
 
-  [fixture: data-blocks/opening-padding-kept]
+[fixture: data-blocks/opening-padding-trimmed] [fixture:
+data-blocks/opening-tab-trimmed]
 
 - Each body line's leading whitespace consists only of ASCII spaces. Mermaid
   rejects tab-indented YAML in flowchart and kanban, and the movement counts
-  spaces.
+  spaces. A sequence diagram reads the one line of its block after tabs too, and
+  there the tabs become spaces (see
+  [Multi-line values](./sequence.md#multi-line-values)).
 
   [test: data blocks: JSON leading tab kept]
 
-- The block contains no `%%{`: directives retain their authored text and
-  columns. A directive whose lines after the first start with `*` is the
-  exception: the spaces at the start of those lines change, as
+- The block holds no directive that spans lines, and no line of it holds only
+  directives, or only directives and the `}`. A move would change the text of a
+  directive that spans lines. A directive whose lines after the first start with
+  `*` is the exception: the spaces at the start of those lines change, as
   [Directives](#directives) says.
 
-  [fixture: data-blocks/directive-inside-kept]
+[fixture: data-blocks/directive-on-a-value-line-moved] [fixture:
+data-blocks/directive-inside-kept] [fixture:
+data-blocks/directive-before-closer-kept] [fixture:
+data-blocks/directive-over-lines-kept]
 
 - If the shallowest text starts at column zero, no such line starts with `---`,
   `...`, or `%`. Moving a document marker or YAML directive away from column
@@ -5487,11 +5613,13 @@ written:
 
   [fixture: data-blocks/zero-width-kept]
 
-- Neither a block line nor its opening line belongs to a line kept in full,
-  including one protected by the semicolon line rule. Moving part of that line
-  would violate its preservation.
+- No line after the line of the `@{` belongs to a line kept in full, including
+  one protected by the semicolon line rule. Moving part of such a line would
+  violate its preservation. The line of the `@{` does not move with the lines of
+  the block, so it may be such a line.
 
-  [fixture: data-blocks/kept-body-line] [fixture: data-blocks/kept-opening-line]
+[fixture: data-blocks/kept-body-line] [fixture:
+data-blocks/kept-opening-line-body-moved]
 
 - The printer sets the column of the line that the `{` of the block stands on:
   the first line of the statement, a later line that starts between two units of
@@ -5510,20 +5638,22 @@ written:
   data-blocks/two-blocks-closing-after-text] [fixture:
   data-blocks/second-block-after-keep-text-kept]
 
-- The block touches no other block, with nothing or only directives between
-  them, as in `}@{`: mermaid.js reads the text of two blocks that touch as one,
-  whose columns a move would split. A block of one line in a statement with a
-  block of several lines is padded unless it touches it, with the one space
-  inside braces that hold names with their values that
+- The block touches no other block that holds a text, with nothing or only
+  directives between them, as in `}@{`: mermaid.js reads the text of two blocks
+  that touch as one, whose columns a move would split. An empty `@{}` adds
+  nothing to that text. A block of one line in a statement with a block of
+  several lines is padded unless it touches it, with the one space inside braces
+  that hold names with their values that
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces
   and tabs.
 
-  [fixture: data-blocks/touching-multiline-blocks-kept] [fixture:
-  data-blocks/adjacent-single-line-after-kept] [fixture:
-  data-blocks/adjacent-single-line-before-kept] [fixture:
-  data-blocks/separate-single-line-block-moved] [fixture:
-  data-blocks/separate-one-line-next-to-multiline-padded] [fixture:
-  data-blocks/edge-adjacent-single-line-kept]
+[fixture: data-blocks/touching-multiline-blocks-kept] [fixture:
+data-blocks/adjacent-single-line-after-kept] [fixture:
+data-blocks/adjacent-single-line-before-kept] [fixture:
+data-blocks/touching-empty-block-moved] [fixture:
+data-blocks/separate-single-line-block-moved] [fixture:
+data-blocks/separate-one-line-next-to-multiline-padded] [fixture:
+data-blocks/edge-adjacent-single-line-kept]
 
 With `useTabs`, a statement that holds a data block (`@{ … }`) of several lines
 is printed as written, the indentation of its first line included, a form
@@ -6536,7 +6666,11 @@ it goes on the line of the directive (see
 `A`, `%%{x`, `B`, and `C` give the nodes `A` and `C`. Any other argument, as in
 `%%{init: {}`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, as mermaid.js reads it.
+to the end of the text, as mermaid.js reads it. A directive that a U+2028 or a
+U+2029 cuts is an exception: the whitespace before it and at the end of its line
+is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/compat-unclosed-directive-joins-next-line] [fixture:
 directives/unclosed-after-statement-on-same-line] [fixture:
@@ -8089,12 +8223,10 @@ diagram or the input would be rejected:
   [fixture: arrow-spacing/arrow-length-kept] [fixture:
   direction/header-keyword-kept]
 
-- the content of directives and, apart from the uniform indentation and the ends
-  of a block on one line in [Data blocks](#data-blocks), of `@{ ... }` blocks,
-  which the parser does not read;
+- the content of directives and, apart from what [Data blocks](#data-blocks)
+  changes, of `@{ ... }` blocks, which the parser does not read;
 
-  [fixture: whitespace-between-tokens/compat-unknown-shape-data-block-kept]
-  [fixture: whitespace-between-tokens/data-block-kept] [fixture:
+  [fixture: data-blocks/entry-spacing-unread-kept] [fixture:
   directives/content-kept]
 
 - the lines of strings written over several lines, and of Markdown strings,
