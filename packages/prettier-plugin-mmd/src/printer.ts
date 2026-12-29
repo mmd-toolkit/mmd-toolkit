@@ -140,10 +140,12 @@ export const mermaidPrinter: Printer<MermaidAst> = {
           ? layout
           : print("keptOpenYaml")
       // The size is that of the text as it was given, not as it was rewritten
-      // for a layout (docs/compatibility.md, The default size limit).
-      return formattingExceedsSizeLimit(options.originalText, () =>
-        removeQuoteMarks(formattedText(chosen), quoteMarks),
-      )
+      // for a layout (docs/compatibility.md, The default size limit), so only
+      // the document of the text is measured, not the child of a layout.
+      return path.parent === null &&
+        formattingExceedsSizeLimit(options.originalText, () =>
+          removeQuoteMarks(formattedText(chosen), quoteMarks),
+        )
         ? utils.replaceEndOfLine(options.originalText)
         : chosen
     }

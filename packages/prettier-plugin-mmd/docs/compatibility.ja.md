@@ -24560,7 +24560,9 @@ mermaid.js は図の代わりに `Maximum text size in diagram exceeded`
 frontmatter を含めて、全体を書いたまま残します。
 
 [fixture: flowchart/indentation/default-size-at-limit-after-formatting]
-[fixture: flowchart/indentation/default-size-over-after-formatting] [fixture:
+[fixture: flowchart/indentation/default-size-over-after-formatting]
+[fixture: flowchart/indentation/default-size-frontmatter-kept-with-the-diagram]
+[fixture:
 flowchart/indentation/default-size-at-limit-as-written] [fixture:
 pie/indentation/default-size-after-kept-prefix] [fixture:
 railroad/calls/default-size-written-calls-kept]
@@ -24569,6 +24571,8 @@ railroad/calls/default-size-written-calls-kept]
 先頭の空白を数えません。
 閉じていない directive は、引数の後の空白も含みます。
 `%%` だけの行はコメント行ではないので、数えます。
+整形した文章の最後の改行も数えます。
+Markdown のコードブロックでも、中身は改行で終わるので、同じです。
 
 [fixture: flowchart/indentation/default-size-frontmatter-not-counted] [fixture:
 flowchart/indentation/default-size-directives-not-counted] [fixture:
@@ -24577,8 +24581,10 @@ flowchart/indentation/default-size-comment-lines-not-counted] [fixture:
 flowchart/indentation/default-size-leading-blank-lines-not-counted] [fixture:
 flowchart/indentation/default-size-unclosed-directive-not-counted] [fixture:
 flowchart/indentation/default-size-bare-comment-mark-counted]
+[test: counts the last line break of a code block against the default size limit]
 
-与えられた時点で 50000 単位より長い文章は整形します。
+与えられた時点で 50000 単位より長い文章は、
+agentflow と eventmodeling を除いて整形します。
 mermaid.js がその図を描くのは、上限を上げたサイトだけです。
 
 [fixture: flowchart/indentation/default-size-over-as-written]

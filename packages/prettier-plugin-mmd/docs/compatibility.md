@@ -24617,6 +24617,7 @@ once formatted, the whole text is kept as written, the frontmatter included.
 
 [fixture: flowchart/indentation/default-size-at-limit-after-formatting]
 [fixture: flowchart/indentation/default-size-over-after-formatting] [fixture:
+flowchart/indentation/default-size-frontmatter-kept-with-the-diagram] [fixture:
 flowchart/indentation/default-size-at-limit-as-written] [fixture:
 pie/indentation/default-size-after-kept-prefix] [fixture:
 railroad/calls/default-size-written-calls-kept]
@@ -24624,7 +24625,9 @@ railroad/calls/default-size-written-calls-kept]
 The length is counted without the frontmatter and the blank lines after it, the
 directives, the comment lines, and the whitespace at the start. An unclosed
 directive also takes the whitespace after its argument. A line that holds `%%`
-and nothing else is no comment line, and it is counted.
+and nothing else is no comment line, and it is counted. So is the line break at
+the end of the formatted text, also in a code block of Markdown, whose content
+ends with one.
 
 [fixture: flowchart/indentation/default-size-frontmatter-not-counted] [fixture:
 flowchart/indentation/default-size-directives-not-counted] [fixture:
@@ -24632,10 +24635,12 @@ flowchart/indentation/default-size-moved-directive-not-counted] [fixture:
 flowchart/indentation/default-size-comment-lines-not-counted] [fixture:
 flowchart/indentation/default-size-leading-blank-lines-not-counted] [fixture:
 flowchart/indentation/default-size-unclosed-directive-not-counted] [fixture:
-flowchart/indentation/default-size-bare-comment-mark-counted]
+flowchart/indentation/default-size-bare-comment-mark-counted] [test: counts the
+last line break of a code block against the default size limit]
 
-A text that is longer than 50000 units as it is given is formatted: mermaid.js
-draws it only on a site that raises the limit.
+A text that is longer than 50000 units as it is given is formatted, except in
+agentflow and eventmodeling: mermaid.js draws it only on a site that raises the
+limit.
 
 [fixture: flowchart/indentation/default-size-over-as-written]
 
