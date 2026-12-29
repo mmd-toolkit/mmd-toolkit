@@ -35,16 +35,18 @@ import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
+import { findCutDirectiveGapRespellings } from "./text-runs.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
-  findTokenStartingAt,
   findTokensBetween,
+  findTokenStartingAt,
   findTriviaAt,
   findTriviaBetween,
+  indexOutsideDirectives,
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
@@ -291,9 +293,20 @@ function numberFormOf(
   node: Node,
   key: string,
   text: string,
+  next: string,
 ): string | undefined {
   if (node.type === "WardleyCoordinates") {
     return numberWithoutLeadingZeros(text)
+  }
+  // The counts of an ABNF repeat lose the zeros at their start, and a lower
+  // bound of zero is left out where the `*` follows it: without it, a directive
+  // between the two would stand before the repeat (docs/railroad.md, Repeats).
+  if (node.type === "RailroadRepeatExpression") {
+    return numberWithoutLeadingZeros(text)
+  }
+  if (node.type === "RailroadRepeatRange") {
+    const count = numberWithoutLeadingZeros(text)
+    return key === "minimum" && count === "0" && next === "*" ? "" : count
   }
   if (numberFields[node.type]?.includes(key) !== true) return undefined
   if (node.type === "TreemapLeaf" && !isUnsigned(text)) return undefined
@@ -301,7 +314,7 @@ function numberFormOf(
 }
 
 /** The characters in a string that another reading of it could use. */
-const quoteSensitive = "'\"\\\n\r\u2028\u2029`&#<"
+const quoteSensitive = "'\"\n\r\u2028\u2029`&#<"
 
 interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
@@ -326,6 +339,28 @@ function doubleQuoted(text: string): string | undefined {
   return [...content].some((character) => quoteSensitive.includes(character))
     ? undefined
     : `"${content}"`
+}
+
+/**
+ * The spaces and tabs at the end of the line that opens a hidden `---` block,
+ * which are left out (docs/compatibility.md, Spaces and tabs after a hidden
+ * form). A line break inside a directive does not end that line.
+ */
+function findHiddenOpeningRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const forms: Range[] = []
+  collectRanges(source.root, (name) => name.endsWith("IgnoredText"), forms)
+  for (const [start, end] of forms) {
+    if (!source.text.startsWith("---", start)) continue
+    const offset = indexOutsideDirectives(source, "\n", start)
+    if (offset >= end) continue
+    const lineEnd = source.text[offset - 1] === "\r" ? offset - 1 : offset
+    let blanks = lineEnd
+    while (isSpaceOrTab(source.text[blanks - 1])) blanks--
+    if (blanks < lineEnd) found.set(blanks, { end: lineEnd, text: "" })
+  }
 }
 
 /** The fields of the statements of a Wardley map that hold a name. */
@@ -440,7 +475,8 @@ function collectNumbers(
         collectNumbers(source, item, found)
       } else {
         const text = source.text.slice(...item.range)
-        const printed = numberFormOf(node, key, text)
+        const next = source.text.charAt(item.range[1])
+        const printed = numberFormOf(node, key, text, next)
         if (printed !== undefined && printed !== text) {
           found.set(item.range[0], { end: item.range[1], text: printed })
         }
@@ -467,6 +503,53 @@ function addRadiusForm(
   if (printed === undefined || printed === value) return
   const end = style.range[0] + text.trimEnd().length
   found.set(end - value.length, { end, text: printed })
+}
+
+/** The closer that answers each opener of a shape of a kanban board. */
+const kanbanClosers = {
+  "(": ")",
+  "((": "))",
+  "[": "]",
+  "{{": "}}",
+  ")": "(",
+  "))": "((",
+  "(-": "-)",
+  "-)": "(-",
+} as const
+
+/**
+ * The closer of a shape of a kanban board that does not match its opener is the
+ * matching one, as the examples of the pinned mermaid.js write shapes. It stays
+ * after `(-` and a text without quotes, since the text takes the `-` of the
+ * matching closer, and where the id takes the dash of the opener, as in
+ * `F-)bang(-` (docs/kanban.md, Shapes).
+ */
+function findCloserRespellings(
+  source: Source,
+  node: Node,
+  found: Map<number, Respelling>,
+): void {
+  if (node.type === "KanbanShape") {
+    const { opener, closer, label, range } = node
+    // `-)` and `(-` pair too, though the id of a card takes the first dash.
+    const pairsWithIdDash =
+      opener === ")" && closer === "(-" && source.text[range[0] - 1] === "-"
+    const matching = kanbanClosers[opener]
+    const takesDash =
+      opener === "(-" && (label.kind === "text" || found.has(label.range[0]))
+    if (closer !== matching && !takesDash && !pairsWithIdDash) {
+      const start = range[1] - closer.length
+      found.set(start, { end: range[1], text: matching })
+    }
+    return
+  }
+  for (const key of visitorKeys[node.type]) {
+    const value = (node as unknown as Record<string, unknown>)[key]
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (child !== null && child !== undefined)
+        findCloserRespellings(source, child as Node, found)
+    }
+  }
 }
 
 /**
@@ -677,6 +760,7 @@ export function respellingsOf(source: Source): SourceRespellings {
   if (found === undefined) {
     const map = new Map<number, Respelling>()
     findTokenRespellings(source, map)
+    findHiddenOpeningRespellings(source, map)
     findDirectionStatementRespellings(source, map)
     if (source.root.diagramType === "er") {
       findRelationshipRespellings(source, map)
@@ -693,6 +777,10 @@ export function respellingsOf(source: Source): SourceRespellings {
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.
     findQuoteFormRespellings(source, map)
+    // The closer after `(-` depends on whether the text keeps its quotes.
+    if (source.root.diagramType === "kanban") {
+      findCloserRespellings(source, source.root, map)
+    }
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)
@@ -700,6 +788,8 @@ export function respellingsOf(source: Source): SourceRespellings {
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
     findGanttListRespellings(source, map)
+    findCutDirectiveGapRespellings(source, map)
+    findArchitectureMarkerRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)
@@ -822,6 +912,36 @@ function findDirectionStatementRespellings(
       token = findStructuralToken(source, token.range[1])
     if (token !== undefined && token.range[1] <= statement.range[1])
       found.set(token.range[0], { end: token.range[1], text: "TB" })
+  }
+}
+
+/**
+ * Records `<` for the marker at the start of an architecture edge and `>` for
+ * the one at its end, however each is written: mermaid.js reads only whether a
+ * marker is there (docs/architecture.md, Arrow lines).
+ */
+function findArchitectureMarkerRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "ArchitectureDiagram") return
+  for (const statement of body.body) {
+    if (statement.type !== "ArchitectureEdgeStatement") continue
+    let pastLine = false
+    for (const { type, range } of findTokensBetween(
+      source,
+      ...statement.arrow.range,
+    )) {
+      // The title and the hidden forms of the arrow are `RawText`; only its
+      // own marks are `Punctuator`s.
+      if (type !== "Punctuator") continue
+      const written = source.text.slice(...range)
+      if (written.startsWith("-")) pastLine = true
+      if (written !== "<" && written !== ">") continue
+      const text = pastLine ? ">" : "<"
+      if (written !== text) found.set(range[0], { end: range[1], text })
+    }
   }
 }
 

@@ -217,6 +217,39 @@ const kept: readonly Case[] = [
     compared: { styles: [{ target: "A", styles: { fill: "a, b" } }] },
   },
   {
+    name: "a color inside a string that goes on over two styles",
+    type: "block",
+    before: vertex(['--x:"a', '#ABC b"']),
+    after: vertex(['--x:"a', '#abc b"']),
+    compared: vertex(['--x:"a', '#abc b"']),
+  },
+  {
+    name: "a color inside a string whose quotes are entities",
+    type: "block",
+    before: vertex([
+      "--x: \ufb02\u00b0\u00b034\u00b6\u00dfa #ABC b\ufb02\u00b0\u00b034\u00b6\u00df",
+    ]),
+    after: vertex([
+      "--x: \ufb02\u00b0\u00b034\u00b6\u00dfa #abc b\ufb02\u00b0\u00b034\u00b6\u00df",
+    ]),
+    compared: vertex([
+      "--x: \ufb02\u00b0\u00b034\u00b6\u00dfa #abc b\ufb02\u00b0\u00b034\u00b6\u00df",
+    ]),
+  },
+  {
+    name: "a color inside a comment whose marks are named entities",
+    type: "block",
+    before: vertex([
+      "--x: \ufb02\u00b0sol\u00b6\u00df\ufb02\u00b0ast\u00b6\u00df #ABC */",
+    ]),
+    after: vertex([
+      "--x: \ufb02\u00b0sol\u00b6\u00df\ufb02\u00b0ast\u00b6\u00df #abc */",
+    ]),
+    compared: vertex([
+      "--x: \ufb02\u00b0sol\u00b6\u00df\ufb02\u00b0ast\u00b6\u00df #abc */",
+    ]),
+  },
+  {
     name: "a color of a key that holds no style",
     type: "quadrantChart",
     before: { points: [{ text: "#ABC", color: "#FF3300" }] },

@@ -451,8 +451,7 @@ escapes, empty values, HTML/entities and native-looking text, except that a run
 of spaces and tabs inside an item is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same))
 and a string between `'` is printed between `"`, unless its text holds a `'`, a
-`"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<`
-(see
+`"`, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -672,7 +671,7 @@ colon as line-value text. A run of spaces and tabs inside an `accDescr:` or
 `accTitle:` value is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but a tab that stands alone in an `accTitle:` value stays, since the tooltip
-shows it, except before a directive that a U+2028 or a U+2029 cuts.
+shows it.
 
 [fixture: cynefin/accessibility-lines/acc-title-single-tab-kept]
 
@@ -767,32 +766,34 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there. A block
-description's line breaks form part of its value in mermaid.js. The spaces and
-tabs at the end of the last line of text are dropped where the closer stands on
-a line of its own and printed as one space where the closer follows on that same
-line. Directives and shared removed comment regions keep their complete source.
-A directive that touches both braces of an empty block stays touching them. That
-is the form that rule 1 gives a comment alone in braces, as Prettier prints
-`x = {  /*c*/  };` as `x = {/*c*/};` (see
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written where the block keeps its braces and
+something other than whitespace follows it before the `}`. Elsewhere it prints
+it as it prints spaces and tabs there. A block description's line breaks form
+part of its value in mermaid.js. The spaces and tabs at the end of the last line
+of text are dropped where the closer stands on a line of its own and printed as
+one space where the closer follows on that same line. Directives and shared
+removed comment regions keep their complete source. A directive that touches
+both braces of an empty block stays touching them. That is the form that rule 1
+gives a comment alone in braces, as Prettier prints `x = {  /*c*/  };` as
+`x = {/*c*/};` (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
@@ -878,14 +879,16 @@ cynefin-beta
 
 Print every CynefinIgnoredText once from its source span at its AST owner:
 retained prefix, body, domain-name suffix, item prefix/suffix, transition named
-gap or common suffix. Its value omits common removals. Opening lines align with
-their containing body; interiors and closers keep their columns.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: the line
-that opens a hidden form stands at the level of the lines around it, as every
-line inside a block does, whatever it holds, and its later lines keep their
-columns, as Prettier keeps the later lines of a block comment as written where
-they do not all, the line of the closing mark included, start with `*` (in a
-block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+gap or common suffix. Its value omits common removals. The spaces and tabs at
+the end of the line that opens a hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Opening lines align with their containing body; interiors and closers keep their
+columns. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both:
+the line that opens a hidden form stands at the level of the lines around it, as
+every line inside a block does, whatever it holds, and its later lines keep
+their columns, as Prettier keeps the later lines of a block comment as written
+where they do not all, the line of the closing mark included, start with `*` (in
+a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
 whose lines all start with `*` is the exception: its lines move as
 [Directives](./flowchart.md#directives) says. Item-leading forms and the
 following label align at item depth after retained LF. Keep whole matches, later
@@ -1310,7 +1313,10 @@ text; comments follow [Comments](#comments). Decide by owner: trimming every
 physical line can change values or cause rejection. The spaces and tabs at the
 end of a line inside a multiline quoted item stay as written. A directive whose
 lines after the first start with `*` is the exception: the spaces at the start
-of those lines change, as [Directives](./flowchart.md#directives) says.
+of those lines change, as [Directives](./flowchart.md#directives) says. The line
+that opens a hidden `---` block is the other: the spaces and tabs at its end are
+removed (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 

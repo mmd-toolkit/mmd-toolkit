@@ -83,7 +83,7 @@ Output
 ([header/abnf-hidden-output.mmd](../tests/fixtures/railroad/header/abnf-hidden-output.mmd)):
 
 ```mmd
-railroad-abnf-beta%%{!heading}%%
+railroad-abnf-beta %%{!heading}%%
   r = "x";
 ```
 
@@ -93,7 +93,7 @@ Output
 ([header/peg-hidden-spare-output.mmd](../tests/fixtures/railroad/header/peg-hidden-spare-output.mmd)):
 
 ```mmd
-railroad-peg-beta%%{!heading}%%
+railroad-peg-beta %%{!heading}%%
   r <- "x";
 ```
 
@@ -629,20 +629,25 @@ railroad-peg-beta
 
 ### Repeats
 
-ABNF retains every count and star as written, including leading zeroes, exact
-counts, omitted lower or upper bounds, zero, optional bounds and large integers.
-Compact only the ordinary gap between a complete repeat and its primary. The
-count modifies the one primary beside it, so
+ABNF retains every repeat and its star, including exact counts, also of zero,
+omitted lower or upper bounds, optional bounds and large integers. Compact only
+the ordinary gap between a complete repeat and its primary. The count modifies
+the one primary beside it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
 between them for spaces and tabs, as Prettier prints `i ++` as `i++`. Do not
-fill omitted bounds or replace the repeat with an optional group. A repeat with
-no lower bound (`*"large"`) is printed as written, as
+fill omitted bounds or replace the repeat with an optional group. A count is
+printed without zeros at its start (`002*004` is `2*4`, `03` is `3`), and a
+lower bound of zero is left out (`0*"large"` is `*"large"`) unless a directive
+or a `;` stands between it and the `*`, as
 [rule 3](./printed-form.md#3-a-spelling) gives: the examples write one repeat
-with no lower bound (`*( "." label )`) and none with a lower bound of `0`. A
-lower bound of `0` (`0*"large"`) and the zeros at the start of a count
-(`002*004`, `03`) are printed as written.
+with no lower bound (`*( "." label )`), none with a lower bound of `0`, and no
+count with a zero at its start. Each pair draws the same.
 
-[fixture: railroad/repeats/abnf-large]
+[fixture: railroad/repeats/abnf-large] [fixture:
+railroad/repeats/abnf-zero-before-directive-kept] [fixture:
+railroad/repeats/abnf-zero-after-element-before-directive-kept] [fixture:
+railroad/repeats/abnf-zero-before-multiline-directive-kept] [fixture:
+railroad/repeats/abnf-zero-before-semicolon-kept]
 
 [fixture: railroad/repeats/abnf-spellings]
 
@@ -791,8 +796,8 @@ railroad/ebnf-enclosing-string-hidden]
 [fixture: railroad/quotes/ir-string-runs-collapsed]
 
 IR, EBNF and PEG allow both quote forms and backslash escapes, and a string
-between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
-backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+between `'` is printed between `"`, unless its text holds a `'`, a `"`, a line
+break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read; ABNF allows double quotes only and treats
 backslash as ordinary text. mermaid.js draws another figure when an ABNF
@@ -1329,7 +1334,7 @@ spaces and tabs inside the value of an `accDescr` or of an `accTitle` is printed
 as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but for a tab that stands alone in an `accTitle`, which stays, since the tooltip
-shows it, except before a directive that a U+2028 or a U+2029 cuts.
+shows it.
 
 [fixture: railroad/accessibility-lines/acc-title-single-tab-kept]
 
@@ -1493,33 +1498,34 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there. Rule 1 keeps the
-line breaks between the lines of text.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. The spaces and tabs at the
-end of the last line of text are dropped where the closer stands on a line of
-its own and printed as one space where the closer follows on that same line. A
-separate `}` aligns with the line that holds the `{`.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written where the block keeps its braces and
+something other than whitespace follows it before the `}`. Elsewhere it prints
+it as it prints spaces and tabs there. Rule 1 keeps the line breaks between the
+lines of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the empty lines among the lines of text, as it does for the statements of a
+block: a run of them is one empty line, and none stands at the start or at the
+end of the block, as Prettier prints the statements of a function body. The
+spaces and tabs at the end of the last line of text are dropped where the closer
+stands on a line of its own and printed as one space where the closer follows on
+that same line. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -2066,7 +2072,10 @@ railroad-peg-beta
 
 ### Hidden forms
 
-Print each RailroadIgnoredText once, from its whole range at its AST owner.
+Print each RailroadIgnoredText once, from its whole range at its AST owner. The
+spaces and tabs at the end of the line that opens a hidden `---` block are left
+out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Preserve rule gaps, all call and list-member gaps, groups, postfixes,
 exceptions, repeat-primary gaps and predicate operands. Body openers may indent;
 interiors and closers keep their columns. Do not YAML/JSON-format native forms
@@ -2520,7 +2529,7 @@ a `;`, then shorten these lines in the same order.
 [fixture: railroad/semicolons/ir-call-after-shortened-description] [fixture:
 railroad/semicolons/ir-kept-rule-before-printed-rules] [fixture:
 railroad/description-blocks/block-trailing-semicolon] [fixture:
-railroad/semicolons/block-ignored-semicolon-line-kept] [fixture:
+railroad/semicolons/block-ignored-semicolon-line-converted] [fixture:
 railroad/semicolons/word-line-text-runs-collapsed] [fixture:
 railroad/semicolons/text-runs-collapsed-on-a-line-with-hash] [fixture:
 railroad/semicolons/rules-with-respelled-quotes-spaced] [fixture:

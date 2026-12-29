@@ -601,7 +601,7 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 結合しない場合は、
 後続の構造部分と独立した注釈類を関係文の内側に 1 段字下げします。
 関係文を続ける空白の連続は LF より前から始まる必要があるため、
-各隙間の最初の行の末尾を保ちます。
+各隙間の最初の行の末尾の空白とタブは、空白 1 つで印字します。
 複数行のディレクティブ全体と名前の内部も保ちます。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
@@ -615,6 +615,7 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: relationship-spacing/comment-continuation-with-multiline-names]
 [fixture: relationship-spacing/directive-continuation-four-spaces]
 [fixture: relationship-spacing/multiline-directive-line-tail]
+[fixture: relationship-spacing/tab-at-the-line-end-before-a-comment-line]
 [fixture: requirement/relationship-spacing/directive-star-interior-moved]
 
 改行をつなぐと対象にする版の一部で図が変わる場合と、
@@ -2061,7 +2062,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -2327,8 +2330,11 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 行の唯一の `;` の後ろにディレクティブが続く場合は、
 その `;` を消してディレクティブを残します。
 mermaid.js は、その `;` のない行を読むからです。
-`;` に接するディレクティブは、スタイルに接したままにします。
-`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
+`;` に接するディレクティブは、スタイルの後で行を終えることになり、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`fill:#f00;%%{x}%%` は `fill: #f00 %%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -2434,9 +2440,9 @@ style の文脈の改行の後で続きます。
 値の中の空白は、1 行に書いたときと同じ規則に従います。
 詳しくは[フィールド](#フィールド)と、
 [アクセシビリティの文](#アクセシビリティの文)を参照してください。
-各隙間の最初の改行の前の空白は保ちます。
-関係の `-` の後で、そのような改行の前にある空白は必要です。
-それがない `a -`、改行、`satisfies -> b` は、対象にする版のどれもが拒否します。
+各隙間の最初の改行の前の空白とタブは、空白 1 つで印字します。
+mermaid.js が改行を空白として読むのは、空白の後だけだからです。
+`a -`、改行、`satisfies -> b` は、対象にする版のどれもが拒否します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -2825,18 +2831,15 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 拒否されます
 ([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
 
-[fixture: directives/after-relationship-to-title]
-[fixture: directives/after-class-shorthand-to-title]
-[fixture: directives/after-field-value-title]
 [fixture: directives/after-id-value-title]
 [fixture: directives/after-type-value-title]
 [fixture: directives/after-docref-value-title]
 [fixture: directives/comment-line-after-relationship-to-title]
-[fixture: directives/after-relationship-to-title-at-end]
 [fixture: directives/after-title-with-trailing-space]
-[fixture: directives/after-title-directive-and-trailing-space]
 
-`title` の行のディレクティブの前に空白がある場合と、
+印字した文章で `title` の行のディレクティブの前に空白がある場合（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照。そこで空白 1 つが付く場合を含みます）と、
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
 字下げは `title` と一緒には読まれないので、
 ほかのディレクティブの行と同じく字下げします。
@@ -2875,6 +2878,11 @@ directives/after-title-empty-line-and-directive-comment-line]
 [fixture: directives/after-class-statement-with-title]
 [fixture: directives/after-class-definition-value-title]
 [fixture: directives/after-style-value-title]
+[fixture: directives/after-relationship-to-title]
+[fixture: directives/after-class-shorthand-to-title]
+[fixture: directives/after-field-value-title]
+[fixture: directives/after-relationship-to-title-at-end]
+[fixture: directives/after-title-directive-and-trailing-space]
 
 文の 2 つの単位の間のディレクティブは、その場に残し、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
@@ -2895,12 +2903,12 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 そのため、同じ行の前に文字があれば後ろに空白を置きます (`:::` の後は除きます)。
 後ろに単位が続けば前に空白を置きます (`,` と `:::` の前は除きます)。
 `requirement "%%{x}%%r%%{y}%%" {` は `requirement %%{x}%% r %%{y}%% {`
-と印字し、行末の `id: "1%%{x}%%"` は `id: 1%%{x}%%` と印字します。
+と印字し、行末の `id: "1%%{x}%%"` は `id: 1 %%{x}%%` と印字します。
 そのような端で接するディレクティブは、
 その端に空白がある場合は間に 1 つ空白を置き、ない場合は接したままにします。
 引用符のないテキストを整形した形と同じです。
 関係の左の `"a%%{x}%%%%{y}%%"` は `a %%{x}%% %%{y}%%` と印字し、
-右の同じ名前は `a%%{x}%%%%{y}%%` と印字します。
+右の同じ名前は `a %%{x}%%%%{y}%%` と印字します。
 
 [fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
 [fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
@@ -2974,6 +2982,10 @@ mermaid.js はどちらの形も同じテキストとして読みます。
 その後ろのテキストはディレクティブの行に乗ります。
 それがなければ、引数はテキストの終わりまで続き、
 ディレクティブはテキストの残りを取り込みます。
+U+2028 か U+2029 が切るディレクティブは例外で、
+その前の空白と行末の空白は
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+のとおりに印字します。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]

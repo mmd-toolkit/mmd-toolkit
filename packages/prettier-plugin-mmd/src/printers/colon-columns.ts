@@ -8,6 +8,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import { lineStartOf } from "./kept-lines.ts"
 import { significantIndentationWidth } from "./lines.ts"
 import { replaceInAtoms } from "./layout.ts"
+import type { TextEdit } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findTokensBetween,
@@ -39,8 +40,14 @@ interface Task {
  */
 export interface ColonRow<Statement> {
   readonly task: Statement
+  /** The width of the name as printed. */
   readonly nameWidth: number
+  /**
+   * The column of the colon as written, which says whether sections share a
+   * column, and the width of the blanks before it.
+   */
   readonly column: number
+  readonly padding: number
   readonly padded: boolean
   /** Whether the name holds a tab, whose width is up to the editor. */
   readonly holdsTab: boolean
@@ -50,6 +57,22 @@ export interface ColonRow<Statement> {
    * mermaid.js reads over several lines: its colon stays where it is.
    */
   readonly staysAsWritten: boolean
+}
+
+/** What differs between the diagram types in which tasks share a column. */
+export interface TaskRules {
+  /**
+   * Whether the diagram reads the text of a name, from `from` to `nameEnd`, as
+   * something else once whitespace follows it.
+   */
+  readonly isNoName: (from: number, nameEnd: number) => boolean
+  /**
+   * Whether a task with a directive before it on its line, or at the end of its
+   * name, is one of the tasks of its section.
+   */
+  readonly countsDirectives: boolean
+  /** A name as printed, where the diagram changes it. */
+  readonly printed?: (name: string) => string
 }
 
 /**
@@ -154,7 +177,7 @@ export function isPadded<Statement>(
 function isSingleSpaced<Statement>(
   section: readonly ColonRow<Statement>[],
 ): boolean {
-  return section.every((row) => row.column - row.nameWidth === 1)
+  return section.every((row) => row.padding === 1)
 }
 
 /** The width of the longest name of a section. */
@@ -188,17 +211,20 @@ function withoutUnalignableSections<Statement>(
 }
 
 /**
- * Whether a task starts its line once the diagram is printed. A statement before
- * it on its line, with the directives and the comments around it, is printed on
- * a line of its own, unless the line is one whose statements stay together (see
- * `findGanttKeptLines`). With no statement before it, a comment or a directive
- * that stands before it on the line stays on its line.
+ * The width of what is printed before a task on its line, or null where the
+ * task does not start its printed line. A statement before it on its line, with
+ * the directives and the comments around it, is printed on a line of its own,
+ * unless the line is one whose statements stay together (see
+ * `findGanttKeptLines`). With no statement before it, a directive that stands
+ * before it on the line stays on its line, with one space after it where
+ * whitespace follows it: its width is counted where `countsDirectives` says so.
  */
-function startsItsPrintedLine(
+function widthBeforeOnPrintedLine(
   source: Source,
   offset: number,
   kept: KeptLines,
-): boolean {
+  countsDirectives: boolean,
+): number | null {
   const lineStart = lineStartOf(source, offset)
   const before = findTokensBetween(source, lineStart, offset).filter((token) =>
     isStructural(source, token),
@@ -206,14 +232,22 @@ function startsItsPrintedLine(
   if (before.length > 0) {
     // A directive between the statement before it and the task moves to the
     // line of the task, which then starts with it.
-    return (
-      !kept.joined.has(lineStart) &&
+    return !kept.joined.has(lineStart) &&
       !findTriviaBetween(source, before.at(-1)!.range[1], offset).some(
         (item) => item.type === "Directive",
       )
-    )
+      ? 0
+      : null
   }
-  return findTriviaBetween(source, lineStart, offset).length === 0
+  let width = 0
+  for (const item of findTriviaBetween(source, lineStart, offset)) {
+    const text = source.text.slice(...item.range)
+    if (!countsDirectives || item.type !== "Directive" || text.includes("\n"))
+      return null
+    width += util.getStringWidth(text)
+    if (isSpaceOrTab(source.text[item.range[1]])) width++
+  }
+  return width
 }
 
 /**
@@ -239,13 +273,17 @@ function printedName(
   ).split("\n")
 }
 
+/** The last line of a name with its text as `printed` prints it. */
+function respellName(line: string, printed: (name: string) => string): string {
+  const text = line.trimStart()
+  return line.slice(0, line.length - text.length) + printed(text)
+}
+
 /**
  * The row of a task whose line the printer may align, or null. `indentWidth` is
- * the width of the indentation that the first line of the task gets,
- * `isNoName` says whether the diagram reads the text of the name, from `from`
- * to `nameEnd`, as something else once whitespace follows it, and `lineOf` is
- * the line that the block prints for the task where no colon is moved, or
- * undefined where the task does not start a line of the block.
+ * the width of the indentation that the first line of the task gets, and
+ * `lineOf` is the line that the block prints for the task where no colon is
+ * moved, or undefined where the task does not start a line of the block.
  */
 export function readColonRow<Statement extends Task>(
   source: Source,
@@ -254,7 +292,7 @@ export function readColonRow<Statement extends Task>(
   stays: KeptLines,
   indentWidth: number,
   options: ParserOptions<MermaidAst>,
-  isNoName: (from: number, nameEnd: number) => boolean,
+  { isNoName, countsDirectives, printed }: TaskRules,
   lineOf: (task: Statement) => Doc | undefined,
 ): ColonRow<Statement> | null {
   // A task whose name does not stand at the start of its printed line is left,
@@ -263,23 +301,25 @@ export function readColonRow<Statement extends Task>(
   // data): the rule reads the whitespace after a `:` that follows `style` or
   // `classDef`, a name holds no `:`, so a `:` before the colon of the task can
   // only come from a statement before it on the line.
-  if (
-    kept.verbatim.has(lineStartOf(source, task.range[0])) ||
-    !startsItsPrintedLine(source, task.range[0], kept)
+  if (kept.verbatim.has(lineStartOf(source, task.range[0]))) return null
+  const widthBefore = widthBeforeOnPrintedLine(
+    source,
+    task.range[0],
+    kept,
+    countsDirectives,
   )
-    return null
+  if (widthBefore === null) return null
   const [from, colon] = task.description.range
   // A directive that touches the colon ends the description before it.
   if (source.text[colon] !== ":") return null
   let nameEnd = colon
   while (nameEnd > from && isSpaceOrTab(source.text[nameEnd - 1])) nameEnd--
-  // The whitespace beside a directive stays as it is (docs/gantt.md,
-  // Directives).
   if (
     nameEnd === from ||
-    findTriviaBetween(source, from, nameEnd).some(
-      (item) => item.range[1] === nameEnd,
-    )
+    (!countsDirectives &&
+      findTriviaBetween(source, from, nameEnd).some(
+        (item) => item.range[1] === nameEnd,
+      ))
   )
     return null
   if (isNoName(from, nameEnd)) return null
@@ -288,20 +328,25 @@ export function readColonRow<Statement extends Task>(
   const padding = source.text.slice(nameEnd, colon)
   const name = printedName(source, from, nameEnd, indentWidth, options.tabWidth)
   // The colon stands after the last line of the name.
-  const nameWidth = util.getStringWidth(name[name.length - 1]) - indentWidth
+  const written = name[name.length - 1]
+  const lastLine =
+    printed === undefined ? written : respellName(written, printed)
+  const nameWidth = widthBefore + util.getStringWidth(lastLine) - indentWidth
   const staysAsWritten = stays.verbatim.has(lineStartOf(source, task.range[0]))
   return {
     task,
     nameWidth,
-    column: nameWidth + padding.length,
+    column:
+      widthBefore + util.getStringWidth(written) - indentWidth + padding.length,
+    padding: padding.length,
     padded: padding !== "" && padding !== " ",
-    holdsTab: name.some((line) => line.includes("\t")),
+    holdsTab: name.some((line) => (printed?.(line) ?? line).includes("\t")),
     // The line that the block prints, with whatever it puts after the data,
     // from the colon on.
     widthFromColon: widthFromColonOfLine(
       printedLine,
       name.length,
-      name[name.length - 1],
+      lastLine,
       options,
     ),
     staysAsWritten,
@@ -343,12 +388,19 @@ export function alignColon<Statement extends Task>(
   atoms: Atom[],
   colonSpaces: ReadonlyMap<Statement, number>,
 ): void {
+  replaceInAtoms(source, atoms, colonEdits(source, task, colonSpaces))
+}
+
+/** The edit that `alignColon` makes, for a caller that has more of them. */
+export function colonEdits<Statement extends Task>(
+  source: Source,
+  task: Statement,
+  colonSpaces: ReadonlyMap<Statement, number>,
+): TextEdit[] {
   const spaces = colonSpaces.get(task)
-  if (spaces === undefined) return
+  if (spaces === undefined) return []
   const [from, colon] = task.description.range
   let nameEnd = colon
   while (nameEnd > from && isSpaceOrTab(source.text[nameEnd - 1])) nameEnd--
-  replaceInAtoms(source, atoms, [
-    { range: [nameEnd, colon], replacement: " ".repeat(spaces) },
-  ])
+  return [{ range: [nameEnd, colon], replacement: " ".repeat(spaces) }]
 }

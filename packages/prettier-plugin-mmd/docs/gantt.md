@@ -499,7 +499,7 @@ the next line, which the printer prints as written, is on its own where the
 colon of that task is not in the column of the group: the printer moves the
 colons of the other tasks and leaves that one, so the colons of the section are
 in more than one column, and a second formatting would find it on its own. A
-task that stays as written for another reason, such as a name that ends with a
+task that stays as written for another reason, such as a colon that touches a
 directive, is left out of the tasks of its section, as above, and does not take
 the section out of the group.
 
@@ -568,20 +568,24 @@ task-data/colon-column-task-directive-over-lines-touching-aligned] [fixture:
 task-data/colon-column-task-directive-over-lines-padded-aligned] [fixture:
 task-data/colon-touching-task-directive-over-lines-spaced]
 
-A task keeps the whitespace before its colon as written, and is not one of the
-tasks that the others are aligned with, so its padding does not decide their
-column, and a name that touches its colon gets no space, where its name ends
-with a directive, and where a directive stands before it with no statement
-between. Its colon and its data are printed as those of any other task:
+A task with a directive before it on the same line, with no statement between,
+and a task whose name ends with a directive are tasks of their section like any
+other: the directive stays in its place, and its width is part of that of the
+name, since the colons are lined up in the text, as above. So
 `%%{init: {}}%% A task:a2,after a1,2d` is printed
-`%%{init: {}}%% A task: a2, after a1, 2d`. A task is left as written whole, its
-data too, where the printer prints its line as written (see
-[Statements one per line](#statements-one-per-line) and the data of whitespace
-only below), and where a statement stands before it on a line that stays
-together, since that line stays as it is. A statement before it on any other
-line is printed on a line of its own, with the directives around it, so the task
-then starts its line. Where the task does not start its line, its name does not
-start the line, so its colon would not line up with the others, and the
+`%%{init: {}}%% A task : a2, after a1, 2d`. A colon that touches a directive
+stays touching it, as the whitespace beside a directive stays as written
+(`b%%{init: {}}%%:1d` is printed `b%%{init: {}}%%: 1d`): such a task is not one
+of the tasks that the others are aligned with. Neither is a task with a
+directive before it that holds a line break, whose colon then stays as written.
+
+A task is left as written whole, its data too, where the printer prints its line
+as written (see [Statements one per line](#statements-one-per-line) and the data
+of whitespace only below), and where a statement stands before it on a line that
+stays together, since that line stays as it is. A statement before it on any
+other line is printed on a line of its own, with the directives around it, so
+the task then starts its line. Where the task does not start its line, its name
+does not start the line, so its colon would not line up with the others, and the
 whitespace before its colon could lie where the line rule of mermaid.js reads
 it: the rule reads the whitespace after a `:` that follows `style` or
 `classDef`, a name holds no `:`, and so a `:` before the colon of the task can
@@ -590,10 +594,11 @@ only come from a statement before it (see
 
 [fixture: task-data/colon-column-line-as-written-kept] [fixture:
 task-data/colon-column-task-after-statement-kept] [fixture:
-task-data/colon-column-name-ending-with-directive-kept] [fixture:
+task-data/colon-column-name-ending-with-directive] [fixture:
+task-data/colon-column-directive-before-counted] [fixture:
 task-data/colon-touching-name-line-as-written-kept] [fixture:
 task-data/colon-touching-task-after-statement-kept] [fixture:
-task-data/colon-touching-task-after-directive-kept] [fixture:
+task-data/colon-touching-task-after-directive] [fixture:
 task-data/colon-touching-name-ending-with-directive-kept]
 
 A task named by a word that starts a statement once whitespace follows it keeps
@@ -609,7 +614,8 @@ directives in the name taken out, as mermaid.js reads it
 (`ti%%{init: {}}%%tle:T` is the task `title`; see
 [Keywords and what follows them](../../spec/docs/diagrams/gantt.md#the-statement-context)).
 
-[fixture: task-data/colon-touching-keyword-name-kept] [fixture:
+[fixture: task-data/colon-column-keyword-and-directive] [fixture:
+task-data/colon-touching-keyword-name-kept] [fixture:
 task-data/colon-touching-keyword-name-with-directive-kept]
 
 Nothing else on the line keeps a task from being aligned: a `;` in the name or
@@ -951,7 +957,10 @@ of the text; the value of `todayMarker` ends at a `;`, and the value of
 [fixture: settings/hash-semicolon-percent-in-values]
 
 The one whitespace character that separates the keyword from its value is one
-space, whatever it was written, a tab or a line feed.
+space, whatever it was written, a tab or a line feed. The whitespace in an axis
+format before a directive that a U+2028 or a U+2029 cuts is one space too, and
+the whitespace at the end of its line is left out (see
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
 
 [fixture: settings/one-space-after-keyword] [fixture:
 settings/value-on-next-line]
@@ -1554,10 +1563,13 @@ spaces, and `b`, and `click t1 call a  %%{x}%%()` calls the function named `a`
 and two spaces, where `click t1 call a %%{x}%%()` calls the function named `a`
 and one space (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The arguments have no whitespace at their ends or before a `,`, and one space
-after it: `f( 1,2 )` is printed `f(1, 2)`, since mermaid.js splits the arguments
-at the `,` outside quotes and trims each part, and calls the function with the
-same arguments (see
+Where a line break stands between the name and the `(`, as after a comment line,
+the lines from the name to the `(` stay as written: whitespace at the start of a
+line there is part of the name, which indenting the line would change. The
+arguments have no whitespace at their ends or before a `,`, and one space after
+it: `f( 1,2 )` is printed `f(1, 2)`, since mermaid.js splits the arguments at
+the `,` outside quotes and trims each part, and calls the function with the same
+arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 Prettier prints a comma with no whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
@@ -1575,7 +1587,8 @@ run of whitespace inside an argument without quotes stays for the same reason:
 `click A call f(a b)` gives it one space between them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: click-statements/call-name-kept-arguments-spaced] [fixture:
+[fixture: click-statements/call-name-comment-line-kept] [fixture:
+click-statements/call-name-kept-arguments-spaced] [fixture:
 click-statements/call-name-middle-run-kept] [fixture:
 click-statements/call-name-and-argument-tabs-kept] [fixture:
 click-statements/call-name-runs-around-directive-kept] [fixture:
@@ -1595,10 +1608,12 @@ The string of a link is printed as written.
 
 [fixture: click-statements/href-string-kept]
 
-A string or an argument list written over lines is printed as written (see
-[Multi-line values](#multi-line-values)). A line break inside a link string
-stays because mermaid.js records it in the URL in the Db; joining the lines
-changes the link.
+A string written over lines is printed as written, and so is an argument that
+holds a line break (see [Multi-line values](#multi-line-values)). A line break
+at the start or the end of an argument is joined with the whitespace there:
+`call f(1,`, a line break, and `2)` is printed `call f(1, 2)`. A line break
+inside a link string stays because mermaid.js records it in the URL in the Db;
+joining the lines changes the link.
 
 [corpus fixture: gantt/gram-click-href-line-feed-inside]
 
@@ -2021,10 +2036,12 @@ T
 
 ### Multi-line values
 
-The arguments and the name of a call and the string of a link are kept as
-written, with the line breaks and the whitespace inside, since they are part of
-the value. Description-body lines instead align one step inside the line that
-holds the `{` under [Accessibility statements](#accessibility-statements).
+The name of a call, an argument, and the string of a link are kept as written,
+with the line breaks and the whitespace inside, since they are part of the
+value; a line break at the start or the end of an argument is no part of it and
+is joined (see [Click statements](#click-statements)). Description-body lines
+instead align one step inside the line that holds the `{` under
+[Accessibility statements](#accessibility-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. The spaces and tabs at
@@ -2034,7 +2051,8 @@ which also says where they stay).
 
 [fixture: multi-line-values/call-arguments-kept] [fixture:
 multi-line-values/call-name-kept] [fixture: multi-line-values/href-string-kept]
-[fixture: multi-line-values/description-block-lines-kept] [fixture:
+[fixture: multi-line-values/call-arguments-over-lines-joined] [fixture:
+multi-line-values/description-block-lines-kept] [fixture:
 multi-line-values/description-line-trailing-spaces-kept]
 
 A comment line inside such a string is part of the string.
@@ -2047,7 +2065,7 @@ Input
 ```mmd
 gantt
 a : id1, 1d
-click id1 call f(1,
+click id1 call f(1
   2)
 ```
 
@@ -2057,7 +2075,7 @@ Output
 ```mmd
 gantt
   a : id1, 1d
-  click id1 call f(1,
+  click id1 call f(1
   2)
 ```
 
@@ -2105,25 +2123,26 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
-`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
-same holds where directives stand among that whitespace and text stands on the
-line of the `{`. The block stays as written, though, after another `;` with only
-whitespace and directives between them. Where the block does not stay as written
-and no directive follows the `;`, one space stands before the `}` where
-whitespace stood on either side of the `;`. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
-it prints it as it prints spaces and tabs there. At the end of a line of text
-other than the last, a no-break space and a U+3000 change the accessible text,
-so they stay as written.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed; the same holds where directives stand
+among that whitespace and text stands on the line of the `{`. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them. Where the block does not stay as written and no directive follows the `;`,
+one space stands before the `}` where whitespace stood on either side of the
+`;`. The formatter keeps other whitespace at the end of a line of text, such as
+a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: gantt runs before an ignored semicolon that text
 follows] [test: accessibility blocks: gantt runs before an ignored semicolon in
@@ -2181,7 +2200,8 @@ for spaces and tabs inside parentheses, as Prettier prints `f( )` as `f();`, so
 `f(    )` is printed `f()`, and mermaid.js reads it as the same call. A
 directive between them touches both parentheses, as under
 [Directives](#directives). The same holds for the parentheses with a line break
-between them, while a comment line there stays on its own line. Prettier joins
+between them, and a comment line there stands one level deeper than the
+statement, with the `)` below it at the level of the statement. Prettier joins
 the empty parentheses in `f(\n)` into `f()`, while a `//` comment inside the
 parentheses keeps its line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these forms.
@@ -2196,10 +2216,21 @@ A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
 [test: U+2028 between the parentheses of a blank Gantt callback] [test: U+2029
 between the parentheses of a blank Gantt callback]
 
-Arguments with a comment line or a directive among them are printed as written
-through the `)`.
+A comment line, or a directive on a line of its own, between two arguments or
+beside a parenthesis of a call stands one level deeper than the statement, and a
+`)` that starts a line after it stands at the level of the statement. Arguments
+with a comment or a directive inside an argument, or beside other text on its
+line, are printed as written through the `)`. Arguments over lines where the
+line rule would ignore another `;` of the joined line stay as written too.
+Arguments that stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
+still have a comment or directive line between two arguments, and the line after
+it, one level deeper.
 
-[fixture: click-statements/callback-args-comment-line-kept]
+[fixture: click-statements/callback-args-comment-line-indented] [fixture:
+click-statements/call-arguments-comment-lines] [fixture:
+click-statements/call-arguments-over-lines] [fixture:
+click-statements/call-arguments-over-lines-line-rule-kept]
 
 A description block with text over lines has its braces on lines of their own:
 `accDescr {   a` and `b   }` are printed `accDescr {`, `a`, `b`, and `}` on four
@@ -2507,7 +2538,11 @@ line breaks included, so the text after it goes on the line of the directive
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, and the directive then takes the rest of the text.
+to the end of the text, and the directive then takes the rest of the text. A
+directive that a U+2028 or a U+2029 cuts is an exception: the whitespace before
+it and at the end of its line is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
 directives/unclosed-after-statement-kept] [fixture:
@@ -2686,24 +2721,40 @@ keyword] [test: U+2029 inside a title] [test: U+2028 between the items of a
 list] [test: U+2028 between weekday and its day] [test: U+2028 after the colon
 of accTitle] [test: U+2028 between a click id and its part]
 
-At the end of a title, a date format, or an axis format, U+2028 and U+2029 are
-characters of the text and no spaces or tabs: the spaces after one are left out
-with the other spaces and tabs at the end of the text, and the spaces before it
-stay. Removing spaces and tabs after a final U+2028 or U+2029 leaves the drawing
-unchanged under
+At the end of a title or an axis format, U+2028 and U+2029 are characters of the
+text and no spaces or tabs: the spaces after one are left out with the other
+spaces and tabs at the end of the text, and the spaces before it stay. Removing
+spaces and tabs after a final U+2028 or U+2029 leaves the drawing unchanged
+under
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those spaces
 and tabs at the line end. A U+2028 at the end of the `title` or the axis format
 of a Gantt chart stays as written: replacing it with a space, or leaving it out,
 changes the drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A single space before U+2028 or U+2029 at the end of a title stays because
-removing it changes the drawing; in a date format, that space stays as written;
-in an axis format, it stays because removing it changes the drawing.
+A single space before U+2028 or U+2029 at the end of a title or an axis format
+stays because removing it changes the drawing.
+
+A U+2028 or U+2029 at the end of a date format whose line ends there is left out
+with the spaces and tabs around it: the chart is drawn the same without it, and
+a reader does not see it, so
+[the line reads better without it](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+A directive that ends the line stays, one space after the date format. Where a
+comment or another statement follows it on the line, and in a date format of
+`D`, which is read otherwise with whitespace after it, it stays. It also stays
+where nothing but blanks and directives is written for the date format, since
+mermaid.js would read the next line as the date format without it.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:
-Gantt: a U+2028 at the end of the axis format]
+Gantt: a U+2028 at the end of the axis format] [test: Gantt: U+2028 alone as the
+date format] [test: Gantt: U+2028 alone as the date format before a task] [test:
+Gantt: a directive and U+2028 alone as the date format] [test: Gantt: U+2028
+before a directive that ends the date format] [test: Gantt: U+2028 before two
+directives that end the date format] [test: Gantt: U+2028 after a directive that
+ends the date format] [test: Gantt: a U+2028 at the end of the date format D]
+[test: Gantt: U+2028 after a directive that touches the date format] [test:
+Gantt: U+2028 between two directives after the date format]
 
 mermaid.js reads a comment line that starts with `%` up to the next line feed,
 so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`

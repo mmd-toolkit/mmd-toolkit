@@ -581,9 +581,9 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "T%%{x}%%%%{y}%%  ",
     printed: {
       langium: "T %%{x}%%%%{y}%%",
-      quadrant: "T%%{x}%%%%{y}%%",
+      quadrant: "T %%{x}%%%%{y}%%",
       gantt: "T %%{x}%%%%{y}%%",
-      venn: "T%%{x}%%%%{y}%%",
+      venn: "T %%{x}%%%%{y}%%",
       c4: "T %%{x}%%%%{y}%%",
     },
   },
@@ -1042,7 +1042,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     'pie\ntitle T%%{x\n"a": 1\n',
-    'pie\n  title T%%{x\n"a": 1\n',
+    'pie\n  title T %%{x\n"a": 1\n',
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1392,7 +1392,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "cynefin-beta\ntitle T%%{x\n",
-    "cynefin-beta\n  title T%%{x\n",
+    "cynefin-beta\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1462,7 +1462,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     'treemap-beta\ntitle T%%{x\n"A": 1\n',
-    'treemap\ntitle T%%{x\n"A": 1\n',
+    'treemap\ntitle T %%{x\n"A": 1\n',
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1602,7 +1602,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "treeView-beta\ntitle T%%{x\nroot\n",
-    "treeView-beta\n  title T%%{x\nroot\n",
+    "treeView-beta\n  title T %%{x\nroot\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1672,7 +1672,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "info\ntitle T%%{x\n",
-    "info\n  title T%%{x\n",
+    "info\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1882,7 +1882,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "gantt\ntitle T%%{x\n",
-    "gantt\n  title T%%{x\n",
+    "gantt\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1952,7 +1952,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "journey\ntitle T%%{x\n",
-    "journey\n  title T%%{x\n",
+    "journey\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -2022,7 +2022,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "timeline\ntitle T%%{x\n",
-    "timeline\n  title T%%{x\n",
+    "timeline\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -3022,9 +3022,9 @@ describe("the accDescription of a C4 diagram with a comment or a directive", () 
 
 /**
  * The spaces and tabs before the first colon of a task of a user journey are
- * left out; a task with another whitespace character among them stays as
- * written (docs/compatibility.md, Texts after a keyword that are drawn the
- * same).
+ * left out. Where another whitespace character stands among them, it is kept,
+ * and each run of spaces and tabs beside it is one space (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
  */
 const journeyTaskColonExamples: readonly (readonly [string, string, string])[] =
   [
@@ -3036,7 +3036,7 @@ const journeyTaskColonExamples: readonly (readonly [string, string, string])[] =
     [
       "a tab, a no-break space, and a space before the first colon of a task of a user journey",
       "journey\nsection S\nMake tea\t\u00a0 : 5: Me\n",
-      "journey\n  section S\n    Make tea\t\u00a0 : 5: Me\n",
+      "journey\n  section S\n    Make tea \u00a0 : 5: Me\n",
     ],
   ]
 
@@ -3658,6 +3658,42 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "spaced",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "spaced",
+    null,
+    null,
+    null,
+    null,
     "without",
     "without",
     "without",
@@ -4294,7 +4330,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a quadrant chart with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "quadrantChart\naccDescr: {line}\nx-axis L --> R\ny-axis B --> T\nA: [0.5, 0.5]\n",
     "quadrantChart\n  accDescr: {line}\n  x-axis L --> R\n  y-axis B --> T\n  A: [0.5, 0.5]\n",
@@ -4328,7 +4364,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a Gantt chart with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "gantt\naccDescr: {line}\n",
     "gantt\n  accDescr: {line}\n",
@@ -4362,7 +4398,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a user journey with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "journey\naccDescr: {line}\n",
     "journey\n  accDescr: {line}\n",
@@ -4379,7 +4415,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\naccTitle: {line}\n",
     "timeline\n  accTitle: {line}\n",
@@ -4396,7 +4432,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\naccDescr: {line}\n",
     "timeline\n  accDescr: {line}\n",
@@ -4430,7 +4466,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a sequence diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "sequenceDiagram\naccDescr: {line}\nA->>B: x\n",
     "sequenceDiagram\n  accDescr: {line}\n  A ->> B: x\n",
@@ -4447,7 +4483,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a C4 diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     'C4Context\naccTitle: {line}\nPerson(a,"A")\n',
     'C4Context\n  accTitle: {line}\n  Person(a, "A")\n',
@@ -4464,7 +4500,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a C4 diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     'C4Context\naccDescr: {line}\nPerson(a,"A")\n',
     'C4Context\n  accDescr: {line}\n  Person(a, "A")\n',
@@ -4481,7 +4517,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "a last event of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\n2020 : {line}\n",
     "timeline\n  2020 : {line}\n",
@@ -4490,7 +4526,7 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%%  T",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c",
       "T  %%{x}%%%% c",
       "%%{x}%% T",
@@ -4583,7 +4619,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the axis format of a Gantt chart with a directive that holds a line break or a semicolon",
-    5,
+    1,
     false,
     "gantt\naxisFormat {line}\n",
     "gantt\n  axisFormat {line}\n",
@@ -4634,7 +4670,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescription of a C4 diagram with a directive that holds a line break or a semicolon",
-    7,
+    1,
     false,
     'C4Context\naccDescription {line}\nPerson(a,"A")\n',
     'C4Context\n  accDescription {line}\n  Person(a, "A")\n',
@@ -4702,7 +4738,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the text of an ishikawa literal with a directive that holds a line break or a semicolon",
-    10,
+    22,
     false,
     "ishikawa\n  R\n    {line}\n",
     "ishikawa\n  R\n    {line}\n",
@@ -4770,7 +4806,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the second description of a state alias with a directive that holds a line break or a semicolon",
-    13,
+    21,
     false,
     'stateDiagram-v2\nstate "d" as A : {line}\n',
     'stateDiagram-v2\n  state "d" as A : {line}\n',

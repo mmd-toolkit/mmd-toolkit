@@ -22,6 +22,7 @@ import {
   lineStartOf,
   semicolonSegmentEnd,
   spansLines,
+  findLineBreakCandidates,
   findLineFeedAfterDirective,
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -278,17 +279,21 @@ export function alignBlockOpeningLine(
 }
 
 /**
- * Some grammars require a non-LF whitespace run to start before a retained LF.
- * Keep each first gap-line tail, including complete trivia, while later lines
- * use ordinary continuation columns (diagrams/requirement.md, Whitespace;
- * docs/xychart.md, Multi-line statements). `keepsBreak` says, for the gap from
- * `from` to `to`, whether its line break stays: a layout that joins the other
- * line breaks leaves the atoms before them whole.
+ * Keeps each first gap-line tail, including complete trivia, with the atom
+ * before a line break that stays, so that the tail is printed as written up to
+ * its last spaces and tabs, which are printed as `space` (diagrams/
+ * requirement.md, Whitespace; docs/class.md, docs/requirement.md, and
+ * docs/xychart.md, Multi-line statements). Later lines use ordinary
+ * continuation columns. `keepsBreak` says, for the gap from `from` to `to`,
+ * whether its line break stays: a layout that joins the other line breaks
+ * leaves the atoms before them whole. Where `space` is undefined, the tail is
+ * kept whole, as a grammar that reads the run needs.
  */
 export function keepFirstGapLineTails(
   source: Source,
   atoms: readonly Atom[],
   keepsBreak: (from: number, to: number) => boolean = () => true,
+  space?: "" | " ",
 ): Atom[] {
   return atoms.map((atom, index) => {
     const next = atoms[index + 1]
@@ -296,7 +301,15 @@ export function keepFirstGapLineTails(
     for (let end = atom.end; end < next.start;) {
       const part = readGapElement(source, end)
       if (part.element.kind === "lineTerminator") {
-        return keepsBreak(atom.end, next.start) ? { ...atom, end } : atom
+        if (!keepsBreak(atom.end, next.start)) return atom
+        let from = end
+        while (from > atom.end && isSpaceOrTab(source.text[from - 1])) from--
+        const tailed = [{ ...atom, end }]
+        if (space !== undefined && from < end)
+          replaceInAtoms(source, tailed, [
+            { range: [from, end], replacement: space },
+          ])
+        return tailed[0]
       }
       end = part.end
     }
@@ -799,7 +812,8 @@ export function isLineBreak(character: string): boolean {
  * brace), a line break (a U+2028 or U+2029 before the text that is printed
  * as spaces is none), a line that keeps its `;` (see
  * `findLinesWithOwnSemicolons`: the line rule of mermaid.js reads its whole
- * text), or a layout that holds the text
+ * text) where not every `;` of the line is a character of the text that the
+ * rule reads as one, or a layout that holds the text
  * in a longer stretch (a kept line, a hidden form) leaves it as it is.
  */
 function padOneLineDescription(
@@ -844,7 +858,11 @@ function padOneLineDescription(
       ),
     ].some(isLineBreak) ||
     between.includes("%%{") ||
-    findSemicolonLines(source).has(lineStartOf(source, closing)) ||
+    (findSemicolonLines(source).has(lineStartOf(source, closing)) &&
+      !holdsSemicolonsOfTextOnly(source, lineStartOf(source, closing), [
+        opening.range[1],
+        closing,
+      ])) ||
     findTriviaBetween(source, opening.range[1], closing).length > 0
   )
     return layout
@@ -856,6 +874,27 @@ function padOneLineDescription(
       [closing, "space"],
     ]),
   }
+}
+
+/**
+ * Whether every `;` of the line that starts at `line` stands in the text of a
+ * block, at `[from, to)`, and is one that the line rule reads.
+ */
+function holdsSemicolonsOfTextOnly(
+  source: Source,
+  line: number,
+  [from, to]: Range,
+): boolean {
+  const end = lineEndOf(source, line)
+  const directives = findDirectiveRangesBetween(source, line, end)
+  for (let offset = line; offset < end; offset++)
+    if (
+      source.text[offset] === ";" &&
+      (offset < from || offset >= to || source.ignoredSemicolons.has(offset)) &&
+      !directives.some(([start, stop]) => start <= offset && offset < stop)
+    )
+      return false
+  return true
 }
 
 /**
@@ -1088,12 +1127,11 @@ function leavesStatementsWithoutSemicolon(
     closing + 1,
     lineEndOf(source, closing),
   ).find((token) => isStructural(source, token))
-  const word = toAsciiLowerCase(next?.value ?? "")
   const afterClosing =
     next !== undefined &&
-    (word === "end" ||
-      (source.root.body.type === "SequenceDiagram" &&
-        (word === "else" || word === "and" || word === "option"))) &&
+    findLineBreakCandidates(source)
+      .get(lineStartOf(source, next.range[0]))
+      ?.includes(next) === true &&
     leavesLine(next.range[0])
       ? next.range[0]
       : lineEndOf(source, closing)
@@ -2137,10 +2175,13 @@ function findUncoveredText(
 
 /**
  * Drops the whitespace of the text in brackets, `[ API ]` (the range holds the
- * brackets), next to the brackets: the spaces, tabs, and no-break spaces that
+ * brackets), next to the brackets: the characters of `isPadding`, which
  * mermaid.js trims, so `[ API ]` and `["x" ]` read as `[API]` and `["x"]`
- * (docs/architecture.md, Label content). A text of only whitespace, one that
- * holds a comment or a directive, and one with no such space stay as written.
+ * (docs/architecture.md, Label content; docs/venn.md, Labels). It is dropped
+ * also beside a comment or a directive, which mermaid.js removes before it
+ * trims. Something has to be left between the brackets, since mermaid.js
+ * rejects `[]`: a text of only padding loses only the characters of
+ * `isBracketPadding`, and one that would be empty even so stays as written.
  * `keepsLeading` keeps the whitespace after the `[`, for a text that would be
  * read otherwise without it.
  * The whitespace is dropped wherever an atom holds it, also inside a protected
@@ -2150,27 +2191,36 @@ export function trimBracketedText(
   source: Source,
   atoms: Atom[],
   range: Range,
-  { keepsLeading = false }: { readonly keepsLeading?: boolean } = {},
+  {
+    keepsLeading = false,
+    isPadding = isBracketPadding,
+  }: {
+    readonly keepsLeading?: boolean
+    /** Which characters next to the brackets are padding. */
+    readonly isPadding?: (character: string) => boolean
+  } = {},
 ): void {
+  const text = textRead(source, range[0] + 1, range[1] - 1)
+  const isDropped = [...text].every(isPadding) ? isBracketPadding : isPadding
   let from = range[0] + 1
   let to = range[1] - 1
-  while (from < to && isBracketPadding(source.text[from])) from++
-  while (to > from && isBracketPadding(source.text[to - 1])) to--
-  if (from === to || findTriviaBetween(source, range[0], range[1]).length > 0)
-    return
+  while (from < to && isDropped(source.text[from])) from++
+  while (to > from && isDropped(source.text[to - 1])) to--
+  if (textRead(source, from, to) === "") return
   const trailing: Range = [to, range[1] - 1]
   dropPaddings(
     source,
     atoms,
     keepsLeading ? [trailing] : [[range[0] + 1, from], trailing],
+    isDropped,
   )
 }
 
 /**
  * Drops the whitespace of each range in `pads` that an atom holds, by giving
- * that atom a replacement that leaves it out. A pad is the spaces, tabs, and
- * no-break spaces between a bracket and the text, which mermaid.js trims; a
- * range with anything else in it is left as written. A gap between two atoms is not
+ * that atom a replacement that leaves it out. A pad is the characters of
+ * `isPadding` between a bracket and the text, which mermaid.js trims; a range
+ * with anything else in it is left as written. A gap between two atoms is not
  * held by one, and is dropped by a rule of its own. Where the whitespace lies
  * between a `:` and a `#` of a line that the line rule of mermaid.js may read
  * (see `isInsideStyleRuleStretch`), one space stays: whether it is there
@@ -2182,13 +2232,14 @@ export function dropPaddings(
   source: Source,
   atoms: Atom[],
   pads: readonly Range[],
+  isPadding: (character: string) => boolean = isBracketPadding,
 ): void {
   const edits: TextEdit[] = []
   for (const pad of pads) {
     if (pad[0] >= pad[1]) continue
     // A line terminator, a comment, or a directive between the bracket and the
     // text is no padding, and stays.
-    if (!Array.from(source.text.slice(pad[0], pad[1])).every(isBracketPadding))
+    if (!Array.from(source.text.slice(pad[0], pad[1])).every(isPadding))
       continue
     edits.push({
       range: pad,
@@ -2202,6 +2253,25 @@ export function dropPaddings(
 export interface TextEdit {
   readonly range: Range
   readonly replacement: string
+}
+
+/**
+ * The edits of `added` that reach no range that an edit of `edits` replaces,
+ * and that stand at no range that one stands at, as a second insertion at an
+ * offset would.
+ */
+export function editsBesides(
+  edits: readonly TextEdit[],
+  added: readonly TextEdit[],
+): TextEdit[] {
+  return added.filter(
+    (edit) =>
+      !edits.some(
+        ({ range: [start, end] }) =>
+          (start < edit.range[1] && edit.range[0] < end) ||
+          (start === edit.range[0] && end === edit.range[1]),
+      ),
+  )
 }
 
 /**
@@ -2222,10 +2292,15 @@ export function replaceInAtoms(
 ): void {
   const byAtom = new Map<number, TextEdit[]>()
   for (const edit of edits) {
-    const index = atoms.findIndex(
-      (atom) => atom.start <= edit.range[0] && edit.range[1] <= atom.end,
+    // The atoms are in source order and do not overlap.
+    const index = findFirstIndex(atoms, (atom) => atom.end >= edit.range[1])
+    const found = atoms.at(index)
+    if (
+      found === undefined ||
+      found.start > edit.range[0] ||
+      found.doc !== undefined
     )
-    if (index === -1 || atoms[index].doc !== undefined) continue
+      continue
     if (edit.replacement === source.text.slice(...edit.range)) continue
     const list = byAtom.get(index) ?? []
     list.push(edit)

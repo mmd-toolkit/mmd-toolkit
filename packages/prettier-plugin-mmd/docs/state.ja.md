@@ -2243,6 +2243,11 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
 2 つ目の説明の中の空白の連なりは残します。
+ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
+図に連なりが現れなければ、
+1 つで印字します（詳しくは
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+を参照）。
 テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
 連なりの空白をすべて描きます。
 詳しくは
@@ -2274,6 +2279,8 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: aliases/second-description-blank-kept]
 [fixture: aliases/second-description-semicolon-kept]
 [test: a no-break space at the end of the second description of a state with an alias]
+[test: a run before a cut directive in a state description before a second colon]
+[test: a run before a cut directive in a state description without HTML labels]
 
 `:` の前の空白は空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -2655,8 +2662,12 @@ agentflow、usecase に合わせます。
 閉じていない説明ブロックの行を、開始行より 1 段深く置きます。
 Prettier が YAML の入れ子のマッピングの行を、閉じる行を設けず、
 そのキーより 1 段深く印字する形です。
+閉じていないブロックでは、最後の文字もテキストに含まれるので、
+`accDescr {a   b style:#x  ;  ;x` の空白の連なりは、
+同じテキストを持つ閉じたブロックと同じく残します。
 
 [fixture: multi-line-values/unclosed-block-aligned]
+[fixture: multi-line-values/unclosed-block-runs-before-semicolons-kept]
 
 ブロックノートの段落は、[ノート](#ノート)の限定規則に従います。
 
@@ -2735,7 +2746,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -2926,8 +2939,11 @@ Db も別のスタイルを持ちます。
 行の唯一の `;` の後ろにディレクティブが続く場合は、
 その `;` を消してディレクティブを残します。
 mermaid.js は、その `;` のない行を読むからです。
-`;` に接するディレクティブは、スタイルに接したままにします。
-`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
+`;` に接するディレクティブは、スタイルの後で行を終えることになり、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`fill:#f00;%%{x}%%` は `fill: #f00 %%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -3496,14 +3512,25 @@ mermaid.js がその行を読む前に取り除くので、改行の後の行と
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c` は、
 `# c` と `%%{x}%% %% c` の 2 行に印字します。
 `%%` コメント行と、その前のディレクティブを飛ばした次の行に、文、`#` コメント、
-ディレクティブのどれかがあり、空行を挟まないときは、行を書かれたまま残します。
-そこが文のとき、mermaid.js は `%%` コメントを改行ごと取り除くので、
-その文は `#` コメントの一部です。
-2 行に分けると、
-mermaid.js が読む文になります（詳しくは
+ディレクティブ、`;` のどれかがあり、空行を挟まないときは、
+行を書かれたまま残します。
+mermaid.js は `%%` コメントを改行ごと取り除くので、
+そこにある文は `#` コメントの一部で、
+2 行に分けると mermaid.js が読む文になります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください）。
+ただし、行の先頭の `#` コメントでは、次の 2 つの場合に分けて印字します。
+行の先頭とは、前に空白とディレクティブしかないことです。
+次の行が、大文字小文字を問わず `direction` を持たず、`;`、`%%`、U+2028、
+U+2029 のどれも持たない `#` コメントのときと、
+閉じたディレクティブと空白だけが文書の終わりまで続くときです。
+どちらにも、行を分けた後に mermaid.js が別の読み方をするものはありません。
+上のどれかを持つ `#` コメントは、
+単独の行にすると方向の行や別の文として読まれうるので、残します。
 
+[test: state: a hash comment after a statement and a directive with a line break, U+2028, a comment, and a hash comment line after it]
+[test: state: a hash comment line after a directive with a line break, U+2028, a comment, and a hash comment line after it]
+[test: state: a hash comment line, U+2028, a comment, and a line of a `;` after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a node named End]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement on the next line]
@@ -3512,10 +3539,35 @@ mermaid.js が読む文になります（詳しくは
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive, and a statement on the line after the directive]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a statement on one line]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line that ends with a direction keyword]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive that is not closed after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it in a composite state]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction after it in a composite state]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction that a directive parts]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with two direction keywords and no value]
+[test: state: a directive, a hash comment line, U+2028, a comment, and a hash comment line after it]
+[test: state: a directive with a line break, a hash comment line, U+2028, a comment, and a hash comment line after it]
+[test: state: a hash comment after a statement and U+2028, a comment, and a hash comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, and a comment]
 [test: state: a hash comment line, U+2028, a directive touching a comment]
 [test: state: a hash comment line, U+2028, a directive, a tab, and a comment]
 [test: state: a hash comment line, U+2029, a directive, two spaces, and a comment]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that holds direction in mixed case]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that holds a semicolon]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that holds a percent mark pair]
+[test: state: a hash comment line, U+2028, a comment, and a directive before a hash comment line]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that holds U+2028]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that holds U+2029]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line with a direction before a comment line]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that the line rule reads]
+[test: state: a hash comment line, U+2028, a comment, and a hash comment line that a directive that is not closed parts]
+[test: state: a hash comment line, U+2028, a comment, and an empty line, a comment line, and a statement]
+[test: state: a hash comment line, U+2028, a comment, and directive lines and an empty line at the end of the text]
+[test: state: a hash comment line, U+2029, a comment, and a hash comment line after it]
+[test: state: a statement and a hash comment, U+2028, a comment, and a hash comment line after it]
 
 トークン、コメント、ディレクティブの中の U+2028 と U+2029 は残します。
 その文字が `:`、`:::`、`[`、`"` の前にあるときは、行のほかの隙間を、

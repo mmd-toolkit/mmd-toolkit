@@ -8,11 +8,13 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   findLeadingDirectives,
   findNodeLineStart,
+  findNodeLineTextStart,
   isCommentEnd,
 } from "./indentation-lines.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import { isLineBreak, keptAsWritten, replaceInAtoms } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
+import { findSeparatorBeforeLastComment } from "./kept-lines.ts"
 import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
 import {
   appendSemicolonTail,
@@ -34,6 +36,8 @@ export const ishikawaValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 
 /** A node's own text, with its depth taken directly from AST nesting. */
 export interface IshikawaLine {
+  /** The node that the line prints. */
+  readonly node: IshikawaNode
   readonly range: Range
   readonly depth: number
   /**
@@ -48,6 +52,11 @@ export interface IshikawaLine {
    */
   readonly column: number
   readonly separatorWidth: 0 | 1
+  /**
+   * Whether comment lines join the line of the node to that separator, which
+   * stays then.
+   */
+  readonly joinsSeparator: boolean
   readonly leading: LeadingDirectives | null
   /** A root-touching directive keeps this line with the header. */
   readonly keepsHeaderGroup: boolean
@@ -69,10 +78,13 @@ export function ishikawaLines(
   function add(node: IshikawaNode, depth: number): void {
     const textStart = node.text.range[0]
     const start = Math.max(headerEnd, findNodeLineStart(source, textStart))
-    let content = start
+    // The comment lines that join lines from the separator that starts this
+    // line are not part of it.
+    const own = Math.max(headerEnd, findNodeLineTextStart(source, textStart))
+    let content = own
     while (content < textStart && isWhitespace(source.text[content])) content++
     const indentation =
-      start === headerEnd ? null : source.text.slice(start, content)
+      start === headerEnd ? null : source.text.slice(own, content)
     let leading = findLeadingDirectives(source, content, textStart)
     // A root on the line of the header has the whitespace between the header
     // and its text as its indentation.
@@ -102,11 +114,13 @@ export function ishikawaLines(
       leading = findLeadingDirectives(source, content, textStart)
     }
     lines.push({
+      node,
       range: [content, node.text.range[1]],
       depth,
       indentation,
       column,
       separatorWidth: isCommentEnd(source, start) ? 1 : 0,
+      joinsSeparator: isCommentEnd(source, start) && own > start,
       leading: leading.directives.length === 0 ? null : leading,
       keepsHeaderGroup,
     })
@@ -121,11 +135,13 @@ export function ishikawaLines(
  * Literals retain embedded regions and every physical continuation column. The
  * spaces and tabs at the end of a literal are left out: mermaid.js trims the
  * literal, so the Db and the figure are the same without them
- * (docs/ishikawa.md, Trailing whitespace).
+ * (docs/ishikawa.md, Trailing whitespace). `keepsTouching` is that of
+ * `LineEndRules`.
  */
 export function layoutIshikawaLine(
   source: Source,
   line: IshikawaLine,
+  keepsTouching: boolean,
 ): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
   // Any whitespace at the end of the text goes, since mermaid.js trims a
@@ -171,11 +187,15 @@ export function layoutIshikawaLine(
   // where nothing does, and the text is printed as it is in the second case, so
   // that the line is printed the same with and without the whitespace at its end
   // (docs/compatibility.md, Lines that hold a `;`).
+  // The literal can hold the U+2028 or U+2029 before a comment line that goes
+  // to a line of its own, and that comment line: the text ends before them.
+  const literalEnd =
+    findSeparatorBeforeLastComment(source, line.range[0]) ?? line.range[1]
   const tail = findSemicolonTail(source, [
     start,
-    endWithoutWhitespace(line.range[1]),
+    endWithoutWhitespace(literalEnd),
   ])
-  const textRangeEnd = endWithoutWhitespace(tail?.semicolon ?? line.range[1])
+  const textRangeEnd = endWithoutWhitespace(tail?.semicolon ?? literalEnd)
   const textEnd = trimmedTextEnd(source, start, textRangeEnd, isSpaceOrTab)
   let end = textEnd.end
   const atoms: Atom[] = []
@@ -185,6 +205,7 @@ export function layoutIshikawaLine(
     {
       runs: "collapsedWithoutLeadingDirectives",
       gapBeforePlace: "likeRuns",
+      keepsTouching,
       isDroppedAtLineEnd: isWhitespace,
     },
     textRangeEnd,
@@ -248,20 +269,13 @@ export function layoutIshikawaLine(
  * written before the nodes: a node stands as many columns deep as it is right
  * of the root, one at least, under the nearest node before it that is less
  * deep. A root on the line of the header has the whitespace between the header
- * and its text as its column. Where the version reads another tree, printing
- * the nodes by depth would change what it draws, so the printer keeps the
- * written indentation then (docs/ishikawa.md, Indentation;
- * docs/compatibility.md, Forms kept for versions of mermaid.js that count). A
- * node that follows a comment-ending separator on its line is left to the
- * ordinary rules: the separator is a whitespace character in the count of one
- * reading and not in the other. A root that follows one leaves the whole
- * diagram to them, because no version that counts draws such a diagram.
+ * and its text as its column, and a U+2028 or U+2029 that ends a comment before
+ * a node counts as one column of it. Where the version reads another tree,
+ * printing the nodes by depth would change what it draws, so the printer keeps
+ * the written indentation then (docs/ishikawa.md, Indentation;
+ * docs/compatibility.md, Forms kept for versions of mermaid.js that count).
  */
 export function indentationShowsTree(lines: readonly IshikawaLine[]): boolean {
-  // Every version that counts rejects a root that follows a comment-ending
-  // separator, so the indentation of such a diagram decides no drawing.
-  if (lines.some((line) => line.depth === 1 && line.separatorWidth !== 0))
-    return true
   const [root, ...nodes] = lines
   const levels = [0]
   for (const line of nodes) {
@@ -269,12 +283,7 @@ export function indentationShowsTree(lines: readonly IshikawaLine[]): boolean {
     while (levels.length > 1 && levels[levels.length - 1] >= level) {
       levels.pop()
     }
-    if (line.separatorWidth !== 0) {
-      // Left to the ordinary rules: it stands at its depth for the lines
-      // after it, and decides nothing about the lines before it.
-      levels.length = Math.min(levels.length, line.depth - 1)
-      while (levels.length < line.depth - 1) levels.push(levels.at(-1) ?? 0)
-    } else if (levels.length + 1 !== line.depth) return false
+    if (levels.length + 1 !== line.depth) return false
     levels.push(level)
   }
   return true

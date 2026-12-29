@@ -24,6 +24,7 @@ import {
   lineStartOf,
   spansKeptBreaks,
 } from "./kept-lines.ts"
+import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
 import {
   findQuadrantKeptLines,
@@ -119,6 +120,7 @@ export function layoutQuadrantStatement(
     if (!words.has(atom.start)) return atom
     return formatWordsAtom(
       source,
+      statement,
       atom,
       isTextBeforeLoneArrow(statement, atom.start),
     )
@@ -159,7 +161,12 @@ function wordStarts(statement: QuadrantStatement): ReadonlySet<number> {
  * runs of what is left are one space is read without what is left out, as the
  * next formatting reads it.
  */
-function formatWordsAtom(source: Source, atom: Atom, keepsEnd: boolean): Atom {
+function formatWordsAtom(
+  source: Source,
+  statement: QuadrantStatement,
+  atom: Atom,
+  keepsEnd: boolean,
+): Atom {
   const ranges = findPrintedWordRanges(source, atom.start, atom.end, keepsEnd)
   if (ranges === null) return atom
   const { leading, word, trailing } = ranges
@@ -187,9 +194,20 @@ function formatWordsAtom(source: Source, atom: Atom, keepsEnd: boolean): Atom {
             ? text.doc
             : writtenWithRespellings(source, part[0], part[1])
         if (index === 0) return printed
-        // A directive that the word follows is not touched by it.
-        const spaced = part === word || part[0] > parts[index - 1][1] ? " " : ""
-        return [spaced, printed]
+        // A directive that the word follows is not touched by it, and neither
+        // is the word of an axis or a quadrant by the directive that follows
+        // it, which ends the line or stands before the arrow.
+        const spaced =
+          part === word ||
+          part[0] > parts[index - 1][1] ||
+          (parts[index - 1] === word &&
+            statement.type !== "QuadrantPointStatement" &&
+            takesSpaceAtLineEnd(
+              source,
+              { range: part },
+              { statement, opensBlock: false },
+            ))
+        return [spaced ? " " : "", printed]
       }),
     ],
   }

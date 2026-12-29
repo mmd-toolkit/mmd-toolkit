@@ -205,6 +205,10 @@ venn-beta
 名前か `style` の値の末尾の `title` (大文字小文字は問いません) と、
 それに接するディレクティブ、mermaid.js が無視する `;`、
 行末の空白とタブだけで終わる場合は、そのディレクティブの行を 1 桁目に置きます。
+その行のディレクティブの前に空白が付く場合（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）は、行はそのようには終わらないので、
+後の行はほかの行と同じく字下げします。
 mermaid.js はテキストを読む前にディレクティブとコメント行を除くので、
 `title` と改行とディレクティブの行の字下げが題として読まれます
 ([規則 12](../../spec/docs/diagrams/venn.ja.md#単位と文脈))。
@@ -215,17 +219,13 @@ mermaid.js はその題を拒否します。
 mermaid.js は `%%` のコメント行を前の空行と一緒に取り除くので、
 ディレクティブまでに `%%` のコメント行が続かない空行だけを数えます。
 
-[fixture: indentation/directive-after-set-named-title]
-[fixture: indentation/directive-after-union-ending-with-title]
 [fixture: indentation/comment-line-after-set-named-title]
 [fixture: indentation/directive-after-set-named-title-with-trailing-space]
 [fixture: indentation/directive-after-set-named-uppercase-title]
 [fixture: indentation/directive-after-text-named-title]
 [fixture: indentation/directive-after-style-value-title]
 [fixture: indentation/directive-after-style-value-of-title-alone]
-[fixture: indentation/directive-after-title-with-directive-and-ignored-semicolon]
-[fixture:
-indentation/directive-after-title-and-empty-line] [fixture:
+[fixture: indentation/directive-after-title-and-empty-line] [fixture:
 indentation/directive-after-title-empty-line-and-directive-comment-line]
 
 `title` の行のディレクティブの前に空白がある場合と、
@@ -235,6 +235,9 @@ mermaid.js が次に読む行が空の場合 (テキストの末尾のコメン�
 [fixture: indentation/directive-after-spaced-directive-after-title]
 [fixture: indentation/empty-line-after-set-named-title]
 [fixture: indentation/directive-after-set-named-title-before-end-comment]
+[fixture: indentation/directive-after-set-named-title]
+[fixture: indentation/directive-after-union-ending-with-title]
+[fixture: indentation/directive-after-title-with-directive-and-ignored-semicolon]
 
 ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
 書かれた字下げより読みやすい形で、
@@ -257,7 +260,12 @@ mermaid.js が次に読む行が空の場合 (テキストの末尾のコメン�
 各宣言が同じモードを有効にするためです。
 保持する組は、
 同じ行の後の宣言がモードを更新して分けても害がない場合も分けません。
-規則は構文に対して局所的で、正規化後の最終状態を探すものではないためです。
+後ろに字下げした `text item` がある `set A style A fill:red set B` の `set B`
+が、その宣言です。
+`set B` がないと、`style` を別の行に置いたとき、
+mermaid.js はその `text` の行を拒否します。
+組は `set B` があってもなくても保つので、後ろに宣言を足しても消しても、
+組の印字は変わりません。
 title は行の残りを値として取るので、title の後の文に見える語は分けられません。
 飲み込まれる断片は書かれた行の隣とともに保ちます。
 文字列の中の `;` のように、残る `;` がある行も、
@@ -542,10 +550,24 @@ text A, B item
 Prettier は `x [ 0 ];` を `x[0];` と印字します。
 内部の全ての文字を保ちますが、mermaid.js が除く、括弧に接する空白、タブ、
 改行しない空白は除き、[引用符](#quotes)のとおりに引用符つきで印字します。
-`text` 文以外のラベルの中の空白とタブの連なりも、下の段落が述べるとおり、
+ラベルの中の空白とタブの連なりも、下の段落が述べるとおり、
 空白 1 つにして印字します。
 `set A[ L ]` は `set A["L"]` になります。
-ディレクティブを含むラベルは、書かれたまま残します。
+ラベルがディレクティブかコメント行を含むときは引用符で囲みませんが、
+空白は同じように落とします。
+`set A[ %%{x}%% T ]` は `set A[%%{x}%% T]` になります。
+空白を除くとラベルが空になる所では、空白を残します。
+`set A[ %%{x}%% ]` と、mermaid.js が `;` を無視する `set "style:#x"[ ; ]` は、
+書かれたまま残します。
+対象にするすべての版は、
+`set A[%%{x}%%]` と `set "style:#x"[;]` を拒否します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+引用符で囲まないラベルが、ディレクティブを除くと `%%` で始まるときは、
+`[` の後の空白は残します。
+`%%` が括弧に接すると、コメントが始まるからです。
+`set A[ %%{x}%%%%y]` は書かれたまま残り、
+`set A[ %%y; ]` は `set A[ %%y;]` と印字します。
 保つ `;` のある行でも空白は落とします。
 ただし、[行の規則と保持する行](#line-rule-and-kept-lines)のとおり、
 行の規則が読む範囲は除きます。
@@ -560,9 +582,10 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 ディレクティブの中の `style`、`:`、`#`、`;` は、
 規則が読まないので区間を作りません。
 `set "style:"[ #x ]%%{init:{"a":";"}}%%` は
-`set "style:"["#x"]%%{init:{"a":";"}}%%` になります。
+`set "style:"["#x"] %%{init:{"a":";"}}%%` になります。
 
 [fixture: labels/bracket-padding-line-rule-chars-in-directive]
+[fixture: labels/percent-after-bracket-with-semicolon]
 
 行の途中の `%%` はコメント行ではないので、規則はそのテキストを読みます。
 `set "style:b"[ #x ] %% c;` は `set "style:b"[ #x] %% c;` になり、
@@ -579,19 +602,22 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [test: U+2028 inside the brackets of a venn label with a semicolon]
 [test: U+2029 inside the brackets of a venn label with a semicolon]
 [fixture: labels/bare-label-padding-dropped]
+[fixture: labels/comment-line-label-padding-dropped]
+[fixture: labels/directive-only-label-padding-kept]
+[fixture: labels/ignored-semicolon-only-label-padding-kept]
+[fixture: labels/comment-line-only-label-padding-dropped]
 
-`text` 文以外のラベルでは、引用符の中でも、
-空白とタブの連なりを空白 1 つにして印字します。
-そのラベルの語と語の間の空白 1 つは、
+ラベルでは、引用符の中でも、空白とタブの連なりを空白 1 つにして印字します。
+ラベルの語と語の間の空白 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`text` 文以外の、引用符つきの空白だけのラベルは引用符を保ち、
-空白は 1 つにして印字します。
+引用符つきの空白だけのラベルは引用符を保ち、空白は 1 つにして印字します。
 `set` のラベルと `union` のラベルの連なりは、
-設定が `white-space` を宣言する図でも、
-空白 1 つにして印字します（詳しくは
+設定が `white-space` を宣言する図でも、空白 1 つにして印字します。
+`text` 文のラベルは HTML として描くので、
+設定が `white-space` を宣言する図では連なりを残します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
 
@@ -601,16 +627,21 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
 [fixture: venn/labels/labels-empty-kept]
 [fixture: venn/labels/blank-label-run-collapsed]
+[fixture: venn/labels/text-bracket-label-runs-collapsed]
+[fixture: venn/labels/implicit-text-bracket-label-tabs-collapsed]
+[fixture: venn/labels/blank-text-label-run-collapsed]
+[fixture: venn/labels/white-space-theme-css-text-label-runs-kept]
+[fixture: venn/labels/white-space-theme-css-bare-text-label-runs-kept]
 
-`text` 文のテキスト（引用符つきの id かラベル）では、字下げで選ぶ暗黙の形でも、
-空白とタブの連なりを書かれたまま残します。
+`text` 文の引用符つきの id の中の空白とタブの連なりは、書かれたまま残します。
+`style` 文がその id でテキストを指すためです。
+`style "x y"` は `text "x   y"` を指しません。
+字下げで選ぶ暗黙の形でも同じです。
 
 [fixture: venn/labels/text-label-runs-kept]
 [fixture: venn/labels/text-label-tabs-kept]
 [fixture: venn/labels/implicit-text-label-runs-kept]
 [fixture: venn/labels/implicit-text-label-tabs-kept]
-[fixture: venn/labels/text-bracket-label-runs-kept]
-[fixture: venn/labels/implicit-text-bracket-label-tabs-kept]
 
 内部の項目はラベル内に保ち、ラベルやサイズの `:` の横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
@@ -792,6 +823,10 @@ mermaid.js の文書の例がそう書くためです。
 そのため、`"a b"`、`"a.b"`、`"1a"`、`"日本語"`、`"set"`、`"Set-a"`、
 `"title"` は引用符を保ち、`"xset"`、`"set1"`、`"a-b"` は引用符を外します。
 数値である名前は、id `"007"` のように、書かれたまま保ちます。
+ただし、ラベルのない `text` 文の id は引用符を外します。
+字句解析は、引用符のない数値を同じ id として読むためです。
+`text "007"` は `text 007` になります。
+引用符のない数値の後ろにはラベルを書けず、`set 007` は拒否されます。
 style のプロパティの値は、そのような名前、数値、
 `#` と 3 桁から 8 桁の十六進数字からなる色を、空白 1 つで区切ったものです。
 mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
@@ -799,7 +834,7 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 `"rgb(1,2,3)"`、`"#abcdefg"`、`"a.b"` は引用符を保ちます。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
-[fixture: quotes/style-values-without-quotes]
+[fixture: quotes/number-text-id] [fixture: quotes/style-values-without-quotes]
 
 ラベルのテキストは、角括弧の間のテキストから、mermaid.js と同じく、
 括弧に接する空白、タブ、改行しない空白を除いたものです。
@@ -810,13 +845,17 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 対象にするすべての版がこの形を拒否するためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-`%%` を含むラベルや、内部にディレクティブやコメントがあるラベルは、
-書かれたまま残します。
+内部にディレクティブかコメント行があるラベルは、引用符で囲みません。
 引用符で囲むと、mermaid.js が読まないディレクティブやコメントが、
 ラベルのテキストの一部に見えます。
 ラベルの範囲は、角括弧がすでに示しています。
+どちらも始めない `%%` はテキストの一部です。
+`set B[x%%y]` は `set B["x%%y"]` になります。
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
+[fixture: quotes/percent-label-in-quotes]
+[fixture: quotes/percent-that-is-no-directive-in-quotes]
+[fixture: quotes/percent-line-alone-in-quotes]
 [fixture: labels/labels-empty-form-differs]
 
 対象のある text の対象、id、ラベルは、ほかの文の同じ部分と同じ部分なので、
@@ -828,7 +867,7 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 ここで後に続く文字とは、名前の後の空白、タブ、
 ディレクティブを除いた最初の文字です。
 （[テキストの引用符](./compatibility.ja.md#テキストの引用符)）。
-`set "B"%%{init: {}}%%` は `set B%%{init: {}}%%` と印字し、
+`set "B"%%{init: {}}%%` は `set B %%{init: {}}%%` と印字し、
 `set "B" %% c` は引用符を保ちます。
 `;` のある行など、プリンターが書かれたまま印字する行の名前とラベルも同じです。
 
@@ -836,7 +875,9 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 [fixture: quotes/names-before-a-comment-as-written]
 [fixture: quotes/texts-on-a-kept-line-as-written]
 
-閉じたディレクティブを含む集合の名前は、引用符を保ちます。
+閉じたディレクティブを含む集合の名前は、ほかの図種の文字列と同じく、
+引用符を保ちます（規則 2。
+[テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照）。
 
 [fixture: directives/directive-in-value]
 
@@ -1088,8 +1129,11 @@ Prettier は行末の外側の空白とタブを除き、
 行の唯一の `;` の後ろにディレクティブが続く場合は、
 その `;` を消してディレクティブを残します。
 mermaid.js は、その `;` のない行を読むからです。
-`;` に接するディレクティブは、スタイルに接したままにします。
-`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
+`;` に接するディレクティブは、スタイルの後で行を終えることになり、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`fill:#f00;%%{x}%%` は `fill: #f00 %%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -1543,8 +1587,10 @@ venn-beta
 先頭のディレクティブは暗黙と明示の text を分ける、
 論理的な字下げの正とゼロを保ちます。
 内部の隙間の関係を保ち、最初のディレクティブの前の字下げを決めます。
-ラベルの中のディレクティブ、閉じていないディレクティブ、
-末尾のディレクティブの境界は保ちます。
+ラベルの中のディレクティブの境界は保ちます。
+行を終えるディレクティブは、閉じていてもいなくても、
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+のとおりの空白を取ります。
 埋め込みデータは整形しません。
 同じ設定を指定する行内の 2 つの `init` ディレクティブを入れ替えると、
 図が変わります。
@@ -1567,7 +1613,10 @@ venn-beta
 
 ヘッダーや文の行では、
 後の文を別の行へ移すときもディレクティブを前のテキストと同じ行に保ちます。
-ディレクティブ前の隙間は空白1つか接したままにします。
+そのディレクティブは行を終えるので、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
 後の文に接するディレクティブがある場合は、接触関係を保つため行を分けません。
 ディレクティブは区切りを与えずに除かれるので、
 ディレクティブと隣のテキストの接触関係が読みを決めるためです。
@@ -1647,7 +1696,7 @@ venn-beta
 ([directives/directive-header-inline-output.mmd](../tests/fixtures/venn/directives/directive-header-inline-output.mmd)):
 
 ```mmd
-venn-beta%%{init: {}}%%
+venn-beta %%{init: {}}%%
   set A
 ```
 

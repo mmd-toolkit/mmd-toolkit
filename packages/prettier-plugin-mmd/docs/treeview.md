@@ -1905,7 +1905,7 @@ of `A B`, since some of the versions that count draw the two forms differently
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
-a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -2080,11 +2080,11 @@ the other `\u` forms are the characters of that number.
 | `T\u2028%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u2028%%{x}%%  `        | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u2029%%{x}%%  `        | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u0085%%{x}%%  `        | `T\u0085%%{x}%%`    | `T\u0085%%{x}%%`      | `T\u0085%%{x}%%`    |
+| `T\u0085%%{x}%%  `        | `T\u0085 %%{x}%%`   | `T\u0085 %%{x}%%`     | `T\u0085 %%{x}%%`   |
 | `T\u3000%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u2003%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u2029%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u0085%%{x}%%`          | as written          | as written            | as written          |
+| `T\u0085%%{x}%%`          | `T\u0085 %%{x}%%`   | `T\u0085 %%{x}%%`     | `T\u0085 %%{x}%%`   |
 | `T %%{x}%%\u00a0%% c`     | as written          | as written            | as written          |
 | `T %%{x}%%\u3000%% c`     | as written          | as written            | as written          |
 | `T %%{x}%%\t%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
@@ -2170,18 +2170,18 @@ a U+0085, which is no whitespace of the specification. A dash marks a form that
 the first pass prints one way and the second pass another, which has no form
 here.
 
-| Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029     | U+0085                |
-| ------------------------- | ------------------- | ----------------------------- | ------------------ | --------------------- |
-| `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | as written            |
-| `T{w}%%{x}%%  `           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085%%{x}%%`      |
-| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085%%{x}%%`      |
-| `T{w}%%{x}%%%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`              | as written         | `T\u0085%%{x}%% %% c` |
-| `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written            |
-| `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%` | as written            |
-| `T{w}%%{x}%% %%{y}%%`     | `T %%{x}%% %%{y}%%` | as written                    | as written         | as written            |
-| `T{w}%%{x}%%;`            | as written          | as written                    | as written         | as written            |
-| `T{w}%%{x}%% U`           | as written          | as written                    | as written         | as written            |
-| `T %%{x}%%{w}%% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written            |
+| Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029     | U+0085                    |
+| ------------------------- | ------------------- | ----------------------------- | ------------------ | ------------------------- |
+| `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%  `           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`              | as written         | `T\u0085%%{x}%% %% c`     |
+| `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written                |
+| `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%` | `T\u0085 %%{x}%%%%{y}%%`  |
+| `T{w}%%{x}%% %%{y}%%`     | `T %%{x}%% %%{y}%%` | as written                    | as written         | `T\u0085 %%{x}%% %%{y}%%` |
+| `T{w}%%{x}%%;`            | as written          | as written                    | as written         | as written                |
+| `T{w}%%{x}%% U`           | as written          | as written                    | as written         | as written                |
+| `T %%{x}%%{w}%% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written                |
 
 A U+2028 or a U+2029 before the last directive, or between it and a comment,
 ends the line for what follows the title where a comment follows it: the line
@@ -2412,8 +2412,7 @@ ends at the colon without line-end whitespace. Under
 of a key's colon for spaces and tabs and of a line end. Print a run of spaces
 and tabs inside the value of an `accDescr` or of an `accTitle` as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but keep a tab that stands alone in an `accTitle`, since the tooltip shows it,
-except before a directive that a U+2028 or a U+2029 cuts.
+but keep a tab that stands alone in an `accTitle`, since the tooltip shows it.
 
 [fixture: treeview/accessibility-lines/acc-title-single-tab-kept]
 
@@ -2792,25 +2791,26 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it.
-Where a `;` that the line rule ignores stands on the line that holds both
-`accDescr` and the `{`, the block stays as written if a U+2028 or a U+2029
-follows it on that line, or if another `;`, with only whitespace and directives
-between them, stands before it. Where only whitespace and directives follow a
-`;` that the line rule ignores up to a `}` on its line, the whitespace before
-the `;` is not printed. The block stays as written, though, after another `;`
-with only whitespace and directives between them, and where a U+2028 or a U+2029
-follows the `;`, or a whitespace character other than a space or a tab stands
-between the `;` and a directive after it. The block also stays as written where
-the line of the `}` holds a `;` that the line rule ignores after another `;`
-with only whitespace and directives between them. Where the block does not stay
-as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
-space stands before the `}` where whitespace stood before it, and none where
-none did. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written where the block keeps its braces and
-something other than whitespace follows it before the `}`. Elsewhere it prints
-it as it prints spaces and tabs there.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it. Where a `;` that the line rule
+ignores stands on the line that holds both `accDescr` and the `{`, the block
+stays as written if a U+2028 or a U+2029 follows it on that line, or if another
+`;`, with only whitespace and directives between them, stands before it. Where
+only whitespace and directives follow a `;` that the line rule ignores up to a
+`}` on its line, the whitespace before the `;` is not printed. The block stays
+as written, though, after another `;` with only whitespace and directives
+between them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace
+character other than a space or a tab stands between the `;` and a directive
+after it. The block also stays as written where the line of the `}` holds a `;`
+that the line rule ignores after another `;` with only whitespace and directives
+between them. Where the block does not stay as written and no U+2028 or U+2029
+stands in the whitespace before the `}`, one space stands before the `}` where
+whitespace stood before it, and none where none did. The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written
+where the block keeps its braces and something other than whitespace follows it
+before the `}`. Elsewhere it prints it as it prints spaces and tabs there.
 
 [test: accessibility blocks: treeview runs before an ignored semicolon that text
 follows] [test: accessibility blocks: treeview runs before an ignored semicolon
@@ -2840,7 +2840,7 @@ accessibility blocks: treeview
 ignored-semicolon-after-another-on-the-brace-line-kept] [test: accessibility
 blocks: treeview ignored-semicolon-after-another-with-the-brace-on-its-own-line]
 [test: accessibility blocks: treeview
-no-break-space-between-an-ignored-semicolon-and-a-directive-kept] [test:
+no-break-space-between-an-ignored-semicolon-and-a-directive-converted] [test:
 accessibility blocks: treeview line joined by a comment line keeps its spaces]
 [test: accessibility blocks: treeview line joined by a comment line before the
 brace]
@@ -3084,9 +3084,12 @@ option changes the SVG. mermaid.js removes a directive and reads the text on its
 two sides joined, so a directive that touches a name stays touching
 (`A%%{init: {}}%%B` is the name `AB`, and `A%%{init: {}}%% B` is the name `A B`)
 (see [Directives between tokens](./compatibility.md#directives-between-tokens)).
-Within one printed line a directive in the gap of a title, an accessibility
-statement, or the class after `:::`, or between two of the name, the classes,
-the icon, and the `##` of the description, is placed as under
+A directive that ends the line has one space before it also where it touches a
+bare name, and stays touching a name in quotes, a class, and an icon, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says. Within one printed line a directive in the gap of a title, an
+accessibility statement, or the class after `:::`, or between two of the name,
+the classes, the icon, and the `##` of the description, is placed as under
 [Directives](./flowchart.md#directives); in the other gaps it retains contact or
 separation on each side, except between directives moved to a new directive-only
 line as described in [Statements one per line](#statements-one-per-line). When

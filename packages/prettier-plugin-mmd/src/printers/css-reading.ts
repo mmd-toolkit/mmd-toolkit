@@ -41,8 +41,8 @@ const wordsThatCollapseRuns: ReadonlySet<string> = new Set([
 /**
  * Where a text of CSS starts:
  *
- * - `sheet`: where a rule can start, as `themeCSS` does; a declaration counts
- *   only inside the `{ … }` of a rule;
+ * - `sheet`: where a rule can start, as `themeCSS` does, inside the rule of the
+ *   figure, where mermaid.js writes the text;
  * - `rule`: inside the block of a rule, as the styles of a `classDef` do: its
  *   declarations stand there, and a `}` ends the rule;
  * - `value`: inside the value of a declaration of a rule, as `fontFamily` does:
@@ -93,8 +93,9 @@ export function isDirectlyInRuleOfText(place: DeclarationPlace): boolean {
  * it: a comment, a string, an escape, a parenthesis, and a block are read where
  * they stand, so the name in a comment, in a string, in a value
  * (`font-family: white-space`), after the end of a declaration that has no `;`
- * (`color: red white-space: pre` is one declaration of `color`), outside the
- * `{ … }` of a rule, and in the name of a longer property (`white-space-x`)
+ * (`color: red white-space: pre` is one declaration of `color`), after the `}`
+ * that ends the rule the text starts in, outside the `{ … }` of another rule,
+ * and in the name of a longer property (`white-space-x`)
  * declares none, and an escape writes a character of a name or of a value and
  * never ends one: the `:`, the `;`, the `}`, and the whitespace that `\3a `
  * writes are no syntax. The property is named in any case. Where the selector
@@ -290,7 +291,9 @@ function scanCss(
   visitor: CssVisitor,
 ): void {
   let index = startsIn === "value" ? skipStartOfValue(css, stylis) : 0
-  const openings: number[] = startsIn === "sheet" ? [] : [ruleOfText]
+  // mermaid.js writes a style sheet into the rule of the figure, so every text
+  // starts in that rule, and only a `}` leaves it.
+  const openings: number[] = [ruleOfText]
   for (;;) {
     index = skipSpaceCommentsAndSemicolons(css, index, stylis)
     if (index >= css.length) return
@@ -582,10 +585,10 @@ function isCharacterOfCssName(character: string): boolean {
 }
 
 /**
- * The text with each entity replaced by its character: `#`, the decimal digits
- * of a character or `bsol`, and `;`. An entity of another name stays as
- * written. A hexadecimal color that ends a style (`fill:#333;`) is read as the
- * character of that number, which is no character of the word.
+ * The text with each entity replaced by its character, for the names that
+ * `characterOfEntity` knows, between a `#` and a `;`. An entity of another
+ * name stays as written. A hexadecimal color that ends a style (`fill:#333;`)
+ * is read as the character of that number, which is no character of the word.
  */
 export function decodeEntities(text: string): string {
   let decoded = ""
@@ -632,13 +635,28 @@ export function withoutFirstSemicolon(text: string): string {
   return text
 }
 
+/** The characters that HTML writes by these names. */
+const namedCharacters: ReadonlyMap<string, string> = new Map([
+  ["apos", "'"],
+  ["ast", "*"],
+  ["bsol", "\\"],
+  ["lpar", "("],
+  ["midast", "*"],
+  ["QUOT", '"'],
+  ["quot", '"'],
+  ["rpar", ")"],
+  ["sol", "/"],
+])
+
 /**
  * The character that the name of an entity writes, or undefined where it
- * writes none that the formatter knows: `bsol` is the `\`, and decimal digits
- * are the code of the character.
+ * writes none that the formatter knows: decimal digits are the code of the
+ * character, and the names are those of the characters that open or close a
+ * string, a comment, or `url(`, and of the `\`.
  */
-function characterOfEntity(name: string): string | undefined {
-  if (name === "bsol") return "\\"
+export function characterOfEntity(name: string): string | undefined {
+  const named = namedCharacters.get(name)
+  if (named !== undefined) return named
   if (name === "") return undefined
   for (const digit of name) if (digit < "0" || digit > "9") return undefined
   const code = Number(name)

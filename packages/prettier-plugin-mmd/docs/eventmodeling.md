@@ -903,10 +903,17 @@ eventmodeling/data-blocks/note-opener-blanks-no-line-dropped]
 
 Such a body stays as written where it holds `%%{`, since mermaid.js reads a
 directive wherever it stands, and where moving the lines would bring a `}` to
-column one, which closes the body there.
+column one, which closes the body there. A directive that ends the line of its
+`{` still takes one space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: `note 01 {%%{wrap}%%` is printed `note 01 { %%{wrap}%%`.
 
 [fixture: eventmodeling/data-blocks/note-directive-kept] [fixture:
-eventmodeling/data-blocks/note-zero-width-closer-kept]
+eventmodeling/data-blocks/note-zero-width-closer-kept] [fixture:
+eventmodeling/global-directives/note-block-open-brace-spaced] [fixture:
+eventmodeling/global-directives/unread-data-block-open-brace-spaced] [fixture:
+eventmodeling/global-directives/note-block-open-brace-blanks-spaced] [fixture:
+eventmodeling/global-directives/note-beside-read-data-open-brace-spaced]
 
 In a `data` block that a frame reads, keep blank and whitespace-only lines, line
 breaks, trailing spaces and tabs, and every character after each line's leading
@@ -1463,13 +1470,17 @@ eventmodeling accDescr { Details }
 
 ### Hidden forms
 
-Print each IgnoredText once from its source range at its AST owner. Keep
-pre-header/body forms, required and optional named gaps, qualified-name tails,
-tags and GWT clause/item gaps. Do not parse retained YAML or native DIRECTIVE as
-configuration. The shared hidden path preserves internal columns and consumed
-LF; ordinary body openers align with their body. A frame, a model entity, a
-`gwt` statement, and an accessibility block need no line feed after them, so
-spaces and tabs after a hidden form at the end of their line are left out (see
+Print each IgnoredText once from its source range at its AST owner. The spaces
+and tabs at the end of the line that opens a hidden `---` block are left out
+(see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Keep pre-header/body forms, required and optional named gaps, qualified-name
+tails, tags and GWT clause/item gaps. Do not parse retained YAML or native
+DIRECTIVE as configuration. The shared hidden path preserves internal columns
+and consumed LF; ordinary body openers align with their body. A frame, a model
+entity, a `gwt` statement, and an accessibility block need no line feed after
+them, so spaces and tabs after a hidden form at the end of their line are left
+out (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the line that
 opens a hidden form in the body at the level of the lines around it, as Prettier

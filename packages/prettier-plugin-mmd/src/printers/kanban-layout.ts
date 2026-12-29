@@ -24,6 +24,7 @@ import {
   printDecoration,
   joinDecorationWords,
   collectDecorationWordEdits,
+  joinDecorationLines,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
@@ -157,15 +158,16 @@ export function kanbanLines(source: Source): readonly KanbanLine[] {
 
 /**
  * Every character inside a node, decoration, or opaque suffix is retained,
- * except the spaces and tabs of the text of a class line with no directive:
- * those at its ends go, and a run between two words is one space, since the
- * class text is only a list of class names, so ` hot ` and `hot` name the same
- * class (docs/kanban.md, Icons and classes). A class of only whitespace is
- * printed as one space. The spaces and tabs of the text of an icon are printed
- * the same way (see `printKanbanText`). The id of a card
- * is read with the whitespace at its end, which the `id` of the card in the SVG
- * holds, so the whitespace in the id of a card stays as written, as the
- * whitespace in the id of a column does (docs/kanban.md, Trailing whitespace).
+ * except the line breaks of an icon (see `printKanbanText`) and the spaces and
+ * tabs of the text of a class line with no directive: those at its ends go, and
+ * a run between two words is one space, since the class text is only a list of
+ * class names, so ` hot ` and `hot` name the same class (docs/kanban.md, Icons
+ * and classes). A class of only whitespace is printed as one space. The spaces
+ * and tabs of the text of an icon are printed the same way (see
+ * `printKanbanText`). The id of a card is read with the whitespace at its end,
+ * which the `id` of the card in the SVG holds, so the whitespace in the id of a
+ * card stays as written, as the whitespace in the id of a column does
+ * (docs/kanban.md, Trailing whitespace).
  */
 export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
@@ -341,7 +343,8 @@ function holdsBareId(node: KanbanLine["node"]): boolean {
  * label of a shape stays as written except for a label of nothing but
  * whitespace (see `printShapeText`), since the padding of a label is drawn once
  * the label reaches its maximum width. Undefined where the line stays as
- * written: a line that starts with a directive, one over lines, one with a
+ * written: a line that starts with a directive, one over lines other than an
+ * icon whose lines can be joined (see `holdsJoinableLines`), one with a
  * comment or a directive on the same printed line, a node with a data block, a
  * bare id or a shape alone, and the texts that `printDecoration` leaves. The id
  * of a card and of a column stays as written, with the whitespace before its
@@ -351,8 +354,12 @@ function holdsBareId(node: KanbanLine["node"]): boolean {
  */
 function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   const { node } = line
-  if (line.leading !== null || !isPlainLine(source, ...line.range))
-    return undefined
+  if (line.leading !== null) return undefined
+  if (node.type === "KanbanIconStatement") {
+    const joined = joinDecorationLines(source, node.range, node.icon.range)
+    if (joined !== undefined) return joined
+  }
+  if (!isPlainLine(source, ...line.range)) return undefined
   if (node.type === "KanbanIconStatement")
     return printedStretch(
       source,

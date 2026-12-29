@@ -973,9 +973,17 @@ Prettier がブロックの中でするのと同じです。
 書かれたまま残します。
 mermaid.js はディレクティブをどこに立っていても読み、
 第 1 列の `}` は本文をそこで閉じるためです。
+`{` の行を終えるディレクティブには、その場合も、
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+のとおりに前の空白 1 つを置きます。
+`note 01 {%%{wrap}%%` は `note 01 { %%{wrap}%%` と印字します。
 
 [fixture: eventmodeling/data-blocks/note-directive-kept]
 [fixture: eventmodeling/data-blocks/note-zero-width-closer-kept]
+[fixture: eventmodeling/global-directives/note-block-open-brace-spaced]
+[fixture: eventmodeling/global-directives/unread-data-block-open-brace-spaced]
+[fixture: eventmodeling/global-directives/note-block-open-brace-blanks-spaced]
+[fixture: eventmodeling/global-directives/note-beside-read-data-open-brace-spaced]
 
 フレームが読む `data` ブロックでは、空行、空白だけの行、改行、行末の空白とタブ、
 行頭の余白より後の文字を保ちます。
@@ -1544,6 +1552,9 @@ eventmodeling accDescr { Details }
 ### Hidden forms
 
 `IgnoredText` は AST の所有ノードごとに原文の範囲から 1 回印字します。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 見出し前・本文、必須・任意の名前付きの隙間、修飾名の末尾、tag、
 GWT 節・項目の隙間を保ちます。
 保持 YAML と図固有の `DIRECTIVE` を設定として解釈しません。

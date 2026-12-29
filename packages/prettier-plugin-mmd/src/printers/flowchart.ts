@@ -22,7 +22,6 @@ import {
 } from "./blocks.ts"
 import {
   findFlowchartKeptLines,
-  findPrintedEnd,
   findSubgraphHeaderEnd,
   flowchartStretchRules,
   keepsSubgraphOpeningLine,
@@ -47,19 +46,24 @@ import {
 } from "./lines.ts"
 import { findSemicolonsReadFrom } from "./agentflow-layout.ts"
 import { isSpaceOrTab, type Source } from "./source.ts"
+import {
+  findLayoutEnd,
+  printsStatementAsWritten,
+} from "./graph-written-statements.ts"
+import { keptAsWritten } from "./layout.ts"
 
 /** A subgraph contributes its header to the layout of a joined line. */
 export const flowchartLayouts: GraphLayouts<FlowchartStatement> =
   graphStatementLayout<FlowchartStatement>(
     findFlowchartKeptLines,
-    (source, statement) =>
-      statement.type === "FlowchartSubgraphStatement"
-        ? layoutSubgraphHeader(
-            source,
-            statement,
-            findSubgraphHeaderEnd(source, statement),
-          )
-        : layoutStatement(source, statement, findPrintedEnd(source, statement)),
+    (source, statement) => {
+      const end = findLayoutEnd(source, statement)
+      if (printsStatementAsWritten(source, statement))
+        return keptAsWritten(statement.range[0], end)
+      return statement.type === "FlowchartSubgraphStatement"
+        ? layoutSubgraphHeader(source, statement, end)
+        : layoutStatement(source, statement, end)
+    },
     // A `;` with spaces or tabs before it that the line rule ignored as written,
     // and reads on the split line, is left out: without them it would end an
     // entity (docs/flowchart.md, Statements one per line). One that touches the

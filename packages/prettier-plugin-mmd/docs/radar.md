@@ -639,7 +639,7 @@ printed as one space, and a text of spaces and tabs only printed as one space:
 (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
-a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 `"`, and not the option: the examples in the documentation of mermaid.js write
@@ -2493,7 +2493,7 @@ does not rewrite internal text, except that a run of spaces and tabs inside the
 value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but for a tab that stands alone in an `accTitle`, which stays, since the tooltip
-shows it, except before a directive that a U+2028 or a U+2029 cuts.
+shows it.
 
 [fixture: radar/accessibility-lines/acc-title-single-tab-kept]
 
@@ -3716,46 +3716,48 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there. Rule 1 keeps the
-line breaks between the lines of text.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. The spaces and tabs at the
-end of the last line of text are dropped where the closer stands on a line of
-its own and printed as one space where the closer follows on that same line.
-Align a separate closer with the line that holds the `{`, and a separate opener
-with the comment or the directive that stands on a line of its own before it. A
-directive on the `accDescr` line puts the `{` one level inside the statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level, as Prettier prints the closing line at the level of the line that opens a
-block: the line that holds the `{` is the statement's line or, where a comment
-or a directive stands on a line of its own before the `{`, the line of its own
-that the `{` stands on, which stands at the level of that comment or directive
-(the [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
-give that level). Directives and shared removed comment regions keep their
-complete source. The first closing brace still ends the value. A directive whose
-lines after the first start with `*` is the exception: the spaces at the start
-of those lines change, as [Directives](./flowchart.md#directives) says. A block
-on one line that holds only directives has no space inside its braces (see
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written where the block keeps its braces and
+something other than whitespace follows it before the `}`. Elsewhere it prints
+it as it prints spaces and tabs there. Rule 1 keeps the line breaks between the
+lines of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the empty lines among the lines of text, as it does for the statements of a
+block: a run of them is one empty line, and none stands at the start or at the
+end of the block, as Prettier prints the statements of a function body. The
+spaces and tabs at the end of the last line of text are dropped where the closer
+stands on a line of its own and printed as one space where the closer follows on
+that same line. Align a separate closer with the line that holds the `{`, and a
+separate opener with the comment or the directive that stands on a line of its
+own before it. A directive on the `accDescr` line puts the `{` one level inside
+the statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the closer that level, as Prettier prints the closing line at the level of the
+line that opens a block: the line that holds the `{` is the statement's line or,
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). Directives and shared removed comment regions keep their complete
+source. The first closing brace still ends the value. A directive whose lines
+after the first start with `*` is the exception: the spaces at the start of
+those lines change, as [Directives](./flowchart.md#directives) says. A block on
+one line that holds only directives has no space inside its braces (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [test: accessibility blocks: radar runs before an ignored semicolon that text
@@ -4018,11 +4020,14 @@ radar-beta
 
 Print every RadarIgnoredText source span exactly once at its AST owner:
 textBeforeHeader, textBeforeColon, body, or a member/entry/option/common gap.
-The node value omits shared trivia, so print its range, not its value. Do not
-promote member gaps to body statements or format hidden YAML/JSON. Preserve
-empty bodies, three fences forming one match, separate matches, later qualifying
-closers and internal global/comment cuts. Ordinary body openers may indent;
-interiors and closers keep their columns, as
+The node value omits shared trivia, so print its range, not its value. The
+spaces and tabs at the end of the line that opens a hidden `---` block are left
+out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Do not promote member gaps to body statements or format hidden YAML/JSON.
+Preserve empty bodies, three fences forming one match, separate matches, later
+qualifying closers and internal global/comment cuts. Ordinary body openers may
+indent; interiors and closers keep their columns, as
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the lines
 between two `---` lines. For the body YAML with `not: [yaml` as its only
 interior line, that line and the closing `---` stay at column one, since every
