@@ -1319,7 +1319,7 @@ mermaid.js は、名前を `(` の前まで、空白も含めて読み、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 そこにある改行も残り、文は 2 行のままです。
-引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
+引数の両端と `,` の前には空白も改行も置かず、後ろに空白を 1 つ置きます。
 `click A call f(  "x" ,y )` は `click A call f("x", y)` と印字します。
 mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の空白を除き、
 同じ引数で関数を呼ぶからです。
@@ -1377,7 +1377,8 @@ mermaid.js はどちらも引数のない同じ呼び出しとして読むから
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
-括弧の間に改行があっても同じで、そこにあるコメント行は 1 行のまま残ります。
+括弧の間に改行があっても同じで、そこにあるコメント行は文より 1 段深く置き、
+その下の `)` は文の段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、括弧の中の空白、タブ、
 改行だけの隙間を取り除きます。
 Prettier が呼び出し `f(\n);` を `f();` と印字するためです。
@@ -1390,13 +1391,27 @@ Prettier が呼び出し `f(\n);` を `f();` と印字するためです。
 [test: U+2028 between the parentheses of a blank class callback]
 [test: U+2029 between the parentheses of a blank class callback]
 
-コメント行やディレクティブを含む引数は、`)` まで書かれたまま印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)も、これを書かれたまま残します。
-引数は複数の行にわたる値で、そのテキストは、
-JavaScript のテンプレートリテラルの中のテキストと同じく、
-書かれたまま残るからです。
+引数の先頭と末尾の改行は、そこの空白と一緒につなぎます。
+引数の内側の改行は、関数がそれを受け取るので残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+Prettier が JavaScript のテンプレートリテラルの中のテキストを残すのと同じく、
+その行を書かれたまま残します。
+2 つの引数の間か括弧の横にあるコメント行と、行を 1 つ占めるディレクティブは、
+文より 1 段深く置き、その後で行頭に来る `)` は文の段に置きます。
+コメントかディレクティブが引数の内側にあるか、
+同じ行にほかのテキストがある引数は、`)` まで書かれたまま印字します。
+つなぐと別のものに読まれる複数行の引数も、書かれたままにします。
+class 図は `direction` と値を持つ行を向きの行として読むので、
+`click A call f(x,`、改行、`direction TB)` は残します。
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+の一覧の場合で残す引数でも、2 つの引数の間のコメント行やディレクティブの行と、
+その次の行は 1 段深く置きます。
 
-[fixture: whitespace-between-tokens/callback-args-comment-line-kept]
+[fixture: whitespace-between-tokens/callback-arguments-over-lines]
+[fixture: whitespace-between-tokens/callback-args-comment-line-indented]
+[fixture: whitespace-between-tokens/callback-arguments-comment-lines]
+[fixture: whitespace-between-tokens/callback-arguments-over-lines-line-rule-kept]
+[fixture: whitespace-between-tokens/callback-arguments-direction-line-kept]
 [fixture: whitespace-between-tokens/callback-name-kept]
 [fixture: whitespace-between-tokens/callback-name-tab-kept]
 [fixture: whitespace-between-tokens/callback-name-directive-kept]
@@ -3053,7 +3068,7 @@ mermaid.js が行の最後の `direction` を取るからです。
 `accTitle` とノートのテキストの中の連なりは残り、ノートでは、
 空白 2 つも変わりません（`note "a %%{init: {}}%% b"` のテキストは、`a`、
 空白 2 つ、`b`）。
-各隙間の最初の改行の前の空白は保ちます。
+残す行の行末には空白とタブを置きません。
 コメントで結合される領域では、文全体を原文のまま残します。
 ただし、
 ブロックの開始行の `{` までの部分を
@@ -3071,6 +3086,7 @@ class では文の区切りに `;` を使えません。
 値の中の `;` は、値の文字として残ります。
 
 [test: class: a block opening before a comment region]
+[fixture: multi-line-statements/comment-line-after-direction-trimmed]
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: multi-line-statements/comment-inside-kept]
@@ -3461,8 +3477,6 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   ブロックの開始行のうち
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   が整形する部分は除きます。
-
-- 注釈を含む隙間の最初の改行の前の空白。
 
 - 閉じていないバッククォートの名前。
   テキストの終わりまで。

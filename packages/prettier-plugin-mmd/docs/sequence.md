@@ -718,16 +718,19 @@ A directive between the id and `@{` is placed as under
 
 [fixture: whitespace-between-tokens/data-block-space-before-after-directive]
 
-Its contents stay written except for the eligible margins in
-[Multi-line values](#multi-line-values) and the spaces and tabs at the ends of a
-block on one line, which become one space each: `participant A@{"type":"queue"}`
-becomes `participant A@{ "type":"queue" }`.
+Its keys and values stay written. It changes as
+[Data blocks](./flowchart.md#data-blocks) says in the whitespace around its
+entries that YAML reads as no part of a key or a value, in the eligible margins
+of [Multi-line values](#multi-line-values), and in the spaces and tabs at the
+ends of a block on one line, which become one space each:
+`participant A@{"type":"queue"}` becomes `participant A@{ "type": "queue" }`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 inside each end, as it gives for braces that hold names with their values:
 Prettier prints `x = {a:1}` as `x = { a: 1 };`.
 
 [fixture: whitespace-between-tokens/data-block-padded] [fixture:
-whitespace-between-tokens/data-block-directive-padded]
+whitespace-between-tokens/data-block-directive-padded] [fixture:
+whitespace-between-tokens/data-block-entry-spacing]
 
 A long block is not split over lines, since mermaid.js rejects the lines of a
 block mapping there.
@@ -903,7 +906,7 @@ Output
 
 ```mmd
 sequenceDiagram
-  participant A@{ "type":   "queue" }
+  participant A@{ "type": "queue" }
   A ->> B: x
   )
 ```
@@ -1637,9 +1640,10 @@ sequence/lex-single-percent-comment-line] [fixture: comments/percent-line-kept]
 A comment after a statement stays on its line. A comment that touches what
 precedes it has one space before it too, except after the numbers of
 `autonumber` and a `#` after a `title`, where mermaid.js reads it together with
-what precedes it, and after a line of one character that mermaid.js does not
-read. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-for spaces and tabs before a comment that stands after something on its line, as
+what precedes it, after a line of one character that mermaid.js does not read,
+and where the line rule that ignores a `;` needs it to (see below).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment stays touching a
 line that holds only `(`, `)`, `/`, `<`, `>`, or `\`: 10.9.8 and 11.7.0 reject a
 space there. The whitespace before a `%%` matters after the numbers of
@@ -1666,9 +1670,38 @@ comments/kept] [corpus fixture: sequence/lex-percent-comment-takes-number]
 comments/after-last-statement-without-line-break] [fixture:
 comments/block-end-comment-without-line-break]
 
-Where a statement, an `else`, an `and`, an `option`, or an `end` moves to a line
-of its own, a `style`, a `classDef`, or a `;` that stays on a line before it
-does not keep a `#` touching the `:` on the new line (see
+Where the line rule ignores the `;` that would turn a comment into an entity,
+the gap after the `:` and the gap before the `#` stay as written (see
+[Semicolons](./flowchart.md#semicolons)): `style->>B:a#59;` is printed
+`style ->> B:a#59;`, since with a space mermaid.js would read the entity `#59;`
+instead of the comment `#59`. A `;` that completes no entity gives no such
+reading, so `A->>B: style:a#x-y;` is printed `A ->> B: style:a #x-y;`. Where
+whitespace stands between each `:` after the `style` and the `#`, as in
+`A->>B: style: a#x;`, the line rule ignores no `;`, and the entity `#x;` stays
+as written.
+
+[fixture: comments/colon-gap-before-entity-kept] [fixture:
+comments/colon-gap-with-directive-before-entity-kept] [fixture:
+comments/colon-gap-of-alias-before-entity-kept] [fixture:
+comments/colon-gap-of-note-before-entity-kept] [fixture:
+comments/hash-after-colon-and-text-touching-kept] [fixture:
+comments/hash-after-colon-and-directive-touching-kept] [fixture:
+comments/hash-after-colon-in-split-keyword-touching-kept] [fixture:
+comments/hash-after-colon-and-classdef-text-touching-kept] [fixture:
+comments/hash-after-colon-in-note-touching-kept] [fixture:
+comments/hash-after-colon-in-block-label-touching-kept] [fixture:
+comments/hash-after-colon-in-box-title-touching-kept] [fixture:
+comments/hash-after-colon-in-link-touching-kept] [fixture:
+comments/hash-without-colon-after-style-spaced] [fixture:
+comments/hash-after-colon-without-semicolon-spaced] [fixture:
+comments/hash-after-colon-before-semicolon-without-entity-spaced] [fixture:
+comments/hash-after-colon-and-space-entity-kept]
+
+A `#` right after the `:` also stays touching where the line rule ignores a `;`
+after it that completes no entity: `style->>B:#x-y;` is printed
+`style ->> B:#x-y;`. Where a statement, an `else`, an `and`, an `option`, or an
+`end` moves to a line of its own, a `style`, a `classDef`, or a `;` that stays
+on a line before it does not keep a `#` touching the `:` on the new line (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
 `participant A;participant B as style:#x` is printed as `participant A` and
 `participant B as style: #x`. A `;` inside a statement, as in the data block of
@@ -1678,10 +1711,12 @@ line of its own starts a line too: `participant A@{`, `style} as x:# y;` is
 printed with `} as x: # y;`. Where the [data block](#multi-line-values) stays as
 written, the `style` on the row of its `}` counts. A directive that stands
 between the `;` and the statement is printed on the line of the statement, so
-`participant A;%%{a;}%% participant B as style:#x` keeps `style:#x`. Statements
-that stay on one line are read together:
-`A->>B: style#59;;participant C as y:#z` keeps `y:#z`. A line break ends the
-line also inside a directive: `participant A as x:#y %%{a:`, a line break, and
+`participant A;%%{a;}%% participant B as style:#x;` keeps `style:#x;`.
+Statements that stay on one line are read together:
+`A->>B: style#59;;participant C as y:#z;` keeps `y:#z;`. Where the rule ignores
+no `;` after the `#`, as in `A->>B: style#59;;participant C as y:#z` or in
+`A->>B: x:# y; style`, one space is printed. A line break ends the line also
+inside a directive: `participant A as x:#y %%{a:`, a line break, and
 `"style;"}%%` is printed with `x: #y`.
 
 [fixture: comments/hash-after-colon-after-separator-spaced] [fixture:
@@ -1694,9 +1729,11 @@ comments/hash-after-colon-after-directive-spaced] [fixture:
 comments/hash-after-colon-semicolon-in-data-block-kept] [fixture:
 comments/hash-after-colon-after-directive-with-semicolon-kept] [fixture:
 comments/hash-after-colon-on-kept-line-kept] [fixture:
-comments/hash-after-colon-after-directive-before-separator-spaced] [fixture:
-comments/hash-after-colon-before-directive-over-lines-spaced] [test: sequence: a
-hash comment after a colon, after a separator and U+2028] [fixture:
+comments/hash-after-colon-without-ignored-semicolon-on-kept-line-spaced]
+[fixture: comments/hash-after-colon-before-style-after-semicolon-spaced]
+[fixture: comments/hash-after-colon-after-directive-before-separator-spaced]
+[fixture: comments/hash-after-colon-before-directive-over-lines-spaced] [test:
+sequence: a hash comment after a colon, after a separator and U+2028] [fixture:
 comments/hash-after-colon-after-data-block-closing-spaced] [fixture:
 comments/hash-after-colon-before-data-block-closing-with-tab-width-zero-kept]
 [fixture:
@@ -2595,8 +2632,9 @@ characters as escapes too (see
 
   The `classDef` statement of a state diagram stays as written, and so does a
   gap inside the styles of a `classDef` or `style` statement of a class or a
-  block diagram: inside a style, a space in place of the character draws another
-  figure in some of the versions that count (see
+  block diagram, except beside a `,` of the styles of a block diagram `classDef`
+  (see [Styles](./block.md#styles)): inside a style, a space in place of the
+  character draws another figure in some of the versions that count (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The other gaps of those statements of class and block diagrams are printed as
   any other. The gaps of a statement, a member, a padding, or a line that the
@@ -2724,8 +2762,7 @@ characters as escapes too (see
   spaces beside U+2029 before the tooltip of a click] [test: U+3000 beside
   U+2028 before the tooltip of a click] [test: U+2028 before the colon in a
   classDef line of a state stays] [test: U+2029 before the colon in a classDef
-  line of a class diagram stays] [test: U+2029 before the colon in a classDef
-  line of a block diagram stays] [test: flowchart: U+2028 between the header and
+  line of a class diagram stays] [test: flowchart: U+2028 between the header and
   its direction] [test: sequence: U+2028 between the title word and its text]
   [test: c4: U+2028 between the title word and its text] [test: flowchart:
   U+2028 between an arrow and an id] [test: flowchart: U+2028 between a keyword
@@ -3243,15 +3280,20 @@ multi-line-values/data-closing-equal-depth]
 Mermaid trims the whole data block: the first line loses its margin, while later
 lines count from column zero. Thus two keys at column zero are accepted, but
 indenting them can make the YAML fail; blocks with multiple text lines keep
-their columns. The shared conditions also keep inline-opening blocks, directives
-inside a block, kept lines and `tabWidth: 0` unchanged. They avoid changing the
+their columns. The shared conditions also keep inline-opening blocks, blocks
+with a directive that spans lines or a line of directives alone, kept lines
+after the line of the `@{`, and `tabWidth: 0` unchanged. They avoid changing the
 first line's relative margin or a directive's text and preserve whole kept
-lines. A block also stays as written where its `}`, moved to a line of its own,
-would leave a `#` comment after it to be read as an entity: in
-`participant A@{`, `style} as x:#59;`, mermaid.js drops the `;` while `style`
-stands on the line, and reads `#59;` once it does not, also with more text after
-it, as in `x:#59;x`. A `#59;` that does not start the comment, as in
-`x # a#59;`, stays a part of that comment, and the block moves.
+lines. The tabs that indent the line with text, or stand before a `}` alone on
+its line, are indentation here and become spaces, since a sequence diagram reads
+the block after tabs too. A line of only spaces and tabs becomes empty where the
+lines of the block are read (see [Data blocks](./flowchart.md#data-blocks)). A
+block also stays as written where its `}`, moved to a line of its own, would
+leave a `#` comment after it to be read as an entity: in `participant A@{`,
+`style} as x:#59;`, mermaid.js drops the `;` while `style` stands on the line,
+and reads `#59;` once it does not, also with more text after it, as in
+`x:#59;x`. A `#59;` that does not start the comment, as in `x # a#59;`, stays a
+part of that comment, and the block moves.
 
 [fixture: multi-line-values/data-multiple-lines-kept] [fixture:
 multi-line-values/data-inline-and-directive-kept] [fixture:
@@ -3260,6 +3302,9 @@ multi-line-values/data-zero-width-kept] [fixture:
 multi-line-values/data-closing-before-entity-comment-kept] [fixture:
 multi-line-values/data-closing-before-entity-inside-comment] [fixture:
 multi-line-values/data-closing-before-entity-starting-longer-comment-kept]
+[fixture: multi-line-values/data-tab-margin-moved] [fixture:
+multi-line-values/data-tab-before-closer-moved] [fixture:
+multi-line-values/data-tab-line-emptied]
 
 Comments, directives, blank lines and empty description blocks around the data
 keep their own rules. CRLF and CR follow `endOfLine`; Unicode separators inside

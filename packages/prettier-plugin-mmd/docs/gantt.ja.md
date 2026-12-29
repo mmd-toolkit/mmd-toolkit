@@ -505,7 +505,7 @@ U+2028 か U+2029 の後のコメント行が次の行につなぐタスクの�
 ほかのタスクのコロンは動かし、そのタスクは動かさないので、
 セクションのコロンが複数の桁に分かれ、
 2 回目の整形ではそれだけのセクションとして扱われるからです。
-ディレクティブで終わる名前など、ほかの理由で書かれたまま残るタスクは、
+ディレクティブに接するコロンなど、ほかの理由で書かれたまま残るタスクは、
 上のとおりセクションのタスクから外れ、セクションを組から外しません。
 
 [test: Gantt: a task that a comment after U+2028 joins to the next line, and a section with padding after it]
@@ -573,15 +573,18 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 [fixture: task-data/colon-column-task-directive-over-lines-padded-aligned]
 [fixture: task-data/colon-touching-task-directive-over-lines-spaced]
 
-次の場合、タスクはコロンの前の空白を書かれたまま残し、
-ほかのタスクがそろえる対象に含めず、コロンに接する名前にも空白を置きません。
-そのタスクの空白は、ほかのタスクの桁を決めません。
-コロンとデータは、ほかのタスクと同じように印字します。
+同じ行の前にディレクティブがあるタスク（間に文がないとき）と、
+名前がディレクティブで終わるタスクも、ほかと同じく節のタスクです。
+ディレクティブは元の位置に残り、コロンは本文の上でそろうので、
+その幅は名前の幅に入ります。
 `%%{init: {}}%% A task:a2,after a1,2d` は
-`%%{init: {}}%% A task: a2, after a1, 2d` になります。
-
-- 名前がディレクティブで終わるとき。
-- その前にディレクティブがあり、両者の間に文がないとき。
+`%%{init: {}}%% A task : a2, after a1, 2d` になります。
+ディレクティブに接するコロンは、接したままにします。
+ディレクティブの横の空白は書かれたまま残すからです（`b%%{init: {}}%%:1d` は
+`b%%{init: {}}%%: 1d` になります）。
+このタスクは、ほかのタスクがそろえる対象に含めません。
+前のディレクティブが改行を含むタスクも含めず、
+コロンの前の空白は書かれたまま残します。
 
 次の場合、タスクはデータも含めて全体を書かれたまま残します。
 その行が変わらないからです。
@@ -601,10 +604,11 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 
 [fixture: task-data/colon-column-line-as-written-kept]
 [fixture: task-data/colon-column-task-after-statement-kept]
-[fixture: task-data/colon-column-name-ending-with-directive-kept]
+[fixture: task-data/colon-column-name-ending-with-directive]
+[fixture: task-data/colon-column-directive-before-counted]
 [fixture: task-data/colon-touching-name-line-as-written-kept]
 [fixture: task-data/colon-touching-task-after-statement-kept]
-[fixture: task-data/colon-touching-task-after-directive-kept]
+[fixture: task-data/colon-touching-task-after-directive]
 [fixture: task-data/colon-touching-name-ending-with-directive-kept]
 
 空白が後ろに続くと文を始める語を名前とするタスクも、
@@ -625,6 +629,7 @@ mermaid.js が読むとおり除いて比べます（`ti%%{init: {}}%%tle:T` は
 [キーワードとその後に続くもの](../../spec/docs/diagrams/gantt.ja.md#文の文脈)
 を参照してください。
 
+[fixture: task-data/colon-column-keyword-and-directive]
 [fixture: task-data/colon-touching-keyword-name-kept]
 [fixture: task-data/colon-touching-keyword-name-with-directive-kept]
 
@@ -987,6 +992,10 @@ mermaid.js は両端の空白とタブがあってもなくても同じに適用
 
 キーワードと値を区切る空白 1 文字は、タブや改行で書かれていても、
 空白 1 つにします。
+軸の書式で U+2028 か U+2029 が切るディレクティブの前の空白も、空白 1 つにし、
+その行末の空白は落とします（詳しくは
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+を参照）。
 
 [fixture: settings/one-space-after-keyword]
 [fixture: settings/value-on-next-line]
@@ -1619,6 +1628,9 @@ mermaid.js はディレクティブを取り除き、その両側の空白を残
 つの空白を名前とする関数を呼びます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+コメント行の後のように、名前と `(` の間に改行がある場合は、
+名前から `(` までの行も書かれたまま残します。
+そこの行頭の空白は名前の一部で、行を字下げすると名前が変わるからです。
 引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
 `f( 1,2 )` は `f(1, 2)` と印字します。
 mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の空白を除き、
@@ -1646,6 +1658,7 @@ Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置き�
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
+[fixture: click-statements/call-name-comment-line-kept]
 [fixture: click-statements/call-name-kept-arguments-spaced]
 [fixture: click-statements/call-name-middle-run-kept]
 [fixture: click-statements/call-name-and-argument-tabs-kept]
@@ -1667,8 +1680,10 @@ mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 
 [fixture: click-statements/href-string-kept]
 
-複数行に書かれた文字列や引数は、
+複数行に書かれた文字列と、改行を含む引数は、
 書かれたまま印字します（[複数行の値](#複数行の値)を参照）。
+引数の先頭と末尾の改行は、そこの空白と一緒につなぎます。
+`call f(1,`、改行、`2)` は `call f(1, 2)` と印字します。
 mermaid.js は、リンクの文字列の中の改行を、Db の URL に記録します。
 行をつなぐとリンクが変わるので、リンクの文字列の中の改行は残します。
 
@@ -2110,8 +2125,10 @@ T
 
 ### 複数行の値
 
-呼び出しの引数と名前とリンクの文字列は、値の一部なので、
+呼び出しの名前と、引数の 1 つ 1 つと、リンクの文字列は、値の一部なので、
 中の改行と空白も含めて書かれたまま残します。
+引数の先頭と末尾の改行は値の一部ではないので、
+つなぎます（[click 文](#click-文)を参照）。
 説明本文の行は、
 [アクセシビリティの文](#アクセシビリティの文)に従って `{` のある行より 1
 段深くそろえます。
@@ -2127,6 +2144,7 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 [fixture: multi-line-values/call-arguments-kept]
 [fixture: multi-line-values/call-name-kept]
 [fixture: multi-line-values/href-string-kept]
+[fixture: multi-line-values/call-arguments-over-lines-joined]
 [fixture: multi-line-values/description-block-lines-kept]
 [fixture: multi-line-values/description-line-trailing-spaces-kept]
 
@@ -2140,7 +2158,7 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 ```mmd
 gantt
 a : id1, 1d
-click id1 call f(1,
+click id1 call f(1
   2)
 ```
 
@@ -2150,7 +2168,7 @@ click id1 call f(1,
 ```mmd
 gantt
   a : id1, 1d
-  click id1 call f(1,
+  click id1 call f(1
   2)
 ```
 
@@ -2286,7 +2304,8 @@ Prettier が関数本体の文を印字する形です。
 mermaid.js はどちらも同じ呼び出しとして読みます。
 括弧の間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおり、
 両側の括弧に接します。
-括弧の間に改行があっても同じで、そこにあるコメント行は 1 行のまま残ります。
+括弧の間に改行があっても同じで、そこにあるコメント行は文より 1 段深く置き、
+その下の `)` は文の段に置きます。
 Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 括弧の中の `//` コメントはその行に残すので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの形を与えます。
@@ -2301,9 +2320,22 @@ Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 [test: U+2028 between the parentheses of a blank Gantt callback]
 [test: U+2029 between the parentheses of a blank Gantt callback]
 
-コメント行やディレクティブを含む引数は、`)` まで書かれたまま印字します。
+呼び出しの 2 つの引数の間か括弧の横にあるコメント行と、
+行を 1 つ占めるディレクティブは、文より 1 段深く置き、
+その後で行頭に来る `)` は文の段に置きます。
+コメントかディレクティブが引数の内側にあるか、
+同じ行にほかのテキストがある引数は、`)` まで書かれたまま印字します。
+つないだ行の別の `;` を行の規則が無視するようになる複数行の引数も、
+書かれたままにします。
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+の一覧の場合で書かれたままにする引数でも、
+2 つの引数の間のコメント行やディレクティブの行と、
+その次の行は 1 段深く置きます。
 
-[fixture: click-statements/callback-args-comment-line-kept]
+[fixture: click-statements/callback-args-comment-line-indented]
+[fixture: click-statements/call-arguments-comment-lines]
+[fixture: click-statements/call-arguments-over-lines]
+[fixture: click-statements/call-arguments-over-lines-line-rule-kept]
 
 複数行の説明ブロックの `{` とその行のテキストの間と、
 `}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、
@@ -2620,6 +2652,10 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 その後ろのテキストはディレクティブの行に乗ります。
 それがなければ、引数はテキストの終わりまで続き、
 ディレクティブはテキストの残りを取り込みます。
+U+2028 か U+2029 が切るディレクティブは例外で、
+その前の空白と行末の空白は
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+のとおりに印字します。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]
@@ -2804,7 +2840,7 @@ U+2028 か U+2029 の後のコメント行は、その行を次の行とつな�
 [test: U+2028 after the colon of accTitle]
 [test: U+2028 between a click id and its part]
 
-タイトル、日付書式、軸の書式の末尾では、
+タイトルと軸の書式の末尾では、
 U+2028 と U+2029 は空白やタブではなくテキストの文字なので、
 その後の空白はテキスト末尾のほかの空白とタブと一緒に除き、前の空白は残します。
 末尾の U+2028 や U+2029 の後の空白とタブは、
@@ -2816,15 +2852,32 @@ U+2028 を空白に置き換えても、消しても、
 対象にするどの版でも描画が変わります（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-タイトルの末尾の U+2028 や U+2029 の前の空白 1 つは、
+タイトルと軸の書式の末尾の U+2028 や U+2029 の前の空白 1 つは、
 除くと図が変わるので残します。
-日付書式では、その空白は書かれたまま残します。
-軸の書式では、除くと図が変わるので残します。
+
+日付書式の行がそこで終わるとき、末尾の U+2028 と U+2029 は、
+周りの空白とタブと一緒に除きます。
+除いても図は同じに描かれ、読み手にはその文字が見えないので、
+[ないほうが読みやすい行になります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
+行の後ろにコメントや別の文が続くときは残します。
+行を終えるディレクティブは、日付書式の後ろに空白 1 つで残します。
+日付書式が `D` のときも、後ろに空白があると別の読みになるので、残します。
+日付書式として空白とディレクティブしか書かれていないときも残します。
+除くと、mermaid.js が次の行を日付書式として読むからです。
 
 [test: U+2028 and spaces at the end of a title]
 [test: U+2029 and spaces at the end of a date format]
 [test: Gantt: a U+2028 at the end of the title]
 [test: Gantt: a U+2028 at the end of the axis format]
+[test: Gantt: U+2028 alone as the date format]
+[test: Gantt: U+2028 alone as the date format before a task]
+[test: Gantt: a directive and U+2028 alone as the date format]
+[test: Gantt: U+2028 before a directive that ends the date format]
+[test: Gantt: U+2028 before two directives that end the date format]
+[test: Gantt: U+2028 after a directive that ends the date format]
+[test: Gantt: a U+2028 at the end of the date format D]
+[test: Gantt: U+2028 after a directive that touches the date format]
+[test: Gantt: U+2028 between two directives after the date format]
 
 mermaid.js は `%` で始まるコメント行を次の改行まで読むので、
 U+2028 と U+2029 はその行を終えません。

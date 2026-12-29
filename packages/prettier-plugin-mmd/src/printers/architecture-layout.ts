@@ -25,7 +25,6 @@ import {
   indexOutsideDirectives,
   isInlineWhitespace,
   isStructural,
-  textRead,
 } from "./source.ts"
 import { findQuotesReadAsSingle } from "./tag-attributes.ts"
 
@@ -270,10 +269,6 @@ export function layoutArchitectureStatement(
     trimBracketedText(source, atoms, titleRange, {
       keepsLeading: opensQuoteThatStaysOpen(source, titleRange),
       isPadding: isInlineWhitespace,
-      // mermaid.js rejects brackets that hold nothing but a directive once the
-      // padding is gone, so those stay.
-      trimsBesideDirectives:
-        textRead(source, titleRange[0] + 1, titleRange[1] - 1).trim() !== "",
     })
   const protectedLayout = protectHiddenGaps(
     source,

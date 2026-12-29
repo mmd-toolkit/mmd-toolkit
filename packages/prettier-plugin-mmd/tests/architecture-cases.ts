@@ -46,6 +46,18 @@ export const architectureCases: readonly ArchitectureCase[] = [
     options: {},
   },
   {
+    name: "architecture/label-content/title-padding-with-a-comment",
+    input: "architecture-beta\ngroup g(cloud)[ a\u2028%% c\n b ]\n",
+    output: "architecture-beta\n  group g(cloud)[a\u2028%% c\n b]\n",
+    options: {},
+  },
+  {
+    name: "architecture/label-content/title-of-a-comment-alone-kept",
+    input: "architecture-beta\ngroup g(cloud)[ \u2028%% c\n ]\n",
+    output: "architecture-beta\n  group g(cloud)[ \u2028%% c\n ]\n",
+    options: {},
+  },
+  {
     name: "architecture/label-content/title-u2028",
     input: "architecture-beta\ngroup g(cloud)[ T\u2028]\n",
     output: "architecture-beta\n  group g(cloud)[T\u2028]\n",
@@ -299,6 +311,14 @@ export const architectureCases: readonly ArchitectureCase[] = [
       "\ufeff---\ntitle:   Host BOM\n---\narchitecture-beta\nservice frontmatter_bom\n",
     output:
       "\ufeff---\ntitle: Host BOM\n---\narchitecture-beta\n  service frontmatter_bom\n",
+    options: {},
+  },
+  {
+    name: "architecture/arrow-labels/edge-label-padding-with-a-comment",
+    input:
+      "architecture-beta\nservice a\nservice b\na:R -[ x\u2028%% c\n y ]- L:b\n",
+    output:
+      "architecture-beta\n  service a\n  service b\n  a:R -[x\u2028%% c\n y]- L:b\n",
     options: {},
   },
   {

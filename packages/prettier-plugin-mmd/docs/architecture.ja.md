@@ -575,15 +575,16 @@ mermaid.js はディレクティブを除いてからラベルを読むためで
 [test: architecture/label-content/title-style-rule-ends-at-u2028]
 [test: architecture/label-content/title-style-rule-ends-at-u2029]
 
-テキストとの間にディレクティブがあるときも、括弧の横の空白を除きます。
-mermaid.js はディレクティブを除いてから前後の空白を取るためです。
+タイトルの中にディレクティブかコメントがあるときも、括弧の横の空白を除きます。
+mermaid.js はどちらも取り除いてから前後の空白を取るためです。
 `[ %%{x}%% T ]` は `[%%{x}%% T]` と印字します。
-ディレクティブしかない括弧は、空白を除くと mermaid.js が拒否するので、
-書かれたまま残します。
-コメントを含むタイトルは、書かれたまま残します。
+ディレクティブとコメントと空白しかないタイトルは、書かれたまま残します。
+mermaid.js は `[%%{x}%%]` を拒否します。
 括弧の横の U+2028 と U+2029 は、テキストまでの間にあるものと合わせて残し、
 括弧とその文字の間の空白だけを除きます。
 
+[test: architecture/label-content/title-padding-with-a-comment]
+[test: architecture/label-content/title-of-a-comment-alone-kept]
 [fixture: label-content/title-of-a-directive-alone-kept]
 [fixture: label-content/title-padding-with-directive-or-semicolon]
 [fixture: label-content/title-padding-in-style-rule-stretch]
@@ -623,7 +624,7 @@ mermaid.js は、エスケープ、HTML、entity、U+2028 と U+2029、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-コメントのあるタイトルも、そのままです。
+コメントのあるタイトルは、空白の連なりを残します。
 物理 CR・CRLF だけは共有の埋め込み先方針に従います。
 
 [fixture: architecture/label-content/bare-padding]
@@ -805,8 +806,8 @@ Prettier は `f( a )` を `f(a);` と印字します。
 どの辺の連なりも残します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-ディレクティブの横の空白も、グループのタイトルと同じく除きます。
-コメントがあるラベルは、書かれたまま残します。
+ラベルの中にディレクティブかコメントがあるときも、
+グループのタイトルと同じく除きます。
 括弧の横の U+2028 と U+2029 は、タイトルと同じように残します。
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
@@ -818,6 +819,8 @@ Prettier は `f( a )` を `f(a);` と印字します。
 [fixture: architecture/arrow-labels/edge-label-padding-dropped]
 
 [fixture: architecture/arrow-labels/edge-label-padding-beside-a-directive]
+
+[test: architecture/arrow-labels/edge-label-padding-with-a-comment]
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
 
@@ -2249,7 +2252,6 @@ architecture-beta
 `accDescr` と `accTitle` の値の中の空白とタブの連なりは、
 空白 1 つにして印字しますが、
 `accTitle` の単独のタブはツールチップに出るので残します。
-U+2028 か U+2029 で切れたディレクティブの前は除きます。
 
 [fixture: architecture/accessibility-lines/acc-title-single-tab-kept] [fixture:
 architecture/accessibility-lines/acc-title-declared-white-space-runs-collapsed]
@@ -3526,6 +3528,9 @@ architecture-beta
 `ArchitectureIgnoredText` は名前付き隙間、`textBeforeHeader`、`body`、
 `textAfter` の所有ノードごとに1回だけ保ち、
 注釈類を除いた値でなく原文の全範囲を使います。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 図固有の YAML と DIRECTIVE は不透明で、
 フロントマターや `Root` ディレクティブではありません。
 本文の開始は字下げできますが、内部列と閉じの列を保ちます。

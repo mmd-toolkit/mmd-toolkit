@@ -270,17 +270,21 @@ export function alignBlockOpeningLine(
 }
 
 /**
- * Some grammars require a non-LF whitespace run to start before a retained LF.
- * Keep each first gap-line tail, including complete trivia, while later lines
- * use ordinary continuation columns (diagrams/requirement.md, Whitespace;
- * docs/xychart.md, Multi-line statements). `keepsBreak` says, for the gap from
- * `from` to `to`, whether its line break stays: a layout that joins the other
- * line breaks leaves the atoms before them whole.
+ * Keeps each first gap-line tail, including complete trivia, with the atom
+ * before a line break that stays, so that the tail is printed as written up to
+ * its last spaces and tabs, which are printed as `space` (diagrams/
+ * requirement.md, Whitespace; docs/class.md, docs/requirement.md, and
+ * docs/xychart.md, Multi-line statements). Later lines use ordinary
+ * continuation columns. `keepsBreak` says, for the gap from `from` to `to`,
+ * whether its line break stays: a layout that joins the other line breaks
+ * leaves the atoms before them whole. Where `space` is undefined, the tail is
+ * kept whole, as a grammar that reads the run needs.
  */
 export function keepFirstGapLineTails(
   source: Source,
   atoms: readonly Atom[],
   keepsBreak: (from: number, to: number) => boolean = () => true,
+  space?: "" | " ",
 ): Atom[] {
   return atoms.map((atom, index) => {
     const next = atoms[index + 1]
@@ -288,7 +292,15 @@ export function keepFirstGapLineTails(
     for (let end = atom.end; end < next.start;) {
       const part = readGapElement(source, end)
       if (part.element.kind === "lineTerminator") {
-        return keepsBreak(atom.end, next.start) ? { ...atom, end } : atom
+        if (!keepsBreak(atom.end, next.start)) return atom
+        let from = end
+        while (from > atom.end && isSpaceOrTab(source.text[from - 1])) from--
+        const tailed = [{ ...atom, end }]
+        if (space !== undefined && from < end)
+          replaceInAtoms(source, tailed, [
+            { range: [from, end], replacement: space },
+          ])
+        return tailed[0]
       }
       end = part.end
     }
@@ -1659,9 +1671,9 @@ function findUncoveredText(
  * Drops the whitespace of the text in brackets, `[ API ]` (the range holds the
  * brackets), next to the brackets: the characters of `isPadding`, which
  * mermaid.js trims, so `[ API ]` and `["x" ]` read as `[API]` and `["x"]`
- * (docs/architecture.md, Label content). A text of only whitespace, one that
- * holds a comment, one that holds a directive unless `trimsBesideDirectives` is
- * set, and one with no such character stay as written.
+ * (docs/architecture.md, Label content; docs/venn.md, Labels). It is dropped
+ * also beside a comment or a directive, which mermaid.js removes before it
+ * trims. A text that is only whitespace without them stays as written.
  * `keepsLeading` keeps the whitespace after the `[`, for a text that would be
  * read otherwise without it.
  * The whitespace is dropped wherever an atom holds it, also inside a protected
@@ -1673,12 +1685,9 @@ export function trimBracketedText(
   range: Range,
   {
     keepsLeading = false,
-    trimsBesideDirectives = false,
     isPadding = isBracketPadding,
   }: {
     readonly keepsLeading?: boolean
-    /** Whether the diagram type trims after it has removed the directives. */
-    readonly trimsBesideDirectives?: boolean
     /** Which characters next to the brackets are padding. */
     readonly isPadding?: (character: string) => boolean
   } = {},
@@ -1687,10 +1696,7 @@ export function trimBracketedText(
   let to = range[1] - 1
   while (from < to && isPadding(source.text[from])) from++
   while (to > from && isPadding(source.text[to - 1])) to--
-  const keeps = findTriviaBetween(source, range[0], range[1]).some(
-    (item) => !trimsBesideDirectives || item.type !== "Directive",
-  )
-  if (from === to || keeps) return
+  if ([...textRead(source, from, to)].every(isWhitespace)) return
   const trailing: Range = [to, range[1] - 1]
   dropPaddings(
     source,
@@ -1757,10 +1763,15 @@ export function replaceInAtoms(
 ): void {
   const byAtom = new Map<number, TextEdit[]>()
   for (const edit of edits) {
-    const index = atoms.findIndex(
-      (atom) => atom.start <= edit.range[0] && edit.range[1] <= atom.end,
+    // The atoms are in source order and do not overlap.
+    const index = findFirstIndex(atoms, (atom) => atom.end >= edit.range[1])
+    const found = atoms.at(index)
+    if (
+      found === undefined ||
+      found.start > edit.range[0] ||
+      found.doc !== undefined
     )
-    if (index === -1 || atoms[index].doc !== undefined) continue
+      continue
     if (edit.replacement === source.text.slice(...edit.range)) continue
     const list = byAtom.get(index) ?? []
     list.push(edit)

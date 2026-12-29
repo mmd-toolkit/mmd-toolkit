@@ -72,9 +72,10 @@ export function findNodeLineStart(source: Source, offset: number): number {
  * indentation of the node is that separator, as one character, and the
  * whitespace after the last such region, so what the region holds counts for
  * nothing. Where no region lies on the line, this is where the line starts (see
- * `findNodeLineStart`). A kanban board and a mindmap read the directives and
- * the whitespace of an inline-directive line from here; an Ishikawa diagram
- * reads them from the start of the line (see `ishikawaLines`).
+ * `findNodeLineStart`). A kanban board, a mindmap, and an Ishikawa diagram read
+ * the directives and the whitespace of a node line from here (the Ishikawa one
+ * from the line of the header for a root that stands there, see
+ * `ishikawaLines`).
  */
 export function findNodeLineTextStart(source: Source, offset: number): number {
   const lineStart = findNodeLineStart(source, offset)

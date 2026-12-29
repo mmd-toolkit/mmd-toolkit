@@ -11,6 +11,7 @@ import type {
   FlowchartSubgraphStatement,
   Range,
   Token,
+  KanbanShape,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { findNodes } from "./collections.ts"
@@ -57,6 +58,7 @@ import {
   isTextBeforeLoneArrow,
 } from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
+import { keepsLineBreak } from "./link-label-form.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
 import {
   findRequirementKeptLines,
@@ -320,6 +322,11 @@ interface QuoteRule {
    * the second formatting reads (docs/wardley.md, Names and quotes).
    */
   readonly drawnWithoutRuns?: boolean
+  /**
+   * Whether a text that holds a comment or a directive keeps its form: they are
+   * no part of the text, and quotes round them would make them part of it.
+   */
+  readonly keepsTextWithTrivia?: boolean
 }
 
 /** The options of a rule, besides its form and its text. */
@@ -334,6 +341,7 @@ type QuoteOptions = Pick<
   | "partlyQuoted"
   | "beforeSpacedComment"
   | "drawnWithoutRuns"
+  | "keepsTextWithTrivia"
 >
 
 /** A field that the examples write without quotes. */
@@ -389,16 +397,19 @@ function sankeyText(text: string, characters: string): string | undefined {
 
 /**
  * The source or the target of a link of a sankey diagram. Its text may hold
- * `&`, `<`, `>`, `'`, `/`, and `\` besides the characters of a value, which
- * were compared with and without quotes in the two fields.
+ * `-`, `.`, `&`, `<`, `>`, `'`, `/`, and `\`, which were compared with and
+ * without quotes in the two fields.
  */
 function sankeyName(text: string): string | undefined {
   return sankeyText(text, " -.&<>'/\\")
 }
 
-/** The value of a link of a sankey diagram. */
+/**
+ * The value of a link of a sankey diagram. It may hold the characters of a name
+ * and `+`, which `parseFloat` reads in front of a number.
+ */
 function sankeyValueField(text: string): string | undefined {
-  return sankeyText(text, " -.")
+  return sankeyText(text, " -.&<>'/\\+")
 }
 
 /**
@@ -860,6 +871,11 @@ function vennName(text: string): string | undefined {
     : undefined
 }
 
+/** A number of a venn diagram, which the lexer reads whole without quotes. */
+function vennNumber(text: string): string | undefined {
+  return isVennNumber(text) ? text : undefined
+}
+
 /** Whether a text is digits only, or empty. */
 function isDigits(text: string): boolean {
   return [...text].every((character) => character >= "0" && character <= "9")
@@ -916,8 +932,7 @@ function vennStyleValue(text: string): string | undefined {
  * The text of a bracket label of a venn diagram that the lexer reads whole in
  * quotes, without the spaces, tabs, and no-break spaces next to the brackets,
  * which mermaid.js trims (a text of whitespace only is a label of another
- * kind: its Db has none, and a quoted one has an empty label), and without a
- * `%%`, which a stage before the lexer reads as a comment.
+ * kind: its Db has none, and a quoted one has an empty label).
  */
 function vennLabel(written: string): string | undefined {
   let from = 0
@@ -925,9 +940,7 @@ function vennLabel(written: string): string | undefined {
   while (from < to && isBracketPadding(written[from])) from++
   while (to > from && isBracketPadding(written[to - 1])) to--
   const text = written.slice(from, to)
-  return text.trim() !== "" && !text.includes("%%") && !text.includes('"')
-    ? text
-    : undefined
+  return text.trim() !== "" && !text.includes('"') ? text : undefined
 }
 
 /**
@@ -1025,6 +1038,11 @@ function usecaseBracketLabel(text: string): string | undefined {
     : undefined
 }
 
+/** Whether a node has no label. */
+function hasNoLabel(node: Node): boolean {
+  return (node as Node & { label?: unknown }).label === null
+}
+
 /** Whether a node of a use case diagram has no id: its name is quoted. */
 function hasNoId(node: Node): boolean {
   return (node as Node & { id?: unknown }).id === null
@@ -1118,6 +1136,8 @@ function shapeText(text: string): string | undefined {
   return text !== "" &&
     text.trim() === text &&
     !text.startsWith("-") &&
+    // Without the quotes, a markdown string is read as a plain text.
+    !(text.startsWith("`") && text.endsWith("`")) &&
     ![...text].some((character) => ")](}".includes(character)) &&
     !holdsLineTerminator(text)
     ? text
@@ -1132,6 +1152,26 @@ function shapeText(text: string): string | undefined {
  */
 function dashFollows(_before: string, after: string): boolean {
   return after.startsWith("-")
+}
+
+/**
+ * `dashFollows` for a shape of a kanban board, whose closer `-)` that does not
+ * match its opener is printed as the matching one, which starts with no dash
+ * (`findCloserRespellings`).
+ */
+function kanbanDashFollows(
+  before: string,
+  after: string,
+  source: Source,
+  _start: number,
+  _end: number,
+  node: Node,
+): boolean {
+  const { opener, range } = node as KanbanShape
+  return (
+    dashFollows(before, after) &&
+    (opener === "(-" || source.text.slice(range[1] - 2, range[1]) !== "-)")
+  )
 }
 
 /** Whether a link of a Wardley map has an arrow between its names. */
@@ -1909,7 +1949,7 @@ const quoteRules: Readonly<
     }),
     title: bare(bracketedTitleText),
   },
-  KanbanShape: { label: bare(shapeText, { joins: dashFollows }) },
+  KanbanShape: { label: bare(shapeText, { joins: kanbanDashFollows }) },
   MindmapShape: { label: bare(shapeText, { joins: dashFollows }) },
   ErEntityReference: { name: bare(erName) },
   ErEntityStatement: {
@@ -1961,13 +2001,23 @@ const quoteRules: Readonly<
   },
   VennStyleStatement: { targets: bare(vennName) },
   VennSubsetStatement: {
-    label: quoted(vennLabel, { wrapped: ["[", "]"], standsAlone: true }),
+    label: quoted(vennLabel, {
+      wrapped: ["[", "]"],
+      standsAlone: true,
+      keepsTextWithTrivia: true,
+    }),
     sets: bare(vennName),
   },
   VennTextStatement: {
     targets: bare(vennName),
-    id: bare(vennName),
-    label: quoted(vennLabel, { wrapped: ["[", "]"], standsAlone: true }),
+    // A number is read as the id without quotes too, but a label cannot follow
+    // it (docs/venn.md, Quotes).
+    id: [bare(vennName), bare(vennNumber, { when: hasNoLabel })],
+    label: quoted(vennLabel, {
+      wrapped: ["[", "]"],
+      standsAlone: true,
+      keepsTextWithTrivia: true,
+    }),
   },
   XychartBand: { categories: bare(xychartCategory) },
   XychartPlotStatement: { title: quoted(xychartText) },
@@ -2428,6 +2478,25 @@ function startsItsLine(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether the text at `offset`, inside a statement of a flowchart or an
+ * agentflow diagram, starts its printed line: it starts its line in the source,
+ * and that line is not joined to the text before it.
+ */
+function startsPrintedStatementLine(source: Source, offset: number): boolean {
+  if (!startsItsLine(source, offset)) return false
+  let index = findFirstIndex(
+    source.root.tokens,
+    (token) => token.range[1] > offset,
+  )
+  while (index > 0 && !isStructural(source, source.root.tokens[index - 1]))
+    index--
+  return (
+    index === 0 ||
+    keepsLineBreak(source, source.root.tokens[index - 1].range[1], offset)
+  )
+}
+
+/**
  * Whether the text at `offset` follows a comment region that joins lines, with
  * only whitespace, line feeds, and directives between: mermaid.js reads it as
  * part of the line that ends at the U+2028 or U+2029 before the region. Where
@@ -2493,6 +2562,11 @@ function respell(
   if (
     source.text.slice(item.range[0], start) !== open ||
     source.text.slice(end, item.range[1]) !== close
+  )
+    return
+  if (
+    rule.keepsTextWithTrivia === true &&
+    findTriviaBetween(source, start, end).length > 0
   )
     return
   const line = lineStartOf(source, start)
@@ -2605,7 +2679,8 @@ function respell(
       const inner = written.slice(1, closing)
       const read =
         (node.type.startsWith("Requirement") ||
-          node.type.startsWith("Quadrant")) &&
+          node.type.startsWith("Quadrant") ||
+          node.type === "KanbanShape") &&
         closing >= 1
           ? withoutClosedDirectives(source, start + 1, start + closing)
           : inner
@@ -2686,7 +2761,9 @@ function respell(
   const lineEnd = lineEndOf(source, textEnd)
   const next = skipBlanksAndRemoved(source, textEnd, lineEnd)
   const after = next < lineEnd ? source.text[next] : undefined
-  if (holdsDirective && printed !== undefined) {
+  // The brackets of a shape of a board bound its text, so no gap of the line
+  // stands at its ends, and the directives stay as written.
+  if (holdsDirective && printed !== undefined && node.type !== "KanbanShape") {
     printed = directiveTextWithoutQuotes(
       source,
       node,
@@ -2698,7 +2775,7 @@ function respell(
   }
   if (
     rule.afterTextOnItsLine === true &&
-    startsItsLine(source, start) &&
+    startsPrintedStatementLine(source, start) &&
     !followsPrintedSeparatorGap(source, start)
   )
     return

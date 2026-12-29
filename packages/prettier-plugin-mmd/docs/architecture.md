@@ -530,15 +530,16 @@ rule reads, so a `:` before it and a `;` after it make no stretch.
 [test: architecture/label-content/title-style-rule-ends-at-u2028] [test:
 architecture/label-content/title-style-rule-ends-at-u2029]
 
-The whitespace beside the brackets is dropped also where a directive stands
-between it and the text, since mermaid.js removes the directive before it trims:
-`[ %%{x}%% T ]` is printed `[%%{x}%% T]`. Brackets that hold nothing but
-directives stay as written, since mermaid.js rejects them without the
-whitespace. A title with a comment stays as written. A U+2028 or U+2029 beside a
-bracket stays, with what stands between it and the text, and only the whitespace
-between the bracket and that character is dropped.
+The whitespace beside the brackets is dropped also where the title holds a
+directive or a comment, since mermaid.js removes both before it trims:
+`[ %%{x}%% T ]` is printed `[%%{x}%% T]`. A title of only directives, comments,
+and whitespace stays as written; mermaid.js rejects `[%%{x}%%]`. A U+2028 or
+U+2029 beside a bracket stays, with what stands between it and the text, and
+only the whitespace between the bracket and that character is dropped.
 
-[fixture: label-content/title-of-a-directive-alone-kept] [fixture:
+[test: architecture/label-content/title-padding-with-a-comment] [test:
+architecture/label-content/title-of-a-comment-alone-kept] [fixture:
+label-content/title-of-a-directive-alone-kept] [fixture:
 label-content/title-padding-with-directive-or-semicolon] [fixture:
 label-content/title-padding-in-style-rule-stretch] [fixture:
 label-content/title-padding-after-colon-without-style] [test:
@@ -570,8 +571,8 @@ whitespace only is printed with one space, also where the settings declare
 and an empty label in quotes keeps its quotes. Neither is printed empty, since
 versions of mermaid.js that count reject an empty label without quotes (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A title with a comment stays as written. Physical CR/CRLF alone follow the
-shared host policy.
+A title with a comment keeps its runs. Physical CR/CRLF alone follow the shared
+host policy.
 
 [fixture: architecture/label-content/bare-padding]
 
@@ -734,9 +735,9 @@ rejects a tab in the label. Whether a run of spaces changes the figure depends
 on the sides of the edge and the length of the label, so a run stays on every
 edge (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The padding is dropped also beside a directive, as in the title of a group. A
-label with a comment stays as written, and a U+2028 or U+2029 beside a bracket
-stays as in a title.
+The padding is dropped also where the label holds a directive or a comment, as
+in the title of a group, and a U+2028 or U+2029 beside a bracket stays as in a
+title.
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 
@@ -747,6 +748,7 @@ stays as in a title.
 [fixture: architecture/arrow-labels/edge-label-padding-dropped]
 
 [fixture: architecture/arrow-labels/edge-label-padding-beside-a-directive]
+[test: architecture/arrow-labels/edge-label-padding-with-a-comment]
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
 
@@ -2822,8 +2824,7 @@ there has `accTitle: text`), so it touches the keyword and has one space after
 it. This keeps consistent outer spacing. A run of spaces and tabs inside the
 value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but a tab that stands alone in an `accTitle` stays, since the tooltip shows it,
-except before a directive that a U+2028 or a U+2029 cuts.
+but a tab that stands alone in an `accTitle` stays, since the tooltip shows it.
 
 [fixture: architecture/accessibility-lines/acc-title-single-tab-kept] [fixture:
 architecture/accessibility-lines/acc-title-declared-white-space-runs-collapsed]
@@ -4481,15 +4482,18 @@ architecture-beta
 
 Keep each ArchitectureIgnoredText exactly once in its named gap,
 textBeforeHeader, body or textAfter owner, using its complete source span rather
-than its trivia-filtered value. Native YAML and DIRECTIVE are opaque, not
-frontmatter or Root directives. Body openers may indent; internal and closing
-columns stay. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-both: the line that opens a hidden form stands at the level of the lines around
-it, as every line inside a block does, whatever it holds, and its later lines
-keep their columns, as Prettier keeps the later lines of a block comment as
-written where they do not all, the line of the closing mark included, start with
-`*` (in a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A
-directive whose lines all start with `*` is the exception: its lines move as
+than its trivia-filtered value. The spaces and tabs at the end of the line that
+opens a hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Native YAML and DIRECTIVE are opaque, not frontmatter or Root directives. Body
+openers may indent; internal and closing columns stay.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: the line
+that opens a hidden form stands at the level of the lines around it, as every
+line inside a block does, whatever it holds, and its later lines keep their
+columns, as Prettier keeps the later lines of a block comment as written where
+they do not all, the line of the closing mark included, start with `*` (in a
+block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+whose lines all start with `*` is the exception: its lines move as
 [Directives](./flowchart.md#directives) says. Keep three-fence matches, separate
 forms, later qualifying closers and internal global cuts. Earlier values retain
 ownership of hidden-looking text; no native gap is invented inside icons or

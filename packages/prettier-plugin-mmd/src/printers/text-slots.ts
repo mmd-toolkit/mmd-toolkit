@@ -40,8 +40,11 @@ export const textSlots: TextSlots = {
   QuadrantTitleStatement: ["value"],
   // xychart
   XychartTitleStatement: ["value"],
+  // sankey
+  SankeyLinkStatement: ["value"],
   // venn
   VennSubsetStatement: ["label"],
+  VennTextStatement: ["label"],
   VennTitleStatement: ["value"],
   // block
   BlockClassStatement: ["cssClass"],
@@ -151,6 +154,30 @@ export const accessibilityTextSlots: TextSlots = {
 }
 
 /**
+ * The fields, beside those of `textSlots` and `accessibilityTextSlots`, of the
+ * texts in which one space is printed for the spaces and tabs before a directive
+ * that a U+2028 or a U+2029 cuts (docs/compatibility.md, Directives that hold a
+ * line break or a semicolon): the titles whose runs their own layout prints, and
+ * the texts whose other runs stay as written.
+ */
+export const cutDirectiveTextSlots: TextSlots = {
+  ArchitectureTitleStatement: ["value"],
+  CynefinTitleStatement: ["value"],
+  GanttAxisFormatStatement: ["value"],
+  GitgraphTitleStatement: ["value"],
+  InfoTitleStatement: ["value"],
+  PacketTitleStatement: ["value"],
+  RadarTitleStatement: ["value"],
+  RailroadTitleStatement: ["value"],
+  StateAliasDefinitionStatement: ["secondDescription"],
+  TimelineEventStatement: ["events"],
+  TimelinePeriodStatement: ["period", "events"],
+  TreemapTitleStatement: ["value"],
+  TreeviewTitleStatement: ["value"],
+  WardleyTitleStatement: ["value"],
+}
+
+/**
  * The fields of the texts that no declared `white-space` reaches, since a run
  * in them is drawn the same as one space, and whose runs of spaces and tabs the
  * formatter prints as one space whatever the settings declare (docs/
@@ -173,9 +200,11 @@ export const accessibilityTextSlots: TextSlots = {
  * the color of a `rect`, which mermaid.js writes into the `fill` attribute of
  * its rectangle, while its messages, notes, boxes, and aliases are not, and the
  * text of its `link` and `links` statements is not either, since mermaid.js
- * writes it into the `href` of a link. The title of a pie chart is no such
- * text, since 10.9.8 draws its runs. A field that `textSlots` lists keeps the
- * collapse of its runs, and a field that it does not list has no other effect.
+ * writes it into the `href` of a link. The value of a link of a sankey diagram
+ * is not either, since mermaid.js draws the number that it reads in the value.
+ * The title of a pie chart is no such text, since 10.9.8 draws its runs. A
+ * field that `textSlots` lists keeps the collapse of its runs, and a field that
+ * it does not list has no other effect.
  */
 export const unreachedTextSlots: TextSlots = {
   ArchitectureGroupStatement: ["title"],
@@ -188,6 +217,7 @@ export const unreachedTextSlots: TextSlots = {
   PacketTitleStatement: ["value"],
   RadarTitleStatement: ["value"],
   RailroadTitleStatement: ["value"],
+  SankeyLinkStatement: ["value"],
   SequenceBreakStatement: ["text"],
   SequenceLoopStatement: ["text"],
   SequenceOptStatement: ["text"],

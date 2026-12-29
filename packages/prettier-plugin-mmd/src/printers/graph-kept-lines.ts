@@ -512,6 +512,84 @@ export function isFlowchartStyleStatement(
 const DIRECTION = "direction"
 const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
 
+/**
+ * The line breaks of a flowchart or an agentflow statement, or heading, from
+ * `start` to `end` that a direction text keeps: the last one before each
+ * `direction`. With it joined, the `direction` would be on a line with the text
+ * before, which mermaid.js can read as a direction line, and the other line
+ * breaks do not put it there (docs/flowchart.md, Multi-line statements).
+ */
+export function findDirectionTextBreaks(
+  source: Source,
+  start: number,
+  end: number,
+): number[] {
+  const { type } = source.root.body
+  if (type !== "FlowchartDiagram" && type !== "AgentflowDiagram") return []
+  const texts = findDirectionTexts(source)
+  const breaks: number[] = []
+  for (
+    let index = findFirstIndex(texts, (text) => text.start >= start);
+    index < texts.length && texts[index].start < end;
+    index++
+  ) {
+    const { lineBreak } = texts[index]
+    if (lineBreak >= start) breaks.push(lineBreak)
+  }
+  return breaks
+}
+
+/** A `direction` and a value, at their offsets in the source. */
+interface DirectionText {
+  readonly start: number
+  readonly valueStart: number
+  /**
+   * The line feed before `direction` in the text that mermaid.js reads, or -1
+   * where none is.
+   */
+  readonly lineBreak: number
+}
+
+const directionTextsBySource = new WeakMap<Source, readonly DirectionText[]>()
+
+/**
+ * Each `direction` that whitespace and a direction value follow, in source
+ * order, found once for a source. mermaid.js takes the directives, the comment
+ * lines, and the `;` that the line rule ignores away before the lexer reads
+ * the text, so a `direction` that one of them splits
+ * (`direc%%{init: {}}%%tion RL`) is one, and so is one with a comment line
+ * between it and its value.
+ */
+function findDirectionTexts(source: Source): readonly DirectionText[] {
+  let found = directionTextsBySource.get(source)
+  if (found === undefined) {
+    const { text, offsetOf } = readDiagramText(source)
+    const texts: DirectionText[] = []
+    let lineFeed = -1
+    let nextLineFeed = text.indexOf("\n")
+    for (
+      let index = text.indexOf(DIRECTION);
+      index !== -1;
+      index = text.indexOf(DIRECTION, index + 1)
+    ) {
+      while (nextLineFeed !== -1 && nextLineFeed < index) {
+        lineFeed = nextLineFeed
+        nextLineFeed = text.indexOf("\n", lineFeed + 1)
+      }
+      const valueStart = findDirectionValueStart(text, index + DIRECTION.length)
+      if (valueStart !== -1) {
+        texts.push({
+          start: offsetOf(index),
+          valueStart: offsetOf(valueStart),
+          lineBreak: lineFeed === -1 ? -1 : offsetOf(lineFeed),
+        })
+      }
+    }
+    directionTextsBySource.set(source, (found = texts))
+  }
+  return found
+}
+
 /** The graph containers whose body is visited by the shared line rules. */
 export function holdsStatements(
   statement: Node,
@@ -2354,12 +2432,6 @@ export function findDirectionTextLines(
   source: Source,
   statements: readonly GraphStatement[],
 ): ReadonlySet<number> {
-  // mermaid.js takes the directives, the comment lines, and the `;` that the
-  // line rule ignores away before the lexer reads the text, so a `direction`
-  // that one of them splits (`direc%%{init: {}}%%tion RL`) is read as the
-  // direction text, and so is one with a comment line between it and its
-  // value. `offsetOf` gives the offset in the source of a character of `text`.
-  const { text, offsetOf } = readDiagramText(source)
   const excluded: Range[] = [
     ...collectDirectionStatementRanges(statements),
     ...source.trivia
@@ -2369,11 +2441,9 @@ export function findDirectionTextLines(
   const lines = new Set<number>()
   let nextExcluded = 0
   let excludedEnd = -Infinity
-  let index = text.indexOf(DIRECTION)
   // Keyword hits and excluded ranges advance together, visiting each range
   // once instead of testing all direction statements for every keyword.
-  while (index !== -1) {
-    const start = offsetOf(index)
+  for (const { start, valueStart } of findDirectionTexts(source)) {
     while (
       nextExcluded < excluded.length &&
       excluded[nextExcluded][0] <= start
@@ -2381,12 +2451,10 @@ export function findDirectionTextLines(
       excludedEnd = Math.max(excludedEnd, excluded[nextExcluded][1])
       nextExcluded++
     }
-    const valueStart = findDirectionValueStart(text, index + DIRECTION.length)
-    if (valueStart !== -1 && start >= excludedEnd) {
+    if (start >= excludedEnd) {
       lines.add(lineStartOf(source, start))
-      lines.add(lineStartOf(source, offsetOf(valueStart)))
+      lines.add(lineStartOf(source, valueStart))
     }
-    index = text.indexOf(DIRECTION, index + 1)
   }
   return lines
 }
