@@ -122,6 +122,7 @@ function statementBlockRules(source: Source): BlockRules<QuadrantStatement> {
   return {
     kept: findQuadrantKeptLines(source),
     printedEnd: (statement) => findQuadrantPrintedEnd(source, statement),
+    lineEndStatementOf: (statement) => statement,
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,

@@ -190,6 +190,7 @@ function stateBlockRules(source: Source): BlockRules<StateStatement> {
   return {
     kept: findStateKeptLines(source),
     printedEnd: (statement) => findStatePrintedEnd(source, statement),
+    lineEndStatementOf: (statement) => statement,
     writtenBeforeBlock: (from, to) => {
       const written = source.text.slice(from, to)
       return (

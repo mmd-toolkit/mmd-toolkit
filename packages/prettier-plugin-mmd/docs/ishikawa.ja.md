@@ -435,15 +435,19 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 空白で離れた根を次の行へ移します。
 根の字下げは親を決めないため、
 根を見出しのディレクティブの下へ移しても読みは変わりません。
-見出しに接するディレクティブは、同じ行の根があってもなくても、
-接したままにします。
-対象にするどの版でも、
-見出しの後に空白とディレクティブを置く形を拒否するためです（詳しくは
+見出しの行かその下にノードがある図では、
+見出しに接するディレクティブは接したままにします。
+ノードの行の前で、見出しの後に空白とディレクティブを置く形を、
+対象にするどの版も拒否するためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 一方、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 末尾のディレクティブの前に空白 1 つを与えます。
 Prettier は `x = 1;/*c*/` を `x = 1; /*c*/` と印字します。
+ノードのない図では、この空白を置きます。
+
+[fixture: ishikawa/standalone-directives/header-only-directive-spaced]
+
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
 根は、flowchart や ER 図の見出し行の文と同じく、
@@ -601,6 +605,10 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 ディレクティブを含むリテラルでは、ディレクティブの外の空白とタブの連なりは、
 ディレクティブの隣のものも空白 1 つにして印字し、
 接しているディレクティブは接したままにします。
+ただし行を終えるディレクティブは、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
 mermaid.js はリテラルを読む前にディレクティブを除き、
 残った連なりを空白 1 つに描くためです。
 ディレクティブの中身は書かれたまま残します。
@@ -716,6 +724,8 @@ Prettier は行末の空白とタブを除きます。
 [test: ishikawa: blanks-at-the-end-of-a-joined-line]
 [test: ishikawa: ps-comment-line-that-nothing-follows]
 [test: ishikawa: two-comment-lines-that-nothing-follows]
+[test: ishikawa: directive-before-the-ls-of-a-last-comment]
+[test: ishikawa: directive-before-the-ps-of-a-last-comment]
 [test: ishikawa: ls-comment-line-before-an-empty-line-and-a-node]
 [test: ishikawa: blanks-before-the-separator-of-a-last-comment]
 [test: ishikawa: tab-before-the-separator-of-a-last-comment]
