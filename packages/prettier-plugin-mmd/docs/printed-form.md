@@ -1139,6 +1139,11 @@ as part of an HTML attribute (see
   its comma: `includes ,a,` is `includes a`. Such a comma separates nothing, and
   Prettier leaves it out of the arguments of GraphQL, where it means nothing
   either. A list of commas alone is one comma, since the statement needs a list.
+- In the list of a `class` statement of an agentflow diagram, an empty item is
+  left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
+  separates nothing, and Prettier leaves it out of the arguments of GraphQL,
+  where it means nothing either. A list of commas alone is one comma, since the
+  statement needs a list.
 
 The following forms are decided too, and the formatter does not print them yet.
 Until it does, the document of the diagram type says what it prints.
@@ -1158,11 +1163,6 @@ Until it does, the document of the diagram type says what it prints.
   and after the first in CSS. The formatter prints it so in architecture,
   cynefin, eventmodeling, gitGraph, info, packet, pie, radar, railroad, and
   Wardley diagrams.
-- In the list of a `class` statement of an agentflow diagram, an empty item is
-  left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
-  separates nothing, and Prettier leaves it out of the arguments of GraphQL,
-  where it means nothing either. A list of commas alone is one comma, since the
-  statement needs a list.
 - A closed description block with text over lines has its braces on lines of
   their own: the two lines `accDescr {first` and `second}` are the four lines
   `accDescr {`, `first`, `second`, and `}`, which stand as

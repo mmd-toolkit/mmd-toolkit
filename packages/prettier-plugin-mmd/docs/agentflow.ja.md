@@ -2268,12 +2268,18 @@ agentflow-beta TB
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-ID、形、:::、データの接触、プロパティのIdentifier、
-実際のコンマ区切りリストの穴と空の両端、コンマを含む単一ID、
+ID、形、:::、データの接触、プロパティのIdentifier、コンマを含む単一ID、
 出現と順序を保ちます。
-`class` のリストは、空の項目の隣でも、
-`,` の後に空白を置きません（`class ,A,,B, c`）。
+`class` のリストは `,` の後に空白を置きません。
 詳しくは [Single space gaps](#single-space-gaps) を参照してください。
+このリストの空の項目は、コンマと一緒に落とします。
+`class ,A,,B, c` は `class A,B c` と印字します。
+そのコンマは何も区切らず、agentflow の図を読む mermaid.js のすべての版が、
+2 つの書き方を同じに描きます（詳しくは
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください）。
+コンマだけのリストは、文がリストを要るので、コンマ 1 つになります。
+`class ,, c` は `class , c` と印字します。
 ID とその class をつなぐ `:::` は、接して印字します。
 クラスは文が 1 つの頂点を指す仕方の一部で、`:::` は名前の中のコロンだからです。
 詳しくは
@@ -2301,6 +2307,9 @@ mermaid.js は `class A, c` を `class A c` と同じに読み、
 
 [fixture: vertices-and-lists/class-list-holes]
 [fixture: vertices-and-lists/class-list-holes-between-and-at-ends]
+[fixture: vertices-and-lists/class-list-commas-alone]
+[fixture: vertices-and-lists/class-list-holes-beside-directives]
+[fixture: vertices-and-lists/class-list-holes-before-a-semicolon]
 [fixture: vertices-and-lists/class-id-no-comma-added]
 [fixture: vertices-and-lists/groups-suffixes]
 [fixture: vertices-and-lists/comma-vertex-id]

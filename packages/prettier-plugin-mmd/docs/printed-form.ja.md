@@ -1279,6 +1279,12 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
   コンマだけの一覧は、コンマ 1 つにする。
   文には一覧が要るからである。
+- agentflow 図の `class` 文の一覧では、空の項目をそのコンマごと落とす。
+  `class ,A,,B, c` は `class A,B c` になる。
+  このようなコンマは何も区切っていない。
+  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
+  コンマだけの一覧は、コンマ 1 つにする。
+  文には一覧が要るからである。
 
 次の形も決めた形だが、整形ツールはまだ印字しない。
 印字するまでの間は、今どう印字するかを図種の文書が書く。
@@ -1300,12 +1306,6 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   CSS では前の文の後に印字する。
   整形器は、architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、
   radar、railroad、Wardley の図ではこの形を印字します。
-- agentflow 図の `class` 文の一覧では、空の項目をそのコンマごと落とす。
-  `class ,A,,B, c` は `class A,B c` になる。
-  このようなコンマは何も区切っていない。
-  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
-  コンマだけの一覧は、コンマ 1 つにする。
-  文には一覧が要るからである。
 - テキストが複数行にわたる閉じた説明ブロックは、括弧をそれぞれ単独の行に置く。
   2 行の `accDescr {first` と `second}` は、`accDescr {`、`first`、`second`、
   `}` の 4 行になり、
