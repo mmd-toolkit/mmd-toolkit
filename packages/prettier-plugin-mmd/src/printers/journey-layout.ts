@@ -9,6 +9,7 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
   collectValueNodes,
+  editsBesides,
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
@@ -34,7 +35,7 @@ import {
   isNamedByKeyword,
 } from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
-import { editsBesides, semicolonTailEdits, spaceRunEdits } from "./text-runs.ts"
+import { semicolonTailEdits, spaceRunEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
