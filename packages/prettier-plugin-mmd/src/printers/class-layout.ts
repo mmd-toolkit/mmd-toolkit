@@ -47,7 +47,9 @@ import { appendItems } from "./collections.ts"
 import {
   addCssClassRules,
   endOfJoinedStyle,
-  findCallRangeWithTrivia,
+  findCallParentheses,
+  findCallTriviaStretches,
+  readCallArguments,
   normalizeCallArguments,
   normalizeStyleList,
   styleStatementRules,
@@ -356,6 +358,25 @@ export function layoutClassStatement(
     ...findBlankLabelStretches(source, statement),
     ...findOpenNameStretches(source, statement),
   ]
+  const parentheses =
+    statement.type === "ClassCallbackStatement"
+      ? findCallParentheses(
+          source,
+          statement.callback.range[1],
+          statement.arguments,
+          statement.range[1],
+        )
+      : null
+  const call =
+    parentheses !== null &&
+    statement.type === "ClassCallbackStatement" &&
+    statement.arguments !== null
+      ? readCallArguments(source, parentheses, statement.arguments)
+      : null
+  // The arguments of a call with a comment or a directive among them are
+  // printed in stretches, not as one value.
+  const argumentStretches = call === null ? null : findCallTriviaStretches(call)
+  const outdented = new Set<number>()
   if (
     statement.type === "ClassCallbackStatement" &&
     statement.callback.type === "ClassLiteral"
@@ -364,30 +385,38 @@ export function layoutClassStatement(
     // whitespace outside the literal's range (diagrams/class.md, The callback
     // contexts). Keep that value boundary rather than indenting it as a gap.
     const opening = expectToken(
-      findStructuralToken(source, statement.callback.range[1]),
+      parentheses?.opening,
       "the `(` after a callback name",
     )
-    expectValue(opening, "(")
-    const call =
-      statement.arguments === null
-        ? null
-        : findCallRangeWithTrivia(source, statement.arguments)
+    const [head, ...rest] = argumentStretches ?? []
     kept.push({
       start: statement.callback.range[0],
-      end: call?.[1] ?? opening.range[1],
+      end: head?.end ?? opening.range[1],
     })
+    appendItems(kept, rest)
+    // A `)` that starts a line, as after a comment line, closes the bracket,
+    // and stands at the level of the first line of the statement.
+    outdented.add(
+      expectToken(parentheses?.closing, "the `)` of a call").range[0],
+    )
+  } else if (argumentStretches !== null) {
+    appendItems(kept, argumentStretches)
   }
   const atoms = collectAtoms(
     source,
     start,
     end,
     values.filter(
-      (value) => !kept.some((stretch) => containsRange(stretch, value)),
+      (value) =>
+        !kept.some((stretch) => containsRange(stretch, value)) &&
+        (argumentStretches === null ||
+          statement.type !== "ClassCallbackStatement" ||
+          value !== statement.arguments),
     ),
     kept,
   )
   if (statement.type === "ClassCallbackStatement") {
-    normalizeCallArguments(source, atoms, statement.arguments?.range ?? null)
+    normalizeCallArguments(source, atoms, call)
   }
   if (
     (statement.type === "ClassClassDefStatement" ||
@@ -427,11 +456,14 @@ export function layoutClassStatement(
     })
   }
   return {
-    atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+    atoms: keepFirstGapLineTails(
+      source,
+      atoms,
+      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+      "",
     ),
     rules: statementRules(source, statement),
-    outdented: new Set(),
+    outdented,
     lineBreaks:
       (statement.type === "ClassAccTitleStatement" ||
         statement.type === "ClassAccDescrStatement") &&
@@ -1025,14 +1057,15 @@ function addBlankCallbackRules(
   rules: Map<number, GapRule>,
 ): void {
   if (statement.arguments !== null) return
-  const opening = findStructuralToken(source, statement.callback.range[1])
-  if (opening?.value !== "(" || opening.range[0] >= statement.range[1]) return
-  const closing = expectToken(
-    findStructuralToken(source, opening.range[1]),
-    "the `)` of callback arguments",
+  const parentheses = findCallParentheses(
+    source,
+    statement.callback.range[1],
+    null,
+    statement.range[1],
   )
-  expectValue(closing, ")")
-  rules.set(closing.range[0], "none")
+  if (parentheses !== null) {
+    rules.set(parentheses.closing.range[0], "none")
+  }
 }
 
 /**

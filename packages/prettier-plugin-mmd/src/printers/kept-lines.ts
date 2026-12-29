@@ -51,6 +51,7 @@ import {
 } from "./flowchart-kept-lines.ts"
 import { flowchartLayouts } from "./flowchart.ts"
 import {
+  findDirectionTextBreaks,
   findSeparatorsAfterWords,
   isFlowchartStyleStatement,
   isStyleStatement,
@@ -1290,7 +1291,7 @@ export function nodesAt(source: Source, offset: number): Node[] {
 }
 
 /** The innermost statement that holds `offset`, if one does. */
-function findHoldingStatement(
+export function findHoldingStatement(
   source: Source,
   offset: number,
 ): Node | undefined {
@@ -2428,6 +2429,27 @@ function findLinesPrintedByDescriptionBlocks(
 }
 
 /**
+ * Where the U+2028 or U+2029 stands that starts a comment line that no
+ * statement follows, after `offset` on its line: the comment line goes to a
+ * line of its own, so the line that is kept together ends before it
+ * (docs/compatibility.md, A comment line after U+2028 or U+2029).
+ */
+export function findSeparatorBeforeLastComment(
+  source: Source,
+  offset: number,
+): number | undefined {
+  const lineEnd = lineEndOf(source, offset)
+  const region = source.joiningRegions.find(
+    ({ start, hasTextAfter }) =>
+      !hasTextAfter &&
+      offset < start &&
+      start <= lineEnd &&
+      isLineSeparator(source.text[start - 1]),
+  )
+  return region === undefined ? undefined : region.start - 1
+}
+
+/**
  * Whether mermaid.js reads the line that holds `offset` together with the
  * next one: a directive that is not closed, or a comment region, removes a
  * line feed of the line. Such a line is printed as written, so its parts
@@ -2976,14 +2998,27 @@ function commentEndSemicolonsOf(source: Source): ReadonlySet<number> {
 }
 
 /**
+ * Whether the `;` at `offset` completes the start of a comment into an entity,
+ * as in `#59;`: the printer prints such a `;` also where the line rule ignores
+ * it, and mermaid.js reads an entity there once the rule no longer does
+ * (common.md, Entities).
+ */
+function completesComment(source: Source, offset: number): boolean {
+  const { comments } = source.root
+  const next = findFirstIndex(comments, ({ range }) => range[0] >= offset)
+  return next > 0 && endsEntityName(source, offset, comments[next - 1].range[0])
+}
+
+/**
  * The index in `segment` of its last `;` kept by the shared rules, or -1.
  * A graph can keep more separators, as after `click`. For those lines
  * `protectJoinedLine` compares the proposed spacing with the written line.
  * The shared rules drop the `;` ignored at the end of the line (see
  * `isDroppedSemicolon`) and the `;` tokens that separate statements on a line
  * that keeps no `;` of its own (see `findSemicolonLines`). A `;` inside a token
- * stays, except one that ends a comment and that the line rule ignores, which
- * the printer prints as the token that it is where no whitespace follows. The
+ * stays, except one that ends a comment without completing an entity and that
+ * the line rule ignores, which the printer prints as the token that it is where
+ * no whitespace follows. The
  * line that it prints has the rule only through the `;` that stay, so a stretch
  * is decided by those, or a second formatting would find none. `lineStart` is
  * the start of the line that holds the segment.
@@ -3004,6 +3039,7 @@ function findLastKeptSemicolon(
     if (
       !isToken ||
       grammaticalSemicolonsOf(source).has(offset) ||
+      completesComment(source, offset) ||
       (keepsSeparators && !isDroppedSemicolon(source, offset, reading))
     ) {
       return index
@@ -4389,6 +4425,36 @@ export function findPotentialStyleRuleStretches(
 }
 
 /**
+ * Whether a space written at `offset` changes which `;` the line rule ignores in
+ * the line of `offset`, read from `start` on, where its printed line starts.
+ */
+export function spaceChangesIgnoredSemicolons(
+  source: Source,
+  start: number,
+  offset: number,
+): boolean {
+  const line = lineStartOf(source, offset)
+  const written = findSemicolonsIgnoredAfterEdits(
+    source,
+    line,
+    [],
+    [start],
+    true,
+  )
+  const spaced = findSemicolonsIgnoredAfterEdits(
+    source,
+    line,
+    [{ range: [offset, offset], replacement: " " }],
+    [start],
+    true,
+  )
+  return (
+    written.length !== spaced.length ||
+    written.some((semicolon, index) => semicolon !== spaced[index])
+  )
+}
+
+/**
  * The offsets of the `;` that the line rule ignores in the segments of a line
  * (common.md, The `style` and `classDef` lines): in each segment the last `;`
  * when the segment holds `style`, later a `:` followed by characters that are
@@ -4603,21 +4669,30 @@ function findKeptBreaksWithoutTildeWords(
   const lines = readStatementLines(source, start, end)
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
-  // can be joined.
+  // can be joined. So can lines that do not hold what the rule needs, in that
+  // order, even joined with nothing, which can make its word.
+  const joined = lines
+    .flatMap((line) => line.segments.map((segment) => segment.text))
+    .join("")
   const ignoresNoneWhenJoined =
-    printsColonsSpaced &&
-    lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0)
-  const joints = ["", " "]
-  let merged = joints.map(() => lines[0].segments)
+    styleRuleStretch(joined, joined.lastIndexOf(";")) === undefined ||
+    (printsColonsSpaced &&
+      lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0))
+  const joints = ["", " "] as const
+  // The lines joined so far, with each joint. They grow in place, so that a
+  // statement of many lines is not copied once for each.
+  let merged = joints.map(() => copySegments(lines[0].segments))
   let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
   for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
+    for (const [index, joint] of joints.entries())
+      appendLine(merged[index], line.segments, joint)
+    // A line without a `;` cannot change which `;` are ignored: the last `;`
+    // of the joined line, and what stands before it, are those of the lines
+    // before. So the joined lines are not read again for it.
+    if (!line.segments.some((segment) => segment.text.includes(";"))) continue
     const alone = ignoredSemicolonsIn(line.segments)
     const expected = [...mergedAlone, ...alone]
-    const before = merged
-    const together = joints.map((joint, index) =>
-      joinLines(before[index], line.segments, joint),
-    )
-    const joins = together.every((segments) => {
+    const joins = merged.every((segments) => {
       const ignored = ignoredSemicolonsIn(segments)
       return (
         ignored.length === expected.length &&
@@ -4625,11 +4700,10 @@ function findKeptBreaksWithoutTildeWords(
       )
     })
     if (joins) {
-      merged = together
       mergedAlone = expected
     } else {
       kept.add(line.breakBefore!)
-      merged = joints.map(() => line.segments)
+      merged = joints.map(() => copySegments(line.segments))
       mergedAlone = alone
     }
   }
@@ -4645,8 +4719,11 @@ function findKeptBreaksWithoutTildeWords(
 
 /**
  * The line feeds of the statement from `start` to `end` that a printer cannot
- * turn into whitespace: those of `findKeptBreaksWithoutTildeWords`, and in an
- * ER diagram those that a `~` word would run on over (see `findErTildeBreaks`).
+ * turn into whitespace: those of `findKeptBreaksWithoutTildeWords`, in an ER
+ * diagram those that a `~` word would run on over (see `findErTildeBreaks`),
+ * and in a flowchart or an agentflow diagram those that a direction text keeps
+ * (see `findDirectionTextBreaks`). The layout of a statement and the rewriting
+ * of its links both ask this.
  */
 export function findKeptBreaks(
   source: Source,
@@ -4663,6 +4740,7 @@ export function findKeptBreaks(
     dropsEmptyLinesBefore,
   )
   for (const at of findErTildeBreaks(source, start, end)) kept.add(at)
+  for (const at of findDirectionTextBreaks(source, start, end)) kept.add(at)
   return kept
 }
 
@@ -5010,7 +5088,10 @@ export function gapHasKeptBreak(
   from: number,
   to: number,
 ): boolean {
-  for (const offset of kept) if (from <= offset && offset < to) return true
+  if (kept.size === 0) return false
+  for (let offset = from; offset < to; offset++) {
+    if (kept.has(offset)) return true
+  }
   return false
 }
 
@@ -5040,27 +5121,40 @@ export function gapKeepsLineBreak(
   )
 }
 
+/** A segment that `appendLine` adds the text of later lines to. */
+interface GrowingSegment extends ReadableSegment {
+  text: string
+  readonly offsets: number[]
+}
+
+/** The segments of a line, copied so that later lines can be added to them. */
+function copySegments(segments: readonly ReadableSegment[]): GrowingSegment[] {
+  return segments.map(({ text, offsets }) => ({
+    text,
+    offsets: offsets.slice(),
+  }))
+}
+
 /**
- * The segments of two sets of lines with the last segment of the first and the
- * first segment of the second joined by `joint`; an offset of -1 stands for
- * the characters of the joint, which the source does not hold.
+ * Adds a line to `lines`: the last segment of `lines` and the first segment of
+ * the line are joined by `joint`; an offset of -1 stands for the characters of
+ * the joint, which the source does not hold.
  */
-function joinLines(
-  first: readonly ReadableSegment[],
-  second: readonly ReadableSegment[],
-  joint: string,
-): ReadableSegment[] {
-  if (first.length === 0 || second.length === 0) return [...first, ...second]
-  const last = first[first.length - 1]
-  const next = second[0]
-  return [
-    ...first.slice(0, -1),
-    {
-      text: last.text + joint + next.text,
-      offsets: [...last.offsets, ...[...joint].map(() => -1), ...next.offsets],
-    },
-    ...second.slice(1),
-  ]
+function appendLine(
+  lines: GrowingSegment[],
+  line: readonly ReadableSegment[],
+  joint: "" | " ",
+): void {
+  const last = lines.at(-1)
+  const next = line.at(0)
+  if (last === undefined || next === undefined) {
+    appendItems(lines, copySegments(line))
+    return
+  }
+  last.text += joint + next.text
+  if (joint === " ") last.offsets.push(-1)
+  appendItems(last.offsets, next.offsets)
+  appendItems(lines, copySegments(line.slice(1)))
 }
 
 /**
@@ -5212,6 +5306,27 @@ interface ReadableSegment {
 }
 
 /**
+ * The ranges of the joining regions that overlap the text from `start` to
+ * `end`. The regions stand apart and in source order, and only those that
+ * overlap are walked, since a caller reads a source line by line.
+ */
+function findJoiningRegionRanges(
+  source: Source,
+  start: number,
+  end: number,
+): Range[] {
+  const regions = source.joiningRegions
+  const found: Range[] = []
+  for (
+    let index = findFirstIndex(regions, (region) => region.end > start);
+    index < regions.length && regions[index].start < end;
+    index++
+  )
+    found.push([regions[index].start, regions[index].end])
+  return found
+}
+
+/**
  * The segments that the line rule reads in the line from `start` to `end`: the
  * characters outside every directive and outside every comment region that
  * mermaid.js removes (`Source.joiningRegions`), split at the U+2028 and U+2029
@@ -5246,9 +5361,7 @@ function readSegments(
     ? source.removedBeforeLineRule
     : [
         ...findDirectiveRangesBetween(source, start, end),
-        ...source.joiningRegions
-          .filter((region) => region.start < end && start < region.end)
-          .map((region): Range => [region.start, region.end]),
+        ...findJoiningRegionRanges(source, start, end),
       ].sort((a, b) => a[0] - b[0])
   const segments: ReadableSegment[] = []
   let text = ""
@@ -6194,33 +6307,86 @@ function joinsIntoDirectionLine(
 ): boolean {
   const rule = directionLineRules.get(source.root.body.type)
   if (rule === undefined) return false
-  const [from, to] = findJoinableRange(source, lineFeed)
+  const lines = findDirectionLines(source, rule)
+  const { directions, runStarts, runEnds } = lines
+  const [from, to] = findJoinableRange(source, lineFeed, lines.openingBraces)
   const breaksAt = findBreakAfterStatement(source, lineFeed, percentLines)
-  let line = lineStartOf(source, from)
-  while (line > 0 && endsWithClosedDirective(source, line - 1))
-    line = lineStartOf(source, line - 1)
-  for (;;) {
-    const end = Math.min(lineEndOf(source, line), breaksAt)
-    for (const { text, offsets } of readSegments(source, line, end)) {
+  const { lineFeeds } = lineBreaksOf(source)
+  const start = runStarts[findFirstIndex(lineFeeds, (at) => at >= from)]
+  const end = Math.min(
+    runEnds[findFirstIndex(lineFeeds, (at) => at >= to)],
+    breaksAt,
+  )
+  const direction =
+    directions[findFirstIndex(directions, ([first]) => first >= start)]
+  return direction !== undefined && direction[1] < end
+}
+
+/** What `joinsIntoDirectionLine` asks of the lines of a source. */
+interface DirectionLines {
+  /**
+   * The offsets of the `{` punctuators, where a block can start, which ends
+   * the lines that a statement joins.
+   */
+  readonly openingBraces: readonly number[]
+  /**
+   * The offsets of the first and last characters of each `direction` with a
+   * value, every line read on its own, in source order.
+   */
+  readonly directions: readonly (readonly [number, number])[]
+  /**
+   * For each line, by its number, the offset where its run of lines starts:
+   * the lines that closed directives at their ends join.
+   */
+  readonly runStarts: readonly number[]
+  /** For each line, by its number, the offset where its run of lines ends. */
+  readonly runEnds: readonly number[]
+}
+
+/**
+ * The direction lines are read once for a source: asking about each line break
+ * of a long run of joined lines must not read the run again every time.
+ */
+const directionLinesBySource = new WeakMap<Source, DirectionLines>()
+
+/** The direction lines of a source (see `DirectionLines`). */
+function findDirectionLines(
+  source: Source,
+  rule: DirectionLineRule,
+): DirectionLines {
+  const found = directionLinesBySource.get(source)
+  if (found !== undefined) return found
+  const directions: (readonly [number, number])[] = []
+  const runStarts: number[] = []
+  const runEnds: number[] = []
+  let start = 0
+  let runStart = 0
+  for (const end of [...lineBreaksOf(source).lineFeeds, source.text.length]) {
+    runStarts.push(runStart)
+    for (const { text, offsets } of readSegments(source, start, end)) {
       const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
       for (
         let at = read.indexOf("direction");
         at !== -1;
         at = read.indexOf("direction", at + 1)
       ) {
-        const after = offsets[at + "direction".length - 1] + 1
-        if (findDirectionValueEnd(source, after, rule) !== undefined)
-          return true
+        const last = offsets[at + "direction".length - 1]
+        if (findDirectionValueEnd(source, last + 1, rule) !== undefined)
+          directions.push([offsets[at], last])
       }
     }
-    if (
-      end === breaksAt ||
-      end >= source.text.length ||
-      (end >= to && !endsWithClosedDirective(source, end))
-    )
-      return false
-    line = end + 1
+    if (end === source.text.length || !endsWithClosedDirective(source, end)) {
+      while (runEnds.length < runStarts.length) runEnds.push(end)
+      runStart = end + 1
+    }
+    start = end + 1
   }
+  const openingBraces = source.root.tokens
+    .filter((token) => token.type === "Punctuator" && token.value === "{")
+    .map((token) => token.range[0])
+  const lines = { openingBraces, directions, runStarts, runEnds }
+  directionLinesBySource.set(source, lines)
+  return lines
 }
 
 /**
@@ -6230,13 +6396,16 @@ function joinsIntoDirectionLine(
  * block stand on lines of their own. The line feed alone where no statement
  * holds it.
  */
-function findJoinableRange(source: Source, lineFeed: number): Range {
+function findJoinableRange(
+  source: Source,
+  lineFeed: number,
+  openingBraces: readonly number[],
+): Range {
   const found = findHoldingStatement(source, lineFeed)?.range
   if (found === undefined) return [lineFeed, lineFeed + 1]
-  const opening = findTokensBetween(source, lineFeed, found[1]).find(
-    (token) => token.type === "Punctuator" && token.value === "{",
-  )
-  return [found[0], opening?.range[0] ?? found[1]]
+  const opening =
+    openingBraces[findFirstIndex(openingBraces, (at) => at >= lineFeed)]
+  return [found[0], Math.min(opening ?? found[1], found[1])]
 }
 
 /**
@@ -7082,6 +7251,31 @@ export function findDirectionValueEnd(
     position = skipRemoved(source, position + 1)
   }
   return separated ? findDirectionValueAt(source, position, rule) : undefined
+}
+
+/**
+ * Whether a `direction` that starts from `start` to `end` has after it what the
+ * direction line of the diagram type reads as its value (see
+ * `directionLineRules`).
+ */
+export function holdsDirectionLineText(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const rule = directionLineRules.get(source.root.body.type)
+  if (rule === undefined) return false
+  const keyword = "direction"
+  const written = source.text.slice(start, end)
+  for (
+    let at = written.indexOf(keyword);
+    at !== -1;
+    at = written.indexOf(keyword, at + 1)
+  ) {
+    const after = start + at + keyword.length
+    if (findDirectionValueEnd(source, after, rule) !== undefined) return true
+  }
+  return false
 }
 
 /** Where a direction value of the rule that starts at `position` ends. */

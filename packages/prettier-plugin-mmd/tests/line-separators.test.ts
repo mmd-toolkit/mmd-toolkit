@@ -541,11 +541,6 @@ const examples: readonly (readonly [string, string, string])[] = [
     "agentflow-beta TB\n  A\n  classDef c fill:red,\u2028:b\n  class A c\n",
   ],
   [
-    "U+2029 before the colon in a classDef line of a block diagram stays",
-    "block-beta\nA\nclassDef c fill:red,\u2029:b\n",
-    "block-beta\n  A\n  classDef c fill:red,\u2029:b\n",
-  ],
-  [
     "U+2028 before a mark and U+2028 before a word on a line of a state stays",
     "stateDiagram-v2\nA\u2028: a\u2028 b\n",
     "stateDiagram-v2\n  A\u2028: a\u2028 b\n",
@@ -1830,12 +1825,17 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 at the start of the continuation line that closes a flowchart label",
     'flowchart LR\nA["x"\n\u2028]\n',
-    "flowchart LR\n  A[x\n    ]\n",
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+2028 at the start of a continuation line after a comment line in a flowchart label",
+    'flowchart LR\nA["x"\n%% c\n\u2028]\n',
+    "flowchart LR\n  A[x\n    %% c\n  ]\n",
   ],
   [
     "U+2029 at the start of the continuation line that closes a flowchart label",
     'flowchart LR\nA["x"\n\u2029]\n',
-    "flowchart LR\n  A[x\n    ]\n",
+    "flowchart LR\n  A[x]\n",
   ],
   [
     "U+2028 in the name of a flowchart subgraph in quotes",
@@ -2780,7 +2780,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a `;` before `direction` with its value on the next line, in a flowchart",
     "flowchart TB\nsubgraph S\nB-->click;\u2028direction\nTB\nend\n",
-    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\n      TB\n  end\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction TB\n  end\n",
   ],
   [
     "U+2028 after a `;` before `direction` with its value after another U+2028, in a flowchart",
@@ -2805,7 +2805,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a `;` before `direction` with an empty line before its value, in a flowchart",
     "flowchart TB\nsubgraph S\nB-->click;\u2028direction\n\nTB\nend\n",
-    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\n\n      TB\n  end\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction TB\n  end\n",
   ],
   [
     "U+2028 after a `;` before a comment line and a direction line, in a flowchart",
@@ -3846,6 +3846,16 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "a line that starts with U+2028, a name, and a direction line",
     "erDiagram\nA\n\u2028B direction LR\n",
     "erDiagram\n  A\n  \u2028B direction LR\n",
+  ],
+  [
+    "a line that starts with U+2028, a name, and a direction line before the name",
+    "erDiagram\n\u2028A direction LR\nA\n",
+    "erDiagram\n  \u2028A direction LR\n  A\n",
+  ],
+  [
+    "a line that starts with U+2028, a name, and a direction line before another name and the name",
+    "erDiagram\n\u2028A direction LR\nB\nA\n",
+    "erDiagram\n  \u2028A direction LR\n  B\n  A\n",
   ],
   [
     "a line that starts with U+2029, two names, and a direction line",
@@ -7069,7 +7079,52 @@ const ganttLineSeparatorExamples: readonly (readonly [
   [
     "U+2029 and spaces at the end of a date format",
     "gantt\ndateFormat X  \u2029  \n",
-    "gantt\n  dateFormat X  \u2029\n",
+    "gantt\n  dateFormat X\n",
+  ],
+  [
+    "Gantt: U+2028 alone as the date format",
+    "gantt\ndateFormat \u2028\n",
+    "gantt\n  dateFormat \u2028\n",
+  ],
+  [
+    "Gantt: U+2028 alone as the date format before a task",
+    "gantt\ndateFormat \u2028\nA :a1, 2024-01-01, 1d\n",
+    "gantt\n  dateFormat \u2028\n  A : a1, 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: a directive and U+2028 alone as the date format",
+    "gantt\ndateFormat %%{init: {}}%%\u2028\n",
+    "gantt\n  dateFormat %%{init: {}}%%\u2028\n",
+  ],
+  [
+    "Gantt: U+2028 before a directive that ends the date format",
+    "gantt\ndateFormat X\u2028 %%{init: {}}%%\n",
+    "gantt\n  dateFormat X %%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: U+2028 before two directives that end the date format",
+    "gantt\ndateFormat X\u2028 %%{init: {}}%% %%{init: {}}%% \n",
+    "gantt\n  dateFormat X %%{init: {}}%% %%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: U+2028 after a directive that ends the date format",
+    "gantt\ndateFormat X %%{init: {}}%%\u2028\n",
+    "gantt\n  dateFormat X %%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: a U+2028 at the end of the date format D",
+    "gantt\ndateFormat D\u2028\n",
+    "gantt\n  dateFormat D\u2028\n",
+  ],
+  [
+    "Gantt: U+2028 after a directive that touches the date format",
+    "gantt\ndateFormat X%%{init: {}}%%\u2028\n",
+    "gantt\n  dateFormat X %%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: U+2028 between two directives after the date format",
+    "gantt\ndateFormat X%%{init: {}}%%\u2028%%{init: {}}%%\n",
+    "gantt\n  dateFormat X %%{init: {}}%% %%{init: {}}%%\n",
   ],
   [
     "U+2028 inside a Gantt date format with a run on each side",
@@ -10072,7 +10127,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: color-before-a-comma-on-the-next-line-of-a-style-that-a-ls-comment-line-joins",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC\n",
-    "block-beta\n  a\n  style a fill:#F00\u2028%% c\n,stroke:#abc\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#abc\n",
   ],
   [
     "block: color-before-a-ls-comment-line-that-a-statement-follows",
@@ -10087,7 +10142,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: color-before-a-semicolon-on-the-line-after-a-ls-comment-line-in-a-classdef",
     "block-beta\nclassDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
-    "block-beta\n  classDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
+    "block-beta\n  classDef c fill:#abc\u2028%% c\n,stroke:#DEF;\n",
   ],
   [
     "block: style-ls-before-a-comment-and-a-directive-line-is-dropped",
@@ -10167,12 +10222,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: last-color-before-a-semicolon-that-the-line-rule-ignores-on-the-line-after-a-ls-comment-line-in-a-style-stays",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "block-beta\n  a\n  style a fill:#F00\u2028%% c\n,stroke:#ABC;\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#ABC;\n",
   ],
   [
     "block: last-color-before-a-semicolon-that-the-line-rule-ignores-on-the-line-after-a-ls-comment-line-in-a-classdef-stays",
     "block-beta\nclassDef c fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "block-beta\n  classDef c fill:#F00\u2028%% c\n,stroke:#ABC;\n",
+    "block-beta\n  classDef c fill:#f00\u2028%% c\n,stroke:#ABC;\n",
   ],
   [
     "block: a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors",
@@ -10287,7 +10342,117 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2029 before the comma of a block classDef statement",
     "block-beta\nA\nclassDef c fill:#f00\u2029 ,color:white\n",
-    "block-beta\n  A\n  classDef c fill:#f00\u2029 ,color:white\n",
+    "block-beta\n  A\n  classDef c fill: #f00, color: white\n",
+  ],
+  [
+    "U+2029 after the comma and before a colon in a classDef line of a block diagram",
+    "block-beta\nA\nclassDef c fill:red,\u2029:b\n",
+    "block-beta\n  A\n  classDef c fill: red, : b\n",
+  ],
+  [
+    "U+2028 and U+2029 beside the comma of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red\u2028,\u2029stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red, stroke: blue\n  class A c\n",
+  ],
+  [
+    "U+2029 before the comma in a string of a block classDef statement",
+    'block-beta\nA\nclassDef c stroke:"a\u2029,b"\nclass A c\n',
+    'block-beta\n  A\n  classDef c stroke: "a, b"\n  class A c\n',
+  ],
+  [
+    "U+2029 after the colon of a style of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:\u2029red,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:\u2029red,stroke:blue\n  class A c\n",
+  ],
+  [
+    "U+2029 after the comma of a block style statement",
+    "block-beta\nA\nstyle A fill:red,\u2029stroke:blue\n",
+    "block-beta\n  A\n  style A fill:red,\u2029stroke:blue\n",
+  ],
+  [
+    "U+2028 and U+2029 among tabs beside the comma of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red\t\u2028,\u2029\tstroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red, stroke: blue\n  class A c\n",
+  ],
+  [
+    "U+2028 before a directive before the comma of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red\u2028%%{x}%%,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:red\u2028%%{x}%%,stroke:blue\n  class A c\n",
+  ],
+  [
+    "U+2028 before the comma and U+2029 after the colon of a style of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red\u2028,stroke:\u2029blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:red\u2028,stroke:\u2029blue\n  class A c\n",
+  ],
+  [
+    "U+2028 after a comma before a custom property name of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red,\u2028--x:{a:b}\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red, --x: {a:b}\n  class A c\n",
+  ],
+  [
+    "U+2028 after a color before an empty style of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:#F00\u2028, ,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:#f00\u2028, ,stroke:blue\n  class A c\n",
+  ],
+  [
+    "U+2028 after a color before two commas of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:#F00\u2028,,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:#f00\u2028,,stroke:blue\n  class A c\n",
+  ],
+  [
+    "U+2028 after a color of a block classDef statement with a comma in url(",
+    "block-beta\nA\nclassDef c fill:#F00\u2028,stroke:url(a\u2028,b)\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:#f00\u2028,stroke:url(a\u2028,b)\n  class A c\n",
+  ],
+  [
+    "U+2028 after a color of a block classDef statement with a comma in a comment",
+    "block-beta\nA\nclassDef c fill:#F00\u2028,stroke:/*a\u2028,b*/\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:#f00\u2028,stroke:/*a\u2028,b*/\n  class A c\n",
+  ],
+  [
+    "U+2028 after a comma in a string before a color of a block classDef statement",
+    'block-beta\nA\nclassDef c --x:"a,\u2028#ABC b"\nclass A c\n',
+    'block-beta\n  A\n  classDef c --x: "a, #ABC b"\n  class A c\n',
+  ],
+  [
+    "U+2028 after a comma before a color that starts a style of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red,\u2028#ABC\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red, #abc\n  class A c\n",
+  ],
+  [
+    "U+2028 after the comma in a string of a block classDef statement",
+    'block-beta\nA\nclassDef c fill:red,stroke:"a,\u2028b"\nclass A c\n',
+    'block-beta\n  A\n  classDef c fill: red, stroke: "a, b"\n  class A c\n',
+  ],
+  [
+    "U+2028 before the comma after a backslash of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red\\\u2028,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red\\, stroke: blue\n  class A c\n",
+  ],
+  [
+    "U+2028 before the comma and after a directive that holds a line break of a block classDef statement",
+    "block-beta\nA\nclassDef c fill:red%%{init:\n{}}%%\u2028,stroke:blue\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill:red%%{init:\n{}}%%\u2028,stroke:blue\n  class A c\n",
+  ],
+  [
+    "U+2029 after the comma of a block classDef statement at the end of the text",
+    "block-beta\nA\nclassDef c fill:red,\u2029stroke:blue",
+    "block-beta\n  A\n  classDef c fill: red, stroke: blue\n",
+  ],
+  [
+    "U+2028 after a color that ends a block classDef statement",
+    "block-beta\nA\nclassDef c fill:#F00\u2028\n",
+    "block-beta\n  A\n  classDef c fill: #f00\n",
+  ],
+  [
+    "U+2028 after a color of a block classDef statement whose styles stay as written",
+    "block-beta\nA\nclassDef c fill:#F00\u2028,stroke:a\u2028b\n",
+    "block-beta\n  A\n  classDef c fill:#f00\u2028,stroke:a\u2028b\n",
+  ],
+  [
+    "U+2029 after the comma of a class classDef statement",
+    "classDiagram\nclass A:::c\nclassDef c fill:red,\u2029stroke:blue\n",
+    "classDiagram\n  class A:::c\n  classDef c fill:red,\u2029stroke:blue\n",
   ],
   [
     "U+2028 and a directive after the comma between the directions of a block arrow, a space after the U+2028 and after the directive",
@@ -10495,9 +10660,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\t;\n",
   ],
   [
-    "a vertical tab before a comma in a class definition that a comment line breaks, the color stays as written",
+    "a vertical tab before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u000b,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u000b,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u000b,stroke:#ABC;\n",
   ],
   [
     "a vertical tab and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10525,9 +10690,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\f;\n",
   ],
   [
-    "a no-break space before a comma in a class definition that a comment line breaks, the color stays as written",
+    "a no-break space before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u00a0,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u00a0,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u00a0,stroke:#ABC;\n",
   ],
   [
     "a no-break space and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10540,9 +10705,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u00a0;\n",
   ],
   [
-    "U+1680 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+1680 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u1680,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u1680,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u1680,stroke:#ABC;\n",
   ],
   [
     "U+1680 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10555,9 +10720,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u1680;\n",
   ],
   [
-    "U+2000 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2000 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2000,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2000,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2000,stroke:#ABC;\n",
   ],
   [
     "U+2000 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10570,9 +10735,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2000;\n",
   ],
   [
-    "U+2001 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2001 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2001,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2001,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2001,stroke:#ABC;\n",
   ],
   [
     "U+2001 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10585,9 +10750,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2001;\n",
   ],
   [
-    "U+2002 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2002 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2002,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2002,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2002,stroke:#ABC;\n",
   ],
   [
     "U+2002 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10600,9 +10765,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2002;\n",
   ],
   [
-    "U+2003 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2003 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2003,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2003,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2003,stroke:#ABC;\n",
   ],
   [
     "U+2003 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10615,9 +10780,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2003;\n",
   ],
   [
-    "U+2004 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2004 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2004,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2004,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2004,stroke:#ABC;\n",
   ],
   [
     "U+2004 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10630,9 +10795,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2004;\n",
   ],
   [
-    "U+2005 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2005 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2005,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2005,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2005,stroke:#ABC;\n",
   ],
   [
     "U+2005 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10645,9 +10810,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2005;\n",
   ],
   [
-    "U+2006 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2006 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2006,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2006,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2006,stroke:#ABC;\n",
   ],
   [
     "U+2006 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10660,9 +10825,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2006;\n",
   ],
   [
-    "U+2007 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2007 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2007,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2007,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2007,stroke:#ABC;\n",
   ],
   [
     "U+2007 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10675,9 +10840,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2007;\n",
   ],
   [
-    "U+2008 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2008 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2008,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2008,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2008,stroke:#ABC;\n",
   ],
   [
     "U+2008 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10690,9 +10855,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2008;\n",
   ],
   [
-    "U+2009 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+2009 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u2009,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2009,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u2009,stroke:#ABC;\n",
   ],
   [
     "U+2009 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10705,9 +10870,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u2009;\n",
   ],
   [
-    "U+200A before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+200A before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u200a,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u200a,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u200a,stroke:#ABC;\n",
   ],
   [
     "U+200A and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10720,9 +10885,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u200a;\n",
   ],
   [
-    "U+202F before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+202F before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u202f,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u202f,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u202f,stroke:#ABC;\n",
   ],
   [
     "U+202F and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10735,9 +10900,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u202f;\n",
   ],
   [
-    "U+205F before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+205F before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u205f,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u205f,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u205f,stroke:#ABC;\n",
   ],
   [
     "U+205F and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10750,9 +10915,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u205f;\n",
   ],
   [
-    "U+3000 before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+3000 before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u3000,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u3000,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u3000,stroke:#ABC;\n",
   ],
   [
     "U+3000 and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10765,9 +10930,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u3000;\n",
   ],
   [
-    "U+FEFF before a comma in a class definition that a comment line breaks, the color stays as written",
+    "U+FEFF before a comma in a class definition that a comment line breaks, the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\ufeff,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\ufeff,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\ufeff,stroke:#ABC;\n",
   ],
   [
     "U+FEFF and a character after a color in a class definition that a comment line breaks, the color stays as written",
@@ -10780,14 +10945,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\ufeff;\n",
   ],
   [
-    "U+2028 before a comma in a class definition that a line break joins, the color stays as written",
+    "U+2028 before a comma in a class definition that a line break joins, the color before it is printed in lower case",
     "block-beta\na\nclassDef c \nfill:#F00\u2028,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c fill:#F00\u2028,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
   ],
   [
-    "U+2029 before a comma in a class definition that a line break joins, the color stays as written",
+    "U+2029 before a comma in a class definition that a line break joins, the color before it is printed in lower case",
     "block-beta\na\nclassDef c \nfill:#F00\u2029,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c fill:#F00\u2029,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
   ],
   [
     "a color that a semicolon that the line rule keeps touches in a class definition of one line stays as written",
@@ -11110,39 +11275,39 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00;\u2028%% c\n\n%% d\nb\n",
   ],
   [
-    "a space and a vertical tab before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case",
+    "a space and a vertical tab before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00 \u000b,stroke:#ABC;\n",
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00 \u000b,stroke:#ABC;\n",
   ],
   [
-    "a vertical tab and a space before a comma in a class definition that a comment line breaks, the first decides: the color is as written",
+    "a vertical tab and a space before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u000b ,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u000b ,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u000b ,stroke:#ABC;\n",
   ],
   [
-    "a no-break space and a space before a comma in a class definition that a comment line breaks, the first decides: the color is as written",
+    "a no-break space and a space before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u00a0 ,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u00a0 ,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u00a0 ,stroke:#ABC;\n",
   ],
   [
-    "a space and a no-break space before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case",
+    "a space and a no-break space before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00 \u00a0,stroke:#ABC;\n",
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00 \u00a0,stroke:#ABC;\n",
   ],
   [
-    "a tab and a no-break space before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case",
+    "a tab and a no-break space before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\t\u00a0,stroke:#ABC;\n",
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\t\u00a0,stroke:#ABC;\n",
   ],
   [
-    "a form feed and a no-break space before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case",
+    "a form feed and a no-break space before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\f\u00a0,stroke:#ABC;\n",
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\f\u00a0,stroke:#ABC;\n",
   ],
   [
-    "a no-break space and a form feed before a comma in a class definition that a comment line breaks, the first decides: the color is as written",
+    "a no-break space and a form feed before a comma in a class definition that a comment line breaks: the color is printed in lower case",
     "block-beta\na\nclassDef c \n%% c\nfill:#F00\u00a0\f,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\u00a0\f,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c \n    %% c\n    fill:#f00\u00a0\f,stroke:#ABC;\n",
   ],
   [
     "a space and a vertical tab between a color and the semicolon in a class definition that a comment line breaks, the first decides: the color is in lower case",
@@ -11475,9 +11640,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b %% x;\u2028%% c\n",
   ],
   [
-    "a node and a comment that a space separates from it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a comment that a space separates from it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %% x\u2028%% c\n",
-    "block-beta\n  a\n  b %% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "an edge and a comment that a space separates from it, a statement follows the comment line, after a U+2029: the U+2029 stays",
@@ -11490,19 +11655,19 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b%% x\n  %% c\n",
   ],
   [
-    "the end of a composite block and a comment that touches it, to the end of the text, after a U+2028: the whole composite stays as written",
+    "the end of a composite block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend%% x\u2028%% c\n",
-    "block-beta\n  block:G\n  b\nend%% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end%% x\n  %% c\n",
   ],
   [
-    "the end of a composite block and a comment after a space, to the end of the text, after a U+2028: the whole composite stays as written",
+    "the end of a composite block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend %% x\u2028%% c\n",
-    "block-beta\n  block:G\n  b\nend %% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end %% x\n  %% c\n",
   ],
   [
-    "the end of a composite block and a directive and a comment after a space, to the end of the text, after a U+2028: the whole composite stays as written",
+    "the end of a composite block and a directive and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend %%{x}%% %% x\u2028%% c\n",
-    "block-beta\n  block:G\n  b\nend %%{x}%% %% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end %%{x}%%%% x\n  %% c\n",
   ],
   [
     "the end of a composite block and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
@@ -11515,14 +11680,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  block: G\n    b\n  end %%{x}%%\n  %% c\n",
   ],
   [
-    "a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\ncolumns 2 %% x\u2028%% c\n",
-    "block-beta\n  a\n  columns 2 %% x\u2028%% c\n",
+    "block-beta\n  a\n  columns 2 %% x\n  %% c\n",
   ],
   [
-    "a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\ncolumns 2%% x\u2028%% c\n",
-    "block-beta\n  a\n  columns 2%% x\u2028%% c\n",
+    "block-beta\n  a\n  columns 2%% x\n  %% c\n",
   ],
   [
     "a width and a directive, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11530,29 +11695,29 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  columns 2 %%{x}%%\n  %% c\n",
   ],
   [
-    "an empty block and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "an empty block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nspace %% x\u2028%% c\n",
-    "block-beta\n  a\n  space %% x\u2028%% c\n",
+    "block-beta\n  a\n  space %% x\n  %% c\n",
   ],
   [
-    "an empty block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an empty block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nspace%% x\u2028%% c\n",
-    "block-beta\n  a\n  space%% x\u2028%% c\n",
+    "block-beta\n  a\n  space %% x\n  %% c\n",
   ],
   [
-    "a block arrow and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a block arrow and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nar<["x"]>(right) %% x\u2028%% c\n',
-    'block-beta\n  a\n  ar<["x"]>(right) %% x\u2028%% c\n',
+    'block-beta\n  a\n  ar<["x"]>(right) %% x\n  %% c\n',
   ],
   [
-    "a block arrow and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a block arrow and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nar<["x"]>(right)%% x\u2028%% c\n',
-    'block-beta\n  a\n  ar<["x"]>(right)%% x\u2028%% c\n',
+    'block-beta\n  a\n  ar<["x"]>(right) %% x\n  %% c\n',
   ],
   [
-    "a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b["x"] %% x\n  %% c\n',
   ],
   [
     "an edge and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11570,9 +11735,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b --> c %%{x}%%\n  %% c\n",
   ],
   [
-    "a node, a directive, and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node, a directive, and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %%{x}%% %% x\u2028%% c\n",
-    "block-beta\n  a\n  b %%{x}%% %% x\u2028%% c\n",
+    "block-beta\n  a\n  b %%{x}%%%% x\n  %% c\n",
   ],
   [
     "a style statement and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11660,14 +11825,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  class a k %%{x}%% %% x\n  %% c\n",
   ],
   [
-    "a node, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %%{x}%%%% x\u2028%% c\n",
-    "block-beta\n  a\n  b %%{x}%%%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %%{x}%%%% x\n  %% c\n",
   ],
   [
-    "an edge, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb-->c %%{x}%%%% x\u2028%% c\n",
-    "block-beta\n  a\n  b-->c %%{x}%%%% x\u2028%% c\n",
+    "block-beta\n  a\n  b --> c %%{x}%%%% x\n  %% c\n",
   ],
   [
     "an edge and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11675,14 +11840,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b --> c%%{x}%%\n  %% c\n",
   ],
   [
-    "a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb:2 %% x\u2028%% c\n",
-    "block-beta\n  a\n  b:2 %% x\u2028%% c\n",
+    "block-beta\n  a\n  b:2 %% x\n  %% c\n",
   ],
   [
-    "a node with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb:2%% x\u2028%% c\n",
-    "block-beta\n  a\n  b:2%% x\u2028%% c\n",
+    "block-beta\n  a\n  b:2 %% x\n  %% c\n",
   ],
   [
     "a node with a width and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11695,39 +11860,39 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b:2 --> c%% x\n  %% c\n",
   ],
   [
-    "a node and a tab before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a tab before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\t%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\t%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a run of spaces before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a run of spaces before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb  %% x\u2028%% c\n",
-    "block-beta\n  a\n  b  %% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a no-break space before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a no-break space before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\u00a0%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\u00a0%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and U+3000 before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and U+3000 before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\u3000%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\u3000%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a vertical tab before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a vertical tab before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\u000b%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\u000b%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and a form feed before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and a form feed before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\f%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\f%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
-    "a node and U+FEFF before the comment, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node and U+FEFF before the comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb\ufeff%% x\u2028%% c\n",
-    "block-beta\n  a\n  b\ufeff%% x\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "a node, a comment line, and a second U+2028 and a comment, to the end of the text: the first U+2028 or U+2029 is dropped and the second stays",
@@ -11770,9 +11935,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b%% c\n  %% d\u2028%% d\n",
   ],
   [
-    "a node and a comment after a space, a comment line that holds a U+2028, to the end of the text: the first U+2028 stays",
+    "a node and a comment after a space, a comment line that holds a U+2028, to the end of the text: the first U+2028 is dropped and the second stays",
     "block-beta\na\nb %% c\u2028%% d\u2028%% d\n",
-    "block-beta\n  a\n  b %% c\u2028%% d\u2028%% d\n",
+    "block-beta\n  a\n  b %% c\n  %% d\u2028%% d\n",
   ],
   [
     "a node and a semicolon, a comment line, and a second U+2028 and a comment, to the end of the text: the first U+2028 stays",
@@ -11790,29 +11955,29 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
-    "an edge to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb-->c["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b-->c["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b --> c["x"] %% x\n  %% c\n',
   ],
   [
-    "an edge with a width to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge with a width to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb:2-->c["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b:2-->c["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b:2 --> c["x"] %% x\n  %% c\n',
   ],
   [
-    "a node with a round label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a node with a round label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb("x")%% x\u2028%% c\n',
-    'block-beta\n  a\n  b("x")%% x\u2028%% c\n',
+    'block-beta\n  a\n  b("x") %% x\n  %% c\n',
   ],
   [
-    "an edge with a label to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "an edge with a label to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb -- "x" --> c["y"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b -- "x" --> c["y"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b -- "x" --> c["y"] %% x\n  %% c\n',
   ],
   [
-    "a chain of edges to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 stays",
+    "a chain of edges to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     'block-beta\na\nb-->c-->e["x"]%% x\u2028%% c\n',
-    'block-beta\n  a\n  b-->c-->e["x"]%% x\u2028%% c\n',
+    'block-beta\n  a\n  b --> c --> e["x"] %% x\n  %% c\n',
   ],
   [
     "an edge from a node with a label to a node and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11830,9 +11995,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b e%% x\n  %% c\n",
   ],
   [
-    "a node and a comment after a space, two U+2028 before a comment line, to the end of the text: both stay",
+    "a node and a comment after a space, two U+2028 before a comment line, to the end of the text: both are dropped",
     "block-beta\na\nb %% x\u2028\u2028%% c\n",
-    "block-beta\n  a\n  b %% x\u2028\u2028%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "a node and a semicolon, two U+2028 before a comment line, to the end of the text: both stay",
@@ -11850,9 +12015,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  b\n  %% c\n",
   ],
   [
-    "a node and a comment after a space, two U+2029 before a comment line, to the end of the text: both stay",
+    "a node and a comment after a space, two U+2029 before a comment line, to the end of the text: both are dropped",
     "block-beta\na\nb %% x\u2029\u2029%% c\n",
-    "block-beta\n  a\n  b %% x\u2029\u2029%% c\n",
+    "block-beta\n  a\n  b %% x\n  %% c\n",
   ],
   [
     "a node and a comment that touches it, two U+2028 before a comment line, to the end of the text: both are dropped",
@@ -11878,6 +12043,51 @@ const blockLineSeparatorExamples: readonly (readonly [
     "U+2028 on a block diagram line with a space after the colon of `style:#`, where a space leaves the `;`",
     'block\nx["style: #x"]\u2028y["a;b"]\n',
     'block\n  x["style: #x"] y["a;b"]\n',
+  ],
+  [
+    "block: ls-comment-line-after-a-statement-with-percent-text",
+    "block-beta\nb %% x\u2028%% c\n",
+    "block-beta\n  b %% x\n  %% c\n",
+  ],
+  [
+    "block: ps-comment-line-after-a-label-that-percent-text-touches",
+    'block-beta\nb["x"]%% x\u2029%% c\n',
+    'block-beta\n  b["x"] %% x\n  %% c\n',
+  ],
+  [
+    "block: ls-comment-line-after-a-composite-end-with-percent-text",
+    "block-beta\nblock:G\n  b\nend %% x\u2028%% c\n",
+    "block-beta\n  block: G\n    b\n  end %% x\n  %% c\n",
+  ],
+  [
+    "block: color-before-a-ls-and-a-comma-in-a-style",
+    "block-beta\na\nstyle a fill:#F00\u2028,stroke:#ABC\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028,stroke:#abc\n",
+  ],
+  [
+    "block: color-before-a-no-break-space-and-a-comma-in-a-style",
+    "block-beta\na\nstyle a fill:#F00\u00a0,stroke:#ABC\n",
+    "block-beta\n  a\n  style a fill: #f00\u00a0, stroke: #abc\n",
+  ],
+  [
+    "block: color-before-a-ls-and-a-semicolon-in-a-style-stays",
+    "block-beta\na\nstyle a fill:#F00\u2028;\n",
+    "block-beta\n  a\n  style a fill:#F00\u2028;\n",
+  ],
+  [
+    "block: color-before-an-ignored-semicolon-and-a-ls",
+    "block-beta\na\nstyle a fill:#ABC;\u2028%% c\n,x:a;b,y:c;\n",
+    "block-beta\n  a\n  style a fill:#abc;\u2028%% c\n,x:a;b,y:c;\n",
+  ],
+  [
+    "block: color-before-a-no-break-space-and-a-semicolon-in-a-style",
+    "block-beta\na\nstyle a fill:#F00\u00a0;\n",
+    "block-beta\n  a\n  style a fill: #f00\n",
+  ],
+  [
+    "block: color-before-a-no-break-space-that-a-semicolon-follows-stays",
+    "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#ABC\u00a0;\n",
   ],
 ]
 
@@ -15014,7 +15224,7 @@ describe("a link label beside whitespace", () => {
   it("swimlane link with CR after the closing arrow", async () => {
     await expectKept(
       "swimlane-beta TB\nA -- a -->\nB\n",
-      "swimlane-beta TB\r  A -- a -->\r    B\r",
+      "swimlane-beta TB\r  A -->|a| B\r",
       { endOfLine: "cr" },
     )
   })
@@ -15123,7 +15333,7 @@ describe("a link label beside whitespace", () => {
     [
       "swimlane link before U+2028 and LF",
       "swimlane-beta TB\nA -- a -->\u2028\nB\n",
-      "swimlane-beta TB\n  A -- a -->\n    B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
     ],
     [
       "swimlane link with one space before an ignored semicolon on a kept line",
@@ -16203,7 +16413,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: crlf-in-multiline-values",
       'kanban\r\n S\r\n   A["x\r\ny"]\r\n ::icon(a\r\nb)\r\n%%{init:\r\n{}}%%\r\n',
-      'kanban\n  S\n    A["x\ny"]\n    ::icon(a\nb)\n    %%{init:\n{}}%%\n',
+      'kanban\n  S\n    A["x\ny"]\n    ::icon(a b)\n    %%{init:\n{}}%%\n',
     ],
     [
       "kanban: lex-icon-comment-ls",
@@ -47212,18 +47422,17 @@ describe("style semicolons", () => {
 
 /**
  * An ishikawa diagram whose written indentation does not show the tree keeps
- * it for the nodes, and a node after a diagram comment that ends at a
- * U+2028 keeps the separator once, with the comment: the other lines of the
- * diagram decide whether the written indentation is kept, so that one node
- * after such a comment does not re-indent the lines before it (docs/ishikawa.md,
- * Indentation).
+ * it for the nodes, also for a node after a diagram comment that ends at a
+ * U+2028, where a line break and a space take the place of the separator and
+ * of the character that it counts as: the character counts in the decision
+ * whether the written indentation is kept too (docs/ishikawa.md, Indentation).
  */
 describe("an ishikawa diagram with a node after a comment that ends at a line separator", () => {
   it.each([
     [
       "a comment with a `{}` after the `%%`",
       "ishikawa\nR\n  A\n B\n  C\n%%{}%%\u2028 D\n",
-      "ishikawa\nR\n  A\n B\n  C\n    %%{}%%\u2028 D\n",
+      "ishikawa\nR\n  A\n B\n  C\n    %%{}%%\n  D\n",
     ],
     [
       "a plain comment",
@@ -48032,19 +48241,159 @@ const directiveAfterSeparatorExamples: readonly (readonly [
     "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %% d\n",
   ],
   [
+    "state: a hash comment after a statement and a directive with a line break, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\nA %%{x:\n1}%% # c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A %%{x:\n1}%% # c\u2028%% c\n# d\n",
+  ],
+  [
+    "state: a hash comment line after a directive with a line break, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n%%{x:\n1}%% # c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  %%{x:\n1}%% # c\n  %% c\n  # d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a line of a `;` after it",
+    "stateDiagram-v2\n# c\u2028%% c\n;\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n;\n",
+  ],
+  [
+    "state: a hash comment after a statement and U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\nA\u2028# c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A\u2028# c\u2028%% c\n# d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds direction in mixed case",
+    "stateDiagram-v2\n# c\u2028%% c\n# DiRection LR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# DiRection LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds a semicolon",
+    "stateDiagram-v2\n# c\u2028%% c\n# d;\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d;\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds a percent mark pair",
+    "stateDiagram-v2\n# c\u2028%% c\n# d %% e\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d %% e\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a directive before a hash comment line",
+    "stateDiagram-v2\n# c\u2028%% c\n%%{y}%% # d\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n%%{y}%% # d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds U+2028",
+    "stateDiagram-v2\n# c\u2028%% c\n# d\u2028e\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d\u2028e\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that holds U+2029",
+    "stateDiagram-v2\n# c\u2028%% c\n# d\u2029e\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d\u2029e\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line with a direction before a comment line",
+    "stateDiagram-v2\n# c\u2028%% c\n# d direction\u2028%% d\nLR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# d direction\u2028%% d\nLR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that the line rule reads",
+    "stateDiagram-v2\n# c\u2028%% c\n# style:#x direction;\nLR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# style:#x direction;\n  LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and a hash comment line that a directive that is not closed parts",
+    "stateDiagram-v2\n# c\u2028%% c\n# direct%%{x: y\u2028ion LR\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n# direct%%{x: y\u2028ion LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and an empty line, a comment line, and a statement",
+    "stateDiagram-v2\n# c\u2028%% c\n\n%% d\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n\n%% d\n[*]-->A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a comment, and directive lines and an empty line at the end of the text",
+    "stateDiagram-v2\n# c\u2028%% c\n%%{y}%%\n\n%%{z}%%\n",
+    "stateDiagram-v2\n  # c\n  %% c\n  %%{y}%%\n\n  %%{z}%%\n",
+  ],
+  [
+    "state: a hash comment line, U+2029, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n# c\u2029%% c\n# d\n",
+    "stateDiagram-v2\n  # c\n  %% c\n  # d\n",
+  ],
+  [
+    "state: a statement and a hash comment, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\nA # c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A # c\u2028%% c\n# d\n",
+  ],
+  [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it",
     "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# d\n",
-    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# d\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  # d\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it",
     "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n",
-    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%%\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %%{y}%%\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it",
     "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n%% d\n",
     "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %%{y}%%\n  %% d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive, and a statement on the line after the directive",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%%\n  [*] --> A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a statement on one line",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%% [*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%% [*]-->A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction LR\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line that ends with a direction keyword",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction\nLR\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction\n  LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive that is not closed after it",
+    "stateDiagram-v2\n# c\u2028%% c\n%%{y\n",
+    "stateDiagram-v2\n  # c\u2028%% c\n%%{y\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it in a composite state",
+    "stateDiagram-v2\nstate s {\n# c\u2028%%{x}%%  %% c\n# d\n}\n",
+    "stateDiagram-v2\n  state s {\n    # c\n    %%{x}%% %% c\n    # d\n  }\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction after it in a composite state",
+    "stateDiagram-v2\nstate s {\n# c\u2028%%{x}%%  %% c\n# direction LR\n}\n",
+    "stateDiagram-v2\n  state s {\n    # c\u2028%%{x}%%  %% c\n# direction LR\n  }\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with a direction that a directive parts",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction %%{y}%% LR\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction %%{y}%% LR\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line with two direction keywords and no value",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# direction direction?\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# direction direction?\n",
+  ],
+  [
+    "state: a directive, a hash comment line, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n%%{x}%%# c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  %%{x}%% # c\n  %% c\n  # d\n",
+  ],
+  [
+    "state: a directive with a line break, a hash comment line, U+2028, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n%%{x\n}%%# c\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  %%{x\n  }%% # c\n  %% c\n  # d\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line",
@@ -48879,6 +49228,36 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
       "venn-beta\n  title T %%{init: {}}\u2028x\n  set A\n",
     ],
     [
+      "c4 accTitle: two spaces before a directive that a U+2028 cuts, with white-space declared",
+      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\naccTitle: A  B  %%{init: {\u2028}}%%\nPerson(a, "b")\n',
+      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\n  accTitle: A  B  %%{init: {\u2028}}%%\n  Person(a, "b")\n',
+    ],
+    [
+      "c4 accDescr: two spaces before a directive that a U+2028 cuts, with white-space declared",
+      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\naccDescr: A  B  %%{init: {\u2028}}%%\nPerson(a, "b")\n',
+      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\n  accDescr: A  B %%{init: {\u2028}}%%\n  Person(a, "b")\n',
+    ],
+    [
+      "sequence details: two spaces before a directive that a U+2028 cuts stay",
+      "sequenceDiagram\nparticipant A\ndetails A: x  %%{init: {\u2028}}%%\n",
+      "sequenceDiagram\n  participant A\n  details A: x  %%{init: {\u2028}}%%\n",
+    ],
+    [
+      "sequence link: two spaces before a directive that a U+2028 cuts stay",
+      "sequenceDiagram\nparticipant A\nlink A: Docs @ https://example.test/x  %%{init: {\u2028}}%%\n",
+      "sequenceDiagram\n  participant A\n  link A: Docs @ https://example.test/x  %%{init: {\u2028}}%%\n",
+    ],
+    [
+      "sequence links: two spaces before a directive that a U+2028 cuts stay",
+      'sequenceDiagram\nparticipant A\nlinks A: {"a  b": "u"}  %%{init: {\u2028}}%%\n',
+      'sequenceDiagram\n  participant A\n  links A: {"a  b": "u"}  %%{init: {\u2028}}%%\n',
+    ],
+    [
+      "sequence message: two tabs before a directive that a U+2028 cuts",
+      "sequenceDiagram\nA->>B: x\t\t%%{init: {\u2028}}%%\n",
+      "sequenceDiagram\n  A ->> B: x %%{init: {\u2028}}%%\n",
+    ],
+    [
       "c4 title: a directive that a U+2028 cuts, with three spaces after it",
       'C4Context\ntitle T  %%{init: {\u2028}}   \nPerson(a, "b")\n',
       'C4Context\n  title T %%{init: {\u2028}}\n  Person(a, "b")\n',
@@ -48886,7 +49265,7 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "the message of a participant whose name starts with title: a directive that holds a U+2028 after two spaces",
       "sequenceDiagram\ntitleA->>B: M  %%{init: {\u2028}}%%\n",
-      "sequenceDiagram\n  titleA ->> B: M  %%{init: {\u2028}}%%\n",
+      "sequenceDiagram\n  titleA ->> B: M %%{init: {\u2028}}%%\n",
     ],
     [
       "pie title: a directive that holds a semicolon after U+00A0",
@@ -54025,7 +54404,7 @@ describe("a space after %% following a line separator", () => {
     [
       "ishikawa: U+2028 before a blank comment",
       "ishikawa\n  R\u2028%% \n",
-      "ishikawa\n  R\u2028%% \n",
+      "ishikawa\n  R\n  %%\n",
     ],
     [
       "timeline: U+2028 before a blank comment",
@@ -54959,8 +55338,7 @@ describe("a directive that holds a U+2028 or U+2029 and that a closing follows e
  * accessibility line, an ishikawa node, a treeView node) print the line as the
  * same line with a directive that holds none in its place, so that the second
  * formatting prints what the first did (docs/compatibility.md, Directives that
- * hold a line break or a semicolon). One that a U+2028 cuts leaves text after
- * it, and the line keeps the run before it.
+ * hold a line break or a semicolon).
  */
 describe("a closed directive that holds a U+2028 or U+2029 ends a line that the line-end rules read", () => {
   it.each([
@@ -55052,13 +55430,15 @@ describe("a closed directive that holds a U+2028 or U+2029 ends a line that the 
       "usecase-beta\naccTitle: T  %%{init: {\u2028}}%%  \nactor a\n",
       "usecase-beta\n  accTitle: T  %%{init: {\u2028}}%%\n  actor a\n",
     ],
-    [
-      "ishikawa root node: two spaces before a directive that a U+2028 cuts, two spaces after it",
-      "ishikawa\nR  %%{init: {\u2028}}%%  \n  A\n",
-      "ishikawa\n  R  %%{init: {\u2028}}%%\n    A\n",
-    ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
+  })
+
+  it("ishikawa root node: one space before a directive that a U+2028 cuts, where two spaces follow it", async () => {
+    await expectKept(
+      "ishikawa\nR  %%{init: {\u2028}}%%  \n  A\n",
+      "ishikawa\n  R %%{init: {\u2028}}%%\n    A\n",
+    )
   })
 })
 
@@ -55672,7 +56052,7 @@ const styleColonAfterCommaExamples: readonly (readonly [
   [
     "block U+2028 after a comma",
     "block-beta\nA\nclassDef k fill:red,\u2028:b\nstyle A fill:red,\u2028:b\n",
-    "block-beta\n  A\n  classDef k fill:red,\u2028:b\n  style A fill:red,\u2028:b\n",
+    "block-beta\n  A\n  classDef k fill: red, : b\n  style A fill:red,\u2028:b\n",
   ],
   [
     "block U+00A0 after a comma",
@@ -56024,7 +56404,7 @@ describe("a no-break space beside a line break after a directive", () => {
     [
       "a flowchart accDescr line with its `:` on the next line, the no-break space",
       "flowchart TD\naccDescr\n:\u00a0%%{x}%%\nD\n",
-      "flowchart TD\n  accDescr\n    : %%{x}%% D\n",
+      "flowchart TD\n  accDescr: %%{x}%% D\n",
     ],
     [
       "an agentflow accTitle line, the no-break space after the directive",
@@ -57221,7 +57601,7 @@ describe("an agentflow comment after a line separator that holds a direction", (
     [
       "agentflow: formats a label with a comment after U+2028 that holds no direction",
       "agentflow-beta TB\nA[x\u2028%% c\n]\n",
-      'agentflow-beta TB\n  A["x" %% c\n    ]\n',
+      'agentflow-beta TB\n  A["x" %% c\n  ]\n',
     ],
     [
       "agentflow: keeps as written a statement whose second line holds a comment with a direction",
@@ -57236,7 +57616,7 @@ describe("an agentflow comment after a line separator that holds a direction", (
     [
       "agentflow: formats a label with a comment whose direction follows another U+2029",
       'agentflow-beta TB\nA["x"\u2028%% c\u2029direction LR\n]\n',
-      'agentflow-beta TB\n  A["x" %% c\u2029direction LR\n    ]\n',
+      'agentflow-beta TB\n  A["x" %% c\u2029direction LR\n  ]\n',
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
@@ -57328,37 +57708,37 @@ describe("a direction line that the printed line must keep reading", () => {
     [
       "agentflow: formats a label whose comment after U+2028 holds direction without a value",
       'agentflow-beta\nA["x"\u2028%% direction?\u2029direction LR\n]\n',
-      'agentflow-beta\n  A["x" %% direction?\u2029direction LR\n    ]\n',
+      'agentflow-beta\n  A["x" %% direction?\u2029direction LR\n  ]\n',
     ],
     [
       "agentflow: formats a heading whose comment holds direction without a value",
       'agentflow-beta\nflow f["x\u2028direction LR"\u2029%% direction none\n]\nA\nend\n',
-      'agentflow-beta\n  flow f["x\u2028direction LR" %% direction none\n    ]\n    A\n  end\n',
+      'agentflow-beta\n  flow f["x\u2028direction LR" %% direction none\n  ]\n    A\n  end\n',
     ],
     [
       "agentflow: formats a label whose comment follows a U+2028 of a quoted label",
       'agentflow-beta\nA["x\u2028y"\u2029%% direction LR\n]\n',
-      'agentflow-beta\n  A["x\u2028y" %% direction LR\n    ]\n',
+      'agentflow-beta\n  A["x\u2028y" %% direction LR\n  ]\n',
     ],
     [
       "agentflow: formats a heading whose comment follows a U+2028 of a quoted title",
       'agentflow-beta\nflow f["x\u2028y"\u2029%% direction LR\n]\nA\nend\n',
-      'agentflow-beta\n  flow f["x\u2028y" %% direction LR\n    ]\n    A\n  end\n',
+      'agentflow-beta\n  flow f["x\u2028y" %% direction LR\n  ]\n    A\n  end\n',
     ],
     [
       "agentflow: formats a label whose comment stands after a line break in the brackets",
       "agentflow-beta\nA[\nx\u2028%% direction LR\n]\n",
-      "agentflow-beta\n  A[\n    x %% direction LR\n    ]\n",
+      "agentflow-beta\n  A[\n    x %% direction LR\n  ]\n",
     ],
     [
       "agentflow: formats a link label whose comment stands after a line break after the |",
       "agentflow-beta\nA -->|\nx\u2029%% direction RL\n| B\n",
-      "agentflow-beta\n  A -->|\n    x %% direction RL\n    | B\n",
+      "agentflow-beta\n  A -->|\n    x %% direction RL\n  | B\n",
     ],
     [
       "agentflow: formats a label whose comment with a directive follows a line break in a quoted label",
       'agentflow-beta\nA["start\nlast"\u2028%%{init: {}}%%%% direction LR\n]\n',
-      'agentflow-beta\n  A["start\nlast" %%{init: {}}%% %% direction LR\n    ]\n',
+      'agentflow-beta\n  A["start\nlast" %%{init: {}}%% %% direction LR\n  ]\n',
     ],
     [
       "agentflow: keeps a link label where the brackets of an earlier label close before the comment",
@@ -58045,10 +58425,359 @@ describe("a line break after a directive and an ignored `;` before the value of 
   })
 })
 
+/**
+ * A text with a directive that a U+2028 or a U+2029 cuts after spaces and tabs (docs/compatibility.md,
+ * Directives that hold a line break or a semicolon).
+ */
+describe("the run before a cut directive", () => {
+  const cut = "%%{init: {\u2028}}%%"
+  const htmlLabelsOff =
+    "---\nconfig:\n  flowchart:\n    htmlLabels: false\n---\n"
+  const preformatted =
+    '---\nconfig:\n  themeCSS: "* { white-space: pre; }"\n---\n'
+
+  it.each([
+    [
+      "a run before a cut directive in the accDescr: of a flowchart",
+      `flowchart\naccDescr: T  ${cut}\n`,
+      `flowchart\n  accDescr: T ${cut}\n`,
+    ],
+    ...(
+      [
+        "agentflow-beta",
+        "classDiagram",
+        "erDiagram",
+        "requirementDiagram",
+        "stateDiagram-v2",
+        "xychart",
+      ] as const
+    ).map((header) => [
+      `the accDescr: of ${header}`,
+      `${header}\naccDescr: T  ${cut}\n`,
+      `${header}\n  accDescr: T ${cut}\n`,
+    ]),
+    [
+      "a run before a cut directive in a message of a sequence diagram",
+      `sequenceDiagram\nA->>B: x  ${cut}\n`,
+      `sequenceDiagram\n  A ->> B: x ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in the text of a loop block",
+      `sequenceDiagram\nloop a  ${cut}\nA->>B: x\nend\n`,
+      `sequenceDiagram\n  loop a ${cut}\n    A ->> B: x\n  end\n`,
+    ],
+    [
+      "a run before a cut directive in a continuation event of a timeline",
+      `timeline\n2020 : e\nsection S\n: f  ${cut}\n`,
+      `timeline\n  2020 : e\n  section S\n    : f ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a root of an ishikawa diagram",
+      `ishikawa\nA  b  ${cut}\n  B\n`,
+      `ishikawa\n  A  b ${cut}\n    B\n`,
+    ],
+    [
+      "a tab before a cut directive in a title",
+      `radar-beta\ntitle A\t${cut}\naxis a, b\ncurve c{1, 2}\n`,
+      `radar-beta\n  title A ${cut}\n  axis a, b\n  curve c {1, 2}\n`,
+    ],
+    [
+      "a run before a cut directive that holds a character beyond the BMP",
+      'stateDiagram-v2\nstate "d" as A : T  %%{init: {\u{1F600}\u2028B\n',
+      'stateDiagram-v2\n  state "d" as A : T %%{init: {\u{1F600}\u2028B\n',
+    ],
+    [
+      "a run before a cut directive in a period of a timeline that an event follows",
+      `timeline\nA  %%{init: {\u2028B :\n C\n`,
+      `timeline\n  A %%{init: {\u2028B :\n C\n`,
+    ],
+    [
+      "a run before a cut directive in a period of a timeline with no event",
+      `timeline\nT  ${cut}\n`,
+      `timeline\n  T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in an event of a timeline that another follows",
+      `timeline\n2020 : e  ${cut} : f\n`,
+      `timeline\n  2020 : e ${cut} : f\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a message of a sequence diagram",
+      `sequenceDiagram\nA->>B: T  ${cut};\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a note of a sequence diagram",
+      `sequenceDiagram\nnote over A: T  ${cut};\n`,
+      `sequenceDiagram\n  Note over A: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a participant of a sequence diagram",
+      `sequenceDiagram\nparticipant A as T  ${cut};\n`,
+      `sequenceDiagram\n  participant A as T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a loop of a sequence diagram",
+      `sequenceDiagram\nloop T  ${cut};\nA->>B: x\nend\n`,
+      `sequenceDiagram\n  loop T ${cut}\n    A ->> B: x\n  end\n`,
+    ],
+    [
+      "a run before a cut directive before a ; that another statement follows",
+      `sequenceDiagram\nA->>B: T  ${cut};B->>A: y\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n  B ->> A: y\n`,
+    ],
+    [
+      "a run before a cut directive that a U+00A0 follows at the end of a line",
+      `sequenceDiagram\nA->>B: x  ${cut}\u00a0\n`,
+      `sequenceDiagram\n  A ->> B: x ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive that a U+00A0 follows in an accDescr:",
+      `flowchart LR\naccDescr: T  ${cut}\u00a0\n`,
+      `flowchart LR\n  accDescr: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive that a U+2028 follows at the end of a line",
+      `sequenceDiagram\nA->>B: T  ${cut}\u2028\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive that an ideographic space follows",
+      `sequenceDiagram\nA->>B: T  ${cut}\u3000\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a last event of a timeline that the line rule reads",
+      `timeline\n2020 : e  ${cut}style:#x;\n`,
+      `timeline\n  2020 : e ${cut}style:#x;\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted item of a cynefin diagram",
+      `cynefin-beta\ncomplex\n  "T  ${cut}"\n`,
+      `cynefin-beta\n  complex\n    "T ${cut}"\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted tag that an option follows",
+      `gitGraph\ncommit tag: "T  ${cut}" type: HIGHLIGHT\n`,
+      `gitGraph\n  commit tag: "T ${cut}" type: HIGHLIGHT\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted tag that a text over two lines follows",
+      `gitGraph\ncommit tag: "T  ${cut}" id: "A  \nB"\n`,
+      `gitGraph\n  commit tag: "T ${cut}" id: "A  \nB"\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted axis end that another follows",
+      `quadrantChart\nx-axis "L  ${cut}" --> Q\n`,
+      `quadrantChart\n  x-axis "L ${cut}" --> Q\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a radar axis",
+      `radar-beta\naxis a["T  ${cut}"]\n`,
+      `radar-beta\n  axis a["T ${cut}"]\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a packet field of one bit",
+      `packet\n0: "T  ${cut}"\n`,
+      `packet\n  0: "T ${cut}"\n`,
+    ],
+    [
+      "a run before a cut directive in a title of an architecture service",
+      `architecture-beta\nservice a(cloud)[T  ${cut}]\n`,
+      `architecture-beta\n  service a(cloud)[T ${cut}]\n`,
+    ],
+    [
+      "a run before a cut directive in a title of a box of a sequence diagram",
+      `sequenceDiagram\nbox T  ${cut}\nparticipant A\nend\n`,
+      `sequenceDiagram\n  box T ${cut}\n    participant A\n  end\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted name of a treemap that a value follows",
+      `treemap-beta\n"Q  ${cut}": 1\n`,
+      `treemap\n  "Q ${cut}": 1\n`,
+    ],
+  ])("prints one space in %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+
+  it.each([
+    [
+      "a run before a cut directive in a state description before a second colon",
+      'stateDiagram-v2\nstate "d" as A : x : T  %%{init: {\u2028B\n',
+      'stateDiagram-v2\n  state "d" as A : x : T  %%{init: {\u2028B\n',
+    ],
+    [
+      "a run before a cut directive in a label of a flowchart",
+      `flowchart\nA["x  ${cut}"] --> B\n`,
+      `flowchart\n  A["x  ${cut}"] --> B\n`,
+    ],
+    [
+      "a run before a cut directive in the accTitle: of a flowchart",
+      `flowchart\naccTitle: T  ${cut}\n`,
+      `flowchart\n  accTitle: T  ${cut}\n`,
+    ],
+    [
+      "a single tab before a cut directive in the accTitle: of a radar chart",
+      `radar-beta\naccTitle: A\t${cut}\naxis a, b\ncurve c{1, 2}\n`,
+      `radar-beta\n  accTitle: A\t${cut}\n  axis a, b\n  curve c {1, 2}\n`,
+    ],
+    [
+      "tabs before a cut directive in the text of a loop block",
+      `sequenceDiagram\nloop a\t\t${cut}\nA->>B: x\nend\n`,
+      `sequenceDiagram\n  loop a\t\t${cut}\n    A ->> B: x\n  end\n`,
+    ],
+    [
+      "a run before a cut directive in a date format of a Gantt chart",
+      `gantt\ndateFormat T  ${cut}\n`,
+      `gantt\n  dateFormat T  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a title under a declared white-space",
+      `${preformatted}pie\ntitle T  ${cut}\n"A": 1\n`,
+      `${preformatted}pie\n  title T  ${cut}\n  "A": 1\n`,
+    ],
+    [
+      "a run before a cut directive in an axis format under a declared white-space",
+      `${preformatted}gantt\naxisFormat T  ${cut}\n`,
+      `${preformatted}gantt\n  axisFormat T  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a state description without HTML labels",
+      `${htmlLabelsOff}stateDiagram-v2\nstate "d" as A : T  ${cut}\n`,
+      `${htmlLabelsOff}stateDiagram-v2\n  state "d" as A : T  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a class of a block diagram that CSS reads",
+      `---\nconfig:\n  themeCSS: '[class*="c d"] * { fill: blue !important; }'\n---\nblock-beta\nA\nclass A c  %%{init: {\u2028d\n`,
+      `---\nconfig:\n  themeCSS: '[class*="c d"] * { fill: blue !important; }'\n---\nblock-beta\n  A\n  class A c  %%{init: {\u2028d\n`,
+    ],
+    [
+      "a run before a cut directive in a state description under a style",
+      `stateDiagram-v2\nstate "d" as A : T  ${cut}\nstyle A white-space:pre\n`,
+      `stateDiagram-v2\n  state "d" as A : T  ${cut}\n  style A white-space: pre\n`,
+    ],
+    [
+      "a run before a cut directive in a state description under a classDef",
+      `stateDiagram-v2\nstate "d" as A : T  ${cut}\nclassDef x white-space-collapse:preserve\n`,
+      `stateDiagram-v2\n  state "d" as A : T  ${cut}\n  classDef x white-space-collapse: preserve\n`,
+    ],
+    [
+      "a single tab before a cut directive after a directive over lines",
+      `radar-beta\naccTitle: A%%{init: {\n}}%%B\t${cut}\naxis a, b\ncurve c{1, 2}\n`,
+      `radar-beta\n  accTitle: A%%{init: {\n}}%%B\t${cut}\n  axis a, b\n  curve c {1, 2}\n`,
+    ],
+    [
+      "tabs before a cut directive after a directive over lines in a loop",
+      `sequenceDiagram\nloop a%%{init: {\n}}%%b\t\t${cut}\nA->>B: x\nend\n`,
+      `sequenceDiagram\n  loop a%%{init: {\n}}%%b\t\t${cut}\n    A ->> B: x\n  end\n`,
+    ],
+    [
+      "a run before a cut directive in a description of a state",
+      `stateDiagram-v2\nA : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `stateDiagram-v2\n  A : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a state transition",
+      `stateDiagram-v2\nA --> B: alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `stateDiagram-v2\n  A --> B: alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a note of a state",
+      `stateDiagram-v2\nnote left of A : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `stateDiagram-v2\n  note left of A : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a class relation",
+      `classDiagram\nA --> B : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `classDiagram\n  A --> B : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in the name of a section of a timeline",
+      `timeline\nsection T  ${cut}\n2020 : e\n`,
+      `timeline\n  section T  ${cut}\n    2020 : e\n`,
+    ],
+    [
+      "a run before a cut directive in the name of a section of a journey",
+      `journey\nsection T  ${cut}\na: 1: me\n`,
+      `journey\n  section T  ${cut}\n    a: 1: me\n`,
+    ],
+  ])("keeps the run of %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 it("the head of an accDescr block on a style line with U+2028", async () => {
   const text =
     "eventmodeling accDescr { style:#x } accDescr\n{ D; X\u2028style:#y; }\ntf 01 evt A\n"
   await expectKept(text, text)
+})
+
+/**
+ * The arguments of a `click` call with a whitespace character that no fixture
+ * file holds (docs/compatibility.md, Call arguments that are drawn the same).
+ */
+const callArgumentExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "U+2028 between the arguments of a call that keeps the whitespace at their ends",
+    "flowchart TD\nA\nclick A call f( a,\u2028b )\n",
+    "flowchart TD\n  A\n  click A call f( a,\u2028b )\n",
+  ],
+  [
+    "U+2028 before a comment line between the arguments of a flowchart call",
+    "flowchart TD\nA\nclick A call f(x\u2028,\n%% c\ny)\n",
+    "flowchart TD\n  A\n  click A call f(x\u2028,\n    %% c\n    y)\n",
+  ],
+  [
+    "U+2029 between the arguments of a call that keeps the whitespace at their ends",
+    "flowchart TD\nA\nclick A call f( a,\u2029b )\n",
+    "flowchart TD\n  A\n  click A call f( a,\u2029b )\n",
+  ],
+  [
+    "U+2029 before a comment line between the arguments of a flowchart call",
+    "flowchart TD\nA\nclick A call f(x\u2029,\n%% c\ny)\n",
+    "flowchart TD\n  A\n  click A call f(x\u2029,\n    %% c\n    y)\n",
+  ],
+  [
+    "U+2028 before a line break between the arguments of a call",
+    "flowchart TD\nA\nclick A call f(x,\u2028\ny)\n",
+    "flowchart TD\n  A\n  click A call f(x,\u2028\ny)\n",
+  ],
+  [
+    "U+2028 before a comment line between the arguments of a class call",
+    "classDiagram\nclass A\nclick A call f(x\u2028,\n%% c\ny)\n",
+    "classDiagram\n  class A\n  click A call f(x\u2028,\n    %% c\n    y)\n",
+  ],
+  [
+    "U+2028 before a comment line between the arguments of a Gantt call",
+    "gantt\ndateFormat YYYY-MM-DD\nsection s\nx : id1, 2024-01-01, 1d\nclick id1 call f(x\u2028,\n%% c\ny)\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section s\n    x : id1, 2024-01-01, 1d\n    click id1 call f(x\u2028,\n      %% c\n      y)\n",
+  ],
+  [
+    "U+2028 before a directive line between the arguments of an agentflow call",
+    "agentflow-beta TB\nA\nclick A call f(x\u2028,\n%%{init: {}}%%\ny)\n",
+    "agentflow-beta TB\n  A\n  click A call f(x\u2028,\n    %%{init: {}}%%\n    y)\n",
+  ],
+  [
+    "U+00A0 between a comma and a comment line of a flowchart call",
+    "flowchart TD\nA\nclick A call f(a,\u00a0\n%% c\nb)\n",
+    "flowchart TD\n  A\n  click A call f(a,\u00a0\n%% c\nb)\n",
+  ],
+  [
+    "U+00A0 between a parenthesis and a comment line of a flowchart call",
+    "flowchart TD\nA\nclick A call f(\u00a0\n%% c\na)\n",
+    "flowchart TD\n  A\n  click A call f(\u00a0\n%% c\na)\n",
+  ],
+  [
+    "U+00A0 between a comma and a comment line of a Gantt call",
+    "gantt\ndateFormat YYYY-MM-DD\nsection s\nx : id1, 2024-01-01, 1d\nclick id1 call f(a,\u00a0\n%% c\nb)\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section s\n    x : id1, 2024-01-01, 1d\n    click id1 call f(a,\u00a0\n%% c\nb)\n",
+  ],
+]
+
+describe("the arguments of a click call with a character that no fixture file holds", () => {
+  it.each(callArgumentExamples)("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
 })
 
 describe("a U+2028 in a comment on a header line that holds a `;`", () => {

@@ -1607,6 +1607,10 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 その後ろのテキストはディレクティブの行に乗ります。
 それがなければ、引数はテキストの終わりまで続き、
 ディレクティブはテキストの残りを取り込みます。
+U+2028 か U+2029 が切るディレクティブは例外で、
+その前の空白と行末の空白は
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+のとおりに印字します。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]

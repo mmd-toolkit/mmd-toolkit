@@ -391,6 +391,14 @@ timeline
 テキストと `:` の間の空白も含め、書かれたまま印字します。
 mermaid.js はその空白を Db に持ちますが、空白がなくても同じテキストを描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+period と event では、
+U+2028 か U+2029 が切るディレクティブの前の空白も 1 つで印字します。
+mermaid.js は、
+連なりと同じに描きます（詳しくは
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+を参照）。
+そのようなディレクティブのある、event のない period でも、
+行末の空白とタブを除きます。
 period の末尾の空白（`:` の前の空白）と、
 event の `:` の後ろの 1 文字を除いた両端の空白は、書かれたまま残します。
 `2004 : a` と `2004: a` は別の period で、`a :   e` の event は `  e`、
@@ -435,6 +443,10 @@ event の行の最後のディレクティブの後の空白とタブの除去�
 
 [corpus fixture: timeline/db-event-two-spaces]
 [corpus fixture: timeline/gram-event-empty-after-colon-space]
+[test: a run before a cut directive in a continuation event of a timeline]
+[test: a run before a cut directive in an event of a timeline that another follows]
+[test: a run before a cut directive in a period of a timeline that an event follows]
+[test: a run before a cut directive in a period of a timeline with no event]
 
 [fixture: periods-and-events/event-trailing-directive-blanks-dropped]
 [fixture: periods-and-events/event-two-directives-trailing-blanks-dropped]
@@ -2169,6 +2181,10 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 指令はその文字を空白として取り込むので、その後ろのテキストは指令の行に乗ります。
 それがなければ、引数はテキストの終わりまで続き、
 指令はテキストの残りを取り込みます。
+U+2028 か U+2029 が切る指令は例外で、
+その前の空白と行末の空白は
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+のとおりに印字します。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]

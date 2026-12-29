@@ -124,6 +124,11 @@ describe("data blocks' permitted uniform margins", () => {
       before: "%%{x\n * a\n * b}%%",
       after: "%%{x\n\t\t * a\n\t\t * b}%%",
     },
+    {
+      name: "spaces and tabs removed at the end of an entry",
+      before: "@{\nlabel: Alpha \t\n}",
+      after: "@{\n    label: Alpha\n  }",
+    },
   ])("accepts $name", ({ before, after }) => {
     expect(dataBlockEmbeddedForFormattingComparison([before], [after])).toEqual(
       [before],
@@ -217,9 +222,14 @@ describe("data blocks' permitted uniform margins", () => {
       after: "@{\n    \n  }",
     },
     {
-      name: "changed trailing whitespace",
-      before: "@{\nlabel: Alpha \t\n}",
-      after: "@{\n    label: Alpha\n  }",
+      name: "changed trailing whitespace of a literal scalar",
+      before: "@{\nlabel: |\n  a \n}",
+      after: "@{\n    label: |\n      a\n  }",
+    },
+    {
+      name: "a space changed inside a comment",
+      before: "@{\nlabel : Alpha  #  a  b\n}",
+      after: "@{\n    label: Alpha # a b\n  }",
     },
     {
       name: "changed opening text",
