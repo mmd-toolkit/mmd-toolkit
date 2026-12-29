@@ -333,8 +333,8 @@ on three lines in JavaScript, and `a:`, `# c`, and `b` in YAML. A `%%` comment
 also needs both line breaks: the text after it on its line would be removed with
 it, and not every diagram type reads a `%%` after other text as a comment.
 
-[fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
-sequence/multi-line-statements/autonumber-directive-continuation]
+[fixture: journey/multi-line-statements/comment-line-inside-title-indented]
+[fixture: sequence/multi-line-statements/autonumber-directive-continuation]
 
 The text of a comment, after its mark, is printed as written, with the
 whitespace at its start and the runs of whitespace inside it: Prettier prints
@@ -1337,8 +1337,12 @@ are:
   the directives at the start of an event of a timeline and of the description
   of an `accDescr:` line of an eventmodeling diagram, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
-- the line breaks of an icon of a kanban column or card over lines, which become
-  spaces, defined in [Multi-line values](./kanban.md#multi-line-values);
+- the levels of mindmap nodes that have no node below them, defined in
+  [Indentation](./mindmap.md#indentation);
+- the line breaks of an icon of a kanban column or card and of a mindmap node
+  over lines, which become spaces, defined in
+  [Multi-line values](./kanban.md#multi-line-values) and
+  [Multi-line texts](./mindmap.md#multi-line-texts);
 - the spaces and tabs at the end of the lines of a description block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
 - in a member that a subgraph or a flow takes from a description, the

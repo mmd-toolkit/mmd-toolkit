@@ -377,7 +377,8 @@ JavaScript では `x =`、`// c`、`1;` を 3 行で、YAML では `a:`、`# c`�
 同じ行の後ろのテキストは、コメントと一緒に取り除かれ、
 ほかのテキストの後の `%%` をコメントとして読まない図種があるからである。
 
-[fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
+[fixture: journey/multi-line-statements/comment-line-inside-title-indented]
+[fixture:
 sequence/multi-line-statements/autonumber-directive-continuation]
 
 コメントの本文は、印の後から、先頭の空白と中の空白の連なりも含めて、
@@ -1530,9 +1531,12 @@ Db を変えても描くものを変えない整形は、例外とする。
   引数のまわりの空白。
   [同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
   が定める。
-- 複数行の kanban の列やカードのアイコンの改行。
+- 下にノードを持たない mindmap のノードの level。
+  [インデント](./mindmap.ja.md#インデント) が定めます。
+- 複数行の kanban の列やカードと、mindmap のノードのアイコンの改行。
   空白になります。
-  [複数行の値](./kanban.ja.md#複数行の値) が定めます。
+  [複数行の値](./kanban.ja.md#複数行の値) と
+  [複数行のテキスト](./mindmap.ja.md#複数行のテキスト) が定めます。
 - mindmap のノードの id と形の間の空白とタブ、
   mindmap のノードと kanban のカードのアイコンと class の両端の空白とタブ、
   空白とタブだけの形のテキストやラベルの空白 1 つ。
