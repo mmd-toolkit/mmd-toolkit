@@ -14,6 +14,7 @@ import {
   isDroppedSemicolon,
   isFirstOnItsLine,
   findPrintedStatementLineStart,
+  spaceChangesIgnoredSemicolons,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
@@ -53,7 +54,8 @@ import type {
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { lineEndOf } from "./kept-lines.ts"
-import { isReachedByWhiteSpace } from "./text-runs.ts"
+import { trimBlanks } from "./padded-text.ts"
+import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
@@ -1540,7 +1542,7 @@ type DirectiveItem = TriviaDirective | Node
  */
 function staysTouching(
   source: Source,
-  item: DirectiveItem | { readonly range: Range },
+  item: DirectiveItem | { readonly range: readonly [number, number] },
 ): boolean {
   const [offset, end] = item.range
   // A directive that is not closed. A hidden form is always closed.
@@ -1641,7 +1643,7 @@ function staysTouchingAfter(
     case "FlowchartDefaultLinkStyleStatement":
       return statement.interpolate !== null && statement.styles.length === 0
     case "GanttTodayMarkerStatement":
-      return ["", "off"].includes(statement.value.value.trim())
+      return ["", "off"].includes(trimBlanks(statement.value.value))
     case "GanttDateFormatStatement":
       // `D ` is read as another format than `D`, which draws another axis.
       return ["", "D"].includes(statement.value.value.trim())
@@ -2149,24 +2151,16 @@ function runKindOf(character: string): "digit" | "ascii" | "other" | undefined {
 }
 
 /**
- * Whether the `#` at `offset` follows `:` in a printed line that holds `style`
- * or `classDef` and a `;`: mermaid.js drops the last `;` of a line that holds
- * `style` or `classDef`, `:`, `#`, and that `;` in this order only while no
- * whitespace stands before the `#` (common.md, `style` and `classDef` lines).
+ * Whether the `#` at `offset`, right after a `:`, stays touching: a space there
+ * would change which `;` the line rule of mermaid.js ignores in the printed line
+ * (common.md, `style` and `classDef` lines; docs/sequence.md, Comments).
  */
 function isHashThatFreesSemicolon(source: Source, offset: number): boolean {
   if (source.text[offset] !== "#" || source.text[offset - 1] !== ":") {
     return false
   }
-  // The line ends at its line break, also inside a directive.
-  const end = source.text.indexOf("\n", offset)
-  const line = source.text.slice(
-    findPrintedStatementLineStart(source, offset),
-    end === -1 ? source.text.length : end,
-  )
-  return (
-    (line.includes("style") || line.includes("classDef")) && line.includes(";")
-  )
+  const start = findPrintedStatementLineStart(source, offset)
+  return spaceChangesIgnoredSemicolons(source, start, offset)
 }
 
 /**
@@ -2330,6 +2324,39 @@ export function holdsLineSeparatorBesideItems(
 }
 
 /**
+ * The gap from `start` to `end` before a colon that is left out, with the
+ * spaces that the next format prints beside its `items` once the colon is gone:
+ * one space for each run of spaces and tabs. Where no comment follows, so that
+ * the items end the line, one also stands before each closed directive that
+ * touches what precedes it and does not stay so (docs/compatibility.md,
+ * Directives at the end of a line).
+ */
+function spaceWithoutColon(
+  source: Source,
+  start: number,
+  end: number,
+  items: readonly AbsentItem[],
+  beforeComment: boolean,
+): string {
+  let position = start
+  let spaced = ""
+  for (const item of items) {
+    const [offset, itemEnd] = item.range
+    spaced += collapseRuns(source.text.slice(position, offset))
+    if (
+      !beforeComment &&
+      !item.isUnclosed &&
+      !isWhitespace(source.text.charAt(offset - 1)) &&
+      !staysTouching(source, item)
+    )
+      spaced += " "
+    spaced += source.text.slice(offset, itemEnd)
+    position = itemEnd
+  }
+  return spaced + collapseRuns(source.text.slice(position, end))
+}
+
+/**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
  * any other item or the gap is one of those that stay as written. mermaid.js
@@ -2354,7 +2381,8 @@ export function holdsLineSeparatorBesideItems(
  * its whitespace (see `isInsideStyleRuleStretch`; null), and where it holds a
  * U+2028 or U+2029, which ends the segment that the line rule reads, so that
  * replacing it would change which `;` the rule ignores (the gap itself, if it
- * holds directives only; null, if it holds a `;`). A separator in the
+ * holds directives only, with the spaces of the text without the colon before a
+ * colon that is left out; null, if it holds a `;`). A separator in the
  * indentation of a value that `findLineFeedAfterDirectionSemicolon` joins does
  * not count. A gap that holds a `;` right after the keyword of the diagram
  * stays as written too (null), since diagram detection reads the `;`
@@ -2374,6 +2402,8 @@ export function printAbsentItems(
     readonly atLineEnd: boolean
     /** The first character printed after the gap, where it is not at `end`. */
     readonly textStart?: number
+    /** Whether the U+2028 and U+2029 of the gap are left out. */
+    readonly dropsSeparators?: boolean
   } = {
     atLineStart: false,
     atLineEnd: false,
@@ -2394,9 +2424,20 @@ export function printAbsentItems(
     findLineFeedAfterDirectionSemicolon(source, start, end) ?? end,
     items,
   )
+  const beforeLeftOutColon = isLeftOutColon(source, end)
+  const endsLineWithoutColon =
+    beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator) return { doc: replaceEndOfLine(written) }
+  } else if (holdsLineSeparator && place.dropsSeparators !== true) {
+    return {
+      doc: replaceEndOfLine(
+        beforeLeftOutColon
+          ? spaceWithoutColon(source, start, end, items, !endsLineWithoutColon)
+          : written,
+      ),
+    }
+  }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except before a directive that
@@ -2407,9 +2448,6 @@ export function printAbsentItems(
   // prints it. Where the rule of the gap before that statement is `space`, the
   // caller gives it to this gap too, so that the directives are spaced as
   // without the colon.
-  const beforeLeftOutColon = isLeftOutColon(source, end)
-  const endsLineWithoutColon =
-    beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   const apart = beforeLeftOutColon
     ? run.spaceBefore ||
       (endsLineWithoutColon &&

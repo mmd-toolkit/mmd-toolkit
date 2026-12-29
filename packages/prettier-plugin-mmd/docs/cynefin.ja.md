@@ -21,7 +21,8 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 語との間に閉じたディレクティブがあっても、コロンを除きます。
 そのディレクティブが行の終わりになるので、語の後に空白を 1 つ置きます。
 `cynefin-beta%%{x}%%:` は `cynefin-beta %%{x}%%` と印字します。
-`;`、隠れた YAML ブロックの `---`、閉じていないディレクティブが接するときは、
+`;` か隠れた YAML ブロックの `---` が接するとき、
+閉じていないディレクティブが文かディレクティブの行の前で接するときは、
 コロンを保ちます。
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%` の後では、
 `cynefin-beta:;complex 'Kept colon'` のコロンを保ちます。
@@ -71,11 +72,7 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 
 [fixture: cynefin/header/colon-before-percent-brace-comment-dropped]
 
-見出しの行の文は、
-説明ブロックのためにその行を
-[書かれたまま残す](./compatibility.ja.md#1-行の説明ブロック)ときは、
-同じ行に残ります。
-文が見出しの行に残り、コロンを除くと見出しの語と文の間に何も残らないか、
+コロンを除くと見出しの語と、見出しの行に残る文の間に何も残らないか、
 ディレクティブだけが残るときは、コロンの代わりに空白を置いて印字します。
 コロンの前にディレクティブがあり、
 ヘッダーか文にすでに空白やタブが印字されるときは、
@@ -99,12 +96,10 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 [fixture: cynefin/header/colon-before-directive-on-style-line-removed]
 [fixture: cynefin/header/colon-after-directive-touching-keyword-removed]
 
-2 行目以降に合わせて文全体を書かれたまま残すときも、空白の位置は同じです。
-`cynefin-beta:complex "style:"accDescr{# d};` は
-`cynefin-beta complex "style:"accDescr{# d};` と印字します。
-`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` も
-`cynefin-beta%%{wrap}%%:complex "style:"accDescr{# d};` も
-`cynefin-beta %%{wrap}%%complex "style:"accDescr{# d};` と印字します。
+2 行目以降を書かれたまま残すときも、最初の文は次の行に移ります。
+`cynefin-beta:complex "style:"accDescr{# d};` は、`cynefin-beta` と、
+次の行の `complex "style:"accDescr{# d};` に印字します。
+コロンの横のディレクティブは、`;` のない行と同じ場所に置きます。
 
 [fixture: cynefin/header/colon-before-written-line-removed]
 [fixture: cynefin/header/colon-directive-before-written-line-removed]
@@ -119,6 +114,9 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 
 大域的なディレクティブの接触、隠れた形の隣接、保護行は共有規則に従います。
 見出し行を保つときは、その行の領域と項目の開きも同じ行に保ちます。
+ヘッダーの行に `;` があることだけでは、文はその行に残りません。
+文字列の中の `;` も同じです（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 空白で離れたコロンは修復せず、拒否します。
 `cynefin-beta %%{x}%%:`、`cynefin-beta%%{x}%% :`、`cynefin-beta :` は、
 対象にするどの版にも拒否されます。
@@ -484,8 +482,8 @@ cynefin-beta
 エスケープ、空の値、HTML・entity、図固有の形に見える文字を保ちますが、
 項目の中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`'` で囲まれた文字列は、内容に `'`、`"`、バックスラッシュ、改行、U+2028、
-U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` で囲んで印字します。
+`'` で囲まれた文字列は、内容に `'`、`"`、改行、U+2028、U+2029、バッククォート、
+`&`、`#`、`<` がある場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 `singleQuote` は読みません。
 足す `"` を mermaid.js が HTML の属性の一部として読むときも、
@@ -713,7 +711,11 @@ mermaid.js は同じ行のコロン後の文字を値として読むので、
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`accTitle:` の値の中の連なりは、書かれたまま残します。
+`accTitle:` の値の中の連なりも空白 1 つにしますが、
+単独のタブはツールチップに出るので残します。
+
+[fixture: cynefin/accessibility-lines/acc-title-single-tab-kept]
+
 アクセシビリティのコロンは、図の 1 つの題か説明に値を与えます。
 空白とタブについては、コロンをキーに付け、非空値の前に空白 1 個を置き、
 行末の空白とタブを除く形は、
@@ -752,7 +754,7 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 
 ```mmd
 cynefin-beta
-  accTitle: Access  Title
+  accTitle: Access Title
   accDescr: Access Description
 ```
 
@@ -944,6 +946,9 @@ cynefin-beta
 対象は保持された前置部分、本文、領域名の後置部分、項目の前置部分・後置部分、
 遷移の名前付きの隙間、共通文の後置部分です。
 値は共通の除去を含みません。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 開始行は所属本文の段、内部と閉じ記号は元の列を保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、両方を与えます。
 隠れた形を開く行は、ブロックの中のどの行とも同じく、
@@ -1402,6 +1407,10 @@ Prettier は普通の行末に、空白とタブを残しません。
 ただし、2 行目以降が `*` で始まるディレクティブは例外で、
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
+隠れた `---` ブロックを開く行も例外で、
+行末の空白とタブを削ります（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 
@@ -1483,7 +1492,10 @@ YAML ブロックの開きの行の `-;--` や `---;` も、
 
 接する要素の間に空白を入れると mermaid.js が無視していた `;` を読むときは、
 要素を接したままにします。
-1 行に収まるときは、字下げ、項目の引用符、見出しのコロンだけを整えます。
+1 行に書いた項目は、同じ行に残します。
+整えるのは字下げ、項目の引用符、見出しのコロンだけで、
+最初の項目は [`;` を含む行](./compatibility.ja.md#-を含む行)
+のとおり見出しの次の行に移ります。
 `complex "style:"accDescr{# x %% y};` では、
 `%%` のために波括弧を残すときも `:` が `#` に届く必要があります。
 `accDescr` の前に空白を入れると、

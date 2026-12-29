@@ -19,8 +19,9 @@ documentation write the header without the colon 3 times against none (see
 colon is removed too where a closed directive lies between it and the word, and
 the directive then ends the line, one space after the word:
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%`. The colon stays where
-a `;`, the `---` of a hidden YAML block, or a directive that is not closed
-touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
+a `;` or the `---` of a hidden YAML block touches it, and where a directive that
+is not closed touches it before a statement or a directive line. After
+`%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
 `cynefin-beta:;complex 'Kept colon'` keeps its colon. Where a space is printed
 before a directive between the colon and a `;`, as before a statement on the
 header line, the colon is removed; it stays where the `;` would follow the
@@ -61,15 +62,13 @@ printed `cynefin-beta %%{x}%% %%{%%{y}%%z`.
 
 [fixture: cynefin/header/colon-before-percent-brace-comment-dropped]
 
-A statement on the line of the header stays there where its line is
-[kept as written](./compatibility.md#a-description-block-on-one-line) for a
-description block. Where removing the colon leaves only directives or nothing
-between the header word and a statement that stays on that line, the two are
-printed with a space in place of the colon. Where a directive stood before the
-colon, a space or tab that the header or the statement is already printed with
-serves, as the one of `cynefin-beta %%{x}%%` does. Elsewhere, as on a line that
-keeps its whitespace as written, the space is printed after the directives that
-stood before the colon:
+Where removing the colon leaves only directives or nothing between the header
+word and a statement that stays on the line of the header, the two are printed
+with a space in place of the colon. Where a directive stood before the colon, a
+space or tab that the header or the statement is already printed with serves, as
+the one of `cynefin-beta %%{x}%%` does. Elsewhere, as on a line that keeps its
+whitespace as written, the space is printed after the directives that stood
+before the colon:
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta%%{wrap}%%:complex "#a;"`
 before the line `"style:""#x;"` is printed with
 `cynefin-beta%%{wrap}%% complex`. A directive that stood between the header word
@@ -86,12 +85,10 @@ cynefin/header/colon-after-directive-before-touching-value] [fixture:
 cynefin/header/colon-before-directive-on-style-line-removed] [fixture:
 cynefin/header/colon-after-directive-touching-keyword-removed]
 
-The same spacing applies when a later line of the statement keeps the whole
-statement as written. `cynefin-beta:complex "style:"accDescr{# d};` is printed
-`cynefin-beta complex "style:"accDescr{# d};`. Both
-`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` and
-`cynefin-beta%%{wrap}%%:complex "style:"accDescr{# d};` are printed
-`cynefin-beta %%{wrap}%%complex "style:"accDescr{# d};`.
+A first statement goes to the next line also where a later line of it is kept as
+written: `cynefin-beta:complex "style:"accDescr{# d};` is printed as
+`cynefin-beta` and, on the next line, `complex "style:"accDescr{# d};`. A
+directive beside the colon is placed as on a line without a `;`.
 
 [fixture: cynefin/header/colon-before-written-line-removed] [fixture:
 cynefin/header/colon-directive-before-written-line-removed] [fixture:
@@ -105,10 +102,12 @@ a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
 line of the header on a line of its own. Global directive contact, hidden
 neighbors and protected lines use their shared rules: a kept header line also
-keeps its domain and item openings on that line. A spaced colon is rejected
-rather than repaired: `cynefin-beta %%{x}%%:`, `cynefin-beta%%{x}%% :`, and
-`cynefin-beta :` are rejected by every version that counts, and
-`cynefin-beta %%{x}%%` with no colon is not changed (see
+keeps its domain and item openings on that line. A `;` on the line of the header
+does not by itself keep a statement there (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A spaced colon
+is rejected rather than repaired: `cynefin-beta %%{x}%%:`,
+`cynefin-beta%%{x}%% :`, and `cynefin-beta :` are rejected by every version that
+counts, and `cynefin-beta %%{x}%%` with no colon is not changed (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: cynefin/header/directive-no-colon-space-kept] [test: a space before a
@@ -452,8 +451,7 @@ escapes, empty values, HTML/entities and native-looking text, except that a run
 of spaces and tabs inside an item is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same))
 and a string between `'` is printed between `"`, unless its text holds a `'`, a
-`"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<`
-(see
+`"`, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -669,12 +667,16 @@ spaces and tabs at the line end. mermaid.js reads text after that colon on the
 same line as the accessibility value, so the following statement stays on a
 separate line to preserve the empty reset and the statement. Trim ordinary outer
 whitespace, retain internal text and trivia contact, and keep braces after a
-colon as line-value text. A run of spaces and tabs inside an `accDescr:` value
-is printed as one space (see
+colon as line-value text. A run of spaces and tabs inside an `accDescr:` or
+`accTitle:` value is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while the runs inside an `accTitle:` value stay as written. These compact common
-forms do not reinterpret authored values. The accessibility colon assigns the
-diagram its single title or description value, so
+but a tab that stands alone in an `accTitle:` value stays, since the tooltip
+shows it.
+
+[fixture: cynefin/accessibility-lines/acc-title-single-tab-kept]
+
+These compact common forms do not reinterpret authored values. The accessibility
+colon assigns the diagram its single title or description value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints it as a key
 colon for spaces and tabs, with one space before a nonempty value and no spaces
 or tabs at the line end. Braces after the colon remain value text: mermaid.js
@@ -710,7 +712,7 @@ Output
 
 ```mmd
 cynefin-beta
-  accTitle: Access  Title
+  accTitle: Access Title
   accDescr: Access Description
 ```
 
@@ -877,14 +879,16 @@ cynefin-beta
 
 Print every CynefinIgnoredText once from its source span at its AST owner:
 retained prefix, body, domain-name suffix, item prefix/suffix, transition named
-gap or common suffix. Its value omits common removals. Opening lines align with
-their containing body; interiors and closers keep their columns.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: the line
-that opens a hidden form stands at the level of the lines around it, as every
-line inside a block does, whatever it holds, and its later lines keep their
-columns, as Prettier keeps the later lines of a block comment as written where
-they do not all, the line of the closing mark included, start with `*` (in a
-block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+gap or common suffix. Its value omits common removals. The spaces and tabs at
+the end of the line that opens a hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Opening lines align with their containing body; interiors and closers keep their
+columns. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both:
+the line that opens a hidden form stands at the level of the lines around it, as
+every line inside a block does, whatever it holds, and its later lines keep
+their columns, as Prettier keeps the later lines of a block comment as written
+where they do not all, the line of the closing mark included, start with `*` (in
+a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
 whose lines all start with `*` is the exception: its lines move as
 [Directives](./flowchart.md#directives) says. Item-leading forms and the
 following label align at item depth after retained LF. Keep whole matches, later
@@ -1309,7 +1313,10 @@ text; comments follow [Comments](#comments). Decide by owner: trimming every
 physical line can change values or cause rejection. The spaces and tabs at the
 end of a line inside a multiline quoted item stay as written. A directive whose
 lines after the first start with `*` is the exception: the spaces at the start
-of those lines change, as [Directives](./flowchart.md#directives) says.
+of those lines change, as [Directives](./flowchart.md#directives) says. The line
+that opens a hidden `---` block is the other: the spaces and tabs at its end are
+removed (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 
@@ -1384,8 +1391,10 @@ semicolons/semicolon-after-yaml-opening-dashes] [fixture:
 semicolons/header-colon-before-kept-items]
 
 Where inserting a space between touching components would make mermaid.js read a
-`;` it ignores, keep the components together. On a single line, only the
-indentation, the quotes of the items, and a colon of the header change. In
+`;` it ignores, keep the components together. Items written on one line stay on
+it. Only their indentation and quotes and a colon of the header change, and the
+first item goes below the header, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. In
 `complex "style:"accDescr{# x %% y};` the `:` must reach the `#` even though
 `%%` keeps the braces. A space before `accDescr` would make mermaid.js reject
 the `;`, even with a directive after the closing brace. A space between the

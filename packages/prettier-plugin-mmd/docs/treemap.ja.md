@@ -472,8 +472,8 @@ treemap
 mermaid.js が格納する名前が変わります。
 引用符で囲んだ名前の `%` 二つも名前のテキストで、
 コメントとみなすと名前が変わるか、文字列が閉じなくなります。
-`'` で囲んだ名前は `"` で囲んで印字しますが、内容に `'`、`"`、バックスラッシュ、
-改行、バッククォート、`&`、`#`、`<` が含まれる場合は書かれたままにします。
+`'` で囲んだ名前は `"` で囲んで印字しますが、内容に `'`、`"`、改行、
+バッククォート、`&`、`#`、`<` が含まれる場合は書かれたままにします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
 [規則 3](./printed-form.ja.md#3-綴り)が `"` を与えます。
@@ -1488,8 +1488,9 @@ style のない `classDef` でも同じです。
 
 [fixture: treemap/description-blocks/directive-before-text-in-kept-body]
 
-同じコロンの形で、開き波かっこの前のディレクティブはキーワードに付けます。
-`accDescr %%{init: {}}%% {c}` は `accDescr%%{init: {}}%%: c` と印字します。
+同じコロンの形で、開き波かっこの前のディレクティブの前には、
+空白を 1 つ置きます。
+`accDescr %%{init: {}}%% {c}` は `accDescr %%{init: {}}%%: c` と印字します。
 `accDescr {%%{init: {}}%%first  word   %%{x}%%}` では、
 単語の間と最後のディレクティブの前の空白をそれぞれ 1 つにして、
 `accDescr: %%{init: {}}%% first word %%{x}%%` と印字します。
@@ -1775,7 +1776,11 @@ title Topic words
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`accTitle:` の値の中の連なりは、書かれたまま残します。
+`accTitle:` の値の中の連なりも空白 1 つにしますが、
+単独のタブはツールチップに出るので残します。
+
+[fixture: treemap/accessibility-lines/acc-title-single-tab-kept]
+
 コロン後の波括弧は行の文字として残します。
 同じ読みのこの外側の空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 空白とタブについて与える、キーのコロンの形と、行末に空白とタブを置かない形です。
@@ -1837,7 +1842,7 @@ Prettier がブロックの中の行を印字する形です。
 
 ```mmd
 treemap
-accTitle: Access  words
+accTitle: Access words
 ```
 
 ### Description blocks

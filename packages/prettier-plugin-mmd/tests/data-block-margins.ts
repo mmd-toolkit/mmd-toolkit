@@ -1,3 +1,4 @@
+import { load } from "js-yaml"
 import { leadingSpaces } from "./db-values.ts"
 
 /**
@@ -7,7 +8,12 @@ import { leadingSpaces } from "./db-values.ts"
  * own at the column of its statement, in spaces, puts a `}` that follows text
  * on a line of its own, prints a block of one line with one space inside each
  * end, and prints a block of one line that is too long on lines, one entry on
- * each (docs/flowchart.md, Data blocks); every other character stays. The same
+ * each (docs/flowchart.md, Data blocks); it also drops the spaces and tabs after
+ * the `{` of a block of several lines, and in a sequence diagram (`tabsIndent`)
+ * turns the tabs that indent a line into spaces (docs/sequence.md, Multi-line
+ * values); it changes the spaces and tabs around the entries of a block where
+ * the YAML of the block stays the same (see `withSpacingOf`); every other
+ * character stays. The same
  * list holds the directives, of which the formatter moves the lines after the
  * first where all of them start with `*` (docs/flowchart.md, Directives; see
  * `isDirectiveMove`). A text that is not such a change stays as it is, so that
@@ -16,13 +22,176 @@ import { leadingSpaces } from "./db-values.ts"
 export function dataBlockEmbeddedForFormattingComparison(
   before: readonly string[],
   after: readonly string[],
+  tabsIndent = false,
 ): readonly string[] {
   return after.map((value, index) => {
     const previous = before[index]
-    return previous !== undefined && isAllowedMove(previous, value)
+    if (previous === undefined) return value
+    const written =
+      tabsIndent && previous.startsWith("@{")
+        ? indentedWithSpaces(previous)
+        : previous
+    return isAllowedMove(withSpacingOf(written, value), value)
       ? previous
       : value
   })
+}
+
+/**
+ * The block `before` of the formatter's input with the text of each row, or of
+ * the inside of a block of one line, as `after` spaces it, where the two hold
+ * the same characters apart from spaces and tabs, each row has the same YAML
+ * comment, and mermaid.js would load the same YAML from both blocks. A row
+ * keeps its indentation, which
+ * `isAllowedMove` compares. `before` as it is otherwise.
+ */
+function withSpacingOf(before: string, after: string): string {
+  if (!before.startsWith("@{") || !after.startsWith("@{")) return before
+  if (!isSameYaml(before, after)) return before
+  if (!before.includes("\n")) {
+    if (!after.startsWith("@{ ") || !after.endsWith(" }")) return before
+    const inside = after.slice("@{ ".length, -" }".length)
+    // One space stands inside each end, and no more.
+    if (trimSpacesAndTabs(inside) !== inside) return before
+    const written = before.slice("@{".length, -"}".length)
+    const start = afterSpacesAndTabs(written, 0)
+    let end = written.length
+    while (written[end - 1] === " " || written[end - 1] === "\t") end--
+    // The ends stay as written, for `isPaddedOneLine` to compare.
+    return squeezed(inside) === squeezed(written)
+      ? `@{${written.slice(0, start)}${inside}${written.slice(end)}}`
+      : before
+  }
+  const printed = after.split("\n")
+  return before
+    .split("\n")
+    .map((row, index) => {
+      // A line of only spaces and tabs that is printed empty becomes empty.
+      if (index > 0 && squeezed(row) === "" && printed[index] === "") return ""
+      const margin = marginOf(row)
+      const text = printed[index]?.slice(marginOf(printed[index]).length)
+      return index > 0 &&
+        squeezed(row) === squeezed(text ?? "}") &&
+        commentOf(row) === commentOf(text ?? "")
+        ? margin + (text ?? "")
+        : row
+    })
+    .join("\n")
+}
+
+/**
+ * The YAML comment of a row without the spaces and tabs that end it, or "": a
+ * `#` at the start of the row or after a space or a tab, outside a quoted
+ * scalar. A quote starts a scalar where only spaces and tabs stand between it
+ * and the start of the row or one of `:`, `,`, `{`, `[`, `-`, and `?`.
+ */
+function commentOf(row: string): string {
+  let quote = ""
+  let last = ""
+  for (let index = 0; index < row.length; index++) {
+    const character = row[index]
+    if (quote !== "") {
+      if (quote === '"' && character === "\\") index++
+      else if (character === quote) {
+        if (quote === "'" && row[index + 1] === "'") index++
+        else quote = ""
+      }
+    } else if (
+      character === "#" &&
+      (index === 0 || row[index - 1] === " " || row[index - 1] === "\t")
+    ) {
+      let end = row.length
+      while (row[end - 1] === " " || row[end - 1] === "\t") end--
+      return row.slice(index, end)
+    } else if (
+      (character === '"' || character === "'") &&
+      (last === "" || ":,{[-?".includes(last))
+    ) {
+      quote = character
+    }
+    if (character !== " " && character !== "\t") last = character
+  }
+  return ""
+}
+
+/** The text without the spaces and tabs at its ends. */
+function trimSpacesAndTabs(text: string): string {
+  const start = afterSpacesAndTabs(text, 0)
+  let end = text.length
+  while (end > start && (text[end - 1] === " " || text[end - 1] === "\t")) end--
+  return text.slice(start, end)
+}
+
+/** The text without its spaces and tabs. */
+function squeezed(text: string): string {
+  return text.split(" ").join("").split("\t").join("")
+}
+
+/**
+ * Whether two blocks hold the same YAML as mermaid.js reads it: the text of a
+ * block of one line between `{` and `}` on lines of their own, and the text of
+ * a block of several lines as it is. False where either is no YAML.
+ */
+function isSameYaml(first: string, second: string): boolean {
+  const [a, b] = [first, second].map(loadedYaml)
+  return a !== undefined && a === b
+}
+
+/**
+ * The text as mermaid.js hands it to YAML: between a `"` and the next one, each
+ * line break with the whitespace after it is `<br/>`.
+ */
+function withBreaksInQuotes(text: string): string {
+  const parts = text.split('"')
+  return parts
+    .map((part, index) => {
+      if (index % 2 === 0 || index === parts.length - 1) return part
+      const [first, ...rows] = part.split("\n")
+      return rows.reduce(
+        (read, row, at) =>
+          row.trimStart() === "" && at < rows.length - 1
+            ? read
+            : `${read}<br/>${row.trimStart()}`,
+        first,
+      )
+    })
+    .join('"')
+}
+
+/** The YAML value of a data block as JSON, or undefined where it is none. */
+function loadedYaml(block: string): string | undefined {
+  const inside = withBreaksInQuotes(block.slice(2, -1))
+  try {
+    return JSON.stringify(
+      load(inside.includes("\n") ? `${inside}\n` : `{\n${inside}\n}`),
+    )
+  } catch {
+    return undefined
+  }
+}
+
+/** The text with the tabs that indent its later lines turned into spaces. */
+function indentedWithSpaces(text: string): string {
+  return text
+    .split("\n")
+    .map((row, index) => {
+      const margin = marginOf(row).length
+      return index === 0 ? row : " ".repeat(margin) + row.slice(margin)
+    })
+    .join("\n")
+}
+
+/**
+ * Whether the first line of a block is as written, or lost the spaces and tabs
+ * after its `{`.
+ */
+function isOpeningLine(before: string, after: string): boolean {
+  let end = before.length
+  while (before[end - 1] === " " || before[end - 1] === "\t") end--
+  return (
+    after === before ||
+    (after === before.slice(0, end) && before[end - 1] === "{")
+  )
 }
 
 /** Whether a row is a `}` with only spaces before it. */
@@ -139,7 +308,9 @@ function afterSpacesAndTabs(text: string, from: number): number {
  * The offsets in `before` of the `,` that `after` has dropped, when `after` is
  * the block `before` of one line printed on lines: `@{`, at least two entries
  * with one on each row, all rows as deep, and a `}` alone on the last row. The
- * text of each entry stands in `before` as printed, in order, with nothing
+ * YAML of the two blocks is the same, so that no key and no value changes. The
+ * characters of each entry other than its spaces and tabs stand in `before` in
+ * order, with nothing
  * between two entries but spaces and tabs around one `,`, and nothing before
  * the first entry or after the last but spaces and tabs: the formatter changes
  * the whitespace, the line breaks and the `,` between the entries and nothing
@@ -153,6 +324,7 @@ export function splitSeparatorOffsets(
 ): readonly number[] | undefined {
   if (!before.startsWith("@{") || !before.endsWith("}")) return undefined
   if (before.includes("\n") || before.includes("\r")) return undefined
+  if (!isSameYaml(before, after)) return undefined
   const rows = after.split("\n")
   if (rows.length < 4 || rows[0] !== "@{" || !isSpacesThenBrace(rows.at(-1)!))
     return undefined
@@ -169,15 +341,34 @@ export function splitSeparatorOffsets(
   const separators: number[] = []
   let position = afterSpacesAndTabs(before, "@{".length)
   for (const [index, row] of entries.entries()) {
-    const entry = row.slice(margin)
-    if (!before.startsWith(entry, position)) return undefined
-    position = afterSpacesAndTabs(before, position + entry.length)
+    const end = endOfSpaced(before, position, row.slice(margin))
+    if (end === undefined) return undefined
+    position = afterSpacesAndTabs(before, end)
     if (index === entries.length - 1) break
     if (before[position] !== ",") return undefined
     separators.push(position)
     position = afterSpacesAndTabs(before, position + ",".length)
   }
   return position === before.length - "}".length ? separators : undefined
+}
+
+/**
+ * The offset in `text` after the characters of `entry` other than its spaces
+ * and tabs, which stand in their order from `from` with only spaces and tabs
+ * between them, or undefined where they do not.
+ */
+function endOfSpaced(
+  text: string,
+  from: number,
+  entry: string,
+): number | undefined {
+  let position = from
+  for (const character of squeezed(entry)) {
+    position = afterSpacesAndTabs(text, position)
+    if (text[position] !== character) return undefined
+    position++
+  }
+  return position
 }
 
 /**
@@ -252,7 +443,10 @@ function isAllowedMove(before: string, after: string): boolean {
   if (isCloserOnItsOwnRow(before, after)) return true
   const rowsBefore = before.split("\n")
   const rowsAfter = after.split("\n")
-  if (rowsBefore.length !== rowsAfter.length || rowsBefore[0] !== rowsAfter[0])
+  if (
+    rowsBefore.length !== rowsAfter.length ||
+    !isOpeningLine(rowsBefore[0], rowsAfter[0])
+  )
     return false
   const closing = rowsBefore.length - 1
   const closesAlone =

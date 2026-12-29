@@ -88,6 +88,7 @@ import {
   printStylesTail,
   trimmedTextDirectiveEdits,
   ignoredSemicolonDirectionRules,
+  accessibilityRules,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { readsStyleAsDescription } from "./style-text.ts"
@@ -1731,7 +1732,7 @@ function statementRules(
     }
     case "StateAccTitleStatement":
     case "StateAccDescrStatement":
-      addAccessibilityColonRules(source, statement, rules)
+      accessibilityRules(source, statement, rules)
       break
     case "StateClassStatement":
       addClassIdListRules(source, statement.states, rules)
@@ -2005,30 +2006,4 @@ export function isReadOtherwiseBeforeWhitespace(
     last.type === "Identifier" &&
     keywordsBeforeWhitespace.has(toAsciiLowerCase(last.name))
   )
-}
-
-/**
- * Adds the rules of the `:` after `accTitle` and `accDescr`: it touches the
- * keyword and has one space after it (docs/state.md, Descriptions and
- * labels).
- */
-function addAccessibilityColonRules(
-  source: Source,
-  statement: Extract<
-    StateSimpleStatement,
-    { type: "StateAccTitleStatement" | "StateAccDescrStatement" }
-  >,
-  rules: Map<number, GapRule>,
-): void {
-  const keyword = expectToken(
-    findStructuralToken(source, statement.range[0]),
-    "`accTitle` or `accDescr`",
-  )
-  const colon = expectToken(
-    findStructuralToken(source, keyword.range[1]),
-    "the `:` after `accTitle` or `accDescr`",
-  )
-  expectValue(colon, ":")
-  rules.set(colon.range[0], "none")
-  if (statement.value !== null) rules.set(statement.value.range[0], "space")
 }

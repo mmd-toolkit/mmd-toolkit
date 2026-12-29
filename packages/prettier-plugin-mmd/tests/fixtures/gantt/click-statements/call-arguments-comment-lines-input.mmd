@@ -1,0 +1,20 @@
+gantt
+dateFormat YYYY-MM-DD
+section s
+x : id1, 2024-01-01, 1d
+click id1 call f(
+%% c
+
+%% d
+a,
+%% e
+b
+%% f
+)
+click id1 call g(a,
+%%{init: {}}%% 
+b)
+click id1 call i(x,
+%%{init:
+{}}%%
+y)

@@ -667,23 +667,28 @@ railroad-peg-beta
 
 ### repeat の表記
 
-ABNF の数字とアスタリスクの綴りをすべて保ちます。
-先頭ゼロ、ちょうどの回数、上下限の省略、ゼロ、繰り返しを省略できる上下限、
-巨大な整数も対象です。
+ABNF は、ゼロを含むちょうどの回数、上下限の省略、繰り返しを省略できる上下限、
+巨大な整数を含む、繰り返し指定とそのアスタリスクをすべて保ちます。
 完全な繰り返し指定と基本式の間の通常の空白だけを詰めます。
 回数は、そばの 1 つの基本式を修飾する記号なので、
 Prettier が `i ++` を `i++` と印字するのと同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白) により、
 回数と式の間に空白とタブは入れません。
 省略した上下限を補ったり、省略可能なグループへ変換したりしません。
-下限のない繰り返し（`*"large"`）は、書かれたまま印字します。
-[規則 3](./printed-form.ja.md#3-綴り)が与える形だからです。
-例は、下限のない繰り返し（`*( "." label )`）を 1 つ書き、
-下限が `0` のものは書いていません。
-下限が `0` の繰り返し（`0*"large"`）と、回数の先頭のゼロ（`002*004`、`03`）は、
-書かれたまま印字します。
+回数は先頭のゼロを除いて印字し（`002*004` は `2*4`、`03` は `3`）、
+下限のゼロは、
+`*` との間にディレクティブも `;` もなければ省きます（`0*"large"` は
+`*"large"`）。
+[規則 3](./printed-form.ja.md#3-綴り)が与える形です。
+例は、下限のない繰り返し（`*( "." label )`）を 1 つ書き、下限が `0` のものも、
+先頭にゼロのある回数も書いていません。
+どの組も同じ図に描かれます。
 
 [fixture: railroad/repeats/abnf-large]
+[fixture: railroad/repeats/abnf-zero-before-directive-kept]
+[fixture: railroad/repeats/abnf-zero-after-element-before-directive-kept]
+[fixture: railroad/repeats/abnf-zero-before-multiline-directive-kept]
+[fixture: railroad/repeats/abnf-zero-before-semicolon-kept]
 
 [fixture: railroad/repeats/abnf-spellings]
 
@@ -841,9 +846,8 @@ mermaid.js は IR の空の引用引数を値として読み、空呼出しを�
 [fixture: railroad/quotes/ir-string-runs-collapsed]
 
 IR、EBNF、PEG は両方の引用符とバックスラッシュエスケープを認めます。
-`'` で囲んだ文字列は `"` で囲んで印字しますが、内容に `'`、`"`、
-バックスラッシュ、改行、U+2028、U+2029、バッククォート、`&`、`#`、
-`<` が含まれる場合は書かれたままにします。
+`'` で囲んだ文字列は `"` で囲んで印字しますが、内容に `'`、`"`、改行、U+2028、
+U+2029、バッククォート、`&`、`#`、`<` が含まれる場合は書かれたままにします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
 ABNF は二重引用符だけを認め、バックスラッシュを普通の文字として読みます。
@@ -1392,9 +1396,13 @@ railroad-peg-beta
 コロンをキーワードに付け、非空値の前を通常の空白1つにします。
 空値はコロンで終えます。
 外端の空白だけを除き、内部の文字と括弧に見える行の値は保ちます。
-ただし、`accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字します。
+ただし、`accDescr` と `accTitle` の値の中の空白とタブの連なりは、
+空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` の連なりは書かれたまま残します。
+ただし、`accTitle` の単独のタブはツールチップに出るので残します。
+
+[fixture: railroad/accessibility-lines/acc-title-single-tab-kept]
+
 次行の値は join しません。
 `accTitle:`、改行、
 `r=terminal("x");` を `accTitle: r=terminal("x");` とつなぐと、
@@ -2166,6 +2174,9 @@ railroad-peg-beta
 ### hidden form の保持
 
 `RailroadIgnoredText` を AST の各所有ノードで範囲全体から1回印字します。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 規則、呼び出し、リスト構成要素、group、後置演算子、例外、repeat と基本式、
 先読み条件と適用先の隙間を保ちます。
 本文の開始記号は字下げできますが、内部と閉じ記号は元の列を保ちます。

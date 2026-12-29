@@ -733,10 +733,12 @@ id と `@{` の間のディレクティブは、
 
 [fixture: whitespace-between-tokens/data-block-space-before-after-directive]
 
-内容は、[複数行の値](#複数行の値)で対象となる余白と、
-1 行のブロックの両端の半角空白とタブを除いて保ちます。
-両端は空白 1 つずつにします。
-`participant A@{"type":"queue"}` は `participant A@{ "type":"queue" }`
+キーと値は保ちます。
+変えるのは、
+[データブロック](./flowchart.ja.md#データブロック)のとおり項目の周りで YAML
+がキーや値の一部として読まない空白、[複数行の値](#複数行の値)で対象となる余白、
+1 行のブロックの両端の半角空白とタブで、両端は空白 1 つずつにします。
+`participant A@{"type":"queue"}` は `participant A@{ "type": "queue" }`
 になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 名前と値の組を並べた波括弧と同じく、両端の内側に空白を 1 つずつ置きます。
@@ -744,6 +746,7 @@ Prettier は `x = {a:1}` を `x = { a: 1 };` と印字します。
 
 [fixture: whitespace-between-tokens/data-block-padded]
 [fixture: whitespace-between-tokens/data-block-directive-padded]
+[fixture: whitespace-between-tokens/data-block-entry-spacing]
 
 長いブロックも複数行には分けません。
 mermaid.js がその位置でブロック形式のマッピングの行を拒否するためです。
@@ -920,7 +923,7 @@ A->>B: x
 
 ```mmd
 sequenceDiagram
-  participant A@{ "type":   "queue" }
+  participant A@{ "type": "queue" }
   A ->> B: x
   )
 ```
@@ -1724,6 +1727,7 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 ただし、`autonumber` の番号の後と、`title` の後の `#` は、
 mermaid.js が前のものと一緒に読むので接したまま残します。
 mermaid.js が読まない 1 文字だけの行の後も、接したまま残します。
+`;` を無視する行の規則のために必要な所も、接したまま残します（後述）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -1755,6 +1759,38 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [fixture: comments/after-last-statement-without-line-break]
 [fixture: comments/block-end-comment-without-line-break]
 
+行の規則が、コメントを文字参照に変える `;` を無視している所では、
+`:` の後の隙間と `#` の前の隙間を書かれたまま残します。
+詳しくは [セミコロン](./flowchart.ja.md#セミコロン) を参照してください。
+`style->>B:a#59;` は `style ->> B:a#59;` に印字します。
+空白を入れると、
+mermaid.js がコメント `#59` でなく文字参照 `#59;` を読むためです。
+文字参照にならない `;` はこの読みを生まないので、
+`A->>B: style:a#x-y;` は `A ->> B: style:a #x-y;` に印字します。
+`A->>B: style: a#x;` のように、
+`style` より後のどの `:` と `#` の間にも空白があると、
+行の規則はどの `;` も無視せず、文字参照 `#x;` は書かれたまま残ります。
+
+[fixture: comments/colon-gap-before-entity-kept]
+[fixture: comments/colon-gap-with-directive-before-entity-kept]
+[fixture: comments/colon-gap-of-alias-before-entity-kept]
+[fixture: comments/colon-gap-of-note-before-entity-kept]
+[fixture: comments/hash-after-colon-and-text-touching-kept]
+[fixture: comments/hash-after-colon-and-directive-touching-kept]
+[fixture: comments/hash-after-colon-in-split-keyword-touching-kept]
+[fixture: comments/hash-after-colon-and-classdef-text-touching-kept]
+[fixture: comments/hash-after-colon-in-note-touching-kept]
+[fixture: comments/hash-after-colon-in-block-label-touching-kept]
+[fixture: comments/hash-after-colon-in-box-title-touching-kept]
+[fixture: comments/hash-after-colon-in-link-touching-kept]
+[fixture: comments/hash-without-colon-after-style-spaced]
+[fixture: comments/hash-after-colon-without-semicolon-spaced]
+[fixture: comments/hash-after-colon-before-semicolon-without-entity-spaced]
+[fixture: comments/hash-after-colon-and-space-entity-kept]
+
+`:` の直後の `#` は、行の規則がその後の文字参照にならない `;` を無視する行でも、
+接したまま残します。
+`style->>B:#x-y;` は `style ->> B:#x-y;` に印字します。
 文、`else`、`and`、`option`、`end` が自分の行に移るときは、
 前の行に残る `style`、`classDef`、`;` があっても、
 移った行の `:` に付いた `#` を付けたままにはしません。
@@ -1769,10 +1805,12 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [データブロック](#複数行の値)が書かれたまま残るときは、
 `}` の行にある `style` を数えます。
 `;` と文の間のディレクティブは、その文の行に印字します。
-そのため `participant A;%%{a;}%% participant B as style:#x` は、
-`style:#x` のままです。
+そのため `participant A;%%{a;}%% participant B as style:#x;` は、
+`style:#x;` のままです。
 1 行に残る文はまとめて読むので、
-`A->>B: style#59;;participant C as y:#z` は `y:#z` のままです。
+`A->>B: style#59;;participant C as y:#z;` は `y:#z;` のままです。
+`A->>B: style#59;;participant C as y:#z` や `A->>B: x:# y; style` のように、
+`#` の後のどの `;` も無視されない所は、空白 1 つにします。
 ディレクティブの中の改行も行を終えるので、`participant A as x:#y %%{a:`、改行、
 `"style;"}%%` は `x: #y` に印字します。
 
@@ -1786,6 +1824,8 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 [fixture: comments/hash-after-colon-semicolon-in-data-block-kept]
 [fixture: comments/hash-after-colon-after-directive-with-semicolon-kept]
 [fixture: comments/hash-after-colon-on-kept-line-kept]
+[fixture: comments/hash-after-colon-without-ignored-semicolon-on-kept-line-spaced]
+[fixture: comments/hash-after-colon-before-style-after-semicolon-spaced]
 [fixture: comments/hash-after-colon-after-directive-before-separator-spaced]
 [fixture: comments/hash-after-colon-before-directive-over-lines-spaced]
 [test: sequence: a hash comment after a colon, after a separator and U+2028]
@@ -2484,9 +2524,12 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   のすべての規則で空白として読まれるわけではないからです（`class A`、U+2028、
   ` direction LR` は 1 つの名前で、`class A`、改行、
   ` direction LR` は文と方向になります）。
-  `{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、空白に替えると、
-  対象の版すべてで描きが変わり、requirement では一部の版で変わります）、
-  記号でも語でもないほかの文字の前、隙間にディレクティブがある所、
+  requirement の本体と element の本体の `{` の前の隙間は、
+  ほかの隙間と同じに印字します（[本体](./requirement.ja.md#本体)を参照）。
+  ほかの `{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、
+  空白に替えると、対象の版すべてで描きが変わり、
+  requirement では一部の版で変わります）、記号でも語でもないほかの文字の前、
+  隙間にディレクティブがある所、
   行の規則が `;` を無視するかを決める `:` と `#` の間（timeline の `mystyle :`、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。
@@ -2506,6 +2549,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   class 図か C4 図で手前の方向の行が勝つ所も、書かれたまま残します。
   class の namespace の本体の行は方向の行にならないので、
   そこの隙間はほかの隙間と同じに印字します。
+  クラスと namespace の見出しの、`{` より前の隙間では、記号の前でも語の前でも、
+  `{` と同じ行に残る方向の行だけを数えます（詳しくは
+  [方向の行](./class.ja.md#方向の行)を参照）。
   state 図の方向の行は、U+2028 や U+2029 で区切られていなければ行の全体を取り、
   `TB`、`BT`、`RL`、`LR` の順に試されます。
   そのため、方向の行の後ろの隙間は、
@@ -2525,8 +2571,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `accDescr` ブロックの中の隙間は、これに当たりません。
   ブロックは、行が 1 桁目を保つ場合を除いて字下げした行に印字され、
   そこでは方向の行が先に読まれます。
-  そのため flowchart、swimlane 図、agentflow 図、ER 図、requirement 図では、
-  ブロックの中の隙間は、記号の前も語の前も、印字する行で、
+  そのため flowchart、swimlane 図、agentflow 図、ER 図、requirement 図と、
+  state 図のテキストを持つブロックでは、ブロックの中の隙間は、
+  記号の前も語の前も、印字する行で、
   ほかの U+2028 か U+2029 を挟まずに方向の行が続くときに残します。
   ブロックの後ろの文は、行が文をまとめて保つ場合を除いて別の行に移るので、
   その方向の行は数えません。
@@ -2551,9 +2598,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   そこの空白を U+2028 や U+2029 と同じに読みます。
   そのため、`direction`、U+2028、`LR` は `direction LR` に、`direction LR`、
   U+2028、`x` は `direction LR x` に印字します。
-  class、ER、flowchart、requirement の図の `accDescr` ブロックの中の隙間では、
-  印字する行だけを数えます。
-  そのため ER、flowchart、requirement の図では、`accDescr {`、U+2028、
+  class、ER、flowchart、requirement の図の `accDescr` ブロックの中の隙間と、
+  state 図のテキストを持つブロックの中の隙間では、印字する行だけを数えます。
+  そのため ER、flowchart、requirement、state の図では、`accDescr {`、U+2028、
   `direction} direction LR` は、`accDescr: direction` と、
   次の行の `direction LR` に印字します。
   flowchart と swimlane で記号や語の前にある隙間は、
@@ -2633,12 +2680,17 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   この項目では印字しません。
   state 図では、行の U+2028 と U+2029 のどれかが、行のトークンの後で `"`、`[`、
   `:`、`:::` の前にある形でないとき、記号の前の隙間も含めて、行全体を残します。
-  ただし、`{}` に詰める空の説明ブロックの中の区切りは除きます。
+  ただし、`{}` に詰める空の説明ブロックの中の区切りと、
+  テキストを持つ閉じた `accDescr` のブロックの、
+  `{` の前と波かっこの中の区切りは除きます。
   `A`、U+2028、`: a`、U+2028、` b` は、
   書かれたまま残ります（[行区切り文字](./state.ja.md#行区切り文字)）。
   state の `classDef` 文は、書かれたまま残します。
   class と block の図の `classDef` 文と `style` 文の、
   スタイルの中の隙間も残します。
+  ただし、
+  block 図の `classDef` のスタイルの `,` の横は除きます（詳しくは
+  [スタイル](./block.ja.md#スタイル)を参照してください）。
   スタイルの中で空白に替えると、
   対象にする版の一部で図が変わるからです（詳しくは
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2662,7 +2714,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ただし、sequence と C4 のタイトルでは、書かれたまま残します。
   XY チャートのタイトルと軸のタイトルはこのテキストではなく、
   その語の前の隙間は印字します。
-  state では、語の前の隙間は書かれたまま残し、記号の前の隙間は印字します。
+  state では、`accDescr` ブロックの外の語の前の隙間は書かれたまま残し、
+  記号の前の隙間は印字します。
   timeline で、方向のあるヘッダーの行にある文は、書かれたまま残します。
   方向を読まない版が、
   その文のテキストを期間のテキストとして描くからです（`timeline TD title`、
@@ -2783,7 +2836,6 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+3000 beside U+2028 before the tooltip of a click]
   [test: U+2028 before the colon in a classDef line of a state stays]
   [test: U+2029 before the colon in a classDef line of a class diagram stays]
-  [test: U+2029 before the colon in a classDef line of a block diagram stays]
   [test: flowchart: U+2028 between the header and its direction]
   [test: sequence: U+2028 between the title word and its text]
   [test: c4: U+2028 between the title word and its text]
@@ -2848,7 +2900,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: accessibility blocks: er ls-before-a-word-and-a-direction-statement-that-moves-converted]
   [test: accessibility blocks: flowchart ls-before-a-word-and-a-direction-statement-that-moves-converted]
   [test: accessibility blocks: requirement ls-before-a-word-and-a-direction-statement-that-moves-converted]
-  [test: accessibility blocks: state ls-before-a-word-and-a-direction-statement-kept]
+  [test: accessibility blocks: state ls-before-a-word-and-a-direction-statement-converted]
+  [test: state: U+2028 before the brace of an accDescr block that holds a direction line stays]
+  [test: state: U+2028 after the brace of an accDescr block that holds a direction line stays]
   [test: accessibility blocks: requirement ls-before-a-string-on-the-line-after-the-keyword-converted]
   [test: accessibility blocks: er ls-between-the-keyword-and-the-brace-before-a-direction-string]
   [test: accessibility blocks: er line-break-between-the-keyword-and-the-brace-before-a-direction-string]
@@ -3322,10 +3376,16 @@ Mermaid はデータブロック全体の両端の空白を除くので、最初
 キー 2 つを 0 桁に置く形は受理されますが、
 字下げすると YAML が拒否される場合があります。
 そのため、文字のある本文行が複数あるブロックは桁を保ちます。
-共有条件により、開きの行から本文が始まる形、内部のディレクティブ、
-行全体を保つ行、`tabWidth: 0` もそのまま残します。
+共有条件により、開きの行から本文が始まる形、
+複数行にわたるディレクティブやディレクティブだけの行を持つブロック、
+`@{` の行より後の行全体を保つ行、`tabWidth: 0` もそのまま残します。
 最初の行との相対的な余白やディレクティブのテキストを変えず、
 行全体の保持を守るためです。
+テキストのある行を字下げするタブや、自分だけの行にある `}` の前のタブは、
+ここでは字下げなので、半角空白にします。
+sequence 図はブロックをタブの後でも読むためです。
+ブロックの行を読むときは、空白とタブだけの行は空の行になります。
+詳しくは[データブロック](./flowchart.ja.md#データブロック)を参照してください。
 `}` を自分の行に移すと、
 後ろの `#` のコメントが文字参照として読まれるようになるブロックも、
 書かれたまま残します。
@@ -3343,6 +3403,9 @@ mermaid.js は `style` が行にある間は `;` を落とし、
 [fixture: multi-line-values/data-closing-before-entity-comment-kept]
 [fixture: multi-line-values/data-closing-before-entity-inside-comment]
 [fixture: multi-line-values/data-closing-before-entity-starting-longer-comment-kept]
+[fixture: multi-line-values/data-tab-margin-moved]
+[fixture: multi-line-values/data-tab-before-closer-moved]
+[fixture: multi-line-values/data-tab-line-emptied]
 
 前後のコメント、ディレクティブ、空行、
 空の説明ブロックはそれぞれの規則に従います。

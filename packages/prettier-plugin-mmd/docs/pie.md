@@ -19,6 +19,14 @@ the first statement its line, as
 [ER](./er.md#statements-one-per-line) diagrams move a statement written on the
 line of their header. A header at column one is easier to find than an indented
 one. Hidden predecessors of the flag retain their position and consumed breaks.
+The line break after a directive that ends a line after other text, right before
+`showData`, is joined, as
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
+says: `pie %%{}%%`, a line break, and `showData` are printed
+`pie %%{}%% showData`. The line breaks before the opening `---` of a hidden
+block and after its closing `---` stay:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps those marks on
+lines of their own, as Prettier prints the `---` lines of front matter.
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent] [fixture:
 pie/header/flag-hidden-yaml] [fixture: pie/header/flag-hidden-directive]
@@ -27,7 +35,9 @@ pie/header/flag-hidden-yaml] [fixture: pie/header/flag-hidden-directive]
 pie/header/header-hidden-after-flag] [fixture:
 pie/header/header-hidden-without-flag] [fixture:
 pie/header/header-two-hidden-forms] [fixture:
-pie/header/header-spare-visible-lf]
+pie/header/header-spare-visible-lf] [fixture:
+pie/header/flag-line-break-after-directive-joined] [fixture:
+pie/header/flag-after-yaml-on-its-own-line]
 
 Where a directive before `showData` on the header line is one that mermaid.js
 10.9.8 reads as a comment, the statement written after `showData` stays on that
@@ -99,8 +109,8 @@ changes the accessible text. Pie has no separator semicolon: semicolons in
 labels and common values stay text. Invalid adjacent statements are handled by
 the corpus failure path rather than repaired.
 
-A statement written on the line of the header stays there where the line holds a
-`;`, such as one in a string (see
+A `;` on the line of the header, such as one in a string, does not by itself
+keep a statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -159,8 +169,8 @@ label is the name of a slice, and two labels that differ by a run, such as
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Preserve escapes without decoding, empty and whitespace-only labels,
 entities/HTML and hidden-looking percent text; a string between `'` is printed
-between `"`, unless its text holds a `'`, a `"`, a backslash, a line break,
-U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+between `"`, unless its text holds a `'`, a `"`, a line break, U+2028, U+2029, a
+backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -979,7 +989,10 @@ pie
 ### Hidden yaml
 
 Keep each yaml-block PieIgnoredText in its named header/body/section/textAfter
-position, as a complete source span rather than its trivia-filtered value.
+position, as a complete source span rather than its trivia-filtered value. The
+spaces and tabs at the end of the line that opens a hidden `---` block are left
+out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Preserving hidden forms in place is shared by diagram types whose specified
 lexical rules have these forms; pie is the first printer to apply it. In pie,
 the hidden rule consumes an immediate LF outside the node, and closing-boundary
@@ -1013,8 +1026,10 @@ Leave out the closing padding of standalone forms at the start or middle of the
 body, of indented forms, of forms after the header or showData, and of forms at
 EOF (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
-The same boundary rule applies to hidden YAML and hidden directives. Whitespace
-between forms or before a same-line statement stays.
+The same boundary rule applies to hidden YAML and hidden directives. A run of
+spaces and tabs between forms, or between a form and a statement or a comment
+that follows it on its line, is printed as one space, where no `;` that the line
+rule ignores stands before the form on that line.
 
 [fixture: pie/hidden-yaml/yaml-section-gaps] [fixture:
 pie/hidden-yaml/yaml-body] [fixture: pie/hidden-yaml/yaml-move-gap-kept]
@@ -1234,7 +1249,8 @@ directives-and-semicolons/no-stretch-formatted] [fixture:
 pie/directives-and-semicolons/block-style-colon-gap-kept] [fixture:
 directives-and-semicolons/protected-description-tab]
 
-Do not split a protected header/body group. Keep every semicolon and both
+The header and the first statement stay on one line where a line break between
+them would change which `;` the line rule ignores. Keep every semicolon and both
 style/classDef passes, case/colon-hash whitespace distinctions, Unicode segment
 bounds, directive-rejoined triggers and comment semicolons. Atomic
 keyword/number cuts remain specified failures.
@@ -1253,7 +1269,7 @@ pie/directives-and-semicolons/selected-delete-kept] [fixture:
 pie/directives-and-semicolons/selected-common] [fixture:
 pie/directives-and-semicolons/selected-two-passes] [fixture:
 pie/directives-and-semicolons/selected-nontriggers] [fixture:
-pie/directives-and-semicolons/selected-header-group] [fixture:
+pie/directives-and-semicolons/selected-header-statement-moved] [fixture:
 pie/directives-and-semicolons/selected-comment-tail] [test:
 pie/directives-and-semicolons/selected-ls-segments] [fixture:
 pie/directives-and-semicolons/global-joined-trigger] [fixture:
@@ -1267,10 +1283,11 @@ pie/directives-and-semicolons/semicolon-header-gap]
 Input (escaped): `"pie title style:#a;b"`.
 
 Output
-([directives-and-semicolons/selected-header-group-output.mmd](../tests/fixtures/pie/directives-and-semicolons/selected-header-group-output.mmd)):
+([directives-and-semicolons/selected-header-statement-moved-output.mmd](../tests/fixtures/pie/directives-and-semicolons/selected-header-statement-moved-output.mmd)):
 
 ```mmd
-pie title style:#a;b
+pie
+  title style:#a;b
 ```
 
 ### Blank lines

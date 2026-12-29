@@ -177,10 +177,11 @@ A statement moves to a line of its own only when no whitespace that is part of a
 text would then end the line before it. The whitespace before a section name's
 colon stays as written: `section T : Google` is the section `T ` and an event,
 and moving the event to its own line would leave the space at the end of the
-line of the section: the two stay together, with the whitespace between them as
-written. Without that whitespace, as in `section T: Google`, the event goes to a
-line of its own; [ER](./er.md#statements-one-per-line) diagrams print the
-statements that follow one another (`A B`) on lines of their own too, and
+line of the section, where an editor that removes the whitespace at the end of a
+line would change the name: the two stay together, with the whitespace between
+them as written. Without that whitespace, as in `section T: Google`, the event
+goes to a line of its own; [ER](./er.md#statements-one-per-line) diagrams print
+the statements that follow one another (`A B`) on lines of their own too, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form.
 
@@ -382,11 +383,16 @@ last event of a line, for a space that is added before a colon, and for a space
 that is added between a directive and the text of an event: mermaid.js keeps all
 three in the Db, but draws the same text without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-The whitespace at the end of a period before its colon, and at both ends of an
-event beyond the one character after its colon, stays as written: `2004 : a` and
-`2004: a` are different periods, `a :   e` has the event `  e`, and `a : e   `
-the event `e   `. The padding that aligns the colons of a timeline stays, a form
-decided under
+In a period and in an event, the whitespace before a directive that a U+2028 or
+a U+2029 cuts is printed as one space too, which mermaid.js draws as it draws
+the run (see
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
+In a period with no event that holds such a directive, the spaces and tabs at
+the end of the line are left out too. The whitespace at the end of a period
+before its colon, and at both ends of an event beyond the one character after
+its colon, stays as written: `2004 : a` and `2004: a` are different periods,
+`a :   e` has the event `  e`, and `a : e   ` the event `e   `. The padding that
+aligns the colons of a timeline stays, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4));
 `a : e   ` at the end of a line is printed `a : e`, and `c : g   : h` stays as
@@ -418,7 +424,11 @@ before each directive that has spaces or tabs before it, and removes the spaces
 and tabs after the last directive of an event line.
 
 [corpus fixture: timeline/db-event-two-spaces] [corpus fixture:
-timeline/gram-event-empty-after-colon-space]
+timeline/gram-event-empty-after-colon-space] [test: a run before a cut directive
+in a continuation event of a timeline] [test: a run before a cut directive in an
+event of a timeline that another follows] [test: a run before a cut directive in
+a period of a timeline that an event follows] [test: a run before a cut
+directive in a period of a timeline with no event]
 
 [fixture: periods-and-events/event-trailing-directive-blanks-dropped] [fixture:
 periods-and-events/event-two-directives-trailing-blanks-dropped] [fixture:
@@ -545,11 +555,14 @@ between them or without, that line is empty once mermaid.js removes the
 directive; whitespace before the directive would be the text of a title or a
 section, and change the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-After an empty line the whitespace is not read. The printer does not tell the
-two apart: every line of only a directive in the gap before the next statement
-stands at the first column, which is one rule instead of two. Where a directive
-ends the line of the word and a line of only a directive follows, with comment
-lines before it or without, the directive is printed after one space (see
+So every line of only a directive before the first empty line of the gap, or of
+the end of the diagram, stands at the first column. After an empty line that is
+printed the whitespace is not read, and such a line is indented as one after any
+other period. mermaid.js removes a `%%` comment line, also one that directives
+start, with the empty lines before it, so an empty line counts here only where
+no `%%` comment line follows it before the directive. Where a directive ends the
+line of the word and a line of only a directive follows, with comment lines
+before it or without, the directive is printed after one space (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)),
 so the word is no longer bare in the printed text, and those lines are indented
 as those after any other period. Where a statement comes next after comment
@@ -564,9 +577,25 @@ periods-and-events/title-word-then-directive-lines] [fixture:
 periods-and-events/title-word-then-directive-line-at-the-end] [fixture:
 periods-and-events/title-word-then-comment-line-then-directive-line] [fixture:
 periods-and-events/title-word-then-empty-line-then-directive-line] [fixture:
-periods-and-events/section-word-then-comment-line-then-directive-line] [fixture:
-periods-and-events/title-word-with-directive-then-directive-line] [fixture:
-periods-and-events/section-word-with-directive-then-directive-line] [fixture:
+periods-and-events/title-word-then-empty-line-then-directive-line-at-the-end]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-directive-comment-line-then-directive-line]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-directive-comment-line-then-directive-line-at-the-end]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-directive-comment-line-then-directive-line]
+[fixture:
+periods-and-events/header-title-word-then-empty-line-then-directive-line]
+[fixture:
+periods-and-events/header-title-word-then-empty-line-then-directive-line-at-the-end]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-comment-line-then-directive-line]
+[fixture:
+periods-and-events/title-word-then-empty-line-then-comment-line-and-empty-line-then-directive-line]
+[fixture: periods-and-events/section-word-then-comment-line-then-directive-line]
+[fixture: periods-and-events/title-word-with-directive-then-directive-line]
+[fixture: periods-and-events/section-word-with-directive-then-directive-line]
+[fixture:
 periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
 [fixture:
 periods-and-events/title-word-with-directive-on-header-line-then-directive-line]
@@ -1289,13 +1318,15 @@ The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
 spaces and tabs beside the colon of a key (Prettier prints `x = {a : 1}` as
 `x = { a: 1 };`); the text has no whitespace at its ends, and a run of spaces
-and tabs inside the text of an `accDescr` is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while that of an `accTitle` stays as written.
+and tabs inside the text of an `accDescr` or of an `accTitle` is printed as one
+space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
 accessibility-statements/text-whitespace-dropped] [fixture:
-accessibility-statements/title-and-accessibility-runs-collapsed]
+accessibility-statements/title-and-accessibility-runs-collapsed] [fixture:
+accessibility-statements/acc-title-tab-one-space] [fixture:
+accessibility-statements/acc-title-comment-gap-one-space]
 
 The text and the colon may stand on later lines, and are printed on the line of
 the keyword. Rules 1 to 3 give a line break before the colon of a key no form,
@@ -2063,7 +2094,11 @@ line breaks included, so the text after it goes on the line of the directive
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, and the directive then takes the rest of the text.
+to the end of the text, and the directive then takes the rest of the text. A
+directive that a U+2028 or a U+2029 cuts is an exception: the whitespace before
+it and at the end of its line is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
 directives/unclosed-after-statement-kept] [fixture:

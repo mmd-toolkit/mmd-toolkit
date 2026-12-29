@@ -18,6 +18,7 @@ import { isGeneratedSubgraphId } from "./flowchart-clusters.ts"
 import type { TextEdit } from "./layout.ts"
 import { isLineBreak, printWithEdits, replaceInAtoms } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
+import { holdsKeptMemberText } from "./member-descriptions.ts"
 import { findJsonStrings, findLinkParts } from "./sequence-read-text.ts"
 import { canWrapText } from "./sequence-wrap.ts"
 import {
@@ -25,24 +26,33 @@ import {
   settingsDeclareWhiteSpace,
   settingsDisableHtmlLabels,
 } from "./settings.ts"
-import type { Source } from "./source.ts"
+import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
   findDirectiveRangesBetween,
+  findTriviaAt,
   findTriviaBetween,
   isInlineWhitespace,
   holdsRemoved,
   isLineSeparator,
   isSpaceOrTab,
+  isWhitespace,
   skipBlanks,
 } from "./source.ts"
 import { findEqualRangeDash, writtenWithRespellings } from "./spelling.ts"
-import { findStyledTexts, subgraphId } from "./styled-texts.ts"
+import type { Respelling } from "./spelling.ts"
+import {
+  declaresWhiteSpaceInStateStyles,
+  findStyledTexts,
+  subgraphId,
+} from "./styled-texts.ts"
 import {
   accessibilityTextSlots,
+  cutDirectiveTextSlots,
+  singleTabTextSlots,
   blankTextSlots,
   c4ArgumentFields,
   c4NameFields,
@@ -178,6 +188,15 @@ function collapseRunsKeepingTabs(text: string): string {
   )
 }
 
+/** The text with each run of spaces and tabs but a single tab as one space. */
+function collapseRunsKeepingSingleTabs(text: string): string {
+  const characters = [...text]
+  return replaceRuns(
+    characters,
+    (start, end) => end === start + 1 && characters[start] === "\t",
+  )
+}
+
 /**
  * The text with each run of spaces and tabs replaced by one space, except the
  * runs inside the parts that `findParts` finds in it. mermaid.js reads the text
@@ -249,6 +268,7 @@ interface CollapseOptions {
   readonly markdown?: boolean
   readonly endsDrawnTheSame?: boolean
   readonly tabs?: boolean
+  readonly singleTabs?: boolean
   readonly inParts?: ReadParts
   readonly keptHead?: number
 }
@@ -271,6 +291,7 @@ function findCollapse(options: CollapseOptions): (text: string) => string {
   if (options.ends === true)
     return (text) => collapseEndRuns(text, options.markdown === true)
   if (options.tabs === true) return collapseRunsKeepingTabs
+  if (options.singleTabs === true) return collapseRunsKeepingSingleTabs
   if (options.inParts === "link parts")
     return (text) => collapseRunsOutsideParts(text, findLinkParts)
   if (options.inParts === "JSON strings")
@@ -792,6 +813,9 @@ function readRunsOfText(
   const { end: textEnd, semicolon } = findTextEnd(source, start, end)
   const headEnd =
     semicolon === null ? textEnd : findHeadEnd(source, start, textEnd)
+  // The runs of a description that can name what a subgraph holds stay.
+  if (holdsKeptMemberText(source, start, end))
+    return { textEnd, headEnd, keeps: true, keepsHead: false, cut: [] }
   const keepsHead =
     holdsRemovedBesidesSemicolons(source, start, headEnd) ||
     findTriviaBetween(source, start, headEnd).length > 0
@@ -803,8 +827,10 @@ function readRunsOfText(
       (character) =>
         character === "\n" ||
         character === "\r" ||
-        character === "\u2028" ||
-        character === "\u2029",
+        // In a quadrant chart, these are characters of a word, and a run beside
+        // one is drawn as one space, as beside any other.
+        (source.root.body.type !== "QuadrantDiagram" &&
+          (character === "\u2028" || character === "\u2029")),
     )
   const cut = findCutDirectives(source, start, textEnd, apartFromWhiteSpace)
   return {
@@ -916,9 +942,10 @@ function holdsTagStart(text: string): boolean {
 
 /**
  * Whether the text at `[start, end)` stays as written: it holds a comment, a
- * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or
- * U+2029, which are characters of the text and mark where a rule of
- * mermaid.js reads the line, or a `<` that may keep the whitespace (see
+ * directive, or a `;` that the line rule ignores, a line break, or, except in a
+ * quadrant chart, a U+2028 or U+2029, which are characters of the text and mark
+ * where a rule of mermaid.js reads the line, or a `<` that may keep the
+ * whitespace (see
  * `keepsRunsByTag`), or a setting or a style declares `white-space` for
  * it (see `isReachedByWhiteSpace`). What stands after the end of the text (see
  * `findTextEnd`) is no mark of it, and nor is a directive that ends it where a
@@ -1161,6 +1188,10 @@ export function collapseRunEdits(
     ...cut,
     ...findDirectiveRangesBetween(source, headEnd, textEnd),
   ])
+  const texts = findTexts(source)
+  const covering = findCoveringRange(texts.ranges, start, textEnd)
+  const keepsSingleTabs =
+    covering !== undefined && texts.keeps.get(covering[0]) === "single tabs"
   let position =
     cut.length === 0 && (keeps || runs === "beforeEnd") ? headEnd : start
   while (position < textEnd) {
@@ -1175,6 +1206,14 @@ export function collapseRunEdits(
     }
     let runEnd = position
     while (runEnd < textEnd && isSpaceOrTab(source.text[runEnd])) runEnd++
+    if (
+      keepsSingleTabs &&
+      runEnd === position + 1 &&
+      source.text[position] === "\t"
+    ) {
+      position = runEnd
+      continue
+    }
     // The tree holds the blanks at the end of the line in a text that a cut
     // directive stands in, and the line is printed without them.
     const endsLine =
@@ -1233,8 +1272,9 @@ function findCutDirectives(
 ): readonly Range[] {
   // A U+2028 or a U+2029 may stand right after the last directive.
   if (![...source.text.slice(start, end + 1)].some(isLineSeparator)) return []
-  // Only the value of a `title` statement: the other texts that hold such a
-  // directive keep their runs (docs/compatibility.md).
+  // Only the value of a `title` statement: in the other texts that hold such a
+  // directive, the other runs stay as written, and
+  // `findCutDirectiveGapRespellings` decides the one before the directive.
   // The text may start before the value, with the space after the keyword.
   const isTitle = findTitles(source).some(
     ([from, to]) => from < end && start < to,
@@ -1246,11 +1286,9 @@ function findCutDirectives(
   let from = start
   for (const item of findTriviaBetween(source, start, end)) {
     if (item.type !== "Directive" || !("closed" in item)) return []
+    const cut = isCutDirective(source, item)
     // The character is in the range of the directive, or follows it.
     const follows = isLineSeparator(source.text[item.range[1]])
-    const cut =
-      !item.closed &&
-      (follows || [...source.text.slice(...item.range)].some(isLineSeparator))
     if (!cut && !item.closed) return []
     cuts ||= cut
     const range: Range = [
@@ -1269,6 +1307,138 @@ function findCutDirectives(
     (!apartFromWhiteSpace && isReachedByWhiteSpace(source, start, end))
     ? []
     : ranges
+}
+
+/**
+ * Whether `item` is a directive that a U+2028 or a U+2029 cuts: one that is not
+ * closed and that holds such a character, or that one follows.
+ */
+function isCutDirective(source: Source, item: Trivia): boolean {
+  return (
+    item.type === "Directive" &&
+    !item.closed &&
+    (isLineSeparator(source.text[item.range[1]]) ||
+      [...source.text.slice(...item.range)].some(isLineSeparator))
+  )
+}
+
+/**
+ * Records one space for the spaces and tabs before each directive that a U+2028
+ * or a U+2029 cuts in the texts of `textSlots`, `accessibilityTextSlots`, and
+ * `cutDirectiveTextSlots`: such a directive is not removed whole, so the run is
+ * one of the text, which every version draws as one space. The run stays where
+ * the drawing shows it: in a text that keeps it for a `<` or a tooltip, under a
+ * declared `white-space`, and in the second description of a state where the
+ * settings turn HTML labels off or a style names `white-space`. The texts whose
+ * other runs stay because a wrapped one is drawn differently are not in those
+ * tables. What follows the text on its line does not decide this. The spaces and
+ * tabs that end the line of a text are left out too, except where it keeps its
+ * runs (see `leaveOutBlanksEndingLine`; docs/compatibility.md, Directives that
+ * hold a line break or a semicolon).
+ *
+ * This decides the run before such a directive; the other runs of a `title`
+ * that holds one are decided by `findCutDirectives`.
+ */
+export function findCutDirectiveGapRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  if (![...source.text].some(isLineSeparator)) return
+  traverseNodes(source.root, {
+    enterNode(node) {
+      // The lines of a description block are not read to their end.
+      if (node.type.endsWith("AccDescrBlockStatement")) return
+      for (const key of [
+        ...(textSlots[node.type] ?? []),
+        ...(accessibilityTextSlots[node.type] ?? []),
+        ...(cutDirectiveTextSlots[node.type] ?? []),
+      ]) {
+        const value = (node as unknown as Record<string, unknown>)[key]
+        for (const child of Array.isArray(value) ? value : [value]) {
+          if (child != null)
+            respellCutDirectiveGaps(source, node, child as Node, found)
+        }
+      }
+    },
+    leaveNode() {
+      // The runs are found on the way down.
+    },
+  })
+}
+
+/** `findCutDirectiveGapRespellings` for the text `item` of `node`. */
+function respellCutDirectiveGaps(
+  source: Source,
+  node: Node,
+  item: Node,
+  found: Map<number, Respelling>,
+): void {
+  const [start, end] = item.range
+  const directives = findTriviaBetween(source, start, end).filter((trivia) =>
+    isCutDirective(source, trivia),
+  )
+  if (directives.length === 0) return
+  const texts = findTexts(source)
+  const text = findCoveringRange(texts.ranges, start, end)
+  const keeps =
+    texts.keptApart.get(start) ??
+    (text === undefined ? undefined : texts.keeps.get(text[0]))
+  if (
+    (keeps !== undefined && keeps !== "tabs" && keeps !== "single tabs") ||
+    keepsRunsByTag(source, start, end) ||
+    isReachedByWhiteSpace(source, start, end) ||
+    (node.type === "StateAliasDefinitionStatement" &&
+      (settingsDisableHtmlLabels(source) ||
+        declaresWhiteSpaceInStateStyles(source)))
+  )
+    return
+  leaveOutBlanksEndingLine(source, start, end, found)
+  for (const {
+    range: [from],
+  } of directives) {
+    let blanks = from
+    while (blanks > start && isSpaceOrTab(source.text[blanks - 1])) blanks--
+    // The blanks at the start of the text stand after its keyword.
+    if (blanks === from || blanks === start) continue
+    const run = source.text.slice(blanks, from)
+    const keptTabs =
+      (keeps === "single tabs" && run === "\t") ||
+      (keeps === "tabs" && [...run].every((character) => character === "\t"))
+    if (!keptTabs && run !== " ") found.set(blanks, { end: from, text: " " })
+  }
+}
+
+/**
+ * Records that the spaces and tabs that end the line of the text at
+ * `[start, end)` are left out, except where a comment holds them. What follows
+ * a cut directive is read as text, so the trims of the printers do not reach
+ * the end of such a line. Nothing is left out where more than whitespace, `;`,
+ * comments, and directives follows the text on its line: another text can
+ * stand there, and can hold a line break after spaces of its own.
+ */
+function leaveOutBlanksEndingLine(
+  source: Source,
+  start: number,
+  end: number,
+  found: Map<number, Respelling>,
+): void {
+  let lineEnd = end
+  while (
+    lineEnd < source.text.length &&
+    !["\n", "\r"].includes(source.text[lineEnd])
+  ) {
+    const trivia = findTriviaAt(source, lineEnd)
+    if (trivia !== undefined) lineEnd = trivia.range[1]
+    else if (source.text[lineEnd] === ";" || isWhitespace(source.text[lineEnd]))
+      lineEnd++
+    else return
+  }
+  let blanks = lineEnd
+  while (blanks > start && isSpaceOrTab(source.text[blanks - 1])) blanks--
+  const held = findTriviaBetween(source, start, lineEnd).some(
+    (item) => item.range[0] < blanks && blanks < item.range[1],
+  )
+  if (blanks < lineEnd && !held) found.set(blanks, { end: lineEnd, text: "" })
 }
 
 /**
@@ -1310,12 +1480,13 @@ type ReadParts = "link parts" | "JSON strings"
  * Which runs of a text stay although the text is not written as it is: those
  * between its words, so that only the runs at the ends are printed as one space
  * (`"between words"`), the runs of tabs alone, so that every other run is
- * printed as one space (`"tabs"`), those inside the parts that mermaid.js reads
+ * printed as one space (`"tabs"`), a tab that stands alone (`"single tabs"`,
+ * see `singleTabTextSlots`), those inside the parts that mermaid.js reads
  * (see `ReadParts`), so that every other run is printed as one space, or all of
  * them (`"all"`), as in the text of a `details` statement, which mermaid.js
  * reads as the `id` of an element of the page.
  */
-type KeptRuns = "between words" | "tabs" | "all" | ReadParts
+type KeptRuns = "between words" | "tabs" | "single tabs" | "all" | ReadParts
 
 /** A text found in the tree: its range, and what decides how it is collapsed. */
 interface FoundText {
@@ -1404,6 +1575,12 @@ interface Texts {
   readonly tags: ReadonlyMap<number, KeepingTags>
   /** The `keeps` of the texts that keep runs, by the starts of their ranges. */
   readonly keeps: ReadonlyMap<number, KeptRuns>
+  /**
+   * The `keeps` of the texts that are not in `ranges`, by the starts of their
+   * ranges: one that CSS reads, or one over several lines, whose runs before a
+   * cut directive stay all the same (see `findCutDirectiveGapRespellings`).
+   */
+  readonly keptApart: ReadonlyMap<number, KeptRuns>
   /** The `keptHead` of the texts that have one, by the starts of their ranges. */
   readonly keptHeads: ReadonlyMap<number, number>
   /** The starts of the ranges of the texts that are markdown strings. */
@@ -1437,6 +1614,7 @@ function findTexts(source: Source): Texts {
     const inheriting = new Set<number>()
     const tags = new Map<number, KeepingTags>()
     const keeps = new Map<number, KeptRuns>()
+    const keptApart = new Map<number, KeptRuns>()
     const keptHeads = new Map<number, number>()
     const markdowns = new Set<number>()
     const endsDrawnTheSame = new Set<number>()
@@ -1455,6 +1633,7 @@ function findTexts(source: Source): Texts {
     } of found) {
       if (keepingTags !== undefined) tags.set(range[0], keepingTags)
       if (isUnreachedOnly === true) {
+        if (kept !== undefined) keptApart.set(range[0], kept)
         unreachedOnly.push(range)
       } else if (
         (ranges.length === 0 || range[0] >= ranges[ranges.length - 1][1]) &&
@@ -1471,15 +1650,24 @@ function findTexts(source: Source): Texts {
         if (keptHead !== undefined) keptHeads.set(range[0], keptHead)
         if (markdown === true) markdowns.add(range[0])
         if (isEndsDrawnTheSame === true) endsDrawnTheSame.add(range[0])
-      } else if (
-        isUnreached === true &&
-        (unreachedOnly.length === 0 ||
-          range[0] >= unreachedOnly[unreachedOnly.length - 1][1])
-      ) {
+      } else {
+        // A second entry of a text of `ranges` says nothing about its runs.
+        if (
+          kept !== undefined &&
+          findCoveringRange(ranges, range[0], range[1]) === undefined
+        ) {
+          keptApart.set(range[0], kept)
+        }
         // A text that no declared `white-space` reaches stays unreached where
         // it lies over several lines or in another text: the block of a
         // treeView description holds the lines between its braces.
-        unreachedOnly.push(range)
+        if (
+          isUnreached === true &&
+          (unreachedOnly.length === 0 ||
+            range[0] >= unreachedOnly[unreachedOnly.length - 1][1])
+        ) {
+          unreachedOnly.push(range)
+        }
       }
     }
     texts = {
@@ -1491,6 +1679,7 @@ function findTexts(source: Source): Texts {
       inheriting,
       tags,
       keeps,
+      keptApart,
       keptHeads,
       markdowns,
       endsDrawnTheSame,
@@ -1669,6 +1858,8 @@ function findReadRuns(node: Node, key: string): KeptRuns | undefined {
   if (linkTextSlots[node.type]?.includes(key) === true) return "link parts"
   if (jsonTextSlots[node.type]?.includes(key) === true) return "JSON strings"
   if (elementIdTextSlots[node.type]?.includes(key) === true) return "all"
+  if (singleTabTextSlots[node.type]?.includes(key) === true)
+    return "single tabs"
   return undefined
 }
 
@@ -1743,6 +1934,7 @@ function collectTexts(
           blank: false,
           unreached: true,
           unreachedOnly: true,
+          keeps: "all",
         })
         continue
       }
@@ -1758,6 +1950,7 @@ function collectTexts(
           blank: false,
           unreached: true,
           unreachedOnly: true,
+          keeps: "all",
           ...(tags === undefined ? {} : { tags }),
         })
       else if (all.includes(key))
@@ -1773,7 +1966,12 @@ function collectTexts(
           ...(keptHead === undefined ? {} : { keptHead }),
         })
       else if (accessibilityFields.includes(key))
-        found.push({ range: item.range, blank: false, unreached: true })
+        found.push({
+          range: item.range,
+          blank: false,
+          unreached: true,
+          ...(textKeeps === undefined ? {} : { keeps: textKeeps }),
+        })
       else if (unreachedFields.includes(key))
         found.push({
           range: item.range,
@@ -1879,6 +2077,7 @@ export function collapseTextAtoms(
           markdown: texts.markdowns.has(text[0]),
           endsDrawnTheSame: texts.endsDrawnTheSame.has(text[0]),
           tabs: kept === "tabs",
+          singleTabs: kept === "single tabs",
           inParts:
             kept === "link parts" || kept === "JSON strings" ? kept : undefined,
           keptHead: texts.keptHeads.get(text[0]),

@@ -2039,9 +2039,12 @@ of an alias that a directive ends with blanks on a U+2028 line] [test: a second
 description of an alias with blanks around its text and a directive on a U+2028
 line]
 
-A run of spaces inside the second description stays. In a text that sets
-`flowchart.htmlLabels` to `false`, some of the versions that count draw every
-space of the run (see
+A run of spaces inside the second description stays, but for the one before a
+directive that a U+2028 or a U+2029 cuts, which is printed as one space where
+the drawing does not show the run (see
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
+In a text that sets `flowchart.htmlLabels` to `false`, some of the versions that
+count draw every space of the run (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
@@ -2065,7 +2068,9 @@ aliases/second-description-trailing-directive-blanks-dropped] [fixture:
 aliases/second-description-two-directives-trailing-blanks-dropped] [fixture:
 aliases/second-description-blank-kept] [fixture:
 aliases/second-description-semicolon-kept] [test: a no-break space at the end of
-the second description of a state with an alias]
+the second description of a state with an alias] [test: a run before a cut
+directive in a state description before a second colon] [test: a run before a
+cut directive in a state description without HTML labels]
 
 The whitespace before the `:` becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this colon one
@@ -2427,9 +2432,12 @@ end of the text, and no `}` is added.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the lines of an
 unclosed description block one level deeper than its opening line, as Prettier
 prints the lines of a nested YAML mapping one level deeper than its key, with no
-closing line.
+closing line. The last character of an unclosed block belongs to its text, so
+the runs of `accDescr {a   b style:#x  ;  ;x` stay as they do in the closed
+block with that text.
 
-[fixture: multi-line-values/unclosed-block-aligned]
+[fixture: multi-line-values/unclosed-block-aligned] [fixture:
+multi-line-values/unclosed-block-runs-before-semicolons-kept]
 
 Block note paragraphs follow the restricted [Notes](#notes) rule.
 
@@ -3266,27 +3274,77 @@ as on a line after a line feed, with one space between them, also where they
 were written touching: `# c`, U+2028, `%%{x}%%`, two spaces, and `%% c` print
 `# c` and `%%{x}%% %% c` on two lines. The line stays as written where, after
 the `%%` comment lines and the directives before them, the next line holds a
-statement, a `#` comment, or a directive, with no empty line between. A
+statement, a `#` comment, a directive, or a `;`, with no empty line between. A
 statement there is a part of the `#` comment, since mermaid.js removes the `%%`
 comment with its line break, so with the line split in two it would be read (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the `#` comment stands at the start of its line, after whitespace and
+directives at most, the lines are printed apart all the same in two cases: where
+that next line is a `#` comment that holds no `direction` in any case, no `;`,
+no `%%`, and no U+2028 or U+2029, and where nothing but closed directives and
+whitespace follows to the end of the text. There is nothing in those lines that
+mermaid.js could read another way once the lines are apart. A `#` comment that
+holds one of those could be read as a direction line or another statement on a
+line of its own.
 
+[test: state: a hash comment after a statement and a directive with a line
+break, U+2028, a comment, and a hash comment line after it] [test: state: a hash
+comment line after a directive with a line break, U+2028, a comment, and a hash
+comment line after it] [test: state: a hash comment line, U+2028, a comment, and
+a line of a `;` after it] [test: state: a hash comment line, U+2028, a
+directive, two spaces, a comment, and a comment line after it] [test: state: a
+hash comment line, U+2028, a directive, two spaces, a comment, and a node named
+End] [test: state: a hash comment line, U+2028, a directive, two spaces, a
+comment, and a statement on the next line] [test: state: a hash comment line,
+U+2028, a directive, two spaces, a comment, and only a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
-and a comment line after it] [test: state: a hash comment line, U+2028, a
-directive, two spaces, a comment, and a node named End] [test: state: a hash
-comment line, U+2028, a directive, two spaces, a comment, and a statement on the
-next line] [test: state: a hash comment line, U+2028, a directive, two spaces, a
-comment, and only a comment line after it] [test: state: a hash comment line,
-U+2028, a directive, two spaces, a comment, and a hash comment line after it]
-[test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
-and a directive after it] [test: state: a hash comment line, U+2028, a
-directive, two spaces, a comment, and a directive and a comment line after it]
-[test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
-and a statement after an empty line] [test: state: a hash comment line, U+2028,
-a directive, two spaces, and a comment] [test: state: a hash comment line,
-U+2028, a directive touching a comment] [test: state: a hash comment line,
-U+2028, a directive, a tab, and a comment] [test: state: a hash comment line,
-U+2029, a directive, two spaces, and a comment]
+and a hash comment line after it] [test: state: a hash comment line, U+2028, a
+directive, two spaces, a comment, and a directive after it] [test: state: a hash
+comment line, U+2028, a directive, two spaces, a comment, and a directive and a
+comment line after it] [test: state: a hash comment line, U+2028, a directive,
+two spaces, a comment, and a statement after an empty line] [test: state: a hash
+comment line, U+2028, a directive, two spaces, a comment, and a directive, and a
+statement on the line after the directive] [test: state: a hash comment line,
+U+2028, a directive, two spaces, a comment, and a directive and a statement on
+one line] [test: state: a hash comment line, U+2028, a directive, two spaces, a
+comment, and a hash comment line with a direction after it] [test: state: a hash
+comment line, U+2028, a directive, two spaces, a comment, and a hash comment
+line that ends with a direction keyword] [test: state: a hash comment line,
+U+2028, a directive, two spaces, a comment, and a directive that is not closed
+after it] [test: state: a hash comment line, U+2028, a directive, two spaces, a
+comment, and a hash comment line after it in a composite state] [test: state: a
+hash comment line, U+2028, a directive, two spaces, a comment, and a hash
+comment line with a direction after it in a composite state] [test: state: a
+hash comment line, U+2028, a directive, two spaces, a comment, and a hash
+comment line with a direction that a directive parts] [test: state: a hash
+comment line, U+2028, a directive, two spaces, a comment, and a hash comment
+line with two direction keywords and no value] [test: state: a directive, a hash
+comment line, U+2028, a comment, and a hash comment line after it] [test: state:
+a hash comment after a statement and U+2028, a comment, and a hash comment line
+after it] [test: state: a directive with a line break, a hash comment line,
+U+2028, a comment, and a hash comment line after it] [test: state: a hash
+comment line, U+2028, a directive, two spaces, and a comment] [test: state: a
+hash comment line, U+2028, a directive touching a comment] [test: state: a hash
+comment line, U+2028, a directive, a tab, and a comment] [test: state: a hash
+comment line, U+2029, a directive, two spaces, and a comment] [test: state: a
+hash comment line, U+2028, a comment, and a hash comment line that holds
+direction in mixed case] [test: state: a hash comment line, U+2028, a comment,
+and a hash comment line that holds a semicolon] [test: state: a hash comment
+line, U+2028, a comment, and a hash comment line that holds a percent mark pair]
+[test: state: a hash comment line, U+2028, a comment, and a directive before a
+hash comment line] [test: state: a hash comment line, U+2028, a comment, and a
+hash comment line that holds U+2028] [test: state: a hash comment line, U+2028,
+a comment, and a hash comment line that holds U+2029] [test: state: a hash
+comment line, U+2028, a comment, and a hash comment line with a direction before
+a comment line] [test: state: a hash comment line, U+2028, a comment, and a hash
+comment line that the line rule reads] [test: state: a hash comment line,
+U+2028, a comment, and a hash comment line that a directive that is not closed
+parts] [test: state: a hash comment line, U+2028, a comment, and an empty line,
+a comment line, and a statement] [test: state: a hash comment line, U+2028, a
+comment, and directive lines and an empty line at the end of the text] [test:
+state: a hash comment line, U+2029, a comment, and a hash comment line after it]
+[test: state: a statement and a hash comment, U+2028, a comment, and a hash
+comment line after it]
 
 A U+2028 or U+2029 inside a token, a comment, or a directive stays. Where it
 stands before a `:`, a `:::`, a `[`, or a `"`, the other gaps of its line are
@@ -3312,18 +3370,27 @@ of a state stays] [test: U+2029 before a colon in the text of a state stays]
 second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
 
-A U+2028 or U+2029 that only whitespace separates from the `}` of a description
-block that has a text is an exception where the block stands alone on its line:
-the character goes with the whitespace at the end of the text, and the block is
-printed as it is without the character (see
+In a closed block of an `accDescr` that holds a text, a U+2028 or U+2029 between
+`accDescr` and the `{`, or inside the braces, does not keep the line: the block
+is printed as in the other diagram types (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
-`accDescr { a`, U+2028, and `}` is printed `accDescr: a`, while the same block
-with `A` or `%% c` after it on its line stays as written.
+`accDescr`, U+2028, and `{a}` is printed `accDescr: a`, and `accDescr {a`,
+U+2028, and `b}` is printed `accDescr: a`, U+2028, and `b`. A direction line
+that follows the block on its line goes to a line of its own.
 
-[test: accessibility blocks: state
-line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
-state line-separator-before-a-brace-and-a-statement-kept] [test: accessibility
-blocks: state line-separator-before-a-brace-and-a-comment-kept]
+[test: state: U+2028 between accDescr and its block] [test: state: U+2029
+between accDescr and its block] [test: state: U+2028 at both ends inside an
+accDescr block] [test: state: U+2028 inside the text of an accDescr block]
+[test: state: U+2029 before the closing brace of an accDescr block] [test:
+state: U+2029 inside the text of an accDescr block at the end of the text]
+[test: state: U+2028 inside an accDescr block that a semicolon follows] [test:
+state: U+2028 inside an accDescr block that a comment follows] [test: state:
+U+2028 in an accDescr block that a direction follows on its line] [test: state:
+U+2029 in an accDescr block that a direction follows on its line] [test: state:
+U+2028 before the brace of an accDescr block that a direction follows] [test:
+state: U+2028 inside the text of an accDescr block that a direction follows]
+[test: state: U+2028 before a direction word in an accDescr block that a
+direction follows]
 
 A U+2028 or U+2029 before the `{` of a composite state is the exception too,
 where nothing but whitespace and directives stands before the `{` on its line,
@@ -3679,8 +3746,9 @@ diagram or the input would be rejected:
 - an arrow and a `:` touching an id that a space would make a keyword;
 
 - a line that holds U+2028 or U+2029, but for the gaps that are printed as
-  spaces and tabs are and the inside of an empty description block that is
-  printed `{}` (see [Line separators](#line-separators));
+  spaces and tabs are, the inside of an empty description block that is printed
+  `{}`, and, in a closed `accDescr` block that holds a text, the gap before the
+  `{` and the inside of the braces (see [Line separators](#line-separators));
 
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that

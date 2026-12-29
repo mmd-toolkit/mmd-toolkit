@@ -109,10 +109,11 @@ gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end]
 gitgraph/header-hidden-before-colon] [fixture:
 gitgraph/header/header-yaml-read-as-text-colon-on-its-own-line]
 
-Hidden gaps and protected header/body groups retain their source boundaries.
-Where such a form keeps a first statement on the line of the header and the
-colon that is left out touched that statement, one space stands after
-`gitGraph`, as
+Hidden gaps and the lines that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps retain
+their source boundaries. Where such a form keeps a first statement on the line
+of the header and the colon that is left out touched that statement, one space
+stands after `gitGraph`, as
 [The colon after a header](./compatibility.md#the-colon-after-a-header) says.
 
 A hidden form between `gitGraph` and the direction keeps a line feed after it,
@@ -189,8 +190,8 @@ Gitgraph has no separator semicolon. Invalid adjacent statements and
 block-following semicolons are parser failures, covered by the corpus, and are
 never repaired.
 
-A statement written on the line of the header stays there where the line holds a
-`;`, such as one in a string (see
+A `;` on the line of the header, such as one in a string, does not by itself
+keep a statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -385,7 +386,7 @@ gitGraph
 
 Print each StringLiteral as its complete source span, with escapes unchanged. A
 string between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
-backslash, a line break, a backquote, `&`, `#`, or `<` (see
+line break, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -1193,8 +1194,11 @@ gitGraph
 
 Keep every yaml-block GitgraphIgnoredText in its named
 header/option/name/textAfter/body owner as the complete source span, including
-internal common trivia. Preserve consumed LF outside its range, and the closing
-padding where a statement needs it (see
+internal common trivia. The spaces and tabs at the end of the line that opens a
+hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Preserve consumed LF outside its range, and the closing padding where a
+statement needs it (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Exterior spare LF and edge blanks follow [Blank lines](#blank-lines). Do not add
 LF before it. A body opener may indent one step; internal and closing columns
@@ -1366,13 +1370,14 @@ like one on a single line.
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted]
 
-Do not split protected header/first-statement groups. Preserve style/classDef
+The header and the first statement stay on one line where a line break between
+them would change which `;` the line rule ignores. Preserve style/classDef
 passes, colon/hash whitespace, case, repeated semicolons and directive-rejoined
 triggers; LS/PS segment bounds stay distinct. Removing a selected semicolon can
 select another and change the drawing. Atomic cuts remain failures.
 
 [fixture: gitgraph/semicolons/native-commit-value] [fixture:
-gitgraph/semicolons/semicolon-header-protect] [corpus fixture:
+gitgraph/semicolons/semicolon-header-moved] [corpus fixture:
 gitgraph/style-both-words] [corpus fixture: gitgraph/style-colon-space] [corpus
 fixture: gitgraph/style-tag-three-semicolons] [corpus fixture:
 gitgraph/style-directive-rejoins] [fixture:
@@ -1383,10 +1388,11 @@ gitgraph/style-ls-segment]
 Input (escaped): `"gitGraph title style:#a;b\n"`.
 
 Output
-([semicolons/semicolon-header-protect-output.mmd](../tests/fixtures/gitgraph/semicolons/semicolon-header-protect-output.mmd)):
+([semicolons/semicolon-header-moved-output.mmd](../tests/fixtures/gitgraph/semicolons/semicolon-header-moved-output.mmd)):
 
 ```mmd
-gitGraph title style:#a;b
+gitGraph
+  title style:#a;b
 ```
 
 ### Trailing whitespace

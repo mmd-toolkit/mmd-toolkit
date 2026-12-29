@@ -408,6 +408,10 @@
   `a - satisfies -> title`, `%%{y}%%` made mermaid.js reject the formatted
   diagram.
 
+  > **NOTE:**\
+  > Overturned in the next release: such a line is indented again where an empty
+  > line stands before it.
+
 - [#833](https://github.com/mmd-toolkit/mmd-toolkit/pull/833) [`5489add`](https://github.com/mmd-toolkit/mmd-toolkit/commit/5489addd99eddaaaa4285da9be325c1e78eb0a86) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `flowchart`, `swimlane`, and `agentflow-beta` formatting that changed a
   label where an `end` shares its line with other statements:
   `B["style:"];end;C[#x;]` no longer gets a space before `end`.
@@ -1076,6 +1080,10 @@
   forms. A `%%` stays as written where a version of mermaid.js reads it as part of
   what is before it, or rejects a space there, such as `S%% x` in a `kanban`
   board.
+
+  > **NOTE:**\
+  > Overturned in the next release: a `#` after a `:` stays touching where a
+  > space would change what mermaid.js reads, as in `A->>B: style:a#x;`.
 
 - [#647](https://github.com/mmd-toolkit/mmd-toolkit/pull/647) [`bc0d135`](https://github.com/mmd-toolkit/mmd-toolkit/commit/bc0d13514096aba1142d50412c31a493ccf8d764) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space after the second `:` of a `state` alias, and one on each side of
   the `:` of more one-line notes: `state "d" as A :two` becomes
@@ -2795,10 +2803,6 @@
   added space, nor does a block on a line kept as written, and the blocks of
   `eventmodeling`, whose Db holds the written characters, stay as written.
 
-  > **NOTE:**\
-  > Overturned in the next release: a block whose text holds a `;` gets the
-  > spaces too, where no other `;` stands on its line.
-
 - [#60](https://github.com/mmd-toolkit/mmd-toolkit/pull/60) [`f41858e`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f41858ef670c82de824f7a0f875b4968abdbf8b8) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the ids of a `state` `class` statement and the names of a `class` diagram
   `classDef` statement without whitespace around their commas: `class A, B c` now
   prints as `class A,B c`. In `state`, whitespace before a comma ends the ids, so
@@ -2895,6 +2899,11 @@
   > Overturned in 0.11.0: each line of an `eventmodeling` `data` or
   > `note` body keeps its depth beside the others, and the body moves as a
   > whole.
+
+  > **NOTE:**\
+  > Overturned in the next release: the line breaks of a `radar` curve with
+  > comments or directives are joined, except the ones that a comment or a
+  > directive needs.
 
 ### Patch Changes
 

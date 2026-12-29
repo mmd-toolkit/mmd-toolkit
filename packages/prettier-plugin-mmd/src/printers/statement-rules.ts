@@ -1,4 +1,4 @@
-import type { Node, Range } from "@mmd-toolkit/ast"
+import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import { canReadStyleColor } from "./attribute-selectors.ts"
@@ -17,10 +17,13 @@ import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   findStyleColon,
+  holdsSeparatorBesideComma,
+  holdsSeparatorsAtEndsOnly,
   holdsSeparatorsBesideColonOnly,
-  isColonGapCharacter,
+  isSpaceTabOrSeparator,
   isHexDigit,
   readStyles,
+  trimStyle,
   paddingBeforeParenthesisEdit,
   styleRunEdits,
 } from "./style-text.ts"
@@ -41,9 +44,11 @@ import {
   endingSemicolonOf,
   isDroppedSemicolon,
   findLineFeedAfterDirective,
+  holdsDirectionLineText,
+  joiningChangesIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
-import type { Source } from "./source.ts"
+import type { Source, Trivia } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findFirstIndex,
@@ -54,6 +59,7 @@ import {
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   holdsRemoved,
+  isAtLineEnd,
   isLineSeparator,
   isSpaceOrTab,
   isStructural,
@@ -327,7 +333,8 @@ export function styleUnitsCanCompact(
   end: number,
   styles: readonly Node[],
   formatsBesideDirectiveOrSemicolon = false,
-  readsSeparators = false,
+  // Whether the U+2028 and U+2029 of a style let it be printed.
+  readsSeparatorsOf?: (source: Source, style: Range) => boolean,
   ownLines?: ReadonlySet<number>,
 ): boolean {
   // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
@@ -345,8 +352,7 @@ export function styleUnitsCanCompact(
       return (
         !text.includes("\n") &&
         ((!text.includes("\u2028") && !text.includes("\u2029")) ||
-          (readsSeparators &&
-            holdsSeparatorsBesideColonOnly(source, style.range)))
+          readsSeparatorsOf?.(source, style.range) === true)
       )
     }) &&
     !(
@@ -519,6 +525,12 @@ export interface StyleListUse {
    * keep the styles as written (see `holdsSeparatorsBesideColonOnly`).
    */
   readonly readsSeparators?: boolean
+  /**
+   * The statement is a `classDef` of a block diagram: a U+2028 or U+2029 at an
+   * end of a style goes away with the spaces and tabs there, and does not keep
+   * the styles as written (see `holdsSeparatorsAtEndsOnly`).
+   */
+  readonly trimsSeparators?: boolean
 }
 
 /**
@@ -719,6 +731,7 @@ export function styleListEdits(
     dropsGapBeforeFirstColon = false,
     formatsBesideDirectiveOrSemicolon = false,
     readsSeparators = false,
+    trimsSeparators = false,
   }: StyleListUse,
   ownLines?: ReadonlySet<number>,
 ): readonly TextEdit[] {
@@ -735,7 +748,11 @@ export function styleListEdits(
       statement.range[1],
       styles,
       formatsBesideDirectiveOrSemicolon,
-      readsSeparators,
+      readsSeparators
+        ? holdsSeparatorsBesideColonOnly
+        : trimsSeparators
+          ? holdsSeparatorsAtEndsOnly
+          : undefined,
       ownLines,
     )
   ) {
@@ -747,6 +764,18 @@ export function styleListEdits(
   const readings = readStyleList(source, statement.type, styles, escapesComma)
   // A quoted `\,` can split a reading without ending a style in a treemap.
   const keptParentheses = readings.flatMap((read) => read.keptParentheses)
+  // A `,` that a comment or `url(` holds ends no style for CSS, so a U+2028 or
+  // U+2029 beside it is inside one, and keeps the styles as written.
+  if (
+    trimsSeparators &&
+    readings.some(
+      (read) =>
+        read.startsInKeptRegion &&
+        holdsSeparatorBesideComma(source, read.start - 1),
+    )
+  ) {
+    return []
+  }
   const keepsGapKinds = readsMemberText && holdsOneColon(source, from, to)
   let previousEnd = -1
   let hasFillColonBefore = false
@@ -757,7 +786,10 @@ export function styleListEdits(
       isLinkStyle && hasBlankStrokeValue(textRead(source, start, comma))
     let core: Range = keepsValue
       ? [skipBlanks(source, start, comma), comma]
-      : trimStyle(source, [start, comma], { keepsEscapedSpace: escapesComma })
+      : trimStyle(source, [start, comma], {
+          keepsEscapedSpace: escapesComma,
+          isBlank: trimsSeparators ? isSpaceTabOrSeparator : isSpaceOrTab,
+        })
     if (core[0] === core[1]) return []
     if (
       joinsStyles &&
@@ -1820,6 +1852,202 @@ export function collectTextEndEdits(
   return edits
 }
 
+/** Whether `character` is dropped at the ends of a call argument. */
+function isTrimmedFromArgument(character: string): boolean {
+  return isSpaceOrTab(character) || character === "\n"
+}
+
+/** The `(` and the `)` of a call. */
+export interface CallParentheses {
+  readonly opening: Token
+  readonly closing: Token
+}
+
+/**
+ * The parentheses of a call whose name ends at `nameEnd`: around its arguments
+ * `args`, which a flowchart and an agentflow diagram may give in the
+ * parentheses of a second `call`, and without arguments the first after the
+ * name. Null where no `(` follows the name before `end`, the end of the
+ * statement.
+ */
+export function findCallParentheses(
+  source: Source,
+  nameEnd: number,
+  args: Node | null,
+  end: number,
+): CallParentheses | null {
+  const opening =
+    args === null
+      ? findStructuralToken(source, nameEnd)
+      : findStructuralTokenEndingBefore(source, args.range[0])
+  if (opening?.value !== "(" || opening.range[0] >= end) return null
+  const closing = expectToken(
+    findStructuralToken(source, args?.range[1] ?? opening.range[1]),
+    "the `)` of a call",
+  )
+  expectValue(closing, ")")
+  return { opening, closing }
+}
+
+/** The arguments of a call as the printer reads them. */
+export interface CallArguments {
+  /** From the `(` through the `)`. */
+  readonly call: Range
+  /** The range of the arguments. */
+  readonly range: Range
+  /** The comments and directives between the parentheses. */
+  readonly trivia: readonly Trivia[]
+  /** The offsets of the `,` that split the arguments. */
+  readonly commas: readonly number[]
+  /** The gaps of comment and directive lines (see `findCallTriviaGaps`). */
+  readonly gaps: readonly Range[] | null
+}
+
+/**
+ * Reads the arguments `args` of the call between the parentheses once, for the
+ * stretches of the layout and for the form that is printed.
+ */
+export function readCallArguments(
+  source: Source,
+  { opening, closing }: CallParentheses,
+  args: Node,
+): CallArguments {
+  const inside: Range = [opening.range[1], closing.range[0]]
+  const trivia = findTriviaBetween(source, ...inside)
+  const commas = findSeparatingCommas(source.text, inside, trivia)
+  return {
+    call: [opening.range[0], closing.range[1]],
+    range: args.range,
+    trivia,
+    commas,
+    gaps: findCallTriviaGaps(source, inside, trivia, commas),
+  }
+}
+
+/**
+ * The offsets of the `,` from `from` to `to` that split the arguments of a
+ * call: mermaid.js splits them at a `,` only where an even number of `"`
+ * follows it, and reads no comment or directive among them.
+ */
+function findSeparatingCommas(
+  text: string,
+  [from, to]: Range,
+  trivia: readonly Trivia[],
+): number[] {
+  const commas: number[] = []
+  let quotesAfter = 0
+  let previous = trivia.length - 1
+  for (let offset = to - 1; offset >= from; offset--) {
+    if (previous >= 0 && offset < trivia[previous].range[1]) {
+      offset = trivia[previous--].range[0]
+    } else if (text[offset] === '"') {
+      quotesAfter++
+    } else if (text[offset] === "," && quotesAfter % 2 === 0) {
+      commas.push(offset)
+    }
+  }
+  return commas.reverse()
+}
+
+/**
+ * The gaps among the arguments of a call that hold only comments, directives,
+ * and whitespace, on lines of their own between two arguments or beside a
+ * parenthesis, from the end of the text before to the start of the text after.
+ * Null where a comment or a directive stands elsewhere: inside an argument or
+ * beside other text on its line. mermaid.js trims each argument, so what is
+ * written before such a line and before what follows it is part of none.
+ */
+function findCallTriviaGaps(
+  source: Source,
+  inside: Range,
+  trivia: readonly Trivia[],
+  commas: readonly number[],
+): Range[] | null {
+  const { text } = source
+  const separators = new Set(commas)
+  const gaps: Range[] = []
+  for (let index = 0; index < trivia.length;) {
+    const [first] = trivia[index].range
+    let from = first
+    while (from > inside[0] && isTrimmedFromArgument(text[from - 1])) from--
+    let to = first
+    for (;;) {
+      if (index < trivia.length && trivia[index].range[0] === to) {
+        const [start, end] = trivia[index].range
+        const before = text.slice(lineStartOf(source, start), start)
+        let after = end
+        while (isSpaceOrTab(text[after])) after++
+        if (![...before].every(isSpaceOrTab) || !isAtLineEnd(source, after))
+          return null
+        to = end
+        index++
+      } else if (to < inside[1] && isTrimmedFromArgument(text[to])) to++
+      else break
+    }
+    // A `,` on either side of the gap splits the arguments there.
+    const isBetweenArguments =
+      from === inside[0] ||
+      to === inside[1] ||
+      separators.has(from - 1) ||
+      separators.has(to)
+    if (!isBetweenArguments) return null
+    gaps.push([from, to])
+  }
+  return gaps
+}
+
+/**
+ * The stretches from the `(` through the `)` of a call with a comment or a
+ * directive among its arguments that are printed as written; null without one.
+ * Where the comments and directives stand on lines of their own between two
+ * arguments or beside a parenthesis, a stretch ends before those lines and the
+ * next starts after them, so that the lines are indented as the other lines of
+ * the statement (docs/compatibility.md, Call arguments that are drawn the
+ * same). Elsewhere one stretch holds the whole.
+ */
+export function findCallTriviaStretches({
+  call,
+  trivia,
+  gaps,
+}: CallArguments): Atom[] | null {
+  if (trivia.length === 0) return null
+  const stretches: Atom[] = []
+  let [start] = call
+  for (const [from, to] of gaps ?? []) {
+    stretches.push({ start, end: from })
+    start = to
+  }
+  stretches.push({ start, end: call[1] })
+  return stretches
+}
+
+/**
+ * The stretches of a call that are printed as written: those of its arguments,
+ * `argumentStretches`, and, where a line break stands between the name, which
+ * ends at `nameEnd`, and the `(` after it, as after a comment line, everything
+ * from the name through that `(`: mermaid.js reads the name up to the `(`,
+ * whitespace at the start of a line included. The first stretch of the
+ * arguments starts at that `(` unless a second `call` holds them.
+ */
+export function findCallStretches(
+  source: Source,
+  nameEnd: number,
+  end: number,
+  argumentStretches: Atom[],
+): Atom[] {
+  const opening = findStructuralToken(source, nameEnd)
+  if (
+    opening?.value !== "(" ||
+    opening.range[0] >= end ||
+    !source.text.slice(nameEnd, opening.range[0]).includes("\n")
+  )
+    return argumentStretches
+  const [first, ...rest] = argumentStretches
+  return first?.start === opening.range[0]
+    ? [{ start: nameEnd, end: first.end }, ...rest]
+    : [{ start: nameEnd, end: opening.range[1] }, ...argumentStretches]
+}
+
 /**
  * Prints the arguments of a `click` call in one form: no whitespace at their
  * ends or before a `,`, and one space after it. mermaid.js splits the text at
@@ -1829,46 +2057,70 @@ export function collectTextEndEdits(
  * so it changes (see `clickCallDbForFormattingComparison`). A `,` inside
  * quotes is no part of the split, and the whitespace beside it stays. An empty
  * part keeps the space after the `,` before it, except at the end of the
- * arguments. Arguments with a line break, a comment or a directive, with a part
- * of which mermaid.js reads nothing but whitespace, or with nothing but
+ * arguments. A line break at the ends of a part goes with the whitespace there,
+ * unless one line would be read otherwise: as a direction line of a class
+ * diagram, or with a `;` that the line rule ignores. Arguments with a comment
+ * or a directive inside one of them or beside other text on its line, with a
+ * part of which mermaid.js reads nothing but whitespace, or with nothing but
  * whitespace stay as written (docs/compatibility.md, Call arguments that are
  * drawn the same).
  */
 export function normalizeCallArguments(
   source: Source,
   atoms: Atom[],
-  range: Range | null,
+  args: CallArguments | null,
 ): void {
-  if (range === null) return
-  const text = source.text.slice(...range)
+  if (args === null) return
+  const { range, gaps } = args
+  // In the gaps of comment and directive lines, a token of only whitespace, as
+  // the rest of the arguments after the last comment line, is no atom: it
+  // belongs to the gap, also where the arguments stay as written.
+  for (const [from, to] of gaps ?? []) {
+    const first = findFirstIndex(atoms, (atom) => atom.start >= from)
+    let last = first
+    while (last < atoms.length && atoms[last].end <= to) last++
+    atoms.splice(first, last - first)
+  }
+  const written = source.text.slice(...range)
+  if (written.includes("\u2028") || written.includes("\u2029")) return
   if (
-    text.includes("\n") ||
-    text.includes("\u2028") ||
-    text.includes("\u2029") ||
-    text.includes("%%")
+    gaps === null ||
+    (written.includes("\n") &&
+      // In a class diagram a `direction` and its value on the joined line are a
+      // direction line; the other types read them as the argument.
+      ((source.root.body.type === "ClassDiagram" &&
+        holdsDirectionLineText(source, ...range)) ||
+        // The line rule reads the whole line, also what stands before the `(`.
+        joiningChangesIgnoredSemicolon(
+          source,
+          atoms[0].start,
+          atoms[atoms.length - 1].end,
+        )))
   )
     return
-  const quotes = [...text].filter((character) => character === '"').length
-  const parts: Range[] = []
-  const separators: number[] = []
-  let quotesBefore = 0
-  let partStart = 0
-  for (let index = 0; index <= text.length; index++) {
-    const character = text[index]
-    if (character === '"') quotesBefore++
-    if (
-      index < text.length &&
-      !(character === "," && (quotes - quotesBefore) % 2 === 0)
-    )
-      continue
-    parts.push([partStart, index])
-    separators.push(index)
-    partStart = index + 1
+  // A comment or a directive among the arguments is no part of them.
+  let text = ""
+  let copied = range[0]
+  for (const {
+    range: [start, end],
+  } of args.trivia) {
+    if (start < range[0] || end > range[1]) continue
+    text += source.text.slice(copied, start) + " ".repeat(end - start)
+    copied = end
   }
+  text += source.text.slice(copied, range[1])
+  const parts: Range[] = []
+  let partStart = 0
+  for (const comma of args.commas) {
+    if (comma < range[0] || comma >= range[1]) continue
+    parts.push([partStart, comma - range[0]])
+    partStart = comma - range[0] + 1
+  }
+  parts.push([partStart, text.length])
   const trimmed = parts.map(([start, end]): Range => {
     let [from, to] = [start, end]
-    while (from < to && isSpaceOrTab(text[from])) from++
-    while (to > from && isSpaceOrTab(text[to - 1])) to--
+    while (from < to && isTrimmedFromArgument(text[from])) from++
+    while (to > from && isTrimmedFromArgument(text[to - 1])) to--
     return [from, to]
   })
   // A single empty part is no list: `f( )` passes a blank argument, and `f()`
@@ -1895,7 +2147,14 @@ export function normalizeCallArguments(
     if (from < to)
       edits.push(callArgumentsGap(source, [offset + to, offset + end], ""))
   }
-  replaceInAtoms(source, atoms, edits)
+  // No edit takes a comment or a directive with the whitespace it replaces.
+  replaceInAtoms(
+    source,
+    atoms,
+    edits.filter(
+      (edit) => findTriviaBetween(source, ...edit.range).length === 0,
+    ),
+  )
 }
 
 /**
@@ -2084,24 +2343,6 @@ export function endOfJoinedStyle(source: Source, range: Range): number {
 }
 
 /**
- * The range of a style without the spaces and tabs at its ends, except a
- * space after a backslash where `keepsEscapedSpace` is set.
- */
-function trimStyle(
-  source: Source,
-  range: Range,
-  { keepsEscapedSpace = false } = {},
-): Range {
-  let [start, end] = range
-  while (start < end && isSpaceOrTab(source.text[start])) start++
-  while (end > start && isSpaceOrTab(source.text[end - 1])) {
-    if (keepsEscapedSpace && source.text[end - 2] === "\\") break
-    end--
-  }
-  return [start, end]
-}
-
-/**
  * Adds the edit that takes the whitespace before the first `:` of a style away
  * and puts one space after it, where the value is not empty. A style without
  * a name before the `:` has no whitespace before it to take away. The space
@@ -2134,7 +2375,7 @@ export function addColonEdit(
     start,
     end,
     reading?.colon,
-    readsSeparators ? isColonGapCharacter : isSpaceOrTab,
+    readsSeparators ? isSpaceTabOrSeparator : isSpaceOrTab,
   )
   if (gap === undefined) return
   const { nameEnd, colon, valueStart } = gap
@@ -2295,12 +2536,15 @@ export function ignoredSemicolonDirectionRules(
 }
 
 /**
- * The rules of an `accTitle` or `accDescr` line: the `:` touches the keyword
- * and the text stands after one space.
+ * The rules of an `accTitle` or `accDescr` line: the `:` touches the keyword,
+ * also after the directives that stand between them, which take one space before
+ * the first, and the text stands after one space (docs/compatibility.md, A
+ * description block on one line).
  */
 export function accessibilityRules(
   source: Source,
   statement: { readonly range: Range; readonly value: Node | null },
+  rules: Map<number, GapRule> = new Map(),
 ): Map<number, GapRule> {
   const keyword = expectToken(
     findStructuralToken(source, statement.range[0]),
@@ -2311,34 +2555,9 @@ export function accessibilityRules(
     "the `:` after `accTitle` or `accDescr`",
   )
   expectValue(colon, ":")
-  const rules = new Map<number, GapRule>([[colon.range[0], "none"]])
+  const directive =
+    findTriviaBetween(source, keyword.range[1], colon.range[0]).length > 0
+  rules.set(colon.range[0], directive ? "single" : "none")
   if (statement.value !== null) rules.set(statement.value.range[0], "space")
   return rules
-}
-
-/**
- * The range from the `(` through the `)` around the arguments of a call, when
- * a comment or a directive stands among them; otherwise null. The whitespace
- * before the `)` is part of the arguments in the Db, and a comment line before
- * the `)` would otherwise indent it, so class and gantt print this range as
- * written (docs/class.md and docs/gantt.md, call arguments).
- */
-export function findCallRangeWithTrivia(
-  source: Source,
-  args: Node,
-): Range | null {
-  const opening = expectToken(
-    findStructuralTokenEndingBefore(source, args.range[0]),
-    "the `(` of a call",
-  )
-  expectValue(opening, "(")
-  const closing = expectToken(
-    findStructuralToken(source, args.range[1]),
-    "the `)` of a call",
-  )
-  expectValue(closing, ")")
-  return findTriviaBetween(source, opening.range[1], closing.range[0]).length >
-    0
-    ? [opening.range[0], closing.range[1]]
-    : null
 }

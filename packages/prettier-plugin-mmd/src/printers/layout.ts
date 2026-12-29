@@ -28,6 +28,7 @@ import {
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
+import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
@@ -270,17 +271,21 @@ export function alignBlockOpeningLine(
 }
 
 /**
- * Some grammars require a non-LF whitespace run to start before a retained LF.
- * Keep each first gap-line tail, including complete trivia, while later lines
- * use ordinary continuation columns (diagrams/requirement.md, Whitespace;
- * docs/xychart.md, Multi-line statements). `keepsBreak` says, for the gap from
- * `from` to `to`, whether its line break stays: a layout that joins the other
- * line breaks leaves the atoms before them whole.
+ * Keeps each first gap-line tail, including complete trivia, with the atom
+ * before a line break that stays, so that the tail is printed as written up to
+ * its last spaces and tabs, which are printed as `space` (diagrams/
+ * requirement.md, Whitespace; docs/class.md, docs/requirement.md, and
+ * docs/xychart.md, Multi-line statements). Later lines use ordinary
+ * continuation columns. `keepsBreak` says, for the gap from `from` to `to`,
+ * whether its line break stays: a layout that joins the other line breaks
+ * leaves the atoms before them whole. Where `space` is undefined, the tail is
+ * kept whole, as a grammar that reads the run needs.
  */
 export function keepFirstGapLineTails(
   source: Source,
   atoms: readonly Atom[],
   keepsBreak: (from: number, to: number) => boolean = () => true,
+  space?: "" | " ",
 ): Atom[] {
   return atoms.map((atom, index) => {
     const next = atoms[index + 1]
@@ -288,7 +293,15 @@ export function keepFirstGapLineTails(
     for (let end = atom.end; end < next.start;) {
       const part = readGapElement(source, end)
       if (part.element.kind === "lineTerminator") {
-        return keepsBreak(atom.end, next.start) ? { ...atom, end } : atom
+        if (!keepsBreak(atom.end, next.start)) return atom
+        let from = end
+        while (from > atom.end && isSpaceOrTab(source.text[from - 1])) from--
+        const tailed = [{ ...atom, end }]
+        if (space !== undefined && from < end)
+          replaceInAtoms(source, tailed, [
+            { range: [from, end], replacement: space },
+          ])
+        return tailed[0]
       }
       end = part.end
     }
@@ -439,13 +452,11 @@ export type DescriptionBlockStatement = Node & {
 }
 
 export interface DescriptionBlockOptions {
-  /** Raw block text participates in membership or physical column rules. */
-  readonly preservesBodyColumns?: boolean
   /**
-   * With `preservesBodyColumns`, the first line of text keeps its column too:
-   * box reading, where an indented plain line is an error.
+   * The lines of text keep their columns: the box reading of treeview, where
+   * an indented plain line is an error.
    */
-  readonly keepsFirstLineColumn?: boolean
+  readonly keepsColumns?: boolean
   readonly keepsTrailingTrivia?: boolean
   /** Common converters trim literal edges even when the AST owns them. */
   readonly trimValueEdges?: boolean
@@ -458,9 +469,7 @@ export interface DescriptionBlockOptions {
 /**
  * The layout of an `accDescr { ... }` statement: its text stands one level
  * inside the statement and its `}` stands at the statement's level (the
- * rules document of the diagram type, Accessibility statements). Callers set
- * `preservesBodyColumns` where raw text also controls membership or box reading.
- * A closed block
+ * rules document of the diagram type, Accessibility statements). A closed block
  * without text prints `{}` unless trivia requires its existing layout. The
  * text is a value of `valueTypes`. The block is closed unless the statement
  * says that it is not, as in an XY chart, where a block that is not closed
@@ -551,13 +560,7 @@ export function layoutDescriptionBlock(
       lineBreaks: "kept",
     }
   }
-  return formatDescriptionBlock(
-    source,
-    block,
-    layout,
-    options.preservesBodyColumns,
-    options.keepsFirstLineColumn,
-  )
+  return formatDescriptionBlock(source, block, layout, options.keepsColumns)
 }
 
 /**
@@ -843,17 +846,16 @@ function holdsSemicolonsOfTextOnly(
 /**
  * Format the text of an `accDescr { ... }` block: align its lines (see
  * `indentDescriptionLines`) and pad its text on one line (see
- * `padOneLineDescription`). Callers whose Db also stores the raw description
- * as a member keep the original body columns instead
- * (`preservesBodyColumns`; docs/flowchart.md, Multi-line values), and pad the
- * text on one line all the same: there are no columns to keep in it.
+ * `padOneLineDescription`). The box reading of treeview keeps the columns of
+ * the lines of text instead (`keepsColumns`; docs/treeview.md, Description
+ * blocks), and pads the text on one line all the same: there are no columns to
+ * keep in it.
  */
 export function formatDescriptionBlock(
   source: Source,
   block: AccDescrBlock,
   layout: AtomLayout,
-  preservesBodyColumns = false,
-  keepsFirstLineColumn = false,
+  keepsColumns = false,
 ): AtomLayout {
   const described = padOneLineDescription(
     source,
@@ -868,10 +870,9 @@ export function formatDescriptionBlock(
           source,
           block,
           joinBlockOpening(source, block, layout),
-          preservesBodyColumns,
-          keepsFirstLineColumn,
+          keepsColumns,
         ),
-        preservesBodyColumns,
+        keepsColumns,
       ),
     ),
   )
@@ -933,9 +934,9 @@ function spaceBeforeLineEndDirectives(
   source: Source,
   block: AccDescrBlock,
   layout: AtomLayout,
-  preservesBodyColumns: boolean,
+  keepsColumns: boolean,
 ): AtomLayout {
-  if (preservesBodyColumns) return layout
+  if (keepsColumns) return layout
   const keyword = expectToken(
     findTokenStartingAt(source, block.range[0]),
     "the description keyword",
@@ -971,6 +972,8 @@ function spaceBeforeLineEndDirectives(
       from === offset ||
       // Indentation is set by the alignment of the lines.
       source.text[from - 1] === "\n" ||
+      // A text that stays as written keeps these blanks.
+      holdsKeptMemberText(source, from, offset) ||
       source.text.slice(from, offset) === " " ||
       !endsLineWithDirectives(source, offset, bodyEnd) ||
       // As where blanks end a line (`endWithoutSpacesAndTabs`).
@@ -1115,21 +1118,15 @@ function dropOpeningLineWhitespace(
  * line, and none stands at the start or at the end of the block
  * (docs/printed-form.md, Lines inside a block).
  *
- * `keepsTextColumns` keeps the lines of text after the first as written, with
- * their columns and their empty lines, which the Db holds: the lines of a
- * description block inside a `subgraph` or a `flow` (docs/printed-form.md,
- * Lines inside a block). The first line of text, the comment lines, and the
- * directive lines before the first line of text and after the last one are no
- * part of the node, and are aligned. `keepsFirstLineColumn` keeps the first line
- * of text as written too, where an indented plain line is an error: the box
- * reading of treeview (docs/treeview.md, Description blocks).
+ * `keepsColumns` keeps each line of text at its column, where an indented plain
+ * line is an error: the box reading of treeview (docs/treeview.md, Description
+ * blocks). Its comment lines and directive lines are aligned all the same.
  */
 export function indentDescriptionLines(
   source: Source,
   block: AccDescrBlock,
   layout: AtomLayout,
-  keepsTextColumns = false,
-  keepsFirstLineColumn = false,
+  keepsColumns = false,
 ): AtomLayout {
   const keyword = expectToken(
     findTokenStartingAt(source, block.range[0]),
@@ -1159,7 +1156,6 @@ export function indentDescriptionLines(
   }
   // The lines that keep their columns, by the start of their atom.
   const writtenColumns = new Map<number, string>()
-  let textSeen = textOnOpeningLine
   let atBodyStart = !textOnOpeningLine
   for (const atom of layout.atoms) {
     if (atom.end <= opening.range[1] || atom.start >= bodyEnd) {
@@ -1183,6 +1179,8 @@ export function indentDescriptionLines(
       offset++
     ) {
       if (source.text[offset] !== "\n") continue
+      // The lines of a text that stays as written are one stretch.
+      if (holdsKeptMemberText(source, offset, offset + 1)) continue
       if (
         trivia.some(
           (item) => item.range[0] <= offset && offset < item.range[1],
@@ -1191,10 +1189,7 @@ export function indentDescriptionLines(
       )
         continue
       if (start < offset) {
-        const end =
-          keepsTextColumns && !keepsFirstLineColumn
-            ? endOfKeptLine(source, trivia, start, offset, bodyEnd)
-            : endWithoutSpacesAndTabs(source, trivia, start, offset)
+        const end = endWithoutSpacesAndTabs(source, trivia, start, offset)
         if (start < end) atoms.push({ start, end })
       }
       start = offset + 1
@@ -1204,38 +1199,14 @@ export function indentDescriptionLines(
       )
         start++
       if (start < atom.end && source.text[start] !== "\n") {
-        const lineEnd = endOfLine(source, trivia, start, atom.end, bodyEnd)
-        const items = findTriviaOfLine(source, start, lineEnd)
         // In the box reading a comment line or a directive line is no line of
-        // text, wherever it stands.
-        const aligned =
-          !keepsTextColumns ||
-          (items !== null
-            ? keepsFirstLineColumn ||
-              items.some((item) => item.type === "Comment") ||
-              !textSeen ||
-              !holdsTextBetween(source, lineEnd, bodyEnd)
-            : !textSeen && !keepsFirstLineColumn)
-        if (items === null) textSeen = true
-        // Box reading keeps the column of each of these lines, and nothing
-        // else: the empty lines and the ends of the lines are printed as in
-        // any block.
-        if (!aligned && keepsFirstLineColumn)
+        // text, wherever it stands: the empty lines and the ends of the lines
+        // are printed as in any block, and only the column is kept.
+        const lineEnd = endOfLine(source, trivia, start, atom.end, bodyEnd)
+        if (keepsColumns && findTriviaOfLine(source, start, lineEnd) === null)
           writtenColumns.set(start, source.text.slice(offset + 1, start))
-        if (!aligned && !keepsFirstLineColumn) {
-          // The line keeps its column and the empty lines before it: it
-          // stays in the text that the line before it ends.
-          atoms[atoms.length - 1] = {
-            ...atoms[atoms.length - 1],
-            end: endOfKeptLine(source, trivia, start, lineEnd, bodyEnd),
-          }
-          start = lineEnd
-          offset = lineEnd - 1
-          continue
-        }
         keptBreaksBefore.add(start)
-        if (!keepsTextColumns || keepsFirstLineColumn || atBodyStart)
-          blankLineLimits.set(start, { first: atBodyStart ? 0 : 1, last: 1 })
+        blankLineLimits.set(start, { first: atBodyStart ? 0 : 1, last: 1 })
         atBodyStart = false
       }
       offset = start - 1
@@ -1321,23 +1292,6 @@ function endWithoutSpacesAndTabs(
   )
     trimmed--
   return trimmed
-}
-
-/**
- * The end of a line that keeps its column: as written, except that no spaces or
- * tabs are printed after the last text of the block (docs/compatibility.md,
- * Whitespace at the end of a line of a description block).
- */
-function endOfKeptLine(
-  source: Source,
-  trivia: readonly { range: Range }[],
-  start: number,
-  end: number,
-  bodyEnd: number,
-): number {
-  return holdsTextBetween(source, end, bodyEnd)
-    ? end
-    : endWithoutSpacesAndTabs(source, trivia, start, end)
 }
 
 /** Whether a comment or a directive covers the character before `end`. */
@@ -1426,9 +1380,8 @@ function holdsTextOnOpeningLine(source: Source, openingEnd: number): boolean {
  * The retained stretch of an `accDescr { ... }` block: from the `{` to the
  * end of its text and following trivia when text starts on a later line.
  * Initially retain the complete interior, including margins and comment lines.
- * `indentDescriptionLines` then aligns safe lines; container descriptions keep
- * the raw columns that also supply membership (docs/flowchart.md, Multi-line
- * values). The whitespace after `{` is read with `{`, so text on
+ * `indentDescriptionLines` then aligns safe lines (docs/flowchart.md,
+ * Multi-line values). The whitespace after `{` is read with `{`, so text on
  * the line of the `{` is spaced as any other token. `valueRange` supplies the
  * printed bounds when a Literal's AST range includes exterior whitespace.
  * `keepsTrailingTrivia` also keeps trivia lines after an opener-line value,
@@ -1748,7 +1701,8 @@ function findUncoveredText(
  * (docs/architecture.md, Label content). A text of only whitespace, one that
  * holds a comment or a directive, and one with no such space stay as written.
  * `keepsLeading` keeps the whitespace after the `[`, for a text that would be
- * read otherwise without it.
+ * read otherwise without it. `dropsBesideTrivia` drops it also where the text
+ * holds a comment or a directive and more than those.
  * The whitespace is dropped wherever an atom holds it, also inside a protected
  * `;` prefix (see `protectSemicolonPrefixes` and `dropPaddings`).
  */
@@ -1756,14 +1710,23 @@ export function trimBracketedText(
   source: Source,
   atoms: Atom[],
   range: Range,
-  { keepsLeading = false }: { readonly keepsLeading?: boolean } = {},
+  {
+    keepsLeading = false,
+    dropsBesideTrivia = false,
+  }: {
+    readonly keepsLeading?: boolean
+    readonly dropsBesideTrivia?: boolean
+  } = {},
 ): void {
   let from = range[0] + 1
   let to = range[1] - 1
   while (from < to && isBracketPadding(source.text[from])) from++
   while (to > from && isBracketPadding(source.text[to - 1])) to--
-  if (from === to || findTriviaBetween(source, range[0], range[1]).length > 0)
-    return
+  if (from === to) return
+  if (findTriviaBetween(source, range[0], range[1]).length > 0) {
+    if (!dropsBesideTrivia) return
+    if ([...textRead(source, from, to)].every(isWhitespace)) return
+  }
   const trailing: Range = [to, range[1] - 1]
   dropPaddings(
     source,
@@ -1828,10 +1791,15 @@ export function replaceInAtoms(
 ): void {
   const byAtom = new Map<number, TextEdit[]>()
   for (const edit of edits) {
-    const index = atoms.findIndex(
-      (atom) => atom.start <= edit.range[0] && edit.range[1] <= atom.end,
+    // The atoms are in source order and do not overlap.
+    const index = findFirstIndex(atoms, (atom) => atom.end >= edit.range[1])
+    const found = atoms.at(index)
+    if (
+      found === undefined ||
+      found.start > edit.range[0] ||
+      found.doc !== undefined
     )
-    if (index === -1 || atoms[index].doc !== undefined) continue
+      continue
     if (edit.replacement === source.text.slice(...edit.range)) continue
     const list = byAtom.get(index) ?? []
     list.push(edit)

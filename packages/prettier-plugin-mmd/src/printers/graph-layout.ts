@@ -1,5 +1,6 @@
 import type {
   AgentflowClickCallbackStatement,
+  AgentflowClickUrlStatement,
   AgentflowDiagram,
   AgentflowLabel,
   Node,
@@ -7,6 +8,7 @@ import type {
   AgentflowLink,
   AgentflowShape,
   FlowchartClickCallbackStatement,
+  FlowchartClickUrlStatement,
   FlowchartDiagram,
   FlowchartLabel,
   FlowchartLink,
@@ -20,7 +22,6 @@ import type { StyleListUse } from "./statement-rules.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
-  collectValueNodes,
   expectToken,
   expectValue,
   keptAsWritten,
@@ -37,6 +38,10 @@ import {
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import {
+  findCallParentheses,
+  readCallArguments,
+  type CallArguments,
+  type CallParentheses,
   accessibilityRules,
   endOfJoinedStyle,
   hasBlankStrokeValue,
@@ -61,17 +66,52 @@ type GraphLink = AgentflowLink | FlowchartLink
 type GraphShape = AgentflowShape | FlowchartShape
 type GraphCallbackStatement =
   AgentflowClickCallbackStatement | FlowchartClickCallbackStatement
+type GraphClickStatement =
+  | GraphCallbackStatement
+  | AgentflowClickUrlStatement
+  | FlowchartClickUrlStatement
+
+/**
+ * Starts the lines of a click statement after its ids at the first column,
+ * where a line break stays there, as after a comment line: mermaid.js rejects
+ * whitespace at the start of such a line, as `cb` indented after `click A` and
+ * a comment line. The lines after `call` can be indented (docs/flowchart.md,
+ * Multi-line statements).
+ */
+export function startClickLinesAtFirstColumn(
+  source: Source,
+  statement: GraphClickStatement,
+  atoms: Atom[],
+): void {
+  const idsEnd =
+    statement.ids.findLast((id) => id !== null)?.range[1] ?? statement.range[0]
+  let callbackAfterCall = Infinity
+  if ("callback" in statement) {
+    const { range } = statement.callback
+    const before = findStructuralTokenEndingBefore(source, range[0])!
+    if (before.value === "call" && before.range[0] >= idsEnd) {
+      callbackAfterCall = range[0]
+    }
+  }
+  for (const [index, atom] of atoms.entries()) {
+    if (atom.start >= idsEnd && atom.start < callbackAfterCall) {
+      atoms[index] = { ...atom, writtenIndentation: "" }
+    }
+  }
+}
 
 /** Adds the rules of a shape. */
 export function addShapeRules(
   source: Source,
   shape: GraphShape,
   rules: Map<number, GapRule>,
+  closers: Set<number>,
 ): void {
   const closing = expectToken(
     findStructuralToken(source, shape.label.range[1]),
     "the closing bracket of a shape",
   )
+  closers.add(closing.range[0])
   if (shape.label.kind !== "text") {
     // The closing bracket touches the closing quote: mermaid.js reads the
     // whitespace after the quote as nothing (docs/flowchart.md, Label inner
@@ -96,11 +136,13 @@ export function addHeadingTitleRules(
   source: Source,
   title: GraphLabel,
   rules: Map<number, GapRule>,
+  closers: Set<number>,
 ): void {
   const closing = expectToken(
     findStructuralToken(source, title.range[1]),
     "the `]` after the title of a heading",
   )
+  closers.add(closing.range[0])
   const edge = title.kind === "text" ? labelEdgeRule(source, title) : "none"
   rules.set(title.range[0], labelStartRule(source, title, edge))
   rules.set(closing.range[0], edge)
@@ -111,6 +153,7 @@ export function addLinkRules(
   source: Source,
   link: GraphLink,
   rules: Map<number, GapRule>,
+  closers: Set<number>,
 ): void {
   rules.set(link.range[0], "space")
   rules.set(
@@ -148,6 +191,7 @@ export function addLinkRules(
     "the second `|` of a link label",
   )
   expectValue(closing, "|")
+  closers.add(closing.range[0])
   if (link.label.kind !== "text") {
     // The closing `|` touches the closing quote, as the closing bracket of a
     // shape does (docs/flowchart.md, Label inner whitespace).
@@ -585,6 +629,38 @@ export function layoutGraphAccessibility(
 }
 
 /**
+ * The rules beside the `:` of an accessibility line that trivia keeps from the
+ * compact layout: the same as in every other diagram type. Where the graph line
+ * exceptions keep the line, only the one space before the text applies, and the
+ * `:` of a later line that is joined touches the keyword (docs/compatibility.md,
+ * A description block on one line).
+ */
+export function addGraphColonRules(
+  source: Source,
+  statement: AgentflowStatement | FlowchartStatement,
+  end: number,
+  kept: KeptLines,
+  rules: Map<number, GapRule>,
+): void {
+  switch (statement.type) {
+    case "AgentflowAccTitleStatement":
+    case "AgentflowAccDescrStatement":
+    case "FlowchartAccTitleStatement":
+    case "FlowchartAccDescrStatement":
+      if (!keepsGraphLines(source, statement.range[0], end, kept)) {
+        accessibilityRules(source, statement, rules)
+      } else {
+        if (statement.value !== null)
+          rules.set(statement.value.range[0], "space")
+        addJoinedColonRule(source, statement, rules)
+      }
+      break
+    default:
+      break
+  }
+}
+
+/**
  * The atoms of an accessibility line statement before which the line feed after
  * directives at the end of a line is joined, as the line break is without the
  * directives (see `findLineFeedAfterDirective`). Empty for any other
@@ -619,6 +695,25 @@ export function findGraphAccessibilityJoins(
       joins.add(next)
   }
   return joins
+}
+
+/**
+ * Adds the rule of the colon of an accessibility line where a line break stands
+ * before it and a comment or a directive declines the compact form: the joined
+ * line has no whitespace before the key colon (docs/printed-form.md, rule 1).
+ */
+function addJoinedColonRule(
+  source: Source,
+  statement: { readonly range: Range },
+  rules: Map<number, GapRule>,
+): void {
+  const keyword = findStructuralToken(source, statement.range[0])!
+  const colon = findStructuralToken(source, keyword.range[1])!
+  if (
+    source.text.slice(keyword.range[1], colon.range[0]).includes("\n") &&
+    findTriviaBetween(source, keyword.range[1], colon.range[0]).length === 0
+  )
+    rules.set(colon.range[0], "none")
 }
 
 /** Compact colon spacing follows the shared dispatch and graph exceptions. */
@@ -717,86 +812,53 @@ function keepsGraphLines(
   )
 }
 
-/**
- * Whether a line feed of a click statement stands outside its values and
- * outside `stretches`: between its parts, or in a comment or a directive that
- * stands between them. A line feed inside a string, or inside the parentheses
- * of a call with arguments, is part of that value, which is printed as
- * written, and moves no line of the statement.
- */
-export function breaksBetweenParts(
-  source: Source,
-  statement: Node,
-  valueTypes: ReadonlySet<Node["type"]>,
-  stretches: readonly Atom[],
-): boolean {
-  const values = collectValueNodes(statement, valueTypes)
-  for (
-    let offset = source.text.indexOf("\n", statement.range[0]);
-    offset !== -1 && offset < statement.range[1];
-    offset = source.text.indexOf("\n", offset + 1)
-  ) {
-    if (
-      !values.some(
-        (value) => value.range[0] <= offset && offset < value.range[1],
-      ) &&
-      !stretches.some(
-        (stretch) => stretch.start <= offset && offset < stretch.end,
-      )
-    )
-      return true
-  }
-  return false
-}
-
-/**
- * The parentheses after the name of `call`, if any: the `(` after the
- * callback and the `)` after its arguments.
- */
+/** The parentheses after the callback of a click statement, if any. */
 function findCallbackParentheses(
   source: Source,
   statement: GraphCallbackStatement,
-): { readonly opening: Token; readonly closing: Token } | null {
-  const opening = findStructuralToken(source, statement.callback.range[1])
-  if (opening?.value !== "(" || opening.range[0] >= statement.range[1]) {
-    return null
-  }
-  const closing = expectToken(
-    findStructuralToken(
-      source,
-      statement.arguments?.range[1] ?? opening.range[1],
-    ),
-    "the `)` of callback arguments",
+): CallParentheses | null {
+  return findCallParentheses(
+    source,
+    statement.callback.range[1],
+    statement.arguments,
+    statement.range[1],
   )
-  expectValue(closing, ")")
-  return { opening, closing }
 }
 
-/**
- * The parentheses of a call with arguments, from the `(` to the `)`, or null
- * where there are none or they are blank.
- */
-export function findCallArgumentsParentheses(
+/** The arguments of the call of a click statement, or null without any. */
+export function readCallbackArguments(
   source: Source,
   statement: GraphCallbackStatement,
-): Range | null {
+): CallArguments | null {
   const parentheses = findCallbackParentheses(source, statement)
-  if (parentheses === null || statement.arguments === null) return null
-  return [parentheses.opening.range[0], parentheses.closing.range[1]]
+  return parentheses === null || statement.arguments === null
+    ? null
+    : readCallArguments(source, parentheses, statement.arguments)
 }
 
 /**
- * Adds the rule of blank parentheses, `f( )`: the `)` touches the `(`, since
- * mermaid.js reads `f( )` and `f()` the same (docs/flowchart.md, Click
- * statements). Returns the parentheses where they are blank, null otherwise.
+ * Adds the rule of blank parentheses after the callback, `f( )`, also where a
+ * second `call` holds the arguments: the `)` touches the `(`, since mermaid.js
+ * reads `f( )` and `f()` the same (docs/flowchart.md, Click statements).
+ * Returns those parentheses where they are blank, null otherwise.
  */
 export function addBlankCallbackRule(
   source: Source,
   statement: GraphCallbackStatement,
   rules: Map<number, GapRule>,
-): { readonly opening: Token; readonly closing: Token } | null {
+): CallParentheses | null {
   const parentheses = findCallbackParentheses(source, statement)
-  if (parentheses === null || statement.arguments !== null) return null
-  rules.set(parentheses.closing.range[0], "none")
-  return parentheses
+  if (parentheses === null) return null
+  let blank = parentheses
+  if (statement.arguments !== null) {
+    const opening = findStructuralToken(source, statement.callback.range[1])!
+    if (opening.range[0] === parentheses.opening.range[0]) return null
+    const closing = expectToken(
+      findStructuralToken(source, opening.range[1]),
+      "the `)` after a callback",
+    )
+    blank = { opening, closing }
+  }
+  rules.set(blank.closing.range[0], "none")
+  return blank
 }

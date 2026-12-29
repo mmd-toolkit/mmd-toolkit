@@ -121,7 +121,8 @@ Prettier はブロックの先頭に空行を残さないので、
 [corpus fixture: gitgraph/header-hidden-before-colon]
 [fixture: gitgraph/header/header-yaml-read-as-text-colon-on-its-own-line]
 
-隠れた形の隙間と保護された見出し・本文の境界は保持します。
+隠れた形の隙間と、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が残す行の境界は保持します。
 そのような形がヘッダーの行に残す最初の文に、除くコロンが接していたときは、
 `gitGraph` の後ろに空白を 1 つ置きます。
 詳しくは [ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン)
@@ -208,8 +209,8 @@ flowchart と [ER 図](./er.ja.md#1-行に-1-文) と同じく、それぞれの
 gitgraph に区切りのセミコロンはありません。
 不正な隣接文やブロック後のセミコロンはコーパスで拒否を検査し、修復しません。
 
-ヘッダーの行に書かれた文は、文字列の中の `;` のように、
-その行に `;` があるときは、その行に残ります（詳しくは、
+ヘッダーの行に `;` があることだけでは、文はその行に残りません。
+文字列の中の `;` も同じです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -417,8 +418,8 @@ gitGraph
 ### Quotes
 
 `StringLiteral` は完全な原文の範囲で印字し、エスケープを変えません。
-`'` で囲まれた文字列は、内容に `'`、`"`、バックスラッシュ、改行、
-バッククォート、`&`、`#`、`<` がない限り、`"` で囲んで印字します。
+`'` で囲まれた文字列は、内容に `'`、`"`、改行、バッククォート、`&`、`#`、
+`<` がない限り、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
 足す `"` を mermaid.js が HTML の属性の一部として読むときも、
@@ -1250,6 +1251,9 @@ gitGraph
 yaml-ブロックの `GitgraphIgnoredText` は、
 見出し・オプション・名前・`textAfter`・本文の所有位置に、
 内部の共通注釈類を含む完全な原文の範囲で保持します。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 範囲外の消費 LF は残し、閉じの余白は、
 文に必要なときに残します（詳しくは
 [隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
@@ -1432,14 +1436,15 @@ gitGraph
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 
-保護された見出しと最初の文を分けません。
+ヘッダーと最初の文の間で改行すると、行の規則が無視する `;` が変わる場合は、
+2 つを 1 行に残します。
 style・classDef の走査、コロンとハッシュ記号の空白、大小文字、反復、
 ディレクティブが再結合する条件を満たす語と LS/PS の境界を残します。
 選ばれたセミコロンの削除は別の選択を起こして描画を変えます。
 単位の途中での分断は拒否します。
 
 [fixture: gitgraph/semicolons/native-commit-value]
-[fixture: gitgraph/semicolons/semicolon-header-protect]
+[fixture: gitgraph/semicolons/semicolon-header-moved]
 [corpus fixture: gitgraph/style-both-words]
 [corpus fixture: gitgraph/style-colon-space]
 [corpus fixture: gitgraph/style-tag-three-semicolons]
@@ -1451,10 +1456,11 @@ style・classDef の走査、コロンとハッシュ記号の空白、大小文
 入力（エスケープ表記）: `"gitGraph title style:#a;b\n"`
 
 出力
-([semicolons/semicolon-header-protect-output.mmd](../tests/fixtures/gitgraph/semicolons/semicolon-header-protect-output.mmd)):
+([semicolons/semicolon-header-moved-output.mmd](../tests/fixtures/gitgraph/semicolons/semicolon-header-moved-output.mmd)):
 
 ```mmd
-gitGraph title style:#a;b
+gitGraph
+  title style:#a;b
 ```
 
 ### Trailing whitespace

@@ -15,7 +15,7 @@ since: v0.1.0
 
 <!-- end auto-generated rule notice -->
 
-`curve sales{1, 2, 3}` のように値だけで書いた曲線は、それを順に軸に与える。
+`curve sales {1, 2, 3}` のように値だけで書いた曲線は、それを順に軸に与える。
 曲線の値が図の軸より多いか少ないと、mermaid.js はエラーなしに受理し、
 曲線をまったく描かず、凡例の項目だけが残る。
 
@@ -37,7 +37,7 @@ since: v0.1.0
 %% eslint @mmd-toolkit/radar-no-mismatched-entry-count: error
 radar-beta
   axis A, B, C
-  curve sales{1, 2}
+  curve sales {1, 2}
 ```
 
 この規則に**従う**コードの例:
@@ -46,7 +46,7 @@ radar-beta
 %% eslint @mmd-toolkit/radar-no-mismatched-entry-count: error
 radar-beta
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
 ```
 
 ## オプション

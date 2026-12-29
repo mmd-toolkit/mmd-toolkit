@@ -21,6 +21,15 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [シーケンス図](./sequence.ja.md#1-行に-1-文)と
 [ER 図](./er.ja.md#1-行に-1-文)も、見出しの行に書かれた文を移すためです。
 指定前の隠れた形と消費される改行は保持します。
+ただし、ほかのテキストの後で行を終えるディレクティブの、
+`showData` の直前の改行は、
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+のとおり詰めます。
+`pie %%{}%%`、改行、`showData` は `pie %%{}%% showData` と印字します。
+隠れたブロックの開きの `---` の前と、閉じの `---` の後の改行は残します。
+Prettier がフロントマターの `---` の行を印字するのと同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+その記号を単独の行に置くためです。
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent]
 [fixture: pie/header/flag-hidden-yaml]
@@ -31,6 +40,8 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [fixture: pie/header/header-hidden-without-flag]
 [fixture: pie/header/header-two-hidden-forms]
 [fixture: pie/header/header-spare-visible-lf]
+[fixture: pie/header/flag-line-break-after-directive-joined]
+[fixture: pie/header/flag-after-yaml-on-its-own-line]
 
 見出しの行の `showData` より前に、
 mermaid.js 10.9.8 がコメントとして読むディレクティブがあるときは、
@@ -108,8 +119,8 @@ accDescr: direction TB
 pie のセミコロンは文の区切りではなく、ラベルや共通値の文字です。
 不正に並ぶ文は修復せず、コーパスの失敗経路で扱います。
 
-ヘッダーの行に書かれた文は、文字列の中の `;` のように、
-その行に `;` があるときは、その行に残ります（詳しくは、
+ヘッダーの行に `;` があることだけでは、文はその行に残りません。
+文字列の中の `;` も同じです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -174,8 +185,8 @@ pie
 を参照）。
 エスケープは復号せず、空・空白だけのラベル、
 実体参照・HTML・隠れた形に見えるパーセントの文字列を残します。
-`'` で囲まれた文字列は、内容に `'`、`"`、バックスラッシュ、改行、U+2028、
-U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` で囲んで印字します。
+`'` で囲まれた文字列は、内容に `'`、`"`、改行、U+2028、U+2029、バッククォート、
+`&`、`#`、`<` がある場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 `singleQuote` は読みません。
 足す `"` を mermaid.js が HTML の属性の一部として読むときも、
@@ -1016,6 +1027,9 @@ pie
 YAML ブロックの `PieIgnoredText` は、
 ヘッダー・本文・区分の隙間・`textAfter` の元の位置で、
 注釈類を除いた値ではなく範囲全体を保ちます。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 隠れた形式を元の位置で保持する規則は、
 仕様の字句規則にこれらの形式を持つ図種に共通です。
 pie はこれを適用する最初の印字処理です。
@@ -1054,7 +1068,8 @@ pie の隠れた規則はノード外の直後の LF を消費し、
 本文の先頭・途中の単独の形、字下げされた形、ヘッダー・`showData` の後、
 EOF の形でも、閉じの空白を除きます。
 隠れた YAML と隠れたディレクティブに同じ境界の規則を適用します。
-形の間と、同じ行の次の文の前の空白は保ちます。
+形の間や、形とその行に続く文かコメントとの間の、空白とタブの連なりは、
+その行で形より前に行末の決まりが無視する `;` がないとき、空白 1 つにします。
 
 [fixture: pie/hidden-yaml/yaml-section-gaps]
 [fixture: pie/hidden-yaml/yaml-body]
@@ -1293,7 +1308,8 @@ pie
 [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]
 [fixture: directives-and-semicolons/protected-description-tab]
 
-保護したヘッダーと本文を分割しません。
+ヘッダーと最初の文の間で改行すると、行の規則が無視する `;` が変わる場合は、
+2 つを 1 行に残します。
 全セミコロン、style/classDef の両段階、
 大小文字とコロン-ハッシュ記号の空白の区別、Unicode の区間境界、
 ディレクティブが再結合する条件を満たす語、コメント内のセミコロンを残します。
@@ -1313,7 +1329,7 @@ pie
 [fixture: pie/directives-and-semicolons/selected-common]
 [fixture: pie/directives-and-semicolons/selected-two-passes]
 [fixture: pie/directives-and-semicolons/selected-nontriggers]
-[fixture: pie/directives-and-semicolons/selected-header-group]
+[fixture: pie/directives-and-semicolons/selected-header-statement-moved]
 [fixture: pie/directives-and-semicolons/selected-comment-tail]
 [test: pie/directives-and-semicolons/selected-ls-segments]
 [fixture: pie/directives-and-semicolons/global-joined-trigger]
@@ -1327,10 +1343,11 @@ pie
 入力（エスケープ表記）: `"pie title style:#a;b"`
 
 出力
-([directives-and-semicolons/selected-header-group-output.mmd](../tests/fixtures/pie/directives-and-semicolons/selected-header-group-output.mmd)):
+([directives-and-semicolons/selected-header-statement-moved-output.mmd](../tests/fixtures/pie/directives-and-semicolons/selected-header-statement-moved-output.mmd)):
 
 ```mmd
-pie title style:#a;b
+pie
+  title style:#a;b
 ```
 
 ### Blank lines

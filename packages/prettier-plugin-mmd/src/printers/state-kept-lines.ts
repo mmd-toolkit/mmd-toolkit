@@ -170,18 +170,19 @@ export function findStatePercentDirectionLines(
  * (docs/state.md, Line separators). A U+2028 or U+2029 before a comment line
  * that nothing but comments, directives, and whitespace follow is left out,
  * and the comment line stands on a line of its own (see
- * `findSeparatorsBeforeLastComments`). One between the text and the `}` of an
- * `accDescr` block that is alone on its line is left out with that whitespace,
- * which is no part of the description.
+ * `findSeparatorsBeforeLastComments`).
  */
 function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
-  const leftOutInteriors: Range[] = []
+  // The stretches of description blocks whose separators keep no line.
+  const descriptionStretches: Range[] = []
   const classDefLines = new Set<number>()
   const styleLines = new Map<number, StateStyleStatement>()
-  // Empty descriptions have no text whose reading a separator can change.
-  // Keep other separators on the same line protected (docs/state.md,
-  // Line separators and Multi-line values).
+  // A description with a text is printed as in the other diagram types,
+  // whose layout decides what a separator in its block is printed as. Empty
+  // descriptions have no text whose reading a separator can change. Keep other
+  // separators on the same line protected (docs/state.md, Line separators and
+  // Multi-line values).
   walk(source.root.body, (node) => {
     if (node.type === "StateClassDefStatement")
       classDefLines.add(lineStartOf(source, node.range[0]))
@@ -194,14 +195,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     }
     if (node.type !== "StateAccDescrBlockStatement" || !node.closed) return
     if (node.value !== null) {
-      const [start, end] = node.range
-      if (
-        !source.text.slice(start, end).includes("\n") &&
-        source.text.slice(lineStartOf(source, start), start).trim() === "" &&
-        source.text.slice(end, lineEndOf(source, end)).trim() === "" &&
-        source.text.slice(node.value.range[1], end - 1).trim() === ""
-      )
-        leftOutInteriors.push([node.value.range[1], end - 1])
+      descriptionStretches.push(node.range)
       return
     }
     const compact = layoutCompactEmptyDescriptionBlock(
@@ -212,7 +206,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     const opening = compact?.atoms.at(-2)
     const closing = compact?.atoms.at(-1)
     if (opening !== undefined && closing !== undefined)
-      leftOutInteriors.push([opening.end, closing.start])
+      descriptionStretches.push([opening.end, closing.start])
   })
   const leftOut = findSeparatorsBeforeLastComments(source)
   for (let offset = 0; offset < source.text.length; offset++) {
@@ -220,7 +214,9 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     if (
       (character === "\u2028" || character === "\u2029") &&
       !leftOut.some(([start, end]) => start <= offset && offset < end) &&
-      !leftOutInteriors.some(([start, end]) => start <= offset && offset < end)
+      !descriptionStretches.some(
+        ([start, end]) => start <= offset && offset < end,
+      )
     ) {
       const line = lineStartOf(source, offset)
       const gapEnd = separatorGapReadAsSpacesEnd(
@@ -369,7 +365,7 @@ export function printsStyleCommas(
       styles,
       spansKeptBreaks(source, keptBreaks, start, end) &&
         !linesHoldKeptSemicolon(source, start, end),
-      isStyle,
+      isStyle ? holdsSeparatorsBesideColonOnly : undefined,
     ) && !(isStyle && readsStyleAsDescription(source, styles))
   )
 }
