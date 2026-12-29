@@ -526,8 +526,9 @@ task-data/whitespace-then-comment-mark-in-score-kept]
 
 Data of whitespace only that holds a whitespace character that is no space or
 tab, such as a no-break space, U+3000, U+2028, or U+2029, is printed as one
-space, as the same data of spaces is: a reader may see another thing than
-mermaid.js reads there (see
+space after the colon, also where a directive stands between the two, as the
+same data of spaces is: a reader may see another thing than mermaid.js reads
+there (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
 and every version that counts draws the two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -544,6 +545,8 @@ of a journey task] [test: U+00A0 and spaces as the data of a journey task at the
 end of the text] [test: U+00A0 and spaces as the data of a journey task before
 another task] [test: U+00A0 on both sides of a directive as the data of a
 journey task] [test: U+00A0 after a directive as the data of a journey task]
+[test: U+00A0 after a directive that touches the colon as the data of a journey
+task]
 
 A directive between the parts of a task stays where it is (see
 [Directives](#directives)).

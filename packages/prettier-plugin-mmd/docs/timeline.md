@@ -389,7 +389,8 @@ and between two words Prettier prints one space
 colon is still added), and so does every text of a line that is printed as
 written because a `;` decides its end. The whitespace before a directive that a
 U+2028 or a U+2029 cuts is an exception: it is printed as one space there too,
-which mermaid.js draws as it draws the run (see
+which mermaid.js draws as it draws the run, but stays as written in a text that
+a declared `white-space` reaches or that holds a tag (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
 In a period with no event that holds such a directive, the spaces and tabs at
 the end of the line are left out too. The author can line colons up into a
@@ -408,9 +409,10 @@ stand between two lines, and a line that is printed as written counts.
 
 A line with a colon that is lined up is printed as written up to the last such
 colon, after its indentation, but for the whitespace before a directive that a
-U+2028 or a U+2029 cuts. Where it is a later line of a period that stands under
-the period's first colon, the first line of the period is printed as written up
-to that colon too, so that the column is where it was once printed.
+U+2028 or a U+2029 cuts, which is printed as said above. Where it is a later
+line of a period that stands under the period's first colon, the first line of
+the period is printed as written up to that colon too, so that the column is
+where it was once printed.
 
 Where a tab stands before a colon, the editor decides how wide it is, so the
 column of that colon is not known. It is taken as lined up, and so is every
@@ -460,7 +462,9 @@ in a continuation event of a timeline] [test: a run before a cut directive in an
 event of a timeline that another follows] [test: a run before a cut directive in
 a period of a timeline that an event follows] [test: a run before a cut
 directive in a period of a timeline with no event] [test: a run before a cut
-directive on a line of a timeline with a lined-up colon]
+directive on a line of a timeline with a lined-up colon] [test: a run before a
+cut directive in an event of a timeline with a tag] [test: a run before a cut
+directive in an event of a timeline with white-space declared]
 
 [fixture: periods-and-events/event-trailing-directive-blanks-dropped] [fixture:
 periods-and-events/event-two-directives-trailing-blanks-dropped] [fixture:

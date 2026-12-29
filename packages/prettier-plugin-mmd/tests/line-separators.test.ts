@@ -7626,6 +7626,11 @@ const journeyWhitespaceExamples: readonly (readonly [
     "journey\n  A: %%{x}%%\n  B: 5\n",
   ],
   [
+    "U+00A0 after a directive that touches the colon as the data of a journey task",
+    "journey\nA:%%{x}%%\u00a0\nB: 5\n",
+    "journey\n  A: %%{x}%%\n  B: 5\n",
+  ],
+  [
     "U+00A0 as the title of a journey after a comment line",
     "journey\ntitle\n%% c\n\u00a0\n",
     "journey\n  title\n    %% c\n    \u00a0\n",
@@ -58759,6 +58764,16 @@ describe("the run before a cut directive", () => {
       "a run before a cut directive in the name of a section of a journey",
       `journey\nsection T  ${cut}\na: 1: me\n`,
       `journey\n  section T  ${cut}\n    a: 1: me\n`,
+    ],
+    [
+      "a run before a cut directive in an event of a timeline with a tag",
+      `timeline\nA : e<br>  ${cut} : f\n`,
+      `timeline\n  A : e<br>  ${cut} : f\n`,
+    ],
+    [
+      "a run before a cut directive in an event of a timeline with white-space declared",
+      `${preformatted}timeline\nA : e  ${cut} : f\n`,
+      `${preformatted}timeline\n  A : e  ${cut} : f\n`,
     ],
   ])("keeps the run of %s", async (_name, input, output) => {
     await expectKept(input, output)

@@ -404,6 +404,8 @@ Prettier は空白を 1
 ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
 そこでも空白 1 つにします。
 mermaid.js は、連なりと同じに描きます。
+宣言された `white-space` が届くテキストと、タグを含むテキストでは、
+その空白も書かれたままにします。
 詳しくは
 [改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
 を参照してください。
@@ -427,7 +429,8 @@ period の最初の行と続きの行も区別しません。
 
 そろえた `:` がある行は、そういう最後の `:` までを、
 字下げの後ろに書かれたまま印字します。
-ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、空白 1 つにします。
+ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
+上に書いたとおりに印字します。
 それが period の最初の `:` の下に置く後の行なら、period の最初の行も、
 その `:` まで書かれたまま印字します。
 印字した後も、列が同じ所になるようにするためです。
@@ -492,6 +495,8 @@ event の行の最後のディレクティブの後の空白とタブの除去�
 [test: a run before a cut directive in a period of a timeline that an event follows]
 [test: a run before a cut directive in a period of a timeline with no event]
 [test: a run before a cut directive on a line of a timeline with a lined-up colon]
+[test: a run before a cut directive in an event of a timeline with a tag]
+[test: a run before a cut directive in an event of a timeline with white-space declared]
 
 [fixture: periods-and-events/event-trailing-directive-blanks-dropped]
 [fixture: periods-and-events/event-two-directives-trailing-blanks-dropped]

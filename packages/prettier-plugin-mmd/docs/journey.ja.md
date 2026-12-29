@@ -548,7 +548,8 @@ mermaid.js はコロンの後に 1 文字を要求します。
 [fixture: task-data/whitespace-then-comment-mark-in-score-kept]
 
 空白だけのデータが、空白でもタブでもない文字（改行なし空白、U+3000、U+2028、
-U+2029 など）を持つときは、空白 1 つで印字します。
+U+2029 など）を持つときは、コロンの後に空白 1 つを印字します。
+コロンとその文字の間にディレクティブがあるときも同じです。
 空白だけで書いた同じデータと同じ形です。
 そこでは、読み手に見えるものが mermaid.js の読みと違いうるためです。
 詳しくは
@@ -574,6 +575,7 @@ U+2029 など）を持つときは、空白 1 つで印字します。
 [test:
 U+00A0 on both sides of a directive as the data of a journey task] [test:
 U+00A0 after a directive as the data of a journey task]
+[test: U+00A0 after a directive that touches the colon as the data of a journey task]
 
 タスクの部分の間のディレクティブは、
 その位置に残します（[ディレクティブ](#ディレクティブ) を参照）。

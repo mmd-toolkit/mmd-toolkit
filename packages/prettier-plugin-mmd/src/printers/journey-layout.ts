@@ -210,7 +210,6 @@ export function findBlankRemainder(
   const start = statement.range[1]
   let end = start
   while (isDataWhitespace(source.text[end])) end++
-  if (end === start) return null
   // Another whitespace character than a space or a tab, and what stands around
   // it, is read as one space is.
   // The data goes on after the directives of the line.
@@ -221,6 +220,8 @@ export function findBlankRemainder(
     rest = skipBlanksAndDirectives(source, rest + 1)
   }
   const isSpacesAndTabs = [...written].every(isSpaceOrTab)
+  // Spaces and tabs that a directive separates from the colon stay as written.
+  if (end === start && isSpacesAndTabs) return null
   const first = isSpacesAndTabs ? written.slice(0, 1) : " "
   const printed = isSpacesAndTabs
     ? { start, end: start + 1 }
