@@ -1,4 +1,4 @@
-import type { Node, RailroadExpression } from "@mmd-toolkit/ast"
+import type { Node, RailroadExpression, Range } from "@mmd-toolkit/ast"
 import { omittedEbnfColonsOf } from "./kept-lines.ts"
 import { childrenOf } from "./layout.ts"
 import type { Source } from "./source.ts"
@@ -270,16 +270,17 @@ export function findRailroadEdits(
 }
 
 /**
- * The source with the edits applied. Where a mark that is left out stood
+ * The source in the range with the edits applied. Where a mark that is left out stood
  * between two characters that would be read as one, a space keeps them apart.
  * A line that held only marks that are left out goes with them.
  */
 export function applyRailroadEdits(
   source: Source,
   edits: ReadonlyMap<number, RailroadEdit>,
+  [start, end]: Range,
 ): string {
   let text = ""
-  let at = 0
+  let at = start
   let leftOut = false
 
   /** Add the next piece of the text. */
@@ -297,7 +298,7 @@ export function applyRailroadEdits(
     else add(edit.text)
     at = edit.end
   }
-  add(source.text.slice(at))
+  add(source.text.slice(at, end))
   return text
 }
 

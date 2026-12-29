@@ -6,6 +6,7 @@ import type {
   RailroadExpressionMember,
   RailroadIgnoredText,
   RailroadRule,
+  Range,
   Root,
 } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
@@ -49,7 +50,7 @@ import {
 } from "./layout.ts"
 import { createSource, type Source } from "./source.ts"
 import { indentationOf, printAsWritten, withLeading } from "./lines.ts"
-import { gapAfterMark } from "./tag-attributes.ts"
+import { findTags, gapAfterMark } from "./tag-attributes.ts"
 import { collapsedRunsAtom } from "./text-runs.ts"
 import {
   findFirstIndex,
@@ -82,6 +83,15 @@ export const railroadValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
   "RailroadNumericValue",
 ])
 
+/** The statements that share their lines, and the text of those lines. */
+interface RailroadLineGroup {
+  readonly statements: readonly RailroadBodyItem[]
+  readonly range: Range
+}
+
+/** How a rule is printed: in its one form, or as far as it reads the same. */
+type RailroadRuleForm = "compact" | "marks left out" | "as written"
+
 /**
  * The text with the forms that draw the same in their one form
  * (docs/railroad.md, Groups, Postfixes, Ebnf sequences and Calls), before
@@ -97,59 +107,136 @@ export function simplifyRailroadRules(source: Source): string | undefined {
     body.body,
     findRailroadEdits(source, false),
   )
-  const changed = [...compactOfRule.keys()]
-  const written = ignoredSemicolonFlags(source.text, source.root)
+  const { value: header, range } = expectToken(
+    findTokenStartingAt(source, body.range[0]),
+    "the railroad header",
+  )
+  // The line rule reads one line at a time, so the rules are decided for each
+  // group of statements that share their lines, and the time grows with the
+  // number of groups, not with its square.
+  const formOfRule = new Map(
+    findRailroadLineGroups(source, body.body, range[1]).flatMap(chooseForms),
+  )
+  if (
+    [...compactOfRule.keys()].every(
+      (rule) => formOfRule.get(rule) === "as written",
+    )
+  )
+    return undefined
+  return printLines([0, source.text.length], formOfRule)
 
-  /**
-   * The text with the rules of `asWritten` unchanged, with the marks alone
-   * left out of those of `unbroken`, and with every other rule in its form.
-   */
-  function textKeeping(
-    asWritten: ReadonlySet<RailroadBodyItem>,
-    unbroken: ReadonlySet<RailroadBodyItem>,
+  /** The text in the range with each rule in the form that `forms` gives. */
+  function printLines(
+    lines: Range,
+    forms: ReadonlyMap<RailroadBodyItem, RailroadRuleForm>,
   ): string {
     const edits = new Map<number, RailroadEdit>()
-    for (const rule of changed) {
-      if (asWritten.has(rule)) continue
-      const chosen = (unbroken.has(rule) ? marksOfRule : compactOfRule).get(
-        rule,
-      )
-      for (const [start, edit] of chosen ?? []) edits.set(start, edit)
+    for (const [rule, form] of forms) {
+      if (form === "as written") continue
+      const chosen = form === "compact" ? compactOfRule : marksOfRule
+      for (const [start, edit] of chosen.get(rule) ?? []) edits.set(start, edit)
     }
-    return applyRailroadEdits(source, edits)
+    return applyRailroadEdits(source, edits, lines)
   }
 
-  /** Whether the line rule ignores the same `;` of `text` as of the source. */
-  function ignoresTheSame(text: string): boolean {
-    let root: Root
-    try {
-      root = parse(text)
-    } catch (error) {
-      if (error instanceof Error && error.name === "ParseError") return false
-      throw error
-    }
-    const read = ignoredSemicolonFlags(text, root)
-    return (
-      read.length === written.length &&
-      read.every((flag, index) => flag === written[index])
+  /** The form of each rule of the group that has another one than written. */
+  function chooseForms({
+    statements,
+    range: lines,
+  }: RailroadLineGroup): [RailroadBodyItem, RailroadRuleForm][] {
+    const rules = statements.filter((rule) => compactOfRule.has(rule))
+    if (rules.length === 0) return []
+    const written = `${header}${source.text.slice(...lines)}`
+    const flags = ignoredSemicolonFlags(written, parse(written))
+
+    // Leaving out a mark can put a space where the line rule reads none, which
+    // changes which `;` it ignores; such a rule stays as written. Taking a line
+    // break out can change what is read, which the text that keeps every line
+    // break shows (docs/railroad.md, Semicolons).
+    const asWritten = neededKeeps(rules, (kept) =>
+      holdsSameFlags(flags, printGroup(kept, new Set(rules))),
     )
-  }
+    const marksLeftOut = printGroup(asWritten, new Set(rules))
+    const read = createSource(marksLeftOut, parse(marksLeftOut))
+    const unbroken = neededKeeps(rules, (kept) =>
+      readsAsWritten(read, printGroup(asWritten, kept)),
+    )
+    return [...formsOf(asWritten, unbroken)]
 
-  // Leaving out a mark can put a space where the line rule reads none, which
-  // changes which `;` it ignores; such a rule stays as written. Taking a line
-  // break out can change what is read, which the text that keeps every line
-  // break shows (docs/railroad.md, Semicolons).
-  const asWritten = neededKeeps(changed, (kept) =>
-    ignoresTheSame(textKeeping(kept, new Set(changed))),
-  )
-  if (asWritten.size === changed.length) return undefined
-  const marksAlone = textKeeping(asWritten, new Set(changed))
-  const marksAloneRead = createSource(marksAlone, parse(marksAlone))
-  return textKeeping(
-    asWritten,
-    neededKeeps(changed, (kept) =>
-      readsAsWritten(marksAloneRead, textKeeping(asWritten, kept)),
-    ),
+    /** The header and the lines of the group with its rules in these forms. */
+    function printGroup(
+      whole: ReadonlySet<RailroadBodyItem>,
+      unbrokenRules: ReadonlySet<RailroadBodyItem>,
+    ): string {
+      return `${header}${printLines(lines, formsOf(whole, unbrokenRules))}`
+    }
+
+    /** The rules of the first set stay as written, those of the second unbroken. */
+    function formsOf(
+      whole: ReadonlySet<RailroadBodyItem>,
+      unbrokenRules: ReadonlySet<RailroadBodyItem>,
+    ): Map<RailroadBodyItem, RailroadRuleForm> {
+      return new Map(
+        rules.map((rule) => {
+          if (whole.has(rule)) return [rule, "as written"]
+          return [rule, unbrokenRules.has(rule) ? "marks left out" : "compact"]
+        }),
+      )
+    }
+  }
+}
+
+/**
+ * The statements of the diagram by the lines that they share. A group ends
+ * before the line break ahead of the line that its next statement starts on, so
+ * that the text of each reads after the keyword of the header. An HTML tag,
+ * whose quotes mermaid.js reads also across statements, joins the lines that it
+ * reaches over.
+ */
+function findRailroadLineGroups(
+  source: Source,
+  statements: readonly RailroadBodyItem[],
+  headerEnd: number,
+): RailroadLineGroup[] {
+  const tags = findTags(source.text, headerEnd)
+  const groups: RailroadLineGroup[] = []
+  let first = 0
+  let start = headerEnd
+  for (let index = 1; index < statements.length; index++) {
+    const lineBreak = lineStartOf(source, statements[index].range[0]) - 1
+    const tag = tags[findFirstIndex(tags, ({ end }) => end > lineBreak)]
+    if (
+      lineBreak < statements[index - 1].range[1] ||
+      (tag !== undefined && tag.start < lineBreak)
+    )
+      continue
+    groups.push({
+      statements: statements.slice(first, index),
+      range: [start, lineBreak],
+    })
+    first = index
+    start = lineBreak
+  }
+  groups.push({
+    statements: statements.slice(first),
+    range: [start, source.text.length],
+  })
+  return groups
+}
+
+/** Whether the line rule ignores the `;` of `text` that `flags` say. */
+function holdsSameFlags(flags: readonly boolean[], text: string): boolean {
+  let root: Root
+  try {
+    root = parse(text)
+  } catch (error) {
+    if (error instanceof Error && error.name === "ParseError") return false
+    throw error
+  }
+  const read = ignoredSemicolonFlags(text, root)
+  return (
+    read.length === flags.length &&
+    read.every((flag, index) => flag === flags[index])
   )
 }
 
