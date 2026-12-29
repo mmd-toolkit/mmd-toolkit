@@ -147,6 +147,10 @@ function sharedStart(margin: string, other: string): string {
  */
 function isAllowedMarginChange(before: string, after: string): boolean {
   if (before === after) return true
+  // The closer takes the line feed that ends its line, which the renderer does
+  // not read: it reads the body no further than the `}`.
+  if (before.endsWith("}") && after.endsWith("}\n"))
+    return isAllowedMarginChange(before, after.slice(0, -1))
   if (before.startsWith("%%{")) return isDirectiveMove(before, after)
   // A directive that touches the closing `}` leaves a line break after it in the
   // value, which the one space before the directive takes away.

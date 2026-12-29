@@ -26811,18 +26811,20 @@ It preserves rendering but may change raw Db values; it changes no parser,
 specification or recorded Mermaid reading. Other payload characters, quotes,
 braces, blank lines, trailing whitespace and apparent following statements of
 such a body remain as written. Tags can still format. Block-data consumes an
-immediately following LF; other whitespace is lookahead. Closing padding and
-LS/PS boundaries stay written, including at EOF. Reindenting a block closer is
-rejected (see [Data blocks](./eventmodeling.md#data-blocks)). Native data is
-read directly from source rather than evaluated as embedded configuration.
+immediately following LF; other whitespace after its `}` is lookahead, and the
+printed text ends the line there (see
+[Data boundaries](./eventmodeling.md#data-boundaries)). Reindenting a block
+closer is rejected (see [Data blocks](./eventmodeling.md#data-blocks)). Native
+data is read directly from source rather than evaluated as embedded
+configuration.
 
 [fixture: eventmodeling/data-blocks/body-overindented-first-line] [fixture:
 eventmodeling/data-blocks/body-overindented-later-line] [fixture:
 eventmodeling/inline-data/greedy-apparent-frames-kept] [fixture:
 eventmodeling/data-blocks/block-closer-indent-unsafe] [fixture:
 eventmodeling/data-boundaries/same-line-block-successor] [test:
-eventmodeling/line-terminators-and-unicode/block-ls-boundary-stays-outside-value]
-[fixture: eventmodeling/final-newline/final-block-padding-kept]
+eventmodeling/line-terminators-and-unicode/block-ls-boundary-becomes-line-feed]
+[fixture: eventmodeling/final-newline/final-block-padding-dropped]
 
 Ordinary top-level statements start at column one, keeping frames, model
 entities, data and note declarations at the same level as the required
