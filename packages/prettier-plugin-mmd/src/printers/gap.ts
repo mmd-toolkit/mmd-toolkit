@@ -1,5 +1,6 @@
 import { holdsReadableClassText } from "./attribute-selectors.ts"
 import type {
+  AgentflowStatement,
   Node,
   Range,
   StateTransitionStatement,
@@ -3137,7 +3138,9 @@ export function printAbsentItems(
     }
     if (!item.isSemicolon) {
       printedDirective = true
-      previousDirective = item.isUnclosed ? undefined : item.range
+      previousDirective = item.isUnclosed
+        ? undefined
+        : [item.range[0], item.range[1]]
       movedBefore = moved
       followsUnclosed = item.isUnclosed === true
     }
