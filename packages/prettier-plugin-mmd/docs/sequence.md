@@ -2863,14 +2863,17 @@ characters as escapes too (see
   left out with the `;` beside it, also one on the next line, and the statements
   stand on lines of their own: `participant Z@{ "style": "x:#y" };A->>B: hi;`
   and U+2028 are printed as the lines `participant Z@{ "style": "x:#y" }` and
-  `A ->> B: hi`.
+  `A ->> B: hi`. The text of a `box` goes on after such a `;` and holds the
+  character, so `box x;` and U+2028 keep both, and their line stays one line.
 
   [test: a `;` after an ignored `;` and U+2029, which the line rule reads as the
   end of its line] [test: U+2028 at the end of a line after an ignored `;`]
   [test: spaces and U+2029 at the end of a line after an ignored `;`, before an
   empty line] [test: U+2028 at the end of the text after an ignored `;`] [test:
-  a `;` on the line after an ignored `;` and U+2028] [test: statements after an
-  ignored `;`, with a U+2029 later on the line]
+  a `;` on the line after an ignored `;` and U+2028] [test: U+2028 after an
+  ignored `;` at the end of a description over lines] [test: keeps U+2028 after
+  an ignored `;` in the text of a box] [test: statements after an ignored `;`,
+  with a U+2029 later on the line]
 
 - A `;` after a U+2028 or U+2029 that the printer keeps, such as the one at the
   end of the text of a `box`, a title, or a subgraph name. mermaid.js removes a

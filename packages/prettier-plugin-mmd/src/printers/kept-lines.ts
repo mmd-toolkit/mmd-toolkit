@@ -1309,7 +1309,9 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     if (
       (rest.includes("\u2028") || rest.includes("\u2029")) &&
       !(
-        (trimmedLines.has(line) || endsCommonStatement(source, offset)) &&
+        (trimmedLines.has(line) ||
+          endsCommonStatement(source, offset) ||
+          endsSequenceStatements(source, offset, end)) &&
         holdsSeparatorsOnlyAtItsEnd(source, offset + 1, end)
       )
     ) {
@@ -1399,6 +1401,25 @@ function endsCommonStatement(source: Source, offset: number): boolean {
       holdsNoStatement(source, end, offset)
     )
   })
+}
+
+/**
+ * Whether the statements of the line of a sequence diagram end before the `;`
+ * at `offset`, so that the printer leaves out the whitespace from it to the end
+ * of the line at `end`. The text of a `box` goes on after an ignored `;`, and
+ * its token holds the U+2028 or U+2029 (docs/sequence.md, Line separators).
+ */
+function endsSequenceStatements(
+  source: Source,
+  offset: number,
+  end: number,
+): boolean {
+  return (
+    source.root.diagramType === "sequence" &&
+    findTokensBetween(source, offset + 1, end).every(
+      ({ type }) => type === "Directive",
+    )
+  )
 }
 
 /**

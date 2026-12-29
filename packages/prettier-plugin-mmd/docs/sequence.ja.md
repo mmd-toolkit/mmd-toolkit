@@ -2926,12 +2926,16 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   文を別々の行に置きます。
   `participant Z@{ "style": "x:#y" };A->>B: hi;` と U+2028 は、
   `participant Z@{ "style": "x:#y" }` と `A ->> B: hi` の 2 行になります。
+  `box` のテキストは、そのような `;` の後も続いて、文字を中に持ちます。
+  そのため `box x;` と U+2028 は両方を残し、その行は 1 行のままです。
 
   [test: a `;` after an ignored `;` and U+2029, which the line rule reads as the end of its line]
   [test: U+2028 at the end of a line after an ignored `;`]
   [test: spaces and U+2029 at the end of a line after an ignored `;`, before an empty line]
   [test: U+2028 at the end of the text after an ignored `;`]
   [test: a `;` on the line after an ignored `;` and U+2028]
+  [test: U+2028 after an ignored `;` at the end of a description over lines]
+  [test: keeps U+2028 after an ignored `;` in the text of a box]
   [test: statements after an ignored `;`, with a U+2029 later on the line]
 
 - 印字処理が残す U+2028 か U+2029 の後の `;`。

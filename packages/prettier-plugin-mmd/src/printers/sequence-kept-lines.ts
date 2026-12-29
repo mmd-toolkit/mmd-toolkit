@@ -57,14 +57,7 @@ export function findSequenceKeptLines(source: Source): KeptLines {
       holdsLineSeparator(source.text.slice(line, lineEndOf(source, line))),
     ),
   ])
-  const endedLines = findLinesEndedBySemicolon(
-    source,
-    new Set(
-      [...source.ignoredSemicolons]
-        .map((semicolon) => lineStartOf(source, semicolon))
-        .filter((line) => !verbatimLines.has(line)),
-    ),
-  )
+  const endedLines = findLinesEndedBySemicolon(source)
   const extendedEnds = new Map<number, number>()
   const linesOfExtendedEnds = new Set<number>()
   for (const statement of statementsOfUnits) {
@@ -87,7 +80,7 @@ export function findSequenceKeptLines(source: Source): KeptLines {
       ...findLinesWithOwnSemicolons(source),
       ...endedLines,
       ...linesOfExtendedEnds,
-      ...linesAfterUnits.filter((line) => verbatimLines.has(line)),
+      ...verbatimLines,
     ]),
     verbatim: verbatimLines,
     ownIndentation: new Set(),

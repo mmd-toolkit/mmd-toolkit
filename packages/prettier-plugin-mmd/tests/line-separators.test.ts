@@ -12249,8 +12249,20 @@ describe("a sequence line that ends with a line separator after an ignored `;`",
       'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };\u2028\n;\nA  ->>  B: y\n',
       'sequenceDiagram\n  participant Z@{ "style": "x:#y" }\n  A ->> B: y\n',
     ],
+    [
+      "U+2028 after an ignored `;` at the end of a description over lines",
+      "sequenceDiagram\naccDescr {\nstyle:#x };\u2028\nparticipant E\n",
+      "sequenceDiagram\n  accDescr: style:#x\n  participant E\n",
+    ],
   ])("leaves out %s", async (_name, input, output) => {
     await expectKept(input, output)
+  })
+
+  it("keeps U+2028 after an ignored `;` in the text of a box", async () => {
+    await expectKept(
+      'sequenceDiagram\nparticipant Z@{ "style": "x:#y" };box x;\u2028\nparticipant E\nend\n',
+      'sequenceDiagram\n  participant Z@{ "style": "x:#y" };box x;\u2028\n    participant E\n  end\n',
+    )
   })
 })
 
