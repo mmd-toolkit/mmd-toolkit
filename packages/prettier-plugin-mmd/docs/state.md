@@ -345,10 +345,12 @@ as Prettier prints every line inside a block at one level, whatever it holds.
 state/lex-state-keyword-alone]
 
 A body with nothing but a directive stays on the line of its `{` when it is
-written there, with no space inside the braces, as a description block on one
-line that holds only directives has none: `state X { %%{init: {}}%% }` is
-printed `state X {%%{init: {}}%%}`, also where the `}` stands on the next line
-(see
+written there, with no space inside the braces: `state X { %%{init: {}}%% }` is
+printed `state X {%%{init: {}}%%}`, also where the `}` stands on the next line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, as Prettier
+prints `{/* c */}` for braces on one line that hold only a comment. A
+description block on one line that holds only directives has no space there
+either (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 A comment stands on a line of its own, so a body with only a comment is printed
 as a body.
