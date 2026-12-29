@@ -2771,8 +2771,7 @@ Value, retaining empty assignments, except as the paragraphs below state, as the
 [Semicolons](#semicolons) section states. A run of spaces and tabs inside the
 value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but a tab that stands alone in an `accTitle` stays, since the tooltip shows it,
-except before a directive that a U+2028 or a U+2029 cuts.
+but a tab that stands alone in an `accTitle` stays, since the tooltip shows it.
 
 [fixture: wardley/accessibility/acc-title-single-tab-kept]
 
@@ -4085,8 +4084,11 @@ wardley-beta
 
 Print each WardleyIgnoredText once from its source range at its AST owner:
 retained prefix, body, named component gap, pipeline opening/body or statement
-suffix. Its value omits shared removals, so do not reconstruct it. Hidden
-YAML/directive interiors and closers keep written columns; earlier
+suffix. Its value omits shared removals, so do not reconstruct it. The spaces
+and tabs at the end of the line that opens a hidden `---` block are left out
+(see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Hidden YAML/directive interiors and closers keep written columns; earlier
 strings/values own native-looking text, and failed native forms stay comments.
 Preserve three-fence matches, separate matches and later qualifying closers. A
 directive whose lines after the first start with `*` is the exception: the

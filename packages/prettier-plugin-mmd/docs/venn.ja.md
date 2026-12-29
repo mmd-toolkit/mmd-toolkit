@@ -547,10 +547,21 @@ text A, B item
 Prettier は `x [ 0 ];` を `x[0];` と印字します。
 内部の全ての文字を保ちますが、mermaid.js が除く、括弧に接する空白、タブ、
 改行しない空白は除き、[引用符](#quotes)のとおりに引用符つきで印字します。
-`text` 文以外のラベルの中の空白とタブの連なりも、下の段落が述べるとおり、
+ラベルの中の空白とタブの連なりも、下の段落が述べるとおり、
 空白 1 つにして印字します。
 `set A[ L ]` は `set A["L"]` になります。
-ディレクティブを含むラベルは、書かれたまま残します。
+ラベルがディレクティブかコメント行を含むときは引用符で囲みませんが、
+空白は同じように落とします。
+`set A[ %%{x}%% T ]` は `set A[%%{x}%% T]` になります。
+コメント、ディレクティブ、空白だけのラベルは、書かれたまま残します。
+対象にするすべての版は `set A[%%{x}%%]` を拒否します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+引用符で囲まないラベルが、ディレクティブを除くと `%%` で始まるときは、
+`[` の後の空白は残します。
+`%%` が括弧に接すると、コメントが始まるからです。
+`set A[ %%{x}%%%%y]` は書かれたまま残り、
+`set A[ %%y; ]` は `set A[ %%y;]` と印字します。
 保つ `;` のある行でも空白は落とします。
 ただし、[行の規則と保持する行](#line-rule-and-kept-lines)のとおり、
 行の規則が読む範囲は除きます。
@@ -568,6 +579,7 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 `set "style:"["#x"]%%{init:{"a":";"}}%%` になります。
 
 [fixture: labels/bracket-padding-line-rule-chars-in-directive]
+[fixture: labels/percent-after-bracket-with-semicolon]
 
 行の途中の `%%` はコメント行ではないので、規則はそのテキストを読みます。
 `set "style:b"[ #x ] %% c;` は `set "style:b"[ #x] %% c;` になり、
@@ -584,19 +596,20 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [test: U+2028 inside the brackets of a venn label with a semicolon]
 [test: U+2029 inside the brackets of a venn label with a semicolon]
 [fixture: labels/bare-label-padding-dropped]
+[fixture: labels/comment-line-label-padding-dropped]
+[fixture: labels/directive-only-label-padding-kept]
 
-`text` 文以外のラベルでは、引用符の中でも、
-空白とタブの連なりを空白 1 つにして印字します。
-そのラベルの語と語の間の空白 1 つは、
+ラベルでは、引用符の中でも、空白とタブの連なりを空白 1 つにして印字します。
+ラベルの語と語の間の空白 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`text` 文以外の、引用符つきの空白だけのラベルは引用符を保ち、
-空白は 1 つにして印字します。
+引用符つきの空白だけのラベルは引用符を保ち、空白は 1 つにして印字します。
 `set` のラベルと `union` のラベルの連なりは、
-設定が `white-space` を宣言する図でも、
-空白 1 つにして印字します（詳しくは
+設定が `white-space` を宣言する図でも、空白 1 つにして印字します。
+`text` 文のラベルは HTML として描くので、
+設定が `white-space` を宣言する図では連なりを残します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
 
@@ -606,16 +619,21 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
 [fixture: venn/labels/labels-empty-kept]
 [fixture: venn/labels/blank-label-run-collapsed]
+[fixture: venn/labels/text-bracket-label-runs-collapsed]
+[fixture: venn/labels/implicit-text-bracket-label-tabs-collapsed]
+[fixture: venn/labels/blank-text-label-run-collapsed]
+[fixture: venn/labels/white-space-theme-css-text-label-runs-kept]
+[fixture: venn/labels/white-space-theme-css-bare-text-label-runs-kept]
 
-`text` 文のテキスト（引用符つきの id かラベル）では、字下げで選ぶ暗黙の形でも、
-空白とタブの連なりを書かれたまま残します。
+`text` 文の引用符つきの id の中の空白とタブの連なりは、書かれたまま残します。
+`style` 文がその id でテキストを指すためです。
+`style "x y"` は `text "x   y"` を指しません。
+字下げで選ぶ暗黙の形でも同じです。
 
 [fixture: venn/labels/text-label-runs-kept]
 [fixture: venn/labels/text-label-tabs-kept]
 [fixture: venn/labels/implicit-text-label-runs-kept]
 [fixture: venn/labels/implicit-text-label-tabs-kept]
-[fixture: venn/labels/text-bracket-label-runs-kept]
-[fixture: venn/labels/implicit-text-bracket-label-tabs-kept]
 
 内部の項目はラベル内に保ち、ラベルやサイズの `:` の横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
@@ -797,6 +815,10 @@ mermaid.js の文書の例がそう書くためです。
 そのため、`"a b"`、`"a.b"`、`"1a"`、`"日本語"`、`"set"`、`"Set-a"`、
 `"title"` は引用符を保ち、`"xset"`、`"set1"`、`"a-b"` は引用符を外します。
 数値である名前は、id `"007"` のように、書かれたまま保ちます。
+ただし、ラベルのない `text` 文の id は引用符を外します。
+字句解析は、引用符のない数値を同じ id として読むためです。
+`text "007"` は `text 007` になります。
+引用符のない数値の後ろにはラベルを書けず、`set 007` は拒否されます。
 style のプロパティの値は、そのような名前、数値、
 `#` と 3 桁から 8 桁の十六進数字からなる色を、空白 1 つで区切ったものです。
 mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
@@ -804,7 +826,7 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 `"rgb(1,2,3)"`、`"#abcdefg"`、`"a.b"` は引用符を保ちます。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
-[fixture: quotes/style-values-without-quotes]
+[fixture: quotes/number-text-id] [fixture: quotes/style-values-without-quotes]
 
 ラベルのテキストは、角括弧の間のテキストから、mermaid.js と同じく、
 括弧に接する空白、タブ、改行しない空白を除いたものです。
@@ -815,13 +837,17 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 対象にするすべての版がこの形を拒否するためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-`%%` を含むラベルや、内部にディレクティブやコメントがあるラベルは、
-書かれたまま残します。
+内部にディレクティブかコメント行があるラベルは、引用符で囲みません。
 引用符で囲むと、mermaid.js が読まないディレクティブやコメントが、
 ラベルのテキストの一部に見えます。
 ラベルの範囲は、角括弧がすでに示しています。
+どちらも始めない `%%` はテキストの一部です。
+`set B[x%%y]` は `set B["x%%y"]` になります。
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
+[fixture: quotes/percent-label-in-quotes]
+[fixture: quotes/percent-that-is-no-directive-in-quotes]
+[fixture: quotes/percent-line-alone-in-quotes]
 [fixture: labels/labels-empty-form-differs]
 
 対象のある text の対象、id、ラベルは、ほかの文の同じ部分と同じ部分なので、
@@ -841,7 +867,9 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 [fixture: quotes/names-before-a-comment-as-written]
 [fixture: quotes/texts-on-a-kept-line-as-written]
 
-閉じたディレクティブを含む集合の名前は、引用符を保ちます。
+閉じたディレクティブを含む集合の名前は、ほかの図種の文字列と同じく、
+引用符を保ちます（規則 2。
+[テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照）。
 
 [fixture: directives/directive-in-value]
 

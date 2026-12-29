@@ -35,6 +35,7 @@ import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
+import { findCutDirectiveGapRespellings } from "./text-runs.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
@@ -45,6 +46,7 @@ import {
   findTokensBetween,
   findTriviaAt,
   findTriviaBetween,
+  indexOutsideDirectives,
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
@@ -337,9 +339,20 @@ function numberFormOf(
   node: Node,
   key: string,
   text: string,
+  next: string,
 ): string | undefined {
   if (node.type === "WardleyCoordinates") {
     return numberWithoutLeadingZeros(text)
+  }
+  // The counts of an ABNF repeat lose the zeros at their start, and a lower
+  // bound of zero is left out where the `*` follows it: without it, a directive
+  // between the two would stand before the repeat (docs/railroad.md, Repeats).
+  if (node.type === "RailroadRepeatExpression") {
+    return numberWithoutLeadingZeros(text)
+  }
+  if (node.type === "RailroadRepeatRange") {
+    const count = numberWithoutLeadingZeros(text)
+    return key === "minimum" && count === "0" && next === "*" ? "" : count
   }
   if (numberFields[node.type]?.includes(key) !== true) return undefined
   if (node.type === "TreemapLeaf" && !isUnsigned(text)) return undefined
@@ -347,7 +360,7 @@ function numberFormOf(
 }
 
 /** The characters in a string that another reading of it could use. */
-const quoteSensitive = "'\"\\\n\r\u2028\u2029`&#<"
+const quoteSensitive = "'\"\n\r\u2028\u2029`&#<"
 
 interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
@@ -372,6 +385,28 @@ function doubleQuoted(text: string): string | undefined {
   return [...content].some((character) => quoteSensitive.includes(character))
     ? undefined
     : `"${content}"`
+}
+
+/**
+ * The spaces and tabs at the end of the line that opens a hidden `---` block,
+ * which are left out (docs/compatibility.md, Spaces and tabs after a hidden
+ * form). A line break inside a directive does not end that line.
+ */
+function findHiddenOpeningRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const forms: Range[] = []
+  collectRanges(source.root, (name) => name.endsWith("IgnoredText"), forms)
+  for (const [start, end] of forms) {
+    if (!source.text.startsWith("---", start)) continue
+    const offset = indexOutsideDirectives(source, "\n", start)
+    if (offset >= end) continue
+    const lineEnd = source.text[offset - 1] === "\r" ? offset - 1 : offset
+    let blanks = lineEnd
+    while (isSpaceOrTab(source.text[blanks - 1])) blanks--
+    if (blanks < lineEnd) found.set(blanks, { end: lineEnd, text: "" })
+  }
 }
 
 /** The fields of the statements of a Wardley map that hold a name. */
@@ -486,7 +521,8 @@ function collectNumbers(
         collectNumbers(source, item, found)
       } else {
         const text = source.text.slice(...item.range)
-        const printed = numberFormOf(node, key, text)
+        const next = source.text.charAt(item.range[1])
+        const printed = numberFormOf(node, key, text, next)
         if (printed !== undefined && printed !== text) {
           found.set(item.range[0], { end: item.range[1], text: printed })
         }
@@ -770,6 +806,7 @@ export function respellingsOf(source: Source): SourceRespellings {
   if (found === undefined) {
     const map = new Map<number, Respelling>()
     findTokenRespellings(source, map)
+    findHiddenOpeningRespellings(source, map)
     findDirectionStatementRespellings(source, map)
     if (source.root.diagramType === "er") {
       findRelationshipRespellings(source, map)
@@ -797,6 +834,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
     findGanttListRespellings(source, map)
+    findCutDirectiveGapRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)

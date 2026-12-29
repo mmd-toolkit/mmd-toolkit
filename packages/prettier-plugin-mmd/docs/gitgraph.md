@@ -386,7 +386,7 @@ gitGraph
 
 Print each StringLiteral as its complete source span, with escapes unchanged. A
 string between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
-backslash, a line break, a backquote, `&`, `#`, or `<` (see
+line break, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -1193,8 +1193,11 @@ gitGraph
 
 Keep every yaml-block GitgraphIgnoredText in its named
 header/option/name/textAfter/body owner as the complete source span, including
-internal common trivia. Preserve consumed LF outside its range, and the closing
-padding where a statement needs it (see
+internal common trivia. The spaces and tabs at the end of the line that opens a
+hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Preserve consumed LF outside its range, and the closing padding where a
+statement needs it (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Exterior spare LF and edge blanks follow [Blank lines](#blank-lines). Do not add
 LF before it. A body opener may indent one step; internal and closing columns

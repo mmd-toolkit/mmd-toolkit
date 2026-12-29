@@ -2767,8 +2767,7 @@ there has `accTitle: text`), so it touches the keyword and has one space after
 it. This keeps consistent outer spacing. A run of spaces and tabs inside the
 value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but a tab that stands alone in an `accTitle` stays, since the tooltip shows it,
-except before a directive that a U+2028 or a U+2029 cuts.
+but a tab that stands alone in an `accTitle` stays, since the tooltip shows it.
 
 [fixture: architecture/accessibility-lines/acc-title-single-tab-kept] [fixture:
 architecture/accessibility-lines/acc-title-declared-white-space-runs-collapsed]
@@ -4426,15 +4425,18 @@ architecture-beta
 
 Keep each ArchitectureIgnoredText exactly once in its named gap,
 textBeforeHeader, body or textAfter owner, using its complete source span rather
-than its trivia-filtered value. Native YAML and DIRECTIVE are opaque, not
-frontmatter or Root directives. Body openers may indent; internal and closing
-columns stay. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-both: the line that opens a hidden form stands at the level of the lines around
-it, as every line inside a block does, whatever it holds, and its later lines
-keep their columns, as Prettier keeps the later lines of a block comment as
-written where they do not all, the line of the closing mark included, start with
-`*` (in a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A
-directive whose lines all start with `*` is the exception: its lines move as
+than its trivia-filtered value. The spaces and tabs at the end of the line that
+opens a hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Native YAML and DIRECTIVE are opaque, not frontmatter or Root directives. Body
+openers may indent; internal and closing columns stay.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: the line
+that opens a hidden form stands at the level of the lines around it, as every
+line inside a block does, whatever it holds, and its later lines keep their
+columns, as Prettier keeps the later lines of a block comment as written where
+they do not all, the line of the closing mark included, start with `*` (in a
+block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+whose lines all start with `*` is the exception: its lines move as
 [Directives](./flowchart.md#directives) says. Keep three-fence matches, separate
 forms, later qualifying closers and internal global cuts. Earlier values retain
 ownership of hidden-looking text; no native gap is invented inside icons or
