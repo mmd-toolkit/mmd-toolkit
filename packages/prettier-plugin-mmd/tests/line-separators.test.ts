@@ -58557,6 +58557,16 @@ describe("the run before a cut directive", () => {
       `packet\n  0: "T ${cut}"\n`,
     ],
     [
+      "a run before a cut directive in a label of a packet field of a range",
+      `packet\n0-7: "T  ${cut}"\n`,
+      `packet\n  0-7: "T ${cut}"\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a packet field of a count",
+      `packet\n+8: "T  ${cut}"\n`,
+      `packet\n  +8: "T ${cut}"\n`,
+    ],
+    [
       "a run before a cut directive in a title of an architecture service",
       `architecture-beta\nservice a(cloud)[T  ${cut}]\n`,
       `architecture-beta\n  service a(cloud)[T ${cut}]\n`,

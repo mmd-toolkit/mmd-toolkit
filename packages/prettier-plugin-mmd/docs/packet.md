@@ -128,20 +128,13 @@ with equal ends (see
 [Spellings that are drawn the same](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 A range with something other than whitespace and the `-` between its ends is not
 printed as the position alone: a hidden YAML block there stays as written, and a
-directive is placed as under [Directives](./flowchart.md#directives):
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) reads it as a block
-comment, which Prettier keeps in the gap where it was written, so nothing is
-added between the position and the `-`. The label of a range that is printed as
-the position alone is printed as the label of a field written with a single
-position (see [Label content](#label-content)), so that a second formatting,
-which reads the position alone, changes nothing.
+directive is placed as under [Directives](./flowchart.md#directives). The range
+dash has no space beside it, so a directive there touches both units (see
+[Directives between tokens](./compatibility.md#directives-between-tokens)).
 
 [fixture: packet/block-forms-and-order/equal-range-single] [fixture:
 packet/block-forms-and-order/equal-range-yaml-between-ends-kept] [fixture:
 packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
-packet/label-content/equal-range-label-runs] [fixture:
-packet/label-content/equal-range-label-runs-white-space-kept] [fixture:
-packet/label-content/equal-range-label-runs-directive-kept] [fixture:
 packet/range-dash/directive-beside-dash] [fixture:
 packet/range-dash/dash-global-after]
 
@@ -255,12 +248,17 @@ none writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 A directive in the gap after the colon has a space on each side, as under
 [Directives between tokens](./compatibility.md#directives-between-tokens):
-`0:  %%{wrap}%%  "A"` is printed `0: %%{wrap}%% "A"`. A hidden directive right
-after the colon takes the space before it as well: `0:%%{!owner}%% "A"` is
-printed `0: %%{!owner}%% "A"`. Elsewhere a hidden form keeps the boundaries of
-its gap. For `0%%{!before}%% :%%{!after}%% "Gap"`, the space before `:` stays,
-since some of the versions of mermaid.js that count reject
-`0%%{!before}%%:%%{!after}%% "Gap"` (see
+`0:  %%{wrap}%%  "A"` is printed `0: %%{wrap}%% "A"`. A hidden directive in that
+gap takes the space before it as well, and so does a directive that follows it
+where the hidden one and the label are on one line:
+`0:%%{!owner}%%%%{wrap}%% "A"` is printed `0: %%{!owner}%% %%{wrap}%% "A"`.
+Where a line break stands between them, what follows the hidden directive stays
+as written. Hidden directives that touch one another are one form, which stays
+as written: `0:%%{!a}%%%%{!b}%% "A"` is printed `0: %%{!a}%%%%{!b}%% "A"`.
+Elsewhere a hidden form keeps the boundaries of its gap. For
+`0%%{!before}%% :%%{!after}%% "Gap"`, the space before `:` stays, since some of
+the versions of mermaid.js that count reject `0%%{!before}%%:%%{!after}%% "Gap"`
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: packet/block-colons/colon-compact]
@@ -268,7 +266,12 @@ since some of the versions of mermaid.js that count reject
 [fixture: packet/block-colons/lined-up-colons]
 
 [fixture: packet/block-colons/colon-hidden] [fixture:
-packet/block-colons/colon-hidden-directive-touching]
+packet/block-colons/colon-hidden-directive-touching] [fixture:
+packet/block-colons/colon-hidden-directive-joined-opener] [fixture:
+packet/block-colons/colon-directive-before-hidden-directive] [fixture:
+packet/block-colons/colon-directive-after-hidden-directive] [fixture:
+packet/block-colons/colon-directive-after-hidden-directive-line-break] [fixture:
+packet/block-colons/colon-hidden-directives-touching]
 
 [fixture: packet/block-colons/colon-global-after]
 
@@ -879,12 +882,13 @@ opaque count
 
 Apply the same shared source/boundary preservation to directive-kind
 PacketIgnoredText, distinct from Root directives. Keep all range/single/relative
-interior gaps, seven statement suffix kinds, header contact and body forms after
-visible EOL. Keep arbitrary/multiline bodies, later qualifying closers, multiple
-forms and global cuts. The space after the last hidden form of a statement stays
-where another statement follows on the next line: without it the hidden form
-takes the line break, and some of the versions that count reject the next
-statement (see
+interior gaps, except the gap after the colon (see
+[Block colons](#block-colons)), seven statement suffix kinds, header contact and
+body forms after visible EOL. Keep arbitrary/multiline bodies, later qualifying
+closers, multiple forms and global cuts. The space after the last hidden form of
+a statement stays where another statement follows on the next line: without it
+the hidden form takes the line break, and some of the versions that count reject
+the next statement (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see

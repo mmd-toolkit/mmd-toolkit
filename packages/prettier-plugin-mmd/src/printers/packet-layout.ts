@@ -14,10 +14,7 @@ import {
   protectSemicolonPrefixes,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
-import {
-  findStructuralToken,
-  findStructuralTokenEndingBefore,
-} from "./source.ts"
+import { findStructuralToken, findTriviaBetween } from "./source.ts"
 
 /** Written leaves retain quotes, digits and hidden source (docs/packet.md). */
 export const packetValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -111,15 +108,24 @@ export function layoutPacketStatement(
     },
     hidden,
   )
+  if (!("textBeforeLabel" in statement)) return protectedLayout
   // A hidden directive after the `:` takes the space that a directive takes
-  // there (docs/packet.md, Block colons).
-  const afterColon = hidden.filter(
-    (item) =>
-      source.text.startsWith("%%{", item.range[0]) &&
-      findStructuralTokenEndingBefore(source, item.range[0])?.value === ":",
-  )
-  if (afterColon.length === 0) return protectedLayout
+  // there, and so does a directive that follows it on its line before the label
+  // (docs/packet.md, Block colons).
   const rules = new Map(protectedLayout.rules)
-  for (const item of afterColon) rules.set(item.range[0], "space")
-  return { ...protectedLayout, rules }
+  const writtenGapsBefore = new Set(protectedLayout.writtenGapsBefore)
+  const textGapsBefore = new Set(protectedLayout.textGapsBefore)
+  for (const item of statement.textBeforeLabel) {
+    if (item.kind !== "directive") continue
+    rules.set(item.range[0], "space")
+    const [labelStart] = statement.label.range
+    if (
+      findTriviaBetween(source, item.range[1], labelStart).length > 0 &&
+      !source.text.slice(item.range[1], labelStart).includes("\n")
+    ) {
+      writtenGapsBefore.delete(labelStart)
+      textGapsBefore.delete(labelStart)
+    }
+  }
+  return { ...protectedLayout, rules, writtenGapsBefore, textGapsBefore }
 }

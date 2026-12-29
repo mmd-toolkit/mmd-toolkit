@@ -135,20 +135,14 @@ mermaid.js は両方を同じに読み、文書の例は位置だけを 7 回使
 両端の間に空白と `-` 以外がある範囲は、位置だけでは印字しません。
 そこの隠れた YAML ブロックは書かれたまま残し、ディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-それをブロックコメントとして読みます。
-Prettier はブロックコメントを書かれた隙間に残すので、
-位置と `-` の間には何も足しません。
-位置だけで印字する範囲のラベルは、
-位置 1 つで書いたフィールドのラベルとして印字します（Label content を参照）。
-2 回目の整形は位置だけの形として読むので、こうすると何も変えません。
+範囲の `-` の脇には空白を置かないので、
+そこのディレクティブは両側の単位に接します（詳しくは
+[トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
+を参照）。
 
 [fixture: packet/block-forms-and-order/equal-range-single]
 [fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
 [fixture: packet/block-forms-and-order/equal-range-yaml-after-single]
-[fixture: packet/label-content/equal-range-label-runs]
-[fixture: packet/label-content/equal-range-label-runs-white-space-kept]
-[fixture: packet/label-content/equal-range-label-runs-directive-kept]
 [fixture: packet/range-dash/directive-beside-dash]
 [fixture: packet/range-dash/dash-global-after]
 
@@ -283,8 +277,14 @@ packet
 [トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
 と同じです。
 `0:  %%{wrap}%%  "A"` は `0: %%{wrap}%% "A"` と印字します。
-コロンの直後の隠れたディレクティブは、前の空白も取ります。
-`0:%%{!owner}%% "A"` は `0: %%{!owner}%% "A"` と印字します。
+その隙間の隠れたディレクティブは、前の空白も取ります。
+隠れたディレクティブとラベルが同じ行にあるときは、
+その後に続くディレクティブも同じです。
+`0:%%{!owner}%%%%{wrap}%% "A"` は `0: %%{!owner}%% %%{wrap}%% "A"`
+と印字します。
+両者の間に改行があるときは、隠れたディレクティブの後ろは書かれたまま残します。
+互いに接する隠れたディレクティブは 1 つの形なので、書かれたまま残します。
+`0:%%{!a}%%%%{!b}%% "A"` は `0: %%{!a}%%%%{!b}%% "A"` と印字します。
 それ以外の所の隠れた形は、隙間の境界を保ちます。
 `0%%{!before}%% :%%{!after}%% "Gap"` は、
 対象にする版の mermaid.js のうちいくつかは `0%%{!before}%%:%%{!after}%% "Gap"`
@@ -299,6 +299,11 @@ packet
 
 [fixture: packet/block-colons/colon-hidden]
 [fixture: packet/block-colons/colon-hidden-directive-touching]
+[fixture: packet/block-colons/colon-hidden-directive-joined-opener]
+[fixture: packet/block-colons/colon-directive-before-hidden-directive]
+[fixture: packet/block-colons/colon-directive-after-hidden-directive]
+[fixture: packet/block-colons/colon-directive-after-hidden-directive-line-break]
+[fixture: packet/block-colons/colon-hidden-directives-touching]
 
 [fixture: packet/block-colons/colon-global-after]
 
@@ -955,7 +960,8 @@ opaque count
 
 ディレクティブの `PacketIgnoredText` にも共有の原文・境界保持を適用し、
 `Root` ディレクティブと区別します。
-範囲・単一位置・相対長の内部の全隙間、7種類の文の後置部分、
+範囲・単一位置・相対長の内部の全隙間（コロンの後の隙間を除きます。
+[Block colons](#block-colons)を参照）、7種類の文の後置部分、
 見出しとの接触と可視 EOL 後の本文の形を保ちます。
 任意・複数行の本文、後ろで有効になる閉じ、複数の形、
 大域的な処理による分断も保ちます。
