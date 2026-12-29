@@ -192,6 +192,7 @@ function lineBlockRules(
     omittedRanges,
     kept: findMindmapKeptLines(source),
     printedEnd: findMindmapPrintedEnd,
+    lineEndStatementOf: (line) => line,
     writtenReplacements: (line) =>
       findTouchingCommentSpaces(source, findMindmapPrintedEnd(line)),
     holdsStatements: () => false,

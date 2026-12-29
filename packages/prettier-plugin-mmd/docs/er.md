@@ -461,7 +461,9 @@ A directive on the line of the `}`, before it, goes to a line of its own inside
 the block, and the `}` to the line after it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
 Prettier prints a comment before a closing `}` on a line of its own inside the
-block. A directive after the `}` keeps the whitespace written before it.
+block. A directive after the `}` that ends its line has one space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says.
 
 [fixture: attribute-blocks/directive-before-closing-brace-own-line] [fixture:
 attribute-blocks/directive-after-closing-brace-kept]
@@ -3380,7 +3382,7 @@ pinned mermaid.js.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:
-directives/after-header-touching-kept] [fixture:
+directives/after-header-touching-spaced] [fixture:
 directives/whitespace-on-both-sides] [fixture: directives/touching-one-side]
 [fixture: directives/after-statement-at-end-of-line] [fixture:
 directives/in-blocks] [test: U+2029 and a directive in the gap between the type

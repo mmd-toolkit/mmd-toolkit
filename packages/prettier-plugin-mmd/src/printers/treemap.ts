@@ -213,6 +213,7 @@ export function printTreemap(
       indentsOnlyCommentLines: true,
       extraIndentationOf: (line) => placements.get(line)!.indentation,
       printedEnd: (line) => findTreemapPrintedEnd(source, line),
+      lineEndStatementOf: (line) => line.statements[line.statements.length - 1],
       holdsStatements: () => false,
       isDroppedAtTopLevel: () => false,
       onlyStatementOf: (line) =>

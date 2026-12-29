@@ -536,12 +536,17 @@ it would leave a line of whitespace, which mermaid.js rejects.
 
 [fixture: directives/kept]
 
-A directive after a value keeps whether whitespace is written before it: where
-it is, one space stands there, and where it touches, it keeps touching. A
-directive at the start of a record keeps whether whitespace is written between
-it and the record: touching stays touching, and whitespace becomes one space.
+A directive after a value that ends its line has one space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says, also where it touches the value, except after a field that keeps its
+quotes, where it stays touching. Any other directive after a value keeps whether
+whitespace is written before it: where it is, one space stands there, and where
+it touches, it keeps touching. A directive at the start of a record keeps
+whether whitespace is written between it and the record: touching stays
+touching, and whitespace becomes one space.
 
 [fixture: directives/after-the-value] [fixture:
+directives/line-end-quoted-field-touching-kept] [fixture:
 directives/at-the-start-of-a-record]
 
 A directive next to a comma is placed as under
@@ -586,7 +591,7 @@ Output
 ```mmd
 sankey
 a,b,1 %%{init: {}}%%
-c,d,2%%{init: {}}%%
+c,d,2 %%{init: {}}%%
 e,f,3 %%{init: {}}%%
 ```
 
