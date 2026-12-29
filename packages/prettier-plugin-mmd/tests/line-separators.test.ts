@@ -58755,6 +58755,16 @@ describe("the run before a cut directive", () => {
       `journey\nsection T  ${cut}\na: 1: me\n`,
       `journey\n  section T  ${cut}\n    a: 1: me\n`,
     ],
+    [
+      "a run before a cut directive in an event of a timeline with a tag",
+      `timeline\nA : e<br>  ${cut} : f\n`,
+      `timeline\n  A : e<br>  ${cut} : f\n`,
+    ],
+    [
+      "a run before a cut directive in an event of a timeline with white-space declared",
+      `${preformatted}timeline\nA : e  ${cut} : f\n`,
+      `${preformatted}timeline\n  A : e  ${cut} : f\n`,
+    ],
   ])("keeps the run of %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
