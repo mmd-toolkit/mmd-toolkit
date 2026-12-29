@@ -27260,8 +27260,10 @@ eventmodeling の[規則](./eventmodeling.ja.md)は、行内データと、
 そうした本文のほかの文字、引用符、波括弧、空行、行末の空白、
 見かけの後続文は保ちます。
 tag は引き続き整形できます。
-ブロックデータは直後の LF を消費し、それ以外の空白は先読みです。
-閉じの空白と LS・PS の境界は EOF でも保ちます。
+ブロックデータは直後の LF を消費し、`}` の後ろのそれ以外の空白は先読みで、
+後ろに共通文でない文かテキストの終わりが続くとき、
+印字したテキストはそこで行を終えます（詳しくは
+[Data boundaries](./eventmodeling.ja.md#data-boundaries)）。
 ブロックの閉じの字下げは拒否されます。
 詳しくは [Data blocks](./eventmodeling.ja.md#data-blocks) を参照してください。
 図固有のデータは埋め込まれた設定として評価せず、原文から直接読みます。
@@ -27271,8 +27273,8 @@ tag は引き続き整形できます。
 [fixture: eventmodeling/inline-data/greedy-apparent-frames-kept]
 [fixture: eventmodeling/data-blocks/block-closer-indent-unsafe]
 [fixture: eventmodeling/data-boundaries/same-line-block-successor]
-[test: eventmodeling/line-terminators-and-unicode/block-ls-boundary-stays-outside-value]
-[fixture: eventmodeling/final-newline/final-block-padding-kept]
+[test: eventmodeling/line-terminators-and-unicode/block-ls-boundary-becomes-line-feed]
+[fixture: eventmodeling/final-newline/final-block-padding-dropped]
 
 普通のトップレベルの文は第 1 列から始め、フレーム、モデルの実体、データ、
 note の宣言を、無字下げ必須の閉じ波括弧と同じ段にそろえます。
