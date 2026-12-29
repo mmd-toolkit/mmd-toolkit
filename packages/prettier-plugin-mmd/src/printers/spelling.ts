@@ -879,7 +879,9 @@ function findAgentflowClassListRespellings(
 /**
  * Records nothing for the `,` between `start` and `end` that separates none of
  * the items of a list: an empty item is left out with its comma. A list of
- * commas alone keeps one, since the statement needs a list.
+ * commas alone keeps one, since the statement needs a list. A comma that ends a
+ * directive that is not closed stays: without it the directive takes the item
+ * after it.
  */
 function recordEmptyItemCommas(
   source: Source,
@@ -909,7 +911,7 @@ function recordEmptyItemCommas(
   if (items.length === 0) appendItems(kept, commas.slice(0, 1))
   const keptStarts = new Set(kept.map(([comma]) => comma))
   for (const [from, to] of commas) {
-    if (!keptStarts.has(from))
+    if (!keptStarts.has(from) && !isAfterUnclosedDirective(source, from))
       found.set(from, { end: to, text: "", formattedOnly: true })
   }
 }

@@ -2280,6 +2280,9 @@ ID、形、:::、データの接触、プロパティのIdentifier、コンマ�
 を参照してください）。
 コンマだけのリストは、文がリストを要るので、コンマ 1 つになります。
 `class ,, c` は `class , c` と印字します。
+閉じていないディレクティブを終わらせるコンマは残します。
+落とすと、ディレクティブが次の ID を取り込むためです。
+`class A,%%{x y,B c` は書かれたまま印字します。
 ID とその class をつなぐ `:::` は、接して印字します。
 クラスは文が 1 つの頂点を指す仕方の一部で、`:::` は名前の中のコロンだからです。
 詳しくは
@@ -2309,6 +2312,7 @@ mermaid.js は `class A, c` を `class A c` と同じに読み、
 [fixture: vertices-and-lists/class-list-holes-between-and-at-ends]
 [fixture: vertices-and-lists/class-list-commas-alone]
 [fixture: vertices-and-lists/class-list-holes-beside-directives]
+[fixture: vertices-and-lists/class-list-holes-beside-unclosed-directives]
 [fixture: vertices-and-lists/class-list-holes-before-a-semicolon]
 [fixture: vertices-and-lists/class-id-no-comma-added]
 [fixture: vertices-and-lists/groups-suffixes]

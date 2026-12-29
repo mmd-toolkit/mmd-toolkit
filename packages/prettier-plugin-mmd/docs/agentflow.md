@@ -2114,9 +2114,11 @@ separates nothing, and every version of mermaid.js that reads an agentflow
 diagram draws the two forms alike (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
 list of commas alone is one comma, since the statement needs a list:
-`class ,, c` is printed `class , c`. The `:::` that joins an id and its class
-stays joined: the class is a part of how the statement names one vertex, a colon
-inside a name
+`class ,, c` is printed `class , c`. A comma that ends a directive that is not
+closed stays, since without it the directive takes the id after it:
+`class A,%%{x y,B c` is printed as written. The `:::` that joins an id and its
+class stays joined: the class is a part of how the statement names one vertex, a
+colon inside a name
 ([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). A style
 target, a class suffix, the second id of a `class` statement and a vertex id
 that contain commas are each one Identifier, and only the grammar's own id lists
@@ -2138,6 +2140,7 @@ property operands are Identifiers, not numbers to rewrite.
 vertices-and-lists/class-list-holes-between-and-at-ends] [fixture:
 vertices-and-lists/class-list-commas-alone] [fixture:
 vertices-and-lists/class-list-holes-beside-directives] [fixture:
+vertices-and-lists/class-list-holes-beside-unclosed-directives] [fixture:
 vertices-and-lists/class-list-holes-before-a-semicolon] [fixture:
 vertices-and-lists/class-id-no-comma-added] [fixture:
 vertices-and-lists/groups-suffixes] [fixture:

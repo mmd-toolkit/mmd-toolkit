@@ -1138,12 +1138,14 @@ as part of an HTML attribute (see
 - In `includes` and `excludes` of a Gantt chart, an empty item is left out with
   its comma: `includes ,a,` is `includes a`. Such a comma separates nothing, and
   Prettier leaves it out of the arguments of GraphQL, where it means nothing
-  either. A list of commas alone is one comma, since the statement needs a list.
+  either. A list of commas alone is one comma, since the statement needs a list,
+  and a comma that ends a directive that is not closed stays.
 - In the list of a `class` statement of an agentflow diagram, an empty item is
   left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
   separates nothing, and Prettier leaves it out of the arguments of GraphQL,
   where it means nothing either. A list of commas alone is one comma, since the
-  statement needs a list.
+  statement needs a list, and a comma that ends a directive that is not closed
+  stays.
 
 The following forms are decided too, and the formatter does not print them yet.
 Until it does, the document of the diagram type says what it prints.
