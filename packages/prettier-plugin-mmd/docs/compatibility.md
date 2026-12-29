@@ -18106,12 +18106,13 @@ letters, digits, `_`, and `-`, with one space between them, that do not start
 with a `-`, and where no run of letters starts a unit that the lexer reads on
 its own: `title` or `classDef` that no digit or `_` follows, `quadrantChart`,
 `quadrant-1` to `quadrant-4`, `x-axis`, or `y-axis`, in any case. The name of a
-point also keeps its quotes where it ends with `accTitle` or `accDescr`, which
-the lexer reads as the keyword with the `:` of the point. The lexer reads
-letters, digits, `_`, and `-` one by one and joins them into the text again, so
-`a1b`, `1a`, `x_1`, and `a-` are the same texts without quotes. A text without
-quotes starts with a word, so `-a` keeps its quotes, and removing the quotes
-from `my-x-axis` is rejected in every version that counts (see
+point also keeps its quotes where it ends with `accTitle` or `accDescr` with no
+letter before it, which the lexer reads as the keyword with the `:` of the
+point. The lexer reads letters, digits, `_`, and `-` one by one and joins them
+into the text again, so `a1b`, `1a`, `x_1`, and `a-` are the same texts without
+quotes. A text without quotes starts with a word, so `-a` keeps its quotes, and
+removing the quotes from `my-x-axis` is rejected in every version that counts
+(see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: quadrant/quotes/plain-texts-without-quotes] [fixture:
@@ -19519,10 +19520,7 @@ closed, stand on a line of their own, as
 ishikawa diagram written after the keyword go to a line of its own (see
 [Root on header line](./mindmap.md#root-on-header-line),
 [Header](./kanban.md#header), and
-[Root on header line](./ishikawa.md#root-on-header-line)). The first statement
-of a quadrant chart goes below the header too, unless a `;` stands between the
-two (see [Statements one per line](./quadrant.md#statements-one-per-line)). For
-example,
+[Root on header line](./ishikawa.md#root-on-header-line)). For example,
 `packet %%{a}%% %%{x y title a;` is printed as `packet`, `%%{a}%% %%{x y`, and
 `title a;`, and `packet %%{x y%%{a}%% title a;` as `packet` and
 `%%{x y%%{a}%% title a;`. Whether the `:` of the header stays is decided as
@@ -19575,6 +19573,15 @@ cynefin/header/colon-between-unclosed-directives-kept] [fixture:
 radar/header/semicolon-line-colon-between-unclosed-directives-kept] [fixture:
 eventmodeling/header/semicolon-line-first-title-kept] [fixture:
 pie/header/semicolon-line-flag-comment-directive-kept]
+
+The first statement of a quadrant chart goes below the header too, except where
+a `;` keeps the statements of that line together and a `;` stands between the
+header and the first statement (see
+[Statements one per line](./quadrant.md#statements-one-per-line)).
+
+[fixture: quadrant/statements-one-per-line/line-rule-line-goes-below-the-header]
+[fixture:
+quadrant/statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-header-line]
 
 Flowchart, agentflow, sequence, quadrant, and xychart diagrams separate
 statements with `;`. In the other diagram types, an ignored `;` after a closing
@@ -23460,14 +23467,16 @@ beside that colon stands as
 comment, or with whitespace other than ASCII spaces and tabs, a semicolon, or a
 second colon outside its directives, keeps its interior as written. The suffix
 after a second colon is not interpreted. Where the line rule reads a gap beside
-the colon, the gap keeps whether it holds whitespace.
+the colon, the gap keeps whether it holds whitespace. Where such a gap holds a
+directive, the style keeps its interior as written.
 
 [fixture: quadrant/styles/style-colon-padding] [fixture:
 quadrant/styles/style-colon-tab-padding] [fixture:
 quadrant/styles/style-extra-colon-kept] [fixture:
 quadrant/styles/style-directive-colon-gaps] [fixture:
 quadrant/styles/style-after-the-last-semicolon] [fixture:
-quadrant/styles/style-colon-read-by-line-rule]
+quadrant/styles/style-colon-read-by-line-rule] [fixture:
+quadrant/styles/style-directive-read-by-line-rule-kept]
 
 ## Block diagram lines that the whitespace or the lexer decide
 

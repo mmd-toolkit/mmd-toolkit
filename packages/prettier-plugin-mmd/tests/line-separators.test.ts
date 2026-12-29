@@ -58769,3 +58769,71 @@ describe("a U+2028 in a comment on a header line that holds a `;`", () => {
     await expectKept(text, text)
   })
 })
+
+/**
+ * The first statement of a quadrant chart that leaves the line of the header
+ * and is printed as written (docs/compatibility.md, A comment line after
+ * U+2028 or U+2029).
+ */
+describe("a first statement that leaves the line of the header as written", () => {
+  it.each([
+    [
+      "U+2028 in the first statement, which a `;` keeps together, of a quadrant chart",
+      "quadrantChart x-axis L\u2028%% c\n; title a:#b;c\n",
+      "quadrantChart\n  x-axis L\u2028%% c\n; title a:#b;c\n",
+    ],
+    [
+      "U+2029 in the first statement, which a `;` keeps together, of a quadrant chart",
+      "quadrantChart x-axis L\u2029%% c\n; title a:#b;c\n",
+      "quadrantChart\n  x-axis L\u2029%% c\n; title a:#b;c\n",
+    ],
+    [
+      "U+2028 after the first statement, which a `;` keeps together, of a quadrant chart",
+      "quadrantChart x-axis L; title a:#b;c\u2028%% c\nx\n",
+      "quadrantChart\n  x-axis L; title a:#b;c\u2028%% c\nx\n",
+    ],
+  ])("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
+ * A `;` that the line rule ignores at the end of a line after a statement that
+ * a comment line continues is dropped, with the blanks before it.
+ */
+describe("an ignored `;` after a statement that a comment line continues", () => {
+  it.each([
+    [
+      "flowchart",
+      "flowchart TD\nstyle A\u2028%% c\nstyle fill:#f00;\n",
+      "flowchart TD\n  style A\u2028%% c\nstyle fill:#f00\n",
+    ],
+    [
+      "swimlane",
+      "swimlane-beta TB\nstyle A\u2028%% c\nstyle fill:#f00 ;\n",
+      "swimlane-beta TB\n  style A\u2028%% c\nstyle fill:#f00\n",
+    ],
+    [
+      "class",
+      "classDiagram\nclassDef c\u2028%% c\nstyle fill:#f00;\n",
+      "classDiagram\n  classDef c\u2028%% c\nstyle fill:#f00\n",
+    ],
+    [
+      "state",
+      "stateDiagram-v2\nclassDef c\u2028%% c\nstyle fill:#f00;\n",
+      "stateDiagram-v2\n  classDef c\u2028%% c\nstyle fill:#f00\n",
+    ],
+    [
+      "block",
+      "block\nA\nstyle A\u2028%% c\nstyle fill:#f00\t;\n",
+      "block\n  A\n  style A\u2028%% c\nstyle fill:#f00\n",
+    ],
+    [
+      "quadrant",
+      "quadrantChart\nclassDef c\u2028%% c\nstyle color:#abc ;\n",
+      "quadrantChart\n  classDef c\u2028%% c\nstyle color:#abc\n",
+    ],
+  ])("is dropped in a %s diagram", async (_type, input, output) => {
+    await expectKept(input, output)
+  })
+})

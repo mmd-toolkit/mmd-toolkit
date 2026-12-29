@@ -587,6 +587,8 @@ mermaid.js
 の行の規則がコロンの隣の隙間を読むところ（[1 行 1 文](#1-行-1-文)）では、
 その隙間は空白の有無を保ちます。
 連続する空白とタブは 1 つの空白にします。
+そうした隙間にディレクティブがあるスタイルは、内部を書かれたまま保ちます。
+ディレクティブの隣の形は、そこの空白を足すか除くからです。
 2 個目のコロンの保護は、mermaid.js が描くものを保ちます。
 点 `A: [0.3, 0.6] radius :  10: keep  suffix,color:#AbC: ignored` をコロンが 1
 つのスタイルと同じように整えると、
@@ -598,7 +600,8 @@ mermaid.js
 [fixture: styles/style-directive-colon-gaps] [fixture:
 styles/style-directive-with-a-semicolon]
 [fixture: styles/style-after-the-last-semicolon]
-[fixture: styles/style-colon-read-by-line-rule]
+[fixture: styles/style-colon-read-by-line-rule] [fixture:
+styles/style-directive-read-by-line-rule-kept]
 [fixture: styles/styles-after-one-space] [fixture: styles/comma-after-one-space]
 [fixture: styles/style-text-as-written]
 

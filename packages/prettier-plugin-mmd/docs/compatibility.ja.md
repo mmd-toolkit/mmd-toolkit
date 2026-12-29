@@ -18114,7 +18114,8 @@ mermaid.js はディレクティブを除いてから、ブランチの参照を
 独立した単位は、数字も `_` も続かない `title` と `classDef`、`quadrantChart`、
 `quadrant-1` から `quadrant-4`、`x-axis`、`y-axis` です。
 大文字小文字は問いません。
-点の名前は、`accTitle` か `accDescr` で終わる場合も引用符を残します。
+点の名前は、
+前に英字のない `accTitle` か `accDescr` で終わる場合も引用符を残します。
 字句解析器が、点の `:` と合わせてキーワードと読むためです。
 字句解析器は英字、数字、`_`、`-` を 1 つずつ読み、テキストに結び直すので、
 `a1b`、`1a`、`x_1`、`a-` は引用符がなくても同じテキストです。
@@ -19642,8 +19643,6 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 詳しくは、[ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)、
 [ヘッダー](./kanban.ja.md#ヘッダー)、
 [Root on header line](./ishikawa.ja.md#root-on-header-line)を参照してください。
-quadrant 図の最初の文も、ヘッダーとの間に `;` がなければ、
-ヘッダーの下に移ります（[1 行 1 文](./quadrant.ja.md#1-行-1-文)を参照）。
 たとえば、`packet %%{a}%% %%{x y title a;` は、`packet`、`%%{a}%% %%{x y`、
 `title a;` に印字し、`packet %%{x y%%{a}%% title a;` は、
 `packet` と `%%{x y%%{a}%% title a;` に印字します。
@@ -19699,6 +19698,15 @@ quadrant 図の最初の文も、ヘッダーとの間に `;` がなければ、
 [fixture: radar/header/semicolon-line-colon-between-unclosed-directives-kept]
 [fixture: eventmodeling/header/semicolon-line-first-title-kept]
 [fixture: pie/header/semicolon-line-flag-comment-directive-kept]
+
+quadrant 図の最初の文も、ヘッダーの下に移ります。
+ただし、`;` がその行の文をまとめて保ち、
+ヘッダーと最初の文の間にも `;` がある場合は、
+移りません（[1 行 1 文](./quadrant.ja.md#1-行-1-文)を参照）。
+
+[fixture: quadrant/statements-one-per-line/line-rule-line-goes-below-the-header]
+[fixture:
+quadrant/statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-header-line]
 
 flowchart、agentflow、sequence、quadrant、xychart は、`;` で文を区切ります。
 ほかの図種では、閉じの `}` か `end` の後ろの、行の規則が無視する `;` は、
@@ -23473,6 +23481,7 @@ mermaid.js は sankey 図を CSV として読みます。
 セミコロン、2 個目のコロンがあるスタイルの内部は、書かれたまま保ちます。
 2 個目のコロンの後の後置部分は解釈しません。
 行の規則がコロンの隣の隙間を読むところでは、その隙間は空白の有無を保ちます。
+そうした隙間にディレクティブがあるスタイルは、内部を書かれたまま保ちます。
 
 [fixture: quadrant/styles/style-colon-padding]
 [fixture: quadrant/styles/style-colon-tab-padding]
@@ -23480,6 +23489,7 @@ mermaid.js は sankey 図を CSV として読みます。
 [fixture: quadrant/styles/style-directive-colon-gaps]
 [fixture: quadrant/styles/style-after-the-last-semicolon]
 [fixture: quadrant/styles/style-colon-read-by-line-rule]
+[fixture: quadrant/styles/style-directive-read-by-line-rule-kept]
 
 ## 空白や字句解析器で決まるブロック図の行
 

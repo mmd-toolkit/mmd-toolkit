@@ -557,8 +557,10 @@ directives. The allowed suffix after a second colon is not interpreted. These
 guards take precedence over colon spacing. Where the line rule of mermaid.js
 reads a gap beside the colon
 ([Statements one per line](#statements-one-per-line)), the gap keeps whether it
-holds whitespace: a run of spaces and tabs is printed as one space. The guard of
-a second colon keeps what mermaid.js draws: the point
+holds whitespace: a run of spaces and tabs is printed as one space. Where such a
+gap holds a directive, the style keeps its interior as written, since the form
+beside a directive adds or removes whitespace there. The guard of a second colon
+keeps what mermaid.js draws: the point
 `A: [0.3, 0.6] radius :  10: keep  suffix,color:#AbC: ignored`, formatted like a
 style with one colon, draws another figure (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -567,8 +569,10 @@ style with one colon, draws another figure (see
 styles/style-directive-colon-gaps] [fixture:
 styles/style-directive-with-a-semicolon] [fixture:
 styles/style-after-the-last-semicolon] [fixture:
-styles/style-colon-read-by-line-rule] [fixture: styles/styles-after-one-space]
-[fixture: styles/comma-after-one-space] [fixture: styles/style-text-as-written]
+styles/style-colon-read-by-line-rule] [fixture:
+styles/style-directive-read-by-line-rule-kept] [fixture:
+styles/styles-after-one-space] [fixture: styles/comma-after-one-space] [fixture:
+styles/style-text-as-written]
 
 `classDef` is followed by one space, the name of the class, one space, and the
 styles, which are laid out as those of a point. Removing the whitespace after

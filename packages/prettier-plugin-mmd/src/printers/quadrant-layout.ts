@@ -42,6 +42,7 @@ import {
   isWhitespace,
   findClosedDirectiveRangeEndingAt,
   findDirectiveRangeStartingAt,
+  indexOutsideDirectives,
   isSpaceOrTab,
 } from "./source.ts"
 import { accessibilityRules } from "./statement-rules.ts"
@@ -103,7 +104,8 @@ export function layoutQuadrantStatement(
     keepsLineBreaks &&
     (holdsJoiningRegion(source, start, end) ||
       (!formatsTriviaLines &&
-        (keptBreaks.size > 0 || breaksOutsideDirectives(source, start, end))))
+        (keptBreaks.size > 0 ||
+          indexOutsideDirectives(source, "\n", start) < end)))
   ) {
     return keptAsWritten(start, end)
   }
@@ -328,26 +330,6 @@ function styleGapRule(
   if (!isInsideStyleRuleStretch(source, from, to)) return usual
   if (findTriviaBetween(source, from, to).length > 0) return undefined
   return from < to ? "space" : "none"
-}
-
-/** Whether a line break that no directive holds stands between two offsets. */
-function breaksOutsideDirectives(
-  source: Source,
-  from: number,
-  to: number,
-): boolean {
-  let position = from
-  while (position < to) {
-    const directive = findDirectiveRangeStartingAt(source, position)
-    if (directive !== undefined) {
-      position = directive[1]
-      continue
-    }
-    const character = source.text[position]
-    if (character === "\n" || character === "\r") return true
-    position++
-  }
-  return false
 }
 
 /** The gap rules of a statement, by the start of the atom after the gap. */

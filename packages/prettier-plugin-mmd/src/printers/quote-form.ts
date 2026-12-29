@@ -725,6 +725,8 @@ function gitgraphReference(text: string): string | undefined {
  * that the lexer reads one by one are joined into the text again.
  */
 function quadrantLabel(text: string): string | undefined {
+  // Lowercased once, so that the check of every run of letters stays linear.
+  const lower = text.toLowerCase()
   return !text.startsWith("-") &&
     text
       .split(" ")
@@ -739,38 +741,35 @@ function quadrantLabel(text: string): string | undefined {
       (character, index) =>
         isLetter(character) &&
         !isLetter(text[index - 1]) &&
-        startsQuadrantUnit(text.slice(index).toLowerCase()),
+        startsQuadrantUnit(lower, index),
     )
     ? text
     : undefined
 }
 
 /**
- * Whether the lexer of a quadrant chart reads the start of a run of letters as
- * a unit of its own: `title` and `classdef` where no digit or `_` follows them,
- * `quadrantchart`, `quadrant-1` to `quadrant-4`, `x-axis`, and `y-axis`. The
- * `rest` is in lower case.
+ * Whether the lexer of a quadrant chart reads the start of a run of letters, at
+ * `index` of the lowercased text, as a unit of its own: `title` and `classdef`
+ * where no letter, digit, or `_` follows them, and `quadrantchart`,
+ * `quadrant-1` to `quadrant-4`, `x-axis`, and `y-axis`.
  */
-function startsQuadrantUnit(rest: string): boolean {
+function startsQuadrantUnit(lower: string, index: number): boolean {
   return (
     ["title", "classdef"].some(
       (word) =>
-        rest.startsWith(word) &&
-        !isLetter(rest[word.length]) &&
-        !continuesWord(rest[word.length]),
+        lower.startsWith(word, index) &&
+        !isWordCharacter(lower[index + word.length]),
     ) ||
-    ["quadrantchart", "x-axis", "y-axis"].some((word) =>
-      rest.startsWith(word),
-    ) ||
-    ["quadrant-1", "quadrant-2", "quadrant-3", "quadrant-4"].some((word) =>
-      rest.startsWith(word),
-    )
+    [
+      "quadrantchart",
+      "x-axis",
+      "y-axis",
+      "quadrant-1",
+      "quadrant-2",
+      "quadrant-3",
+      "quadrant-4",
+    ].some((word) => lower.startsWith(word, index))
   )
-}
-
-/** Whether a character is a digit or `_`. */
-function continuesWord(character: string | undefined): boolean {
-  return isWordCharacter(character) && !isLetter(character)
 }
 
 /**

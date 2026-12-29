@@ -81,6 +81,7 @@ import {
   isLineSeparator,
   isWhitespace,
 } from "./source.ts"
+import { trimBlanksEnd } from "./padded-text.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 import { isTextLine } from "./text-runs.ts"
 
@@ -1988,13 +1989,14 @@ export function printBlock<Statement extends Positioned>(
       }
       let tail = ""
       let from = tailStart
-      for (const semicolon of holdsJoiningRegion(
-        source,
-        stretch.start,
-        tailStart,
-      )
+      // Where a comment line continues the statement, its line ends as any
+      // line does: the `;` that the printer drops at the end of a line go.
+      // Otherwise only a `;` right before a U+2028 or U+2029 is left out.
+      const continued = holdsJoiningRegion(source, stretch.start, tailStart)
+      const dropped = continued
         ? findDroppedInTail(source, tailStart, stretch.end)
-        : findDroppedBeforeSeparator(source, tailStart, stretch.end)) {
+        : findDroppedBeforeSeparator(source, tailStart, stretch.end)
+      for (const semicolon of dropped) {
         tail += withoutRelocatedWhitespace(
           source,
           from,
@@ -2010,6 +2012,8 @@ export function printBlock<Statement extends Positioned>(
         rules.relocatedWhitespace ?? [],
       )
       written += writtenWithRespellings(source, position, tailStart) + tail
+      // A dropped `;` at the end of the line leaves no blanks before it.
+      if (continued && dropped.length > 0) written = trimBlanksEnd(written)
       // A class diagram keeps the whitespace in the value of its style.
       if (
         !source.root.diagramType.startsWith("class") &&
@@ -2385,7 +2389,16 @@ export function printBlock<Statement extends Positioned>(
     // what stands there (`KeptLines.releases`).
     const contentStart = findContentStart(source, printedStartOf(statement))
     const contentEnd = rules.diagramLineEnd?.(contentStart)
+    // Where the first statement leaves the line of the header, the blanks
+    // between the two are no part of its line.
+    const leavesBlankGapOfHeader =
+      lines.length === 0 &&
+      rules.keepsOpeningLine === false &&
+      [...source.text.slice(offset, printedStartOf(statement))].every(
+        isSpaceOrTab,
+      )
     const start =
+      !leavesBlankGapOfHeader &&
       (contentEnd === undefined || printedStartOf(statement) <= contentEnd) &&
       startsStretch &&
       isKept(printedStartOf(statement)) &&
