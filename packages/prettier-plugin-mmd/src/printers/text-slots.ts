@@ -49,6 +49,7 @@ export const textSlots: TextSlots = {
   // block
   BlockClassStatement: ["cssClass"],
   BlockShape: ["label"],
+  BlockArrowShape: ["label"],
   // architecture
   ArchitectureGroupStatement: ["title"],
   ArchitectureServiceStatement: ["icon", "title"],
@@ -280,6 +281,7 @@ export const tagTextSlots: TagSlots = {
     title: lineBreakTags,
   },
   BlockShape: { label: labelTags },
+  BlockArrowShape: { label: labelTags },
 }
 
 /**

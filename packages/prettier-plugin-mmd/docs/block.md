@@ -603,21 +603,35 @@ shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
 written with the line breaks inside it; a run of spaces and tabs inside the
-label of a shape other than a block arrow is printed as one space, except where
+label of a shape, a block arrow included, is printed as one space, except where
 the settings of the diagram
 [set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-or its frontmatter or directives declare `white-space`, and in the label of a
-shape that a `classDef` or a `style` that names the property reaches
-(`classDef k white\-space:pre` and `class A k`, or `style A white-space:pre`).
-Inside the label of a block arrow a run stays as written. Where the settings set
-`flowchart.htmlLabels` to false, where `white-space` is declared, and in the
-label of a shape that a `classDef` or a `style` that names the property reaches,
-some of the versions of mermaid.js that count draw the runs between the words,
-so collapsing them changes the drawing (see
+or its frontmatter or directives declare `white-space`, and in the label that a
+`classDef` or a `style` reaches with the property (`classDef k white\-space:pre`
+and `class A k`, or `style A white-space:pre`). A style of a `style` that starts
+with `color:` or `text-align:` is the style of the label, of a block arrow too,
+and CSS reads it, so it reaches the label where it declares the property, also
+after a `;` (`style A color:red;white-space:pre`). Any other style reaches the
+label of a shape where it names the property, and does not reach that of a block
+arrow, since mermaid.js puts it on the arrow. Where the settings set
+`flowchart.htmlLabels` to false, where `white-space` is declared, and in a label
+that a `classDef` or a `style` reaches, some of the versions of mermaid.js that
+count draw the runs between the words, so collapsing them changes the drawing
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: shapes/label-runs-collapsed] [fixture:
-shapes/block-arrow-label-runs-kept] [fixture:
+shapes/block-arrow-label-runs-collapsed] [fixture:
+shapes/block-arrow-style-runs-collapsed] [fixture:
+shapes/style-color-white-space-runs-kept] [fixture:
+shapes/style-color-hash-runs-collapsed] [fixture:
+shapes/block-arrow-style-color-white-space-runs-kept] [fixture:
+shapes/block-arrow-style-text-align-white-space-runs-kept] [fixture:
+shapes/block-arrow-style-escaped-white-space-runs-kept] [fixture:
+shapes/block-arrow-style-spaced-color-runs-collapsed] [fixture:
+shapes/block-arrow-html-labels-runs-kept] [fixture:
+shapes/block-arrow-white-space-classdef-runs-kept] [fixture:
+shapes/block-arrow-tag-runs-kept] [fixture:
 shapes/html-labels-directive-runs-kept] [fixture:
 shapes/html-labels-frontmatter-runs-kept] [fixture:
 shapes/html-labels-long-label-runs-kept] [fixture:
@@ -675,10 +689,10 @@ shapes/white-space-redefined-classdef-runs-kept] [fixture:
 shapes/white-space-class-before-classdef-runs-kept] [fixture:
 shapes/white-space-class-case-runs-collapsed]
 
-A run at an end of the label of a shape other than a block arrow stays as
-written in a diagram whose frontmatter or directives declare `white-space` and
-in the label that a `classDef` or a `style` reaches. Otherwise it is printed as
-one space: none of the versions that count draws the run there.
+A run at an end of the label of a shape stays as written in a diagram whose
+frontmatter or directives declare `white-space` and in the label that a
+`classDef` or a `style` reaches. Otherwise it is printed as one space: none of
+the versions that count draws the run there.
 
 [fixture: shapes/html-labels-label-end-runs-collapsed] [fixture:
 shapes/html-labels-label-tabs] [fixture: shapes/escaped-frontmatter-runs-kept]
