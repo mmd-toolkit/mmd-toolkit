@@ -17315,16 +17315,18 @@ block is:
   a space in its place would join the line with a direction line (see
   [Line separators](./er.md#line-separators)). An empty block keeps a separator
   in those places too. In a C4 diagram, a block that holds only directives on
-  the header line or before a boundary body keeps the whitespace after its `{`
-  and each U+2028 and U+2029 (see
-  [Empty description blocks](./c4.md#empty-description-blocks)). A state diagram
+  the header line or before a boundary body keeps each U+2028 and U+2029, and
+  its other whitespace is printed as under
+  [Empty description blocks](./c4.md#empty-description-blocks). A state diagram
   keeps such a line as written as a whole, the space too (see
   [Line separators](./state.md#line-separators)).
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps] [corpus fixture:
 flowchart/db-acc-descr-empty-replaces]
 
-[fixture: flowchart/accessibility-lines/empty-block-tight] [fixture:
+[fixture: flowchart/accessibility-lines/empty-block-tight] [test: requirement: a
+directive and U+2028 alone in a body] [test: flowchart: U+2028 in an empty block
+after a semicolon that the line rule would ignore] [fixture:
 flowchart/accessibility-lines/empty-block-spaced] [fixture:
 flowchart/accessibility-lines/empty-block-directive-kept] [fixture:
 flowchart/accessibility-lines/empty-block-directive-line-kept] [fixture:
@@ -21799,10 +21801,11 @@ whitespace before it and after it is left out, also where it holds a U+2028 or a
 U+2029. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
 form, as Prettier prints a comment after the `{` of a body on a line of its own
 inside the body. The directive stays on the line of the `{` on the header line
-of a timeline, in an event modeling diagram, and where a statement stands before
-`accDescr` on its line and the line rule ignores a `;` of that line. A directive
-that text follows on the line of the `{` stands on the line of that text, which
-goes to a line of its own where the braces do.
+of a timeline that has a direction, such as `timeline LR`, in an event modeling
+diagram, and where a statement stands before `accDescr` on its line and the line
+rule ignores a `;` of that line. A directive that text follows on the line of
+the `{` stands on the line of that text, which goes to a line of its own where
+the braces do.
 
 [fixture:
 flowchart/multi-line-values/accdescr-block-opener-directive-trailing-dropped]
@@ -21821,6 +21824,8 @@ agentflow/accessibility/global-description-opener-directive-trailing-dropped]
 [fixture:
 timeline/header-and-direction/description-block-opener-directive-on-the-header-line]
 [fixture: eventmodeling/description-blocks/opener-directive-kept] [fixture:
+timeline/header-and-direction/description-block-opener-directive-without-a-direction]
+[fixture: pie/description-blocks/empty-line-after-moved-directive] [fixture:
 radar/description-blocks/kept-with-a-line-break-after-the-brace] [test:
 flowchart: U+2028 before an opening-line description directive, on a line of its
 own] [test: flowchart: U+2029 before an opening-line description directive, on a
@@ -23332,26 +23337,58 @@ line for both the description and the statement after the comment, including its
 directives. A line break printed
 [inside an empty description before a boundary body](./c4.md#empty-description-blocks)
 also separates the continuation of the call from the line of `} {` when deciding
-their indentation. In a pie chart, a gitGraph, agentflow, packet, architecture,
-radar, use case, cynefin, info, treemap, or wardley diagram, a comment that a
+their indentation. In a pie chart, a gitGraph, packet, architecture, radar, use
+case, cynefin, info, treemap, wardley, or railroad diagram, a comment that a
 U+2028 or a U+2029 puts on the line of the `{` of an accessibility description
 block goes to a line of its own, and what follows it is placed as under
 [Description block indentation](#description-block-indentation). So does one on
-the header line of a C4 diagram in a block that holds only such comments (see
-[Empty description blocks](./c4.md#empty-description-blocks)).
+the header line of a C4 diagram in a block that holds only such comments and
+closed directives (see
+[Empty description blocks](./c4.md#empty-description-blocks)). A closed
+directive before such a comment on that line moves with it, and the whitespace
+between the two that holds a U+2028 or a U+2029 is printed as one space. On the
+header line of a C4 diagram, that whitespace stays, as it does where the two are
+written on the next line.
 
 [test: pie: U+2028 before a comment after the brace of a description block]
 [test: gitgraph: U+2028 before a comment after the brace of a description block]
-[test: agentflow: U+2028 before a comment after the brace of a description
-block] [test: packet: U+2028 before a comment after the brace of a description
-block] [test: architecture: U+2028 before a comment after the brace of a
-description block] [test: radar: U+2028 before a comment after the brace of a
-description block] [test: usecase: U+2028 before a comment after the brace of a
-description block] [test: cynefin: U+2028 before a comment after the brace of a
-description block] [test: info: U+2028 before a comment after the brace of a
-description block] [test: treemap: U+2028 before a comment after the brace of a
-description block] [test: wardley: U+2028 before a comment after the brace of a
-description block]
+[test: packet: U+2028 before a comment after the brace of a description block]
+[test: architecture: U+2028 before a comment after the brace of a description
+block] [test: radar: U+2028 before a comment after the brace of a description
+block] [test: usecase: U+2028 before a comment after the brace of a description
+block] [test: cynefin: U+2028 before a comment after the brace of a description
+block] [test: info: U+2028 before a comment after the brace of a description
+block] [test: treemap: U+2028 before a comment after the brace of a description
+block] [test: wardley: U+2028 before a comment after the brace of a description
+block] [test: railroad: U+2028 before a comment after the brace of a description
+block] [test: pie: U+2029 before a comment after the brace of a description
+block] [test: gitgraph: U+2029 before a comment after the brace of a description
+block] [test: packet: U+2029 before a comment after the brace of a description
+block] [test: architecture: U+2029 before a comment after the brace of a
+description block] [test: radar: U+2029 before a comment after the brace of a
+description block] [test: usecase: U+2029 before a comment after the brace of a
+description block] [test: cynefin: U+2029 before a comment after the brace of a
+description block] [test: info: U+2029 before a comment after the brace of a
+description block] [test: treemap: U+2029 before a comment after the brace of a
+description block] [test: wardley: U+2029 before a comment after the brace of a
+description block] [test: railroad: U+2029 before a comment after the brace of a
+description block] [test: pie: a directive and U+2028 before a comment after the
+brace of a description block] [test: gitgraph: a directive and U+2028 before a
+comment after the brace of a description block] [test: packet: a directive and
+U+2028 before a comment after the brace of a description block] [test:
+architecture: a directive and U+2028 before a comment after the brace of a
+description block] [test: radar: a directive and U+2028 before a comment after
+the brace of a description block] [test: usecase: a directive and U+2028 before
+a comment after the brace of a description block] [test: cynefin: a directive
+and U+2028 before a comment after the brace of a description block] [test: info:
+a directive and U+2028 before a comment after the brace of a description block]
+[test: treemap: a directive and U+2028 before a comment after the brace of a
+description block] [test: wardley: a directive and U+2028 before a comment after
+the brace of a description block] [test: railroad: a directive and U+2028 before
+a comment after the brace of a description block] [test: pie: two directives and
+U+2029 before a comment after the brace of a description block] [test: pie:
+spaces at the end of a comment that follows a directive and U+2028] [test: c4: a
+directive and U+2028 before a comment on the header line of a description block]
 
 [test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
 ps-comment-in-second-empty-block-before-inline-child] [test: c4:

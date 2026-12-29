@@ -17305,9 +17305,9 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [行区切り文字](./er.ja.md#行区切り文字)を参照してください）。
   空のブロックも、これらの所では区切り文字を残します。
   C4 図の、見出しの行と boundary の本体の前にある、
-  ディレクティブだけのブロックは、`{` の後の空白と、
-  U+2028 と U+2029 を残します（詳しくは
-  [空の説明ブロック](./c4.ja.md#空の説明ブロック)を参照してください）。
+  ディレクティブだけのブロックは、U+2028 と U+2029 を残し、
+  そのほかの空白は
+  [空の説明ブロック](./c4.ja.md#空の説明ブロック)のとおりに印字します。
   state 図は、そのような行を、
   その空白も含めて全体を書かれたまま残します（詳しくは
   [行区切り文字](./state.ja.md#行区切り文字)を参照してください）。
@@ -17316,6 +17316,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [corpus fixture: flowchart/db-acc-descr-empty-replaces]
 
 [fixture: flowchart/accessibility-lines/empty-block-tight]
+[test: requirement: a directive and U+2028 alone in a body]
+[test: flowchart: U+2028 in an empty block after a semicolon that the line rule would ignore]
 [fixture: flowchart/accessibility-lines/empty-block-spaced]
 [fixture: flowchart/accessibility-lines/empty-block-directive-kept]
 [fixture: flowchart/accessibility-lines/empty-block-directive-line-kept]
@@ -21747,7 +21749,8 @@ class 図では、コメントとディレクティブだけを持つブロッ�
 その前後の空白は、U+2028 や U+2029 を含んでいても落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 Prettier は、本体の `{` の後のコメントを、本体の中の単独の行に印字するためです。
-timeline の見出しの行と、event modeling の図と、`accDescr` の行の前に文があり、
+`timeline LR` のように向きを持つ timeline の見出しの行と、
+event modeling の図と、`accDescr` の行の前に文があり、
 行の規則がその行の `;` を無視する所では、ディレクティブは `{` の行に残ります。
 `{` の行でテキストが後に続くディレクティブは、そのテキストの行に置きます。
 括弧を単独の行に置くブロックでは、そのテキストの行も単独の行になります。
@@ -21763,6 +21766,8 @@ timeline の見出しの行と、event modeling の図と、`accDescr` の行の
 [fixture: agentflow/accessibility/global-description-opener-directive-trailing-dropped]
 [fixture: timeline/header-and-direction/description-block-opener-directive-on-the-header-line]
 [fixture: eventmodeling/description-blocks/opener-directive-kept]
+[fixture: timeline/header-and-direction/description-block-opener-directive-without-a-direction]
+[fixture: pie/description-blocks/empty-line-after-moved-directive]
 [fixture: radar/description-blocks/kept-with-a-line-break-after-the-brace]
 [test: flowchart: U+2028 before an opening-line description directive, on a line of its own]
 [test: flowchart: U+2029 before an opening-line description directive, on a line of its own]
@@ -23360,19 +23365,21 @@ C4 では、
 [境界の本文の前にある空の説明の中](./c4.ja.md#空の説明ブロック)でも、
 区切りを改行として印字するときは、呼び出しの続きの行と `} {` の行を分けて、
 それぞれの字下げを決めます。
-pie chart、gitGraph、agentflow、packet、architecture、radar、use case、cynefin、
-info、treemap、wardley の図では、
+pie chart、gitGraph、packet、architecture、radar、use case、cynefin、
+info、treemap、wardley、railroad の図では、
 U+2028 か U+2029 がアクセシビリティの説明ブロックの `{` の行に置くコメントは、
 単独の行に移します。
 その後に続くものは、
 [説明ブロックの字下げ](#説明ブロックの字下げ)のとおりに置きます。
-コメントだけを持つブロックでは、
+コメントと閉じたディレクティブだけを持つブロックでは、
 C4 図の見出しの行のコメントも同じです（詳しくは
 [空の説明ブロック](./c4.ja.md#空の説明ブロック)を参照してください）。
+その行で、そうしたコメントの前にある閉じたディレクティブは一緒に移り、
+2 つの間の U+2028 か U+2029 を含む空白は、空白 1 つにします。
+C4 図の見出しの行では、次の行に書いた場合と同じく、その空白は残ります。
 
 [test: pie: U+2028 before a comment after the brace of a description block]
 [test: gitgraph: U+2028 before a comment after the brace of a description block]
-[test: agentflow: U+2028 before a comment after the brace of a description block]
 [test: packet: U+2028 before a comment after the brace of a description block]
 [test: architecture: U+2028 before a comment after the brace of a description block]
 [test: radar: U+2028 before a comment after the brace of a description block]
@@ -23381,6 +23388,32 @@ C4 図の見出しの行のコメントも同じです（詳しくは
 [test: info: U+2028 before a comment after the brace of a description block]
 [test: treemap: U+2028 before a comment after the brace of a description block]
 [test: wardley: U+2028 before a comment after the brace of a description block]
+[test: railroad: U+2028 before a comment after the brace of a description block]
+[test: pie: U+2029 before a comment after the brace of a description block]
+[test: gitgraph: U+2029 before a comment after the brace of a description block]
+[test: packet: U+2029 before a comment after the brace of a description block]
+[test: architecture: U+2029 before a comment after the brace of a description block]
+[test: radar: U+2029 before a comment after the brace of a description block]
+[test: usecase: U+2029 before a comment after the brace of a description block]
+[test: cynefin: U+2029 before a comment after the brace of a description block]
+[test: info: U+2029 before a comment after the brace of a description block]
+[test: treemap: U+2029 before a comment after the brace of a description block]
+[test: wardley: U+2029 before a comment after the brace of a description block]
+[test: railroad: U+2029 before a comment after the brace of a description block]
+[test: pie: a directive and U+2028 before a comment after the brace of a description block]
+[test: gitgraph: a directive and U+2028 before a comment after the brace of a description block]
+[test: packet: a directive and U+2028 before a comment after the brace of a description block]
+[test: architecture: a directive and U+2028 before a comment after the brace of a description block]
+[test: radar: a directive and U+2028 before a comment after the brace of a description block]
+[test: usecase: a directive and U+2028 before a comment after the brace of a description block]
+[test: cynefin: a directive and U+2028 before a comment after the brace of a description block]
+[test: info: a directive and U+2028 before a comment after the brace of a description block]
+[test: treemap: a directive and U+2028 before a comment after the brace of a description block]
+[test: wardley: a directive and U+2028 before a comment after the brace of a description block]
+[test: railroad: a directive and U+2028 before a comment after the brace of a description block]
+[test: pie: two directives and U+2029 before a comment after the brace of a description block]
+[test: pie: spaces at the end of a comment that follows a directive and U+2028]
+[test: c4: a directive and U+2028 before a comment on the header line of a description block]
 
 [test: c4: ls-comment-in-empty-block-before-inline-child]
 [test: c4: ps-comment-in-second-empty-block-before-inline-child]

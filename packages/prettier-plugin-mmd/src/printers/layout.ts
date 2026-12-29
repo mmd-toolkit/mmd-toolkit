@@ -902,7 +902,7 @@ export function formatDescriptionBlock(
  * A closed block on one line that holds nothing but directives prints no
  * U+2028 or U+2029 between its braces, as it prints no space there.
  */
-function dropSeparatorsBesideDirectives(
+export function dropSeparatorsBesideDirectives(
   source: Source,
   block: AccDescrBlock,
   layout: AtomLayout,
@@ -1031,6 +1031,15 @@ export function putsBracesOnOwnLines(
     ) ||
     // A statement before the keyword leaves the line of the text after the `{`.
     followsIgnoredSemicolon(source, block, opening.range[1])
+  )
+}
+
+/** Whether the block stands between the header of a C4 diagram and its body. */
+function isOnC4HeaderLine(source: Source, block: AccDescrBlock): boolean {
+  const { body } = source.root
+  return (
+    body.type === "C4Diagram" &&
+    body.beforeBody.some(({ range }) => range[0] === block.range[0])
   )
 }
 
@@ -1417,12 +1426,16 @@ function gatherItemsForOwnLine(
 
 /**
  * The closed directives and the comment after a `{` that go on a line of their
- * own: from `start` to `end`, on the line that `lineFeed` ends.
+ * own: from `start` to `end`, on the line that `lineFeed` ends. Where a comment
+ * is among them, `joins` sets what holds a U+2028 or a U+2029 between two of
+ * them to one space, as between items written on the next line. On the header
+ * line of a C4 diagram, such items keep those characters there too.
  */
 interface ItemsForOwnLine {
   readonly start: number
   readonly end: number
   readonly lineFeed: number
+  readonly joins: readonly TextEdit[]
 }
 
 /**
@@ -1443,6 +1456,7 @@ function findItemsForOwnLine(
   let end = from
   let separated = false
   let comment = false
+  const joins: TextEdit[] = []
   for (;;) {
     while (
       position < source.text.length &&
@@ -1454,14 +1468,16 @@ function findItemsForOwnLine(
     }
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     const item = findTriviaAt(source, position)
-    if (directive !== undefined) {
-      start ??= position
-      end = position = directive[1]
-    } else if (separated && item?.type === "Comment") {
-      start ??= position
+    let to: number
+    if (directive !== undefined) to = directive[1]
+    else if (separated && item?.type === "Comment") {
       comment = true
-      end = position = item.range[1]
+      to = item.range[1]
     } else break
+    if (start === undefined) start = position
+    else if (includesLineSeparator(source.text.slice(end, position)))
+      joins.push({ range: [end, position], replacement: " " })
+    end = position = to
   }
   if (
     start === undefined ||
@@ -1474,7 +1490,12 @@ function findItemsForOwnLine(
     isOnTimelineHeaderLine(source, block)
   )
     return undefined
-  return { start, end, lineFeed: position }
+  return {
+    start,
+    end,
+    lineFeed: position,
+    joins: comment && !isOnC4HeaderLine(source, block) ? joins : [],
+  }
 }
 
 /**
@@ -1622,23 +1643,28 @@ export function indentDescriptionLines(
     }
     if (start < atom.end) atoms.push({ ...atom, start })
   }
-  return dropSpacesAfterComments(source, block, {
-    ...layout,
-    atoms: atoms.map((atom) => {
-      const column = writtenColumns.get(atom.start)
-      return column === undefined
-        ? atom
-        : { ...atom, writtenIndentation: column }
-    }),
-    keptBreaksBefore,
-    outdented,
-    blankLineLimits,
-    breaksBefore,
-    descriptionBraces: {
-      opening: opening.range[0],
-      ...(closing === null ? {} : { closing }),
+  return dropSpacesAfterComments(
+    source,
+    block,
+    {
+      ...layout,
+      atoms: atoms.map((atom) => {
+        const column = writtenColumns.get(atom.start)
+        return column === undefined
+          ? atom
+          : { ...atom, writtenIndentation: column }
+      }),
+      keptBreaksBefore,
+      outdented,
+      blankLineLimits,
+      breaksBefore,
+      descriptionBraces: {
+        opening: opening.range[0],
+        ...(closing === null ? {} : { closing }),
+      },
     },
-  })
+    moved?.joins,
+  )
 }
 
 /**
@@ -1673,9 +1699,14 @@ function dropSpacesAfterComments(
   source: Source,
   block: AccDescrBlock,
   layout: AtomLayout,
+  joins: readonly TextEdit[] = [],
 ): AtomLayout {
   const atoms = [...layout.atoms]
-  replaceInAtoms(source, atoms, findCommentEndEdits(source, block.range))
+  // An atom takes its edits at once, so both kinds are made here.
+  replaceInAtoms(source, atoms, [
+    ...joins,
+    ...findCommentEndEdits(source, block.range),
+  ])
   return { ...layout, atoms }
 }
 

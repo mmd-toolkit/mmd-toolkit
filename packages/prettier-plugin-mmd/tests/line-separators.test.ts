@@ -54220,6 +54220,21 @@ describe("description blocks that hold directives after the opening brace", () =
       'C4Context\nBoundary(b,"B") accDescr {%%{x}%%\u2028} {\nPerson(a,"A")\n}\n',
       'C4Context\n  Boundary(b, "B") accDescr {%%{x}%%\u2028} {\n    Person(a, "A")\n  }\n',
     ],
+    [
+      "flowchart: U+2028 in an empty block after a semicolon that the line rule would ignore",
+      "flowchart LR\nA[style:#x];accDescr {\u2028}; B[b;c]\n",
+      "flowchart LR\n  A[style:#x];accDescr {\u2028}; B[b;c]\n",
+    ],
+    [
+      "requirement: a directive and U+2028 alone in a body",
+      "requirementDiagram\nrequirement r {\naccDescr {%%{x}%%\u2028}\nid: 1\n}\n",
+      "requirementDiagram\n  requirement r {\n    accDescr {%%{x}%%}\n    id: 1\n  }\n",
+    ],
+    [
+      "c4: a directive and U+2028 before a comment on the header line of a description block",
+      'C4Context accDescr {%%{x}%%\u2028%% c\n}\nPerson(a,"A")\n',
+      'C4Context accDescr {\n  %%{x}%%\u2028%% c\n}\n  Person(a, "A")\n',
+    ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })
@@ -54236,7 +54251,7 @@ describe("description blocks that hold directives after the opening brace", () =
       'gitGraph\n  accDescr {\n    %% c\n    x\n  }\n  commit id: "a"\n',
     ],
     [
-      "agentflow: U+2028 before a comment after the brace of a description block",
+      "agentflow: U+2028 before a line that starts with %% after the brace of a description block",
       "agentflow-beta LR\naccDescr {\u2028%% c\nx\n}\nA\n",
       "agentflow-beta LR\n  accDescr {\n    %% c\n    x\n  }\n  A\n",
     ],
@@ -54279,6 +54294,131 @@ describe("description blocks that hold directives after the opening brace", () =
       "wardley: U+2028 before a comment after the brace of a description block",
       "wardley-beta\naccDescr {\u2028%% c\nx\n}\n",
       "wardley-beta\n  accDescr {\n    %% c\n    x\n  }\n",
+    ],
+    [
+      "railroad: U+2028 before a comment after the brace of a description block",
+      "railroad-beta\naccDescr {\u2028%% c\nx\n}\n",
+      "railroad-beta\n  accDescr {\n    %% c\n    x\n  }\n",
+    ],
+    [
+      "pie: U+2029 before a comment after the brace of a description block",
+      'pie\naccDescr {\u2029%% c\nx\n}\n"a": 1\n',
+      'pie\n  accDescr {\n    %% c\n    x\n  }\n  "a": 1\n',
+    ],
+    [
+      "gitgraph: U+2029 before a comment after the brace of a description block",
+      'gitGraph\naccDescr {\u2029%% c\nx\n}\ncommit id: "a"\n',
+      'gitGraph\n  accDescr {\n    %% c\n    x\n  }\n  commit id: "a"\n',
+    ],
+    [
+      "packet: U+2029 before a comment after the brace of a description block",
+      'packet-beta\naccDescr {\u2029%% c\nx\n}\n0-1: "a"\n',
+      'packet-beta\n  accDescr {\n    %% c\n    x\n  }\n  0-1: "a"\n',
+    ],
+    [
+      "architecture: U+2029 before a comment after the brace of a description block",
+      "architecture-beta\naccDescr {\u2029%% c\nx\n}\nservice a(cloud)[A]\n",
+      "architecture-beta\n  accDescr {\n    %% c\n    x\n  }\n  service a(cloud)[A]\n",
+    ],
+    [
+      "radar: U+2029 before a comment after the brace of a description block",
+      "radar-beta\naccDescr {\u2029%% c\nx\n}\naxis a, b\n",
+      "radar-beta\n  accDescr {\n    %% c\n    x\n  }\n  axis a, b\n",
+    ],
+    [
+      "usecase: U+2029 before a comment after the brace of a description block",
+      "usecase-beta\naccDescr {\u2029%% c\nx\n}\nactor A\n",
+      "usecase-beta\n  accDescr {\n    %% c\n    x\n  }\n  actor A\n",
+    ],
+    [
+      "cynefin: U+2029 before a comment after the brace of a description block",
+      "cynefin-beta\naccDescr {\u2029%% c\nx\n}\n",
+      "cynefin-beta\n  accDescr {\n    %% c\n    x\n  }\n",
+    ],
+    [
+      "info: U+2029 before a comment after the brace of a description block",
+      "info\naccDescr {\u2029%% c\nx\n}\n",
+      "info\n  accDescr {\n    %% c\n    x\n  }\n",
+    ],
+    [
+      "treemap: U+2029 before a comment after the brace of a description block",
+      'treemap-beta\naccDescr {\u2029%% c\nx\n}\n"a": 1\n',
+      'treemap\naccDescr {\n  %% c\n  x\n}\n  "a": 1\n',
+    ],
+    [
+      "wardley: U+2029 before a comment after the brace of a description block",
+      "wardley-beta\naccDescr {\u2029%% c\nx\n}\n",
+      "wardley-beta\n  accDescr {\n    %% c\n    x\n  }\n",
+    ],
+    [
+      "railroad: U+2029 before a comment after the brace of a description block",
+      "railroad-beta\naccDescr {\u2029%% c\nx\n}\n",
+      "railroad-beta\n  accDescr {\n    %% c\n    x\n  }\n",
+    ],
+    [
+      "pie: a directive and U+2028 before a comment after the brace of a description block",
+      'pie\naccDescr {%%{x}%%\u2028%% c\n}\n"a": 1\n',
+      'pie\n  accDescr {\n    %%{x}%% %% c\n  }\n  "a": 1\n',
+    ],
+    [
+      "gitgraph: a directive and U+2028 before a comment after the brace of a description block",
+      'gitGraph\naccDescr {%%{x}%%\u2028%% c\n}\ncommit id: "a"\n',
+      'gitGraph\n  accDescr {\n    %%{x}%% %% c\n  }\n  commit id: "a"\n',
+    ],
+    [
+      "packet: a directive and U+2028 before a comment after the brace of a description block",
+      'packet-beta\naccDescr {%%{x}%%\u2028%% c\n}\n0-1: "a"\n',
+      'packet-beta\n  accDescr {\n    %%{x}%% %% c\n  }\n  0-1: "a"\n',
+    ],
+    [
+      "architecture: a directive and U+2028 before a comment after the brace of a description block",
+      "architecture-beta\naccDescr {%%{x}%%\u2028%% c\n}\nservice a(cloud)[A]\n",
+      "architecture-beta\n  accDescr {\n    %%{x}%% %% c\n  }\n  service a(cloud)[A]\n",
+    ],
+    [
+      "radar: a directive and U+2028 before a comment after the brace of a description block",
+      "radar-beta\naccDescr {%%{x}%%\u2028%% c\n}\naxis a, b\n",
+      "radar-beta\n  accDescr {\n    %%{x}%% %% c\n  }\n  axis a, b\n",
+    ],
+    [
+      "usecase: a directive and U+2028 before a comment after the brace of a description block",
+      "usecase-beta\naccDescr {%%{x}%%\u2028%% c\n}\nactor A\n",
+      "usecase-beta\n  accDescr {\n    %%{x}%% %% c\n  }\n  actor A\n",
+    ],
+    [
+      "cynefin: a directive and U+2028 before a comment after the brace of a description block",
+      "cynefin-beta\naccDescr {%%{x}%%\u2028%% c\n}\n",
+      "cynefin-beta\n  accDescr {\n    %%{x}%% %% c\n  }\n",
+    ],
+    [
+      "info: a directive and U+2028 before a comment after the brace of a description block",
+      "info\naccDescr {%%{x}%%\u2028%% c\n}\n",
+      "info\n  accDescr {\n    %%{x}%% %% c\n  }\n",
+    ],
+    [
+      "treemap: a directive and U+2028 before a comment after the brace of a description block",
+      'treemap-beta\naccDescr {%%{x}%%\u2028%% c\n}\n"a": 1\n',
+      'treemap\naccDescr {\n  %%{x}%% %% c\n}\n  "a": 1\n',
+    ],
+    [
+      "wardley: a directive and U+2028 before a comment after the brace of a description block",
+      "wardley-beta\naccDescr {%%{x}%%\u2028%% c\n}\n",
+      "wardley-beta\n  accDescr {\n    %%{x}%% %% c\n  }\n",
+    ],
+    [
+      "railroad: a directive and U+2028 before a comment after the brace of a description block",
+      "railroad-beta\naccDescr {%%{x}%%\u2028%% c\n}\n",
+      "railroad-beta\n  accDescr {\n    %%{x}%% %% c\n  }\n",
+    ],
+    [
+      "pie: two directives and U+2029 before a comment after the brace of a description block",
+      'pie\naccDescr {%%{x}%% \u2029 %%{y}%%\u2029%% c\n}\n"a": 1\n',
+      'pie\n  accDescr {\n    %%{x}%% %%{y}%% %% c\n  }\n  "a": 1\n',
+    ],
+    [
+      "pie: spaces at the end of a comment that follows a directive and U+2028",
+      'pie\naccDescr {%%{x}%%\u2028%% c  \n}\n"a": 1\n',
+      'pie\n  accDescr {\n    %%{x}%% %% c\n  }\n  "a": 1\n',
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)

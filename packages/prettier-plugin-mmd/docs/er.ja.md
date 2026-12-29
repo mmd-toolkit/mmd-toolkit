@@ -306,13 +306,13 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
 [fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-on-a-kept-line]
 [fixture: attribute-blocks/written-line-closing-brace-after-attributes-with-tildes-kept]
+[fixture: subgraphs/header-description-block-on-a-semicolon-line]
 
 属性の各部分の間の空白を除き、そのような行に `}` があるブロックの属性と、
 そのような行に `end` がある subgraph は、書かれたまま残します。
 
 閉じたディレクティブの外にあって残る `;` を含み、
 ほかに書かれたまま残る理由がない行は整形します。
-空の description ブロックがある subgraph の見出しの行も、
 テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行で、
 その行かテキストの行に `;` か `%%` があるものも、同じです。
 そのような行の文は、

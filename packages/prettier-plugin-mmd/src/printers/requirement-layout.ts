@@ -32,6 +32,7 @@ import {
   collectValueNodes,
   expectToken,
   expectValue,
+  dropSeparatorsBesideDirectives,
   indentDescriptionLines,
   keepFirstGapLineTails,
   keptAsWritten,
@@ -245,12 +246,18 @@ export function layoutBodyItem(
       source,
       start,
       end,
-      () =>
-        indentDescriptionLines(
+      () => {
+        const block = { range: item.range, value: null, closed: true }
+        return dropSeparatorsBesideDirectives(
           source,
-          { range: item.range, value: null, closed: true },
-          layoutEmptyDescriptionBlock(source, start, end, true),
-        ),
+          block,
+          indentDescriptionLines(
+            source,
+            block,
+            layoutEmptyDescriptionBlock(source, start, end, true),
+          ),
+        )
+      },
     )
   }
   const keptBreaks = findKeptBreaks(source, start, end)

@@ -344,14 +344,14 @@ attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-lin
 attribute-blocks/written-line-closing-brace-after-an-attribute-on-a-kept-line]
 [fixture:
 attribute-blocks/written-line-closing-brace-after-attributes-with-tildes-kept]
+[fixture: subgraphs/header-description-block-on-a-semicolon-line]
 
 Apart from the spacing between the parts of an attribute, the attributes of a
 block whose `}` stands on such a line and a subgraph whose `end` stands on such
 a line are kept as written.
 
 A line that holds a `;` outside closed directives that stays, and that no other
-rule keeps as written, is formatted, and so is the line of a subgraph header
-that holds an empty description block and the line of an `accTitle` or
+rule keeps as written, is formatted, and so is the line of an `accTitle` or
 `accDescr` whose text goes to the `:` and then holds `direction`, where that
 line or the line of the text holds a `;` or a `%%`; the statements of such a
 line stay together on it (see
