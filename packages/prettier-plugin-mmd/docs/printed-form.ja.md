@@ -1366,6 +1366,10 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
     [fixture:
     sequence/multi-line-values/accdescr-block-braces-moved-before-moved-else]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-and]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-option]
 
   - 閉じていないディレクティブが `{` か `}` の行にあるブロック。
     そのようなディレクティブの行に乗るものは、

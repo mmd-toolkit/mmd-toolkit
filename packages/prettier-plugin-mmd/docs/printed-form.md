@@ -1220,6 +1220,10 @@ as part of an HTML attribute (see
     flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
     [fixture:
     sequence/multi-line-values/accdescr-block-braces-moved-before-moved-else]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-and]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-option]
 
   - a block with a directive that is not closed on the line of its `{` or of its
     `}`, since what goes on the line of such a directive stays as written (see

@@ -22,6 +22,7 @@ import {
   lineStartOf,
   semicolonSegmentEnd,
   spansLines,
+  findLineBreakCandidates,
   findLineFeedAfterDirective,
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -982,12 +983,11 @@ function leavesStatementsWithoutSemicolon(
     closing + 1,
     lineEndOf(source, closing),
   ).find((token) => isStructural(source, token))
-  const word = toAsciiLowerCase(next?.value ?? "")
   const afterClosing =
     next !== undefined &&
-    (word === "end" ||
-      (source.root.body.type === "SequenceDiagram" &&
-        (word === "else" || word === "and" || word === "option"))) &&
+    findLineBreakCandidates(source)
+      .get(lineStartOf(source, next.range[0]))
+      ?.includes(next) === true &&
     leavesLine(next.range[0])
       ? next.range[0]
       : lineEndOf(source, closing)

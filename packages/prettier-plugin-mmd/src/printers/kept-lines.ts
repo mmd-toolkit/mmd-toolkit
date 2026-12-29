@@ -3875,7 +3875,7 @@ const lineBreakCandidatesBySource = new WeakMap<
  * `option`). The closings of an ER diagram and of a C4 diagram stay on a kept
  * line (see `BlockRules.keptClosingJoin`).
  */
-function findLineBreakCandidates(
+export function findLineBreakCandidates(
   source: Source,
 ): ReadonlyMap<number, readonly Token[]> {
   const cached = lineBreakCandidatesBySource.get(source)
