@@ -1905,7 +1905,7 @@ of `A B`, since some of the versions that count draw the two forms differently
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
-a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -2412,8 +2412,7 @@ ends at the colon without line-end whitespace. Under
 of a key's colon for spaces and tabs and of a line end. Print a run of spaces
 and tabs inside the value of an `accDescr` or of an `accTitle` as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but keep a tab that stands alone in an `accTitle`, since the tooltip shows it,
-except before a directive that a U+2028 or a U+2029 cuts.
+but keep a tab that stands alone in an `accTitle`, since the tooltip shows it.
 
 [fixture: treeview/accessibility-lines/acc-title-single-tab-kept]
 

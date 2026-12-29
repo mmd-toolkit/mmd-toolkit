@@ -595,7 +595,11 @@ since every version that counts draws the runs there (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
 `%%{init: {}}%% A  b  c` and `A  b %%{init: {}}%%` are not changed under that
-declaration.
+declaration. The whitespace before a directive that a U+2028 or a U+2029 cuts is
+printed as one space there too, unless `white-space` is declared (see
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
+
+[test: a run before a cut directive in a root of an ishikawa diagram]
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe] [fixture:
 ishikawa/inline-directives/directive-single-space-gaps] [fixture:

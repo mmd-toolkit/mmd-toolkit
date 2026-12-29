@@ -476,6 +476,9 @@ info
 
 YAML ブロックの `InfoIgnoredText` は原文全体を所有位置に保ちます。
 所有位置は `textBeforeHeader`、`textBeforeShowInfo`、`body`、`textAfter` です。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 範囲外で消費した LF を保ち、閉じの余白は、
 文に必要なときに保ちます（詳しくは
 [隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)

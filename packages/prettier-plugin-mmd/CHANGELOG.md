@@ -1081,6 +1081,10 @@
   what is before it, or rejects a space there, such as `S%% x` in a `kanban`
   board.
 
+  > **NOTE:**\
+  > Overturned in the next release: a `#` after a `:` stays touching where a
+  > space would change what mermaid.js reads, as in `A->>B: style:a#x;`.
+
 - [#647](https://github.com/mmd-toolkit/mmd-toolkit/pull/647) [`bc0d135`](https://github.com/mmd-toolkit/mmd-toolkit/commit/bc0d13514096aba1142d50412c31a493ccf8d764) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space after the second `:` of a `state` alias, and one on each side of
   the `:` of more one-line notes: `state "d" as A :two` becomes
   `state "d" as A : two`, and `note right of A:  é` becomes `note right of A : é`.
