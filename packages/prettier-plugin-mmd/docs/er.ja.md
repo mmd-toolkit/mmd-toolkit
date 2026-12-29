@@ -4714,16 +4714,17 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [test: an empty line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line]
 [test: a directive line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line]
 
-その行にある `;` は、何であっても、その場所に残ります。
-`style` や `classDef` の文を終わらせる `;`（`Bar fill:red;`）、
+その行では、
+`style` や `classDef` の文を終わらせる `;`（`Bar fill:red;`）と文字実体の
+`;`（`Bar fill:#f00;`）は、その場所に残ります。
 コメント行の後の行に `style` と `:#` があるために行の規則が無視する `;`
-（`style fill:#f00;`）、文字実体の `;`（`Bar fill:#f00;`）のどれも同じです。
+（`style fill:#f00;`）は、ほかの行の末尾と同じく落とします。
 
 [test: a character entity at the end of an ER style statement, after a comment line after U+2028 inside its name]
 [test: a semicolon that ends an ER style statement, after a comment line after U+2028 inside its name]
 [test: a semicolon that ends an ER class definition, after a comment line after U+2028 inside its name]
-[test: a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER style statement]
-[test: a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER class definition]
+[test: no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER style statement]
+[test: no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER class definition]
 
 空でない複数行の属性ブロックを持つエンティティでは、書かれたまま印字するのは、
 ブロックを開く行で、`{` の後ろにあるものと、そこで始まる属性が続く行も含みます。

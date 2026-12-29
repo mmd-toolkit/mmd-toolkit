@@ -4803,14 +4803,14 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  classDef A\u2028%% c\nb fill:red;\n",
   ],
   [
-    "a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER style statement",
+    "no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER style statement",
     "erDiagram\nstyle A\u2028%% c\nstyle fill:#f00;\n",
-    "erDiagram\n  style A\u2028%% c\nstyle fill:#f00;\n",
+    "erDiagram\n  style A\u2028%% c\nstyle fill:#f00\n",
   ],
   [
-    "a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER class definition",
+    "no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER class definition",
     "erDiagram\nclassDef c\u2028%% c\nstyle fill:#f00;\n",
-    "erDiagram\n  classDef c\u2028%% c\nstyle fill:#f00;\n",
+    "erDiagram\n  classDef c\u2028%% c\nstyle fill:#f00\n",
   ],
   [
     "a directive line and a comment line after a comment line after U+2028 inside the name of an ER entity",
@@ -9855,9 +9855,9 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "quadrantChart\n  classDef a\u2028%% c\nb\u2028%% d\nc color: #f00\n",
   ],
   [
-    "a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of a class",
+    "no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of a class",
     "quadrantChart\nclassDef a\u2028%% c\nstyle color:#f00;\n",
-    "quadrantChart\n  classDef a\u2028%% c\nstyle color:#f00;\n",
+    "quadrantChart\n  classDef a\u2028%% c\nstyle color:#f00\n",
   ],
   [
     "a comment line after U+2028 inside the name of a class, with CRLF line breaks",

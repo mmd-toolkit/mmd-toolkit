@@ -18107,23 +18107,27 @@ mermaid.js はディレクティブを除いてから、ブランチの参照を
 [fixture: gitgraph/references/names-that-need-quotes]
 [fixture: gitgraph/references/reference-forms]
 
-象限チャートでは、ASCII 英字の単語でできていて、各単語の末尾には数字も使え、
-単語の間は空白 1 つで、各部分を 1 つの `-` で結ぶこともできるテキストを、
-どの部分も `title`、`classDef`、`accTitle`、`accDescr` のいずれでもなく、
-`quadrant` で始まる語でもなく、
-テキストに `x-axis` と `y-axis` を含まない場合に、引用符なしで印字します。
+象限チャートでは、ASCII 英字、数字、`_`、`-` の語でできていて、
+語の間は空白 1 つで、`-` で始まらず、
+英字の並びの先頭を字句解析器が独立した単位として読まないテキストを、
+引用符なしで印字します。
+独立した単位は、数字も `_` も続かない `title` と `classDef`、`quadrantChart`、
+`quadrant-1` から `quadrant-4`、`x-axis`、`y-axis` です。
 大文字小文字は問いません。
+点の名前は、`accTitle` か `accDescr` で終わる場合も引用符を残します。
+字句解析器が、点の `:` と合わせてキーワードと読むためです。
+字句解析器は英字、数字、`_`、`-` を 1 つずつ読み、テキストに結び直すので、
+`a1b`、`1a`、`x_1`、`a-` は引用符がなくても同じテキストです。
+引用符のないテキストは語で始まるため、`-a` は引用符を残します。
 `my-x-axis` の引用符を外すと、対象にするどの版でも変更後の形が拒否されます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-字句解析器は、数字や `_` の後の英字を再び単語の始まりとして読むので、`_`、
-単語の途中の数字、先頭か `-` の後の数、先頭か末尾にある `-`、
-2 つ続く `-` を含むテキストは、引用符で囲んだまま残します。
 
 [fixture: quadrant/quotes/plain-texts-without-quotes]
 [fixture: quadrant/quotes/texts-with-hyphens-without-quotes]
 [fixture: quadrant/quotes/texts-that-need-quotes]
+[fixture: quadrant/quotes/texts-with-digits-and-marks-without-quotes]
 [fixture: quadrant/points/string-names] [fixture: quadrant/axes/strings]
 
 XY チャートでは、テキストは ASCII の英字、数字、`_`、`-` からなる、
@@ -19638,6 +19642,8 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 詳しくは、[ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)、
 [ヘッダー](./kanban.ja.md#ヘッダー)、
 [Root on header line](./ishikawa.ja.md#root-on-header-line)を参照してください。
+quadrant 図の最初の文も、ヘッダーとの間に `;` がなければ、
+ヘッダーの下に移ります（[1 行 1 文](./quadrant.ja.md#1-行-1-文)を参照）。
 たとえば、`packet %%{a}%% %%{x y title a;` は、`packet`、`%%{a}%% %%{x y`、
 `title a;` に印字し、`packet %%{x y%%{a}%% title a;` は、
 `packet` と `%%{x y%%{a}%% title a;` に印字します。
@@ -23460,16 +23466,20 @@ mermaid.js は sankey 図を CSV として読みます。
 小文字の形は、quadrant 図の例が小文字の色を 7 個使い、それ以外を使わないため、
 [規則 3](./printed-form.ja.md#3-綴り)が与えます。
 [同じに描かれる色](#同じに描かれる色)を参照してください。
-注釈類、ASCII 空白とタブ以外の空白文字、セミコロン、
-2 個目のコロンがあるスタイルや、保護対象のセミコロン行にあるスタイルの内部は、
-書かれたまま保ちます。
+そのコロンの隣のディレクティブは、
+[トークンの間のディレクティブ](#トークンの間のディレクティブ)
+のとおりに置きます。
+コメントがあるスタイルと、ディレクティブの外に ASCII 空白とタブ以外の空白文字、
+セミコロン、2 個目のコロンがあるスタイルの内部は、書かれたまま保ちます。
 2 個目のコロンの後の後置部分は解釈しません。
+行の規則がコロンの隣の隙間を読むところでは、その隙間は空白の有無を保ちます。
 
 [fixture: quadrant/styles/style-colon-padding]
 [fixture: quadrant/styles/style-colon-tab-padding]
 [fixture: quadrant/styles/style-extra-colon-kept]
-[fixture: quadrant/styles/style-directive-kept]
-[fixture: quadrant/styles/style-semicolon-protected]
+[fixture: quadrant/styles/style-directive-colon-gaps]
+[fixture: quadrant/styles/style-after-the-last-semicolon]
+[fixture: quadrant/styles/style-colon-read-by-line-rule]
 
 ## 空白や字句解析器で決まるブロック図の行
 

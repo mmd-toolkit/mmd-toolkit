@@ -39,6 +39,7 @@ import {
   printedIgnoredSemicolonsOf,
   completeKeptLines,
   isDroppedBeforeSeparator,
+  isDroppedSemicolon,
   findLinesWithEndDecidedBySemicolon,
   spacesCanChangeLineRule,
   directionStretchesOf,
@@ -1987,11 +1988,13 @@ export function printBlock<Statement extends Positioned>(
       }
       let tail = ""
       let from = tailStart
-      for (const semicolon of findDroppedBeforeSeparator(
+      for (const semicolon of holdsJoiningRegion(
         source,
+        stretch.start,
         tailStart,
-        stretch.end,
-      )) {
+      )
+        ? findDroppedInTail(source, tailStart, stretch.end)
+        : findDroppedBeforeSeparator(source, tailStart, stretch.end)) {
         tail += withoutRelocatedWhitespace(
           source,
           from,
@@ -2963,6 +2966,31 @@ export function readInlineRun(
         : run.doc,
     spaceAfter: run.spaceAfter && !place.atLineEnd,
   }
+}
+
+/**
+ * The `;` between two offsets, after the last statement of a stretch that is
+ * printed as written, that the printer drops there too (see
+ * `isDroppedSemicolon`).
+ */
+function findDroppedInTail(
+  source: Source,
+  start: number,
+  end: number,
+): number[] {
+  const dropped: number[] = []
+  for (
+    let offset = source.text.indexOf(";", start);
+    offset !== -1 && offset < end;
+    offset = source.text.indexOf(";", offset + 1)
+  ) {
+    if (
+      !keepsLineSemicolons(source, offset) &&
+      isDroppedSemicolon(source, offset)
+    )
+      dropped.push(offset)
+  }
+  return dropped
 }
 
 /**
