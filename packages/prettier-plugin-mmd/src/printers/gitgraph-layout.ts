@@ -171,8 +171,8 @@ export function layoutGitgraphStatement(
         `prettier-plugin-mmd: unknown gitgraph item ${JSON.stringify(statement satisfies never)}`,
       )
   }
-  const printed = spaceAfterOptionColons(
-    source,
+  const afterColons = findHiddenAfterOptionColons(source, layout.atoms, hidden)
+  const printed = spaceBefore(
     protectHiddenGaps(
       source,
       {
@@ -183,37 +183,46 @@ export function layoutGitgraphStatement(
           end,
           layout.atoms,
           undefined,
-          // The `msg: ` before a message puts a space before it.
-          new Set(introducedMessagesOf(source).keys()),
+          // The `msg: ` before a message puts a space before it too.
+          new Set([...introducedMessagesOf(source).keys(), ...afterColons]),
         ),
       },
       hidden,
     ),
-    hidden,
+    afterColons,
   )
   return isValue ? keepValueLine(source, statement.range, printed) : printed
 }
 
 /**
- * A hidden form after the colon of an option takes the one space that a value
- * takes there (docs/gitgraph.md, Option colons).
+ * The starts of the hidden forms after the colon of an option, which take the
+ * one space that a value takes there (docs/gitgraph.md, Option colons).
  */
-function spaceAfterOptionColons(
+function findHiddenAfterOptionColons(
   source: Source,
-  layout: AtomLayout,
+  atoms: readonly Atom[],
   hidden: readonly GitgraphIgnoredText[],
+): ReadonlySet<number> {
+  const starts = new Set(hidden.map((item) => item.range[0]))
+  return new Set(
+    atoms
+      .slice(1)
+      .filter(
+        (atom, index) =>
+          starts.has(atom.start) &&
+          findTokenStartingAt(source, atoms[index].start)?.value === ":",
+      )
+      .map((atom) => atom.start),
+  )
+}
+
+/** Puts one space before each of the atoms that start at `offsets`. */
+function spaceBefore(
+  layout: AtomLayout,
+  offsets: ReadonlySet<number>,
 ): AtomLayout {
   const rules = new Map(layout.rules)
-  for (const [index, atom] of layout.atoms.entries()) {
-    const before = layout.atoms[index - 1]
-    if (
-      before !== undefined &&
-      findTokenStartingAt(source, before.start)?.value === ":" &&
-      hidden.some((item) => item.range[0] === atom.start)
-    ) {
-      rules.set(atom.start, "space")
-    }
-  }
+  for (const offset of offsets) rules.set(offset, "space")
   return { ...layout, rules }
 }
 

@@ -426,7 +426,8 @@ gitGraph
 素の文字列のままにします。
 `commit "style:""#x"id:"a;"` の id は `a` ですが、
 `msg:` を足すと `a;` になります。
-`;` のために何を書かれたまま残すかは、足す `msg:` を含めた文で判定します。
+`;` のために何を書かれたまま残すかは、足す `msg:` と、
+オプションのコロンの後の隠れた形の前に足す空白を含めた文で判定します。
 2 回目の整形で何も変わらないようにするためです。
 
 [fixture: gitgraph/messages/message-forms]
@@ -435,6 +436,7 @@ gitGraph
 [fixture: gitgraph/title-and-common-values/open-yaml-later-bare-message-switch]
 [fixture: gitgraph/messages/message-line-rule-kept]
 [fixture: gitgraph/messages/message-lines-read-with-the-keyword]
+[fixture: gitgraph/messages/message-lines-read-with-a-spaced-hidden-form]
 
 入力（エスケープ表記）:
 `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`
