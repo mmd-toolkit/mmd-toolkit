@@ -288,7 +288,11 @@ function readDirectiveSettings(source: Source): unknown {
   }
   if (isMapping(results) && results.config !== undefined) {
     const { config, ...others } = results
-    return { ...others, [source.root.diagramType]: config }
+    // mermaid.js puts the settings under `config` under the name of the
+    // diagram type, and those of a flowchart under `flowchart`.
+    const { diagramType } = source.root
+    const key = diagramType === "flowchart-v2" ? "flowchart" : diagramType
+    return { ...others, [key]: config }
   }
   return results
 }
@@ -433,6 +437,22 @@ export function settingsDisableHtmlLabels(source: Source): boolean {
     htmlLabelsBySource.set(source, disabled)
   }
   return disabled
+}
+
+/**
+ * Whether the settings give the diagrams under `key` a `defaultRenderer` other
+ * than the one that every version that counts has by itself. With such a value,
+ * the two names of the header of a flowchart or a state diagram can select
+ * different renderers (docs/compatibility.md, The name of a header).
+ */
+export function settingsSelectRenderer(
+  source: Source,
+  key: "flowchart" | "state",
+): boolean {
+  const settings = findConfiguration(source)[key]
+  if (!isMapping(settings)) return false
+  const { defaultRenderer } = settings
+  return defaultRenderer !== undefined && defaultRenderer !== "dagre-wrapper"
 }
 
 const swimlaneBySource = new WeakMap<Source, boolean>()

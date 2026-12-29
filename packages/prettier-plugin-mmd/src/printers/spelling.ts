@@ -39,6 +39,7 @@ import { findCutDirectiveGapRespellings } from "./text-runs.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
+import { settingsSelectRenderer } from "./settings.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
@@ -1046,9 +1047,14 @@ function findTokenRespellings(
           keepsRootOnHeaderLineOf(source)
         )
           ? shortName
-          : betaHeaderNames[type] === toAsciiLowerCase(text)
-            ? betaHeaderNames[type]
-            : undefined
+          : text === "graph" && !settingsSelectRenderer(source, "flowchart")
+            ? "flowchart"
+            : text === "stateDiagram" &&
+                !settingsSelectRenderer(source, "state")
+              ? "stateDiagram-v2"
+              : betaHeaderNames[type] === toAsciiLowerCase(text)
+                ? betaHeaderNames[type]
+                : undefined
     } else if (token.type === "Keyword") {
       respelled =
         index === directionIndex

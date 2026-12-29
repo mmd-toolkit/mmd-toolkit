@@ -459,18 +459,17 @@ accDescr {}
 
 ### Header
 
-The spelling of the header, `stateDiagram` or `stateDiagram-v2`, stays as
-written, like the name of any other header (see
-[The names of a header](./compatibility.md#the-names-of-a-header)): the examples
-in the documentation of mermaid.js use `stateDiagram-v2` 17 times and
-`stateDiagram` 5 times, and pinned mermaid.js draws both with the same diagram.
-In a text that sets `state.defaultRenderer` to `dagre-d3`, one of the versions
-that count draws the two differently, so neither is rewritten to the other there
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A text that does not set it keeps its header too.
+`stateDiagram` is printed `stateDiagram-v2`, as
+[rule 3](./printed-form.md#3-a-spelling) gives: the examples in the
+documentation of mermaid.js use `stateDiagram-v2` 17 times and `stateDiagram` 5
+times, and every version that counts draws both alike. A text that sets
+`state.defaultRenderer` to a value other than `dagre-wrapper` keeps its name,
+since the two names can then select different renderers (see
+[The names of a header](./compatibility.md#the-names-of-a-header)).
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
+[fixture: header/state-diagram-renamed] [fixture:
+header/state-diagram-kept-with-renderer]
 
 Input (escaped): `"stateDiagram\nSTATE \"legacy\" AS old"`.
 
@@ -478,7 +477,7 @@ Output
 ([header/spellings-kept-output.mmd](../tests/fixtures/state/header/spellings-kept-output.mmd)):
 
 ```mmd
-stateDiagram
+stateDiagram-v2
   state "legacy" as old
 ```
 
@@ -3760,11 +3759,6 @@ diagram or the input would be rejected:
 
   [corpus fixture: state/lex-direction-line-same-line-transition] [fixture:
   whitespace-between-tokens/direction-line-text-kept]
-
-- the spelling of the header, `stateDiagram` or `stateDiagram-v2`.
-
-  [corpus fixture: state/header-v1] [fixture:
-  indentation/header-without-v2-kept] [fixture: header/spellings-kept]
 
 The CSS class of a `class` statement is kept as written too:
 `class A alpha  beta` keeps both spaces.

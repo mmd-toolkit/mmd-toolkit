@@ -18548,11 +18548,12 @@ inputs (once the whitespace of a style was taken away), and the 7 class inputs.
 
 ### The names of a header
 
-The name of a header stays as written, except in the treemap and the ishikawa
-diagrams (see below): `block-beta` and `block`, `graph` and `flowchart`,
-`packet-beta` and `packet`, `sankey-beta` and `sankey`, `xychart-beta` and
-`xychart`. The pinned mermaid.js accepts both names of each pair of these, and
-of `treemap-beta` and `treemap`, and `ishikawa-beta` and `ishikawa`
+The name of a header stays as written, except in the treemap, the ishikawa, the
+flowchart, and the state diagrams (see below): `block-beta` and `block`, `graph`
+and `flowchart`, `packet-beta` and `packet`, `sankey-beta` and `sankey`,
+`xychart-beta` and `xychart`. The pinned mermaid.js accepts both names of each
+pair of these, and of `treemap-beta` and `treemap`, and `ishikawa-beta` and
+`ishikawa`
 ([block](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/block/blockDetector.ts#L6),
 [sankey](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sankey/sankeyDetector.ts#L6),
 [xychart](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/xychart/xychartDetector.ts#L10),
@@ -18574,13 +18575,24 @@ the suffix; the rows for block, sankey, xychart, and packet in
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 name the versions that need it. The versions that count draw `graph` and
 `flowchart` the same, as they draw `stateDiagram` and `stateDiagram-v2` (see
-[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
-unless the text sets the `defaultRenderer` of the diagram to `dagre-d3`: then
-some of them read one name and reject the other, or draw the two differently
-(the rows of these two diagrams in
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-These names stay as written, also in a text that does not set the renderer. In
-the recorded pairs, the versions that count read `treemap-beta` and `treemap`
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+So `graph` is printed `flowchart` and `stateDiagram` is printed
+`stateDiagram-v2`, as [rule 3](./printed-form.md#3-a-spelling) gives: the
+examples use `flowchart` 116 times against none of `graph`, and
+`stateDiagram-v2` 17 times against 5 of `stateDiagram`. A text that sets
+`flowchart.defaultRenderer` or `state.defaultRenderer` to a value other than
+`dagre-wrapper`, the value that every version that counts has by itself, keeps
+the name it has: with `dagre-d3`, some of the versions read one name and reject
+the other, or draw the two differently (the rows of these two diagrams in
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
+and another value can select another renderer for one name than for the other.
+
+[fixture: flowchart/direction/header-graph-renamed] [fixture:
+flowchart/direction/header-graph-kept-with-renderer] [fixture:
+state/header/state-diagram-renamed] [fixture:
+state/header/state-diagram-kept-with-renderer]
+
+In the recorded pairs, the versions that count read `treemap-beta` and `treemap`
 both or neither, and `ishikawa-beta` and `ishikawa` in the cases of the recorded
 texts both or neither, and draw the two names of a diagram the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
@@ -18637,20 +18649,9 @@ examples of the documentation write none, so
 railroad/ebnf-header-upper] [corpus fixture: railroad/abnf-header-upper] [corpus
 fixture: railroad/peg-header-upper]
 
-`stateDiagram` and `stateDiagram-v2` stay as written for the same reason. The
-detector of the pinned mermaid.js draws both with the unified state diagram
-([the comment](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/state/stateDetector-V2.ts#L9)).
-The 22 pairs of the examples gave the same Db, and 21 of their drawings were the
-same, pixel for pixel. The 22nd, the choice example
-(`state if_state <<choice>>`), differs only in the strokes of the diamond, which
-are drawn at random: the same text drawn twice differs in the same way. The
-examples use `-v2` 17 times and the other 5 times.
-
-[fixture: state/header/spellings-kept]
-
-`classDiagram` and `classDiagram-v2` stay as written too. One of the versions
-that count writes another `aria-roledescription` and other marker ids for the
-one than for the other (see the row of the class diagram in
+`classDiagram` and `classDiagram-v2` stay as written. One of the versions that
+count writes another `aria-roledescription` and other marker ids for the one
+than for the other (see the row of the class diagram in
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: class/indentation/header-v2-kept]

@@ -18617,7 +18617,7 @@ class の 7 個の入力も、整形後のテキストと同じ SVG が描かれ
 ### ヘッダーの名前
 
 ヘッダーの名前は書かれたまま残します。
-ただし、treemap 図と ishikawa 図は例外です（後で述べます）。
+ただし、treemap、ishikawa、flowchart、state の各図は例外です（後で述べます）。
 `block-beta` と `block`、`graph` と `flowchart`、`packet-beta` と `packet`、
 `sankey-beta` と `sankey`、`xychart-beta` と `xychart` です。
 固定した mermaid.js は、これらの対も、`treemap-beta` と `treemap`、
@@ -18646,11 +18646,25 @@ Db も描画も同じでした。
 `stateDiagram` と `stateDiagram-v2` と同じく、
 同じに描きます（詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照）。
-ただし、図の `defaultRenderer` が `dagre-d3` の場合は、
-一部の版が一方の名前を読んでもう一方を拒否するか、両方を違って描きます。
+そのため、`graph` は `flowchart`、
+`stateDiagram` は `stateDiagram-v2` と印字します。
+[規則 3](./printed-form.ja.md#3-綴り)が与える形で、
+例は `flowchart` を 116 回使って `graph` は使わず、`stateDiagram-v2` を 17 回、
+`stateDiagram` を 5 回使います。
+テキストが `flowchart.defaultRenderer` か `state.defaultRenderer` を、
+対象にするどの版でも既定の値である `dagre-wrapper` 以外にするときは、
+書かれた名前を保ちます。
+`dagre-d3` では、一部の版が一方の名前を読んでもう一方を拒否するか、
+両方を違って描きます（詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-の flowchart と state の行が、その版を挙げています。
-この描画処理を設定しないテキストでも、これらの名前は書かれたまま残します。
+の flowchart と state の行）。
+ほかの値でも、名前によって別の描画処理が選ばれることがあります。
+
+[fixture: flowchart/direction/header-graph-renamed]
+[fixture: flowchart/direction/header-graph-kept-with-renderer]
+[fixture: state/header/state-diagram-renamed]
+[fixture: state/header/state-diagram-kept-with-renderer]
+
 記録した対では、対象にする版は、`treemap-beta` と `treemap` をどちらも読むか、
 どちらも読まないかのどちらかであり、`ishikawa-beta` と `ishikawa` も、
 記録したテキストの大文字小文字で、どちらも読むか、
@@ -18720,18 +18734,7 @@ mermaid.js は、どの名前もこの綴りだけで読み、`-beta` のない�
 [corpus fixture: railroad/abnf-header-upper]
 [corpus fixture: railroad/peg-header-upper]
 
-`stateDiagram` と `stateDiagram-v2` も、同じ理由で書かれたまま残します。
-固定した mermaid.js の検出器は、どちらも統合された状態遷移図で描きます。
-（[そのコメント](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/state/stateDetector-V2.ts#L9)）。
-例の 22 対の Db は同じで、そのうち 21 対の描画は、画素ごとに同じでした。
-22 番目の choice の例（`state if_state <<choice>>`）は、
-ランダムに描くひし形の線だけが異なり、
-同じテキストを 2 回描いても同様に異なります。
-例は `-v2` を 17 回、もう一方を 5 回使います。
-
-[fixture: state/header/spellings-kept]
-
-`classDiagram` と `classDiagram-v2` も、書かれたまま残します。
+`classDiagram` と `classDiagram-v2` は、書かれたまま残します。
 対象にする版の 1 つが、
 一方と他方で別の `aria-roledescription` と別のマーカーの id を書きます。
 class の行は

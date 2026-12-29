@@ -477,20 +477,18 @@ accDescr {}
 
 ### Header
 
-ヘッダーの綴り、`stateDiagram` と `stateDiagram-v2` は書かれたまま残します。
-ほかのヘッダーの名前と同じです。
-（[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)を参照）。
+`stateDiagram` は `stateDiagram-v2` と印字します。
+[規則 3](./printed-form.ja.md#3-綴り)が与える形で、
 mermaid.js の文書の例は `stateDiagram-v2` を 17 回、`stateDiagram` を 5 回使い、
-固定版の mermaid.js はどちらも同じ図に描きます。
-テキストが `state.defaultRenderer` を `dagre-d3` にするとき、
-対象にする版の 1 つは 2 つを違って描くので、
-そのテキストでは一方を他方に書き換えません。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-これを設定しないテキストでも、ヘッダーは書かれたまま残します。
+対象にするどの版も両方を同じに描きます。
+テキストが `state.defaultRenderer` を `dagre-wrapper` 以外にするときは、
+2 つの名前が別の描画処理を選ぶことがあるので、
+書かれた名前を保ちます（詳しくは
+[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)）。
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
+[fixture: header/state-diagram-renamed]
+[fixture: header/state-diagram-kept-with-renderer]
 
 入力（エスケープ表記）: `"stateDiagram\nSTATE \"legacy\" AS old"`.
 
@@ -498,7 +496,7 @@ mermaid.js の文書の例は `stateDiagram-v2` を 17 回、`stateDiagram` を 
 ([header/spellings-kept-output.mmd](../tests/fixtures/state/header/spellings-kept-output.mmd)):
 
 ```mmd
-stateDiagram
+stateDiagram-v2
   state "legacy" as old
 ```
 
@@ -4017,12 +4015,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
   [corpus fixture: state/lex-direction-line-same-line-transition]
   [fixture: whitespace-between-tokens/direction-line-text-kept]
-
-- ヘッダーの綴り。
-  `stateDiagram` か `stateDiagram-v2`。
-
-  [corpus fixture: state/header-v1]
-  [fixture: indentation/header-without-v2-kept] [fixture: header/spellings-kept]
 
 `class` 文の CSS クラスも書かれたまま残します。
 `class A alpha  beta` の 2 つの空白は残ります。

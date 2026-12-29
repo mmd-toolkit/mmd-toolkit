@@ -6955,9 +6955,14 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-ヘッダーのキーワードも書かれたまま残します。
-詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
-を参照してください。
+ヘッダーのキーワード `graph` は `flowchart` と印字します。
+ただし、
+テキストが `flowchart.defaultRenderer` を `dagre-wrapper`
+以外にするときは残します（詳しくは
+[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)）。
+
+[fixture: direction/header-graph-renamed] [fixture:
+direction/header-graph-kept-with-renderer]
 
 [fixture: direction/header-tb-without-subgraph]
 [fixture: flowchart/direction/header-directive-before-direction-kept]

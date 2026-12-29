@@ -2090,7 +2090,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2029 between the graph keyword and its direction",
     "graph\u2029<\nA\n",
-    "graph\u2029<\n  A\n",
+    "flowchart\u2029<\n  A\n",
   ],
   [
     "U+2028 before the comma of a flowchart style statement",

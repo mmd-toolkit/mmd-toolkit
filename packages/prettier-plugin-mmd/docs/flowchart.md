@@ -6734,8 +6734,12 @@ uses by default and with the other one where it has two (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The header keyword is kept as written too (see
+The header keyword `graph` is printed `flowchart`, unless the text sets
+`flowchart.defaultRenderer` to a value other than `dagre-wrapper` (see
 [The names of a header](./compatibility.md#the-names-of-a-header)).
+
+[fixture: direction/header-graph-renamed] [fixture:
+direction/header-graph-kept-with-renderer]
 
 [fixture: direction/header-tb-without-subgraph] [fixture:
 flowchart/direction/header-directive-before-direction-kept] [fixture:
