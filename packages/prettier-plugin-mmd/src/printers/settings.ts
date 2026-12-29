@@ -298,9 +298,9 @@ function readDirectiveSettings(source: Source): unknown {
     const { config, ...others } = results
     // mermaid.js puts the settings under `config` under the name of the
     // diagram type that it detects without settings, and those of a flowchart
-    // under `flowchart`. For the header `stateDiagram` that name is `state`,
-    // which the tree does not tell from `stateDiagram-v2`: see
-    // `settingsKeepHeaderName`.
+    // under `flowchart`. For the header `stateDiagram` some of the versions that
+    // count detect `state`, which the tree does not tell from
+    // `stateDiagram-v2`: see `settingsKeepHeaderName`.
     const { diagramType } = source.root
     const key = diagramType === "flowchart-v2" ? "flowchart" : diagramType
     return { ...others, [key]: config }
@@ -461,18 +461,16 @@ function leavesDirectiveConfig(source: Source): boolean {
 }
 
 /**
- * Whether the settings under `key` are written as something other than a
- * mapping, such as a list, whose entries mermaid.js merges into its own.
+ * Whether the settings under `key` are written as a list, whose entries
+ * mermaid.js merges into its own.
  */
-function writesNoMapping(config: unknown, key: string): boolean {
-  if (!isMapping(config)) return false
-  const settings = config[key]
-  return settings !== undefined && settings !== null && !isMapping(settings)
+function writesList(config: unknown, key: string): boolean {
+  return isMapping(config) && Array.isArray(config[key])
 }
 
 /**
  * Whether mermaid.js can read settings that are not read here: the frontmatter
- * cannot be loaded here, where mermaid.js 10.9.8 loads a key such as
+ * cannot be loaded here, where some versions of mermaid.js load a key such as
  * `[flowchart]`, or a line holds `%%}%%`, which mermaid.js removes with the
  * rest of the line before it reads the arguments of the directives.
  */
@@ -491,10 +489,10 @@ function mayMisreadSettings(source: Source): boolean {
  * drawn differently with the settings, so that the header keeps the name it has
  * (docs/compatibility.md, The names of a header): where the diagrams under `key`
  * have a `defaultRenderer` other than `dagre-wrapper`, the default of 10.9.8
- * and of the versions 11 that count, where their settings are neither a mapping
- * nor `null`, where a state diagram has a lone init directive with `config`,
- * which some versions read for the one name under `state` and for the other
- * elsewhere, or where settings may be missed (see `mayMisreadSettings`).
+ * and of the versions 11 that count, where their settings are a list, where a
+ * state diagram has a lone init directive with `config`, which some versions
+ * read for the one name under `state` and for the other elsewhere, or where
+ * settings may be missed (see `mayMisreadSettings`).
  */
 export function settingsKeepHeaderName(
   source: Source,
@@ -503,7 +501,7 @@ export function settingsKeepHeaderName(
   if (mayMisreadSettings(source)) return true
   if (key === "state" && leavesDirectiveConfig(source)) return true
   const written = [readFrontmatterConfig(source), readDirectiveSettings(source)]
-  if (written.some((config) => writesNoMapping(config, key))) return true
+  if (written.some((config) => writesList(config, key))) return true
   const settings = findConfiguration(source)[key]
   if (!isMapping(settings)) return false
   const { defaultRenderer } = settings

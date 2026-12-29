@@ -18587,15 +18587,16 @@ versions 12 that count have no such setting), keeps the name it has: with
 two differently (the rows of these two diagrams in
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 and another value can select another renderer for one name than for the other. A
-text that writes the settings of its diagram as a value that is neither a
-mapping nor `null`, such as a list, keeps its name too, since mermaid.js merges
-the entries of a list into its settings. A state diagram that a lone `init`
-directive configures under `config` keeps its name, since some of the versions
-that count put those settings under `state` for `stateDiagram` and under another
-key for `stateDiagram-v2`. A text whose settings the formatter may miss keeps
-its name as well: one whose frontmatter it cannot load, such as one with the key
-`[flowchart]`, which 10.9.8 reads as `flowchart`, and one with `%%}%%` and a
-line break after it, which mermaid.js removes before it reads the directives.
+text that writes the settings of its diagram as a list keeps its name too, since
+mermaid.js merges the entries of a list into its settings. A state diagram that
+a lone `init` directive configures under `config` keeps its name, since some of
+the versions that count put those settings under `state` for `stateDiagram` and
+under another key for `stateDiagram-v2`. A text whose settings the formatter may
+miss keeps its name as well: one whose frontmatter it cannot load, such as one
+with the key `[flowchart]`, which some of the versions that count read as
+`flowchart`, and one with a line that holds `%%}%%` before its last line, since
+mermaid.js removes the text from there to the end of the line before it reads
+the directives.
 
 [fixture: flowchart/direction/header-graph-renamed] [fixture:
 flowchart/direction/header-graph-kept-with-renderer] [fixture:

@@ -18660,8 +18660,7 @@ Db も描画も同じでした。
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 の flowchart と state の行）。
 ほかの値でも、名前によって別の描画処理が選ばれることがあります。
-図の種類の設定を、配列のような、対応表でも `null` でもない値で書くテキストも、
-名前を保ちます。
+図の種類の設定を配列で書くテキストも、名前を保ちます。
 mermaid.js は配列の要素を設定に重ねて読むためです。
 1 つだけの `init` ディレクティブが `config` で設定する状態遷移図も、
 名前を保ちます。
@@ -18669,9 +18668,9 @@ mermaid.js は配列の要素を設定に重ねて読むためです。
 `stateDiagram-v2` では別のキーの下に置くためです。
 整形ツールが設定を読み落とし得るテキストも、名前を保ちます。
 frontmatter を読み込めないもの（キー `[flowchart]` を持つものなどで、
-10.9.8 はこれを `flowchart` と読みます）と、
-`%%}%%` の後に改行があるもの（mermaid.js
-はディレクティブを読む前にそこを取り除きます）です。
+対象にする版の一部はこれを `flowchart` と読みます）と、
+最後の行より前の行に `%%}%%` があるもの（mermaid.js は、
+ディレクティブを読む前に、そこから行の終わりまでを取り除きます）です。
 
 [fixture: flowchart/direction/header-graph-renamed]
 [fixture: flowchart/direction/header-graph-kept-with-renderer]

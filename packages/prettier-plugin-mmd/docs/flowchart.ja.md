@@ -5223,6 +5223,7 @@ CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
 図のヘッダーや subgraph のヘッダーで、
 U+2028 や U+2029 の後にコメント行がある範囲は書かれたまま残します。
+ただし、名前 `graph` は、ここでも `flowchart` と印字します。
 mermaid.js がコメント行とその前の空白を除き、
 後続の行を前のテキストにつなぐためです。
 U+2028 や U+2029 の代わりに改行を書くと、対象にするどの版も、`flowchart`、
@@ -5232,6 +5233,7 @@ U+2028、`%% c`、` TD` の `TD` を頂点として読み、`subgraph`、U+2028�
 を参照）。
 
 [test: a comment line after U+2028 in a flowchart header]
+[test: a comment line after U+2028 in a graph header]
 [test: a comment line after U+2029 in a flowchart header]
 [test: a comment line after U+2028 in a flowchart subgraph header]
 [test: a comment line after U+2029 in a flowchart subgraph header]

@@ -5117,17 +5117,18 @@ statement with a string over lines] [test: U+2029 after the string of a
 flowchart click statement with a string over lines]
 
 A diagram header or subgraph header with a comment line after U+2028 or U+2029
-keeps that span as written: mermaid.js removes the comment line and its
-preceding whitespace and joins the continuation to the preceding text. With a
-line break in place of the U+2028 or U+2029, every version that counts reads the
-`TD` of `flowchart`, U+2028, `%% c`, and ` TD` as a vertex, and draws no diagram
-for `subgraph`, U+2028, `%% c`, and ` S` (see
+keeps that span as written, except for the name `graph`, which is printed
+`flowchart` there too: mermaid.js removes the comment line and its preceding
+whitespace and joins the continuation to the preceding text. With a line break
+in place of the U+2028 or U+2029, every version that counts reads the `TD` of
+`flowchart`, U+2028, `%% c`, and ` TD` as a vertex, and draws no diagram for
+`subgraph`, U+2028, `%% c`, and ` S` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: a comment line after U+2028 in a flowchart header] [test: a comment line
-after U+2029 in a flowchart header] [test: a comment line after U+2028 in a
-flowchart subgraph header] [test: a comment line after U+2029 in a flowchart
-subgraph header]
+after U+2028 in a graph header] [test: a comment line after U+2029 in a
+flowchart header] [test: a comment line after U+2028 in a flowchart subgraph
+header] [test: a comment line after U+2029 in a flowchart subgraph header]
 
 A statement with such a comment line keeps its span as written, from its start
 to its end, for the same reason (see
