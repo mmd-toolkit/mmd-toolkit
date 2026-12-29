@@ -139,14 +139,80 @@ function trimmed(
 }
 
 /**
+ * The quoted attribute values of the HTML tags in the text, as ranges of its
+ * indices without the quotes. Such a value can be the target of a link or the
+ * text of a tooltip, so its runs of spaces and tabs are part of the figure and
+ * stay as written (docs/compatibility.md, Runs of whitespace in a text that are
+ * drawn the same). The tags are looked for without the directives of the text,
+ * since mermaid.js removes them before the text is drawn.
+ */
+function findAttributeValues(text: ArrayLike<string>): readonly Range[] {
+  const read = findReadIndices(text)
+  const values: Range[] = []
+  let inTag = false
+  let followsEquals = false
+  for (let position = 0; position < read.length; position++) {
+    const character = text[read[position]]
+    if (!inTag) {
+      const next = read[position + 1]
+      inTag =
+        character === "<" &&
+        next !== undefined &&
+        isAsciiLetter(text[next].toLowerCase())
+    } else if (character === ">") {
+      inTag = false
+    } else if (followsEquals && (character === '"' || character === "'")) {
+      let close = position + 1
+      while (close < read.length && text[read[close]] !== character) close++
+      values.push([read[position] + 1, read[close] ?? text.length])
+      position = close
+    }
+    if (!isWhitespace(character)) followsEquals = inTag && character === "="
+  }
+  return values
+}
+
+/** The indices of the characters of the text outside its `%%{…}%%`. */
+function findReadIndices(text: ArrayLike<string>): readonly number[] {
+  const indices: number[] = []
+  for (let index = 0; index < text.length; index++) {
+    const end = endOfDirective(text, index)
+    if (end === undefined) indices.push(index)
+    else index = end - 1
+  }
+  return indices
+}
+
+/** The index after the `%%{…}%%` that starts at `index`, if one does. */
+function endOfDirective(
+  text: ArrayLike<string>,
+  index: number,
+): number | undefined {
+  if (text[index] !== "%" || text[index + 1] !== "%" || text[index + 2] !== "{")
+    return undefined
+  for (let end = index + 3; end + 2 < text.length; end++) {
+    if (text[end] === "}" && text[end + 1] === "%" && text[end + 2] === "%")
+      return end + 3
+  }
+  return undefined
+}
+
+/** Whether the run that starts at `index` stands in one of the values. */
+function standsInValue(values: readonly Range[], index: number): boolean {
+  return values.some(([from, to]) => from <= index && index < to)
+}
+
+/**
  * The characters with each run of spaces and tabs replaced by one space, except
- * the runs that `keeps` tells to leave as written, given the start and the end
- * of the run.
+ * the runs in the attribute values of tags (see `findAttributeValues`) and the
+ * runs that `keeps` tells to leave as written, given the start and the end of
+ * the run.
  */
 function replaceRuns(
   characters: readonly string[],
   keeps: (start: number, end: number) => boolean,
 ): string {
+  const values = findAttributeValues(characters)
   let replaced = ""
   let index = 0
   while (index < characters.length) {
@@ -157,7 +223,10 @@ function replaceRuns(
     }
     let end = index
     while (end < characters.length && isSpaceOrTab(characters[end])) end++
-    replaced += keeps(index, end) ? characters.slice(index, end).join("") : " "
+    replaced +=
+      standsInValue(values, index) || keeps(index, end)
+        ? characters.slice(index, end).join("")
+        : " "
     index = end
   }
   return replaced
@@ -183,10 +252,15 @@ export function spaceRunEdits(
   end: number,
 ): TextEdit[] {
   const edits: TextEdit[] = []
+  const values = findAttributeValues(source.text.slice(start, end))
   for (let position = start; position < end;) {
     let next = position
     while (isSpaceOrTab(source.text[next])) next++
-    if (next > position && source.text.slice(position, next) !== " ")
+    if (
+      next > position &&
+      source.text.slice(position, next) !== " " &&
+      !standsInValue(values, position - start)
+    )
       edits.push({ range: [position, next], replacement: " " })
     position = Math.max(next, position + 1)
   }
@@ -1140,6 +1214,7 @@ export function collapseRunsAroundDirectives(
   )
     return []
   const edits: TextEdit[] = []
+  const values = findAttributeValues(text)
   let position = start
   for (const [from, to] of [
     ...directives.map((directive) => directive.range),
@@ -1156,7 +1231,8 @@ export function collapseRunsAroundDirectives(
       }
       let runEnd = position
       while (runEnd < from && isSpaceOrTab(source.text[runEnd])) runEnd++
-      edits.push({ range: [position, runEnd], replacement: " " })
+      if (!standsInValue(values, position - start))
+        edits.push({ range: [position, runEnd], replacement: " " })
       position = runEnd
     }
     position = to
@@ -1201,6 +1277,7 @@ export function collapseRunEdits(
   const covering = findCoveringRange(texts.ranges, start, textEnd)
   const keepsSingleTabs =
     covering !== undefined && texts.keeps.get(covering[0]) === "single tabs"
+  const values = findAttributeValues(source.text.slice(start, textEnd))
   let position =
     cut.length === 0 && (keeps || runs === "beforeEnd") ? headEnd : start
   while (position < textEnd) {
@@ -1216,9 +1293,10 @@ export function collapseRunEdits(
     let runEnd = position
     while (runEnd < textEnd && isSpaceOrTab(source.text[runEnd])) runEnd++
     if (
-      keepsSingleTabs &&
-      runEnd === position + 1 &&
-      source.text[position] === "\t"
+      standsInValue(values, position - start) ||
+      (keepsSingleTabs &&
+        runEnd === position + 1 &&
+        source.text[position] === "\t")
     ) {
       position = runEnd
       continue

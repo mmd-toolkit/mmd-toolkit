@@ -200,18 +200,45 @@ function withoutRepeats(path: readonly string[]): string {
   return path.filter((key, index) => key !== path[index - 1]).join(".")
 }
 
-/** The text with each run of spaces and tabs replaced by one space. */
+/**
+ * The text with each run of spaces and tabs replaced by one space, except the
+ * runs in a quoted attribute value of a tag, which can be the target of a link
+ * or the text of a tooltip.
+ */
 export function withoutRuns(text: string): string {
   let collapsed = ""
   let inRun = false
-  for (const character of text) {
-    if (character === " " || character === "\t") {
+  let inTag = false
+  /** The quote that ends the value that the character stands in. */
+  let quote = ""
+  /** The last character before this one that is no space or tab. */
+  let last = ""
+  const characters = [...text]
+  for (const [index, character] of characters.entries()) {
+    const blank = character === " " || character === "\t"
+    if (quote !== "") {
+      collapsed += character
+      if (character === quote) quote = ""
+      continue
+    }
+    if (blank) {
       if (!inRun) collapsed += " "
       inRun = true
-    } else {
-      collapsed += character
-      inRun = false
+      continue
     }
+    inRun = false
+    collapsed += character
+    // HTML allows these between the `=` and the quote of a value.
+    if (["\n", "\r", "\f"].includes(character)) continue
+    if (character === "<") {
+      const next = characters[index + 1] ?? ""
+      inTag = next.toLowerCase() !== next.toUpperCase()
+    } else if (character === ">") {
+      inTag = false
+    } else if (inTag && last === "=" && ["'", '"'].includes(character)) {
+      quote = character
+    }
+    last = character
   }
   return collapsed
 }

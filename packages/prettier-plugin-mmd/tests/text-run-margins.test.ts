@@ -151,6 +151,16 @@ const kept: readonly DbPair[] = [
     before: { title: "a  b" },
     after: { title: "a b" },
   },
+  {
+    name: "a shorter run in an attribute value of a tag",
+    before: { title: "<a href='/a   b'>x</a>" },
+    after: { title: "<a href='/a b'>x</a>" },
+  },
+  {
+    name: "a shorter run in a value that a form feed stands before",
+    before: { title: "<a href=\f'/a   b'>x</a>" },
+    after: { title: "<a href=\f'/a b'>x</a>" },
+  },
 ]
 
 describe("the runs of whitespace in a text that the formatter prints as one space", () => {
