@@ -8,7 +8,9 @@
  * - the style is written into the `style` attribute of the element that has
  *   the class or the id: mermaid.js takes the key of the style, the text before
  *   its first `:` without the whitespace that `trim` takes off, and only
- *   `white-space` in lowercase is the property;
+ *   `white-space` in lowercase is the property. In a block diagram, a style
+ *   that starts with `color:` or `text-align:` is written whole into the
+ *   attribute of the label, which CSS reads (see `declaresInLabelStyle`);
  * - the `classDef` is a rule of the style sheet, which CSS reads: a CSS escape,
  *   a comment, the case of the name, and `white-space-collapse` count. The rule
  *   reaches an element that has the class, whether the diagram writes the class
