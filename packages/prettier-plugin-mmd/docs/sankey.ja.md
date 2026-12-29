@@ -690,6 +690,25 @@ Prettier は JavaScript、CSS、YAML、Markdown の末尾に改行を 1 つ置�
 [test: a tab at the end of the text without a line feed]
 [test: U+00A0 on a line of its own at the end of the text]
 
-テキスト末尾のコメント行は、U+00A0 も含め、文字を残します。
+コメント行は、末尾の空白類を除いて印字します。
+U+00A0、U+3000、U+2028 など、どの文字でも同じです。
+こうした文字は空白と同じように印字し
+([どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください)、行末の空白は除くからです。
+引用符つきの値の中のコメント行は、末尾を残します。
+値を書かれたまま印字するからです ([複数行の文字列](#複数行の文字列)
+を参照してください)。
+`%%` の後ろにそうした文字だけがあるときは、その文字を残します。
+後ろに何もない `%%` はコメントではなく、mermaid.js は図を拒否します。
+`%%%%{x}%%` のように、ディレクティブを除くと `%%` だけになるコメントも、
+同じ理由で末尾を残します ([`%%` だけの行](./compatibility.ja.md#-だけの行)
+を参照してください)。
 
 [test: U+00A0 at the end of the last comment line of the text]
+[test: U+3000 at the end of a comment line before a record]
+[test: U+00A0 at the end of a comment line before the header]
+[test: U+2028 at the end of a comment line before a record]
+[test: U+00A0 after a directive at the end of a comment line]
+[test: U+00A0 at the end of a comment line inside a value in quotes]
+[test: a comment line of `%%` and U+00A0]
+[fixture: comments/percent-line-directive-spaces-kept]
