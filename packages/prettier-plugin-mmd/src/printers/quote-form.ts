@@ -26,7 +26,7 @@ import {
   findFlowchartKeptLines,
   movesHeaderBlocks,
 } from "./flowchart-kept-lines.ts"
-import { isSeparatedComment } from "./gap.ts"
+import { followsLeadingPercents, isSeparatedComment } from "./gap.ts"
 import { findHiddenKeptLines } from "./hidden-forms.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -136,6 +136,8 @@ function withoutDroppedTail(source: Source, from: number, to: number): string {
  * a `:::`, or the `:` of a point of a quadrant chart follows the string on that
  * line. Directives that touch one another at an end with a space also have one
  * between them (docs/requirement.md, Directives; docs/quadrant.md, Quotes).
+ * Those that end the printed line have one space before them
+ * (docs/compatibility.md, Directives at the end of a line).
  * `node` is the statement that holds the string, and `after` the offset where
  * the string ends.
  * Undefined in a `style`, `classDef`, or `class` statement with a directive
@@ -181,11 +183,21 @@ function directiveTextWithoutQuotes(
       .join(spaced ? " " : "")
   }
 
+  // Where the directives end the printed line without the quotes.
+  const comment = findCommentAfter(source, after)
+  const endsLine =
+    rest === "" &&
+    leadingEnd < trailingStart &&
+    trailingStart < to &&
+    !isSpaceOrTab(source.text[trailingStart - 1]) &&
+    !followsLeadingPercents(source, trailingStart) &&
+    (comment === undefined || comment.crossesLineBreak)
+
   return [
     atEnd(from, leadingEnd, spaceBefore),
     spaceBefore && leadingEnd > from ? " " : "",
     source.text.slice(leadingEnd, trailingStart),
-    followed && trailingStart < to ? " " : "",
+    (followed && trailingStart < to) || endsLine ? " " : "",
     atEnd(trailingStart, to, followed),
   ].join("")
 }

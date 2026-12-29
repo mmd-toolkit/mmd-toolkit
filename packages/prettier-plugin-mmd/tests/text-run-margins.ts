@@ -70,7 +70,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["flowchart-v2", new Set(["accDescr"])],
   ["gantt", new Set(["accDescr", "title"])],
   ["ishikawa", new Set(["root.children.text", "root.text", "title"])],
-  ["journey", new Set(["accDescr", "title"])],
+  ["journey", new Set(["accDescr", "tasks.task", "title"])],
   ["packet", new Set(["accDescr", "packet.label", "title"])],
   ["info", new Set(["accDescr", "title"])],
   ["gitGraph", new Set(["accDescr", "commits.tags", "title"])],
@@ -129,6 +129,17 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     ]),
   ],
   ["xychart", new Set(["accDescr", "title"])],
+])
+
+/**
+ * The places of the Db of a timeline that hold the text of a period or of an
+ * event, whose runs are printed as one space and whose blanks at the start of
+ * an event are left out (docs/compatibility.md, Timeline lines that the
+ * whitespace decides).
+ */
+const timelineLabelPaths: ReadonlySet<string> = new Set([
+  "tasks.task",
+  "tasks.events",
 ])
 
 /** The names of a Wardley map that lose the whitespace at their ends. */
@@ -290,6 +301,15 @@ export function textRunDbForFormattingComparison(
   if (before === null || after === null || paths === undefined) return after
   const named = diagramType === "c4" ? restoreC4KeyNames(before, after) : after
   return restoreStrings(before, named, (written, printed, path) => {
+    if (
+      diagramType === "timeline" &&
+      timelineLabelPaths.has(withoutRepeats(path)) &&
+      // The blanks at the end of a period can put its colon in a column.
+      withoutRuns(withoutBlanks(printed)) === withoutBlanks(printed) &&
+      withoutBlanks(printed) !== "" &&
+      withoutBlanks(withoutRuns(written)) === withoutBlanks(printed)
+    )
+      return written
     const keyword =
       diagramType === "gantt"
         ? ganttDependencyKeywords.get(withoutRepeats(path))

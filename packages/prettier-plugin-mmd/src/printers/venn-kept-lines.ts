@@ -48,13 +48,15 @@ export function findVennKeptLines(source: Source): KeptLines {
   )
     joined.add(lineStartOf(source, first.range[0]))
   // Whole values and every semicolon already stay in the prefix. Only an
-  // unclosed directive needs the shared verbatim path: its stopping point
-  // depends on the line after its argument (docs/venn.md, Directives).
+  // unclosed directive that a line follows needs the shared verbatim path:
+  // its stopping point depends on that line (docs/venn.md, Directives).
   const verbatim = new Set(
     [...findLinesEndedBySemicolon(source)].filter((line) =>
       source.root.directives.some(
         (directive) =>
-          !directive.closed && lineStartOf(source, directive.range[1]) === line,
+          !directive.closed &&
+          lineStartOf(source, directive.range[1]) === line &&
+          source.text.slice(directive.range[1]).trim() !== "",
       ),
     ),
   )
