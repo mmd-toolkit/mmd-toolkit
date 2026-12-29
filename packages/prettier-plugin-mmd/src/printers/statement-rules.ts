@@ -1,4 +1,4 @@
-import type { Node, Range } from "@mmd-toolkit/ast"
+import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import { canReadStyleColor } from "./attribute-selectors.ts"
@@ -6,6 +6,7 @@ import { appendItems, minOf } from "./collections.ts"
 import type { FillOfLabel } from "./flowchart-link-styles.ts"
 import type { TextEdit } from "./layout.ts"
 import {
+  editsBesides,
   expectToken,
   expectValue,
   keptAsWritten,
@@ -34,7 +35,6 @@ import {
   staysAsWritten,
   findTextStart,
   type TextStart,
-  editsBesides,
 } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -44,9 +44,11 @@ import {
   endingSemicolonOf,
   isDroppedSemicolon,
   findLineFeedAfterDirective,
+  holdsDirectionLineText,
+  joiningChangesIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
-import type { Source } from "./source.ts"
+import type { Source, Trivia } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findFirstIndex,
@@ -57,6 +59,7 @@ import {
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   holdsRemoved,
+  isAtLineEnd,
   isLineSeparator,
   isSpaceOrTab,
   isStructural,
@@ -1140,6 +1143,11 @@ export interface LineEndRules {
   readonly isDroppedAtLineEnd?: (character: string) => boolean
   readonly runs: Extract<TextRuns, "kept" | "collapsedWithoutLeadingDirectives">
   readonly gapBeforePlace?: "oneSpace" | "likeRuns"
+  /**
+   * The line keeps a `;` of its own, so that no space is added before the
+   * directives that end it (docs/ishikawa.md, Line rule and kept lines).
+   */
+  readonly keepsTouching?: boolean
 }
 
 /**
@@ -1176,6 +1184,7 @@ export function collectLineEndEdits(
     isDroppedAtLineEnd = isBlank,
     runs,
     gapBeforePlace,
+    keepsTouching = false,
   }: LineEndRules,
   editsEnd: number = to,
 ): TextEdit[] | null {
@@ -1186,23 +1195,29 @@ export function collectLineEndEdits(
     endsWithDirectives(source, text, isBlank, false, "removed")
   )
     return collectTextEndEdits(source, start, editsEnd, runs, false, isBlank)
+  if (!endsWithPlaceAfterText(source, text, isBlank, isDroppedAtLineEnd))
+    return null
+  const { placeStart, afterPlace, headEnd } = findPlace(source, text, isBlank)
   if (
-    gapBeforePlace !== undefined &&
-    endsWithPlaceAfterText(
-      source,
-      text,
-      isBlank,
-      isDroppedAtLineEnd,
-      gapBeforePlace,
-    )
+    gapBeforePlace === "oneSpace" ||
+    (gapBeforePlace === "likeRuns" && !staysAsWritten(source, start, headEnd))
   )
     return collectPlaceEdits(
       source,
       [start, editsEnd],
       collapsesBeforeEnd(runs, skipsDirective),
       isBlank,
+      keepsTouching,
     )
-  return null
+  // Another text stays as written but for the space before the directives that
+  // touch it, which the line without the blanks after them has too (see
+  // `takesSpaceAtLineEnd`).
+  if (headEnd !== placeStart || keepsTouching) return null
+  const space = lineEndDirectiveEdits(source, placeStart, afterPlace)
+  if (space.length === 0) return null
+  return afterPlace < editsEnd
+    ? [...space, { range: [afterPlace, editsEnd], replacement: "" }]
+    : space
 }
 
 /** Whether only blanks stand between `to` and the end of its line. */
@@ -1274,11 +1289,7 @@ function findPlace(
  * whitespace has the place after its text, and the gap before it is printed as
  * one space, which the line with the whitespace must print too (see
  * `collectPlaceEdits`). The text before the place, and the directives in it
- * that whitespace separates from the place, stay as written. With
- * `gapBeforePlace` `"likeRuns"`, a text that stays as written (see
- * `staysAsWritten`) is not accepted: the line without the blanks after it
- * prints the gap before the place as the rule of the texts reaches it, and that
- * rule does not reach such a text (see `LineEndRules`). The place is the end of
+ * that whitespace separates from the place, stay as written. The place is the end of
  * the text where a `;` that the line rule ignores follows it, as it is where
  * the line ends there (see `endsLineOrAtIgnoredSemicolon`): the tree holds that
  * `;` in the value where blanks follow the last directive, and leaves it out
@@ -1289,7 +1300,6 @@ function endsWithPlaceAfterText(
   [from, to]: Range,
   isBlank: (character: string) => boolean,
   isDroppedAtLineEnd: (character: string) => boolean,
-  gapBeforePlace: "oneSpace" | "likeRuns",
 ): boolean {
   if (!endsLineOrAtIgnoredSemicolon(source, to, isDroppedAtLineEnd))
     return false
@@ -1298,9 +1308,7 @@ function endsWithPlaceAfterText(
     [from, to],
     isBlank,
   )
-  if (placeStart === afterPlace) return false
-  if (headEnd <= from) return false
-  return gapBeforePlace === "oneSpace" || !staysAsWritten(source, from, headEnd)
+  return placeStart !== afterPlace && headEnd > from
 }
 
 /**
@@ -1312,12 +1320,14 @@ function endsWithPlaceAfterText(
  * place are printed as one space too, which the collapse of the runs in the
  * texts prints for the same text when the place stands after it, and which it
  * does not reach while the place is in the text (see `collapsesBeforeEnd`).
+ * `keepsTouching` is that of `LineEndRules`.
  */
 function collectPlaceEdits(
   source: Source,
   range: Range,
   collapsesRuns: boolean,
   isBlank: (character: string) => boolean,
+  keepsTouching: boolean,
 ): TextEdit[] {
   const [from, to] = range
   const { placeStart, afterPlace, headEnd } = findPlace(source, range, isBlank)
@@ -1325,6 +1335,8 @@ function collectPlaceEdits(
   if (afterPlace < to) edits.push({ range: [afterPlace, to], replacement: "" })
   if (headEnd < placeStart)
     edits.push({ range: [headEnd, placeStart], replacement: " " })
+  else if (!keepsTouching)
+    appendItems(edits, lineEndDirectiveEdits(source, placeStart, afterPlace))
   const { blanks } = findTextEnd(source, from, headEnd)
   if (blanks !== null) edits.push({ range: blanks, replacement: "" })
   if (collapsesRuns) appendItems(edits, collapseRunEdits(source, from, headEnd))
@@ -1365,16 +1377,24 @@ export function keptWithDirectiveEnd(
   }
   if (edits.length === 0) return layout
   const endStart = minOf(edits.map((edit) => edit.range[0]))
-  const atoms: Atom[] = [
-    { start, end: endStart },
-    { start: endStart, end },
-  ]
+  // Each atom takes its own edits, so that a space put where the two meet
+  // goes to the second.
+  const sorted = [...textEdits, ...edits].sort(
+    (a, b) => a.range[0] - b.range[0],
+  )
+  const head: Atom[] = [{ start, end: endStart }]
   replaceInAtoms(
     source,
-    atoms,
-    [...textEdits, ...edits].sort((a, b) => a.range[0] - b.range[0]),
+    head,
+    sorted.filter((edit) => edit.range[0] < endStart),
   )
-  return { ...layout, atoms }
+  const tail: Atom[] = [{ start: endStart, end }]
+  replaceInAtoms(
+    source,
+    tail,
+    sorted.filter((edit) => edit.range[0] >= endStart),
+  )
+  return { ...layout, atoms: [...head, ...tail] }
 }
 
 /** The text from `start` to `end` as written, but for `edits`. */
@@ -1455,10 +1475,18 @@ export function spaceDirectivesEndingText(
   // The atom of a text can hold the edits that trimmed it, and
   // `replaceInAtoms` leaves such an atom as it is, so the space joins them.
   const index = atoms.findIndex(
-    (atom) => atom.start < position && position <= atom.end,
+    (atom) => atom.start < position && position < atom.end,
   )
   if (index === -1) return
   const atom = atoms[index]
+  // The edits that trimmed the atom can hold the space already (see
+  // `collectTextEndEdits`).
+  if (
+    atom.edits?.some(
+      ({ range }) => range[0] === position && range[1] === position,
+    )
+  )
+    return
   const edits = [
     ...(atom.edits ?? []),
     { range: [position, position] as Range, replacement: " " },
@@ -1522,7 +1550,18 @@ export function trimTextAfterKeyword(
     edits,
     collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
   )
-  appendItems(edits, besides)
+  // A space that `besides` puts where the end of the text has one already is
+  // one space (see `collectTextEndEdits`).
+  appendItems(
+    edits,
+    besides.filter(
+      (other) =>
+        !edits.some(
+          ({ range }) =>
+            range[0] === other.range[0] && range[1] === other.range[1],
+        ),
+    ),
+  )
   replaceInAtoms(source, atoms, edits)
 }
 
@@ -1846,7 +1885,232 @@ export function collectTextEndEdits(
   if (collapsesRuns && (position !== to || collapsesWholeText)) {
     appendItems(edits, collapseRunEdits(source, offset, headEnd))
   }
-  return edits
+  // The directives that end the line take one space where they touch what
+  // precedes them, also where blanks that are left out follow them.
+  let printedEnd = to
+  while (printedEnd > offset && isBlank(source.text[printedEnd - 1]))
+    printedEnd--
+  let first = printedEnd
+  for (
+    let directive = findDirectiveEndingAt(source, first);
+    directive !== undefined && directive.range[0] > offset;
+    directive = findDirectiveEndingAt(source, first)
+  ) {
+    first = directive.range[0]
+  }
+  if (first < printedEnd)
+    appendItems(edits, lineEndDirectiveEdits(source, first, printedEnd))
+  return edits.sort((a, b) => a.range[0] - b.range[0])
+}
+
+/**
+ * The space before the directives in `[first, end)`, which end a printed line,
+ * where they touch what precedes them and `takesSpaceAtLineEnd`.
+ */
+function lineEndDirectiveEdits(
+  source: Source,
+  first: number,
+  end: number,
+): TextEdit[] {
+  return takesSpaceAtLineEnd(source, { range: [first, end] })
+    ? [{ range: [first, first], replacement: " " }]
+    : []
+}
+
+/** Whether `character` is dropped at the ends of a call argument. */
+function isTrimmedFromArgument(character: string): boolean {
+  return isSpaceOrTab(character) || character === "\n"
+}
+
+/** The `(` and the `)` of a call. */
+export interface CallParentheses {
+  readonly opening: Token
+  readonly closing: Token
+}
+
+/**
+ * The parentheses of a call whose name ends at `nameEnd`: around its arguments
+ * `args`, which a flowchart and an agentflow diagram may give in the
+ * parentheses of a second `call`, and without arguments the first after the
+ * name. Null where no `(` follows the name before `end`, the end of the
+ * statement.
+ */
+export function findCallParentheses(
+  source: Source,
+  nameEnd: number,
+  args: Node | null,
+  end: number,
+): CallParentheses | null {
+  const opening =
+    args === null
+      ? findStructuralToken(source, nameEnd)
+      : findStructuralTokenEndingBefore(source, args.range[0])
+  if (opening?.value !== "(" || opening.range[0] >= end) return null
+  const closing = expectToken(
+    findStructuralToken(source, args?.range[1] ?? opening.range[1]),
+    "the `)` of a call",
+  )
+  expectValue(closing, ")")
+  return { opening, closing }
+}
+
+/** The arguments of a call as the printer reads them. */
+export interface CallArguments {
+  /** From the `(` through the `)`. */
+  readonly call: Range
+  /** The range of the arguments. */
+  readonly range: Range
+  /** The comments and directives between the parentheses. */
+  readonly trivia: readonly Trivia[]
+  /** The offsets of the `,` that split the arguments. */
+  readonly commas: readonly number[]
+  /** The gaps of comment and directive lines (see `findCallTriviaGaps`). */
+  readonly gaps: readonly Range[] | null
+}
+
+/**
+ * Reads the arguments `args` of the call between the parentheses once, for the
+ * stretches of the layout and for the form that is printed.
+ */
+export function readCallArguments(
+  source: Source,
+  { opening, closing }: CallParentheses,
+  args: Node,
+): CallArguments {
+  const inside: Range = [opening.range[1], closing.range[0]]
+  const trivia = findTriviaBetween(source, ...inside)
+  const commas = findSeparatingCommas(source.text, inside, trivia)
+  return {
+    call: [opening.range[0], closing.range[1]],
+    range: args.range,
+    trivia,
+    commas,
+    gaps: findCallTriviaGaps(source, inside, trivia, commas),
+  }
+}
+
+/**
+ * The offsets of the `,` from `from` to `to` that split the arguments of a
+ * call: mermaid.js splits them at a `,` only where an even number of `"`
+ * follows it, and reads no comment or directive among them.
+ */
+function findSeparatingCommas(
+  text: string,
+  [from, to]: Range,
+  trivia: readonly Trivia[],
+): number[] {
+  const commas: number[] = []
+  let quotesAfter = 0
+  let previous = trivia.length - 1
+  for (let offset = to - 1; offset >= from; offset--) {
+    if (previous >= 0 && offset < trivia[previous].range[1]) {
+      offset = trivia[previous--].range[0]
+    } else if (text[offset] === '"') {
+      quotesAfter++
+    } else if (text[offset] === "," && quotesAfter % 2 === 0) {
+      commas.push(offset)
+    }
+  }
+  return commas.reverse()
+}
+
+/**
+ * The gaps among the arguments of a call that hold only comments, directives,
+ * and whitespace, on lines of their own between two arguments or beside a
+ * parenthesis, from the end of the text before to the start of the text after.
+ * Null where a comment or a directive stands elsewhere: inside an argument or
+ * beside other text on its line. mermaid.js trims each argument, so what is
+ * written before such a line and before what follows it is part of none.
+ */
+function findCallTriviaGaps(
+  source: Source,
+  inside: Range,
+  trivia: readonly Trivia[],
+  commas: readonly number[],
+): Range[] | null {
+  const { text } = source
+  const separators = new Set(commas)
+  const gaps: Range[] = []
+  for (let index = 0; index < trivia.length;) {
+    const [first] = trivia[index].range
+    let from = first
+    while (from > inside[0] && isTrimmedFromArgument(text[from - 1])) from--
+    let to = first
+    for (;;) {
+      if (index < trivia.length && trivia[index].range[0] === to) {
+        const [start, end] = trivia[index].range
+        const before = text.slice(lineStartOf(source, start), start)
+        let after = end
+        while (isSpaceOrTab(text[after])) after++
+        if (![...before].every(isSpaceOrTab) || !isAtLineEnd(source, after))
+          return null
+        to = end
+        index++
+      } else if (to < inside[1] && isTrimmedFromArgument(text[to])) to++
+      else break
+    }
+    // A `,` on either side of the gap splits the arguments there.
+    const isBetweenArguments =
+      from === inside[0] ||
+      to === inside[1] ||
+      separators.has(from - 1) ||
+      separators.has(to)
+    if (!isBetweenArguments) return null
+    gaps.push([from, to])
+  }
+  return gaps
+}
+
+/**
+ * The stretches from the `(` through the `)` of a call with a comment or a
+ * directive among its arguments that are printed as written; null without one.
+ * Where the comments and directives stand on lines of their own between two
+ * arguments or beside a parenthesis, a stretch ends before those lines and the
+ * next starts after them, so that the lines are indented as the other lines of
+ * the statement (docs/compatibility.md, Call arguments that are drawn the
+ * same). Elsewhere one stretch holds the whole.
+ */
+export function findCallTriviaStretches({
+  call,
+  trivia,
+  gaps,
+}: CallArguments): Atom[] | null {
+  if (trivia.length === 0) return null
+  const stretches: Atom[] = []
+  let [start] = call
+  for (const [from, to] of gaps ?? []) {
+    stretches.push({ start, end: from })
+    start = to
+  }
+  stretches.push({ start, end: call[1] })
+  return stretches
+}
+
+/**
+ * The stretches of a call that are printed as written: those of its arguments,
+ * `argumentStretches`, and, where a line break stands between the name, which
+ * ends at `nameEnd`, and the `(` after it, as after a comment line, everything
+ * from the name through that `(`: mermaid.js reads the name up to the `(`,
+ * whitespace at the start of a line included. The first stretch of the
+ * arguments starts at that `(` unless a second `call` holds them.
+ */
+export function findCallStretches(
+  source: Source,
+  nameEnd: number,
+  end: number,
+  argumentStretches: Atom[],
+): Atom[] {
+  const opening = findStructuralToken(source, nameEnd)
+  if (
+    opening?.value !== "(" ||
+    opening.range[0] >= end ||
+    !source.text.slice(nameEnd, opening.range[0]).includes("\n")
+  )
+    return argumentStretches
+  const [first, ...rest] = argumentStretches
+  return first?.start === opening.range[0]
+    ? [{ start: nameEnd, end: first.end }, ...rest]
+    : [{ start: nameEnd, end: opening.range[1] }, ...argumentStretches]
 }
 
 /**
@@ -1858,46 +2122,70 @@ export function collectTextEndEdits(
  * so it changes (see `clickCallDbForFormattingComparison`). A `,` inside
  * quotes is no part of the split, and the whitespace beside it stays. An empty
  * part keeps the space after the `,` before it, except at the end of the
- * arguments. Arguments with a line break, a comment or a directive, with a part
- * of which mermaid.js reads nothing but whitespace, or with nothing but
+ * arguments. A line break at the ends of a part goes with the whitespace there,
+ * unless one line would be read otherwise: as a direction line of a class
+ * diagram, or with a `;` that the line rule ignores. Arguments with a comment
+ * or a directive inside one of them or beside other text on its line, with a
+ * part of which mermaid.js reads nothing but whitespace, or with nothing but
  * whitespace stay as written (docs/compatibility.md, Call arguments that are
  * drawn the same).
  */
 export function normalizeCallArguments(
   source: Source,
   atoms: Atom[],
-  range: Range | null,
+  args: CallArguments | null,
 ): void {
-  if (range === null) return
-  const text = source.text.slice(...range)
+  if (args === null) return
+  const { range, gaps } = args
+  // In the gaps of comment and directive lines, a token of only whitespace, as
+  // the rest of the arguments after the last comment line, is no atom: it
+  // belongs to the gap, also where the arguments stay as written.
+  for (const [from, to] of gaps ?? []) {
+    const first = findFirstIndex(atoms, (atom) => atom.start >= from)
+    let last = first
+    while (last < atoms.length && atoms[last].end <= to) last++
+    atoms.splice(first, last - first)
+  }
+  const written = source.text.slice(...range)
+  if (written.includes("\u2028") || written.includes("\u2029")) return
   if (
-    text.includes("\n") ||
-    text.includes("\u2028") ||
-    text.includes("\u2029") ||
-    text.includes("%%")
+    gaps === null ||
+    (written.includes("\n") &&
+      // In a class diagram a `direction` and its value on the joined line are a
+      // direction line; the other types read them as the argument.
+      ((source.root.body.type === "ClassDiagram" &&
+        holdsDirectionLineText(source, ...range)) ||
+        // The line rule reads the whole line, also what stands before the `(`.
+        joiningChangesIgnoredSemicolon(
+          source,
+          atoms[0].start,
+          atoms[atoms.length - 1].end,
+        )))
   )
     return
-  const quotes = [...text].filter((character) => character === '"').length
-  const parts: Range[] = []
-  const separators: number[] = []
-  let quotesBefore = 0
-  let partStart = 0
-  for (let index = 0; index <= text.length; index++) {
-    const character = text[index]
-    if (character === '"') quotesBefore++
-    if (
-      index < text.length &&
-      !(character === "," && (quotes - quotesBefore) % 2 === 0)
-    )
-      continue
-    parts.push([partStart, index])
-    separators.push(index)
-    partStart = index + 1
+  // A comment or a directive among the arguments is no part of them.
+  let text = ""
+  let copied = range[0]
+  for (const {
+    range: [start, end],
+  } of args.trivia) {
+    if (start < range[0] || end > range[1]) continue
+    text += source.text.slice(copied, start) + " ".repeat(end - start)
+    copied = end
   }
+  text += source.text.slice(copied, range[1])
+  const parts: Range[] = []
+  let partStart = 0
+  for (const comma of args.commas) {
+    if (comma < range[0] || comma >= range[1]) continue
+    parts.push([partStart, comma - range[0]])
+    partStart = comma - range[0] + 1
+  }
+  parts.push([partStart, text.length])
   const trimmed = parts.map(([start, end]): Range => {
     let [from, to] = [start, end]
-    while (from < to && isSpaceOrTab(text[from])) from++
-    while (to > from && isSpaceOrTab(text[to - 1])) to--
+    while (from < to && isTrimmedFromArgument(text[from])) from++
+    while (to > from && isTrimmedFromArgument(text[to - 1])) to--
     return [from, to]
   })
   // A single empty part is no list: `f( )` passes a blank argument, and `f()`
@@ -1924,7 +2212,14 @@ export function normalizeCallArguments(
     if (from < to)
       edits.push(callArgumentsGap(source, [offset + to, offset + end], ""))
   }
-  replaceInAtoms(source, atoms, edits)
+  // No edit takes a comment or a directive with the whitespace it replaces.
+  replaceInAtoms(
+    source,
+    atoms,
+    edits.filter(
+      (edit) => findTriviaBetween(source, ...edit.range).length === 0,
+    ),
+  )
 }
 
 /**
@@ -2330,31 +2625,4 @@ export function accessibilityRules(
   rules.set(colon.range[0], directive ? "single" : "none")
   if (statement.value !== null) rules.set(statement.value.range[0], "space")
   return rules
-}
-
-/**
- * The range from the `(` through the `)` around the arguments of a call, when
- * a comment or a directive stands among them; otherwise null. The whitespace
- * before the `)` is part of the arguments in the Db, and a comment line before
- * the `)` would otherwise indent it, so class and gantt print this range as
- * written (docs/class.md and docs/gantt.md, call arguments).
- */
-export function findCallRangeWithTrivia(
-  source: Source,
-  args: Node,
-): Range | null {
-  const opening = expectToken(
-    findStructuralTokenEndingBefore(source, args.range[0]),
-    "the `(` of a call",
-  )
-  expectValue(opening, "(")
-  const closing = expectToken(
-    findStructuralToken(source, args.range[1]),
-    "the `)` of a call",
-  )
-  expectValue(closing, ")")
-  return findTriviaBetween(source, opening.range[1], closing.range[0]).length >
-    0
-    ? [opening.range[0], closing.range[1]]
-    : null
 }

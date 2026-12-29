@@ -171,6 +171,7 @@ function blockRules(
   return {
     kept,
     printedEnd: (unit) => unit.range[1],
+    lineEndStatementOf: (unit) => unit.statements[unit.statements.length - 1],
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,

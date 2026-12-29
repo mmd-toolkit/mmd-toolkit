@@ -417,7 +417,10 @@ mermaid.js が読まないテキスト、つまり間に何もない 2 つのバ
 `}` はその次の行に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 Prettier は、閉じる `}` の前のコメントを、ブロックの中の行に単独で印字します。
-`}` の後にあるディレクティブは、その前に書かれた空白を保ちます。
+`}` の後にあって行を終えるディレクティブは、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
 
 [fixture: attribute-blocks/directive-before-closing-brace-own-line]
 [fixture: attribute-blocks/directive-after-closing-brace-kept]
@@ -3142,7 +3145,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -3362,7 +3367,7 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]
-[fixture: directives/after-header-touching-kept]
+[fixture: directives/after-header-touching-spaced]
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/touching-one-side]
 [fixture: directives/after-statement-at-end-of-line]
@@ -3484,6 +3489,10 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 その後ろのテキストはディレクティブの行に乗ります。
 それがなければ、引数はテキストの終わりまで続き、
 ディレクティブはテキストの残りを取り込みます。
+U+2028 か U+2029 が切るディレクティブは例外で、
+その前の空白と行末の空白は
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+のとおりに印字します。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]

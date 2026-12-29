@@ -65,8 +65,9 @@ printed as absent. Symbol directions stay written, a direction that stands after
 a directive which follows the header is printed like any other (`TD` as `TB`,
 and `agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%% TB`),
 and next-line LR remains a vertex. Ordinary header followers move into the body;
-directive attachment follows Directives. A directive that touches the end of the
-header, with no direction after it, stays touching it.
+directive attachment follows Directives. A directive that ends the header line
+has one space before it (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 
 [fixture: header/header-column] [fixture: header/header-direction-spelling]
 [fixture: header/header-inline-separated] [fixture:
@@ -734,8 +735,11 @@ name. Spaces and tabs after it stand at the end of the printed line or before a
 `A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the two
 spaces after U+2028 go. A name that holds a directive between its words stays as
 written up to the directives at its end. Those stand as directives after a unit
-do: with one space before the first where whitespace was written before it, and
-touching where none was, and the whitespace after the last is dropped, as
+do, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: with one space before the first, except after the name of a `connector`,
+where they keep touching where no whitespace was written, and the whitespace
+after the last is dropped, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops spaces and tabs
 at the end of a line, so `flow F   %%{init: {}}%%` followed by two spaces is
 printed `flow F %%{init: {}}%%`. Unless the line is [kept](#kept-lines), a `;`
@@ -2390,7 +2394,7 @@ or of a `flow` that has a title or a data block, is not printed where only
 directives, comments, and `end` follow it on the line. mermaid.js reads no
 element of the container there, and the block is printed on a line of its own,
 where the `;` would be an element: `flow T["Title"]accDescr {};%%{init: {}}%%`
-is printed `flow T["Title"]` with `accDescr {}%%{init: {}}%%` on the next line.
+is printed `flow T["Title"]` with `accDescr {} %%{init: {}}%%` on the next line.
 The line rule does not keep such a line either:
 `flow E["style:#x"]accDescr {};accDescr {};end` is printed on four lines. A `;`
 that is an element, such as one after a block on a line of its own or a second
@@ -4350,25 +4354,26 @@ spaces and tabs between it and the text before it on its line.
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
-`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
-same holds where directives stand among that whitespace and text stands on the
-line of the `{`. The block stays as written, though, after another `;` with only
-whitespace and directives between them. Where the block does not stay as written
-and no directive follows the `;`, one space stands before the `}` where
-whitespace stood on either side of the `;`. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
-it prints it as it prints spaces and tabs there. At the end of a line of text
-other than the last, a no-break space and a U+3000 change the accessible text,
-so they stay as written.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed; the same holds where directives stand
+among that whitespace and text stands on the line of the `{`. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them. Where the block does not stay as written and no directive follows the `;`,
+one space stands before the `}` where whitespace stood on either side of the
+`;`. The formatter keeps other whitespace at the end of a line of text, such as
+a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: agentflow runs before an ignored semicolon that
 text follows] [test: accessibility blocks: agentflow runs before an ignored
@@ -5772,8 +5777,9 @@ indentation of the statements and stays there.
 [fixture: click-statements/empty-forms-then-directive-line-kept] [fixture:
 click-statements/empty-forms-then-empty-description-block-kept]
 
-The arguments of a call have no whitespace at their ends or before a `,`, and
-one space after it, as in [flowchart](./flowchart.md#whitespace-between-tokens):
+The arguments of a call have no whitespace, and no line break, at their ends or
+before a `,`, and one space after it, as in
+[flowchart](./flowchart.md#whitespace-between-tokens):
 `click A call f(  "x" ,y )` is printed `click A call f("x", y)` (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 The whitespace inside quotes stays, as in
@@ -5821,12 +5827,42 @@ click-statements/callback-name-and-argument-tabs-kept] [test: agentflow: U+2028
 between the parentheses of a blank callback] [test: agentflow: U+2029 between
 the parentheses of a blank callback]
 
-A click statement whose line breaks are all inside a string or between the
-parentheses of a call with arguments has its first click-keyword gap normalized
-like one on a single line, and the rest stays written: `click   A "/u" "x` and
-`  y"` on the next line is printed `click A "/u" "x` and `  y"`. Rule 1 gives
-one space for spaces and tabs between a keyword and what it takes, as Prettier
-prints `return  x;` as `return x;` (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
+to the empty parentheses before a second `call` that holds the arguments:
+`click A call f( )call (a)` is printed `click A call f()call (a)`. A directive
+on a line of its own inside empty parentheses stands one level deeper than the
+statement, and the `)` below it at the level of the statement.
+
+[fixture: click-statements/second-call-blank-parentheses-touch] [fixture:
+click-statements/second-call-blank-parentheses-directive-line] [fixture:
+click-statements/callback-blank-parentheses-directive-line]
+
+A line break inside an argument of a call stays, since the function gets it, and
+a directive on a line of its own between two arguments or beside a parenthesis
+stands one level deeper than the statement, and a `)` that starts a line after
+it stands at the level of the statement. The directive stands one level deeper
+also where the arguments stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same).
+mermaid.js does not remove a line that starts with `%%` inside the parentheses
+of an agentflow call, so it is text of an argument: `click B call g(`, a line
+break, `%% c`, a line break, and `)` is printed `click B call g(%% c)` (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
+
+[fixture: click-statements/callback-arguments-over-lines] [fixture:
+click-statements/callback-arguments-percent-lines] [fixture:
+click-statements/second-call-arguments-directive-lines] [fixture:
+click-statements/callback-arguments-directive-line-before-closing] [fixture:
+click-statements/callback-arguments-over-lines-line-rule-kept] [fixture:
+click-statements/callback-parentheses-over-lines]
+
+A click statement whose line breaks are all inside a string or inside an
+argument of a call has its first click-keyword gap normalized like one on a
+single line, and the rest stays written, except the whitespace at the ends of
+the arguments of a call and around their commas (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)):
+`click   A "/u" "x` and `  y"` on the next line is printed `click A "/u" "x` and
+`  y"`. Rule 1 gives one space for spaces and tabs between a keyword and what it
+takes, as Prettier prints `return  x;` as `return x;` (see
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), also where a quoted
 tooltip spans lines. The tooltip's line breaks and later columns are characters
 of its string value, so they stay as written. Any other line break of a click
