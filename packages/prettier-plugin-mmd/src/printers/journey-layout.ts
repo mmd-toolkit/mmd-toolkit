@@ -23,7 +23,7 @@ import {
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import {
-  findContinuedTitleStart,
+  findContinuedTextStart,
   isIndentation,
   spaceDirectivesEndingText,
   accessibilityRules,
@@ -311,7 +311,7 @@ export function layoutJourneyStatement(
         ? {
             ...value,
             range: [
-              findContinuedTitleStart(source, statement.value.range),
+              findContinuedTextStart(source, statement.value.range),
               value.range[1],
             ],
           }
@@ -333,7 +333,7 @@ export function layoutJourneyStatement(
     statement.type === "JourneyTitleStatement"
       ? [
           keepsLineBreaks
-            ? findContinuedTitleStart(source, statement.value.range)
+            ? findContinuedTextStart(source, statement.value.range)
             : statement.value.range[0],
           statement.value.range[1],
         ]

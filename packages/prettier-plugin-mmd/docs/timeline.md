@@ -1637,18 +1637,28 @@ accessibility title is, and so is the text of an event after a comment line. The
 indentation is whitespace at the start of the text, which the drawing does not
 show
 ([the check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-A title that a declared `white-space` reaches, or whose line starts with `#`,
-keeps its lines as written, since the drawing shows the indentation there. So
-does an event of whitespace only, whose indentation would add to its text. A
-section keeps its lines as written too: mermaid.js compares the names of
-sections, and the indentation would make another name.
+The text of such an event is printed without the whitespace that was written
+before it, so that the indentation is the same however the line was written,
+also where the text starts with a directive. So is it where a declared
+`white-space` reaches the text: mermaid.js draws an event word by word, without
+the whitespace at the ends of a line. A title that a declared `white-space`
+reaches, or whose line starts with `#`, keeps its lines as written, since the
+drawing shows the indentation there. So do a title and an event of whitespace
+only, which have no text to indent. A section keeps its lines as written too:
+mermaid.js compares the names of sections, and the indentation would make
+another name.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
 multi-line-statements/comment-line-inside-indented] [fixture:
 multi-line-statements/comment-before-whitespace-event-kept] [fixture:
 multi-line-statements/comment-with-semicolon-inside-title-indented] [fixture:
-multi-line-statements/directive-inside-title-indented]
+multi-line-statements/directive-inside-title-indented] [fixture:
+multi-line-statements/comment-line-before-indented-event] [fixture:
+multi-line-statements/comment-line-before-directive-event-indented] [fixture:
+multi-line-statements/comment-line-before-event-white-space-indented] [fixture:
+multi-line-statements/comment-line-inside-title-white-space-kept] [fixture:
+multi-line-statements/comment-line-inside-title-whitespace-kept]
 
 The gap after the colon of an event stays as written where joining the lines
 changes which `;` the line rule ignores, whether the gap holds a line break, a

@@ -2562,8 +2562,8 @@ export function accessibilityRules(
   return rules
 }
 
-/** Where the text of a title starts that a later line holds. */
-export function findContinuedTitleStart(source: Source, value: Range): number {
+/** Where the text of a title or an event starts that a later line holds. */
+export function findContinuedTextStart(source: Source, value: Range): number {
   let [position] = value
   for (;;) {
     const [trivia] = findTriviaBetween(source, position, position + 1)

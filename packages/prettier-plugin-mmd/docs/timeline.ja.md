@@ -1699,10 +1699,15 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 描画には現れません（詳しくは
 [確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
 を参照）。
+そのような event の本文は、前に書かれた空白を除いて印字します。
+行がどう書かれていても、字下げが同じになるようにするためです。
+本文がディレクティブで始まる場合も同じです。
+宣言された `white-space` が本文に届く場合も、同じです。
+mermaid.js は event を語ごとに描き、行の両端の空白は描かないからです。
 宣言された `white-space` が届く title と、行が `#` で始まる title は、
 字下げが描画に現れるので、行を書かれたままにします。
-空白だけの event も書かれたままにします。
-字下げすると、そのテキストが増えるからです。
+空白だけの title と event も書かれたままにします。
+字下げするテキストがないからです。
 section も行を書かれたままにします。
 mermaid.js は section の名前を比べるので、字下げすると別の名前になります。
 
@@ -1712,6 +1717,11 @@ mermaid.js は section の名前を比べるので、字下げすると別の名
 [fixture: multi-line-statements/directive-inside-title-indented]
 [fixture: multi-line-statements/comment-before-whitespace-event-kept]
 [fixture: multi-line-statements/comment-with-semicolon-inside-title-indented]
+[fixture: multi-line-statements/comment-line-before-indented-event]
+[fixture: multi-line-statements/comment-line-before-directive-event-indented]
+[fixture: multi-line-statements/comment-line-before-event-white-space-indented]
+[fixture: multi-line-statements/comment-line-inside-title-white-space-kept]
+[fixture: multi-line-statements/comment-line-inside-title-whitespace-kept]
 
 event の `:` の後ろの隙間は、行をつなぐと、
 行の規則が無視する `;` が変わる所では、改行でも U+2028 でもコメント行でも、

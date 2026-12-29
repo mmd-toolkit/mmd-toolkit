@@ -45,7 +45,7 @@ import {
   isReachedByWhiteSpace,
 } from "./text-runs.ts"
 import {
-  findContinuedTitleStart,
+  findContinuedTextStart,
   isIndentation,
   spaceDirectivesEndingText,
   accessibilityRules,
@@ -56,6 +56,7 @@ import {
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import {
+  findStructuralTokenEndingBefore,
   isAtLineEnd,
   findCoveringRange,
   findDirectiveEndingAt,
@@ -259,7 +260,7 @@ function layoutTimelineStatementUnits(
   // that no declared `white-space` reaches draws none of it.
   const titleStart =
     statement.type === "TimelineTitleStatement"
-      ? findContinuedTitleStart(source, statement.value.range)
+      ? findContinuedTextStart(source, statement.value.range)
       : null
   const formatsTriviaLines =
     statement.type === "TimelineAccTitleStatement" ||
@@ -426,10 +427,13 @@ function textStatementRules(
  *
  * The separator may be a line break, with the text on the next line: that
  * line break is whitespace to the lexer, and the text moves to the line of
- * the `:`. A statement with such a line break, and a comment, a directive, or
- * a `;` in it, is kept as written (see `spansLinesThatCannotJoin`): the Db
- * keeps the whitespace at the start of an event, so a continuation line cannot
- * take the indentation that the other layouts give it.
+ * the `:`. A comment there keeps the line break, and the text after it stands
+ * one level deeper, without the whitespace that was written before it: the
+ * indentation is whitespace at the start of the event, which the drawing does
+ * not show, also where a declared `white-space` reaches it, since an event is
+ * drawn word by word. A statement is kept as written where such a text is
+ * whitespace only, and where joining or reindenting would change the `;` that
+ * the line rule ignores (see `spansLinesThatCannotJoin`).
  */
 function layoutEvents(
   source: Source,
@@ -438,12 +442,28 @@ function layoutEvents(
   spacing: TimelineSpacing,
 ): AtomLayout {
   const start = statement.range[0]
+  const continued = findContinuedEvents(source, statement)
   const atoms = collectAtoms(
     source,
     start,
     end,
-    collectValueNodes(statement, timelineValueNodeTypes),
+    collectValueNodes(statement, timelineValueNodeTypes).map((value) => {
+      const from = continued.get(value.range[0])
+      return from === undefined
+        ? value
+        : { ...value, range: [from, value.range[1]] }
+    }),
     [],
+  ).filter(
+    // A directive that starts such a text leaves the indentation before it as
+    // a token of the value, which the printed line has of its own.
+    (atom) =>
+      !statement.events.some(
+        (event) =>
+          continued.has(event.range[0]) &&
+          atom.start < continued.get(event.range[0])! &&
+          isIndentation(source, atom, event.range[0]),
+      ),
   )
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()
@@ -457,7 +477,8 @@ function layoutEvents(
   /** The indexes of the colons that are printed as one with their events. */
   const merged: number[] = []
   for (const [order, event] of statement.events.entries()) {
-    const eventIndex = atomIndexes.get(event.range[0]) ?? -1
+    const textStart = continued.get(event.range[0]) ?? event.range[0]
+    const eventIndex = atomIndexes.get(textStart) ?? -1
     const colon = eventIndex < 1 ? undefined : atoms[eventIndex - 1]
     if (colon === undefined) {
       throw new Error(
@@ -503,17 +524,13 @@ function layoutEvents(
     }
     // A gap with a comment is not joined; the event stands on its own line,
     // one level deeper.
-    if (readGap(source, colon.end, event.range[0], true).breaksLine) {
-      const hasComment = findTriviaBetween(
-        source,
-        colon.end,
-        event.range[0],
-      ).some((item) => item.type === "Comment")
+    if (continued.has(event.range[0])) {
       // Whitespace alone is the value of its event, so it takes no
       // indentation.
-      if (!hasComment) joinedBefore.add(event.range[0])
-      else if (event.value.trim() === "") return keptAsWritten(start, end)
-      else commentGap = true
+      if (event.value.trim() === "") return keptAsWritten(start, end)
+      commentGap = true
+    } else if (readGap(source, colon.end, event.range[0], true).breaksLine) {
+      joinedBefore.add(event.range[0])
     }
     const previous = statement.events[order - 1]
     if (
@@ -524,7 +541,7 @@ function layoutEvents(
     }
     if (spacing.keptSeparators.has(colon.start)) {
       merged.push(eventIndex - 1)
-    } else rules.set(event.range[0], "space")
+    } else rules.set(textStart, "space")
   }
   // The colon, what stands after it, and its event are printed as one.
   mergePairs(atoms, merged)
@@ -573,6 +590,32 @@ function layoutEvents(
     joinedBefore,
     keepsJoinedLinesFlush: true,
   }
+}
+
+/**
+ * The events of a statement that a comment and a line break stand before, by
+ * where each starts, with where its text starts after the indentation that was
+ * written.
+ */
+function findContinuedEvents(
+  source: Source,
+  statement: TimelinePeriodStatement | TimelineEventStatement,
+): Map<number, number> {
+  const continued = new Map<number, number>()
+  for (const event of statement.events) {
+    const colon = expectToken(
+      findStructuralTokenEndingBefore(source, event.range[0]),
+      "the `:` of an event",
+    )
+    if (
+      readGap(source, colon.range[1], event.range[0], true).breaksLine &&
+      findTriviaBetween(source, colon.range[1], event.range[0]).some(
+        (item) => item.type === "Comment",
+      )
+    )
+      continued.set(event.range[0], findContinuedTextStart(source, event.range))
+  }
+  return continued
 }
 
 /**
