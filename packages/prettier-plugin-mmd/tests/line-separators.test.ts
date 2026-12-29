@@ -48023,7 +48023,7 @@ const directiveAfterSeparatorExamples: readonly (readonly [
   [
     "railroad: a comment line of a semicolon, U+2028, a directive, two spaces, and a comment",
     'railroad-abnf-beta\n;style  kept \u2028 %%{x}%%  %% c\n\nr=( "x" );',
-    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = ("x");\n',
+    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = "x";\n',
   ],
   [
     "xychart: a line of a semicolon, U+2028, a directive, two spaces, and a comment",
@@ -48133,17 +48133,17 @@ const directiveAfterSeparatorExamples: readonly (readonly [
   [
     "railroad: a comment line of a semicolon, U+2028, a directive touching a comment",
     'railroad-abnf-beta\n;style  kept \u2028 %%{x}%%%% c\n\nr=( "x" );',
-    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = ("x");\n',
+    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = "x";\n',
   ],
   [
     "railroad: a comment line of a semicolon, U+2028, a directive, a tab, and a comment",
     'railroad-abnf-beta\n;style  kept \u2028 %%{x}%%\t%% c\n\nr=( "x" );',
-    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = ("x");\n',
+    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = "x";\n',
   ],
   [
     "railroad: a comment line of a semicolon, U+2029, a directive, two spaces, and a comment",
     'railroad-abnf-beta\n;style  kept \u2029 %%{x}%%  %% c\n\nr=( "x" );',
-    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = ("x");\n',
+    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = "x";\n',
   ],
   [
     "xychart: a line of a semicolon, U+2028, a directive touching a comment",

@@ -1422,6 +1422,7 @@ const directiveSpacedBodies: ReadonlySet<string> = new Set([
   "PacketDiagram",
   "PieDiagram",
   "RadarDiagram",
+  "RailroadDiagram",
   "WardleyDiagram",
 ])
 
@@ -1570,6 +1571,9 @@ function staysTouching(
     source.text.slice(offset, end) === "%%{}%%"
   )
     return true
+  // The `;` that ends a rule of the ABNF form, where a version that counts
+  // rejects the space.
+  if (source.root.diagramType === "railroadAbnf" && before === ";") return true
   const statement = findStatementBefore(source.root.body, offset)
   // A Wardley name that is the word `title`: with the space, the word is the
   // keyword of a title line (diagrams/wardley.md, Keyword and name boundaries).

@@ -83,7 +83,7 @@ Output
 ([header/abnf-hidden-output.mmd](../tests/fixtures/railroad/header/abnf-hidden-output.mmd)):
 
 ```mmd
-railroad-abnf-beta%%{!heading}%%
+railroad-abnf-beta %%{!heading}%%
   r = "x";
 ```
 
@@ -93,7 +93,7 @@ Output
 ([header/peg-hidden-spare-output.mmd](../tests/fixtures/railroad/header/peg-hidden-spare-output.mmd)):
 
 ```mmd
-railroad-peg-beta%%{!heading}%%
+railroad-peg-beta %%{!heading}%%
   r <- "x";
 ```
 
@@ -457,15 +457,18 @@ railroad-peg-beta
 
 ### Ebnf sequences
 
-Keep the presence of each optional comma at each sequence boundary. A comma has
-no ordinary space before it and one after it; adjacency has one space. Mixed
-comma and adjacency forms stay mixed.
+The commas of an EBNF sequence are left out, and one space stands between the
+terms: the examples in the documentation of the pinned mermaid.js write no
+sequence with a comma, so [rule 3](./printed-form.md#3-a-spelling) gives the
+form without. A comma with a comment or a directive beside it stays.
 
 [fixture: railroad/ebnf-sequences/adjacency]
 
 [fixture: railroad/ebnf-sequences/commas]
 
 [fixture: railroad/ebnf-sequences/mixed]
+
+[fixture: railroad/ebnf-sequences/special-sequence]
 
 Input (escaped): `"railroad-ebnf-beta\nr=first\tsecond;"`.
 
@@ -501,7 +504,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  r = "a" "b" (ref) ["last"] %x44;
+  r = "a" "b" ref ["last"] %x44;
 ```
 
 Input (escaped): `"railroad-peg-beta\nr<-\"a\"\"b\"(ref).;"`.
@@ -511,21 +514,34 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r <- "a" "b" (ref) .;
+  r <- "a" "b" ref .;
 ```
 
 ### Groups
 
 Compact ordinary gaps inside EBNF `(expr)`, `[expr]` and `{expr}`, ABNF `(expr)`
-and `[expr]`, and PEG `(expr)`. Keep every delimiter, including nested and
-singleton groups. This chooses tight inner edges while preserving the source
-structure even where removing a group would keep the Db.
+and `[expr]`, and PEG `(expr)`. A group around one term is printed without its
+parentheses, so `(("group"))` is `"group"`: the examples in the documentation of
+the pinned mermaid.js put parentheses around two or more terms only, so
+[rule 3](./printed-form.md#3-a-spelling) gives the term alone. One term is a
+name, a string, a special sequence, a numeric value of ABNF, the `.` of PEG, a
+bracketed expression, or one of these with a mark; a term with a mark keeps the
+parentheses that another mark applies to, as in `(g+)*`. Parentheses around a
+sequence, a choice, or an exception stay, and so do those with a comment or a
+directive beside them. A rule also keeps its marks where leaving them out would
+change the terms that are read, as where the line rule would then ignore a `;`
+(see [Semicolons](#semicolons)).
 
 [fixture: railroad/groups/abnf-delimiters]
 
 [fixture: railroad/groups/ebnf-delimiters]
 
 [fixture: railroad/groups/peg-delimiters]
+
+[fixture: railroad/groups/ebnf-kept] [fixture:
+railroad/groups/ebnf-kept-under-mark] [fixture:
+railroad/groups/peg-predicate-kept] [fixture:
+railroad/semicolons/abnf-marks-kept-before-comment]
 
 Input (escaped):
 `"railroad-ebnf-beta\nr=( ( \"group\" ) ) [ \"optional\" ] { \"repeat\" };"`.
@@ -535,7 +551,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = (("group")) ["optional"] {"repeat"};
+  r = "group" ["optional"] "repeat"*;
 ```
 
 Input (escaped): `"railroad-abnf-beta\nr=( ( \"group\" ) ) [ \"optional\" ];"`.
@@ -545,7 +561,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  r = (("group")) ["optional"];
+  r = "group" ["optional"];
 ```
 
 Input (escaped): `"railroad-peg-beta\nr<-( ( \"group\" ) );"`.
@@ -555,7 +571,7 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r <- (("group"));
+  r <- "group";
 ```
 
 ### Postfixes
@@ -567,12 +583,22 @@ between them for spaces and tabs, as Prettier prints `a !` as `a!`. Keep the
 EBNF chain order and the single PEG suffix. Swapping two successive EBNF postfix
 operators changes the drawing. EBNF special-sequence priority is already
 represented by the AST: question marks inside its raw leaf are not reinterpreted
-as postfixes. Attached operators stay, without replacing them with calls or
-groups. In EBNF the postfix `?` is printed as written too.
+as postfixes. An operator is not replaced with a call. EBNF has a second
+notation for two of these marks, and one is printed. The examples in the
+documentation of the pinned mermaid.js write `[ ]` twice and a postfix `?` once,
+so [rule 3](./printed-form.md#3-a-spelling) gives the brackets: `x?` is `[x]`,
+and `(a | b)?` is `[a | b]`. They write a postfix `*` six times and `{ }` never,
+so `{x}` is `x*`, and `{a b}` is `(a b)*`. Where only one term may stand, as
+after the `-` of an exception, `{x}` is `(x*)`. A mark with a comment or a
+directive between it and its operand stays as written.
 
 [fixture: railroad/postfixes/ebnf-chain]
 
 [fixture: railroad/postfixes/ebnf-question]
+
+[fixture: railroad/postfixes/ebnf-brackets] [fixture:
+railroad/postfixes/ebnf-brackets-over-marks] [fixture:
+railroad/postfixes/ebnf-repetition-after-exception]
 
 [fixture: railroad/postfixes/ebnf-special-priority]
 
@@ -586,7 +612,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = "chain"*+ ["optional"]?;
+  r = "chain"*+ [["optional"]];
 ```
 
 Input (escaped): `"railroad-peg-beta\nr<-\"optional\" ? \"repeat\" * (ref) +;"`.
@@ -596,7 +622,7 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r <- "optional"? "repeat"* (ref)+;
+  r <- "optional"? "repeat"* ref+;
 ```
 
 ### Predicates
@@ -696,11 +722,16 @@ inside its parentheses (`f( a )` is printed `f(a);`), and a comma with none
 before it and one space after it (`f(a,b)` is printed `f(a, b);`). mermaid.js
 rejects a space before the `(` of a call in a C4 diagram (see
 [Rejected inputs](./c4.md#rejected-inputs)). Call layout follows
-[Long lines](#long-lines). Retain empty quoted arguments, nested calls and
-singleton sequence/choice calls. Trailing commas are not added because
-mermaid.js rejects the changed form.
+[Long lines](#long-lines). Retain empty quoted arguments and nested calls. A
+`sequence` or a `choice` of one argument is printed as that argument: the
+examples in the documentation of the pinned mermaid.js write none, so
+[rule 3](./printed-form.md#3-a-spelling) gives the argument alone. A call with a
+comment or a directive beside its parentheses stays. Trailing commas are not
+added because mermaid.js rejects the changed form.
 
 [fixture: railroad/calls/ir-all]
+
+[fixture: railroad/calls/ir-singleton-comment]
 
 [fixture: railroad/calls/ir-singletons]
 
@@ -848,7 +879,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = "", "" " " "%%literal --- <b> plain";
+  r = "" "" " " "%%literal --- <b> plain";
 ```
 
 Input (escaped): `"railroad-abnf-beta\nr=\"q\\n\\t\\q\";"`.
@@ -996,7 +1027,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = ("first long terminal", reference) | ["second long terminal"] {"third long terminal"};
+  r = ("first long terminal" reference) | ["second long terminal"] "third long terminal"*;
 ```
 
 Input (escaped):
@@ -1090,7 +1121,7 @@ Output
 ```mmd
 railroad-ebnf-beta
   r =
-    ("joined", other) - "except"+
+    ("joined" other) - "except"+
     | ["tail"];
 ```
 
@@ -1119,10 +1150,13 @@ railroad-peg-beta
 ### Multiline values
 
 Keep physical newlines, internal blank lines and continuation columns inside
-strings and EBNF special sequences. These values are indivisible atoms and gain
-no structural indentation on their later lines. PEG predicate labels also stay
-as written. Description body indentation and exterior edges use the shared
-description rule. A separate `}` aligns with the line that holds the `{`.
+strings and EBNF special sequences, although a line break there is drawn as a
+space: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) never joins
+the lines of a value, as Prettier keeps those of a template literal and of a
+block comment. These values are indivisible atoms and gain no structural
+indentation on their later lines. PEG predicate labels also stay as written.
+Description body indentation and exterior edges use the shared description rule.
+A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -1721,11 +1755,15 @@ constructor and its opening parenthesis stays between them; a line break there
 indents both parentheses as a continuation, with the arguments one level deeper,
 since at the column of the constructor `(` reads as another argument of the call
 around it. Within an IR call gap written on one line, put one space on both
-sides of comments between a constructor and its opener, setting the comment
-apart from both instead of joining all three into `terminal/* call */(`.
-Comments before an argument use that argument's ordinary separator before them
-and one space after them. Comments before a comma or closer use one space before
-them and none after them; the closing parenthesis stands on its own line.
+sides of comments between a constructor and its opener. Prettier moves such a
+comment into the parentheses, so rules 1 to 3 give no form for the gap, and
+under [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) the
+comment stays where it was written, with a space on each side, so that neither
+the name nor the parenthesis runs into its delimiters, as they do in
+`terminal/* call */(`. Comments before an argument use that argument's ordinary
+separator before them and one space after them. Comments before a comma or
+closer use one space before them and none after them; the closing parenthesis
+stands on its own line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing
@@ -2081,6 +2119,12 @@ interiors and closers keep their columns. Do not YAML/JSON-format native forms
 or print their trivia-stripped value field. Three fences can belong to one
 hidden form; a failed directive opener can remain a percent comment. Preserve
 these readings to avoid changing acceptance or moving opaque text.
+
+A hidden form inside a call starts a line where it was written to start one, and
+otherwise stays on the line it was written on:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps a comment that
+ends a line apart from one on a line of its own, as Prettier does, and
+mermaid.js reads nothing in such a form either.
 
 Inside ordinary IR calls, retain each native hidden form as one opaque item,
 including any global directive inside it. Its contents and interior columns
@@ -2979,7 +3023,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  accDescr { style:#x } r = "a;b", "tail";;
+  accDescr { style:#x } r = "a;b" "tail";;
 ```
 
 Input (escaped):
@@ -3022,8 +3066,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  style = (":"
-  )%%{!#}%% ;
+  style = ":" %%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-beta\n   r=terminal(\"a;b\");"`.
@@ -3063,7 +3106,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  (*style*)r = (":") (*#*);
+  (*style*)r = ":" (*#*);
 ```
 
 Input (escaped): `"railroad-abnf-beta\n%%{!style}%% r=(\":\"\n)%%{!#}%% ;"`.
@@ -3073,8 +3116,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  %%{!style}%% r = (":"
-  )%%{!#}%% ;
+  %%{!style}%% r = ":" %%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-peg-beta\n%%{!style}%% r<-(\":\"\n)%%{!#}%% ;"`.
@@ -3084,8 +3126,7 @@ Output
 
 ```mmd
 railroad-peg-beta
-  %%{!style}%% r <- (":"
-  )%%{!#}%% ;
+  %%{!style}%% r <- ":" %%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-beta\n/*x\nstyle*/r=terminal(\":\"\n)/*#*/;"`.
@@ -3129,7 +3170,7 @@ Output
 ```mmd
 railroad-ebnf-beta
   accDescr: style
-  b = (":") /*#*/;
+  b = ":" /*#*/;
 ```
 
 Input (escaped): `"railroad-abnf-beta\naccDescr{style} b=(\":\"\n)%%{!#}%% ;"`.
@@ -3140,7 +3181,7 @@ Output
 ```mmd
 railroad-abnf-beta
   accDescr: style
-  b = (":")%%{!#}%% ;
+  b = ":" %%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-peg-beta\nstyle<-\"a\";b<-(\":\"\n)%%{!#}%% ;"`.
@@ -3151,7 +3192,7 @@ Output
 ```mmd
 railroad-peg-beta
   style <- "a";
-  b <- (":")%%{!#}%% ;
+  b <- ":" %%{!#}%% ;
 ```
 
 Input (escaped):
@@ -3173,7 +3214,7 @@ Output
 ```mmd
 railroad-ebnf-beta
   a = "x";
-  (*classDef*) b = (":") (*#*);
+  (*classDef*) b = ":" (*#*);
 ```
 
 Input (escaped): `"railroad-abnf-beta\n%%{style}%% b=(\":\"\n)%%{!#}%% ;"`.
@@ -3183,7 +3224,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  %%{style}%% b = (":")%%{!#}%% ;
+  %%{style}%% b = ":" %%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-peg-beta\nr<-(\"sty%%{wrap}%%le:\"\n)%%{!#}%% ;"`.
@@ -3193,8 +3234,7 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r <- ("sty%%{wrap}%%le:"
-  )%%{!#}%% ;
+  r <- "sty%%{wrap}%%le:" %%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-ebnf-beta\nr=?style:#?\n;"`.
@@ -3226,7 +3266,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  style = (":" )%%{!#}%% ; c
+  style = ":" %%{!#}%% ; c
 ;
 ```
 
@@ -3237,8 +3277,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  style = (":"
-  )%%{!#}%% ; c
+  style = ":" %%{!#}%% ; c
 ;
 ```
 
@@ -3263,7 +3302,7 @@ Output
 ```mmd
 railroad-abnf-beta
   accDescr: note
-  style = ("x");
+  style = "x";
 ```
 
 Input (escaped): `"railroad-peg-beta\n r<-( \"style\" );"`.
@@ -3273,7 +3312,7 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r <- ("style");
+  r <- "style";
 ```
 
 Input (escaped): `"railroad-ebnf-beta\n myclassDef=( \"x\" );"`.
@@ -3283,7 +3322,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  myclassDef = ("x");
+  myclassDef = "x";
 ```
 
 Input (escaped):
@@ -3305,8 +3344,8 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = ("class%%{init:
-{}}%%Def");
+  r = "class%%{init:
+{}}%%Def";
 ```
 
 Input (escaped):
@@ -3317,9 +3356,9 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  a = ("x");
-  style = ("y");
-  b = ("z");
+  a = "x";
+  style = "y";
+  b = "z";
 ```
 
 Input (escaped): `"railroad-peg-beta\nr<-(\n\"classDef\"\n\"x\"\n);"`.

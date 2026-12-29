@@ -11,7 +11,10 @@ import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
 import { trimLineEndsAfterTitleSemicolons } from "./printers/graph-kept-lines.ts"
-import { breakRailroadCallLines } from "./printers/railroad-layout.ts"
+import {
+  breakRailroadCallLines,
+  simplifyRailroadRules,
+} from "./printers/railroad-layout.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
@@ -154,10 +157,12 @@ function prepareDocument(
     breakC4DescriptionLines(spaced.source, options),
   )
   // Read the argument lines of railroad calls before deciding which lines
-  // stay together (docs/railroad.md, Semicolons).
+  // stay together (docs/railroad.md, Semicolons), once the forms of a rule
+  // that draw the same are in their one form.
+  const simplified = readAgain(broken, simplifyRailroadRules(broken.source))
   const calls = readAgain(
-    broken,
-    breakRailroadCallLines(broken.source, options),
+    simplified,
+    breakRailroadCallLines(simplified.source, options),
   )
   const final = splitDescriptionLines(calls)
   const { source } = final

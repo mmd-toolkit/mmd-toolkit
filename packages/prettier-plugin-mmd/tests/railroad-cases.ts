@@ -37,7 +37,7 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-ebnf-beta\n%%{!style}%% accDescr\u2028{x} a=":#"; b="x"? (*;?*)\n;\n',
     output:
-      'railroad-ebnf-beta\n  %%{!style}%% accDescr\u2028{x} a = ":#"; b="x"? (*;?*)\n;\n',
+      'railroad-ebnf-beta\n  %%{!style}%% accDescr {x} a = ":#"; b=["x"] (*;?*)\n;\n',
     options: {},
   },
   {
@@ -121,13 +121,13 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/semicolons/ebnf-style-comment-before-ls",
     input: 'railroad-ebnf-beta\n   r=("left\u2028%% before\n     style" );',
-    output: 'railroad-ebnf-beta\n  r = ("left\u2028%% before\n     style");\n',
+    output: 'railroad-ebnf-beta\n  r = "left\u2028%% before\n     style";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/ebnf-style-comment-after-ls",
     input: 'railroad-ebnf-beta\n   r=("style\u2028%% after\n     right" );',
-    output: 'railroad-ebnf-beta\n  r = ("style\u2028%% after\n     right");\n',
+    output: 'railroad-ebnf-beta\n  r = "style\u2028%% after\n     right";\n',
     options: {},
   },
   {
@@ -135,21 +135,19 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-ebnf-beta\n   r=("left\u2028%% before\n     style\u2028%% after\n       right" );',
     output:
-      'railroad-ebnf-beta\n  r = ("left\u2028%% before\n     style\u2028%% after\n       right");\n',
+      'railroad-ebnf-beta\n  r = "left\u2028%% before\n     style\u2028%% after\n       right";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/ebnf-classdef-comment-before-ps",
     input: 'railroad-ebnf-beta\n   r=("left\u2029%% before\n     classDef" );',
-    output:
-      'railroad-ebnf-beta\n  r = ("left\u2029%% before\n     classDef");\n',
+    output: 'railroad-ebnf-beta\n  r = "left\u2029%% before\n     classDef";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/ebnf-classdef-comment-after-ps",
     input: 'railroad-ebnf-beta\n   r=("classDef\u2029%% after\n     right" );',
-    output:
-      'railroad-ebnf-beta\n  r = ("classDef\u2029%% after\n     right");\n',
+    output: 'railroad-ebnf-beta\n  r = "classDef\u2029%% after\n     right";\n',
     options: {},
   },
   {
@@ -157,19 +155,19 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-ebnf-beta\n   r=("left\u2029%% before\n     classDef\u2029%% after\n       right" );',
     output:
-      'railroad-ebnf-beta\n  r = ("left\u2029%% before\n     classDef\u2029%% after\n       right");\n',
+      'railroad-ebnf-beta\n  r = "left\u2029%% before\n     classDef\u2029%% after\n       right";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/abnf-style-comment-before-ls",
     input: 'railroad-abnf-beta\n   r=("left\u2028%% before\n     style" );',
-    output: 'railroad-abnf-beta\n  r = ("left\u2028%% before\n     style");\n',
+    output: 'railroad-abnf-beta\n  r = "left\u2028%% before\n     style";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/abnf-style-comment-after-ls",
     input: 'railroad-abnf-beta\n   r=("style\u2028%% after\n     right" );',
-    output: 'railroad-abnf-beta\n  r = ("style\u2028%% after\n     right");\n',
+    output: 'railroad-abnf-beta\n  r = "style\u2028%% after\n     right";\n',
     options: {},
   },
   {
@@ -177,21 +175,19 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-abnf-beta\n   r=("left\u2028%% before\n     style\u2028%% after\n       right" );',
     output:
-      'railroad-abnf-beta\n  r = ("left\u2028%% before\n     style\u2028%% after\n       right");\n',
+      'railroad-abnf-beta\n  r = "left\u2028%% before\n     style\u2028%% after\n       right";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/abnf-classdef-comment-before-ps",
     input: 'railroad-abnf-beta\n   r=("left\u2029%% before\n     classDef" );',
-    output:
-      'railroad-abnf-beta\n  r = ("left\u2029%% before\n     classDef");\n',
+    output: 'railroad-abnf-beta\n  r = "left\u2029%% before\n     classDef";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/abnf-classdef-comment-after-ps",
     input: 'railroad-abnf-beta\n   r=("classDef\u2029%% after\n     right" );',
-    output:
-      'railroad-abnf-beta\n  r = ("classDef\u2029%% after\n     right");\n',
+    output: 'railroad-abnf-beta\n  r = "classDef\u2029%% after\n     right";\n',
     options: {},
   },
   {
@@ -199,19 +195,19 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-abnf-beta\n   r=("left\u2029%% before\n     classDef\u2029%% after\n       right" );',
     output:
-      'railroad-abnf-beta\n  r = ("left\u2029%% before\n     classDef\u2029%% after\n       right");\n',
+      'railroad-abnf-beta\n  r = "left\u2029%% before\n     classDef\u2029%% after\n       right";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/peg-style-comment-before-ls",
     input: 'railroad-peg-beta\n   r<-("left\u2028%% before\n     style" );',
-    output: 'railroad-peg-beta\n  r <- ("left\u2028%% before\n     style");\n',
+    output: 'railroad-peg-beta\n  r <- "left\u2028%% before\n     style";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/peg-style-comment-after-ls",
     input: 'railroad-peg-beta\n   r<-("style\u2028%% after\n     right" );',
-    output: 'railroad-peg-beta\n  r <- ("style\u2028%% after\n     right");\n',
+    output: 'railroad-peg-beta\n  r <- "style\u2028%% after\n     right";\n',
     options: {},
   },
   {
@@ -219,21 +215,19 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-peg-beta\n   r<-("left\u2028%% before\n     style\u2028%% after\n       right" );',
     output:
-      'railroad-peg-beta\n  r <- ("left\u2028%% before\n     style\u2028%% after\n       right");\n',
+      'railroad-peg-beta\n  r <- "left\u2028%% before\n     style\u2028%% after\n       right";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/peg-classdef-comment-before-ps",
     input: 'railroad-peg-beta\n   r<-("left\u2029%% before\n     classDef" );',
-    output:
-      'railroad-peg-beta\n  r <- ("left\u2029%% before\n     classDef");\n',
+    output: 'railroad-peg-beta\n  r <- "left\u2029%% before\n     classDef";\n',
     options: {},
   },
   {
     name: "railroad/semicolons/peg-classdef-comment-after-ps",
     input: 'railroad-peg-beta\n   r<-("classDef\u2029%% after\n     right" );',
-    output:
-      'railroad-peg-beta\n  r <- ("classDef\u2029%% after\n     right");\n',
+    output: 'railroad-peg-beta\n  r <- "classDef\u2029%% after\n     right";\n',
     options: {},
   },
   {
@@ -241,7 +235,7 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-peg-beta\n   r<-("left\u2029%% before\n     classDef\u2029%% after\n       right" );',
     output:
-      'railroad-peg-beta\n  r <- ("left\u2029%% before\n     classDef\u2029%% after\n       right");\n',
+      'railroad-peg-beta\n  r <- "left\u2029%% before\n     classDef\u2029%% after\n       right";\n',
     options: {},
   },
   {
@@ -408,31 +402,31 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/comments/abnf-semicolon-sp-comment-bl-ls",
     input: 'railroad-abnf-beta\n; \u2028%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-tight-comment-bl-ls",
     input: 'railroad-abnf-beta\n;\u2028%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-dircomment-bl-ls",
     input: 'railroad-abnf-beta\n; \u2028%%{x}%%  %% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %%{x}%% %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %%{x}%% %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp2-comment-bl-ls",
     input: 'railroad-abnf-beta\n;  \u2028%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ;  \n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ;  \n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-tab-comment-bl-ls",
     input: 'railroad-abnf-beta\n;\t\u2028%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ;\t\n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ;\t\n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
@@ -451,7 +445,7 @@ export const railroadCases: readonly RailroadCase[] = [
     name: "railroad/comments/abnf-semicolon-after-rule-dircomment-bl-ls",
     input: 'railroad-abnf-beta\nr=("x");\n; \u2028%%{x}%%  %% c\n\nq=("y");',
     output:
-      'railroad-abnf-beta\n  r = ("x");\n  ; \n  %%{x}%% %% c\n\n  q = ("y");\n',
+      'railroad-abnf-beta\n  r = "x";\n  ; \n  %%{x}%% %% c\n\n  q = "y";\n',
     options: {},
   },
   {
@@ -463,43 +457,43 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/comments/abnf-semicolon-sp-dir-bl-ls",
     input: 'railroad-abnf-beta\n; \u2028%%{x}%%\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \u2028%%{x}%%\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \u2028%%{x}%%\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-text-comment-bl-ls",
     input: 'railroad-abnf-beta\n; t\u2028%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; t\n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; t\n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-comment-bl-ps",
     input: 'railroad-abnf-beta\n; \u2029%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-tight-comment-bl-ps",
     input: 'railroad-abnf-beta\n;\u2029%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-dircomment-bl-ps",
     input: 'railroad-abnf-beta\n; \u2029%%{x}%%  %% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %%{x}%% %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %%{x}%% %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp2-comment-bl-ps",
     input: 'railroad-abnf-beta\n;  \u2029%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ;  \n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ;  \n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-tab-comment-bl-ps",
     input: 'railroad-abnf-beta\n;\t\u2029%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ;\t\n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ;\t\n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
@@ -518,7 +512,7 @@ export const railroadCases: readonly RailroadCase[] = [
     name: "railroad/comments/abnf-semicolon-after-rule-dircomment-bl-ps",
     input: 'railroad-abnf-beta\nr=("x");\n; \u2029%%{x}%%  %% c\n\nq=("y");',
     output:
-      'railroad-abnf-beta\n  r = ("x");\n  ; \n  %%{x}%% %% c\n\n  q = ("y");\n',
+      'railroad-abnf-beta\n  r = "x";\n  ; \n  %%{x}%% %% c\n\n  q = "y";\n',
     options: {},
   },
   {
@@ -530,49 +524,49 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/comments/abnf-semicolon-sp-dir-bl-ps",
     input: 'railroad-abnf-beta\n; \u2029%%{x}%%\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \u2029%%{x}%%\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \u2029%%{x}%%\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-text-comment-bl-ps",
     input: 'railroad-abnf-beta\n; t\u2029%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; t\n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; t\n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-style-bl-ls",
     input: 'railroad-abnf-beta\n; \u2028%% style:#x;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-style-bl-ps",
     input: 'railroad-abnf-beta\n; \u2029%% style:#x;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-tight-style-bl-ls",
     input: 'railroad-abnf-beta\n;\u2028%% style:#x;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-tight-style-bl-ps",
     input: 'railroad-abnf-beta\n;\u2029%% style:#x;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-tab-style-bl-ls",
     input: 'railroad-abnf-beta\n;\t\u2028%% style:#x;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ;\t\n  %% style:#x;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ;\t\n  %% style:#x;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-tab-style-bl-ps",
     input: 'railroad-abnf-beta\n;\t\u2029%% style:#x;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ;\t\n  %% style:#x;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ;\t\n  %% style:#x;\n\n  r = "x";\n',
     options: {},
   },
   {
@@ -591,38 +585,38 @@ export const railroadCases: readonly RailroadCase[] = [
     name: "railroad/comments/abnf-semicolon-after-rule-style-bl-ls",
     input: 'railroad-abnf-beta\nr=("x");\n; \u2028%% style:#x;\n\nq=("y");',
     output:
-      'railroad-abnf-beta\n  r = ("x");\n  ; \n  %% style:#x;\n\n  q = ("y");\n',
+      'railroad-abnf-beta\n  r = "x";\n  ; \n  %% style:#x;\n\n  q = "y";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-after-rule-style-bl-ps",
     input: 'railroad-abnf-beta\nr=("x");\n; \u2029%% style:#x;\n\nq=("y");',
     output:
-      'railroad-abnf-beta\n  r = ("x");\n  ; \n  %% style:#x;\n\n  q = ("y");\n',
+      'railroad-abnf-beta\n  r = "x";\n  ; \n  %% style:#x;\n\n  q = "y";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-style-two-bl-ls",
     input: 'railroad-abnf-beta\n; \u2028%% style:#x;;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-style-two-bl-ps",
     input: 'railroad-abnf-beta\n; \u2029%% style:#x;;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% style:#x;;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-style-spaced-bl-ls",
     input: 'railroad-abnf-beta\n; \u2028%% style:#x; ;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% style:#x; ;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% style:#x; ;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-style-spaced-bl-ps",
     input: 'railroad-abnf-beta\n; \u2029%% style:#x; ;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% style:#x; ;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% style:#x; ;\n\n  r = "x";\n',
     options: {},
   },
   {
@@ -640,25 +634,25 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/comments/abnf-semicolon-sp-endsemi-bl-ls",
     input: 'railroad-abnf-beta\n; \u2028%% c;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% c;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% c;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-endsemi-bl-ps",
     input: 'railroad-abnf-beta\n; \u2029%% c;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% c;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% c;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-dir-endsemi-bl-ls",
     input: 'railroad-abnf-beta\n; \u2028%%{x}%%  %% c;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %%{x}%% %% c;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %%{x}%% %% c;\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-dir-endsemi-bl-ps",
     input: 'railroad-abnf-beta\n; \u2029%%{x}%%  %% c;\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %%{x}%% %% c;\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %%{x}%% %% c;\n\n  r = "x";\n',
     options: {},
   },
   {
@@ -700,13 +694,13 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/comments/abnf-semicolon-sp-two-comments-bl-ls",
     input: 'railroad-abnf-beta\n; \u2028%% c\n%% d\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% c\n  %% d\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% c\n  %% d\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-two-comments-bl-ps",
     input: 'railroad-abnf-beta\n; \u2029%% c\n%% d\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% c\n  %% d\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% c\n  %% d\n\n  r = "x";\n',
     options: {},
   },
   {
@@ -724,37 +718,37 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/comments/abnf-semicolon-sp-comment-directive-line-ls",
     input: 'railroad-abnf-beta\n; \u2028%% c\n%%{y}%%\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \u2028%% c\n%%{y}%%\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \u2028%% c\n%%{y}%%\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-comment-directive-line-ps",
     input: 'railroad-abnf-beta\n; \u2029%% c\n%%{y}%%\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \u2029%% c\n%%{y}%%\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \u2029%% c\n%%{y}%%\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-comment-semicolon-line-ls",
     input: 'railroad-abnf-beta\n; \u2028%% c\n;\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \u2028%% c\n;\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \u2028%% c\n;\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-comment-semicolon-line-ps",
     input: 'railroad-abnf-beta\n; \u2029%% c\n;\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \u2029%% c\n;\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \u2029%% c\n;\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-comment-whitespace-line-ls",
     input: 'railroad-abnf-beta\n; \u2028%% c\n   \nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-sp-comment-whitespace-line-ps",
     input: 'railroad-abnf-beta\n; \u2029%% c\n   \nr=("x");',
-    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; \n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
@@ -796,13 +790,13 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/comments/abnf-semicolon-closed-directive-before-separator-ls",
     input: 'railroad-abnf-beta\n; %%{x}%%\u2028%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; %%{x}%%\n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; %%{x}%%\n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-closed-directive-before-separator-ps",
     input: 'railroad-abnf-beta\n; %%{x}%%\u2029%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; %%{x}%%\n  %% c\n\n  r = ("x");\n',
+    output: 'railroad-abnf-beta\n  ; %%{x}%%\n  %% c\n\n  r = "x";\n',
     options: {},
   },
   {
@@ -821,14 +815,14 @@ export const railroadCases: readonly RailroadCase[] = [
     name: "railroad/comments/abnf-semicolon-after-ignored-semicolon-ls",
     input: 'railroad-abnf-beta\naccDescr{style:#x};; \u2028%% c\n\nr=("x");',
     output:
-      'railroad-abnf-beta\n  accDescr {style:#x};; \u2028%% c\n\n  r = ("x");\n',
+      'railroad-abnf-beta\n  accDescr {style:#x};; \u2028%% c\n\n  r = "x";\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-after-ignored-semicolon-ps",
     input: 'railroad-abnf-beta\naccDescr{style:#x};; \u2029%% c\n\nr=("x");',
     output:
-      'railroad-abnf-beta\n  accDescr {style:#x};; \u2029%% c\n\n  r = ("x");\n',
+      'railroad-abnf-beta\n  accDescr {style:#x};; \u2029%% c\n\n  r = "x";\n',
     options: {},
   },
 ]

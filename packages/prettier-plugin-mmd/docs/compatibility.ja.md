@@ -18921,8 +18921,9 @@ mermaid.js はディレクティブを取り除き、その前のテキストを
 
 このため、architecture、C4、cynefin、eventmodeling、flowchart、swimlane、
 Gantt chart、info、user journey、packet、pie、radar、sequence diagram、
-timeline、Wardley の図では、印字した行の最後の単位の後ろのディレクティブは、
-その単位に接している場合も、前に空白 1 つを置いて印字します。
+timeline、Wardley、railroad の図では、
+印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
+前に空白 1 つを置いて印字します。
 `A --> B%%{wrap}%%` は `A --> B %%{wrap}%%` と印字し、
 `architecture-beta%%{x}%%` は `architecture-beta %%{x}%%` と印字します。
 `:` の行に直して印字する説明ブロックも、この空白を置きます。
@@ -18931,8 +18932,8 @@ timeline、Wardley の図では、印字した行の最後の単位の後ろの�
 行の中で何かの後に立つコメントの前に空白を 1 つ置き、
 2 つのものの間のコメントには両側に 1 つずつ置きます（`title T  %%{x}%%  %% c` は
 `title T %%{x}%% %% c` と印字します）。
-architecture、cynefin、eventmodeling、info、packet、pie、radar、
-Wardley の図では、後ろにディレクティブと隠れた形しかない、
+architecture、cynefin、eventmodeling、info、packet、pie、radar、Wardley、
+railroad の図では、後ろにディレクティブと隠れた形しかない、
 隠れた `%%{!x}%%` の形も、ディレクティブと同じく空白を取ります。
 `service a%%{!owner}%%` は `service a %%{!owner}%%` と印字します。
 
@@ -18994,6 +18995,8 @@ subgraph の id と題の `]` には接したままにし、
 [fixture: pie/hidden-directives/hidden-title-eof]
 [fixture: packet/relative-plus/plus-line-end-kept]
 [fixture: radar/hidden-boundaries/line-end-bracket-kept]
+[fixture: railroad/global-directives/line-end-directive-spaced]
+[fixture: railroad/global-directives/rule-end-touching-kept]
 [fixture: pie/directives-and-semicolons/block-line-end-directive-spaced]
 [fixture: flowchart/directives/line-end-block-touching-spaced]
 
@@ -26412,12 +26415,15 @@ treeview/branch-prefixes/box-redraw-prefix-trivia-and-value-protection]
 ## railroad の方言と書かれた値
 
 [railroad の規則](./railroad.ja.md)は、選ばれた IR、EBNF、ABNF、PEG の見出し、
-EBNF の任意コンマ、式の構造を保ち、EBNF の `::=` は、
+方言ごとの式の構造を保ち、EBNF の `::=` は、
 [セミコロンの判定](./railroad.ja.md#セミコロン)で `:` が不要なら `=`
 と印字します。
 詳しくは [キーワードや記号の別の綴り](#キーワードや記号の別の綴り)
 を参照してください。
-正規化した Db が同じでも要素が 1 つの call と group は残します。
+同じ図を描く式の形は 1 つにして印字します（[括弧](./railroad.ja.md#括弧)、
+[後置演算子](./railroad.ja.md#後置演算子)、
+[EBNF の並び](./railroad.ja.md#ebnf-の並び)、
+[呼出し](./railroad.ja.md#呼出し)）。
 規則、選択肢、メタデータの繰返しと空のリセットを出現順に保ちます。
 IR の規則 2 つ、EBNF の規則 2 つ、EBNF の選択肢 2 つ、
 または IR の `choice` 呼出しの引数 2 つを入れ替えると、図が変わります。

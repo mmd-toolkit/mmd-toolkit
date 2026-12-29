@@ -18814,19 +18814,19 @@ directive does in each. Where the space is read into the text of the line and
 mermaid.js draws the same figure, rule 1 gives the space for spaces and tabs.
 
 So in architecture, C4, cynefin, eventmodeling, flowchart, swimlane, Gantt,
-info, user journey, packet, pie, radar, sequence, timeline, and Wardley
-diagrams, a directive after the last unit of a printed line is printed with one
-space before it also where it touches that unit: `A --> B%%{wrap}%%` is printed
-`A --> B %%{wrap}%%`, and `architecture-beta%%{x}%%` is printed
+info, user journey, packet, pie, radar, railroad, sequence, timeline, and
+Wardley diagrams, a directive after the last unit of a printed line is printed
+with one space before it also where it touches that unit: `A --> B%%{wrap}%%` is
+printed `A --> B %%{wrap}%%`, and `architecture-beta%%{x}%%` is printed
 `architecture-beta %%{x}%%`. A description block that is printed as a line with
 a `:` takes the space too: `accDescr { AD%%{init: {}}%% }` is printed
 `accDescr: AD %%{init: {}}%%`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space before
 a comment after something on its line, and one on each side of a comment between
 two things, as `title T  %%{x}%%  %% c` is printed `title T %%{x}%% %% c`. In
-architecture, cynefin, eventmodeling, info, packet, pie, radar, and Wardley
-diagrams, a hidden `%%{!x}%%` form that only directives and hidden forms follow
-takes the space as a directive does: `service a%%{!owner}%%` is printed
+architecture, cynefin, eventmodeling, info, packet, pie, radar, railroad, and
+Wardley diagrams, a hidden `%%{!x}%%` form that only directives and hidden forms
+follow takes the space as a directive does: `service a%%{!owner}%%` is printed
 `service a %%{!owner}%%`.
 
 It stays touching where a version of mermaid.js that counts rejects the space or
@@ -18835,10 +18835,10 @@ accessibility line, a hidden form in a title or an accessibility line of a pie
 chart, the `{` of an eventmodeling data block, and an empty `%%{}%%` in an
 architecture diagram (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-In architecture, cynefin, eventmodeling, info, packet, pie, radar, and Wardley
-diagrams it also stays touching after the `.` of a qualified name, the `+` of a
-packet field, and a `[`, which take no whitespace on that side: rule 1 prints a
-comment beside such a mark without one, as `x = [/*c*/1];` is printed
+In architecture, cynefin, eventmodeling, info, packet, pie, radar, railroad, and
+Wardley diagrams it also stays touching after the `.` of a qualified name, the
+`+` of a packet field, and a `[`, which take no whitespace on that side: rule 1
+prints a comment beside such a mark without one, as `x = [/*c*/1];` is printed
 `x = [/*c*/ 1];`.
 
 After the line that opens a subgraph, a directive keeps touching the id of the
@@ -18882,6 +18882,8 @@ eventmodeling/global-directives/data-block-open-brace-touching-kept] [fixture:
 pie/hidden-directives/hidden-title-eof] [fixture:
 packet/relative-plus/plus-line-end-kept] [fixture:
 radar/hidden-boundaries/line-end-bracket-kept] [fixture:
+railroad/global-directives/line-end-directive-spaced] [fixture:
+railroad/global-directives/rule-end-touching-kept] [fixture:
 pie/directives-and-semicolons/block-line-end-directive-spaced] [fixture:
 flowchart/directives/line-end-block-touching-spaced]
 
@@ -26313,16 +26315,18 @@ final-bare-padding] [test: treeview Markdown: rejected]
 ## Railroad dialects and authored values
 
 The [railroad rules](./railroad.md) preserve the selected IR, EBNF, ABNF or PEG
-header, EBNF optional commas and expression structure, and print the EBNF `::=`
-as `=` where the [semicolon check](./railroad.md#semicolons) allows it (see
+header, the dialect's expression structure, and print the EBNF `::=` as `=`
+where the [semicolon check](./railroad.md#semicolons) allows it (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
-Singleton calls and groups remain even where their normalized Dbs are equal.
-Keep every rule, alternative, repeated metadata assignment and empty reset in
-source order. Swapping two IR rules, two EBNF rules, two EBNF alternatives, or
-two arguments of an IR `choice` call changes the drawing. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text. The comparison Db excludes body titles; that does not permit
-dropping their contents.
+Forms of an expression that draw the same are printed in one (see
+[Groups](./railroad.md#groups), [Postfixes](./railroad.md#postfixes),
+[Ebnf sequences](./railroad.md#ebnf-sequences), and
+[Calls](./railroad.md#calls)). Keep every rule, alternative, repeated metadata
+assignment and empty reset in source order. Swapping two IR rules, two EBNF
+rules, two EBNF alternatives, or two arguments of an IR `choice` call changes
+the drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two
+`accDescr` blocks changes the accessible text. The comparison Db excludes body
+titles; that does not permit dropping their contents.
 
 [fixture: railroad/assignment/ebnf-spellings] [fixture:
 railroad/assignment/ebnf-colons-needed] [fixture: railroad/ebnf-sequences/mixed]

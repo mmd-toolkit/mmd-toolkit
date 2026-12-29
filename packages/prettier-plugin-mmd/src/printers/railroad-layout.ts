@@ -6,7 +6,9 @@ import type {
   RailroadExpressionMember,
   RailroadIgnoredText,
   RailroadRule,
+  Root,
 } from "@mmd-toolkit/ast"
+import { parse } from "@mmd-toolkit/parser"
 import type { Doc, ParserOptions } from "prettier"
 import { builders, printer } from "prettier/doc"
 import type { MermaidAst } from "../parser.ts"
@@ -17,6 +19,7 @@ import { isSeparatedComment, readGap } from "./gap.ts"
 import { withWrittenSpellings } from "./spelling.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
+import { applyRailroadEdits, findRailroadEdits } from "./railroad-form.ts"
 import {
   findPrintedLineCuts,
   findSemicolonLines,
@@ -73,6 +76,78 @@ export const railroadValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
   "RailroadSpecialSequence",
   "RailroadNumericValue",
 ])
+
+/**
+ * The text with the forms of each rule that draw the same in their one form
+ * (docs/railroad.md, Groups, Postfixes, Ebnf sequences and Calls), before
+ * anything reads its lines, or undefined where no rule changes.
+ */
+export function simplifyRailroadRules(source: Source): string | undefined {
+  const { body } = source.root
+  if (body.type !== "RailroadDiagram") return undefined
+  const edits = findRailroadEdits(source)
+  const changed = body.body.filter(
+    (statement) =>
+      statement.type === "RailroadRule" &&
+      [...edits.keys()].some(
+        (start) => statement.range[0] <= start && start < statement.range[1],
+      ),
+  )
+
+  /** The text with every changed rule but those of `kept` in its one form. */
+  function textKeeping(kept: ReadonlySet<RailroadBodyItem>): string {
+    let from = 0
+    let text = ""
+    for (const rule of changed) {
+      if (kept.has(rule)) continue
+      const [start, end] = rule.range
+      text +=
+        source.text.slice(from, start) +
+        applyRailroadEdits(source, edits, start, end)
+      from = end
+    }
+    return text + source.text.slice(from)
+  }
+
+  // Removing a mark joins what it stood between, which can make the line rule
+  // ignore a `;` that starts an ABNF comment (docs/railroad.md, Semicolons).
+  const needed = neededKeeps(changed, (kept) =>
+    holdsTheSameTerms(source, textKeeping(kept)),
+  )
+  return needed.size === changed.length ? undefined : textKeeping(needed)
+}
+
+/** The marks that a one form leaves out or adds. */
+const formMarks: ReadonlySet<string> = new Set("()[]{},?*;")
+
+/** Whether `text` parses to the same tokens other than `formMarks`. */
+function holdsTheSameTerms(source: Source, text: string): boolean {
+  let root: Root
+  try {
+    root = parse(text)
+  } catch (error) {
+    if (error instanceof Error && error.name === "ParseError") return false
+    throw error
+  }
+
+  /** The tokens of a tree without the marks, without their calls. */
+  function terms({ tokens }: Root): string[] {
+    return tokens
+      .filter(
+        ({ type, value }) =>
+          !formMarks.has(value) &&
+          !(type === "Keyword" && (value === "sequence" || value === "choice")),
+      )
+      .map(({ value }) => (value === "::=" ? "=" : value))
+  }
+
+  const written = terms(source.root)
+  const read = terms(root)
+  return (
+    written.length === read.length &&
+    written.every((value, index) => value === read[index])
+  )
+}
 
 /**
  * Lay out calls before deciding which lines a semicolon or hidden form keeps

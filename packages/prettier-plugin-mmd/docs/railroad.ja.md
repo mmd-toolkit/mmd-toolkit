@@ -87,7 +87,7 @@ railroad-ebnf-beta
 ([header/abnf-hidden-output.mmd](../tests/fixtures/railroad/header/abnf-hidden-output.mmd)):
 
 ```mmd
-railroad-abnf-beta%%{!heading}%%
+railroad-abnf-beta %%{!heading}%%
   r = "x";
 ```
 
@@ -97,7 +97,7 @@ railroad-abnf-beta%%{!heading}%%
 ([header/peg-hidden-spare-output.mmd](../tests/fixtures/railroad/header/peg-hidden-spare-output.mmd)):
 
 ```mmd
-railroad-peg-beta%%{!heading}%%
+railroad-peg-beta %%{!heading}%%
   r <- "x";
 ```
 
@@ -485,15 +485,18 @@ railroad-peg-beta
 
 ### EBNF の並び
 
-並びの各境界で任意コンマの有無を保ちます。
-コンマの前は通常の空白なし、後は空白1つ、コンマのない境界は空白1つです。
-混在する形も混在のままにします。
+EBNF の並びのコンマは外し、要素の間は空白 1 つにします。
+固定版の mermaid.js の文書の例にはコンマを書いた並びがないので、
+[規則 3](./printed-form.ja.md#3-綴り) はコンマのない形を与えます。
+コメントやディレクティブが横にあるコンマは残ります。
 
 [fixture: railroad/ebnf-sequences/adjacency]
 
 [fixture: railroad/ebnf-sequences/commas]
 
 [fixture: railroad/ebnf-sequences/mixed]
+
+[fixture: railroad/ebnf-sequences/special-sequence]
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\nr=first\tsecond;"`。
 
@@ -532,7 +535,7 @@ Prettier は、続けて並ぶ値の間に、
 
 ```mmd
 railroad-abnf-beta
-  r = "a" "b" (ref) ["last"] %x44;
+  r = "a" "b" ref ["last"] %x44;
 ```
 
 入力（エスケープ表記）: `"railroad-peg-beta\nr<-\"a\"\"b\"(ref).;"`。
@@ -542,21 +545,36 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  r <- "a" "b" (ref) .;
+  r <- "a" "b" ref .;
 ```
 
 ### 括弧
 
 EBNF の `(expr)`、`[expr]`、`{expr}`、ABNF の `(expr)`、`[expr]`、
 PEG の `(expr)` の内側の通常の空白を詰めます。
-入れ子や要素が1つの形を含め、括弧はすべて残します。
-内端を揃え、括弧の削除で Db が同じでも原文の構造を保つためです。
+要素が1つの括弧は外して印字します。
+`(("group"))` は `"group"` です。
+固定版の mermaid.js の文書の例は、2 つ以上の要素だけを括弧でくくっているので、
+[規則 3](./printed-form.ja.md#3-綴り) は要素だけの形を与えます。
+1 つの要素とは、名前、文字列、special sequence、ABNF の数値、PEG の `.`、
+括弧でくくった式、またはこれらに印が付いた形です。
+印の付いた要素は、別の印がかかる括弧を残します（`(g+)*`）。
+並び、選択、例外を囲む括弧は残り、
+コメントやディレクティブが横にある括弧も残ります。
+外すと読まれる要素が変わる場合も、その規則の印は残します。
+行の規則が `;`
+を無視するようになる場合がそれです（[セミコロン](#セミコロン)を参照）。
 
 [fixture: railroad/groups/abnf-delimiters]
 
 [fixture: railroad/groups/ebnf-delimiters]
 
 [fixture: railroad/groups/peg-delimiters]
+
+[fixture: railroad/groups/ebnf-kept]
+[fixture: railroad/groups/ebnf-kept-under-mark]
+[fixture: railroad/groups/peg-predicate-kept]
+[fixture: railroad/semicolons/abnf-marks-kept-before-comment]
 
 入力（エスケープ表記）:
 `"railroad-ebnf-beta\nr=( ( \"group\" ) ) [ \"optional\" ] { \"repeat\" };"`。
@@ -566,7 +584,7 @@ PEG の `(expr)` の内側の通常の空白を詰めます。
 
 ```mmd
 railroad-ebnf-beta
-  r = (("group")) ["optional"] {"repeat"};
+  r = "group" ["optional"] "repeat"*;
 ```
 
 入力（エスケープ表記）:
@@ -577,7 +595,7 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-abnf-beta
-  r = (("group")) ["optional"];
+  r = "group" ["optional"];
 ```
 
 入力（エスケープ表記）: `"railroad-peg-beta\nr<-( ( \"group\" ) );"`。
@@ -587,7 +605,7 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  r <- (("group"));
+  r <- "group";
 ```
 
 ### 後置演算子
@@ -601,12 +619,23 @@ EBNF の連鎖順と PEG の一つの後置部分を保ちます。
 EBNF で連続する 2 つの後置演算子を入れ替えると、図が変わります。
 EBNF の special sequence の優先は AST に表れているため、
 原文の leaf 内の疑問符を後置演算子に読み替えません。
-呼び出しや group に置き換えません。
-EBNF の後置演算子 `?` も書かれたまま印字します。
+演算子を呼び出しに置き換えません。
+EBNF には、この印のうち 2 つに別の表記があり、片方だけを印字します。
+固定版の mermaid.js の文書の例は `[ ]` を 2 回、後置の `?` を 1 回書くので、
+[規則 3](./printed-form.ja.md#3-綴り) は括弧の形を与えます。
+`x?` は `[x]`、`(a | b)?` は `[a | b]` です。
+後置の `*` は 6 回、`{ }` は 0 回なので、`{x}` は `x*`、
+`{a b}` は `(a b)*` です。
+例外の `-` の後ろのように要素を 1 つだけ置ける所では、`{x}` は `(x*)` です。
+適用先との間にコメントやディレクティブがある印は、書かれたままです。
 
 [fixture: railroad/postfixes/ebnf-chain]
 
 [fixture: railroad/postfixes/ebnf-question]
+
+[fixture: railroad/postfixes/ebnf-brackets]
+[fixture: railroad/postfixes/ebnf-brackets-over-marks]
+[fixture: railroad/postfixes/ebnf-repetition-after-exception]
 
 [fixture: railroad/postfixes/ebnf-special-priority]
 
@@ -621,7 +650,7 @@ EBNF の後置演算子 `?` も書かれたまま印字します。
 
 ```mmd
 railroad-ebnf-beta
-  r = "chain"*+ ["optional"]?;
+  r = "chain"*+ [["optional"]];
 ```
 
 入力（エスケープ表記）:
@@ -632,7 +661,7 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-peg-beta
-  r <- "optional"? "repeat"* (ref)+;
+  r <- "optional"? "repeat"* ref+;
 ```
 
 ### 前置 predicate
@@ -742,11 +771,17 @@ Prettier は、呼出しの `(` の前に空白を置かず（`f (a)` は `f(a);
 C4 図は、呼出しの `(` の前の空白を拒否します。
 詳しくは [Rejected inputs](./c4.ja.md#拒否される入力) を参照してください。
 呼出しの配置は[長い行](#長い行)の規則に従います。
-空の引用引数、入れ子、要素が1つの形の sequence と choice も保ちます。
+空の引用引数と入れ子は保ちます。
+引数が 1 つの `sequence` と `choice` は、その引数を印字します。
+固定版の mermaid.js の文書の例にはそのような呼出しがないので、
+[規則 3](./printed-form.ja.md#3-綴り) は引数だけの形を与えます。
+括弧の横にコメントやディレクティブがある呼出しは残ります。
 末尾コンマは加えません。
 加えた形を mermaid.js が拒否するからです。
 
 [fixture: railroad/calls/ir-all]
+
+[fixture: railroad/calls/ir-singleton-comment]
 
 [fixture: railroad/calls/ir-singletons]
 
@@ -899,7 +934,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  r = "", "" " " "%%literal --- <b> plain";
+  r = "" "" " " "%%literal --- <b> plain";
 ```
 
 入力（エスケープ表記）: `"railroad-abnf-beta\nr=\"q\\n\\t\\q\";"`。
@@ -1053,7 +1088,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  r = ("first long terminal", reference) | ["second long terminal"] {"third long terminal"};
+  r = ("first long terminal" reference) | ["second long terminal"] "third long terminal"*;
 ```
 
 入力（エスケープ表記）:
@@ -1146,7 +1181,7 @@ railroad-beta
 ```mmd
 railroad-ebnf-beta
   r =
-    ("joined", other) - "except"+
+    ("joined" other) - "except"+
     | ["tail"];
 ```
 
@@ -1175,6 +1210,9 @@ railroad-peg-beta
 ### 複数行の値
 
 文字列と EBNF special sequence の物理改行、内部空行、継続列を保ちます。
+そこの改行は空白として描かれますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は値の行をつなぎません。
+Prettier がテンプレートリテラルやブロックコメントの行を保つのと同じです。
 これらの値を一つの印字単位とし、後続行に構造の字下げを足しません。
 PEG 先読み条件のラベルも書かれたまま保ちます。
 説明ブロックの本文の字下げ、外端は共有の説明規則に従います。
@@ -1814,7 +1852,11 @@ Prettier は 2 つのものの間に空行を最大 1 つしか印字しませ�
 構築関数の列に置くと、`(` は外側の呼び出しの別の引数に見えるためです。
 元は1行に書かれた IR 呼出しの隙間では、
 構築関数と開き括弧の間のコメントの両側に空白1つを置き、
-三つが `terminal/* call */(` と続かず、コメントが両方から分かれるようにします。
+Prettier はそのコメントを括弧の中へ移すので、この隙間の形は規則 1〜3 にはなく、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所) により、
+コメントは書いた場所に置き、両側に空白を置きます。
+`terminal/* call */(` のように、
+名前や括弧がコメントの区切り記号と続けて読まれないようにするためです。
 引数前のコメントは、その引数の通常の区切りの後に置き、
 引数まで空白1つを置きます。
 コンマや閉じ括弧の前のコメントは、前に空白 1 つ、後ろに空白なしで置きます。
@@ -2178,6 +2220,12 @@ railroad-peg-beta
 規則、呼び出し、リスト構成要素、group、後置演算子、例外、repeat と基本式、
 先読み条件と適用先の隙間を保ちます。
 本文の開始記号は字下げできますが、内部と閉じ記号は元の列を保ちます。
+
+呼出しの中の hidden form は、行頭に書かれていれば行頭に置き、
+そうでなければ書かれた行に残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、Prettier と同じく、
+行末のコメントと独立した行のコメントを区別して保ち、
+mermaid.js はそうした form からも何も読まないためです。
 
 図固有の形の YAML や JSON を整形せず、注釈類を除いた値も使いません。
 三つの囲み記号が一つの形になる場合と、
@@ -3100,7 +3148,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  accDescr { style:#x } r = "a;b", "tail";;
+  accDescr { style:#x } r = "a;b" "tail";;
 ```
 
 入力（エスケープ表記）:
@@ -3143,8 +3191,7 @@ railroad-beta
 
 ```mmd
 railroad-abnf-beta
-  style = (":"
-  )%%{!#}%% ;
+  style = ":" %%{!#}%% ;
 ```
 
 入力（エスケープ表記）: `"railroad-beta\n   r=terminal(\"a;b\");"`。
@@ -3184,7 +3231,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  (*style*)r = (":") (*#*);
+  (*style*)r = ":" (*#*);
 ```
 
 入力（エスケープ表記）:
@@ -3195,8 +3242,7 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-abnf-beta
-  %%{!style}%% r = (":"
-  )%%{!#}%% ;
+  %%{!style}%% r = ":" %%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -3207,8 +3253,7 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  %%{!style}%% r <- (":"
-  )%%{!#}%% ;
+  %%{!style}%% r <- ":" %%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -3254,7 +3299,7 @@ railroad-beta
 ```mmd
 railroad-ebnf-beta
   accDescr: style
-  b = (":") /*#*/;
+  b = ":" /*#*/;
 ```
 
 入力（エスケープ表記）:
@@ -3266,7 +3311,7 @@ railroad-ebnf-beta
 ```mmd
 railroad-abnf-beta
   accDescr: style
-  b = (":")%%{!#}%% ;
+  b = ":" %%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -3278,7 +3323,7 @@ railroad-abnf-beta
 ```mmd
 railroad-peg-beta
   style <- "a";
-  b <- (":")%%{!#}%% ;
+  b <- ":" %%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -3301,7 +3346,7 @@ railroad-beta
 ```mmd
 railroad-ebnf-beta
   a = "x";
-  (*classDef*) b = (":") (*#*);
+  (*classDef*) b = ":" (*#*);
 ```
 
 入力（エスケープ表記）:
@@ -3312,7 +3357,7 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-abnf-beta
-  %%{style}%% b = (":")%%{!#}%% ;
+  %%{style}%% b = ":" %%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -3323,8 +3368,7 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  r <- ("sty%%{wrap}%%le:"
-  )%%{!#}%% ;
+  r <- "sty%%{wrap}%%le:" %%{!#}%% ;
 ```
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\nr=?style:#?\n;"`。
@@ -3356,7 +3400,7 @@ railroad-beta
 
 ```mmd
 railroad-abnf-beta
-  style = (":" )%%{!#}%% ; c
+  style = ":" %%{!#}%% ; c
 ;
 ```
 
@@ -3367,8 +3411,7 @@ railroad-abnf-beta
 
 ```mmd
 railroad-abnf-beta
-  style = (":"
-  )%%{!#}%% ; c
+  style = ":" %%{!#}%% ; c
 ;
 ```
 
@@ -3394,7 +3437,7 @@ railroad-beta
 ```mmd
 railroad-abnf-beta
   accDescr: note
-  style = ("x");
+  style = "x";
 ```
 
 入力（エスケープ表記）: `"railroad-peg-beta\n r<-( \"style\" );"`。
@@ -3404,7 +3447,7 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  r <- ("style");
+  r <- "style";
 ```
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\n myclassDef=( \"x\" );"`。
@@ -3414,7 +3457,7 @@ railroad-peg-beta
 
 ```mmd
 railroad-ebnf-beta
-  myclassDef = ("x");
+  myclassDef = "x";
 ```
 
 入力（エスケープ表記）:
@@ -3437,8 +3480,8 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  r = ("class%%{init:
-{}}%%Def");
+  r = "class%%{init:
+{}}%%Def";
 ```
 
 入力（エスケープ表記）:
@@ -3449,9 +3492,9 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-abnf-beta
-  a = ("x");
-  style = ("y");
-  b = ("z");
+  a = "x";
+  style = "y";
+  b = "z";
 ```
 
 入力（エスケープ表記）: `"railroad-peg-beta\nr<-(\n\"classDef\"\n\"x\"\n);"`。
