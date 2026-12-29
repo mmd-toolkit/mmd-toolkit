@@ -9,6 +9,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
+import { findGanttKeptLines } from "./gantt-kept-lines.ts"
 import { alignColon } from "./colon-columns.ts"
 import {
   collectAtoms,
@@ -406,11 +407,11 @@ export function layoutGanttStatement(
  * draw nothing there, unlike those at the end of a title or an axis format:
  * where the value ends, and the edits of what follows it in the statement, in
  * which one space stands before each directive and the last run is left out.
- * Null where they stay: something other than directives and blanks follows the
- * statement on its line, the value is `D`, which is read otherwise with
- * whitespace after it, or nothing but blanks, and directives, is written, so
- * that the next line would be read as the value (docs/gantt.md, Line
- * separators).
+ * Null where they stay: something other than directives, blanks, and a task
+ * that starts with `#` follows the statement on its line, the value is `D`,
+ * which is read otherwise with whitespace after it, or nothing but blanks, and
+ * directives, is written, so that the next line would be read as the value
+ * (docs/gantt.md, Line separators).
  */
 function findDateFormatSeparatorEnd(
   source: Source,
@@ -431,7 +432,8 @@ function findDateFormatSeparatorEnd(
     else if (isSpaceOrLineSeparator(source.text.charAt(lineEnd))) lineEnd++
     else break
   }
-  if (!isAtLineEnd(source, lineEnd)) return null
+  if (!isAtLineEnd(source, lineEnd) && !movesTaskAtHash(source, lineEnd))
+    return null
   let contentEnd = end
   let holdsSeparator = false
   while (contentEnd > from) {
@@ -459,6 +461,18 @@ function findDateFormatSeparatorEnd(
     position = directive?.range[1] ?? runEnd
   }
   return { contentEnd, edits }
+}
+
+/**
+ * Whether a task that starts with `#` at `offset` goes to a line of its own, so
+ * that the line of the statement before it ends there too: on a line that is
+ * kept it stays where it is written.
+ */
+function movesTaskAtHash(source: Source, offset: number): boolean {
+  if (source.text[offset] !== "#") return false
+  const { joined, verbatim } = findGanttKeptLines(source)
+  const line = lineStartOf(source, offset)
+  return !joined.has(line) && !verbatim.has(line)
 }
 
 /** Whether a character is a space, a tab, a U+2028, or a U+2029. */

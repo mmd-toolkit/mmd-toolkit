@@ -7112,6 +7112,26 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  dateFormat X %%{init: {}}%%\n",
   ],
   [
+    "Gantt: U+2028 before a task at a hash after the date format",
+    "gantt\ndateFormat X\u2028#a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2029 before a task at a hash after the date format",
+    "gantt\ndateFormat X\u2029#a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2028, a directive, and a task at a hash after the date format",
+    "gantt\ndateFormat X\u2028%%{init: {}}%% #a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X %%{init: {}}%%\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2028 before a task at a hash on a line that keeps its semicolon",
+    "gantt\ndateFormat X\u2028#a : 2024-01-01, 1d; b : 1d\n",
+    "gantt\n  dateFormat X\u2028#a : 2024-01-01, 1d; b : 1d\n",
+  ],
+  [
     "Gantt: a U+2028 at the end of the date format D",
     "gantt\ndateFormat D\u2028\n",
     "gantt\n  dateFormat D\u2028\n",
