@@ -15,7 +15,7 @@ import {
 } from "./acc-value-join.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
-import { findRespellings } from "./spelling.ts"
+import { findRespellings, introducedMessagesOf } from "./spelling.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -177,7 +177,15 @@ export function layoutGitgraphStatement(
       source,
       {
         ...layout,
-        atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
+        atoms: protectSemicolonPrefixes(
+          source,
+          start,
+          end,
+          layout.atoms,
+          undefined,
+          // The `msg: ` before a message puts a space before it.
+          new Set(introducedMessagesOf(source).keys()),
+        ),
       },
       hidden,
     ),

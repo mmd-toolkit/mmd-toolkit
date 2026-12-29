@@ -422,9 +422,19 @@ gitGraph
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)のとおり、
 `commit "fix"` は `commit msg: "fix"` と印字します。
 書かれたまま印字する行では、素の文字列のままです。
+`msg:` を足すと、mermaid.js がその行で無視する `;` が変わる行でも、
+素の文字列のままにします。
+`commit "style:""#x"id:"a;"` の id は `a` ですが、
+`msg:` を足すと `a;` になります。
+`;` のために何を書かれたまま残すかは、足す `msg:` を含めた文で判定します。
+2 回目の整形で何も変わらないようにするためです。
 
 [fixture: gitgraph/messages/message-forms]
 [fixture: gitgraph/messages/message-empty]
+[fixture: gitgraph/messages/message-line-printed-as-written]
+[fixture: gitgraph/title-and-common-values/open-yaml-later-bare-message-switch]
+[fixture: gitgraph/messages/message-line-rule-kept]
+[fixture: gitgraph/messages/message-lines-read-with-the-keyword]
 
 入力（エスケープ表記）:
 `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`

@@ -19,6 +19,7 @@ import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import {
+  editsChangeIgnoredSemicolons,
   editsChangeSemicolons,
   isAfterUnclosedDirective,
   joinsNextLine,
@@ -811,28 +812,67 @@ export function respellingsOf(source: Source): SourceRespellings {
   return found
 }
 
-/**
- * Records `msg:` before each commit message of a gitGraph written as a bare
- * string, which says what the string is (docs/printed-form.md, Forms decided
- * under rule 4). A line printed as written keeps the bare string.
- */
+/** Records `msg:` before each message that `introducedMessagesOf` lists. */
 function findBareMessageRespellings(
   source: Source,
   found: Map<number, Respelling>,
 ): void {
+  for (const [start, end] of introducedMessagesOf(source)) {
+    const written = found.get(start)?.text ?? source.text.slice(start, end)
+    found.set(start, { end, text: `msg: ${written}`, formattedOnly: true })
+  }
+}
+
+/** The messages that `introducedMessagesOf` lists, of each source. */
+const introducedMessages = new WeakMap<Source, ReadonlyMap<number, number>>()
+
+/**
+ * The commit messages of a gitGraph written as a bare string before which
+ * `msg:` is printed, which says what the string is (docs/printed-form.md,
+ * Forms decided under rule 4), as the end of each by its start. A line keeps
+ * its bare strings where the line rule would ignore another `;` on it with
+ * `msg:` added (docs/gitgraph.md, Messages).
+ */
+export function introducedMessagesOf(
+  source: Source,
+): ReadonlyMap<number, number> {
+  let found = introducedMessages.get(source)
+  if (found !== undefined) return found
   const { body } = source.root
-  if (body.type !== "GitgraphDiagram") return
-  for (const statement of body.body) {
-    if (statement.type !== "GitgraphCommitStatement") continue
-    for (const option of statement.options) {
-      if (option.type !== "GitgraphMessageOption" || option.keyword !== null) {
-        continue
+  const lines = new Map<number, Range[]>()
+  if (body.type === "GitgraphDiagram") {
+    for (const statement of body.body) {
+      if (statement.type !== "GitgraphCommitStatement") continue
+      for (const option of statement.options) {
+        if (
+          option.type !== "GitgraphMessageOption" ||
+          option.keyword !== null
+        ) {
+          continue
+        }
+        const line = lineStartOf(source, option.value.range[0])
+        const values = lines.get(line)
+        if (values === undefined) lines.set(line, [option.value.range])
+        else values.push(option.value.range)
       }
-      const [start, end] = option.value.range
-      const written = found.get(start)?.text ?? source.text.slice(start, end)
-      found.set(start, { end, text: `msg: ${written}`, formattedOnly: true })
     }
   }
+  found = new Map(
+    [...lines].flatMap(([line, values]) =>
+      editsChangeIgnoredSemicolons(
+        source,
+        line,
+        values.map(([start]) => ({
+          range: [start, start],
+          replacement: "msg: ",
+        })),
+      )
+        ? []
+        : values,
+    ),
+  )
+  introducedMessages.set(source, found)
+  return found
 }
 
 /** The items of a list of a Gantt chart that the printer writes in lower case. */

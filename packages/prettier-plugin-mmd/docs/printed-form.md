@@ -1141,8 +1141,10 @@ as part of an HTML attribute (see
   either. A list of commas alone is one comma, since the statement needs a list.
 - A commit message of a gitGraph written as a bare string is printed after
   `msg:`: `commit "fix"` is `commit msg: "fix"`. Every version that counts that
-  accepts the bare string draws the two forms the same, and the oldest rejects
-  some bare strings that it accepts after `msg:` (see
+  accepts the bare string draws the two forms the same, except where the added
+  `msg:` changes which `;` mermaid.js ignores on the line, which keeps the bare
+  string (see [Messages](./gitgraph.md#messages)), and the oldest rejects some
+  bare strings that it accepts after `msg:` (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The keyword says what the string is, where a bare string can be read as an id
   or a tag.

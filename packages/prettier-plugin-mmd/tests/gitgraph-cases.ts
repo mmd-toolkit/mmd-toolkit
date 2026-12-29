@@ -64,7 +64,7 @@ export const gitgraphCases: readonly GitgraphCase[] = [
   {
     name: "gitgraph/line-terminators-and-unicode/eol-hidden-crlf",
     input: 'gitGraph\r\ncommit id:---\r\nx: y\r\n---\r\n"A"\r\n',
-    output: 'gitGraph\n  commit id:---\nx: y\n---\n"A"\n',
+    output: 'gitGraph\n  commit id: ---\nx: y\n---\n"A"\n',
     options: {},
   },
   {

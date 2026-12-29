@@ -388,10 +388,18 @@ gitGraph
 Print a message written as a bare string after `msg:`, and keep every message,
 empty and repeated ones included: `commit "fix"` is printed `commit msg: "fix"`,
 as [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
-say. A line printed as written keeps the bare string.
+say. A line printed as written keeps the bare string. So does a line where
+adding `msg:` would change which `;` mermaid.js ignores on it: in
+`commit "style:""#x"id:"a;"` the id is `a`, and with `msg:` it would be `a;`.
+What a `;` keeps as written is judged on the statement with the `msg:` that is
+added, so that a second formatting changes nothing.
 
 [fixture: gitgraph/messages/message-forms] [fixture:
-gitgraph/messages/message-empty]
+gitgraph/messages/message-empty] [fixture:
+gitgraph/messages/message-line-printed-as-written] [fixture:
+gitgraph/title-and-common-values/open-yaml-later-bare-message-switch] [fixture:
+gitgraph/messages/message-line-rule-kept] [fixture:
+gitgraph/messages/message-lines-read-with-the-keyword]
 
 Input (escaped): `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`.
 

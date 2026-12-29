@@ -1509,6 +1509,9 @@ export function readsIndentationAfterTitle(
  *   Any other statement over several lines is formatted like a statement on
  *   one line.
  *
+ * `spaced` are the offsets before which the caller prints a space that the
+ * source does not hold, which the joined lines are read with.
+ *
  * Callers can exclude required grammatical terminators, which are separate
  * atoms rather than protected text (docs/railroad.md, Semicolons). A kept range
  * includes source indentation; later lines add none before it (docs/radar.md,
@@ -1520,8 +1523,9 @@ export function protectSemicolonPrefixes(
   end: number,
   atoms: readonly Atom[],
   structuralSemicolons: ReadonlySet<number> = new Set(),
+  spaced: ReadonlySet<number> = new Set(),
 ): Atom[] {
-  if (joiningChangesIgnoredSemicolon(source, start, end)) {
+  if (joiningChangesIgnoredSemicolon(source, start, end, spaced)) {
     return protectWholePrefixes(source, start, end, atoms, structuralSemicolons)
   }
   const kept: Atom[] = []
