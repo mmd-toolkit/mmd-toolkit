@@ -18912,9 +18912,9 @@ after a `style` value of a Venn diagram that ends with it (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 In architecture, cynefin, eventmodeling, info, packet, pie, radar, railroad, and
 Wardley diagrams it also stays touching after the `.` of a qualified name, the
-`+` of a packet field, and a `[`, which take no whitespace on that side: rule 1
-prints a comment beside such a mark without one, as `x = [/*c*/1];` is printed
-`x = [/*c*/ 1];`.
+`+` of a packet field, a `[`, and a `(` of a railroad diagram, which take no
+whitespace on that side: rule 1 prints a comment beside such a mark without one,
+as `x = [/*c*/1];` is printed `x = [/*c*/ 1];`.
 
 After the line that opens a subgraph, a directive keeps touching the id of the
 subgraph or the `]` of its title, as the table says, and takes the space after a
