@@ -10342,6 +10342,23 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
 次のものは、書かれたまま残します。
 
+- どの図の種類でも、HTML タグの属性の引用符つきの値にある並び。
+  値はリンクの先やツールチップの文字になることがあります（例:
+  `<a href='/a   b'>`）。
+  テキストのほかの場所の並びは、上のとおりに印字します。
+
+  [fixture: architecture/label-content/tag-attribute-runs]
+  [fixture: block/shapes/tag-attribute-runs]
+  [fixture: ishikawa/node-text/tag-attribute-runs-directive]
+  [fixture: ishikawa/node-text/tag-attribute-runs-directive-in-tag]
+  [fixture: ishikawa/node-text/tag-attribute-runs-directive-in-value]
+  [fixture: ishikawa/node-text/tag-attribute-runs-directive-after-angle]
+  [fixture: journey/task-data/tag-attribute-runs]
+  [fixture: journey/titles-and-sections/tag-attribute-runs-title]
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs]
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-directive]
+  [fixture: timeline/periods-and-events/tag-attribute-runs]
+
 - 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
   両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、
   architecture 図の矢印のラベル、Venn 図の `text` 文の引用符つきの id、
