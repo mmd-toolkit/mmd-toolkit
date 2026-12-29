@@ -9,6 +9,7 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
   collectValueNodes,
+  editsBesides,
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
@@ -37,7 +38,6 @@ import {
 } from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
 import {
-  editsBesides,
   isReachedByWhiteSpace,
   semicolonTailEdits,
   spaceRunEdits,
