@@ -620,6 +620,13 @@ mermaid.js はリテラルを読む前にディレクティブを除き、
 を参照）。
 その宣言の下では、
 `%%{init: {}}%% A  b  c` と `A  b %%{init: {}}%%` は変えません。
+U+2028 か U+2029 が切るディレクティブの前の空白は、
+`white-space` の宣言がなければ、
+ここでも 1 つで印字します（詳しくは
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+を参照）。
+
+[test: a run before a cut directive in a root of an ishikawa diagram]
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe]
 [fixture: ishikawa/inline-directives/directive-single-space-gaps]

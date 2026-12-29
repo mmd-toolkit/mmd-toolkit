@@ -116,7 +116,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ],
   ["treeView", new Set(["accDescr", "title"])],
   ["usecase", new Set(["accDescr"])],
-  ["venn", new Set(["subsets.label", "title"])],
+  ["venn", new Set(["subsets.label", "texts.label", "title"])],
   [
     "wardley",
     new Set([

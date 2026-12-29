@@ -320,6 +320,11 @@ interface QuoteRule {
    * the second formatting reads (docs/wardley.md, Names and quotes).
    */
   readonly drawnWithoutRuns?: boolean
+  /**
+   * Whether a text that holds a comment or a directive keeps its form: they are
+   * no part of the text, and quotes round them would make them part of it.
+   */
+  readonly keepsTextWithTrivia?: boolean
 }
 
 /** The options of a rule, besides its form and its text. */
@@ -334,6 +339,7 @@ type QuoteOptions = Pick<
   | "partlyQuoted"
   | "beforeSpacedComment"
   | "drawnWithoutRuns"
+  | "keepsTextWithTrivia"
 >
 
 /** A field that the examples write without quotes. */
@@ -863,6 +869,11 @@ function vennName(text: string): string | undefined {
     : undefined
 }
 
+/** A number of a venn diagram, which the lexer reads whole without quotes. */
+function vennNumber(text: string): string | undefined {
+  return isVennNumber(text) ? text : undefined
+}
+
 /** Whether a text is digits only, or empty. */
 function isDigits(text: string): boolean {
   return [...text].every((character) => character >= "0" && character <= "9")
@@ -919,8 +930,7 @@ function vennStyleValue(text: string): string | undefined {
  * The text of a bracket label of a venn diagram that the lexer reads whole in
  * quotes, without the spaces, tabs, and no-break spaces next to the brackets,
  * which mermaid.js trims (a text of whitespace only is a label of another
- * kind: its Db has none, and a quoted one has an empty label), and without a
- * `%%`, which a stage before the lexer reads as a comment.
+ * kind: its Db has none, and a quoted one has an empty label).
  */
 function vennLabel(written: string): string | undefined {
   let from = 0
@@ -928,9 +938,7 @@ function vennLabel(written: string): string | undefined {
   while (from < to && isBracketPadding(written[from])) from++
   while (to > from && isBracketPadding(written[to - 1])) to--
   const text = written.slice(from, to)
-  return text.trim() !== "" && !text.includes("%%") && !text.includes('"')
-    ? text
-    : undefined
+  return text.trim() !== "" && !text.includes('"') ? text : undefined
 }
 
 /**
@@ -1026,6 +1034,11 @@ function usecaseBracketLabel(text: string): string | undefined {
       .every((word) => word !== "" && [...word].every(isWordCharacter))
     ? text
     : undefined
+}
+
+/** Whether a node has no label. */
+function hasNoLabel(node: Node): boolean {
+  return (node as Node & { label?: unknown }).label === null
 }
 
 /** Whether a node of a use case diagram has no id: its name is quoted. */
@@ -2000,13 +2013,23 @@ const quoteRules: Readonly<
   },
   VennStyleStatement: { targets: bare(vennName) },
   VennSubsetStatement: {
-    label: quoted(vennLabel, { wrapped: ["[", "]"], standsAlone: true }),
+    label: quoted(vennLabel, {
+      wrapped: ["[", "]"],
+      standsAlone: true,
+      keepsTextWithTrivia: true,
+    }),
     sets: bare(vennName),
   },
   VennTextStatement: {
     targets: bare(vennName),
-    id: bare(vennName),
-    label: quoted(vennLabel, { wrapped: ["[", "]"], standsAlone: true }),
+    // A number is read as the id without quotes too, but a label cannot follow
+    // it (docs/venn.md, Quotes).
+    id: [bare(vennName), bare(vennNumber, { when: hasNoLabel })],
+    label: quoted(vennLabel, {
+      wrapped: ["[", "]"],
+      standsAlone: true,
+      keepsTextWithTrivia: true,
+    }),
   },
   XychartBand: { categories: bare(xychartCategory) },
   XychartPlotStatement: { title: quoted(xychartText) },
@@ -2528,6 +2551,11 @@ function respell(
   if (
     source.text.slice(item.range[0], start) !== open ||
     source.text.slice(end, item.range[1]) !== close
+  )
+    return
+  if (
+    rule.keepsTextWithTrivia === true &&
+    findTriviaBetween(source, start, end).length > 0
   )
     return
   const line = lineStartOf(source, start)

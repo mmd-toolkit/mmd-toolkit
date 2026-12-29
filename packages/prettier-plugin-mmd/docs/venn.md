@@ -499,24 +499,32 @@ A bracket label touches its name or text id, as
 tabs: a bracket that opens the label of a name touches the name, as Prettier
 prints `x [ 0 ];` as `x[0];`. Every interior character stays as written, except
 the spaces, tabs, and no-break spaces next to the brackets, which mermaid.js
-trims, and the runs of spaces and tabs inside a label other than that of a
-`text` statement, which are printed as one space as the paragraphs below say,
-and a label is printed in quotes as [Quotes](#quotes) says: `set A[ L ]` is
-printed `set A["L"]`. A label that holds a directive stays as written. The
-padding is dropped on a line with a kept `;` too, apart from the stretch read by
-the line rule (see [Line rule and kept lines](#line-rule-and-kept-lines)):
-dropping it outside that stretch moves no `;`, so the line rule selects the same
-one. `set A[ a; ]` is printed `set A[a;]` and `set B[ a;b ]` is printed
-`set B[a;b]`. One space stays where the padding lies between a `:` and a `#` of
-a line that the line rule may read, since whether it is there decides which `;`
-is ignored: `set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while
-`set "a:b"[ #x; ]` has no `style` before the `:` and is printed
-`set "a:b"[#x;]`. A `style`, a `:`, a `#`, or a `;` inside a directive is not
-read by the rule, so it makes no stretch:
-`set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
+trims, and the runs of spaces and tabs inside a label, which are printed as one
+space as the paragraphs below say, and a label is printed in quotes as
+[Quotes](#quotes) says: `set A[ L ]` is printed `set A["L"]`. The padding is
+also dropped where the label holds a directive or a comment line, which keeps
+the label without quotes: `set A[ %%{x}%% T ]` is printed `set A[%%{x}%% T]`. A
+label of only comments, directives, and whitespace stays as written; every
+version that counts rejects `set A[%%{x}%%]` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where a label that stays without quotes starts with `%%` once its directives are
+left out, the whitespace after the `[` stays, since `%%` would start a comment
+if it touched the bracket: `set A[ %%{x}%%%%y]` stays as written, and
+`set A[ %%y; ]` is printed `set A[ %%y;]`. The padding is dropped on a line with
+a kept `;` too, apart from the stretch read by the line rule (see
+[Line rule and kept lines](#line-rule-and-kept-lines)): dropping it outside that
+stretch moves no `;`, so the line rule selects the same one. `set A[ a; ]` is
+printed `set A[a;]` and `set B[ a;b ]` is printed `set B[a;b]`. One space stays
+where the padding lies between a `:` and a `#` of a line that the line rule may
+read, since whether it is there decides which `;` is ignored:
+`set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while `set "a:b"[ #x; ]`
+has no `style` before the `:` and is printed `set "a:b"[#x;]`. A `style`, a `:`,
+a `#`, or a `;` inside a directive is not read by the rule, so it makes no
+stretch: `set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
 `set "style:"["#x"]%%{init:{"a":";"}}%%`.
 
-[fixture: labels/bracket-padding-line-rule-chars-in-directive]
+[fixture: labels/bracket-padding-line-rule-chars-in-directive] [fixture:
+labels/percent-after-bracket-with-semicolon]
 
 A `%%` in the middle of a line is no comment line, so the rule reads its text:
 `set "style:b"[ #x ] %% c;` is printed `set "style:b"[ #x] %% c;`, and
@@ -531,17 +539,19 @@ labels/bracket-padding-in-style-rule-stretch] [test: U+2028 inside the brackets
 of a venn label] [test: U+2029 inside the brackets of a venn label] [test:
 U+2028 inside the brackets of a venn label with a semicolon] [test: U+2029
 inside the brackets of a venn label with a semicolon] [fixture:
-labels/bare-label-padding-dropped]
+labels/bare-label-padding-dropped] [fixture:
+labels/comment-line-label-padding-dropped] [fixture:
+labels/directive-only-label-padding-kept]
 
-For a label other than that of a `text` statement, a run of spaces and tabs is
-printed as one space, also inside quotes. Between two words of such a label,
+In a label, a run of spaces and tabs is printed as one space, also inside
+quotes. Between two words of a label,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A quoted label of whitespace only, other than that of a `text` statement, stays
-quoted, with its whitespace printed as one space. A run in the label of a `set`
-or of a `union` is printed as one space also where the settings declare
-`white-space` (see
+A quoted label of whitespace only stays quoted, with its whitespace printed as
+one space. A run in the label of a `set` or of a `union` is printed as one space
+also where the settings declare `white-space`. The label of a `text` statement
+is drawn as HTML, so its runs stay where the settings declare `white-space` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: venn/labels/set-label-runs-collapsed] [fixture:
@@ -549,17 +559,21 @@ venn/labels/union-label-runs-collapsed] [fixture:
 venn/labels/white-space-theme-css-set-label-runs-collapsed] [fixture:
 venn/labels/white-space-theme-css-union-label-runs-collapsed] [fixture:
 venn/labels/labels-empty-kept] [fixture: venn/labels/blank-label-run-collapsed]
+[fixture: venn/labels/text-bracket-label-runs-collapsed] [fixture:
+venn/labels/implicit-text-bracket-label-tabs-collapsed] [fixture:
+venn/labels/blank-text-label-run-collapsed] [fixture:
+venn/labels/white-space-theme-css-text-label-runs-kept] [fixture:
+venn/labels/white-space-theme-css-bare-text-label-runs-kept]
 
-Runs of spaces and tabs inside the text of a `text` statement, its id in quotes
-or its label, are kept as written, also in the implicit form that an indentation
-selects.
+Runs of spaces and tabs inside the id in quotes of a `text` statement are kept
+as written, since a `style` statement names the text by it: `style "x y"` does
+not name `text "x   y"`. This holds in the implicit form that an indentation
+selects too.
 
 [fixture: venn/labels/text-label-runs-kept] [fixture:
 venn/labels/text-label-tabs-kept] [fixture:
 venn/labels/implicit-text-label-runs-kept] [fixture:
-venn/labels/implicit-text-label-tabs-kept] [fixture:
-venn/labels/text-bracket-label-runs-kept] [fixture:
-venn/labels/implicit-text-bracket-label-tabs-kept]
+venn/labels/implicit-text-label-tabs-kept]
 
 Embedded trivia stays inside the label, and a directive beside a label or the
 `:` of a size is placed as under [Directives](./flowchart.md#directives).
@@ -728,15 +742,18 @@ before a character that is no letter, digit, or `_` (`-` is such a character, so
 `set-a` starts with `set`), and `title`, which starts a title where text follows
 it on its line. So `"a b"`, `"a.b"`, `"1a"`, `"日本語"`, `"set"`, `"Set-a"`, and
 `"title"` stay in quotes, and `"xset"`, `"set1"`, and `"a-b"` lose them. A name
-that is a number, such as the id `"007"`, stays as written. The value of a style
-property is such names, numbers, and colors of `#` and three to eight
-hexadecimal digits, with one space between them, since mermaid.js joins the
-words of a value without quotes with one space: `"red blue"` and `"-1.5"` lose
-their quotes, and `"1a"`, `"red  blue"`, `" red "`, `"rgb(1,2,3)"`,
-`"#abcdefg"`, and `"a.b"` stay in quotes.
+that is a number, such as the id `"007"`, stays as written, except the id of a
+`text` statement without a label: the lexer reads the number without quotes as
+the same id, so `text "007"` is printed `text 007`. A label cannot follow a
+number without quotes, and `set 007` is rejected. The value of a style property
+is such names, numbers, and colors of `#` and three to eight hexadecimal digits,
+with one space between them, since mermaid.js joins the words of a value without
+quotes with one space: `"red blue"` and `"-1.5"` lose their quotes, and `"1a"`,
+`"red  blue"`, `" red "`, `"rgb(1,2,3)"`, `"#abcdefg"`, and `"a.b"` stay in
+quotes.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
-[fixture: quotes/style-values-without-quotes]
+[fixture: quotes/number-text-id] [fixture: quotes/style-values-without-quotes]
 
 The text of a label is the text between the brackets without the spaces, tabs,
 and no-break spaces next to them, which mermaid.js trims: `set A[ Alpha ]` is
@@ -745,12 +762,16 @@ whitespace only keeps whitespace between its brackets.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would remove the
 space in `set A[ ]`, but every version that counts rejects `set A[]` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A label with a `%%`, a directive, or a comment inside stays as written. Between
+A label with a directive or a comment line inside is not put in quotes. Between
 quotes, a directive or a comment would read as a part of the text of the label,
 which mermaid.js leaves out, and the brackets already show where the label ends.
+A `%%` that starts neither is a part of the text: `set B[x%%y]` is printed
+`set B["x%%y"]`.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
-[fixture: labels/labels-empty-form-differs]
+[fixture: quotes/percent-label-in-quotes] [fixture:
+quotes/percent-that-is-no-directive-in-quotes] [fixture:
+quotes/percent-line-alone-in-quotes] [fixture: labels/labels-empty-form-differs]
 
 The targets, the id, and the label of a text with targets are the same parts as
 in the other statements and take the same forms: `text "A", B "item"[Note]` is
@@ -767,7 +788,9 @@ as it is, such as one with a `;`.
 quotes/names-before-a-comment-as-written] [fixture:
 quotes/texts-on-a-kept-line-as-written]
 
-The name of a set keeps its quotes where it holds a closed directive.
+The name of a set keeps its quotes where it holds a closed directive, as a
+string of another diagram type does (rule 2, see
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text)).
 
 [fixture: directives/directive-in-value]
 
