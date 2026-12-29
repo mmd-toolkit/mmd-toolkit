@@ -2337,7 +2337,8 @@ agentflow の後の振り分けや別名解決を根拠に YAML を書き換え�
 [fixture: metadata-blocks/metadata-multiline]
 
 `label` は、[データブロック](./flowchart.ja.md#データブロック)と同じく、
-両端の空白も中の空白も、書かれたまま残します。
+YAML が値の一部として読む空白を残します。
+引用符付きの値では引用符の中の空白、引用符なしの値では語と語の間の空白です。
 折り返される label は、持っている空白のとおりに描かれます。
 単語の間に空白が 2 つある label、先頭に空白がある label、
 末尾に空白がある label は、
@@ -2370,6 +2371,13 @@ label はその空白を持ち、持っている空白のとおりに描かれ�
 [fixture: metadata-blocks/label-folded-line-tab-end-kept]
 [fixture: metadata-blocks/label-quoted-lines-line-end-kept]
 [fixture: metadata-blocks/label-quoted-lines-line-tab-end-kept]
+
+ブロックの項目は、
+[データブロック](./flowchart.ja.md#データブロック)のとおり `key: value`
+と印字します。
+入れ子のマッピングの項目も同じです。
+
+[fixture: metadata-blocks/entry-spacing-nested]
 
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 書かれたままにする場合は、
@@ -2427,11 +2435,12 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 
 ほかの移動条件と理由は、
 [データブロック](./flowchart.ja.md#データブロック)に従います。
-開きの行に本文があるブロックと、行全体を保つ行は、書かれたまま残します。
+開きの行に本文があるブロックと、
+`@{` の行より後に行全体を保つ行があるブロックは、書かれたまま残します。
 `useTabs` では、複数行のブロックを持つ文全体を書かれたまま印字します。
 その文の改行は残るので、複数行にわたるラベルや見出しには引用符を付けません。
-このほか、内部のディレクティブ、幅 0 の字下げ、
-整形器が桁を決めない行にあるブロックも、書かれたまま残します。
+このほか、複数行にわたるディレクティブやディレクティブだけの行を持つブロック、
+幅 0 の字下げ、整形器が桁を決めない行にあるブロックも、書かれたまま残します。
 前後のコメント、ディレクティブ、空の説明、空行、
 区切りはそれぞれの規則に従います。
 
@@ -2490,12 +2499,13 @@ Prettier は、ブロックの中のすべての行を、
 その行と一緒に移動します。
 その行は文より 1 段内側にあります。
 [データブロック](./flowchart.ja.md#データブロック)のとおり、
-接していない文のブロックはそれぞれ移動し、
-接しているブロックは書かれたまま残します。
+接していない文のブロックはそれぞれ移動し、接しているブロックは、
+中身のない `@{}` の隣を除いて、書かれたまま残します。
 `flow` の見出しと `connector` も同じです。
 
 [fixture: metadata-blocks/later-statement-blocks]
 [fixture: metadata-blocks/block-after-directive-line]
+[fixture: metadata-blocks/touching-empty-block-moved]
 [fixture: metadata-blocks/adjacent-single-line-after-kept]
 [fixture: metadata-blocks/adjacent-single-line-before-kept]
 [fixture: metadata-blocks/separate-single-line-block-moved]
@@ -5973,9 +5983,42 @@ Prettier が JavaScript の `f ()` を `f();` と印字するように空白を�
 [test: agentflow: U+2028 between the parentheses of a blank callback]
 [test: agentflow: U+2029 between the parentheses of a blank callback]
 
-改行がすべて文字列の中か、引数のある呼び出しの括弧の間にある click の文は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+引数を持つ 2 つ目の `call` の前の空の括弧にも同じ形を与えます。
+`click A call f( )call (a)` は `click A call f()call (a)` になります。
+空の括弧の中で行を 1 つ占めるディレクティブは文より 1 段深く置き、
+その下の `)` は文の段に置きます。
+
+[fixture: click-statements/second-call-blank-parentheses-touch]
+[fixture: click-statements/second-call-blank-parentheses-directive-line]
+[fixture: click-statements/callback-blank-parentheses-directive-line]
+
+呼び出しの引数の内側の改行は、関数がそれを受け取るので残します。
+2 つの引数の間か括弧の横で行を 1 つ占めるディレクティブは、文より 1 段深く置き、
+その後で行頭に来る `)` は文の段に置きます。
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+の一覧の場合で引数を書かれたままにするときも、
+ディレクティブは 1 段深く置きます。
+agentflow の呼び出しの括弧の中の `%%` で始まる行は、
+mermaid.js が取り除かないので、引数のテキストです。
+`click B call g(`、改行、`%% c`、改行、
+`)` は `click B call g(%% c)` と印字します（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
+
+[fixture: click-statements/callback-arguments-over-lines]
+[fixture: click-statements/callback-arguments-percent-lines]
+[fixture: click-statements/second-call-arguments-directive-lines]
+[fixture: click-statements/callback-arguments-directive-line-before-closing]
+[fixture: click-statements/callback-arguments-over-lines-line-rule-kept]
+[fixture: click-statements/callback-parentheses-over-lines]
+
+改行がすべて文字列の中か、呼び出しの引数の内側にある click の文は、
 最初の click キーワードの後の隙間を 1 行の文と同じに整え、
 残りは書かれたままにします。
+ただし呼び出しの引数の両端とコンマの周りの空白は整えます（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
 `click   A "/u" "x` と次の行の `  y"` は、
 `click A "/u" "x` と `  y"` になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

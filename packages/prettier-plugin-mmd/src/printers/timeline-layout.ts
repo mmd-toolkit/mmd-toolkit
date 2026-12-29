@@ -36,7 +36,8 @@ import {
   toAsciiLowerCase,
 } from "./layout.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
-import { alignsLaterColons, findTimelineSpacing } from "./timeline-spacing.ts"
+import { alignsLaterColons } from "./timeline-spacing.ts"
+import type { TimelineSpacing } from "./timeline-spacing.ts"
 import {
   appendSemicolonTail,
   cutNodesAt,
@@ -176,8 +177,9 @@ export function layoutTimelineStatement(
   source: Source,
   statement: TimelineStatement,
   end: number,
+  spacing: TimelineSpacing,
 ): AtomLayout {
-  const layout = layoutTimelineStatementUnits(source, statement, end)
+  const layout = layoutTimelineStatementUnits(source, statement, end, spacing)
   // A version that reads no direction draws the text of a statement on the
   // line of the header as the text of a period, and reads a U+2028 or U+2029
   // in it differently from a space (docs/timeline.md, Header and direction).
@@ -194,6 +196,7 @@ function layoutTimelineStatementUnits(
   source: Source,
   statement: TimelineStatement,
   end: number,
+  spacing: TimelineSpacing,
 ): AtomLayout {
   const start = statement.range[0]
   switch (statement.type) {
@@ -229,7 +232,7 @@ function layoutTimelineStatementUnits(
     }
     case "TimelinePeriodStatement":
     case "TimelineEventStatement":
-      return layoutEvents(source, statement, end)
+      return layoutEvents(source, statement, end, spacing)
     default:
       break
   }
@@ -432,6 +435,7 @@ function layoutEvents(
   source: Source,
   statement: TimelinePeriodStatement | TimelineEventStatement,
   end: number,
+  spacing: TimelineSpacing,
 ): AtomLayout {
   const start = statement.range[0]
   const atoms = collectAtoms(
@@ -446,12 +450,14 @@ function layoutEvents(
   let commentGap = false
   const alignedColons = new Set<number>()
   const colons = new Set<number>()
-  const spacing = findTimelineSpacing(source)
   const lineEnds: Node[] = []
   let statementPadding: string | undefined =
     statement.type === "TimelineEventStatement" ? "" : undefined
-  for (const event of statement.events) {
-    const eventIndex = atoms.findIndex((atom) => atom.start === event.range[0])
+  const atomIndexes = new Map(atoms.map((atom, index) => [atom.start, index]))
+  /** The indexes of the colons that are printed as one with their events. */
+  const merged: number[] = []
+  for (const [order, event] of statement.events.entries()) {
+    const eventIndex = atomIndexes.get(event.range[0]) ?? -1
     const colon = eventIndex < 1 ? undefined : atoms[eventIndex - 1]
     if (colon === undefined) {
       throw new Error(
@@ -509,7 +515,7 @@ function layoutEvents(
       else if (event.value.trim() === "") return keptAsWritten(start, end)
       else commentGap = true
     }
-    const previous = statement.events[statement.events.indexOf(event) - 1]
+    const previous = statement.events[order - 1]
     if (
       previous !== undefined &&
       readGap(source, previous.range[1], colon.start, true).breaksLine
@@ -517,13 +523,11 @@ function layoutEvents(
       lineEnds.push(previous)
     }
     if (spacing.keptSeparators.has(colon.start)) {
-      // The colon, what stands after it, and its event are printed as one.
-      atoms.splice(eventIndex - 1, 2, {
-        start: colon.start,
-        end: atoms[eventIndex].end,
-      })
+      merged.push(eventIndex - 1)
     } else rules.set(event.range[0], "space")
   }
+  // The colon, what stands after it, and its event are printed as one.
+  mergePairs(atoms, merged)
   // A gap with a comment is not joined, but its statement is still kept where
   // joining would change the `;` that the line rule ignores.
   if (
@@ -569,6 +573,23 @@ function layoutEvents(
     joinedBefore,
     keepsJoinedLinesFlush: true,
   }
+}
+
+/**
+ * Makes one atom of the atom at each of `indexes`, in ascending order, and the
+ * atom after it.
+ */
+function mergePairs(atoms: Atom[], indexes: readonly number[]): void {
+  let kept = 0
+  let next = 0
+  for (let index = 0; index < atoms.length; index++) {
+    if (indexes[next] === index) {
+      atoms[kept++] = { start: atoms[index].start, end: atoms[index + 1].end }
+      index++
+      next++
+    } else atoms[kept++] = atoms[index]
+  }
+  atoms.length = kept
 }
 
 /** The text of a range with the edits inside it. */

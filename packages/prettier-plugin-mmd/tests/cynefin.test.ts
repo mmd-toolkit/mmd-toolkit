@@ -13,6 +13,7 @@ import {
 import { dataBlockEmbeddedForFormattingComparison } from "./data-block-margins.ts"
 import { cynefinCases } from "./cynefin-cases.ts"
 import { loadFormatFixtures } from "./fixtures.ts"
+import { withoutOpeningPadding } from "./hidden-forms.ts"
 
 /** Owner paths and source text must survive moving ordinary domain/item lines. */
 function hiddenOwners(text: string): readonly (readonly [string, string])[] {
@@ -24,7 +25,10 @@ function hiddenOwners(text: string): readonly (readonly [string, string])[] {
   /** Follow the authored child fields without reconstructing effective values. */
   function visit(node: Node, path: string): void {
     if (node.type === "CynefinIgnoredText")
-      owners.push([path, normalized.slice(...node.range)])
+      owners.push([
+        path,
+        withoutOpeningPadding(normalized.slice(...node.range)),
+      ])
     for (const key of visitorKeys[node.type]) {
       const value = (node as unknown as Record<string, unknown>)[key]
       if (Array.isArray(value))
