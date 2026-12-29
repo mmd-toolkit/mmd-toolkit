@@ -53,6 +53,7 @@ import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
+  findFirstIndex,
   findTokensBetween,
   isHeldByComment,
   findTriviaBetween,
@@ -1444,16 +1445,24 @@ export function prepareDescriptionBlocksAndCynefinLines(
       if (splits === undefined) splitsByLine.set(line, [at])
       else splits.push(at)
     }
+    // Grouped once, so that the work is proportional to the length of a line.
+    const rewritesByLine = new Map<number, TextEdit[]>()
+    for (const { rewrites } of lines.values())
+      for (const edit of rewrites) {
+        const line = lineStartOf(source, edit.range[0])
+        const found = rewritesByLine.get(line)
+        if (found === undefined) rewritesByLine.set(line, [edit])
+        else found.push(edit)
+      }
+    const entries = [...lines].sort(([a], [b]) => a - b)
+    const changed = new Set<DescriptionLine>()
     for (const [line, splits] of splitsByLine) {
       const end = lineEndOf(source, line)
-      const edits = [...lines.values()]
-        .flatMap((changes) => changes.rewrites)
-        .filter(
-          ({ range: [from, to] }) =>
-            line <= from &&
-            to <= end &&
-            (from !== to || !splits.includes(from)),
-        )
+      const breaks = new Set(splits)
+      const edits = (rewritesByLine.get(line) ?? []).filter(
+        ({ range: [from, to] }) =>
+          to <= end && (from !== to || !breaks.has(from)),
+      )
       const leftOut = findSemicolonsToLeaveOutOnSplit(
         source,
         line,
@@ -1463,7 +1472,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
       )
       for (const offset of leftOut ?? splits) {
         // The last entry that starts by `offset` keeps the edits in order.
-        const [key, changes] = [...lines].findLast(([at]) => at <= offset)!
+        const [key, changes] =
+          entries[findFirstIndex(entries, ([at]) => at > offset) - 1]
         if (leftOut === undefined) {
           held.add(key)
           continue
@@ -1472,11 +1482,14 @@ export function prepareDescriptionBlocksAndCynefinLines(
           range: [offset, offset + 1],
           replacement: "",
         }
-        for (const list of [changes.spacing, changes.rewrites]) {
-          list.push(edit)
-          list.sort(compareEdits)
-        }
+        changes.spacing.push(edit)
+        changes.rewrites.push(edit)
+        changed.add(changes)
       }
+    }
+    for (const { spacing, rewrites } of changed) {
+      spacing.sort(compareEdits)
+      rewrites.sort(compareEdits)
     }
     return held
   }

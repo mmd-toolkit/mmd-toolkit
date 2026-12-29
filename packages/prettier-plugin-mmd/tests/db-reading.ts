@@ -1,4 +1,3 @@
-import { findSemicolonsIgnoredAfterEdits } from "../src/printers/kept-lines.ts"
 import { findRespellings, respellingsOf } from "../src/printers/spelling.ts"
 import { diagramTextRules } from "../src/printers/index.ts"
 import type { Source } from "../src/printers/source.ts"
@@ -255,21 +254,74 @@ const styleStatementTypes: ReadonlySet<string> = new Set([
 ])
 
 /**
- * The offsets of the `;` that the line rule ignores on the lines where a
- * description block ends. A comment holds some of them, so they are not all
- * tokens.
+ * The offsets of the `;` that the line rule removes from the line that starts
+ * at `line` (common.md, `style` and `classDef` lines). The rule is written
+ * here, apart from the printer, since the tree has no token for such a `;`
+ * in a comment.
+ */
+function lineRuleSemicolonsOf(
+  text: string,
+  root: Root,
+  line: number,
+): number[] {
+  const removed: number[] = []
+  let segment: number[] = []
+  for (let at = line; at <= text.length; at++) {
+    // A directive is removed before the rule, the line breaks in it included.
+    if (isInDirective(root, at)) continue
+    const lineEnds = at === text.length || text[at] === "\n"
+    if (!lineEnds && !["\r", "\u2028", "\u2029"].includes(text[at])) {
+      segment.push(at)
+      continue
+    }
+    for (const keyword of ["style", "classDef"]) {
+      const rest = segment.filter((offset) => !removed.includes(offset))
+      const read = rest.map((offset) => text[offset]).join("")
+      const found = read.indexOf(keyword)
+      if (found === -1) continue
+      // A `:` after the keyword, then a `#` with no whitespace between them.
+      let afterColon = false
+      for (let i = found + keyword.length; i < read.length; i++) {
+        if (read[i] === "#" && afterColon) {
+          const last = read.lastIndexOf(";")
+          if (last > i) removed.push(rest[last])
+          break
+        }
+        if (read[i] === ":") afterColon = true
+        else if (read[i].trim() === "") afterColon = false
+      }
+    }
+    segment = []
+    if (lineEnds) break
+  }
+  return removed
+}
+
+/** Whether the character at `offset` is a part of a directive. */
+function isInDirective(root: Root, offset: number): boolean {
+  return root.directives.some(
+    ({ range: [from, to] }) => from <= offset && offset < to,
+  )
+}
+
+/**
+ * The offsets of the `;` that the line rule removes from the lines where a
+ * description block ends.
  */
 function ignoredSemicolonsOnBlockLines(text: string, root: Root): number[] {
-  const source = createSource(text, root)
   const lines = new Set<number>()
   walk(root.body, (node) => {
     if (!node.type.endsWith("AccDescrBlockStatement")) return
     const { range } = node as unknown as { range: Range }
-    lines.add(text.lastIndexOf("\n", range[1] - 1) + 1)
+    let start = range[1]
+    while (
+      start > 0 &&
+      (text[start - 1] !== "\n" || isInDirective(root, start - 1))
+    )
+      start--
+    lines.add(start)
   })
-  return [...lines].flatMap((line) => [
-    ...findSemicolonsIgnoredAfterEdits(source, line, [], [], true),
-  ])
+  return [...lines].flatMap((line) => lineRuleSemicolonsOf(text, root, line))
 }
 
 /**

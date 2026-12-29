@@ -19206,11 +19206,11 @@ Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
 which `;` the rule ignores, so two lines are not joined, and the text of a line
 with a `;` that stays moves to another line only as said below: below the header
-word, after a description block, and, in a flowchart, a swimlane diagram, and an
-agentflow diagram, at a separating `;` where mermaid.js reads the split lines
-the same. The rule reads no other whitespace, so the rest is printed by the
-ordinary rules, also where the line holds two `;`, or text after the one that
-the rule ignores.
+word, where the line is split at a description block, and, in a flowchart, a
+swimlane diagram, and an agentflow diagram, at a separating `;` where mermaid.js
+reads the split lines the same. The rule reads no other whitespace, so the rest
+is printed by the ordinary rules, also where the line holds two `;`, or text
+after the one that the rule ignores.
 
 [fixture: architecture/semicolons/title-text-after-ignored-semicolon] [fixture:
 architecture/semicolons/accdescr-text-after-ignored-semicolon] [fixture:
@@ -19261,7 +19261,16 @@ A `;` that the line rule ignores on the one line, and would read on one of the
 new lines, is left out with the break: mermaid.js removes it before it reads the
 line, so nothing that it reads is lost. `accDescr { style:#x } A;B: 5` in a user
 journey diagram is the task `AB`, and is printed as `accDescr: style:#x` and
-`AB: 5`.
+`AB: 5`. It is left out only where mermaid.js then reads the new lines as the
+one line: not where two `%`, or a `%` and a `{`, would touch, since the line
+`title a %;%{wrap}%% b` without its `;` would hold a directive; not where it
+stands between a `<` and a word character, or between a `=` and a `"`, since
+`<a href=;"x">` without it has a quoted value, which mermaid.js writes with `'`;
+not where the line would then hold a name that makes mermaid.js read the text as
+a C4 diagram, as the title `C4Con;tainer` would; not where a `%%{` that no `}%%`
+closes stands before it or on its line, since the `;` of
+`title A%%{foo arg};%%B` ends that directive; and not where the rule would then
+ignore a `;` that it reads, since `sty;le` without its `;` is `style`.
 
 [fixture:
 journey/statements-one-per-line/ignored-semicolon-in-task-name-left-out]
@@ -19269,8 +19278,41 @@ journey/statements-one-per-line/ignored-semicolon-in-task-name-left-out]
 c4/statements-one-per-line/description-null-adjacency-with-a-semicolon]
 [fixture: c4/line-rule-and-semicolons/semicolon-split] [fixture:
 timeline/statements-one-per-line/two-description-blocks-ignored-semicolon-left-out]
+[fixture: gantt/statements-one-per-line/ignored-semicolon-between-percents-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-in-a-style-word-kept]
+[fixture: gantt/statements-one-per-line/ignored-semicolon-before-a-brace-kept]
+[fixture:
+gantt/statements-one-per-line/ignored-semicolon-in-a-directive-opening-kept]
+[fixture:
+gantt/statements-one-per-line/ignored-semicolon-after-an-unclosed-directive-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-before-an-attribute-value-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-before-a-tag-name-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-in-a-diagram-name-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-after-an-equals-sign-left-out]
+[fixture:
+journey/statements-one-per-line/ignored-semicolon-left-out-after-a-directive-that-holds-an-opening]
+[fixture:
+gantt/statements-one-per-line/ignored-semicolon-left-out-after-a-directive-over-lines]
+[fixture:
+gantt/statements-one-per-line/ignored-semicolon-left-out-after-blocks-that-hold-one]
 
-The statements stay on their line in five cases:
+Where no `;` has to be left out, every statement of such a line goes to a line
+of its own, those before the block too. Where one has to be, what follows a
+block moves to lines of their own, and the statements before it stay together:
+`A["x;"] B accDescr {style:#x} C["y;"]` in an ER diagram is printed as
+`A["x;"] B accDescr: style:#x` and `C["y"]`.
+
+[fixture:
+er/statements-one-per-line/statements-before-a-block-stay-with-a-semicolon-left-out]
+
+The statements stay on their line where the new lines would not be read or drawn
+as the one line, and where a `;` would have to be left out with no description
+block of the line printed with the `:`. Such are these lines:
 
 - The break would make the rule ignore a `;` that it reads, as in
   `accDescr { style:#x; } A;B: 5`, where the `;` of the description would then
@@ -19286,6 +19328,12 @@ The statements stay on their line in five cases:
 - A character of a box drawing follows the description block in a treeView, as
   in `accDescr {d;}"a├── b"` (see
   [Statements one per line](./treeview.md#statements-one-per-line)).
+- A `;` that the rule ignores follows another `;`, and ends no title and no
+  accessibility text, as in `accDescr {d} style:#x;;: 5` of a user journey
+  diagram.
+- The line is the header line of a timeline diagram with a direction, as in
+  `timeline LR accDescr {d;} P : E`, which some of the versions that count draw
+  otherwise on two lines.
 
 [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 gantt/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
@@ -19298,6 +19346,9 @@ railroad/description-blocks/rules-after-a-block-terminator-kept] [fixture:
 er/statements-one-per-line/attributes-after-a-description-block-comment-semicolon-kept]
 [fixture:
 treeview/statements-one-per-line/box-character-after-description-block-semicolon-kept]
+[fixture: journey/statements-one-per-line/ignored-semicolon-twice-kept]
+[fixture:
+timeline/statements-one-per-line/header-line-description-block-semicolon-kept]
 
 The header word holds nothing that the rule reads, so the line of the header is
 an exception. A `;` changes nothing in how the line of the header of an
@@ -22602,8 +22653,9 @@ directive before the first item of a list]
 
 [fixture: gantt/click-statements/call-name-kept-arguments-spaced]
 
-- A line that holds a kept `;`: its statements stay on it, except what follows a
-  description block (see [Lines that hold a `;`](#lines-that-hold-a-)).
+- A line that holds a kept `;`: its statements stay on it, except where it is
+  split at a description block (see
+  [Lines that hold a `;`](#lines-that-hold-a-)).
 
   [fixture: gantt/statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -22676,9 +22728,9 @@ See [Task data](./journey.md#task-data) and
 
   [fixture: journey/task-data/whitespace-only-data]
 
-- A line that holds a kept `;`: its statements stay on it, except what follows a
-  description block, because splitting the statements into lines is rejected in
-  every version that counts (see
+- A line that holds a kept `;`: its statements stay on it, except where it is
+  split at a description block, because splitting the statements into lines is
+  rejected in every version that counts (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
   and [Lines that hold a `;`](#lines-that-hold-a-)).
 
@@ -22765,9 +22817,9 @@ them as they are written. See [Names](./requirement.md#names),
   [fixture: requirement/accessibility-statements/first-column-kept] [fixture:
   requirement/accessibility-statements/first-column-description-kept]
 
-- A line that holds a kept `;`: its statements stay on it, except what follows a
-  description block, because splitting them into lines changes the drawing in
-  some of the versions that count (see
+- A line that holds a kept `;`: its statements stay on it, except where it is
+  split at a description block, because splitting them into lines changes the
+  drawing in some of the versions that count (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
   and [Lines that hold a `;`](#lines-that-hold-a-)). A statement written over
   lines whose last line holds a `;` of the statement after it stays as written
@@ -22888,8 +22940,8 @@ directive at the start of an event gets after it. See
   [Directives](./flowchart.md#directives). Accessibility lines instead follow
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
   the continuations stand one level deeper than the statement. A line that holds
-  a `;` keeps its statements together, except what follows a description block
-  (see [Lines that hold a `;`](#lines-that-hold-a-)).
+  a `;` keeps its statements together, except where it is split at a description
+  block (see [Lines that hold a `;`](#lines-that-hold-a-)).
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept] [fixture:
   timeline/statements-one-per-line/ignored-semicolon-line-kept] [fixture:

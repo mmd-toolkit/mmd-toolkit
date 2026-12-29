@@ -93,8 +93,8 @@ statements-one-per-line/directive-between-two-statements-moves-with-the-next]
 
 A line that holds a `;` outside closed directives that stays and separates no
 statements, such as one in a string, keeps its statements and its `;`, as
-`x-axis "a;" [b] y-axis c` does, except what follows a description block (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+`x-axis "a;" [b] y-axis c` does, except where it is split at a description block
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/semicolon-inside-a-directive-split]

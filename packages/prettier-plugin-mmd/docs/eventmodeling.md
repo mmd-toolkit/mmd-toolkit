@@ -2033,10 +2033,10 @@ semicolon, so `verbatimStyleLines` is false: a `style` or `classDef` word alone
 does not freeze the whole line.
 
 A line that holds a `;` outside closed directives that stays keeps its
-statements together, except what follows a description block: `accDescr {x`, a
-line break, and `y;} tf 17 evt End` are printed with `tf 17 evt End` on a line
-of its own. For that, and for a `;` inside a closed directive, see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
+statements together, except where it is split at a description block:
+`accDescr {x`, a line break, and `y;} tf 17 evt End` are printed with
+`tf 17 evt End` on a line of its own. For that, and for a `;` inside a closed
+directive, see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture:
 eventmodeling/semicolons/description-block-end-line-splits-next-statement]
