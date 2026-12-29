@@ -54,6 +54,7 @@ import {
   findFirstIndex,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
+  findStructuralToken,
   findTokensBetween,
   findTokenStartingAt,
   findTriviaAt,
@@ -678,7 +679,7 @@ function erKeptLinesWith(
         source,
         diagramOf(source).body,
         sharesLinesWithSemicolonOrPercents,
-      ),
+      ).filter((lineStart) => startsWithAccessibility(source, lineStart)),
     ),
   }
   return {
@@ -1415,6 +1416,17 @@ function findAccessibilityLines(
     }
   }
   return lines
+}
+
+/**
+ * Whether the first token from `lineStart` that is no directive is the keyword
+ * of an `accTitle` or `accDescr`, in any case of its letters. A line that
+ * starts with another statement is indented as any line: an `accTitle` after it
+ * is not at the start of the line either way.
+ */
+function startsWithAccessibility(source: Source, lineStart: number): boolean {
+  const first = findStructuralToken(source, lineStart)?.value.toLowerCase()
+  return first === "acctitle" || first === "accdescr"
 }
 
 /** The statements of `accTitle` and `accDescr`, the ones that can hold a direction. */

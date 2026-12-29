@@ -450,10 +450,18 @@ attribute-blocks/empty-with-directive-line-over-lines]
 The text that mermaid.js does not read, two backquotes with nothing between
 them, is an item of the block where it lies between two attributes, before the
 first, after the last, or alone: it stands on a line of its own, as written. A
-run of such text with only whitespace between the units is one item.
+run of such text with only whitespace between the units is one item. Each line
+of such a run stands at the depth of the block, the spaces and tabs at the end
+of a line are dropped, and empty lines that follow one another are one, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the lines
+inside a block. A run that holds a comment or a directive is printed as written,
+since the blanks in those are part of them: `%%` with a space after it is a
+comment, and `%%` alone is not.
 
 [fixture: attribute-blocks/ignored-text-own-line] [fixture:
-attribute-blocks/ignored-text-run-kept] [corpus fixture:
+attribute-blocks/ignored-text-run-kept] [fixture:
+attribute-blocks/ignored-text-run-lines] [fixture:
+attribute-blocks/ignored-text-run-with-comment-kept] [corpus fixture:
 er/gram-empty-backquotes-between-attributes] [corpus fixture:
 er/gram-empty-backquotes-twice]
 
@@ -3053,16 +3061,22 @@ a block.
 [fixture: accessibility-statements/direction-text-after-block-on-its-line]
 
 Where the line that such a statement starts on, or the line of its text, holds a
-`;` or a `%%`, it keeps its text on the next line, and the line keeps its
-indentation as written; the whitespace inside the line is formatted as usual, so
-`A    accTitle:` is `A accTitle:`. A `;` is read with the whole line, and a
-directive is printed on the line of its statement, where mermaid.js removes it
-and reads a statement that follows it as one after an indentation. A directive
-that stands before the statement on its line is printed once, whether it is a
-directive that is not closed, which takes the next line, or a closed directive
-on the same line.
+`;` or a `%%`, it keeps its text on the next line, and the whitespace inside the
+line is formatted as usual, so `A    accTitle:` is `A accTitle:`. A line that
+starts with `accTitle` or `accDescr`, also after a directive, keeps its
+indentation as written, since at the first column `accTitle: direction LR` is a
+title and after an indentation it is a direction line. A line that starts with
+another statement is indented as any line: an `accTitle` or `accDescr` after it
+is not at the start of the line either way. A `;` is read with the whole line,
+and a directive is printed on the line of its statement, where mermaid.js
+removes it and reads a statement that follows it as one after an indentation. A
+directive that stands before the statement on its line is printed once, whether
+it is a directive that is not closed, which takes the next line, or a closed
+directive on the same line.
 
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture:
+accessibility-statements/direction-text-after-directive-at-line-start-kept]
 [fixture:
 accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture:
@@ -4955,6 +4969,28 @@ line, on a line that a comment region after U+2028 or U+2029 joins with the
 lines around it, stays as written with that line (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
+Where a comment line after U+2028 or U+2029 joins the line that opens a block
+written over several lines, the gap before its `{` is not part of what is
+printed as written: it is one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before the `{`
+of every attribute block, also where that block is empty. Where the comment line
+stands in that gap, the gap stays as written with the line that it joins.
+
+[test: one space before the opening brace, written as three spaces, of an entity
+that follows a name that a comment line cuts] [test: one space before the
+opening brace, written as three spaces, of an empty attribute block of an entity
+that follows a name that a comment line cuts] [test: one space before the
+opening brace, written as a tab, of an entity that follows a name that a comment
+line cuts] [test: an alias as written, with one space before the opening brace,
+of an entity that follows a name that a comment line cuts] [test: CSS classes as
+written, with one space before the opening brace, of an entity that follows a
+name that a comment line cuts] [test: one space between a directive and the
+opening brace of an entity that follows a name that a comment line cuts] [test:
+one space before the opening brace, written as three spaces, of an entity that
+starts the line, after a comment line after U+2028] [test: a comment line after
+U+2028 in an ER entity header] [test: an empty attribute block of an entity
+after a statement on its line, after a comment line after U+2028 and a space]
+
 [test: a comment line after U+2028 inside the name of an ER entity with an
 attribute block over several lines] [test: an attribute on the line of the
 opening brace after a comment line after U+2028 inside the name of an ER entity]
@@ -4992,10 +5028,11 @@ line, and an attribute after it, after a comment line after U+2028 inside the
 name of an ER entity]
 
 An entity that stands after another statement on that line, or after a name that
-the line goes on with, is printed so too: the line up to its `{` is printed as
-written, with the gap before it, and its attributes and its `}` stand as those
-of any entity, unless its `}` stands on a line that stays as written, which
-stays with the block, as it does for an entity that starts the line.
+the line goes on with, is printed so too: the line up to the end of its name,
+alias, or classes is printed as written, with the gap before the entity, and its
+attributes and its `}` stand as those of any entity, unless its `}` stands on a
+line that stays as written, which stays with the block, as it does for an entity
+that starts the line.
 
 [test: an attribute block of an entity that follows another entity on the line,
 after a comment line after U+2028] [test: an attribute block of an entity after
@@ -5028,19 +5065,9 @@ name that a comment line cuts, and a statement touching its closing brace]
 [test: an attribute block of an entity that follows a name that a comment line
 cuts, with an indented closing brace and a comment line after U+2028] [test: two
 attribute blocks of entities that follow a name that a comment line cuts, with a
-comment line after U+2028 between them] [test: two spaces before the opening
-brace of an entity that follows a name that a comment line cuts] [test: two
-spaces before the opening brace of an empty attribute block of an entity that
-follows a name that a comment line cuts] [test: a tab before the opening brace
-of an entity that follows a name that a comment line cuts] [test: an alias with
-spaces before the opening brace of an entity that follows a name that a comment
-line cuts] [test: CSS classes with spaces before the opening brace of an entity
-that follows a name that a comment line cuts] [test: a directive before the
-opening brace of an entity that follows a name that a comment line cuts] [test:
-two spaces before the opening brace of an entity that starts the line, after a
-comment line after U+2028] [test: an attribute that starts on the line of the
-opening brace and goes on over the next line, of an entity that follows a name
-that a comment line cuts]
+comment line after U+2028 between them] [test: an attribute that starts on the
+line of the opening brace and goes on over the next line, of an entity that
+follows a name that a comment line cuts]
 
 Input
 ([multi-line-statements/accessibility-text-joined-input.mmd](../tests/fixtures/er/multi-line-statements/accessibility-text-joined-input.mmd)):

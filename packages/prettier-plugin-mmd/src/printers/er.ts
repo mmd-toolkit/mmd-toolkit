@@ -54,10 +54,12 @@ import {
   withDirectionBreaks,
 } from "./kept-lines.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
+import { trimBlanks } from "./padded-text.ts"
 import { narrowPath } from "./paths.ts"
 import type { Source } from "./source.ts"
 import {
   findTokenStartingAt,
+  findTriviaBetween,
   isSpaceOrTab,
   isLineSeparator,
   isWhitespace,
@@ -98,9 +100,7 @@ export function printEr(
         depthOf(path) + 1,
       )
     case "ErIgnoredText":
-      // An item of an attribute block that mermaid.js does not read, kept as
-      // written (docs/er.md, Attribute blocks).
-      return printAsWritten(source, node.range[0], node.range[1])
+      return printIgnoredText(source, node.range)
     default:
       break
   }
@@ -513,5 +513,25 @@ function depthOf(path: AstPath<MermaidAst>): number {
     path.ancestors.filter(
       (ancestor) => classifyErStatement(ancestor)?.kind === "subgraph",
     ).length
+  )
+}
+
+/**
+ * An item of an attribute block that mermaid.js does not read, as written, with
+ * each of its lines at the depth of the block and without the spaces and tabs
+ * that end a line. An item that holds a comment or a directive is as written:
+ * the blanks in those are part of them (docs/er.md, Attribute blocks).
+ */
+function printIgnoredText(source: Source, [start, end]: Range): Doc {
+  if (findTriviaBetween(source, start, end).length > 0)
+    return printAsWritten(source, start, end)
+  const lines = source.text
+    .slice(start, end)
+    .split("\n")
+    .map((line) => trimBlanks(line))
+  // Empty lines are one, as between statements.
+  return builders.join(
+    builders.hardline,
+    lines.filter((line, index) => line !== "" || lines[index - 1] !== ""),
   )
 }

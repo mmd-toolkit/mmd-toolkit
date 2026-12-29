@@ -23583,8 +23583,11 @@ a composite state, or an entity before the comment region, and the `}` of the
 block stands on a later line that mermaid.js reads apart from it, the part of
 the line up to the `{` is formatted as the opening line of any block is:
 `class   A {`, U+2028, `%% c`, a line break, `   +x`, a line break, and `}` is
-printed `class A {`, with the rest of the line as written. The spaces and tabs
-at the end of the last line of text of an accessibility description block are
+printed `class A {`, with the rest of the line as written. In an ER diagram, the
+gap before the `{` of an entity's block is one space also where the comment
+region stands before the entity on that line (see
+[Multi-line statements](./er.md#multi-line-statements)). The spaces and tabs at
+the end of the last line of text of an accessibility description block are
 dropped on such a line too where only whitespace follows up to a `}` on a line
 of its own, except in a flowchart and a swimlane diagram, and in a timeline with
 a direction for a block that starts on the header line or on the line where such
@@ -24204,13 +24207,13 @@ state diagram is printed in lower case]
 attribute block over several lines] [test: an attribute block of an entity that
 follows another entity on the line, after a comment line after U+2028] [test: an
 attribute block of an entity that follows a name that a comment line cuts, and a
-comment line after U+2028 after its closing brace] [test: two spaces before the
-opening brace of an entity that follows a name that a comment line cuts] [test:
-a comment line after U+2028 inside the name of an ER entity] [test: a comment
-line after U+2029 inside the name of an ER entity] [test: a comment line after
-U+2028 inside the name of an ER entity that follows a name in quotes] [test: a
-comment line after U+2028 inside the name of a class] [test: a comment line
-after U+2029 inside the name of a class]
+comment line after U+2028 after its closing brace] [test: one space before the
+opening brace, written as three spaces, of an entity that follows a name that a
+comment line cuts] [test: a comment line after U+2028 inside the name of an ER
+entity] [test: a comment line after U+2029 inside the name of an ER entity]
+[test: a comment line after U+2028 inside the name of an ER entity that follows
+a name in quotes] [test: a comment line after U+2028 inside the name of a class]
+[test: a comment line after U+2029 inside the name of a class]
 
 The printers of kanban, treemap, treeView, and of the diagram types pie, info,
 gitgraph, packet, architecture, radar, wardley, railroad, and cynefin lay a line

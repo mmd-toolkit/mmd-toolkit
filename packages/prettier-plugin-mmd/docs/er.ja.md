@@ -406,9 +406,18 @@ mermaid.js が読まないテキスト、つまり間に何もない 2 つのバ
 ブロックの項目です。
 行に単独で、書かれたまま置きます。
 間に空白だけがある単位の並びは 1 つの項目です。
+その並びの各行はブロックの深さに置き、行末の空白とタブは落とし、
+続く空行は 1 つにします。
+ブロックの中の行について
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えるとおりです。
+コメントかディレクティブを持つ並びは、書かれたまま印字します。
+その中の空白は、それの一部だからです。
+`%%` の後に空白があるとコメントで、`%%` だけではコメントではありません。
 
 [fixture: attribute-blocks/ignored-text-own-line]
 [fixture: attribute-blocks/ignored-text-run-kept]
+[fixture: attribute-blocks/ignored-text-run-lines]
+[fixture: attribute-blocks/ignored-text-run-with-comment-kept]
 [corpus fixture: er/gram-empty-backquotes-between-attributes]
 [corpus fixture: er/gram-empty-backquotes-twice]
 
@@ -3013,8 +3022,14 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-after-block-on-its-line]
 
 その文が始まる行かテキストの行に `;` か `%%` があるときは、
-テキストを次の行に残し、行の字下げも書かれたまま残します。
-行の中の空白は、ふつうに整えます（`A    accTitle:` は `A accTitle:` です）。
+テキストを次の行に残し、行の中の空白は、
+ふつうに整えます（`A    accTitle:` は `A accTitle:` です）。
+`accTitle` か `accDescr` で始まる行は、ディレクティブの後で始まる行も含めて、
+字下げを書かれたまま残します。
+1 列目の `accTitle: direction LR` はタイトルで、
+字下げの後では方向の行になるからです。
+ほかの文で始まる行は、どの行とも同じように字下げします。
+後ろの `accTitle` や `accDescr` は、どちらでも行の先頭にはないからです。
 `;` は行全体と一緒に読まれます。
 ディレクティブは文の行に印字され、mermaid.js はそれを取り除いて、
 後ろに続く文を字下げの後の文として読みます。
@@ -3023,6 +3038,8 @@ Prettier もブロックの文をそう印字します。
 同じ行にある閉じたディレクティブも同じです。
 
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture:
+accessibility-statements/direction-text-after-directive-at-line-start-kept]
 [fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
@@ -4743,6 +4760,23 @@ U+2028 か U+2029 の後のコメント領域が前後の行と結ぶ行にあ�
 [U+2028 または U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
 
+U+2028 か U+2029 の後のコメント行が、複数行で書いたブロックを開く行を結ぶとき、
+その `{` の前の隙間は、書かれたまま印字する部分に入りません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+どの属性ブロックの `{` の前にも与えるとおり、ブロックが空でも、
+空白 1 つにします。
+コメント行がその隙間にあるときは、隙間は、結ぶ行と一緒に書かれたままにします。
+
+[test: one space before the opening brace, written as three spaces, of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as three spaces, of an empty attribute block of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as a tab, of an entity that follows a name that a comment line cuts]
+[test: an alias as written, with one space before the opening brace, of an entity that follows a name that a comment line cuts]
+[test: CSS classes as written, with one space before the opening brace, of an entity that follows a name that a comment line cuts]
+[test: one space between a directive and the opening brace of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as three spaces, of an entity that starts the line, after a comment line after U+2028]
+[test: a comment line after U+2028 in an ER entity header]
+[test: an empty attribute block of an entity after a statement on its line, after a comment line after U+2028 and a space]
+
 [test: a comment line after U+2028 inside the name of an ER entity with an attribute block over several lines]
 [test: an attribute on the line of the opening brace after a comment line after U+2028 inside the name of an ER entity]
 [test: two attributes, the first on the line of the opening brace, after a comment line after U+2028 inside the name of an ER entity]
@@ -4766,8 +4800,8 @@ U+2028 か U+2029 の後のコメント領域が前後の行と結ぶ行にあ�
 
 同じ行で別の文の後に立つエンティティと、行が続く名前の後に立つエンティティも、
 同じように印字します。
-`{` までは、その前の隙間と一緒に書かれたままで、属性と `}` は、
-ほかのエンティティと同じ位置に置きます。
+名前、別名、クラスの終わりまでは、実体の前の隙間と一緒に書かれたままで、
+属性と `}` は、ほかのエンティティと同じ位置に置きます。
 ただし `}` が、書かれたまま残る行にあるときは、
 ブロックはその行と一緒に書かれたままにします。
 行を始めるエンティティと同じです。
@@ -4790,13 +4824,6 @@ U+2028 か U+2029 の後のコメント領域が前後の行と結ぶ行にあ�
 [test: an attribute block of an entity that follows a name that a comment line cuts, and a statement touching its closing brace]
 [test: an attribute block of an entity that follows a name that a comment line cuts, with an indented closing brace and a comment line after U+2028]
 [test: two attribute blocks of entities that follow a name that a comment line cuts, with a comment line after U+2028 between them]
-[test: two spaces before the opening brace of an entity that follows a name that a comment line cuts]
-[test: two spaces before the opening brace of an empty attribute block of an entity that follows a name that a comment line cuts]
-[test: a tab before the opening brace of an entity that follows a name that a comment line cuts]
-[test: an alias with spaces before the opening brace of an entity that follows a name that a comment line cuts]
-[test: CSS classes with spaces before the opening brace of an entity that follows a name that a comment line cuts]
-[test: a directive before the opening brace of an entity that follows a name that a comment line cuts]
-[test: two spaces before the opening brace of an entity that starts the line, after a comment line after U+2028]
 [test: an attribute that starts on the line of the opening brace and goes on over the next line, of an entity that follows a name that a comment line cuts]
 
 入力
