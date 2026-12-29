@@ -109,6 +109,7 @@ function printStatements(
   const rules: BlockRules<UsecaseStatement> = {
     kept: findUsecaseKeptLines(source),
     printedEnd: (statement) => findUsecasePrintedEnd(source, statement),
+    lineEndStatementOf: (statement) => statement,
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(
       source,

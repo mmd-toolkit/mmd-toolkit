@@ -1998,28 +1998,29 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
-`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
-same holds where directives stand among that whitespace and text stands on the
-line of the `{`. The block stays as written, though, after another `;` with only
-whitespace and directives between them. Where the block does not stay as written
-and no directive follows the `;`, one space stands before the `}` where
-whitespace stood on either side of the `;`. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
-it prints it as it prints spaces and tabs there. At the end of a line of text
-other than the last, a no-break space and a U+3000 change the accessible text,
-so they stay as written. The spaces and tabs at the end of the last line of text
-are dropped where the closer stands on a line of its own and printed as one
-space where the closer follows on that same line. A separate `}` stands at the
-level of the line that holds the `{`.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed; the same holds where directives stand
+among that whitespace and text stands on the line of the `{`. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them. Where the block does not stay as written and no directive follows the `;`,
+one space stands before the `}` where whitespace stood on either side of the
+`;`. The formatter keeps other whitespace at the end of a line of text, such as
+a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written. The spaces and
+tabs at the end of the last line of text are dropped where the closer stands on
+a line of its own and printed as one space where the closer follows on that same
+line. A separate `}` stands at the level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the opening line, as Prettier prints the
 closing line of a block. A directive whose lines after the first start with `*`
@@ -2267,8 +2268,10 @@ in some of the versions that count (see
 
 Where the only `;` of a line stands before a directive, it is dropped and the
 directive stays: mermaid.js reads the line without that `;`. A directive that
-touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
-`fill: #f00%%{x}%%`.
+touches the `;` then ends the line after the style, and takes one space before
+it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: `fill:#f00;%%{x}%%` is printed `fill: #f00 %%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -2750,33 +2753,31 @@ feed, and the indentation of the directive line as a title, which it rejects
 (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
-[fixture: directives/after-relationship-to-title] [fixture:
-directives/after-class-shorthand-to-title] [fixture:
-directives/after-field-value-title] [fixture: directives/after-id-value-title]
-[fixture: directives/after-type-value-title] [fixture:
+[fixture: directives/after-id-value-title] [fixture:
+directives/after-type-value-title] [fixture:
 directives/after-docref-value-title] [fixture:
 directives/comment-line-after-relationship-to-title] [fixture:
-directives/after-relationship-to-title-at-end] [fixture:
-directives/after-title-with-trailing-space] [fixture:
-directives/after-title-directive-and-trailing-space]
+directives/after-title-with-trailing-space]
 
 Such a line is indented as any other directive line where a directive on the
-line of `title` has whitespace before it, or where the line that mermaid.js then
-reads is empty, also after a comment at the end of the text, since the
-indentation is not read with `title` there. A line of directives before a
-comment line that mermaid.js removes, such as `%% c`, is indented too, as it
-goes with the comment. Where no whitespace stays after `title` on its line and
-the first line that mermaid.js reads after it holds directives with whitespace
-between them, an empty line is printed before it (see
-[Blank lines](#blank-lines)) and it is indented. Below a line of directives at
-the first column, up to an empty line, a line that holds only directives stands
-there too, also with whitespace between them, so that the directives keep one
-level. After an empty line nothing before a directive is read, and a line of
-directives is indented; mermaid.js removes a `%%` comment line with the empty
-lines before it, so an empty line counts here only where no `%%` comment line
-follows it before the directive. A line of directives is also indented after
-`title` in quotes, and after a `title` on the line of a `class`, `classDef`, or
-`style` keyword: mermaid.js does not read the next line with either.
+line of `title` has whitespace before it in the printed text, as it has where
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+gives it one space, or where the line that mermaid.js then reads is empty, also
+after a comment at the end of the text, since the indentation is not read with
+`title` there. A line of directives before a comment line that mermaid.js
+removes, such as `%% c`, is indented too, as it goes with the comment. Where no
+whitespace stays after `title` on its line and the first line that mermaid.js
+reads after it holds directives with whitespace between them, an empty line is
+printed before it (see [Blank lines](#blank-lines)) and it is indented. Below a
+line of directives at the first column, up to an empty line, a line that holds
+only directives stands there too, also with whitespace between them, so that the
+directives keep one level. After an empty line nothing before a directive is
+read, and a line of directives is indented; mermaid.js removes a `%%` comment
+line with the empty lines before it, so an empty line counts here only where no
+`%%` comment line follows it before the directive. A line of directives is also
+indented after `title` in quotes, and after a `title` on the line of a `class`,
+`classDef`, or `style` keyword: mermaid.js does not read the next line with
+either.
 
 [fixture: directives/after-spaced-directive-after-title] [fixture:
 directives/empty-line-after-relationship-to-title] [fixture:
@@ -2797,7 +2798,12 @@ directives/title-directive-comment-blank-and-directive-at-end] [fixture:
 directives/after-quoted-title] [fixture:
 directives/after-class-statement-with-title] [fixture:
 directives/after-class-definition-value-title] [fixture:
-directives/after-style-value-title]
+directives/after-style-value-title] [fixture:
+directives/after-relationship-to-title] [fixture:
+directives/after-class-shorthand-to-title] [fixture:
+directives/after-field-value-title] [fixture:
+directives/after-relationship-to-title-at-end] [fixture:
+directives/after-title-directive-and-trailing-space]
 
 A directive between two units of a statement stays where it is and is placed as
 under [Directives](#directives), and a directive inside a text is part of the
@@ -2817,12 +2823,12 @@ an end of the text then stands between two units, so it has a space after other
 text on the line, except after `:::`, and before a unit that follows the text,
 except before `,` and `:::`: `requirement "%%{x}%%r%%{y}%%" {` is printed
 `requirement %%{x}%% r %%{y}%% {`, and `id: "1%%{x}%%"` at the end of its line
-is printed `id: 1%%{x}%%`. Directives that touch one another at such an end have
-one space between them where that end has a space, and stay touching where it
-has none, as the formatter prints them without the quotes:
+is printed `id: 1 %%{x}%%`. Directives that touch one another at such an end
+have one space between them where that end has a space, and stay touching where
+it has none, as the formatter prints them without the quotes:
 `"a%%{x}%%%%{y}%%" - contains -> b` is printed
 `a %%{x}%% %%{y}%% - contains -> b`, and `b - contains -> "a%%{x}%%%%{y}%%"` is
-printed `b - contains -> a%%{x}%%%%{y}%%`.
+printed `b - contains -> a %%{x}%%%%{y}%%`.
 
 [fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
 [fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]

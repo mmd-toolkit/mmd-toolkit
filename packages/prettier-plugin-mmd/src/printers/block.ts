@@ -162,6 +162,10 @@ function blockRules(source: Source): BlockRules<BlockUnit> {
   return {
     kept: findBlockKeptLines(source),
     printedEnd: findBlockPrintedEnd,
+    lineEndStatementOf: (unit) =>
+      unit.kind === "row"
+        ? unit.statements[unit.statements.length - 1]
+        : unit.statement,
     holdsStatements: (unit) => unit.kind === "composite",
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,

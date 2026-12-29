@@ -18,9 +18,7 @@ describe("a mindmap in a Markdown code block", () => {
       await formatTwice(
         "# Title\n\n```mermaid\nmindmap\n      root((x))\n          a\n          b\n```\n",
       ),
-    ).toBe(
-      "# Title\n\n```mermaid\nmindmap\n  root((x))\n      a\n      b\n```\n",
-    )
+    ).toBe("# Title\n\n```mermaid\nmindmap\n  root((x))\n    a\n    b\n```\n")
   })
 
   it("is formatted in a list item, indented from the list item's column", async () => {
