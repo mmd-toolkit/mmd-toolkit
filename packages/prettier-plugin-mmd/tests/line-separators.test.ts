@@ -1690,7 +1690,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "agentflow direction after a U+2029 and a comment line",
     "agentflow-beta TB\naccDescr {D;}\u2029%% c\ndirection TB;\n",
-    "agentflow-beta TB\n  accDescr {D;} %% c\n  direction TB;\n",
+    "agentflow-beta TB\n  accDescr { D; } %% c\n  direction TB;\n",
   ],
   [
     "U+00A0 after a flowchart style before a description block",
@@ -8152,7 +8152,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram",
     "requirementDiagram\naccDescr {direction TB;}\u2028direction LR\n",
-    "requirementDiagram\naccDescr {direction TB;} direction LR\n",
+    "requirementDiagram\naccDescr { direction TB; } direction LR\n",
   ],
   [
     "U+2028 between an accessibility description over lines that holds `direction` and a direction statement in a requirement diagram",
@@ -8177,7 +8177,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between an accessibility description with a U+2028 that becomes a space and a direction statement in a requirement diagram",
     'requirementDiagram\n  accDescr {\u2028"a";}\u2028direction LR\n',
-    'requirementDiagram\n  accDescr { "a";}\u2028direction LR\n',
+    'requirementDiagram\n  accDescr { "a"; }\u2028direction LR\n',
   ],
   [
     "U+2028 between an accessibility description with a line break in a directive and a direction statement in a requirement diagram",
@@ -14660,7 +14660,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "gantt: U+2028 between statements of a line that holds a `;`",
     "gantt\naccDescr {d;}\u2028section s\n",
-    "gantt\n  accDescr {d;} section s\n",
+    "gantt\n  accDescr { d; } section s\n",
   ],
   [
     "gantt: U+2028 between statements where a space would change the ignored `;`",
@@ -14670,7 +14670,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "gantt: U+2028 between statements after a directive on a line that holds a `;`",
     "gantt\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "gantt\n  accDescr {d;}%%{x}%%\u2028section s\n",
+    "gantt\n  accDescr { d; }%%{x}%%\u2028section s\n",
   ],
   [
     "gantt: U+2028 between statements of a line that a comment line joins to the next",
@@ -14685,7 +14685,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "journey: U+2028 between statements of a line that holds a `;`",
     "journey\naccDescr {d;}\u2028section s\n",
-    "journey\n  accDescr {d;} section s\n",
+    "journey\n  accDescr { d; } section s\n",
   ],
   [
     "journey: U+2028 between statements where a space would change the ignored `;`",
@@ -14695,7 +14695,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "journey: U+2028 between statements after a directive on a line that holds a `;`",
     "journey\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "journey\n  accDescr {d;}%%{x}%%\u2028section s\n",
+    "journey\n  accDescr { d; }%%{x}%%\u2028section s\n",
   ],
   [
     "journey: U+2028 between statements of a line that a comment line joins to the next",
@@ -14710,7 +14710,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "timeline: U+2028 between statements of a line that holds a `;`",
     "timeline\naccDescr {d;}\u2028section s\n",
-    "timeline\n  accDescr {d;} section s\n",
+    "timeline\n  accDescr { d; } section s\n",
   ],
   [
     "timeline: U+2028 between statements where a space would change the ignored `;`",
@@ -14720,7 +14720,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "timeline: U+2028 between statements after a directive on a line that holds a `;`",
     "timeline\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "timeline\n  accDescr {d;}%%{x}%%\u2028section s\n",
+    "timeline\n  accDescr { d; }%%{x}%%\u2028section s\n",
   ],
   [
     "timeline: U+2028 between statements of a line that a comment line joins to the next",
@@ -14890,17 +14890,17 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "gantt: U+2029 between statements of a line that holds a `;`",
     "gantt\naccDescr {d;}\u2029section s\n",
-    "gantt\n  accDescr {d;} section s\n",
+    "gantt\n  accDescr { d; } section s\n",
   ],
   [
     "journey: U+2029 between statements of a line that holds a `;`",
     "journey\naccDescr {d;}\u2029section s\n",
-    "journey\n  accDescr {d;} section s\n",
+    "journey\n  accDescr { d; } section s\n",
   ],
   [
     "timeline: U+2029 between statements of a line that holds a `;`",
     "timeline\naccDescr {d;}\u2029section s\n",
-    "timeline\n  accDescr {d;} section s\n",
+    "timeline\n  accDescr { d; } section s\n",
   ],
   [
     "xychart: U+2029 between statements of a line that holds a `;` in a string",
@@ -27491,7 +27491,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-comment-after-description-with-ignored-semicolon",
     'C4Context\naccDescr { style:#x; }\u2028%% c\nSystem(a,"A")\n',
-    'C4Context\n  accDescr { style:#x; }\n  %% c\n  System(a, "A")\n',
+    'C4Context\n  accDescr: style:#x;\n  %% c\n  System(a, "A")\n',
   ],
   [
     "c4: ls-comment-after-description-semicolon",

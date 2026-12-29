@@ -6038,7 +6038,9 @@ mermaid.js は本文の両端の空白を取り除くので、
 [test: accessibility blocks: pie directive-touching-the-end-of-a-text-printed-with-the-colon]
 [test: accessibility blocks: pie directive-touching-a-line-of-a-block-kept]
 
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、
 行の規則が無視する `;` の前の空白は空白 1 つにします。
@@ -16565,48 +16567,50 @@ U+FEFF、U+2028、U+2029）を含んでよく、本文の空白とタブの連�
 コメントが続くので波括弧を残すブロックでも、連なりは空白 1 つで印字します。
 gitGraph 図と C4 図では、
 `accDescr { a   b } %% c` を `accDescr { a b } %% c` と印字します。
-1 行に書いたブロックのうち、行の規則が無視する `;` で本文が終わるものは、
-波括弧を残し、
-行の本文と同じに印字します（詳しくは [`;` を含む行](#-を含む行)を参照）。
-本文とその `;` の間の空白は、行と同じく印字しません。
-本文の中のスペースとタブの連なりは、`;` の後ろに何もない行と同じく、
-スペース 1 つで印字します。
-その `;` が本文を終わらせず、ブロックを書かれたままにする形は、
-下の例の後に挙げます。
+1 行に書いたブロックのうち、ブロック自身が持つ内容から、
+行の規則が無視する `;` で本文が終わるものも、
+同じ本文をコロンの形で書いた場合と同じに、
+コロンの形で印字します（詳しくは [`;` を含む行](#-を含む行)を参照）。
+本文とその `;` の間の空白は印字せず、
+本文の中のスペースとタブの連なりはスペース 1 つにします。
+`;` は行の末尾に残します。
+ただし、flowchart、agentflow、sequence 図、quadrant チャート、XY チャート、
+swimlane 図では `;` が文を区切るので、行を終える `;` は、
+[flowchart](./flowchart.ja.md#セミコロン)が文末の `;` を除くのと同じに除きます。
+この 6 つの図種では、その `;` を除くと行の規則が本文の `;` を無視するときは、
+`;` を残します。
+`accDescr { style:#x y;z; }` は `accDescr: style:#x y;z;` と印字します。
+また、同じ行でブロックの前に文か図のヘッダーがあるときは、
+波括弧を残します（flowchart の `A; accDescr {style:#x;}` と、
+`sequenceDiagram accDescr {style:#x;}`）。
+コロンの形ではそこで `;` を除くことになり、
+2 回目の整形が文を別々の行に分けるためです。
 この文と次の文以降の空白は、スペース、タブ、no-break space、U+3000、垂直タブ、
 改ページ、U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません。
-pie、gitGraph、C4、use case、architecture、cynefin、info、packet、radar、
-treemap、treeView の各図では、
-`accDescr { a   b style:#x  ; }` を `accDescr { a b style:#x; }` と印字します。
+図種を挙げない所では、この段落と次の 2 段落の例は pie チャートのものです。
+`accDescr { a   b style:#x  ; }` は `accDescr: a b style:#x;` と印字し、
+flowchart では `accDescr: a b style:#x` と印字します。
 その `;` の後ろにあるものは、行の本文の後ろと同じに印字します。
-ディレクティブは、
-原文で `;` との間にスペースかタブがあれば `;` の後ろにスペース 1 つで、
+ディレクティブは、原文で `;` との間に空白があれば `;` の後ろにスペース 1 つで、
 なければ `;` に接して印字し、2 つ目以降のディレクティブも、
 直前のディレクティブに対して同じに置きます。
-`}` は、最後のディレクティブの後ろに、ディレクティブがなければ `;` の後ろに、
-原文で空白があればスペース 1 つで、なければ接して印字します。
-`;` と `}` の間の no-break space もここでの空白なので、
-`accDescr { a style:#x  ;` と no-break space と `}` は
-`accDescr { a style:#x; }` と印字し、
-`;` の前の no-break space は印字しないので、
-`accDescr { a style:#x` と no-break space と `;}` は、
-`accDescr { a style:#x;}` と印字します。
-ここの no-break space は、空白と同じに印字するほうが読みやすいので、
-そう印字します。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
-この 11 図種のどれでも、
-`accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` を
-`accDescr { a b style:#x; %%{x}%% %%{y}%% }` と、
-`accDescr { a style:#x ;%%{x}%% }` を `accDescr { a style:#x;%%{x}%% }` と、
-`accDescr {a style:#x  ;}` を `accDescr {a style:#x;}` と印字します。
+`accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` は
+`accDescr: a b style:#x; %%{x}%% %%{y}%%` と、
+`accDescr { a style:#x ;%%{x}%% }` は `accDescr: a style:#x;%%{x}%%` と、
+`accDescr {a style:#x  ;}` は `accDescr: a style:#x;` と印字します。
 `;` の後ろのディレクティブが改行や `;` を含むときも、同じに置きます。
 `accDescr { a   b style:#x  ; %%{x`、改行、
-`}%% }` は `accDescr { a b style:#x; %%{x`、改行、`}%% }` と、
+`}%% }` は `accDescr: a b style:#x; %%{x`、改行、`}%%` と、
 `accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` は
-`accDescr { a b style:#x; %%{init: {"a": "b;c"}}%% }` と、
-この 11 図種のどれでも印字します。
+`accDescr: a b style:#x; %%{init: {"a": "b;c"}}%%` と印字します。
+そこの no-break space は、空白と同じに扱うほうが本文が読みやすいので、
+そう扱います（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+`accDescr { a style:#x  ;` と no-break space と `}` は `accDescr: a style:#x;`
+と印字し、`accDescr { a style:#x` と no-break space と `;}` も同じで、
+`accDescr { a   b style:#x  ;` と no-break space と `%%{x}%% }` は
+`accDescr: a b style:#x; %%{x}%%` と印字します。
 ディレクティブはその位置に残し、ブロックは、
 同じ本文をコロンの形で書いた場合と同じに印字します。
 本文の中のディレクティブの隣の空白は説明の一部なので、
@@ -16616,46 +16620,44 @@ pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は�
 ディレクティブの両側に空白を置いた同じブロックでは、対象にする版の一部で `a b`、
 ほかの版で `a` と `b` の間に空白が 2 つになります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+
 行の規則が無視する `;` で本文が終わるブロックには、上の文が扱わない形があり、
-整形ツールは 11 図種のどれでも、次のように印字します。
+整形ツールは次のように印字します。
 本文の中のディレクティブは、行と同じく本文の連なりを残し、
 `;` の前の空白は印字しません。
 `accDescr { a   b %%{x}%% c style:#x  ; }` は
-`accDescr { a   b %%{x}%% c style:#x; }` と印字します。
+`accDescr: a   b %%{x}%% c style:#x;` と印字します。
 本文と `;` の間にあり、両側がスペースとタブだけのディレクティブは、行と同じく、
 本文の末尾のディレクティブです。
-本文の連なりはスペース 1 つになります。
-ディレクティブは、
+本文の連なりはスペース 1 つになり、ディレクティブは、
 原文で本文との間に空白があれば本文の後ろにスペース 1 つで置き、
-`;` はそれに接します。
-`accDescr { a   b style:#x  %%{x}%%  ; }` は
-`accDescr { a b style:#x %%{x}%%; }` と、
+ディレクティブの中身は書かれたままで、`;` はそれに接します。
+`accDescr { a   b style:#x  %%{x}%%  ; }` は `accDescr: a b style:#x %%{x}%%;`
+と、
 `accDescr { a   b style:#x  %%{x}%%  ;  %%{y}%% }` は
-`accDescr { a b style:#x %%{x}%%; %%{y}%% }` と印字します。
-本文の最初の語の前にディレクティブがある形も、本文の連なりは空白 1 つにし、
-`;` の後ろは上と同じに印字します。
-そのディレクティブの隣の空白は、図種で違います。
-use case 図と treeView 図は、木が `{` の後ろの空白を本文に含めるので、
-書かれたままにします。
-ほかの 9 図種は、ディレクティブを `{` の後ろにスペース 1 つで置き、
-最初の語に接して印字します。
-原文の空白が何であっても同じです。
-`accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` を、
-その 2 図種では `accDescr {  %%{x}%%  a b style:#x; %%{y}%% }` と、
-ほかの 9 図種では `accDescr { %%{x}%%a b style:#x; %%{y}%% }` と印字します。
-ディレクティブの両側がスペース 2 つでなくタブのときは、
-その 2 図種はタブを書かれたままにし、9 図種はスペースのときと同じに印字します。
+`accDescr: a b style:#x %%{x}%%; %%{y}%%` と、
+`accDescr { a   b style:#x  %%{x`、改行、
+`}%% ; }` は `accDescr: a b style:#x %%{x`、改行、`}%%;` と印字します。
+本文の最初の語の前にディレクティブがある形も、
+本文の連なりはスペース 1 つにします。
+`accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` は
+`accDescr: %%{x}%% a b style:#x; %%{y}%%` と印字します。
+無視される `;` の前に、空白かディレクティブだけを挟んである別の `;` は、
+本文の文字です。
+`accDescr { a   b style:#x  ;  ; }` は `accDescr: a b style:#x ;;` と、
+`accDescr { a   b style:#x  ;  %%{x}%%  ; }` は
+`accDescr: a b style:#x ; %%{x}%%;` と印字します。
 
+本文の末尾の `;` より前に、行の規則が無視する別の `;` があるブロックも、
+波括弧を残します。
+`accDescr {classDef:#x;style:#y;}` がその例です。
+
+`;` と `}` の間に U+2028 か U+2029 があるブロックは、
 その `;` が本文を終わらせず、
-ブロックを本文の連なりと `;` の前の空白も含めて書かれたままにする形が、
-11 図種のどれにも 2 つあります。
-無視される `;` の前に、空白かディレクティブだけを挟んで別の `;` がある形は、
-`accDescr { a   b style:#x  ;  ; }` と
-`accDescr { a   b style:#x  ;  %%{x}%%  ; }` です。
-`;` と `}` の間に U+2028 か U+2029 がある形は、そのほかに何があっても、
-行の規則がその文字までを行として読み、行がその `;` で終わります。
-文字をスペースにして印字すると、
-ほかの場所では行が終わってしまいます（詳しくは
+本文の連なりと `;` の前の空白も含めて書かれたままにします。
+そのほかに何があっても、行の規則はその文字までを行として読み、
+行がその `;` で終わるので、文字をスペースにして印字すると、
+ほかの場所で行が終わってしまいます（詳しくは
 [`;` が終わらせる行](#-が終わらせる行)を参照）。
 `accDescr { a   b style:#x  ;` と U+2028 と `}` がその例で、
 U+2029 でも同じです。
@@ -16664,9 +16666,6 @@ U+2029 でも同じです。
 `accDescr { a   b style:#x  ;`、U+2028、` %%{x}%% }`、
 `accDescr { a   b style:#x  ;  %%{x}%%`、U+2028、`}`、
 `accDescr {   a   b style:#x  ;`、U+2028、`  }` がその例です。
-`;` とディレクティブの間に no-break space があるブロックも、
-本文の連なりと `;` の前の空白を書かれたまま残します。
-`accDescr { a   b style:#x  ;` と no-break space と `%%{x}%% }` がその例です。
 
 [fixture: pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
 [fixture: gitgraph/title-and-common-values/block-directive-before-text-ignored-semicolon-then-directive]
@@ -16701,17 +16700,17 @@ U+2029 でも同じです。
 [fixture: radar/semicolons/block-two-semicolons-directive-between]
 [fixture: treemap/semicolons/block-two-semicolons-directive-between]
 [fixture: treeview/semicolons/block-two-semicolons-directive-between]
-[test: accessibility blocks: pie no-break-space-between-ignored-semicolon-and-directive-kept]
-[test: accessibility blocks: gitgraph no-break-space-between-ignored-semicolon-and-directive-kept]
-[test: accessibility blocks: c4 no-break-space-between-ignored-semicolon-and-directive-kept]
-[test: accessibility blocks: cynefin no-break-space-between-ignored-semicolon-and-directive-kept]
-[test: accessibility blocks: usecase no-break-space-between-ignored-semicolon-and-directive-kept]
-[test: accessibility blocks: architecture no-break-space-between-ignored-semicolon-and-directive-kept]
-[test: accessibility blocks: info no-break-space-between-ignored-semicolon-and-directive-kept]
-[test: accessibility blocks: packet no-break-space-between-ignored-semicolon-and-directive-kept]
-[test: accessibility blocks: radar no-break-space-between-ignored-semicolon-and-directive-kept]
-[test: accessibility blocks: treemap no-break-space-between-ignored-semicolon-and-directive-kept]
-[test: accessibility blocks: treeview no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: pie no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: gitgraph no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: c4 no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: cynefin no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: usecase no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: architecture no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: info no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: packet no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: radar no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: treemap no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: treeview no-break-space-between-ignored-semicolon-and-directive-converted]
 [test: accessibility blocks: U+2028 between an ignored semicolon and the closing brace]
 [test: accessibility blocks: U+2029 between an ignored semicolon and the closing brace]
 [test: accessibility blocks: U+2028 between an ignored semicolon and a directive]
@@ -16730,6 +16729,22 @@ U+2029 でも同じです。
 [test: accessibility blocks: U+FEFF between the text and an ignored semicolon]
 [corpus fixture: usecase/gram-a11y-next-line-marker]
 [test: accessibility blocks: usecase spaces-and-tabs-before-the-brace]
+[fixture: flowchart/accessibility-lines/block-ignored-semicolon-dropped]
+[fixture: flowchart/accessibility-lines/swimlane-block-ignored-semicolon-dropped]
+[fixture: flowchart/accessibility-lines/block-ignored-semicolon-before-directive-converted]
+[fixture: flowchart/accessibility-lines/block-two-ignored-semicolons-converted]
+[fixture: agentflow/accessibility/block-ignored-semicolon-dropped]
+[fixture: sequence/multi-line-values/block-ignored-semicolon-dropped]
+[fixture: quadrant/titles-and-accessibility-statements/block-ignored-semicolon-dropped]
+[fixture: xychart/accessibility-statements/block-ignored-semicolon-dropped]
+[fixture: pie/description-blocks/block-multiline-directive-before-ignored-semicolon-converted]
+[fixture: flowchart/accessibility-lines/block-ignored-semicolon-kept-after-another-in-the-text]
+[fixture: flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-kept]
+[fixture: sequence/multi-line-values/block-ignored-semicolon-after-end-kept]
+[fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-kept]
+[fixture: er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
+[fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
+[fixture: c4/description-blocks/semicolon-in-a-directive-after-the-brace-padded]
 
 ブロックは、`:` を使う形が U+2028 か U+2029 を落とし、
 そのために行の規則が無視する `;` が変わるときも、ブロックのまま残します。
@@ -16864,6 +16879,7 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [fixture: pie/description-blocks/block-tab-before-ignored-semicolon-dropped]
 [fixture: treeview/semicolons/block-tab-before-ignored-semicolon-dropped]
 [fixture: pie/description-blocks/block-directive-before-ignored-semicolon-dropped]
+[fixture: pie/description-blocks/block-directive-before-ignored-semicolon-runs-kept]
 [fixture: pie/description-blocks/block-directive-before-ignored-semicolon-then-directive]
 [fixture: gitgraph/title-and-common-values/block-directive-before-ignored-semicolon-then-directive]
 [fixture: c4/description-blocks/acc-block-directive-before-ignored-semicolon-then-directive]
@@ -17037,8 +17053,8 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [fixture: radar/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture: treemap/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture: treeview/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
-[fixture: wardley/semicolons/block-ignored-semicolon-line-kept]
-[fixture: railroad/semicolons/block-ignored-semicolon-line-kept]
+[fixture: wardley/semicolons/block-ignored-semicolon-line-converted]
+[fixture: railroad/semicolons/block-ignored-semicolon-line-converted]
 [test: accessibility blocks: pie no-break-space-after-ignored-semicolon-blanks-dropped]
 [test: accessibility blocks: pie no-break-space-before-ignored-semicolon-dropped]
 [test: accessibility blocks: gitgraph no-break-space-after-ignored-semicolon-blanks-dropped]
@@ -17842,8 +17858,9 @@ pie 図と gitGraph は、対象にする版のうち最も古いものが、
 sequence、state、Gantt、ユーザージャーニー、requirement、C4 の各図は、
 対象にするどの版でも異なって描かれました。
 説明は、ブロックでは `a`、コロンの形では `a %% c` です。
-timeline 図は同じに描かれましたが（詳しくは
-[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）、印字するときは、
+timeline 図は説明を描かないので同じに描かれましたが（詳しくは
+[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）、
+コロンの形にするとコメントが説明の一部になるので、印字するときは、
 コロンの形のテキストの一部として `%%` を読む上記の図種と同じく、
 ここでもブロックを残します。
 architecture、packet、radar、railroad、cynefin、wardley、info の各図は、

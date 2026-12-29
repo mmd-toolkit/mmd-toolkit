@@ -17,6 +17,7 @@ import {
   isInsideStyleRuleStretch,
   joiningChangesIgnoredSemicolon,
   joinsDescriptionIntoDirectionLine,
+  lineEndOf,
   lineStartOf,
   semicolonSegmentEnd,
   spansLines,
@@ -757,7 +758,8 @@ export function isLineBreak(character: string): boolean {
  * brace), a line break (a U+2028 or U+2029 before the text that is printed
  * as spaces is none), a line that keeps its `;` (see
  * `findLinesWithOwnSemicolons`: the line rule of mermaid.js reads its whole
- * text), or a layout that holds the text
+ * text) where not every `;` of the line is a character of the text that the
+ * rule reads as one, or a layout that holds the text
  * in a longer stretch (a kept line, a hidden form) leaves it as it is.
  */
 function padOneLineDescription(
@@ -802,7 +804,11 @@ function padOneLineDescription(
       ),
     ].some(isLineBreak) ||
     between.includes("%%{") ||
-    findSemicolonLines(source).has(lineStartOf(source, closing)) ||
+    (findSemicolonLines(source).has(lineStartOf(source, closing)) &&
+      !holdsSemicolonsOfTextOnly(source, lineStartOf(source, closing), [
+        opening.range[1],
+        closing,
+      ])) ||
     findTriviaBetween(source, opening.range[1], closing).length > 0
   )
     return layout
@@ -814,6 +820,27 @@ function padOneLineDescription(
       [closing, "space"],
     ]),
   }
+}
+
+/**
+ * Whether every `;` of the line that starts at `line` stands in the text of a
+ * block, at `[from, to)`, and is one that the line rule reads.
+ */
+function holdsSemicolonsOfTextOnly(
+  source: Source,
+  line: number,
+  [from, to]: Range,
+): boolean {
+  const end = lineEndOf(source, line)
+  const directives = findDirectiveRangesBetween(source, line, end)
+  for (let offset = line; offset < end; offset++)
+    if (
+      source.text[offset] === ";" &&
+      (offset < from || offset >= to || source.ignoredSemicolons.has(offset)) &&
+      !directives.some(([start, stop]) => start <= offset && offset < stop)
+    )
+      return false
+  return true
 }
 
 /**
