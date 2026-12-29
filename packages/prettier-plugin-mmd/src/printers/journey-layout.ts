@@ -564,7 +564,7 @@ function findTitleTextStart(
 }
 
 /** Whether a character is a space, a tab, or a part of a line break. */
-function isBreakOrBlank(character: string | undefined): boolean {
+function isBreakOrBlank(character: string): boolean {
   return isSpaceOrTab(character) || character === "\n" || character === "\r"
 }
 
