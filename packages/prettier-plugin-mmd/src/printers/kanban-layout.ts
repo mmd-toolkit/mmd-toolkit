@@ -14,10 +14,7 @@ import {
 } from "./indentation-lines.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import type { AtomLayout } from "./atoms.ts"
-import {
-  findIndentationStart,
-  joiningChangesIgnoredSemicolon,
-} from "./kept-lines.ts"
+import { findIndentationStart } from "./kept-lines.ts"
 import { expectToken, keptAsWritten, printWithEdits } from "./layout.ts"
 import { keptWithDirectiveEnd } from "./statement-rules.ts"
 import type { TextEdit } from "./layout.ts"
@@ -27,6 +24,7 @@ import {
   printDecoration,
   joinDecorationWords,
   collectDecorationWordEdits,
+  joinDecorationLines,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
@@ -339,27 +337,6 @@ function holdsBareId(node: KanbanLine["node"]): boolean {
 }
 
 /**
- * Whether the value of an icon runs over lines that can be one line: it holds
- * no `%%`, whose line would become classes of the icon, and no U+2028 or
- * U+2029, and nothing follows it on its last line (docs/kanban.md, Multi-line
- * values).
- */
-function holdsJoinableLines(
-  source: Source,
-  node: KanbanIconStatement,
-): boolean {
-  const written = source.text.slice(...node.range)
-  return (
-    written.includes("\n") &&
-    !written.includes("%%") &&
-    !written.includes("\u2028") &&
-    !written.includes("\u2029") &&
-    !joiningChangesIgnoredSemicolon(source, ...node.range) &&
-    isPlainLine(source, node.range[1], node.range[1])
-  )
-}
-
-/**
  * The text of a line of a card, a column, or an icon without the spaces and
  * tabs at the ends of its icon, which mermaid.js keeps in the Db and draws
  * without (docs/compatibility.md, Mindmap texts that are drawn the same). The
@@ -378,21 +355,10 @@ function holdsJoinableLines(
 function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   const { node } = line
   if (line.leading !== null) return undefined
-  if (node.type === "KanbanIconStatement" && holdsJoinableLines(source, node))
-    return printedStretch(
-      source,
-      ...node.range,
-      source.text.slice(node.range[0], node.icon.range[0]) +
-        joinDecorationWords(
-          source.text
-            .slice(...node.icon.range)
-            .split("\r")
-            .join(" ")
-            .split("\n")
-            .join(" "),
-        ) +
-        source.text.slice(node.icon.range[1], node.range[1]),
-    )
+  if (node.type === "KanbanIconStatement") {
+    const joined = joinDecorationLines(source, node.range, node.icon.range)
+    if (joined !== undefined) return joined
+  }
   if (!isPlainLine(source, ...line.range)) return undefined
   if (node.type === "KanbanIconStatement")
     return printedStretch(
