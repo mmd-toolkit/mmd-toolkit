@@ -3,7 +3,8 @@
 ---
 
 Print a named entry of a `radar` curve with its colon: `curve c{ North 4 }`
-becomes `curve c { North: 4 }`. The first release kept the colon as written,
-which left two forms of one entry, also within one curve; now the form of the
-mermaid.js examples is printed, and the axes named `accTitle` and `accDescr`
-keep their entries as written.
+becomes `curve c { North: 4 }`. The first release kept an entry without a colon
+as written, because Mermaid reads `accTitle:` as the start of a title, but that
+left two forms of one entry, also within one curve. Now every name takes the
+colon of the Mermaid examples, and only the axes named `accTitle` and `accDescr`
+keep an entry without it.
