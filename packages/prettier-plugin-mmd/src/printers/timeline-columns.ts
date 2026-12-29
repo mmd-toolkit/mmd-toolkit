@@ -13,9 +13,9 @@ export interface TimelineColon {
     readonly textStart: number
   } | null
   /**
-   * The column it stands in where its line has the indentation that the printer
-   * gives it and its text as written; null for the colon that starts its line,
-   * which the printer places.
+   * The column it stands in on the line that the printer prints with its text
+   * and blanks as written; null for the colon that starts its line, which the
+   * printer places.
    */
   readonly column: number | null
   /**
@@ -23,6 +23,8 @@ export interface TimelineColon {
    * depends on the editor.
    */
   readonly unmeasured: boolean
+  /** The least column that it can stand in, whatever the width of a tab. */
+  readonly leastColumn: number
   /**
    * Whether it is on the line of the header, which stays as written since a
    * version that reads no direction draws it as a text.
@@ -37,17 +39,19 @@ export interface TimelineColon {
  * column where the colon of another line stands too, and before one of the
  * colons of that column more than one blank is written. A colon whose column is
  * not known counts as lined up, and then so does every colon with more than one
- * blank before it, since it may stand in its column. A colon on the line of the
- * header counts as lined up too (docs/timeline.md, Periods and events).
+ * blank before it that is not left of the columns it can stand in. A colon on
+ * the line of the header counts as lined up too (docs/timeline.md, Periods and
+ * events).
  */
 export function findAlignedColons(
   colons: readonly TimelineColon[],
 ): ReadonlySet<number> {
   /** The number of colons of each column, and whether one of them is padded. */
   const columns = new Map<number, { count: number; padded: boolean }>()
-  let hasUnmeasured = false
-  for (const { column, unmeasured, blanks } of colons) {
-    if (unmeasured) hasUnmeasured = true
+  /** The least column that a colon whose column is not known can stand in. */
+  let unmeasuredFrom = Number.POSITIVE_INFINITY
+  for (const { column, unmeasured, leastColumn, blanks } of colons) {
+    if (unmeasured) unmeasuredFrom = Math.min(unmeasuredFrom, leastColumn)
     if (column === null || unmeasured) continue
     const found = columns.get(column) ?? { count: 0, padded: false }
     columns.set(column, {
@@ -62,7 +66,7 @@ export function findAlignedColons(
     if (
       unmeasured ||
       colon.onHeaderLine ||
-      (hasUnmeasured && blanks > 1) ||
+      (column !== null && column >= unmeasuredFrom && blanks > 1) ||
       (found !== undefined && found.count > 1 && found.padded)
     ) {
       aligned.add(offset)

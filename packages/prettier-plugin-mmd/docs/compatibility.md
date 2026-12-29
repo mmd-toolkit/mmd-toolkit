@@ -10544,22 +10544,25 @@ These stay as written:
   the text, for which the second table after this list gives what is printed.
   The names of the tasks of a user journey and the periods and events of a
   timeline are drawn the same without a run beside a U+2028 or U+2029, and are
-  printed with one space there.
+  printed with one space there. A line of a timeline that is kept as written up
+  to a lined-up colon keeps that run too (see
+  [Periods and events](./timeline.md#periods-and-events)).
 
   [fixture: pie/directives-and-semicolons/global-value] [test: a run beside
-  U+2028 in the name of a task of a user journey] [test: a run beside U+2029 in
-  the name of a task of a user journey] [test: a run beside U+2028 in a period
-  of a timeline] [test: a run beside U+2029 in a period of a timeline] [test: a
-  run beside U+2028 in an event of a timeline] [test: a run beside U+2029 in an
-  event of a timeline] [test: runs beside the `@` of a link with a U+2028 in its
-  URL] [test: runs beside the `@` of a link with a U+2029 in its URL] [test:
-  runs outside the strings of a links statement with a U+2028 in a string]
-  [test: runs outside the strings of a properties statement with a U+2029 in a
-  string] [test: runs outside the strings of a links statement with a U+2029 in
-  a string] [test: runs outside the strings of a properties statement with a
-  U+2028 in a string] [test: runs inside the text of a details statement with a
-  U+2028 in it] [test: runs inside the text of a details statement with a U+2029
-  in it]
+  U+2028 in a period of a timeline, on a line that is kept up to its colon]
+  [test: a run beside U+2028 in the name of a task of a user journey] [test: a
+  run beside U+2029 in the name of a task of a user journey] [test: a run beside
+  U+2028 in a period of a timeline] [test: a run beside U+2029 in a period of a
+  timeline] [test: a run beside U+2028 in an event of a timeline] [test: a run
+  beside U+2029 in an event of a timeline] [test: runs beside the `@` of a link
+  with a U+2028 in its URL] [test: runs beside the `@` of a link with a U+2029
+  in its URL] [test: runs outside the strings of a links statement with a U+2028
+  in a string] [test: runs outside the strings of a properties statement with a
+  U+2029 in a string] [test: runs outside the strings of a links statement with
+  a U+2029 in a string] [test: runs outside the strings of a properties
+  statement with a U+2028 in a string] [test: runs inside the text of a details
+  statement with a U+2028 in it] [test: runs inside the text of a details
+  statement with a U+2029 in it]
 
 - The name and the URL of a `link` of a sequence diagram, and the strings of the
   JSON of `links` and `properties`: a run of spaces and tabs inside one stays as

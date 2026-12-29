@@ -9225,6 +9225,16 @@ const timelineLineSeparatorExamples: readonly (readonly [
     "timeline\n2004 : Google \u2028 %% c\n\n%%{y}%%\n   : Apple\n",
     "timeline\n  2004 : Google \u2028 %% c\n\n%%{y}%%\n   : Apple\n",
   ],
+  [
+    "a run beside U+2028 in a period of a timeline, on a line that is kept up to its colon",
+    "timeline\nA  \u2028B\t: e\n",
+    "timeline\n  A  \u2028B\t: e\n",
+  ],
+  [
+    "the columns of the colons of a timeline, with a later line indented with a no-break space",
+    "timeline\na : x    : y\n\u00a0: zz   : w\n",
+    "timeline\n  a : x    : y\n    : zz   : w\n",
+  ],
 ]
 
 /**

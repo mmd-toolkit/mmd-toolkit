@@ -10648,8 +10648,12 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   ユーザージャーニーのタスク名と timeline の区切りと event は、
   U+2028 か U+2029 の横の連なりがなくても同じに描かれるので、
   そこは空白 1 つで印字します。
+  そろえた `:` まで書かれたまま残す timeline の行では、
+  その連なりも残します（詳しくは
+  [period と event](./timeline.ja.md#period-と-event) を参照）。
 
   [fixture: pie/directives-and-semicolons/global-value]
+  [test: a run beside U+2028 in a period of a timeline, on a line that is kept up to its colon]
   [test: a run beside U+2028 in the name of a task of a user journey]
   [test: a run beside U+2029 in the name of a task of a user journey]
   [test: a run beside U+2028 in a period of a timeline]

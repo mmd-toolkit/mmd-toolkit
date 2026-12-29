@@ -390,14 +390,16 @@ colon is still added), and so does every text of a line that is printed as
 written because a `;` decides its end. The author can line colons up into a
 column, and such a column is kept.
 
-A colon is compared at the column where it stands when its line has the
-indentation that the printer gives it and its text stays as written. Where two
-or more colons stand in one column, and more than one blank is written before
-one of them, they are lined up. Their lines may be of any periods and sections,
-first lines of periods and later lines alike. A colon that starts its line,
-which the printer places, stands in no column. A wide character is two columns.
-Comment lines, blank lines, and lines without a colon in the column may stand
-between two lines, and a line that is printed as written counts.
+A colon is compared at the column where it stands in the text that the formatter
+prints with every colon and what stands around it as written: the indentation of
+its line, what stands before it there, and the header line are those of the
+printed text, and a text that moves to the line of its colon stands there. Where
+two or more colons stand in one column, and more than one blank is written
+before one of them, they are lined up. Their lines may be of any periods and
+sections, first lines of periods and later lines alike. A colon that starts its
+line, which the printer places, stands in no column. A wide character is two
+columns. Comment lines, blank lines, and lines without a colon in the column may
+stand between two lines, and a line that is printed as written counts.
 
 A line with a colon that is lined up is printed as written up to the last such
 colon, after its indentation. Where it is a later line of a period that stands
@@ -407,10 +409,11 @@ written up to that colon too, so that the column is where it was once printed.
 Where a tab stands before a colon, the editor decides how wide it is, so the
 column of that colon is not known. It is taken as lined up, and so is every
 other colon that has more than one blank before it, since it may stand in that
-column. A colon on the line of the header, after the keyword, is taken as lined
-up too, since that line stays as written for the versions that read no
-direction. A line that starts with the text of an event, which moves to the line
-of its colon, shares no column.
+column. A colon that is left of every column where a colon with a tab before it
+can stand, a tab being one column at least, is not in such a column, and is not
+taken so. A colon on the line of the header, after the keyword, is taken as
+lined up too, since that line stays as written for the versions that read no
+direction.
 
 Everywhere else, one blank stands before a colon. It is a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
@@ -500,7 +503,25 @@ periods-and-events/colon-column-without-a-colon-left-of-it] [fixture:
 periods-and-events/colon-column-after-wide-characters] [fixture:
 periods-and-events/colon-column-after-a-directive] [fixture:
 periods-and-events/colon-column-behind-a-shortened-text] [fixture:
-periods-and-events/colon-column-of-a-joined-line-not-read]
+periods-and-events/colon-column-of-a-joined-line-not-read] [fixture:
+periods-and-events/colon-column-of-an-indented-header-line] [fixture:
+periods-and-events/colon-column-of-a-spaced-direction] [fixture:
+periods-and-events/colon-column-of-a-header-line-after-a-block] [fixture:
+periods-and-events/colon-column-of-an-event-moved-from-a-section-line] [fixture:
+periods-and-events/colon-column-of-an-indented-header-line-kept] [fixture:
+periods-and-events/colon-column-of-a-line-after-a-directive] [fixture:
+periods-and-events/colon-column-of-a-section-line-after-a-directive] [fixture:
+periods-and-events/colon-column-of-a-line-after-a-statement] [fixture:
+periods-and-events/colon-column-of-blanks-after-a-directive] [fixture:
+periods-and-events/colon-column-left-of-every-tab-column] [fixture:
+periods-and-events/colon-column-of-a-joined-line-read] [fixture:
+periods-and-events/colon-column-of-an-event-that-moves-with-its-blanks]
+[fixture:
+periods-and-events/colon-column-of-a-line-after-a-directive-over-lines]
+[fixture:
+periods-and-events/colon-column-left-of-every-tab-column-indented-with-tabs]
+[test: the columns of the colons of a timeline, with a later line indented with
+a no-break space]
 
 [fixture: periods-and-events/colon-inside-event] [fixture:
 periods-and-events/special-characters-in-events]

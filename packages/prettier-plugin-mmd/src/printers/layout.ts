@@ -1754,10 +1754,12 @@ export function replaceInAtoms(
 ): void {
   const byAtom = new Map<number, TextEdit[]>()
   for (const edit of edits) {
-    const index = atoms.findIndex(
-      (atom) => atom.start <= edit.range[0] && edit.range[1] <= atom.end,
-    )
-    if (index === -1 || atoms[index].doc !== undefined) continue
+    // The atoms are in source order and do not overlap, so only the first one
+    // that does not end before the edit can hold it.
+    const index = findFirstIndex(atoms, (atom) => atom.end >= edit.range[1])
+    const holder = atoms.at(index)
+    if (holder === undefined || holder.start > edit.range[0]) continue
+    if (holder.doc !== undefined) continue
     if (edit.replacement === source.text.slice(...edit.range)) continue
     const list = byAtom.get(index) ?? []
     list.push(edit)
