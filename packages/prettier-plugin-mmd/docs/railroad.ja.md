@@ -559,11 +559,15 @@ PEG の `(expr)` の内側の通常の空白を詰めます。
 1 つの要素とは、名前、文字列、special sequence、ABNF の数値、PEG の `.`、
 括弧でくくった式、またはこれらに印が付いた形です。
 印の付いた要素は、別の印がかかる括弧を残します（`(g+)*`）。
-並び、選択、例外を囲む括弧は残り、
-コメントやディレクティブが横にある括弧も残ります。
-外すと読まれる要素が変わる場合も、その規則の印は残します。
-行の規則が `;`
-を無視するようになる場合がそれです（[セミコロン](#セミコロン)を参照）。
+並び、選択、例外を囲む括弧は、
+EBNF の `?`
+が角括弧にする場合（[後置演算子](#後置演算子)を参照）を除いて残ります。
+括弧と中身の間にコメントやディレクティブがある括弧も残ります。
+括弧の内側の空白は、括弧と一緒に外します。
+改行を外すと読まれる内容が変わる規則では、記号だけを外して改行を残します。
+行の規則がコメントを始める `;` を無視するようになる場合がそれです。
+記号を外すと行の規則が無視する `;` が変わる規則は、
+書かれたままです（[セミコロン](#セミコロン)を参照）。
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -571,10 +575,21 @@ PEG の `(expr)` の内側の通常の空白を詰めます。
 
 [fixture: railroad/groups/peg-delimiters]
 
+[fixture: railroad/groups/ebnf-adjacent]
+
+[fixture: railroad/groups/abnf-adjacent]
+
+[fixture: railroad/groups/peg-adjacent]
+
+[fixture: railroad/groups/peg-name-of-header]
+
 [fixture: railroad/groups/ebnf-kept]
 [fixture: railroad/groups/ebnf-kept-under-mark]
 [fixture: railroad/groups/peg-predicate-kept]
-[fixture: railroad/semicolons/abnf-marks-kept-before-comment]
+[fixture: railroad/semicolons/abnf-line-break-kept-before-comment]
+[fixture: railroad/semicolons/abnf-comment-of-marks]
+[fixture: railroad/semicolons/abnf-adjacent-strings]
+[fixture: railroad/semicolons/ebnf-adjacent-names-kept]
 
 入力（エスケープ表記）:
 `"railroad-ebnf-beta\nr=( ( \"group\" ) ) [ \"optional\" ] { \"repeat\" };"`。
@@ -632,6 +647,8 @@ EBNF には、この印のうち 2 つに別の表記があり、片方だけを
 [fixture: railroad/postfixes/ebnf-chain]
 
 [fixture: railroad/postfixes/ebnf-question]
+
+[fixture: railroad/postfixes/ebnf-double-question]
 
 [fixture: railroad/postfixes/ebnf-brackets]
 [fixture: railroad/postfixes/ebnf-brackets-over-marks]
@@ -775,7 +792,8 @@ C4 図は、呼出しの `(` の前の空白を拒否します。
 引数が 1 つの `sequence` と `choice` は、その引数を印字します。
 固定版の mermaid.js の文書の例にはそのような呼出しがないので、
 [規則 3](./printed-form.ja.md#3-綴り) は引数だけの形を与えます。
-括弧の横にコメントやディレクティブがある呼出しは残ります。
+括弧の内側、または名前と `(` の間に、
+コメントやディレクティブがある呼出しは残ります。
 末尾コンマは加えません。
 加えた形を mermaid.js が拒否するからです。
 
@@ -2221,8 +2239,9 @@ railroad-peg-beta
 先読み条件と適用先の隙間を保ちます。
 本文の開始記号は字下げできますが、内部と閉じ記号は元の列を保ちます。
 
-呼出しの中の hidden form は、行頭に書かれていれば行頭に置き、
-そうでなければ書かれた行に残します。
+呼出しの中の hidden form は、書かれたときに隣にあった引数のそばに残します。
+行末にあれば行末に残し、引数の前に書かれていれば、その引数の行の先頭に置きます。
+複数行の呼出しは、引数を 1 行に 1 つ印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) は、Prettier と同じく、
 行末のコメントと独立した行のコメントを区別して保ち、
 mermaid.js はそうした form からも何も読まないためです。
@@ -2235,6 +2254,8 @@ mermaid.js はそうした form からも何も読まないためです。
 通常の IR 呼出しの中では、図固有の隠れた形全体を一つの不透明な項目にします。
 その中の大域的なディレクティブも含め、内容と内部の列を書かれたまま保ち、
 周囲の文法を構造に沿って字下げします。
+
+[fixture: railroad/hidden-forms/ir-before-first-argument]
 
 [fixture: railroad/hidden-forms/ir-call-global-inside-native]
 

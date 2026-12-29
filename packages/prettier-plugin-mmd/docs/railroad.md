@@ -527,10 +527,14 @@ the pinned mermaid.js put parentheses around two or more terms only, so
 name, a string, a special sequence, a numeric value of ABNF, the `.` of PEG, a
 bracketed expression, or one of these with a mark; a term with a mark keeps the
 parentheses that another mark applies to, as in `(g+)*`. Parentheses around a
-sequence, a choice, or an exception stay, and so do those with a comment or a
-directive beside them. A rule also keeps its marks where leaving them out would
-change the terms that are read, as where the line rule would then ignore a `;`
-(see [Semicolons](#semicolons)).
+sequence, a choice, or an exception stay, unless an EBNF `?` turns them into
+brackets (see [Postfixes](#postfixes)), and so do parentheses with a comment or
+a directive between one of them and what they hold. The whitespace inside the
+parentheses goes with them. A rule keeps its line breaks, and still loses the
+marks, where taking a line break out would change what is read, as where the
+line rule would then ignore a `;` that starts a comment, and stays as written
+where leaving out a mark would change which `;` the line rule ignores (see
+[Semicolons](#semicolons)).
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -538,10 +542,21 @@ change the terms that are read, as where the line rule would then ignore a `;`
 
 [fixture: railroad/groups/peg-delimiters]
 
+[fixture: railroad/groups/ebnf-adjacent]
+
+[fixture: railroad/groups/abnf-adjacent]
+
+[fixture: railroad/groups/peg-adjacent]
+
+[fixture: railroad/groups/peg-name-of-header]
+
 [fixture: railroad/groups/ebnf-kept] [fixture:
 railroad/groups/ebnf-kept-under-mark] [fixture:
 railroad/groups/peg-predicate-kept] [fixture:
-railroad/semicolons/abnf-marks-kept-before-comment]
+railroad/semicolons/abnf-line-break-kept-before-comment] [fixture:
+railroad/semicolons/abnf-comment-of-marks] [fixture:
+railroad/semicolons/abnf-adjacent-strings] [fixture:
+railroad/semicolons/ebnf-adjacent-names-kept]
 
 Input (escaped):
 `"railroad-ebnf-beta\nr=( ( \"group\" ) ) [ \"optional\" ] { \"repeat\" };"`.
@@ -595,6 +610,8 @@ directive between it and its operand stays as written.
 [fixture: railroad/postfixes/ebnf-chain]
 
 [fixture: railroad/postfixes/ebnf-question]
+
+[fixture: railroad/postfixes/ebnf-double-question]
 
 [fixture: railroad/postfixes/ebnf-brackets] [fixture:
 railroad/postfixes/ebnf-brackets-over-marks] [fixture:
@@ -726,8 +743,9 @@ rejects a space before the `(` of a call in a C4 diagram (see
 `sequence` or a `choice` of one argument is printed as that argument: the
 examples in the documentation of the pinned mermaid.js write none, so
 [rule 3](./printed-form.md#3-a-spelling) gives the argument alone. A call with a
-comment or a directive beside its parentheses stays. Trailing commas are not
-added because mermaid.js rejects the changed form.
+comment or a directive inside its parentheses or between its name and its `(`
+stays. Trailing commas are not added because mermaid.js rejects the changed
+form.
 
 [fixture: railroad/calls/ir-all]
 
@@ -2120,15 +2138,18 @@ or print their trivia-stripped value field. Three fences can belong to one
 hidden form; a failed directive opener can remain a percent comment. Preserve
 these readings to avoid changing acceptance or moving opaque text.
 
-A hidden form inside a call starts a line where it was written to start one, and
-otherwise stays on the line it was written on:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps a comment that
-ends a line apart from one on a line of its own, as Prettier does, and
-mermaid.js reads nothing in such a form either.
+A hidden form inside a call stays beside the argument it was written with: one
+that ends a line stays at the end of that line, and one written before an
+argument starts the line of that argument, which a multiline call prints on a
+line of its own: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+keeps a comment that ends a line apart from one on a line of its own, as
+Prettier does, and mermaid.js reads nothing in such a form either.
 
 Inside ordinary IR calls, retain each native hidden form as one opaque item,
 including any global directive inside it. Its contents and interior columns
 remain as written while the surrounding grammar receives structural indentation.
+
+[fixture: railroad/hidden-forms/ir-before-first-argument]
 
 [fixture: railroad/hidden-forms/ir-call-global-inside-native]
 

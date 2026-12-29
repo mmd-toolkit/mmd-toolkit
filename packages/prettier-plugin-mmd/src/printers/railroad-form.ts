@@ -10,7 +10,7 @@ export interface RailroadEdit {
   readonly text: string
 }
 
-/** The characters beside which a removed delimiter leaves no space. */
+/** The characters beside which a mark that is left out leaves no space. */
 const separating = " \t\r\n([{|=,;)]}"
 
 /** The expressions that are one term, whatever stands around them. */
@@ -43,16 +43,17 @@ const operatorTypes: ReadonlySet<Node["type"]> = new Set([
  * form (docs/railroad.md, Groups, Postfixes, Ebnf sequences and Calls), by
  * the offset where each starts: a group around one term, the commas of an EBNF
  * sequence, the EBNF `x?` and `{x}`, and an IR `sequence` or `choice` of one
- * argument. A form with a comment, a directive or a hidden form beside a mark
- * that would go stays.
+ * argument. With `compact`, the whitespace between a mark that goes and what it
+ * holds goes with it; without it an edit changes marks alone and every line
+ * break stays. A form with a comment, a directive or a hidden form between a
+ * mark that would go and what it holds stays.
  */
 export function findRailroadEdits(
   source: Source,
+  compact: boolean,
 ): ReadonlyMap<number, RailroadEdit> {
   const found = new Map<number, RailroadEdit>()
-  const ebnf = source.root.tokens.some(
-    (token) => token.value === "railroad-ebnf-beta",
-  )
+  const ebnf = source.root.diagramType === "railroadEbnf"
   /** The groups that an EBNF `?` prints as its brackets. */
   const bracketed = new Set<Node>()
 
@@ -69,25 +70,22 @@ export function findRailroadEdits(
     )
   }
 
-  /** Put `text` in place of the stretch, with what already stands there. */
+  /** Put `text` in place of the stretch. */
   function replace(start: number, end: number, text: string): void {
     found.set(start, { end, text })
   }
 
-  /** Leave out a mark, keeping apart the two that it stood between. */
+  /** The `[` that an `x?` has put before what starts at `start`. */
+  function bracketsAt(start: number): string {
+    const text = found.get(start)?.text ?? ""
+    let count = 0
+    while (text[count] === "[") count++
+    return text.slice(0, count)
+  }
+
+  /** Leave out the mark, or the keyword of a call, from `start` to `end`. */
   function remove(start: number, end: number): void {
-    // A comment that would touch what stands before it keeps a space.
-    const beforeComment =
-      source.text.startsWith("(*", end) || source.text.startsWith("%%", end)
-    const apart =
-      !beforeComment &&
-      (start === 0 ||
-        end === source.text.length ||
-        separating.includes(source.text[start - 1]) ||
-        separating.includes(source.text[end]))
-    // The `[` that an `x?` puts before its operand stays.
-    const bracket = found.get(start)?.text.startsWith("[") === true
-    replace(start, end, bracket ? "[" : apart ? "" : " ")
+    replace(start, end, bracketsAt(start))
   }
 
   /** The text that stands for the stretch so far. */
@@ -136,8 +134,8 @@ export function findRailroadEdits(
           hasBareEdges(node, element) &&
           standsAlone(element, context)
         ) {
-          remove(node.range[0], element.range[0])
-          remove(element.range[1], node.range[1])
+          remove(node.range[0], compact ? element.range[0] : node.range[0] + 1)
+          remove(compact ? element.range[1] : node.range[1] - 1, node.range[1])
         }
         break
       }
@@ -171,10 +169,11 @@ export function findRailroadEdits(
   function printInBrackets(node: Node, element: RailroadExpression): void {
     const mark = node.range[1] - 1
     if (element.type === "RailroadGroupExpression") {
+      const [start, end] = element.range
       bracketed.add(element)
-      replace(element.range[0], element.range[0] + 1, "[")
-      replace(element.range[1] - 1, element.range[1], "]")
-      remove(element.range[1], mark + 1)
+      replace(start, start + 1, `${bracketsAt(start)}[`)
+      replace(end - 1, end, "]")
+      remove(compact ? end : mark, mark + 1)
       return
     }
     // The `[` stands before the first value or delimiter of the operand.
@@ -208,16 +207,7 @@ export function findRailroadEdits(
     const enclosed =
       parent.type === "RailroadExceptionExpression" &&
       parent.right.range[0] === start
-    let before = printedText(start, start + 1).slice(0, -1)
-    // The brace may be all that keeps two names apart, as in `a{b}`.
-    if (
-      before === "" &&
-      !grouped &&
-      !enclosed &&
-      start > 0 &&
-      !separating.includes(source.text[start - 1])
-    )
-      before = " "
+    const before = printedText(start, start + 1).slice(0, -1)
     replace(
       start,
       start + 1,
@@ -243,7 +233,8 @@ export function findRailroadEdits(
         !isBlank(comma.range[1], next.range[0])
       )
         continue
-      replace(previous.range[1], next.range[0], " ")
+      if (compact) replace(previous.range[1], next.range[0], " ")
+      else remove(comma.range[0], comma.range[1])
     }
   }
 
@@ -259,8 +250,14 @@ export function findRailroadEdits(
       !isBlank(argument.range[1], end - 1)
     )
       return
-    remove(start, argument.range[0])
-    remove(argument.range[1], end)
+    if (compact) {
+      remove(start, argument.range[0])
+      remove(argument.range[1], end)
+      return
+    }
+    remove(start, keywordEnd)
+    remove(opening, opening + 1)
+    remove(end - 1, end)
   }
 
   const { body } = source.root
@@ -272,19 +269,42 @@ export function findRailroadEdits(
   return found
 }
 
-/** The stretch of the source with the edits that start in it applied. */
+/**
+ * The source with the edits applied. Where a mark that is left out stood
+ * between two characters that would be read as one, a space keeps them apart.
+ */
 export function applyRailroadEdits(
   source: Source,
   edits: ReadonlyMap<number, RailroadEdit>,
-  start = 0,
-  end: number = source.text.length,
 ): string {
   let text = ""
-  let at = start
+  let at = 0
+  let leftOut = false
+
+  /** Add the next piece of the text. */
+  function add(piece: string): void {
+    if (piece === "") return
+    if (leftOut && needsSpace(text, piece)) text += " "
+    text += piece
+    leftOut = false
+  }
+
   for (const [from, edit] of [...edits].sort(([a], [b]) => a - b)) {
-    if (from < start || from >= end) continue
-    text += source.text.slice(at, from) + edit.text
+    add(source.text.slice(at, from))
+    if (edit.text === "") leftOut = true
+    else add(edit.text)
     at = edit.end
   }
-  return text + source.text.slice(at, end)
+  add(source.text.slice(at))
+  return text
+}
+
+/** Whether `next` would be read with what `text` ends in without a space. */
+function needsSpace(text: string, next: string): boolean {
+  const before = text.at(-1)
+  if (before === undefined) return false
+  // A comment that would touch what stands before it keeps a space.
+  if (next.startsWith("(*") || next.startsWith("%%"))
+    return !" \t\r\n".includes(before)
+  return !separating.includes(before) && !separating.includes(next[0])
 }

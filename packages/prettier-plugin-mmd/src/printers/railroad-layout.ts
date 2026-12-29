@@ -19,7 +19,11 @@ import { isSeparatedComment, readGap } from "./gap.ts"
 import { withWrittenSpellings } from "./spelling.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
-import { applyRailroadEdits, findRailroadEdits } from "./railroad-form.ts"
+import {
+  applyRailroadEdits,
+  findRailroadEdits,
+  type RailroadEdit,
+} from "./railroad-form.ts"
 import {
   findPrintedLineCuts,
   findSemicolonLines,
@@ -29,6 +33,7 @@ import {
   joiningChangesIgnoredSemicolon,
   lineEndOf,
   neededKeeps,
+  readsAsWritten,
   printedBodyReadsAsWritten,
   touchesStyleRuleStretch,
 } from "./kept-lines.ts"
@@ -42,7 +47,7 @@ import {
   protectSemicolonPrefixes,
   walk,
 } from "./layout.ts"
-import type { Source } from "./source.ts"
+import { createSource, type Source } from "./source.ts"
 import { indentationOf, printAsWritten, withLeading } from "./lines.ts"
 import { gapAfterMark } from "./tag-attributes.ts"
 import { collapsedRunsAtom } from "./text-runs.ts"
@@ -78,75 +83,104 @@ export const railroadValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 ])
 
 /**
- * The text with the forms of each rule that draw the same in their one form
+ * The text with the forms that draw the same in their one form
  * (docs/railroad.md, Groups, Postfixes, Ebnf sequences and Calls), before
- * anything reads its lines, or undefined where no rule changes.
+ * anything reads its lines, or undefined where none changes.
  */
 export function simplifyRailroadRules(source: Source): string | undefined {
   const { body } = source.root
   if (body.type !== "RailroadDiagram") return undefined
-  const edits = findRailroadEdits(source)
-  const changed = body.body.filter(
-    (statement) =>
-      statement.type === "RailroadRule" &&
-      [...edits.keys()].some(
-        (start) => statement.range[0] <= start && start < statement.range[1],
-      ),
+  const compact = findRailroadEdits(source, true)
+  if (compact.size === 0) return undefined
+  const compactOfRule = editsByStatement(body.body, compact)
+  const marksOfRule = editsByStatement(
+    body.body,
+    findRailroadEdits(source, false),
   )
+  const changed = [...compactOfRule.keys()]
+  const written = ignoredSemicolonFlags(source.text, source.root)
 
-  /** The text with every changed rule but those of `kept` in its one form. */
-  function textKeeping(kept: ReadonlySet<RailroadBodyItem>): string {
-    let from = 0
-    let text = ""
+  /**
+   * The text with the rules of `asWritten` unchanged, with the marks alone
+   * left out of those of `unbroken`, and with every other rule in its form.
+   */
+  function textKeeping(
+    asWritten: ReadonlySet<RailroadBodyItem>,
+    unbroken: ReadonlySet<RailroadBodyItem>,
+  ): string {
+    const edits = new Map<number, RailroadEdit>()
     for (const rule of changed) {
-      if (kept.has(rule)) continue
-      const [start, end] = rule.range
-      text +=
-        source.text.slice(from, start) +
-        applyRailroadEdits(source, edits, start, end)
-      from = end
+      if (asWritten.has(rule)) continue
+      const chosen = (unbroken.has(rule) ? marksOfRule : compactOfRule).get(
+        rule,
+      )
+      for (const [start, edit] of chosen ?? []) edits.set(start, edit)
     }
-    return text + source.text.slice(from)
+    return applyRailroadEdits(source, edits)
   }
 
-  // Removing a mark joins what it stood between, which can make the line rule
-  // ignore a `;` that starts an ABNF comment (docs/railroad.md, Semicolons).
-  const needed = neededKeeps(changed, (kept) =>
-    holdsTheSameTerms(source, textKeeping(kept)),
+  /** Whether the line rule ignores the same `;` of `text` as of the source. */
+  function ignoresTheSame(text: string): boolean {
+    let root: Root
+    try {
+      root = parse(text)
+    } catch (error) {
+      if (error instanceof Error && error.name === "ParseError") return false
+      throw error
+    }
+    const read = ignoredSemicolonFlags(text, root)
+    return (
+      read.length === written.length &&
+      read.every((flag, index) => flag === written[index])
+    )
+  }
+
+  // Leaving out a mark can put a space where the line rule reads none, which
+  // changes which `;` it ignores; such a rule stays as written. Taking a line
+  // break out can change what is read, which the text that keeps every line
+  // break shows (docs/railroad.md, Semicolons).
+  const asWritten = neededKeeps(changed, (kept) =>
+    ignoresTheSame(textKeeping(kept, new Set(changed))),
   )
-  return needed.size === changed.length ? undefined : textKeeping(needed)
+  if (asWritten.size === changed.length) return undefined
+  const marksAlone = textKeeping(asWritten, new Set(changed))
+  const marksAloneRead = createSource(marksAlone, parse(marksAlone))
+  return textKeeping(
+    asWritten,
+    neededKeeps(changed, (kept) =>
+      readsAsWritten(marksAloneRead, textKeeping(asWritten, kept)),
+    ),
+  )
 }
 
-/** The marks that a one form leaves out or adds. */
-const formMarks: ReadonlySet<string> = new Set("()[]{},?*;")
-
-/** Whether `text` parses to the same tokens other than `formMarks`. */
-function holdsTheSameTerms(source: Source, text: string): boolean {
-  let root: Root
-  try {
-    root = parse(text)
-  } catch (error) {
-    if (error instanceof Error && error.name === "ParseError") return false
-    throw error
-  }
-
-  /** The tokens of a tree without the marks, without their calls. */
-  function terms({ tokens }: Root): string[] {
-    return tokens
-      .filter(
-        ({ type, value }) =>
-          !formMarks.has(value) &&
-          !(type === "Keyword" && (value === "sequence" || value === "choice")),
-      )
-      .map(({ value }) => (value === "::=" ? "=" : value))
-  }
-
-  const written = terms(source.root)
-  const read = terms(root)
-  return (
-    written.length === read.length &&
-    written.every((value, index) => value === read[index])
+/** For each `;` of the text in turn, whether the line rule ignores it. */
+function ignoredSemicolonFlags(text: string, { tokens }: Root): boolean[] {
+  const ignored = new Set(
+    tokens
+      .filter(({ type }) => type === "IgnoredSemicolon")
+      .map(({ range }) => range[0]),
   )
+  const flags: boolean[] = []
+  for (let at = text.indexOf(";"); at >= 0; at = text.indexOf(";", at + 1))
+    flags.push(ignored.has(at))
+  return flags
+}
+
+/** The edits that start in each statement that has one, in source order. */
+function editsByStatement(
+  statements: readonly RailroadBodyItem[],
+  edits: ReadonlyMap<number, RailroadEdit>,
+): Map<RailroadBodyItem, [number, RailroadEdit][]> {
+  const sorted = [...edits].sort(([a], [b]) => a - b)
+  const found = new Map<RailroadBodyItem, [number, RailroadEdit][]>()
+  let index = 0
+  for (const statement of statements) {
+    const inside: [number, RailroadEdit][] = []
+    while (index < sorted.length && sorted[index][0] < statement.range[1])
+      inside.push(sorted[index++])
+    if (inside.length > 0) found.set(statement, inside)
+  }
+  return found
 }
 
 /**
