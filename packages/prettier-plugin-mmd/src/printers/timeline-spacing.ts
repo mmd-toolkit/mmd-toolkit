@@ -200,7 +200,7 @@ function readPrintedColons(
   {
     tabWidth,
     useTabs,
-  }: { readonly tabWidth: number; readonly useTabs: boolean },
+  }: { readonly tabWidth: number; readonly useTabs?: boolean | undefined },
 ): PrintedColon[] {
   const source = createSource(printed, parse(printed))
   const body = source.root.body
@@ -273,7 +273,10 @@ export function keepAlignedLines(
   source: Source,
   { edits, colons }: TimelineReading,
   unaligned: string | null,
-  options: { readonly tabWidth: number; readonly useTabs: boolean },
+  options: {
+    readonly tabWidth: number
+    readonly useTabs?: boolean | undefined
+  },
 ): TimelineSpacing {
   const printed =
     unaligned === null ? null : readPrintedColons(unaligned, options)
