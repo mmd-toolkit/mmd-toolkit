@@ -617,22 +617,20 @@ export function createFlatHiddenDiagramPrinter<
           },
           writtenGapBefore: (item) => {
             const statement = bodyStatements.get(item)
-            // A split form stays behind the text that it follows on its line.
-            if (
-              splitHidden.has(item) &&
-              source.text
-                .slice(lineStartOf(source, item.range[0]), item.range[0])
-                .trim() !== ""
-            )
+            if (statement === undefined) return false
+            if (layouts.writtenGapBefore?.(source, statement) === true)
               return true
-            return (
-              statement !== undefined &&
-              (layouts.writtenGapBefore?.(source, statement) === true ||
-                (rangeEnded &&
-                  statement === body[0] &&
-                  (layouts.prefixes?.(statement).length ?? 0) > 0))
-            )
+            if (!rangeEnded || statement !== body[0]) return false
+            // The lines of split forms are laid out as other lines are.
+            const prefix = layouts.prefixes?.(statement).at(-1)
+            return prefix !== undefined && !splitHidden.has(prefix)
           },
+          // A split form stays behind the text that it follows on its line.
+          joinsPreviousLine: (item) =>
+            splitHidden.has(item) &&
+            source.text
+              .slice(lineStartOf(source, item.range[0]), item.range[0])
+              .trim() !== "",
           inlineGapBefore,
           holdsStatements: (item) => nested.has(item),
           ...(isTopLevel && splitsHeaderLine

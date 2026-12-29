@@ -675,9 +675,10 @@ source-frame line is not a new top-level statement.
 [fixture: eventmodeling/gwt-clauses-and-items/header-completion-comment]
 [fixture: eventmodeling/gwt-clauses-and-items/header-directive-continuation]
 
-A clause that follows the directive of a continued GWT header keeps the
-whitespace before it as written, and a directive that follows its item on its
-line stays on that line: `given evt A %%{{tail}}%%` stays on one line.
+A clause or item after a `%%{…}%%` or a YAML block that ends the line before it
+stands at its own level, as after any line: after `gwt 01 %%{{x}}%%`, `given`
+stands one level in. A directive that follows its item on its line stays on that
+line: `given evt A %%{{tail}}%%` stays on one line.
 
 [fixture:
 eventmodeling/gwt-clauses-and-items/clause-after-header-directive-with-tail-directive]
@@ -989,10 +990,10 @@ and every version that counts draws both forms the same. The same function
 restores this difference.
 
 Where the written text ends the line of a `}` of a data block with whitespace
-other than a line feed, or has nothing before the next statement, and the
-printed text ends it with a line feed, the value gains that line feed. The
-renderer reads the body no further than the `}`, and every version that counts
-draws both forms the same. The same function restores this difference.
+other than a line feed, and the printed text has a line feed right after the
+`}`, the value gains that line feed. The renderer reads the body no further than
+the `}`, and every version that counts draws both forms the same. The same
+function restores this difference.
 
 [fixture: eventmodeling/data-boundaries/block-closer-space-dropped] [fixture:
 eventmodeling/data-boundaries/same-line-block-successor] [fixture:
@@ -1504,23 +1505,29 @@ without that space (see
 A fallback percent comment stays a comment.
 
 In a `gwt` statement, a hidden form that ends its line stays behind the text
-that it follows, and the clauses and items go on lines of their own, as
-[Gwt clauses and items](#gwt-clauses-and-items) says. Comments, directives, and
-other such forms may follow that form. A hidden form that a statement follows on
-its line keeps that line whole.
+that it follows, with one space before it, and the clauses and items go on lines
+of their own, as [Gwt clauses and items](#gwt-clauses-and-items) says. That
+holds also where the form ends the line of `gwt 01` or of a clause keyword.
+Comments, directives, and other such forms may follow that form. A hidden form
+that a statement follows on its line keeps that line whole.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves the form
 behind its text, as Prettier keeps a comment that is written after a statement
-on that line.
+on that line, one space after it.
 
 [fixture: eventmodeling/hidden-forms/gwt-form-before-text-keeps-line] [fixture:
 eventmodeling/hidden-forms/gwt-form-before-comment-split] [fixture:
-eventmodeling/hidden-forms/gwt-two-forms-split]
+eventmodeling/hidden-forms/gwt-two-forms-split] [fixture:
+eventmodeling/hidden-forms/gwt-form-before-directive-split] [fixture:
+eventmodeling/hidden-forms/gwt-form-padding-before-made-one-space] [fixture:
+eventmodeling/hidden-forms/gwt-yaml-padding-before-made-one-space] [fixture:
+eventmodeling/hidden-forms/gwt-form-after-opening-split]
 
 A line break after a `%%{{x}}%%` inside a statement is one space, as after any
 directive (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
-before a `title` it stays (see [Frame components](#frame-components)). A YAML
-block ends its line.
+before a `title` it stays (see [Frame components](#frame-components)), and after
+one that ends the line of `gwt 01` or of a clause keyword the clause or item
+takes a line of its own, as said above. A YAML block ends its line.
 
 [fixture: eventmodeling/hidden-forms/native-directive-line-break-joined]
 [fixture:
@@ -2221,8 +2228,9 @@ rule keeps as written does not move:
 - a line inside a value or a hidden form, whose contents stay as said below;
 - the line after a hidden form, whose line break and indentation stay (see
   [Hidden forms](#hidden-forms)), but for a line that starts a GWT clause or
-  item, which moves to the decided GWT layout, and a line that a `%%{{x}}%%`
-  inside a statement ends, which is joined with one space;
+  item, which moves to the decided GWT layout, also after a directive, and any
+  other line that a `%%{{x}}%%` inside a statement ends, which is joined with
+  one space;
 - a line inside a directive over several lines (see
   [Global directives](#global-directives));
 - the lines of a statement with a directive that is not closed and takes the

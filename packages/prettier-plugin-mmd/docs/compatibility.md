@@ -26812,7 +26812,8 @@ specification or recorded Mermaid reading. Other payload characters, quotes,
 braces, blank lines, trailing whitespace and apparent following statements of
 such a body remain as written. Tags can still format. Block-data consumes an
 immediately following LF; other whitespace after its `}` is lookahead, and the
-printed text ends the line there (see
+printed text ends the line there where a statement that is no common one, or the
+end of the text, follows (see
 [Data boundaries](./eventmodeling.md#data-boundaries)). Reindenting a block
 closer is rejected (see [Data blocks](./eventmodeling.md#data-blocks)). Native
 data is read directly from source rather than evaluated as embedded

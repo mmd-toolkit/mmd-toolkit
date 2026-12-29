@@ -26974,6 +26974,7 @@ eventmodeling の[規則](./eventmodeling.ja.md)は、行内データと、
 見かけの後続文は保ちます。
 tag は引き続き整形できます。
 ブロックデータは直後の LF を消費し、`}` の後ろのそれ以外の空白は先読みで、
+後ろに共通文でない文かテキストの終わりが続くとき、
 印字したテキストはそこで行を終えます（詳しくは
 [Data boundaries](./eventmodeling.ja.md#data-boundaries)）。
 ブロックの閉じの字下げは拒否されます。

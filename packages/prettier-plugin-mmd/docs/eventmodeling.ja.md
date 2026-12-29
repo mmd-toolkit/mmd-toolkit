@@ -723,8 +723,9 @@ Prettier が文の部分の間のコメント行をその行に残すので、
 [fixture: eventmodeling/gwt-clauses-and-items/header-completion-comment]
 [fixture: eventmodeling/gwt-clauses-and-items/header-directive-continuation]
 
-続いた GWT の見出しのディレクティブの後にある節は、
-その前の空白を書かれたままにします。
+前の行を終える `%%{…}%%` か YAML のブロックの後の節と項目は、
+どの行の後とも同じく、自分の段に置きます。
+`gwt 01 %%{{x}}%%` の後の `given` は、1 段深くします。
 同じ行で項目の後ろにあるディレクティブは、その行に残ります。
 `given evt A %%{{tail}}%%` は 1 行のままです。
 
@@ -1067,9 +1068,8 @@ data ブロックの閉じる `}` に接するディレクティブは、
 対象にするどの版も両方の形を同じに描きます。
 この違いも、同じ関数が戻します。
 
-書かれたテキストが data ブロックの `}` の行を、LF でない空白文字で終えるか、
-何も置かずに次の文を続け、印字したテキストが LF で終えるときは、
-値にその LF が加わります。
+書かれたテキストが data ブロックの `}` の行を、LF でない空白文字で終え、
+印字したテキストでは `}` のすぐ後が LF になるときは、値にその LF が加わります。
 描画処理は本体を `}` より先まで読まず、対象にするどの版も両方を同じに描きます。
 この違いも同じ関数が戻します。
 
@@ -1589,18 +1589,24 @@ Prettier も、ブロックコメントの 2 行目以降を、
 を参照してください。
 代替の扱いのパーセントコメントはコメントのままです。
 
-`gwt` 文では、行の末尾の隠れた形は、直前のテキストの後ろに残し、
+`gwt` 文では、行の末尾の隠れた形は、
+直前のテキストの後ろに空白 1 つを置いて残し、
 節と項目はそれぞれの行に置きます（詳しくは
 [Gwt clauses and items](#gwt-clauses-and-items) を参照）。
+形が `gwt 01` の行や節キーワードの行を終えるときも同じです。
 その形の後ろに、コメント、ディレクティブ、
 ほかの同じような形があってもかまいません。
 後ろに文が続く隠れた形は、その行を丸ごと保ちます。
 形の位置は、[規則 1](./printed-form.ja.md#1-記号の横の空白) が決めます。
-Prettier も、文の後に書かれたコメントをその行に残します。
+Prettier も、文の後に書かれたコメントを、空白 1 つを置いてその行に残します。
 
 [fixture: eventmodeling/hidden-forms/gwt-form-before-text-keeps-line]
 [fixture: eventmodeling/hidden-forms/gwt-form-before-comment-split]
 [fixture: eventmodeling/hidden-forms/gwt-two-forms-split]
+[fixture: eventmodeling/hidden-forms/gwt-form-before-directive-split]
+[fixture: eventmodeling/hidden-forms/gwt-form-padding-before-made-one-space]
+[fixture: eventmodeling/hidden-forms/gwt-yaml-padding-before-made-one-space]
+[fixture: eventmodeling/hidden-forms/gwt-form-after-opening-split]
 
 文の途中の `%%{{x}}%%` の後の改行は、どのディレクティブの後とも同じく、
 空白 1 つにします（詳しくは
@@ -1608,6 +1614,8 @@ Prettier も、文の後に書かれたコメントをその行に残します�
 を参照）。
 `title` の前では残します（詳しくは [Frame components](#frame-components)
 を参照）。
+`gwt 01` の行や節キーワードの行を終えるディレクティブの後では、
+上で述べたとおり、節か項目がそれぞれの行に立ちます。
 YAML のブロックは、その行を終えます。
 
 [fixture: eventmodeling/hidden-forms/native-directive-line-break-joined]
@@ -2328,8 +2336,9 @@ mermaid.js は上の文の一部として読みます。
   中身は下のとおり保ちます。
 - 隠れた形の後の行です。
   改行と字下げは書かれたまま残します（[Hidden forms](#hidden-forms)を参照）。
-  ただし、GWT の節か項目を始める行は、決まった GWT の配置に動き、
-  文の途中の `%%{{x}}%%` が終える行は、空白 1 つでつなぎます。
+  ただし、GWT の節か項目を始める行は、ディレクティブの後でも、
+  決まった GWT の配置に動きます。
+  文の途中の `%%{{x}}%%` が終えるほかの行は、空白 1 つでつなぎます。
 - 複数行のディレクティブの中の行です。
   詳しくは [Global directives](#global-directives) を参照してください。
 - 閉じておらず、引数の後の改行を取り込むディレクティブを持つ文の行と、
