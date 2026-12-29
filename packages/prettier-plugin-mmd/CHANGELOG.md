@@ -2159,6 +2159,10 @@
   nothing after it, so a diagram that drew there stopped drawing once formatted.
   Now one whitespace character stays, the first one as written.
 
+  > **NOTE:**\
+  > Overturned in the next release: the character is printed as a space, whatever
+  > whitespace is written there.
+
 - [#100](https://github.com/mmd-toolkit/mmd-toolkit/pull/100) [`d327597`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d327597deb31d73b60dd60e90cf7ea997dcf6a8c) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a `sequenceDiagram` whose `title` or `end` has a `;` that the line rule
   ignores after it: `accDescr {style:#x} title x;` followed by two spaces and
   `A->>B: style:#x;; end;` were printed with the `;` and, formatted again, without
