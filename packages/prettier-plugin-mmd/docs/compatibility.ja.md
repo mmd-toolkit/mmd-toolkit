@@ -10303,9 +10303,13 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 [fixture: flowchart/accessibility-lines/swimlane-description-runs-collapsed]
 [fixture: packet/label-content/label-padding]
 [fixture: packet/label-content/label-tabs-collapsed]
-[fixture: packet/label-content/range-label-runs-kept]
-[fixture: packet/label-content/count-label-runs-kept]
-[fixture: packet/label-content/count-one-label-runs-kept]
+[fixture: packet/label-content/range-label-runs-collapsed]
+[fixture: packet/label-content/range-label-tabs-collapsed]
+[fixture: packet/label-content/count-label-runs-collapsed]
+[fixture: packet/label-content/count-one-label-runs-collapsed]
+[fixture: packet/label-content/count-label-tabs-collapsed]
+[fixture: packet/label-content/count-one-label-tabs-collapsed]
+[fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-collapsed]
 [fixture: packet/label-content/equal-range-label-runs]
 [fixture: packet/label-content/equal-range-label-runs-white-space-kept]
 [fixture: packet/label-content/equal-range-label-runs-directive-kept]
@@ -10324,20 +10328,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
 次のものは、書かれたまま残します。
 
-- 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
-  両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、
-  architecture 図の矢印のラベル、Venn 図の `text` 文の引用符つきの id、
+- architecture 図の矢印のラベル、Venn 図の `text` 文の引用符つきの id、
   クラス名の `:` の後の注釈の行のうち、
   mermaid.js がテキストを描かないもの（`A : <<inter   face>>` は `<>`
   と描きます）。
 
-  [fixture: packet/label-content/range-label-runs-kept]
-  [fixture: packet/label-content/range-label-tabs-kept]
-  [fixture: packet/label-content/count-label-runs-kept]
-  [fixture: packet/label-content/count-one-label-runs-kept]
-  [fixture: packet/label-content/count-label-tabs-kept]
-  [fixture: packet/label-content/count-one-label-tabs-kept]
-  [fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
   [fixture: architecture/arrow-labels/edge-label-runs-kept]
   [fixture: architecture/arrow-labels/edge-label-tabs-kept]
   [fixture: venn/labels/text-label-runs-kept]

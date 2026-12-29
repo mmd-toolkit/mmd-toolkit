@@ -10176,10 +10176,14 @@ c4/argument-forms/text-places-element-runs-collapsed] [fixture:
 flowchart/accessibility-lines/swimlane-description-runs-collapsed] [fixture:
 packet/label-content/label-padding] [fixture:
 packet/label-content/label-tabs-collapsed] [fixture:
-packet/label-content/range-label-runs-kept] [fixture:
-packet/label-content/count-label-runs-kept] [fixture:
-packet/label-content/count-one-label-runs-kept] [fixture:
-packet/label-content/equal-range-label-runs] [fixture:
+packet/label-content/range-label-runs-collapsed] [fixture:
+packet/label-content/range-label-tabs-collapsed] [fixture:
+packet/label-content/count-label-runs-collapsed] [fixture:
+packet/label-content/count-one-label-runs-collapsed] [fixture:
+packet/label-content/count-label-tabs-collapsed] [fixture:
+packet/label-content/count-one-label-tabs-collapsed] [fixture:
+packet/label-content/equal-range-yaml-between-ends-label-runs-collapsed]
+[fixture: packet/label-content/equal-range-label-runs] [fixture:
 packet/label-content/equal-range-label-runs-white-space-kept] [fixture:
 packet/label-content/equal-range-label-runs-directive-kept] [fixture:
 venn/labels/union-label-runs-collapsed] [fixture:
@@ -10196,21 +10200,12 @@ wardley/flows/flow-ports-and-label] [fixture: sankey/values/runs-collapsed]
 
 These stay as written:
 
-- The labels of packet fields written with a range whose two ends differ or with
-  a count, or with a range whose two ends are the same and that has something
-  other than whitespace and the `-` between them, the labels of the arrows of an
-  architecture diagram, the ids in quotes of the `text` statements of a Venn
-  diagram, and the annotation lines after the `:` of a class name that
-  mermaid.js draws without their text (`A : <<inter   face>>` is drawn as `<>`).
+- The labels of the arrows of an architecture diagram, the ids in quotes of the
+  `text` statements of a Venn diagram, and the annotation lines after the `:` of
+  a class name that mermaid.js draws without their text (`A : <<inter   face>>`
+  is drawn as `<>`).
 
-  [fixture: packet/label-content/range-label-runs-kept] [fixture:
-  packet/label-content/range-label-tabs-kept] [fixture:
-  packet/label-content/count-label-runs-kept] [fixture:
-  packet/label-content/count-one-label-runs-kept] [fixture:
-  packet/label-content/count-label-tabs-kept] [fixture:
-  packet/label-content/count-one-label-tabs-kept] [fixture:
-  packet/label-content/equal-range-yaml-between-ends-label-runs-kept] [fixture:
-  architecture/arrow-labels/edge-label-runs-kept] [fixture:
+  [fixture: architecture/arrow-labels/edge-label-runs-kept] [fixture:
   architecture/arrow-labels/edge-label-tabs-kept] [fixture:
   venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]
   [fixture: venn/labels/implicit-text-label-runs-kept] [fixture:

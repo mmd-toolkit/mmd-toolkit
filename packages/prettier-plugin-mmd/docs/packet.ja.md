@@ -135,6 +135,10 @@ mermaid.js は両方を同じに読み、文書の例は位置だけを 7 回使
 両端の間に空白と `-` 以外がある範囲は、位置だけでは印字しません。
 そこの隠れた YAML ブロックは書かれたまま残し、ディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それをブロックコメントとして読みます。
+Prettier はブロックコメントを書かれた隙間に残すので、
+位置と `-` の間には何も足しません。
 位置だけで印字する範囲のラベルは、
 位置 1 つで書いたフィールドのラベルとして印字します（Label content を参照）。
 2 回目の整形は位置だけの形として読むので、こうすると何も変えません。
@@ -279,7 +283,9 @@ packet
 [トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
 と同じです。
 `0:  %%{wrap}%%  "A"` は `0: %%{wrap}%% "A"` と印字します。
-隠れた形がある隙間は境界を保ちます。
+コロンの直後の隠れたディレクティブは、前の空白も取ります。
+`0:%%{!owner}%% "A"` は `0: %%{!owner}%% "A"` と印字します。
+それ以外の所の隠れた形は、隙間の境界を保ちます。
 `0%%{!before}%% :%%{!after}%% "Gap"` は、
 対象にする版の mermaid.js のうちいくつかは `0%%{!before}%%:%%{!after}%% "Gap"`
 を拒否するので、`:` の前の空白を残します。
@@ -292,6 +298,7 @@ packet
 [fixture: packet/block-colons/lined-up-colons]
 
 [fixture: packet/block-colons/colon-hidden]
+[fixture: packet/block-colons/colon-hidden-directive-touching]
 
 [fixture: packet/block-colons/colon-global-after]
 
@@ -349,30 +356,23 @@ packet
 
 ラベルの余白、エスケープ、HTML、実体参照、隠れた形に見える文字列を、
 内部の共通注釈類を含む範囲全体として保ちます。
-位置を 1 つだけ書いたフィールドのラベルでは、
-空白とタブの連なりを空白 1 つにして印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+フィールドのラベルの中の空白とタブの連なりは、位置 1 つ、範囲、
+個数のどれで書いたフィールドでも、空白 1 つにして印字します。
+詳しくは、
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 
 [fixture: packet/label-content/label-padding]
 [fixture: packet/label-content/label-tabs-collapsed]
-
-両端が違う範囲か個数で書いたフィールドのラベルでは、
-空白とタブの連なりを書かれたまま残します。
-両端が同じ範囲は位置 1 つで印字し、
-そのラベルも位置 1 つのラベルとして印字します。
-ただし、両端の間に空白と `-` 以外があるときは、その範囲を位置だけでは印字せず、
-ラベルは書かれたまま残します（[Block forms and order](#block-forms-and-order)
-を参照）。
-
-[fixture: packet/label-content/range-label-runs-kept]
-[fixture: packet/label-content/range-label-tabs-kept]
-[fixture: packet/label-content/count-label-runs-kept]
-[fixture: packet/label-content/count-one-label-runs-kept]
-[fixture: packet/label-content/count-label-tabs-kept]
-[fixture: packet/label-content/count-one-label-tabs-kept]
+[fixture: packet/label-content/range-label-runs-collapsed]
+[fixture: packet/label-content/range-label-tabs-collapsed]
+[fixture: packet/label-content/count-label-runs-collapsed]
+[fixture: packet/label-content/count-one-label-runs-collapsed]
+[fixture: packet/label-content/count-label-tabs-collapsed]
+[fixture: packet/label-content/count-one-label-tabs-collapsed]
 [fixture: packet/label-content/equal-range-label-runs]
-[fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
-[fixture: packet/label-content/range-directive-label-runs-kept]
+[fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-collapsed]
+[fixture: packet/label-content/range-directive-label-runs-collapsed]
 
 ラベルの実体参照のテキストを復号すると、SVG が変わります。
 HTML の実体参照のテキストを復号すると、図が変わります。
@@ -1015,7 +1015,7 @@ opaque count
 
 ```mmd
 packet
-  0%%{!d}%% -%%{!e}%% 1%%{!c}%% :%%{!l}%% "Dgaps"
+  0%%{!d}%% -%%{!e}%% 1%%{!c}%% : %%{!l}%% "Dgaps"
 ```
 
 ### Retained prefix

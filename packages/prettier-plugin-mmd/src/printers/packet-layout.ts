@@ -14,7 +14,10 @@ import {
   protectSemicolonPrefixes,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { findStructuralToken } from "./source.ts"
+import {
+  findStructuralToken,
+  findStructuralTokenEndingBefore,
+} from "./source.ts"
 
 /** Written leaves retain quotes, digits and hidden source (docs/packet.md). */
 export const packetValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -100,7 +103,7 @@ export function layoutPacketStatement(
         `prettier-plugin-mmd: unknown packet item ${JSON.stringify(statement satisfies never)}`,
       )
   }
-  return protectHiddenGaps(
+  const protectedLayout = protectHiddenGaps(
     source,
     {
       ...layout,
@@ -108,4 +111,15 @@ export function layoutPacketStatement(
     },
     hidden,
   )
+  // A hidden directive after the `:` takes the space that a directive takes
+  // there (docs/packet.md, Block colons).
+  const afterColon = hidden.filter(
+    (item) =>
+      source.text.startsWith("%%{", item.range[0]) &&
+      findStructuralTokenEndingBefore(source, item.range[0])?.value === ":",
+  )
+  if (afterColon.length === 0) return protectedLayout
+  const rules = new Map(protectedLayout.rules)
+  for (const item of afterColon) rules.set(item.range[0], "space")
+  return { ...protectedLayout, rules }
 }
