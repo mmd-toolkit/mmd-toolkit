@@ -19289,6 +19289,8 @@ sequence/statements-one-per-line/ignored-semicolon-before-a-tag-name-kept]
 [fixture:
 sequence/statements-one-per-line/ignored-semicolon-in-a-diagram-name-kept]
 [fixture:
+gantt/statements-one-per-line/ignored-semicolon-in-a-diagram-name-across-a-directive-kept]
+[fixture:
 sequence/statements-one-per-line/ignored-semicolon-after-an-equals-sign-left-out]
 [fixture:
 journey/statements-one-per-line/ignored-semicolon-left-out-after-a-directive-that-holds-an-opening]
