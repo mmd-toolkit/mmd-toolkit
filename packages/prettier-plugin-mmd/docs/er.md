@@ -3071,6 +3071,20 @@ accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
 
+The directives before a `}` or an `end` that starts a line are printed on the
+lines before it, so they are not on the line of a statement that follows the
+closing: the statement takes a line of its own at the first column.
+
+[fixture: accessibility-statements/direction-text-after-directive-before-end]
+[fixture: accessibility-statements/direction-text-after-directive-before-brace]
+[fixture:
+accessibility-statements/direction-text-after-directive-before-two-ends]
+[fixture:
+accessibility-statements/direction-text-after-directive-with-semicolon-before-end]
+[fixture:
+accessibility-statements/direction-text-of-accdescr-after-directive-before-end]
+[fixture: accessibility-statements/direction-text-after-directive-after-end]
+
 Input
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):
 

@@ -2134,6 +2134,12 @@ accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
 
+The directives before a `}` or an `end` that starts a line are printed on the
+lines before it, so they are not on the line of a statement that follows the
+closing: the statement takes a line of its own at the first column.
+
+[fixture: accessibility-statements/direction-text-after-directive-before-brace]
+
 Input
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
 

@@ -3028,6 +3028,18 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
 
+行頭の `}` や `end` より前のディレクティブは、
+その閉じる行より前の行に印字します。
+そのため、閉じる語の後に続く文の行にはディレクティブがないものとして扱い、
+その文は 1 列目の行に置きます。
+
+[fixture: accessibility-statements/direction-text-after-directive-before-end]
+[fixture: accessibility-statements/direction-text-after-directive-before-brace]
+[fixture: accessibility-statements/direction-text-after-directive-before-two-ends]
+[fixture: accessibility-statements/direction-text-after-directive-with-semicolon-before-end]
+[fixture: accessibility-statements/direction-text-of-accdescr-after-directive-before-end]
+[fixture: accessibility-statements/direction-text-after-directive-after-end]
+
 入力
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):
 

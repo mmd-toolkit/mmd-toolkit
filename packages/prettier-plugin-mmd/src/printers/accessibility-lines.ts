@@ -4,8 +4,10 @@ import { spansLinesThatCannotJoin, toAsciiLowerCase } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findStructuralToken,
+  findTokenStartingAt,
   findTriviaBetween,
   isWhitespace,
+  skipBlanksAndDirectives,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -233,15 +235,27 @@ function isLineEnd(character: string): boolean {
  * text ends on, holds a `;` or a `%%`. Such a statement cannot be moved to a
  * line of its own: a `;` is read by the whole line, and a directive is kept on
  * the line of the statement, where mermaid.js removes it and leaves the
- * statement after an indentation.
+ * statement after an indentation. The directives before a `}` or an `end` that
+ * starts the line are not on that line: they are printed before the closing.
  */
 export function sharesLinesWithSemicolonOrPercents(
   source: Source,
   statement: { readonly range: Range },
 ): boolean {
   const lineEnd = source.text.indexOf("\n", statement.range[1])
+  let start = lineStartOf(source, statement.range[0])
+  const first = findTokenStartingAt(
+    source,
+    skipBlanksAndDirectives(source, start),
+  )
+  if (
+    first !== undefined &&
+    first.range[0] < statement.range[0] &&
+    (first.value === "}" || first.value === "end")
+  )
+    start = first.range[0]
   const lines = source.text.slice(
-    lineStartOf(source, statement.range[0]),
+    start,
     lineEnd < 0 ? source.text.length : lineEnd,
   )
   return lines.includes(";") || lines.includes("%%")
