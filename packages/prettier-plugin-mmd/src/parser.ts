@@ -72,20 +72,6 @@ export interface FormattedDocument {
 export type MermaidAst = FormattedDocument | Node
 
 /**
- * Thrown when a document embedded in another language (a code block in
- * Markdown) would be printed as written (`DiagramTextRules.printsAsWritten`).
- *
- * An embedded document cannot be printed as written: Prettier strips trailing
- * line breaks from the result of every embed. Throwing is the only way to
- * decline an embed; Prettier then prints the code block as it does without
- * this plugin. Parse errors reach the same outcome the same way. As with
- * parse errors, Prettier rethrows it when `PRETTIER_DEBUG` is set.
- */
-export class NotFormattedError extends Error {
-  public override name = "NotFormattedError"
-}
-
-/**
  * Parses Mermaid text and prepares the layouts for its diagram type.
  *
  * A `ParseError` is rethrown with its position in the shape Prettier uses
@@ -311,26 +297,6 @@ function parseText(
 }
 
 /**
- * Parses for Prettier, and declines an embedded document that would be
- * printed as written. See {@link NotFormattedError}.
- */
-function parseForHost(
-  text: string,
-  options: ParserOptions<MermaidAst>,
-): FormattedDocument {
-  const document = parseDocument(text, options)
-  if (
-    document.textRules?.printsAsWritten &&
-    options.parentParser !== undefined
-  ) {
-    throw new NotFormattedError(
-      "prettier-plugin-mmd: this diagram type is not formatted",
-    )
-  }
-  return document
-}
-
-/**
  * Checks by name rather than with `instanceof`, so that the check also holds
  * when two copies of the parser are installed.
  */
@@ -383,7 +349,7 @@ function findPosition(text: string, offset: number): Position {
 }
 
 export const mermaidParser: Parser<MermaidAst> = {
-  parse: parseForHost,
+  parse: parseDocument,
   astFormat: "mermaid",
   locStart: (node) => node.range[0],
   locEnd: (node) => node.range[1],
