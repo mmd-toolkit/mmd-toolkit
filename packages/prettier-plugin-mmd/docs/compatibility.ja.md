@@ -19340,7 +19340,7 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、
 規則がどの `;` を無視するかです。
 そのため 2 つの行はつながず、残る `;` のある行のテキストが別の行に移るのは、
-下で述べるとおり、ヘッダーの語の下と説明ブロックの後ろだけです。
+下で述べるとおり、ヘッダーの語の下と、説明ブロックの所で行を分けるときだけです。
 規則はほかの空白を読まないので、残りは通常の規則で印字します。
 行に `;` が 2 つあるときも、
 規則が無視する `;` の後ろにテキストがあるときも同じです。
@@ -19393,6 +19393,19 @@ eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 mermaid.js は行を読む前にその `;` を取り除くので、読むものは何も失われません。
 user journey 図の `accDescr { style:#x } A;B: 5` はタスク `AB` で、
 `accDescr: style:#x` と `AB: 5` に印字します。
+mermaid.js が新しい行を 1 行のときと同じに読む所でだけ除きます。
+次の所では除きません。
+2 つの `%`、または `%` と `{` が隣り合う所です。
+`title a %;%{wrap}%% b` の行は、`;` を除くとディレクティブを持つからです。
+`;` が `<` と単語の文字の間か、`=` と `"` の間にある所です。
+`<a href=;"x">` は、`;` を除くと引用された値を持ち、
+mermaid.js はそれを `'` で書き換えます。
+除くと、mermaid.js がテキストを C4 図と読む名前ができる所です。
+タイトル `C4Con;tainer` がそうです。
+`}%%` で閉じない `%%{` が `;` より前か同じ行にある所です。
+`title A%%{foo arg};%%B` の `;` は、そのディレクティブを終わらせています。
+規則が読んでいる `;` を無視するようになる所です。
+`sty;le` は、`;` を除くと `style` になるからです。
 
 [fixture:
 journey/statements-one-per-line/ignored-semicolon-in-task-name-left-out]
@@ -19400,8 +19413,44 @@ journey/statements-one-per-line/ignored-semicolon-in-task-name-left-out]
 c4/statements-one-per-line/description-null-adjacency-with-a-semicolon]
 [fixture: c4/line-rule-and-semicolons/semicolon-split] [fixture:
 timeline/statements-one-per-line/two-description-blocks-ignored-semicolon-left-out]
+[fixture:
+gantt/statements-one-per-line/ignored-semicolon-between-percents-kept] [fixture:
+sequence/statements-one-per-line/ignored-semicolon-in-a-style-word-kept]
+[fixture:
+gantt/statements-one-per-line/ignored-semicolon-before-a-brace-kept] [fixture:
+gantt/statements-one-per-line/ignored-semicolon-in-a-directive-opening-kept]
+[fixture:
+gantt/statements-one-per-line/ignored-semicolon-after-an-unclosed-directive-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-before-an-attribute-value-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-before-a-tag-name-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-in-a-diagram-name-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-after-an-equals-sign-left-out]
+[fixture:
+journey/statements-one-per-line/ignored-semicolon-left-out-after-a-directive-that-holds-an-opening]
+[fixture:
+gantt/statements-one-per-line/ignored-semicolon-left-out-after-a-directive-over-lines]
+[fixture:
+gantt/statements-one-per-line/ignored-semicolon-left-out-after-blocks-that-hold-one]
 
-次の 5 つの場合、文は行に残ります。
+`;` を除かなくてよいときは、そのような行のすべての文を、ブロックより前の文も、
+自分の行に印字します。
+除かなければならないときは、ブロックの後ろに続くものを自分の行に移し、
+ブロックより前の文は行にまとめたままにします。
+ER 図の `A["x;"] B accDescr {style:#x} C["y;"]` は、
+`A["x;"] B accDescr: style:#x` と `C["y"]` に印字します。
+
+[fixture:
+er/statements-one-per-line/statements-before-a-block-stay-with-a-semicolon-left-out]
+
+新しい行が 1 行のときと同じに読まれない、または同じに描かれない所では、
+文は行に残ります。
+`;` を除く必要があるのに、
+行のどの説明ブロックも `:` の形に印字しない所でも同じです。
+次の行がそうです。
 
 - 改行すると、規則が読んでいる `;` を無視するようになる場合。
   `accDescr { style:#x; } A;B: 5` がそうで、
@@ -19418,6 +19467,12 @@ timeline/statements-one-per-line/two-description-blocks-ignored-semicolon-left-o
   `accDescr {d;}"a├── b"` がそうです。
   詳しくは [Statements one per line](./treeview.ja.md#statements-one-per-line)
   を参照してください。
+- 規則が無視する `;` が、別の `;` の後ろにあり、
+  タイトルもアクセシビリティのテキストも終わらせない場合。
+  user journey 図の `accDescr {d} style:#x;;: 5` がそうです。
+- 行が、向きを持つ timeline 図のヘッダーの行である場合。
+  `timeline LR accDescr {d;} P : E` がそうで、2 行にすると、
+  対象にする版の一部で図が変わります。
 
 [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 gantt/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
@@ -19430,6 +19485,9 @@ requirement/direction/percent-value-before-one-tried-first-on-a-semicolon-line-k
 [fixture: er/statements-one-per-line/attributes-after-a-description-block-comment-semicolon-kept]
 [fixture:
 treeview/statements-one-per-line/box-character-after-description-block-semicolon-kept]
+[fixture: journey/statements-one-per-line/ignored-semicolon-twice-kept]
+[fixture:
+timeline/statements-one-per-line/header-line-description-block-semicolon-kept]
 
 ヘッダーの語には規則が読むものがないため、ヘッダーの行は例外です。
 architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、radar、
@@ -22576,7 +22634,7 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
   [fixture: gantt/click-statements/call-name-kept-arguments-spaced]
 
 - `;` を含む行。
-  説明ブロックの後ろに続くものを除いて、その行の文を行に残します。
+  説明ブロックの所で分ける場合を除いて、その行の文を行に残します。
   詳しくは [`;` を含む行](#-を含む行)を参照してください。
 
   [fixture: gantt/statements-one-per-line/ignored-semicolon-line-kept]
@@ -22657,7 +22715,7 @@ mermaid.js は、journey の一部の値の空白を持ち、一部の行を、
 
 - `;` を含む行。
   文を別の行に移すと、対象にするどの版でも拒否されるため、
-  説明ブロックの後ろに続くものを除いて、
+  説明ブロックの所で分ける場合を除いて、
   その行の文を行に残します（[`;` を含む行](#-を含む行)を参照）。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
@@ -22755,7 +22813,7 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 
 - `;` を含む行。
   文を別の行に移すと、対象にする版の一部で図が変わるため、
-  説明ブロックの後ろに続くものを除いて、
+  説明ブロックの所で分ける場合を除いて、
   その行の文を行に残します（[`;` を含む行](#-を含む行)を参照）。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
@@ -22883,7 +22941,7 @@ event の先頭のディレクティブの後ろに空白を足し、それら�
   アクセシビリティ行は、
   [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえ、
   継続行を文より 1 段深く置きます。
-  `;` を含む行は、説明ブロックの後ろに続くものを除いて、
+  `;` を含む行は、説明ブロックの所で分ける場合を除いて、
   その行の文をまとめて残します（[`;` を含む行](#-を含む行)を参照）。
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept]

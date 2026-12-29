@@ -234,7 +234,7 @@ A directive between two statements on a line moves with the statement after it.
 
 A line that holds a `;` keeps its statements together, with the whitespace
 between them formatted as anywhere else, and the `;` stays as written, except
-what follows a description block (see
+where it is split at a description block (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The spaces and
 tabs between two statements of the line become one space, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives as between

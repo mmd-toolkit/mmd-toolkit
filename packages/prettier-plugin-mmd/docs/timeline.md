@@ -197,15 +197,15 @@ statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 A line that holds a `;` keeps its statements together: the line rule of
 mermaid.js removes the last `;` of a line that holds `style` and, after it, a
 `:` and a `#` with no whitespace between them, and moving a statement to a line
-of its own makes the rule stop ignoring a `;`, or ignore another. What follows a
-description block is the exception where mermaid.js reads the new lines as the
-one line: `accDescr { style:#x } a;b : e`, where the period is `ab `, is printed
-`accDescr: style:#x` and `ab : e`. After `accDescr { style:#x; }`, `a;b : e` is
-the period `ab ` too, but on lines of their own the rule would remove the `;` of
-the description instead, and in every version that counts that changes the
-drawing or is rejected. So the statements of such a line stay on it, with the
-whitespace between them formatted as anywhere else, and the `;` stays as written
-(see
+of its own makes the rule stop ignoring a `;`, or ignore another. A line split
+at a description block is the exception, where mermaid.js reads the new lines as
+the one line: `accDescr { style:#x } a;b : e`, where the period is `ab `, is
+printed `accDescr: style:#x` and `ab : e`. After `accDescr { style:#x; }`,
+`a;b : e` is the period `ab ` too, but on lines of their own the rule would
+remove the `;` of the description instead, and in every version that counts that
+changes the drawing or is rejected. So the statements of such a line stay on it,
+with the whitespace between them formatted as anywhere else, and the `;` stays
+as written (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 For a `;` inside a closed directive, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).

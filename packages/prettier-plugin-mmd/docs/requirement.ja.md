@@ -1516,7 +1516,7 @@ statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
 保持する `;` を含む行は、その行の文をそのまま一緒に残します。
-ただし、分けても読みが変わらない説明ブロックの後ろに続くものは別です。
+ただし、分けても読みが変わらない説明ブロックの所で分ける場合は別です。
 詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 `style`、`:`、`#` がこの順に現れ、`:` と `#` の間に空白がないとき、
 mermaid.js の行の規則は `#` の後の最後の `;` を取り除きます。
