@@ -58855,6 +58855,11 @@ const valueLineBeforeACommentLineExamples: readonly (readonly [
     'treeView-beta\n  title ├── T\n  %% c\n%%{x}%%%%{y}%%\n  "R"\n',
   ],
   [
+    "a title or an accessibility line before a comment line that no text follows: a treeView with box characters in the frontmatter only is not one of box lines",
+    '---\ntitle: A ─ B\n---\ntreeView-beta\ntitle T\u2028%% c\n%%{x}%% %%{y}%%\n"R"\n',
+    '---\ntitle: A ─ B\n---\ntreeView-beta\n  title T\n  %% c\n%%{x}%%%%{y}%%\n  "R"\n',
+  ],
+  [
     "a title or an accessibility line before a comment line that no text follows: a treeView with a vertical line only is not one of box lines",
     'treeView-beta\ntitle T\u2028%% c\n%%{x}%% %%{y}%%\n│\n"R"\n',
     'treeView-beta\n  title T\n  %% c\n%%{x}%%%%{y}%%\n  │\n  "R"\n',

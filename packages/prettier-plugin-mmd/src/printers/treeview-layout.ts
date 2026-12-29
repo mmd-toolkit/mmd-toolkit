@@ -21,6 +21,8 @@ import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
 import type { TreeviewBoxPlan } from "./treeview-box.ts"
 import { treeviewContentStart } from "./treeview-box.ts"
 import {
+  isBoxLine,
+  isCandidateLine,
   isMetadataLine,
   treeviewBoxCharacters,
   treeviewBranchCharacters,
@@ -161,14 +163,7 @@ export function treeviewPhysicalLines(
     }
     if (afterHeader) {
       const trimmed = text.trimStart()
-      const vertical = [...text].every(
-        (part) => isWhitespace(part) || part === "│" || part === "┃",
-      )
-      const candidate =
-        trimmed.trim() !== "" &&
-        !trimmed.startsWith("%%") &&
-        !isMetadataLine(trimmed) &&
-        !vertical
+      const candidate = isCandidateLine(text)
       const branch = candidate
         ? [...text].find((part) => treeviewBranchCharacters.includes(part))
         : undefined
@@ -205,12 +200,8 @@ export function treeviewPhysicalLines(
 
 /** Prefix presence alone cannot select box mode (docs/treeview.md, Modes). */
 export function treeviewBoxMode(source: Source, headerEnd: number): boolean {
-  return treeviewPhysicalLines(source, headerEnd).some(
-    (line) =>
-      line.candidate &&
-      [...line.text].some((character) =>
-        treeviewBoxCharacters.includes(character),
-      ),
+  return treeviewPhysicalLines(source, headerEnd).some((line) =>
+    isBoxLine(line.text),
   )
 }
 

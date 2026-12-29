@@ -8,7 +8,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import type { QuoteMarks } from "./tag-attributes.ts"
-import { isMetadataLine, treeviewBoxCharacters } from "./treeview-characters.ts"
+import { isBoxLine } from "./treeview-characters.ts"
 
 /**
  * A comment as the printers read it: its kind, its range, and its mark. A
@@ -1440,40 +1440,32 @@ function findCommentRegions(
     return rejected
   }
 
+  let boxMode: boolean | undefined
+
   /**
-   * Whether a treeView is read as box lines: a line holds a box character other
-   * than a vertical one, once the comments and directives are removed, and it is
-   * no title or accessibility line (diagrams/treeview.md, Scope and mode).
+   * Whether a treeView is read as box lines: a line after the header is one,
+   * once the comments and directives are removed (diagrams/treeview.md, Scope
+   * and mode). `treeviewBoxMode` reads the same from the regions made here.
    */
   function isBoxMode(): boolean {
-    if (root.body.type !== "TreeviewDiagram") return false
+    boxMode ??= root.body.type === "TreeviewDiagram" && holdsBoxLine()
+    return boxMode
+  }
+
+  /** Whether a line after the one that the diagram starts on is a box line. */
+  function holdsBoxLine(): boolean {
     const removed = [
       ...directiveRanges,
-      ...root.comments.map(({ range }): Range => [
-        range[0],
-        range[1] + lineTerminatorLengthAt(text, range[1]),
-      ]),
+      ...regions.map(({ start, end }): Range => [start, end]),
     ].sort((a, b) => a[0] - b[0])
     let read = ""
-    let position = 0
+    let position = root.body.range[0]
     for (const [from, to] of removed) {
-      read += text.slice(position, from)
+      if (from > position) read += text.slice(position, from)
       position = Math.max(position, to)
     }
     read += text.slice(position)
-    return read.split("\n").some((line) => {
-      const characters = [...line.trimStart()]
-      return (
-        !isMetadataLine(line.trimStart()) &&
-        characters.some((character) =>
-          treeviewBoxCharacters.includes(character),
-        ) &&
-        !characters.every(
-          (character) =>
-            isWhitespace(character) || character === "│" || character === "┃",
-        )
-      )
-    })
+    return read.split("\n").slice(1).some(isBoxLine)
   }
 
   // A title or an accessibility line ends at a line break, so the regions that
