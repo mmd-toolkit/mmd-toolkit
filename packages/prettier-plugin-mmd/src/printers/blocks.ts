@@ -67,6 +67,7 @@ import {
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  findDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
   findFirstIndex,
@@ -1227,7 +1228,7 @@ export function printBlock<Statement extends Positioned>(
       includesLineSeparator(source.text.slice(end, run.range[0]))
     )
       return run
-    const directive = findClosedDirectiveRangeStartingAt(source, run.range[0])
+    const directive = findDirectiveRangeStartingAt(source, run.range[0])
     if (
       directive === undefined ||
       !takesSpaceAtLineEnd(source, { range: directive }, after)
@@ -1242,7 +1243,8 @@ export function printBlock<Statement extends Positioned>(
     statement: Statement,
   ): ItemRun | null {
     // The space that ends the printed text of the statement is that space.
-    if (rules.endsWithPrintedSpace?.(statement) === true) return run
+    if (rules.endsWithPrintedSpace?.(statement) === true)
+      return run === null ? null : { ...run, spaceBefore: false }
     return spaced(run, rules.printedEnd(statement), {
       statement: rules.lineEndStatementOf?.(statement),
       opensBlock: false,
@@ -1861,6 +1863,9 @@ export function printBlock<Statement extends Positioned>(
       position = skipSpacesAndTabs(source, position + 1)
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     let rest = directive?.[1] ?? position
+    // With no `;` before or after the directives, they are items at the end of
+    // the line, which print the space themselves.
+    let besideSemicolon = source.text[position - 1] === ";"
     for (;;) {
       rest = skipBlanks(
         source,
@@ -1876,6 +1881,7 @@ export function printBlock<Statement extends Positioned>(
           !keepsLineSemicolons(source, rest, kept.splitClosings))
       ) {
         rest++
+        besideSemicolon = true
         continue
       }
       const following = findClosedDirectiveRangeStartingAt(source, rest)
@@ -1886,6 +1892,7 @@ export function printBlock<Statement extends Positioned>(
       rules.lineEndStatementOf === undefined ||
       directive === undefined ||
       rest < to ||
+      !(besideSemicolon || source.text[rest] === ";") ||
       source.ignoredSemicolons.has(position - 1) ||
       !takesSpaceAtLineEnd(
         source,
