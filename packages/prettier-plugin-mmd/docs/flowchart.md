@@ -2416,7 +2416,7 @@ A line with one statement is not such a line. `accTitle`, U+2028, and
 `: style: #abc;z` are one statement, an
 [accessibility line](#accessibility-lines) whose text is `style: #abc;z`, so
 they print as `accTitle: style: #abc;z`. In `A-->click;B["style"];accTitle`,
-U+2028, and `: :#x;`, two statements stay together, and so does the U+2028.
+U+2028, and `: :#x;`, three statements stay together, and so does the U+2028.
 
 [test: the line rule at U+2028 before the colon of accTitle alone on its line]
 [test: the line rule at U+2028 before the colon of accTitle after a vertex]
@@ -3496,7 +3496,9 @@ whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
 whitespace-between-tokens/string-comma-directive-kept] [fixture:
 whitespace-between-tokens/swimlane-string-comma-directive-kept] [fixture:
-whitespace-between-tokens/style-directive-before-the-styles]
+whitespace-between-tokens/style-directive-before-the-styles] [fixture:
+whitespace-between-tokens/style-kept-on-a-line-that-a-word-keeps] [fixture:
+whitespace-between-tokens/style-kept-on-a-line-that-a-header-block-keeps]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes, as before any `:`:

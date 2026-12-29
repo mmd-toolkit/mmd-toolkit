@@ -1910,7 +1910,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 between the keyword and the brace of a flowchart description block after a style word",
     'flowchart LR\nA["style;"];A-->click;accDescr\u2028{ :#x;}\n',
-    'flowchart LR\n  A["style;"];A --> click;accDescr\u2028{ :#x; }\n',
+    'flowchart LR\n  A["style;"];A --> click;accDescr\u2028{ :#x;}\n',
   ],
   [
     "U+2028 before the text of a flowchart description block with a directive before the brace after a style word",
@@ -1941,6 +1941,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before the text of a sequence diagram description block after a style word",
     "sequenceDiagram\nparticipant style;accDescr {\u2028 :#x;}\n",
     "sequenceDiagram\n  participant style;accDescr {\u2028 :#x;}\n",
+  ],
+  [
+    "U+2028 before the text of a flowchart description block on a line that is split after a style word",
+    'flowchart LR\nA["style;"];accDescr %%{wrap}%% {\u2028 :#x;} B\n',
+    'flowchart LR\n  A["style;"]\n  accDescr %%{wrap}%%: :#x;\n  B\n',
+  ],
+  [
+    "U+2028 before the text of a sequence diagram description block on a line that is split after a style word",
+    "sequenceDiagram\nparticipant style;accDescr %%{wrap}%% {\u2028 :#x;} A->>B: y\n",
+    "sequenceDiagram\n  participant style\n  accDescr %%{wrap}%%: :#x;\n  A ->> B: y\n",
   ],
   [
     "U+2028 after the text of a flowchart description block",
@@ -2825,7 +2835,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a `;` before a description block with an ignored `;` and a direction line, in a flowchart",
     "flowchart TB\nsubgraph S\nB-->click;\u2028accDescr {style:#x;} direction TB\nend\n",
-    "flowchart TD\n  subgraph S\nB --> click;\u2028accDescr { style:#x; } direction TB\n  end\n",
+    "flowchart TD\n  subgraph S\nB --> click;\u2028accDescr {style:#x;} direction TB\n  end\n",
   ],
   [
     "U+2028 in a direction statement of a subgraph before a value that is tried first, in a flowchart",
