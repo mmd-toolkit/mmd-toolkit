@@ -443,7 +443,7 @@ const examples: readonly (readonly [string, string, string])[] = [
   [
     "style trailing NBSP taken by an unclosed directive",
     "flowchart TD\nstyle A fill:red%%{x y\u00a0",
-    "flowchart TD\n  style A fill: red%%{x y\n",
+    "flowchart TD\n  style A fill: red %%{x y\n",
   ],
   [
     "U+00A0 at the start of a later note row",
@@ -1690,7 +1690,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "agentflow direction after a U+2029 and a comment line",
     "agentflow-beta TB\naccDescr {D;}\u2029%% c\ndirection TB;\n",
-    "agentflow-beta TB\n  accDescr {D;} %% c\n  direction TB;\n",
+    "agentflow-beta TB\n  accDescr { D; } %% c\n  direction TB;\n",
   ],
   [
     "U+00A0 after a flowchart style before a description block",
@@ -2765,7 +2765,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a `;` before a statement with a direction in a directive, in a flowchart",
     'flowchart TB\nsubgraph S\nB-->click;\u2028C%%{x: "direction LR"}%%\nend\n',
-    'flowchart TB\n  subgraph S\n    B --> click; C%%{x: "direction LR"}%%\n  end\n',
+    'flowchart TB\n  subgraph S\n    B --> click; C %%{x: "direction LR"}%%\n  end\n',
   ],
   [
     "U+2028 after a `;` before a direction line, in an agentflow diagram",
@@ -8192,7 +8192,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram",
     "requirementDiagram\naccDescr {direction TB;}\u2028direction LR\n",
-    "requirementDiagram\naccDescr {direction TB;} direction LR\n",
+    "requirementDiagram\naccDescr { direction TB; } direction LR\n",
   ],
   [
     "U+2028 between an accessibility description over lines that holds `direction` and a direction statement in a requirement diagram",
@@ -8217,7 +8217,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between an accessibility description with a U+2028 that becomes a space and a direction statement in a requirement diagram",
     'requirementDiagram\n  accDescr {\u2028"a";}\u2028direction LR\n',
-    'requirementDiagram\n  accDescr { "a";}\u2028direction LR\n',
+    'requirementDiagram\n  accDescr { "a"; }\u2028direction LR\n',
   ],
   [
     "U+2028 between an accessibility description with a line break in a directive and a direction statement in a requirement diagram",
@@ -8374,6 +8374,16 @@ const mindmapLineSeparatorExamples: readonly (readonly [
     "mindmap %% c\n  root\n",
   ],
   [
+    "mindmap: U+2028 in an icon over lines",
+    "mindmap\n  root\n    a\n    ::icon(x\u2028y\nz)\n",
+    "mindmap\n  root\n    a\n    ::icon(x\u2028y\nz)\n",
+  ],
+  [
+    "mindmap: U+2029 in an icon over lines",
+    "mindmap\n  root\n    a\n    ::icon(x\u2029y\nz)\n",
+    "mindmap\n  root\n    a\n    ::icon(x\u2029y\nz)\n",
+  ],
+  [
     "mindmap: U+2028 after an ignored semicolon of a root on the header line",
     "mindmap style:#a;\u2028\n   a\n",
     "mindmap\n  style:#a;\u2028\n    a\n",
@@ -8386,7 +8396,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: a root that a comment line joins to the header line, at the indentation of the root, with a node below it",
     "mindmap\u2028%% c\n root\n      a\n",
-    "mindmap\u2028%% c\n root\n      a\n",
+    "mindmap\u2028%% c\n root\n    a\n",
   ],
   [
     "mindmap: a root that a comment line joins to the header line, at another indentation, with a node below it",
@@ -8411,7 +8421,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: U+2028 and a comment line inside the text of a root on the header line, with a node below it",
     "mindmap r\u2028%% c\n   x\n      a\n",
-    "mindmap\n  r\u2028%% c\n   x\n       a\n",
+    "mindmap\n  r\u2028%% c\n   x\n    a\n",
   ],
   [
     "mindmap: a root that a comment line joins to the header line, with an icon",
@@ -8426,7 +8436,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: a directive spaced from the header keyword before U+2028, a comment line, and a root with a node below it",
     "mindmap %%{init: {}}%%\u2028%% c\n   root\n      a\n",
-    "mindmap%%{init: {}}%%\n  %% c\n  root\n   a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n    a\n",
   ],
   [
     "mindmap: a directive touching the header keyword before U+2028, a comment line, and a root with a node below it",
@@ -8436,17 +8446,17 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: two spaced directives on the header line before U+2028, a comment line, and a root with a node below it",
     "mindmap %%{init: {}}%% %%{init: {}}%%\u2028%% c\n   root\n          a\n",
-    "mindmap%%{init: {}}%%%%{init: {}}%%\n  %% c\n  root\n      a\n",
+    "mindmap%%{init: {}}%%%%{init: {}}%%\n  %% c\n  root\n    a\n",
   ],
   [
     "mindmap: a directive after U+00A0 on the header line before U+2028, a comment line, and a root with a node below it",
     "mindmap\u00a0%%{init: {}}%%\u2028%% c\n   root\n      a\n",
-    "mindmap%%{init: {}}%%\n  %% c\n  root\n   a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n    a\n",
   ],
   [
     "mindmap: a joined root with no indentation and a node below it",
     "mindmap\u2028%% c\nroot\n      a\n",
-    "mindmap\n  %% c\n  root\n       a\n",
+    "mindmap\n  %% c\n  root\n    a\n",
   ],
   [
     "mindmap: U+2029 and a comment line before a root with a node below it",
@@ -8486,7 +8496,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 after a comment after a shape",
     "mindmap\nroot\n  a[x] %% c\u2028y\n",
-    "mindmap\n  root\n    a[x] %% c\n   y\n",
+    "mindmap\n  root\n    a[x] %% c\n    y\n",
   ],
   [
     "U+2028 before a line feed after a comment after a shape",
@@ -8494,14 +8504,19 @@ const mindmapLineSeparatorExamples: readonly (readonly [
     "mindmap\n  root\n    a[x] %% c\n\n    b\n",
   ],
   [
+    "mindmap: a child of a root after a directive, on a line of its own after U+2028",
+    "mindmap\n  %%{init: {}}%%R[x] %% c\u2028    A\n",
+    "mindmap\n  %%{init: {}}%%R[x] %% c\n    A\n",
+  ],
+  [
     "U+2028 after a comment after an icon",
     "mindmap\n  root\n    a\n    ::icon(x) %% c\u2028    b\n",
-    "mindmap\n  root\n    a\n    ::icon(x) %% c\n     b\n",
+    "mindmap\n  root\n    a\n    ::icon(x) %% c\n      b\n",
   ],
   [
     "U+2028 after a bare comment between nodes",
     "mindmap\nroot\n  a[x] %% c\n%%{ }%%\u2028  b\n",
-    "mindmap\n  root\n    a[x] %% c\n     %%{ }%%\n     b\n",
+    "mindmap\n  root\n    a[x] %% c\n      %%{ }%%\n      b\n",
   ],
   [
     "U+2028 inside a node text",
@@ -8521,7 +8536,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 after the header",
     "mindmap\u2028root\n  a\n  b\n  c\n",
-    "mindmap\n  root\n   a\n   b\n   c\n",
+    "mindmap\n  root\n    a\n    b\n    c\n",
   ],
   [
     "mindmap: selected-comment-ls-kept",
@@ -8546,7 +8561,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: selected-comment-ps-wide",
     "mindmap\n     Root[x]%% style:#fill;\u2029        Child;y\n",
-    "mindmap\n  Root[x] %% style:#fill;\n      Child;y\n",
+    "mindmap\n  Root[x] %% style:#fill;\n    Child;y\n",
   ],
   [
     "mindmap: selected-comment-ls-zero",
@@ -8578,7 +8593,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: quoted-text-beside-closed-directive-semicolon",
     'mindmap\nRoot[x]%% c;\u2028 Child["a"]%%{a;}%%\n',
-    "mindmap\n  Root[x] %% c;\n    Child[a]%%{a;}%%\n",
+    "mindmap\n  Root[x] %% c;\n    Child[a] %%{a;}%%\n",
   ],
   [
     "mindmap: quoted-text-kept-by-semicolon-after-ls",
@@ -8760,17 +8775,17 @@ const mindmapWhitespaceExamples: readonly (readonly [
   [
     "U+3000 in the indentation",
     "mindmap\n\u3000root\n\u3000\u3000a\n",
-    "mindmap\n  root\n   a\n",
+    "mindmap\n  root\n    a\n",
   ],
   [
     "U+FEFF in the indentation",
     "mindmap\n\ufeffroot\n\ufeff\ufeffa\n",
-    "mindmap\n  root\n   a\n",
+    "mindmap\n  root\n    a\n",
   ],
   [
     "U+00A0 after the header",
     "mindmap\u00a0root\n  a\n",
-    "mindmap\n  root\n   a\n",
+    "mindmap\n  root\n    a\n",
   ],
   [
     "U+00A0 inside a node text",
@@ -9131,14 +9146,44 @@ const timelineLineSeparatorExamples: readonly (readonly [
     "timeline\n  title T  \u2028\n",
   ],
   [
-    "U+2029 and spaces at the end of the last event of a line",
+    "U+2029 at the end of the last event of a line after one space of a run",
     "timeline\n2020 : e  \u2029  \n",
-    "timeline\n  2020 : e  \u2029\n",
+    "timeline\n  2020 : e \u2029\n",
   ],
   [
-    "U+2028 and spaces at the end of the last event of a line",
+    "a run beside U+2028 in the name of a task of a user journey",
+    "journey\nA  \u2028B: 5\n",
+    "journey\n  A \u2028B: 5\n",
+  ],
+  [
+    "a run beside U+2029 in the name of a task of a user journey",
+    "journey\nA  \u2029B: 5\n",
+    "journey\n  A \u2029B: 5\n",
+  ],
+  [
+    "a run beside U+2028 in a period of a timeline",
+    "timeline\nA  \u2028B : e\n",
+    "timeline\n  A \u2028B : e\n",
+  ],
+  [
+    "a run beside U+2029 in a period of a timeline",
+    "timeline\nA  \u2029B : e\n",
+    "timeline\n  A \u2029B : e\n",
+  ],
+  [
+    "a run beside U+2028 in an event of a timeline",
+    "timeline\nA : e  \u2028f\n",
+    "timeline\n  A : e \u2028f\n",
+  ],
+  [
+    "a run beside U+2029 in an event of a timeline",
+    "timeline\nA : e  \u2029f\n",
+    "timeline\n  A : e \u2029f\n",
+  ],
+  [
+    "U+2028 at the end of the last event of a line after one space of a run",
     "timeline\n2020 : e  \u2028  \n",
-    "timeline\n  2020 : e  \u2028\n",
+    "timeline\n  2020 : e \u2028\n",
   ],
   [
     "U+2028 and a space between the title keyword and a hash",
@@ -9244,6 +9289,16 @@ const timelineLineSeparatorExamples: readonly (readonly [
     "timeline: an event that a comment after U+2028 joins to an empty line and a directive line, with an event after it",
     "timeline\n2004 : Google \u2028 %% c\n\n%%{y}%%\n   : Apple\n",
     "timeline\n  2004 : Google \u2028 %% c\n\n%%{y}%%\n   : Apple\n",
+  ],
+  [
+    "a run beside U+2028 in a period of a timeline, on a line that is kept up to its colon",
+    "timeline\nA  \u2028B\t: e\n",
+    "timeline\n  A  \u2028B\t: e\n",
+  ],
+  [
+    "the columns of the colons of a timeline, with a later line indented with a no-break space",
+    "timeline\na : x    : y\n\u00a0: zz   : w\n",
+    "timeline\n  a : x    : y\n    : zz   : w\n",
   ],
 ]
 
@@ -9412,7 +9467,37 @@ const sankeyWhitespaceExamples: readonly (readonly [string, string, string])[] =
     [
       "U+00A0 at the end of the last comment line of the text",
       "sankey\na,b,1\n%% c\u00a0",
-      "sankey\na,b,1\n%% c\u00a0\n",
+      "sankey\na,b,1\n%% c\n",
+    ],
+    [
+      "U+3000 at the end of a comment line before a record",
+      "sankey\n%% c\u3000\na,b,1\n",
+      "sankey\n%% c\na,b,1\n",
+    ],
+    [
+      "U+00A0 at the end of a comment line before the header",
+      "%% c\u00a0\nsankey\na,b,1\n",
+      "%% c\nsankey\na,b,1\n",
+    ],
+    [
+      "U+2028 at the end of a comment line before a record",
+      "sankey\na,b,1\n%% c\u2028\nc,d,2\n",
+      "sankey\na,b,1\n%% c\nc,d,2\n",
+    ],
+    [
+      "U+00A0 after a directive at the end of a comment line",
+      "sankey\na,b,1\n%% c %%{x}%%\u00a0\nc,d,2\n",
+      "sankey\na,b,1\n%% c %%{x}%%\nc,d,2\n",
+    ],
+    [
+      "U+00A0 at the end of a comment line inside a value in quotes",
+      'sankey\n"a\n%% c\u00a0\nb",x,1\n',
+      'sankey\n"a\n%% c\u00a0\nb",x,1\n',
+    ],
+    [
+      "a comment line of `%%` and U+00A0",
+      "sankey\na,b,1\n%%\u00a0",
+      "sankey\na,b,1\n%%\u00a0\n",
     ],
   ]
 
@@ -9728,6 +9813,26 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "U+2028 at the end of a text before a directive",
     "quadrantChart\nquadrant-1 A\u2028%%{x}%%\n",
     "quadrantChart\n  quadrant-1 A %%{x}%%\n",
+  ],
+  [
+    "U+2028 after a directive that touches a text",
+    "quadrantChart\nquadrant-1 A%%{x}%%\u2028\n",
+    "quadrantChart\n  quadrant-1 A %%{x}%%\n",
+  ],
+  [
+    "U+00A0 and a semicolon after a directive that touches a text",
+    "quadrantChart\nquadrant-1 A%%{x}%%\u00a0;\n",
+    "quadrantChart\n  quadrant-1 A %%{x}%%\n",
+  ],
+  [
+    "U+00A0 after the directives that touch the texts of an axis",
+    "quadrantChart\nx-axis a%%{x}%%\u00a0--> b%%{y}%%\u00a0\n",
+    "quadrantChart\n  x-axis a %%{x}%% --> b %%{y}%%\n",
+  ],
+  [
+    "U+00A0 after a directive that touches the name of a point",
+    "quadrantChart\nA%%{x}%%\u00a0: [0.3, 0.6]\n",
+    "quadrantChart\n  A%%{x}%%: [0.3, 0.6]\n",
   ],
   [
     "U+2028 at the end of a text before a semicolon",
@@ -11712,7 +11817,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "the end of a composite block and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
     "block-beta\nblock:G\n  b\nend%%{x}%%\u2028%% c\n",
-    "block-beta\n  block: G\n    b\n  end%%{x}%%\n  %% c\n",
+    "block-beta\n  block: G\n    b\n  end %%{x}%%\n  %% c\n",
   ],
   [
     "the end of a composite block and a directive after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
@@ -11877,7 +11982,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "an edge and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb-->c%%{x}%%\u2028%% c\n",
-    "block-beta\n  a\n  b --> c%%{x}%%\n  %% c\n",
+    "block-beta\n  a\n  b --> c %%{x}%%\n  %% c\n",
   ],
   [
     "a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -11892,7 +11997,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a node with a width and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb:2%%{x}%%\u2028%% c\n",
-    "block-beta\n  a\n  b:2%%{x}%%\n  %% c\n",
+    "block-beta\n  a\n  b:2 %%{x}%%\n  %% c\n",
   ],
   [
     "an edge with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -14640,7 +14745,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "gantt: U+2028 between statements of a line that holds a `;`",
     "gantt\naccDescr {d;}\u2028section s\n",
-    "gantt\n  accDescr {d;} section s\n",
+    "gantt\n  accDescr { d; } section s\n",
   ],
   [
     "gantt: U+2028 between statements where a space would change the ignored `;`",
@@ -14650,7 +14755,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "gantt: U+2028 between statements after a directive on a line that holds a `;`",
     "gantt\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "gantt\n  accDescr {d;}%%{x}%%\u2028section s\n",
+    "gantt\n  accDescr { d; }%%{x}%%\u2028section s\n",
   ],
   [
     "gantt: U+2028 between statements of a line that a comment line joins to the next",
@@ -14665,7 +14770,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "journey: U+2028 between statements of a line that holds a `;`",
     "journey\naccDescr {d;}\u2028section s\n",
-    "journey\n  accDescr {d;} section s\n",
+    "journey\n  accDescr { d; } section s\n",
   ],
   [
     "journey: U+2028 between statements where a space would change the ignored `;`",
@@ -14675,7 +14780,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "journey: U+2028 between statements after a directive on a line that holds a `;`",
     "journey\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "journey\n  accDescr {d;}%%{x}%%\u2028section s\n",
+    "journey\n  accDescr { d; }%%{x}%%\u2028section s\n",
   ],
   [
     "journey: U+2028 between statements of a line that a comment line joins to the next",
@@ -14690,7 +14795,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "timeline: U+2028 between statements of a line that holds a `;`",
     "timeline\naccDescr {d;}\u2028section s\n",
-    "timeline\n  accDescr {d;} section s\n",
+    "timeline\n  accDescr { d; } section s\n",
   ],
   [
     "timeline: U+2028 between statements where a space would change the ignored `;`",
@@ -14700,7 +14805,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "timeline: U+2028 between statements after a directive on a line that holds a `;`",
     "timeline\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "timeline\n  accDescr {d;}%%{x}%%\u2028section s\n",
+    "timeline\n  accDescr { d; }%%{x}%%\u2028section s\n",
   ],
   [
     "timeline: U+2028 between statements of a line that a comment line joins to the next",
@@ -14870,17 +14975,17 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "gantt: U+2029 between statements of a line that holds a `;`",
     "gantt\naccDescr {d;}\u2029section s\n",
-    "gantt\n  accDescr {d;} section s\n",
+    "gantt\n  accDescr { d; } section s\n",
   ],
   [
     "journey: U+2029 between statements of a line that holds a `;`",
     "journey\naccDescr {d;}\u2029section s\n",
-    "journey\n  accDescr {d;} section s\n",
+    "journey\n  accDescr { d; } section s\n",
   ],
   [
     "timeline: U+2029 between statements of a line that holds a `;`",
     "timeline\naccDescr {d;}\u2029section s\n",
-    "timeline\n  accDescr {d;} section s\n",
+    "timeline\n  accDescr { d; } section s\n",
   ],
   [
     "xychart: U+2029 between statements of a line that holds a `;` in a string",
@@ -15237,6 +15342,25 @@ describe("a line separator on a text line with a semicolon that is not printed",
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
+  })
+})
+
+describe("a column of colons of a timeline", () => {
+  it.each([
+    [
+      "timeline: a line with a comment after U+2028 shares the column of its colon",
+      "timeline\nd       : z\nbb      : y\u2028%% c\nx\n",
+      "timeline\n  d       : z\n  bb      : y\u2028%% c\nx\n",
+      {},
+    ],
+    [
+      "timeline: a column of colons is kept where lines end with CR",
+      "timeline\na   : x\nccc : y\n",
+      "timeline\r  a   : x\r  ccc : y\r",
+      { endOfLine: "cr" },
+    ],
+  ] as const)("%s", async (_name, input, output, options) => {
+    await expectKept(input, output, options)
   })
 })
 
@@ -17035,14 +17159,14 @@ describe("an open directive with nothing after the `:` of its name", () => {
   it("a colon and no argument followed by U+2028 in a flowchart", async () => {
     await expectKept(
       "flowchart TD\n  A%%{init:\u2028",
-      "flowchart TD\n  A%%{init:\n",
+      "flowchart TD\n  A %%{init:\n",
     )
   })
 
   it("a spaced colon and no argument followed by U+2029 in a flowchart", async () => {
     await expectKept(
       "flowchart TD\n  A%%{init :\u2029",
-      "flowchart TD\n  A%%{init :\n",
+      "flowchart TD\n  A %%{init :\n",
     )
   })
 
@@ -27452,7 +27576,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-comment-after-description-with-ignored-semicolon",
     'C4Context\naccDescr { style:#x; }\u2028%% c\nSystem(a,"A")\n',
-    'C4Context\n  accDescr { style:#x; }\n  %% c\n  System(a, "A")\n',
+    'C4Context\n  accDescr: style:#x;\n  %% c\n  System(a, "A")\n',
   ],
   [
     "c4: ls-comment-after-description-semicolon",
@@ -47174,12 +47298,12 @@ describe("style semicolons", () => {
     [
       "style semicolons: requirement before U+2028",
       "requirementDiagram\nclassDef c fill:#f00%%{wrap;\u2028\n",
-      "requirementDiagram\n  classDef c fill:#f00%%{wrap;\u2028\n",
+      "requirementDiagram\n  classDef c fill:#f00 %%{wrap;\u2028\n",
     ],
     [
       "style semicolons: requirement before U+2029",
       "requirementDiagram\nclassDef c fill:#f00%%{wrap;\u2029\n",
-      "requirementDiagram\n  classDef c fill:#f00%%{wrap;\u2029\n",
+      "requirementDiagram\n  classDef c fill:#f00 %%{wrap;\u2029\n",
     ],
     [
       "style semicolons: block before U+2028",
@@ -47209,22 +47333,22 @@ describe("style semicolons", () => {
     [
       "style semicolons: venn before U+2028",
       "venn-beta\nset A\nstyle A fill:#f00%%{wrap;\u2028\n",
-      "venn-beta\n  set A\n  style A fill:#f00%%{wrap;\u2028\n",
+      "venn-beta\n  set A\n  style A fill:#f00 %%{wrap;\u2028\n",
     ],
     [
       "style semicolons: venn before U+2029",
       "venn-beta\nset A\nstyle A fill:#f00%%{wrap;\u2029\n",
-      "venn-beta\n  set A\n  style A fill:#f00%%{wrap;\u2029\n",
+      "venn-beta\n  set A\n  style A fill:#f00 %%{wrap;\u2029\n",
     ],
     [
       "style semicolons: usecase before U+2028",
       "usecase-beta\nA\nclassDef c fill:#f00%%{wrap;\u2028\n",
-      "usecase-beta\n  A\n  classDef c fill:#f00%%{wrap;\u2028\n",
+      "usecase-beta\n  A\n  classDef c fill:#f00 %%{wrap;\u2028\n",
     ],
     [
       "style semicolons: usecase before U+2029",
       "usecase-beta\nA\nclassDef c fill:#f00%%{wrap;\u2029\n",
-      "usecase-beta\n  A\n  classDef c fill:#f00%%{wrap;\u2029\n",
+      "usecase-beta\n  A\n  classDef c fill:#f00 %%{wrap;\u2029\n",
     ],
     [
       "style semicolons: block, a `;` after a `;` and U+2028 or U+2029",
@@ -48912,7 +49036,7 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "usecase accTitle: U+0085 between a `;` and a directive is no blank",
       "usecase-beta\naccTitle: a;\u0085%%{x}%%{B}\nactor A\n",
-      "usecase-beta\n  accTitle: a;\u0085%%{x}%%\n  actor A\n",
+      "usecase-beta\n  accTitle: a;\u0085 %%{x}%%\n  actor A\n",
     ],
     [
       "usecase accTitle: U+2028 between a `;` and a directive at the end of the text",
@@ -48938,6 +49062,61 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
       "usecase accDescr: a `;` that the line rule ignores and a directive over a line break",
       "usecase-beta\naccDescr: a   b style:#x  ;  %%{x\n}%%{B}\nactor A\n",
       "usecase-beta\n  accDescr: a b style:#x; %%{x\n  }%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: a `;` inside the text and a directive that touches it",
+      "usecase-beta\naccTitle: a;b%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a;b %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: a `;` that ends the text and a directive that touches it",
+      "usecase-beta\naccTitle: a;%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a; %%{x}%%\n  actor A\n",
+    ],
+    [
+      "treeView node: a `;` inside the name and a directive that touches it",
+      "treeView-beta\na;b%%{x}%%{B}\nR\n",
+      "treeView-beta\n  a;b %%{x}%%\n  R\n",
+    ],
+    [
+      "treeView node: a directive inside the name and one that touches it",
+      "treeView-beta\na %%{y}%% b%%{x}%%{B}\nR\n",
+      "treeView-beta\n  a %%{y}%% b %%{x}%%\n  R\n",
+    ],
+    [
+      "ishikawa: a directive inside the text and one that touches it",
+      "ishikawa-beta\nP\n  a %%{y}%% b%%{x}%%{B}\n  Q\n",
+      "ishikawa\n  P\n    a %%{y}%% b %%{x}%%\n    Q\n",
+    ],
+    [
+      "ishikawa: a line kept for a `;` and a directive that touches its text",
+      "ishikawa-beta\nP\n  a;b%%{x}%%{B}\n  Q\n",
+      "ishikawa\n  P\n    a;b%%{x}%%\n    Q\n",
+    ],
+    [
+      "ishikawa: a `.` that ends a text is no mark",
+      "ishikawa-beta\nP\n  a.%%{x}%%{B}\n",
+      "ishikawa\n  P\n    a. %%{x}%%\n",
+    ],
+    [
+      "ishikawa: a `:` that ends a text",
+      "ishikawa-beta\nP\n  a:%%{x}%%{B}\n",
+      "ishikawa\n  P\n    a: %%{x}%%\n",
+    ],
+    [
+      "treeView node: a `.` that ends a name",
+      "treeView-beta\na.%%{x}%%{B}\n",
+      "treeView-beta\n  a. %%{x}%%\n",
+    ],
+    [
+      "usecase accTitle: a `:` that ends the text",
+      "usecase-beta\naccTitle: A:%%{x}%%{B}\n",
+      "usecase-beta\n  accTitle: A: %%{x}%%\n",
+    ],
+    [
+      "state alias: a `:` that ends the second description",
+      'stateDiagram-v2\nstate "d" as A : x:%%{x}%%{B}\n',
+      'stateDiagram-v2\n  state "d" as A : x: %%{x}%%\n',
     ],
   ]
 
@@ -50327,7 +50506,7 @@ const kanbanCardDirectiveExamples: readonly (readonly [
   [
     "a tab after the directive that ends the text of a card",
     "kanban\n  S\n    A[x]%%{x}%%\t\n",
-    "kanban\n  S\n    A[x]%%{x}%%\n",
+    "kanban\n  S\n    A[x] %%{x}%%\n",
   ],
   [
     "a tab before the directive that ends the text of a card",
@@ -52562,8 +52741,8 @@ const withoutTheDirectiveAtTheStartExamples: readonly (readonly [
   ],
   [
     "the text of a mindmap node without the directive at its start",
-    "mindmap\n  root\n     A  b\n",
-    "mindmap\n  root\n     A  b\n",
+    "mindmap\n  root\n    A  b\n",
+    "mindmap\n  root\n    A  b\n",
   ],
   [
     "the text of a kanban card without the directive at its start",
@@ -52657,21 +52836,21 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
     "mindmap\n  root\n    %%{x}%%\tA  b\n",
     "mindmap\n  root\n    %%{x}%%\tA  b\n",
     "mindmap\n  root\n    \tA  b\n",
-    "mindmap\n  root\n     A  b\n",
+    "mindmap\n  root\n    A  b\n",
   ],
   [
     "the text of a mindmap node that starts with a directive and a no-break space, and the same text without the directive",
     "mindmap\n  root\n    %%{x}%%\u00a0A  b\n",
     "mindmap\n  root\n    %%{x}%%\u00a0A  b\n",
     "mindmap\n  root\n    \u00a0A  b\n",
-    "mindmap\n  root\n     A  b\n",
+    "mindmap\n  root\n    A  b\n",
   ],
   [
     "the text of a mindmap node that starts with a directive and a U+2028, and the same text without the directive",
     "mindmap\n  root\n    %%{x}%%\u2028A  b\n",
     "mindmap\n  root\n    %%{x}%%\u2028A  b\n",
     "mindmap\n  root\n    \u2028A  b\n",
-    "mindmap\n  root\n     A  b\n",
+    "mindmap\n  root\n    A  b\n",
   ],
   [
     "the accDescr line of a flowchart that starts with a directive and a U+2028, and the same text without the directive",
@@ -54523,13 +54702,13 @@ describe("the exceptions to the rule for a line that a comment line after a line
   it("a mindmap puts a comment line after U+2028 that ends a comment after a node on a line of its own", async () => {
     await expectKept(
       "mindmap\nR[x]%% c\u2028%% d\n   C\n",
-      "mindmap\n  R[x] %% c\n      %% d\n      C\n",
+      "mindmap\n  R[x] %% c\n    %% d\n    C\n",
     )
   })
   it("a mindmap puts a comment line after U+2029 that ends a comment after a node on a line of its own", async () => {
     await expectKept(
       "mindmap\nR[x]%% c\u2029%% d\n   C\n",
-      "mindmap\n  R[x] %% c\n      %% d\n      C\n",
+      "mindmap\n  R[x] %% c\n    %% d\n    C\n",
     )
   })
   it("a mindmap keeps a line that a comment line after U+2029 joins where the separator ends no diagram comment", async () => {
@@ -55611,7 +55790,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban class line: a directive that touches the text of a card",
     "kanban\n  S\n    A\n    :::c%%{wrap}%%  \n",
-    "kanban\n  S\n    A\n    :::c%%{wrap}%%\n",
+    "kanban\n  S\n    A\n    :::c %%{wrap}%%\n",
   ],
   [
     "kanban class line: two directives of a card",
@@ -55631,7 +55810,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban icon line: a directive that touches the text of a card",
     "kanban\n  S\n    A\n    ::icon(z)%%{wrap}%%  \n",
-    "kanban\n  S\n    A\n    ::icon(z)%%{wrap}%%\n",
+    "kanban\n  S\n    A\n    ::icon(z) %%{wrap}%%\n",
   ],
   [
     "kanban icon line: two directives of a card",
@@ -56321,6 +56500,13 @@ describe("a header colon after a directive that is not closed", () => {
     await expectKept(text, `${text}\n`)
   })
 
+  it("a header colon after a directive that is not closed, before two closed directives that touch each other", async () => {
+    await expectKept(
+      'radar-beta%%{x y\u2028%%{a}%%%%{b}%%:axis a["x"]\n',
+      'radar-beta %%{x y\u2028%%{a}%%%%{b}%%\n  axis a["x"]\n',
+    )
+  })
+
   it("a header colon after a directive that is not closed and a no-break space before a comment", async () => {
     await expectKept(
       "radar-beta%%{x y\u00a0:\n%% c\n",
@@ -56366,7 +56552,7 @@ describe("a header colon after a directive that is not closed", () => {
   it("a header colon after a directive that is not closed, before a comment with U+2028 in a radar diagram", async () => {
     await expectKept(
       "radar-beta%%{x y:\n%% c\u2028\naxis a\n",
-      "radar-beta%%{x y\n  %% c\u2028\n  axis a\n",
+      "radar-beta %%{x y\n  %% c\u2028\n  axis a\n",
     )
   })
 })
@@ -58440,6 +58626,12 @@ describe("a line break after a directive and an ignored `;` before the value of 
   })
 })
 
+describe("the error pseudo-diagram with a line separator", () => {
+  it("a comment after a U+2028 in the error pseudo-diagram", async () => {
+    await expectKept("error \u2028  %% c\n", "error\n  %% c\n")
+  })
+})
+
 /**
  * A text with a directive that a U+2028 or a U+2029 cuts after spaces and tabs (docs/compatibility.md,
  * Directives that hold a line break or a semicolon).
@@ -58515,6 +58707,11 @@ describe("the run before a cut directive", () => {
       "a run before a cut directive in an event of a timeline that another follows",
       `timeline\n2020 : e  ${cut} : f\n`,
       `timeline\n  2020 : e ${cut} : f\n`,
+    ],
+    [
+      "a run before a cut directive on a line of a timeline with a lined-up colon",
+      `timeline\nA : ee    ${cut}  : f\nB : eeee  ${cut}  : g\n`,
+      `timeline\n  A : ee ${cut}  : f\n  B : eeee ${cut}  : g\n`,
     ],
     [
       "a run before a cut directive before the ignored ; of a message of a sequence diagram",
@@ -58715,6 +58912,16 @@ describe("the run before a cut directive", () => {
       "a run before a cut directive in the name of a section of a journey",
       `journey\nsection T  ${cut}\na: 1: me\n`,
       `journey\n  section T  ${cut}\n    a: 1: me\n`,
+    ],
+    [
+      "a run before a cut directive in an event of a timeline with a tag",
+      `timeline\nA : e<br>  ${cut} : f\n`,
+      `timeline\n  A : e<br>  ${cut} : f\n`,
+    ],
+    [
+      "a run before a cut directive in an event of a timeline with white-space declared",
+      `${preformatted}timeline\nA : e  ${cut} : f\n`,
+      `${preformatted}timeline\n  A : e  ${cut} : f\n`,
     ],
   ])("keeps the run of %s", async (_name, input, output) => {
     await expectKept(input, output)
