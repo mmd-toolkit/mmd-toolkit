@@ -235,7 +235,8 @@ export interface BlockRules<Statement extends Positioned> {
   readonly kept: KeptLines
   /**
    * Whether the printed text of a statement ends in a space where the written
-   * one ends in other whitespace, so that the space is kept.
+   * one ends in other whitespace, or has the whitespace after a directive, so
+   * that the space is kept and no other is added after it.
    */
   readonly endsWithPrintedSpace?: (statement: Statement) => boolean
   /**
@@ -1240,6 +1241,8 @@ export function printBlock<Statement extends Positioned>(
     run: ItemRun | null,
     statement: Statement,
   ): ItemRun | null {
+    // The space that ends the printed text of the statement is that space.
+    if (rules.endsWithPrintedSpace?.(statement) === true) return run
     return spaced(run, rules.printedEnd(statement), {
       statement: rules.lineEndStatementOf?.(statement),
       opensBlock: false,

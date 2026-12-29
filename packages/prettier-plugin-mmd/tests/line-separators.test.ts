@@ -7626,6 +7626,11 @@ const journeyWhitespaceExamples: readonly (readonly [
     "journey\n  A: %%{x}%%\n  B: 5\n",
   ],
   [
+    "U+00A0 after a directive that touches the colon as the data of a journey task",
+    "journey\nA:%%{x}%%\u00a0\nB: 5\n",
+    "journey\n  A: %%{x}%%\n  B: 5\n",
+  ],
+  [
     "U+00A0 as the title of a journey after a comment line",
     "journey\ntitle\n%% c\n\u00a0\n",
     "journey\n  title\n    %% c\n    \u00a0\n",
