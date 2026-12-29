@@ -517,17 +517,18 @@ function splitBreaksOf(
 
 /**
  * The `;` to leave out where the line that starts at `line`, spaced by `edits`,
- * is broken before each of `breaks`, so that mermaid.js reads it as spaced by
- * `editsBefore` alone, or undefined where the line stays together: where a
- * statement would start with `%%`, and so be a comment on a line of its own,
- * where the line rule would ignore a `;` that it reads, or where it would read
- * one inside a text that mermaid.js does not read, which stays as written. A
- * `;` in a comment counts too: read again, as after `#12`, it can end an
- * entity. A U+2028 or U+2029 ends a segment for the line rule. The line also
- * stays together where leaving the `;` out may not give that reading: where a
- * step before the line rule may read the line otherwise without it (see
- * `mayChangeEarlierSteps`), or where the line rule would ignore a `;` of the
- * lines so printed, as where `sty;le` becomes `style`.
+ * is broken before each of `breaks`, which are in the order of the text, so
+ * that mermaid.js reads it as spaced by `editsBefore` alone, or undefined where
+ * the line stays together: where a statement would start with `%%`, and so be a
+ * comment on a line of its own, where the line rule would ignore a `;` that it
+ * reads, or where it would read one inside a text that mermaid.js does not
+ * read, which stays as written. A `;` in a comment counts too: read again, as
+ * after `#12`, it can end an entity. A U+2028 or U+2029 ends a segment for the
+ * line rule. The line also stays together where leaving the `;` out may not
+ * give that reading: where a step before the line rule may read the line
+ * otherwise without it (see `mayChangeEarlierSteps`), or where the line rule
+ * would ignore a `;` of the lines so printed, as where `sty;le` becomes
+ * `style`.
  */
 export function findSemicolonsToLeaveOutOnSplit(
   source: Source,
@@ -537,7 +538,12 @@ export function findSemicolonsToLeaveOutOnSplit(
   editsBefore: readonly TextEdit[] = edits,
 ): readonly number[] | undefined {
   const end = lineEndOf(source, line)
-  if (breaks.some((at) => startsAsComment(textRead(source, at, end).trim())))
+  // The text up to the next break tells how the line before it starts.
+  if (
+    breaks.some((at, index) =>
+      startsAsComment(textRead(source, at, breaks[index + 1] ?? end).trim()),
+    )
+  )
     return undefined
   const { ignored, read } = findSemicolonsReadOtherwise(
     source,
@@ -568,8 +574,8 @@ export function findSemicolonsToLeaveOutOnSplit(
     line,
     [
       ...edits,
-      ...leftOut.map((offset) => ({
-        range: [offset, offset + 1] as const,
+      ...leftOut.map((offset): TextEdit => ({
+        range: [offset, offset + 1],
         replacement: "",
       })),
     ],
@@ -656,8 +662,10 @@ function mayChangeEarlierSteps(
   if (joins) return true
   const written = source.text.slice(line, end)
   let without = ""
+  // mermaid.js looks for the names after it has removed the directives.
   for (let at = line; at < end; at++)
-    if (!leftOut.has(at)) without += source.text[at]
+    if (!leftOut.has(at) && !isInClosedDirective(source, at))
+      without += source.text[at]
   return c4NamesReadAnywhere.some(
     (name) => without.includes(name) && !written.includes(name),
   )
