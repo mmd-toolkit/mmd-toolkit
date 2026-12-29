@@ -36,6 +36,7 @@ import type {
   EventmodelingDataBlock,
   FlowchartLink,
   FlowchartSubgraphStatement,
+  GitgraphMessageOption,
   Frontmatter,
   MindmapNode,
   Range,
@@ -442,6 +443,16 @@ function printedFormattedRespellings(
   after: Root,
 ): ReadonlySet<number> {
   const offsets = new Set<number>()
+  if (before.body.type === "GitgraphDiagram") {
+    const [written, printed] = [before, after].map(gitgraphMessagesOf)
+    if (written.length === printed.length) {
+      for (const [index, { keyword, value }] of written.entries()) {
+        if (keyword === null && printed[index].keyword !== null)
+          offsets.add(value.range[0])
+      }
+    }
+    return offsets
+  }
   if (
     before.body.type !== "FlowchartDiagram" &&
     before.body.type !== "AgentflowDiagram"
@@ -477,6 +488,16 @@ function printedFormattedRespellings(
     }
   }
   return offsets
+}
+
+/** The commit messages of a gitGraph, in order. */
+function gitgraphMessagesOf(root: Root): GitgraphMessageOption[] {
+  const messages: GitgraphMessageOption[] = []
+  walk(root.body, (node) => {
+    if (node.type === "GitgraphMessageOption")
+      messages.push(node as GitgraphMessageOption)
+  })
+  return messages
 }
 
 /**

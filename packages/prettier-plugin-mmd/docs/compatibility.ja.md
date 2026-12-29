@@ -16374,16 +16374,22 @@ Prettier は JavaScript の `if (a) {\n\nx();\n}` を、
 
 コロンの後のディレクティブに `---` が続くときは、コロンを残します。
 そのディレクティブが閉じておらず、
-後ろの行に文かコメントかディレクティブがあるときも残します。
+後ろの行に文かディレクティブがあるときも残します。
 `---` の前と、
 閉じていないディレクティブの後で最初の空行でない行が文であるときは、
 コロンつきのテキストを読む対象の版のどれもが、
 コロンを除いたテキストを拒否します。
+そのディレクティブの後で最初の空行でない行がコメントであるときは、
+ヘッダーにつながる文がないので、コロンを除きます。
 
 [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept] [fixture:
 gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 [fixture: gitgraph/header/header-colon-unclosed-directive-blank-line-kept]
-[fixture: gitgraph/header/header-colon-unclosed-directive-comment-kept]
+[fixture: gitgraph/header/header-colon-unclosed-directive-comment-removed]
+[fixture: gitgraph/header/header-colon-unclosed-directive-blank-and-comment-removed]
+[test: a header colon after a directive that is not closed, before a comment
+with U+2028 in a gitGraph] [test: a header colon after a directive that is not
+closed, before a comment with U+2029 in a gitGraph]
 [fixture: gitgraph/header/header-colon-unclosed-directive-directive-line-kept]
 
 cynefin 図、gitGraph 図、radar 図で、隠れた形がヘッダーの行に残す最初の文は、

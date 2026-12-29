@@ -16236,15 +16236,21 @@ gitgraph/header/header-lr] [fixture: gitgraph/header/header-tb] [fixture:
 gitgraph/header/header-bt]
 
 Where `---` follows the directive after the colon, the colon stays. It stays too
-where that directive is not closed and a line with a statement, a comment, or a
-directive follows. Every version that counts that reads the text with the colon
-rejects it without the colon before `---`, and where, after the directive that
-is not closed, the first line that is not blank holds a statement.
+where that directive is not closed and a line with a statement or a directive
+follows. Every version that counts that reads the text with the colon rejects it
+without the colon before `---`, and where, after the directive that is not
+closed, the first line that is not blank holds a statement. Where the first line
+after that directive that is not blank holds a comment, the colon is removed,
+since no statement would join the header.
 
 [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept] [fixture:
 gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept] [fixture:
 gitgraph/header/header-colon-unclosed-directive-blank-line-kept] [fixture:
-gitgraph/header/header-colon-unclosed-directive-comment-kept] [fixture:
+gitgraph/header/header-colon-unclosed-directive-comment-removed] [fixture:
+gitgraph/header/header-colon-unclosed-directive-blank-and-comment-removed]
+[test: a header colon after a directive that is not closed, before a comment
+with U+2028 in a gitGraph] [test: a header colon after a directive that is not
+closed, before a comment with U+2029 in a gitGraph] [fixture:
 gitgraph/header/header-colon-unclosed-directive-directive-line-kept]
 
 A first statement that a hidden form keeps on the line of the header of a

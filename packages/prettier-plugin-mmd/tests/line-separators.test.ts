@@ -12185,6 +12185,22 @@ describe("a state diagram with a semicolon that a line keeps", () => {
   )
 })
 
+describe("a gitGraph header with a directive that is not closed", () => {
+  it("a header colon after a directive that is not closed, before a comment with U+2028 in a gitGraph", async () => {
+    await expectKept(
+      "gitGraph:%%{x y\n%% c\u2028d\ncommit\n",
+      "gitGraph%%{x y\n%% c\u2028d\n  commit\n",
+    )
+  })
+
+  it("a header colon after a directive that is not closed, before a comment with U+2029 in a gitGraph", async () => {
+    await expectKept(
+      "gitGraph:%%{x y\n%% c\u2029d\ncommit\n",
+      "gitGraph%%{x y\n%% c\u2029d\n  commit\n",
+    )
+  })
+})
+
 describe("a sequence diagram with a line separator", () => {
   it.each(sequenceExamples)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)

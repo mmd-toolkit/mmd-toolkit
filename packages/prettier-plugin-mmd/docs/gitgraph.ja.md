@@ -54,6 +54,17 @@ mermaid.js はコロンのない `gitGraph LR` を拒否するためです。
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
+そのディレクティブの後にコメントが先に来るときは、
+ヘッダーにつながる文がないので、コロンを除きます。
+`gitGraph:%%{x y`、`%% c`、`commit` の 3 行は、
+最初の行を `gitGraph%%{x y` と印字します。
+
+[fixture: gitgraph/header/header-colon-unclosed-directive-comment-removed]
+[fixture: gitgraph/header/header-colon-unclosed-directive-blank-and-comment-removed]
+[test: a header colon after a directive that is not closed, before a comment
+with U+2028 in a gitGraph] [test: a header colon after a directive that is not
+closed, before a comment with U+2029 in a gitGraph]
+
 隠れた YAML ブロックが前にあるコロンは、通常は除きます。
 `gitGraph ---`、ブロック、`--- :` は、
 `---` のままコロンなしで印字します（詳しくは
@@ -321,7 +332,7 @@ CSS 宣言の値が続く場合も、値の間は空白 1 個です。
 
 ```mmd
 gitGraph
-  commit "note" tag: "v"
+  commit msg: "note" tag: "v"
 ```
 
 ### Option colons
@@ -339,6 +350,15 @@ gitGraph
 その位置の通常の空白は不正です。
 コロンの後のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+コロンの後の隠れた形（yaml ブロックやディレクティブ）の前にも、
+同じ空白 1 個を置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が与える形で、
+Prettier はキーのコロンの後のコメントをそのように印字します（`{ a:/* c */1 }` は
+`{ a: /* c */ 1 }` になります）。
+`commit id:---` の下の行にブロックがある形は、`commit id: ---` と印字します。
+
+[fixture: gitgraph/hidden-yaml/option-consumed-lf]
+[fixture: gitgraph/hidden-directives/option-consumed-lf]
 
 [fixture: gitgraph/option-colons/colon-commit]
 [fixture: gitgraph/option-colons/colon-order]
@@ -397,9 +417,11 @@ gitGraph
 
 ### Messages
 
-導入語のない引用メッセージと明示した `msg:` の形を保持します。
-空値や反復も保持します。
-導入の形は書かれたまま保持します。
+素の文字列で書いたメッセージは `msg:` の後に印字し、
+空のものや繰り返したものも含めて、どのメッセージも残します。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)のとおり、
+`commit "fix"` は `commit msg: "fix"` と印字します。
+書かれたまま印字する行では、素の文字列のままです。
 
 [fixture: gitgraph/messages/message-forms]
 [fixture: gitgraph/messages/message-empty]
@@ -412,7 +434,7 @@ gitGraph
 
 ```mmd
 gitGraph
-  commit "bare" msg: "explicit" "last"
+  commit msg: "bare" msg: "explicit" msg: "last"
 ```
 
 ### Quotes
@@ -1323,7 +1345,7 @@ Prettier も、ブロックコメントの 2 行目以降を、
 
 ```mmd
 gitGraph
-  commit id:---
+  commit id: ---
 opaque
 ---
 "root"
@@ -1411,7 +1433,7 @@ opaque
 
 ```mmd
 gitGraph
-  commit id:%%{!}%%
+  commit id: %%{!}%%
 "root"
 ```
 
@@ -1537,6 +1559,10 @@ Prettier も Markdown と CSS のフロントマターをこう印字します�
 フロントマターに `title: <a` があり、
 `gitGraph` の下に `accTitle: b="c">d` がある場合、
 アクセシビリティ行は書かれたまま印字します。
+フロントマターの中で始まるタグは、
+その下の読みを変えることがあるためです（詳しくは
+[フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
+を参照）。
 YAML は `tabWidth` 0 でも共有の正の最小字下げを使います。
 見出し前に保持する隠れたテキストがあれば、コメント、単独行の注釈類、
 `---` の行の前の先頭 LF、再走査で読む形、

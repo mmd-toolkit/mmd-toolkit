@@ -171,15 +171,42 @@ export function layoutGitgraphStatement(
         `prettier-plugin-mmd: unknown gitgraph item ${JSON.stringify(statement satisfies never)}`,
       )
   }
-  const printed = protectHiddenGaps(
+  const printed = spaceAfterOptionColons(
     source,
-    {
-      ...layout,
-      atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
-    },
+    protectHiddenGaps(
+      source,
+      {
+        ...layout,
+        atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
+      },
+      hidden,
+    ),
     hidden,
   )
   return isValue ? keepValueLine(source, statement.range, printed) : printed
+}
+
+/**
+ * A hidden form after the colon of an option takes the one space that a value
+ * takes there (docs/gitgraph.md, Option colons).
+ */
+function spaceAfterOptionColons(
+  source: Source,
+  layout: AtomLayout,
+  hidden: readonly GitgraphIgnoredText[],
+): AtomLayout {
+  const rules = new Map(layout.rules)
+  for (const [index, atom] of layout.atoms.entries()) {
+    const before = layout.atoms[index - 1]
+    if (
+      before !== undefined &&
+      findTokenStartingAt(source, before.start)?.value === ":" &&
+      hidden.some((item) => item.range[0] === atom.start)
+    ) {
+      rules.set(atom.start, "space")
+    }
+  }
+  return { ...layout, rules }
 }
 
 /**

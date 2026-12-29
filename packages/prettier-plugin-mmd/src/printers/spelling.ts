@@ -789,6 +789,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findArrowLengthRespellings(source, map)
     findGanttListRespellings(source, map)
     findCutDirectiveGapRespellings(source, map)
+    findBareMessageRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)
@@ -808,6 +809,30 @@ export function respellingsOf(source: Source): SourceRespellings {
     respellingsOfSource.set(source, found)
   }
   return found
+}
+
+/**
+ * Records `msg:` before each commit message of a gitGraph written as a bare
+ * string, which says what the string is (docs/printed-form.md, Forms decided
+ * under rule 4). A line printed as written keeps the bare string.
+ */
+function findBareMessageRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "GitgraphDiagram") return
+  for (const statement of body.body) {
+    if (statement.type !== "GitgraphCommitStatement") continue
+    for (const option of statement.options) {
+      if (option.type !== "GitgraphMessageOption" || option.keyword !== null) {
+        continue
+      }
+      const [start, end] = option.value.range
+      const written = found.get(start)?.text ?? source.text.slice(start, end)
+      found.set(start, { end, text: `msg: ${written}`, formattedOnly: true })
+    }
+  }
 }
 
 /** The items of a list of a Gantt chart that the printer writes in lower case. */
@@ -1118,15 +1143,22 @@ function isTouchedAfter(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether a comment is the first thing after the offset in a radar or cynefin
- * diagram, the directives that are not closed left out: no statement would
- * join the header, so its colon needs no keeping. A cynefin header before a
- * comment that holds a U+2028 or a U+2029 is rejected without the colon by
- * some versions that count (docs/compatibility.md, The colon after a header).
+ * Whether a comment is the first thing after the offset in a radar, cynefin,
+ * or gitGraph diagram, the directives that are not closed left out: no
+ * statement would join the header, so its colon needs no keeping. A cynefin
+ * header before a comment that holds a U+2028 or a U+2029 is rejected without
+ * the colon by some versions that count (docs/compatibility.md, The colon after
+ * a header).
  */
 function isCommentNext(source: Source, offset: number): boolean {
   const type = source.root.body.type
-  if (type !== "RadarDiagram" && type !== "CynefinDiagram") return false
+  if (
+    type !== "RadarDiagram" &&
+    type !== "CynefinDiagram" &&
+    type !== "GitgraphDiagram"
+  ) {
+    return false
+  }
   let position = offset
   while (position < source.text.length) {
     const item = findTriviaAt(source, position)
