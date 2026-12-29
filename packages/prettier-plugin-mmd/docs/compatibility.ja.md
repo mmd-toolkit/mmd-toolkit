@@ -24301,6 +24301,54 @@ Prettier はプラグインがテキストを読む前にそれらを変換し�
 [test: a class diagram with other line endings]
 [test: a state diagram with other line endings]
 
+## 既定の大きさの上限
+
+図が `maxTextSize` (既定で UTF-16 のコード単位 50000) より長いと、
+mermaid.js は図の代わりに `Maximum text size in diagram exceeded`
+というメッセージを描きます。
+上限はサイトの設定で上げられ、図の文章からは上げられません。
+そのため、与えられたままでは 50000 単位以内の文章が、整形すると超える場合は、
+frontmatter を含めて、全体を書いたまま残します。
+
+[fixture: flowchart/indentation/default-size-at-limit-after-formatting]
+[fixture: flowchart/indentation/default-size-over-after-formatting] [fixture:
+flowchart/indentation/default-size-at-limit-as-written] [fixture:
+pie/indentation/default-size-after-kept-prefix] [fixture:
+railroad/calls/default-size-written-calls-kept]
+
+長さには、frontmatter とその後の空行、directive、コメント行、
+先頭の空白を数えません。
+閉じていない directive は、引数の後の空白も含みます。
+`%%` だけの行はコメント行ではないので、数えます。
+
+[fixture: flowchart/indentation/default-size-frontmatter-not-counted] [fixture:
+flowchart/indentation/default-size-directives-not-counted] [fixture:
+flowchart/indentation/default-size-moved-directive-not-counted] [fixture:
+flowchart/indentation/default-size-comment-lines-not-counted] [fixture:
+flowchart/indentation/default-size-leading-blank-lines-not-counted] [fixture:
+flowchart/indentation/default-size-unclosed-directive-not-counted] [fixture:
+flowchart/indentation/default-size-bare-comment-mark-counted]
+
+与えられた時点で 50000 単位より長い文章は整形します。
+mermaid.js がその図を描くのは、上限を上げたサイトだけです。
+
+[fixture: flowchart/indentation/default-size-over-as-written]
+
+mermaid.js は、agentflow と eventmodeling のコメント行を残すか取り除くかも、
+長さで決めます。
+その長さはコメント行を数えます。
+この 2 つの図は、書いた図か整形した図でその長さが 50000 単位に届くと、
+図を書いたまま残します。
+agentflow の規則は、
+[agentflow の既定の大きさの分岐](./agentflow.ja.md#default-size-branches)、
+eventmodeling の規則は、
+[eventmodeling の既定の大きさの分岐](./eventmodeling.ja.md#default-size-branches)、
+にあります。
+
+[fixture: agentflow/default-size-branches/size-final-line-feed-crossing]
+[fixture:
+eventmodeling/default-size-branches/size-at-limit-indented-comment-looking-line]
+
 ## Markdown のコードブロック
 
 Prettier は、

@@ -24344,6 +24344,48 @@ with line feeds.
 with other line endings] [test: a class diagram with other line endings] [test:
 a state diagram with other line endings]
 
+## The default size limit
+
+Where a diagram is longer than `maxTextSize`, 50000 UTF-16 code units by
+default, mermaid.js draws the message `Maximum text size in diagram exceeded`
+instead of its figure. A site can raise the limit, and the text of a diagram
+cannot. So where a text is within 50000 units as it is given and would be longer
+once formatted, the whole text is kept as written, the frontmatter included.
+
+[fixture: flowchart/indentation/default-size-at-limit-after-formatting]
+[fixture: flowchart/indentation/default-size-over-after-formatting] [fixture:
+flowchart/indentation/default-size-at-limit-as-written] [fixture:
+pie/indentation/default-size-after-kept-prefix] [fixture:
+railroad/calls/default-size-written-calls-kept]
+
+The length is counted without the frontmatter and the blank lines after it, the
+directives, the comment lines, and the whitespace at the start. An unclosed
+directive also takes the whitespace after its argument. A line that holds `%%`
+and nothing else is no comment line, and it is counted.
+
+[fixture: flowchart/indentation/default-size-frontmatter-not-counted] [fixture:
+flowchart/indentation/default-size-directives-not-counted] [fixture:
+flowchart/indentation/default-size-moved-directive-not-counted] [fixture:
+flowchart/indentation/default-size-comment-lines-not-counted] [fixture:
+flowchart/indentation/default-size-leading-blank-lines-not-counted] [fixture:
+flowchart/indentation/default-size-unclosed-directive-not-counted] [fixture:
+flowchart/indentation/default-size-bare-comment-mark-counted]
+
+A text that is longer than 50000 units as it is given is formatted: mermaid.js
+draws it only on a site that raises the limit.
+
+[fixture: flowchart/indentation/default-size-over-as-written]
+
+mermaid.js also keeps or removes the comment lines of agentflow and
+eventmodeling by a length, one that counts them. Those two keep the diagram as
+written where that length reaches 50000 units, as written or as formatted (see
+[Agentflow default size branches](./agentflow.md#default-size-branches) and
+[Eventmodeling default size branches](./eventmodeling.md#default-size-branches)).
+
+[fixture: agentflow/default-size-branches/size-final-line-feed-crossing]
+[fixture:
+eventmodeling/default-size-branches/size-at-limit-indented-comment-looking-line]
+
 ## Markdown code blocks
 
 Prettier removes whitespace at the end of the last line of every code block in
