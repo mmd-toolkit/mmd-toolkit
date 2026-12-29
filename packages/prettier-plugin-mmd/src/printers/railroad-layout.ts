@@ -108,20 +108,19 @@ export function simplifyRailroadRules(source: Source): string | undefined {
     findRailroadEdits(source, false),
   )
   const { value: header, range } = expectToken(
-    findTokenStartingAt(source, body.range[0]),
+    findTokensBetween(source, body.range[0], source.text.length).find(
+      ({ type }) => type === "Keyword",
+    ),
     "the railroad header",
   )
+  const tags = findTags(source.text, 0)
   // The line rule reads one line at a time, so the rules are decided for each
   // group of statements that share their lines, and the time grows with the
   // number of groups, not with its square.
   const formOfRule = new Map(
     findRailroadLineGroups(source, body.body, range[1]).flatMap(chooseForms),
   )
-  if (
-    [...compactOfRule.keys()].every(
-      (rule) => formOfRule.get(rule) === "as written",
-    )
-  )
+  if ([...formOfRule.values()].every((form) => form === "as written"))
     return undefined
   return printLines([0, source.text.length], formOfRule)
 
@@ -139,15 +138,27 @@ export function simplifyRailroadRules(source: Source): string | undefined {
     return applyRailroadEdits(source, edits, lines)
   }
 
-  /** The form of each rule of the group that has another one than written. */
+  /**
+   * The form of each rule of the group that has another one than written, or
+   * none, so that the group stays as written, where its lines alone are not read
+   * as they are in the diagram: an HTML tag reaches over an end of a statement.
+   */
   function chooseForms({
     statements,
     range: lines,
   }: RailroadLineGroup): [RailroadBodyItem, RailroadRuleForm][] {
     const rules = statements.filter((rule) => compactOfRule.has(rule))
-    if (rules.length === 0) return []
+    if (
+      rules.length === 0 ||
+      statements.some(({ range: ends }) =>
+        ends.some((end) => isInsideTag(tags, end)),
+      )
+    )
+      return []
     const written = `${header}${source.text.slice(...lines)}`
-    const flags = ignoredSemicolonFlags(written, parse(written))
+    const root = parseWhereReadable(written)
+    if (root === undefined) return []
+    const flags = ignoredSemicolonFlags(written, root)
 
     // Leaving out a mark can put a space where the line rule reads none, which
     // changes which `;` it ignores; such a rule stays as written. Taking a line
@@ -186,30 +197,31 @@ export function simplifyRailroadRules(source: Source): string | undefined {
   }
 }
 
+/** Whether one of the HTML tags starts before the offset and ends after it. */
+function isInsideTag(
+  tags: ReturnType<typeof findTags>,
+  offset: number,
+): boolean {
+  const index = findFirstIndex(tags, ({ end }) => end > offset)
+  return index < tags.length && tags[index].start < offset
+}
+
 /**
  * The statements of the diagram by the lines that they share. A group ends
  * before the line break ahead of the line that its next statement starts on, so
- * that the text of each reads after the keyword of the header. An HTML tag,
- * whose quotes mermaid.js reads also across statements, joins the lines that it
- * reaches over.
+ * that the text of each reads after the keyword of the header.
  */
 function findRailroadLineGroups(
   source: Source,
   statements: readonly RailroadBodyItem[],
   headerEnd: number,
 ): RailroadLineGroup[] {
-  const tags = findTags(source.text, headerEnd)
   const groups: RailroadLineGroup[] = []
   let first = 0
   let start = headerEnd
   for (let index = 1; index < statements.length; index++) {
     const lineBreak = lineStartOf(source, statements[index].range[0]) - 1
-    const tag = tags[findFirstIndex(tags, ({ end }) => end > lineBreak)]
-    if (
-      lineBreak < statements[index - 1].range[1] ||
-      (tag !== undefined && tag.start < lineBreak)
-    )
-      continue
+    if (lineBreak < statements[index - 1].range[1]) continue
     groups.push({
       statements: statements.slice(first, index),
       range: [start, lineBreak],
@@ -224,15 +236,20 @@ function findRailroadLineGroups(
   return groups
 }
 
-/** Whether the line rule ignores the `;` of `text` that `flags` say. */
-function holdsSameFlags(flags: readonly boolean[], text: string): boolean {
-  let root: Root
+/** The tree of the text, or undefined where the text is no diagram. */
+function parseWhereReadable(text: string): Root | undefined {
   try {
-    root = parse(text)
+    return parse(text)
   } catch (error) {
-    if (error instanceof Error && error.name === "ParseError") return false
+    if (error instanceof Error && error.name === "ParseError") return undefined
     throw error
   }
+}
+
+/** Whether the line rule ignores the `;` of `text` that `flags` say. */
+function holdsSameFlags(flags: readonly boolean[], text: string): boolean {
+  const root = parseWhereReadable(text)
+  if (root === undefined) return false
   const read = ignoredSemicolonFlags(text, root)
   return (
     read.length === flags.length &&

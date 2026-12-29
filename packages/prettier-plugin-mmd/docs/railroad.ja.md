@@ -569,6 +569,11 @@ EBNF の `?`
 記号を外すと行の規則が無視する `;` が変わる規則は、
 書かれたままです（[セミコロン](#セミコロン)を参照）。
 改行を残す規則でも、外す記号だけの行は、記号と一緒に外します。
+HTML のタグが、同じ行にある規則の始めか終わりをまたぐときも、
+規則は書かれたままです。
+ある規則の文字列 `"<a"` から後の規則の `">"` までが、そのようなタグです。
+mermaid.js はタグの中の `="..."` の引用符を別の読み方で読み、
+`r=("a'b")` の括弧は、引用符を `=` から離しているからです。
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -592,6 +597,9 @@ EBNF の `?`
 [fixture: railroad/semicolons/abnf-comment-of-marks]
 [fixture: railroad/semicolons/abnf-adjacent-strings]
 [fixture: railroad/semicolons/ebnf-adjacent-names-kept]
+[fixture: railroad/groups/ebnf-tag-over-rules-kept]
+[fixture: railroad/groups/ebnf-tag-before-header-kept]
+[fixture: railroad/groups/ebnf-directives-before-header]
 
 入力（エスケープ表記）:
 `"railroad-ebnf-beta\nr=( ( \"group\" ) ) [ \"optional\" ] { \"repeat\" };"`。
