@@ -1549,17 +1549,17 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "journey: a no-break space after a directive in the data of an empty task",
     "journey\nB:   %%{x}%%\u00a0",
-    "journey\n  B:   %%{x}%%\u00a0\n",
+    "journey\n  B: %%{x}%%\n",
   ],
   [
     "journey: a no-break space between a directive and a comment in an empty task",
     "journey\nB:   %%{x}%%\u00a0# d",
-    "journey\n  B:   %%{x}%%\u00a0# d\n",
+    "journey\n  B: %%{x}%% # d\n",
   ],
   [
     "journey: U+2028 between a directive and a comment in an empty task",
     "journey\nB:   %%{x}%%\u2028# d",
-    "journey\n  B:   %%{x}%%\u2028# d\n",
+    "journey\n  B: %%{x}%% # d\n",
   ],
   [
     "gantt: a no-break space after a directive in the data of an empty task",
@@ -7614,6 +7614,21 @@ const journeyWhitespaceExamples: readonly (readonly [
     "U+00A0 and spaces as the data of a journey task before another task",
     "journey\nA:\u00a0  \nB: 5\n",
     "journey\n  A: \n  B: 5\n",
+  ],
+  [
+    "U+00A0 on both sides of a directive as the data of a journey task",
+    "journey\nA:\u00a0%%{x}%%\u00a0\nB: 5\n",
+    "journey\n  A: %%{x}%%\n  B: 5\n",
+  ],
+  [
+    "U+00A0 after a directive as the data of a journey task",
+    "journey\nA: %%{x}%%\u00a0\nB: 5\n",
+    "journey\n  A: %%{x}%%\n  B: 5\n",
+  ],
+  [
+    "U+00A0 as the title of a journey after a comment line",
+    "journey\ntitle\n%% c\n\u00a0\n",
+    "journey\n  title\n    %% c\n    \u00a0\n",
   ],
   [
     "U+00A0 before the colon of a task",

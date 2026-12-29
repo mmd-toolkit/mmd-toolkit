@@ -82,8 +82,9 @@ export function isJourneyStatement(node: MermaidAst): node is JourneyStatement {
 
 /**
  * Where the printed text of a statement ends: at its last token, or, for a
- * task whose data is whitespace only, after the first character of that
- * whitespace (see `findBlankRemainder`).
+ * task whose data is whitespace only, after what `findBlankRemainder` gives of
+ * that whitespace: the first character of spaces and tabs, and otherwise the
+ * whole run, which is printed as one space.
  */
 export function findJourneyPrintedEnd(
   source: Source,
@@ -211,7 +212,13 @@ export function findBlankRemainder(
   if (end === start) return null
   // Another whitespace character than a space or a tab, and what stands around
   // it, is read as one space is.
-  const written = source.text.slice(start, end)
+  // The data goes on after the directives of the line.
+  let rest = skipBlanksAndDirectives(source, end)
+  let written = source.text.slice(start, end)
+  while (isDataWhitespace(source.text[rest])) {
+    written += source.text[rest]
+    rest = skipBlanksAndDirectives(source, rest + 1)
+  }
   const isSpacesAndTabs = [...written].every(isSpaceOrTab)
   const first = isSpacesAndTabs ? written.slice(0, 1) : " "
   const printed = isSpacesAndTabs
@@ -219,7 +226,6 @@ export function findBlankRemainder(
     : { start, end, doc: first }
   if (isAtLineEnd(source, end)) return printed
   // A comment or a directive after the whitespace touches the one character.
-  const rest = skipBlanksAndDirectives(source, end)
   return source.text[rest] === "#" || (rest > end && isAtLineEnd(source, rest))
     ? { start, end, doc: first }
     : null
@@ -254,9 +260,10 @@ export function endsWithNeededWhitespace(statement: JourneyStatement): boolean {
  * - A statement written over several lines stands on one line where the
  *   lexer reads the line break as whitespace, which it does only right after
  *   a keyword (diagrams/journey.md, The statement context). Accessibility
- *   line trivia keeps its breaks with ordinary continuation columns; titles,
- *   sections and protected regions keep their original layout
- *   (docs/journey.md, Multi-line statements).
+ *   line trivia and a title on a later line keep their breaks with ordinary
+ *   continuation columns; sections, protected regions, and a title that has
+ *   no text or that a declared `white-space` reaches keep their original
+ *   layout (docs/journey.md, Multi-line statements).
  * - The rules of the gaps are those of docs/journey.md: Task data, Titles and
  *   sections, and Accessibility statements.
  */
@@ -280,8 +287,8 @@ export function layoutJourneyStatement(
     statement.type === "JourneyAccTitleStatement" ||
     statement.type === "JourneyAccDescrStatement" ||
     (statement.type === "JourneyTitleStatement" &&
-      // A title of whitespace only has no text to indent.
-      statement.value.value.trim() !== "" &&
+      // A title of spaces and tabs only has no text to indent.
+      ![...statement.value.value].every(isSpaceOrTab) &&
       !isReachedByWhiteSpace(source, ...statement.value.range))
   // Trivia prevents joining, but ordinary structural gaps still use atoms.
   // Value columns, semicolon lines and removed-line regions stay written.

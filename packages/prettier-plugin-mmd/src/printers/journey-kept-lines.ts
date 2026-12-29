@@ -22,8 +22,8 @@ const keptLinesBySource = new WeakMap<Source, KeptLines>()
  * so every `;` is a character of a text or one that the line rule ignores).
  * A line that a `;` decides the end of is printed as written (see
  * `findLinesEndedBySemicolon`), and so is the line of a task that ends with
- * a colon that needs whitespace after it, when the line goes on with
- * anything but spaces and tabs (see `findBlankRemainder`).
+ * a colon that needs whitespace after it, when the line goes on with other
+ * data than whitespace, comments, and directives (see `findBlankRemainder`).
  */
 export function findJourneyKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
@@ -65,10 +65,9 @@ function findLinesWithTitleSemicolonNextToSemicolon(source: Source): number[] {
 }
 
 /**
- * The lines of the tasks whose colon needs whitespace after it that nothing
- * but a space or a tab may follow on the line: with a directive, a comment,
- * or another whitespace character there, the whitespace is read with what
- * lies around it, and the line is printed as written.
+ * The lines of the tasks whose colon needs whitespace after it where the line
+ * goes on in a way that `findBlankRemainder` does not read: the whitespace is
+ * read with what lies around it, and the line is printed as written.
  */
 function findLinesReadByTheirWhitespace(source: Source): number[] {
   const body = source.root.body

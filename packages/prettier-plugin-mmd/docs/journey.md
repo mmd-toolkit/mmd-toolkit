@@ -542,7 +542,8 @@ as the entire data of a journey task] [test: a tab followed by U+00A0 as the
 entire data of a journey task] [test: U+00A0 followed by a comment in the data
 of a journey task] [test: U+00A0 and spaces as the data of a journey task at the
 end of the text] [test: U+00A0 and spaces as the data of a journey task before
-another task]
+another task] [test: U+00A0 on both sides of a directive as the data of a
+journey task] [test: U+00A0 after a directive as the data of a journey task]
 
 A directive between the parts of a task stays where it is (see
 [Directives](#directives)).
@@ -1162,7 +1163,10 @@ and the indentation would make another name.
 [fixture: multi-line-statements/comment-line-inside-title-indented] [fixture:
 multi-line-statements/directive-inside-title-indented] [fixture:
 multi-line-statements/title-under-white-space-kept] [fixture:
-multi-line-statements/title-of-blanks-after-comment-line-kept]
+multi-line-statements/title-of-blanks-after-comment-line-kept] [fixture:
+multi-line-statements/title-of-tabs-after-comment-line-kept] [fixture:
+multi-line-statements/title-under-section-after-comment-line-indented] [test:
+U+00A0 as the title of a journey after a comment line]
 
 Input
 ([multi-line-statements/value-on-next-line-joined-input.mmd](../tests/fixtures/journey/multi-line-statements/value-on-next-line-joined-input.mmd)):

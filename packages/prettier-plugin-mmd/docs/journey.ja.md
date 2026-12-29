@@ -571,6 +571,9 @@ U+2029 など）を持つときは、空白 1 つで印字します。
 [test: U+00A0 followed by a comment in the data of a journey task]
 [test: U+00A0 and spaces as the data of a journey task at the end of the text]
 [test: U+00A0 and spaces as the data of a journey task before another task]
+[test:
+U+00A0 on both sides of a directive as the data of a journey task] [test:
+U+00A0 after a directive as the data of a journey task]
 
 タスクの部分の間のディレクティブは、
 その位置に残します（[ディレクティブ](#ディレクティブ) を参照）。
@@ -1207,6 +1210,10 @@ mermaid.js は section の名前を比べるので、字下げすると別の名
 [fixture: multi-line-statements/directive-inside-title-indented]
 [fixture: multi-line-statements/title-under-white-space-kept]
 [fixture: multi-line-statements/title-of-blanks-after-comment-line-kept]
+[fixture:
+multi-line-statements/title-of-tabs-after-comment-line-kept] [fixture:
+multi-line-statements/title-under-section-after-comment-line-indented] [test:
+U+00A0 as the title of a journey after a comment line]
 
 入力
 ([multi-line-statements/value-on-next-line-joined-input.mmd](../tests/fixtures/journey/multi-line-statements/value-on-next-line-joined-input.mmd)):
