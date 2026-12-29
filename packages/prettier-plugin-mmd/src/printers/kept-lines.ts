@@ -529,8 +529,8 @@ export function findSemicolonsToLeaveOutOnSplit(
     line,
     [
       ...edits,
-      ...leftOut.map((offset) => ({
-        range: [offset, offset + 1] as const,
+      ...leftOut.map((offset): TextEdit => ({
+        range: [offset, offset + 1],
         replacement: "",
       })),
     ],
