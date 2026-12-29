@@ -277,7 +277,7 @@ export function applyRailroadEdits(
   source: Source,
   edits: ReadonlyMap<number, RailroadEdit>,
   start = 0,
-  end = source.text.length,
+  end: number = source.text.length,
 ): string {
   let text = ""
   let at = start
