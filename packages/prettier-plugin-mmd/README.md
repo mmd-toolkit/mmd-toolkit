@@ -164,12 +164,11 @@ The formatting rules of each diagram type are in its document:
 - The content of directives, of `@{ ... }` data blocks, and of the frontmatter
   is not checked. A diagram that mermaid.js rejects because of that content is
   still formatted. Directives are kept as written. A `@{ ... }` data block keeps
-  its content too; a block on one line is printed with one space inside each
-  end, and only a multi-line block that meets the conditions in
-  [Data blocks](./docs/flowchart.md#data-blocks) has all its lines moved by the
-  same number of spaces. The frontmatter is formatted only when Prettier can
-  read it as YAML. The metadata properties of a usecase diagram are syntax of
-  the diagram, so they are read and checked.
+  its keys and values; the whitespace around them, its ends, its indentation,
+  and whether a long block stands on one line can change, as
+  [Data blocks](./docs/flowchart.md#data-blocks) says. The frontmatter is
+  formatted only when Prettier can read it as YAML. The metadata properties of a
+  usecase diagram are syntax of the diagram, so they are read and checked.
 - A flowchart with more edges than mermaid.js allows, 500 by default (its
   `maxEdges` site setting), is rejected by mermaid.js but still formatted: the
   plugin does not know the site settings.

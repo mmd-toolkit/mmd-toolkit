@@ -6,11 +6,7 @@ import type {
   AgentflowGlobalStatement,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import {
-  type GraphLayouts,
-  graphStatementLayout,
-  holdsCommentDirectionOnLaterLine,
-} from "./graph-kept-lines.ts"
+import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import {
@@ -49,6 +45,10 @@ import {
   layoutContainerHeader,
 } from "./agentflow-layout.ts"
 import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
+import {
+  findLayoutEnd,
+  printsStatementAsWritten,
+} from "./graph-written-statements.ts"
 import { type TextEdit, keptAsWritten } from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
@@ -68,27 +68,13 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
   graphStatementLayout<AgentflowStatement>(
     findAgentflowKeptLines,
     (source, statement, read) => {
-      const classified = classifyAgentflowStatement(statement)
-      if (classified.kind === "container") {
-        const container = classified.statement
-        return layoutContainerHeader(
-          source,
-          container,
-          findContainerHeaderEnd(source, container),
-          read,
-        )
-      }
-      const end = findPrintedEnd(source, statement)
-      if (
-        holdsCommentDirectionOnLaterLine(
-          source,
-          [statement.range[0], end],
-          findAgentflowKeptLines(source).verbatim,
-        )
-      ) {
+      const end = findLayoutEnd(source, statement)
+      if (printsStatementAsWritten(source, statement))
         return keptAsWritten(statement.range[0], end)
-      }
-      return layoutStatement(source, classified.statement, end, read)
+      const classified = classifyAgentflowStatement(statement)
+      return classified.kind === "container"
+        ? layoutContainerHeader(source, classified.statement, end, read)
+        : layoutStatement(source, classified.statement, end, read)
     },
     // The text with the `:` must parse as the printed lines do. A `;` that the
     // line rule would ignore once the line ends after the block separates its

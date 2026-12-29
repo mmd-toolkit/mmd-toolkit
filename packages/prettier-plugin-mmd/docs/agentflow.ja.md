@@ -2101,13 +2101,13 @@ U+2028 と U+2029 を残します（[Direction](#direction)）。
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 前のものに接するコメントの前にも空白 1 つを置きます。
-閉じパイプは自分の行に、
-矢印より 1 段深く置きます（`A -->|x %% c` と `    | B`）。
+閉じパイプは自分の行に、文の 1 行目の段に置きます（`A -->|x %% c` と `| B`）。
+括弧を閉じる行に[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える段です。
 コメントに `;` があるときは、その前の文字も同じに空白 1 つにして印字し、
 頂点のラベルと同じに、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `;` の後の空白とタブは落とします。
-`A -->|x  %% c;` と空白 2 つ、改行、`| B` は、`A -->|x %% c;` と、
-1 段深い `| B` と印字します。
+`A -->|x  %% c;` と空白 2 つ、改行、`| B` は、
+`A -->|x %% c;` と `| B` と印字します。
 コメントの改行の後もラベルが続く場合は、コメントの前の空白とタブが残ります。
 
 [fixture: edge-labels/label-comment-ends-label]
@@ -2184,13 +2184,13 @@ U+2028 と U+2029 を残します（[Direction](#direction)）。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 前のものに接するコメントの前にも空白 1 つを置きます。
 裸のラベルは引用符で囲んで印字します。
-閉じ括弧は自分の行に、頂点より 1 段深く置きます。
+閉じ括弧は自分の行に、文の 1 行目の段に置きます。
+括弧を閉じる行に規則 1 が与える段です。
 コメントに `;` があるときは、ラベルを引用符で囲まず、
 コメントの前の文字も同じに空白 1 つにして印字し、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `;` の後の空白とタブは落とします。
-`A[x  %% c;` と空白 2 つ、改行、`]` は、`A[x %% c;` と、
-1 段深い `]` と印字します。
+`A[x  %% c;` と空白 2 つ、改行、`]` は、`A[x %% c;` と `]` と印字します。
 そのようなコメントの改行の後もラベルが続くときは、直前の空白 2 つが残ります。
 詳しくは [同じに描かれるラベル](./compatibility.ja.md#同じに描かれるラベル)
 を参照してください。
@@ -2337,7 +2337,8 @@ agentflow の後の振り分けや別名解決を根拠に YAML を書き換え�
 [fixture: metadata-blocks/metadata-multiline]
 
 `label` は、[データブロック](./flowchart.ja.md#データブロック)と同じく、
-両端の空白も中の空白も、書かれたまま残します。
+YAML が値の一部として読む空白を残します。
+引用符付きの値では引用符の中の空白、引用符なしの値では語と語の間の空白です。
 折り返される label は、持っている空白のとおりに描かれます。
 単語の間に空白が 2 つある label、先頭に空白がある label、
 末尾に空白がある label は、
@@ -2370,6 +2371,13 @@ label はその空白を持ち、持っている空白のとおりに描かれ�
 [fixture: metadata-blocks/label-folded-line-tab-end-kept]
 [fixture: metadata-blocks/label-quoted-lines-line-end-kept]
 [fixture: metadata-blocks/label-quoted-lines-line-tab-end-kept]
+
+ブロックの項目は、
+[データブロック](./flowchart.ja.md#データブロック)のとおり `key: value`
+と印字します。
+入れ子のマッピングの項目も同じです。
+
+[fixture: metadata-blocks/entry-spacing-nested]
 
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 書かれたままにする場合は、
@@ -2427,10 +2435,12 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 
 ほかの移動条件と理由は、
 [データブロック](./flowchart.ja.md#データブロック)に従います。
-開きの行に本文があるブロックと、行全体を保つ行は、書かれたまま残します。
+開きの行に本文があるブロックと、
+`@{` の行より後に行全体を保つ行があるブロックは、書かれたまま残します。
 `useTabs` では、複数行のブロックを持つ文全体を書かれたまま印字します。
-このほか、内部のディレクティブ、幅 0 の字下げ、
-整形器が桁を決めない行にあるブロックも、書かれたまま残します。
+その文の改行は残るので、複数行にわたるラベルや見出しには引用符を付けません。
+このほか、複数行にわたるディレクティブやディレクティブだけの行を持つブロック、
+幅 0 の字下げ、整形器が桁を決めない行にあるブロックも、書かれたまま残します。
 前後のコメント、ディレクティブ、空の説明、空行、
 区切りはそれぞれの規則に従います。
 
@@ -2440,6 +2450,8 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 [fixture: metadata-blocks/tab-statement-space-body]
 [fixture: metadata-blocks/use-tabs-empty-lines-kept]
 [fixture: metadata-blocks/use-tabs-folded-empty-lines-kept]
+[fixture: metadata-blocks/use-tabs-multi-line-label-kept]
+[fixture: metadata-blocks/use-tabs-multi-line-connector-title-kept]
 [fixture: metadata-blocks/surrounding-trivia]
 [test: data blocks: agentflow U+2029] [test: data blocks: agentflow CRLF]
 
@@ -2480,14 +2492,20 @@ Prettier は、ブロックの中のすべての行を、
 [fixture: metadata-blocks/use-tabs-directive-continuation-moved]
 [fixture: metadata-blocks/use-tabs-dropped-semicolon-moved]
 
-矢印の改行後のブロックは、その行と一緒に移動します。
+矢印とブロックの間の改行は、ほかの改行と同じにつなぎます。
+詳しくは [Multiline statements and values](#multiline-statements-and-values)
+を参照してください。
+自分だけの行にあるディレクティブの後のように、文の後の行にあるブロックは、
+その行と一緒に移動します。
 その行は文より 1 段内側にあります。
 [データブロック](./flowchart.ja.md#データブロック)のとおり、
-接していない文のブロックはそれぞれ移動し、
-接しているブロックは書かれたまま残します。
+接していない文のブロックはそれぞれ移動し、接しているブロックは、
+中身のない `@{}` の隣を除いて、書かれたまま残します。
 `flow` の見出しと `connector` も同じです。
 
 [fixture: metadata-blocks/later-statement-blocks]
+[fixture: metadata-blocks/block-after-directive-line]
+[fixture: metadata-blocks/touching-empty-block-moved]
 [fixture: metadata-blocks/adjacent-single-line-after-kept]
 [fixture: metadata-blocks/adjacent-single-line-before-kept]
 [fixture: metadata-blocks/separate-single-line-block-moved]
@@ -3822,6 +3840,19 @@ Prettier は JavaScript のオブジェクトの 2 つのプロパティの間�
 
 [fixture: blank-lines/data-block-entry-gap-kept]
 
+文の中の空行は、つなぐ改行と一緒になくなります。
+`A -->`、空行 2 つ、`B` は、`A --> B` と印字します。
+自分だけの行にあるディレクティブの隣のように、文の部分の間の改行が残る所では、
+空行の連なりは 1 つになります。
+文字列や図形のラベルのようなテキストの中の空行と、
+書かれたまま印字する文の空行は残します。
+`accDescr` の波括弧の中の空行は、[Accessibility](#accessibility) のとおりです。
+
+[fixture: blank-lines/inside-multi-line-statement]
+[fixture: blank-lines/inside-multi-line-statement-beside-directive-line]
+[fixture: blank-lines/inside-text-kept]
+[fixture: blank-lines/inside-statement-as-written-kept]
+
 agentflowのコメントはLFを残し、後続の空行を取りません。
 空行の対応付けの既知の差異は適用しません。
 既定のサイズによる分岐が通常の空行規則に優先します。
@@ -4136,7 +4167,9 @@ direction/statement-td-member-released-by-global-title]
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-語、`TD` 以外の方向の値、前後の無視される文字と、書かれた改行を保ちます。
+語と、`TD` 以外の方向の値と、前後の無視される文字を保ちます。
+文の中の改行は、[複数行の文](./flowchart.ja.md#複数行の文)のとおりにつなぎます。
+文の中にディレクティブがあるときは、改行を残します。
 Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出現で方向を決めます。
 最後の方向らしい語へ選び直さず、通常の隙間だけを整えます。
 `direction` は値の前のキーワードです。
@@ -4319,9 +4352,11 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 
 [fixture: accessibility/next-line-percent-value]
 
-文中にディレクティブがあれば通常の結合をせず、従来の複数行の文の配置を保ちます。
-継続行とディレクティブ行をキーワードより1段深く置き、
-文字と著者の改行を保ちます。
+文中にディレクティブがあれば、短い形の空白は当てません。
+継続行とディレクティブ行をキーワードより1段深く置き、文字を保ちます。
+コロンの前の改行は、そこに何も置かずにつなぎます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンに与える形だからです。
 コメントやディレクティブの隣の改行と、その前の空白を残します。
 ただし、行の終わりのディレクティブの後の改行はつなぎます。
 詳しくは
@@ -4331,6 +4366,7 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 動かすと mermaid.js が拒否する後続の行は、元の位置に残します。
 
 [fixture: accessibility/inline-directive-kept]
+[fixture: accessibility/break-before-colon-joined]
 [fixture: accessibility/next-line-directive-kept]
 [fixture: accessibility/title-directive-continuation]
 [corpus fixture: agentflow/db-accdescr-directive-next-line]
@@ -4652,13 +4688,24 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: accessibility/next-line-values]
 [fixture: accessibility/empty-block-lines]
 
-複数行に書かれた文は改行を保ちます。
+文の中の改行は、つないだ行を mermaid.js が同じに読むなら、つなぎます。
+そのため、複数行に書かれた文は、1 行に書いたときの形で印字します。
+残る改行と、`click` の文の id より後の行が 1 列目に立つことは、
+[複数行の文](./flowchart.ja.md#複数行の文)が述べるとおりです。
+
+[fixture: multiline-statements-and-values/direction-line-title-kept]
+[fixture: multiline-statements-and-values/direction-line-label-kept]
+[fixture: multiline-statements-and-values/direction-line-after-direction-joined]
+[fixture: multiline-statements-and-values/callback-name-line-break-kept]
+[fixture: multiline-statements-and-values/click-line-rule-after-id-kept]
+
 [複数行の値](./flowchart.ja.md#複数行の値)を再利用します。
 [アクセシビリティ](#accessibility) の説明本文の字下げを除き、
 値の後続行の桁位置は文字だからです。
-通常の継続トークンはさらに1段深くします。
-文字列、markdown、分割文字、Name、データ、ディレクティブ、
-複数行clickの後続行の桁位置を保ちます。
+改行を残すところでは、通常の継続トークンをさらに1段深くします。
+ただし、flowchart が最初の行の深さに印字する、閉じ括弧や `|` だけの行は別です。
+文字列、markdown、分割文字、Name、データ、
+ディレクティブの後続行の桁位置を保ちます。
 idと呼び出しの後のclickの隙間に、余分な空白単位を足すと、
 拒否される場合があります。
 詳しくは[clickの文](#click-statements)を参照してください。
@@ -4687,6 +4734,7 @@ agentflow のノードの引用符で囲んだラベルの中の U+2028 は、�
 [fixture: multiline-statements-and-values/brace-blank-kept]
 [fixture: multiline-statements-and-values/multiline-chain]
 [fixture: multiline-statements-and-values/multiline-string]
+[fixture: multiline-statements-and-values/closing-pipe-after-a-comment]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA\nclick A\ncb"`。
 
@@ -4698,8 +4746,7 @@ agentflow のノードの引用符で囲んだラベルの中の U+2028 は、�
 ```mmd
 agentflow-beta TB
   A
-  click A
-cb
+  click A cb
 ```
 
 ### Chains and line wrapping
@@ -4945,18 +4992,32 @@ flow のタイトルと形のラベルも、例と同じく引用符つきで印
 `A -->|"a%%b"| B` は `A -- a%%b --> B` と印字します。
 テキストを引用符で囲む条件は、connector のタイトルと同じです。
 コメント行の後、単独の行にあるディレクティブの後、U+2028 や U+2029 の後など、
-行の最初の単位であるラベルは、mermaid.js がそこで文字列を拒否するので、
+印字の行の最初の単位であるラベルは、mermaid.js がそこで文字列を拒否するので、
 書かれたままにします。
+行の先頭にあるラベルでも、その行が前の行につながるときは、
+1 行に書いたときと同じに印字します。
+詳しくは [Multiline statements and values](#multiline-statements-and-values)
+を参照してください。
 mermaid.js は `A["x"]` を文字列、`A[x]` をテキストとして読み、
 Db の `labelType` は前者が `string`、後者が `text` ですが、
 描かれる図は同じです。
 （[同じに描かれるラベル](./compatibility.ja.md#同じに描かれるラベル)）。
 
+[fixture: quotes/labels-over-lines]
+[fixture: quotes/heading-title-over-lines-with-a-kept-body]
 [fixture: quotes/flow-titles-in-quotes] [fixture: quotes/labels-in-quotes]
 [fixture: quotes/labels-after-a-comment-line]
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
 [fixture: quotes/edge-labels-with-percent]
+[fixture: quotes/flow-title-over-lines-before-a-written-end]
+[fixture: quotes/label-over-lines-before-a-direction-line]
+[fixture: quotes/connector-title-over-lines-before-a-direction-line]
+[fixture: quotes/flow-title-over-lines-before-a-direction-line]
+[fixture: quotes/label-joined-beside-a-kept-line-break]
+[test: agentflow: a label over lines on a line that ends in U+00A0 after a
+style] [test: agentflow: a shape
+label over lines on a line that ends in U+00A0 after a style]
 
 書かれたまま印字する文では、`-- "box"-->` のように、
 リンクのラベルが開き矢印か閉じ矢印に接していれば、引用符を残します。
@@ -5211,7 +5272,7 @@ agentflow-beta TB
 callの括弧前の空白は名前だからです。
 最初のclick語の後の害のない隙間と、
 隙間全体を占めるタブを整え（詳しくは [Single space gaps](#single-space-gaps)
-を参照）、ID・リスト・値以降と後続行の桁位置を保ちます。
+を参照）、ID・リスト・値以降を保ちます。
 href/callの有無、target、記号・数値・プロトタイプ名のID、穴、
 URLとtooltipの空白、引数を渡す2つ目のcallも含みます。
 tooltip 内の空白の連続は、書かれたままにします。
@@ -5922,9 +5983,42 @@ Prettier が JavaScript の `f ()` を `f();` と印字するように空白を�
 [test: agentflow: U+2028 between the parentheses of a blank callback]
 [test: agentflow: U+2029 between the parentheses of a blank callback]
 
-改行がすべて文字列の中か、引数のある呼び出しの括弧の間にある文は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+引数を持つ 2 つ目の `call` の前の空の括弧にも同じ形を与えます。
+`click A call f( )call (a)` は `click A call f()call (a)` になります。
+空の括弧の中で行を 1 つ占めるディレクティブは文より 1 段深く置き、
+その下の `)` は文の段に置きます。
+
+[fixture: click-statements/second-call-blank-parentheses-touch]
+[fixture: click-statements/second-call-blank-parentheses-directive-line]
+[fixture: click-statements/callback-blank-parentheses-directive-line]
+
+呼び出しの引数の内側の改行は、関数がそれを受け取るので残します。
+2 つの引数の間か括弧の横で行を 1 つ占めるディレクティブは、文より 1 段深く置き、
+その後で行頭に来る `)` は文の段に置きます。
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+の一覧の場合で引数を書かれたままにするときも、
+ディレクティブは 1 段深く置きます。
+agentflow の呼び出しの括弧の中の `%%` で始まる行は、
+mermaid.js が取り除かないので、引数のテキストです。
+`click B call g(`、改行、`%% c`、改行、
+`)` は `click B call g(%% c)` と印字します（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
+
+[fixture: click-statements/callback-arguments-over-lines]
+[fixture: click-statements/callback-arguments-percent-lines]
+[fixture: click-statements/second-call-arguments-directive-lines]
+[fixture: click-statements/callback-arguments-directive-line-before-closing]
+[fixture: click-statements/callback-arguments-over-lines-line-rule-kept]
+[fixture: click-statements/callback-parentheses-over-lines]
+
+改行がすべて文字列の中か、呼び出しの引数の内側にある click の文は、
 最初の click キーワードの後の隙間を 1 行の文と同じに整え、
 残りは書かれたままにします。
+ただし呼び出しの引数の両端とコンマの周りの空白は整えます（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
 `click   A "/u" "x` と次の行の `  y"` は、
 `click A "/u" "x` と `  y"` になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -5932,8 +6026,9 @@ Prettier が JavaScript の `f ()` を `f();` と印字するように空白を�
 Prettier が `return  x;` を `return x;` と印字する形です。
 引用符付きの tooltip が複数行にまたがる場合も同じです。
 tooltip の改行と後続行の桁位置は文字列の値なので、書かれたままにします。
-隙間に改行があるとき、または空の `f(` と `)` の間に改行があるときは、
-文を書かれたまま残します。
+click の文のほかの改行はつなぎます。
+空の `f(` と `)` の間の改行も同じです。
+[複数行の文](./flowchart.ja.md#複数行の文)が改行を残す所は除きます。
 
 [fixture: click-statements/string-over-lines-keyword-gap]
 [fixture: click-statements/callback-parentheses-over-lines]

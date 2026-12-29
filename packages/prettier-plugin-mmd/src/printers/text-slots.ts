@@ -44,6 +44,7 @@ export const textSlots: TextSlots = {
   SankeyLinkStatement: ["value"],
   // venn
   VennSubsetStatement: ["label"],
+  VennTextStatement: ["label"],
   VennTitleStatement: ["value"],
   // block
   BlockClassStatement: ["cssClass"],
@@ -150,6 +151,30 @@ export const accessibilityTextSlots: TextSlots = {
   WardleyAccTitleStatement: ["value"],
   XychartAccDescrBlockStatement: ["value"],
   XychartAccDescrStatement: ["value"],
+}
+
+/**
+ * The fields, beside those of `textSlots` and `accessibilityTextSlots`, of the
+ * texts in which one space is printed for the spaces and tabs before a directive
+ * that a U+2028 or a U+2029 cuts (docs/compatibility.md, Directives that hold a
+ * line break or a semicolon): the titles whose runs their own layout prints, and
+ * the texts whose other runs stay as written.
+ */
+export const cutDirectiveTextSlots: TextSlots = {
+  ArchitectureTitleStatement: ["value"],
+  CynefinTitleStatement: ["value"],
+  GanttAxisFormatStatement: ["value"],
+  GitgraphTitleStatement: ["value"],
+  InfoTitleStatement: ["value"],
+  PacketTitleStatement: ["value"],
+  RadarTitleStatement: ["value"],
+  RailroadTitleStatement: ["value"],
+  StateAliasDefinitionStatement: ["secondDescription"],
+  TimelineEventStatement: ["events"],
+  TimelinePeriodStatement: ["period", "events"],
+  TreemapTitleStatement: ["value"],
+  TreeviewTitleStatement: ["value"],
+  WardleyTitleStatement: ["value"],
 }
 
 /**
