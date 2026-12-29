@@ -1,3 +1,4 @@
+import { holdsReadableClassText } from "./attribute-selectors.ts"
 import type {
   Node,
   Range,
@@ -20,6 +21,7 @@ import {
   printedIgnoredSemicolonsOf,
   findLineFeedAfterDirectionSemicolon,
   findValueLineEnd,
+  findSeparatorBeforeLastComment,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
@@ -54,6 +56,7 @@ import type {
   TriviaDirective,
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
+import { findReadData } from "./eventmodeling-layout.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
@@ -86,6 +89,8 @@ import {
   skipRemoved,
   standsAgainst,
   textRead,
+  findStructuralToken,
+  indexOutsideDirectives,
 } from "./source.ts"
 
 const { trim } = builders
@@ -1414,18 +1419,6 @@ function toRun(
   }
 }
 
-/** The diagram types that print one space before a touching last directive. */
-const directiveSpacedBodies: ReadonlySet<string> = new Set([
-  "ArchitectureDiagram",
-  "CynefinDiagram",
-  "EventmodelingDiagram",
-  "InfoDiagram",
-  "PacketDiagram",
-  "PieDiagram",
-  "RadarDiagram",
-  "WardleyDiagram",
-])
-
 /** The printed line that a directive ends, as a block printer knows it. */
 export interface LineEndPlace {
   /** The statement of the line, where it holds one. */
@@ -1435,25 +1428,15 @@ export interface LineEndPlace {
 }
 
 /**
- * The diagram types whose block printers give `takesSpaceAtLineEnd` the place
- * of the line.
- */
-const directiveSpacedBlockBodies: ReadonlySet<string> = new Set([
-  "C4Diagram",
-  "FlowchartDiagram",
-  "SequenceDiagram",
-  "GanttDiagram",
-  "JourneyDiagram",
-  "TimelineDiagram",
-])
-
-/**
  * Whether the directive at `offset` follows a `%%` with only whitespace, line
  * breaks, and directives between the `%%` and a U+2028, a U+2029, or the start
  * of the text that holds the `%%`. Such a directive stays touching
  * (docs/compatibility.md, Directives at the end of a line).
  */
-function followsLeadingPercents(source: Source, offset: number): boolean {
+export function followsLeadingPercents(
+  source: Source,
+  offset: number,
+): boolean {
   // A `%%` that closes a directive is none of its own.
   if (
     source.text.slice(Math.max(offset - 2, 0), offset) !== "%%" ||
@@ -1503,9 +1486,7 @@ export function takesSpaceAfterRewrittenText(
   source: Source,
   item: { readonly range: Range },
 ): boolean {
-  const { type } = source.root.body
   return (
-    (directiveSpacedBodies.has(type) || directiveSpacedBlockBodies.has(type)) &&
     !source.ignoredSemicolons.has(item.range[0] - 1) &&
     !followsLeadingPercents(source, item.range[0])
   )
@@ -1527,101 +1508,320 @@ export function takesSpaceAtLineEnd(
   const before = source.text[offset - 1]
   if (before === undefined || isWhitespace(before)) return false
   if (followsLeadingPercents(source, offset)) return false
-  if (place !== undefined) return !staysTouchingAfter(source, place)
-  if (!directiveSpacedBodies.has(source.root.body.type)) return false
-  // `staysTouching` first: it holds for all but the first of directives that
-  // touch each other, so that the rest of the line is not read for each one.
-  return !staysTouching(source, item) && isFollowedByDirectivesOnly(source, end)
+  // A block printer asks only for the directives that end a printed line.
+  // Without it, the line stays as the source has it, with what stands before the
+  // item beside it. The directives before it are asked first: that holds for all
+  // but the first of directives that touch each other, so that the rest of the
+  // line is not read for each one.
+  if (
+    place === undefined &&
+    (followsDirective(source, offset) ||
+      !isFollowedByDirectivesOnly(source, end) ||
+      staysAtSemicolon(source, offset))
+  )
+    return false
+  return !staysTouching(source, item, place ?? findPlaceAt(source, offset))
+}
+
+/** The printed line that a directive at `offset` ends. */
+function findPlaceAt(source: Source, offset: number): LineEndPlace {
+  const { body } = source.root
+  // A tree holds its nodes under one root.
+  let statement: Node | undefined =
+    "root" in body && body.root !== null && body.root.range[0] < offset
+      ? body.root
+      : findStatementBefore(body, offset)
+  // A node of a tree holds its decorations and the nodes below it.
+  for (let child = statement; child !== undefined;) {
+    statement = child
+    const held: readonly Node[] = [
+      ...("decorations" in child ? (child.decorations as readonly Node[]) : []),
+      ...("children" in child ? (child.children as readonly Node[]) : []),
+    ]
+    child = held.findLast((node) => node.range[0] < offset)
+  }
+  if (
+    statement === undefined ||
+    (statement.range[1] < offset &&
+      source.text.slice(statement.range[1], offset).includes("\n"))
+  ) {
+    return { statement: undefined, opensBlock: false }
+  }
+  return {
+    statement,
+    opensBlock: !source.text.slice(statement.range[0], offset).includes("\n"),
+  }
+}
+
+/**
+ * Whether a directive after the header of the diagram stays touching it: a
+ * version that counts rejects the space there (docs/compatibility.md,
+ * Directives at the end of a line).
+ */
+function keepsHeaderTouching(source: Source, offset: number): boolean {
+  const { body } = source.root
+  switch (body.type) {
+    // Also where only a row follows: in a treemap, the space would be a run
+    // that indents it (docs/treemap.md, Carried indentation).
+    case "RequirementDiagram":
+    case "SankeyDiagram":
+    case "TreemapDiagram":
+    case "TreeviewDiagram":
+      return true
+    // Where another line follows.
+    case "IshikawaDiagram":
+    case "MindmapDiagram":
+      return body.root !== null
+    case "KanbanDiagram":
+      return body.body.length > 0
+    // A directive on the header line that a statement follows; a hidden form is
+    // neither, and takes the space. The retained forms before the header word
+    // and a line break in a directive end no header line.
+    case "GitgraphDiagram": {
+      const header = findStructuralToken(
+        source,
+        body.textBeforeHeader.at(-1)?.range[1] ?? body.range[0],
+      )
+      return (
+        findHiddenFormStartingAt(source, offset) === undefined &&
+        header !== undefined &&
+        indexOutsideDirectives(source, "\n", header.range[1]) >= offset &&
+        body.body.some((item) => item.type !== "GitgraphIgnoredText")
+      )
+    }
+    default:
+      return false
+  }
 }
 
 /** A directive, or a hidden form that has the shape of one. */
 type DirectiveItem = TriviaDirective | Node
 
-/**
- * The places where the item stays touching what precedes it, each an item of
- * docs/compatibility.md, Directives at the end of a line.
- */
-function staysTouching(
-  source: Source,
-  item: DirectiveItem | { readonly range: readonly [number, number] },
+/** Whether the item is a directive; a block printer gives only its range. */
+function isDirectiveItem(
+  item: DirectiveItem | { readonly range: Range },
 ): boolean {
-  const [offset, end] = item.range
-  // A directive that is not closed. A hidden form is always closed.
-  if ("closed" in item && !item.closed) return true
-  // After a `;` that the line rule ignores.
-  if (source.ignoredSemicolons.has(offset - 1)) return true
-  // Directives that touch each other, also across a `;`, count as one.
+  return !("type" in item) || item.type === "Directive"
+}
+
+/**
+ * The diagram types where a `.`, a `+`, a `[`, or a `(` before a directive is a
+ * mark that takes no whitespace on that side.
+ */
+const markBodies: ReadonlySet<string> = new Set([
+  "ArchitectureDiagram",
+  "CynefinDiagram",
+  "EventmodelingDiagram",
+  "InfoDiagram",
+  "PacketDiagram",
+  "PieDiagram",
+  "RadarDiagram",
+  "WardleyDiagram",
+])
+
+/**
+ * Whether a directive or a hidden form stands before `offset`, with nothing but
+ * `;`, spaces, tabs, and a left-out colon between them: directives that touch
+ * each other, also across a `;`, count as one.
+ */
+function followsDirective(source: Source, offset: number): boolean {
   let previous = offset
   while (
     ";  \t".includes(source.text[previous - 1] ?? "\n") ||
     isLeftOutColon(source, previous - 1)
   )
     previous--
-  if (
+  return (
     findClosedDirectiveRangeEndingAt(source, previous) !== undefined ||
     findHiddenFormEndingAt(source, previous) !== undefined
   )
-    return true
-  const { type } = source.root.body
+}
+
+/**
+ * Whether an item at `offset` touches a `;` that the line rule ignores, or one
+ * that is no part of a statement, which it stays touching
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+function staysAtSemicolon(source: Source, offset: number): boolean {
+  if (source.ignoredSemicolons.has(offset - 1)) return true
+  if (source.text[offset - 1] !== ";") return false
+  const statement = findStatementBefore(source.root.body, offset)
+  return (
+    statement === undefined ||
+    statement.range[1] < offset ||
+    statement.type.endsWith("EmptyStatement")
+  )
+}
+
+/**
+ * The places where the item stays touching what precedes it on the printed line
+ * that it ends, each an item of docs/compatibility.md, Directives at the end of
+ * a line.
+ */
+function staysTouching(
+  source: Source,
+  item: DirectiveItem | { readonly range: Range },
+  { statement, opensBlock }: LineEndPlace,
+): boolean {
+  const [offset, end] = item.range
+  const { body } = source.root
   const before = source.text[offset - 1]
   // An empty `%%{}%%` in an architecture diagram, which 11.7.0 draws otherwise
   // with the space. The tree does not say that a hidden form is empty.
   if (
-    type === "ArchitectureDiagram" &&
+    body.type === "ArchitectureDiagram" &&
     source.text.slice(offset, end) === "%%{}%%"
   )
     return true
-  const statement = findStatementBefore(source.root.body, offset)
+  // The statement before the item in the source, also where the printed line
+  // holds none.
+  const preceding = findStatementBefore(body, offset)
+  const wardleyName =
+    body.type === "WardleyDiagram" && preceding !== undefined
+      ? collectValueNodes(preceding, wardleyNameTypes).find(
+          (node) => node.range[1] === offset,
+        )
+      : undefined
   // A Wardley name that is the word `title`: with the space, the word is the
   // keyword of a title line (diagrams/wardley.md, Keyword and name boundaries).
-  if (
-    type === "WardleyDiagram" &&
-    statement !== undefined &&
-    collectValueNodes(statement, wardleyNameTypes).some(
-      (node) =>
-        node.type === "WardleyIdentifier" &&
-        node.name === "title" &&
-        node.range[1] === offset,
-    )
-  )
+  if (wardleyName?.type === "WardleyIdentifier" && wardleyName.name === "title")
     return true
   // A directive after the value of a section of a pie chart that a statement
   // follows, where 10.9.8 rejects a space. It accepts one before a hidden form,
   // which takes the line break with it.
   if (
-    "closed" in item &&
-    statement?.type === "PieSectionStatement" &&
-    source.root.body.type === "PieDiagram" &&
-    source.root.body.body.some(
+    isDirectiveItem(item) &&
+    preceding?.type === "PieSectionStatement" &&
+    body.type === "PieDiagram" &&
+    body.body.some(
       (next) => next.range[0] > offset && next.type !== "PieIgnoredText",
     )
   )
     return true
-  if (statement !== undefined && isTextLine(statement)) {
+  if (preceding !== undefined && isTextLine(preceding)) {
     // An accessibility line of an eventmodeling diagram, which reads the space.
-    if (type === "EventmodelingDiagram")
-      return isEventModelAccessibilityLine(statement)
+    if (
+      body.type === "EventmodelingDiagram" &&
+      isEventModelAccessibilityLine(preceding)
+    )
+      return true
     // A hidden form in a title or an accessibility line of a pie chart, which
     // 10.9.8 reads as text.
-    return (
-      type === "PieDiagram" && !("type" in item && item.type === "Directive")
-    )
-  }
-  // After a qualified name, the `+` of a packet, or an opening bracket, which
-  // take no whitespace, and on the line of a `{` that opens a block.
-  return "{[(.+".includes(before)
-}
-
-/**
- * The places where a directive stays touching the line that a block printer
- * prints, each an item of docs/compatibility.md, Directives at the end of a
- * line.
- */
-function staysTouchingAfter(
-  source: Source,
-  { statement, opensBlock }: LineEndPlace,
-): boolean {
-  switch (statement?.type) {
+    if (body.type === "PieDiagram" && !isDirectiveItem(item)) return true
+  } else if (
+    // The `{` of an eventmodeling data block that a frame reads, and after a
+    // qualified name, the `+` of a packet, or an opening bracket, which take no
+    // whitespace where they are marks. A Wardley name may end with a `(`, which
+    // is no mark. In the other diagram types those end a text.
+    (body.type === "EventmodelingDiagram" &&
+      before === "{" &&
+      preceding?.type === "EventmodelingDataEntityStatement" &&
+      findReadData(body).has(preceding.range[0])) ||
+    (markBodies.has(body.type) &&
+      "[(.+".includes(before) &&
+      wardleyName === undefined)
+  )
+    return true
+  // The `{` that opens a description block: this rule leaves the gap after it
+  // (docs/compatibility.md, Directives at the end of a line).
+  if (opensDescriptionBlock(source, offset)) return true
+  // After a word that can start a title, a space before the directive is one of
+  // two, which mermaid.js reads as a title, where whitespace parts the
+  // directives that follow. It draws a sequence diagram the same.
+  if (
+    body.type !== "SequenceDiagram" &&
+    endsWithTitleWord(source, offset) &&
+    partsDirectivesAfter(source, end)
+  )
+    return true
+  if (statement === undefined) return keepsHeaderTouching(source, offset)
+  if (statement.type.startsWith("Gitgraph")) return true
+  switch (statement.type) {
+    // The `]` of a title that no data block follows, a flow without a name, and
+    // a flow whose name stands on the next line.
+    case "AgentflowFlowStatement":
+      return (
+        opensBlock &&
+        ((statement.title !== null && statement.data.length === 0) ||
+          statement.name === null ||
+          statement.name.range[0] > offset)
+      )
+    case "RequirementRequirementStatement":
+    case "RequirementElementStatement":
+      return opensBlock
+    // A node text without a shape, which the space would be read into.
+    case "KanbanNode":
+      return statement.shape === null && statement.data.length === 0
+    case "MindmapNode":
+      return statement.shape === null
+    // The text of a class runs to the end of the line, so the space would be
+    // read into the class attribute (docs/compatibility.md, Class texts that
+    // CSS can read).
+    case "MindmapClassStatement":
+      return holdsReadableClassText(source, statement)
+    case "AgentflowClassStatement":
+    case "AgentflowClickCallbackStatement":
+    case "AgentflowClickUrlStatement":
+    case "AgentflowConnectorStatement":
+    case "ErClassDefStatement":
+    case "ErStyleStatement":
+    case "RequirementRiskField":
+    case "RequirementVerifyMethodField":
+    case "StateClickStatement":
+    case "TreemapSection":
+    case "TreemapLeaf":
+    case "TreemapClassDefStatement":
+      return true
+    // The `}` of a description block that keeps its braces.
+    case "QuadrantAccDescrBlockStatement":
+    case "TreemapAccDescrBlockStatement":
+    case "TreeviewAccDescrBlockStatement":
+      return !printsDescriptionLine(source, statement)
+    // After a name in quotes, a class, or an icon, a space is a run that
+    // indents the next row (docs/treeview.md, Carried indentation). The space
+    // after a bare name or a description is trimmed.
+    case "TreeviewNode": {
+      const last = [statement.name, ...statement.annotations].findLast(
+        (part) => part.range[0] < offset,
+      )
+      return (
+        last !== undefined &&
+        last.type !== "TreeviewIdentifier" &&
+        last.type !== "TreeviewDescriptionAnnotation"
+      )
+    }
+    // An empty description block after the `{` of a requirement.
+    case "RequirementIgnoredText":
+      return before === "}"
+    case "RailroadRule":
+      return source.root.diagramType === "railroadAbnf" && before === ";"
+    // A closing quote that stays.
+    case "RequirementValueField":
+    case "RequirementElementField":
+    case "SankeyLinkStatement":
+      return (
+        before === '"' &&
+        findRespellings(source).get(statement.value.range[0]) === undefined
+      )
+    // A directive that touches the `:` of an accessibility line stays touching
+    // (docs/usecase.md, Accessibility lines). Another `:` ends a text.
+    case "UsecaseAccTitleStatement":
+    case "UsecaseAccDescrStatement":
+      return (
+        before === ":" &&
+        (statement.value === null || statement.value.range[0] >= offset)
+      )
+    // With the space, an empty second description after the `:` draws an empty
+    // paragraph. A second description is drawn with its ends where
+    // `white-space` is declared.
+    case "StateAliasDefinitionStatement":
+      return (
+        (before === ":" &&
+          (statement.secondDescription === null ||
+            statement.secondDescription.range[0] >= offset)) ||
+        (statement.secondDescription !== null &&
+          isReachedByWhiteSpace(source, ...statement.secondDescription.range))
+      )
     case "FlowchartSubgraphStatement":
       // The id of a subgraph without a title and the `]` of a title take no
       // space. A name of several words is no id that another line can refer
@@ -1640,6 +1840,8 @@ function staysTouchingAfter(
     case "SequenceAutonumberStatement":
     case "TimelineSectionStatement":
       return true
+    case "AgentflowLinkStyleStatement":
+    case "AgentflowDefaultLinkStyleStatement":
     case "FlowchartLinkStyleStatement":
     case "FlowchartDefaultLinkStyleStatement":
       return statement.interpolate !== null && statement.styles.length === 0
@@ -1653,6 +1855,17 @@ function staysTouchingAfter(
       return statement.items.length === 0
     case "SequenceParticipantStatement":
       return statement.data !== null && statement.alias === null
+    // With the space, a period of the word `section` or `title` is read as
+    // the keyword: where its events follow on later lines, and on a line that
+    // another statement starts, which is printed as written.
+    case "TimelinePeriodStatement":
+      return (
+        ["section", "title"].includes(statement.period.value.toLowerCase()) &&
+        (statement.events.length > 0 ||
+          source.text
+            .slice(lineStartOf(source, statement.range[0]), statement.range[0])
+            .trim() !== "")
+      )
     case "TimelineEventStatement":
       return statement.events.every((event) => event.value.trim() === "")
     // A keyword with no text on its line, and a text whose end a declared
@@ -1664,6 +1877,7 @@ function staysTouchingAfter(
     case "TimelineTitleStatement":
     case "C4TitleStatement":
     case "C4AccDescriptionStatement":
+    case "VennTitleStatement":
       return (
         statement.value.value.trim() === "" ||
         isReachedByWhiteSpace(source, ...statement.value.range)
@@ -1671,6 +1885,36 @@ function staysTouchingAfter(
     default:
       return false
   }
+}
+
+/**
+ * Whether spaces or tabs part two of the directives from the one that ends at
+ * `end` on.
+ */
+function partsDirectivesAfter(source: Source, end: number): boolean {
+  let reached = end
+  for (;;) {
+    let next = reached
+    while (isSpaceOrTab(source.text[next] ?? "")) next++
+    const directive = findDirectiveRangeStartingAt(source, next)
+    if (directive === undefined) return false
+    if (next > reached) return true
+    reached = directive[1]
+  }
+}
+
+/** Whether the `{` right before `offset` opens a description block. */
+function opensDescriptionBlock(source: Source, offset: number): boolean {
+  const brace = findStructuralTokenEndingBefore(source, offset)
+  if (brace?.type !== "Punctuator" || brace.range[1] !== offset) return false
+  // Directives may stand between the keyword and the `{`, and a name may be the
+  // word `accDescr`.
+  const keyword = findStructuralTokenEndingBefore(source, brace.range[0])
+  return (
+    source.text[offset - 1] === "{" &&
+    keyword?.type === "Keyword" &&
+    keyword.value.toLowerCase() === "accdescr"
+  )
 }
 
 /**
@@ -1700,13 +1944,22 @@ function isLeftOutColon(source: Source, offset: number): boolean {
 
 /**
  * Whether only directives and hidden forms, with whitespace between them,
- * follow `offset` on its line.
+ * follow `offset` on its line. The line also ends before a comment line that
+ * goes to a line of its own.
  */
-function isFollowedByDirectivesOnly(source: Source, offset: number): boolean {
-  const lineEnd = findValueLineEnd(source, offset) ?? lineEndOf(source, offset)
+export function isFollowedByDirectivesOnly(
+  source: Source,
+  offset: number,
+): boolean {
+  const lineEnd =
+    findSeparatorBeforeLastComment(source, offset) ?? lineEndOf(source, offset)
   let position = offset
   for (;;) {
-    while (position < lineEnd && isWhitespace(source.text[position])) position++
+    while (
+      position < lineEnd &&
+      (isWhitespace(source.text[position]) || isLeftOutColon(source, position))
+    )
+      position++
     if (position >= lineEnd) return true
     const range =
       findDirectiveRangeStartingAt(source, position) ??
@@ -2333,9 +2586,8 @@ export function holdsLineSeparatorBesideItems(
  * The gap from `start` to `end` before a colon that is left out, with the
  * spaces that the next format prints beside its `items` once the colon is gone:
  * one space for each run of spaces and tabs. Where no comment follows, so that
- * the items end the line, one also stands before each closed directive that
- * touches what precedes it and does not stay so (docs/compatibility.md,
- * Directives at the end of a line).
+ * the items end the line, one also stands before the first of directives that
+ * touch each other, where `takesSpaceAtLineEnd` says so.
  */
 function spaceWithoutColon(
   source: Source,
@@ -2349,11 +2601,15 @@ function spaceWithoutColon(
   for (const item of items) {
     const [offset, itemEnd] = item.range
     spaced += collapseRuns(source.text.slice(position, offset))
+    // The items end the printed line, though a statement follows the colon.
     if (
       !beforeComment &&
-      !item.isUnclosed &&
-      !isWhitespace(source.text.charAt(offset - 1)) &&
-      !staysTouching(source, item)
+      !followsDirective(source, offset) &&
+      takesSpaceAtLineEnd(
+        source,
+        { range: [offset, itemEnd] },
+        findPlaceAt(source, offset),
+      )
     )
       spaced += " "
     spaced += source.text.slice(offset, itemEnd)
@@ -2446,9 +2702,9 @@ export function printAbsentItems(
   }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
-  // printed line, and take one space before them, except before a directive that
-  // is not closed (see `staysTouching`), and one before each closed directive
-  // that follows such a one, as the next format reads them without the colon.
+  // printed line, and take one space before them, except where none of them is
+  // closed, and one before each closed directive that follows one that is not, as
+  // the next format reads them without the colon.
   // After them they take none before a statement: one that a hidden form keeps
   // on the line touches them (see `flat-hidden-diagram.ts`), as the next format
   // prints it. Where the rule of the gap before that statement is `space`, the
@@ -2458,7 +2714,7 @@ export function printAbsentItems(
     ? run.spaceBefore ||
       (endsLineWithoutColon &&
         (rule === "space" ||
-          items.find((item) => !item.isSemicolon)?.isUnclosed !== true))
+          items.some((item) => !item.isSemicolon && item.isUnclosed !== true)))
     : rule === undefined
       ? (run.spaceBefore && !place.atLineStart) ||
         (run.spaceAfter && !place.atLineEnd) ||

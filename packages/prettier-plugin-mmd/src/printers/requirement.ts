@@ -259,6 +259,7 @@ function statementBlockRules(
     indentationAfterTitle: indentationOf(options, statementDepth),
     kept: findRequirementKeptLines(source),
     ...requirementStretchRules,
+    lineEndStatementOf: (statement) => statement,
     // No direction line takes an `accDescr` block at the first column, where the
     // lexer tries `accDescr {` first (specification, requirement.md, the rules
     // of the statement context), or one that runs over lines, and one that takes
@@ -294,6 +295,7 @@ function bodyBlockRules(
     indentationAfterTitle: indentationOf(options, itemDepth),
     kept: findRequirementKeptLines(source),
     printedEnd: (item) => item.range[1],
+    lineEndStatementOf: (item) => item,
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,

@@ -55,6 +55,7 @@ import type {
 } from "./layout.ts"
 import {
   collectAtoms,
+  editsBesides,
   expectToken,
   findAccDescrBlockClosing,
   findDescriptionOpening,
@@ -70,7 +71,6 @@ import {
 } from "./statement-rules.ts"
 import {
   collapsedRunsAtom,
-  editsBesides,
   findSemicolonTail,
   findTextEnd,
   semicolonEndedTextEdits,

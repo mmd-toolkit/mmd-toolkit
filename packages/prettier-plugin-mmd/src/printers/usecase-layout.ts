@@ -36,6 +36,7 @@ import {
   protectSemicolonPrefixes,
   printWithEdits,
   replaceInAtoms,
+  editsBesides,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import {
@@ -81,7 +82,6 @@ import {
 import { findTags, readAttributeQuotes } from "./tag-attributes.ts"
 import {
   collapseRunEdits,
-  editsBesides,
   findTextStart,
   isTextLine,
   semicolonEndedTextEdits,
