@@ -48,16 +48,19 @@ import {
 } from "./er-layout.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import {
+  holdsJoiningRegion,
   isDroppedSemicolon,
   joinsIntoUnreadDirectionLine,
+  lineEndOf,
   lineStartOf,
   withDirectionBreaks,
 } from "./kept-lines.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
-import { trimBlanks } from "./padded-text.ts"
+import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
 import { narrowPath } from "./paths.ts"
 import type { Source } from "./source.ts"
 import {
+  findStructuralTokenEndingBefore,
   findTokenStartingAt,
   findTriviaBetween,
   isSpaceOrTab,
@@ -100,7 +103,11 @@ export function printEr(
         depthOf(path) + 1,
       )
     case "ErIgnoredText":
-      return printIgnoredText(source, node.range)
+      return printIgnoredText(
+        source,
+        node.range,
+        indentationOf(options, depthOf(path) + 1),
+      )
     default:
       break
   }
@@ -350,11 +357,12 @@ function printAttributeBlock(
 
 /**
  * Prints an entity statement whose empty attribute block stays over several
- * lines (see `keepsEmptyBlockLines`): spaces, tabs, and line feeds between the
- * braces become one line break before the `}` at the indentation of the entity.
- * Otherwise it stays as written, except that the `}` stands at that indentation
- * where only spaces and tabs precede it on its line (docs/er.md, Attribute
- * blocks).
+ * lines (see `keepsEmptyBlockLines`): the line up to its `{` as the opening
+ * line of any block, and spaces, tabs, and line feeds between the braces as one
+ * line break before the `}` at the indentation of the entity. Otherwise what
+ * follows the `{` stays as written, except that the `}` stands at that
+ * indentation where only spaces and tabs precede it on its line (docs/er.md,
+ * Attribute blocks).
  */
 function printEmptyBlockOverLines(
   options: ParserOptions<MermaidAst>,
@@ -362,13 +370,23 @@ function printEmptyBlockOverLines(
   statement: ErEntityStatement,
   depth: number,
 ): Doc {
+  const { opening, closing } = findAttributeBraces(source, statement)
+  const opened = printLine(
+    source,
+    options,
+    layoutBlockOpening(source, statement, opening),
+    depth,
+  )
   const gap = findEmptyBlockClosingGap(source, statement)
   if (gap === null) {
-    return printAsWritten(source, statement.range[0], statement.range[1])
+    return [
+      opened,
+      printAsWritten(source, opening.range[1], statement.range[1]),
+    ]
   }
-  const { closing } = findAttributeBraces(source, statement)
   return [
-    printAsWritten(source, statement.range[0], gap.range[0]),
+    opened,
+    printAsWritten(source, opening.range[1], gap.range[0]),
     gap.startsWithLineBreak ? literalline : "",
     indentationOf(options, depth),
     closing.value,
@@ -400,8 +418,10 @@ function statementBlockRules(
         return subgraphEmptyBlockReplacements(source, statement)
       }
       if (statement.type !== "ErEntityStatement") return []
-      const replacement = emptyBlockReplacement(source, statement, indentation)
-      return replacement === null ? [] : [replacement]
+      return [
+        openingGapReplacement(source, statement),
+        emptyBlockReplacement(source, statement, indentation),
+      ].filter((replacement) => replacement !== null)
     },
     writtenGapBefore: (statement) =>
       touchesKeywordWithDash(source, statement.range[0]) ||
@@ -416,6 +436,43 @@ function statementBlockRules(
     writtenIndentationOf: (statement) =>
       isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
   }
+}
+
+/**
+ * The gap before the `{` of an entity's block in a statement that is printed as
+ * written because a region joins one of its lines: one space, as before the `{`
+ * of any block (docs/er.md, Multi-line statements). Null where the region lies
+ * in the gap, where a directive touches the `{`, and where the line is kept for
+ * another reason too.
+ */
+function openingGapReplacement(
+  source: Source,
+  statement: ErEntityStatement,
+): { readonly range: Range; readonly text: string } | null {
+  if (statement.attributes === null) return null
+  const { opening } = findAttributeBraces(source, statement)
+  const line = lineStartOf(source, statement.range[0])
+  const end = lineEndOf(source, statement.range[1])
+  if (!holdsJoiningRegion(source, line, end)) return null
+  const kept = findErKeptLines(source)
+  if (kept.joined.has(line) || kept.verbatim.has(line)) return null
+  const headEnd = findStructuralTokenEndingBefore(source, opening.range[0])
+    ?.range[1]
+  if (
+    headEnd === undefined ||
+    holdsJoiningRegion(source, headEnd, opening.range[0])
+  ) {
+    return null
+  }
+  let start = opening.range[0]
+  while (isSpaceOrTab(source.text.charAt(start - 1))) start--
+  if (
+    start === opening.range[0] &&
+    findTriviaBetween(source, headEnd, start).length > 0
+  ) {
+    return null
+  }
+  return { range: [start, opening.range[0]], text: " " }
 }
 
 /**
@@ -518,20 +575,44 @@ function depthOf(path: AstPath<MermaidAst>): number {
 
 /**
  * An item of an attribute block that mermaid.js does not read, as written, with
- * each of its lines at the depth of the block and without the spaces and tabs
- * that end a line. An item that holds a comment or a directive is as written:
- * the blanks in those are part of them (docs/er.md, Attribute blocks).
+ * each of its lines at the depth of the block, `indentation`, and without the
+ * spaces and tabs that end it. The blanks of a line that starts or ends inside
+ * a comment or a directive are part of that and stay (docs/er.md, Attribute
+ * blocks).
  */
-function printIgnoredText(source: Source, [start, end]: Range): Doc {
-  if (findTriviaBetween(source, start, end).length > 0)
-    return printAsWritten(source, start, end)
-  const lines = source.text
-    .slice(start, end)
-    .split("\n")
-    .map((line) => trimBlanks(line))
-  // Empty lines are one, as between statements.
-  return builders.join(
-    builders.hardline,
-    lines.filter((line, index) => line !== "" || lines[index - 1] !== ""),
-  )
+function printIgnoredText(
+  source: Source,
+  [start, end]: Range,
+  indentation: string,
+): Doc {
+  const trivia = findTriviaBetween(source, start, end)
+  const printed: Doc[] = []
+  let lineStart = start
+  let followsEmptyLine = false
+  for (const line of source.text.slice(start, end).split("\n")) {
+    const from = lineStart
+    const lineEnd = from + line.length
+    const startsInside = trivia.some(
+      ({ range }) => range[0] < from && from < range[1],
+    )
+    const endsInside = trivia.some(
+      ({ range }) => range[0] < lineEnd && lineEnd <= range[1],
+    )
+    let text = startsInside ? line : trimBlanksStart(line)
+    if (!endsInside) text = trimBlanksEnd(text)
+    lineStart = lineEnd + 1
+    // Empty lines are one, as between statements.
+    const isEmptyLine = text === "" && !startsInside
+    if (isEmptyLine && followsEmptyLine) continue
+    followsEmptyLine = isEmptyLine
+    // A literal line break, since the other one trims the blanks before it.
+    if (printed.length > 0) {
+      printed.push(
+        builders.literalline,
+        isEmptyLine || startsInside ? "" : indentation,
+      )
+    }
+    printed.push(text)
+  }
+  return printed
 }

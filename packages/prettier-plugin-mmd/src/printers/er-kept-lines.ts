@@ -671,6 +671,9 @@ function erKeptLinesWith(
   source: Source,
   percentLines: Iterable<number>,
 ): KeptLines {
+  const accessibilityStarts = new Set(
+    findAccessibilityStarts(diagramOf(source).body),
+  )
   const lines: KeptLines = {
     joined: new Set([...findErJoinedLines(source), ...percentLines]),
     verbatim: findErVerbatimLines(source),
@@ -679,7 +682,12 @@ function erKeptLinesWith(
         source,
         diagramOf(source).body,
         sharesLinesWithSemicolonOrPercents,
-      ).filter((lineStart) => startsWithAccessibility(source, lineStart)),
+      ).filter((lineStart) => {
+        // A line that starts with another statement is indented as any line:
+        // an `accTitle` after it is not at the start of the line either way.
+        const first = findStructuralToken(source, lineStart)
+        return first !== undefined && accessibilityStarts.has(first.range[0])
+      }),
     ),
   }
   return {
@@ -1418,15 +1426,14 @@ function findAccessibilityLines(
   return lines
 }
 
-/**
- * Whether the first token from `lineStart` that is no directive is the keyword
- * of an `accTitle` or `accDescr`, in any case of its letters. A line that
- * starts with another statement is indented as any line: an `accTitle` after it
- * is not at the start of the line either way.
- */
-function startsWithAccessibility(source: Source, lineStart: number): boolean {
-  const first = findStructuralToken(source, lineStart)?.value.toLowerCase()
-  return first === "acctitle" || first === "accdescr"
+/** Where the statements of `accTitle` and `accDescr` start, in subgraphs too. */
+function findAccessibilityStarts(statements: readonly ErStatement[]): number[] {
+  return statements.flatMap((statement) => {
+    if (statement.type === "ErSubgraphStatement") {
+      return findAccessibilityStarts(statement.body)
+    }
+    return isAccessibilityStatement(statement) ? [statement.range[0]] : []
+  })
 }
 
 /** The statements of `accTitle` and `accDescr`, the ones that can hold a direction. */

@@ -1904,8 +1904,9 @@
   > its line is printed on a line of its own.
 
   > **NOTE:**\
-  > Overturned in the next release: an `erDiagram` line on which another
-  > statement stands before the `accTitle:` is indented.
+  > Overturned in the next release: an `erDiagram` line that stays one line,
+  > since it holds a `;` or a `%%`, is indented where another statement stands
+  > before the `accTitle:`.
 
 - [#100](https://github.com/mmd-toolkit/mmd-toolkit/pull/100) [`d327597`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d327597deb31d73b60dd60e90cf7ea997dcf6a8c) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an `agentflow-beta` heading that holds a directive and ends with a `;` that
   the line rule ignores and whitespace, which was printed in one form and, when

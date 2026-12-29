@@ -2,6 +2,9 @@
 "prettier-plugin-mmd": minor
 ---
 
-Indent empty pairs of backquotes over several lines in the block of an
-`erDiagram` entity as the attributes are: the second of two such lines, which
-stayed at the left edge, now stands below the first.
+Indent the lines of a run of empty pairs of backquotes in the block of an
+`erDiagram` entity as the attributes are, drop the spaces and tabs at the end of
+those lines, and print empty lines that follow one another as one. Earlier
+versions printed such a run as written, since mermaid.js does not read it, which
+left its lines at other columns than the attributes. Now only the blanks inside
+a comment or a directive of the run stay as written.
