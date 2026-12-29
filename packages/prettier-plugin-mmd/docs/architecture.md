@@ -532,13 +532,17 @@ architecture/label-content/title-style-rule-ends-at-u2029]
 
 The whitespace beside the brackets is dropped also where the title holds a
 directive or a comment, since mermaid.js removes both before it trims:
-`[ %%{x}%% T ]` is printed `[%%{x}%% T]`. A title of only directives, comments,
-and whitespace stays as written; mermaid.js rejects `[%%{x}%%]`. A U+2028 or
-U+2029 beside a bracket stays, with what stands between it and the text, and
+`[ %%{x}%% T ]` is printed `[%%{x}%% T]`. mermaid.js rejects brackets that hold
+nothing, so the whitespace stays where the title would be empty without it:
+`[ %%{x}%% ]` stays as written, and a title of only whitespace loses only the
+spaces, tabs, and no-break spaces beside another whitespace character. A U+2028
+or U+2029 beside a bracket stays, with what stands between it and the text, and
 only the whitespace between the bracket and that character is dropped.
 
 [test: architecture/label-content/title-padding-with-a-comment] [test:
-architecture/label-content/title-of-a-comment-alone-kept] [fixture:
+architecture/label-content/title-of-a-comment-alone] [test:
+architecture/label-content/title-of-u2028-alone] [test:
+architecture/label-content/title-of-u3000-alone] [fixture:
 label-content/title-of-a-directive-alone-kept] [fixture:
 label-content/title-padding-with-directive-or-semicolon] [fixture:
 label-content/title-padding-in-style-rule-stretch] [fixture:

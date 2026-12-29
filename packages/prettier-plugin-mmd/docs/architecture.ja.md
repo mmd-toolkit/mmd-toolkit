@@ -578,13 +578,18 @@ mermaid.js はディレクティブを除いてからラベルを読むためで
 タイトルの中にディレクティブかコメントがあるときも、括弧の横の空白を除きます。
 mermaid.js はどちらも取り除いてから前後の空白を取るためです。
 `[ %%{x}%% T ]` は `[%%{x}%% T]` と印字します。
-ディレクティブとコメントと空白しかないタイトルは、書かれたまま残します。
-mermaid.js は `[%%{x}%%]` を拒否します。
+mermaid.js は、間に何もない括弧を拒否します。
+そのため、空白を除くとタイトルが空になる所では、空白を残します。
+`[ %%{x}%% ]` は、書かれたまま残します。
+空白しかないタイトルからは、ほかの空白文字の横にある空白、タブ、
+改行しない空白だけを除きます。
 括弧の横の U+2028 と U+2029 は、テキストまでの間にあるものと合わせて残し、
 括弧とその文字の間の空白だけを除きます。
 
 [test: architecture/label-content/title-padding-with-a-comment]
-[test: architecture/label-content/title-of-a-comment-alone-kept]
+[test: architecture/label-content/title-of-a-comment-alone]
+[test: architecture/label-content/title-of-u2028-alone]
+[test: architecture/label-content/title-of-u3000-alone]
 [fixture: label-content/title-of-a-directive-alone-kept]
 [fixture: label-content/title-padding-with-directive-or-semicolon]
 [fixture: label-content/title-padding-in-style-rule-stretch]

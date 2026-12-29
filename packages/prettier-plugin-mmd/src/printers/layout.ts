@@ -1673,7 +1673,9 @@ function findUncoveredText(
  * mermaid.js trims, so `[ API ]` and `["x" ]` read as `[API]` and `["x"]`
  * (docs/architecture.md, Label content; docs/venn.md, Labels). It is dropped
  * also beside a comment or a directive, which mermaid.js removes before it
- * trims. A text that is only whitespace without them stays as written.
+ * trims. Something has to be left between the brackets, since mermaid.js
+ * rejects `[]`: a text of only padding loses only the characters of
+ * `isBracketPadding`, and one that would be empty even so stays as written.
  * `keepsLeading` keeps the whitespace after the `[`, for a text that would be
  * read otherwise without it.
  * The whitespace is dropped wherever an atom holds it, also inside a protected
@@ -1692,17 +1694,19 @@ export function trimBracketedText(
     readonly isPadding?: (character: string) => boolean
   } = {},
 ): void {
+  const text = textRead(source, range[0] + 1, range[1] - 1)
+  const isDropped = [...text].every(isPadding) ? isBracketPadding : isPadding
   let from = range[0] + 1
   let to = range[1] - 1
-  while (from < to && isPadding(source.text[from])) from++
-  while (to > from && isPadding(source.text[to - 1])) to--
-  if ([...textRead(source, from, to)].every(isWhitespace)) return
+  while (from < to && isDropped(source.text[from])) from++
+  while (to > from && isDropped(source.text[to - 1])) to--
+  if (textRead(source, from, to) === "") return
   const trailing: Range = [to, range[1] - 1]
   dropPaddings(
     source,
     atoms,
     keepsLeading ? [trailing] : [[range[0] + 1, from], trailing],
-    isPadding,
+    isDropped,
   )
 }
 

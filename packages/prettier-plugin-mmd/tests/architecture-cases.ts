@@ -52,9 +52,21 @@ export const architectureCases: readonly ArchitectureCase[] = [
     options: {},
   },
   {
-    name: "architecture/label-content/title-of-a-comment-alone-kept",
+    name: "architecture/label-content/title-of-a-comment-alone",
     input: "architecture-beta\ngroup g(cloud)[ \u2028%% c\n ]\n",
-    output: "architecture-beta\n  group g(cloud)[ \u2028%% c\n ]\n",
+    output: "architecture-beta\n  group g(cloud)[\u2028%% c\n]\n",
+    options: {},
+  },
+  {
+    name: "architecture/label-content/title-of-u2028-alone",
+    input: "architecture-beta\ngroup g(cloud)[ \u2028 ]\n",
+    output: "architecture-beta\n  group g(cloud)[\u2028]\n",
+    options: {},
+  },
+  {
+    name: "architecture/label-content/title-of-u3000-alone",
+    input: "architecture-beta\ngroup g(cloud)[ \u3000 ]\n",
+    output: "architecture-beta\n  group g(cloud)[\u3000]\n",
     options: {},
   },
   {

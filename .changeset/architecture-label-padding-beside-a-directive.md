@@ -7,4 +7,4 @@ also where it holds a directive or a comment: `[ %%{x}%% T ]` becomes
 `[%%{x}%% T]`. 0.6.0 began to drop that whitespace but left a label with a
 directive or a comment as written, although mermaid.js trims the label after it
 has removed both. The whitespace is now dropped as for any label, and brackets
-that hold nothing else stay, since mermaid.js rejects them without it.
+that hold only a directive stay, since mermaid.js rejects them without it.
