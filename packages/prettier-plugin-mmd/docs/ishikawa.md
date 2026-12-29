@@ -411,14 +411,17 @@ A directive glued before the header stays glued.
 
 On the header line, a directive touching the header remains there while a
 separated root moves below; the root can move because root indentation does not
-choose a parent, so placing it below a header directive keeps the reading. A
-directive that touches the header stays touching it, with or without a same-line
-root: mermaid.js rejects the header followed by a space and the directive in
-every version that counts (see
+choose a parent, so placing it below a header directive keeps the reading. In a
+diagram with a node, on the header line or below it, a directive that touches
+the header stays touching it: before the line of a node, mermaid.js rejects the
+header followed by a space and the directive in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 while [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one
 space before a trailing directive, as Prettier prints `x = 1;/*c*/` as
-`x = 1; /*c*/`.
+`x = 1; /*c*/`. In a diagram without a node it takes that space.
+
+[fixture: ishikawa/standalone-directives/header-only-directive-spaced]
+
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: the root moves below the header as a header-line statement
@@ -580,13 +583,16 @@ says.
 
 In a literal that holds a directive, each run of spaces and tabs outside the
 directives is printed as one space, beside a directive too, and a directive that
-touches its neighbor stays touching: mermaid.js removes the directives before it
-reads the literal and draws the runs of what is left as one space. The contents
-of a directive stay as written. `R  %%{init: {}}%%   X` is printed
-`R %%{init: {}}%% X`, `A %%{init: {}}%% b  c` is printed `A %%{init: {}}%% b c`,
-and `A  b %%{init: {}}%%  %% c` is printed `A b %%{init: {}}%% %% c`. The runs
-of such a literal stay as written where it holds a directive that is not closed
-or a U+2028 or U+2029 that is not left out at its end (see
+touches its neighbor stays touching, except that one that ends the line has one
+space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: mermaid.js removes the directives before it reads the literal and draws
+the runs of what is left as one space. The contents of a directive stay as
+written. `R  %%{init: {}}%%   X` is printed `R %%{init: {}}%% X`,
+`A %%{init: {}}%% b  c` is printed `A %%{init: {}}%% b c`, and
+`A  b %%{init: {}}%%  %% c` is printed `A b %%{init: {}}%% %% c`. The runs of
+such a literal stay as written where it holds a directive that is not closed or
+a U+2028 or U+2029 that is not left out at its end (see
 [Trailing whitespace](#trailing-whitespace)), and where the frontmatter or the
 directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
@@ -691,6 +697,8 @@ ls-comment-line-and-a-line-of-spaces-at-the-end] [test: ishikawa:
 blanks-at-the-end-of-a-joined-line] [test: ishikawa:
 ps-comment-line-that-nothing-follows] [test: ishikawa:
 two-comment-lines-that-nothing-follows] [test: ishikawa:
+directive-before-the-ls-of-a-last-comment] [test: ishikawa:
+directive-before-the-ps-of-a-last-comment] [test: ishikawa:
 ls-comment-line-before-an-empty-line-and-a-node] [test: ishikawa:
 blanks-before-the-separator-of-a-last-comment] [test: ishikawa:
 tab-before-the-separator-of-a-last-comment] [test: ishikawa:

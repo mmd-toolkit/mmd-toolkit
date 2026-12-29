@@ -172,6 +172,26 @@ export function collapseRuns(text: string): string {
 }
 
 /**
+ * The edits that print each run of spaces and tabs from `start` to `end` as one
+ * space, as `collapseRuns` does for a text.
+ */
+export function spaceRunEdits(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  for (let position = start; position < end;) {
+    let next = position
+    while (isSpaceOrTab(source.text[next])) next++
+    if (next > position && source.text.slice(position, next) !== " ")
+      edits.push({ range: [position, next], replacement: " " })
+    position = Math.max(next, position + 1)
+  }
+  return edits
+}
+
+/**
  * The text with each run of spaces and tabs replaced by one space, except the
  * runs of tabs alone between two characters of the text. mermaid.js breaks a
  * text that wraps at its spaces and reads a run of tabs alone as part of a

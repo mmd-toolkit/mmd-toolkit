@@ -56,10 +56,12 @@ import {
   isDroppedBeforeComment,
   isUnclosedDirective,
   readGapElement,
+  takesSpaceAtLineEnd,
 } from "./gap.ts"
 import type { ItemRun } from "./gap.ts"
 import {
   endsEntityName,
+  findCommentAfter,
   isDroppedSemicolon,
   isIgnoredByLineRule,
   keepsStyleTerminator,
@@ -334,6 +336,22 @@ export function layoutContainerHeader(
   if (node.title !== null)
     addHeadingTitleRules(source, node.title, rules, closers)
   const nameAtom = { start: nameStart, end: nameEnd }
+  // The directives that end the line of the heading without what is left out
+  // after them take one space before them, as on the line that is printed.
+  const ending = endingDirectives.at(0)
+  if (
+    ending !== undefined &&
+    endsHeading &&
+    keptSemicolons.length === 0 &&
+    trailingDirectives.length === 0 &&
+    findCommentAfter(source, name.range[1])?.crossesLineBreak !== false &&
+    takesSpaceAtLineEnd(
+      source,
+      { range: [ending.start, ending.end] },
+      { statement: node, opensBlock: true },
+    )
+  )
+    rules.set(ending.start, "space")
   const headingAtoms = [
     nameAtom,
     ...endingDirectives,

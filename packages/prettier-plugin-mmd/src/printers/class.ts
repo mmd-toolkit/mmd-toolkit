@@ -311,6 +311,7 @@ function classBlockRules(source: Source): BlockRules<ClassStatement> {
   return {
     ...classStatementLines(source),
     printedEnd: (statement) => findClassPrintedEnd(source, statement),
+    lineEndStatementOf: (statement) => statement,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: true,
     keepsDirectiveLinesUnindented: true,
@@ -327,6 +328,7 @@ function memberBlockRules(source: Source): BlockRules<ClassMember> {
   return {
     kept: findClassKeptLines(source),
     printedEnd: (member) => member.range[1],
+    lineEndStatementOf: (member) => member,
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
