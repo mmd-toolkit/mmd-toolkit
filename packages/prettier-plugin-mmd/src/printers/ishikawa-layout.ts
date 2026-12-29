@@ -36,6 +36,8 @@ export const ishikawaValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 
 /** A node's own text, with its depth taken directly from AST nesting. */
 export interface IshikawaLine {
+  /** The node that the line prints. */
+  readonly node: IshikawaNode
   readonly range: Range
   readonly depth: number
   /**
@@ -112,6 +114,7 @@ export function ishikawaLines(
       leading = findLeadingDirectives(source, content, textStart)
     }
     lines.push({
+      node,
       range: [content, node.text.range[1]],
       depth,
       indentation,
@@ -132,11 +135,13 @@ export function ishikawaLines(
  * Literals retain embedded regions and every physical continuation column. The
  * spaces and tabs at the end of a literal are left out: mermaid.js trims the
  * literal, so the Db and the figure are the same without them
- * (docs/ishikawa.md, Trailing whitespace).
+ * (docs/ishikawa.md, Trailing whitespace). `keepsTouching` is that of
+ * `LineEndRules`.
  */
 export function layoutIshikawaLine(
   source: Source,
   line: IshikawaLine,
+  keepsTouching: boolean,
 ): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
   // Any whitespace at the end of the text goes, since mermaid.js trims a
@@ -200,6 +205,7 @@ export function layoutIshikawaLine(
     {
       runs: "collapsedWithoutLeadingDirectives",
       gapBeforePlace: "likeRuns",
+      keepsTouching,
       isDroppedAtLineEnd: isWhitespace,
     },
     textRangeEnd,
