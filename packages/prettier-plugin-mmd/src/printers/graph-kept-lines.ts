@@ -321,7 +321,7 @@ interface BlockRun {
  * that a `;` follows which is no statement as written: it ends the header or
  * the statement before the run.
  */
-function findBlockRunsBeforeSemicolon(
+export function findBlockRunsBeforeSemicolon(
   source: Source,
   members: readonly GraphStatement[],
 ): BlockRun[] {
@@ -772,13 +772,17 @@ export function findWordEnd(source: Source, range: Range): number {
  * agentflow ends in the click context, the text is its last click id, which
  * begins after a `,` of that context (see `endsInClickContext`).
  */
-export function textOfLastNode(source: Source, range: Range): LastText {
+export function textOfLastNode(
+  source: Source,
+  range: Range,
+  readsClickContext = true,
+): LastText {
   const end = findWordEnd(source, range)
   const nodes = nodesAt(source, end - 1)
   const node = nodes.at(0)
   const start = Math.max(node?.range[0] ?? range[0], range[0])
   const text = textRead(source, findStringsEnd(source, start, end), end)
-  const isClickId = endsInClickContext(source, nodes, end)
+  const isClickId = readsClickContext && endsInClickContext(source, nodes, end)
   return {
     text: isClickId ? text.slice(text.lastIndexOf(",") + 1) : text,
     isClickId,
@@ -838,11 +842,12 @@ export function findSeparatorsAfterWords(
   source: Source,
   statements: readonly GraphStatement[],
   words: readonly string[],
+  readsClickContext = true,
 ): readonly WordSeparator[] {
   const { tokens }: Root = source.root
   const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
-    const lastText = textOfLastNode(source, range)
+    const lastText = textOfLastNode(source, range, readsClickContext)
     const end = findWordEnd(source, range)
     if (!endsWithWordReadWithLineBreaks(source, lastText, words, end)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])

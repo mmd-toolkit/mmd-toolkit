@@ -1474,12 +1474,12 @@ requirement/statements-one-per-line/continued-semicolon-class-with-percent-then-
 [test:
 requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
-A line that holds a kept `;` keeps its statements together, except what follows
-a description block where mermaid.js reads the lines as it reads the one (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where `style`,
-`:`, and `#` occur in that order with no whitespace between the `:` and the `#`,
-the line rule of mermaid.js removes the last `;` after the `#`. Moving a
-statement to a line of its own can therefore make the rule stop ignoring a `;`
+A line that holds a kept `;` keeps its statements together, except where it is
+split at a description block, where mermaid.js reads the lines as it reads the
+one (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where
+`style`, `:`, and `#` occur in that order with no whitespace between the `:` and
+the `#`, the line rule of mermaid.js removes the last `;` after the `#`. Moving
+a statement to a line of its own can therefore make the rule stop ignoring a `;`
 or ignore another. In
 `a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g`, where the block
 has no form with the `:`, the target of the second relationship is `fg`, while

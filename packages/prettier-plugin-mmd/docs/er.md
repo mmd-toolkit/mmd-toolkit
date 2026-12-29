@@ -354,7 +354,7 @@ rule keeps as written, is formatted, and so is the line of a subgraph header
 that holds an empty description block and the line of an `accTitle` or
 `accDescr` whose text goes to the `:` and then holds `direction`, where that
 line or the line of the text holds a `;` or a `%%`; the statements of such a
-line stay together on it, except what follows a description block (see
+line stay together on it, except where it is split at a description block (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A block on it
 is printed as a block. An attribute on the line of its `{` stays there where
 that line is one of these lines, after one space, also where the source has none
@@ -658,7 +658,7 @@ attribute-spacing/comment-continuation-with-multiline-value] [fixture:
 attribute-spacing/directive-continuation-tabs]
 
 A `;` outside closed directives that stays keeps the statements of its line
-together, except what follows a description block (see
+together, except where the line is split at a description block (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), but it does not
 keep the indentation of a continuation: the continuation of an attribute that
 holds a `;` in a string is aligned as any other.
@@ -2183,7 +2183,7 @@ is printed as any subgraph where its `end` stands on a line that does not stay
 as written and no other later line keeps it as written (see
 [Attribute blocks](#attribute-blocks)): the header stays on its line, and the
 body and `end` stand as those of any subgraph. A line that holds a `;` keeps its
-statements together there too, except what follows a description block.
+statements together there too, except where it is split at a description block.
 
 [fixture: subgraphs/written-line-end-after-a-statement] [fixture:
 subgraphs/written-line-end-after-a-block] [fixture:

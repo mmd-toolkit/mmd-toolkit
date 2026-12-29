@@ -174,10 +174,10 @@ mermaid.js: these examples use the colon three times and a one-line block never
 A line that holds a `;` keeps its statements together: the line rule of
 mermaid.js removes the last `;` of a line that holds `style` and, after it, a
 `:` and a `#` with no whitespace between them, and moving a statement to a line
-of its own makes the rule stop ignoring a `;`, or ignore another. What follows a
-description block is the exception where mermaid.js reads the new lines as the
-one line: `accDescr { style:#x } A;B: 5`, where `A;B: 5` is the task `AB`, is
-printed `accDescr: style:#x` and `AB: 5`. After `accDescr { style:#x; }`,
+of its own makes the rule stop ignoring a `;`, or ignore another. A line split
+at a description block is the exception, where mermaid.js reads the new lines as
+the one line: `accDescr { style:#x } A;B: 5`, where `A;B: 5` is the task `AB`,
+is printed `accDescr: style:#x` and `AB: 5`. After `accDescr { style:#x; }`,
 `A;B: 5` is the task `AB` too, but on lines of their own the rule would remove
 the `;` of the description instead, and reject the `;` of the task. So the
 statements of such a line stay on it, with the whitespace between them formatted

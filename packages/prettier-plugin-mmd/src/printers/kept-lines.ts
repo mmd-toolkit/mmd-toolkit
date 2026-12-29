@@ -46,6 +46,8 @@ import {
 import { layoutErStatement } from "./er-layout.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
 import {
+  canMoveHeaderBlocks,
+  findBlockRun,
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
   wordsReadWithLineBreaks as flowchartWordsReadWithLineBreaks,
@@ -53,6 +55,10 @@ import {
 import { flowchartLayouts } from "./flowchart.ts"
 import {
   findDirectionTextBreaks,
+  findBlockRunsBeforeSemicolon,
+  findLinesAfterEmptyStyle,
+  findLinesWithIgnoredSemicolonsInValues,
+  holdsStatements as holdsGraphStatements,
   findSeparatorsAfterWords,
   isFlowchartStyleStatement,
   isStyleStatement,
@@ -412,26 +418,38 @@ export function findEditsOfSplitBefore(
   const line = lineStartOf(source, offset)
   if (!splitBreaksOf(source, line)?.includes(offset)) return undefined
   return findTokensBetween(source, line, offset)
-    .filter(
-      ({ value, range }) =>
-        value === ";" &&
-        [...textRead(source, range[1], offset)].every(isWhitespace),
-    )
+    .filter((token) => isDroppedBeforeBreak(source, token, offset))
     .map(({ range }) => ({ range, replacement: "" }))
+}
+
+/**
+ * Whether `token` is a `;` that only ends what goes to a line of its own at
+ * `at`, so that the printer drops it.
+ */
+function isDroppedBeforeBreak(
+  source: Source,
+  token: Token,
+  at: number,
+): boolean {
+  return (
+    token.value === ";" &&
+    [...textRead(source, token.range[1], at)].every(isWhitespace)
+  )
 }
 
 /**
  * Where the statements of the line that starts at `line` go to lines of their
  * own as where it holds no `;`, the offsets that start those lines: a statement
- * follows a description block, and the line breaks change no reading
- * (docs/compatibility.md, Lines that hold a `;`). Undefined otherwise.
+ * follows a description block, or, in a flowchart or an agentflow diagram, a
+ * `;` separates two statements, and the line breaks change no reading
+ * (docs/compatibility.md, Lines that hold a `;`). Undefined otherwise, and on
+ * the `unsplitLines`.
  */
 function splitBreaksOf(
   source: Source,
   line: number,
 ): readonly number[] | undefined {
-  const { starts, blockEnds, adjacentSemicolonLines } =
-    statementsByLineOf(source)
+  const { starts, blockEnds, unsplitLines } = statementsByLineOf(source)
   const ends = blockEnds.get(line) ?? []
   const following =
     ends.length === 0 ? undefined : findStatementAfter(source, ends[0])
@@ -440,22 +458,24 @@ function splitBreaksOf(
   if (
     (following === undefined && !graph) ||
     holdsBoxTextAfterBlock(source, line) ||
-    adjacentSemicolonLines.has(line)
+    unsplitLines.has(line)
   )
     return undefined
   const end = lineEndOf(source, line)
   const contentStart = findContentStart(source, end)
-  const breaks = starts.slice(
-    findFirstIndex(starts, (start) => start > contentStart),
-    findFirstIndex(starts, (start) => start >= end),
+  const found = new Set(
+    starts.slice(
+      findFirstIndex(starts, (start) => start > contentStart),
+      findFirstIndex(starts, (start) => start >= end),
+    ),
   )
   // What follows a block goes to a line of its own, a statement or not: the
   // `;` that stands there, or a rule of a railroad diagram.
   for (let at of following === undefined ? [] : [following, ...ends]) {
     while (at < end && isWhitespace(source.text[at])) at++
-    if (at < end && !breaks.includes(at)) breaks.push(at)
+    if (at < end) found.add(at)
   }
-  breaks.sort((a, b) => a - b)
+  const breaks = [...found].sort((a, b) => a - b)
   if (
     following === undefined &&
     !breaks.some((at) => textRead(source, line, at).trimEnd().endsWith(";"))
@@ -465,32 +485,29 @@ function splitBreaksOf(
   // the line rule may then ignore another one.
   const tokens = findTokensBetween(source, line, end)
   const drops = tokens
-    .filter(
-      (token) =>
-        token.value === ";" &&
-        [
-          ...textRead(
-            source,
-            token.range[1],
-            breaks.find((at) => at > token.range[0]) ?? end,
-          ),
-        ].every(isWhitespace),
+    .filter((token) =>
+      isDroppedBeforeBreak(
+        source,
+        token,
+        breaks[findFirstIndex(breaks, (at) => at > token.range[0])] ?? end,
+      ),
     )
     .map(({ range }) => ({ range, replacement: "" }))
   // Where `;` separate statements, the one after `end` is dropped wherever the
   // `end` goes, so it may as well be read.
   const separates = semicolonRulesOf(source).kind === "separators"
   const leftOut = findSemicolonsToLeaveOutOnSplit(source, line, [], breaks)
+  const dropped = new Set(drops.map(({ range }) => range[0]))
   const splits =
     leftOut !== undefined &&
     leftOut.every((at) => {
       const before =
-        tokens[tokens.findIndex(({ range }) => range[0] === at) - 1]
+        tokens[findFirstIndex(tokens, ({ range }) => range[0] >= at) - 1]
       return (
         separates &&
         before?.value === "end" &&
         [...source.text.slice(before.range[1], at)].every(isWhitespace) &&
-        drops.some(({ range }) => range[0] === at)
+        dropped.has(at)
       )
     }) &&
     findSemicolonsReadOtherwise(source, line, drops, breaks, []).ignored
@@ -506,7 +523,11 @@ function splitBreaksOf(
  * where the line rule would ignore a `;` that it reads, or where it would read
  * one inside a text that mermaid.js does not read, which stays as written. A
  * `;` in a comment counts too: read again, as after `#12`, it can end an
- * entity. A U+2028 or U+2029 ends a segment for the line rule.
+ * entity. A U+2028 or U+2029 ends a segment for the line rule. The line also
+ * stays together where leaving the `;` out may not give that reading: where a
+ * step before the line rule may read the line otherwise without it (see
+ * `mayChangeEarlierSteps`), or where the line rule would ignore a `;` of the
+ * lines so printed, as where `sty;le` becomes `style`.
  */
 export function findSemicolonsToLeaveOutOnSplit(
   source: Source,
@@ -533,7 +554,113 @@ export function findSemicolonsToLeaveOutOnSplit(
     )
   }
 
-  return ignored.length > 0 || read.some(staysAsWritten) ? undefined : read
+  if (ignored.length > 0 || read.some(staysAsWritten)) return undefined
+  // An edit may leave one of them out already.
+  const edited = new Set<number>()
+  for (const {
+    range: [from, to],
+  } of edits)
+    for (let offset = from; offset < to; offset++) edited.add(offset)
+  const leftOut = read.filter((offset) => !edited.has(offset))
+  if (leftOut.length === 0) return read
+  const printed = findSemicolonsReadOtherwise(
+    source,
+    line,
+    [
+      ...edits,
+      ...leftOut.map((offset) => ({
+        range: [offset, offset + 1] as const,
+        replacement: "",
+      })),
+    ],
+    breaks,
+    editsBefore,
+  )
+  const expected = new Set(read)
+  return mayChangeEarlierSteps(source, line, leftOut) ||
+    printed.ignored.length > 0 ||
+    printed.read.some((offset) => !expected.has(offset))
+    ? undefined
+    : read
+}
+
+/**
+ * The names that make mermaid.js read a text as a C4 diagram wherever they stand
+ * (detection.md, The detectors, entry 7 in mermaid.js).
+ */
+const c4NamesReadAnywhere: readonly string[] = [
+  "C4Container",
+  "C4Component",
+  "C4Dynamic",
+  "C4Deployment",
+]
+
+const openDirectiveOpenings = new WeakMap<Source, number>()
+
+/**
+ * The offset of the first `%%{` after the frontmatter that starts no closed
+ * directive, or the length of the text where every one starts one.
+ */
+function findOpenDirectiveOpening(source: Source): number {
+  let found = openDirectiveOpenings.get(source)
+  if (found === undefined) {
+    const { frontmatter } = source.root
+    let at = source.text.indexOf("%%{", frontmatter?.range[1] ?? 0)
+    // One that stands inside a closed directive is a part of its argument.
+    while (at !== -1 && isInClosedDirective(source, at))
+      at = source.text.indexOf("%%{", at + 1)
+    found = at === -1 ? source.text.length : at
+    openDirectiveOpenings.set(source, found)
+  }
+  return found
+}
+
+/** Whether `offset` lies inside a directive that is closed. */
+function isInClosedDirective(source: Source, offset: number): boolean {
+  const { directives } = source.root
+  const directive =
+    directives[findFirstIndex(directives, ({ range }) => range[1] > offset)]
+  return directive?.closed === true && directive.range[0] <= offset
+}
+
+/**
+ * Whether a step before the line rule (common.md, Reading a source) may read
+ * the line that starts at `line` otherwise without the `;` at `offsets`. Such a
+ * `;` keeps two `%`, or a `%` and a `{`, from touching and starting a comment
+ * or a directive; a `<` from starting a tag of HTML, and a `=` and a `"` from
+ * starting a quoted value; and a name of C4 from being read. After a `%%{` that
+ * starts no closed directive, it may be what keeps the directive from starting
+ * or ends it.
+ */
+function mayChangeEarlierSteps(
+  source: Source,
+  line: number,
+  offsets: readonly number[],
+): boolean {
+  const end = lineEndOf(source, line)
+  if (findOpenDirectiveOpening(source) < end) return true
+  const leftOut = new Set(offsets)
+  const joins = offsets.some((offset) => {
+    let before = offset - 1
+    while (leftOut.has(before)) before--
+    let after = offset + 1
+    while (leftOut.has(after)) after++
+    const left = source.text[before]
+    const right = source.text[after]
+    return (
+      (left === "<" && isWordCharacter(right)) ||
+      (left === "=" && right === '"') ||
+      (left === "%" && (right === "%" || right === "{"))
+    )
+  })
+  if (joins) return true
+  const written = source.text.slice(line, end)
+  let without = ""
+  for (let at = line; at < end; at++)
+    if (!leftOut.has(at)) without += source.text[at]
+  return c4NamesReadAnywhere.some(
+    (name) => without.includes(name) && !written.includes(name),
+  )
 }
 
 /** What tells whether the statements of a line can go to lines of their own. */
@@ -548,10 +675,11 @@ interface StatementsByLine {
   /** By line start: the ends of the description blocks that end there. */
   readonly blockEnds: ReadonlyMap<number, readonly number[]>
   /**
-   * The lines of `findLinesWithIgnoredSemicolonNextToSemicolon`, which no line
-   * break is put into.
+   * The lines that no line break is put into: those of
+   * `findLinesWithIgnoredSemicolonNextToSemicolon` and, of a graph, those of
+   * `findGraphLinesKeptByStatements`.
    */
-  readonly adjacentSemicolonLines: ReadonlySet<number>
+  readonly unsplitLines: ReadonlySet<number>
 }
 
 const statementsByLineBySource = new WeakMap<Source, StatementsByLine>()
@@ -580,11 +708,70 @@ function statementsByLineOf(source: Source): StatementsByLine {
   found = {
     starts: [...starts].sort((a, b) => a - b),
     blockEnds,
-    adjacentSemicolonLines:
-      findLinesWithIgnoredSemicolonNextToSemicolon(source),
+    unsplitLines: new Set([
+      ...findLinesWithIgnoredSemicolonNextToSemicolon(source),
+      ...findGraphLinesKeptByStatements(source),
+    ]),
   }
   statementsByLineBySource.set(source, found)
   return found
+}
+
+/**
+ * The lines of a flowchart or an agentflow diagram that its statements can keep
+ * together for another reason than a `;` of their own: a `;` after a word that
+ * reads the line break, an ignored `;` in a value, or empty description blocks
+ * after an empty style, before a `;`, or on a subgraph header that they cannot
+ * leave. The kept lines
+ * of the diagram type decide which of them they join; they read the printed
+ * lines, which the split decides, so this reads the source alone and takes
+ * every such line. A line that it takes and they do not join is printed as any
+ * other that keeps a `;`.
+ */
+function findGraphLinesKeptByStatements(source: Source): readonly number[] {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+    return []
+  // Without the click context, which reads the printed `;`, a word before a `;`
+  // is found wherever it is found with it, and in more places.
+  const separators = findSeparatorsAfterWords(
+    source,
+    body.body,
+    body.type === "FlowchartDiagram"
+      ? flowchartWordsReadWithLineBreaks
+      : agentflowWordsReadWithLineBreaks,
+    false,
+  )
+  const lines = [
+    ...findLinesWithIgnoredSemicolonsInValues(source),
+    ...findLinesAfterEmptyStyle(source, body.body),
+    ...separators.map(({ range }) => lineStartOf(source, range[0])),
+  ]
+  for (const container of findNodes(body, holdsGraphStatements)) {
+    for (const { blocks, semicolon } of findBlockRunsBeforeSemicolon(
+      source,
+      container.body,
+    )) {
+      // A `;` that ends its line is dropped, so it holds no block; one before a
+      // directive or a comment can stay.
+      const end = lineEndOf(source, semicolon)
+      if (source.text.slice(semicolon + 1, end).trim() === "") continue
+      for (const block of blocks)
+        lines.push(lineStartOf(source, block.range[0]))
+      lines.push(lineStartOf(source, semicolon))
+    }
+    if (container.type !== "FlowchartSubgraphStatement") continue
+    const blocks = findBlockRun(source, container)
+    if (blocks.length === 0 || canMoveHeaderBlocks(source, container, blocks))
+      continue
+    for (
+      let line = lineStartOf(source, container.range[0]);
+      line < blocks.at(-1)!.range[1];
+      line = lineEndOf(source, line) + 1
+    )
+      lines.push(line)
+  }
+  return lines
 }
 
 /**
@@ -3098,9 +3285,11 @@ export function findSemicolonsReadOtherwise(
     lineBreaks,
     true,
   )
+  const beforeSet = new Set(before)
+  const afterSet = new Set(after)
   return {
-    ignored: after.filter((offset) => !before.includes(offset)),
-    read: before.filter((offset) => !after.includes(offset)),
+    ignored: after.filter((offset) => !beforeSet.has(offset)),
+    read: before.filter((offset) => !afterSet.has(offset)),
   }
 }
 
@@ -5466,11 +5655,20 @@ function cutSegments(
   const cut: ReadableSegment[] = []
   for (const segment of segments) {
     let from = 0
+    let index = 0
     const last = segment.offsets.at(-1) ?? -1
-    for (const at of cuts) {
-      // The cuts are in source order, so no later one lies in the segment.
-      if (at > last) break
-      const index = segment.offsets.findIndex((offset) => offset >= at)
+    // The cuts are in source order, as are the offsets of the source in the
+    // segment; a -1, of a character that an edit puts in, lies before every
+    // cut. So both are walked once, from the last cut before the segment.
+    const first = segment.offsets.find((offset) => offset >= 0) ?? -1
+    for (
+      let cutIndex = Math.max(findFirstIndex(cuts, (at) => at >= first) - 1, 0);
+      cutIndex < cuts.length && cuts[cutIndex] <= last;
+      cutIndex++
+    ) {
+      const at = cuts[cutIndex]
+      while (index < segment.offsets.length && segment.offsets[index] < at)
+        index++
       if (index > from) {
         cut.push({
           text: segment.text.slice(from, index),

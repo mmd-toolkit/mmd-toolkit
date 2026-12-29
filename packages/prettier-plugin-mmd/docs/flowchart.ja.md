@@ -2371,7 +2371,7 @@ subgraph の文の値は、同じ subgraph で後に別の `direction` 文があ
 本文が `style: #abc;z` の[アクセシビリティの行](#アクセシビリティの行)で、
 ほかに文がないので、`accTitle: style: #abc;z` と印字します。
 `A-->click;B["style"];accTitle`、U+2028、
-`: :#x;` は 2 つの文が同じ行に残るので、U+2028 も残します。
+`: :#x;` は 3 つの文が同じ行に残るので、U+2028 も残します。
 
 [test: the line rule at U+2028 before the colon of accTitle alone on its line]
 [test: the line rule at U+2028 before the colon of accTitle after a vertex]
@@ -3516,7 +3516,9 @@ flowchart と swimlane では、U+2028 と U+2029 より前にある、
 [fixture: whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 [fixture: whitespace-between-tokens/string-comma-directive-kept]
 [fixture: whitespace-between-tokens/swimlane-string-comma-directive-kept]
-[fixture: whitespace-between-tokens/style-directive-before-the-styles]
+[fixture: whitespace-between-tokens/style-directive-before-the-styles] [fixture:
+whitespace-between-tokens/style-kept-on-a-line-that-a-word-keeps] [fixture:
+whitespace-between-tokens/style-kept-on-a-line-that-a-header-block-keeps]
 
 同じく、16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
 その後ろの空白は、ほかの `:` の前と同じく除きます。

@@ -108,8 +108,8 @@ statements-one-per-line/empty-description-block-in-a-title-stays]
 
 A line that holds a `;` outside closed directives that stays and separates no
 statements, such as one in a string, keeps its statements and its `;`, as
-`x-axis "a;"; y-axis b` does, except what follows a description block (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+`x-axis "a;"; y-axis b` does, except where it is split at a description block
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
