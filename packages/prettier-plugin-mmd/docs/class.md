@@ -171,17 +171,22 @@ a comment. mermaid.js removes a directive before it reads the braces, so some of
 the versions that count reject `class A {%%{x}%%}`, as they reject `class A {}`,
 and every version that counts rejects `class C:::c {%%{x}%%}` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where a directive that is not closed takes whitespace, that whitespace stays as
-written. A comment stands on a line of its own (a `%%` on the line of the `{` is
-a member), so a body with only a comment is written over several lines, and
-printed as a body; so is a body with a directive on a line of its own. Line
-breaks that only follow directives that end their lines are joined (see
+A space inside one brace is enough for them, and both braces get one, as
+Prettier puts a space inside both braces of `x = { y }` or inside neither. A
+directive that is not closed takes the text after it, so the whitespace that it
+takes stays as written, and no space is added before the `}`: `class F {%%{x y}`
+is printed `class F { %%{x y}`. A comment stands on a line of its own (a `%%` on
+the line of the `{` is a member), so a body with only a comment is written over
+several lines, and printed as a body; so is a body with a directive on a line of
+its own. Line breaks that only follow directives that end their lines are joined
+(see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
 `class A {%%{x}%%` with `}` on the next line is printed `class A { %%{x}%% }`.
 
 [fixture: member-bodies/empty-unified] [fixture:
 member-bodies/body-with-only-directives] [fixture:
 member-bodies/unclosed-directive-space-kept] [fixture:
+member-bodies/unclosed-directive-no-space-added] [fixture:
 member-bodies/comment-only-over-lines-kept] [fixture:
 member-bodies/directive-only-over-lines-kept] [fixture:
 member-bodies/empty-body-after-a-directive-at-line-end] [fixture:

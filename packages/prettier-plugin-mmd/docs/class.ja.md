@@ -192,7 +192,13 @@ mermaid.js は波括弧を読む前にディレクティブを取り除くので
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-閉じていないディレクティブが取る空白は、書かれたまま残します。
+これらの版は片方の波括弧の内側に空白があれば受け付けますが、
+両方の内側に置きます。
+Prettier は `x = { y }` のように、空白を両方の波括弧の内側に置くか、
+どちらにも置かないためです。
+閉じていないディレクティブは後ろの文字を取り込みます。
+そのため、取り込んだ空白は書かれたまま残し、`}` の前に空白を足しません。
+`class F {%%{x y}` は `class F { %%{x y}` と印字します。
 コメントは単独の行に置くもので（`{` の行の `%%` はメンバーです）、
 コメントだけの本体は複数行に書かれ、本体として印字します。
 それだけで 1 行に立つディレクティブがある本体も、本体として印字します。
@@ -205,6 +211,7 @@ mermaid.js は波括弧を読む前にディレクティブを取り除くので
 [fixture: member-bodies/empty-unified]
 [fixture: member-bodies/body-with-only-directives]
 [fixture: member-bodies/unclosed-directive-space-kept]
+[fixture: member-bodies/unclosed-directive-no-space-added]
 [fixture: member-bodies/comment-only-over-lines-kept]
 [fixture: member-bodies/directive-only-over-lines-kept]
 [fixture: member-bodies/empty-body-after-a-directive-at-line-end]

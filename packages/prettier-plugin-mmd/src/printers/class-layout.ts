@@ -1009,7 +1009,7 @@ function statementRules(
         )
         // A declaration laid out here has no member block: its braces on one
         // line are empty or hold only directives, which some versions reject
-        // when they touch the braces (docs/class.md, Member bodies).
+        // without whitespace between the braces (docs/class.md, Member bodies).
         rules.set(closing.range[0], "space")
       }
       break
