@@ -37,8 +37,10 @@ import {
   findClosedDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
+  findDirectiveRangesBetween,
   findTriviaAt,
   findTriviaBetween,
+  isInlineWhitespace,
   holdsRemoved,
   isLineSeparator,
   isSpaceOrTab,
@@ -626,6 +628,32 @@ export function semicolonEndedTextEdits(
 }
 
 /**
+ * The edits of `semicolonEndedTextEdits` for the text of a description block at
+ * `[textStart, end)`, whose value starts at `valueStart`. Whitespace of any kind
+ * between the text and the `;` is left out, as it is in a line, whose text the
+ * tree ends before it.
+ */
+export function blockSemicolonEndedTextEdits(
+  source: Source,
+  valueStart: number,
+  textStart: number,
+  end: number,
+): TextEdit[] {
+  const { semicolon } = findTextEnd(source, valueStart, end)
+  let gapStart = semicolon ?? valueStart
+  while (gapStart > valueStart && isInlineWhitespace(source.text[gapStart - 1]))
+    gapStart--
+  const gap: TextEdit[] =
+    semicolon !== null && gapStart > valueStart && gapStart < semicolon
+      ? [{ range: [gapStart, semicolon], replacement: "" }]
+      : []
+  return [
+    ...gap,
+    ...editsBesides(gap, semicolonEndedTextEdits(source, textStart, end, true)),
+  ]
+}
+
+/**
  * The edits that print the blanks around the `;` that the line rule ignores and
  * that ends the text at `[start, end)` (see `findTextEnd`) as they are printed
  * where nothing but that `;` follows the text: the spaces and tabs before it
@@ -797,14 +825,14 @@ function readRunsOfText(
   // The runs of a description that can name what a subgraph holds stay.
   if (holdsKeptMemberText(source, start, end))
     return { textEnd, headEnd, keeps: true, keepsHead: false, cut: [] }
-  const text = source.text.slice(start, textEnd)
   const keepsHead =
     holdsRemovedBesidesSemicolons(source, start, headEnd) ||
     findTriviaBetween(source, start, headEnd).length > 0
   const keepsCharacters =
     keepsRunsByTag(source, start, textEnd) ||
     (!apartFromWhiteSpace && isReachedByWhiteSpace(source, start, textEnd)) ||
-    [...text].some(
+    // A line break inside a directive that ends the text is none of the text.
+    [...source.text.slice(start, headEnd)].some(
       (character) =>
         character === "\n" ||
         character === "\r" ||
@@ -1163,7 +1191,12 @@ export function collapseRunEdits(
   )
   if (keeps && !keepsHead) return []
   const edits: TextEdit[] = []
-  const directiveEnds = new Map(cut)
+  // A directive that ends the text is printed as written, as one inside the
+  // head is, where the runs are kept.
+  const directiveEnds = new Map([
+    ...cut,
+    ...findDirectiveRangesBetween(source, headEnd, textEnd),
+  ])
   const texts = findTexts(source)
   const covering = findCoveringRange(texts.ranges, start, textEnd)
   const keepsSingleTabs =
