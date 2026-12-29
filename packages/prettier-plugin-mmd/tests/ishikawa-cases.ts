@@ -595,6 +595,22 @@ export const ishikawaCases: readonly IshikawaCase[] = [
   },
   {
     rule: "line-separators",
+    name: "ishikawa: directive-before-the-ls-of-a-last-comment",
+    input: "ishikawa\nR\n A%%{x}%%\u2028%% c\n",
+    output: "ishikawa\n  R\n    A %%{x}%%\n    %% c\n",
+    options: {},
+    rejected: false,
+  },
+  {
+    rule: "line-separators",
+    name: "ishikawa: directive-before-the-ps-of-a-last-comment",
+    input: "ishikawa\nR\n A%%{x}%%\u2029%% c\n",
+    output: "ishikawa\n  R\n    A %%{x}%%\n    %% c\n",
+    options: {},
+    rejected: false,
+  },
+  {
+    rule: "line-separators",
     name: "ishikawa: ls-comment-line-before-an-empty-line-and-a-node",
     input: "ishikawa\nR\n A\u2028%% c\n\n B\n",
     output: "ishikawa\n  R\n    A\u2028%% c\n\n    B\n",
