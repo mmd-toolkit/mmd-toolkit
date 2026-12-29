@@ -24738,17 +24738,56 @@ whitespace at the end of every line.
 
 ## The error pseudo-diagram
 
-The `error` pseudo-diagram that mermaid.js accepts, a text of the word `error`
-with only comments, directives, and line breaks around it, has nothing to
-format: its printer prints the whole text as written, the frontmatter included,
-in a standalone file. Only the line endings may change: they follow Prettier's
-`endOfLine` option, as for every other language. In Markdown, the code block is
-left to Prettier.
+The `error` pseudo-diagram that mermaid.js accepts is a text of the word `error`
+with only comments, directives, and line breaks around it, and, where one stands
+there, a `---` block before it. mermaid.js reads nothing from it, so it is
+formatted by the rules that every diagram type shares:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
+tabs at the ends of lines and makes a run of empty lines one. A comment or a
+directive on a line of its own after the word stands one level deeper than it,
+and the empty lines between the word and the first of them are dropped, as after
+the header of any diagram; one on the line of the word stays on that line, with
+one space before a comment. A comment that the tree holds as text of the body,
+such as a bare `%%` line (see the specification's
+[Detection](../../spec/docs/common.md#diagram-detection)), is treated as any
+other comment. The word stays as written. Lines before the word that belong to
+the diagram text are a block that is no frontmatter, since it does not stand at
+the start of the source (the specification's
+[Detection](../../spec/docs/common.md#diagram-detection)), a bare `%%` line, or
+the lines of a directive that leaving out the directives of the source brings
+together: they keep their indentation and the spaces between their words, and
+one of the empty lines before a block stays, so that the block is still no
+frontmatter. The comment and directive lines before them stay as written, the
+spaces at their ends too, as in any diagram.
 
-[fixture: error/as-written/frontmatter-kept] [fixture:
-error/as-written/trailing-whitespace-and-comment-kept] [fixture:
-error/as-written/directive-kept] [fixture:
-error/as-written/frontmatter-delimiter-padding-kept] [corpus fixture:
+The whole body is printed that way, as written but for the spaces and tabs at
+the ends of its lines and the runs of empty lines, where the word and what
+follows it cannot be told apart: where no word stands outside comments and
+directives, or something else than whitespace follows it there, as where leaving
+out the directives of the source brings another directive together.
+
+[fixture: error/layout/frontmatter-formatted] [fixture:
+error/layout/trailing-whitespace-and-empty-lines] [fixture:
+error/layout/directive-kept] [fixture:
+error/layout/directive-on-the-line-of-the-word] [fixture:
+error/layout/frontmatter-delimiter-padding] [fixture:
+error/layout/comment-lines-of-the-body] [fixture:
+error/layout/comment-on-the-line-of-the-word] [fixture:
+error/layout/comment-touching-the-word] [fixture:
+error/layout/lines-before-a-block-kept] [fixture:
+error/layout/word-after-a-directive-and-a-percent-line] [fixture:
+error/layout/multiline-directive-on-a-comment-line] [fixture:
+error/layout/comment-touching-a-split-word] [fixture:
+error/layout/multiline-directive-after-the-word] [test: a comment after a U+2028
+in the error pseudo-diagram] [fixture:
+error/layout/block-that-is-no-frontmatter] [fixture:
+error/layout/block-with-a-star-directive-kept] [fixture:
+error/layout/directive-brought-together-before-the-word] [fixture:
+error/layout/directive-brought-together-on-the-line-of-the-word] [fixture:
+error/layout/directive-brought-together-after-the-word] [fixture:
+error/layout/directive-brought-together-around-a-word] [fixture:
+error/layout/directive-brought-together-within-the-word] [fixture:
+error/layout/directive-brought-together-before-a-glued-word] [corpus fixture:
 common/error-pseudo-diagram] [corpus fixture: common/error-comment-inside]
 
 ## Kanban indentation, opaque suffixes, and kept lines
