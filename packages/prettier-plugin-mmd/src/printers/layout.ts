@@ -1747,6 +1747,25 @@ export interface TextEdit {
 }
 
 /**
+ * The edits of `added` that reach no range that an edit of `edits` replaces,
+ * and that stand at no range that one stands at, as a second insertion at an
+ * offset would.
+ */
+export function editsBesides(
+  edits: readonly TextEdit[],
+  added: readonly TextEdit[],
+): TextEdit[] {
+  return added.filter(
+    (edit) =>
+      !edits.some(
+        ({ range: [start, end] }) =>
+          (start < edit.range[1] && edit.range[0] < end) ||
+          (start === edit.range[0] && end === edit.range[1]),
+      ),
+  )
+}
+
+/**
  * Prints the replacement of each edit in place of its range, in the atom that
  * holds the range: the atom is given a replacement that leaves the rest of its
  * text as written. An edit that no atom holds whole (a gap between two atoms,

@@ -349,6 +349,7 @@ export function printTreeview(
       indentsOnlyCommentLines: true,
       extraIndentationOf: (line) => placements.get(line)!.indentation,
       joiningRegionsPrintedAsWritten: true,
+      lineEndStatementOf: (line) => line.item,
       printedEnd: (line) =>
         layouts.get(line) === undefined
           ? line.range[1]

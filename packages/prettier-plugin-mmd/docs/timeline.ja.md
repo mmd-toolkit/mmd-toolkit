@@ -386,30 +386,75 @@ timeline
 
 ### period と event
 
-期間とイベントは、行の最後のイベントの末尾の空白とタブ、`:` の前に足す空白、
-ディレクティブとイベントのテキストの間に足す空白を除き、
-テキストと `:` の間の空白も含め、書かれたまま印字します。
-mermaid.js はその空白を Db に持ちますが、空白がなくても同じテキストを描きます。
-（[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
-period と event では、
-U+2028 か U+2029 が切るディレクティブの前の空白も 1 つで印字します。
-mermaid.js は、
-連なりと同じに描きます（詳しくは
+期間とイベントのテキストの中の空白とタブの連なりは、空白 1 つにします。
+event の `:` の後ろと、`:` の前も、空白 1 つにします。
+mermaid.js は取り除く空白を Db に持ちますが、
+空白がなくても同じテキストを描きます。
+詳しくは、
+[空白で決まる timeline の行](./compatibility.ja.md#空白で決まる-timeline-の行)
+を参照してください。
+2 語の間には、
+Prettier は空白を 1
+つ印字します（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+`a :   e   : f` は `a : e : f` になります。
+ディレクティブかコメントを含むテキストは、空白を書かれたままにします。
+宣言された `white-space` が届くテキストも、同じです。
+どちらも、`:` の前の空白 1 つは足します。
+`;` が行の終わりを決めるために書かれたまま印字する行のテキストも、同じです。
+ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
+そこでも空白 1 つにします。
+mermaid.js は、連なりと同じに描きます。
+宣言された `white-space` が届くテキストと、タグを含むテキストでは、
+その空白も書かれたままにします。
+詳しくは
 [改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
-を参照）。
+を参照してください。
 そのようなディレクティブのある、event のない period でも、
 行末の空白とタブを除きます。
-period の末尾の空白（`:` の前の空白）と、
-event の `:` の後ろの 1 文字を除いた両端の空白は、書かれたまま残します。
-`2004 : a` と `2004: a` は別の period で、`a :   e` の event は `  e`、
-`a : e   ` の event は `e   ` です。
-timeline の `:` をそろえるための空白は残します。
+書き手がコロンを列にそろえることがあり、そうした列は残します。
+
+`:` は、すべての `:` とその周りを書かれたままにして印字したテキストの中の、
+その `:` が立つ列で比べます。
+行の字下げ、行の中で前にあるもの、見出しの行は、印字したテキストのものです。
+`:` の行へ移るテキストは、移った所に立ちます。
+同じ列に 2 つ以上の `:` があり、そのどれかの前に空白が 2 つ以上書かれていれば、
+そろえたものです。
+その行は、どの period や section のものでもよく、
+period の最初の行と続きの行も区別しません。
+行の先頭の `:` はプリンターが置くので、どの列にも立ちません。
+全角の文字は 2 列です。
+2 つの行の間には、コメント行、空行、
+その列に `:` がない行があってもかまいません。
+書かれたまま印字する行も数えます。
+
+そろえた `:` がある行は、そういう最後の `:` までを、
+字下げの後ろに書かれたまま印字します。
+ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
+上に書いたとおりに印字します。
+それが period の最初の `:` の下に置く後の行なら、period の最初の行も、
+その `:` まで書かれたまま印字します。
+印字した後も、列が同じ所になるようにするためです。
+
+`:` の前にタブがあると、幅をエディタが決めるので、列が分かりません。
+その `:` はそろえたものとして扱います。
+前に空白が 2 つ以上あるほかの `:` も、その列に立つ可能性があるので、
+同じように扱います。
+タブが少なくとも 1 列進むとして、
+タブが前にある `:` が立てるどの列よりも左にある `:` は、その列に立たないので、
+そうは扱いません。
+見出しの行のキーワードの後ろの `:` も、そろえたものとして扱います。
+その行は、方向を読まない版のために書かれたまま残すからです。
+
+ほかの `:` の前の空白は 1 つです。
+これは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
-行末の `a : e   ` は `a : e` と印字し、`c : g   : h` は書かれたままにします。
+詳しくは、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
+
 event の `:` に区切り文字だけが続く形は、mermaid.js が拒否します。
 空白かタブだけの event も、それらを除くとこの形になるので、そのまま残します。
 末尾に空白のないテキストの後の `:` には、その前に空白を 1 つ足します。
+後ろのそろえた `:` まで書かれたまま残す行では、足しません。
 mermaid.js の文書の例は、
 テキストの後の `:` をすべてこう書きます（88 個が前に空白を置き、
 テキストに接するものはありません）。
@@ -418,11 +463,13 @@ mermaid.js の文書の例は、
 を参照してください。
 `2004: Facebook: Google` は `2004 : Facebook : Google` と印字します。
 後ろに空白がない `:` はテキストの文字なので、そのままにします。
-period が `title` か `section` の語（大文字小文字は問いません）のときは、
+period が `title` の語（大文字小文字は問いません）のときは、
 `:` が接したままにします。
 字句解析器は `title` と空白を title のキーワードとして読みます。
 `title: x` は event `x` を持つ period で、
 `title : x` はテキスト `: x` を持つ title です。
+`section` の語と `:` の間が空白 1 つなら period のままなので、
+`section: a` は `section : a` と印字します。
 テキストと `:` の間にディレクティブがあるときは、
 隙間を書かれたままにします（[指令](#指令)を参照）。
 次の `:` との間に改行がある event も、行の最後の event です。
@@ -447,6 +494,9 @@ event の行の最後のディレクティブの後の空白とタブの除去�
 [test: a run before a cut directive in an event of a timeline that another follows]
 [test: a run before a cut directive in a period of a timeline that an event follows]
 [test: a run before a cut directive in a period of a timeline with no event]
+[test: a run before a cut directive on a line of a timeline with a lined-up colon]
+[test: a run before a cut directive in an event of a timeline with a tag]
+[test: a run before a cut directive in an event of a timeline with white-space declared]
 
 [fixture: periods-and-events/event-trailing-directive-blanks-dropped]
 [fixture: periods-and-events/event-two-directives-trailing-blanks-dropped]
@@ -460,6 +510,66 @@ event の行の最後のディレクティブの後の空白とタブの除去�
 
 イベントの中の `:`、`#`、`%%` はテキストの文字で、
 後ろに空白が続かない `:` も同じです。
+
+[fixture: periods-and-events/text-runs-one-space]
+[fixture: periods-and-events/colon-padding-shared-column-kept]
+[fixture: periods-and-events/text-runs-directive-kept]
+[fixture: periods-and-events/text-runs-semicolon-one-space]
+[fixture: periods-and-events/text-runs-white-space-kept] [fixture:
+periods-and-events/continuation-under-a-shortened-period] [fixture:
+periods-and-events/colon-column-of-a-kept-line] [fixture:
+periods-and-events/colon-column-of-another-colon] [fixture:
+periods-and-events/colon-column-of-continuation-lines] [fixture:
+periods-and-events/colon-column-of-the-header-line] [fixture:
+periods-and-events/colon-column-of-the-title-word] [fixture:
+periods-and-events/colon-column-after-an-empty-event] [fixture:
+periods-and-events/colon-column-tab-after-a-run] [fixture:
+periods-and-events/colon-column-not-shared-by-a-line-under-it] [fixture:
+periods-and-events/colon-column-over-a-line-without-the-column] [fixture:
+periods-and-events/colon-column-over-a-comment-line] [test: timeline: a
+U+3000 before a colon in a column of colons]
+[fixture: periods-and-events/colon-column-kept-for-every-member] [fixture:
+periods-and-events/colon-column-tab-after-a-colon] [fixture:
+periods-and-events/colon-column-of-an-event-statement] [fixture:
+periods-and-events/colon-column-over-a-blank-line] [fixture:
+periods-and-events/colon-column-tab-inside-a-text]
+[test: timeline: a line with a comment after U+2028 shares the column of its colon]
+[test:
+timeline: a column of colons is kept where lines end with CR] [fixture:
+periods-and-events/colon-column-of-a-statement-kept-whole] [fixture:
+periods-and-events/colon-column-across-sections-kept]
+[fixture: periods-and-events/colon-column-at-another-indentation-not-shared]
+[fixture: periods-and-events/colon-column-across-periods-kept]
+[fixture: periods-and-events/colon-column-keeps-the-first-line]
+[fixture: periods-and-events/colon-column-tab-before-the-period-colon]
+[fixture: periods-and-events/colon-column-after-a-section-on-its-line]
+[fixture: periods-and-events/colon-column-beside-a-tab-not-counted]
+[fixture: periods-and-events/colon-column-not-shared-under-a-directive]
+[fixture: periods-and-events/colon-column-after-a-text-without-a-space]
+[fixture:
+periods-and-events/colon-column-after-an-empty-text] [fixture:
+periods-and-events/colon-column-without-a-colon-left-of-it]
+[fixture: periods-and-events/colon-column-after-wide-characters]
+[fixture: periods-and-events/colon-column-after-a-directive]
+[fixture: periods-and-events/colon-column-behind-a-shortened-text]
+[fixture: periods-and-events/colon-column-of-a-joined-line-not-read] [fixture:
+periods-and-events/colon-column-of-an-indented-header-line] [fixture:
+periods-and-events/colon-column-of-a-spaced-direction] [fixture:
+periods-and-events/colon-column-of-a-header-line-after-a-block] [fixture:
+periods-and-events/colon-column-of-an-event-moved-from-a-section-line] [fixture:
+periods-and-events/colon-column-of-an-indented-header-line-kept] [fixture:
+periods-and-events/colon-column-of-a-line-after-a-directive] [fixture:
+periods-and-events/colon-column-of-a-section-line-after-a-directive] [fixture:
+periods-and-events/colon-column-of-a-line-after-a-statement] [fixture:
+periods-and-events/colon-column-of-blanks-after-a-directive] [fixture:
+periods-and-events/colon-column-left-of-every-tab-column] [fixture:
+periods-and-events/colon-column-of-a-joined-line-read] [fixture:
+periods-and-events/colon-column-of-an-event-that-moves-with-its-blanks]
+[fixture:
+periods-and-events/colon-column-of-a-line-after-a-directive-over-lines]
+[fixture:
+periods-and-events/colon-column-left-of-every-tab-column-indented-with-tabs]
+[test: the columns of the colons of a timeline, with a later line indented with a no-break space]
 
 [fixture: periods-and-events/colon-inside-event]
 [fixture: periods-and-events/special-characters-in-events]
@@ -475,8 +585,10 @@ event のテキストは、`:` の後ろに空白 1 つを置いて続けます�
 区切りは、書かれた文字が何であっても空白にします。
 `title` と `section` の後ろ（[title と section](#title-と-section)）と同じで、
 区切りの形を 1 つにするためです。
+そろえた後ろの `:` より前の区切り文字は、行の残りと一緒に書かれたまま残します。
 
-[fixture: periods-and-events/separator-tab]
+[fixture: periods-and-events/separator-tab] [fixture:
+periods-and-events/colon-column-separator-kept]
 
 event は、書かれた行に残します。
 period の行にある event はその行に、後ろの行に書かれた event や、
@@ -508,10 +620,9 @@ mermaid.js が読むとおり、どの period のものかが分かるためで�
 タブがどこまで進むかはエディターのタブ幅によるので、整列用の空白では、
 タブをタブ位置として残し、
 全角文字を含む残りのテキストには Prettier の表示幅を使います。
-中にある指令も含め、period に書かれたテキストの幅を数えます。
-そのテキストが印字で表示されるためです。
+period は、中にある指令も含めて、印字される形の幅を数えます。
 最初の `:` の前にある、行の規則が無視する `;` も、そのテキストの一部で、
-周りの空白を書かれたまま含めて、幅に数えます。
+幅に数えます。
 行の規則が `;` を無視するには、行のその前に `style` と、
 空白を挟まずに並ぶ `:` と `#` が要るので、period の前に別の文があります。
 `style:#x` を入れた説明ブロックがその例です。
@@ -687,7 +798,7 @@ timeline
 
 ```mmd
 timeline
-  2002   : LinkedIn
+  2002 : LinkedIn
   2004 : Facebook
   2005 : YouTube
 ```
@@ -1534,11 +1645,12 @@ Prettier は、キーワードとその値の間に、空白 1 つを置き、
 行をつなぐときのこれらの隙間は、空白とタブについて、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 キーと event の `:` の後ろの空白 1 つは、改行についても、規則 1 が与えます。
-event の区切りより後ろのテキストは変えません。
-テキストは `:` の行に移り、行頭の空白は event の一部としてそのまま残ります。
+テキストは `:` の行に移ります。
+行頭の空白とタブは描かれないので、
+除きます（[period と event](#period-と-event)を参照）。
 
 [fixture: multi-line-statements/value-on-next-line-joined]
-[fixture: multi-line-statements/event-text-on-next-line-keeps-its-whitespace]
+[fixture: multi-line-statements/event-text-on-next-line-drops-its-whitespace]
 
 period と event は、後ろの行の行頭に `:` を書く別の形で複数行に書け、
 その改行は残します（[period と event](#period-と-event)を参照）。
@@ -2353,8 +2465,11 @@ period、event、title、section の名前、アクセシビリティのテキ�
 
 タイトルの末尾と行の最後の event の末尾では、
 U+2028 と U+2029 は空白やタブではなくテキストの文字なので、
-その後の空白はテキスト末尾のほかの空白とタブと一緒に除き、前の空白は残します。
-タイトルでは、その前の空白を除くと、アクセシビリティのテキストが変わるためです。
+その後の空白はテキスト末尾のほかの空白とタブと一緒に除きます。
+その前の空白は、テキストの中の空白の連なりです。
+event の連なりは空白 1 つにし（[period と event](#period-と-event) を参照）、
+タイトルの連なりは残します。
+除くと、アクセシビリティのテキストが変わるためです。
 Prettier は、行末の空白とタブを落とします。
 U+2028 と U+2029 の後ろでも、
 [テキスト末尾の空白の例外](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
@@ -2362,8 +2477,8 @@ U+2028 と U+2029 の後ろでも、
 
 [test: U+2029 and spaces at the end of a timeline title]
 [test: U+2028 and spaces at the end of a timeline title]
-[test: U+2028 and spaces at the end of the last event of a line]
-[test: U+2029 and spaces at the end of the last event of a line]
+[test: U+2028 at the end of the last event of a line after one space of a run]
+[test: U+2029 at the end of the last event of a line after one space of a run]
 
 U+2028 か U+2029 の後のコメント行は、次の行をその行につなぎ、
 次の行に文があるときは、その行は最後まで書かれたまま残ります。
@@ -2464,7 +2579,8 @@ JavaScript のどのパーサーでも空白 1 つに印字します（スタイ
 
 U+00A0、U+3000、U+FEFF は、字句解析器にとって空白です。
 `title` の後ろや event の `:` の後ろのように、規則が空白 1 文字を読む所では、
-その代わりに空白を印字します。
+列のために書かれたまま残す行の部分の外なら（詳しくは
+[period と event](#period-と-event)）、その代わりに空白を印字します。
 字句解析器は、event の `:` の後ろの区切りを 1 文字だけ読み、
 event のテキストには入れないので、ASCII の空白に置き換えても Db は変わりません。
 Prettier は、この種類の `:` の後ろに空白 1 つを置き、
